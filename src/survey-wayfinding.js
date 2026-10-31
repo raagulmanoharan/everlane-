@@ -1,0 +1,76 @@
+import {weatherSignPrint} from './sign-wear.js';
+import {approachCenter} from './authored-path.js';
+
+// Distances follow the seeded carriageway, including bends and grades. Route
+// markers remain the existing longitudinal addresses used by saved discoveries.
+export function routeDistance(world,fromZ,toZ){
+ const steps=Math.max(1,Math.ceil(Math.abs(toZ-fromZ)/20));let distance=0;
+ let x=world.roadCenter(fromZ),y=world.roadHeight(fromZ),z=fromZ;
+ for(let i=1;i<=steps;i++){const nz=fromZ+(toZ-fromZ)*i/steps,nx=world.roadCenter(nz),ny=world.roadHeight(nz);distance+=Math.hypot(nx-x,ny-y,nz-z);x=nx;y=ny;z=nz;}
+ return distance;
+}
+export const routeMarker=z=>((180-z)/1000).toFixed(2);
+export const distanceLabel=m=>m>=1000?`${(m/1000).toFixed(1).replace(/\.0$/,'')} KM`:`${Math.max(10,Math.round(m/10)*10)} M`;
+export function surveyDirections(world,plan,fromZ,travel=-1){
+ const toward=Math.sign(plan.routeZ-fromZ)||travel,ahead=toward===travel;
+ const distance=routeDistance(world,fromZ,plan.routeZ),turn=plan.side*toward<0?'RIGHT':'LEFT';
+ return {distance,ahead,turn,arrow:turn==='RIGHT'?'→':'←',marker:routeMarker(plan.routeZ),
+  headline:`${distanceLabel(distance)} ${ahead?'AHEAD':'BACK'}`,
+  instruction:ahead?`TURN ${turn} AT ${plan.mapCode}`:`RETURN TOWARD ${toward>0?'START':'HIGHER KM'} · THEN ${turn}`};
+}
+
+// Crown clearance around a viewing corridor, not just the sign's footings.
+export function sightlineContains(x,z,sign,eye,width,margin=6){
+ const dx=eye.x-sign.x,dz=eye.z-sign.z,length=dx*dx+dz*dz;
+ const t=length?Math.max(0,Math.min(1,((x-sign.x)*dx+(z-sign.z)*dz)/length)):0;
+ return Math.hypot(x-sign.x-t*dx,z-sign.z-t*dz)<width*.5*(1-t)+2*t+margin;
+}
+
+export function surveyMapPath(world,plan,origin){
+ const road=[],access=[],steps=Math.max(2,Math.ceil(Math.abs(origin.z-plan.routeZ)/40));
+ for(let i=0;i<=steps;i++){const z=origin.z+(plan.routeZ-origin.z)*i/steps;road.push({x:world.roadCenter(z),z});}
+ for(let i=0;i<=48;i++){const z=plan.entryZ+(0-plan.entryZ)*i/48,x=approachCenter(plan,z);access.push({x:plan.x+x*plan.c+z*plan.s,z:plan.z-x*plan.s+z*plan.c});}
+ return {road,access,origin};
+}
+
+export function drawSurveyMap(c,world,plan,origin){
+ const d=surveyDirections(world,plan,origin.z),path=surveyMapPath(world,plan,origin);
+ c.fillStyle='#263f40';c.fillRect(0,0,1024,768);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(12,12,1000,744);
+ c.fillStyle='#e1dcc3';c.font='22px monospace';c.fillText('MERE COUNTY / NIGHT SURVEY',34,49);
+ c.font='bold 39px Georgia';c.fillText(`${plan.mapCode} · ${plan.name}`,34,100,950);
+ c.font='bold 28px monospace';c.fillText(`${d.headline} · ${d.ahead?'CONTINUE AWAY FROM START':'RETURN TOWARD START'}`,34,147,950);
+ const points=[origin,...path.road,...path.access],xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+ const xy=p=>[115+(p.x-minX)/Math.max(1,maxX-minX)*790,207+(p.z-minZ)/Math.max(1,maxZ-minZ)*300];
+ const line=(points,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();};
+ line(path.road,'#dfdac1',9);line([origin,path.road[0]],'#bfa275',4);line([path.road.at(-1),...path.access],'#bfa275',6);
+ for(const [i,p]of [origin,path.road.at(-1),path.access.at(-1)].entries()){const [x,y]=xy(p);c.fillStyle=i===0?'#e1b16c':'#e1dcc3';c.beginPath();c.arc(x,y,19,0,Math.PI*2);c.fill();c.fillStyle='#263f40';c.font='bold 24px monospace';c.textAlign='center';c.fillText(String(i+1),x,y+8);}c.textAlign='left';
+ c.fillStyle='#e1dcc3';c.font='bold 25px monospace';c.fillText(`1 YOU ARE HERE · ROUTE ${routeMarker(origin.z)} KM`,34,574);
+ c.fillText(`2 TURN ${d.turn} · ROUTE ${d.marker} KM`,34,617);
+ c.fillText(`3 ${plan.mapCode} · FOLLOW BLUE PLATES ${plan.approachLength} M`,34,660);
+ c.font='18px Arial';c.fillText('County road & service drive · schematic, not to scale · higher route km ↑',34,708);
+ c.fillText('Return by the same service drive. Record your discovery in Night Survey [ESC].',34,736);weatherSignPrint(c,1024,768,Math.round(plan.routeZ));
+}
+
+export function drawCountyMap(c,plans){
+ c.fillStyle='#c5c2a9';c.fillRect(0,0,1024,1024);c.fillStyle='#263f40';c.fillRect(20,20,984,115);
+ c.fillStyle='#e1dcc3';c.font='bold 35px Georgia';c.fillText('MERE COUNTY / NIGHT SURVEY',42,70);c.font='21px monospace';c.fillText('SIGNED SERVICE TURNS · MERE COUNTY ROUTE ADDRESSES',42,111);
+ const sorted=[...plans].sort((a,b)=>b.routeZ-a.routeZ);
+ c.strokeStyle='#425b58';c.lineWidth=7;c.beginPath();c.moveTo(72,172);c.lineTo(72,902);c.stroke();
+ sorted.forEach((p,i)=>{const y=187+i*77;c.fillStyle='#8d543e';c.beginPath();c.arc(72,y,11,0,Math.PI*2);c.fill();c.fillStyle='#203a36';c.font='bold 27px Georgia';c.fillText(`${p.mapCode}  ${p.name}`,105,y,870);c.font='23px monospace';c.fillText(`ROUTE ${routeMarker(p.routeZ)} KM · ${p.side>0?'RIGHT':'LEFT'} · ${p.approachLength} M DRIVE`,105,y+30,870);});
+ c.font='22px Arial';c.fillText('Turns shown travelling away from start (toward higher km).',38,955);c.fillText('Follow the blue route code. Return by the same service drive.',38,991);weatherSignPrint(c,1024,1024,71,{paper:true});
+}
+
+export function drawSurveyBillboard(c,world,plan,fromZ,atlas,index,travel=-1){
+ const d=surveyDirections(world,plan,fromZ,travel);
+ c.fillStyle='#263f40';c.fillRect(0,0,1024,480);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(12,12,1000,456);
+ c.drawImage(atlas,(index%2)*512+110,Math.floor(index/2)*204.8+12,292,108,755,35,235,87);
+ c.fillStyle='#e1dcc3';c.font='26px monospace';c.fillText(`NIGHT SURVEY / ${plan.mapCode}`,38,58);
+ c.font='bold 44px Georgia';c.fillText(plan.name,38,123,700);
+ c.font='bold 90px Arial';c.fillText(d.headline,38,246,944);
+ c.font='bold 39px Arial';c.fillText(d.instruction,38,325,944);
+ c.font='27px monospace';c.fillText(`ROUTE ${d.marker} KM · ${plan.approachLength} M SERVICE DRIVE`,38,394,944);
+ c.font='22px Georgia';c.fillText(`Follow the blue ${plan.mapCode} plates to the old grounds.`,38,440,944);
+ // Sparse paper wear stays below text contrast; no emissive text or bloom.
+ weatherSignPrint(c,1024,480,index+31);
+}

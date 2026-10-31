@@ -46,3 +46,9 @@ The whole-game local-light pass follows `artifacts/lighting-reference.png` (Imag
 The airborne-dust and bloom-dirt follow-up uses `artifacts/light-dust-reference.png`, generated before implementation (original `exec-40a4c924-fddd-4983-9c72-d236ebff7db7.png`). It guides faint floating motes, uneven fog scattering and sparse lens imperfections revealed by bloom. Actual gameplay comparisons are `artifacts/dust-*-on.png` and `-off.png`; see `docs/LOCAL-LIGHTING.md`.
 
 The atmosphere/lighting correction uses the user’s dark forested highway photograph to revise existing assets, plus the established street-light reference above. No new assets are created. See `../qa/ATMOSPHERE-LIGHTING.md` and `/review/atmosphere.html` for actual gameplay comparisons. Gloomy daytime now uses a shared photocell response, superseding the earlier daylight-off rule.
+
+The county-sign visibility and wayfinding iteration follows `artifacts/signs/reference.png`
+and `artifacts/signs/strange-reference.png`, generated before the revised map prints and
+invented sign assets. See [SIGN-WAYFINDING.md](SIGN-WAYFINDING.md) for navigation,
+two-sided geometry, vegetation clearance and the distinction between concept, mesh
+inspection and streamed-world captures.

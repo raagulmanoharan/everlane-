@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {wornSignFace,weatherSignPrint} from './sign-wear.js';
+import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
@@ -54,23 +56,17 @@ function makePrintAtlas(){
   const size=site.billboard.title.length>24?20:24;c.font=`600 ${size}px Georgia`;
   c.fillText(site.billboard.title,256,143,475);c.font='10px Arial';c.fillText(site.billboard.subtitle,256,174,470);
   c.fillStyle=pale?'rgba(40,45,35,.10)':'rgba(208,205,175,.10)';
-  for(let k=0;k<1100;k++)c.fillRect(hash(k+i*31)*w,hash(k+900+i*87)*h,.5+hash(k+33)*2,hash(k+71)*5+.5);
+  for(let k=0;k<1100;k++)c.fillRect(hash(k+i*31)*w,hash(k+900+i*87)*h,.5+hash(k+33)*2,hash(k+71)*5+.5);weatherSignPrint(c,w,h,i+43,{paper:true});
   c.restore();
  }
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
  return texture;
 }
 
-function makeMap(){
- const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const c=canvas.getContext('2d');
- c.fillStyle='#b1b19c';c.fillRect(0,0,512,512);c.strokeStyle='#6d7d72';c.lineWidth=1;
- for(let i=0;i<14;i++){c.beginPath();c.ellipse(260,260,45+i*17,25+i*15,-.25,0,TWO_PI);c.stroke();}
- c.fillStyle='#293e3c';c.fillRect(20,20,472,68);c.fillStyle='#d1cbb0';c.font='23px Georgia';c.fillText('MERE COUNTY NIGHT SURVEY',32,52);c.font='11px Arial';c.fillText('SCHEMATIC · NOT TO SCALE · RETURN VIA THE MARKED ROAD',32,75);
- const pts=AUTHORED_DISCOVERIES.map((_,i)=>({x:90+(i%2)*268+Math.sin(i*2.1)*24,y:123+Math.floor(i/2)*72}));
- c.strokeStyle='#425b58';c.lineWidth=4;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
- pts.forEach((p,i)=>{c.fillStyle='#9f6551';c.beginPath();c.arc(p.x,p.y,8,0,TWO_PI);c.fill();c.fillStyle='#203a36';c.font='bold 13px Arial';c.fillText(`NS-${String(i+1).padStart(2,'0')}`,p.x+13,p.y+4);c.font='9px Arial';c.fillText(AUTHORED_DISCOVERIES[i].name,p.x-40,p.y+23,148);});
- c.font='12px Georgia';c.fillText('KEEP THIS MAP FOR THE JOURNEY BACK.',103,480);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;return texture;
+function makeMap(world){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+ drawCountyMap(canvas.getContext('2d'),world.authored().all());
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;return texture;
 }
 
 export function createAuthoredDiscoveryRenderer(world){
@@ -95,7 +91,7 @@ export function createAuthoredDiscoveryRenderer(world){
  const cyan=mat({color:0x8accc3,emissive:0x72d5c5,emissiveIntensity:1.8,roughness:.35});
  const warning=mat({color:0xf26141,emissive:0xff4727,emissiveIntensity:1.9,roughness:.4});
  const ink=mat({color:0xb2af92,roughness:.9});
- const atlas=makePrintAtlas(),mapTexture=makeMap();textures.push(atlas,mapTexture);
+ const atlas=makePrintAtlas(),mapTexture=makeMap(world);textures.push(atlas,mapTexture);
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
@@ -127,7 +123,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
-   if(m!==art&&m!==mapMaterial){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
+   if(m!==art&&m!==mapMaterial&&!m.userData.surveyPrint){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
    for(const a of Object.keys(g.attributes))if(!['position','normal','uv'].includes(a))g.deleteAttribute(a);
    if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);
   }
@@ -135,8 +131,8 @@ export function createAuthoredDiscoveryRenderer(world){
   function box(x,y,z,w,h,d,m=concrete,hit=false){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);add(g,m);if(hit)solid(x,y,z,w,h,d);}
   function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);add(g,m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
   function beam(a,b,r=.045,m=metal,sides=6){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);add(g,m);}
-  function panel(x,y,z,w,h,m=glass,rx=0){const g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);add(g,m);}
-  function artPanel(x,y,z,w,h){const g=new THREE.PlaneGeometry(w,h);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*.2+pad+uv.getY(i)*(.2-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
+  function panel(x,y,z,w,h,m=glass,rx=0){const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);add(g,m);}
+  function artPanel(x,y,z,w,h){const g=wornSignFace(w,h,index+13);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*.2+pad+uv.getY(i)*(.2-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
   function rail(x0,z0,x1,z1,y=.06){
    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/3.2);
    for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box(x,y+.56,z,.11,1.12,.11,metal);box(x,y+.04,z,.28,.08,.28,metal);}
@@ -149,7 +145,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;if(i===lit)light(xx,y,z-.25,{power:110});box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
   function door(x,z,y=1.3,m=blue){root.userData.practicalLights.push({kind:"porch",position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
-  function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
+  function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);const back=wornSignFace(2.04,1.45,index+13);back.translate(x,2.02,z+.09);add(back,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
   function footprint(w,d,x=0,z=0,m=pavement){const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;box(x,top-.008,z,w,.016,d,m);}
   function kerb(x,z,w,d){box(x,.12,z,w,.24,d,concrete);}
   function parkLines(x,z,n=5){for(let i=0;i<=n;i++)box(x+i*2.8,.075,z,.065,.014,5.1,ink);box(x+n*1.4,.075,z+2.53,n*2.8,.014,.065,ink);}
@@ -175,19 +171,35 @@ export function createAuthoredDiscoveryRenderer(world){
    for(const [i,dx]of [-w*.32,w*.32].entries()){
     const ground=Number.isFinite(plan.footHeights?.[i])?plan.footHeights[i]:0;
     if(ground>5.8)throw new Error('Billboard support grade exceeds fixed header clearance');
-    box(x+dx,(6.6+ground)/2,z,.35,6.6-ground,.42,metal,true);box(x+dx,ground+.12,z+.6,1.9,.24,2.8,concrete);
-    beam([x+dx,ground+.2,z+1.6],[x+dx,6.4,z+1.6],.14,metal);
-    for(let y=ground+.4;y<6;y+=1.5){beam([x+dx,y,z],[x+dx,Math.min(6.5,y+1.4),z+1.6],.075,metal);beam([x+dx,y,z+1.6],[x+dx,Math.min(6.5,y+1.4),z],.075,metal);}
+    box(x+dx,(6.6+ground)/2,z+.35,.35,6.6-ground,.42,metal,true);box(x+dx,ground+.12,z+.6,1.9,.24,2.8,concrete);
+    beam([x+dx,ground+.2,z+1.6],[x+dx,5.7,z+1.6],.14,metal);
+    for(let y=ground+.4;y<5.7;y+=1.5){beam([x+dx,y,z],[x+dx,Math.min(5.7,y+1.4),z+1.6],.075,metal);beam([x+dx,y,z+1.6],[x+dx,Math.min(5.7,y+1.4),z],.075,metal);}
    }
-   box(x,y,z,w+.45,h+.45,.35,metal);artPanel(x,y,z-.19,w,h);
+   box(x,y,z+.2,w+.45,h+.45,.75,metal);
+   for(const reverse of [false,true]){
+    const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;
+    drawSurveyBillboard(canvas.getContext('2d'),world,world.authored().plan(spec.id),plan.z,atlas.image,index,reverse?1:-1);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
+    const directionMaterial=mat({map:texture,roughness:.9});directionMaterial.userData.surveyPrint=true;
+    if(reverse){const g=wornSignFace(w,h,index+13);g.translate(x,y,z+.62);add(g,directionMaterial);}
+    else panel(x,y,z-.23,w,h,directionMaterial);
+   }
+   // A loosened lower trim strip and exposed rusty attachment remain outside
+   // the reading area; the frame is no longer a perfectly machined rectangle.
+   const bent=new THREE.BoxGeometry(w*.13,.16,.20);bent.rotateZ(index%2?-.12:.12);bent.translate(w*.39,y-h/2-.20,z+.2);add(bent,metal);
+   box(w*.45,y-h/2-.20,z-.02,w*.035,.17,.10,red);
    for(const yy of [-h*.45,0,h*.45])box(x,y+yy,z+.22,w,.08,.12,silver);
    box(x,y-h/2-.25,z+.75,w+.4,.10,1.2,metal);
    for(const yy of [y-h/2+.3,y+h/2-.3])for(let xx=-w/2;xx<w/2;xx+=4)beam([xx,yy,z+.25],[Math.min(xx+4,w/2),yy+(yy<y?h-0.6:-(h-.6)),z+.25],.055,metal);
    for(const dx of [-.27,.27])beam([x+w*.44+dx,.3,z+.75],[x+w*.44+dx,y-h/2,z+.75],.04,metal);
    for(let yy=.6;yy<y-h/2;yy+=.35)beam([x+w*.44-.27,yy,z+.75],[x+w*.44+.27,yy,z+.75],.03,metal);
-   for(let i=0;i<3;i++){const xx=x+(i-1)*w*.32;beam([xx,y+h*.5,z+.15],[xx,y+h*.5+.7,z-.7],.06,metal);box(xx,y+h*.5+.65,z-.7,.66,.12,.43,metal);box(xx,y+h*.5+.57,z-.72,.54,.035,.28,amber);root.userData.practicalLights.push({kind:"billboard",position:[xx,y+h*.5+.51,z-.76],target:[xx,y-h*.20,z-.20],power:2400,range:24,angle:1.12,penumbra:.68,color:0xffd5a2});}
+   for(const reverse of [false,true])for(let i=0;i<3;i++){
+    const xx=x+(i-1)*w*.32,front=reverse?1.15:-.7;
+    beam([xx,y+h*.5,z+.2],[xx,y+h*.5+.7,z+front],.06,metal);box(xx,y+h*.5+.65,z+front,.66,.12,.43,metal);box(xx,y+h*.5+.57,z+front,.54,.035,.28,amber);
+    root.userData.practicalLights.push({kind:'billboard',position:[xx,y+h*.5+.51,z+front],target:[xx,y-h*.20,z+(reverse?.64:-.24)],power:2400,range:24,angle:1.12,penumbra:.68,color:0xffd5a2});
+   }
    for(const xx of [-w*.46,w*.46])for(const yy of [-h*.4,h*.4])cylinder(x+xx,y+yy,z-.24,.04,.04,.04,silver,6);
-   solid(x,y,z,w+.45,h+.45,.35);
+   solid(x,y,z+.2,w+.45,h+.45,.75);
   }
 
   if(billboardOnly)billboard();

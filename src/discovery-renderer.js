@@ -33,8 +33,9 @@ export function createDiscoveryRenderer(world){
   function cylinder(x,y,z,r0,r1,h,m,segments=12){const g=new THREE.CylinderGeometry(r0,r1,h,segments);g.translate(x,y,z);add(g,m);}
   function torus(x,y,z,r,t,m,rx=0,ry=0){const g=new THREE.TorusGeometry(r,t,5,14);g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);add(g,m);}
   function art(x,y,z,w,h,index){
-   box(x,y,z-.014,w+.045,h+.045,.04,wood);
+   box(x,y,z-.05,w+.045,h+.045,.12,wood);
    const g=posterGeometry(w,h,index);g.translate(x,y,z+.012);add(g,world.discoveryArt);
+   const back=posterGeometry(w,h,index);back.rotateY(Math.PI);back.translate(x,y,z-.112);add(back,world.discoveryArt);
   }
   function mug(x,y,z,m,turn=0){
    cylinder(x,y+.072,z,.062,.052,.144,m);
