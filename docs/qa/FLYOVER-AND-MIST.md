@@ -1,0 +1,15 @@
+# Flyover continuity and restored mist
+
+The fog colour and extinction described here are historical. The subsequent [neutral mist review](NEUTRAL-MIST.md) supersedes that treatment while retaining the flyover fixes.
+
+The user's flyover screenshot exposed a geometry switch, not a missing texture. At a 3 m rise the old code stopped clipping the inner edge to the trunk and suddenly created a full-width deck. A separate 2 m rise threshold stopped projecting vertices onto nearby terrain. The approach was therefore twisted sideways and could jump vertically. Zero-height approach cells were also omitted entirely. These rules have been removed.
+
+Existing flyover modules now use 940–1,039 m continuous profiles. Each starts with an at-grade diverge, climbs only after separating from the trunk, crosses with 9 m elevation, descends and rejoins. Rendering and Jolt collision consume identical 2 m deck cells. The graded terrain corridor stays below the asphalt. Both rails continue across the overhead crossing; the old inner-rail exception incorrectly removed protection whenever an elevated edge passed above the lower road.
+
+Placement accepts non-village mountain and open-field corridors as well as woodland, checks actual prop footprints, and searches three deterministic centers inside each bounded planning slot. It still avoids existing villages, lake bridges and authored destinations. The evergreen fixture's first forward entrance moves from about 35.7 km to 4.8 km. This is not a guarantee that every seed has identical spacing. If a flyover spans the default starting position, a fresh drive now starts before its entrance rather than beneath the crossing with the entry behind the car.
+
+The existing green sign asset is reused for an advance sign and a decision sign in each direction. These signs share the ramp plan, are no longer discarded by an unrelated scenery filter, and reserve a small tree-free sightline. The approach descriptors use a weak cache so tree planning does not allocate new sign descriptions repeatedly.
+
+The user preferred the eerie fog of the earlier atmosphere study. Mist extinction is stronger again, the daytime fog returns toward grey-green, and low valleys accumulate more haze. Persistent trees adopt the landscape fog during their near-LOD handover, avoiding a bright band of fogged-out tree silhouettes against darker terrain. The 250 m veil for streamed local props remains. No extra post-processing pass, light or shadow map is added.
+
+Validation covers shared endpoints, terrain penetration, continuous grades, overhead clearance, open entrances and both crossing rails across seven seeds. Six driving fixtures traverse the complete ramp; a separate check drives both directions from the main road with no resets. Lower-road passage, roadside generation and camera checks remain in the regression suite. Actual gameplay captures at `/review/flyover.html` show the entrance, level merge, climb, crossing, lower road and restored mist. Software WebGL captures validate correctness, not desktop hardware frame rate.

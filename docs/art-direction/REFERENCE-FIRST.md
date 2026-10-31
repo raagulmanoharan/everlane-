@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.
+
 The mirror fitting repair follows the user’s screenshots and the measured silver-face rims of the existing uploaded sedan. See `MIRROR-FIT.md`; this corrects existing geometry without introducing a new visual asset.
 
 The subtle material-grit iteration follows `artifacts/materials/reference.png`, generated before implementation. See `MATERIAL-GRIT.md` for the shared world-space grain, roughness variation and filtered micro-relief. The reference is a concept, not gameplay.

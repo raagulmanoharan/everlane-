@@ -3,6 +3,7 @@ import {createLightning} from './lightning.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate,weatherWind } from './climate.js';
+import { updateHeightFog } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
@@ -22,7 +23,7 @@ export class Environment {
     this._wetness = night ? .82 : .55;
     this._mist = fogTown?.94:night ? .90 : .78;
     this._townFog=fogTown?1:0;
-    this._townColor=new THREE.Color('#586268');
+    this._townColor=new THREE.Color('#66717d');
     this._cloudCover = .96;
     this._warmth = 0;
     this._mood = .86;
@@ -30,17 +31,17 @@ export class Environment {
     this._sunStrength = .2;
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#4c5b67');
-    this._night = new THREE.Color('#202f3c');
+    this._day = new THREE.Color('#6b7785');
+    this._night = new THREE.Color('#283444');
     this._hemiNight = new THREE.Color('#9eafbd');
-    this._dusk = new THREE.Color('#625c68');
-    this._storm = new THREE.Color('#465560');
+    this._dusk = new THREE.Color('#626b79');
+    this._storm = new THREE.Color('#525e70');
     this._sunDay = new THREE.Color('#e8e1cf');
     this._sunDusk = new THREE.Color('#e3bd94');
     this._hemiDay = new THREE.Color('#bfccce');
     this._hemiStorm = new THREE.Color('#a8b8bd');
     this.scene.background = new THREE.Color();
-    this.scene.fog = new THREE.FogExp2(0x4c5b67, .0055);
+    this.scene.fog = new THREE.FogExp2(0x647181, .011);
 
     this.ambient = new THREE.HemisphereLight(0xbfccce, 0x4f554a, 1);
     this.sun = new THREE.DirectionalLight(0xe8e1cf, 1.1);
@@ -125,6 +126,7 @@ export class Environment {
   update(dt, position) {
     dt = Number.isFinite(dt) ? clamp(dt, 0, .1) : 0;
     this.elapsed += dt;this.solarElapsed+=dt*SOLAR_CLOCK_RATE;
+    updateHeightFog(this.elapsed);
     if (position) this._anchor.copy(position);
     const target = this.climate.sample(this._anchor.z, this.elapsed, this._anchor.y);
     const nightWeight=1-clamp((Math.sin(this.solarElapsed/DAY_SECONDS*Math.PI*2-Math.PI/2)+.1)/.45,0,1);
@@ -162,7 +164,7 @@ export class Environment {
     const isSnow = seasonIndex === 3;
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogBase = .0048 + this._townFog*.0024 + this._mist * .004 + this._weather * .002 + (1-daylight)*.0015 + (isSnow ? this._weather * .001 : 0);
+    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + (isSnow ? this._weather * .001 : 0);
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
