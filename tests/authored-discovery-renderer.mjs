@@ -15,10 +15,14 @@ try{
  for(const spec of AUTHORED_DISCOVERIES){
   const plan={...spec,x:100,y:20,z:-1000,angle:Math.PI/2};
   const before=renderer.collidersFor(plan),group=renderer.build(plan),stats=group.userData.authoredDiscovery;
+  const templateBuilds=renderer.state.builds,revisit=renderer.build(plan);
+  assert.equal(renderer.state.builds,templateBuilds,'revisiting must reuse template buffers');
+  assert.deepEqual(group.userData.ownedGeometries,[],'chunk must not dispose shared template geometry');
+  assert.equal(group.children.find(x=>x.isMesh)?.geometry,revisit.children.find(x=>x.isMesh)?.geometry,'site clones must share geometry');
   assert.deepEqual(before,group.userData.authoredColliders,`${spec.id}: physics and visual plans disagree`);
   assert.equal(group.position.x,100);assert.equal(group.rotation.y,Math.PI/2);
-  assert.ok(stats.triangles<=45000,`${spec.id}: triangle budget`);
-  assert.ok(stats.drawCalls<=25,`${spec.id}: draw budget`);
+  assert.ok(stats.triangles<=spec.budget.triangles,`${spec.id}: triangle budget`);
+  assert.ok(stats.drawCalls<=spec.budget.drawCalls,`${spec.id}: draw budget`);
   group.traverse(object=>{if(object.geometry)for(const value of object.geometry.attributes.position.array)assert.ok(Number.isFinite(value),`${spec.id}: invalid vertex`);});
   for(const box of before){
    assert.ok([...box.center,...box.halfExtents].every(Number.isFinite));
@@ -28,17 +32,35 @@ try{
    const carHeight=box.center[1]-box.halfExtents[1]<2&&box.center[1]+box.halfExtents[1]>.7;
    assert.ok(!(atEntry&&acrossLane&&carHeight),`${spec.id}: blocked entrance`);
   }
-  if(spec.id==='keeper_pier'){
-   const deck=before.find(box=>box.center[0]===0&&box.halfExtents[0]===4.5&&box.halfExtents[2]===29);
-   assert.ok(deck);assert.ok(Math.abs(deck.center[1]+deck.halfExtents[1]-.08)<1e-8,'wharf must not have an impassable entry step');
+  if(spec.waterLayout){
+   for(const p of spec.waterLayout.piers){
+    const deck=before.find(box=>box.center[0]===p.x&&box.center[2]===p.z&&box.halfExtents[0]===p.width/2&&box.halfExtents[2]===p.depth/2);
+    assert.ok(deck,`${spec.id}: missing physical pier`);assert.ok(Math.abs(deck.center[1]+deck.halfExtents[1]-p.top)<1e-8,'pier top must agree with world water exemption');
+   }
+   assert.ok(before.some(box=>box.center[2]===spec.waterLayout.vehicleStopZ&&box.halfExtents[0]>3.6&&box.center[1]+box.halfExtents[1]>.7),`${spec.id}: vehicle stop must protect pedestrian pier`);
   }
   if(spec.id==='echo_underpass'){
-   assert.ok(before.every(box=>!(Math.abs(box.center[0])<box.halfExtents[0]+3.6&&Math.abs(9-box.center[2])<box.halfExtents[2]&&box.center[1]-box.halfExtents[1]<6.8&&box.center[1]+box.halfExtents[1]>.7)),'crossing centre must stay drivable with roof clearance');
+   assert.ok(before.every(box=>!(Math.abs(box.center[0])<box.halfExtents[0]+3.6&&Math.abs(12-box.center[2])<box.halfExtents[2]&&box.center[1]-box.halfExtents[1]<6.8&&box.center[1]+box.halfExtents[1]>.7)),'crossing centre must stay drivable with roof clearance');
   }
-  results.push({...stats,colliders:before.length});
+  assert.equal(stats.role,'destination');
+  assert.ok(!group.children.some(o=>o.userData?.authoredDiscovery?.role==='billboard'),'destination must not contain its highway advertisement');
+  const clue={siteId:spec.id,id:spec.id+':billboard',kind:spec.kind,x:-200,y:3,z:-1500,angle:0,footHeights:[-.65,.75]};
+  const board=renderer.buildBillboard(clue),boardBoxes=renderer.billboardCollidersFor(clue);
+  assert.equal(board.userData.authoredDiscovery.role,'billboard');assert.deepEqual(boardBoxes,board.userData.authoredColliders);
+  assert.ok(boardBoxes.some(b=>Math.abs(b.center[0])<.01&&Math.abs(b.center[2])<.01),'billboard local centre is independent of destination footprint');
+  for(const [i,x]of [-spec.billboard.width*.32,spec.billboard.width*.32].entries()){
+   const leg=boardBoxes.find(b=>Math.abs(b.center[0]-x)<1e-8&&b.halfExtents[0]<.3);
+   assert.ok(leg);assert.ok(Math.abs(leg.center[1]-leg.halfExtents[1]-clue.footHeights[i])<1e-8,'billboard leg must meet actual ground');
+   assert.ok(Math.abs(leg.center[1]+leg.halfExtents[1]-6.6)<1e-8,'billboard header stays level on a slope');
+  }
+  assert.ok(group.userData.authoredPlants.length>0,'authored planting is planned');
+  results.push({...stats,colliders:before.length,plants:group.userData.authoredPlants.length,billboard:board.userData.authoredDiscovery});
+  board.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
   group.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
  }
- assert.equal(renderer.state.cachedColliderPlans,10);
+ assert.equal(renderer.state.cachedColliderPlans,20);
+ assert.equal(renderer.state.cachedTemplates,20);
+ assert.ok(renderer.state.geometryBytes<32*1024*1024,'authored geometry templates must stay below32 MiB');
  assert.equal(renderer.state.sharedTextures,2);
  console.log(JSON.stringify({passed:true,sites:results,shared:renderer.state},null,2));
 }finally{renderer.dispose();texture.dispose();}

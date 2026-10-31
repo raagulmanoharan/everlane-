@@ -50,5 +50,12 @@ export function createLandmarkKit(kit,snowUniform){
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
   return group;
  }
- return {get ready(){return preload();},create,catalog,update(state){const dark=1-(state.daylight??1);warm.emissiveIntensity=.35+dark*2.0;for(const [key,m]of signs){const phase=key.length*.71,t=state.elapsed||0,flutter=Math.sin(t*31+phase)>.994?.72:1;m.emissiveIntensity=key.startsWith('church')?.08:(.25+dark*1.65)*flutter;}},get state(){return{types:assets.size,sharedGeometries:geometries.size,nearTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.near.triangles])),farTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.far.triangles]))};},dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());assets.clear();signs.clear();}};
+ function cloneAsset(kind,stage='near'){
+  const asset=assets.get(kind)?.[stage];if(!asset)throw new Error(`Landmark ${kind}/${stage} must be preloaded before cloning`);
+  const group=asset.clone(true);group.name=`Shared landmark annex: ${kind}`;
+  group.userData.ownedGeometries=[];
+  group.userData.landmarkColliders=catalog.models[kind].solids.map(b=>({center:[...b.center],halfExtents:[...b.halfExtents]}));
+  return group;
+ }
+ return {get ready(){return preload();},create,cloneAsset,catalog,update(state){const dark=1-(state.daylight??1);warm.emissiveIntensity=.35+dark*2.0;for(const [key,m]of signs){const phase=key.length*.71,t=state.elapsed||0,flutter=Math.sin(t*31+phase)>.994?.72:1;m.emissiveIntensity=key.startsWith('church')?.08:(.25+dark*1.65)*flutter;}},get state(){return{types:assets.size,sharedGeometries:geometries.size,nearTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.near.triangles])),farTriangles:Object.fromEntries(Object.entries(catalog.models).map(([k,v])=>[k,v.far.triangles]))};},dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());assets.clear();signs.clear();}};
 }

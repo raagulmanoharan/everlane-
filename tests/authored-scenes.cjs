@@ -15,6 +15,7 @@ try{
   report.captures.push({id:p.id,site:s.site,render:s.render,chunks:s.chunks,memory:s.memory,loaded:s.scenery.authored,weather:s.weather});console.log('CAPTURE',p.id,JSON.stringify({chunks:s.chunks,render:s.render,loaded:s.scenery.authored}));fs.writeFileSync('artifacts/authored-scenes-browser.json',JSON.stringify(report,null,2));
   if(i===0){await page.evaluate(()=>__everwild.climate({solarElapsed:1800*7.92,weatherAmount:.4,mist:.85}));await page.evaluate(id=>__everwild.surveyAuthored(id),p.id);await page.screenshot({path:'public/review/survey-lantern-night.jpg',type:'jpeg',quality:93});}
  }
+ const ad=await page.evaluate(()=>__everwild.surveyAuthored('orchard_screen','billboard'));await page.screenshot({path:'public/review/survey-billboard.jpg',type:'jpeg',quality:93});report.remoteBillboard=ad.clue;assert(Math.hypot(ad.clue.x-ad.site.x,ad.clue.z-ad.site.z)>600);
  await page.keyboard.press('Escape');const text=await page.locator('.field-guide').innerText();assert(text.toLowerCase().includes('night survey'));await page.keyboard.press('Escape');
  const journal=await page.evaluate(()=>__everwild.snapshot().journal);assert.equal(journal.found.length,10);report.journal=journal;
  await page.evaluate(()=>__everwild.relocate(-6780));await page.evaluate(()=>__everwild.climate({elapsed:1800*7*6.4,solarElapsed:1800*7.92,weatherAmount:.38,mist:.8}));await page.evaluate(()=>__everwild.view('third-person'));

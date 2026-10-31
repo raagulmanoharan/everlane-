@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "placements": {
+    "worldSeeds": 3,
+    "sites": 30,
+    "maxGrade": 0.059998
+  },
+  "gameplay": {
+    "allScenes": 10,
+    "errors": [],
+    "captures": [
+      {
+        "id": "keeper_pier",
+        "triangles": 1466106,
+        "drawCalls": 320,
+        "chunks": 81
+      },
+      {
+        "id": "north_observatory",
+        "triangles": 2224670,
+        "drawCalls": 350,
+        "chunks": 81
+      },
+      {
+        "id": "last_mile_overlook",
+        "triangles": 1372432,
+        "drawCalls": 250,
+        "chunks": 81
+      },
+      {
+        "id": "reservoir_steps",
+        "triangles": 1176292,
+        "drawCalls": 292,
+        "chunks": 81
+      },
+      {
+        "id": "orchard_screen",
+        "triangles": 1403254,
+        "drawCalls": 292,
+        "chunks": 81
+      },
+      {
+        "id": "departure_court",
+        "triangles": 1883118,
+        "drawCalls": 333,
+        "chunks": 81
+      },
+      {
+        "id": "relay_garden",
+        "triangles": 2655218,
+        "drawCalls": 352,
+        "chunks": 81
+      },
+      {
+        "id": "blue_hour_lido",
+        "triangles": 3844626,
+        "drawCalls": 412,
+        "chunks": 81
+      },
+      {
+        "id": "echo_underpass",
+        "triangles": 2124862,
+        "drawCalls": 364,
+        "chunks": 81
+      },
+      {
+        "id": "winter_conservatory",
+        "triangles": 1982232,
+        "drawCalls": 329,
+        "chunks": 81
+      }
+    ]
+  },
+  "closeReview": {
+    "passed": true,
+    "captures": [
+      "survey-waterfront",
+      "survey-reservoir-water",
+      "survey-access-road",
+      "survey-billboard",
+      "survey-departure_court",
+      "survey-echo_underpass"
+    ],
+    "correctedRecaptures": [
+      "survey-reservoir-water",
+      "survey-billboard"
+    ]
+  },
+  "driving": {
+    "passed": true,
+    "maxError": 2.1544332467962954,
+    "steps": 5474,
+    "length": 560,
+    "end": {
+      "x": 0.654541015625,
+      "z": -112.9679508801467
+    },
+    "collision": {
+      "rebuilds": 24,
+      "emergencyBuilds": 1,
+      "maxSliceMs": 1415.5668080000003
+    }
+  },
+  "streaming": {
+    "passed": true,
+    "maxOffroadChunks": 81,
+    "distance": 12980,
+    "maxResident": 97,
+    "steadyChunks": 81,
+    "maxAllowed": 121,
+    "sharedIdentityChecks": 61558,
+    "minCreatedTreeDistance": 251.96077778128227,
+    "initialTrees": 260,
+    "treeCacheSize": 81
+  },
+  "geometry": {
+    "builds": 20,
+    "triangles": 198880,
+    "maxTriangles": 41912,
+    "maxDrawCalls": 13,
+    "sharedMaterials": 20,
+    "sharedTextures": 2,
+    "cachedColliderPlans": 20,
+    "cachedTemplates": 20,
+    "geometryBytes": 11673440
+  }
+}

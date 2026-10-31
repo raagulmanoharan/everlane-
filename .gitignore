@@ -9,3 +9,6 @@ artifacts/
 .DS_Store
 mobile-preview.png
 mobile-driving.png
+
+__pycache__/
+*.pyc

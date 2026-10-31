@@ -1,65 +1,79 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {sitePoint,localPoint} from './authored-sites.js';
+import {sitePoint} from './authored-sites.js';
+import {approachCenter,approachTangent} from './authored-path.js';
 
-/** Approach ribbons are clipped by terrain tiles and follow the same triangles as physics. */
+// A short segment has exactly one tile owner. Both end vertices use the same
+// continuous path and ground triangles, so tile recycling cannot leave seams.
 export function addAuthoredApproaches(world,group,ox,oz){
  const parts=[],markings=[],posts=[],caps=[];
- const addStrip=(p,a,b,width,materialParts)=>{
-  const positions=[],uv=[],idx=[];
-  const length=b-a,steps=Math.ceil(length/2);
-  for(let i=0;i<=steps;i++){
-   const z=a+length*i/steps;
+ const owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
+ const point=(p,z,offset)=>{const slope=approachTangent(p,z),n=1/Math.sqrt(1+slope*slope);return sitePoint(p,approachCenter(p,z)+offset*n,z-offset*slope*n);};
+ const strip=(p,a,b,width,list)=>{
+  if(!owns(point(p,(a+b)/2,0)))return;
+  const positions=[],uv=[];
+  for(const z of [a,b])for(const side of [-1,1]){
    const flare=width===p.approach.width?3*Math.max(0,1-(z-p.entryZ)/14):0;
-   for(const side of [-1,1]){const q=sitePoint(p,side*(width/2+flare),z);positions.push(q.x-ox,world.groundHeightAt(q.x,q.z)+.045,q.z-oz);uv.push(side*width/2/4,z/4);}
-   if(i<steps){const n=i*2;idx.push(n,n+2,n+1,n+2,n+3,n+1);}
+   const q=point(p,z,side*(width/2+flare));positions.push(q.x-ox,world.groundHeightAt(q.x,q.z)+.055,q.z-oz);uv.push(side*width/8,z/4);
   }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();materialParts.push(geo);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex([0,2,1,2,3,1]);g.computeVertexNormals();list.push(g);
  };
- for(const p of world.authored().near(oz,90)){
-  // Perpendicular side roads retain a generous bell-mouth at the highway.
-  if(Math.abs(oz-p.z)>32+8)continue;
-  const bounds=[localPoint(p,ox-32,p.z).z,localPoint(p,ox+32,p.z).z].sort((a,b)=>a-b);
-  const a=Math.max(bounds[0],p.entryZ-1),b=Math.min(bounds[1],-p.depth*.15);
-  if(b<=a||p.z<oz-32||p.z>=oz+32)continue;
-  addStrip(p,a,b,p.approach.width,parts);
-  // A quiet trail of paired amber marker caps belongs to the service approach,
-  // leading through mist without a light, sprite or shadow map per marker.
-  for(let z=p.entryZ+20;z<-p.depth/2-5;z+=20)for(const side of [-1,1]){
-   const q=sitePoint(p,side*(p.approach.width/2+1.15),z);
-   if(q.x<ox-32||q.x>=ox+32)continue;
+ for(const p of world.authored().near(oz,100)){
+  for(let z=p.entryZ-1;z<-p.depth*.24;z+=2)strip(p,z,Math.min(z+2,-p.depth*.24),p.approach.width,parts);
+  for(let z=p.entryZ+18;z<-p.depth/2-8;z+=32)for(const side of [-1,1]){
+   const q=point(p,z,side*(p.approach.width/2+1.3));if(!owns(q))continue;
    const y=world.groundHeightAt(q.x,q.z),post=new THREE.BoxGeometry(.14,.85,.14),cap=new THREE.BoxGeometry(.15,.09,.15);
    post.translate(q.x-ox,y+.425,q.z-oz);cap.translate(q.x-ox,y+.78,q.z-oz);posts.push(post);caps.push(cap);
   }
-  // One muted broken centre line, no highway markings across the parking court.
-  for(let z=Math.ceil(a/10)*10;z<b-2;z+=10)addStrip(p,z,Math.min(z+3,b),.10,markings);
+  // Worn dashes at the junction only; the long service drive is unmarked.
+  for(let z=p.entryZ+2;z<p.entryZ+40;z+=10)strip(p,z,z+3,.10,markings);
  }
  for(const [list,mat]of [[parts,world.pavements.asphalt],[markings,world.paintMaterial],[posts,world.roadsideMetal],[caps,world.roadsideLamp]])if(list.length){const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,mat);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
 }
 
 export function createAuthoredWayfinding(world){
- const textures=[],materials=[];const cache=new Map();
- function signMaterial(plan){
-  if(cache.has(plan.id))return cache.get(plan.id);
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const c=canvas.getContext('2d');
-  c.fillStyle='#253b3c';c.fillRect(0,0,1024,512);c.strokeStyle='#abb7a6';c.lineWidth=7;c.strokeRect(14,14,996,484);
-  c.fillStyle='#d0cbb4';c.font='24px sans-serif';c.fillText('MERE COUNTY / NIGHT SURVEY',44,57);c.font='bold 46px sans-serif';c.fillText(plan.name.toUpperCase(),44,120,935);
-  c.fillStyle='#bb5b39';c.font='bold 44px monospace';c.fillText(plan.mapCode,44,180);c.fillStyle='#d0cbb4';c.font='27px monospace';c.fillText(`${((180-plan.routeZ)/1000).toFixed(2)} KM  /  ${plan.approachLength} M ACCESS`,245,180);
-  // Small route map rewards stopping. Ten marks, a real location and shared symbols.
-  c.strokeStyle='#b0a78f';c.lineWidth=5;c.beginPath();for(let i=0;i<10;i++){const x=75+i*94,y=320+Math.sin(i*1.4)*37;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
-  for(let i=0;i<10;i++){const x=75+i*94,y=320+Math.sin(i*1.4)*37;c.fillStyle=Number(plan.mapCode.slice(-2))===i+1?'#d58253':'#a7b9b2';c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();c.font='17px monospace';c.fillText(String(i+1).padStart(2,'0'),x-10,y+32);}
-  c.fillStyle='#c1bda6';c.font='21px sans-serif';c.fillText('FOLLOW THE BLUE PLATES. RETURN BY THE SAME ROAD.',44,450);
+ const textures=[],materials=[],cache=new Map();
+ function signMaterial(plan,map=false,trail=false){
+  const key=plan.id+map+trail;if(cache.has(key))return cache.get(key);
+  const canvas=document.createElement('canvas');canvas.width=map?768:256;canvas.height=map?512:128;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#d0cbb4';
+  if(map){
+   c.font='18px Georgia';c.fillText('MERE COUNTY / OBSERVATION ROUTES',28,42);c.font='bold 31px Georgia';c.fillText(plan.name,28,91,710);
+   c.font='22px monospace';c.fillText(`${plan.mapCode} / ROUTE ${((180-plan.routeZ)/1000).toFixed(2)} KM`,28,130);
+   c.strokeStyle='#a8a58f';c.lineWidth=5;c.beginPath();c.moveTo(58,225);c.lineTo(700,225);c.stroke();
+   c.lineWidth=3;c.beginPath();c.moveTo(215,225);c.bezierCurveTo(180,335,490,250,440,362);c.bezierCurveTo(430,397,555,403,595,390);c.stroke();
+   c.fillStyle='#bd7659';c.beginPath();c.arc(595,390,9,0,Math.PI*2);c.fill();c.fillStyle='#d0cbb4';c.font='18px monospace';c.fillText(`${plan.side>0?'RIGHT':'LEFT'} / ${plan.approachLength} M`,270,290);
+   c.font='16px Georgia';c.fillText(plan.shore?'Follow the blue plate to the waterside viewing court.':plan.placement.context==='upland'?'Follow the blue plates uphill. Return by the same service drive.':'Follow the blue plates past the bends to the old grounds.',28,463,705);
+  }else{c.font='bold 37px monospace';c.fillText(plan.mapCode,22,56);c.font='19px Georgia';c.fillText('SURVEY ACCESS',22,90);c.fillText(trail?'↑':plan.side>0?'→':'←',204,70);}
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;textures.push(texture);
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.72,metalness:.12,side:THREE.DoubleSide});materials.push(material);cache.set(plan.id,material);return material;
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.12,side:THREE.DoubleSide});materials.push(material);cache.set(key,material);return material;
  }
  function populate(group,ox,oz){
-  for(const p of world.authored().near(oz,65)){
-   const x=p.roadX+p.side*(world.roadHalfWidth(p.z)+2.8),z=p.z+11;
-   if(Math.floor((x+32)/64)!==Math.round(ox/64)||Math.floor((z+32)/64)!==Math.round(oz/64))continue;
-   const y=world.groundHeightAt(x,z),sign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,2.4),signMaterial(p));sign.position.set(x-ox,y+2.7,z-oz);sign.rotation.y=-p.side*.25;group.add(sign);group.userData.ownedGeometries.push(sign.geometry);
-   for(const dx of [-1.7,1.7]){const g=new THREE.CylinderGeometry(.065,.08,2.5,6);g.translate(x+dx-ox,y+1.25,z-oz);group.add(new THREE.Mesh(g,world.roadsideMetal));group.userData.ownedGeometries.push(g);}
-   // Shared metal/enamel arrow points along the actual access lane.
-   const g=new THREE.BufferGeometry();const sx=x-ox,sz=z-oz;g.setAttribute('position',new THREE.Float32BufferAttribute([sx-p.side*.8,y+1.15,sz+.03,sx+p.side*.8,y+1.15,sz+.03,sx+p.side*.8,y+1.50,sz+.03,sx+p.side*1.5,y+.95,sz+.03,sx+p.side*.8,y+.4,sz+.03,sx+p.side*.8,y+.75,sz+.03,sx-p.side*.8,y+.75,sz+.03],3));g.setIndex([0,1,5,0,5,6,2,3,4]);g.computeVertexNormals();group.add(new THREE.Mesh(g,world.paintMaterial));group.userData.ownedGeometries.push(g);
+  const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);
+  const board=(p,x,z,map=false,heading=0,trail=false,force=false)=>{
+   if(!force&&!owns(x,z))return;
+   const y=world.groundHeightAt(x,z),w=map?2.25:.85,h=map?1.5:.425;
+   const g=new THREE.PlaneGeometry(w,h),sign=new THREE.Mesh(g,signMaterial(p,map,trail));sign.rotation.y=heading;sign.position.set(x-ox,y+(map?2:1.45),z-oz);group.add(sign);group.userData.ownedGeometries.push(g);
+   const post=new THREE.CylinderGeometry(.055,.07,map?2:1.45,6);post.translate(x-ox,y+(map?1:.725),z-oz);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);
+  };
+  for(const p of world.authored().near(oz,100)){
+   // Small route code at the turn and two bends, not a destination advertisement.
+   board(p,p.roadX+p.side*(world.roadHalfWidth(p.routeZ)+3),p.routeZ+8);
+   for(const t of [.36,.72]){const z=p.entryZ+(p.approachRun||p.approachLength)*t,q=sitePoint(p,approachCenter(p,z)+p.approach.width/2+1.6,z);board(p,q.x,q.z,false,-p.angle+Math.atan(approachTangent(p,z)),true);}
+  }
+  for(const clue of world.authored().cluesNear(oz,70)){
+   if(!owns(clue.x,clue.z))continue;
+   const p=world.authored().plan(clue.siteId);
+   if(clue.kind==='map'){
+    board(p,clue.x+clue.side*5.2,clue.z-5,true,0,false,true);
+    const g=new THREE.PlaneGeometry(13,24,5,8);g.rotateX(-Math.PI/2);const v=g.attributes.position;
+    for(let i=0;i<v.count;i++){const x=clue.x+v.getX(i),z=clue.z+v.getZ(i);v.setXYZ(i,x-ox,world.groundHeightAt(x,z)+.025,z-oz);g.attributes.uv.setXY(i,x/5,z/5);}g.computeVertexNormals();
+    const mesh=new THREE.Mesh(g,world.pavements.asphalt);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);
+   }
+   else{
+    const root=world.authoredRenderer.buildBillboard(clue);root.position.set(clue.x-ox,world.groundHeightAt(clue.x,clue.z),clue.z-oz);root.rotation.y=clue.angle;group.add(root);
+   }
+   (group.userData.surveyClues||=[]).push({id:clue.id,siteId:clue.siteId,kind:clue.kind,x:clue.x,z:clue.z});
   }
  }
  return {populate,dispose(){textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());}};

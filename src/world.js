@@ -1,4 +1,4 @@
-import {createAuthoredSites,localPoint} from './authored-sites.js';
+import {createAuthoredSites,localPoint,sitePoint} from './authored-sites.js';
 import {addAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
 import {createAuthoredDiscoveryRenderer} from './authored-discovery-renderer.js';
 import {createPavementMaterials} from './pavement-materials.js';
@@ -137,6 +137,7 @@ export class World {
   }
 
   authored(){return this.authoredSitePlanner ||= createAuthoredSites(this);}
+  detailAllowed(x,z,margin=0){return this.boundary().detailAllowed(x,z,margin)||this.authored().detailAllowed(x,z,margin);}
   authoredExcludes(x,z,margin=0){return !!this.authored().influence(x,z,margin);}
   discoveryPlansNear(z,radius=64){
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
@@ -204,6 +205,7 @@ export class World {
   boundary(){return this.worldBoundary ||= createWorldBoundary(this.seed,{roadCenter:z=>this.roadCenter(z),baseHeight:(x,z)=>this.landscape().rawHeight(x,z),uplift:z=>this.landscape().uplift(z)});}
   waterLevelAt(x,z){
     const authoredWater=this.authored().waterAt(x,z);if(authoredWater)return authoredWater.level;
+    if(this.authoredExcludes(x,z,2))return null;
     const large=this.boundary().waterLevelAt(x,z);
     if(large!==null&&this.heightAt(x,z)<large-.1)return large;
     if(Math.abs(x-this.roadCenter(z))>640)return null;
@@ -211,7 +213,7 @@ export class World {
     return entry&&entry.distance<1&&this.heightAt(x,z,true)<entry.lake.level-.1?entry.lake.level:null;
   }
   bridgeAt(z) { this.route ||= createRoute(this.seed);return this.route.bridgeAt(z); }
-  waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
+  waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
   roadSurfaceAt(x,z) { return this.bridgeAt(z)?this.roadHeight(z):this.heightAt(x,z); }
   branchAt(z) { this.branches ||= createBranchPlanner(this.seed,{regionAt:q=>this.regionAt(q),placesNear:(q,r)=>this.placesNear(q,r),siteAt:q=>this.siteAt(q),bridgeAt:q=>this.bridgeAt(q),reservedAt:(a,b)=>this.authored().near((a+b)/2,(b-a)/2+100).some(p=>p.routeZ>=a-80&&p.routeZ<=b+80)});return this.branches.sample(z); }
   branchAccess(side,z) { const b=this.branchAt(z),half=this.roadHalfWidth(z);return !!b&&b.rise<3&&b.side===side&&b.offset+b.halfWidth>half&&b.offset<half+b.halfWidth+7; }
@@ -234,7 +236,7 @@ export class World {
   }
   heightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);
-    if(d>=1000)return this.boundary().heightAt(x,z);
+    if(d>=1000){const h=this.boundary().heightAt(x,z);return natural?h:this.authored().height(x,z,h);}
     const lake=this.landscape().lakeAt(x,z),bridge=this.bridgeAt(z);
     // A complete grid triangle must fit on the graded shelf. A 25 cm buffer
     // let 4 m terrain triangles sag below the road or cut through its edges.
@@ -274,7 +276,7 @@ export class World {
     let height=THREE.MathUtils.lerp(roadY,land+detail,THREE.MathUtils.smoothstep(d,14.1,Math.max(30,shoulderEnd)));
     const coast=this.boundary().coastAt(z,x<rx?-1:1);
     if(coast&&coast.weight>0){const bank=THREE.MathUtils.lerp(roadY,coast.plan.level+2,THREE.MathUtils.smoothstep(d,18,coast.shore));height=THREE.MathUtils.lerp(height,bank,coast.weight*THREE.MathUtils.smoothstep(d,18,120));}
-    if(d>640)return THREE.MathUtils.lerp(height,this.boundary().heightAt(x,z),THREE.MathUtils.smoothstep(d,640,1000));
+    if(d>640){const h=THREE.MathUtils.lerp(height,this.boundary().heightAt(x,z),THREE.MathUtils.smoothstep(d,640,1000));return natural?h:this.authored().height(x,z,h);}
     // Planning samples the exact pre-development terrain without entering the
     // place planner again through building or landmark grading.
     if(natural)return height;
@@ -364,7 +366,7 @@ export class World {
     }
     return best;
   }
-  buildingAccess(side,z) { return this.authored().near(z,12).some(p=>p.side===side&&Math.abs(z-p.routeZ)<9)||this.neighborhoodLaneAt(this.roadCenter(z)+side*10,z)>.5 || this.branchAccess(side,z) || this.nearbyLotsAt(z).some(lot=>!lot.residentialRow&&lot.side===side&&Math.abs(z-lot.routeZ)<(lot.accessHalfWidth??6)) || this.placesNear(z,32).some(place=>place.elements.some(e=>(e.kind==='bus_shelter'||e.kind==='pull_off')&&e.side===side&&Math.abs(z-e.z)<(e.kind==='pull_off'?(e.length||35)/2:7))); }
+  buildingAccess(side,z) { return this.authored().cluesNear(z,16).some(c=>c.kind==='map'&&c.side===side&&Math.abs(z-c.z)<13)||this.authored().near(z,12).some(p=>p.side===side&&Math.abs(z-p.routeZ)<9)||this.neighborhoodLaneAt(this.roadCenter(z)+side*10,z)>.5 || this.branchAccess(side,z) || this.nearbyLotsAt(z).some(lot=>!lot.residentialRow&&lot.side===side&&Math.abs(z-lot.routeZ)<(lot.accessHalfWidth??6)) || this.placesNear(z,32).some(place=>place.elements.some(e=>(e.kind==='bus_shelter'||e.kind==='pull_off')&&e.side===side&&Math.abs(z-e.z)<(e.kind==='pull_off'?(e.length||35)/2:7))); }
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));
@@ -385,6 +387,10 @@ export class World {
     for(const p of this.authored().near(z,radius)){
       const boxes=this.authoredRenderer?.collidersFor?.(p)||[];
       for(const [i,b]of boxes.entries()){const [x,y,q]=b.center;result.push({id:p.id+':solid:'+i,x:p.x+x*p.c+q*p.s,y:p.y+y,z:p.z-x*p.s+q*p.c,halfExtents:b.halfExtents,rotationY:p.angle+(b.rotationY||0)});}
+    }
+    for(const clue of this.authored().cluesNear(z,radius)){if(clue.kind!=='billboard')continue;
+      const c=Math.cos(clue.angle),s=Math.sin(clue.angle);
+      for(const [i,b]of (this.authoredRenderer?.billboardCollidersFor?.(clue)||[]).entries()){const [x,y,q]=b.center;result.push({id:clue.id+':solid:'+i,x:clue.x+x*c+q*s,y:this.groundHeightAt(clue.x,clue.z)+y,z:clue.z-x*s+q*c,halfExtents:b.halfExtents,rotationY:clue.angle+(b.rotationY||0)});}
     }
     return result;
   }
@@ -695,7 +701,7 @@ export class World {
     const size=this.size,ox=cx*size,oz=cz*size,g=yield* this.buildTerrainGeometry(ox,oz,size,16),group=new THREE.Group();group.position.set(ox,0,oz);group.userData.ownedGeometries=[g];
     const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.receiveShadow=true;group.add(terrain);this.createLakes(ox,oz,group);
     const trees=this.treesAt(cx,cz);group.userData.trees=[...trees];
-    if(!this.boundary().detailAllowed(ox,oz,48))return {group,geometry:g};
+    if(!this.detailAllowed(ox,oz,48))return {group,geometry:g};
     if(cx===0){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
     const grass=yield* buildGrassCover(this,g,cx,cz);
     if(grass){group.add(grass);group.userData.grass=grass;}
@@ -705,7 +711,9 @@ export class World {
       if(Math.floor((plan.x+32)/64)!==cx||Math.floor((plan.z+32)/64)!==cz)continue;
       yield;const site=this.authoredRenderer.build(plan);site.position.set(plan.x-ox,plan.y,plan.z-oz);site.rotation.y=plan.angle;group.add(site);
       (group.userData.authoredSites||=[]).push(plan.id);
-      if(plan.shore){const g=new THREE.CircleGeometry(1,64);g.rotateX(-Math.PI/2);g.scale(138,1,112);const water=new THREE.Mesh(g,this.lakeMaterial);water.position.set(0,-1.8,plan.depth/2+75);site.add(water);(site.userData.ownedGeometries||=[]).push(g);}
+      const garden=(site.userData.authoredPlants||[]).map(t=>({...t,...sitePoint(plan,t.x,t.z)}));
+      if(garden.length)this.undergrowth.populateGarden(this,group,garden,ox,oz);
+      if(plan.waterLayout){const w=plan.waterLayout,b=w.basin,g=new THREE.CircleGeometry(1,96);g.rotateX(-Math.PI/2);g.scale(b.rx,1,b.rz);const water=new THREE.Mesh(g,this.lakeMaterial);water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);}
     }
     return {group,geometry:g};
   }
@@ -809,7 +817,7 @@ export class World {
     const trees=[];for(const chunk of this.chunks.values())for(const t of chunk.group.userData.trees||[])if(Math.hypot(t.wx-position.x,t.wz-position.z)<radius)trees.push({id:t.id,position:[t.wx,t.y,t.wz],scale:t.scale,rotation:t.rotation});
     return trees.sort((a,b)=>a.id.localeCompare(b.id));
   }
-  get state() {return {authored:{addresses:this.authored().size,loaded:[...this.chunks.values()].flatMap(c=>c.group.userData.authoredSites||[])},discoveries:this.discoveryPlansNear(this.lastPosition.z,250),campaign:districtCampaign(this.seed,this.lastPosition.z),residentialBatches:[...this.chunks.values()].reduce((a,c)=>{a.source+=c.group.userData.buildingBatches?.sourceMeshes||0;a.batched+=c.group.userData.buildingBatches?.batches||0;return a;},{source:0,batched:0}),neighborhoodServices:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.neighborhoodWear?.services||0),0),loadedChunks:this.chunks.size,targetChunks:(2*this.radius+1)**2,pendingChunks:this.pendingChunks.length-this.streamCursor+(this.chunkJob?1:0),maxResidentChunks:this.maxResidentChunks,generationRevision:this.streamRevision,streamDirection:this.streamDirection,grassBuffersReused:this.reusedGrassBuffers||0,pooledGrassBuffers:[...(this.grassPool?.values()||[])].reduce((n,p)=>n+p.length,0),treeCount:this.residentTreeCount||0,wholeTreeBillboards:this.forestImpostors?.state.instances||0,forestImpostors:this.forestImpostors?.state,prefetchDistance:256,billboards:[...this.chunks.values()].flatMap(c=>c.group.userData.billboards||[]),branches:[...this.chunks.values()].flatMap(c=>c.group.userData.branches||[]),flyoverApproaches:[...this.chunks.values()].flatMap(c=>c.group.userData.flyoverApproaches||[]),grassFade:GRASS_FADE,grassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.count||0),0),visibleGrassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.visible?c.group.userData.grass.count:0),0),places:this.placesNear(this.lastPosition.z,120).map(p=>({id:p.id,type:p.type,z:p.z,name:p.name})),vegetation:this.vegetation.state};}
+  get state() {return {authored:{addresses:this.authored().size,clues:[...this.chunks.values()].flatMap(c=>c.group.userData.surveyClues||[]),loaded:[...this.chunks.values()].flatMap(c=>c.group.userData.authoredSites||[])},discoveries:this.discoveryPlansNear(this.lastPosition.z,250),campaign:districtCampaign(this.seed,this.lastPosition.z),residentialBatches:[...this.chunks.values()].reduce((a,c)=>{a.source+=c.group.userData.buildingBatches?.sourceMeshes||0;a.batched+=c.group.userData.buildingBatches?.batches||0;return a;},{source:0,batched:0}),neighborhoodServices:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.neighborhoodWear?.services||0),0),loadedChunks:this.chunks.size,targetChunks:(2*this.radius+1)**2,pendingChunks:this.pendingChunks.length-this.streamCursor+(this.chunkJob?1:0),maxResidentChunks:this.maxResidentChunks,generationRevision:this.streamRevision,streamDirection:this.streamDirection,grassBuffersReused:this.reusedGrassBuffers||0,pooledGrassBuffers:[...(this.grassPool?.values()||[])].reduce((n,p)=>n+p.length,0),treeCount:this.residentTreeCount||0,wholeTreeBillboards:this.forestImpostors?.state.instances||0,forestImpostors:this.forestImpostors?.state,prefetchDistance:256,billboards:[...this.chunks.values()].flatMap(c=>c.group.userData.billboards||[]),branches:[...this.chunks.values()].flatMap(c=>c.group.userData.branches||[]),flyoverApproaches:[...this.chunks.values()].flatMap(c=>c.group.userData.flyoverApproaches||[]),grassFade:GRASS_FADE,grassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.count||0),0),visibleGrassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.visible?c.group.userData.grass.count:0),0),places:this.placesNear(this.lastPosition.z,120).map(p=>({id:p.id,type:p.type,z:p.z,name:p.name})),vegetation:this.vegetation.state};}
   dispose() {
     this.forestImpostors?.dispose();
     this.backdrop?.dispose();

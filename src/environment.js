@@ -162,7 +162,8 @@ export class Environment {
     const isSnow = seasonIndex === 3;
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogTarget = .009 + this._townFog*.006 + this._mist * .009 + this._weather * .002 + (1-daylight)*.002 + (isSnow ? this._weather * .002 : 0);
+    const fogBase = .009 + this._townFog*.006 + this._mist * .009 + this._weather * .002 + (1-daylight)*.002 + (isSnow ? this._weather * .002 : 0);
+    const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
     this.ambient.intensity = .40 + daylight * (.85 - this._cloudCover * .15 - this._weather * .10);

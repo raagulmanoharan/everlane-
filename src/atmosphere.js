@@ -24,7 +24,7 @@ export function installHeightFog(){
     float airDepth=rayLength*fogDensity*(.55+.45*heightIntegral);
     // A soft local mist bank makes the streaming boundary optically opaque.
     // It begins beyond the readable driving corridor, without a visible wall.
-    airDepth+=smoothstep(90.,210.,rayLength)*3.6;
+    airDepth+=smoothstep(140.,250.,rayLength)*3.6;
     float fogFactor=1.-exp(-airDepth);
   #else
     float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);

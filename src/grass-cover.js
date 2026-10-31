@@ -25,7 +25,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   const size=world.size,ox=cx*size,oz=cz*size,seed=world.seed,step=size/GRASS_GRID;
   // Keep detail bounded around the playable road landscape; distant vegetation
   // remains a ground material, not millions of offscreen grass instances.
-  if(Math.abs(world.boundary().offset(ox,oz))>192+size)return null;
+  if(Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
   for(let i=0;i<GRASS_CAPACITY;i++){
@@ -34,7 +34,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const ix=i%GRASS_GRID,iz=Math.floor(i/GRASS_GRID),sx=cx*GRASS_GRID+ix,sz=cz*GRASS_GRID+iz;
     const x=(ix+.12+hash(sx,sz,seed+411)*.76)*step-size/2,z=(iz+.12+hash(sx,sz,seed+427)*.76)*step-size/2;
     const wx=ox+x,wz=oz+z,d=Math.abs(wx-world.roadCenter(wz));
-    if(d<world.roadHalfWidth(wz)+.78||d>192)continue;
+    if(d<world.roadHalfWidth(wz)+.78||(d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
     terrainGrassSample(geometry,size,x,z,surface);
     if(surface.y<1||surface.normal.y<.68)continue;
     const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field),patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);

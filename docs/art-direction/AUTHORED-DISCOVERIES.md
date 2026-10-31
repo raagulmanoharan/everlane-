@@ -1,97 +1,134 @@
-# Mere County: the Night Survey
+# Mere County Night Survey — authored destinations, second edition
 
-This is a finite collection of ten authored destinations, each occurring at most once in a world. Their composition, names, dimensions, objects and relationships are fixed. A seed may choose a suitable address and the orientation towards the view; it must not shuffle the parts into another generic module. Ordinary procedural settlements continue between them.
+The survey contains ten fixed, bespoke destinations. A seed selects their addresses and useful terrain context, not a different arrangement of architectural parts. Each site exists at most once per world. Ordinary procedural towns and countryside remain between them.
 
-## Reference and inventory
+The second edition separates **a clue, a journey, and an arrival**. Advertisements and maps belong elsewhere in the county. The destination is reached on a 460–720 m winding detour and has enough land, height and architectural mass to feel like a real institution. Human-scale fixtures remain human scale: normal doors, 1.05 m rails, 2.1 m benches and ordinary lamp posts. No complete miniature scene is uniformly enlarged.
 
-The ImageGen concept sheet was generated **before** authoring the new assemblies: `/workspace/generated_images/exec-cc83b591-0249-40dd-ba6d-06fa014ce3c3.png`. Its ten frames establish a wet lighthouse pier, ribbed observatory, concrete survey terrace, reservoir gauge tower, abandoned drive-in, coach terminal, relay station, municipal bath, toll crossing and winter conservatory. It is an art-direction reference, not gameplay evidence. Actual captures must be compared with it after integration.
+## References and existing assets
 
-Existing reusable systems inspected:
+The new ImageGen reference was generated and inspected before modeling:
 
-- `discovery-plan.js` / `discovery-renderer.js`: small, host-owned survey stakes, cafe tables with paired enamel cups and a folded route map, and public return boxes. These remain small discoveries; the new destination renderer does not replace or duplicate their planner.
-- `mere-county-atlas.png`: original 24-panel print archive with survey, hospitality and lost-and-found campaigns. Established palette: oatmeal, fir green, charcoal, oxidized blue, faded vermilion and amber. Existing recurring objects: sheep prints, red sun, diner and water tower. No live sheep or other inhabitants are introduced.
-- `landmark-plan.js`, `landmark-grounds.js`, `landmark-site-renderer.js`: one contextual Building Tools landmark per settlement, foundations and access grading, 7.2 m campus drive, gates, parking, lamps, dirt patches and planting exclusions. Reuse these rules instead of placing monuments directly against the highway.
-- `landmarks.js` / `landmark-catalog.js`: mall, church, apartments and records GLBs, already authored offline. Their near meshes contain 7,966 / 7,522 / 14,762 / 5,548 triangles respectively. A records rotunda is **not** an observatory: a real ribbed dome is needed for the new silhouette. The ten designs below avoid dressing the same generic building in ten signs.
-- `liminal-kit.js`: existing tunnels, overpass, dry fountain, playground, billboard and watchtower. Reuse construction language, clearances, material batches and grounding. Its billboard is about 7–10 m wide, so the new 25–36 m destination boards need their own fixed proportions and structural frames.
-- `place-modules.js`: roadside cafes, lodges, service stops, farmland, wild fields, barren ground, viewpoints, underpasses, overpasses and playgrounds; their context rules prevent a diner in dense woods or a playground halfway up a cliff.
-- Existing shared materials: granular asphalt and concrete normal/bump maps, stone, forest soil, gravel, rock, ground snow, native trees/plants, foliage LODs and pooled practical lights. Existing props include telephone booths, shelters, signs, bench, poles, neon and a licensed painted bench. Use these where useful, with no further asset downloads.
+`/workspace/generated_images/exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png`
 
-New visual assets covered by the new ImageGen sheet: lighthouse/keeper-house/quay assembly; observatory dome; survey frame and phone; gauge tower; screen, speakers and ticket booth; coach terminal; radio mast/dishes; bath and changing rooms; toll canopy/booths; glazed conservatory. The new billboard art is a low-resolution graphic recreation of the sheet's motifs on one shared atlas. It is original artwork, not copied franchise art. Additional visual assets outside these references require another reference first.
+Its eight frames establish an offshore lighthouse seen from a land terrace, a large patinated observatory with a deep windowed masonry drum, a tall reservoir gauge with buttressed service galleries, a ribbed conservatory with long glazed wings, a huge departure canopy with visible roof trusses, large radio dishes/lattice structures, monumental cliff survey frames, and a rusted uncanny advertisement encountered away from its subject. It is a concept sheet, not a gameplay screenshot. The older ten-panel reference remains useful for bath, drive-in and toll furniture, but its small destination footprints have been superseded.
 
-## Fiction and restraint
+Reused assets and systems:
 
-The old county maintained a **Night Survey**: a practical route linking navigation, weather, water, transport and public gardens. The administrative system still looks maintained in fragments although nobody lives here. Ten blue route plates connect the sites. Nobody explains what happened. Two amber lights, an offset vermilion disc and an oxidized-blue frame recur in useful objects, not in every view.
+- The original 24-panel Mere County print archive, enamel-blue/vermillion/amber palette, survey stakes, paired cups, cafe maps and public return boxes establish continuity.
+- Existing granular asphalt, concrete, gravel, masonry, wear shaders, fog, snow and practical-light pools remain shared.
+- Existing native EZ understory plants populate explicitly planned beds and margins. New destination roots expose local `authoredPlants` points; the world converts these to world coordinates and adds them to the owning terrain chunk so normal LOD/release behavior applies.
+- Offline Building Tools GLBs are reused at their original scale as meaningful annexes: records wings at the observatory, overlook, relay and crossing; mall wings at the terminal and bath; a chapel/estate annex behind the winter garden. These are the existing MIT-licensed `ranjian0/building_tools` exports, pinned and recorded in `landmark-catalog.js` / `LANDMARKS.md`. No new network assets, Blender runtime or dependencies are shipped.
+- `landmarks.cloneAsset(kind, stage)` returns only a shared-geometry model clone plus local catalogue collider boxes. It does not add another generic campus, sign or parking pad. Shared annex geometry remains owned by the landmark kit.
 
-Every site must first make sense as a real former public place. The disturbance is a normal detail slightly out of time: a departure clock, an implausibly reassuring water notice, empty speaker rows, a lit admission booth. No jump scares, silhouettes, human shadows, voices, live animals, giant surreal sculptures or random wrecks. No prop occupies the highway. Keep the player-car as the only moving presence besides weather, plants, slow practical-light variation and water.
+The new hero forms are modeled from the new reference with fixed dimensions, ribs, galleries, structural supports and normal-sized facade details. The dome, dishes, long trusses and shore architecture are not enlarged GLB houses.
 
-Use soot-stained concrete, galvanised steel, repaired plaster and faded paint. Surface wear follows gravity, runoff, joints and wheel paths. Wetness is patchy. The lower wall meets uneven planting/soil, not a perfectly clean floating plinth. Let mist obscure the distant silhouette while the near access road stays readable. The principal light should not illuminate an entire valley.
+## Fiction and visual restraint
 
-## Ten fixed scenes
+The county once maintained a **Night Survey** linking navigation, weather, water, transport and public gardens. Its practical systems still function in isolated fragments. Nothing states what happened to the inhabitants. There are no inhabitants, animal encounters, moving silhouettes, voices or crowd ambience.
 
-The stable machine-readable catalogue is `src/authored-discovery-plans.js`. Dimensions are world metres. Local +Z leads away from the access road; each scene origin is its centre. All driveable approaches have a visible return route. Small details are composed for a car-height photograph as well as a wide shot.
+A blue route plate, a displaced vermilion registration disc, paired amber lamps and an incomplete survey diagram repeat across ordinary objects. A reassurance feels a little too certain: *The level is normal.* A promise remains unresolved: *Reserved for tomorrow.* This should reward noticing rather than announce a supernatural attraction.
 
-| ID / plate | Physical setting and composition | Approach, reveal and photograph | Billboard |
+Use pale weathered masonry, patinated metal, dark window recesses, granular ground and irregular planted shoulders. Show how a structure stands up: pier piles, arcade piers, dish lattice, canopy braces, gutters, service cabinets and physical access. Geometry must not leave an unsupported slab, a floating facade or a road that ends at a wall. Lighting uses emissive practicals and the game's existing pools; no new realtime light or reflection camera is introduced by this renderer.
+
+## Authored scale and composition
+
+All dimensions below are metres. Local +Z leads away from the final entrance; the site origin is the composition centre. Catalogue `width/depth` reserves the whole campus rather than the hero building alone. `forecourt` is the actual arrival/turning area. The approach winds outside the footprint and arrives tangentially at its central gate.
+
+| Survey | Campus / detour | Fixed architectural composition | Main photograph |
 | --- | --- | --- | --- |
-| `keeper_pier` / NS-01 | **Mere Lantern Wharf.** 58×92 m shore parcel. A tall tapered plaster lighthouse sits to the right of the pier axis; small keeper house, open lantern cage, rust rail, mooring bollards, grounded pier supports and a return court. Water must be real and visible beyond the quay. | 90 m service lane, ≥7.2 m wide; dock lamps reveal the wet line before the tower. Park at the quay turnhead and photograph the pier leading to a warm lantern with empty water beside it. No driveable pier beyond protective bollards unless its deck has actual support collision. | 28×12 m. A lighthouse within slightly misregistered survey rings. **THE SHORE REMEMBERS**. Mere Lantern Wharf / Night Survey 01. |
-| `north_observatory` / NS-02 | **North Meridian Observatory.** 76×76 m parcel inside a genuinely open field. Round base, ribbed silver dome and narrow dark slit; low vestibule, instrument cabinets and dark window rhythm. Keep at least 120 m of field readable. | 110 m drive; gates parked open, grass shoulders, paired low amber bollards. Dome is visible first as a shape without detail. Photograph from before the last lamps; the path and dome must align without obstructing the drive. | 32×14 m. A faded star chart with a conspicuous small blank patch. **ANOTHER CLEAR NIGHT**. Visiting hours after dusk. |
-| `last_mile_overlook` / NS-03 | **Last Mile Survey Terrace.** 64×46 m cliff-side parcel with ≥12 m actual vista drop. A weathered concrete observation lintel, fixed emergency phone, sloped map lectern and bench. Continuous edge barrier; no cliff wall rises behind the advertised view. | 68 m spur behind the main road's safety rail. A break in the planting opens onto the framed valley. Full turning court. Driver-height photo captures phone at one edge and terrain within the lintel, not a close wall. | 25×11 m. A small frame within a large empty pale landscape. **A VIEW TO KEEP**. Please return to your vehicle. |
-| `reservoir_steps` / NS-04 | **Stillwater Gauge House.** 62×76 m real shore parcel. Tall rectangular gauge house and low pump building; large graduated water scale, one warm door, service bridge and stepped bank. High-water marks continue above today's water. | 82 m service approach, broad dry apron, guardrail at water. Photograph across the rail towards gauge tower and reflection. Main vehicle surface must remain above water, with no reset triggered on a valid deck. | 30×12 m. A single water line cutting a calibration scale. **THE LEVEL IS NORMAL**. Mere Water Board / Daily observations. |
-| `orchard_screen` / NS-05 | **Orchard Picture Field.** 96×102 m almost level field. A 34 m blank screen with visible rear bracing, small ticket booth, speaker posts, former parking rows and patches of long grass. No projected movie or audience. | 95 m spur through a practical ticket gate; parking rows flank a clear central aisle. Approach points to screen then branches into the turning loop. Photo from a car space compresses silent posts against the screen. | 36×14 m, the largest board. Three mismatched empty chairs photographed formally. **RESERVED FOR TOMORROW**. Your space is waiting. |
-| `departure_court` / NS-06 | **Mere Departure Court.** 86×80 m town-edge terminal with two bus bays, deep concrete canopy, red closed doors, benches, route map and amber 02:17 clock. Normal neighbourhood context remains visible behind it. | 76 m entrance into an outer drop-off loop. Columns stand outside both vehicle lanes. Photograph across wet bus bays beneath the lit canopy. A visible exit makes it a former interchange rather than a dead-end stage set. | 32×13 m. An oversize clock face with a deliberately absent minute mark. **THE NEXT ONE IS YOURS**. Return via North Meridian. |
-| `relay_garden` / NS-07 | **Hollow Relay Station.** 74×70 m upland bench. One skeletal mast, two still receiving dishes, low engineering building and grouped equipment cabinets. Rock and scrub hold the base; no huge slab pasted on a slope. | 118 m modest climbing service lane, ≤5.5% grade, outside-edge rail where needed; open gate and a turning yard. Photograph antenna disappearing into mist above two amber windows and one small red tip. | 28×12 m. Concentric reception rings offset from their aerial. **YOU ARE WITHIN RANGE**. Mere County Public Service. |
-| `blue_hour_lido` / NS-08 | **Blue Hour Baths.** 80×84 m municipal edge parcel, close enough to a settlement to have served it. Sunken dark basin, tiered seating, ladders, cyan-lit changing-room arcade, closed door rhythm and a ticket-return slot. | 80 m spur ends at upper parking; no driving into pool. A low substantial curb and rail divide the vehicle surface from bath. Photograph from parking level; stair/seat tiers create depth, not a featureless square of water. | 27×12 m. One pool ladder descends into an unmarked dark rectangle. **THE WATER IS WAITING**. Evening admission. |
-| `echo_underpass` / NS-09 | **Return Crossing.** 78×88 m former transport/service parcel. Concrete toll canopy, two raised booth islands and amber RETURN signs, grounded columns, service cabinets and kerbs. It is a local loop, not a fake new highway hovering above terrain. | 92 m access, two clear passages and ≥6.8 m roof clearance. The passage exits into a driveable return loop. Photo from outer turnout aligns the billboard door above a real open lane. | 34×14 m. A formal closed domestic door, no house around it. **YOU ARE EXPECTED**. Mere County / Return Crossing. |
-| `winter_conservatory` / NS-10 | **Morrow Winter Garden.** 80×80 m old park/estate edge. Ribbed glass rotunda with low wings, one warm internal volume, raised beds, planting gaps, empty nursery benches and weathered paving. Frost/snow stays consistent with the rest of the scene. | 104 m garden drive, estate gate parked open, restrained planting that frames rather than hides the glass silhouette. Turning court at the side. Photograph glass ribs with amber reflections through dark foreground trees. | 30×13 m. One carefully pressed leaf with a registration disc. **SOMETHING IS STILL GROWING**. Open through the season. |
+| NS-01 Mere Lantern Wharf | 180×240 / 620 m | A 68 m tapered lighthouse and normal-sized gabled keeper house stand on an offshore island. A 112 m pile-supported service pier links them to a broad **land** viewing terrace and parking court. Vehicle bollards prevent treating the narrow pier as a car road. | Stop on land; foreground weathered rail and soil beds, long wet pier, lighthouse lantern above dark water. The tower is distant but genuinely tall. |
+| NS-02 North Meridian Observatory | 220×210 / 560 m | A 56 m diameter patinated dome sits on a 22 m masonry drum with three window bands, raised meridian slit guides, latitude rings and forty structural ribs. Normal-sized records annexes and low connecting galleries establish institutional scale. | The dome appears above an empty field; follow the curved approach into the forecourt. Frame its mass beyond ordinary bollards and windows, not a giant sign beside the entrance. |
+| NS-03 Last Mile Survey Terrace | 170×160 / 680 m | Two asymmetrical 26 m / 19 m concrete survey frames stand above a wide terraced overlook, fixed sighting rings, a red emergency cabinet, railings and a modest records/weather annex. | A terrain drop beyond the rail is essential. Use one frame to hold the distant coastline or valley; the second sits off-axis. |
+| NS-04 Stillwater Gauge House | 190×220 / 640 m | A 46 m gauge tower stands above the reservoir on a supported service platform. Four arched galleries, buttresses, pipes, tall gauge marks and a wide pump hall make an actual waterworks. Cars remain on the land apron. | From the land edge, water separates the tower from its reflection and the arches recede towards the shore. |
+| NS-05 Orchard Picture Field | 240×220 / 480 m | An 82×42 m blank screen has rear trusses, foundation feet and a field of sixty human-scale speaker posts. A projection building, small ticket booth, clear drive aisle, grass/soil margins and old parking traces create a recognizable abandoned drive-in. | Park in a former audience row. Small speaker boxes emphasize the scale of the empty screen and missing crowd. |
+| NS-06 Mere Departure Court | 220×200 / 520 m | A 150 m civic canopy uses repeated structural columns, splayed supports, roof trusses and narrow roof-light strips. A 142 m hall, normal doors/benches, clock tower and a licensed retail annex sit behind it. | A car-height photograph under the long canopy compresses the rhythm of empty bays and practical lights. The vehicle loop remains open. |
+| NS-07 Hollow Relay Station | 180×180 / 720 m | An 82 m lattice mast, a smaller secondary mast, 32 m / 24 m diameter shallow parabolic dishes with real front/back faces and rear ribs, engineering offices and grouped cabinets occupy an upland service yard. | Dishes rise above normal office windows while the high mast disappears into mist. The drive climbs before revealing the installation. |
+| NS-08 Blue Hour Baths | 210×190 / 460 m | An 86×54 m dark basin, stepped spectator terraces, ladders and a long changing-room arcade form an old municipal bath. A reuse of the existing retail/hall mesh reads as its annex. | From upper parking, rail and terrace tiers lead down to cyan practicals above empty cubicles. The car cannot enter the basin. |
+| NS-09 Return Crossing | 200×220 / 580 m | A 146 m transport canopy spans several normal-sized booths, raised islands and clear central lanes. Deep roof trusses, splayed columns, tube-letter RETURN signs and a service archive complete the site. | The wide empty passage beyond the lit booths should invite a cautious drive-through, not appear to be another fake flyover. |
+| NS-10 Morrow Winter Garden | 230×210 / 640 m | A 48 m glazed rotunda rises to approximately 44 m with forty ribs and multiple horizontal rings. Two 50 m wings, a separate entrance volume, human-scale warm rooms, large winter beds and an old estate/chapel annex make a substantial conservatory. | Cool glass and dark frames contain small warm rooms. The entire dome must not glow like an opaque orange lantern. |
 
-## Connections that reward attention
+The catalogue preserves each stable ID and authored building grammar. Hero heights and footprints guide siting and QA; render models determine the exact silhouette. Rotating an annex is allowed; scaling all its doors and balconies into giant objects is not.
 
-1. The keeper's blue mug matches the existing cafe table cups. A small inspection plate points to North Meridian, whose telescope slit faces the shore.
-2. Survey Terrace uses the same red-tipped stakes as existing minor discoveries. Its county map identifies the reservoir, not an invented nearby landmark.
-3. Reservoir high-water dates and bath notices agree. A folded bath ticket in a public return box reads 02:17, the terminal clock time. This is a small ordinary paper detail, never a floating quest prompt.
-4. Orchard's lost-property notice sends people to Departure Court. Relay equipment uses the same inspection number as the lighthouse.
-5. The conservatory repeats the keeper's blue in an enamel tray. Its map closes the circuit back to the shore. A player can recognize the connection without reading a lore screen.
+## Shore contract
 
-Not every callback needs to be implemented in the first geometry pass. A callback is complete only when its physical object/text is present and checked in a close capture; the catalogue alone is not proof it appears in game.
+`waterLayout` is the single source for shore grading, visible water, island support, pier collision exemptions and vehicle stops. Water level and deck values are relative to `plan.y`.
 
-## Siting, terrain and physical access contract
+For the wharf:
 
-- Select one stable anchor per ID from the seed and a versioned bounded route search. The catalogue's route windows are advisory travel-distance chapters, not forced terrain coordinates. Prefer a sensible site later in the route over an unsuitable cliff excavation. Never create two instances because a chunk was visited in another order.
-- Context is a hard requirement: shoreline places need actual water and a dry approach; upland needs real prominence; cliff needs an unobstructed drop; public baths/terminal need plausible settlement proximity; observatory/drive-in need open ground. Sites reserve parcels before ordinary buildings, foliage, random boards and roadside objects are placed.
-- One plan supplies rendering, terrain grading, surfaces, collision, grass/tree exclusion, navigation and barriers. No independent renderer height guess. Grade the building footprint and arrival court; blend to existing terrain over a feathered apron. Reject excessive cut/fill instead of making tall rectangular foundations.
-- Approach width ≥7.2 m, radius ≥12 m, ordinary grade ≤5%, with smooth crest transitions; relay may reach 5.5%. Gate opening ≥8 m; ordinary arch clearance ≥5.4 m, toll/underpass ≥6.8 m. Front lamp poles, map lecterns, posts and bushes remain outside the swept vehicle path.
-- Every parked viewpoint allows a complete turnaround. Guardrails run beside actual drop/water edges, terminate naturally at gate openings and meet the access bridge. Floor/deck collision is distinct from decorative thin mesh; no camera or car inside a deck, water reset volume or opaque roof.
-- Use irregular soil/planting shoulders and patches at structural edges. Keep long clear vista wedges in the photograph direction. The open-field destinations must not acquire a dense ring of trees that erases their reason to exist.
+- Ground remains dry/level through `shoreZ=-23`; the shore descends over the following 18 m, never before the car barrier.
+- Water is at -2.4 m in a broad basin centred `(0,135)` with radii `(235,205)` and 12 m bed depth.
+- The island is centred `(14,76)`, radii `(25,24)`, top +0.30 m. The lighthouse and keeper house occupy its supported platform.
+- Pier rectangle: centre `(0,22)`, width 7.5, length 112, top +0.12, underside -1.0. Its visible piles descend into the bed/water.
+- A normal-sized barrier at `z=-29` ends car travel before the pier. The land forecourt/viewpoint is centred `(0,-65)`, 78×36.
 
-## Billboard and map staging
+For the gauge house:
 
-Each destination owns one giant board on the outer side of its reserved entrance parcel, behind the highway shoulder and outside the central access lane. The catalogue records a 280–370 m advance-sign allowance; the large board itself stays inside the graded footprint so its supports and foliage exclusions agree. Give it actual posts, bracing, maintenance catwalk, two/three small practical fixtures and weathering. Avoid bridge landings, residential front gardens, steep banks and junction sightlines. Do not place every board directly behind its destination like a theme-park label. A secondary small blue NS plate marks the final turn in both travel directions.
+- Dry land continues through `shoreZ=5`; the descent begins behind the vehicle barrier at `z=0`.
+- Water is at -4.8 m in a basin centred `(0,145)`, radii `(250,200)`, bed depth 16 m.
+- A 7×48 m service pier centred `(20,24)` joins the 22×24 m gauge platform centred `(20,48)`; both tops are +0.12 m.
+- Main vehicle viewpoint is centred `(-12,-52)`, 100×44. Service galleries/tower are pedestrian infrastructure beyond the stop.
 
-Billboard artwork is a shared 1024² atlas of ten intentionally different compositions; it recreates the generated reference's graphic ideas. Limit giant boards to their destination's district. Current generic campaign billboards should be excluded around the new board instead of producing a competing stack. World-facing large type is readable; fine archival text is optional close detail.
+Water may extend beyond the reserved architecture footprint; its terrain/vegetation exclusions must extend with it. The parent integration owns the actual basin, land blending and water queries. A visible deck and its collider must agree, and no valid supported platform should trigger water recovery.
 
-The in-world paper map is an explicitly labelled **schematic / not to scale**, with truthful stable site names and codes. It provides callbacks without pretending to be a GPS map. Operational directions use actual resolved world anchors. No extra menu is added to the instant-camera viewfinder.
+## Clues separate from destinations
 
-## Return and share model
+A giant advertisement is a separate world object with its own placement, collision and streaming owner. `build(plan)` never inserts one into a destination. `buildBillboard(clue)` uses its own origin `(0,0)` and faces local -Z. The world positions it well away from the destination and its gate, typically 600–1,600 m from the junction on a suitable open road segment. It needs dry grounded posts, sightline clearance and an actual explanation for a maintenance apron; no board stands in a village garden or bridge landing.
 
-Identity is `(worldSeed, authoredVersion, siteId)`. Persist discovered IDs and optional discovery photos; do not persist a second independent random address. A share link carries `seed`, a validated `site` ID and version. It can open a route note near the existing spawn or a safe main-road approach, never place a moving car in a building. Human directions read “Seed … · NS-04 Stillwater Gauge House · 7.8 km from origin · right at the blue NS-04 plate.” Calculate distance/side from the resolved anchor, not the advisory route window.
+Each subject keeps a unique print composition on a shared 1024² atlas:
 
-Player direction cards belong in pause / the road atlas. Each has the site name/code, seed, relative distance and side, plus copy link. Returning to an undiscovered same-seed site resolves to the same location after unload/reload. Unsupported versions should explain that the old survey is unavailable instead of silently putting the player somewhere else.
+- Wharf: lighthouse within displaced survey rings — **THE SHORE REMEMBERS**.
+- Observatory: star chart with a blank registered patch — **ANOTHER CLEAR NIGHT**.
+- Overlook: a frame held within a pale empty landscape — **A VIEW TO KEEP**.
+- Reservoir: calibration scale intersected by one water line — **THE LEVEL IS NORMAL**.
+- Drive-in: three mismatched empty chairs — **RESERVED FOR TOMORROW**.
+- Terminal: an incomplete clock — **THE NEXT ONE IS YOURS**.
+- Relay: displaced reception rings — **YOU ARE WITHIN RANGE**.
+- Baths: a ladder descending into a dark rectangle — **THE WATER IS WAITING**.
+- Crossing: an ordinary door without its house — **YOU ARE EXPECTED**.
+- Garden: a single pressed leaf — **SOMETHING IS STILL GROWING**.
 
-## Render and streaming budget
+These boards have structural post bracing, rear frames, a catwalk, maintenance ladder and small practical fixtures. They share a county print history, not identical art. Printed motifs may depict ordinary objects without adding inhabitants to the world.
 
-Target 20–36k triangles per complete authored assembly excluding the existing native foliage, terrain and car; hard review limit 45k. Target ≤22 material batches, hard limit 25. Merge static geometry by shared material. Decorative bolts, window frames, speaker posts and rails do not each become a draw call or rigid body. Use coarse physical volumes for buildings and a bounded set of posts/rails that affect access. Keep colliders per site near 24–34; do not compute collision by constructing visual geometry on every query.
+Small maps belong at existing cafes, notice boards, bus shelters and overlooks, using the original discovery host logic. The shared map is labelled **schematic / not to scale**; actual direction text uses resolved world anchors. A small final blue plate may confirm the turn. Do not put the complete clue chain, billboard and map kiosk together at every gate. Do not show all destinations as compulsory quest icons before discovery.
 
-One shared graphic atlas and one shared map texture; existing granular material maps remain shared. Small deliberate texture footprints are allowed, but no per-building PBR set, runtime Blender, large new dependency, planar reflections or additional render camera. Opaque dark glazing and warm interior backing imply depth without expensive layered glass. Existing lake treatment and bloom supply atmosphere. Emissive lenses are geometry; reuse the existing bounded practical-light pools. No point light/shadow map per lamp, new volumetric fog pass or SSAO.
+Fine story details such as dated tickets, matching inspection serials and individual lost-property notes remain additions only when their physical objects are actually implemented and photographed. A catalogue sentence is not an implemented Easter egg.
 
-Build the finite shared art once. Terrain/approach chunks prefetch ahead of fog visibility; destination geometry should be ready before its silhouette appears. Reuse stable plan identity after chunk retirement. Fog conceals transitions; it is not a substitute for attached roads, grounded structures or correct railings. Reduce far detail before reducing near authored character. Measure material count, geometry count, memory and frame-time changes; software WebGL captures cannot prove desktop GPU parity.
+## Navigation and integration API
 
-## Reality-check acceptance
+Identity is `(worldSeed, authoredVersion=2, siteId)`. The path and anchor must remain deterministic under unload/revisit/query-order changes. Shared directions resolve that identity rather than copying one random runtime coordinate. Return directions describe the real junction, side and detour length. The pause journal owns sharing; no menu is added to the instant-camera finder.
 
-Capture each site at approach distance, parked car height and one close detail, under fog dusk and wet night; sample a snow site too. Review from the actual driveable path, not a free-camera angle that hides a bad foundation. Compare silhouette/composition with the generated sheet. Independently check dry foundations, water adjacency, grounded supports, entrance clearance, turnaround, barriers, no tree/grass in paved corridors, no main-road changes and no spawn-in-view. Verify the rear-view/mirror pass cannot turn black near a canopy.
+Renderer exports:
 
-Then unload and revisit every site, load its share link, regenerate under at least three seeds and confirm one instance per ID. Check the map/board/site naming agrees. A concept image, source-code entry or passing build is not proof of an integrated discoverable place; keep unfinished lore details and visual gaps explicit in the final review.
+- `build(plan)` → shared-geometry destination instance at `plan.x/y/z/angle`.
+- `collidersFor(plan)` → the same local structural boxes used by its authored model. Boxes may include `rotationY` for annexes.
+- `buildBillboard(clue)` / `billboardCollidersFor(clue)` → separate remote advertisement; `clue.siteId` identifies its subject.
+- `mapMaterial` → one shared printed county schematic for existing clue hosts.
+- `root.userData.authoredPlants` → local native-plant positions in explicit beds/margins.
+- `dispose()` → release kit-owned template buffers/materials/textures. Shared landmark GLB buffers remain owned by the landmark kit.
 
-## Initial renderer implementation measurements
+The world owns contextual siting, winding paths, ground/shore grading, scene streaming, clue host selection, collision transforms, journal and share links. The renderer owns architecture and ordinary local fixtures. A single plan must supply both physical access and visible ground treatment.
 
-The finite renderer uses 19 shared materials and two generated canvas textures (1024² original billboard graphics, 512² county schematic), with no new light, shadow or reflection camera. A Node geometry audit measured 2,602–13,314 triangles, 11–15 material batches and 7–17 coarse collider boxes per initial scene assembly. These are geometry/resource measurements, not frame-time measurements or completed gameplay visual approval. Do not add geometry merely to reach the proposed budget.
+## Bounded cost and verification
 
-`collidersFor(plan)` supports physics queries before the first visible build. It caches ten immutable scene identities and immediately disposes temporary preflight geometry. Streamed groups own their own merged geometry; the kit retains no group roots. The quay deck and keeper-house/lighthouse slabs have a top at +0.08 m rather than a half-metre kerb that would block driving.
+A maximum of ten destination and ten billboard geometry templates is retained. Scene instances share the same buffers; they expose no owned geometry for chunk retirement. `collidersFor` builds a template at most once and rendering reuses it, eliminating the old generate/dispose/generate preflight cycle. Revisit does not regenerate architecture or fetch a model.
+
+The final shader-checked isolated pass with real licensed annexes measured:
+
+| Site | Triangles | Material draws |
+| --- | ---: | ---: |
+| Wharf | 11,758 | 11 |
+| Observatory | 53,008 | 27 |
+| Terrace | 10,786 | 16 |
+| Gauge house | 11,100 | 12 |
+| Picture field | 15,824 | 12 |
+| Departure court | 28,962 | 19 |
+| Relay | 24,406 | 20 |
+| Baths | 16,796 | 20 |
+| Crossing | 21,676 | 18 |
+| Winter garden | 39,470 | 18 |
+
+These counts exclude terrain, native vegetation and the car. Two shared graphic textures and twenty owned materials serve all destinations and boards; no new realtime lights, shadow maps, reflection views, postprocessing passes or runtime model generator were added. The authored template buffer audit measured approximately 11.65 MB before the separately owned, already-loaded GLB buffers. Hard per-site review limits are 85k triangles and 40 draws. This is a resource bound, not a measured desktop GPU frame-rate guarantee.
+
+All ten isolated models and a remote billboard rendered with zero browser/shader errors. Model tests check entrance width, central crossing clearance, exact water/deck contracts, vehicle stops, separate billboard origin, shared geometry identity and bounded cache bytes. Overlapping gravel/concrete/asphalt surfaces were assigned slightly different heights after the isolated review exposed z-fighting stripes; paint sits above asphalt.
+
+Final acceptance requires actual gameplay captures from the journey, land parking/viewpoint and close architectural detail; remote advertisements should be photographed separately. Inspect wharf water separation, support contact, long detour joins, clear turning room, annex foundations, native planted beds, absence of grass in driving surfaces, persistent return addresses and loading transitions. Keep at least one nonsnow wet-night capture so snow does not conceal surface defects. A concept image or isolated model does not prove the complete approach/landscape is finished.
