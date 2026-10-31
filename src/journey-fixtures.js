@@ -34,8 +34,8 @@ export function journeyFixtures(p){
  }
  if(p.id==='departure_court'){
   for(const [n,s]of [80,112,145,190,225,262,300,335].entries()){
-   const q=at(Math.min(s,main.length*.62),n%2?18:-18);q.angle+=n%2?-Math.PI/2:Math.PI/2;facade(q,12+(n%3)*2,8+(n%3)*3.2,12);
-   if(n%2===0)lamp(at(s,-7.5));
+   const q=at(Math.min(s,main.length*.62),n%2?18:-18);q.angle+=n%2?Math.PI/2:-Math.PI/2;facade(q,12+(n%3)*2,8+(n%3)*3.2,12);
+   if(n%2===0)lamp(at(s,n%4===0?-7.5:7.5));
   }
   let previous;for(let s=65;s<main.length*.68;s+=55){const q=at(s,8);pole(q);if(previous)wires.push({a:previous,b:q});previous=q;}
  }
@@ -54,7 +54,8 @@ export function journeyFixtures(p){
   }
  }
  const clearBoxes=boxes.filter(b=>{if(!b.solid)return true;const q=nearestJourney(p,b.x,b.z);if(!q)return true;const nx=q.tz,nz=-q.tx,c=Math.cos(b.angle),s=Math.sin(b.angle),reach=(Math.abs(nx*c-nz*s)*b.w+Math.abs(nx*s+nz*c)*b.d)/2;return q.distance>q.width/2+reach+1.0;});
- const result={boxes:clearBoxes,trees,lights,wires};Object.defineProperty(p.journey,'fixtures',{value:result});return result;
+ const buildings=clearBoxes.filter(b=>b.solid&&b.w>8&&b.d>8).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));
+ const result={boxes:clearBoxes,buildings,trees,lights,wires};Object.defineProperty(p.journey,'fixtures',{value:result});return result;
 }
 export function journeyFixtureColliders(world,p){
  if(p.journey.fixtureColliders)return p.journey.fixtureColliders;

@@ -5,7 +5,7 @@ import {World} from '../src/world.js';
 import {sitePoint,localPoint} from '../src/authored-sites.js';
 import {sampleJourney,nearestJourney} from '../src/authored-journeys.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
-import {journeyFixtureColliders} from '../src/journey-fixtures.js';
+import {journeyFixtureColliders,journeyFixtures} from '../src/journey-fixtures.js';
 
 // Inspect the actual reserved road networks against the real authored solids.
 // This is a geometric acceptance test, not a substitute for a physical drive.
@@ -13,7 +13,7 @@ const ctx=new Proxy({},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 let renderer;
-const failures=[],report={seeds:[],maxGrade:0,maxSurfaceError:0,samples:0};
+const failures=[],report={seeds:[],maxGrade:0,maxSurfaceError:0,samples:0,fixtureFootprintSamples:0,independentFixtureSamples:0};
 const fail=(condition,message)=>{if(!condition)failures.push(message);};
 const distanceToEdge=(x,z,edge)=>{
  let best=Infinity;
@@ -47,6 +47,29 @@ try{
    assert(j.edges.length>0&&j.junctions.length>0,`${label}: inaccessible graph`);
    assert(j.edges.some(e=>e.id==='main'),`${label}: no principal journey`);
    assert(j.instructions&&j.label,`${label}: route-specific navigation missing`);
+   const fixtureBuildings=journeyFixtures(p).buildings;let independentFixtureSamples=0;
+   // These service buildings sit outside the destination pad and road reserve.
+   // Sample their rotated interiors, including corners, so roadside grass/trees
+   // cannot grow through a facade that is otherwise physically collision-safe.
+   for(const [buildingIndex,b]of fixtureBuildings.entries()){
+    for(const fx of [-.96,-.5,0,.5,.96])for(const fz of [-.96,-.5,0,.5,.96]){
+     const lx=fx*b.w/2,lz=fz*b.d/2,x=b.x+b.c*lx+b.s*lz,z=b.z-b.s*lx+b.c*lz,q=sitePoint(p,x,z);
+     report.fixtureFootprintSamples++;
+     fail(world.authoredExcludes(q.x,q.z),`${label}: vegetation can enter fixture ${buildingIndex} at (${fx},${fz})`);
+     fail(world.authored().treeExcludes(q.x,q.z),`${label}: tree reserve misses fixture ${buildingIndex} at (${fx},${fz})`);
+     const lane=nearestJourney(p,x,z),outsidePad=Math.abs(x)>p.width/2||Math.abs(z)>p.depth/2;
+     if(outsidePad&&(!lane||lane.distance>=lane.width/2+3))independentFixtureSamples++;
+    }
+    if(p.id==='departure_court'){
+     const lane=nearestJourney(p,b.x,b.z),toRoad=lane&&{x:lane.x-b.x,z:lane.z-b.z};
+     fail(toRoad&&(-b.s*toRoad.x-b.c*toRoad.z)>0,`${label}: fixture ${buildingIndex} presents its service back to the street`);
+    }
+   }
+   if(['departure_court','blue_hour_lido'].includes(p.id)){
+    fail(fixtureBuildings.length>0,`${label}: missing approach service buildings`);
+    fail(independentFixtureSamples>0,`${label}: footprint check never leaves the existing pad/road reserve`);
+   }
+   report.independentFixtureSamples+=independentFixtureSamples;
    const boxes=[...renderer.collidersFor(p),...journeyFixtureColliders(world,p).map(b=>{const q=localPoint(p,b.x,b.z);return {id:b.id,center:[q.x,b.y-p.y,q.z],halfExtents:b.halfExtents,rotationY:(b.rotationY||0)-p.angle};})],conflicts=new Set(),visited=new Set(['main']);
    // Edge endpoints can attach to the middle of another road at a real fork.
    for(let pass=0;pass<j.edges.length;pass++)for(const e of j.edges){
@@ -105,6 +128,6 @@ try{
  }
  report.passed=!failures.length;report.failures=failures;
  fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/discovery-journeys.json',JSON.stringify(report,null,2));
- console.log(JSON.stringify({passed:report.passed,samples:report.samples,maxGrade:report.maxGrade,maxSurfaceError:report.maxSurfaceError,failures:failures.slice(0,50),failureCount:failures.length},null,2));
+ console.log(JSON.stringify({passed:report.passed,samples:report.samples,fixtureFootprintSamples:report.fixtureFootprintSamples,independentFixtureSamples:report.independentFixtureSamples,maxGrade:report.maxGrade,maxSurfaceError:report.maxSurfaceError,failures:failures.slice(0,50),failureCount:failures.length},null,2));
  assert.equal(failures.length,0,`${failures.length} route clearance failures; see artifacts/discovery-journeys.json`);
 }finally{renderer?.dispose();texture.dispose();}

@@ -1,5 +1,6 @@
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
+import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains} from './survey-wayfinding.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -77,6 +78,7 @@ export function createAuthoredSites(world){
    const l=localPoint(p,x,z),edge=Math.max(Math.abs(l.x)-p.width/2,Math.abs(l.z)-p.depth/2);
    const lane=nearestJourney(p,l.x,l.z),inLane=lane&&lane.distance<lane.width/2+3+margin;
    if(edge<margin||inLane)return p;
+   for(const b of journeyFixtures(p).buildings){const dx=l.x-b.x,dz=l.z-b.z;if(Math.abs(b.c*dx-b.s*dz)<b.w/2+margin+1&&Math.abs(b.s*dx+b.c*dz)<b.d/2+margin+1)return p;}
   }
   for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return c;}return null;
  }
