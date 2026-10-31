@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
+    "build:game": "vite build --mode game",
     "preview": "vite preview --host 0.0.0.0",
+    "test": "node tools/run-checks.mjs",
+    "test:world": "node tools/run-checks.mjs world",
     "assets:trees": "node tools/generate-trees.cjs",
     "audit:routes": "node tools/audit-routes.mjs"
   },

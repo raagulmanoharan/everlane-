@@ -1,4 +1,5 @@
-import {neonPlan,neonPower} from './neon-state.js';
+import {collectLightFixtures} from './light-fixtures.js';
+import {neonPower} from './neon-state.js';
 import * as THREE from 'three';
 
 // Constant-falloff practicals represent diffuse reflected light, not a second
@@ -7,10 +8,11 @@ import * as THREE from 'three';
 function installDiffuseBounceLighting(){
  const chunk=THREE.ShaderChunk.lights_fragment_begin;
  if(chunk.includes('practicalBounceSpecular'))return;
+ const pointStart=chunk.indexOf('#if ( NUM_POINT_LIGHTS > 0 )');
  const start=chunk.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )'),end=chunk.indexOf('#if ( NUM_DIR_LIGHTS > 0 )',start);
  const call='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
- const section=chunk.slice(start,end);
- if(start<0||end<0||!section.includes(call))throw new Error('Unsupported Three.js spotlight shader layout');
+ const points=chunk.slice(pointStart,start),section=chunk.slice(start,end);
+ if(pointStart<0||start<0||end<0||!points.includes(call)||!section.includes(call))throw new Error('Unsupported Three.js local-light shader layout');
  const diffuseOnly=`{
   vec3 practicalBounceSpecular=reflectedLight.directSpecular;
   #ifdef USE_CLEARCOAT
@@ -30,7 +32,12 @@ function installDiffuseBounceLighting(){
    #endif
   }
  }`;
- THREE.ShaderChunk.lights_fragment_begin=chunk.slice(0,start)+section.replace(call,diffuseOnly)+chunk.slice(end);
+ // Local lights have finite range/cones. The stock shader still evaluates its
+ // expensive BRDF when attenuation or intensity is zero; skip that work while
+ // retaining the same light pool, illumination and diffuse-only bounce.
+ const guardedPoints=points.replace(call,`if(directLight.visible){${call}}`);
+ const guardedSpots=section.replace(call,`if(directLight.visible)${diffuseOnly}`);
+ THREE.ShaderChunk.lights_fragment_begin=chunk.slice(0,pointStart)+guardedPoints+guardedSpots+chunk.slice(end);
 }
 
 // Photocell response shared by visible lenses and their actual surface lights.
@@ -84,6 +91,8 @@ export function createNightLighting(scene,world){
   const streets=Array.from({length:4},()=>spot(0xffc28b,32,1.02));
   const spill=Array.from({length:4},()=>{const l=new THREE.PointLight(0xffffff,0,24,2);scene.add(l);return l;});
   const beacons=Array.from({length:2},()=>spot(0xffe4b6,400,.095));
+  const dustSources=[...lights,...streets,...spill];
+  let fixtures=null,fixtureRevision;
   const slots=streets.map(()=>({source:null,pending:null,level:0}));
   let streetTargets=[],targets=[],emitters=[],beacon=null,timer=1,revision=-1,lastPosition=new THREE.Vector3(Infinity,0,0);
   const origin=new THREE.Vector3(),point=new THREE.Vector3(),rotation=new THREE.Euler();
@@ -96,29 +105,19 @@ export function createNightLighting(scene,world){
   return {
     atmosphere,enabled:true,
     setEnabled(value){this.enabled=!!value;},
-    get dustSources(){return [...lights,...streets,...spill].filter(l=>l.decay!==0);},
+    get dustSources(){return dustSources;},
     update(dt,position,state){
       timer+=dt;
       if(timer>=.2||dt===0||revision!==world.streamRevision||position.distanceToSquared(lastPosition)>64){
         timer=0;revision=world.streamRevision;lastPosition.copy(position);
-        const candidates=[],lamps=[],sources=[],beaconSources=[],homes=[];
-        for(const chunk of world.chunks.values()){
-          for(const lot of chunk.group.userData.buildings||[]){
-            if(lot.housing)homes.push(lot);
-            if(!['cafe','service','shop','hall','lodge','landmark'].includes(lot.type))continue;
-            const p=local(lot,0,2.4,-lot.depth/2-.5).clone(),distance=p.distanceTo(position);
-            if(distance<110)candidates.push({id:lot.id??`front:${lot.x}:${lot.z}`,lot,distance});
-            const n=neonPlan(lot);if(!n)continue;
-            // Sources sit outside the visible tubes, never at the building centre.
-            const front=local(lot,0,2.65,-lot.depth/2-.75).clone();
-            sources.push({id:n.id+':facade',x:front.x,y:front.y,z:front.z,color:0xff4224,power:140,seed:n.seed+11});
-            const lower=local(lot,n.localX,3.24,n.localZ-.75).clone();
-            sources.push({id:n.id+':pylon',x:lower.x,y:lower.y,z:lower.z,color:0x25d9c5,power:70,seed:n.seed+19});
-          }
-          for(const l of chunk.group.userData.streetLamps||[]){lamps.push({id:l.id,kind:'street',position:[l.headX,l.headY-.13,l.z],target:[l.headX+(l.inside||0)*1.5,l.y,l.z],power:500*Math.pow(THREE.MathUtils.clamp((l.headY-l.y)/6,.4,1.4),2),range:32,angle:1.02,color:l.color||0xffc28b});}
-          lamps.push(...(chunk.group.userData.practicalLights||[]));
-          for(const source of chunk.group.userData.localLights||[]){if(source.kind==='beacon')beaconSources.push(source);else sources.push(source);}
+        // Resident fixture descriptions are static until chunk membership changes.
+        // A zero-time refresh supports explicit QA updates to existing metadata.
+        if(!fixtures||fixtureRevision!==world.streamRevision||world.streamRevision===undefined||dt===0){
+          fixtures=collectLightFixtures(world);fixtureRevision=world.streamRevision;
         }
+        const {frontages,lamps,sources,beaconSources,homes}=fixtures;
+        const candidates=[];
+        for(const entry of frontages){const distance=entry.position.distanceTo(position);if(distance<110)candidates.push({id:entry.id,lot:entry.lot,distance});}
         candidates.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));
         for(const l of lamps){l.distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);l.score=l.distance*(slots.some(s=>s.source?.id===l.id)?.82:1);}
         const available=new Set(lamps.map(l=>l.id));for(const slot of slots)if(slot.source&&!available.has(slot.source.id)){slot.source=null;slot.level=0;}
@@ -132,7 +131,10 @@ export function createNightLighting(scene,world){
         const waiting=chosen.filter(l=>!retained.has(l.id));for(const slot of slots)if(!slot.pending)slot.pending=waiting.shift()||null;
         for(const s of sources)s.distance=Math.hypot(s.x-position.x,s.y-position.y,s.z-position.z);
         sources.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));emitters=stable(emitters,sources.filter(s=>s.distance<160),spill.length);
-        beaconSources.sort((a,b)=>Math.hypot(a.x-position.x,a.z-position.z)-Math.hypot(b.x-position.x,b.z-position.z));beacon=beaconSources[0];
+        // Preserve original chunk order when two beacons are equally distant.
+        // Sorting the cached list in place would make ties depend on history.
+        beacon=null;let nearestBeacon=Infinity;
+        for(const source of beaconSources){const distance=Math.hypot(source.x-position.x,source.z-position.z);if(distance<nearestBeacon){nearestBeacon=distance;beacon=source;}}
       }
       const night=this.enabled?nightAmount(state.daylight):0,elapsed=state.elapsed||0;
       const practicalPower=this.enabled?practicalLightLevel(state):0;

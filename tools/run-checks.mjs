@@ -1,0 +1,38 @@
+import {mkdirSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const suites = {
+  quick: [
+    'regions', 'route-generation', 'journey-registry', 'terrain-seams', 'botanical-paired',
+    'tree-upload-queue', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
+    'local-lighting', 'practical-lighting', 'light-dust', 'mirrors',
+    'mirror-clearing', 'render-motion', 'vehicle-controls', 'postprocessing',
+  ],
+  world: [
+    'authored-sites', 'discovery-detours', 'authored-discovery-renderer',
+    'road-safety', 'lake-bridge-driving', 'scenery-streaming',
+  ],
+};
+const suite = process.argv[2] || 'quick';
+if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
+  console.error('Usage: node tools/run-checks.mjs [quick|world]');
+  process.exit(2);
+}
+// Several existing checks write reports here when run from a fresh clone.
+mkdirSync(resolve(root, 'artifacts'), {recursive: true});
+for (const name of suites[suite]) {
+  console.log(`\nChecking ${name}`);
+  const result = spawnSync(process.execPath, [resolve(root, 'tests', `${name}.mjs`)], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    console.error(`${name} failed${result.signal ? ` (${result.signal})` : ''}`);
+    process.exit(result.status || 1);
+  }
+}
+console.log(`\n${suites[suite].length} ${suite} checks passed.`);

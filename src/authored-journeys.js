@@ -1,3 +1,5 @@
+import {JOURNEY_LAYOUTS} from './authored-journey-layouts.js';
+
 // Ten bounded authored road networks. Coordinates are local X/Z; Y is world height.
 // Rendering, grading, navigation and physics all consume these same samples.
 export const JOURNEY_VERSION=3;
@@ -38,7 +40,10 @@ export function sampleJourney(p,id='main',fraction=0){
  return {...interpolate(a,b,t),s,tx:(b.x-a.x)/d,tz:(b.z-a.z)/d,width:e.width,edge:e.id};
 }
 export function createJourney(p,world,{coarse=false}={}){
- const spec=JOURNEY_STYLES[p.id],E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,edges=[],stops=[],structures=[];
+ const spec=Object.hasOwn(JOURNEY_STYLES,p.id)?JOURNEY_STYLES[p.id]:null;
+ const layout=Object.hasOwn(JOURNEY_LAYOUTS,p.id)?JOURNEY_LAYOUTS[p.id]:null;
+ if(!spec||!layout)throw new Error(`No journey style or layout for authored discovery: ${p.id}`);
+ const E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,edges=[],stops=[],structures=[];
  const junctions=[{x:p.roadX+p.side*world.roadHalfWidth(p.routeZ),z:p.routeZ,y:p.roadY,side:p.side,routeZ:p.routeZ}];
  const network={version:JOURNEY_VERSION,style:spec.style,label:spec.label,instructions:spec.directions,edges,junctions,stops,structures};
  const add=(id,coords,{width=spec.width,surface=spec.surface,role=id==='main'?'main':id==='exit'?'exit':'view',fromY=p.roadY,toY=p.y,crest=0}={})=>{
@@ -47,29 +52,13 @@ export function createJourney(p,world,{coarse=false}={}){
   const points=rounded(nodes,coarse?18:3),e={id,role,width,surface,points,length:points.at(-1).s};edges.push(e);return e;
  };
  const secondary=(lx,side=p.side)=>{const z=p.z-lx*p.side,x=world.roadCenter(z)+side*world.roadHalfWidth(z),y=world.roadHeight(z),q={x,y,z,side,routeZ:z};junctions.push(q);return [lx,p.side*(x-p.x),y];};
- let main;
- switch(p.id){
- case 'keeper_pier':main=[[0,E],[0,E+32],[-115,E+R*.42],[-240,B-35],[-300,10],[-285,58],[-245,38],[-225,-65],[-150,-88],[-70,-88],[0,-88],[0,-65]];break;
- case 'north_observatory':main=[[-600,E],[-600,E+32],[-100,B-58],[0,B-20],[0,C.z]];break;
- case 'last_mile_overlook':main=[[0,E],[0,E+28],[-70,E+70],[-115,B-35],[-80,-72],[0,C.z]];break;
- case 'reservoir_steps':main=[[0,E],[0,E+30],[110,E+65],[140,B-28],[100,-78],[0,-78],[-12,C.z]];break;
- case 'orchard_screen':main=[[0,E],[0,E+30],[145,E+R*.45],[155,-55],[145,115],[96,115],[96,50],[96,-76],[0,-76]];break;
- case 'departure_court':main=[[0,E],[0,E+35],[-90,E+R*.32],[-90,B-80],[35,B-80],[35,-82],[0,-65],[0,10]];break;
- case 'relay_garden':main=[[0,E],[0,E+35],[-155,E+R*.22],[95,E+R*.38],[-145,E+R*.61],[80,B-65],[35,B-25],[0,C.z]];break;
- case 'blue_hour_lido':main=[[0,E],[0,E+25],[70,E+50],[78,-105],[65,-58],[0,-52]];break;
- case 'echo_underpass':main=[[0,E],[0,E+40],[-90,E+R*.33],[-100,B-62],[0,B-28],[0,-78],[0,90]];break;
- case 'winter_conservatory':main=[[0,E],[0,E+30],[-130,E+65],[-150,B-40],[-126,-65],[-85,-75],[0,C.z]];break;
- }
+ const main=layout.main({E,B,R,C});
  // Last approach stations are level on the established architecture footprint.
  for(const v of main)if(Math.abs(v[0])<p.width/2+10&&v[1]>B-20)v[2]=p.y;
- add('main',main,{crest:p.id==='north_observatory'?3:0});
+ add('main',main,{crest:layout.crest??0});
  const sample=(t)=>{const tmp={...p,journey:network};return sampleJourney(tmp,'main',t);};
  const pocket=(id,t,dx,dz,label)=>{const a=sample(t),end=[a.x+dx,a.z+dz,a.y];add(id,[[a.x,a.z,a.y],[a.x+dx*.7,a.z+dz*.7,a.y],end],{fromY:a.y,toY:a.y,width:6.5});stops.push({name:label,x:end[0],z:end[1],y:end[2]});};
- if(p.id==='keeper_pier')pocket('view',.37,-62,14,'Upper harbour outlook');
- if(p.id==='north_observatory')pocket('view',.55,52,0,'Meridian instrument station');
- if(p.id==='last_mile_overlook')pocket('view',.55,-38,12,'Lower survey alignment');
- if(p.id==='reservoir_steps')pocket('view',.55,58,-22,'Pump inspection apron');
- if(p.id==='relay_garden')pocket('view',.36,45,-28,'Feeder transformer');
+ if(layout.pocket)pocket(...layout.pocket);
  if(p.id==='orchard_screen'){
   const join=sample(.018);add('exit',[[0,-76],[-94,-76],[-130,-95],[-145,B-45],[55,E+85],[join.x,join.z,join.y]],{fromY:p.y,toY:join.y});
   // Two optional audience aisles share one clear central cross-aisle.

@@ -23,8 +23,12 @@ export function generateBotanical(options,detail='full'){
   const radius=Math.sqrt(radiusSq)+.8;
   return {position,normal,uv,index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
- const bark=pack(geometry.branches,true),foliage=pack(geometry.leaves),leafCount=tree.skeleton.leaves.length;
+ const leafCount=tree.skeleton.leaves.length;
+ const packLevel=g=>({bark:pack(g.branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});
+ // Both levels use the same seeded skeleton and normalization. Returning them
+ // together avoids regenerating the complete crown for the lower-detail mesh.
+ const result=detail==='both'?{full:packLevel(full),far:packLevel(geometry)}:packLevel(geometry);
  for(const g of new Set([...Object.values(full),...Object.values(geometry)]))g.dispose();
  for(const mesh of [tree.branchesMesh,tree.leavesMesh]){mesh.geometry.dispose();mesh.material.dispose();}
- return {bark,foliage,barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10};
+ return result;
 }

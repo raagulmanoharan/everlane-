@@ -8,7 +8,7 @@ const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 export class Vegetation{
  constructor(scene,{seed=0}={}){
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=70;this.highEnd=100;this.fadeEnd=190;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
-  this.uniforms={vegTime:{value:0},vegWind:{value:.3},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(130,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+  this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(130,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
  }
@@ -23,35 +23,39 @@ export class Vegetation{
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves?m.map:null,alphaTest:leaves?.43:0,side:m.side});this.shader(depth,{leaves,high,evergreen,plant});m.userData.windDepth=depth;this.materials.set(key,m);return m;
  }
  request(record,detail){
-  if(record[detail]||record.waiting.has(detail)||this.disposed)return;
-  record.waiting.add(detail);const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
+  const details=detail==='both'?['full','far']:[detail];
+  if(this.disposed||details.some(level=>record[level]||record.waiting.has(level)))return;
+  for(const level of details)record.waiting.add(level);
+  const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
   const job=this.generator.generate(record.plan.options,detail,distance+(detail==='full'?0:10)).then(data=>{
    if(this.disposed||this.records.get(record.plan.id)!==record)return;
-   return new Promise((resolve,reject)=>{
-    this.uploads.push({record,detail,data,resolve,reject});this.uploadStats.peakQueued=Math.max(this.uploadStats.peakQueued,this.uploads.length);
-    if(this.settling)this.flushUploads(Infinity,Infinity);
-    else if(this.uploads.length>=8)this.generator.setPaused(true);
-   });
-  }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{record.waiting.delete(detail);this.pending.delete(job);});
+   const uploads=details.map(level=>new Promise((resolve,reject)=>{
+    this.uploads.push({record,detail:level,data:detail==='both'?data[level]:data,resolve,reject});
+   }));
+   this.uploadStats.peakQueued=Math.max(this.uploadStats.peakQueued,this.uploads.length);
+   if(this.settling)this.flushUploads(Infinity,Infinity);
+   else if(this.uploads.length>=8)this.generator.setPaused(true);
+   return Promise.all(uploads);
+  }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{for(const level of details)record.waiting.delete(level);this.pending.delete(job);});
   this.pending.add(job);
  }
- setTrees(trees){
+ setTrees(trees,{pairDetails=false}={}){
   if(trees.length>CAPACITY)throw new Error('Vegetation reserve exceeded');
   // Chunk trees are immutable. Keep resident identities instead of cloning
   // the entire forest and rescheduling it whenever one distant tile arrives.
   this.trees=trees.map(t=>t.id===undefined?{...t,id:`${t.wx},${t.wz}`}:t);const ids=new Set(this.trees.map(t=>t.id));
   for(const [id,record]of this.records)if(!ids.has(id)){this.release(record);this.records.delete(id);}
-  for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);this.schedule(record);}
+  for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);this.schedule(record,pairDetails);}
   this.membershipVersion++;
  }
- schedule(record){const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);if(d>this.fadeEnd+45){this.release(record);return;}if(d>195&&record.full){this.batches.remove(record.full);record.full=null;if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}}if(d<this.highEnd+75)this.request(record,'full');if(d>this.highStart-20)this.request(record,'far');this.applyVisibility(record);}
+ schedule(record,pairDetails=false){const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);if(d>this.fadeEnd+45){this.release(record);return;}if(d>195&&record.full){this.batches.remove(record.full);record.full=null;if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}}const near=d<this.highEnd+75,far=d>this.highStart-20;if(pairDetails&&near&&far)this.request(record,'both');if(near)this.request(record,'full');if(far)this.request(record,'far');this.applyVisibility(record);}
  applyVisibility(record){
   const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
   this.batches.visible(record.fullBark,d<this.highEnd+2);
   this.batches.visible(record.farBark,d>this.highStart-2&&d<this.fadeEnd+5);
   this.batches.visible(record.full,d<this.highEnd+2);
   this.batches.visible(record.far,d>this.highStart-2&&d<this.fadeEnd+5);
-  this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0));
+  this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0),record.fullBorn,record.farBorn);
  }
  flushUploads(budget=1.5,limit=1){
   const start=performance.now();let completed=0;
@@ -60,8 +64,11 @@ export class Vegetation{
    if(this.disposed||this.records.get(record.plan.id)!==record||Math.hypot(t.wx-this.anchor.x,t.wz-this.anchor.z)>this.fadeEnd+45){this.uploadStats.discarded++;job.resolve();continue;}
    try{
     const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale/plan.width));
-    record[detail+'Bark']=this.batches.add(data.bark,this.material(data,false,detail==='full'),matrix,detail==='full');
-    record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full');record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
+    // Startup already hides loading; during driving, reveal a newly uploaded
+    // level gradually while its matching impostor fills the remaining pixels.
+    const born=this.settling?-1000000:performance.now()/1000;record[detail+'Born']=born;
+    record[detail+'Bark']=this.batches.add(data.bark,this.material(data,false,detail==='full'),matrix,detail==='full',born);
+    record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full',born);record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
    }catch(error){job.reject(error);}
   }
   if(this.uploads.length<4)this.generator.setPaused(false);
@@ -73,15 +80,20 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v4-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v5-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
+      const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
       // EZ Tree's rounded crown normals describe volume, not the facing side
       // of a leaf card. Keep the upstream back-face correction intact.
       if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded EZ leaf normals remain outward */'));
       shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-        uniform float vegTime,vegWind;uniform vec3 vegAnchor,vegVehicle;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;
+        uniform float vegTime,vegWind;uniform vec3 vegAnchor,vegVehicle;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;${plant?'':'varying float vVegBorn;'}
       `).replace('#include <begin_vertex>',`#include <begin_vertex>
+        ${plant||hasColorVertex?'':`vVegBorn=-1000000.;
+        #ifdef USE_BATCHING_COLOR
+        vVegBorn=getBatchingColor(getIndirectIndex(gl_DrawID)).r;
+        #endif`}
         vLeafUv=uv;mat4 botanicalInstance=mat4(1.);
         #ifdef USE_INSTANCING
         botanicalInstance=instanceMatrix;
@@ -107,14 +119,25 @@ export class Vegetation{
         ${plant?`float plantShape=sin(position.y*.65+windPhase)*.045*position.y;transformed.x+=plantShape;transformed.z+=cos(position.y*.4+windPhase)*.03*position.y;vec3 wp=(modelMatrix*botanicalInstance*vec4(position,1.)).xyz;float brush=(1.-smoothstep(.7,3.2,distance(wp.xz,vegVehicle.xz)))*crownFlex;transformed.xz+=localWind*brush*.35;`:''}
         ${leaves?`float flutter=sin(vegTime*4.8+position.x*7.1+position.z*5.3+windPhase)*sin(vegTime*3.2+position.y*6.4);transformed.xz+=localWind*flutter*vegWind*.045;transformed.y+=flutter*vegWind*.014;`:''}
       `);
+      // Batch colors carry timestamps, not albedo. The native tree materials
+      // do not use vertex colors; reuse Three's existing color fetch and leave
+      // their appearance unchanged. Depth shaders fetch it in begin_vertex.
+      if(!plant)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+        #ifdef USE_BATCHING_COLOR
+        vVegBorn=batchingColor.r;
+        vColor.rgb=vec3(1.);
+        #else
+        vVegBorn=-1000000.;
+        #endif`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-        uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight;uniform vec3 vegSeason;uniform float vegRetention,vegAutumn,vegSnow;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;
+        uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight;uniform vec3 vegSeason;uniform float vegRetention,vegAutumn,vegSnow;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;${plant?'':'uniform float vegRevealTime;varying float vVegBorn;'}
         float vegetationHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
         vec3 vegetationAutumnHue(float seed){vec3 hue=mix(vec3(.62,.33,.045),vec3(.42,.105,.018),seed);return hue/dot(hue,vec3(.2126,.7152,.0722));}
       `).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
         float nearWeight=1.-smoothstep(${plant?'22.':'vegLodRange.x'},${plant?'38.':'vegLodRange.y'},vVegDistance);
         float pixelNoise=vegetationHash(gl_FragCoord.xy);
         ${high===null?'':high?'if(pixelNoise>=nearWeight)discard;':'if(pixelNoise<nearWeight)discard;'}
+        ${plant?'':'float treeReveal=clamp((vegRevealTime-vVegBorn)/.65,0.,1.);if(treeReveal<1.&&vegetationHash(gl_FragCoord.xy+vec2(11.7,53.3))>=treeReveal)discard;'}
         float rangeWeight=1.-smoothstep(${plant?'95.':'vegFadeRange.x'},${plant?'140.':'vegFadeRange.y'},vVegDistance);
         if(vegetationHash(gl_FragCoord.yx+vec2(33.,17.))>=rangeWeight)discard;
         ${leaves&&!evergreen?'if(vegetationHash(floor(vVegLocal.xz*3.)+floor(vVegLocal.y*5.)*vec2(13.,7.)+vVegSeasonSeed*73.)>vegRetention)discard;':''}
@@ -137,7 +160,7 @@ export class Vegetation{
     };
   }
  update(position,time,weather={}){
-  this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;
+  this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegRevealTime.value=performance.now()/1000;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;
   const cycle=weather.seasonPhase??Math.max(0,weather.elapsed??0)/(1800*7),season=weather.seasonIndex??Math.floor(cycle)%4,progress=THREE.MathUtils.smoothstep(cycle-Math.floor(cycle),.77,1),next=(season+1)%4,phase=cycle%4,weight=center=>1-THREE.MathUtils.smoothstep(Math.min(Math.abs(phase-center),4-Math.abs(phase-center)),.25,1);
   this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-weight(3.5)*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=weight(3.5)*.92;
   if(this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}

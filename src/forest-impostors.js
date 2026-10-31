@@ -11,29 +11,31 @@ export function createForestImpostors(world){
  const material=new THREE.ShaderMaterial({uniforms,fog:true,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_CARD:1},side:THREE.DoubleSide,vertexShader:`
   #include <common>
   #include <fog_pars_vertex>
-  attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute float treeTint;attribute float treeTier;
+  attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute vec2 treeBorn;attribute float treeTint;attribute float treeTier;
   uniform vec3 vegAnchor;uniform float vegTime,vegWind;
-  varying vec2 vTreeUv;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
   void main(){
    vec2 facing=normalize(cameraPosition.xz-treeRoot.xz+vec2(.0001));vec3 right=vec3(facing.y,0.,-facing.x);
    float scale=treeShape.x/10.;vec3 p=treeRoot+right*position.x*12.*scale*treeShape.y;
    p.y+=(position.y*12.+5.)*scale;
    float flex=pow(max(0.,position.y+.5),2.);p.xz+=vec2(.92,.39)*sin(vegTime*.92+treeRoot.x*.037+treeRoot.z*.029)*flex*vegWind*.4;
-   vTreeUv=uv;vTreeAngle=mod((atan(facing.x,facing.y)-treeShape.w)/6.2831853*4.+8.,4.);vTreeBase=treeShape.z;vReady=treeReady;vTint=treeTint;vDistance=distance(treeRoot.xz,vegAnchor.xz);vTier=treeTier;
+   vTreeUv=uv;vTreeBorn=treeBorn;vTreeAngle=mod((atan(facing.x,facing.y)-treeShape.w)/6.2831853*4.+8.,4.);vTreeBase=treeShape.z;vReady=treeReady;vTint=treeTint;vDistance=distance(treeRoot.xz,vegAnchor.xz);vTier=treeTier;
    vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
   }`,fragmentShader:`
   #include <common>
   #include <fog_pars_fragment>
-  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn;
-  varying vec2 vTreeUv;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn,vegRevealTime;
+  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
   float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   vec4 treeSample(float view){float row=floor(vTreeBase/2.),variant=mod(vTreeBase,2.);vec2 tile=vec2(variant*4.+mod(view,4.),3.-row);return texture2D(atlas,(tile+clamp(vTreeUv,.003,.997))/vec2(8.,4.));}
   void main(){
    float nearWeight=1.-smoothstep(vegLodRange.x,vegLodRange.y,vDistance);
    float pixel=grain(gl_FragCoord.xy),rangePixel=grain(gl_FragCoord.yx+vec2(33.,17.));
    bool full=mod(vReady,2.)>.5,medium=vReady>1.5;
-   bool geometryVisible=((full&&pixel<nearWeight)||(medium&&pixel>=nearWeight))&&rangePixel<1.-smoothstep(vegFadeRange.x,vegFadeRange.y,vDistance);
+   float fullReveal=clamp((vegRevealTime-vTreeBorn.x)/.65,0.,1.),farReveal=clamp((vegRevealTime-vTreeBorn.y)/.65,0.,1.);
+   float revealPixel=fullReveal>=1.&&farReveal>=1.?0.:grain(gl_FragCoord.xy+vec2(11.7,53.3));
+   bool geometryVisible=((full&&pixel<nearWeight&&revealPixel<fullReveal)||(medium&&pixel>=nearWeight&&revealPixel<farReveal))&&rangePixel<1.-smoothstep(vegFadeRange.x,vegFadeRange.y,vDistance);
    float band=smoothstep(560.,650.,vDistance);
    float coverage=vTier>.5?band*(1.-smoothstep(1550.,1750.,vDistance)):1.-band;
    if((vTier<.5&&geometryVisible)||grain(gl_FragCoord.xy+19.)>=coverage)discard;
@@ -48,15 +50,23 @@ export function createForestImpostors(world){
   }`});
  function buffer(){
   const g=new THREE.InstancedBufferGeometry(),plane=new THREE.PlaneGeometry();g.index=plane.index.clone();for(const key of ['position','uv'])g.setAttribute(key,plane.attributes[key].clone());plane.dispose();
-  for(const [name,size]of [['treeRoot',3],['treeShape',4],['treeReady',1],['treeTint',1],['treeTier',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
+  for(const [name,size]of [['treeRoot',3],['treeShape',4],['treeReady',1],['treeBorn',2],['treeTint',1],['treeTier',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
   g.instanceCount=0;const mesh=new THREE.Mesh(g,material);mesh.name='Instanced four-view forest';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);return {mesh,geometry:g,ids:new Map(),count:0};
  }
  buffers.push(buffer(),buffer());
  const ready=new THREE.TextureLoader().loadAsync('/assets/forest-impostors.png').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;uniforms.atlas.value=t;});
- function setReady(id,flags){if(flags)readyIds.set(id,flags);else readyIds.delete(id);for(const b of buffers){const i=b.ids.get(id);if(i===undefined)continue;const a=b.geometry.attributes.treeReady;if(a.getX(i)===flags)continue;a.setX(i,flags);a.addUpdateRange(i,1);a.needsUpdate=true;}}
+ function setReady(id,flags,fullBorn=-1000000,farBorn=-1000000){
+  if(flags){const previous=readyIds.get(id);if(!previous||previous.flags!==flags||previous.fullBorn!==fullBorn||previous.farBorn!==farBorn)readyIds.set(id,{flags,fullBorn,farBorn});}
+  else readyIds.delete(id);
+  for(const b of buffers){const i=b.ids.get(id);if(i===undefined)continue;
+   const a=b.geometry.attributes.treeReady,born=b.geometry.attributes.treeBorn;
+   if(a.getX(i)!==flags){a.setX(i,flags);a.addUpdateRange(i,1);a.needsUpdate=true;}
+   if(born.getX(i)!==Math.fround(fullBorn)||born.getY(i)!==Math.fround(farBorn)){born.setXY(i,fullBorn,farBorn);born.addUpdateRange(i*2,2);born.needsUpdate=true;}
+  }
+ }
  function* build(cx,cz,key){
   const b=buffers[1-active];b.ids.clear();b.count=0;const a=b.geometry.attributes;
-  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,species.indexOf(p.species)*2+p.seed%2,t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,readyIds.get(t.id)||0);a.treeTier.setX(i,tier);b.ids.set(t.id,i);b.count++;};
+  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed),ready=readyIds.get(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,species.indexOf(p.species)*2+p.seed%2,t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);b.ids.set(t.id,i);b.count++;};
   for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
    const trees=yield* world.buildTreePlacements(cx+dx,cz+dz,false);
    for(const t of trees)add(t,0);

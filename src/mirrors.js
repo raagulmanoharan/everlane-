@@ -50,7 +50,11 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   const previous=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.
   for(const m of mirrors)m.mesh.visible=false;renderer.shadowMap.autoUpdate=false;
-  try{for(const m of mirrors){m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;renderer.setRenderTarget(m.target);renderer.clear();renderer.render(scene,m.camera);m.updates++;}}
+  try{for(const m of mirrors){m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;renderer.setRenderTarget(m.target);
+    // WebGLRenderer.render already clears all buffers with its default flags.
+    // Retain the explicit full clear when a caller changes any of those flags.
+    if(!renderer.autoClear||!renderer.autoClearColor||!renderer.autoClearDepth||!renderer.autoClearStencil)renderer.clear();
+    renderer.render(scene,m.camera);m.updates++;}}
   finally{renderer.setRenderTarget(previous);renderer.shadowMap.autoUpdate=shadows;for(const m of mirrors)m.mesh.visible=true;}
  },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
 }
