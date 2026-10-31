@@ -1,3 +1,4 @@
+import {practicalLightLevel,registerPracticalLights} from './night-lighting.js';
 import {createAuthoredSites,localPoint,sitePoint} from './authored-sites.js';
 import {addAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
 import {createAuthoredDiscoveryRenderer} from './authored-discovery-renderer.js';
@@ -448,7 +449,7 @@ export class World {
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
     const daylight=state?.timeOfDay===undefined?1:Math.max(0,Math.sin(state.timeOfDay*Math.PI*2-Math.PI/2));
     const dimness=THREE.MathUtils.clamp((1-daylight)*.7+(state?.cloudCover??0)*.38+(state?.mist??0)*.20,0,1);
-    const streetNight=1-THREE.MathUtils.smoothstep(state?.daylight??daylight,.08,.42);this.streetLens.emissiveIntensity=streetNight*3.2;this.streetGlow.opacity=streetNight*(.10+(state?.mist??0)*.12);
+    const streetNight=practicalLightLevel(state);this.streetLens.emissiveIntensity=streetNight*3.2;this.streetGlow.opacity=streetNight*(.10+(state?.mist??0)*.12);
     this.roadsideLamp.emissiveIntensity=.55+dimness*2.7;this.roadsideGlow.opacity=.025+dimness*.11+(state?.mist??0)*.08;this.buildingKit.updateWeather(state);
   }
   createLiminalRoadside(ox,oz,group) {
@@ -466,7 +467,7 @@ export class World {
       for(const dx of [-w*.34,w*.34]){const foot=this.heightAt(x+dx,z);post(x+dx,foot,z,.13*scale,y+postHeight-foot,this.roadsideMetal);box(x+dx,foot+.15,z,.48*scale,.3,.48*scale,this.concreteMaterial);}
       box(x,y+faceY,z,w,h,.19,this.roadsideRoof);
       const face=posterGeometry(w-.2,h-.2,plan.posterIndex);face.translate(x-ox,y+faceY,z-oz+.105);add(face,this.discoveryArt);(group.userData.billboards||=[]).push({...plan,art:true});
-      for(const dx of [-w*.31,w*.31]){box(x+dx,y+postHeight+.2,z+.35,.10,.08,.72,this.roadsideMetal);box(x+dx,y+postHeight+.14,z+.65,.32,.05,.18,this.roadsideLamp);}
+      for(const dx of [-w*.31,w*.31]){box(x+dx,y+postHeight+.2,z+.35,.10,.08,.72,this.roadsideMetal);box(x+dx,y+postHeight+.14,z+.65,.32,.05,.18,this.roadsideLamp);(group.userData.practicalLights||=[]).push({id:`billboard:${cell}:${dx}`,kind:'billboard',position:[x+dx,y+postHeight+.08,z+.7],target:[x+dx,y+faceY-.45,z+.12],power:1500,range:20,angle:1.08,color:0xffd5a2});}
     }
 
     // Put a small, directional sign on the approach to each generated ramp.
@@ -710,6 +711,7 @@ export class World {
     for(const plan of this.authored().near(oz,80)){
       if(Math.floor((plan.x+32)/64)!==cx||Math.floor((plan.z+32)/64)!==cz)continue;
       yield;const site=this.authoredRenderer.build(plan);site.position.set(plan.x-ox,plan.y,plan.z-oz);site.rotation.y=plan.angle;group.add(site);
+      registerPracticalLights(group,site,plan);
       (group.userData.authoredSites||=[]).push(plan.id);
       const garden=(site.userData.authoredPlants||[]).map(t=>({...t,...sitePoint(plan,t.x,t.z)}));
       if(garden.length)this.undergrowth.populateGarden(this,group,garden,ox,oz);

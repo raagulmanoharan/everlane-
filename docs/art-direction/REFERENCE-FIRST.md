@@ -36,3 +36,5 @@ Implementation:
 - World-metre UVs prevent stretched driveways. Low-frequency world-space wear varies across lots. Lane-edge coordinates add uneven dirt along pavement/verge boundaries without a transparent decal layer. Wetness changes roughness unevenly, and the existing snow system remains active.
 
 Review daylight, wet night and close ground views before release. Do not add new ambient-occlusion passes or a light/shadow map per pole. Keep country fields free of residential street furniture.
+
+The atmosphere/lighting correction uses the user’s dark forested highway photograph to revise existing assets, plus the established street-light reference above. No new assets are created. See `../qa/ATMOSPHERE-LIGHTING.md` and `/review/atmosphere.html` for actual gameplay comparisons. Gloomy daytime now uses a shared photocell response, superseding the earlier daylight-off rule.

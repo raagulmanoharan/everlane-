@@ -40,6 +40,7 @@ export function addVillageSpaces(world,ox,oz,group){
       box(inner+1,z,1.65,.09,3.3,.09,world.roadsideMetal);
       box(inner+1,z,3.30,.5,.08,.5,world.roadsideRoof);
       box(inner+1,z,3.24,.36,.045,.36,world.roadsideLamp);
+      const lampAt=at(inner+1,z);(group.userData.streetLamps||=[]).push({id:c.id+":common-lamp:"+z,x:lampAt.x,z:lampAt.z,y:level(lampAt),headX:lampAt.x,headY:level(lampAt)+3.24});
       if(world.roadsideGlow){const p=at(inner+1,z),glow=new THREE.Sprite(world.roadsideGlow);glow.position.set(p.x-ox,level(p)+3.23,p.z-oz);glow.scale.set(2.8,2.8,1);group.add(glow);}
     }
     (group.userData.villageSpaces||=[]).push({id:c.id,form:c.form,z:c.z});

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createNightLighting,practicalLightLevel,registerPracticalLights} from '../src/night-lighting.js';
+const group=new THREE.Group(),fixture=new THREE.Group();
+fixture.userData.practicalLights=[{kind:'billboard',position:[2,9,-1],target:[2,5,-.2],power:2400,range:24,angle:1.12}];
+registerPracticalLights(group,fixture,{id:'board',x:10,y:12,z:-20,angle:Math.PI/2});
+const lamp=group.userData.practicalLights[0];assert.deepEqual(lamp.position,[9,21,-22]);assert.deepEqual(lamp.target,[9.8,17,-22]);
+group.userData.streetLamps=[{id:'street',headX:15,headY:18,z:-20,y:12}];
+const scene=new THREE.Scene(),lighting=createNightLighting(scene,{chunks:new Map([[0,{group}]])}),position=new THREE.Vector3(10,12,-20);
+const originalLights=scene.children.filter(o=>o.isLight);
+assert.equal(originalLights.length,6);
+lighting.update(0,position,{daylight:1,mist:.8,cloudCover:.95});
+assert(practicalLightLevel({daylight:1,mist:.8,cloudCover:.95})>.35,'gloomy daytime lamps should illuminate their surroundings');
+assert.equal(lighting.state.streetActive,2);assert(lighting.state.sources.every(s=>s.intensity>75));
+lighting.update(0,position,{daylight:0});assert(lighting.state.sources.find(s=>s.kind==='billboard').intensity>2000);
+lighting.setEnabled(false);lighting.update(0,position,{daylight:0});assert.equal(lighting.state.streetActive,0);
+lighting.setEnabled(true);lighting.update(0,position,{daylight:0});
+// Evicted chunks must not leave lights behind or allocate replacements.
+group.userData.practicalLights=[];group.userData.streetLamps=[];
+for(let i=0;i<30;i++)lighting.update(.1,position,{daylight:0});
+assert.equal(lighting.state.streetActive,0);assert.deepEqual(scene.children.filter(o=>o.isLight),originalLights);
+assert(originalLights.every(l=>!l.castShadow));lighting.dispose();assert.equal(scene.children.length,0);
+console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed six-light pool, eviction and disposal.');

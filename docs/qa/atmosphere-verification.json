@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "captures": 10,
+  "browserErrors": [],
+  "shaderPrograms": 19,
+  "glError": 0,
+  "maxResidentChunks": 81,
+  "terrainMeshes": 2,
+  "terrainVertices": 82690,
+  "surfaceSpotlights": 6,
+  "extraShadowMaps": 0,
+  "photometry": {
+    "billboard": {
+      "surfaceMeanGain255": 32.46,
+      "surfacePixelsAbove10Levels": 33447
+    },
+    "court": {
+      "surfaceMeanGain255": 19.83,
+      "surfacePixelsAbove10Levels": 13983
+    },
+    "street": {
+      "surfaceMeanGain255": 68.04,
+      "surfacePixelsAbove10Levels": 147238
+    },
+    "postMeanAbsoluteDifference255": 11.76,
+    "streetGroundClippedFraction": 0.0
+  },
+  "captureFiles": [
+    "atmosphere-ridges-west.jpg",
+    "atmosphere-ungraded.jpg",
+    "atmosphere-ridges-east.jpg",
+    "atmosphere-road.jpg",
+    "atmosphere-billboard-lit.jpg",
+    "atmosphere-billboard-unlit.jpg",
+    "atmosphere-court-lit.jpg",
+    "atmosphere-court-unlit.jpg",
+    "atmosphere-street-lit.jpg",
+    "atmosphere-street-unlit.jpg"
+  ]
+}
