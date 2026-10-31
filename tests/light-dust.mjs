@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createLightDust,createLensDustTexture} from '../src/light-dust.js';
+const a=createLensDustTexture(),b=createLensDustTexture();
+assert.deepEqual(a.image.data,b.image.data,'lens dirt must be fixed, not frame-random noise');
+assert(a.image.data.some(v=>v>40));
+assert(a.image.data.filter(v=>v<8).length>a.image.data.length*.65,'most of the lens stays clear');
+a.dispose();b.dispose();
+const scene=new THREE.Scene(),dust=createLightDust(scene),points=scene.children[0],camera=new THREE.PerspectiveCamera();
+const light=new THREE.SpotLight(0xffcc88,500);light.position.set(1,6,2);light.target.position.set(1,0,2);
+const count=points.geometry.attributes.position.count;
+assert.equal(count,640);assert.equal(points.material.depthTest,true);assert.equal(points.material.depthWrite,false);
+for(let i=0;i<100;i++){camera.position.set(i,2,-i);dust.update(camera,{elapsed:i,daylight:0,weatherAmount:.6},[light],new THREE.Vector3(),new THREE.Vector3(0,0,-1),1);}
+assert.equal(scene.children.length,1);assert.equal(points.geometry.attributes.position.count,count);
+assert(dust.state.amount>0);assert.equal(points.material.uniforms.sourcePower.value[0],500);
+light.intensity=0;dust.update(camera,{daylight:1},[light],new THREE.Vector3(),new THREE.Vector3(0,0,-1),0);
+assert.equal(dust.state.amount,0);assert.equal(points.material.uniforms.sourcePower.value[0],0,'unlit fixtures must not reveal dust');
+dust.enabled=false;assert.equal(points.visible,false);
+dust.dispose();assert.equal(scene.children.length,0);
+console.log('Dust passed: deterministic sparse lens mask, bounded buffer, real light input, daylight shutoff, depth testing and disposal.');

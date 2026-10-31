@@ -58,7 +58,14 @@ const desktop = createPostProcessing(renderer, scene, camera, { mobile: false, w
 assert.equal(desktop.ao.enabled, false);
 assert(!desktop.composer.passes.some(pass => pass.constructor.name === 'SSAOPass'), 'desktop must not allocate or render screen-space occlusion');
 assert.deepEqual(desktop.state.order, ['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain']);
-desktop.dispose();
+const film=desktop.composer.passes.at(-1),mask=film.uniforms.lensDirt.value;
+assert.equal(film.uniforms.lightBloom.value,desktop.bloom.renderTargetsHorizontal[0].texture,'dirt must sample thresholded bloom rather than the unlit scene');
+desktop.update(0,{daylight:0,elapsed:100});assert(desktop.state.lightDust.lensAmount>0);
+desktop.setLightDust(false);assert.equal(desktop.state.lightDust.lensAmount,0);assert.equal(desktop.composer.passes[1].uniforms.dustTextureAmount.value,0);
+desktop.setLightDust(true);desktop.update(0,{daylight:1});assert.equal(desktop.state.lightDust.lensAmount,0,'daylight must not reveal a dirt overlay');
+let maskDisposed=false;mask.addEventListener('dispose',()=>{maskDisposed=true;});
+desktop.dispose();assert(maskDisposed,'shared lens texture must be released');
+checks.push('lens dirt follows highlight bloom, switches off in daylight and releases its texture');
 checks.push('desktop avoids screen-space occlusion and retains bloom, grading, anti-aliasing and grain');
 const softwareRenderer={...renderer,getContext:()=>({getExtension:()=>({UNMASKED_RENDERER_WEBGL:1}),getParameter:()=> 'ANGLE (SwiftShader)'})};
 const fallback=createPostProcessing(softwareRenderer,scene,camera,{mobile:false,width:800,height:400});

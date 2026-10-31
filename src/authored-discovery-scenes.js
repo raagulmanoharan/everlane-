@@ -5,7 +5,7 @@ import catalog from './landmark-catalog.js';
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
 // a larger institution never scales its doors, rails or benches into giant props.
 export function buildAuthoredScene(spec,t){
- const {world,root,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
+ const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
  const TAU=Math.PI*2,plants=[];root.userData.authoredPlants=plants;
  const jitter=n=>{const a=Math.sin(n*127.1+17.3)*43758.5453;return a-Math.floor(a);};
  const {forecourt:court}=spec;
@@ -56,7 +56,7 @@ export function buildAuthoredScene(spec,t){
   for(const p of wl.piers){const h=p.top-p.bottom;box(p.x,(p.top+p.bottom)/2,p.z,p.width,h,p.depth,concrete,true);for(let z=p.z-p.depth/2+3;z<p.z+p.depth/2;z+=9)for(const x of [-2.8,2.8])cylinder(x,-5,z,.48,.68,10,concrete,10);rail(-3.55,p.z-p.depth/2,-3.55,p.z+p.depth/2,p.top);rail(3.55,p.z-p.depth/2,3.55,p.z+p.depth/2,p.top);}
   for(const z of [-24,0,24,48,70])lamp(3.25,z,3.2);
   box(14,-.70,76,46,2,42,concrete,true);for(const x of [-9,37])rail(x,56,x,96,.3);rail(-9,96,37,96,.3);
-  const x=14,z=79;cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
+  const x=14,z=79;light(x,59.1,z,{kind:'beacon'});cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
   for(const y of [7,15,23,31,39,47]){cylinder(x,y+.7,z,7.3-y*.045,7.3-y*.045,.17,metal,36);for(const s of [-1,1]){box(x+s*2.3,y,z-(7.2-y*.043),.95,2.2,.18,metal);panel(x+s*2.3,y,z-(7.3-y*.043),.70,1.95,y===31&&s===1?amber:glass);}}
   cylinder(x,56.2,z,6.6,6.6,1.2,metal,40);cylinder(x,59.1,z,3.8,3.8,4.4,amber,32);
   for(let i=0;i<20;i++){const a=i*TAU/20;beam([x+Math.sin(a)*3.95,56.8,z+Math.cos(a)*3.95],[x+Math.sin(a)*3.95,61.5,z+Math.cos(a)*3.95],.10,metal);beam([x+Math.sin(a)*6.1,56.8,z+Math.cos(a)*6.1],[x+Math.sin(a)*6.1,58,z+Math.cos(a)*6.1],.05,metal);}

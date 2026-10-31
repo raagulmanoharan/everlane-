@@ -16,6 +16,10 @@ try{
   const plan={...spec,x:100,y:20,z:-1000,angle:Math.PI/2};
   const before=renderer.collidersFor(plan),group=renderer.build(plan),stats=group.userData.authoredDiscovery;
   const templateBuilds=renderer.state.builds,revisit=renderer.build(plan);
+  const sources=group.userData.lightSources;assert(sources.length>=2,`${spec.id}: authored fixtures need illumination sources`);
+  assert(sources.every(l=>[l.x,l.y,l.z].every(Number.isFinite)),`${spec.id}: finite fixture positions`);
+  assert.equal(sources.filter(l=>l.kind==='beacon').length,spec.id==='keeper_pier'?1:0,'only the lighthouse has a rotating beacon');
+  assert.deepEqual(revisit.userData.lightSources,sources,'shared template instances preserve local source plans');
   assert.equal(renderer.state.builds,templateBuilds,'revisiting must reuse template buffers');
   assert.deepEqual(group.userData.ownedGeometries,[],'chunk must not dispose shared template geometry');
   assert.equal(group.children.find(x=>x.isMesh)?.geometry,revisit.children.find(x=>x.isMesh)?.geometry,'site clones must share geometry');

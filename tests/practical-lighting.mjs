@@ -8,7 +8,7 @@ const lamp=group.userData.practicalLights[0];assert.deepEqual(lamp.position,[9,2
 group.userData.streetLamps=[{id:'street',headX:15,headY:18,z:-20,y:12}];
 const scene=new THREE.Scene(),lighting=createNightLighting(scene,{chunks:new Map([[0,{group}]])}),position=new THREE.Vector3(10,12,-20);
 const originalLights=scene.children.filter(o=>o.isLight);
-assert.equal(originalLights.length,6);
+assert.equal(originalLights.length,12);
 lighting.update(0,position,{daylight:1,mist:.8,cloudCover:.95});
 assert(practicalLightLevel({daylight:1,mist:.8,cloudCover:.95})>.35,'gloomy daytime lamps should illuminate their surroundings');
 assert.equal(lighting.state.streetActive,2);assert(lighting.state.sources.every(s=>s.intensity>75));
@@ -25,4 +25,4 @@ group.userData.practicalLights=[];group.userData.streetLamps=[];group.userData.b
 for(let i=0;i<30;i++)lighting.update(.1,position,{daylight:0});
 assert.equal(lighting.state.streetActive,0);assert.deepEqual(scene.children.filter(o=>o.isLight),originalLights);
 assert(originalLights.every(l=>!l.castShadow));lighting.dispose();assert.equal(scene.children.length,0);
-console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed six-light pool, eviction and disposal.');
+console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed twelve-light pool, eviction and disposal.');

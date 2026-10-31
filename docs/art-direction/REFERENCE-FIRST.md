@@ -43,4 +43,8 @@ Implementation:
 
 Review daylight, wet night and close ground views before release. Do not add new ambient-occlusion passes or a light/shadow map per pole. Keep country fields free of residential street furniture.
 
+The whole-game local-light pass follows `artifacts/lighting-reference.png` (ImageGen original `exec-426fcfdb-e26b-47f6-b7d3-16ca7f5c1d1d.png`). It establishes warm downward street pools, entrance illumination, wet red/teal neon highlights and a soft rotating lighthouse beam. The generated reference is a concept. Matched `artifacts/lighting-*-on.png` and `-off.png` images are actual gameplay captures. See `docs/LOCAL-LIGHTING.md` for source registration, fixed light budgets, fog integration and validation.
+
+The airborne-dust and bloom-dirt follow-up uses `artifacts/light-dust-reference.png`, generated before implementation (original `exec-40a4c924-fddd-4983-9c72-d236ebff7db7.png`). It guides faint floating motes, uneven fog scattering and sparse lens imperfections revealed by bloom. Actual gameplay comparisons are `artifacts/dust-*-on.png` and `-off.png`; see `docs/LOCAL-LIGHTING.md`.
+
 The atmosphere/lighting correction uses the user’s dark forested highway photograph to revise existing assets, plus the established street-light reference above. No new assets are created. See `../qa/ATMOSPHERE-LIGHTING.md` and `/review/atmosphere.html` for actual gameplay comparisons. Gloomy daytime now uses a shared photocell response, superseding the earlier daylight-off rule.

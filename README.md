@@ -42,6 +42,8 @@ node tests/lake-bridge-driving.mjs
 node tests/scenery-streaming.mjs
 node tests/cinematic-clock.mjs
 node tests/postprocessing.mjs
+node tests/local-lighting.mjs
+node tests/light-dust.mjs
 ```
 
 Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Software WebGL captures validate geometry, shaders and placement, not hardware frame rate.
