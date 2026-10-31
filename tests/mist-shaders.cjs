@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
  try{
   const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('**/__mist-probe',r=>r.fulfill({contentType:'text/html',body:`<script type="module">
-   import {installHeightFog} from '/src/atmosphere.js';
+   import {installHeightFog,updateHeightFog} from '/src/atmosphere.js';
    // Resolve Vite's exact Three module: a second unbundled copy would silently
    // test the stock fog chunks rather than the application's patched chunks.
    const entry=await fetch('/src/atmosphere.js').then(r=>r.text());
@@ -32,8 +32,10 @@ const assert=require('node:assert/strict'),fs=require('fs');
    const heights=[70,120,220,500,1200].map(h=>({height:h,rgb:sample(2200,h)}));
    const horizontal=[69.99,70,70.01].map(h=>sample(300,h));
    const translated=[0,1,2,3,4].map(x=>sample(1000,70,0,500+x));
-   const persistent=sample(300);materials[0].defines={};materials[0].needsUpdate=true;const streamed=sample(300);
-   window.result={profile,variants,heights,horizontal,translated,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
+   const motion=[0,30,60,90,120].map(time=>{updateHeightFog(time);return sample(300);});
+   updateHeightFog(60);const motionVariants=materials.map((_,i)=>sample(190,70,i));
+   updateHeightFog(0);const persistent=sample(300);materials[0].defines={};materials[0].needsUpdate=true;const streamed=sample(300);
+   window.result={profile,variants,heights,horizontal,translated,motion,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
   await page.goto('http://127.0.0.1:5403/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
   fs.writeFileSync('artifacts/mist-shaders.json',JSON.stringify({passed:false,errors,...r},null,2));
@@ -43,6 +45,9 @@ const assert=require('node:assert/strict'),fs=require('fs');
    if(i){const prev=r.profile[i-1];assert(p.rgb[2]>=prev.rgb[2],'Extinction must increase smoothly with distance');if(p.distance-prev.distance===1)assert(Math.abs(p.rgb[2]-prev.rgb[2])<=1,'No former LOD/fog threshold may form a step');}
   }
   for(const v of r.variants)for(let c=0;c<3;c++)assert(Math.abs(v[c]-r.variants[0][c])<=1,'Standard and custom tree/terrain shader paths must agree');
+  assert(new Set(r.motion.map(v=>v[2])).size>1,'Stationary mist must drift over time');
+  for(let i=1;i<r.motion.length;i++)assert(Math.abs(r.motion[i][2]-r.motion[i-1][2])<5,'Mist motion must be subtle rather than flashing');
+  for(const v of r.motionVariants)for(let c=0;c<3;c++)assert(Math.abs(v[c]-r.motionVariants[0][c])<=1,'Cloned standard and custom uniforms must share the same moving air');
   // The dense low valley can saturate the 8-bit target; raised ridges must
   // darken monotonically and preserve a material amount of contrast overall.
   for(let i=1;i<r.heights.length;i++)assert(r.heights[i].rgb[2]<=r.heights[i-1].rgb[2],'Higher ridges retain more contrast than valleys');

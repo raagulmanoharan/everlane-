@@ -3,6 +3,7 @@ import {createLightning} from './lightning.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate } from './climate.js';
+import { updateHeightFog } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
@@ -30,8 +31,8 @@ export class Environment {
     this._sunStrength = .2;
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#647181');
-    this._night = new THREE.Color('#202b3b');
+    this._day = new THREE.Color('#6b7785');
+    this._night = new THREE.Color('#283444');
     this._hemiNight = new THREE.Color('#9eafbd');
     this._dusk = new THREE.Color('#626b79');
     this._storm = new THREE.Color('#525e70');
@@ -125,6 +126,7 @@ export class Environment {
   update(dt, position) {
     dt = Number.isFinite(dt) ? clamp(dt, 0, .1) : 0;
     this.elapsed += dt;this.solarElapsed+=dt*SOLAR_CLOCK_RATE;
+    updateHeightFog(this.elapsed);
     if (position) this._anchor.copy(position);
     const target = this.climate.sample(this._anchor.z, this.elapsed, this._anchor.y);
     const nightWeight=1-clamp((Math.sin(this.solarElapsed/DAY_SECONDS*Math.PI*2-Math.PI/2)+.1)/.45,0,1);

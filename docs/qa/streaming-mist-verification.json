@@ -1,0 +1,143 @@
+{
+  "baselineCommit": "99cfd030370e2da3635ebaff62fad8e6ef6e799c",
+  "scope": "Single-run CPU comparison on the same host. World fixture excludes rendering; software WebGL captures check visuals and shader validity, not hardware FPS.",
+  "world": {
+    "before": {
+      "errors": [],
+      "updateMs": {
+        "count": 1400,
+        "p50": 4.5,
+        "p95": 6.4,
+        "p99": 7.9,
+        "max": 12.1,
+        "above16": 0
+      },
+      "treeInsertionMs": {
+        "count": 768,
+        "p50": 0.6,
+        "p95": 1.4,
+        "p99": 4.9,
+        "max": 15.6,
+        "above16": 0
+      },
+      "treeBufferRebuilds": 29,
+      "nearCoverageComplete": true
+    },
+    "after": {
+      "errors": [],
+      "updateMs": {
+        "count": 1400,
+        "p50": 3.3,
+        "p95": 5.2,
+        "p99": 6.4,
+        "max": 13.1,
+        "above16": 0
+      },
+      "treeInsertionMs": {
+        "count": 746,
+        "p50": 0.2,
+        "p95": 0.5,
+        "p99": 0.9,
+        "max": 2.7,
+        "above16": 0
+      },
+      "treeBufferRebuilds": 0,
+      "nearCoverageComplete": true
+    }
+  },
+  "isolatedTreeHandoff": {
+    "before": {
+      "scenario": "96 unique full Oak Medium crowns, 576 streaming replacements; CPU handoff only, no GPU/FPS claim",
+      "count": 576,
+      "p50": 0.787,
+      "p95": 8.936,
+      "p99": 10.224,
+      "max": 19.892,
+      "over16": 2,
+      "peakBytes": 73831744,
+      "peakBatches": 1,
+      "rebuilds": 82
+    },
+    "after": {
+      "scenario": "96 unique full Oak Medium crowns, 576 streaming replacements; CPU handoff only, no GPU/FPS claim",
+      "count": 576,
+      "p50": 0.166,
+      "p95": 0.268,
+      "p99": 0.382,
+      "max": 0.525,
+      "over16": 0,
+      "peakBytes": 71041024,
+      "peakBatches": 4,
+      "rebuilds": 0
+    }
+  },
+  "captures": [
+    {
+      "name": "west",
+      "image": "public/review/moving-mist-west.jpg",
+      "triangles": 5773380,
+      "beforeCalls": 666,
+      "afterCalls": 700,
+      "beforeTreeBytes": 395944646,
+      "afterTreeBytes": 373820416,
+      "treeErrors": null
+    },
+    {
+      "name": "east",
+      "image": "public/review/moving-mist-east.jpg",
+      "triangles": 5829964,
+      "beforeCalls": 714,
+      "afterCalls": 747,
+      "beforeTreeBytes": 395944646,
+      "afterTreeBytes": 373820416,
+      "treeErrors": null
+    },
+    {
+      "name": "highway",
+      "image": "public/review/moving-mist-highway.jpg",
+      "triangles": 5808012,
+      "beforeCalls": 753,
+      "afterCalls": 783,
+      "beforeTreeBytes": 414991898,
+      "afterTreeBytes": 396266496,
+      "treeErrors": null
+    }
+  ],
+  "mistGpu": {
+    "passed": true,
+    "errors": [],
+    "motionPixels": [
+      [
+        21.119140625,
+        28,
+        37
+      ],
+      [
+        21,
+        27,
+        36
+      ],
+      [
+        21,
+        27,
+        36
+      ],
+      [
+        21,
+        27,
+        36
+      ],
+      [
+        21,
+        27,
+        36
+      ]
+    ]
+  },
+  "cinematicGpu": {
+    "passed": true,
+    "errors": [],
+    "programs": 19,
+    "gl": 0
+  }
+}
