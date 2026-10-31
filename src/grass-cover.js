@@ -59,6 +59,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
 
 export function configureGrassCover(world){
   world.grassViewer={value:new THREE.Vector3()};const material=world.grass.material,compile=material.onBeforeCompile;
+  material.defines={...material.defines,SURFACE_FOG_PLANT:1};
   material.onBeforeCompile=shader=>{
     compile(shader);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));

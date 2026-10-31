@@ -37,7 +37,7 @@ ${stochastic}`);
 }
 
 export function configureGround(world,material){
-  material.defines={...material.defines,PERSISTENT_SCENERY:1};
+  material.defines={...material.defines,PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1};
   const far=material===world.farMaterial;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
@@ -118,6 +118,7 @@ roughnessFactor=clamp(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12-surfaceWetness*
 
 export function configureRoad(world){
   const material=world.roadMaterial;
+  material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uShoulder,uRoadCenters;uniform vec2 uRoadRange;')
@@ -154,6 +155,7 @@ normal=normalize(mix(normal,nonPerturbedNormal,roadWater*.85));`);
 }
 
 export function configureAuxiliarySurfaces(world){
+  world.paintMaterial.defines={...world.paintMaterial.defines,SURFACE_FOG_GROUND:1};
   world.vergeMaterial.map=world.gravelTexture;world.vergeMaterial.color.copy(world.terrainMaterial.color);
   world.vergeMaterial.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.forestTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);

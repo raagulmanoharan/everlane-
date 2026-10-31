@@ -15,7 +15,7 @@ export function createWorldBackdrop(world){
  const geometryPools=levels.map(s=>Array.from({length:2},()=>{const g=new THREE.PlaneGeometry(s.size,s.size,s.segments,s.segments);g.rotateX(-Math.PI/2);return g;}));
  const tiles=[null,null],requests=[null,null],keys=['',''],waterMeshes=new Map();let job=null,rebuilds=0,maxSliceMs=0;
  function material(index){
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1}});
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1}});
   m.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,{boundaryCutout:{value:index?midBounds:nearBounds},boundaryRock:{value:world.rockTexture},boundaryGrass:{value:world.grassTexture},boundarySnow:snow});
    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBoundaryWorld;varying vec3 vBoundaryNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBoundaryWorld=(modelMatrix*vec4(position,1.)).xyz;vBoundaryNormal=normalize(mat3(modelMatrix)*normal);');

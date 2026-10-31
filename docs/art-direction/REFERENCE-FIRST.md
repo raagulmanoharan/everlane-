@@ -58,3 +58,5 @@ and `artifacts/signs/strange-reference.png`, generated before the revised map pr
 invented sign assets. See [SIGN-WAYFINDING.md](SIGN-WAYFINDING.md) for navigation,
 two-sided geometry, vegetation clearance and the distinction between concept, mesh
 inspection and streamed-world captures.
+
+The ground-mist layer follows `artifacts/surface-fog-reference.png` (original `exec-b5be986b-f7d2-4328-b4d0-c7f1b5a33c75.png`), generated before implementation. It guides terrain-following mist bands, softly veiled tree roots and clear nearby driving space. Actual on/off gameplay comparisons and the rendering approach are documented in `docs/qa/SURFACE-MIST.md`.
