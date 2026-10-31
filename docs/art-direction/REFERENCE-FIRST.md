@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The mirror fitting repair follows the user’s screenshots and the measured silver-face rims of the existing uploaded sedan. See `MIRROR-FIT.md`; this corrects existing geometry without introducing a new visual asset.
+
 The subtle material-grit iteration follows `artifacts/materials/reference.png`, generated before implementation. See `MATERIAL-GRIT.md` for the shared world-space grain, roughness variation and filtered micro-relief. The reference is a concept, not gameplay.
 
 The world-radio display follows `artifacts/world-radio-reference.png`, generated before the interface changes. The actual worn cockpit remains intact; its small olive/amber readout gains station identity and seek arrows. `docs/audio/WORLD-RADIO.md` records sound research, source verification and gameplay validation.

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mirrorApertures} from './mirror-apertures.js';
 import { frameCorners } from 'three/addons/utils/CameraUtils.js';
 
 // One rounded aperture defines both bezel and silver surface.
@@ -6,6 +7,17 @@ export function mirrorGeometry(width,height,radius=.012){
  const w=width/2,h=height/2,r=Math.min(radius,h*.8),s=new THREE.Shape();
  s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h);
  const g=new THREE.ShapeGeometry(s,8),p=g.attributes.position;for(let i=0;i<p.count;i++)g.attributes.uv.setXY(i,p.getX(i)/width+.5,p.getY(i)/height+.5);return g;
+}
+// Fit to the original silver rim, including its asymmetric corners and depth.
+export function fittedMirrorSurface(def,name){
+ const points=mirrorApertures[name],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ const width=maxX-minX,height=maxY-minY,shape=new THREE.Shape(points.map(p=>new THREE.Vector2(p[0]-cx,p[1]-cy))),geometry=new THREE.ShapeGeometry(shape);
+ const positions=geometry.attributes.position;
+ for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),source=points.reduce((best,p)=>Math.hypot(p[0]-cx-x,p[1]-cy-y)<Math.hypot(best[0]-cx-x,best[1]-cy-y)?p:best);positions.setZ(i,source[2]);geometry.attributes.uv.setXY(i,(x+width/2)/width,(y+height/2)/height);}
+ geometry.computeVertexNormals();
+ const center=new THREE.Vector3().fromArray(def.center).addScaledVector(new THREE.Vector3().fromArray(def.u),cx).addScaledVector(new THREE.Vector3().fromArray(def.v),cy);
+ return {def:{...def,center:center.toArray(),width,height},geometry};
 }
 // Reflected eye + tightly fitted aperture. Reversed corners and UV X account
 // for reflection handedness, including parallax when the driver looks around.
@@ -19,7 +31,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
  const mirrors=[],frustum=new THREE.Frustum(),projection=new THREE.Matrix4(),eye=new THREE.Vector3();
  const exterior=new THREE.MeshStandardMaterial({color:0x78857f,metalness:.95,roughness:.14});
  for(const name of ['rearMirror','leftMirror','rightMirror']){
-  const def=surfaces[name],width=def.width*.97,height=def.height*.94,pixels=mobile?(name==='rearMirror'?320:192):(name==='rearMirror'?512:256);
+  const fitted=fittedMirrorSurface(surfaces[name],name),def=fitted.def,width=def.width,height=def.height,pixels=mobile?(name==='rearMirror'?320:192):(name==='rearMirror'?512:256);
   const target=new THREE.WebGLRenderTarget(pixels,Math.round(pixels*height/width),{type:THREE.HalfFloatType,depthBuffer:true});
   const material=new THREE.ShaderMaterial({name:'Silvered shaped mirror',uniforms:{reflection:{value:target.texture},size:{value:new THREE.Vector2(width,height)},wear:{value:name==='rearMirror'?.035:.065}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
    uniform sampler2D reflection;uniform vec2 size;uniform float wear;varying vec2 vUv;
@@ -30,8 +42,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`});
-  surface(def,mirrorGeometry(def.width,def.height),new THREE.MeshStandardMaterial({color:0x1b201d,roughness:.5,metalness:.25}),.002);
-  const result=surface(def,mirrorGeometry(width,height),material,.0035),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.far=48000;
+  const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.far=48000;
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false});
  }
  return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode){
