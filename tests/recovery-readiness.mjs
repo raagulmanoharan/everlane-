@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {World} from '../src/world.js';
+import {chunkWindow} from '../src/streaming.js';
+const p=new THREE.Vector3(),plan=chunkWindow(p,{size:64,radius:4});
+const w=Object.assign(Object.create(World.prototype),{size:64,radius:4,chunks:new Map(plan.wanted.map(c=>[c.key,{}])),vegetation:{records:new Map(),error:null}});
+assert(w.readyAround(p));
+w.chunks.delete('2,0');assert(!w.readyAround(p),'terrain visible beyond 96 m must also be ready before reveal');w.chunks.set('2,0',{});
+w.vegetation.records.set('near',{t:{wx:90,wz:0},full:null});assert(!w.readyAround(p),'full tree detail must be ready throughout its visible range');
+w.vegetation.records.get('near').full={};assert(w.readyAround(p));
+w.vegetation.records.set('far',{t:{wx:160,wz:0},full:null});assert(w.readyAround(p),'distant trees use their stable impostor and must not delay return');
+console.log('Recovery readiness: visible terrain reserve, full tree range and distant fallback passed.');

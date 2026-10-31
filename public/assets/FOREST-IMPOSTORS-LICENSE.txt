@@ -1,0 +1,11 @@
+Everwild forest impostor atlas
+
+Rendered from the project's vendored EZ Tree release/v2.0.0 geometry and bundled
+bark/leaf textures. EZ Tree by Daniel Greenheck is MIT licensed:
+https://github.com/dgreenheck/ez-tree
+The full upstream license is included in ez-tree-v2/LICENSE.md.
+
+Generated offline with tools/bake-forest-impostors.cjs. Eight original seeded
+variants (Oak, Ash, Aspen, Pine), four azimuth views each, transparent background.
+forest-impostors.json records the presets, seeds, atlas layout and world scale.
+No game screenshot or third-party painted tree sprite is embedded in this atlas.

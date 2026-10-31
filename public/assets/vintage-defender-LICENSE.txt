@@ -1,0 +1,33 @@
+Land Rover Defender 110 by meeww
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+License: https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Author: https://sketchfab.com/meeww
+Original model: https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f
+
+Redistribution provenance:
+The pedrosoandre/carros catalog attributes this model to meeww and records CC Attribution.
+Catalog commit: 2d18dfd9db96bbf0d9cffa949deaf7f571388cbf
+Catalog: https://github.com/pedrosoandre/carros/blob/2d18dfd9db96bbf0d9cffa949deaf7f571388cbf/cars.json
+Model license audit: https://github.com/pedrosoandre/carros/blob/2d18dfd9db96bbf0d9cffa949deaf7f571388cbf/LICENSE-3D-MODELS.md
+Immutable source GLB:
+https://raw.githubusercontent.com/pedrosoandre/carros/2d18dfd9db96bbf0d9cffa949deaf7f571388cbf/assets/land-rover-defender-110.glb
+
+Original downloaded GLB: 8,081,216 bytes
+Original SHA256: 3e90ec557c2248c1d84e20ba625a3e440009ebb4e86d251285351aa112185caf
+
+Everwild modifications:
+- Retained the authored enclosed roof, windows, cabin panels, seats, thin steering wheel, gauge bezels, radio enclosure, hood and mirror housings.
+- Removed the separate covered-car display prop and unused wheels, undercarriage, engine and roof rack.
+- Normalized scale to metres, rotated to forward -Z and baked scene transforms.
+- Unified painted metal, charcoal trim, muted cloth and brushed metal; source textures replaced with a coherent subdued palette.
+- Merged stationary geometry by material, welded, simplified with relative error 0.00035, and compressed with Meshopt.
+- Added working analog instrument faces/needles, odometer, FM tuner, three live mirror surfaces and weathered glass at runtime.
+- Added two original period-style wiper arms/blades: these are application geometry, not parts supplied by the original model.
+
+Derived GLB: 911552 bytes
+Derived SHA256: f970240ddf1dfe90e11aac06f44af77e83cd358a9dc9a3350d5c75d54feccaee
+Derived SHA1: 477e9eeba86b1582ab5ee56598cfd99e505bc81e
+Surface metadata SHA256: fa12a009d9ee0a01600e9bfdce4024911d919a53eb1c9611947eae88c23a5e98
+
+The retained source model is by meeww. Adaptation does not imply endorsement by the creator or vehicle manufacturer. No third-party game extraction or paid model was used.

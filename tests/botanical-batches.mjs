@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {BotanicalBatches} from '../src/botanical-runtime.js';
+import {generateBotanical} from '../src/botanical-geometry.js';
+import {variation} from '../src/botanical-plan.js';
+const scene=new THREE.Scene(),batches=new BotanicalBatches(scene),material=new THREE.MeshStandardMaterial(),data=generateBotanical(variation('Oak Medium',7)).foliage,handles=[];
+for(let i=0;i<12;i++)handles.push(batches.add(data,material,new THREE.Matrix4().makeTranslation(i*20,0,0),true));
+assert.equal(scene.children.length,1);assert.equal(batches.pools.size,1);assert.equal(handles[0].pool.mesh.instanceCount,12);
+const m=new THREE.Matrix4();handles[7].pool.mesh.getMatrixAt(handles[7].instance,m);assert.equal(m.elements[12],140);
+for(let i=0;i<6;i++)batches.remove(handles[i]);
+for(let i=0;i<6;i++)handles[i]=batches.add(data,material,new THREE.Matrix4().makeTranslation(0,0,i*20),true);
+assert.equal(scene.children.length,1);assert.equal(handles[0].pool.mesh.instanceCount,12);assert(batches.bytes<12*(data.position.byteLength+data.normal.byteLength+data.uv.byteLength+data.index.byteLength)*2.7);
+batches.visible(handles[0],false);assert.equal(handles[0].pool.mesh.getVisibleAt(handles[0].instance),false);
+for(const h of handles)batches.remove(h);assert.equal(scene.children.length,0);assert.equal(batches.bytes,0);batches.dispose();material.dispose();console.log('unique-geometry multi-draw: transforms, growth, recycling, visibility and disposal passed');

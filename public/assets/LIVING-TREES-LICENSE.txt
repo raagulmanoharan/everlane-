@@ -1,0 +1,53 @@
+Living Oak A, Living Oak B and Living Pine — Everwild vegetation
+
+Generated from EZ-Tree 1.1.0 by Daniel Greenheck (MIT):
+https://github.com/dgreenheck/ez-tree
+https://www.npmjs.com/package/@dgreenheck/ez-tree
+
+The oak assets use the Oak Large preset, seeds 23399 and 3671. The pine uses
+Pine Large, seed 44166. Geometry is normalized to 10 metres in height. Leaf
+cards are smaller than the earlier scenic-oak assets, with a finer canopy,
+rounded canopy normals and baked internal shading at runtime. A reduced 3D
+branch/leaf level is included; no whole-tree image billboard is used.
+
+Bark maps retained from the earlier generated assets: Poly Haven Bark Brown 02,
+CC0, https://polyhaven.com/a/bark_brown_02 .
+Oak and pine leaf texture images: EZ-Tree's bundled oak_color.png and
+pine_color.png, supplied under the project's MIT license. Original 1024-pixel
+leaf texture bytes are embedded. No Slow Roads assets or code are included.
+
+Export uses EZ-Tree geometry generation, glTF-Transform 4.5.1 and
+Meshoptimizer 1.3.0. Trees have two geometry levels; medium branches use mesh
+simplification, and medium crowns retain a deterministic selection of whole
+leaf cards. Meshopt compression is used for delivery. The CPU-only recipe is
+tools/living-trees/generate.mjs. Geometry/byte counts and asset hashes are in
+artifacts/living-tree-assets.json.
+
+Runtime adaptations: stable instancing and per-tree scale/species/color,
+height-anchored branch sway, faster small leaf flutter, weather-linked wind,
+seasonal oak color and leaf retention, evergreen pine retention, and smooth
+complementary LOD dithering. These adaptations are original application code.
+
+EZ-Tree license:
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

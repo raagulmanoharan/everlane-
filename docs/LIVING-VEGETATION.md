@@ -1,0 +1,23 @@
+# Living vegetation
+
+The visible corridor uses three-dimensional branch and leaf meshes at both detail levels. There are no crossed whole-tree pictures, no nearest-six-tree selection and no camera-facing tree rotation. Two seeded EZ-Tree oaks and one seeded pine provide different silhouettes. Tree IDs choose species, proportions and tint deterministically; about 22% are evergreen pines.
+
+The earlier oaks enlarged leaf cards by 1.7. The new oak generation uses 1.15 of the original preset leaf size, nine primary branches and 24 leaf clusters per terminal branch, lower size variance, more precise 1024-pixel leaf artwork and separate internal canopy shading. Near oaks have 29,758 triangles; their middle level has 13,495. Pines retain the full Pine Large preset grammar, with 19,392 and 6,696 triangles respectively. Reduced crowns retain whole small leaf cards distributed in the same tree volume; they are not flattened images. Original EZ-Tree and Poly Haven credits are preserved in `public/assets/LIVING-TREES-LICENSE.txt`.
+
+`Vegetation` owns bounded instanced geometry pools. `ready` resolves after all three models are available. `setTrees` accepts stable world descriptors from the streamed terrain. Pool membership is refreshed after eight metres of travel, with a twelve-metre margin outside the near/middle LOD boundary. Scene color uses complementary screen-door dithering between near and middle levels (57–83 metres on touch devices, 82–114 metres otherwise). Trees fade between 185 and 235 metres, before a new outer terrain row can enter the visible range. The outer pool retains instances to 255 metres. Medium instances are omitted while completely inside the high-detail region, reducing work without changing visible coverage. Leaf alpha thresholds decrease at long distance to preserve canopy coverage through texture mipmaps. These margins protect transitions during normal driving; runtime screenshots and streaming checks remain necessary evidence.
+
+Branch bend grows with height, leaving the ground anchor stationary. Broad gusts and a slower branch oscillation combine with small faster leaf flutter. The same world wind direction is transformed into each instance's local coordinates, so random tree rotation does not rotate the wind. The existing weather's `wind` controls strength and `elapsed` controls time. A zero wind value yields zero deformation. Near shadow meshes use the same wind deformation as color geometry.
+
+Oak color and foliage retention change near season boundaries using the same continuous season cycle as terrain. Autumn introduces seeded tree-to-tree amber variation. Winter retains the actual branch skeleton while most oak leaves disappear; pines keep foliage and their green palette. Tree bases, position, scale and identity stay stable through season changes.
+
+The state reports pool counts, geometry triangle workload, wind and season values, and a sample of stable tree IDs/transforms. The sampled crown bend is a CPU estimate of the top-of-tree wind target, not a measured GPU vertex position. Screenshot differences are needed to demonstrate rendered movement.
+
+## Reproduction and verification
+
+`tools/living-trees/generate.mjs` runs EZ-Tree geometry generation on the CPU. It uses the project's pinned EZ-Tree package and the existing glTF-Transform 4.5.1 / Meshoptimizer 1.3.0 installation at `/tmp/vintage-optimizer`. Its image-object shim only exposes the original bundled image bytes; no browser or GPU is used during asset generation. The script reuses the attributed bark materials from the earlier scenic oak GLBs and embeds the original bundled oak/pine leaf images.
+
+`node tests/vegetation-assets.mjs` verifies the new GLB hashes, full 3D extents at both detail levels, fixed trunk ground anchors, consistent canopy height, reduced medium geometry and sub-1.5-MiB asset sizes. It does not establish rendering quality or real-phone frame rate. The final scenery browser suite supplies shader, interaction, movement, seasonal and streaming evidence.
+
+## Visual iteration
+
+The first integrated capture exposed sparse crowns and pole-like distant pines. The oak grammar was revised to nine primary branches and denser, finer leaf clusters. The pine was restored to the complete library preset. Medium detail now retains both orientations of every second leaf cluster, rather than dropping one of the crossed orientations; this preserves the crown silhouette. The revised near/middle comparison was rendered in Chromium and visually inspected in `artifacts/living-trees-{near,medium}-v2.png`, with no shader or asset errors. Final integrated-world verification belongs to the scenery QA run.

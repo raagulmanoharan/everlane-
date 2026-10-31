@@ -1,0 +1,12 @@
+const{chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');const fs=require('fs'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const result={errors:[],captures:[]},captureDir=process.env.CAPTURE_DIR||'public/review';fs.mkdirSync(captureDir,{recursive:true});try{
+ const p=await b.newPage({viewport:{width:1100,height:660}});p.setDefaultTimeout(300000);p.on('pageerror',e=>result.errors.push(e.message));p.on('console',m=>{if(m.type()==='error')result.errors.push(m.text());});await p.goto(process.env.GAME_URL||'http://127.0.0.1:5400/?qa=1&seed=evergreen&mood=night',{timeout:180000});await p.waitForFunction(()=>window.__everwild?.snapshot().frames>=1,null,{timeout:420000});await p.evaluate(()=>{window.__everwild.stop();window.__everwild.view('third-person');window.__everwild.climate({elapsed:1800*7.88,weatherAmount:.93,wetness:.92,cloudCover:.98,mist:.72,wind:.55});});
+ await p.mouse.click(1060,640);await p.waitForFunction(()=>window.__everwild.snapshot().audio.weather.status==='running');
+ async function capture(name){await p.screenshot({path:`${captureDir}/storm-${name}.jpg`,type:'jpeg',quality:88,timeout:180000});const s=await p.evaluate(()=>window.__everwild.snapshot());result.captures.push({name,weather:s.weather,audio:s.audio,triangles:s.render.triangles,calls:s.render.calls});console.log('Capture',name);}
+ await capture('quiet');
+ await p.evaluate(()=>window.__everwild.storm({distance:1050,angle:-2.8,energy:.95,cloudOnly:false}));await capture('lightning');
+ const flash=result.captures[1].weather.storm.flash;assert(flash>.3);assert.equal(result.captures[1].audio.weather.thunderScheduled,1);assert(result.captures[1].weather.storm.event.distance>1000);
+ await p.evaluate(()=>window.__everwild.evolve(1));await capture('after');assert.equal(result.captures[2].weather.storm.flash,0);
+ await p.evaluate(()=>window.__everwild.view('cockpit'));await capture('cockpit');
+ await p.evaluate(()=>window.__everwild.storm({distance:2100,angle:-2.8,energy:.8,cloudOnly:true}));await capture('cloud');assert.equal(result.errors.length,0);result.passed=true;
+ }finally{fs.writeFileSync('artifacts/storm-scenes.json',JSON.stringify(result,null,2));await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

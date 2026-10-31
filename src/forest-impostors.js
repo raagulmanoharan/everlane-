@@ -1,0 +1,92 @@
+import * as THREE from 'three';
+import {botanicalAppearance} from './botanical-plan.js';
+
+export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650});
+const species=['Oak','Ash','Aspen','Pine'];
+function hash(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+/** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
+export function createForestImpostors(world){
+ const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false;
+ const uniforms={...THREE.UniformsLib.fog,...vegetation.uniforms,atlas:{value:null}};
+ const material=new THREE.ShaderMaterial({uniforms,fog:true,side:THREE.DoubleSide,vertexShader:`
+  #include <common>
+  #include <fog_pars_vertex>
+  attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute float treeTint;attribute float treeTier;
+  uniform vec3 vegAnchor;uniform float vegTime,vegWind;
+  varying vec2 vTreeUv;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  void main(){
+   vec2 facing=normalize(cameraPosition.xz-treeRoot.xz+vec2(.0001));vec3 right=vec3(facing.y,0.,-facing.x);
+   float scale=treeShape.x/10.;vec3 p=treeRoot+right*position.x*12.*scale*treeShape.y;
+   p.y+=(position.y*12.+5.)*scale;
+   float flex=pow(max(0.,position.y+.5),2.);p.xz+=vec2(.92,.39)*sin(vegTime*.92+treeRoot.x*.037+treeRoot.z*.029)*flex*vegWind*.4;
+   vTreeUv=uv;vTreeAngle=mod((atan(facing.x,facing.y)-treeShape.w)/6.2831853*4.+8.,4.);vTreeBase=treeShape.z;vReady=treeReady;vTint=treeTint;vDistance=distance(treeRoot.xz,vegAnchor.xz);vTier=treeTier;
+   vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
+   #include <fog_vertex>
+  }`,fragmentShader:`
+  #include <common>
+  #include <fog_pars_fragment>
+  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn;
+  varying vec2 vTreeUv;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+  vec4 treeSample(float view){float row=floor(vTreeBase/2.),variant=mod(vTreeBase,2.);vec2 tile=vec2(variant*4.+mod(view,4.),3.-row);return texture2D(atlas,(tile+clamp(vTreeUv,.003,.997))/vec2(8.,4.));}
+  void main(){
+   float nearWeight=1.-smoothstep(vegLodRange.x,vegLodRange.y,vDistance);
+   float pixel=grain(gl_FragCoord.xy),rangePixel=grain(gl_FragCoord.yx+vec2(33.,17.));
+   bool full=mod(vReady,2.)>.5,medium=vReady>1.5;
+   bool geometryVisible=((full&&pixel<nearWeight)||(medium&&pixel>=nearWeight))&&rangePixel<1.-smoothstep(vegFadeRange.x,vegFadeRange.y,vDistance);
+   float band=smoothstep(560.,650.,vDistance);
+   float coverage=vTier>.5?band*(1.-smoothstep(1550.,1750.,vDistance)):1.-band;
+   if((vTier<.5&&geometryVisible)||grain(gl_FragCoord.xy+19.)>=coverage)discard;
+   vec4 texel=mix(treeSample(floor(vTreeAngle)),treeSample(floor(vTreeAngle)+1.),fract(vTreeAngle));if(texel.a<.38)discard;
+   vec3 color=texel.rgb;float luma=dot(color,vec3(.2126,.7152,.0722));
+   if(vTreeBase<6.)color=mix(color,luma*vec3(1.35,.7,.22),vegAutumn*.85);
+   float crown=smoothstep(.25,.8,vTreeUv.y);color=mix(color,vec3(.55,.61,.61),vegSnow*crown*.75);
+   color*=vTint*(.035+.72*vegDaylight);gl_FragColor=vec4(color,1.);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+   #include <fog_fragment>
+  }`});
+ function buffer(){
+  const g=new THREE.InstancedBufferGeometry(),plane=new THREE.PlaneGeometry();g.index=plane.index.clone();for(const key of ['position','uv'])g.setAttribute(key,plane.attributes[key].clone());plane.dispose();
+  for(const [name,size]of [['treeRoot',3],['treeShape',4],['treeReady',1],['treeTint',1],['treeTier',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
+  g.instanceCount=0;const mesh=new THREE.Mesh(g,material);mesh.name='Instanced four-view forest';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);return {mesh,geometry:g,ids:new Map(),count:0};
+ }
+ buffers.push(buffer(),buffer());
+ const ready=new THREE.TextureLoader().loadAsync('/assets/forest-impostors.png').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;uniforms.atlas.value=t;});
+ function setReady(id,flags){if(flags)readyIds.set(id,flags);else readyIds.delete(id);for(const b of buffers){const i=b.ids.get(id);if(i===undefined)continue;const a=b.geometry.attributes.treeReady;if(a.getX(i)===flags)continue;a.setX(i,flags);a.addUpdateRange(i,1);a.needsUpdate=true;}}
+ function* build(cx,cz,key){
+  const b=buffers[1-active];b.ids.clear();b.count=0;const a=b.geometry.attributes;
+  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,species.indexOf(p.species)*2+p.seed%2,t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,readyIds.get(t.id)||0);a.treeTier.setX(i,tier);b.ids.set(t.id,i);b.count++;};
+  for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
+   const trees=yield* world.buildTreePlacements(cx+dx,cz+dz,false);
+   for(const t of trees)add(t,0);
+   yield;
+  }
+  // Distant foothill canopy: a separate coarse, deterministic grid. These
+  // sprites dissolve long before approaching the native seeded-tree reserve.
+  const centerX=cx*64,centerZ=cz*64,step=22;
+  for(let gz=Math.floor((centerZ-1850)/step);gz<=Math.ceil((centerZ+1850)/step);gz++)for(let gx=Math.floor((centerX-1850)/step);gx<=Math.ceil((centerX+1850)/step);gx++){
+   if(gx%8===0)yield;
+   const x=(gx+.15+hash(gx,gz,world.seed+905)*.7)*step,z=(gz+.15+hash(gx,gz,world.seed+909)*.7)*step,distance=Math.hypot(x-centerX,z-centerZ);
+   if(distance<450||distance>1850||Math.abs(world.boundary().offset(x,z))>2200)continue;
+   const region=world.regionAt(z),forest=world.forestAt(x,z);if((region.grassland||0)>.65||hash(gx,gz,world.seed+913)>forest*.94)continue;
+   const roadDistance=Math.abs(x-world.roadCenter(z));if(roadDistance<world.roadHalfWidth(z)+14)continue;
+   const y=world.heightAt(x,z);if(y<1||y>1450||world.waterAt(x,z))continue;
+   if(Math.hypot(world.heightAt(x+8,z)-world.heightAt(x-8,z),world.heightAt(x,z+8)-world.heightAt(x,z-8))/16>1.4)continue;
+   if(world.authored?.().treeExcludes(x,z,8))continue;
+   if(roadDistance<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
+   add({id:'canopy:'+gx+':'+gz,wx:x,wz:z,y:y-2,scale:2.0+hash(gx,gz,world.seed+917)*1.5,conifers:.75+region.weights.mountain*.2,forest,rotation:hash(gx,gz,world.seed+919)*Math.PI*2},1);
+  }
+  return {b,key};
+ }
+ function update(position,immediate=false){
+  if(disposed)return;const cx=Math.round(position.x/128)*2,cz=Math.round(position.z/128)*2,key=cx+':'+cz;
+  if(key!==current){current=key;wanted={cx,cz,key};}
+  const start=performance.now(),deadline=immediate?Infinity:start+.75;
+  do{if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
+   const result=job.next();if(result.done){job=null;const {b,key}=result.value;if(key===current){for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute){a.clearUpdateRanges();a.needsUpdate=true;}b.geometry.instanceCount=b.count;buffers[active].mesh.visible=false;active=1-active;b.mesh.visible=true;rebuilds++;}}
+  }while(performance.now()<deadline);
+  if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-start);
+ }
+ return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,drawCalls:1,views:4,variants:8,rebuilds,pending:!!job||!!wanted,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();material.dispose();readyIds.clear();}};
+}

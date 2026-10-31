@@ -1,0 +1,114 @@
+{
+  "source": "https://github.com/dgreenheck/ez-tree/tree/release/v2.0.0",
+  "commit": "9c4428c16c003a0d7619e3113ee75484bcc8794c",
+  "packageVersion": "1.1.0 (upstream release branch package metadata not yet bumped)",
+  "license": "MIT; ambientCG bark CC0",
+  "changes": [
+    "Explicit ESM extensions and JSON attributes",
+    "32-bit indices for meshes exceeding 65535 vertices"
+  ],
+  "assets": [
+    {
+      "source": "textures/leaves/ash.png",
+      "file": "ash.png",
+      "bytes": 181423,
+      "sha256": "5ec987db3829a839856c32c79b18a33a78f209e911cad55c65abfb77f30e2d29"
+    },
+    {
+      "source": "textures/leaves/aspen.png",
+      "file": "aspen.png",
+      "bytes": 142116,
+      "sha256": "6c8cbfa3eda0f070df6ebb3c8ec6899400f3c966d1658fcfd9ae518347c2dcb9"
+    },
+    {
+      "source": "textures/leaves/oak.png",
+      "file": "oak.png",
+      "bytes": 238115,
+      "sha256": "24451223cf396d22910a4932b8bb996a7274e63d81e24128c96a430ab67822b1"
+    },
+    {
+      "source": "textures/leaves/pine.png",
+      "file": "pine.png",
+      "bytes": 303684,
+      "sha256": "88be36a2387554ac4b7c7d1549eae454a37ad896e8e33a7d6ae5956bd169ab08"
+    },
+    {
+      "source": "textures/bark/Bark001_1K-JPG/Bark001_1K-JPG_Color.jpg",
+      "file": "Bark001_1K-JPG_Color.jpg",
+      "bytes": 831490,
+      "sha256": "2a7e8c742aa0110057d7a3ff0e8ec193c26ef23b77bc778fb9258c0e41b29474"
+    },
+    {
+      "source": "textures/bark/Bark001_1K-JPG/Bark001_1K-JPG_NormalGL.jpg",
+      "file": "Bark001_1K-JPG_NormalGL.jpg",
+      "bytes": 1270807,
+      "sha256": "d7a275aa573a701d8814d7378abd8ea227f651ae6da33f8c57a6b862419e621e"
+    },
+    {
+      "source": "textures/bark/Bark001_1K-JPG/Bark001_1K-JPG_Roughness.jpg",
+      "file": "Bark001_1K-JPG_Roughness.jpg",
+      "bytes": 397062,
+      "sha256": "2c0829e7a04b78234357ac6eb93173667fab9191c4340343ce88dddfcca1e6fd"
+    },
+    {
+      "source": "textures/bark/Bark002_1K-JPG/Bark002_1K-JPG_Color.jpg",
+      "file": "Bark002_1K-JPG_Color.jpg",
+      "bytes": 1454888,
+      "sha256": "2c149035a03f1b56001ba444d5c22ad97a191a1fe3a2b90e1fdaf5a8415ca55a"
+    },
+    {
+      "source": "textures/bark/Bark002_1K-JPG/Bark002_1K-JPG_NormalGL.jpg",
+      "file": "Bark002_1K-JPG_NormalGL.jpg",
+      "bytes": 2458940,
+      "sha256": "e3a8e0b28ca156c9c4ab89343b55394bbef590b8b8f532be9a95aaebd286377e"
+    },
+    {
+      "source": "textures/bark/Bark002_1K-JPG/Bark002_1K-JPG_Roughness.jpg",
+      "file": "Bark002_1K-JPG_Roughness.jpg",
+      "bytes": 675419,
+      "sha256": "2e2e898aec606742456bb83dd6b54079cfd26b3a88c145db9cc0cde75a6e21bf"
+    },
+    {
+      "source": "textures/bark/Bark003_1K-JPG/Bark003_1K-JPG_Color.jpg",
+      "file": "Bark003_1K-JPG_Color.jpg",
+      "bytes": 1261332,
+      "sha256": "9b0a65088b63ce2d5d2e5b7c33275dbc928e6e6674270f07ccc635d9eb742e73"
+    },
+    {
+      "source": "textures/bark/Bark003_1K-JPG/Bark003_1K-JPG_NormalGL.jpg",
+      "file": "Bark003_1K-JPG_NormalGL.jpg",
+      "bytes": 2568702,
+      "sha256": "22dbd485bc158140decf00e53a73390af74566990a29ad866ce18a396dc0345f"
+    },
+    {
+      "source": "textures/bark/Bark003_1K-JPG/Bark003_1K-JPG_Roughness.jpg",
+      "file": "Bark003_1K-JPG_Roughness.jpg",
+      "bytes": 656514,
+      "sha256": "57f63ad973b506ed16a84eaa0e1c386aafb7f79100d748a59aad7d27074ef284"
+    },
+    {
+      "source": "textures/ground/dirt_color.jpg",
+      "file": "dirt_color.jpg",
+      "bytes": 231383,
+      "sha256": "3b351b84a58976fab734d295fb164f87fb00507e73c095a8b3c6766e3d12684a"
+    },
+    {
+      "source": "textures/ground/dirt_normal.jpg",
+      "file": "dirt_normal.jpg",
+      "bytes": 123478,
+      "sha256": "2556aa1200aff376017a339cb3496f1319d0a84d58824f220d6f7c033eb4c3ca"
+    },
+    {
+      "source": "textures/ground/grass.jpg",
+      "file": "grass.jpg",
+      "bytes": 322486,
+      "sha256": "632d94c4225546aa57db7b75b3f6819c4cc95343b4b7add5ada44688f8722942"
+    },
+    {
+      "source": "models/grass.glb",
+      "file": "grass.glb",
+      "bytes": 63236,
+      "sha256": "13f83e0a6b7a8756642e030bcbe7e335092a1bad3d6f42a3d65f422a25016c28"
+    }
+  ]
+}

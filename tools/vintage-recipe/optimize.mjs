@@ -1,0 +1,11 @@
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {dedup,prune,weld,simplify,meshopt} from '@gltf-transform/functions';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
+await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready,MeshoptSimplifier.ready]);
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+const doc=await io.read('/tmp/vintage-candidates/cabin-uncompressed.glb');
+for(const node of doc.getRoot().listNodes())if(node.getMesh()?.listPrimitives().some(p=>p.getMaterial()?.getName()==='vintage_Material.024'))node.dispose();
+await doc.transform(dedup(),prune(),weld(),simplify({simplifier:MeshoptSimplifier,ratio:.6,error:.00035}),meshopt({encoder:MeshoptEncoder,level:'high'}));
+await io.write('/workspace/infinite-world/public/assets/vintage-defender.glb',doc);
+console.log('Optimized classic cabin exported');

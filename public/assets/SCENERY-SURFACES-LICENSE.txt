@@ -1,0 +1,30 @@
+Ground materials used in Everwild. All CC0. Original bytes preserved.
+
+[
+  {
+    "file": "road-gravel.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_diff_1k.jpg",
+    "asset": "https://polyhaven.com/a/gravelly_sand",
+    "license": "CC0",
+    "bytes": 1062525,
+    "sha256": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec"
+  },
+  {
+    "file": "forest-floor.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+    "asset": "https://polyhaven.com/a/brown_mud_leaves_01",
+    "license": "CC0",
+    "bytes": 1206953,
+    "sha256": "c598c555f13cd5328409fd5e2a45496a26e319e52299e3959042f1449c2f1b06"
+  },
+  {
+    "file": "meadow-turf.jpg",
+    "asset": "https://ambientcg.com/view?id=Grass004",
+    "author": "Lennart Demes / ambientCG",
+    "license": "CC0",
+    "source": "https://raw.githubusercontent.com/Kevin-Liu-01/Claude-of-Tanks/main/public/textures/terrain/Grass004_1K-JPG_Color.jpg",
+    "creditEvidence": "https://github.com/Kevin-Liu-01/Claude-of-Tanks/blob/main/docs/ATTRIBUTION.md",
+    "bytes": 1985561,
+    "sha256": "9e1c60da44b34a9738b1256ba827541f097dc583521b1d281e61b5f4b4217bc5"
+  }
+]

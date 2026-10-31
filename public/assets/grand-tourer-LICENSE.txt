@@ -1,0 +1,19 @@
+Ferrari 458 Italia model by vicent091036
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Original creator/model page:
+https://sketchfab.com/3d-models/ferrari-458-italia-57bf6cc56931426e87494f554df1dab6
+
+Distributed by the Three.js project, which records CC BY 4.0 for this exact asset in its media-license audit:
+https://github.com/mrdoob/three.js/issues/23089#issuecomment-1001258942
+
+Immutable download source:
+https://raw.githubusercontent.com/mrdoob/three.js/6eec560494b0492cb72b6120ea2405bf4e4fe9c7/examples/models/gltf/ferrari.glb
+
+File renamed to grand-tourer.glb, with original binary preserved.
+SHA256: cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e
+SHA1: 4437fa41f494ebc9e6c24db0d0aaa42972ed5bf7
+Size: 1681572 bytes
+
+Everwild adaptations are applied at runtime: revised materials and lighting, cockpit camera framing, animated steering, dynamic instruments, radio controls, and live mirrors. This is an independent game adaptation; no endorsement by the model creator or vehicle manufacturer is implied.

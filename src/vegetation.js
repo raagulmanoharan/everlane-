@@ -1,0 +1,125 @@
+import * as THREE from 'three';
+import {botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
+import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
+const CAPACITY=8192;
+const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
+
+/** Unique EZ Tree genomes, generated in workers and retained independently of view direction. */
+export class Vegetation{
+ constructor(scene,{seed=0}={}){
+  this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=70;this.highEnd=100;this.fadeEnd=190;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
+  this.uniforms={vegTime:{value:0},vegWind:{value:.3},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(130,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+  this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
+ }
+ material(data,leaves,high,plant=false){
+  const evergreen=data.leafType==='pine',key=[leaves?data.leafType:data.barkType,leaves,high,plant].join(':');
+  if(this.materials.has(key))return this.materials.get(key);
+  const m=new THREE.MeshStandardMaterial(leaves?{map:this.textures[data.leafType+':leaf'],color:0xffffff,side:THREE.DoubleSide,roughness:.85,alphaTest:.43,forceSinglePass:true}:{map:this.textures[data.barkType+':color'],normalMap:this.textures[data.barkType+':normal'],normalScale:new THREE.Vector2(.75,.75),roughnessMap:this.textures[data.barkType+':roughness'],roughness:.96,color:0xffffff});
+  m.envMapIntensity=leaves?.6:.4;this.shader(m,{leaves,high,evergreen,plant});
+  const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves?m.map:null,alphaTest:leaves?.43:0,side:m.side});this.shader(depth,{leaves,high,evergreen,plant});m.userData.windDepth=depth;this.materials.set(key,m);return m;
+ }
+ request(record,detail){
+  if(record[detail]||record.waiting.has(detail)||this.disposed)return;
+  record.waiting.add(detail);const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
+  const job=this.generator.generate(record.plan.options,detail,distance+(detail==='full'?0:10)).then(data=>{
+   if(this.disposed||this.records.get(record.plan.id)!==record)return;
+   const t=record.t,plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale/plan.width));
+   record[detail+'Bark']=this.batches.add(data.bark,this.material(data,false,detail==='full'),matrix,detail==='full');
+   record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full');record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;
+  }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{record.waiting.delete(detail);this.pending.delete(job);});
+  this.pending.add(job);
+ }
+ setTrees(trees){
+  if(trees.length>CAPACITY)throw new Error('Vegetation reserve exceeded');
+  this.trees=trees.map(t=>({...t,id:t.id??`${t.wx},${t.wz}`}));const ids=new Set(this.trees.map(t=>t.id));
+  for(const [id,record]of this.records)if(!ids.has(id)){this.release(record);this.records.delete(id);}
+  for(const t of this.trees){let record=this.records.get(t.id);if(!record){record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);}this.schedule(record);}
+  this.membershipVersion++;
+ }
+ schedule(record){const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);if(d>this.fadeEnd+45){this.release(record);return;}if(d>195&&record.full){this.batches.remove(record.full);record.full=null;if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}}if(d<this.highEnd+75)this.request(record,'full');if(d>this.highStart-20)this.request(record,'far');this.applyVisibility(record);}
+ applyVisibility(record){
+  const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
+  this.batches.visible(record.fullBark,d<this.highEnd+2);
+  this.batches.visible(record.farBark,d>this.highStart-2&&d<this.fadeEnd+5);
+  this.batches.visible(record.full,d<this.highEnd+2);
+  this.batches.visible(record.far,d>this.highStart-2&&d<this.fadeEnd+5);
+  this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0));
+ }
+ async settled(){while(this.pending.size){await Promise.all([...this.pending]);}if(this.error)throw this.error;}
+ release(record){for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}this.impostors?.setReady(record.plan.id,0);}
+ setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
+  shader(material,{leaves,high,evergreen=false,plant=false}){
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v4-${leaves}-${high}-${evergreen}-${plant}`;
+    material.onBeforeCompile=shader=>{
+      Object.assign(shader.uniforms,this.uniforms);
+      // EZ Tree's rounded crown normals describe volume, not the facing side
+      // of a leaf card. Keep the upstream back-face correction intact.
+      if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded EZ leaf normals remain outward */'));
+      shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+        uniform float vegTime,vegWind;uniform vec3 vegAnchor,vegVehicle;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;
+      `).replace('#include <begin_vertex>',`#include <begin_vertex>
+        vLeafUv=uv;mat4 botanicalInstance=mat4(1.);
+        #ifdef USE_INSTANCING
+        botanicalInstance=instanceMatrix;
+        #endif
+        #ifdef USE_BATCHING
+        botanicalInstance=batchingMatrix;
+        #endif
+        vec3 treeRoot=(modelMatrix*botanicalInstance*vec4(0.,0.,0.,1.)).xyz;
+        mat3 foliageInstance=mat3(botanicalInstance);
+        vec3 foliageScaleSq=vec3(dot(foliageInstance[0],foliageInstance[0]),dot(foliageInstance[1],foliageInstance[1]),dot(foliageInstance[2],foliageInstance[2]));
+        vVegWorldNormal=normalize(mat3(modelMatrix)*foliageInstance*(normal/foliageScaleSq));
+        vVegScale=length(botanicalInstance[1].xyz);vVegDistance=distance(treeRoot.xz,vegAnchor.xz);vVegLocal=position;vVegSeasonSeed=fract(sin(dot(treeRoot.xz,vec2(12.9898,78.233)))*43758.5453);
+        float windPhase=treeRoot.x*.037+treeRoot.z*.029;
+        float windGust=.64+.36*sin(vegTime*.43-treeRoot.x*.012-treeRoot.z*.018);
+        float crownFlex=pow(clamp(position.y/10.,0.,1.),2.1);
+        float branchWave=.45+.65*sin(vegTime*.92+windPhase)+.20*sin(vegTime*1.63+position.y*.77+windPhase);
+        vec3 sharedWind=normalize(vec3(.92,0.,.39)),sharedAcross=vec3(sharedWind.z,0.,-sharedWind.x);
+        vec3 basisX=(modelMatrix*botanicalInstance)[0].xyz,basisZ=(modelMatrix*botanicalInstance)[2].xyz;
+        vec2 localWind=vec2(dot(sharedWind,basisX)/dot(basisX,basisX),dot(sharedWind,basisZ)/dot(basisZ,basisZ));
+        vec2 localAcross=vec2(dot(sharedAcross,basisX)/dot(basisX,basisX),dot(sharedAcross,basisZ)/dot(basisZ,basisZ));
+        float bend=crownFlex*vegWind*windGust*${plant?'.16':'.62'};
+        transformed.xz+=localWind*branchWave*bend+localAcross*sin(vegTime*.71+windPhase*.83)*bend*.30;
+        ${plant?`float plantShape=sin(position.y*.65+windPhase)*.045*position.y;transformed.x+=plantShape;transformed.z+=cos(position.y*.4+windPhase)*.03*position.y;vec3 wp=(modelMatrix*botanicalInstance*vec4(position,1.)).xyz;float brush=(1.-smoothstep(.7,3.2,distance(wp.xz,vegVehicle.xz)))*crownFlex;transformed.xz+=localWind*brush*.35;`:''}
+        ${leaves?`float flutter=sin(vegTime*4.8+position.x*7.1+position.z*5.3+windPhase)*sin(vegTime*3.2+position.y*6.4);transformed.xz+=localWind*flutter*vegWind*.045;transformed.y+=flutter*vegWind*.014;`:''}
+      `);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+        uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight;uniform vec3 vegSeason;uniform float vegRetention,vegAutumn,vegSnow;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;
+        float vegetationHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+        vec3 vegetationAutumnHue(float seed){vec3 hue=mix(vec3(.62,.33,.045),vec3(.42,.105,.018),seed);return hue/dot(hue,vec3(.2126,.7152,.0722));}
+      `).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+        float nearWeight=1.-smoothstep(${plant?'22.':'vegLodRange.x'},${plant?'38.':'vegLodRange.y'},vVegDistance);
+        float pixelNoise=vegetationHash(gl_FragCoord.xy);
+        ${high===null?'':high?'if(pixelNoise>=nearWeight)discard;':'if(pixelNoise<nearWeight)discard;'}
+        float rangeWeight=1.-smoothstep(${plant?'95.':'vegFadeRange.x'},${plant?'140.':'vegFadeRange.y'},vVegDistance);
+        if(vegetationHash(gl_FragCoord.yx+vec2(33.,17.))>=rangeWeight)discard;
+        ${leaves&&!evergreen?'if(vegetationHash(floor(vVegLocal.xz*3.)+floor(vVegLocal.y*5.)*vec2(13.,7.)+vVegSeasonSeed*73.)>vegRetention)discard;':''}
+      `);
+      // Remap hue using the original texture luminance: multiplying green
+      // albedo by an orange tint leaves an olive canopy. The fine leaf contrast
+      // and per-vertex shading survive this remap without a flat color overlay.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        ${leaves&&!evergreen?`diffuseColor.rgb*=vegSeason;float foliageLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,foliageLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);`:''}
+
+        float foliageSnow=vegSnow*${leaves?(evergreen?'(.50+.50*smoothstep(.05,.65,abs(normalize(vVegWorldNormal).y)))':'smoothstep(.04,.70,abs(normalize(vVegWorldNormal).y))'):'smoothstep(.18,.82,normalize(vVegWorldNormal).y)'};
+        foliageSnow*=.85+.15*sin(vVegLocal.x*7.1+sin(vVegLocal.z*5.3))*sin(vVegLocal.y*9.2);
+        foliageSnow*=${leaves?(evergreen?'.96':'.62'):'.80'};
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.83,.87,.87),foliageSnow);
+      `);
+      if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        ${!evergreen?'float foliageEmissionLuma=dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722));totalEmissiveRadiance=mix(totalEmissiveRadiance,foliageEmissionLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);':''}
+        totalEmissiveRadiance+=diffuseColor.rgb*vegDaylight*.025;totalEmissiveRadiance*=1.-foliageSnow;
+      `);
+    };
+  }
+ update(position,time,weather={}){
+  this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;
+  const cycle=weather.seasonPhase??Math.max(0,weather.elapsed??0)/(1800*7),season=weather.seasonIndex??Math.floor(cycle)%4,progress=THREE.MathUtils.smoothstep(cycle-Math.floor(cycle),.77,1),next=(season+1)%4,phase=cycle%4,weight=center=>1-THREE.MathUtils.smoothstep(Math.min(Math.abs(phase-center),4-Math.abs(phase-center)),.25,1);
+  this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-weight(3.5)*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=weight(3.5)*.92;
+  if(this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}
+ }
+ get state(){const records=[...this.records.values()],species={},presets={},geometries=[];for(const r of records){species[r.plan.species]=(species[r.plan.species]||0)+1;presets[r.plan.preset]=(presets[r.plan.preset]||0)+1;for(const g of [r.full,r.far,r.fullBark,r.farBark])if(g)geometries.push(g);}
+  return {ready:this.loaded,representation:'individually seeded EZ Tree release/v2.0.0 native geometry',trees:this.trees.length,wholeTreeSprites:this.impostors?.state.instances||0,membershipVersion:this.membershipVersion,poolVersion:this.poolVersion,nearInstances:records.filter(r=>r.full?.visible).length,middleInstances:records.filter(r=>r.far?.visible).length,pending:this.pending.size,workerCount:2,error:this.error?.message??null,species,presets,availablePresets:TREE_PRESETS,uniqueGenomes:new Set(records.map(r=>r.plan.seed)).size,wind:this.wind,time:this.time,leafRetention:this.uniforms.vegRetention.value,autumnWeight:this.uniforms.vegAutumn.value,snowWeight:this.uniforms.vegSnow.value,evergreenTrees:species.Pine||0,lodRange:[this.highStart,this.highEnd],fadeRange:this.uniforms.vegFadeRange.value.toArray(),renderedTriangles:geometries.filter(m=>m.visible).reduce((n,m)=>n+m.triangles,0),geometryBytes:this.batches.bytes,drawBatches:this.batches.pools.size,sample:records.slice(0,12).map(r=>({id:r.plan.id,preset:r.plan.preset,seed:r.plan.seed,x:r.t.wx,y:r.t.y,z:r.t.wz,height:r.plan.height,width:r.plan.width,leafSprays:r.leafCount,detail:!!r.full}))};
+ }
+ dispose(){this.disposed=true;for(const r of this.records.values())this.release(r);this.records.clear();this.batches.dispose();this.generator.dispose();for(const m of this.materials.values()){m.userData.windDepth.dispose();m.dispose();}for(const t of Object.values(this.textures||{}))t.dispose();this.materials.clear();}
+}

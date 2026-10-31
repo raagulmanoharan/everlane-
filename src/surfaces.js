@@ -1,0 +1,193 @@
+import {ecologyGLSL,ecologyUniform} from './ground-ecology.js';
+import * as THREE from 'three';
+import {getPavementCells,pavementQuads} from './paving.js';
+
+const field = `
+float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float surfaceNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(surfaceHash(i),surfaceHash(i+vec2(1.,0.)),f.x),mix(surfaceHash(i+vec2(0.,1.)),surfaceHash(i+vec2(1.)),f.x),f.y);}
+`;
+// Noise chooses offsets continuously rather than repeating a fixed UV tile.
+// Both reads use the unwarped derivatives, keeping distant terrain mip-filtered.
+const stochastic = `
+vec3 terrainSample(sampler2D tex,vec2 uv){
+ float k=surfaceNoise(uv*.071)*8.,i=floor(k),f=fract(k);
+ vec2 dx=dFdx(uv),dy=dFdy(uv);
+ vec2 a=sin(vec2(3.,7.)*i+vec2(1.,2.))*13.7,b=sin(vec2(3.,7.)*(i+1.)+vec2(1.,2.))*13.7;
+ vec3 ca=textureGrad(tex,uv+a,dx,dy).rgb,cb=textureGrad(tex,uv+b,dx,dy).rgb;
+ float w=smoothstep(.16,.84,f-.08*dot(ca-cb,vec3(1.)));
+ return mix(ca,cb,w);
+}
+vec3 terrainRelief(vec3 n,vec3 eye,float h){
+ vec3 dx=dFdx(eye),dy=dFdy(eye),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);
+ vec3 perturbed=abs(det)*n-sign(det)*(dFdx(h)*r1+dFdy(h)*r2);
+ return dot(perturbed,perturbed)>1.e-12?normalize(perturbed):n;
+}
+`;
+function uniforms(world){
+  return world.surfaceUniforms ||= {surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
+}
+function worldPosition(shader){
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSurfaceWorld; varying vec3 vSurfaceNormal;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvSurfaceWorld=(modelMatrix*vec4(position,1.)).xyz;vSurfaceNormal=normalize(mat3(modelMatrix)*normal);');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vSurfaceWorld;varying vec3 vSurfaceNormal;
+uniform float surfaceWetness,surfaceAutumn,surfaceSnow,surfaceSummer;
+${field}
+${stochastic}`);
+}
+
+export function configureGround(world,material){
+  const far=material===world.farMaterial;
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
+    worldPosition(shader);
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;varying float vTreeCover;varying float vFieldMask;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D uGroundGrass,uGroundRock,uGroundSoil,uGroundGravel,uRoadCenters,uNearChunks;
+uniform vec2 uRoadRange,uNearOrigin;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;
+${ecologyGLSL}`)
+      .replace('#include <map_fragment>',`
+${far?'vec2 cover=(floor((vSurfaceWorld.xz+32.)/64.)-uNearOrigin+.5)/uCoverageSize;if(all(greaterThanEqual(cover,vec2(0.)))&&all(lessThan(cover,vec2(1.)))&&texture2D(uNearChunks,cover).r>.5)discard;':''}
+vec2 p=vSurfaceWorld.xz, rotated=mat2(.764,-.645,.645,.764)*p;
+float broad=surfaceNoise(p*.027),fine=surfaceNoise(p*.61);
+vec3 grass=terrainSample(uGroundGrass,p*.38);
+grass*=mix(vec3(.82,.96,.72),vec3(1.04,1.08,.87),smoothstep(.24,.76,broad));
+vec3 meadow=ecologyWeights(p);
+grass=mix(grass,grass*vec3(1.22,1.02,.70),meadow.x*.56);
+grass=mix(grass,grass*vec3(.88,.81,.88),meadow.y*.42);
+grass=mix(grass,grass*vec3(.82,.95,.77),meadow.z*.36);
+grass=mix(grass,grass*vec3(1.14,.96,.72),surfaceSummer*.15+surfaceAutumn*.55);
+vec3 soil=terrainSample(uGroundSoil,p*.5);
+vec3 grit=terrainSample(uGroundGravel,p*.64)*vec3(.79,.83,.77);
+float rs=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.),ri=floor(rs);
+vec4 region=mix(texture2D(uRoadCenters,vec2((ri+.5)/513.,.5)),texture2D(uRoadCenters,vec2((min(ri+1.,512.)+.5)/513.,.5)),fract(rs));
+float dist=abs(p.x-region.r)-(region.a-8.1);
+float ragged=surfaceNoise(p*2.1)*.10+surfaceNoise(p*.31)*.12;
+float gravelBand=1.-smoothstep(8.13+ragged*.4,8.47+ragged,dist);
+float earthBand=(1.-smoothstep(8.40+ragged,9.00+ragged,dist))*.25;
+float undergrowth=smoothstep(.08,.42,vTreeCover)*smoothstep(8.55,12.05,dist)*(.58+surfaceAutumn*.16);
+float furrows=.88+.12*sin(p.x*1.15+surfaceNoise(p*.08)*2.);
+vec3 farmSoil=soil*vec3(.86,.81,.72)*furrows;
+vec2 soilWarp=vec2(surfaceNoise(p*.031),surfaceNoise(p*.027+31.))*18.;
+float exposedEarth=smoothstep(.50,.74,surfaceNoise((p+soilWarp)*.12)*.6+surfaceNoise(p*.49)*.4);
+float patchSoil=max((1.-smoothstep(.08,.32,meadowPatch(p)))*.64,exposedEarth*.55)*smoothstep(8.55,10.,dist);
+vec3 ground=mix(grass,soil,max(patchSoil,max(earthBand,undergrowth)));ground=mix(ground,farmSoil,max(0.,vFieldMask)*.76);ground=mix(ground,grit,gravelBand);
+// Project cliff stone along the dominant side of steep surfaces. A second
+// top-down sample keeps gradual shoulders seamless and limits texture cost.
+vec3 terrainNormal=abs(normalize(vSurfaceNormal));float slope=1.-terrainNormal.y;
+vec2 cliffUV=terrainNormal.x>terrainNormal.z?vec2(vSurfaceWorld.z,vSurfaceWorld.y):vec2(vSurfaceWorld.x,vSurfaceWorld.y);
+// World-anchored, non-periodic offsets and rotated scales break the stone
+// tile grid. Implicit texture derivatives retain mip filtering across the smooth warp.
+vec2 stoneWarp=vec2(surfaceNoise(p*.019),surfaceNoise(p*.023+vec2(31.,17.)))*5.;
+vec2 stoneUV=p*.24+stoneWarp,faceUV=cliffUV*.24+stoneWarp;
+vec3 rockTop=terrainSample(uGroundRock,stoneUV),rockFace=terrainSample(uGroundRock,faceUV);
+rockTop*=.87+.19*surfaceNoise(p*.011);rockFace*=.87+.19*surfaceNoise(vec2(cliffUV.x*.013,cliffUV.y*.021));
+vec3 rock=mix(rockTop,rockFace,smoothstep(.08,.38,slope));
+float stoneLuma=dot(rock,vec3(.2126,.7152,.0722));rock=mix(rock,vec3(stoneLuma),.48)*vec3(.86,.93,.88);
+float moss=smoothstep(.48,.72,surfaceNoise(p*.065+vSurfaceWorld.y*.018))*.32;
+rock=mix(rock,grass*vec3(.70,.78,.61),moss);
+ground=mix(ground,rock,max(0.,-vFieldMask)*.74);
+float exposed=smoothstep(.10,.36,slope+surfaceNoise(p*.08)*.10);
+float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
+ground=mix(ground,rock,min(.90,exposed*.72+mountainRock));
+float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
+ground*=mix(.75,1.12,smoothstep(.22,.78,mottling));
+float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;
+ground*=1.-slope*weatheredStrata*.10;
+ground*=1.-surfaceWetness*(.10+earthBand*.16);
+float snowMask=surfaceSnow*smoothstep(.32,.83,abs(vSurfaceNormal.y))*(.87+.13*fine)*smoothstep(8.25,9.65,dist);
+ground=mix(ground,vec3(.85,.88,.87)*(.96+.04*fine),snowMask);
+diffuseColor.rgb*=ground;
+// Snow covers the colored grass material too; otherwise its green base tint
+// turns the entire winter landscape pale green instead of snow.
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.82)*(.92+.08*fine),snowMask*.82);
+// Subtle grazing-angle lift: wet grass and exposed stone catch the sky while
+// retaining texture and avoiding a broad, painted-on white sheen.
+vec3 groundView=normalize(cameraPosition-vSurfaceWorld);
+float groundFresnel=pow(1.-clamp(dot(groundView,normalize(vSurfaceNormal)),0.,1.),4.);
+diffuseColor.rgb+=vec3(.18,.21,.20)*groundFresnel*(.025+surfaceWetness*.055)*(1.-snowMask*.4);`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+float groundRelief=(surfaceNoise(vSurfaceWorld.xz*3.1)*.34+surfaceNoise(vSurfaceWorld.xz*.73)*.66)*(.018+.085*slope);
+normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));`)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=clamp(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12-surfaceWetness*patchSoil*.16,.55,1.);`);
+  };
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v8-${far}`;
+}
+
+export function configureRoad(world){
+  const material=world.roadMaterial;
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms(world),{uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uShoulder,uRoadCenters;uniform vec2 uRoadRange;')
+      .replace('#include <map_fragment>',`
+vec2 p=vSurfaceWorld.xz;
+vec3 road=terrainSample(map,vMapUv);
+float across=abs(vMapUv.x*3.8);
+float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
+float worn=smoothstep(7.67,8.10,edgeAcross)*( .25+surfaceNoise(p*3.9)*.55);
+vec3 grit=texture2D(uShoulder,p*.64).rgb*vec3(.65,.68,.66);
+road=mix(road,grit,worn);
+float tyre=exp(-pow((across-1.12)/.24,2.))+exp(-pow((across-2.60)/.24,2.));
+road*=1.-tyre*.035;
+float dirtPatch=smoothstep(.67,.79,surfaceNoise(p*.032)*.65+surfaceNoise(p*.19)*.35);
+float irregular=surfaceNoise(p*1.7);road=mix(road,grit*vec3(.86,.78,.63),dirtPatch*(.25+.32*irregular));
+float stains=smoothstep(.72,.90,surfaceNoise(p*.14))*.13;road*=1.-stains;
+road=mix(road,road*vec3(.88,.93,.99),surfaceWetness*.22);
+// Uneven ploughed banks and wind-blown patches, with clearer tyre tracks.
+float drift=surfaceNoise(p*vec2(.23,.065))*.65+surfaceNoise(p*vec2(.75,.28))*.35;
+float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
+float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
+float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76);
+road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
+diffuseColor.rgb*=road;`)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=clamp(roughnessFactor+surfaceNoise(vSurfaceWorld.xz*.12)*.12-surfaceWetness*surfaceNoise(vSurfaceWorld.xz*.37)*.09,.24,1.);`);
+  };
+  material.customProgramCacheKey=()=> 'everwild-asphalt-shoulder-v4';
+}
+
+export function configureAuxiliarySurfaces(world){
+  world.vergeMaterial.map=world.gravelTexture;world.vergeMaterial.color.copy(world.terrainMaterial.color);
+  world.vergeMaterial.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms(world),{uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.forestTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uVergeGrass,uVergeSoil,uRoadCenters;uniform vec2 uRoadRange;')
+      .replace('#include <map_fragment>',`
+vec2 p=vSurfaceWorld.xz,rotated=mat2(.764,-.645,.645,.764)*p;float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edge=abs(vMapUv.x*3.8)-(rw-8.1);
+vec3 grit=terrainSample(map,p*.64)*vec3(.79,.83,.77);
+vec3 soil=terrainSample(uVergeSoil,p*.42)*vec3(.87,.91,.83);
+vec3 grass=terrainSample(uVergeGrass,p*.38);
+grass*=mix(vec3(.82,.96,.72),vec3(1.04,1.08,.87),smoothstep(.24,.76,surfaceNoise(p*.027)));
+grass=mix(grass,grass*vec3(1.14,.96,.72),surfaceSummer*.15+surfaceAutumn*.55);
+float ragged=surfaceNoise(p*2.1)*.10+surfaceNoise(p*.31)*.12;
+float gritBand=1.-smoothstep(8.13+ragged*.4,8.47+ragged,edge),earthBand=(1.-smoothstep(8.40+ragged,9.00+ragged,edge))*.25;
+vec3 ground=mix(mix(grass,soil,earthBand),grit,gritBand);ground*=1.-surfaceWetness*(.10+earthBand*.16);
+ground=mix(ground,vec3(.84,.87,.86),surfaceSnow*smoothstep(8.25,9.65,edge)*.92);
+diffuseColor.rgb*=ground;`);
+  };
+  world.vergeMaterial.customProgramCacheKey=()=> 'everwild-earth-verge-v3';
+  // Road paint loses tiny chips rather than remaining an immaculate solid stripe.
+  world.paintMaterial.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms(world));worldPosition(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+float wear=surfaceNoise(vSurfaceWorld.xz*38.);if(wear>.91)discard;
+diffuseColor.rgb*=.78+.22*surfaceNoise(vSurfaceWorld.xz*9.);`);
+  };
+  world.paintMaterial.customProgramCacheKey=()=> 'everwild-worn-road-paint-v1';
+}
+
+export function updateSurfaceWeather(world,state){
+  const u=uniforms(world),phase=(state.seasonPhase??((state.elapsed||0)/(1800*7)))%4;
+  const weight=center=>{const d=Math.min(Math.abs(phase-center),4-Math.abs(phase-center));return 1-THREE.MathUtils.smoothstep(d,.25,1.0);};
+  u.surfaceWetness.value=state.wetness||0;u.surfaceAutumn.value=state.gloomy?0:weight(2.5);u.surfaceSnow.value=weight(3.5)*.92;u.surfaceSummer.value=state.gloomy?0:weight(1.5);
+}
+
+/** Human-scale pavement occurs around village cores, with open driveways. */
+export function addVillagePavement(world,ox,oz,group){
+  const positions=[],indices=[];
+  const quad=(a,b,c,d)=>{const i=positions.length/3;positions.push(...a,...b,...c,...d);indices.push(i,i+2,i+1,i,i+3,i+2);};
+  for(const cell of getPavementCells(world,oz-32,oz+32))for(const face of pavementQuads(cell))quad(...face.map(([x,y,z])=>[x-ox,y,z-oz]));
+  if(!positions.length)return;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(positions.flatMap((v,i)=>i%3===1?[]:[v]),2));g.setIndex(indices);g.computeVertexNormals();
+  world.concreteMaterial.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,world.concreteMaterial);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);
+}

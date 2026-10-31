@@ -1,0 +1,26 @@
+import Alea from 'alea';
+import {TreePreset} from './vendor/ez-tree/presets/index.js';
+
+export const TREE_PRESETS=Object.keys(TreePreset).filter(p=>/^(Ash|Aspen|Oak|Pine) /.test(p));
+export const BUSH_PRESETS=['Bush 1','Bush 2','Bush 3'];
+export function botanicalAppearance(t,worldSeed){
+ const id=t.id??`${t.wx},${t.wz}`,r=Alea('ez-botany-v3',String(worldSeed),id);
+ const conifer=r()<(t.conifers??(.25+(t.forest??0)*.4));
+ const species=conifer?'Pine':['Oak','Ash','Aspen'][Math.floor(r()*3)];
+ const age=['Small','Medium','Large'][Math.floor(r()*3)],preset=species+' '+age,seed=Math.floor(r()*0x7fffffff);
+ const height=(species==='Aspen'?10.8:species==='Pine'?10.2:9.5)*t.scale*({Small:.71,Medium:.92,Large:1.13}[age])*(.88+r()*.24);
+ return {id,preset,species,evergreen:conifer,seed,height,width:.86+r()*.25,lean:(r()-.5)*.05,tint:.91+r()*.14};
+}
+export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSeed);return {...p,options:variation(p.preset,p.seed)};}
+export function variation(preset,seed){
+ const o=structuredClone(TreePreset[preset]),r=Alea('ez-genetics-v3',String(seed));o.seed=seed;
+ // Retain the original recursive branching/leaf density and all native textures.
+ for(const level of Object.keys(o.branch.length))o.branch.length[level]*=.90+r()*.20;
+ for(const level of Object.keys(o.branch.angle))o.branch.angle[level]*=.89+r()*.22;
+ for(const level of Object.keys(o.branch.gnarliness))o.branch.gnarliness[level]*=.82+r()*.36;
+ for(const level of Object.keys(o.branch.children))o.branch.children[level]=Math.max(2,Math.round(o.branch.children[level]*(.92+r()*.16)));
+ o.leaves.size*=.9+r()*.16;o.leaves.sizeVariance=Math.min(.8,o.leaves.sizeVariance+.05);
+ o.branch.force.direction.x=(r()-.5)*.15;o.branch.force.direction.z=(r()-.5)*.15;
+ o.leaves.roundedNormals=true;o.bark.flatShading=false;o.bark.textured=true;
+ return o;
+}

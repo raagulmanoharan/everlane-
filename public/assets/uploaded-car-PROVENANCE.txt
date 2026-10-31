@@ -1,0 +1,50 @@
+User-provided weathered sedan — source and adaptation record
+
+Source: dirty-car.zip, supplied by the project owner in this conversation.
+Original asset: source/car_noname1.fbx and nine supplied texture files.
+The archive contains no creator credit or license file. No new free/public-domain
+license is assigned to it by this project. This record preserves source provenance
+and the user's requested adaptation; it does not change the source asset's rights.
+
+Original archive SHA256: 0e70089828f72da82d45af19e046018877ec0962e3393e9cff5c098742f2323b
+Original FBX SHA256: 0974fc9e406eb8f00ca73d0e4ad94ff161bbc2b99ccaee3bb8c3e08b00b02e8e
+
+Adaptation performed with Blender 4.3.2 and glTF-Transform 4.5.1 / Meshoptimizer 1.3.0:
+- Imported the original FBX, preserved its full body, interior, seats, dashboard,
+  steering rim/spokes, four complete wheels, mirror housings and two authored wipers.
+- Normalized scale by 0.82 and rotated to the game's forward −Z / up +Y convention.
+  Final vehicle is approximately 4.93 m long and 1.46 m high, including 2.15 m mirror width.
+- Split the four wheel assemblies, steering rim/spokes and authored wipers into
+  independent mesh groups without simplifying the original 16,708 triangles.
+- Relinked FBX .tif references to the provided base-color, normal/gloss and specular
+  PNG textures; no external textures or paid assets were substituted.
+- Retained 2048 px body color, 1024 px wheel color; reduced body normal to 1024 px,
+  wheel normal to 512 px and dirt-glass/packed material maps to 512 px.
+- Converted the normal green channel for OpenGL and estimated roughness from
+  normal-map alpha and low metalness from source specular maps. These are a PBR
+  interpretation of the supplied legacy materials, not measured physical values.
+- Preserved original dirt artwork on paint, cabin and glazing; added weather-linked
+  droplets and wiper clearing at runtime. No source ground-shadow plane is included.
+- Reprojected the source gauge artwork, removed its baked red needles locally on
+  dynamic dial textures, and fitted working physical needles, an odometer and FM strip.
+- Added live mirror reflections and telemetry-driven wheel steer/spin/suspension.
+- Encoded geometry with Meshopt compression and KHR_mesh_quantization.
+
+Derived runtime GLB: public/assets/uploaded-car.glb
+Bytes: 3661992
+SHA256: 70c73841f601cf5f74b406cd99633b36612b3a7fc76f5207163cd4b4b453917d
+SHA1: a4b892c0585c692ee7fd3249de663bccf28f5c68
+Surface/physics metadata: public/assets/uploaded-car-surfaces.json
+Metadata SHA256: 2193ff73ef771fe9b35dd09a96117b69dca2e5609ff3018b28355f3c72d1012e
+
+Source file roster (SHA256):
+0974fc9e406eb8f00ca73d0e4ad94ff161bbc2b99ccaee3bb8c3e08b00b02e8e  source/car_noname1.fbx  (647232 bytes)
+309dc95bbbe3dbd3b28eb9795f4d7d748fe16a23b68b3a517c1f285b118ed787  textures/internal_ground_ao_texture.jpeg  (32868 bytes)
+2710d89d99d0848acaaa84c744efc01882b8826e71840a5b1d632f0483614876  textures/large_car_d.tga.png  (3380709 bytes)
+3953dfd233be312c6e2009c0cd246749da053c7f688ac4ce54a032fc78c4a8f9  textures/large_car_ddna.tga.png  (7154741 bytes)
+93d9349db515680dc531437b003805b0df5617b13c0a4fe9d3d05816feea5841  textures/large_car_glass_d.tga.png  (1645728 bytes)
+51d74e486f89132440401f10384bc0dc3fe498d562c6bb532c361895bde8511a  textures/large_car_glass_s.tga.png  (210930 bytes)
+a7ef8b93d4a70493ec573417621f87987181a30fb066df9ce98edfb029828dbe  textures/large_car_s.tga.png  (57258 bytes)
+7c2dae9d6a8778d03390e93ed5ccbf3d660c66d4e40ae4ca6c6a69ffe4b595ed  textures/large_car_wheel_d.tga.png  (371934 bytes)
+0807d208342faa0a1cbad28bfed88bf8d6b04fc181d60f155a7f1f8ecd1270b6  textures/large_car_wheel_ddna.tga.png  (852626 bytes)
+8f98da4bcbec7c39216778d4bbb14c5306c8271099f0dc24f7415b616b185574  textures/large_car_wheel_s.tga.png  (26521 bytes)

@@ -1,0 +1,7 @@
+Rock Face 03 — Poly Haven
+Authors: Dario Barresi (photography), Rico Cilliers (processing)
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Asset: https://polyhaven.com/a/rock_face_03
+Source: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg
+Usage: original1k diffuse texture, world-space blended terrain rock.
+SHA256: ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d

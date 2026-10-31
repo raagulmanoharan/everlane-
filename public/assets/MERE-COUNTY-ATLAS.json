@@ -1,0 +1,14 @@
+{
+  "title": "Mere County print archive",
+  "source": "Original OpenAI ImageGen output commissioned for Everwild",
+  "date": "2026-10-30",
+  "file": "mere-county-atlas.png",
+  "sha1": "0b8906ccba1be30af8768c6825885fd793048153",
+  "width": 1448,
+  "height": 1086,
+  "columns": 4,
+  "rows": 6,
+  "tileOrder": "row-major, top-left",
+  "families": {"survey": [0,7], "hospitality": [8,15], "lost_found": [16,23]},
+  "direction": "Restrained analogue landscape photography and lithographic texture. Oatmeal paper, smoky fir green, charcoal, oxidized blue, faded vermilion and practical amber. Quiet ordinary objects suggesting care and someone returning. The old sheep, red sun, diner and water tower motifs recur as regional prints. No franchise characters, logos, quotes or plots."
+}

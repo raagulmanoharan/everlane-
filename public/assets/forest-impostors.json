@@ -1,0 +1,60 @@
+{
+  "source": "Vendored EZ Tree release/v2.0.0 (MIT)",
+  "columns": 8,
+  "rows": 4,
+  "views": 4,
+  "treeHeight": 10,
+  "planeWidth": 12,
+  "planeHeight": 12,
+  "bottom": -1,
+  "entries": [
+    {
+      "species": "Oak",
+      "variant": 0,
+      "preset": "Oak Medium",
+      "seed": 1201
+    },
+    {
+      "species": "Oak",
+      "variant": 1,
+      "preset": "Oak Large",
+      "seed": 2508
+    },
+    {
+      "species": "Ash",
+      "variant": 0,
+      "preset": "Ash Medium",
+      "seed": 2032
+    },
+    {
+      "species": "Ash",
+      "variant": 1,
+      "preset": "Ash Large",
+      "seed": 3339
+    },
+    {
+      "species": "Aspen",
+      "variant": 0,
+      "preset": "Aspen Medium",
+      "seed": 2863
+    },
+    {
+      "species": "Aspen",
+      "variant": 1,
+      "preset": "Aspen Large",
+      "seed": 4170
+    },
+    {
+      "species": "Pine",
+      "variant": 0,
+      "preset": "Pine Medium",
+      "seed": 3694
+    },
+    {
+      "species": "Pine",
+      "variant": 1,
+      "preset": "Pine Large",
+      "seed": 5001
+    }
+  ]
+}

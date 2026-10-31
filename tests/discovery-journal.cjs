@@ -1,0 +1,9 @@
+const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');const assert=require('node:assert/strict'),fs=require('fs');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});try{const p=await b.newPage();await p.route('**/__journal',r=>r.fulfill({contentType:'text/html',body:`<section id="pause"></section><script type="module">
+import {createDiscoveryJournal} from '/src/discovery-journal.js';
+import {AUTHORED_DISCOVERIES} from '/src/authored-discovery-plans.js';
+const plans=AUTHORED_DISCOVERIES.map((p,i)=>({...p,x:i*1000,z:0,side:i%2?1:-1,routeZ:-i*1000}));window.plans=plans;
+const world={authored:()=>({plan:id=>plans.find(p=>p.id===id),near:()=>plans})};
+Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text)=>window.copied=text},configurable:true});
+window.journal=createDiscoveryJournal({world,seed:'journal & seed',pauseMenu:document.querySelector('#pause'),origin:'https://everwild-exploration.vercel.app/?qa=1'});
+</script>`}));await p.goto('http://127.0.0.1:5400/__journal');await p.waitForFunction(()=>window.journal);await p.evaluate(()=>{for(const site of plans)journal.update(.6,site)});assert.equal(await p.locator('.guide-entry').count(),10);await p.locator('.guide-entry button').first().click();const copied=await p.evaluate(()=>window.copied);assert(copied.includes('keeper_pier'));assert(copied.includes('seed=journal+%26+seed'));assert(!copied.includes('qa=1'));await p.reload();await p.waitForFunction(()=>window.journal);assert.equal(await p.locator('.guide-entry').count(),10);const result={passed:true,discoveries:10,persistedAfterReload:true,sharedWorldAndAddress:true};fs.writeFileSync('artifacts/discovery-journal.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

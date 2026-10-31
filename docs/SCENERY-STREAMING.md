@@ -1,0 +1,13 @@
+# Persistent scenery reserve
+
+The world prepares a view-independent 9 × 9 reserve of 64 m tiles around the driver. Looking left, right or behind does not create or change terrain, trees, buildings or barriers. `World.ready` waits for the six ground textures and both tree assets; `World.preload()` fills the first 81 tiles before the loading screen is removed.
+
+At a tile boundary, up to two missing tiles are built per update, with the forward corridor prioritized. The previous edge stays resident until the new reserve is complete. A one-tile retirement band caps the transient pool at 121 tiles. Old tiles outside that band can be discarded immediately after a teleport; they cannot be visible from the new location. The 11 × 11 terrain-coverage texture includes the retention band so distant ground does not overlap retained detailed tiles.
+
+Trees have stable IDs from their chunk and candidate index. Position, scale, rotation and the seeded variant do not depend on camera direction, generation order or proximity ranking. Whole-tree crossed sprites and the nearest-six/ten-tree swap have been removed. The separate vegetation renderer uses three-dimensional tree geometry at every visible distance, complementary detail blending and a 185–235 m visibility fade. Its instance arrays can be repacked as the resident set changes while each retained tree keeps its descriptor.
+
+Grass grows in coherent patches rather than a uniform scatter. Short strands dominate, occasional taller tufts reach roughly half a metre, and verge coverage is denser than open fields. Shared shader gusts use each tuft's world x/z position. Blade height shrinks smoothly between 82 and 135 m; whole grass chunks are culled only after their nearest corner is beyond that interval. Two curved sections per blade offset the increased tuft density. Terrain includes a `treeCover` attribute from the same actual tree positions used for canopy occlusion, allowing forest-floor material to follow the tree crowns.
+
+The distant mesh uses the same deterministic height field on a world-aligned grid and sits only 4 cm below the detailed mesh, reducing the previous 1.2 m substitution offset. Road, terrain and physics interfaces remain shared.
+
+`tests/scenery-streaming.mjs` runs the production queue and placement code with GPU allocation replaced by a fixture. Its 12.98 km drive plus return checked 8,176 persistent tree identities/transforms. The nearest newly generated tree was 246.4 m away, beyond the visible fade; peak residency was 89 tiles and settled residency was 81. These are deterministic lifecycle checks. Browser screenshots, shader validation and actual frame-rate measurements are separate evidence.

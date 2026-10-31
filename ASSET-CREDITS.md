@@ -1,0 +1,97 @@
+# Asset credits
+
+## User-supplied vehicle (current)
+
+The current car comes from the user-supplied **`dirty-car.zip`** archive, including **`car_noname1.fbx`** and its supplied worn textures. The source is recorded as a **user-provided asset**. Supplied files, hashes and conversion details are recorded in `public/assets/uploaded-car-PROVENANCE.txt`.
+
+The integration retains the full exterior and interior, the original brown dashboard, worn paint and supplied texture appearance. Steering and all four wheels animate from Rapier vehicle data, including wheel rotation and suspension travel. Both cockpit and third-person cameras use the same complete vehicle model.
+
+## Earlier classic Defender vehicle
+
+**Land Rover Defender 110** by **meeww**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original listing](https://sketchfab.com/models/5773ec04488b46148816b5f7a9f3f44f/embed), redistributed in [pedrosoandre/carros](https://github.com/pedrosoandre/carros). The reduced cabin is `public/assets/vintage-defender.glb`; exact source hashes, provenance and adaptation notes are in `public/assets/vintage-defender-LICENSE.txt`.
+
+Adaptations include retained enclosed cabin geometry, muted materials, normalized metres, simplified/merged geometry and Meshopt compression, original animated steering, working analog speed/RPM instruments and odometer, period-style FM tuning, live mirrors, added physical wipers and weathered glass. Fuel and temperature dials are decorative. The radio uses local synthesis, not a live broadcast.
+
+
+## Earlier enclosed Jeep vehicle
+
+**Jeep Grand Cherokee Trackhawk** by **David_Holiday**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original model listing](https://sketchfab.com/3d-models/jeep-grand-cherokee-trackhawk-f8024595e11c48119877c9c7cc554abc). Web-optimized GLB from [pedrosoandre/carros](https://github.com/pedrosoandre/carros), commit `2d18dfd9db96bbf0d9cffa949deaf7f571388cbf`. The original binary is preserved as `public/assets/enclosed-jeep.glb`; runtime adaptations include normalized geometry, separated animated steering, coherent materials, weathered glass, dynamic instruments/radio and live mirrors. Exact provenance and hashes: `public/assets/enclosed-jeep-LICENSE.txt`.
+
+## Earlier asset notes
+
+### Earlier Ferrari asset (retained locally, no longer loaded)
+
+**Ferrari 458 Italia by vicent091036**, CC BY 4.0. Reused from the immutable Three.js example asset. License recorded in the [Three.js asset audit](https://github.com/mrdoob/three.js/issues/23089#issuecomment-1001258942). The original binary is preserved as `public/assets/grand-tourer.glb`.
+
+Runtime adaptations: charcoal leather, satin metal, muted tan trim and forest-green paint; outdoor image-based lighting; first-person seating; animated authored steering; dynamic speed, RPM and odometer; dashboard radio; custom steering emblem; real camera reflections on the model's mirrors. Full provenance and license are available from `public/assets/grand-tourer-LICENSE.txt`.
+
+## Materials and scenery
+
+- Earlier Ferrari cockpit leather normal/roughness (no longer loaded): **Leather Red 02**, Rob Tuytel / [Poly Haven](https://polyhaven.com/a/leather_red_02), CC0.
+- Grass, asphalt and stone: Poly Haven textures, CC0, retained from the original landscape implementation.
+- Tree geometry: generated with [EZ-Tree](https://github.com/dgreenheck/ez-tree), MIT. Tree texture provenance and license are in `public/assets/SCENIC-TREES-LICENSE.txt`.
+- Procedural terrain, roads, material blending and scene assembly: original application code. Slow Roads informed rendering techniques; its game code and assets are not included.
+- Radio: local Web Audio synthesis with three original sustained-chord stations; not a live broadcast.
+
+## Libraries
+
+Three.js (MIT), THREE.Terrain (MIT), Rapier (Apache 2.0), Vite (MIT). MeshoptDecoder is bundled from Three.js for compressed vehicle assets. The earlier Draco decoder remains locally with its Apache 2.0 license in `public/draco/LICENSE.txt` but is no longer loaded.
+
+
+## Requested library integrations
+
+- **EZ-Tree 1.1.0**, Daniel Greenheck, MIT. Pinned development dependency; `npm run assets:trees` exports seeded oak GLBs and a matching distant impostor. Start the local dev server on port 5174 before running the export (or set `TREE_LAB_URL`); `TREE_OUTPUT_DIR` can preserve existing production assets.
+- **Alea 1.0.1**, Johannes Baagøe, MIT. Generates independent seeded road control points. Copyright and license in `public/licenses/Alea-LICENSE.txt`.
+- **HexGL Audio**, Thibaut Despoulain / BKcore, MIT. ES module adaptation of `bkcore/Audio.js`, revision `6addc95a2fce3bf05f4d751823cc054c61a16d68`. License in `public/licenses/HexGL-Audio-LICENSE.txt`. Engine/wind/rain buffers are locally synthesized original ambience, not HexGL recordings.
+- **infinite-cars** was inspected for streaming lifecycle patterns. Its GPL source and pixel-art assets are not included.
+
+See `docs/REFERENCE-LIBRARIES.md` and `docs/ROUTE-GENERATION.md` for research, exact integration boundaries and tests.
+
+
+## Mountain terrain material
+
+**Rock Face 03**, Dario Barresi and Rico Cilliers / [Poly Haven](https://polyhaven.com/a/rock_face_03), CC0. Original1k diffuse image in `public/assets/rock-face.jpg`; exact source and hash in `public/assets/ROCK-FACE-LICENSE.txt`. Blended with existing meadow materials using regional mountain weights and slope.
+
+## Scenery fidelity pass
+
+Grass 004 by Lennart Demes / [ambientCG](https://ambientcg.com/view?id=Grass004), plus Gravelly Sand and Brown Mud Leaves 01 from [Poly Haven](https://polyhaven.com/), CC0; exact download URLs and hashes in `public/assets/SCENERY-SURFACES-LICENSE.txt`. New living oak and pine meshes are generated with EZ-Tree; see `public/assets/LIVING-TREES-LICENSE.txt`. Slow Roads screenshots in the reference study are comparison evidence attributed to Anslo; they are not runtime scenery assets.
+
+The North Hollow iteration uses project-generated fern geometry, a deterministic woodland field, and analytic height fog. Its generated visual target is credited separately from actual gameplay in reference-study.html.
+
+
+Painted Wooden Bench by Kirill Sannikov / Poly Haven, CC0. Runtime asset is 630 triangles and 206 KB with resized PBR maps. See `public/assets/POLYHAVEN-PROPS-LICENSE.txt`.
+
+## Mere County print archive
+
+`public/assets/mere-county-atlas.png`: 24 original images generated with OpenAI ImageGen for this project, 30 October 2026. One 1448 × 1086 sheet, four columns by six rows; each print is 362 × 181. Original motifs and regional identity: survey/outlook, late hospitality, lost and found. No external game artwork is used in this atlas. SHA-1: `0b8906ccba1be30af8768c6825885fd793048153`. The sheet is a runtime texture, not a gameplay screenshot. Art direction and staging rules: `docs/MERE-COUNTY-ART-DIRECTION.md`.
+
+## Neon signs and empty-town audio
+
+Commercial neon cabinets, tube geometry, lettering textures and electrical state are generated by project code in `src/neon-signs.js` and `src/neon-state.js`. The supplied photographs inform the sign vocabulary; their artwork and brand names are not used as runtime assets. Typography uses browser system fonts.
+
+Transformer hum, electrical crackle, weather air, structural resonance and the additional combustion idle layer are synthesized locally using Web Audio. `public/review/neon-idle.mp3` is a controlled stereo render of that graph, encoded for the review page; it is not a downloaded recording and is not required by the game runtime.
+
+### Residential lights and paving
+- `public/review/street-reference.jpg`: OpenAI ImageGen concept reference, generated for this project before implementation; not a gameplay capture or runtime background.
+- `src/street-lamps.js`: original procedural lamp geometry, guided by the reference.
+- `src/pavement-materials.js`: original procedural albedo, normal, bump and roughness maps generated once per shared material; no external texture licensing dependencies.
+
+### Desktop EZ Tree vegetation replacement
+- Runtime branch grammar and all 12 tree presets plus 3 bush presets: Daniel Greenheck's EZ Tree 1.1.0, MIT. Vendored source, license and upstream hashes: `src/vendor/ez-tree/`. Package: https://github.com/dgreenheck/ez-tree
+- Original 1024px EZ Tree leaf photographs and bark color/normal/roughness maps: `public/assets/ez-tree/`. Upstream bark sources are TextureCan birch/pine (https://www.texturecan.com/details/221/ and https://www.texturecan.com/details/588/) and Poly Haven oak/willow (https://polyhaven.com/a/bark_brown_02 and https://polyhaven.com/a/bark_willow_02); see upstream package attribution.
+- Leaf spray folds, deterministic per-tree variation, worker integration, batching, shared wind/season shaders and grass geometry: original project adaptations. No new screen-space ambient-occlusion pass.
+- `public/review/botany-reference.jpg`: ImageGen concept sheet generated before implementation; not a gameplay screenshot.
+
+## EZ Tree current demo fidelity revision
+
+Runtime generator: [EZ Tree release/v2.0.0](https://github.com/dgreenheck/ez-tree/tree/9c4428c16c003a0d7619e3113ee75484bcc8794c), MIT, by David Greenheck. Leaf, grass GLB and ground assets are bundled from this pinned demo repository; bark textures are ambientCG Bark001/002/003, CC0. Native files are preserved under `public/assets/ez-tree-v2/`. See its LICENSE.md and `src/vendor/ez-tree/PROVENANCE.json` for exact source files and verified hashes. The branch's package metadata remains 1.1.0.
+
+## Selective Building Tools landmarks
+
+Mall, church, apartment complex and records/observatory GLBs were composed and exported offline with [ranjian0/building_tools](https://github.com/ranjian0/building_tools), MIT, pinned commit `0216534645b15b3f8aac0bd1d7e6674e2972b9b3`, using Blender 4.3.2. Native floorplans, floors, openings, roofs and balcony slabs are combined with project-authored canopies, fixtures, trim and site details. The generator is `tools/generate-landmarks.py`; upstream license is `public/assets/landmarks/LICENSE.txt`. Geometry hashes and operation counts are in `public/assets/landmarks/manifest.json`. These are original compositions, not downloaded third-party building models.
+
+`public/review/landmarks-reference.jpg` is an OpenAI ImageGen concept generated before modeling. The separately labeled landmark screenshots show actual game renders. Existing shared game texture credits remain applicable.
+
+## Landmark campuses and foundation planting
+
+`public/review/campus-reference.jpg`: original ImageGen art-direction sheet, generated before implementation. This is a concept, not gameplay. Gates, boundary fences, arch, approach roads, soil patches and service-corner debris are project-authored procedural geometry in `src/landmark-site-renderer.js`, driven by `src/landmark-grounds.js`. No additional external model or texture packages. Existing EZ Tree vegetation and shared pavement/stone materials retain their original credits.

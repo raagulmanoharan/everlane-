@@ -1,0 +1,22 @@
+Jeep Grand Cherokee Trackhawk model by David_Holiday
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Original source/author:
+https://sketchfab.com/3d-models/jeep-grand-cherokee-trackhawk-f8024595e11c48119877c9c7cc554abc
+https://sketchfab.com/David_Holiday
+The original creator listing explicitly advertises CC Attribution.
+
+Redistributed, web-optimized GLB from pedrosoandre/carros:
+https://github.com/pedrosoandre/carros
+https://github.com/pedrosoandre/carros/blob/2d18dfd9db96bbf0d9cffa949deaf7f571388cbf/LICENSE-3D-MODELS.md
+Immutable source:
+https://raw.githubusercontent.com/pedrosoandre/carros/2d18dfd9db96bbf0d9cffa949deaf7f571388cbf/assets/jeep-cherokee.glb
+
+Catalog attribution states the file was obtained through the Sketchfab public download API; its original CC BY license, author and source URL are preserved in cars.json. The catalog normalized and compressed the asset for web delivery (weld, simplify, prune, meshopt).
+
+SHA256: 93c515462dbd5f7ed3f4f5969c712e1828f66407ce7ead871978f1edd5fc4d4e
+SHA1: c998453a17e5114025eea043d77e015295b5e5fc
+Size: 2410820 bytes
+
+Everwild adaptation: materials, animated steering, live gauges and radio, mirrors, glass and weather shading, driver camera, procedural environment. No endorsement by the creator or vehicle manufacturer is implied.

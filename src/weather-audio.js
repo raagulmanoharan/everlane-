@@ -1,0 +1,37 @@
+import {rainfall,SOUND_SPEED} from './storm.js';
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+const panTo=(event,spatial)=>{const p=spatial.position||{x:0,z:0},f=spatial.forward||{x:0,z:-1},dx=event.x-p.x,dz=event.z-p.z;return clamp((-f.z*dx+f.x*dz)/Math.max(1,Math.hypot(dx,dz)),-1,1);};
+/** One audio-thread synthesizer, a bounded thunder queue and no render-loop DSP. */
+export function createWeatherAudio(context,destination,{seed=1,noise}={}){
+ let node,disposed=false,status='loading',error=null,lastUpdate=-Infinity,lastEvent=null,scheduled=0;const pending=new Map(),fallback=[];
+ const values={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0};
+ let seedNumber=2166136261;for(const c of String(seed))seedNumber=Math.imul(seedNumber^c.charCodeAt(0),16777619);
+ seedNumber^=globalThis.crypto?.getRandomValues?.(new Uint32Array(1))[0]??Math.floor(Math.random()*4294967296);
+ const ready=(async()=>{
+  try{
+   if(!context.audioWorklet)throw new Error('AudioWorklet unavailable');
+   await context.audioWorklet.addModule(new URL('./weather-synthesis.js',import.meta.url));if(disposed)return;
+   node=new AudioWorkletNode(context,'everwild-weather',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{seed:seedNumber>>>0}});node.connect(destination);
+   node.port.postMessage({type:'weather',values});node.onprocessorerror=()=>{status='error';error='Weather audio processor stopped';};status='running';
+  }catch(e){
+   error=e.message;if(disposed)return;status='fallback';
+   // Native audio nodes preserve weather and engine sound on older browsers.
+   for(const [kind,hz]of [['wind',100],['rain',700]]){const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();source.buffer=noise;source.loop=true;filter.type=kind==='rain'?'bandpass':'lowpass';filter.frequency.value=hz;filter.Q.value=.6;gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(destination);source.start();fallback.push({kind,source,filter,gain});}
+  }
+ })();
+ return{ready,update(weather={},spatial={}){
+  if(disposed)return;const now=context.currentTime;
+  values.wind=clamp(weather.wind??.25);values.rain=rainfall(weather);values.inside=spatial.cockpit===false?0:1;values.canopy=clamp(spatial.canopy??.3);values.shelter=clamp(spatial.shelter??0);values.gloom=clamp((weather.mist??.5)*.6+(1-(weather.daylight??1))*.4);
+  if(now-lastUpdate>=.09){lastUpdate=now;node?.port.postMessage({type:'weather',values});for(const v of fallback){
+   if(v.kind==='rain'){v.filter.type=values.inside?'bandpass':'lowpass';v.filter.frequency.setTargetAtTime(values.inside?700:1200,now,.2);}
+   v.gain.gain.setTargetAtTime(values[v.kind]*(v.kind==='wind'?(values.inside?.006:.012):(values.inside?.006:.022)),now,.6);
+  }
+   for(const [id,item]of pending){if(now>item.end){pending.delete(id);continue;}node?.port.postMessage({type:'pan',id,pan:panTo(item.event,spatial)});}
+  }
+  const event=weather.storm?.event;
+  if(event&&event.id!==lastEvent&&node){lastEvent=event.id;const age=weather.elapsed-event.time,delay=event.distance/SOUND_SPEED-age;
+   // Do not replay past thunder after unlocking sound, seeking or loading a save.
+   if(delay>=-.15&&age>=0&&pending.size<4){const when=now+Math.max(0,delay);node.port.postMessage({type:'thunder',event:{...event,when,pan:panTo(event,spatial)}});pending.set(event.id,{event,when,end:when+15});scheduled++;}
+  }
+ },get state(){return{status,error,thread:status==='running'?'AudioWorklet':'native audio nodes',...values,thunderScheduled:scheduled,thunderVoices:pending.size,thunderCapacity:4,pending:[...pending].map(([id,e])=>({id,delay:Math.max(0,e.when-context.currentTime),distance:e.event.distance}))};},dispose(){disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();node?.port.close();for(const v of fallback){v.source.stop();v.source.disconnect();v.filter.disconnect();v.gain.disconnect();}pending.clear();status='disposed';}};
+}

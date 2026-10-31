@@ -1,0 +1,38 @@
+# Reference-first asset workflow
+
+The world-radio display follows `artifacts/world-radio-reference.png`, generated before the interface changes. The actual worn cockpit remains intact; its small olive/amber readout gains station identity and seek arrows. `docs/audio/WORLD-RADIO.md` records sound research, source verification and gameplay validation.
+
+The dense grass iteration follows `artifacts/dense-grass-reference.png`, generated before the new cover and fine-blade atlas. `DENSE-GRASS.md` documents the bounded instancing and the screenshot-driven correction from broad tussocks to finer blades. The independent reality check is `artifacts/grass-reality-audit.md`.
+
+The dense forest and haze iteration follows `artifacts/dense-forest-reference.png`. `DENSE-FOREST.md` documents native-tree LODs, the offline EZ Tree atlas, bounded forest reserves and real gameplay captures.
+
+The mountain and water boundary iteration follows `artifacts/world-boundary-reference.png`, generated before implementation. See `WORLD-BOUNDARIES.md` for deterministic geography, bounded rendering and recovery validation. The review captures are actual gameplay.
+
+User direction: generate an ImageGen visual reference before creating a new visual asset, then recreate the asset in the procedural game and inspect actual screenshots against that reference. A generated picture is not proof that the game implements the design.
+
+The weather-lighting iteration follows `artifacts/weather-lightning-reference.png`, generated before the cloud illumination and channel geometry. Actual captures are `public/review/storm-lightning.jpg` and `public/review/storm-cockpit.jpg`. Research, synthesis, budgets and validation are documented in `docs/audio/WEATHER.md`.
+
+The local instant-photo collection follows `public/review/instant-gallery-reference.png`, generated before the film treatment and gallery. The concept guides paper, colour and arrangement; only real captured gameplay is saved in the album. See `docs/art-direction/PHOTOGRAPHY.md`.
+
+The optical-finder refinement follows the user’s amber viewfinder photo and `public/review/finder-reference.png`, generated before editing the optical shader. Actual dusk validation is in `public/review/photo-finder-dusk.jpg`.
+
+The photography iteration uses `public/review/photography-reference.png`, generated before the instant-camera prop and viewfinder. See `docs/art-direction/PHOTOGRAPHY.md` for optical rendering, controls and native capture validation.
+
+The campus iteration uses `public/review/campus-reference.jpg`, generated before the gate and site geometry. See `docs/art-direction/CAMPUSES.md` for approach roads, foundation planting, collision and capture checks.
+
+The landmark iteration uses `public/review/landmarks-reference.jpg`; see `docs/art-direction/LANDMARKS.md` for model provenance, placement and measured budgets. The reference is a concept, not a gameplay screenshot.
+
+The previous EZ demo fidelity integration uses `public/review/ez-fidelity-reference.jpg`; implementation and provenance are in `docs/art-direction/EZ-DEMO-FIDELITY.md`.
+
+The preceding botanical replacement used `public/review/botany-reference.jpg`; its source, species scope, implementation and capture notes are in `docs/art-direction/DESKTOP-BOTANY.md`.
+
+For the preceding street-lighting iteration, the reference is `public/review/street-reference.jpg` (original preserved in `/workspace/generated_images/exec-92e40565-e6ff-4026-8b59-a314aaf97dbb.png`). It establishes curved metal neighborhood lamps, downward amber pools, restrained atmospheric halos, granular asphalt, shallow fractures and aged concrete joints. Existing neon signs remain in place; this iteration does not replace them with a flat image.
+
+Implementation:
+- Residential lamp plans follow frontage sidewalks and outer local lanes. They exclude access paths, solid property features, water and ramps. Existing fog-town poles are left alone to avoid duplicate fixtures.
+- Pole collisions share the render plan. Static meshes batch by material within each streamed chunk. A fixed pool of four unshadowed street lights supplements the existing pair of frontage lights. Daylight switches lamps off gradually.
+- Two shared 512px procedural PBR map sets provide concrete and asphalt albedo, aggregate normals, crack height/bump and roughness. Texture data is linear except albedo. Mipmaps and anisotropic filtering reduce shimmer.
+- Normal and bump layers explicitly combine in the shader; assigning both properties alone would make Three.js select the normal map and ignore bump.
+- World-metre UVs prevent stretched driveways. Low-frequency world-space wear varies across lots. Lane-edge coordinates add uneven dirt along pavement/verge boundaries without a transparent decal layer. Wetness changes roughness unevenly, and the existing snow system remains active.
+
+Review daylight, wet night and close ground views before release. Do not add new ambient-occlusion passes or a light/shadow map per pole. Keep country fields free of residential street furniture.

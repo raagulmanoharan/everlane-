@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everwild · Grass reality check</title>
+<style>
+body{margin:0;background:#141a17;color:#dce1d7;font:16px/1.6 system-ui,sans-serif}main{max-width:1440px;padding:36px 24px 60px;margin:auto}h1{font-size:28px;letter-spacing:.02em}h2{font-size:18px;margin:36px 0 12px}p{max-width:900px;color:#abb7aa}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0}img{display:block;width:100%;aspect-ratio:5/3;border-radius:6px;background:#222c24}figcaption{font-size:13px;color:#9ba99a;padding:8px 0}.note{border-left:2px solid #73916a;padding-left:16px}a{color:#cadbbc}@media(max-width:850px){.pair{grid-template-columns:1fr}main{padding:20px}}
+</style>
+<main>
+<h1>Everwild · Grass reality check</h1>
+<p>Actual gameplay captures from the reviewed production build. The same locations, camera positions and climate are shown before and after the grass changes. Seed: <b>evergreen</b>. These are not generated concept images.</p>
+<p class="note">The reality checker rejected two intermediate close-up treatments: disconnected dark tussocks became dense but broad cushions, then overly wide ribbons. The final version uses fine curved blades, an overlapping short layer, taller accents and rooted wind.</p>
+<section id="comparisons"></section>
+<h2>Wind and weather</h2>
+<p>Two fixed-camera wind frames, followed by wet and snowy ground cover. The grass stays rooted; roads and paths remain clear.</p>
+<section id="weather" class="pair"></section>
+<p>Snow produces dark stubble against the snow cover. The distant snowy tree silhouettes remain a separate landscape limitation.</p>
+<p>Instanced cover uses shared geometry and one four-variant atlas, with bounded chunk storage and buffer recycling. Increased density submits more triangles. These software-rendered captures establish visual behavior, not desktop GPU frame rate.</p>
+<p>Visual review: 31 October 2026. <a href="grass-audit.md">Read the audit</a>. <a href="/">Return to the road</a>.</p>
+</main>
+<script>
+const views=[['roadside','Roadside'],['hillside','Hillside'],['grass-level','Ground-level detail'],['meadow','Overgrown meadow'],['forest-floor','Forest floor']];
+function frame(src,label){const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=src;img.alt=label;img.loading='lazy';caption.textContent=label;figure.append(img,caption);return figure;}
+for(const [id,label] of views){const section=document.createElement('section'),heading=document.createElement('h2'),pair=document.createElement('div');heading.textContent=label;pair.className='pair';pair.append(frame(`grass-before-${id}.jpg`,'Before'),frame(`grass-${id}.jpg`,'After · third visual iteration'));section.append(heading,pair);document.querySelector('#comparisons').append(section);}
+for(const [id,label] of [['wind-a','Wind · frame A'],['wind-b','Wind · two seconds later'],['wet','Wet ground cover'],['snow','Snow-covered ground']])document.querySelector('#weather').append(frame(`grass-${id}.jpg`,label));
+</script>
+</html>

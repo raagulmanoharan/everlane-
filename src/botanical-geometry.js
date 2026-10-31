@@ -1,0 +1,22 @@
+import {Tree} from './vendor/ez-tree/tree.js';
+
+// Native EZ Tree skeleton/meshing API: no DOM, materials, or flattened normals.
+export function generateBotanical(options,detail='full'){
+ const tree=new Tree();tree.options.copy(options);
+ const full=tree.createGeometry();
+ let height=.01;
+ for(const g of Object.values(full))for(let i=1;i<g.attributes.position.array.length;i+=3)height=Math.max(height,g.attributes.position.array[i]);
+ // Normalize both detail levels against the COMPLETE crown so their roots,
+ // branches and surviving leaf placements remain exactly aligned.
+ const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:3,leafScale:1.15});
+ const pack=(g,bark=false)=>{
+  const position=Float32Array.from(g.attributes.position.array,v=>v*unit);
+  const normal=Int16Array.from(g.attributes.normal.array,n=>Math.round(Math.max(-1,Math.min(1,n))*32767));
+  const uv=Float32Array.from(g.attributes.uv.array,(v,i)=>bark&&i%2?v/options.bark.textureScale.y:v);
+  return {position,normal,uv,index:g.index.array.slice()};
+ };
+ const bark=pack(geometry.branches,true),foliage=pack(geometry.leaves),leafCount=tree.skeleton.leaves.length;
+ for(const g of new Set([...Object.values(full),...Object.values(geometry)]))g.dispose();
+ for(const mesh of [tree.branchesMesh,tree.leavesMesh]){mesh.geometry.dispose();mesh.material.dispose();}
+ return {bark,foliage,barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10};
+}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {World} from '../src/world.js';
+import {chunkWindow} from '../src/streaming.js';
+const geometry=new THREE.PlaneGeometry(),material=new THREE.MeshBasicMaterial(),scene=new THREE.Scene();
+const world=Object.assign(Object.create(World.prototype),{scene,grass:{geometry,material}});
+const mesh=world.acquireGrass(900);mesh.setMatrixAt(0,new THREE.Matrix4());mesh.setColorAt(0,new THREE.Color(0x778855));mesh.count=1;const group=new THREE.Group();group.userData.ownedGeometries=[];group.add(mesh);scene.add(group);
+world.release({group});assert.equal(mesh.parent,null,'retired chunks cannot retain pooled instances');assert.equal(world.grassPool.get(900).length,1);assert.equal(world.acquireGrass(900),mesh,'matching instance buffers are reused');assert.equal(world.reusedGrassBuffers,1);world.recycleGrass(mesh);
+let disposed=0;const extras=[];for(let i=0;i<12;i++){const item=new THREE.InstancedMesh(geometry,material,900);item.userData.grassPoolCapacity=900;item.addEventListener('dispose',()=>disposed++);extras.push(item);world.recycleGrass(item);}assert.equal(world.grassPool.get(900).length,8,'the reuse pool is bounded');assert.equal(disposed,5,'overflow buffers are disposed');
+for(const list of world.grassPool.values())for(const item of list)item.dispose();geometry.dispose();material.dispose();
+const p=new THREE.Vector3(0,0,0),forward=chunkWindow(p,{direction:-1}),reverse=chunkWindow(p,{direction:1});const index=(plan,z)=>plan.wanted.findIndex(c=>c.x===0&&c.z===z);assert(index(forward,-3)<index(forward,3),'forward travel prepares ahead first');assert(index(reverse,3)<index(reverse,-3),'reverse travel prepares behind first');
+console.log(JSON.stringify({passed:true,checks:['buffer reuse','detached retired meshes','bounded pool','overflow disposal','direction-aware priorities']}));

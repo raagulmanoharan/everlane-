@@ -1,0 +1,41 @@
+[
+  {
+    "file": "public/assets/botanical-oak-a.glb",
+    "seed": 23399,
+    "branchAttachments": 7440,
+    "triangles": {
+      "bark high": 1019,
+      "bark medium": 1019,
+      "canopy high": 29760,
+      "canopy medium": 14880
+    },
+    "size": 1208204,
+    "sha": "b16b068988064cf156179c2b3beaae97ba0aa4e1"
+  },
+  {
+    "file": "public/assets/botanical-oak-b.glb",
+    "seed": 3671,
+    "branchAttachments": 7440,
+    "triangles": {
+      "bark high": 1018,
+      "bark medium": 1018,
+      "canopy high": 29760,
+      "canopy medium": 14880
+    },
+    "size": 1206992,
+    "sha": "15df9d06656e2c559672ddd9467fb4998f19ae97"
+  },
+  {
+    "file": "public/assets/botanical-pine.glb",
+    "seed": 44166,
+    "branchAttachments": 1800,
+    "triangles": {
+      "bark high": 2091,
+      "bark medium": 2091,
+      "canopy high": 7200,
+      "canopy medium": 3600
+    },
+    "size": 847888,
+    "sha": "d09f7107f4497fc7d5644b2c95b81d6c24d2cf87"
+  }
+]
