@@ -25,6 +25,7 @@ export function addFogTownStreets(world,ox,oz,group){
   function box(x,z,y,w,h,d,m){const g=new THREE.BoxGeometry(w,h,d);g.translate(x-ox,world.groundHeightAt(x,z)+y,z-oz);add(g,m);}
   // A single pole per road chunk; street fixtures stay outside the carriageway.
   const fixtures=fogTownFixtures(world,oz),{x,z}=fixtures[0],y=world.groundHeightAt(x,z);
+  (group.userData.streetLamps||=[]).push({id:fixtures[0].id,x,y,z,headX:x-1.25,headY:y+6.54,height:6.7,inside:-1});
   const post=new THREE.CylinderGeometry(.075,.12,6.7,6);post.translate(x-ox,y+3.35,z-oz);add(post,world.roadsideDark);
   box(x-.65,z,6.66,1.4,.10,.11,world.roadsideDark);
   box(x-1.25,z,6.60,.48,.10,.26,world.roadsideRoof);

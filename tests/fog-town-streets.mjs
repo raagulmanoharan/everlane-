@@ -10,6 +10,8 @@ for(let i=0;i<paving.attributes.position.count;i++){
  assert(Math.abs(p.getY(i)-world.groundHeightAt(x,z)-.025)<1e-5);assert(n.getY(i)>.9);assert(Math.abs(x-world.roadCenter(z))>6.6);
 }
 const fixtures=fogTownFixtures(world,64);assert.equal(fixtures.length,3);
+assert.equal(group.userData.streetLamps.length,1,'town pole must register a real light');
+const source=group.userData.streetLamps[0];assert.equal(source.id,fixtures[0].id);assert.equal(source.headX,fixtures[0].x-1.25);assert(Math.abs(source.headY-world.groundHeightAt(source.x,source.z)-6.54)<1e-10);
 for(const f of fixtures){assert(Math.abs(f.x-world.roadCenter(f.z))-f.halfExtents[0]>world.roadHalfWidth(f.z)+2);assert(Math.abs(f.y-f.halfExtents[1]-world.groundHeightAt(f.x,f.z))<1e-10);}
 assert.deepEqual(fogTownFixtures(world,64),fixtures);assert.deepEqual(fogTownFixtures({...world,fogTownAt:()=>0},64),[]);
 for(const g of group.userData.ownedGeometries)g.dispose();concrete.dispose();metal.dispose();glow.dispose();

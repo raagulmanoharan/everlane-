@@ -1,3 +1,5 @@
+import {createLensDustTexture} from './light-dust.js';
+import {beaconScatteringGLSL,dustDensityGLSL} from './light-scattering.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -33,9 +35,11 @@ export function deriveFilmSettings(weather = {}, mobile = false) {
 // geometry or normal pass; the car and near road remain sharp for driving.
 const focusShader = {
   name: 'EverwildDistantFocus',
-  uniforms: {tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:new THREE.Vector3()},beamDirection:{value:new THREE.Vector3(0,0,-1)},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
+  uniforms: {dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:new THREE.Vector3()},beamDirection:{value:new THREE.Vector3(0,0,-1)},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
   vertexShader,
   fragmentShader:`uniform mat4 inverseViewProjection,previousViewProjection;uniform float motionAmount,beamStrength;uniform vec3 beamOrigin,beamDirection,eye;uniform sampler2D tDiffuse,tDepth;uniform float near,far;uniform vec2 resolution;varying vec2 vUv;
+    ${dustDensityGLSL}
+    ${beaconScatteringGLSL}
     void main(){
       vec4 center=texture2D(tDiffuse,vUv);float depth=texture2D(tDepth,vUv).x;
       float distance=(near*far)/max(.00001,far-depth*(far-near));
@@ -65,9 +69,15 @@ const focusShader = {
           vec3 p=eye+viewRay*(span*(float(i)+.5)/4.);vec3 q=p-beamOrigin;
           float axial=dot(q,beamDirection);float radius=max(1.,axial*.34);
           float radial=length(q-beamDirection*axial)/radius;
-          glow+=exp(-radial*radial*2.4)*smoothstep(1.,7.,axial)*(1.-smoothstep(28.,95.,axial));
+          glow+=exp(-radial*radial*2.4)*smoothstep(1.,7.,axial)*(1.-smoothstep(28.,95.,axial))*aerosolDensity(p);
         }
         color+=vec3(1.,.78,.48)*glow*span*.00032*beamStrength;
+      }
+      if(beaconStrength>.001){
+        vec4 hit=inverseViewProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);hit/=hit.w;
+        vec3 ray=normalize(hit.xyz-eye);float end=min(length(hit.xyz-eye),1600.);
+        float glow=beaconCone(ray,end,beaconDirection)+beaconCone(ray,end,-beaconDirection);
+        color+=vec3(1.,.84,.62)*glow*beaconStrength*.032;
       }
       gl_FragColor=vec4(color,center.a);
     }`,
@@ -126,10 +136,10 @@ const gradeShader = {
 
 const filmShader = {
   name: 'EverwildFineFilm',
-  uniforms: { tDiffuse: { value: null }, grain: { value: .009 }, vignette: { value: .12 }, grainFrame: { value: 0 },halation:{value:.045},chromatic:{value:.5}, resolution: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { lensDirt:{value:null},lightBloom:{value:null},dirtAmount:{value:0},tDiffuse: { value: null }, grain: { value: .009 }, vignette: { value: .12 }, grainFrame: { value: 0 },halation:{value:.045},chromatic:{value:.5}, resolution: { value: new THREE.Vector2(1, 1) } },
   vertexShader,
   fragmentShader: `
-    uniform sampler2D tDiffuse;uniform float grain,vignette,grainFrame,halation,chromatic;uniform vec2 resolution;varying vec2 vUv;
+    uniform sampler2D tDiffuse,lensDirt,lightBloom;uniform float dirtAmount;uniform float grain,vignette,grainFrame,halation,chromatic;uniform vec2 resolution;varying vec2 vUv;
     float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
     void main(){
       vec2 radial=vUv-.5;float fringe=pow(clamp(length(radial)*1.42,0.,1.),2.);
@@ -142,6 +152,10 @@ const filmShader = {
       halo+=max(texture2D(tDiffuse,vUv+vec2(0.,h.y)).rgb-.74,0.);
       halo+=max(texture2D(tDiffuse,vUv-vec2(0.,h.y)).rgb-.74,0.);
       color+=halo*.25*vec3(1.,.32,.12)*halation;
+      // Dirt is revealed by the existing HDR highlight pyramid, never by ordinary sky/road brightness.
+      vec3 incident=max(texture2D(lightBloom,vUv).rgb,vec3(0.));
+      float dirt=texture2D(lensDirt,vUv).r;
+      color+=sqrt(incident/(vec3(1.)+incident))*dirt*dirtAmount;
       float luma=dot(color,vec3(.2126,.7152,.0722));
       vec2 p=vUv-.5;p.x*=resolution.x/max(resolution.y,1.);
       float edge=length(p)/length(vec2(.5*resolution.x/max(resolution.y,1.),.5));
@@ -193,6 +207,8 @@ export function createPostProcessing(renderer, scene, camera, { mobile = false, 
   const fxaa=new ShaderPass(FXAAShader);composer.addPass(fxaa);
   if(!mobile){film=new ShaderPass(filmShader);film.material.toneMapped=false;composer.addPass(film);}
 
+  const lensDust=mobile?null:createLensDustTexture();let dustEnabled=true;
+  if(film){film.uniforms.lensDirt.value=lensDust;film.uniforms.lightBloom.value=bloom.renderTargetsHorizontal[0].texture;}
   let time = 0, initialized = false, enabled = true;
   let photoActive=false,motionValid=false,motionAmount=0;const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
   let current = deriveFilmSettings({}, mobile);
@@ -205,6 +221,8 @@ export function createPostProcessing(renderer, scene, camera, { mobile = false, 
     for (const key of Object.keys(current)) current[key] += (target[key] - current[key]) * blend;
     initialized = true;
     const frame=Math.floor(time*24)%65536;
+    if(focus){focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;}
+    if(film)film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.18:0;
     if(mobile){for(const key of ['saturation','exposure','mood','warmth','grain','vignette','bloomStrength','mist'])mobileFilm.uniforms[key].value=current[key];mobileFilm.uniforms.grainFrame.value=frame;}
     else{bloom.strength=current.bloomStrength;bloom.radius=current.bloomRadius;bloom.threshold=current.bloomThreshold;for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];film.uniforms.halation.value=current.halation;film.uniforms.chromatic.value=current.chromatic;film.uniforms.grain.value=current.grain;film.uniforms.vignette.value=current.vignette;film.uniforms.grainFrame.value=frame;}
   }
@@ -239,17 +257,21 @@ export function createPostProcessing(renderer, scene, camera, { mobile = false, 
       if(focus){focus.uniforms.eye.value.copy(camera.position);focus.uniforms.inverseViewProjection.value.copy(viewProjection).invert();focus.uniforms.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);focus.uniforms.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;}
       composer.render(dt);previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
     },
+    setLightDust(value){dustEnabled=!!value;if(focus)focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(film&&!dustEnabled)film.uniforms.dirtAmount.value=0;},
+    setBeacon(atmosphere){if(!focus)return;focus.uniforms.beaconOrigin.value.copy(atmosphere.origin);focus.uniforms.beaconDirection.value.copy(atmosphere.direction);focus.uniforms.beaconStrength.value=atmosphere.strength;},
     setHeadlamp(origin,direction,strength){if(!focus)return;focus.uniforms.beamOrigin.value.copy(origin);focus.uniforms.beamDirection.value.copy(direction);focus.uniforms.eye.value.copy(camera.position);focus.uniforms.beamStrength.value=strength;},
     get state() {
       return { enabled, ...current, grainFrame: (mobile?mobileFilm:film).uniforms.grainFrame.value,
         bloomResolution: mobile?[0,0]:[bloom.renderTargetBright.width,bloom.renderTargetBright.height],
+        lightDust:{enabled:dustEnabled,lensAmount:film?.uniforms.dirtAmount.value||0,extraPasses:0,worldSpaceBeams:true},
+        beaconScatter:{samplesPerInterval:4,extraPasses:0,strength:focus?.uniforms.beaconStrength.value||0,depthClipped:true},
         headlampScatter:{samples:4,extraPasses:0,strength:focus?.uniforms.beamStrength.value||0},
         motionBlur:{enabled:!!focus?.enabled&&!photoActive,amount:focus?.uniforms.motionAmount.value||0,maxPixels:3.2},
         ao: ao.enabled, pixelRatio: renderer.getPixelRatio(),
         depthOfField:{enabled:photoActive||enabled,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value,startsAt:mobile?100:90,fullAt:260},
         order: mobile?['scene','mobile-atmosphere','aces-srgb','fxaa']:['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
-    dispose() {
+    dispose() {lensDust?.dispose();
       if(!photoActive)photoOptics.dispose();
       for (const pass of composer.passes) pass.dispose?.();
       composer.dispose();

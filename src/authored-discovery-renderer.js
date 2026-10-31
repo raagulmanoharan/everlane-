@@ -123,7 +123,8 @@ export function createAuthoredDiscoveryRenderer(world){
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(spec);
-  const parts=new Map(),colliders=[],geometries=[];
+  const parts=new Map(),colliders=[],geometries=[],lightSources=[];
+  function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
    if(m!==art&&m!==mapMaterial){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
@@ -143,10 +144,10 @@ export function createAuthoredDiscoveryRenderer(world){
    // A rail is physically continuous, without a body for every small post.
    solid((x0+x1)/2,y+.54,(z0+z1)/2,Math.max(.16,Math.abs(x1-x0)),1.08,Math.max(.16,Math.abs(z1-z0)));
   }
-  function lamp(x,z,y=3.4,m=amber){cylinder(x,y/2,z,.055,.072,y,metal,8);box(x,y+.05,z,.55,.12,.38,metal);box(x,y-.03,z,.42,.04,.27,m);box(x,.05,z,.30,.1,.30,concrete);}
+  function lamp(x,z,y=3.4,m=amber){light(x,y-.10,z,{kind:'street',ground:0});cylinder(x,y/2,z,.055,.072,y,metal,8);box(x,y+.05,z,.55,.12,.38,metal);box(x,y-.03,z,.42,.04,.27,m);box(x,.05,z,.30,.1,.30,concrete);}
   function bollard(x,z){cylinder(x,.37,z,.075,.095,.74,metal,8);cylinder(x,.70,z,.079,.079,.10,amber,8);}
-  function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
-  function door(x,z,y=1.3,m=blue){box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
+  function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;if(i===lit)light(xx,y,z-.25,{power:110});box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
+  function door(x,z,y=1.3,m=blue){light(x,y+1.23,z-.48,{power:90});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
   function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
   function footprint(w,d,x=0,z=0,m=pavement){const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;box(x,top-.008,z,w,.016,d,m);}
@@ -155,7 +156,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function stairs(x,z,w,n,rise=.16,tread=.45){for(let i=0;i<n;i++)box(x,(i+1)*rise/2,z+i*tread,w,(i+1)*rise,tread+.03,concrete);}
   function rubble(x,z,countR=10){for(let i=0;i<countR;i++){const g=new THREE.IcosahedronGeometry(.12+hash(i+index*17)*.24,0);g.scale(1,.45,.8);g.rotateY(hash(i+83)*TWO_PI);g.translate(x+(hash(i+22)-.5)*3,.05,z+(hash(i+41)-.5)*2);add(g,concrete);}}
   function hatch(x,y,z){box(x,y,z,1.5,.08,1.1,metal);for(let i=0;i<7;i++)box(x-.6+i*.2,y+.05,z,.04,.025,.9,dark);}
-  function returnSign(x,y,z){
+  function returnSign(x,y,z){light(x,y,z-.3,{power:200});
    // Tubes spelling RETURN, rather than a luminous rectangle pretending to be signage.
    const glyphs={R:[[[0,0],[0,1],[.7,1],[.7,.55],[0,.55]],[[.25,.55],[.75,0]]],E:[[[.75,1],[0,1],[0,0],[.75,0]],[[0,.52],[.60,.52]]],T:[[[0,1],[.8,1]],[[.4,1],[.4,0]]],U:[[[0,1],[0,.1],[.15,0],[.65,0],[.8,.1],[.8,1]]],N:[[[0,0],[0,1],[.8,0],[.8,1]]]};
    const label='RETURN',scale=.56;
@@ -192,11 +193,11 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
   let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;drawCalls++;}});
-  root.userData.ownedGeometries=geometries;root.userData.authoredColliders=colliders;root.userData.authoredDiscovery={id:spec.id,name:spec.name,mapCode:spec.mapCode,triangles,drawCalls,role:billboardOnly?'billboard':'destination'};
+  root.userData.lightSources=lightSources;root.userData.ownedGeometries=geometries;root.userData.authoredColliders=colliders;root.userData.authoredDiscovery={id:spec.id,name:spec.name,mapCode:spec.mapCode,triangles,drawCalls,role:billboardOnly?'billboard':'destination'};
   colliderCache.set((billboardOnly?'billboard:':'site:')+spec.id,colliders);count.builds++;count.triangles+=triangles;count.maxTriangles=Math.max(count.maxTriangles,triangles);count.maxDrawCalls=Math.max(count.maxDrawCalls,drawCalls);
   return root;
  }

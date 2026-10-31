@@ -55,7 +55,7 @@ export function createPavementMaterials(uniforms){
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd()+vec2(dFdx(-pavingJoint*.003),dFdy(-pavingJoint*.003)),faceDirection);`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=mix(roughnessFactor,.34,pavementWet*pavingDamp*.8);`);
+    roughnessFactor=mix(roughnessFactor,.12,pavementWet*pavingDamp*.95);`);
   };
   m.customProgramCacheKey=()=>`weathered-pavement-v1:${kind}`;configureSnowMaterial(m,uniforms.surfaceSnow);materials.push(m);return m;
  };
