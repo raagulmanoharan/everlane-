@@ -55,7 +55,7 @@ try {
   const envTarget=pmrem.fromScene(skyLightingScene,.05,.1,1900,{size:environmentSize});scene.environment=envTarget.texture;scene.environmentIntensity=.60;
   pmrem.dispose();syncSky(environment.state);
   function refreshSkyLighting(state){
-    scene.environmentIntensity=.055+state.daylight*(.58-state.cloudCover*.10-state.weatherAmount*.08)+(state.storm?.flash||0)*.2;
+    scene.environmentIntensity=.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08)+(state.storm?.flash||0)*.2;
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   const post=createPostProcessing(renderer,scene,camera,{mobile,width:v.width,height:v.height}),ao=post.ao;

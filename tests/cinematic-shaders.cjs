@@ -4,9 +4,10 @@ const assert=require('node:assert/strict'),fs=require('fs');
 await p.route('**/__cinema-probe',r=>r.fulfill({contentType:'text/html',body:`<body><script type="module">
 import * as THREE from '/node_modules/three/build/three.module.js';
 import {configureGround,configureRoad,configureAuxiliarySurfaces} from '/src/surfaces.js';
-import {installHeightFog} from '/src/atmosphere.js';import {installMaterialPatina} from '/src/material-patina.js';import {createPostProcessing} from '/src/postprocessing.js';
+import {createNightLighting} from '/src/night-lighting.js';import {installHeightFog} from '/src/atmosphere.js';import {installMaterialPatina} from '/src/material-patina.js';import {createPostProcessing} from '/src/postprocessing.js';
 installHeightFog();installMaterialPatina();
 const renderer=new THREE.WebGLRenderer();renderer.setSize(640,400);document.body.append(renderer.domElement);const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x829085,.018);scene.background=new THREE.Color(0x829085);scene.add(new THREE.HemisphereLight(0xffffff,0x333333,2));
+createNightLighting(scene,{chunks:new Map()});
 const camera=new THREE.PerspectiveCamera(60,1.6,.045,48000);camera.position.set(0,5,12);camera.lookAt(0,0,0);
 const tex=new THREE.DataTexture(new Uint8Array([110,100,76,255]),1,1);tex.needsUpdate=true;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
 const w={seed:42,grassTexture:tex,rockTexture:tex,forestTexture:tex,gravelTexture:tex,roadLookup:tex,roadRange:new THREE.Vector2(-1000,4),nearCoverage:tex,nearCoverageOrigin:new THREE.Vector2(),gridSize:11};

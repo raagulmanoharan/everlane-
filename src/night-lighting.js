@@ -1,6 +1,38 @@
 import {neonPlan,neonPower} from './neon-state.js';
 import * as THREE from 'three';
 
+// Constant-falloff practicals represent diffuse reflected light, not a second
+// luminous bulb. Remove their direct specular lobe so wet pavement cannot show
+// a fictitious point-source reflection. The two existing spotlights are reused.
+function installDiffuseBounceLighting(){
+ const chunk=THREE.ShaderChunk.lights_fragment_begin;
+ if(chunk.includes('practicalBounceSpecular'))return;
+ const start=chunk.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )'),end=chunk.indexOf('#if ( NUM_DIR_LIGHTS > 0 )',start);
+ const call='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+ const section=chunk.slice(start,end);
+ if(start<0||end<0||!section.includes(call))throw new Error('Unsupported Three.js spotlight shader layout');
+ const diffuseOnly=`{
+  vec3 practicalBounceSpecular=reflectedLight.directSpecular;
+  #ifdef USE_CLEARCOAT
+   vec3 practicalBounceClearcoat=clearcoatSpecularDirect;
+  #endif
+  #ifdef USE_SHEEN
+   vec3 practicalBounceSheen=sheenSpecularDirect;
+  #endif
+  ${call}
+  if(spotLight.decay==0.){
+   reflectedLight.directSpecular=practicalBounceSpecular;
+   #ifdef USE_CLEARCOAT
+    clearcoatSpecularDirect=practicalBounceClearcoat;
+   #endif
+   #ifdef USE_SHEEN
+    sheenSpecularDirect=practicalBounceSheen;
+   #endif
+  }
+ }`;
+ THREE.ShaderChunk.lights_fragment_begin=chunk.slice(0,start)+section.replace(call,diffuseOnly)+chunk.slice(end);
+}
+
 // Photocell response shared by visible lenses and their actual surface lights.
 export function practicalLightLevel(state={}){
  const night=1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.65);
@@ -19,11 +51,34 @@ export function registerPracticalLights(group,object,origin){
 }
 
 
+/** Diffuse pavement reflection aimed at a nearby lamp-facing facade.
+ * The two frontage lights can perform this job when its lit surfaces are nearer than a commercial
+ * frontage. Never light a house from an unpowered/distant fixture. */
+export function streetBouncePlan(lot,lamps){
+ const c=Math.cos(lot.angle||0),s=Math.sin(lot.angle||0),hw=lot.housing?.halfWidth||lot.width/2||8,hd=lot.depth/2;
+ let best=null;
+ for(const lamp of lamps){
+  if(lamp.kind!=='street')continue;
+  const dx=lamp.position[0]-lot.x,dz=lamp.position[2]-lot.z,lx=c*dx-s*dz,lz=s*dx+c*dz;
+  // The reflection originates at pavement level, so it cannot create a
+  // second unexplained pool on the road beneath a floating fill source.
+  // Project to the nearest exterior face, including end and rear walls. A
+  // light behind a house must never be aimed through it at the front facade.
+  if(Math.abs(lx)<=hw&&Math.abs(lz)<=hd)continue;
+  const x=THREE.MathUtils.clamp(lx,-hw,hw),z=THREE.MathUtils.clamp(lz,-hd,hd);
+  const target=[lot.x+x*c+z*s,lot.y+2.7,lot.z-x*s+z*c],distance=Math.hypot(lamp.position[0]-target[0],lamp.position[2]-target[2]);
+  if(distance<2||distance>32)continue;
+  if(!best||distance<best.distance)best={role:'bounce',id:`bounce:${lamp.id}`,sourceId:lamp.id,position:[lamp.position[0],lamp.target[1]+.06,lamp.position[2]],target,distance,power:170*(1-THREE.MathUtils.smoothstep(distance,14,36))};
+ }
+ return best;
+}
+
 const nightAmount=daylight=>1-THREE.MathUtils.smoothstep(daylight??1,.08,.48);
 const fade=(distance,near,far)=>1-THREE.MathUtils.smoothstep(distance,near,far);
 
 /** Fixed source pools: streaming never adds lights or recompiles material light counts. */
 export function createNightLighting(scene,world){
+  installDiffuseBounceLighting();
   function spot(color,range,angle){const l=new THREE.SpotLight(color,0,range,angle,.75,2);l.castShadow=false;scene.add(l,l.target);return l;}
   const lights=Array.from({length:2},()=>spot(0xffce8b,24,1.22));
   const streets=Array.from({length:4},()=>spot(0xffc28b,32,1.02));
@@ -41,14 +96,15 @@ export function createNightLighting(scene,world){
   return {
     atmosphere,enabled:true,
     setEnabled(value){this.enabled=!!value;},
-    get dustSources(){return [...lights,...streets,...spill];},
+    get dustSources(){return [...lights,...streets,...spill].filter(l=>l.decay!==0);},
     update(dt,position,state){
       timer+=dt;
       if(timer>=.2||dt===0||revision!==world.streamRevision||position.distanceToSquared(lastPosition)>64){
         timer=0;revision=world.streamRevision;lastPosition.copy(position);
-        const candidates=[],lamps=[],sources=[],beaconSources=[];
+        const candidates=[],lamps=[],sources=[],beaconSources=[],homes=[];
         for(const chunk of world.chunks.values()){
           for(const lot of chunk.group.userData.buildings||[]){
+            if(lot.housing)homes.push(lot);
             if(!['cafe','service','shop','hall','lodge','landmark'].includes(lot.type))continue;
             const p=local(lot,0,2.4,-lot.depth/2-.5).clone(),distance=p.distanceTo(position);
             if(distance<110)candidates.push({id:lot.id??`front:${lot.x}:${lot.z}`,lot,distance});
@@ -63,10 +119,15 @@ export function createNightLighting(scene,world){
           lamps.push(...(chunk.group.userData.practicalLights||[]));
           for(const source of chunk.group.userData.localLights||[]){if(source.kind==='beacon')beaconSources.push(source);else sources.push(source);}
         }
-        candidates.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));targets=stable(targets,candidates,lights.length);
+        candidates.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));
         for(const l of lamps){l.distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);l.score=l.distance*(slots.some(s=>s.source?.id===l.id)?.82:1);}
         const available=new Set(lamps.map(l=>l.id));for(const slot of slots)if(slot.source&&!available.has(slot.source.id)){slot.source=null;slot.level=0;}
         const chosen=lamps.filter(l=>l.distance<100).sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,streets.length),retained=new Set();
+        const bounces=chosen.filter(l=>l.kind==='street').map(lamp=>homes.map(home=>streetBouncePlan(home,[lamp])).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]).filter(Boolean);
+        const used=new Set(),receivers=candidates.map(c=>({...c,role:'frontage',score:c.distance*.9}));
+        for(const bounce of bounces){if(used.has(bounce.sourceId))continue;used.add(bounce.sourceId);receivers.push({...bounce,score:Math.hypot(bounce.target[0]-position.x,bounce.target[2]-position.z)});}
+        for(const receiver of receivers)if(targets.some(t=>t?.id===receiver.id))receiver.score*=.85;
+        targets=receivers.sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,lights.length);
         for(const slot of slots){const match=chosen.find(l=>l.id===slot.source?.id);if(match){slot.source=match;slot.pending=match;retained.add(match.id);}else slot.pending=null;}
         const waiting=chosen.filter(l=>!retained.has(l.id));for(const slot of slots)if(!slot.pending)slot.pending=waiting.shift()||null;
         for(const s of sources)s.distance=Math.hypot(s.x-position.x,s.y-position.y,s.z-position.z);
@@ -84,11 +145,16 @@ export function createNightLighting(scene,world){
         light.position.fromArray(l.position);light.target.position.fromArray(l.target);light.target.updateMatrixWorld();light.color.setHex(l.color??0xffc28b);light.distance=l.range??36;light.angle=l.angle??.94;light.penumbra=l.penumbra??.75;
         const distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);light.intensity=practicalPower*(l.power??500)*slot.level*fade(distance,55,100);
       });streetTargets=slots.map(s=>s.source);
-      lights.forEach((l,i)=>{const s=targets[i];if(!s){l.intensity=0;return;}const lot=s.lot;
+      lights.forEach((l,i)=>{const s=targets[i];if(!s){l.intensity=0;return;}if(s.role==='bounce'){
+          const parent=slots.find(slot=>slot.source?.id===s.sourceId);if(!parent){l.intensity=0;return;}
+          l.position.fromArray(s.position);l.target.position.fromArray(s.target);l.target.updateMatrixWorld();l.color.setHex(0xd9bd96);l.decay=0;l.distance=42;l.angle=1.35;l.penumbra=.95;
+          l.intensity=practicalPower*s.power/Math.max(16,s.distance*s.distance+7)*parent.level*fade(Math.hypot(s.position[0]-position.x,s.position[2]-position.z),55,100);return;
+        }
+        const lot=s.lot;l.decay=2;l.distance=24;l.angle=1.22;l.penumbra=.75;l.color.setHex(0xffce8b);
         const side=((position.x-lot.x)*Math.cos(lot.angle||0)-(position.z-lot.z)*Math.sin(lot.angle||0))<0?-1:1;
         const x=lot.settlement?0:side*Math.max(0,(lot.width||2.4)/2-1.2);
         l.position.copy(local(lot,x,2.42,-lot.depth/2-.48));l.target.position.copy(local(lot,x,.05,-lot.depth/2-2.8));l.target.updateMatrixWorld();
-        l.intensity=night*300*fade(l.position.distanceTo(position),70,110);
+        l.intensity=practicalPower*300*fade(l.position.distanceTo(position),70,110);
       });
       spill.forEach((l,i)=>{const s=emitters[i];if(!s){l.intensity=0;return;}l.position.set(s.x,s.y,s.z);l.color.setHex(s.color||0xffce8b);l.intensity=night*(s.power||180)*fade(l.position.distanceTo(position),110,160)*(s.seed===undefined?1:neonPower(s.seed,elapsed));});
       atmosphere.strength=0;
@@ -102,7 +168,7 @@ export function createNightLighting(scene,world){
         if(i===0){beaconOrigin.copy(l.position);beaconDirection.subVectors(l.target.position,l.position).normalize();atmosphere.strength=night*THREE.MathUtils.clamp(state.mist??0,0,1)*fade(distance,450,700);}
       });
     },
-    get state(){return {enabled:this.enabled,sources:slots.flatMap((s,i)=>s.source?[{id:s.source.id,kind:s.source.kind,position:s.source.position,target:s.source.target,intensity:streets[i].intensity}]:[]),capacity:lights.length,active:lights.filter(l=>l.intensity>1).length,streetCapacity:streets.length,streetActive:streets.filter(l=>l.intensity>1).length,streetTargets:streetTargets.filter(Boolean).map(l=>l.id),spillCapacity:spill.length,spillActive:spill.filter(l=>l.intensity>1).length,spillTargets:emitters.filter(Boolean).map(s=>s.id),beaconActive:beacons.filter(l=>l.intensity>1).length,beaconScatter:atmosphere.strength,totalCapacity:12,shadowMaps:0};},
+    get state(){return {enabled:this.enabled,sources:slots.flatMap((s,i)=>s.source?[{id:s.source.id,kind:s.source.kind,position:s.source.position,target:s.source.target,intensity:streets[i].intensity}]:[]),capacity:lights.length,active:lights.filter(l=>l.intensity>.001).length,frontageSources:targets.filter(Boolean).map((t,i)=>({role:t.role,id:t.id,intensity:lights[i].intensity,sourceId:t.sourceId,target:t.target})),streetCapacity:streets.length,streetActive:streets.filter(l=>l.intensity>1).length,streetTargets:streetTargets.filter(Boolean).map(l=>l.id),spillCapacity:spill.length,spillActive:spill.filter(l=>l.intensity>1).length,spillTargets:emitters.filter(Boolean).map(s=>s.id),beaconActive:beacons.filter(l=>l.intensity>1).length,beaconScatter:atmosphere.strength,totalCapacity:12,shadowMaps:0};},
     dispose(){for(const l of [...lights,...streets,...spill,...beacons]){scene.remove(l);if(l.target)scene.remove(l.target);l.dispose();}},
   };
 }
