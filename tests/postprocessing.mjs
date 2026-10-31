@@ -16,6 +16,14 @@ assert(Object.values(invalid).every(Number.isFinite));
 assert.equal(invalid.warmth, 1);
 checks.push('bounded, finite effect targets including invalid inputs and extreme climates');
 
+const overcast={mood:.86,mist:.78,cloudCover:.96,weatherAmount:.3,warmth:0};
+const day=deriveFilmSettings({...overcast,daylight:1}),night=deriveFilmSettings({...overcast,daylight:0});
+assert(day.contrast<1.06&&day.saturation>.86,'overcast daylight retains midtone and colour separation');
+assert.equal(day.exposure,night.exposure,'daylight correction must not raise global exposure');
+assert(day.shadowTint<night.shadowTint*.4&&day.vignette<night.vignette*.6,'daylight should not receive a second dusk treatment');
+for(const [key,value]of Object.entries({contrast:1.1702,saturation:.731,exposure:.9213,shadowTint:.86,grain:.01229,vignette:.1309}))assert(Math.abs(night[key]-value)<1e-8,`${key}: retain the established night grade`);
+checks.push('readable overcast grade, fixed global exposure and unchanged night treatment');
+
 let ratio = 1.5;
 const renderer = { getPixelRatio: () => ratio, getSize: target => target.set(844, 390) };
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 844 / 390, .05, 1900);

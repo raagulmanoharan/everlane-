@@ -40,6 +40,8 @@ export class Environment {
     this._sunDusk = new THREE.Color('#e3bd94');
     this._hemiDay = new THREE.Color('#bfccce');
     this._hemiStorm = new THREE.Color('#a8b8bd');
+    this._groundDay = new THREE.Color('#6b6e68');
+    this._groundNight = new THREE.Color('#4f554a');
     this.scene.background = new THREE.Color();
     this.scene.fog = new THREE.FogExp2(0x647181, .011);
 
@@ -168,7 +170,11 @@ export class Environment {
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
-    this.ambient.intensity = .40 + daylight * (.62 - this._cloudCover * .15 - this._weather * .10);
+    // A cloudy sky is a broad light source, including soft bounce onto the car
+    // and verges. This illuminates surfaces without lifting the sky or fog.
+    const overcastFill=THREE.MathUtils.smoothstep(daylight,.08,.75)*this._cloudCover;
+    this.ambient.groundColor.copy(this._groundNight).lerp(this._groundDay,overcastFill);
+    this.ambient.intensity = .40 + daylight * (.62 - this._cloudCover * .15 - this._weather * .10)+overcastFill*.18;
     this.sun.intensity = this._sunStrength * .75;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
