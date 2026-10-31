@@ -52,3 +52,9 @@ The atmosphere/lighting correction uses the user’s dark forested highway photo
 The ominous film/storm pass follows `artifacts/ominous-reference.png` (original `exec-7ca3b566-13ca-4972-8b67-f0ec60feae96.png`). The concept guides cold olive/blue shadows, muted scenery, warm practical light, thicker mist and wind-driven precipitation. Actual gameplay comparisons and the unified pipeline are documented in `docs/OMINOUS-GRADE.md`.
 
 The dense-rain, lightning and shallow road-water pass follows `artifacts/rainstorm-reference.png` (original `exec-c15660be-37c4-44fb-9269-aff55da19b7d.png`). Actual gameplay and the retained rendering budgets are documented in `docs/RAINSTORM.md`. The solar clock now develops dusk gradually instead of running seven times faster.
+
+The county-sign visibility and wayfinding iteration follows `artifacts/signs/reference.png`
+and `artifacts/signs/strange-reference.png`, generated before the revised map prints and
+invented sign assets. See [SIGN-WAYFINDING.md](SIGN-WAYFINDING.md) for navigation,
+two-sided geometry, vegetation clearance and the distinction between concept, mesh
+inspection and streamed-world captures.

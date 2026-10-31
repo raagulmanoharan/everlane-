@@ -1,6 +1,8 @@
 import {registerPracticalLights} from './night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {weatherSignPrint,wornSignFace} from './sign-wear.js';
+import {drawSurveyMap} from './survey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {approachCenter,approachTangent} from './authored-path.js';
 
@@ -34,31 +36,39 @@ export function addAuthoredApproaches(world,group,ox,oz){
 
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
- function signMaterial(plan,map=false,trail=false){
-  const key=plan.id+map+trail;if(cache.has(key))return cache.get(key);
-  const canvas=document.createElement('canvas');canvas.width=map?768:256;canvas.height=map?512:128;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#d0cbb4';
-  if(map){
-   c.font='18px Georgia';c.fillText('MERE COUNTY / OBSERVATION ROUTES',28,42);c.font='bold 31px Georgia';c.fillText(plan.name,28,91,710);
-   c.font='22px monospace';c.fillText(`${plan.mapCode} / ROUTE ${((180-plan.routeZ)/1000).toFixed(2)} KM`,28,130);
-   c.strokeStyle='#a8a58f';c.lineWidth=5;c.beginPath();c.moveTo(58,225);c.lineTo(700,225);c.stroke();
-   c.lineWidth=3;c.beginPath();c.moveTo(215,225);c.bezierCurveTo(180,335,490,250,440,362);c.bezierCurveTo(430,397,555,403,595,390);c.stroke();
-   c.fillStyle='#bd7659';c.beginPath();c.arc(595,390,9,0,Math.PI*2);c.fill();c.fillStyle='#d0cbb4';c.font='18px monospace';c.fillText(`${plan.side>0?'RIGHT':'LEFT'} / ${plan.approachLength} M`,270,290);
-   c.font='16px Georgia';c.fillText(plan.shore?'Follow the blue plate to the waterside viewing court.':plan.placement.context==='upland'?'Follow the blue plates uphill. Return by the same service drive.':'Follow the blue plates past the bends to the old grounds.',28,463,705);
-  }else{c.font='bold 37px monospace';c.fillText(plan.mapCode,22,56);c.font='19px Georgia';c.fillText('SURVEY ACCESS',22,90);c.fillText(trail?'↑':plan.side>0?'→':'←',204,70);}
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;textures.push(texture);
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.12,side:THREE.DoubleSide});materials.push(material);cache.set(key,material);return material;
+ function signMaterial(plan,map=false,trail=false,origin=null,reverse=false){
+  // Each of the ten sites has one map clue, two entry faces and a trail plate.
+  const key=plan.id+map+trail+reverse;if(cache.has(key))return cache.get(key);
+  const canvas=document.createElement('canvas');canvas.width=map?1024:512;canvas.height=map?768:224;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  if(map)drawSurveyMap(c,world,plan,origin);
+  else{
+   c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
+   c.font='bold 63px monospace';c.fillText(plan.mapCode,24,79);c.font='bold 29px Georgia';c.fillText(trail&&reverse?'RETURN TO COUNTY ROAD':plan.name,24,131,462);
+   c.font='24px monospace';c.fillText(trail?(reverse?'SAME SERVICE DRIVE':'FOLLOW BLUE PLATES'):`SERVICE DRIVE ${plan.approachLength} M`,24,181,462);
+   c.font='bold 74px Arial';c.fillText(trail?'↑':plan.side*(reverse?-1:1)>0?'→':'←',407,87);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);cache.set(key,material);return material;
  }
  function populate(group,ox,oz){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);
   const board=(p,x,z,map=false,heading=0,trail=false,force=false)=>{
    if(!force&&!owns(x,z))return;
-   const y=world.groundHeightAt(x,z),w=map?2.25:.85,h=map?1.5:.425;
-   const g=new THREE.PlaneGeometry(w,h),sign=new THREE.Mesh(g,signMaterial(p,map,trail));sign.rotation.y=heading;sign.position.set(x-ox,y+(map?2:1.45),z-oz);group.add(sign);group.userData.ownedGeometries.push(g);
-   const post=new THREE.CylinderGeometry(.055,.07,map?2:1.45,6);post.translate(x-ox,y+(map?1:.725),z-oz);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);
+   const y=world.groundHeightAt(x,z),w=map?3.4:trail?1.6:2.4,h=map?2.55:trail?.70:1.05,center=map?2.6:2.2;
+   // Hardware ends below the printed rectangle. Explicit front/back faces keep
+   // lettering readable, and invert the entry arrow for the return journey.
+   for(const reverse of [false,true]){
+    const g=wornSignFace(w,h,Math.round(p.routeZ)),sign=new THREE.Mesh(g,signMaterial(p,map,trail,{x,z},!map&&reverse));
+    const facing=heading+(reverse?Math.PI:0);sign.rotation.y=facing;sign.position.set(x-ox+Math.sin(facing)*.05,y+center,z-oz+Math.cos(facing)*.05);group.add(sign);group.userData.ownedGeometries.push(g);
+   }
+   const backing=new THREE.BoxGeometry(w+.06,h+.06,.075);backing.rotateY(heading);backing.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(backing,world.roadsideMetal));group.userData.ownedGeometries.push(backing);
+   const bent=new THREE.BoxGeometry(w*.23,.055,.09);bent.rotateZ(.13);bent.translate(w*.35,-h/2-.035,0);bent.rotateY(heading);bent.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(bent,world.roadsideMetal));group.userData.ownedGeometries.push(bent);
+   const postHeight=center-h/2-.02;
+   for(const dx of map?[-w*.38,w*.38]:[0]){const post=new THREE.CylinderGeometry(.055,.07,postHeight,6);post.translate(x-ox+Math.cos(heading)*dx,y+postHeight/2,z-oz-Math.sin(heading)*dx);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);}
+
   };
   for(const p of world.authored().near(oz,100)){
-   // Small route code at the turn and two bends, not a destination advertisement.
+   // Readable name and route code at the turn, repeated along the winding drive.
    board(p,p.roadX+p.side*(world.roadHalfWidth(p.routeZ)+3),p.routeZ+8);
    for(const t of [.36,.72]){const z=p.entryZ+(p.approachRun||p.approachLength)*t,q=sitePoint(p,approachCenter(p,z)+p.approach.width/2+1.6,z);board(p,q.x,q.z,false,-p.angle+Math.atan(approachTangent(p,z)),true);}
   }

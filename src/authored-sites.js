@@ -1,4 +1,5 @@
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
+import {sightlineContains} from './survey-wayfinding.js';
 import {approachCenter,approachDistance,approachGrade} from './authored-path.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -75,13 +76,20 @@ export function createAuthoredSites(world){
  function treeExcludes(x,z,margin=0){
   if(influence(x,z,margin+5))return true;
   for(const p of near(z,140))if(p.placement.openRadius&&Math.hypot(x-p.x,z-p.z)<p.placement.openRadius)return true;
-  // A maintained advertising sightline, bounded to one incoming-road wedge.
-  // Groundcover remains; only tall foliage that blocks the print is excluded.
-  for(const c of cluesNear(z,95)){if(c.kind!=='billboard')continue;
-   const endZ=c.z+85,endX=world.roadCenter(endZ),dx=endX-c.x,dz=endZ-c.z,t=((x-c.x)*dx+(z-c.z)*dz)/(dx*dx+dz*dz);
-   if(t<0||t>1)continue;const width=AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width*.55*(1-t)+7*t;
-   if(Math.hypot(x-c.x-dx*t,z-c.z-dz*t)<width+margin)return true;
-  }return false;
+  // Keep the crown, not only the trunk, out of the view from the road.
+  for(const c of cluesNear(z,115)){
+   const sign=c.kind==='map'?{x:c.x+c.side*5.2,z:c.z-5}:c;
+   const width=c.kind==='map'?3.4:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width;
+   for(const offset of c.kind==='map'?[-65,-35,0,35,65]:[-95,-50,0,50,95]){
+    const eye={x:world.roadCenter(c.z+offset),z:c.z+offset};
+    if(sightlineContains(x,z,sign,eye,width,margin+5))return true;
+   }
+  }
+  for(const p of near(z,120)){
+   const sign={x:p.roadX+p.side*(world.roadHalfWidth(p.routeZ)+3),z:p.routeZ+8};
+   for(const offset of [-65,65])if(sightlineContains(x,z,sign,{x:world.roadCenter(p.routeZ+offset),z:p.routeZ+offset},2.4,margin+5))return true;
+  }
+  return false;
  }
  function height(x,z,natural){
   let height=natural;
