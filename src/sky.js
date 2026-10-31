@@ -26,7 +26,7 @@ export function createScenicSky(scene) {
       void main(){
         vec3 d=normalize(vDir),s=normalize(sun);
         float daylight=smoothstep(-.13,.22,s.y),h=smoothstep(-.03,.72,d.y);
-        vec3 clearZenith=vec3(.028,.048,.075),overcastZenith=vec3(.055,.080,.11);
+        vec3 clearZenith=vec3(.028,.048,.075),overcastZenith=fogColor*.88;
         vec3 col=mix(fogColor,mix(clearZenith,overcastZenith,cloudCover),h);
         // Sample a curved cloud volume. Planar projection divided by d.y
         // used to stretch the same texture into a flat ceiling at the horizon.
@@ -36,8 +36,10 @@ export function createScenicSky(scene) {
         float strata=smoothstep(.33,.70,cloudVolume(cloudPoint*.43+vec3(8.,clock*.00004,3.)));
         cover=clamp(cover+strata*cloudCover*.27,0.,1.);
         float cloudShade=smoothstep(.20,.80,body*.55+detail*.25+strata*.30);
-        vec3 cloudDark=mix(vec3(.027,.045,.067),vec3(.022,.035,.052),weather*.55);
-        vec3 cloudLight=mix(vec3(.10,.14,.18),vec3(.085,.12,.16),mood*.30);
+        // Day cloud luminance follows the restored mist. A fixed dark-blue
+        // ceiling behind pale extinction makes mountains look like cut-outs.
+        vec3 cloudDark=mix(fogColor*.72,fogColor*.62,weather*.55);
+        vec3 cloudLight=mix(fogColor*1.35,fogColor*1.18,mood*.30);
         vec3 cloud=mix(cloudDark,cloudLight,cloudShade);
         cloud+=vec3(.06,.035,.008)*warmth;
         col=mix(col,cloud,(.28+cover*.72)*smoothstep(.005,.16,d.y)*.94);

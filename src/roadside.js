@@ -77,7 +77,7 @@ export function getBarrierCells(terrain,zStart,zEnd) {
   // Guard both edges of the elevated deck; the same cells become colliders.
   if(terrain.branchAt&&terrain.groundHeightAt)for(const cell of flyoverCells(terrain,zStart,zEnd)){
     if(cell.m.rise<1.5)continue;
-    for(const [side,i] of [[-1,0],[1,1]]){const inner=(i===0&&cell.m.side>0)||(i===1&&cell.m.side<0);if(inner&&cell.m.offset-cell.m.halfWidth<terrain.roadHalfWidth((cell.z0+cell.z1)/2)+1.5)continue;const p=cell.points[i],q=cell.points[i+2];result.push({kind:'guardrail',side,z0:cell.z0,z1:cell.z1,x0:p[0],x1:q[0],y0:p[1],y1:q[1],height:.86,bottom:.5,cellZ:cell.z0,terminalStart:false,terminalEnd:false,branch:true});}
+    for(const [side,i] of [[-1,0],[1,1]]){const p=cell.points[i],q=cell.points[i+2];result.push({kind:'guardrail',side,z0:cell.z0,z1:cell.z1,x0:p[0],x1:q[0],y0:p[1],y1:q[1],height:.86,bottom:.5,cellZ:cell.z0,terminalStart:false,terminalEnd:false,branch:true});}
   }
   return result;
 }

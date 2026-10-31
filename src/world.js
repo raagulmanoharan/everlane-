@@ -20,7 +20,7 @@ import {addVillageSpaces} from './village-spaces.js';
 import {lakeBridgeCells} from './lake-bridges.js';
 import {buildGrassCover,configureGrassCover,GRASS_FADE,GRASS_CULL} from './grass-cover.js';
 import {configureSnowMaterial} from './snow.js';
-import {flyoverCells,flyoverSupports} from './flyover.js';
+import {flyoverCells,flyoverSupports,flyoverApproaches} from './flyover.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -132,7 +132,7 @@ export class World {
       const y=this.groundHeightAt(wx,wz)-.06;if(y>1450||y<1)continue;
       const slopeX=(this.heightAt(wx+3,wz)-this.heightAt(wx-3,wz))/6,slopeZ=(this.heightAt(wx,wz+3)-this.heightAt(wx,wz-3))/6;
       if(Math.hypot(slopeX,slopeZ)>1.25)continue;
-      if(!this.authored().treeExcludes(wx,wz,3)&&!this.discoveryExcludes(wx,wz,2.8)&&!this.neighborhoodLaneAt(wx,wz)&&!this.billboardExcludes(wx,wz) && (!site.active||Math.abs(wz-site.z)>25||d>38) && !this.buildingInfluence(wx,wz) && !this.liminalExcludes(wx,wz) && !this.branchExcludes(wx,wz,5) && !this.waterAt(wx,wz))trees.push({id:`${cx},${cz}:${i}`,x,y,z,wx,wz,forest,scale:(.95+hash(cx+i,cz-i,this.seed+30)*1.35),conifers:place.conifers,rotation:hash(cx+i,cz+19,this.seed)*Math.PI*2});
+      if(!this.authored().treeExcludes(wx,wz,3)&&!this.discoveryExcludes(wx,wz,2.8)&&!this.neighborhoodLaneAt(wx,wz)&&!this.billboardExcludes(wx,wz) && (!site.active||Math.abs(wz-site.z)>25||d>38) && !this.buildingInfluence(wx,wz) && !this.liminalExcludes(wx,wz) && !this.branchExcludes(wx,wz,5) && !this.flyoverSignExcludes(wx,wz) && !this.waterAt(wx,wz))trees.push({id:`${cx},${cz}:${i}`,x,y,z,wx,wz,forest,scale:(.95+hash(cx+i,cz-i,this.seed+30)*1.35),conifers:place.conifers,rotation:hash(cx+i,cz+19,this.seed)*Math.PI*2});
     }
     if(cache)this.treeCache.set(key,trees);return trees;
   }
@@ -217,7 +217,20 @@ export class World {
   waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
   roadSurfaceAt(x,z) { return this.bridgeAt(z)?this.roadHeight(z):this.heightAt(x,z); }
   branchAt(z) { this.branches ||= createBranchPlanner(this.seed,{regionAt:q=>this.regionAt(q),placesNear:(q,r)=>this.placesNear(q,r),siteAt:q=>this.siteAt(q),bridgeAt:q=>this.bridgeAt(q),reservedAt:(a,b)=>this.authored().near((a+b)/2,(b-a)/2+100).some(p=>p.routeZ>=a-80&&p.routeZ<=b+80)});return this.branches.sample(z); }
-  branchAccess(side,z) { const b=this.branchAt(z),half=this.roadHalfWidth(z);return !!b&&b.rise<3&&b.side===side&&b.offset+b.halfWidth>half&&b.offset<half+b.halfWidth+7; }
+  branchAccess(side,z) { const b=this.branchAt(z),half=this.roadHalfWidth(z);return !!b&&b.join&&b.side===side&&b.offset+b.halfWidth>half&&b.offset<half+b.halfWidth+7; }
+  flyoverSignExcludes(x,z) {
+    this.branchAt(z);const index=Math.round((z-320)/this.branches.limits.spacing);
+    for(let i=index-1;i<=index+1;i++){
+      const plan=this.branches.plan(i);if(!plan)continue;
+      for(const a of flyoverApproaches(plan)){
+        const approach=(z-a.z)*-a.travel;if(approach< -8||approach>32)continue;
+        const b=this.branchAt(a.z),outer=Math.max(this.roadHalfWidth(a.z),b?b.offset+b.halfWidth:0);
+        const sx=this.roadCenter(a.z)+a.side*(outer+3.8);
+        if(Math.abs(x-sx)<6)return true;
+      }
+    }
+    return false;
+  }
   branchExcludes(x,z,margin=0) { const b=this.branchAt(z);return !!b&&b.offset+b.halfWidth>this.roadHalfWidth(z)&&Math.abs(x-(this.roadCenter(z)+b.side*b.offset))<b.halfWidth+margin; }
   roadSection(z) { this.route ||= createRoute(this.seed);return this.route.crossSection(z,this.regionAt(z).weights); }
   roadHalfWidth(z) { return this.roadSection(z).halfWidth; }
@@ -295,14 +308,12 @@ export class World {
       const blend=(1-THREE.MathUtils.smoothstep(edge,0,7))*THREE.MathUtils.smoothstep(d,9,11);
       graded=THREE.MathUtils.lerp(graded,this.roadHeight(element.z),blend);
     }
-    // The same branch shelf is used by terrain rendering and the Rapier mesh.
+    // Grade the whole approach corridor before drawing the independent deck.
+    // The earth fill fades into an under-deck cutting without height switches.
     const branch=this.branchAt(z);
-    if(branch){const center=rx+branch.signedOffset,distance=Math.abs(x-center),blend=(1-THREE.MathUtils.smoothstep(distance,branch.halfWidth,branch.halfWidth+4))*(1-THREE.MathUtils.smoothstep(branch.rise,0,2));graded=THREE.MathUtils.lerp(graded,roadY,blend);}
+    if(branch){const distance=Math.abs(x-rx-branch.signedOffset),blend=1-THREE.MathUtils.smoothstep(distance,branch.halfWidth+4,branch.halfWidth+10),landing=1-THREE.MathUtils.smoothstep(branch.rise,.5,3),cut=Math.min(graded,roadY+branch.rise-.85);graded=THREE.MathUtils.lerp(graded,THREE.MathUtils.lerp(cut,roadY,landing),blend);}
     const lane=this.neighborhoodLaneAt(x,z);if(lane>0)graded=THREE.MathUtils.lerp(graded,roadY,lane);
     if(lake){const weight=(1-THREE.MathUtils.smoothstep(lake.distance,.90,lake.lake.id.startsWith('shore:')?1.6:1.12))*THREE.MathUtils.smoothstep(d,14.1,22);graded=THREE.MathUtils.lerp(graded,this.landscape().height(x,z),weight);}
-    // Preserve daylight beneath elevated decks on uphill terrain. Never allow
-    // an embankment or developed site to bury a traversable flyover surface.
-    if(branch&&branch.rise>2){const distance=Math.abs(x-rx-branch.signedOffset),cut=1-THREE.MathUtils.smoothstep(distance,branch.halfWidth+2,branch.halfWidth+7);graded=THREE.MathUtils.lerp(graded,Math.min(graded,roadY+branch.rise-.85),cut);}
     return this.authored().height(x,z,graded);
   }
   groundHeightAt(x,z) {
@@ -470,28 +481,29 @@ export class World {
       for(const dx of [-w*.31,w*.31]){box(x+dx,y+postHeight+.2,z+.35,.10,.08,.72,this.roadsideMetal);box(x+dx,y+postHeight+.14,z+.65,.32,.05,.18,this.roadsideLamp);(group.userData.practicalLights||=[]).push({id:`billboard:${cell}:${dx}`,kind:'billboard',position:[x+dx,y+postHeight+.08,z+.7],target:[x+dx,y+faceY-.45,z+.12],power:1500,range:20,angle:1.08,color:0xffd5a2});}
     }
 
-    // Put a small, directional sign on the approach to each generated ramp.
-    // The sign is tied to the same seeded plan as the physical deck.
+    // Advance and decision signs in both directions describe the physical joins.
+    // A second scenery selector must not silently remove their wayfinding.
     this.branchAt(oz);const slot=Math.round((oz-320)/this.branches.limits.spacing);
     for(let i=slot-1;i<=slot+1;i++){
-      const plan=this.branches.plan(i);if(!plan)continue;const z=plan.end+75;
-      if(z<oz-32||z>=oz+32||this.liminalNear(z,90))continue;
-      const entry=this.branchAt(plan.end-70);if(!entry)continue;
-      const direction=entry.side,x=this.roadCenter(z)+direction*(this.roadHalfWidth(z)+4.8);
-      if(this.buildingInfluence(x,z)||this.branchExcludes(x,z,3))continue;
+      const plan=this.branches.plan(i);if(!plan)continue;
+      for(const approach of flyoverApproaches(plan)){
+      const {z,side,travel,decision}=approach;if(z<oz-32||z>=oz+32)continue;
+      const branch=this.branchAt(z),outer=Math.max(this.roadHalfWidth(z),branch?branch.offset+branch.halfWidth:0);
+      const x=this.roadCenter(z)+side*(outer+3.8),direction=side*(travel<0?1:-1),key=`${direction}:${decision}`;
       const y=this.groundHeightAt(x,z);this.flyoverSigns ||= new Map();
-      if(!this.flyoverSigns.has(direction)){
+      if(!this.flyoverSigns.has(key)){
         const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192;const q=canvas.getContext('2d');
         q.fillStyle='#314b40';q.fillRect(0,0,512,192);q.strokeStyle='#d6dfca';q.lineWidth=5;q.strokeRect(8,8,496,176);
         q.fillStyle='#e4eadb';q.font='bold 55px sans-serif';q.textAlign='center';q.fillText('FLYOVER',230,85);
-        q.font='25px sans-serif';q.fillText('KEEP TO THE RAMP',230,138);
+        q.font='25px sans-serif';q.fillText(decision?'TAKE THE RAMP':'EXIT AHEAD · 100 m',230,138);
         q.lineWidth=12;q.lineCap='round';q.beginPath();q.moveTo(420,136);q.lineTo(420+direction*36,82);q.moveTo(420+direction*36,82);q.lineTo(420+direction*9,88);q.moveTo(420+direction*36,82);q.lineTo(420+direction*35,112);q.stroke();
         const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-        this.flyoverSigns.set(direction,new THREE.MeshStandardMaterial({map,roughness:.86,side:THREE.DoubleSide}));
+        this.flyoverSigns.set(key,new THREE.MeshStandardMaterial({map,roughness:.86,side:THREE.DoubleSide}));
       }
-      post(x,y,z,.085,3.0,this.roadsideMetal);box(x,y+2.70,z,2.75,1.15,.10,this.roadsideRoof);
-      const face=new THREE.PlaneGeometry(2.65,1.05);face.translate(x-ox,y+2.70,z-oz+.06);add(face,this.flyoverSigns.get(direction));
-      (group.userData.flyoverApproaches||=[]).push({id:plan.id,z,side:direction});
+      post(x,y,z,.085,3.3,this.roadsideMetal);box(x,y+2.85,z,3.75,1.4,.10,this.roadsideRoof);
+      const face=new THREE.PlaneGeometry(3.65,1.3);if(travel>0)face.rotateY(Math.PI);face.translate(x-ox,y+2.85,z-oz-travel*.06);add(face,this.flyoverSigns.get(key));
+      (group.userData.flyoverApproaches||=[]).push({...approach,branchId:plan.id,x,y});
+      }
     }
 
     // Thin reflective markers establish scale and a quiet repeating rhythm.

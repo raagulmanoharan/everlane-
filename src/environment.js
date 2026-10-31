@@ -22,7 +22,7 @@ export class Environment {
     this._wetness = night ? .82 : .55;
     this._mist = fogTown?.94:night ? .90 : .78;
     this._townFog=fogTown?1:0;
-    this._townColor=new THREE.Color('#586268');
+    this._townColor=new THREE.Color('#92978d');
     this._cloudCover = .96;
     this._warmth = 0;
     this._mood = .86;
@@ -30,11 +30,11 @@ export class Environment {
     this._sunStrength = .2;
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#4c5b67');
-    this._night = new THREE.Color('#202f3c');
+    this._day = new THREE.Color('#85918d');
+    this._night = new THREE.Color('#263b43');
     this._hemiNight = new THREE.Color('#9eafbd');
-    this._dusk = new THREE.Color('#625c68');
-    this._storm = new THREE.Color('#465560');
+    this._dusk = new THREE.Color('#7e727d');
+    this._storm = new THREE.Color('#687873');
     this._sunDay = new THREE.Color('#e8e1cf');
     this._sunDusk = new THREE.Color('#e3bd94');
     this._hemiDay = new THREE.Color('#bfccce');
@@ -162,7 +162,7 @@ export class Environment {
     const isSnow = seasonIndex === 3;
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogBase = .0032 + this._townFog*.002 + this._mist * .0022 + this._weather * .001 + (1-daylight)*.001 + (isSnow ? this._weather * .001 : 0);
+    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .0012 + (1-daylight)*.001 + (isSnow ? this._weather * .001 : 0);
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);

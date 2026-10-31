@@ -26,8 +26,8 @@ export function installHeightFog(){
     // mist while higher wooded shoulders show through it; no white base skirt.
     float valley=exp(-max(rise,0.)/240.);
     float landscapeDepth=min(airRange,140.)*fogDensity*(.20+.80*heightIntegral);
-    landscapeDepth+=airRange*.000105*(.65+.35*valley);
-    landscapeDepth+=smoothstep(180.,1100.,airRange)*valley*.48;
+    landscapeDepth+=airRange*.00016*(.65+.35*valley);
+    landscapeDepth+=smoothstep(120.,900.,airRange)*valley*.68;
     float persistent=0.;
     #ifdef LANDSCAPE_FOG
       persistent=1.;
@@ -35,7 +35,7 @@ export function installHeightFog(){
     #ifdef FOREST_FOG
       // Keep the nearby EZ Tree / impostor handover identical. Only the
       // permanently resident distant canopy uses the landscape visibility.
-      persistent=smoothstep(180.,560.,airRange);
+      persistent=smoothstep(130.,220.,airRange);
     #endif
     float fogFactor=1.-exp(-mix(detailDepth,landscapeDepth,persistent));
   #else
