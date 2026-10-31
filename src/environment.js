@@ -166,7 +166,7 @@ export class Environment {
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
-    this.ambient.intensity = .30 + daylight * (.72 - this._cloudCover * .15 - this._weather * .10);
+    this.ambient.intensity = .40 + daylight * (.62 - this._cloudCover * .15 - this._weather * .10);
     this.sun.intensity = this._sunStrength * .75;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
