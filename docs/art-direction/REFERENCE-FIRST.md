@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The subtle material-grit iteration follows `artifacts/materials/reference.png`, generated before implementation. See `MATERIAL-GRIT.md` for the shared world-space grain, roughness variation and filtered micro-relief. The reference is a concept, not gameplay.
+
 The world-radio display follows `artifacts/world-radio-reference.png`, generated before the interface changes. The actual worn cockpit remains intact; its small olive/amber readout gains station identity and seek arrows. `docs/audio/WORLD-RADIO.md` records sound research, source verification and gameplay validation.
 
 The dense grass iteration follows `artifacts/dense-grass-reference.png`, generated before the new cover and fine-blade atlas. `DENSE-GRASS.md` documents the bounded instancing and the screenshot-driven correction from broad tussocks to finer blades. The independent reality check is `artifacts/grass-reality-audit.md`.
