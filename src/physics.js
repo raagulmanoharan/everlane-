@@ -21,6 +21,13 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       faces.push(a,a+2,a+4,a+2,a+5,a+4,a+4,a+5,a+1,a+5,a+3,a+1,a+4,a+2,a,a+4,a+5,a+2,a+1,a+5,a+4,a+1,a+3,a+5);
     }
     for(const cell of lakeBridgeCells(terrain,strip,strip+16)){const a=verts.length/3;for(const point of cell.points)verts.push(...point);faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);}
+    // Main highway deck over the authored old-road underpass. The terrain below
+    // remains the driveable tunnel floor; both levels have independent collision.
+    for(let z0=strip;z0<strip+16;z0+=2)if(terrain.authored?.().underpassAt(z0+1)){
+      const a=verts.length/3;
+      for(const z of [z0,z0+2])for(const side of [-1,1])verts.push(terrain.roadCenter(z)+side*(terrain.roadHalfWidth(z)+1.8),terrain.roadHeight(z)+.055,z);
+      faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);
+    }
     // Exactly the same 2 m boundary cells are used by the visible wall/rail mesh.
     // Open verges and driveway cells add no barrier; rails collide only at beam height.
     for(const cell of getBarrierCells(terrain,strip,strip+16)){
