@@ -123,7 +123,7 @@ export function createAuthoredDiscoveryRenderer(world){
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(spec);
-  const parts=new Map(),colliders=[],geometries=[],lightSources=[];
+  const parts=new Map(),colliders=[],geometries=[],lightSources=[];root.userData.practicalLights=[];
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
@@ -144,10 +144,10 @@ export function createAuthoredDiscoveryRenderer(world){
    // A rail is physically continuous, without a body for every small post.
    solid((x0+x1)/2,y+.54,(z0+z1)/2,Math.max(.16,Math.abs(x1-x0)),1.08,Math.max(.16,Math.abs(z1-z0)));
   }
-  function lamp(x,z,y=3.4,m=amber){light(x,y-.10,z,{kind:'street',ground:0});cylinder(x,y/2,z,.055,.072,y,metal,8);box(x,y+.05,z,.55,.12,.38,metal);box(x,y-.03,z,.42,.04,.27,m);box(x,.05,z,.30,.1,.30,concrete);}
+  function lamp(x,z,y=3.4,m=amber){light(x,y-.1,z,{kind:'street',ground:0});root.userData.practicalLights.push({kind:"campus",position:[x,y-.1,z],target:[x,.06,z],power:520,range:24,angle:.98,color:m===cyan?0x96d4cc:0xffc28b});cylinder(x,y/2,z,.055,.072,y,metal,8);box(x,y+.05,z,.55,.12,.38,metal);box(x,y-.03,z,.42,.04,.27,m);box(x,.05,z,.30,.1,.30,concrete);}
   function bollard(x,z){cylinder(x,.37,z,.075,.095,.74,metal,8);cylinder(x,.70,z,.079,.079,.10,amber,8);}
   function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;if(i===lit)light(xx,y,z-.25,{power:110});box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
-  function door(x,z,y=1.3,m=blue){light(x,y+1.23,z-.48,{power:90});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
+  function door(x,z,y=1.3,m=blue){root.userData.practicalLights.push({kind:"porch",position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
   function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
   function footprint(w,d,x=0,z=0,m=pavement){const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;box(x,top-.008,z,w,.016,d,m);}
@@ -185,7 +185,7 @@ export function createAuthoredDiscoveryRenderer(world){
    for(const yy of [y-h/2+.3,y+h/2-.3])for(let xx=-w/2;xx<w/2;xx+=4)beam([xx,yy,z+.25],[Math.min(xx+4,w/2),yy+(yy<y?h-0.6:-(h-.6)),z+.25],.055,metal);
    for(const dx of [-.27,.27])beam([x+w*.44+dx,.3,z+.75],[x+w*.44+dx,y-h/2,z+.75],.04,metal);
    for(let yy=.6;yy<y-h/2;yy+=.35)beam([x+w*.44-.27,yy,z+.75],[x+w*.44+.27,yy,z+.75],.03,metal);
-   for(let i=0;i<3;i++){const xx=x+(i-1)*w*.32;beam([xx,y+h*.5,z+.15],[xx,y+h*.5+.7,z-.7],.06,metal);box(xx,y+h*.5+.65,z-.7,.66,.12,.43,metal);box(xx,y+h*.5+.57,z-.72,.54,.035,.28,amber);}
+   for(let i=0;i<3;i++){const xx=x+(i-1)*w*.32;beam([xx,y+h*.5,z+.15],[xx,y+h*.5+.7,z-.7],.06,metal);box(xx,y+h*.5+.65,z-.7,.66,.12,.43,metal);box(xx,y+h*.5+.57,z-.72,.54,.035,.28,amber);root.userData.practicalLights.push({kind:"billboard",position:[xx,y+h*.5+.51,z-.76],target:[xx,y-h*.20,z-.20],power:2400,range:24,angle:1.12,penumbra:.68,color:0xffd5a2});}
    for(const xx of [-w*.46,w*.46])for(const yy of [-h*.4,h*.4])cylinder(x+xx,y+yy,z-.24,.04,.04,.04,silver,6);
    solid(x,y,z,w+.45,h+.45,.35);
   }

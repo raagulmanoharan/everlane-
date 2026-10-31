@@ -125,7 +125,7 @@ export function buildAuthoredScene(spec,t){
   for(const x of [-70,-50,-30,-10,10,30,50,70]){
    for(const z of [-30,29]){box(x,5.5,z,.95,11,1.15,concrete,true);box(x,.2,z,1.6,.4,1.8,concrete);}
    truss([x,12,-35],[x,12,39],1.8);
-   for(const z of [-30,29]){beam([x,7,z],[x,11.8,z+(z<0?12:-12)],.28,concrete,8);box(x,10.0,z,1.4,.06,.45,amber);}
+   for(const z of [-30,29]){beam([x,7,z],[x,11.8,z+(z<0?12:-12)],.28,concrete,8);box(x,10.0,z,1.4,.06,.45,amber);root.userData.practicalLights.push({kind:"canopy",position:[x,9.94,z],target:[x,.06,z+3],power:2400,range:38,angle:1.10,color:0xffcc96});}
   }
   for(let z=-34;z<=36;z+=7){box(0,12.3,z,151,.20,5.4,metal);box(0,12.35,z+3.15,150,.08,.55,glass);}
   for(const x of [-60,-40,-20,20,40,60])bench(x,40);
@@ -161,7 +161,7 @@ export function buildAuthoredScene(spec,t){
   for(const x of [-65,-44,-22,22,44,65]){box(x,6.8,12,1.7,13.6,3.4,concrete,true);for(const z of [-6,30])beam([x,8,12],[x,14,z],.45,concrete,8);}
   for(const x of [-53,-32,-12,12,32,53]){box(x,.25,10,5,.5,34,concrete,true);box(x,2.1,6,3.7,3.7,7,blue,true);gridRoof(x,4.1,6,4.4,8);windowRow(x,2.6,2.4,1,1,2.8,1.35);box(x,5,2.1,4.2,1.2,.2,dark);returnSign(x,5,1.96);}
   for(const z of [-7,12,31])truss([-71,13.8,z],[71,13.8,z],1.4);
-  for(let x=-66;x<68;x+=12){box(x,14.13,4,1.5,.07,.5,amber);box(x,15,-9.85,4,.8,.06,ink);}
+  for(let x=-66;x<68;x+=12){box(x,14.13,4,1.5,.07,.5,amber);root.userData.practicalLights.push({kind:"canopy",position:[x,14.06,4],target:[x,.06,-1],power:3200,range:44,angle:1.05,color:0xffcc96});box(x,15,-9.85,4,.8,.06,ink);}
   for(const x of [-77,77])rail(x,-57,x,81);for(const x of [-5,5])for(let z=-65;z<80;z+=12)footprint(.10,5,x,z,ink);
   bed(-87,-70,10,32,16);bed(87,-70,10,32,16);annex('records',-60,68);break;
  }

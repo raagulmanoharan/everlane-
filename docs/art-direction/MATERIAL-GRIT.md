@@ -1,0 +1,7 @@
+# Subtle surface grit
+
+Concept reference: `artifacts/materials/reference.png`, generated before implementation (original: `/workspace/generated_images/exec-64bfd8d8-a424-4aa8-b5f0-b234c8c1d06b.png`). This is a material concept, not gameplay.
+
+`src/material-patina.js` extends the existing shared wear shader for opaque, untextured standard materials. Three world-space projections prevent grain stretching on vertical walls. Fine grain affects color, roughness and sub-millimetre normal relief; pixel-footprint filtering fades it before distant surfaces alias. Base material roughness controls the strength, preserving polished finishes. Transparent glass, mapped foliage, authored textures and existing bump/normal maps retain their own detail. No new geometry, lights, texture allocations or streamed resources are introduced.
+
+Build and existing postprocessing, scenery-streaming, terrain-relief and snow-material checks pass. A close-up WebGL fixture verifies standard and flat-shaded shader variants. Actual gameplay evidence is captured locally under `artifacts/materials/game-road.png`; `material-closeup.png` is an isolated shader fixture, not gameplay. Compared with the concept, this pass intentionally keeps wear lighter and preserves the game’s existing gloomy lighting. The second cockpit screenshot exceeded Playwright’s 30-second screenshot timeout on software WebGL; no shader errors were reported. Software WebGL does not establish hardware performance.

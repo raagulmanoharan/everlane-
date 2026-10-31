@@ -55,9 +55,11 @@ export function createPavementMaterials(uniforms){
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     normal=perturbNormalArb(-vViewPosition,normal,dHdxy_fwd()+vec2(dFdx(-pavingJoint*.003),dFdy(-pavingJoint*.003)),faceDirection);`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=mix(roughnessFactor,.12,pavementWet*pavingDamp*.95);`);
+    roughnessFactor=mix(roughnessFactor,.18,pavementWet*pavingDamp*.90);
+    // A worn asphalt boundary stays gritty even when the centre is wet.
+    roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge);`);
   };
-  m.customProgramCacheKey=()=>`weathered-pavement-v1:${kind}`;configureSnowMaterial(m,uniforms.surfaceSnow);materials.push(m);return m;
+  m.customProgramCacheKey=()=>`weathered-pavement-v2:${kind}`;configureSnowMaterial(m,uniforms.surfaceSnow);materials.push(m);return m;
  };
  return {concrete:make('concrete'),asphalt:make('asphalt'),dispose(){materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
 }

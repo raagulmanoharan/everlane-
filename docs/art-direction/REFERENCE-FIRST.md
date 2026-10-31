@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The subtle material-grit iteration follows `artifacts/materials/reference.png`, generated before implementation. See `MATERIAL-GRIT.md` for the shared world-space grain, roughness variation and filtered micro-relief. The reference is a concept, not gameplay.
+
 The world-radio display follows `artifacts/world-radio-reference.png`, generated before the interface changes. The actual worn cockpit remains intact; its small olive/amber readout gains station identity and seek arrows. `docs/audio/WORLD-RADIO.md` records sound research, source verification and gameplay validation.
 
 The dense grass iteration follows `artifacts/dense-grass-reference.png`, generated before the new cover and fine-blade atlas. `DENSE-GRASS.md` documents the bounded instancing and the screenshot-driven correction from broad tussocks to finer blades. The independent reality check is `artifacts/grass-reality-audit.md`.
@@ -40,3 +42,5 @@ Review daylight, wet night and close ground views before release. Do not add new
 The whole-game local-light pass follows `artifacts/lighting-reference.png` (ImageGen original `exec-426fcfdb-e26b-47f6-b7d3-16ca7f5c1d1d.png`). It establishes warm downward street pools, entrance illumination, wet red/teal neon highlights and a soft rotating lighthouse beam. The generated reference is a concept. Matched `artifacts/lighting-*-on.png` and `-off.png` images are actual gameplay captures. See `docs/LOCAL-LIGHTING.md` for source registration, fixed light budgets, fog integration and validation.
 
 The airborne-dust and bloom-dirt follow-up uses `artifacts/light-dust-reference.png`, generated before implementation (original `exec-40a4c924-fddd-4983-9c72-d236ebff7db7.png`). It guides faint floating motes, uneven fog scattering and sparse lens imperfections revealed by bloom. Actual gameplay comparisons are `artifacts/dust-*-on.png` and `-off.png`; see `docs/LOCAL-LIGHTING.md`.
+
+The atmosphere/lighting correction uses the user’s dark forested highway photograph to revise existing assets, plus the established street-light reference above. No new assets are created. See `../qa/ATMOSPHERE-LIGHTING.md` and `/review/atmosphere.html` for actual gameplay comparisons. Gloomy daytime now uses a shared photocell response, superseding the earlier daylight-off rule.

@@ -8,7 +8,7 @@ export function createScenicSky(scene) {
       lightning: {value:0},lightningDirection:{value:new THREE.Vector3(0,.5,-1)},
       sun: { value: new THREE.Vector3(0, 1, 0) }, weather: { value: .30 }, clock: { value: 0 },
       cloudCover: { value: .78 }, mist: { value: .40 }, warmth: { value: .10 }, mood: { value: .70 },
-      fogColor: { value: new THREE.Color('#9ea9a7') },
+      fogColor: { value: new THREE.Color('#4c5b67') },
     },
     vertexShader: `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
@@ -26,21 +26,21 @@ export function createScenicSky(scene) {
       void main(){
         vec3 d=normalize(vDir),s=normalize(sun);
         float daylight=smoothstep(-.13,.22,s.y),h=smoothstep(-.03,.72,d.y);
-        vec3 clearZenith=vec3(.16,.235,.27),overcastZenith=vec3(.24,.285,.30);
+        vec3 clearZenith=vec3(.028,.048,.075),overcastZenith=vec3(.055,.080,.11);
         vec3 col=mix(fogColor,mix(clearZenith,overcastZenith,cloudCover),h);
         // Sample a curved cloud volume. Planar projection divided by d.y
         // used to stretch the same texture into a flat ceiling at the horizon.
-        vec3 cloudPoint=d*4.2+vec3(clock*.00022,0.,clock*.00007);
-        float body=cloudVolume(cloudPoint),detail=cloudVolume(cloudPoint*2.4+4.);
+        vec3 cloudPoint=d*3.0+vec3(clock*.00022,0.,clock*.00007);
+        float body=cloudVolume(cloudPoint),detail=cloudVolume(cloudPoint*2.0+4.);
         float cover=smoothstep(.57-cloudCover*.24,.76-cloudCover*.12,body+detail*.14);
         float strata=smoothstep(.33,.70,cloudVolume(cloudPoint*.43+vec3(8.,clock*.00004,3.)));
         cover=clamp(cover+strata*cloudCover*.27,0.,1.);
-        float cloudShade=clamp(.10+detail*.92+strata*.16,0.,1.);
-        vec3 cloudDark=mix(vec3(.19,.23,.25),vec3(.13,.17,.19),weather*.55);
-        vec3 cloudLight=mix(vec3(.56,.59,.57),vec3(.43,.47,.47),mood*.30);
+        float cloudShade=smoothstep(.20,.80,body*.55+detail*.25+strata*.30);
+        vec3 cloudDark=mix(vec3(.027,.045,.067),vec3(.022,.035,.052),weather*.55);
+        vec3 cloudLight=mix(vec3(.10,.14,.18),vec3(.085,.12,.16),mood*.30);
         vec3 cloud=mix(cloudDark,cloudLight,cloudShade);
         cloud+=vec3(.06,.035,.008)*warmth;
-        col=mix(col,cloud,cover*smoothstep(.005,.16,d.y)*.94);
+        col=mix(col,cloud,(.28+cover*.72)*smoothstep(.005,.16,d.y)*.94);
         float sunDot=max(dot(d,s),0.),transmission=(1.-cover*.94)*(1.-cloudCover*.42);
         vec3 sunColour=mix(vec3(.92,.91,.84),vec3(1.,.79,.53),warmth);
         // Approximate cloud-filtered shafts in the sky. This is deliberately
@@ -51,8 +51,8 @@ export function createScenicSky(scene) {
         float shafts=pow(max(0.,sin(angleAround*7.+strata*2.3+clock*.00006)),9.);
         float shaftStrength=shafts*pow(sunDot,7.)*daylight*(.04+mist*.12)*(1.-weather*.55)*(1.-cover*.55);
         col+=sunColour*shaftStrength;
-        col+=sunColour*pow(sunDot,32.)*.075*transmission;
-        col+=sunColour*pow(sunDot,260.)*.20*transmission;
+        col+=sunColour*pow(sunDot,32.)*.035*transmission;
+        col+=sunColour*pow(sunDot,260.)*.08*transmission;
         // Overcast admits a broad, dim glow, never a clear solar disc.
         // Retain cloud silhouettes at night instead of flattening the whole sky.
         // Keep the high night sky in the same luminance family as distant

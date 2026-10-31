@@ -20,7 +20,7 @@ export function deriveFilmSettings(weather = {}, mobile = false) {
   const warmth = bounded(weather.warmth, .2);
   const night = 1-bounded(weather.daylight,1);
   return {
-    mood, mist, warmth, contrast:1.055+mood*.045, halation:.045+night*.025, chromatic:.45+mood*.15,
+    mood, mist, warmth, contrast:1.11+mood*.07, halation:.045+night*.025, chromatic:.45+mood*.15,
     saturation: .86 - mood * .15,
     exposure: .96 - mood * .045,
     bloomStrength: (.22 + mist * .27 + mood * .035 + night*.17) * (mobile ? 1.05 : 1),
@@ -127,7 +127,7 @@ const gradeShader = {
       float shadows=1.-smoothstep(.015,.38,luminance);
       float highlights=smoothstep(.55,2.,luminance);
       // A slight blue-green shadow bias and amber highlights, without flattening the scene.
-      color*=mix(vec3(1.),vec3(.93,1.012,.965),shadows*mood);
+      color*=mix(vec3(1.),vec3(.94,.99,1.035),shadows*mood);
       color=pow(max(color,vec3(.00001)),vec3(contrast))*pow(.18,1.-contrast);
       color*=mix(vec3(1.),vec3(1.06,1.01,.955),highlights*warmth*.55);
       gl_FragColor=vec4(max(color*exposure,vec3(0.)),sampleColor.a);
