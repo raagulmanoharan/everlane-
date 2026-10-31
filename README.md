@@ -26,7 +26,7 @@ An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Co
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
 - Gloomy rain/mist/night lighting, existing-light headlamp scattering, restrained bloom, halation, grain and motion blur. Screen-space ambient occlusion is disabled.
-- Synthesized combustion, wind, rain, thunder, neon and radio-tuning sounds, plus verified-at-curation-time public radio sources.
+- Continuous combustion AudioWorklet with a muffled exhaust rumble; synthesized wind, rain, thunder, neon and radio-tuning sounds, plus verified-at-curation-time public radio sources.
 - Ten remote authored sites, shared billboard atlas, bounded discovery notebook and seed-preserving links.
 
 Source is in `src/`; runtime models, textures and review images are in `public/`. Asset provenance is recorded in [ASSET-CREDITS.md](ASSET-CREDITS.md) and adjacent license files. Runtime dependencies are pinned by `package-lock.json`. Generated builds, local evidence and caches are ignored by Git.
