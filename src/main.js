@@ -10,7 +10,7 @@ import { createNightLighting } from './night-lighting.js';
 import {flyoverCells} from './flyover.js';
 import { createRenderBudget } from './render-budget.js';
 import { createVehiclePose } from './vehicle-pose.js';
-import { installHeightFog } from './atmosphere.js';
+import { installHeightFog,setSurfaceFogEnabled } from './atmosphere.js';
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Environment } from './environment.js';
@@ -194,6 +194,7 @@ try {
   document.addEventListener('visibilitychange',()=>{keys.clear();pointerLast=null;accumulator=0;post.resetMotion?.();if(document.hidden){void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
   window.__everwild={snapshot:()=>({renderProfile:'desktop',journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderer.info.render,frameMs,quality:quality.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:{range:155,coneAngle:.43,peakIntensity:1750,extraShadowMaps:0}},headlamps:headlampLevel})};
   if(params.has('qa'))Object.assign(window.__everwild,{
+    surfaceFog:(enabled)=>{setSurfaceFogEnabled(enabled);post.render(0);return window.__everwild.snapshot();},
     reset:()=>{reset();render(0);return window.__everwild.snapshot();},
     lightDust:(enabled)=>{lightDust.enabled=enabled;post.setLightDust(enabled);post.update(0,environment.state);post.render(0);return window.__everwild.snapshot();},
     localLighting:(enabled)=>{nightLighting.enabled=enabled;nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.render(0);return window.__everwild.snapshot();},

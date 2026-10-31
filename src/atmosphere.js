@@ -3,6 +3,8 @@ import * as THREE from 'three';
 // A plain vector-shaped object deliberately retains its shared identity when
 // Three clones material uniforms. Every material sees the same drifting air.
 const drift={value:{x:0,y:0}};
+const surfaceMist={value:{x:1,y:3}};
+export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
 export function updateHeightFog(seconds){
   if(!Number.isFinite(seconds))return;
   drift.value.x=seconds*1.3;drift.value.y=seconds*.45;
@@ -12,16 +14,30 @@ export function updateHeightFog(seconds){
  * Streaming visibility is a separate coverage fade, never extra white fog. */
 export function installHeightFog(){
   if(THREE.ShaderChunk.fog_pars_vertex.includes('varying vec3 vAtmosphereWorld;'))return;
-  THREE.UniformsLib.fog.atmosphereDrift=drift;
-  for(const shader of Object.values(THREE.ShaderLib))if(shader.uniforms.fogColor)shader.uniforms.atmosphereDrift=drift;
-  THREE.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;\n#endif\n';
+  THREE.UniformsLib.fog.atmosphereDrift=drift;THREE.UniformsLib.fog.surfaceMist=surfaceMist;
+  for(const shader of Object.values(THREE.ShaderLib))if(shader.uniforms.fogColor){shader.uniforms.atmosphereDrift=drift;shader.uniforms.surfaceMist=surfaceMist;}
+  THREE.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;varying float vAtmosphereGround;\n#endif\n';
   THREE.ShaderChunk.fog_vertex+=`
 #ifdef USE_FOG
   // Also valid for sprites and instances: undo the rigid view rotation.
   vAtmosphereWorld=cameraPosition+vec3(dot(viewMatrix[0].xyz,mvPosition.xyz),dot(viewMatrix[1].xyz,mvPosition.xyz),dot(viewMatrix[2].xyz,mvPosition.xyz));
+  vAtmosphereGround=0.;
+  #if defined(SURFACE_FOG_GROUND)
+    vAtmosphereGround=vAtmosphereWorld.y;
+  #elif defined(SURFACE_FOG_PLANT)
+    #ifdef USE_BATCHING
+      vAtmosphereGround=(modelMatrix*batchingMatrix[3]).y;
+    #elif defined(USE_INSTANCING)
+      vAtmosphereGround=(modelMatrix*instanceMatrix[3]).y;
+    #else
+      vAtmosphereGround=modelMatrix[3].y;
+    #endif
+  #elif defined(SURFACE_FOG_CARD)
+    vAtmosphereGround=treeRoot.y;
+  #endif
 #endif
 `;
-  THREE.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;uniform vec2 atmosphereDrift;\n#endif\n';
+  THREE.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;varying float vAtmosphereGround;uniform vec2 atmosphereDrift,surfaceMist;\n#endif\n';
   THREE.ShaderChunk.fog_fragment=`
 #ifdef USE_FOG
   float airRange=length(vAtmosphereWorld-cameraPosition);
@@ -29,15 +45,31 @@ export function installHeightFog(){
     // Integrate exponential density along the sightline. Low valleys retain
     // mist; a ray towards a high ridge spends less distance in the dense layer.
     // Absolute world height avoids a fog plane attached to the camera.
-    float h0=clamp((cameraPosition.y-70.)/80.,-2.,60.);
-    float h1=clamp((vAtmosphereWorld.y-70.)/80.,-2.,60.);
+    float h0=clamp((cameraPosition.y-70.)/160.,-2.,60.);
+    float h1=clamp((vAtmosphereWorld.y-70.)/160.,-2.,60.);
     float heightDelta=h1-h0;
     float heightIntegral=abs(heightDelta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/heightDelta;
     vec2 airMid=(cameraPosition.xz+vAtmosphereWorld.xz)*.5-atmosphereDrift;
     // Slow wind advection uses the same two sine samples as the static mist.
     // The smaller bank gives gradual movement without another texture or pass.
-    float bank=1.+.22*sin(airMid.x*.0023+airMid.y*.0011)+.14*sin(airMid.y*.0085+airMid.x*.004);
-    float opticalDepth=airRange*(fogDensity*.39*heightIntegral*bank+.000039);
+    float bank=1.+.12*sin(airMid.x*.0023+airMid.y*.0011)+.06*sin(airMid.y*.0085+airMid.x*.004);
+    // Keep nearby foliage out of a pale veil. A broader height layer avoids
+    // separating tree crowns from the hillside; weak background aerosol still
+    // merges high, distant ridges instead of leaving a cut-out skyline.
+    float nearRange=airRange*smoothstep(0.,40.,airRange);
+    float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.012)*bank+airRange*.000039;
+    #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
+      // The terminal surface/root supplies local ground height. No terrain
+      // lookup, fog plane, or extra volume mesh is needed on rolling slopes.
+      float lowStart=max(abs(cameraPosition.y-vAtmosphereGround),1.)/surfaceMist.y;
+      float lowEnd=max(vAtmosphereWorld.y-vAtmosphereGround,0.)/surfaceMist.y;
+      float lowDelta=lowEnd-lowStart;
+      float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
+      vec2 groundWind=vAtmosphereWorld.xz-atmosphereDrift;
+      float lowBank=.65+.25*sin(groundWind.x*.09+groundWind.y*.045)+.10*sin(groundWind.y*.19-groundWind.x*.07);
+      float lowDepth=min(airRange,110.)*.018*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
+      opticalDepth+=min(.9,lowDepth)*surfaceMist.x;
+    #endif
     float fogFactor=1.-exp(-opticalDepth);
   #else
     float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);

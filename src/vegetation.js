@@ -72,6 +72,7 @@ export class Vegetation{
  release(record){for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}this.impostors?.setReady(record.plan.id,0);}
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
+    material.defines={...material.defines,SURFACE_FOG_PLANT:1};
     material.customProgramCacheKey=()=>`ez-desktop-foliage-v4-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
