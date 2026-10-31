@@ -58,7 +58,7 @@ try {
     scene.environmentIntensity=.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08)+(state.storm?.flash||0)*.2;
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
-  const post=createPostProcessing(renderer,scene,camera,{mobile,width:v.width,height:v.height}),ao=post.ao;
+  const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height}),ao=post.ao;
   const quality=createRenderBudget(renderer.getPixelRatio(),ratio=>{renderer.setPixelRatio(ratio);const size=viewport();renderer.setSize(size.width,size.height);post.resize(size.width,size.height);},{minRatio:Math.min(devicePixelRatio,1)});
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   // Warm halogen beams keep the road readable as mist and evening deepen.

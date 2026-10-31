@@ -2,11 +2,11 @@ import {createStorm} from './storm.js';
 import {createLightning} from './lightning.js';
 import * as THREE from 'three';
 import Alea from 'alea';
-import { createClimate } from './climate.js';
+import { createClimate,weatherWind } from './climate.js';
 
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
-export const SOLAR_CLOCK_RATE = 7; // Afternoon to night in about 95 seconds; weather/wind retain real time.
+export const SOLAR_CLOCK_RATE = 1; // Thirty-minute solar cycle; dusk develops over several minutes.
 const SEASONS = ['Overcast', 'Overcast', 'Overcast', 'Winter'];
 const clamp = THREE.MathUtils.clamp;
 const damp = (current, target, seconds, dt) => current + (target - current) * (1 - Math.exp(-dt / seconds));
@@ -95,7 +95,7 @@ export class Environment {
       mist: this._mist,
       mood: this._mood,
       warmth: this._warmth,
-      wind: this._wind,
+      wind: weatherWind(this._wind,this._weather,this.elapsed),
       sunStrength: this._sunStrength,
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
@@ -162,7 +162,7 @@ export class Environment {
     const isSnow = seasonIndex === 3;
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogBase = .0032 + this._townFog*.002 + this._mist * .0022 + this._weather * .001 + (1-daylight)*.001 + (isSnow ? this._weather * .001 : 0);
+    const fogBase = .0048 + this._townFog*.0024 + this._mist * .004 + this._weather * .002 + (1-daylight)*.0015 + (isSnow ? this._weather * .001 : 0);
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
@@ -181,25 +181,32 @@ export class Environment {
     this.rain.position.set(this._anchor.x, this._anchor.y - 4, this._anchor.z);
     this.rain.visible = this._weather > .42 && isSnow;
     this.streaks.position.copy(this.rain.position);this.streaks.visible=this._weather>.42&&!isSnow;
-    this.streakMaterial.opacity=clamp((this._weather-.42)*.48,0,.25);
+    this.streakMaterial.opacity=clamp((this._weather-.42)*.68,0,.36);
     this.streakGeometry.setDrawRange(0,Math.max(0,Math.floor(this.velocities.length*clamp((this._weather-.42)/.4,0,1)))*2);
     this.rainGeometry.setDrawRange(0,isSnow?Math.floor(this.velocities.length*clamp(.50+(this._weather-.42)*2.,0,1)):this.velocities.length);
     this.rainMaterial.opacity = clamp((this._weather - .42) * 1.9, 0, .82);
     this.rainMaterial.size = isSnow ? .16 : .12;
+    const wind=weatherWind(this._wind,this._weather,this.elapsed);
     const attr = this.rainGeometry.attributes.position;
     if ((this.rain.visible||this.streaks.visible) && dt > 0) {
       for (let i = 0; i < attr.count; i++) {
         let y = attr.array[i * 3 + 1] - dt * (isSnow ? 3 : 22) * this.velocities[i];
         if (y < 0) y += 25;
         attr.array[i * 3 + 1] = y;
+        attr.array[i*3]=(attr.array[i*3]+dt*wind*(isSnow?2.5:7)+18)%36-18;
+        attr.array[i*3+2]=(attr.array[i*3+2]+dt*wind*1.8+18)%36-18;
       }
       attr.needsUpdate = true;
     }
     if(this.streaks.visible){
       const streak=this.streakGeometry.attributes.position;
-      for(let i=0;i<attr.count;i++){
-        const x=attr.array[i*3],y=attr.array[i*3+1],z=attr.array[i*3+2],length=.20+this.velocities[i]*.20;
-        streak.setXYZ(i*2,x,y,z);streak.setXYZ(i*2+1,x+this._wind*.12,y+length,z+.025);
+      const compression=1-clamp((this._weather-.42)/.53,0,1)*.28;
+      const visibleDrops=this.streakGeometry.drawRange.count/2;
+      for(let i=0;i<visibleDrops;i++){
+        let x=attr.array[i*3]*compression,z=attr.array[i*3+2]*compression;
+        if(x*x+z*z<3.2*3.2)x=(x<0?-1:1)*Math.sqrt(Math.max(0,3.2*3.2-z*z));
+        const y=attr.array[i*3+1],length=.20+this.velocities[i]*.20;
+        streak.setXYZ(i*2,x,y,z);streak.setXYZ(i*2+1,x-wind*length*.65,y+length,z-wind*length*.18);
       }
       streak.needsUpdate=true;
     }

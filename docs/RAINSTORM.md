@@ -1,0 +1,15 @@
+# Rainstorms, road water and gradual daylight
+
+Reference concept: `artifacts/rainstorm-reference.png` (ImageGen original `exec-c15660be-37c4-44fb-9269-aff55da19b7d.png`). Actual gameplay captures: `artifacts/rainstorm-wet-road.png` and `artifacts/rainstorm-lightning.png`.
+
+Rain and thunder already existed, but storm charging required at least four minutes of continuous heavy rain; most strikes were hidden in cloud. Storms now charge in sustained moderate/heavy rain, with a minimum 28-second gap and variable 28–76-second charge thresholds. Strength affects charging. The seeded one-hour heavy-rain test produced 69 strikes, the first after 37.6 seconds. Roughly two-thirds of events allow a visible forked channel; cloud-only flashes remain. Events are still session-varied without changing deterministic terrain.
+
+Thunder retains its existing AudioWorklet synthesis and propagation delay at 343 m/s, four-voice limit, and cockpit attenuation. Audio still requires a browser interaction to unlock it. Lightning reuses the existing 192-vertex line buffer and single unshadowed directional light. No extra light, shadow map, probe bake or full-screen pass is created.
+
+Rain retains the existing 2,400-drop / 4,800-vertex streak buffer. In heavier rain the field compresses toward the observer (about twice the local density) and opacity increases. Drop count and line width do not increase. The dry cabin exclusion remains. Geometry preparation only visits the active draw range in lighter rain, and uses squared distances for the exclusion test.
+
+Shallow road water is a material effect using existing road noise values. Accumulated wetness produces irregular darker patches with smoother normals and lower roughness, while snow suppresses the effect. Existing lights and environment shading create the highlights. No new water mesh, texture, reflection capture, screen-space reflection pass, fluid simulation or traction change is added. This adds a small amount of shader arithmetic while reusing noise calculations; hardware frame rate has not been benchmarked, so identical FPS is not claimed.
+
+The solar multiplier is now 1 instead of 7. A complete day/night cycle takes 30 real minutes. From the normal afternoon start the clock regression reaches night in 645.8 seconds, versus roughly 95 seconds previously. Dawn/dusk curves remain continuous; weather, animation, rain and audio retain their normal timing.
+
+Validation: `tests/storm-budget.mjs`, `tests/weather-synthesis.mjs`, `tests/cinematic-clock.mjs`, `tests/climate-generation.mjs`, `tests/mood-weather.mjs`, `tests/night-scene.mjs`, `tests/light-dust.mjs` and `tests/postprocessing.mjs`. `tools/check-rainstorm.cjs` runs the production-build lightning/thunder/wet-road check against port 5403 (`GAME_URL` overrides it). `SMOKE_ONLY=1` skips screenshots; the normal run writes screenshots. Sound timing is checked from event propagation distance and audio scheduling, rather than requiring thunder still be pending after a slow software-rendered screenshot. This distinction matters because audio continues while captures finish.

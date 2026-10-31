@@ -23,10 +23,11 @@ for(let i=0;i<10*3600;i++){
  const weather={elapsed:i/10,seasonIndex:1,weatherAmount:.98,cloudCover:.98},position={x:0,y:10,z:-i/3};const a=storm.update(.1,weather,position),b=again.update(.1,weather,position);assert.deepEqual(a,b);
  if(a.event&&a.event.id!==previous){strikes.push(a.event);previous=a.event.id;}
 }
-assert(strikes.length>=4&&strikes.length<=14,'storms are sparse over an hour of continuous heavy rain');
+assert(strikes.length>=35&&strikes.length<=130,'sustained storms strike regularly without strobing');
+assert(strikes.filter(e=>!e.cloudOnly).length>strikes.length*.4,'rainstorms include visible channels');
 assert(strikes[0].time>=MIN_STORM_GAP,'no strike immediately on entering rain');
 assert(strikes.every((e,i)=>!i||e.time-strikes[i-1].time>=MIN_STORM_GAP));
-for(const weather of [{seasonIndex:0,weatherAmount:.2},{seasonIndex:3,weatherAmount:1},{seasonIndex:1,weatherAmount:.65}]){
+for(const weather of [{seasonIndex:0,weatherAmount:.2},{seasonIndex:3,weatherAmount:1},{seasonIndex:1,weatherAmount:.55}]){
  const quiet=createStorm('dry',{sessionSeed:1});for(let i=0;i<36000;i++)assert.equal(quiet.update(.1,{elapsed:i/10,cloudCover:1,...weather},{x:0,y:0,z:0}).event,null);
 }
 const origin={x:0,y:0,z:0},freshA=createStorm('same-world'),freshB=createStorm('same-world');

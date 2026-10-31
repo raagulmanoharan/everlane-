@@ -137,15 +137,20 @@ float stains=smoothstep(.72,.90,surfaceNoise(p*.14))*.13;road*=1.-stains;
 road=mix(road,road*vec3(.88,.93,.99),surfaceWetness*.22);
 // Uneven ploughed banks and wind-blown patches, with clearer tyre tracks.
 float drift=surfaceNoise(p*vec2(.23,.065))*.65+surfaceNoise(p*vec2(.75,.28))*.35;
+float roadWater=smoothstep(.48,.72,drift*.65+irregular*.35)*smoothstep(.40,.90,surfaceWetness)*(1.-surfaceSnow);
+road*=1.-roadWater*.22;
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
 float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76);
 road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+surfaceNoise(vSurfaceWorld.xz*.12)*.12-surfaceWetness*surfaceNoise(vSurfaceWorld.xz*.37)*.09,.24,1.);`);
+roughnessFactor=clamp(roughnessFactor+drift*.12-surfaceWetness*irregular*.09,.24,1.);
+roughnessFactor=mix(roughnessFactor,.11,roadWater);`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+normal=normalize(mix(normal,nonPerturbedNormal,roadWater*.85));`);
   };
-  material.customProgramCacheKey=()=> 'everwild-asphalt-shoulder-v4';
+  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v5';
 }
 
 export function configureAuxiliarySurfaces(world){

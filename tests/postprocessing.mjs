@@ -6,9 +6,9 @@ const checks = [];
 for (const mood of [0, .25, .5, .75, 1]) for (const mist of [0, .5, 1]) {
   const settings = deriveFilmSettings({ mood, mist, warmth: 1, weatherAmount: 1 }, true);
   for (const value of Object.values(settings)) assert(Number.isFinite(value));
-  assert(settings.saturation >= .70 && settings.saturation <= .92);
-  assert(settings.exposure > .91, 'grade must preserve readable cabin/road exposure');
-  assert(settings.grain <= .011, 'fine grain must remain below three display levels');
+  assert(settings.saturation >= .54 && settings.saturation <= .76);
+  assert(settings.exposure >= .914, 'grade must preserve readable cabin/road exposure');
+  assert(settings.grain >= .017 && settings.grain <= .023, 'grain is visible but bounded');
   assert(settings.bloomThreshold > 1, 'ordinary cloud colours must not bloom');
 }
 const invalid = deriveFilmSettings({ mood: NaN, mist: Infinity, weatherAmount: -5, warmth: 5 });
@@ -19,13 +19,13 @@ checks.push('bounded, finite effect targets including invalid inputs and extreme
 let ratio = 1.5;
 const renderer = { getPixelRatio: () => ratio, getSize: target => target.set(844, 390) };
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 844 / 390, .05, 1900);
-const post = createPostProcessing(renderer, scene, camera, { mobile: true, width: 844, height: 390 });
+const post = createPostProcessing(renderer, scene, camera, { width: 844, height: 390 });
 assert.equal(post.ao.enabled, false);
 assert(!post.composer.passes.some(pass => pass.constructor.name === 'SSAOPass'));
-assert.deepEqual(post.composer.passes.map(pass => pass.constructor.name), ['RenderPass', 'ShaderPass', 'OutputPass', 'ShaderPass']);
-assert.deepEqual(post.state.order, ['scene', 'mobile-atmosphere', 'aces-srgb', 'fxaa']);
-assert.equal(post.state.depthOfField.enabled,true);assert(post.composer.renderTarget1.depthTexture,'mobile has a depth texture for distant focus');assert(post.composer.passes[1].uniforms.tDepth,'mobile focus uses the scene depth in the existing atmosphere pass');
-checks.push('mobile combines atmospheric grade, halo and grain before tone mapping and FXAA, without AO targets');
+assert.deepEqual(post.composer.passes.map(pass => pass.constructor.name), ['RenderPass','ShaderPass','UnrealBloomPass','ShaderPass','OutputPass','ShaderPass','ShaderPass']);
+assert.deepEqual(post.state.order, ['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain']);
+assert.equal(post.state.depthOfField.enabled,true);assert(post.composer.renderTarget1.depthTexture,'pipeline has a depth texture for distant focus');assert(post.composer.passes[1].uniforms.tDepth,'depth focus uses the scene depth in the existing atmosphere pass');
+checks.push('one shared pipeline retains HDR grade, optical film and depth-aware motion');
 
 post.update(0, { mood: 0, mist: 0 });
 const before = post.state;
@@ -39,11 +39,11 @@ assert.equal(after.grainFrame, 2);
 checks.push('climate grade blends over time and grain advances at 24 Hz');
 
 post.resize(1920, 1080);
-assert.deepEqual(post.state.bloomResolution,[0,0], 'mobile uses combined atmosphere instead of bloom targets');
+assert.deepEqual(post.state.bloomResolution,[640,360], 'highlight pyramid remains bounded on large high-DPI viewports');
 ratio = 1;
 post.resize(800, 400);
 assert.deepEqual(post.composer.passes[1].uniforms.resolution.value.toArray(), [800, 400]);
-assert.deepEqual(post.composer.passes.at(-1).uniforms.resolution.value.toArray(), [1 / 800, 1 / 400]);
+assert.deepEqual(post.composer.passes[5].uniforms.resolution.value.toArray(), [1 / 800, 1 / 400]);
 checks.push('resizing preserves bounded bloom and physical-pixel grain/AA resolution');
 
 post.setEnabled(false);
@@ -54,7 +54,7 @@ assert.equal(post.composer.passes[1].enabled, true);
 post.dispose();
 checks.push('effect comparison preserves output conversion and disposal');
 
-const desktop = createPostProcessing(renderer, scene, camera, { mobile: false, width: 800, height: 400 });
+const desktop = createPostProcessing(renderer, scene, camera, { width: 800, height: 400 });
 assert.equal(desktop.ao.enabled, false);
 assert(!desktop.composer.passes.some(pass => pass.constructor.name === 'SSAOPass'), 'desktop must not allocate or render screen-space occlusion');
 assert.deepEqual(desktop.state.order, ['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain']);
