@@ -1,6 +1,8 @@
 import {registerPracticalLights} from './night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {weatherSignPrint,wornSignFace} from './sign-wear.js';
+import {drawSurveyMap} from './survey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {sampleJourney} from './authored-journeys.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
@@ -19,8 +21,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    const tangent=k=>{const left=pts[Math.max(0,k-1)],right=pts[Math.min(pts.length-1,k+1)],d=Math.hypot(right.x-left.x,right.z-left.z)||1;return{x:(right.x-left.x)/d,z:(right.z-left.z)/d};};
    const positions=[],uv=[],normals=[],indices=[],across=Math.ceil(e.width/2);
    for(const [q,k]of [[a,i-1],[b,i]]){
-    const t=tangent(k),left=pts[Math.max(0,k-1)],right=pts[Math.min(pts.length-1,k+1)],dy=(right.y-left.y)/(Math.hypot(right.x-left.x,right.z-left.z)||1),n=new THREE.Vector3(-dy*t.x,1,-dy*t.z).normalize(),nx=n.x*p.c+n.z*p.s,nz=-n.x*p.s+n.z*p.c,flare=e.role==='main'&&q.s<18?2.5*(1-q.s/18):0;
-    for(let k=0;k<=across;k++){const side=k/across*2-1,v=sitePoint(p,q.x+t.z*side*(e.width/2+flare),q.z-t.x*side*(e.width/2+flare));positions.push(v.x-ox,world.groundHeightAt(v.x,v.z)+.075,v.z-oz);uv.push(side*e.width/8,q.s/5);normals.push(nx,n.y,nz);}
+    const t=tangent(k),left=pts[Math.max(0,k-1)],right=pts[Math.min(pts.length-1,k+1)],dy=(right.y-left.y)/(Math.hypot(right.x-left.x,right.z-left.z)||1),n=new THREE.Vector3(-dy*t.x,1,-dy*t.z).normalize(),nx=n.x*p.c+n.z*p.s,nz=-n.x*p.s+n.z*p.c,flare=e.role==='main'&&q.s<18?2.5*(1-q.s/18):0,mouth=e.role!=='main'?Math.min(1,q.s/12,e.role==='exit'&&p.journey.junctions.length===1?(e.length-q.s)/12:1):1;
+    for(let k=0;k<=across;k++){const side=k/across*2-1,v=sitePoint(p,q.x+t.z*side*(e.width/2*mouth+flare),q.z-t.x*side*(e.width/2*mouth+flare));positions.push(v.x-ox,world.groundHeightAt(v.x,v.z)+.075,v.z-oz);uv.push(side*e.width/8,q.s/5);normals.push(nx,n.y,nz);}
    }
    for(let k=0;k<across;k++){const a=k,b=k+across+1;indices.push(a,b,a+1,b,b+1,a+1);}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setIndex(indices);add(g,materials[e.surface]);
@@ -38,29 +40,37 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.035,color:0x837d6e,roughness:.98});materials.push(world.journeyGravel);
- function signMaterial(plan,map=false,trail=false,side=plan.side,label=plan.journey.label){
-  const key=plan.id+map+trail+side+label;if(cache.has(key))return cache.get(key);
-  const canvas=document.createElement('canvas');canvas.width=map?768:256;canvas.height=map?512:128;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#d0cbb4';
-  if(map){
-   c.font='18px Georgia';c.fillText('MERE COUNTY / OBSERVATION ROUTES',28,42);c.font='bold 31px Georgia';c.fillText(plan.name,28,91,710);
-   c.font='22px monospace';c.fillText(`${plan.mapCode} / ROUTE ${((180-plan.routeZ)/1000).toFixed(2)} KM`,28,130);
-   c.strokeStyle='#a8a58f';c.lineWidth=5;c.beginPath();c.moveTo(58,225);c.lineTo(700,225);c.stroke();
-   const bounds=plan.journey.bounds,sx=620/(bounds.maxX-bounds.minX),sy=230/(bounds.maxZ-bounds.minZ),scale=Math.min(sx,sy),plot=q=>({x:70+(q.x-bounds.minX)*scale,y:190+(q.z-bounds.minZ)*scale});
-   for(const e of plan.journey.edges){c.strokeStyle=e.role==='view'?'#9b876c':'#c0bdac';c.lineWidth=e.role==='main'?4:2;c.beginPath();e.points.forEach((q,i)=>{const p=plot(q);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.stroke();}
-   for(const stop of plan.journey.stops){const p=plot(stop);c.fillStyle='#b47f5e';c.beginPath();c.arc(p.x,p.y,5,0,Math.PI*2);c.fill();}
-   c.fillStyle='#d0cbb4';c.font='19px Georgia';c.fillText(plan.journey.label+' / '+plan.approachLength+' m',28,452,710);c.font='14px monospace';c.fillText('LOCAL ROUTE / SCHEMATIC / KEEP FOR YOUR RETURN',28,482,710);
-  }else{c.font='bold 37px monospace';c.fillText(plan.mapCode,22,56);c.font='19px Georgia';c.fillText(label.toUpperCase(),22,90,205);c.fillText(trail?'↑':side>0?'→':'←',218,45);}
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;textures.push(texture);
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.12,side:THREE.DoubleSide});materials.push(material);cache.set(key,material);return material;
+
+ function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label){
+  // Each of the ten sites has one map clue, two entry faces and a trail plate.
+  const key=plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
+  const canvas=document.createElement('canvas');canvas.width=map?1024:512;canvas.height=map?768:224;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  if(map)drawSurveyMap(c,world,plan,origin);
+  else{
+   c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
+   c.font='bold 63px monospace';c.fillText(plan.mapCode,24,79);c.font='bold 29px Georgia';c.fillText(trail?(reverse?'RETURN TO MAIN APPROACH':label):plan.name,24,131,462);
+   c.font='24px monospace';c.fillText(trail?(reverse?plan.journey.label:'OPTIONAL TURNOFF'):`${plan.journey.label.toUpperCase()} ${plan.approachLength} M`,24,181,462);
+   c.font='bold 74px Arial';c.fillText(trail?'↑':side*(reverse?-1:1)>0?'→':'←',407,87);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);cache.set(key,material);return material;
  }
  function populate(group,ox,oz){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);
   const board=(p,x,z,map=false,heading=0,trail=false,force=false,side=p.side,label=p.journey.label)=>{
    if(!force&&!owns(x,z))return;
-   const y=world.groundHeightAt(x,z),w=map?2.25:.85,h=map?1.5:.425;
-   const g=new THREE.PlaneGeometry(w,h),sign=new THREE.Mesh(g,signMaterial(p,map,trail,side,label));sign.rotation.y=heading;sign.position.set(x-ox,y+(map?2:1.45),z-oz);group.add(sign);group.userData.ownedGeometries.push(g);
-   const post=new THREE.CylinderGeometry(.055,.07,map?2:1.45,6);post.translate(x-ox,y+(map?1:.725),z-oz);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);
+   const y=world.groundHeightAt(x,z),w=map?3.4:trail?1.6:2.4,h=map?2.55:trail?.70:1.05,center=map?2.6:2.2;
+   // Hardware ends below the printed rectangle. Explicit front/back faces keep
+   // lettering readable, and invert the entry arrow for the return journey.
+   for(const reverse of [false,true]){
+    const g=wornSignFace(w,h,Math.round(p.routeZ)),sign=new THREE.Mesh(g,signMaterial(p,map,trail,{x,z},!map&&reverse,side,label));
+    const facing=heading+(reverse?Math.PI:0);sign.rotation.y=facing;sign.position.set(x-ox+Math.sin(facing)*.05,y+center,z-oz+Math.cos(facing)*.05);group.add(sign);group.userData.ownedGeometries.push(g);
+   }
+   const backing=new THREE.BoxGeometry(w+.06,h+.06,.075);backing.rotateY(heading);backing.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(backing,world.roadsideMetal));group.userData.ownedGeometries.push(backing);
+   const bent=new THREE.BoxGeometry(w*.23,.055,.09);bent.rotateZ(.13);bent.translate(w*.35,-h/2-.035,0);bent.rotateY(heading);bent.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(bent,world.roadsideMetal));group.userData.ownedGeometries.push(bent);
+   const postHeight=center-h/2-.02;
+   for(const dx of map?[-w*.38,w*.38]:[0]){const post=new THREE.CylinderGeometry(.055,.07,postHeight,6);post.translate(x-ox+Math.cos(heading)*dx,y+postHeight/2,z-oz-Math.sin(heading)*dx);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);}
+
   };
   for(const p of world.authored().near(oz,100)){
    for(const j of p.journey.junctions)board(p,j.x+j.side*3,j.z+8,false,0,false,false,j.side);

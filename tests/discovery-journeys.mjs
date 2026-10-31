@@ -12,7 +12,7 @@ import {journeyFixtureColliders} from '../src/journey-fixtures.js';
 const ctx=new Proxy({},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
-const renderer=createAuthoredDiscoveryRenderer({stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture});
+let renderer;
 const failures=[],report={seeds:[],maxGrade:0,maxSurfaceError:0,samples:0};
 const fail=(condition,message)=>{if(!condition)failures.push(message);};
 const distanceToEdge=(x,z,edge)=>{
@@ -36,7 +36,8 @@ function carHitsBox(point,box,baseY){
 }
 try{
  for(const seed of [1,42,-379914100]){
-  const world=Object.assign(Object.create(World.prototype),{seed,size:64}),plans=world.authored().all(),sites=[];
+  const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}),plans=world.authored().all(),sites=[];
+  renderer=createAuthoredDiscoveryRenderer(world);
   fail(plans.length===10,`${seed}: expected ten finite sites`);
   fail(new Set(plans.map(p=>p.journey?.style)).size===10,`${seed}: every journey needs a distinct authored style`);
   const signatures=[];
@@ -100,10 +101,10 @@ try{
    signatures.push(JSON.stringify(j.edges.map(e=>[e.role,Math.round(e.length/5),e.points.filter((_,i)=>i%5===0).map(q=>[Math.round(q.x),Math.round(q.z)])])));
    sites.push({id:p.id,style:j.style,edges:j.edges.map(e=>({id:e.id,role:e.role,length:Math.round(e.length),width:e.width,surface:e.surface})),junctions:j.junctions.length,conflictingSolids:conflicts.size});
   }
-  fail(new Set(signatures).size===10,`${seed}: duplicated route geometry`);report.seeds.push({seed,sites});
+  fail(new Set(signatures).size===10,`${seed}: duplicated route geometry`);report.seeds.push({seed,sites});renderer.dispose();renderer=null;
  }
  report.passed=!failures.length;report.failures=failures;
  fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/discovery-journeys.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({passed:report.passed,samples:report.samples,maxGrade:report.maxGrade,maxSurfaceError:report.maxSurfaceError,failures:failures.slice(0,50),failureCount:failures.length},null,2));
  assert.equal(failures.length,0,`${failures.length} route clearance failures; see artifacts/discovery-journeys.json`);
-}finally{renderer.dispose();texture.dispose();}
+}finally{renderer?.dispose();texture.dispose();}

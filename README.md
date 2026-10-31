@@ -17,7 +17,9 @@ npm run preview
 
 Drive with W/Up, brake with S/Down, steer with A/D or Left/Right. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
-An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed.
+Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
+
+An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Their approaches now range from coastal roads and field axes to town streets, nursery circuits and a drivable highway underpass. Local maps plot the actual branches and exits; shared directions use layout version 3. See [the journey review](docs/qa/DISCOVERY-JOURNEYS.md).
 
 ## Implementation
 
@@ -44,6 +46,8 @@ node tests/cinematic-clock.mjs
 node tests/postprocessing.mjs
 node tests/local-lighting.mjs
 node tests/light-dust.mjs
+node tests/mood-weather.mjs
+node tests/storm-budget.mjs
 ```
 
 Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Software WebGL captures validate geometry, shaders and placement, not hardware frame rate.

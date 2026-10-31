@@ -48,3 +48,18 @@ The whole-game local-light pass follows `artifacts/lighting-reference.png` (Imag
 The airborne-dust and bloom-dirt follow-up uses `artifacts/light-dust-reference.png`, generated before implementation (original `exec-40a4c924-fddd-4983-9c72-d236ebff7db7.png`). It guides faint floating motes, uneven fog scattering and sparse lens imperfections revealed by bloom. Actual gameplay comparisons are `artifacts/dust-*-on.png` and `-off.png`; see `docs/LOCAL-LIGHTING.md`.
 
 The atmosphere/lighting correction uses the user’s dark forested highway photograph to revise existing assets, plus the established street-light reference above. No new assets are created. See `../qa/ATMOSPHERE-LIGHTING.md` and `/review/atmosphere.html` for actual gameplay comparisons. Gloomy daytime now uses a shared photocell response, superseding the earlier daylight-off rule.
+
+The ominous film/storm pass follows `artifacts/ominous-reference.png` (original `exec-7ca3b566-13ca-4972-8b67-f0ec60feae96.png`). The concept guides cold olive/blue shadows, muted scenery, warm practical light, thicker mist and wind-driven precipitation. Actual gameplay comparisons and the unified pipeline are documented in `docs/OMINOUS-GRADE.md`.
+
+The dense-rain, lightning and shallow road-water pass follows `artifacts/rainstorm-reference.png` (original `exec-c15660be-37c4-44fb-9269-aff55da19b7d.png`). Actual gameplay and the retained rendering budgets are documented in `docs/RAINSTORM.md`. The solar clock now develops dusk gradually instead of running seven times faster.
+
+The county-sign visibility and wayfinding iteration follows `artifacts/signs/reference.png`
+and `artifacts/signs/strange-reference.png`, generated before the revised map prints and
+invented sign assets. See [SIGN-WAYFINDING.md](SIGN-WAYFINDING.md) for navigation,
+two-sided geometry, vegetation clearance and the distinction between concept, mesh
+inspection and streamed-world captures.
+
+
+## Distinct discovery approaches
+
+The [ten-panel approach concept](references/discovery-journeys-concept.png) was generated and inspected before creating these road networks and their fixtures. It guided coastal, exposed-field, cliff, utility, municipal and estate approaches. Compare it with the actual [gameplay review](../../public/review/journeys.html); the concept is not rendered game output.

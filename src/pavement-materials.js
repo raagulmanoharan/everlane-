@@ -39,7 +39,7 @@ export function createPavementMaterials(uniforms){
     vMapUv=pavingUv;vNormalMapUv=pavingUv;vBumpMapUv=pavingUv;vRoughnessMapUv=pavingUv;`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
     varying vec3 vPavingWorld;varying vec2 vPavingSpan;uniform float pavementWet;
-    float pavingHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float pavingHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
     float pavingNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pavingHash(i),pavingHash(i+vec2(1.,0.)),f.x),mix(pavingHash(i+vec2(0.,1.)),pavingHash(i+1.),f.x),f.y);}`)
    .replace('#include <map_fragment>',`#include <map_fragment>
     vec2 pavingP=vPavingWorld.xz;float pavingAge=pavingNoise(pavingP*.24),pavingDamp=smoothstep(.4,.8,pavingNoise(pavingP*.53+41.));
@@ -59,7 +59,7 @@ export function createPavementMaterials(uniforms){
     // A worn asphalt boundary stays gritty even when the centre is wet.
     roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge);`);
   };
-  m.customProgramCacheKey=()=>`weathered-pavement-v2:${kind}`;configureSnowMaterial(m,uniforms.surfaceSnow);materials.push(m);return m;
+  m.customProgramCacheKey=()=>`weathered-pavement-v3:${kind}`;configureSnowMaterial(m,uniforms.surfaceSnow);materials.push(m);return m;
  };
  return {concrete:make('concrete'),asphalt:make('asphalt'),dispose(){materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
 }

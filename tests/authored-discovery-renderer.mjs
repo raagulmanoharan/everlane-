@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {World} from '../src/world.js';
 import * as THREE from 'three';
 import {AUTHORED_DISCOVERIES} from '../src/authored-discovery-plans.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
@@ -8,7 +9,8 @@ import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-rendere
 const context=new Proxy({}, {get:(target,key)=>key in target?target[key]:(()=>{}),set:(target,key,value)=>(target[key]=value,true)});
 globalThis.document={createElement:()=>({getContext:()=>context,width:0,height:0})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
-const renderer=createAuthoredDiscoveryRenderer({stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
+const world=Object.assign(Object.create(World.prototype),{seed:42,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
+const renderer=createAuthoredDiscoveryRenderer(world);
 assert.equal(new Set(AUTHORED_DISCOVERIES.map(p=>p.id)).size,10);
 const results=[];
 try{
@@ -50,11 +52,16 @@ try{
   assert.ok(!group.children.some(o=>o.userData?.authoredDiscovery?.role==='billboard'),'destination must not contain its highway advertisement');
   const clue={siteId:spec.id,id:spec.id+':billboard',kind:spec.kind,x:-200,y:3,z:-1500,angle:0,footHeights:[-.65,.75]};
   const board=renderer.buildBillboard(clue),boardBoxes=renderer.billboardCollidersFor(clue);
-  assert.equal(board.userData.authoredDiscovery.role,'billboard');assert.deepEqual(boardBoxes,board.userData.authoredColliders);
-  assert.ok(boardBoxes.some(b=>Math.abs(b.center[0])<.01&&Math.abs(b.center[2])<.01),'billboard local centre is independent of destination footprint');
+  assert.equal(board.userData.authoredDiscovery.role,'billboard');
+  const printFaces=board.children.filter(o=>o.material?.userData.surveyPrint);assert.equal(printFaces.length,2,'both approaches need a readable print');
+  const normals=printFaces.map(o=>o.geometry.attributes.normal.getZ(0));assert(normals.includes(-1)&&normals.includes(1));
+  for(const mesh of board.children){if(!mesh.geometry||mesh.material?.userData.surveyPrint)continue;const v=mesh.geometry.attributes.position;
+   for(let i=0;i<v.count;i++)if(v.getZ(i)>.64&&v.getY(i)>6&&v.getY(i)<6.6&&Math.abs(Math.abs(v.getX(i))-spec.billboard.width*.32)<.3)assert.fail('rear supports intrude into the printed content');
+  }assert.deepEqual(boardBoxes,board.userData.authoredColliders);
+  assert.ok(boardBoxes.some(b=>Math.abs(b.center[0])<.01&&Math.abs(b.center[2]-.2)<.01),'billboard local centre is independent of destination footprint');
   for(const [i,x]of [-spec.billboard.width*.32,spec.billboard.width*.32].entries()){
    const leg=boardBoxes.find(b=>Math.abs(b.center[0]-x)<1e-8&&b.halfExtents[0]<.3);
-   assert.ok(leg);assert.ok(Math.abs(leg.center[1]-leg.halfExtents[1]-clue.footHeights[i])<1e-8,'billboard leg must meet actual ground');
+   assert.ok(leg);assert(leg.center[2]-leg.halfExtents[2]>-.23,'supports stay behind the printed face');assert.ok(Math.abs(leg.center[1]-leg.halfExtents[1]-clue.footHeights[i])<1e-8,'billboard leg must meet actual ground');
    assert.ok(Math.abs(leg.center[1]+leg.halfExtents[1]-6.6)<1e-8,'billboard header stays level on a slope');
   }
   assert.ok(group.userData.authoredPlants.length>0,'authored planting is planned');
@@ -65,6 +72,6 @@ try{
  assert.equal(renderer.state.cachedColliderPlans,20);
  assert.equal(renderer.state.cachedTemplates,20);
  assert.ok(renderer.state.geometryBytes<32*1024*1024,'authored geometry templates must stay below32 MiB');
- assert.equal(renderer.state.sharedTextures,2);
+ assert.equal(renderer.state.sharedTextures,22,'two atlases plus two directional faces per site, reused on revisit');
  console.log(JSON.stringify({passed:true,sites:results,shared:renderer.state},null,2));
 }finally{renderer.dispose();texture.dispose();}

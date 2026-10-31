@@ -62,8 +62,11 @@ export function journeyFixtureColliders(world,p){
  for(const [i,b]of journeyFixtures(p).boxes.entries())if(b.solid){const q=sitePoint(p,b.x,b.z);output.push({id:p.id+':journey:'+i,x:q.x,z:q.z,y:world.groundHeightAt(q.x,q.z)+b.y,halfExtents:[b.w/2,b.h/2,b.d/2],rotationY:p.angle+b.angle});}
  const u=p.journey.underpass;
  if(u){
-  // Abutments lie outside the under-road lane. Roof underside is >7 m above it.
+  // Abutments lie outside the under-road lane. The roof leaves clear headroom below the sloped highway.
   for(const side of [-1,1])output.push({id:p.id+':abutment:'+side,x:u.x,z:u.z+side*6.8,y:(u.y-1+u.floor)/2,halfExtents:[u.halfSpan,(u.y-1-u.floor)/2,.9]});
-  output.push({id:p.id+':roof',x:u.x,z:u.z,y:u.y-.55,halfExtents:[u.halfSpan,.55,u.halfLength+6]});
+  // Keep the structural slab below the lowest point of the sloped highway.
+  // A slab whose top uses only the centre height becomes a bumper-height step.
+  const top=Math.min(...Array.from({length:17},(_,i)=>world.roadHeight(u.z-u.halfLength-6+i*(u.halfLength+6)/8)))-.20;
+  output.push({id:p.id+':roof',x:u.x,z:u.z,y:top-.55,halfExtents:[u.halfSpan,.55,u.halfLength+6]});
  }Object.defineProperty(p.journey,'fixtureColliders',{value:output});return output;
 }

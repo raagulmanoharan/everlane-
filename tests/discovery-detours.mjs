@@ -9,7 +9,7 @@ import {sampleJourney} from '../src/authored-journeys.js';
 const ctx=new Proxy({},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const config=JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const w=Object.assign(Object.create(World.prototype),{seed:-379914100,size:64}),texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
-w.authoredRenderer=createAuthoredDiscoveryRenderer({stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture});
+w.authoredRenderer=createAuthoredDiscoveryRenderer(Object.assign(w,{stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}));
 const results=[],ids=process.env.JOURNEY_ONLY?.split(',');
 try{
  for(const p of w.authored().all().filter(p=>!ids||ids.includes(p.id)))for(const edge of p.journey.edges){

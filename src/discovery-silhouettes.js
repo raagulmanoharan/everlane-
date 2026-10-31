@@ -15,9 +15,10 @@ export function createDiscoverySilhouettes(world){
    if(surveyPixel>=surveyCoverage)discard;
    #endif
  `);};material.customProgramCacheKey=()=> 'survey-silhouettes-v1';
- const entries=[];
+ const entries=[];let disposed=false;
  return{
   async prepare(){for(const id of ['keeper_pier','north_observatory','relay_garden']){
+   if(disposed)return;
    const p=world.authored().plan(id),root=world.authoredRenderer.build(p);root.position.set(0,0,0);root.rotation.set(0,0,0);root.updateMatrixWorld(true);
    const parts=[];root.traverse(o=>{if(!o.isMesh)return;const source=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(),g=new THREE.BufferGeometry();g.setAttribute('position',source.getAttribute('position').clone());g.applyMatrix4(o.matrixWorld);parts.push(g);source.dispose();});
    const g=mergeGeometries(parts,false);parts.forEach(g=>g.dispose());const mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
@@ -25,6 +26,6 @@ export function createDiscoverySilhouettes(world){
   }},
   update(position){for(const {p,mesh}of entries){const distance=Math.hypot(position.x-p.x,position.z-p.z);mesh.visible=distance>100&&distance<1150;}},
   get state(){return{batches:entries.length,triangles:entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count/3,0)};},
-  dispose(){for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}material.dispose();}
+  dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();}
  };
 }

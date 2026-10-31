@@ -4,6 +4,13 @@ const clamp01 = value => Math.min(1, Math.max(0, value));
 const fade = value => value * value * value * (value * (value * 6 - 15) + 10);
 const smoothRange = (a, b, value) => fade(clamp01((value - a) / (b - a)));
 
+/** Shared rain-driven gusts for foliage, precipitation, audio and airborne grit. */
+export function weatherWind(base=0,rain=0,time=0){
+  const wet=smoothRange(.35,.95,clamp01(rain));
+  const gust=.5+.5*Math.sin(time*.24+Math.sin(time*.07)*1.7);
+  return clamp01(Math.max(base,.22+wet*.52)+wet*gust*.22);
+}
+
 /** Smooth, random-access regional climate; bounded caching never affects values. */
 export function createClimate(seed = 'evergreen') {
   const cache = new Map();

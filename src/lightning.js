@@ -7,7 +7,7 @@ export function createLightning(scene){
  const light=new THREE.DirectionalLight(0xcbdcff,0);light.castShadow=false;scene.add(light,light.target);let lastId=null;
  function build(event,anchor){
   let state=event.seed||1;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
-  const base=new THREE.Vector3(event.x,anchor.y+70,event.z),up=base.clone().add(new THREE.Vector3((random()-.5)*80,340,0));let used=0;
+  const base=new THREE.Vector3(event.x,anchor.y+8,event.z),up=base.clone().add(new THREE.Vector3((random()-.5)*80,340,0));let used=0;
   const segment=(a,b)=>{if(used+2>192)return;positions.set(a.toArray(),used++*3);positions.set(b.toArray(),used++*3);};
   let previous=up.clone();for(let i=1;i<=22;i++){const t=i/22,next=up.clone().lerp(base,t);next.x+=(random()-.5)*29;next.z+=(random()-.5)*24;segment(previous,next);
    if(i===8||i===14){let branch=next.clone();for(let j=0;j<6;j++){const end=branch.clone().add(new THREE.Vector3((random()-.5)*28,-15-random()*12,(random()-.5)*21));segment(branch,end);branch=end;}}

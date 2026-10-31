@@ -1,8 +1,12 @@
-# Ten distinct discovery journeys — proposal
+# Ten distinct discovery journeys — design and implementation
 
-Status: proposed, awaiting selection for implementation. Prepared after reviewing the current planner, path renderer, wayfinding, journal, authored site catalogue and existing gameplay captures, in discussion with the approach planner agent.
+Status: ten route networks implemented. The original design below records the intended sequences; the implementation and verification notes distinguish the delivered mechanics from finer environmental storytelling ideas. Prepared with the approach planner after inspecting the existing game.
 
-## What is repeating
+Implemented: separate route shapes, grades and surfaces; context-sensitive siting and landscaped corridors; optional viewpoints and equipment spurs; orchard and nursery exit circuits; a town approach and second highway exit; an independently drivable highway underpass; actual-network maps, distinct instructions and stable seed/site links. Approach fixtures use shared materials and cooperative chunk construction. The distant lighthouse, observatory and relay reuse their real geometry as three fogged silhouette batches.
+
+Not included in this implementation: unique cafe-ticket/tide-chart clue hosts, the proposed minor historical callbacks, a new culvert, harbour maintenance yard, cliff enclosure, reservoir drainage channel, terminal timetable or nursery potting sheds. Existing remote map and billboard clues remain, with maps now following the actual roads. Route-aware lookahead prioritizes the current edge within the existing chunk reserve; it does not add a second independent fork-prefetch system. See the geometry audit and final implementation review for validation.
+
+## What was repeating
 
 The buildings differ, but their journeys share the same implementation:
 

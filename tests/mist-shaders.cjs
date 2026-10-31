@@ -37,7 +37,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
    updateHeightFog(0);const persistent=sample(300);materials[0].defines={};materials[0].needsUpdate=true;const streamed=sample(300);
    window.result={profile,variants,heights,horizontal,translated,motion,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
-  await page.goto('http://127.0.0.1:5403/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
+  await page.goto((process.env.GAME_URL||'http://127.0.0.1:5403')+'/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
   fs.writeFileSync('artifacts/mist-shaders.json',JSON.stringify({passed:false,errors,...r},null,2));
   assert.equal(errors.length,0,errors.join('\n'));assert.equal(r.gl,0);assert(r.programs.every(Boolean));
   for(let i=0;i<r.profile.length;i++){
