@@ -9,6 +9,7 @@ const ROLLS = { stream: 'rolls', amplitude: 1, spacing: 180 };
 const WIDTH = { stream: 'width', amplitude: 2.2, spacing: 1700 };
 const BASE_HEIGHT = 18;
 const CACHE_LIMIT = 192;
+const SAMPLE_LIMIT = 1024;
 const MAX_CURVATURE = 4 * BENDS.amplitude / BENDS.spacing ** 2
   + 4 * WANDER.amplitude / WANDER.spacing ** 2;
 
@@ -20,6 +21,7 @@ export const ROUTE_LIMITS = Object.freeze({
   maximumCurvature: MAX_CURVATURE,
   minimumTurnRadius: 1 / MAX_CURVATURE,
   cacheLimit: CACHE_LIMIT,
+  sampleCacheLimit: SAMPLE_LIMIT * 2,
 });
 
 /**
@@ -31,7 +33,16 @@ export const ROUTE_LIMITS = Object.freeze({
  */
 export function createRoute(seed = 'everwild') {
   const seedKey = String(seed);
-  const cache = new Map(),landscape=createLandscape(seedKey),decisions=new Map(),bridgeCache=new Map(),bridgeCells=new Map();
+  const cache = new Map(),landscape=createLandscape(seedKey),decisions=new Map(),bridgeCache=new Map(),bridgeCells=new Map(),sampleCaches=[];
+  // Terrain, grass and colliders repeatedly ask for exactly the same road
+  // coordinates. Reuse those values without quantizing or changing the route.
+  function memoizeSample(sample){
+    const values=new Map();sampleCaches.push(values);
+    return z=>{
+      const cached=values.get(z);if(cached!==undefined)return cached;
+      const value=sample(z);if(values.size>=SAMPLE_LIMIT)values.delete(values.keys().next().value);values.set(z,value);return value;
+    };
+  }
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   // Seeded road districts have different turn rhythms. Cubic knot blending
   // preserves continuous position, heading and curvature at district joins.
@@ -108,8 +119,8 @@ export function createRoute(seed = 'everwild') {
     );
   }
 
-  const center = z => spline(BENDS, z) + spline(WANDER, z);
-  const height = z => BASE_HEIGHT + landscape.uplift(z) + spline(HILLS, z) + spline(ROLLS, z);
+  const center = memoizeSample(z => spline(BENDS, z) + spline(WANDER, z));
+  const height = memoizeSample(z => BASE_HEIGHT + landscape.uplift(z) + spline(HILLS, z) + spline(ROLLS, z));
   const derivative = z => spline(BENDS, z, 1) + spline(WANDER, z, 1);
   const secondDerivative = z => spline(BENDS, z, 2) + spline(WANDER, z, 2);
   const heightDerivative = z => landscape.uplift(z,1) + spline(HILLS, z, 1) + spline(ROLLS, z, 1);
@@ -167,6 +178,7 @@ export function createRoute(seed = 'everwild') {
         grade: grade(z), curvature: curvature(z) };
     },
     get cacheSize() { return cache.size; },
-    clearCache() { cache.clear(); decisions.clear();bridgeCache.clear();bridgeCells.clear(); },
+    get sampleCacheSize() { return sampleCaches.reduce((size,c)=>size+c.size,0); },
+    clearCache() { cache.clear(); decisions.clear();bridgeCache.clear();bridgeCells.clear();for(const samples of sampleCaches)samples.clear(); },
   });
 }

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {Vegetation} from '../src/vegetation.js';
+import {BotanicalBatches} from '../src/botanical-runtime.js';
+const material=new THREE.MeshStandardMaterial(),scene=new THREE.Scene();
+const g=new THREE.BoxGeometry(),data={position:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv.array,index:g.index.array};
+const generated={bark:data,foliage:data,leafCount:6};
+const v=Object.assign(Object.create(Vegetation.prototype),{scene,records:new Map(),pending:new Set(),uploads:[],settling:0,uploadStats:{completed:0,discarded:0,maxSliceMs:0,peakQueued:0},anchor:new THREE.Vector3(),fadeEnd:190,highEnd:100,highStart:70,poolVersion:0,batches:new BotanicalBatches(scene),generator:{paused:false,generate:async()=>generated,setPaused(value){this.paused=value;}},material:()=>material});
+const make=i=>({t:{wx:i*3,y:0,wz:0,rotation:0},plan:{id:String(i),height:10,width:1,lean:0,options:{}},waiting:new Set()});
+const records=Array.from({length:10},(_,i)=>make(i));for(const r of records){v.records.set(r.plan.id,r);v.request(r,'full');}
+await Promise.resolve();await Promise.resolve();
+assert.equal(v.uploads.length,10);assert(v.generator.paused,'Completed data must apply backpressure to workers');assert(records.every(r=>!r.full),'Worker callbacks must not upload geometry');
+v.flushUploads(Infinity,1);assert.equal(records.filter(r=>r.full).length,1,'Only one tree handoff per driving frame');assert.equal(v.uploads.length,9);
+const obsolete=records[1];v.records.delete(obsolete.plan.id);v.flushUploads(Infinity,1);assert.equal(obsolete.full,undefined,'Retired records must not reappear from late worker results');assert.equal(v.uploadStats.discarded,1);
+await v.settled();assert.equal(v.uploads.length,0);assert.equal(v.pending.size,0);assert(!v.generator.paused);assert(records.filter(r=>r!==obsolete).every(r=>r.full),'Startup/photo drain must not deadlock while workers are paused');
+for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);v.batches.dispose();g.dispose();material.dispose();
+console.log('PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.');

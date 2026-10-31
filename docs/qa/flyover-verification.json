@@ -1,0 +1,93 @@
+{
+  "geometry": {
+    "passed": true,
+    "results": [
+      {
+        "seed": -379914100,
+        "id": "branch:-4",
+        "entryKm": 4.778,
+        "maxStep": 0.13013596256479332,
+        "maxGrade": 0.06490121026886954,
+        "minClearance": 9.060000000000002
+      },
+      {
+        "seed": 1,
+        "id": "branch:-13",
+        "entryKm": 17.402,
+        "maxStep": 0.12080483446399626,
+        "maxGrade": 0.06037983044492531,
+        "minClearance": 9.059999999999999
+      },
+      {
+        "seed": 2,
+        "id": "branch:-3",
+        "entryKm": 3.4025,
+        "maxStep": 0.13599802393736127,
+        "maxGrade": 0.0660299277804338,
+        "minClearance": 9.060000000000002
+      },
+      {
+        "seed": 12345,
+        "id": "branch:-3",
+        "entryKm": 3.3635,
+        "maxStep": 0.13297122452746635,
+        "maxGrade": 0.06446975720570115,
+        "minClearance": 9.060000000000002
+      },
+      {
+        "seed": 98765,
+        "id": "branch:-4",
+        "entryKm": 4.7725,
+        "maxStep": 0.13331605508825106,
+        "maxGrade": 0.06665485862114041,
+        "minClearance": 9.060000000000002
+      },
+      {
+        "seed": 66899,
+        "id": "branch:-4",
+        "entryKm": 4.9005,
+        "maxStep": 0.1285030632469244,
+        "maxGrade": 0.06423092523090378,
+        "minClearance": 9.059999999999999
+      },
+      {
+        "seed": 4729,
+        "id": "branch:-4",
+        "entryKm": 4.6325,
+        "maxStep": 0.11589249366664944,
+        "maxGrade": 0.05729729077698771,
+        "minClearance": 9.060000000000002
+      }
+    ]
+  },
+  "bidirectionalDriving": {
+    "passed": true,
+    "results": [
+      {
+        "travel": -1,
+        "maxError": 0.7761884795240093,
+        "clearance": 9.997414853587259,
+        "resets": 0
+      },
+      {
+        "travel": 1,
+        "maxError": 0.8436749667507435,
+        "clearance": 9.996746300930411,
+        "resets": 0
+      }
+    ]
+  },
+  "renderCaptureReport": "artifacts/flyover-review/result.json",
+  "captureGallery": "/review/flyover.html",
+  "extraRenderPassesForThisCorrection": 0,
+  "capturePassed": true,
+  "browserErrors": [],
+  "views": [
+    "entrance",
+    "merge",
+    "ramp",
+    "crossing",
+    "under"
+  ],
+  "fogPalette": "restored grey-green mist with matching daytime clouds"
+}

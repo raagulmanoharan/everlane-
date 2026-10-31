@@ -2,7 +2,8 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
 const assert=require('node:assert/strict'),fs=require('fs');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errors=[];try{const p=await b.newPage({viewport:{width:640,height:400}});p.on('pageerror',e=>{errors.push(e.message);console.error('Browser:',e.message);});p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error('WebGL:',m.text().slice(0,1800));}});
 await p.route('**/__cinema-probe',r=>r.fulfill({contentType:'text/html',body:`<body><script type="module">
-import * as THREE from '/node_modules/three/build/three.module.js';
+const entry=await fetch('/src/atmosphere.js').then(r=>r.text());
+const THREE=await import(JSON.parse(entry.match(/from (.*?);/)[1]));
 import {configureGround,configureRoad,configureAuxiliarySurfaces} from '/src/surfaces.js';
 import {createNightLighting} from '/src/night-lighting.js';import {installHeightFog} from '/src/atmosphere.js';import {installMaterialPatina} from '/src/material-patina.js';import {createPostProcessing} from '/src/postprocessing.js';
 installHeightFog();installMaterialPatina();

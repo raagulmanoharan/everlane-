@@ -13,7 +13,15 @@ export function generateBotanical(options,detail='full'){
   const position=Float32Array.from(g.attributes.position.array,v=>v*unit);
   const normal=Int16Array.from(g.attributes.normal.array,n=>Math.round(Math.max(-1,Math.min(1,n))*32767));
   const uv=Float32Array.from(g.attributes.uv.array,(v,i)=>bark&&i%2?v/options.bark.textureScale.y:v);
-  return {position,normal,uv,index:g.index.array.slice()};
+  // Bounds travel with the worker result; the render thread must not rescan
+  // every vertex twice when a completed tree is installed.
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<position.length;i++) {const axis=i%3;min[axis]=Math.min(min[axis],position[i]);max[axis]=Math.max(max[axis],position[i]);}
+  if(!position.length){min.fill(0);max.fill(0);}
+  const center=min.map((v,i)=>(v+max[i])*.5);let radiusSq=0;
+  for(let i=0;i<position.length;i+=3)radiusSq=Math.max(radiusSq,(position[i]-center[0])**2+(position[i+1]-center[1])**2+(position[i+2]-center[2])**2);
+  const radius=Math.sqrt(radiusSq)+.8;
+  return {position,normal,uv,index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
  const bark=pack(geometry.branches,true),foliage=pack(geometry.leaves),leafCount=tree.skeleton.leaves.length;
  for(const g of new Set([...Object.values(full),...Object.values(geometry)]))g.dispose();

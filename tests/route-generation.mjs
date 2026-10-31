@@ -30,12 +30,14 @@ for (let z = -50000; z <= 50000; z += 5) {
   // A normal offset for a 7.5m verge has no local cusp at this curvature.
   assert.ok(s.curvature * 7.5 < 1);
   assert.ok(route.cacheSize <= ROUTE_LIMITS.cacheLimit, 'Knot cache grew without bound');
+  assert.ok(route.sampleCacheSize <= ROUTE_LIMITS.sampleCacheLimit, 'Exact coordinate caches grew without bound');
 }
 for (let i = 0; i < points.length; i++) {
   assert.deepEqual(route.sample(points[i]), expected[i], 'Cache eviction changed route');
 }
 route.clearCache();
 assert.equal(route.cacheSize, 0);
+assert.equal(route.sampleCacheSize, 0);
 assert.deepEqual(route.sample(points[0]), expected[0], 'Cache reset changed route');
 
 for (const spacing of [110, 180, 600, 720, 1980]) {
