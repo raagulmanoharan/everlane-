@@ -19,19 +19,15 @@ export function deriveFilmSettings(weather = {}, mobile = false) {
   const mist = bounded(weather.mist, wet * .5);
   const warmth = bounded(weather.warmth, .2);
   const night = 1-bounded(weather.daylight,1);
-  // Overcast daylight already has low directional contrast. Keep readable
-  // midtones instead of adding a second dusk treatment in the grade.
-  const softDay=THREE.MathUtils.smoothstep(1-night,.08,.75)*(.65+.35*bounded(weather.cloudCover,.9));
   return {
-    mood, mist, warmth, contrast:THREE.MathUtils.lerp(1.11+mood*.07,1.025+mood*.025,softDay), halation:.045+night*.025, chromatic:.45+mood*.15,
-    shadowTint:mood*(1-softDay*.7),
-    saturation: THREE.MathUtils.lerp(.86-mood*.15,.91-mood*.045,softDay),
+    mood, mist, warmth, contrast:1.11+mood*.07, halation:.045+night*.025, chromatic:.45+mood*.15,
+    saturation: .86 - mood * .15,
     exposure: .96 - mood * .045,
     bloomStrength: (.22 + mist * .27 + mood * .035 + night*.17) * (mobile ? 1.05 : 1),
     bloomRadius: .48 + mist * .17 + night*.10,
     bloomThreshold: 1.04,
-    grain: THREE.MathUtils.lerp((mobile?.0085:.011)+mood*.0015,(mobile?.006:.008)+mood*.0008,softDay),
-    vignette: THREE.MathUtils.lerp(.075+mood*.065,.04+mood*.035,softDay),
+    grain: (mobile ? .0085 : .011) + mood * .0015,
+    vignette: .075 + mood * .065,
   };
 }
 
@@ -91,9 +87,9 @@ const focusShader = {
 // the many full-screen bloom and depth-of-field passes used on desktop.
 const mobileFilmShader = {
   name:'EverwildMobileAtmosphere',
-  uniforms:{tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},saturation:{value:.84},exposure:{value:.96},mood:{value:.6},shadowTint:{value:.6},warmth:{value:.2},grain:{value:.009},vignette:{value:.12},grainFrame:{value:0},resolution:{value:new THREE.Vector2(1,1)},bloomStrength:{value:.2},mist:{value:.4}},
+  uniforms:{tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},saturation:{value:.84},exposure:{value:.96},mood:{value:.6},warmth:{value:.2},grain:{value:.009},vignette:{value:.12},grainFrame:{value:0},resolution:{value:new THREE.Vector2(1,1)},bloomStrength:{value:.2},mist:{value:.4}},
   vertexShader,
-  fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float near,far,saturation,exposure,mood,shadowTint,warmth,grain,vignette,grainFrame,bloomStrength,mist;uniform vec2 resolution;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse,tDepth;uniform float near,far,saturation,exposure,mood,warmth,grain,vignette,grainFrame,bloomStrength,mist;uniform vec2 resolution;varying vec2 vUv;
   float hash(vec2 p){vec3 v=fract(vec3(p.xyx)*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
   void main(){
     vec3 color=max(texture2D(tDiffuse,vUv).rgb,vec3(0.));
@@ -111,7 +107,7 @@ const mobileFilmShader = {
     color+=halo*bloomStrength;
     float luminance=dot(color,vec3(.2126,.7152,.0722));color=mix(vec3(luminance),color,saturation);
     float shadows=1.-smoothstep(.015,.38,luminance),highlights=smoothstep(.55,2.,luminance);
-    color*=mix(vec3(1.),vec3(.95,.992,1.035),shadows*shadowTint);color*=mix(vec3(1.),vec3(1.06,1.01,.955),highlights*warmth*.55);color*=exposure;
+    color*=mix(vec3(1.),vec3(.95,.992,1.035),shadows*mood);color*=mix(vec3(1.),vec3(1.06,1.01,.955),highlights*warmth*.55);color*=exposure;
     vec2 p=vUv-.5;p.x*=resolution.x/max(resolution.y,1.);float edge=length(p)/length(vec2(.5*resolution.x/max(resolution.y,1.),.5));color*=1.-vignette*smoothstep(.36,1.,edge);
     vec2 pixel=floor(gl_FragCoord.xy)+vec2(grainFrame*37.17,grainFrame*13.71);float noise=hash(pixel)-hash(pixel+vec2(19.19,47.31));color+=vec3(noise*grain*smoothstep(.015,.13,luminance));
     gl_FragColor=vec4(max(color,vec3(0.)),1.);
@@ -120,10 +116,10 @@ const mobileFilmShader = {
 
 const gradeShader = {
   name: 'EverwildAtmosphericGrade',
-  uniforms: { tDiffuse: { value: null }, saturation: { value: .84 }, exposure: { value: .96 }, mood: { value: .6 }, shadowTint:{value:.6}, warmth: { value: .2 }, contrast:{value:1.08} },
+  uniforms: { tDiffuse: { value: null }, saturation: { value: .84 }, exposure: { value: .96 }, mood: { value: .6 }, warmth: { value: .2 }, contrast:{value:1.08} },
   vertexShader,
   fragmentShader: `
-    uniform sampler2D tDiffuse;uniform float saturation,exposure,mood,shadowTint,warmth,contrast;varying vec2 vUv;
+    uniform sampler2D tDiffuse;uniform float saturation,exposure,mood,warmth,contrast;varying vec2 vUv;
     void main(){
       vec4 sampleColor=texture2D(tDiffuse,vUv);vec3 color=max(sampleColor.rgb,vec3(0.));
       float luminance=dot(color,vec3(.2126,.7152,.0722));
@@ -131,7 +127,7 @@ const gradeShader = {
       float shadows=1.-smoothstep(.015,.38,luminance);
       float highlights=smoothstep(.55,2.,luminance);
       // A slight blue-green shadow bias and amber highlights, without flattening the scene.
-      color*=mix(vec3(1.),vec3(.94,.99,1.035),shadows*shadowTint);
+      color*=mix(vec3(1.),vec3(.94,.99,1.035),shadows*mood);
       color=pow(max(color,vec3(.00001)),vec3(contrast))*pow(.18,1.-contrast);
       color*=mix(vec3(1.),vec3(1.06,1.01,.955),highlights*warmth*.55);
       gl_FragColor=vec4(max(color*exposure,vec3(0.)),sampleColor.a);
@@ -227,8 +223,8 @@ export function createPostProcessing(renderer, scene, camera, { mobile = false, 
     const frame=Math.floor(time*24)%65536;
     if(focus){focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;}
     if(film)film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.18:0;
-    if(mobile){for(const key of ['saturation','exposure','mood','shadowTint','warmth','grain','vignette','bloomStrength','mist'])mobileFilm.uniforms[key].value=current[key];mobileFilm.uniforms.grainFrame.value=frame;}
-    else{bloom.strength=current.bloomStrength;bloom.radius=current.bloomRadius;bloom.threshold=current.bloomThreshold;for(const key of ['saturation','exposure','mood','shadowTint','warmth','contrast'])grade.uniforms[key].value=current[key];film.uniforms.halation.value=current.halation;film.uniforms.chromatic.value=current.chromatic;film.uniforms.grain.value=current.grain;film.uniforms.vignette.value=current.vignette;film.uniforms.grainFrame.value=frame;}
+    if(mobile){for(const key of ['saturation','exposure','mood','warmth','grain','vignette','bloomStrength','mist'])mobileFilm.uniforms[key].value=current[key];mobileFilm.uniforms.grainFrame.value=frame;}
+    else{bloom.strength=current.bloomStrength;bloom.radius=current.bloomRadius;bloom.threshold=current.bloomThreshold;for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];film.uniforms.halation.value=current.halation;film.uniforms.chromatic.value=current.chromatic;film.uniforms.grain.value=current.grain;film.uniforms.vignette.value=current.vignette;film.uniforms.grainFrame.value=frame;}
   }
   function resize(w, h) {
     motionValid=false;
