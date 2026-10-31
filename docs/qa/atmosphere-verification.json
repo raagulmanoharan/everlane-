@@ -11,19 +11,57 @@
   "extraShadowMaps": 0,
   "photometry": {
     "billboard": {
-      "surfaceMeanGain255": 32.46,
-      "surfacePixelsAbove10Levels": 33447
+      "roi": [
+        240,
+        80,
+        820,
+        450
+      ],
+      "surfaceMeanGain255": 12.32,
+      "surfacePixelsAbove10Levels": 49386
     },
     "court": {
-      "surfaceMeanGain255": 19.83,
-      "surfacePixelsAbove10Levels": 13983
+      "roi": [
+        200,
+        280,
+        800,
+        520
+      ],
+      "surfaceMeanGain255": 6.77,
+      "surfacePixelsAbove10Levels": 12216
     },
     "street": {
-      "surfaceMeanGain255": 68.04,
-      "surfacePixelsAbove10Levels": 147238
+      "roi": [
+        150,
+        340,
+        900,
+        560
+      ],
+      "surfaceMeanGain255": 90.89,
+      "surfacePixelsAbove10Levels": 145110
     },
-    "postMeanAbsoluteDifference255": 11.76,
-    "streetGroundClippedFraction": 0.0
+    "postMeanAbsoluteDifference255": 12.25,
+    "streetGroundClippedFraction": 0.0,
+    "frontFacade": {
+      "roi": [
+        550,
+        270,
+        670,
+        350
+      ],
+      "currentMean255": 23.85,
+      "earlierDirectOnlyMean255": 4.63
+    },
+    "endFacade": {
+      "roi": [
+        685,
+        267,
+        775,
+        349
+      ],
+      "currentMean255": 15.04,
+      "earlierDirectOnlyMean255": 3.92
+    }
   },
   "captureFiles": [
     "atmosphere-ridges-west.jpg",

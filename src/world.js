@@ -444,7 +444,7 @@ export class World {
     this.wetness=THREE.MathUtils.clamp(state?.wetness??state?.weatherAmount??0,0,1);
     const wind=THREE.MathUtils.clamp(state?.wind??.3,0,1),grassWind=this.grass.material.userData.grassUniforms;
     if(grassWind){grassWind.minimumLight.value=.008+.212*THREE.MathUtils.clamp(state?.daylight??1,0,1);grassWind.windStrength.value=.12+wind*.32;grassWind.windSpeed.value=.7+wind*.7;}
-    this.roadMaterial.roughness=THREE.MathUtils.lerp(.88,.30,this.wetness);this.branchMaterial.roughness=this.roadMaterial.roughness;
+    this.roadMaterial.roughness=THREE.MathUtils.lerp(.88,.17,this.wetness);this.branchMaterial.roughness=this.roadMaterial.roughness;
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
     const daylight=state?.timeOfDay===undefined?1:Math.max(0,Math.sin(state.timeOfDay*Math.PI*2-Math.PI/2));
@@ -456,7 +456,7 @@ export class World {
     // Merge procedural architecture by material so a shelter is a handful of
     // draw calls, not dozens. All produced geometry belongs to its road chunk.
     const parts=new Map(),add=(g,m)=>{if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);};
-    const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);if(m===this.roadsideLamp){const halo=new THREE.Sprite(this.roadsideGlow);halo.position.set(x-ox,y,z-oz);const size=THREE.MathUtils.clamp(Math.max(w,d)*2.5,1.6,4.5);halo.scale.set(size,size,1);group.add(halo);}};
+    const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);if(m===this.roadsideLamp){(group.userData.localLights||=[]).push({id:`roadside:${x}:${y}:${z}`,x,y:y-.08,z,color:0xffce8b,power:130});const halo=new THREE.Sprite(this.roadsideGlow);halo.position.set(x-ox,y,z-oz);const size=THREE.MathUtils.clamp(Math.max(w,d)*2.5,1.6,4.5);halo.scale.set(size,size,1);group.add(halo);}};
     const post=(x,y,z,r,h,m)=>{const g=new THREE.CylinderGeometry(r*.7,r,h,6);g.translate(x-ox,y+h/2,z-oz);add(g,m);};
     const originalSite=this.siteAt(oz),site={...originalSite,active:originalSite.active&&!this.liminalNear(originalSite.z,150)},side=site.side;
     // Campaign boards advertise actual nearby destinations. No forced opening spectacle.
@@ -625,7 +625,13 @@ export class World {
     for(const lot of this.buildingLotsNear(oz,48)){
       const half=lot.accessHalfWidth??6,z0=Math.max(oz-32,lot.routeZ-half),z1=Math.min(oz+32,lot.routeZ+half);
       if(z1<=z0)continue;const mid=(z0+z1)/2;
-      (yield* this.buildRibbon(mid,ox,z=>Math.min(lot.side*this.roadHalfWidth(z),lot.side*(lot.near??10)),z=>Math.max(lot.side*this.roadHalfWidth(z),lot.side*(lot.near??10)),this.roadMaterial,group,.055,undefined,z1-z0,(z1-z0)/Math.ceil(z1-z0))).position.z=mid-oz;
+      const apron=yield* this.buildRibbon(mid,ox,z=>Math.min(lot.side*this.roadHalfWidth(z),lot.side*(lot.near??10)),z=>Math.max(lot.side*this.roadHalfWidth(z),lot.side*(lot.near??10)),this.pavements.asphalt,group,.055,undefined,z1-z0,(z1-z0)/Math.ceil(z1-z0));
+      apron.position.z=mid-oz;
+      // Preserve actual driveway bounds across chunk seams; rough, dirty edges
+      // break wet highlights before the rectangular asphalt mesh ends.
+      const positions=apron.geometry.attributes.position,span=new Float32Array(positions.count*2);
+      for(let i=0;i<positions.count;i++){span[i*2]=mid+positions.getZ(i)-(lot.routeZ-half);span[i*2+1]=half*2;}
+      apron.geometry.setAttribute('pavingSpan',new THREE.BufferAttribute(span,2));
     }
     // A physically traversable pull-off inherits the terrain collider and opens the rail.
     for(const place of this.placesNear(oz,100))for(const e of place.elements)if(e.kind==='pull_off'){
@@ -713,6 +719,7 @@ export class World {
       yield;const site=this.authoredRenderer.build(plan);site.position.set(plan.x-ox,plan.y,plan.z-oz);site.rotation.y=plan.angle;group.add(site);
       registerPracticalLights(group,site,plan);
       (group.userData.authoredSites||=[]).push(plan.id);
+      for(const [i,l]of (site.userData.lightSources||[]).entries()){if(l.kind==='street'&&site.userData.practicalLights?.some(p=>Math.hypot(p.position[0]-l.x,p.position[1]-l.y,p.position[2]-l.z)<.6))continue;const p=sitePoint(plan,l.x,l.z),source={...l,id:plan.id+':local:'+i,x:p.x,y:plan.y+l.y,z:p.z,angle:plan.angle};if(l.kind==='street')(group.userData.streetLamps||=[]).push({...source,headX:p.x,headY:source.y,y:plan.y+(l.ground||0)});else (group.userData.localLights||=[]).push(source);}
       const garden=(site.userData.authoredPlants||[]).map(t=>({...t,...sitePoint(plan,t.x,t.z)}));
       if(garden.length)this.undergrowth.populateGarden(this,group,garden,ox,oz);
       if(plan.waterLayout){const w=plan.waterLayout,b=w.basin,g=new THREE.CircleGeometry(1,96);g.rotateX(-Math.PI/2);g.scale(b.rx,1,b.rz);const water=new THREE.Mesh(g,this.lakeMaterial);water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createNightLighting,practicalLightLevel,registerPracticalLights} from '../src/night-lighting.js';
+import {createNightLighting,practicalLightLevel,registerPracticalLights,streetBouncePlan} from '../src/night-lighting.js';
 const group=new THREE.Group(),fixture=new THREE.Group();
 fixture.userData.practicalLights=[{kind:'billboard',position:[2,9,-1],target:[2,5,-.2],power:2400,range:24,angle:1.12}];
 registerPracticalLights(group,fixture,{id:'board',x:10,y:12,z:-20,angle:Math.PI/2});
@@ -8,16 +8,21 @@ const lamp=group.userData.practicalLights[0];assert.deepEqual(lamp.position,[9,2
 group.userData.streetLamps=[{id:'street',headX:15,headY:18,z:-20,y:12}];
 const scene=new THREE.Scene(),lighting=createNightLighting(scene,{chunks:new Map([[0,{group}]])}),position=new THREE.Vector3(10,12,-20);
 const originalLights=scene.children.filter(o=>o.isLight);
-assert.equal(originalLights.length,6);
+assert.equal(originalLights.length,12);
 lighting.update(0,position,{daylight:1,mist:.8,cloudCover:.95});
 assert(practicalLightLevel({daylight:1,mist:.8,cloudCover:.95})>.35,'gloomy daytime lamps should illuminate their surroundings');
 assert.equal(lighting.state.streetActive,2);assert(lighting.state.sources.every(s=>s.intensity>75));
 lighting.update(0,position,{daylight:0});assert(lighting.state.sources.find(s=>s.kind==='billboard').intensity>2000);
 lighting.setEnabled(false);lighting.update(0,position,{daylight:0});assert.equal(lighting.state.streetActive,0);
 lighting.setEnabled(true);lighting.update(0,position,{daylight:0});
+group.userData.buildings=[{id:'home',housing:{},type:'house',x:15,y:12,z:-10,angle:0,depth:8},...[-1,1].map(side=>({id:'distant-cafe:'+side,type:'cafe',x:side*95,y:12,z:-20,angle:0,depth:12}))];
+lighting.update(0,position,{daylight:0});assert(lighting.state.frontageSources.some(s=>s.role==='bounce'&&s.intensity>0));
+const rear=streetBouncePlan({...group.userData.buildings[0],angle:Math.PI},[{id:'behind',kind:'street',position:[15,18,-20],target:[15,12,-20]}]);assert.equal(rear.target[2],-14,'bounce must reach the lamp-facing back wall, not pass through to the front');
+assert.equal(streetBouncePlan(group.userData.buildings[0],[{kind:'street',position:[15,18,-10],target:[15,12,-10]}]),null,'reject a source inside the footprint');
+const end=streetBouncePlan({x:0,y:0,z:0,width:16,depth:12,angle:0,housing:{}},[{id:'end',kind:'street',position:[14,6,0],target:[14,0,0]}]);assert.deepEqual(end.target,[8,2.7,0],'nearest end wall must receive spill rather than a front-wall target');
 // Evicted chunks must not leave lights behind or allocate replacements.
-group.userData.practicalLights=[];group.userData.streetLamps=[];
+group.userData.practicalLights=[];group.userData.streetLamps=[];group.userData.buildings=[];
 for(let i=0;i<30;i++)lighting.update(.1,position,{daylight:0});
 assert.equal(lighting.state.streetActive,0);assert.deepEqual(scene.children.filter(o=>o.isLight),originalLights);
 assert(originalLights.every(l=>!l.castShadow));lighting.dispose();assert.equal(scene.children.length,0);
-console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed six-light pool, eviction and disposal.');
+console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed twelve-light pool, eviction and disposal.');
