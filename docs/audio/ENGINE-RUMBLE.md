@@ -11,15 +11,17 @@ Selected an original, bounded AudioWorklet model informed by these principles. N
 
 ## Sound design
 
-`engine-synthesis.js` models two firing events per crank revolution for a four-stroke inline-four. Slight timing and cylinder-amplitude variations prevent exact repeating loops. Short combustion envelopes excite broad 64 Hz and 108 Hz exhaust/body resonances, with restrained 205 Hz mechanical content. Airflow noise follows combustion and load; it does not run as an independent constant hiss.
+`engine-synthesis.js` models two firing events per crank revolution for a four-stroke inline-four. The worn-engine revision makes the coherent firing pulse a minor part of the sound: irregular low pressure fluctuations now drive broad 58 Hz and 94 Hz exhaust/body resonances. Unequal cylinder strengths, occasional weak combustion at light load, and slow nonperiodic variation provide an uneven idle. Sparse noise-excited 260 Hz chatter adds dull valve/body texture, without a regular ticking oscillator.
 
-Two low-pass stages provide a muffled cabin response, opening slightly outside the car and under load. RPM, load and cabin changes are smoothed; phase and filter state persist across blocks and gear shifts. DC is removed before and after soft saturation. There is no permanently fixed idle oscillator. The quiet idle becomes fuller during acceleration and settles on cruise. Jolt remains the source of actual engine/gear behavior.
+Soft nonlinear sputter precedes two low-pass stages. The cabin cutoff is 240–340 Hz depending on load, with a more open exterior response. The quieter gain keeps continuous cruising behind the ambience. RPM, load and cabin changes are smoothed; phase and filter state persist across blocks and gear shifts. DC is removed before and after soft saturation. Noise excitation is normalized across sample rates. Jolt remains the source of actual engine/gear behavior; uneven firing changes the sound only.
+
+Compared with the previous committed voice, matched 48 kHz previews measure about 6.5 dB less idle energy and 9.6 dB less cruise energy. The strongest averaged spectral bin falls from 42% to 8% of cruise energy, reducing the dominant synthetic note. This is a signal comparison, not a subjective listening result. The local before/after evidence is `artifacts/engine-audio/worn-comparison.json`; the older samples are retained under `previous/` and the new audition is `worn-driving-preview.wav`.
 
 The existing auxiliary horn, brief gear-shift sound, reverse whine, weather and roadside audio remain separate. `engine-audio.js` starts only after the driving gesture and explicitly releases its worklet. Older browsers without AudioWorklet receive one quiet procedural-buffer fallback; that fallback still pitches a loop and has less consistent exhaust resonance than the primary path.
 
 ## Evidence
 
-- `node tests/engine-synthesis.mjs`: 24/44.1/48 kHz output, firing cadence, finite samples, headroom, DC removal and smooth RPM/load transitions.
+- `node tests/engine-synthesis.mjs`: 24/44.1/48 kHz output, firing cadence, finite samples, headroom, DC removal, smooth RPM/load transitions, quiet idle/cruise levels and a limit on dominant tonal energy.
 - `node tests/engine-worklet.cjs`: real Chromium audio context, nonzero live output, RPM/load updates, pause/resume and disposal, with no page errors.
 - `node tests/engine-audio.cjs` and `node tests/neon-audio.cjs`: explicit compatibility fallback, unclipped output and ambient mixing. Run `node tests/combustion-drivetrain.mjs` first to create the native driving trace used by the former.
 - Production build and the emitted worklet module load successfully. Vite's existing large-bundle and Jolt node-module externalization warnings remain.
