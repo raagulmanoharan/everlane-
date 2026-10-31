@@ -1,5 +1,5 @@
 {
-  "sourceBaseline": "83193195ccbf43ab5d3374d720f490a3b926fffe",
+  "sourceBaseline": "032712bf555e18b8b9af24fd97e87374defafd00",
   "layoutVersion": 3,
   "geometry": {
     "passed": true,
@@ -411,5 +411,13 @@
         "chunks": 81
       }
     ]
+  },
+  "finalMistIntegration": {
+    "shaderProbePassed": true,
+    "gameplayFrames": [
+      "journey-north_observatory.jpg",
+      "journey-crossing-exit.jpg"
+    ],
+    "errors": []
   }
 }
