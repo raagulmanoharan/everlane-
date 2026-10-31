@@ -4,7 +4,7 @@
 
 The current car comes from the user-supplied **`dirty-car.zip`** archive, including **`car_noname1.fbx`** and its supplied worn textures. The source is recorded as a **user-provided asset**. Supplied files, hashes and conversion details are recorded in `public/assets/uploaded-car-PROVENANCE.txt`.
 
-The integration retains the full exterior and interior, the original brown dashboard, worn paint and supplied texture appearance. Steering and all four wheels animate from Rapier vehicle data, including wheel rotation and suspension travel. Both cockpit and third-person cameras use the same complete vehicle model.
+The integration retains the full exterior and interior, the original brown dashboard, worn paint and supplied texture appearance. Steering and all four wheels animate from Jolt vehicle data, including wheel rotation and suspension travel. Both cockpit and third-person cameras use the same complete vehicle model.
 
 ## Earlier classic Defender vehicle
 
@@ -35,7 +35,7 @@ Runtime adaptations: charcoal leather, satin metal, muted tan trim and forest-gr
 
 ## Libraries
 
-Three.js (MIT), THREE.Terrain (MIT), Rapier (Apache 2.0), Vite (MIT). MeshoptDecoder is bundled from Three.js for compressed vehicle assets. The earlier Draco decoder remains locally with its Apache 2.0 license in `public/draco/LICENSE.txt` but is no longer loaded.
+Three.js (MIT), THREE.Terrain (MIT), Jolt Physics (MIT), Vite (MIT). MeshoptDecoder is bundled from Three.js for compressed vehicle assets. The earlier Draco decoder remains locally with its Apache 2.0 license in `public/draco/LICENSE.txt` but is no longer loaded.
 
 
 ## Requested library integrations
@@ -95,3 +95,7 @@ Mall, church, apartment complex and records/observatory GLBs were composed and e
 ## Landmark campuses and foundation planting
 
 `public/review/campus-reference.jpg`: original ImageGen art-direction sheet, generated before implementation. This is a concept, not gameplay. Gates, boundary fences, arch, approach roads, soil patches and service-corner debris are project-authored procedural geometry in `src/landmark-site-renderer.js`, driven by `src/landmark-grounds.js`. No additional external model or texture packages. Existing EZ Tree vegetation and shared pavement/stone materials retain their original credits.
+
+## Jolt Physics
+
+Vehicle and collision simulation uses [Jolt Physics.js](https://github.com/jrouwe/JoltPhysics.js), version 1.1.1, and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), by Jorrit Rouwe and contributors, under the MIT license. See [license](public/licenses/Jolt-Physics-LICENSE.txt) and [integration notes](docs/physics/JOLT-VEHICLE.md).

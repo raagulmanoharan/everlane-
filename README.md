@@ -21,7 +21,7 @@ An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Co
 
 ## Implementation
 
-- Three.js WebGL2, Rapier fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
+- Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
 - Terrain-aware road planning, lake bridges, driveable flyovers, grounded shoulders and barriers.
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.

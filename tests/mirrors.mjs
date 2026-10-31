@@ -16,3 +16,20 @@ for(const offset of [0,.12,.4])for(const angle of [0,.3,-.5]){
 const geometry=mirrorGeometry(w,h),p=geometry.attributes.position;
 for(let i=0;i<p.count;i++){assert(Math.abs(p.getX(i))<=w/2+1e-6);assert(Math.abs(p.getY(i))<=h/2+1e-6);assert(!(Math.abs(p.getX(i))>w/2-.001&&Math.abs(p.getY(i))>h/2-.001));}
 console.log(JSON.stringify({passed:true,reflectedEyeCases:9,cornerProjection:'exact',nearPlane:'mirror surface',roundedAperture:true}));
+
+// Each fitted glass boundary must retain the actual model's asymmetric rim.
+const {fittedMirrorSurface}=await import('../src/mirrors.js');
+const {mirrorApertures}=await import('../src/mirror-apertures.js');
+const {readFileSync}=await import('node:fs');
+const {surfaces}=JSON.parse(readFileSync(new URL('../public/assets/uploaded-car-surfaces.json',import.meta.url)));
+for(const name of Object.keys(mirrorApertures)){
+ const original=surfaces[name],fit=fittedMirrorSurface(original,name),p=fit.geometry.attributes.position,uv=fit.geometry.attributes.uv;
+ const offset=new THREE.Vector3().fromArray(fit.def.center).sub(new THREE.Vector3().fromArray(original.center));
+ const dx=offset.dot(new THREE.Vector3().fromArray(original.u)),dy=offset.dot(new THREE.Vector3().fromArray(original.v));
+ for(let i=0;i<p.count;i++){
+  assert(mirrorApertures[name].some(v=>Math.hypot(v[0]-p.getX(i)-dx,v[1]-p.getY(i)-dy,v[2]-p.getZ(i))<1e-6),'glass must match a measured rim vertex');
+  assert(uv.getX(i)>=-1e-6&&uv.getX(i)<=1+1e-6&&uv.getY(i)>=-1e-6&&uv.getY(i)<=1+1e-6);
+ }
+ fit.geometry.dispose();
+}
+console.log('All three mirror apertures match the measured model rims.');
