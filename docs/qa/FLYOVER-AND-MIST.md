@@ -1,5 +1,7 @@
 # Flyover continuity and restored mist
 
+The fog colour and extinction described here are historical. The subsequent [neutral mist review](NEUTRAL-MIST.md) supersedes that treatment while retaining the flyover fixes.
+
 The user's flyover screenshot exposed a geometry switch, not a missing texture. At a 3 m rise the old code stopped clipping the inner edge to the trunk and suddenly created a full-width deck. A separate 2 m rise threshold stopped projecting vertices onto nearby terrain. The approach was therefore twisted sideways and could jump vertically. Zero-height approach cells were also omitted entirely. These rules have been removed.
 
 Existing flyover modules now use 940–1,039 m continuous profiles. Each starts with an at-grade diverge, climbs only after separating from the trunk, crosses with 9 m elevation, descends and rejoins. Rendering and Jolt collision consume identical 2 m deck cells. The graded terrain corridor stays below the asphalt. Both rails continue across the overhead crossing; the old inner-rail exception incorrectly removed protection whenever an elevated edge passed above the lower road.

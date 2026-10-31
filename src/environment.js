@@ -22,7 +22,7 @@ export class Environment {
     this._wetness = night ? .82 : .55;
     this._mist = fogTown?.94:night ? .90 : .78;
     this._townFog=fogTown?1:0;
-    this._townColor=new THREE.Color('#92978d');
+    this._townColor=new THREE.Color('#66717d');
     this._cloudCover = .96;
     this._warmth = 0;
     this._mood = .86;
@@ -30,17 +30,17 @@ export class Environment {
     this._sunStrength = .2;
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#85918d');
-    this._night = new THREE.Color('#263b43');
+    this._day = new THREE.Color('#647181');
+    this._night = new THREE.Color('#202b3b');
     this._hemiNight = new THREE.Color('#9eafbd');
-    this._dusk = new THREE.Color('#7e727d');
-    this._storm = new THREE.Color('#687873');
+    this._dusk = new THREE.Color('#626b79');
+    this._storm = new THREE.Color('#525e70');
     this._sunDay = new THREE.Color('#e8e1cf');
     this._sunDusk = new THREE.Color('#e3bd94');
     this._hemiDay = new THREE.Color('#bfccce');
     this._hemiStorm = new THREE.Color('#a8b8bd');
     this.scene.background = new THREE.Color();
-    this.scene.fog = new THREE.FogExp2(0x4c5b67, .0055);
+    this.scene.fog = new THREE.FogExp2(0x647181, .011);
 
     this.ambient = new THREE.HemisphereLight(0xbfccce, 0x4f554a, 1);
     this.sun = new THREE.DirectionalLight(0xe8e1cf, 1.1);

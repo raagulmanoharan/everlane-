@@ -15,6 +15,9 @@ export class Vegetation{
   const evergreen=data.leafType==='pine',key=[leaves?data.leafType:data.barkType,leaves,high,plant].join(':');
   if(this.materials.has(key))return this.materials.get(key);
   const m=new THREE.MeshStandardMaterial(leaves?{map:this.textures[data.leafType+':leaf'],color:0xffffff,side:THREE.DoubleSide,roughness:.85,alphaTest:.43,forceSinglePass:true}:{map:this.textures[data.barkType+':color'],normalMap:this.textures[data.barkType+':normal'],normalScale:new THREE.Vector2(.75,.75),roughnessMap:this.textures[data.barkType+':roughness'],roughness:.96,color:0xffffff});
+  // Native trees and their always-resident impostors share exactly the same
+  // atmospheric response. Their own LOD coverage already handles streaming.
+  if(!plant)m.defines={PERSISTENT_SCENERY:1};
   m.envMapIntensity=leaves?.6:.4;this.shader(m,{leaves,high,evergreen,plant});
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves?m.map:null,alphaTest:leaves?.43:0,side:m.side});this.shader(depth,{leaves,high,evergreen,plant});m.userData.windDepth=depth;this.materials.set(key,m);return m;
  }

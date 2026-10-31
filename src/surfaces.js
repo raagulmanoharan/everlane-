@@ -37,7 +37,7 @@ ${stochastic}`);
 }
 
 export function configureGround(world,material){
-  material.defines={...material.defines,LANDSCAPE_FOG:1};
+  material.defines={...material.defines,PERSISTENT_SCENERY:1};
   const far=material===world.farMaterial;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
