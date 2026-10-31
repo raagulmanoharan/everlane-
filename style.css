@@ -31,28 +31,22 @@
 .photo-fired .photo-flash{animation:photo-shutter .4s ease-out forwards}
 @keyframes photo-shutter{0%{opacity:.9}100%{opacity:0}}
 #camera-prompt{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);padding:10px 16px;background:#141b17d9;border:1px solid #b8b39c66;border-radius:4px;color:#dad7c5;font:11px monospace;letter-spacing:.07em}
-#photography .photo-gallery{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#d8d0bd;pointer-events:auto;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse at 45% 0,#32332c80,transparent 65%),repeating-linear-gradient(18deg,#fff1 0,transparent 1px,transparent 4px),#161a18;scrollbar-color:#77745e #181c19}
+#photography .photo-gallery{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#d8d0bd;pointer-events:auto;overflow:auto;touch-action:pan-x pan-y;background:radial-gradient(ellipse at 45% 0,#32332c80,transparent 65%),repeating-linear-gradient(18deg,#fff1 0,transparent 1px,transparent 4px),#161a18;scrollbar-color:#77745e #181c19}
 .photo-gallery::backdrop{background:#101413}
-.album-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:30px;padding:34px 5% 24px;background:linear-gradient(#191d19 75%,#191d1900)}
-.album-head>div{margin-right:auto}
-.album-head small{font:8px monospace;letter-spacing:.23em;color:#898c7e}
-.album-head h1{font:normal 29px Georgia,serif;letter-spacing:.04em;margin:7px 0 0}
-.album-count{font:10px monospace;letter-spacing:.07em;color:#aaa997}
-#photography .album-back{border:0;background:transparent;font-size:20px;padding:8px 0}
-.album-back span{font:10px monospace;margin-left:12px;letter-spacing:.05em}
-.album-message{font:11px monospace;color:#adae9c;min-height:15px;margin:5px 6% 20px;line-height:1.7}
-.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:42px 32px;padding:20px 7% 100px;align-items:start}
-#photography .album-print{padding:0;border:0;background:transparent;transform:rotate(var(--tilt));transition:transform .2s;text-align:left}
-#photography .album-print:hover,#photography .album-print:focus-visible{transform:rotate(0) translateY(-6px);background:transparent}
+.album-head{padding:42px 6% 22px}
+.album-head h1{font:normal 29px Georgia,serif;letter-spacing:.04em;margin:0}
+#photography #photo-gallery-title:focus{outline:none}
+.album-message{font:11px monospace;color:#adae9c;margin:5px 6% 20px;line-height:1.7}
+.album-message:empty{display:none}
+.album-grid{display:flex;gap:24px;padding:24px 6% 54px;align-items:flex-start;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-color:#77745e #181c19}
+#photography .album-print{flex:0 0 clamp(240px,30vw,420px);min-width:0;padding:0;border:0;background:transparent;transition:transform .2s;text-align:left;touch-action:pan-x pan-y}
+#photography .album-print:hover,#photography .album-print:focus-visible{transform:translateY(-4px);background:transparent}
 .album-print img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 6px 14px #0006,0 1px 2px #000b}
-.album-print>span{display:block;text-align:center;margin-top:15px;font:9px monospace;color:#a4a58f;letter-spacing:.05em}
-.album-detail{padding:0 6% 100px;text-align:center}
-.album-full{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 310px);margin:0 auto;box-shadow:0 10px 35px #0009;border-radius:2px}
+.album-detail{padding:24px 6% 48px;text-align:center}
+.album-full{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 220px);margin:0 auto;box-shadow:0 10px 35px #0009;border-radius:2px}
 .album-actions{display:flex;align-items:center;justify-content:center;gap:28px;margin:24px 0 0}
 .album-actions a{color:#ddd4bd;text-decoration:none;font:11px monospace;border-bottom:1px solid #b6ab8f66;padding:7px 0}
 #photography .album-delete{background:none;border-color:#8f78683b;color:#b9a58f}
-.album-foot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 5%;font:9px monospace;color:#999d89;background:linear-gradient(transparent,#191d19 40%);min-height:75px;pointer-events:none}
-.album-pages{display:flex;gap:15px;align-items:center;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.photo-fired .photo-eject,.photo-fired .photo-eject img{animation:none}.photo-help,.album-print{transition:none}}
 
 /* The world receiver remains small and usable in either driving view. */
