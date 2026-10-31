@@ -189,6 +189,7 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{
     reset:()=>{reset();render(0);return window.__everwild.snapshot();},
     surveyRoad:async()=>{toggleCamera('third-person');render(0);const z=position.z,x=world.roadCenter(z);camera.position.set(x+world.roadHalfWidth(z)+3,world.roadHeight(z)+2.5,z+8);camera.lookAt(x,world.roadHeight(z)+.4,z-30);camera.updateMatrixWorld(true);world.vegetation.update(camera.position,environment.state.elapsed,environment.state);await world.vegetation.settled();post.render(0);return window.__everwild.snapshot();},
+    compareAtmosphere:({effects=true,lights=true}={})=>{post.setEnabled(effects);nightLighting.setEnabled(lights);nightLighting.update(0,camera.position,environment.state);post.render(0);return window.__everwild.snapshot();},
     surveySky:()=>{toggleCamera('third-person');render(0);camera.position.set(position.x,position.y+5,position.z);camera.lookAt(position.x,position.y+65,position.z-70);camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
     overturn:()=>{physics.body.setRotation({x:0,y:0,z:1,w:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();for(let i=0;i<60;i++)poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();},
     boundarySites:()=>world.boundary().lakesNear(0,40000).map(p=>({...p,shore:world.boundary().shoreAt(p,p.z)})),

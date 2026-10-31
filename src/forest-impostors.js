@@ -8,7 +8,7 @@ function hash(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Mat
 export function createForestImpostors(world){
  const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false;
  const uniforms={...THREE.UniformsLib.fog,...vegetation.uniforms,atlas:{value:null}};
- const material=new THREE.ShaderMaterial({uniforms,fog:true,side:THREE.DoubleSide,vertexShader:`
+ const material=new THREE.ShaderMaterial({uniforms,fog:true,defines:{FOREST_FOG:1},side:THREE.DoubleSide,vertexShader:`
   #include <common>
   #include <fog_pars_vertex>
   attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute float treeTint;attribute float treeTier;

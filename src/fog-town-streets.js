@@ -29,6 +29,7 @@ export function addFogTownStreets(world,ox,oz,group){
   box(x-.65,z,6.66,1.4,.10,.11,world.roadsideDark);
   box(x-1.25,z,6.60,.48,.10,.26,world.roadsideRoof);
   box(x-1.25,z,6.54,.35,.035,.19,world.roadsideLamp);
+  (group.userData.streetLamps||=[]).push({id:fixtures[0].id,x,z,y,headX:x-1.25,headY:y+6.54});
   const halo=new THREE.Sprite(world.roadsideGlow);halo.position.set(x-ox-1.25,y+6.53,z-oz);halo.scale.set(3.5,3.5,1);group.add(halo);
   box(x+.12,z,6.02,.65,.12,.13,world.roadsideDark);
   // Wires join only compatible town poles, avoiding dangling rural spans.
