@@ -65,7 +65,7 @@ export class World {
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
-    this.roadMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,bumpMap:this.asphaltTexture,bumpScale:.023,color:0xbabcc0,roughness:.88});
+    this.roadMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88});
     this.residentialLaneMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
     this.lakeMaterial=new THREE.MeshStandardMaterial({color:0x506b6c,metalness:.3,roughness:.3,transparent:true,opacity:.96,depthWrite:false});
     this.lakeMaterial.onBeforeCompile=shader=>{
@@ -477,7 +477,7 @@ export class World {
     this.wetness=THREE.MathUtils.clamp(state?.wetness??state?.weatherAmount??0,0,1);
     const wind=THREE.MathUtils.clamp(state?.wind??.3,0,1),grassWind=this.grass.material.userData.grassUniforms;
     if(grassWind){grassWind.minimumLight.value=.008+.212*THREE.MathUtils.clamp(state?.daylight??1,0,1);grassWind.windStrength.value=.12+wind*.32;grassWind.windSpeed.value=.7+wind*.7;}
-    this.roadMaterial.roughness=THREE.MathUtils.lerp(.88,.17,this.wetness);this.branchMaterial.roughness=this.roadMaterial.roughness;
+    this.roadMaterial.roughness=THREE.MathUtils.lerp(.88,.34,this.wetness);this.branchMaterial.roughness=this.roadMaterial.roughness;
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
     const daylight=state?.timeOfDay===undefined?1:Math.max(0,Math.sin(state.timeOfDay*Math.PI*2-Math.PI/2));

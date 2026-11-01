@@ -3,8 +3,8 @@ import {beaconScatteringGLSL,dustDensityGLSL,headlampScatteringGLSL} from './lig
 import {HEADLAMP_PROFILE} from './headlamps.js';
 const vertexShader = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
-// Distant-only focus softening from the existing scene depth buffer. No extra
-// geometry or normal pass; the car and near road remain sharp for driving.
+// Depth-aware motion and light scattering share the existing scene depth buffer.
+// Driving scenery stays sharp without distance-blur texture reads.
 const focusShader = {
   name: 'EverwildDistantFocus',
   uniforms: {dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},beamDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},beamCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},beamRange:{value:HEADLAMP_PROFILE.range},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
@@ -16,9 +16,7 @@ const focusShader = {
     void main(){
       vec4 center=texture2D(tDiffuse,vUv);float depth=texture2D(tDepth,vUv).x;
       float distance=(near*far)/max(.00001,far-depth*(far-near));
-      float blur=smoothstep(90.,260.,distance);vec2 stepSize=vec2(1.25)/resolution*blur;
-      vec3 soft=(texture2D(tDiffuse,vUv+vec2(stepSize.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(stepSize.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,stepSize.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,stepSize.y)).rgb)*.25;
-      vec3 color=mix(center.rgb,soft,blur*.5);
+      vec3 color=center.rgb;
       // Camera reprojection, only on scenery beyond the car. Three bounded taps
       // imitate a short shutter without history buffers or temporal ghost trails.
       if(motionAmount>0. && distance>10. && depth<.9999999){
@@ -61,8 +59,8 @@ const gradeShader = {
       color=mix(vec3(luminance),color,saturation);
       float shadows=1.-smoothstep(.015,.38,luminance);
       float highlights=smoothstep(.55,2.,luminance);
-      // A slight blue-green shadow bias and amber highlights, without flattening the scene.
-      color*=mix(vec3(1.),vec3(.82,1.015,.94),shadows*mood);
+      // A slight cool shadow bias and amber highlights, without flattening the scene.
+      color*=mix(vec3(1.),vec3(.86,.96,1.06),shadows*mood);
       color=pow(max(color,vec3(.00001)),vec3(contrast))*pow(.18,1.-contrast);
       color*=mix(vec3(1.),vec3(1.10,1.035,.88),highlights*(.22+warmth*.35));
       gl_FragColor=vec4(max(color*exposure,vec3(0.)),sampleColor.a);

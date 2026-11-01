@@ -12,5 +12,5 @@ for(const z of [-2500,-2700,-2900]){
  for(const x of [center-6,center,center+6])assert(Math.abs(world.heightAt(x,z)-height)<.03,'the drivable road shelf remains level');
 }
 installHeightFog();const vertex=THREE.ShaderChunk.fog_pars_vertex,fragment=THREE.ShaderChunk.fog_fragment;
-assert.match(fragment,/heightIntegral/);assert.match(fragment,/coolHaze/);assert.match(fragment,/lowHaze/);installHeightFog();assert.equal(THREE.ShaderChunk.fog_pars_vertex,vertex,'fog installation is idempotent');
+assert.match(fragment,/heightIntegral/);assert.match(fragment,/atmosphericFog/);assert.match(fragment,/lowIntegral/);installHeightFog();assert.equal(THREE.ShaderChunk.fog_pars_vertex,vertex,'fog installation is idempotent');
 console.log(JSON.stringify({passed:true,checks:['mountain flank','opposite valley','drop-sensitive guardrail','level road shelf','altitude and color fog','idempotent shader setup']}));

@@ -22,7 +22,7 @@ export function createScenicSky(scene) {
         a+=vec2(37.,71.);float hi=mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+vec2(1,1)),f.x),f.z);
         return mix(lo,hi,f.y);
       }
-      float cloudVolume(vec3 p){float v=0.,a=.55;for(int i=0;i<4;i++){v+=cloudNoise(p)*a;p=p*2.03+vec3(11.3,7.9,3.1);a*=.48;}return v;}
+      float cloudVolume(vec3 p){float v=0.,a=.55;for(int i=0;i<3;i++){v+=cloudNoise(p)*a;p=p*2.03+vec3(11.3,7.9,3.1);a*=.48;}return v/1.065;}
       void main(){
         vec3 d=normalize(vDir),s=normalize(sun);
         float daylight=smoothstep(-.13,.22,s.y),h=smoothstep(-.03,.72,d.y);
@@ -35,10 +35,11 @@ export function createScenicSky(scene) {
         float cover=smoothstep(.57-cloudCover*.24,.76-cloudCover*.12,body+detail*.14);
         float strata=smoothstep(.33,.70,cloudVolume(cloudPoint*.43+vec3(8.,clock*.00004,3.)));
         cover=clamp(cover+strata*cloudCover*.27,0.,1.);
-        float cloudShade=smoothstep(.20,.80,body*.55+detail*.25+strata*.30);
+        // Dense interiors absorb more light; thinner edges retain skylight.
+        float cloudShade=clamp((1.-smoothstep(.28,.62,body*.55+detail*.25+strata*.30))*.75+(1.-cover)*.25,0.,1.);
         // Day cloud luminance follows the restored mist. A fixed dark-blue
         // ceiling behind pale extinction makes mountains look like cut-outs.
-        vec3 cloudDark=mix(fogColor*.72,fogColor*.62,weather*.55);
+        vec3 cloudDark=mix(fogColor*.55,fogColor*.48,weather*.55);
         vec3 cloudLight=mix(fogColor*1.35,fogColor*1.18,mood*.30);
         vec3 cloud=mix(cloudDark,cloudLight,cloudShade);
         cloud+=vec3(.06,.035,.008)*warmth;

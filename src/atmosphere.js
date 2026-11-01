@@ -56,7 +56,7 @@ export function installHeightFog(){
     // Keep nearby foliage out of a pale veil. A broader height layer avoids
     // separating tree crowns from the hillside; weak background aerosol still
     // merges high, distant ridges instead of leaving a cut-out skyline.
-    float nearRange=airRange*smoothstep(0.,40.,airRange);
+    float nearRange=airRange*smoothstep(12.,75.,airRange);
     float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.012)*bank+airRange*.000039;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
       // The terminal surface/root supplies local ground height. No terrain
@@ -66,9 +66,9 @@ export function installHeightFog(){
       float lowDelta=lowEnd-lowStart;
       float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
       vec2 groundWind=vAtmosphereWorld.xz-atmosphereDrift;
-      float lowBank=.65+.25*sin(groundWind.x*.09+groundWind.y*.045)+.10*sin(groundWind.y*.19-groundWind.x*.07);
-      float lowDepth=min(airRange,110.)*.018*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
-      opticalDepth+=min(.9,lowDepth)*surfaceMist.x;
+      float lowBank=.65+.25*sin(groundWind.x*.045+groundWind.y*.0225)+.10*sin(groundWind.y*.095-groundWind.x*.035);
+      float lowDepth=min(airRange,110.)*.014*lowIntegral*lowBank*smoothstep(18.,80.,airRange);
+      opticalDepth+=min(.72,lowDepth)*surfaceMist.x;
     #endif
     float fogFactor=1.-exp(-opticalDepth);
   #else

@@ -39,7 +39,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     .replace('gl_FragColor = mix( outputColor, texel, alpha );',`// Select highlights in HDR, then bound only their optical spill. The
       // unmodified scene retains bright lamps and wet-road reflections.
       float peak=max(texel.r,max(texel.g,texel.b));
-      texel.rgb/=1.+peak*2.;
+      texel.rgb/=1.+peak*.85;
       gl_FragColor = mix( outputColor, texel, alpha );`);
   const nativeBloomResize=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>{const scale=Math.min(.7,1280/Math.max(w,1));nativeBloomResize(Math.max(32,Math.round(w*scale)),Math.max(32,Math.round(h*scale)));};composer.addPass(bloom);
   grade=new ShaderPass(gradeShader);grade.material.toneMapped=false;composer.addPass(grade);
@@ -101,13 +101,13 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     get state() {
       return { enabled, ...current, grainFrame: film.uniforms.grainFrame.value,
         bloomResolution: [bloom.renderTargetBright.width,bloom.renderTargetBright.height],
-        bloomRadianceLimit:.5,
+        bloomRadianceLimit:1/.85,
         lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value,extraPasses:0,worldSpaceBeams:true},
         beaconScatter:{samplesPerInterval:4,extraPasses:0,strength:focus.uniforms.beaconStrength.value,depthClipped:true},
         headlampScatter:{samples:4,beams:2,origins:focus.uniforms.beamOrigin.value.map(p=>p.toArray()),directions:focus.uniforms.beamDirection.value.map(p=>p.toArray()),depthClipped:true,extraPasses:0,strength:focus.uniforms.beamStrength.value},
         motionBlur:{enabled:focus.enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},
         ao: ao.enabled, pixelRatio: renderer.getPixelRatio(),
-        depthOfField:{enabled:photoActive||enabled,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value,startsAt:90,fullAt:260},
+        depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value},
         order: ['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
     dispose() {lensDust.dispose();
