@@ -1,4 +1,5 @@
 import initJolt from 'jolt-physics';
+import {readVehicleInput} from './vehicle-input.js';
 let modulePromise;
 // Plain descriptors keep streamed collision planning independent of WASM lifetime.
 function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;}};}
@@ -30,14 +31,14 @@ export async function createJoltVehicle(config,x,y,z){
  const state={backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false};let steer=0;
  function reset(){controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);steer=0;state.throttle=0;state.directionBrake=false;for(let i=0;i<4;i++){vehicle.GetWheel(i).SetAngularVelocity(0);vehicle.GetWheel(i).SetRotationAngle(0);}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction(),shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
- function input(dt,speed,keys){let throttle=keys.has('gas')?1:keys.has('reverse')?-1:0;const hand=keys.has('handbrake'),brake=keys.has('brake');state.directionBrake=throttle*speed<-.25;if(hand||brake||state.directionBrake)throttle=0;
+ function input(dt,speed,keys){const axes=readVehicleInput(keys);let throttle=axes.gas||-axes.reverse;const hand=axes.handbrake,brake=axes.brake;state.directionBrake=throttle*speed<-.25;if(hand||brake||state.directionBrake)throttle=0;
  // Input shaping only: Jolt owns torque, shifting, tyre friction and forces.
- const limit=Math.min(1,Math.atan(2.91*6.8/Math.max(1,speed*speed))/.58);steer+=((Number(keys.has('right'))-Number(keys.has('left')))*limit-steer)*(1-Math.exp(-dt*8));
+ const limit=Math.min(1,Math.atan(2.91*6.8/Math.max(1,speed*speed))/.58);steer+=(axes.steering*limit-steer)*(1-Math.exp(-dt*8));
  throttle*=Math.max(0,Math.min(1,((throttle<0?7:24)-Math.abs(speed))/(throttle<0?1:2)));
  // Ackermann geometry supplies each native wheel's steering limit.
  const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),angle=Math.abs(steer)*.58;
  for(let i=0;i<2;i++){const settings=J.castObject(vehicle.GetWheel(i).GetSettings(),J.WheelSettingsWV);const inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):.58;}
- state.throttle=throttle;controller.SetDriverInput(throttle,steer,brake||state.directionBrake?1:!throttle&&Math.abs(speed)<.15?.3:0,hand?1:0);body.wakeUp();}
+ state.throttle=throttle;controller.SetDriverInput(throttle,steer,state.directionBrake?1:brake||(!throttle&&Math.abs(speed)<.15?.3:0),hand);body.wakeUp();}
  const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
  function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
  const statics=new Set();

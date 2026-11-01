@@ -11,7 +11,7 @@ const suites = {
     'local-lighting', 'practical-lighting', 'light-dust', 'mirrors',
     'mirror-clearing', 'render-motion', 'vehicle-controls', 'postprocessing',
     'camera-transitions', 'driving-cameras', 'recovery-transition', 'recovery-readiness',
-    'vehicle-fit', 'driver-asset', 'headlamps',
+    'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller',
   ],
   world: [
     'authored-sites', 'discovery-detours', 'authored-discovery-renderer',

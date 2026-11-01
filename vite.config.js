@@ -5,10 +5,11 @@ import {defineConfig} from 'vite';
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
 export default defineConfig(({command, mode}) => {
-  if (command !== 'build' || mode !== 'game') return {};
+  const entries={rollupOptions:{input:{game:resolve('index.html'),controller:resolve('controller.html')}}};
+  if (command !== 'build' || mode !== 'game') return {build:entries};
   return {
     publicDir: false,
-    build: {outDir: 'dist-game'},
+    build: {...entries,outDir: 'dist-game'},
     plugins: [{
       name: 'copy-game-public-files',
       writeBundle(options) {
