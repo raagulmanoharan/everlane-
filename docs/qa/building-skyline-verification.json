@@ -1,0 +1,73 @@
+{
+  "parentCommit": "0773257736d587cd38c792d1869a7018c608e765",
+  "seedSamples": 64,
+  "plannedTowns": 37,
+  "plannedVillages": 27,
+  "anchorParcels": 5,
+  "storeys": [
+    1,
+    11
+  ],
+  "anchorHeightMetres": [
+    25,
+    35
+  ],
+  "housingGeometry": {
+    "passed": true,
+    "properties": 329,
+    "kinds": [
+      "courtyard_condos",
+      "apartments",
+      "row_houses",
+      "detached"
+    ],
+    "roofs": [
+      "flat",
+      "gable",
+      "hipped",
+      "shed"
+    ],
+    "amenities": [
+      "play_area",
+      "overgrown",
+      "shared_court",
+      "private_gardens",
+      "open_lawn",
+      "garden",
+      "pool",
+      "patio"
+    ],
+    "maxStructuralParts": 35,
+    "maxMaterialBatches": 13,
+    "maxTriangles": 7928
+  },
+  "constructionBefore": {
+    "buildings": 270,
+    "averageTriangles": 2320.8444444444444,
+    "maxTriangles": 4910,
+    "maxMaterialBatches": 15,
+    "cpuMsMedian": 2.391,
+    "cpuMsP95": 7.139,
+    "wallMsMedian": 2.288479000000052,
+    "wallMsP95": 4.756943999999976
+  },
+  "constructionAfter": {
+    "buildings": 270,
+    "averageTriangles": 3411.9333333333334,
+    "maxTriangles": 7632,
+    "maxMaterialBatches": 15,
+    "cpuMsMedian": 3.034,
+    "cpuMsP95": 8.691,
+    "wallMsMedian": 2.893961000000104,
+    "wallMsP95": 6.065349999999967
+  },
+  "performanceScope": "Node geometry construction; shared materials unchanged; no hardware driving-FPS claim",
+  "existingParentFailures": [
+    "fog-town.mjs: fogDensity > .014",
+    "landmarks.mjs: foundation is graded",
+    "procedural-buildings.mjs: lot grading must not deform the driving lanes"
+  ],
+  "referenceAnchorFoundationErrorMetres": 0.0029819888632047764,
+  "referenceTownVisibleParcels": 15,
+  "referenceTownAdditionalLandmarks": 1
+}

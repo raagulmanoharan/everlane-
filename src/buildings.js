@@ -3,6 +3,7 @@ import {createLandmarkKit} from './landmarks.js';
 import {createHousing} from './housing-renderer.js';
 import {createFogTownBuilding} from './fog-town.js';
 import {configureSnowMaterial} from './snow.js';
+import {buildingHeight} from './building-height.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -19,10 +20,12 @@ export function buildingLotAt(index,seed,roadCenter,roadHeight,selection={}){
   const styles=selection.styles||['cafe','diner','fast_food','small_mall','arcade','bowling','roadside_tower'];
   const commercialStyle=type==='cafe'?(index===0?'diner':styles[Math.min(styles.length-1,Math.floor(hash(index,seed+341)*styles.length))]):type;
   const rooms=4+Math.min(2,Math.floor(hash(index,seed+39)*3)),width=type==='lodge'?rooms*4.35:type==='service'?13.2+hash(index,seed+72)*1.6:['small_mall','arcade','bowling'].includes(commercialStyle)?22+hash(index,seed+73)*3:16.2+hash(index,seed+73)*2.2;
-  const depth=type==='service'?7.4:type==='lodge'?8.4:8.2,height=type==='service'?3.35:type==='lodge'?3.25:commercialStyle==='roadside_tower'?11.5+hash(index,seed+342)*4:commercialStyle==='bowling'?5.2+hash(index,seed+342)*.6:commercialStyle==='arcade'?4.7+hash(index,seed+342)*.5:commercialStyle==='small_mall'?4.4+hash(index,seed+342)*.5:commercialStyle==='diner'?3.15+hash(index,seed+342)*.35:commercialStyle==='fast_food'?3.7+hash(index,seed+342)*.35:3.45,offset=48;
+  const vertical=commercialStyle==='roadside_tower'?buildingHeight({index},seed,'roadside_tower'):null;
+  const depth=type==='service'?7.4:type==='lodge'?8.4:8.2,height=vertical?.height??(type==='service'?3.35:type==='lodge'?3.25:commercialStyle==='bowling'?5.2+hash(index,seed+342)*.6:commercialStyle==='arcade'?4.7+hash(index,seed+342)*.5:commercialStyle==='small_mall'?4.4+hash(index,seed+342)*.5:commercialStyle==='diner'?3.15+hash(index,seed+342)*.35:commercialStyle==='fast_food'?3.7+hash(index,seed+342)*.35:3.45),offset=48;
   const lot={index,type,commercialStyle,routeZ,roadX:roadCenter(routeZ),side,angle:Math.atan2(nx,nz),nx,nz,x:roadCenter(routeZ)+nx*offset,y:roadHeight(routeZ)+.12,z:routeZ+nz*offset,width,depth,height,rooms,lotHalfWidth:Math.max(width/2+10,type==='service'?26:25),near:10,far:offset+depth/2+9,offset,accessHalfWidth:7,variant:Math.min(2,Math.floor(hash(index,seed+114)*3)),colliders:[]};
+  if(vertical)Object.assign(lot,vertical);
   const solid=(x,y,z,w,h,d)=>lot.colliders.push({center:[x,y,z],halfExtents:[w/2,h/2,d/2]});
-  solid(0,(height-.25)/2,0,width,height+.25,depth);
+  solid(0,(lot.height-.25)/2,0,width,lot.height+.25,depth);
   if(type==='service'){
     for(const x of [-7,7])for(const z of [-14,-7.2])solid(x,2.22,z,.22,4.44,.22);
     solid(0,4.48,-10.6,17.4,.30,9.4);
@@ -213,7 +216,16 @@ export class BuildingKit{
       if(arcade)for(const x of [-w/2+1,w/2-1])box(x,1.35,front-1.35,.12,2.7,.12,this.metal);
       else for(const x of [-w/2+1.6,w/2-1.6]){box(x,.59,front-1,2.3,.095,.48,this.wood);for(const dx of [-.85,.85])box(x+dx,.29,front-1,.075,.58,.34,this.trim);}
       if(lot.commercialStyle==='roadside_tower'){
-        for(let y=4.4;y<h-1;y+=2.45)for(let x=-w/2+1.7;x<w/2-1;x+=2.4){box(x,y,front-.14,1.25,1.45,.05,this.dark);box(x,y,front-.18,1.14,1.32,.025,this.glass);}
+        for(let row=1;row<lot.floors;row++){
+          const y=row*lot.floorHeight+1.3;
+          for(let x=-w/2+1.7;x<w/2-1;x+=2.4)for(const side of [-1,1]){
+            box(x,y,side*(d/2+.14),1.25,1.45,.05,this.dark);box(x,y,side*(d/2+.18),1.14,1.32,.025,this.glass);
+          }
+          for(const side of [-1,1])for(const z of [-d*.25,d*.25]){
+            box(side*(w/2+.14),y,z,.05,1.45,1.25,this.dark);box(side*(w/2+.18),y,z,.025,1.32,1.14,this.glass);
+          }
+          if(row%3===0)box(0,row*lot.floorHeight,front-.16,w+.2,.16,.24,this.trim);
+        }
       }
       if(lot.commercialStyle==='bowling'||lot.commercialStyle==='arcade'){
         box(0,3.04,front-.85,w-1,.13,.11,this.fixture);

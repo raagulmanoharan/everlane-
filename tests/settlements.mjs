@@ -44,7 +44,8 @@ for (const village of villages) {
   }
 }
 assert.deepEqual([...types].sort(), ['barn', 'cottage', 'hall', 'shop']);
-assert.equal(variants.size, 3); assert.deepEqual([...floors].sort(), [1,2,3,4]);
+assert.equal(variants.size, 3);assert(floors.has(1)&&floors.has(3)&&floors.has(6)&&Math.max(...floors)>=9,'skyline must range from homes to tall town anchors');
+assert(Math.max(...floors)<=11,'town height budget must remain bounded');
 assert.notDeepEqual(createSettlementLots(villages[0], seed, route.center, route.height), createSettlementLots(villages[0], seed + 1, route.center, route.height));
 
 // Geometry construction is independent of WebGL. A canvas stub is enough to

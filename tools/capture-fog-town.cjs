@@ -1,2 +1,29 @@
-const{chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');const fs=require('fs');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const report={errors:[],captures:[]};try{const p=await b.newPage({viewport:{width:1200,height:600},deviceScaleFactor:1,isMobile:true,hasTouch:true});p.on('pageerror',e=>report.errors.push(e.message));p.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});await p.goto('http://127.0.0.1:5380/?qa=1&seed=evergreen&mood=fogtown',{timeout:180000});await p.waitForFunction(()=>window.__everwild?.snapshot().frames>=2,undefined,{timeout:240000});await p.evaluate(()=>window.__everwild.stop());report.build=await p.locator('script[type=module]').getAttribute('src');const start=await p.evaluate(()=>window.__everwild.snapshot().position[2]);for(const spec of [{name:'approach',z:start,yaw:0},{name:'frontage',z:start-45,yaw:-1.05},{name:'night',z:start-45,yaw:-1.05,night:true}]){const s=await p.evaluate(spec=>{const q=window.__everwild;q.relocate(spec.z);q.view('third-person');q.look(spec.yaw,-.08);q.climate({elapsed:1800*(spec.night?7.92:7.46),weatherAmount:.25,wetness:.72,mist:.95,cloudCover:.98,mood:.92,warmth:0});q.evolve(12);return q.snapshot();},spec);await p.screenshot({path:'public/review/fog-town-'+spec.name+'.jpg',type:'jpeg',quality:92,timeout:180000});report.captures.push({spec,state:s});console.log('captured',spec.name);}if(report.errors.length)throw new Error(report.errors.join('\n'));report.passed=true;}finally{fs.writeFileSync('artifacts/fog-town.json',JSON.stringify(report,null,2));await b.close();}console.log(JSON.stringify({passed:report.passed,build:report.build,errors:report.errors}));})().catch(e=>{console.error(e);process.exit(1)});
+// Desktop game captures with a fixed seed, camera, weather and stopped clock.
+const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const errors=[],views=[],stage=process.env.STAGE||'review';
+ fs.mkdirSync('artifacts/skyline',{recursive:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1000,height:650},ignoreHTTPSErrors:true});page.setDefaultTimeout(240000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|WebGL/.test(m.text()))errors.push(m.text());});
+  await page.addInitScript(()=>{let api;Object.defineProperty(window,'__everwild',{configurable:true,get:()=>api,set:v=>{api=v;queueMicrotask(()=>api.stop?.());}});});
+  await page.goto((process.env.GAME_URL||'http://127.0.0.1:5421')+'/?qa=1&seed=evergreen&mood=fogtown',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__everwild?.mistFrame);await page.waitForSelector('#loading',{state:'detached'});
+  const start=await page.evaluate(()=>__everwild.snapshot().position[2]);
+  for(const [name,dz,yaw]of [['approach',0,0],['street',-105,-.40],['anchor',0,0]]){
+   if(process.env.ONLY_ANCHOR&&name!=='anchor')continue;
+   const state=await page.evaluate(async({name,dz,start,yaw})=>{
+    const q=__everwild;q.relocate(start+dz);q.view('third-person');q.look(yaw,-.05);
+    q.climate({elapsed:13320,solarElapsed:13320,mist:.78,weatherAmount:0,wetness:.65});await q.botanyReady();
+    if(name==='anchor')return q.surveySkyline();return q.mistFrame(13320);
+   },{name,dz,start,yaw});
+   await page.screenshot({path:`artifacts/skyline/${stage}-${name}.png`});views.push({name,state});
+   assert.equal(state.buildings.filter(l=>l.fogTown).length,15,'the reference town must retain all its parcels');
+   console.log('Captured',name);
+  }
+  assert.deepEqual(errors,[]);fs.writeFileSync(`artifacts/skyline/${stage}.json`,JSON.stringify({passed:true,errors,views},null,2));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -257,6 +257,15 @@ try {
   });
   if(params.has('qa'))window.__everwild.storm=(options={})=>{environment.storm.strike(environment.elapsed,position,options);render(.04);return window.__everwild.snapshot();};
   if(params.has('qa'))Object.assign(window.__everwild,{photo:()=>{photography.enter();render(0);return photography.state;},photoTarget:()=>photography.target()});
+  if(params.has('qa'))window.__everwild.surveySkyline=async()=>{
+    const lot=world.buildingLotsNear(position.z,220).filter(l=>l.fogTown).sort((a,b)=>b.height-a.height)[0];
+    if(!lot)throw new Error('No town skyline loaded');
+    toggleCamera('third-person');render(0);const z=lot.routeZ+55,x=world.roadCenter(z);
+    camera.position.set(x,world.roadHeight(z)+2.4,z);camera.lookAt(lot.x,lot.y+lot.height*.48,lot.z);camera.updateMatrixWorld(true);
+    world.vegetation.update(camera.position,environment.state.elapsed,environment.state);await world.vegetation.settled();
+    nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.resetMotion();post.render(0);
+    return {...window.__everwild.snapshot(),subject:{id:lot.id,height:lot.height,floors:lot.floors}};
+  };
   if(params.has('qa'))window.__everwild.surveyLandmark=async(id,mode='front')=>{
     const lot=world.buildingLotsNear(position.z,260).find(l=>l.id===id&&l.landmark);if(!lot)throw new Error('Landmark not loaded');
     toggleCamera('third-person');render(0);const c=Math.cos(lot.angle),s=Math.sin(lot.angle),point=(x,y,z)=>new THREE.Vector3(lot.x+x*c+z*s,lot.y+y,lot.z-x*s+z*c);

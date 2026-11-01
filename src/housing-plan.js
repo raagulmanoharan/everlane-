@@ -1,5 +1,6 @@
 import Alea from 'alea';
 import {dressProperty} from './property-dressing.js';
+import {buildingHeight} from './building-height.js';
 
 export const HOUSING_KINDS=Object.freeze(['detached','row_houses','apartments','courtyard_condos']);
 const pick=(random,values)=>values[Math.floor(random()*values.length)];
@@ -10,25 +11,31 @@ export function planHousing(lot,seed){
   const kind=lot.housingKind||pick(random,lot.fogTown?['row_houses','apartments','courtyard_condos','row_houses']:['detached','detached','row_houses','courtyard_condos','apartments']);
   const entrancesCount=kind==='row_houses'?(lot.width>12?3:2):1;
   let units=kind==='detached'?1:kind==='row_houses'?entrancesCount:6;
-  const floors=kind==='detached'?(random()<.55?1:2):kind==='row_houses'?2:2+Math.floor(random()*(kind==='apartments'?3:2));
+  // Consume the legacy choice so new heights do not reshuffle garden histories.
+  if(kind!=='row_houses')random();
+  const profile=buildingHeight(lot,seed,kind),{floors,floorHeight,height}=profile;
   if(kind==='apartments'||kind==='courtyard_condos')units=floors*2;
   const roof=kind==='apartments'||kind==='courtyard_condos'?'flat':pick(random,['hipped','gable','flat','shed']);
-  const height=floors*2.55+.25,front=-lot.depth/2;
+  const front=-lot.depth/2;
   const halfWidth=lot.lotHalfWidth-.4,rearDepth=kind==='detached'?13+random()*5:kind==='row_houses'?11+random()*4:16+random()*3;
   const back=lot.depth/2+rearDepth,entry=lot.near-lot.offset;
   const parts=[],bodies=[],roofs=[];
   const part=(role,x,y,z,w,h,d,material,solid=false)=>parts.push({role,x,y,z,w,h,d,material,solid});
-  const body=(x,z,w,d,h,role='residence',floorsHere=floors,roofHere=roof)=>{
-    const b={x,z,w,d,h,role,floors:floorsHere,roof:roofHere};bodies.push(b);
-    part(role,x,h/2,z,w,h,d,role==='garage'?'wood':'wall',true);
-    part('foundation',x,.02,z,w+.22,.22,d+.22,'brick',true);
-    roofs.push({...b,rise:roofHere==='flat'?.16:roofHere==='shed'?.65:1.05+random()*.55});
+  const body=(x,z,w,d,h,role='residence',floorsHere=floors,roofHere=roof,base=0)=>{
+    const b={x,z,w,d,h,base,role,floors:floorsHere,floorHeight,roof:roofHere};bodies.push(b);
+    part(role,x,base+h/2,z,w,h,d,role==='garage'?'wood':'wall',true);
+    if(base===0)part('foundation',x,.02,z,w+.22,.22,d+.22,'brick',true);
+    roofs.push({...b,h:base+h,rise:roofHere==='flat'?.16:roofHere==='shed'?.65:1.05+random()*.55});
     return b;
   };
   const garage=kind==='detached'&&random()>.42;
   const width=kind==='detached'?lot.width*(garage?.60+random()*.06:.70+random()*.16):lot.width;
-  body(garage?-lot.width*.12:0,0,width,lot.depth,height);
-  if(kind==='courtyard_condos')body(-width/2+1.8,lot.depth/2+2.6,3.6,5.2,height,'residence',floors,'flat');
+  if(kind==='apartments'&&profile.setbackFloors){
+    const base=profile.setbackFloors*floorHeight;
+    body(0,0,width,lot.depth,base,'residence',profile.setbackFloors,'flat');
+    body(0,.2,width-1.6,lot.depth-1.6,height-base,'residence',floors-profile.setbackFloors,'flat',base);
+  }else body(garage?-lot.width*.12:0,0,width,lot.depth,height);
+  if(kind==='courtyard_condos')body(-width/2+1.8,lot.depth/2+2.6,3.6,5.2,profile.wingFloors*floorHeight+.25,'residence',profile.wingFloors,'flat');
   // Entrances and paths align with actual units rather than one universal door.
   const entrances=Array.from({length:entrancesCount},(_,i)=>kind==='detached'?bodies[0].x:-width/2+width*(i+.5)/entrancesCount);
   for(const x of entrances){part('doorstep',x,.04,front-.4,1.18,.18,.8,'brick',true);part('entry_path',x,-.09,(entry+front)/2,1.15,.04,front-entry,'paving');}
@@ -63,7 +70,7 @@ export function planHousing(lot,seed){
     }
     if(amenity==='garden')for(const x of [-halfWidth+1.4,halfWidth-1.4]){part('garden_bed',x,.07,back-2,1.6,.38,2.5,'wood',true);part('soil',x,.27,back-2,1.4,.02,2.3,'soil');}
   }
-  return dressProperty(lot,{kind,units,floors,height,roof,entrances,back,halfWidth,amenity,garage,parts,bodies,roofs},seed);
+  return dressProperty(lot,{kind,units,floors,floorHeight,height,roof,entrances,back,halfWidth,amenity,garage,parts,bodies,roofs},seed);
 }
 
 export function housingColliders(plan){

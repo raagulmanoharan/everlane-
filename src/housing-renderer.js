@@ -30,7 +30,7 @@ export function createHousing(kit,lot){
   }
   // Mismatched repairs, drainage and service hardware are attached to the facade.
   const front=-lot.depth/2-.18,edge=p.bodies[0].x-p.bodies[0].w/2+.12;
-  box(edge,p.height/2,front,.08,p.height,.09,kit.metal);box(edge-.16,.15,front-.10,.38,.10,.10,kit.metal);
+  box(edge,p.bodies[0].h/2,front,.08,p.bodies[0].h,.09,kit.metal);box(edge-.16,.15,front-.10,.38,.10,.10,kit.metal);
   if(lot.decay>.6)for(let i=0;i<2;i++)box(edge+.5+i*.6,.2+i*.12,front,.25,.4+i*.2,.012,kit.townStain);
   for(const r of p.roofs){
     const w=r.w+.4,d=r.d+.4;
@@ -45,26 +45,28 @@ export function createHousing(kit,lot){
     }
   }
   // Windows on front, back and sides give the property a complete exterior.
-  function window(x,y,z,w,side=0){
+  function window(x,y,z,w,side=0,detailed=true){
     const frame=kit.townTrim;
-    if(side){box(x,y,z,.08,1.35,w,kit.dark);box(x+side*.055,y,z,.035,1.15,w-.16,kit.glass);for(const dz of [-w/2,w/2])box(x+side*.08,y,z+dz,.09,1.52,.08,frame);box(x+side*.1,y-.73,z,.3,.12,w+.2,frame);}
-    else{box(x,y,z,w,1.35,.08,kit.dark);box(x,y,z+Math.sign(z)*.05,w-.16,1.15,.03,kit.glass);for(const dx of [-w/2,w/2])box(x+dx,y,z+Math.sign(z)*.07,.08,1.5,.1,frame);box(x,y-.72,z+Math.sign(z)*.09,w+.2,.12,.30,frame);box(x,y,z+Math.sign(z)*.08,.06,1.3,.08,frame);}
+    if(side){box(x,y,z,.08,1.35,w,kit.dark);box(x+side*.055,y,z,.035,1.15,w-.16,kit.glass);if(detailed)for(const dz of [-w/2,w/2])box(x+side*.08,y,z+dz,.09,1.52,.08,frame);box(x+side*.1,y-.73,z,.3,.12,w+.2,frame);}
+    else{box(x,y,z,w,1.35,.08,kit.dark);box(x,y,z+Math.sign(z)*.05,w-.16,1.15,.03,kit.glass);if(detailed)for(const dx of [-w/2,w/2])box(x+dx,y,z+Math.sign(z)*.07,.08,1.5,.1,frame);box(x,y-.72,z+Math.sign(z)*.09,w+.2,.12,.30,frame);if(detailed)box(x,y,z+Math.sign(z)*.08,.06,1.3,.08,frame);}
   }
   for(const body of p.bodies){
     const front=body.z-body.d/2-.06,back=body.z+body.d/2+.06;
     if(body.role==='garage'){box(body.x,1.05,front,2.45,1.95,.06,kit.trim);for(let y=.3;y<2;y+=.24)box(body.x,y,front-.06,2.4,.025,.04,kit.townStain);continue;}
     const bays=p.kind==='row_houses'?p.units*2:Math.max(2,Math.floor(body.w/2.8));
     for(let row=0;row<body.floors;row++)for(let i=0;i<bays;i++){
-      const x=body.x-body.w/2+body.w*(i+.5)/bays,y=1.55+row*2.55;
-      if(row>0||p.entrances.every(e=>Math.abs(e-x)>.85)||body.z!==0)window(x,y,front,1.1);
-      if(row>0||body.z!==0||p.entrances.every(e=>Math.abs(e-x)>.85))window(x,y,back,1.15);
+      const x=body.x-body.w/2+body.w*(i+.5)/bays,y=body.base+1.55+row*body.floorHeight;
+      if(body.base>0||row>0||p.entrances.every(e=>Math.abs(e-x)>.85)||body.z!==0)window(x,y,front,1.1,0,y<12);
+      if(body.base>0||row>0||body.z!==0||p.entrances.every(e=>Math.abs(e-x)>.85))window(x,y,back,1.15,0,y<12);
     }
-    for(const side of [-1,1])for(let row=0;row<body.floors;row++)window(body.x+side*(body.w/2+.06),1.55+row*2.55,body.z,1.15,side);
-    if(body.z!==0){box(body.x,1.1,back+.1,.9,2.15,.12,kit.trim);box(body.x,1.5,back+.18,.64,.8,.03,kit.dark);}
+    for(const side of [-1,1])for(let row=0;row<body.floors;row++){const y=body.base+1.55+row*body.floorHeight;window(body.x+side*(body.w/2+.06),y,body.z,1.15,side,y<12);}
+    if(body.z!==0&&body.base===0){box(body.x,1.1,back+.1,.9,2.15,.12,kit.trim);box(body.x,1.5,back+.18,.64,.8,.03,kit.dark);}
     // Apartment balconies are usable-looking ledges with rails, not painted squares.
     if(p.kind==='apartments'||p.kind==='courtyard_condos')for(let row=1;row<body.floors;row++){
-      const y=row*2.55;box(body.x,y,back+.55,body.w-.6,.15,1.15,kit.brick);box(body.x,y+.9,back+1.08,body.w-.7,.06,.06,kit.trim);
-      for(let x=body.x-body.w/2+.5;x<body.x+body.w/2-.3;x+=.75)box(x,y+.45,back+1.08,.04,.9,.04,kit.trim);
+      const y=body.base+row*body.floorHeight;box(body.x,y,back+.55,body.w-.6,.15,1.15,kit.brick);box(body.x,y+.9,back+1.08,body.w-.7,.06,.06,kit.trim);
+      // Upper rails read as thin silhouettes: cap the repeated uprights.
+      const railBays=Math.min(10,Math.ceil((body.w-1)/1.05));
+      for(let i=0;i<=railBays;i++)box(body.x-body.w/2+.5+(body.w-1)*i/railBays,y+.45,back+1.08,.04,.9,.04,kit.trim);
     }
   }
   if(p.kind==='row_houses')for(let i=1;i<p.units;i++)box(-lot.width/2+lot.width*i/p.units,p.height/2,-lot.depth/2-.17,.12,p.height,.16,kit.townTrim);
