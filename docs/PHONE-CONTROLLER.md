@@ -1,25 +1,17 @@
 # Phone controller
 
-## Implementation plan
-
-1. Add a separate, lightweight `/controller.html` entry so the phone never loads the world, Three.js or vehicle WASM. The desktop opens a pairing dialog on demand, creates a random session and displays its URL as a locally generated QR code.
-2. Use PeerJS (MIT) for WebRTC negotiation. Its public PeerServer is the default signalling service; an environment-configured PeerServer can replace it without changing the UI. Keep the game deployable as static files on Vercel.
-3. Open an unordered RTC data channel with zero retransmits for 30 Hz input snapshots. Drop superseded input rather than queueing it. Use the PeerJS channel for session status and handshake. Do not promise zero latency or a particular Wi-Fi delay.
-4. Add analogue steering to the existing Jolt input adapter without replacing its drivetrain, speed-dependent steering limit, Ackermann geometry or keyboard controls. Add calibration, a dead zone and adjustable tilt sensitivity. Touch steering is always available when motion permission or sensors are unavailable.
-5. Gate driving behind an explicit phone action and a fresh neutral input. On input timeout, phone backgrounding, desktop pause/photo mode/recovery or disconnect, release throttle and brake. Require an explicit restart; old packets must not restart the vehicle. Local driving controls take priority.
-6. Validate the protocol and actual Jolt input, then pair two browser contexts through a local PeerServer using real WebRTC. Cover sensor permission, rotation, multi-touch release, backgrounding, stale input, takeover, disconnect and repeat pairing. Review desktop and phone layouts; build both distributions.
-
-The new UI uses text, existing application styles and a generated QR code; no game art or scene assets change.
-
 ## Playing
 
-1. Open the desktop game over HTTPS and choose **Phone** in its toolbar.
-2. Scan the QR code using your phone camera, or copy its link to the phone. Keep both devices on the same Wi-Fi. No app installation or account is needed.
-3. Choose **Return to game** on desktop. On the phone, either use the touch steering pad or choose **Enable tilt steering** and grant motion permission. Hold the phone upright like a steering wheel; its first usable reading becomes the centre. **Center steering** recalibrates it. Sensitivity and reversed tilt direction are adjustable.
-4. Tap **Start driving**. Hold DRIVE, BRAKE, REVERSE or HANDBRAKE; touch steering and a pedal work simultaneously. Releasing touch steering straightens the wheel. Portrait and both landscape orientations work; rotating the phone stops driving and recalibrates before a restart.
-5. **Stop driving**, hiding/locking the phone or a lost signal releases the accelerator and applies the brake. Desktop pause, photography, recovery and the pairing panel also suspend phone driving. Restart explicitly with released pedals. Desktop driving keys take over immediately. **Disconnect phone** revokes the current connection; a new code rotates both session ID and secret.
+1. Open the desktop game over HTTPS, choose **Phone** and scan its QR code. The pairing panel closes automatically when connected. No account or app is required.
+2. Hold the phone landscape. Tilt steering is enabled by default; on iPhone, tap **Tap to drive** and allow motion when prompted. The first usable sensor reading centres the steering.
+3. Hold **DRIVE** to accelerate, **BRAKE** to slow down, or **HORN** to sound the horn. Tilt and multiple buttons work together. There is no separate Start/Stop step.
+4. Open **Settings** to disable tilt and use steering arrows, centre steering, adjust sensitivity or reverse the tilt direction. Settings also contains fullscreen, manual reconnect and round-trip timing. Preferences are saved on the phone.
 
-The phone requests a screen wake lock while driving when supported. Touch steering remains available when motion permission is denied or the browser has no usable sensor. A phone held completely flat has no reliable steering-wheel angle and is prompted to lift upright.
+The controller stays landscape even when the browser is locked to portrait. Motion permission denial or unavailable sensors automatically enable touch steering. Hold the phone like a steering wheel rather than flat. A stationary phone does not need to keep generating sensor events to stay connected. A screen wake lock is requested when supported.
+
+Pairing and reconnection are automatic. A real input interruption brakes the car; if buttons were held, release them before driving again. Hiding the phone, desktop pause, photography, recovery and the pairing panel also suspend driving. Closing Settings or resuming the game returns to neutral control automatically. Desktop driving keys take priority until a fresh phone button press. **Disconnect phone** revokes the session; a new code creates a new session and secret.
+
+The UI uses text, existing application styles and a generated QR code; no game art or scene assets change. The phone entry never loads the world, Three.js or vehicle WASM.
 
 ## Hosting and transport
 
@@ -33,7 +25,11 @@ Default ICE configuration uses STUN and permits direct connections, with no impl
 
 The QR URL contains a random UUID session ID and a separate random UUID capability in its fragment, which is not sent in the HTTP request. The phone page sets `Referrer-Policy` through its referrer meta tag. The host checks capability and protocol version, allows one controller and expires unused codes after ten minutes. Share this URL only with the intended controller. No sensor permission or networking starts on ordinary desktop game load.
 
-PeerJS 1.5.5's `reliable:false` option only disables ordering; it does **not** disable retransmission. We therefore retain its reliable JSON channel for status and create a separate native channel with `{ordered:false,maxRetransmits:0}` for driving. The host routes this extra channel separately from PeerJS's single-channel handler. Inputs are complete 30 Hz snapshots plus immediate touch transitions, with a small buffered-byte ceiling. Sequence numbers discard out-of-order packets. A short-lived host-clock lease rejects delayed input without requiring synchronized device clocks. A 400 ms watchdog and rotating arming epoch prevent old throttle packets from reviving driving after interruption. The Jolt adapter retains the existing steering smoothing and speed limits; it receives proportional steering rather than synthesized left/right key presses.
+PeerJS 1.5.5's `reliable:false` option only disables ordering; it does **not** disable retransmission. A separate native channel with `{ordered:false,maxRetransmits:0}` therefore carries complete 30 Hz input snapshots and immediate touch transitions, with a small buffered-byte ceiling. Host status also uses this channel, preventing old reliable messages from holding up fresh control state. The reliable PeerJS channel provides a slower fallback; older controllers still receive their original status frequency.
+
+A 900 ms input watchdog releases throttle and applies the brake. This is separate from the four-second status/host-clock lease window, so brief delays in return status do not unnecessarily drop control. Sequence numbers discard reordered input; rotating arming epochs require a fresh neutral snapshot after interruption, preventing held or delayed throttle from restarting the car. Device clocks do not need synchronization. The Jolt adapter retains steering smoothing and speed limits and receives proportional steering.
+
+Channel failures trigger bounded automatic retries with the same QR session and phone identity. A stale connection can be replaced by that phone; a second controller cannot replace a healthy one. Short ICE interruptions are allowed time to recover. Signalling outages do not tear down healthy driving channels, and the desktop reconnects to the broker without changing its pairing code. A desktop reload or explicit disconnection still requires a new scan. Network isolation or unavailable signalling can prevent connection despite these recovery measures.
 
 The displayed measurement is **round-trip channel time**, not one-way input latency, sensor latency or motion-to-photon latency. A zero-latency promise would be incorrect.
 
@@ -56,10 +52,8 @@ Implementation and API references: [PeerJS API](https://peerjs.com/docs/), the i
 
 ## Validation result — 2026-11-01
 
-- All 26 checks in `npm test` pass, including the new input protocol/tilt/Jolt test and the existing vehicle, camera, recovery, rendering and world checks.
-- Real WebRTC browser checks pass through local TURN over TCP with zero page errors: QR pairing, unordered/no-retransmit input, simultaneous steering/pedal touch, cancellation, all pedals, motion permission denial/grant, rotation, 400 ms loss watchdog, keyboard takeover, repeat pairing, disconnect and credential rejection while a controller is paired.
-- The actual 3D game toolbar pairs and arms the controller; Escape pauses it and resuming does not automatically re-arm it. Rendering is frozen for the software-GPU capture; continuous hardware driving is not inferred from this screenshot. Analogue steering, throttle, reverse and braking are separately exercised through the actual Jolt vehicle.
-- Phone screenshots reviewed at 844 × 390 and 390 × 844; the actual desktop game pairing dialog reviewed at 960 × 640. The phone makes no requests for Three.js, Jolt, world geometry or car assets.
-- Normal and game-only builds pass. The game-only distribution check preserves 115 public files and includes `controller.html`. Existing Jolt externalization and large-game-chunk warnings remain.
+All 26 quick checks, both production builds and the game-only distribution check pass. Existing Jolt externalization and large-game-chunk warnings remain. The 12 browser scenarios pass with zero page errors through local TURN over TCP, including the actual game pairing and pause/resume flow. The game is frozen for the software-rendered capture; this does not measure continuous driving performance.
 
-The sealed browser check summary is retained in [phone-controller-results.json](qa/phone-controller-results.json). Public signalling availability and physical iPhone/Android tests remain outside this cloud validation.
+Automated coverage includes the input protocol and actual Jolt controls, plus real WebRTC between browser contexts: automatic QR pairing, the three controls and multi-touch, stationary tilt, permission grant/denial, portrait layout, Settings, short input/status interruptions, longer-loss braking with held-button protection, signalling outages, channel reconnection using the same code, keyboard priority, background/foreground handling and disconnection. The browser suite can also verify pairing and pause/resume in the actual game with `PHONE_TEST_GAME=1`.
+
+The latest browser check summary is retained in [phone-controller-results.json](qa/phone-controller-results.json). Screenshots are generated under `artifacts/phone-controller/`. Public signalling availability, physical iPhone/Android sensors and real Wi-Fi stability remain outside this cloud validation.

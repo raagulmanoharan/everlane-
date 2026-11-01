@@ -1,21 +1,25 @@
 import assert from 'node:assert/strict';
-import {createRemoteInput,INPUT_TIMEOUT,validInput} from '../src/remote-input.js';
+import {createRemoteInput,INPUT_TIMEOUT,LEASE_TIMEOUT,validInput} from '../src/remote-input.js';
 import {readVehicleInput} from '../src/vehicle-input.js';
 import {createTiltSteering,screenTilt} from '../src/phone-tilt.js';
 import {createPhysics} from '../src/physics.js';
 import {readFileSync} from 'node:fs';
 
-const input=createRemoteInput(),keys=new Set();let now=1000,seq=0;
+const input=createRemoteInput(),keys=new Set();let now=10000,seq=0;
 input.connect();
 const packet=(extra={})=>({type:'input',v:1,seq:seq++,epoch:input.status(now).epoch,lease:now,active:true,steering:.4,gas:0,reverse:0,brake:0,handbrake:0,...extra});
 assert(!input.receive(packet({gas:1}),now),'cannot connect with held accelerator');
 assert(input.receive(packet(),now));assert(input.receive(packet({gas:.6}),now));
 let controls=input.sample(keys,now);assert.equal(controls.gas,.6);assert.equal(controls.steering,.4);
 keys.add('horn');assert(input.sample(keys,now).has('horn'));keys.clear();
+assert(input.receive(packet({horn:true}),now));assert(input.sample(keys,now).has('horn'),'phone horn reaches game controls');
+assert(input.receive(packet({horn:false}),now));assert(!input.sample(keys,now).has('horn'));
+const lease=now;now+=550;assert(input.state.armed);assert(input.receive(packet({lease,gas:.6}),now),'ordinary half-second network/render jitter does not discard control');
+for(let i=0;i<8;i++){now+=250;assert(input.receive(packet({lease,gas:.6}),now),'fresh input survives delayed return-path status');}
 const old=packet({gas:1});assert(input.receive(old,now));assert(!input.receive(old,now),'duplicate sequence rejected');
-for(const extra of [{gas:2},{steering:NaN},{reverse:-1},{brake:'1'},{active:1},{seq:Infinity},{epoch:0},{v:2}])assert(!validInput(packet(extra)));
+for(const extra of [{gas:2},{steering:NaN},{reverse:-1},{brake:'1'},{active:1},{horn:'yes'},{seq:Infinity},{epoch:0},{v:2}])assert(!validInput(packet(extra)));
 assert(!input.receive(packet({lease:now+1}),now),'future lease rejected');
-assert(!input.receive(packet({lease:now-INPUT_TIMEOUT-1}),now),'stale lease rejected');
+assert(!input.receive(packet({lease:now-LEASE_TIMEOUT-1}),now),'stale lease rejected');
 now+=INPUT_TIMEOUT+1;controls=input.sample(keys,now);assert.equal(controls.gas,0);assert(controls.has('brake'));assert(!input.state.armed);
 assert(!input.receive({...old,seq:seq++,lease:now},now),'old epoch cannot resume after timeout');
 assert(!input.receive(packet({gas:1}),now));assert(input.receive(packet(),now));
@@ -45,4 +49,4 @@ try {
   assert(partial>.02 && partial<full*.5,'tilt remains analogue through Jolt, not binary key presses');
   tick(120,frame({reverse:.5}));assert(p.speed()>1,'phone reverse propels backwards');
 } finally {p.dispose();}
-console.log('Phone controller: packet validation, neutral arming, stale input, pause, takeover, disconnect, portrait/landscape tilt, analogue Jolt throttle/steering/reverse and braking passed.');
+console.log('Phone controller: packet validation, neutral arming, stale input, pause, takeover, disconnect, horn, heartbeat jitter, portrait/landscape tilt, analogue Jolt throttle/steering/reverse and braking passed.');

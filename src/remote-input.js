@@ -1,4 +1,8 @@
-export const INPUT_TIMEOUT = 400;
+// Input loss must stop the car promptly. The return-path heartbeat can be
+// delayed by rendering or Wi-Fi without invalidating otherwise fresh inputs.
+export const INPUT_TIMEOUT = 900;
+export const LEASE_TIMEOUT = 4000;
+export const STATUS_TIMEOUT = 4000;
 export const PROTOCOL_VERSION = 1;
 export const PEDALS = ['gas', 'brake', 'reverse', 'handbrake'];
 const drivingKeys = [...PEDALS, 'left', 'right'];
@@ -10,6 +14,7 @@ export function validInput(frame) {
     && Number.isSafeInteger(frame.epoch) && frame.epoch > 0
     && Number.isFinite(frame.lease) && typeof frame.active === 'boolean'
     && Number.isFinite(frame.steering) && Math.abs(frame.steering) <= 1
+    && (frame.horn===undefined || typeof frame.horn==='boolean')
     && PEDALS.every(key=>Number.isFinite(frame[key]) && frame[key]>=0 && frame[key]<=1);
 }
 
@@ -37,13 +42,13 @@ export function createRemoteInput() {
     receive(frame, now) {
       expire(now);
       if (!connected || blocked || !validInput(frame) || frame.seq<=sequence || frame.epoch!==epoch
-        || frame.lease>lastLease || now-frame.lease<0 || now-frame.lease>INPUT_TIMEOUT) return false;
+        || frame.lease>lastLease || now-frame.lease<0 || now-frame.lease>LEASE_TIMEOUT) return false;
       sequence=frame.seq;
       if (!frame.active) { if (armed) disarm('phone-paused', true); return false; }
       // An explicit re-arm starts with released pedals. Late/stuck gas cannot resume driving.
-      if (!armed && PEDALS.some(key=>frame[key]!==0)) return false;
+      if (!armed && (frame.horn || PEDALS.some(key=>frame[key]!==0))) return false;
       armed=true; holdBrake=false; reason='driving'; lastInput=now;
-      value={...frame, has:name=>PEDALS.includes(name) && frame[name]>0};
+      value={...frame, has:name=>name==='horn'?!!frame.horn:PEDALS.includes(name) && frame[name]>0};
       return true;
     },
     sample(keys, now, isBlocked=false) {
