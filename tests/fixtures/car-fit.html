@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style></head><body><script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from '/node_modules/three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from '/node_modules/three/examples/jsm/postprocessing/RenderPass.js';
+import {OutputPass} from '/node_modules/three/examples/jsm/postprocessing/OutputPass.js';
+import {RoomEnvironment} from '/node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+import {createCockpit} from '../../src/cockpit.js';
+import {createPhysics} from '../../src/physics.js';
+import {positionVehicleModel} from '../../src/vehicle-fit.js';
+import {createDrivingCameras,COCKPIT_VIEW} from '../../src/cameras.js';
+window.stage='renderer';console.log('stage',window.stage);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(900,600);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#77828a');
+const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();scene.environment=pmrem.fromScene(room).texture;room.dispose();pmrem.dispose();
+scene.add(new THREE.HemisphereLight(0xd6e3ef,0x575b46,2));const sun=new THREE.DirectionalLight(0xffead5,2.5);sun.position.set(-3,5,-4);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:0x50585b,roughness:.9}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+// Colored reference posts make transmitted light and glass edges legible.
+for(const x of [-3,0,3]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,2,.35),new THREE.MeshStandardMaterial({color:x===0?0xc69e67:0x8da4b0}));post.position.set(x,1,-7);scene.add(post);}
+const camera=new THREE.PerspectiveCamera(55,1.5,.015,100),car=new THREE.Group();
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new OutputPass());
+const render=()=>composer.render(0);
+window.stage='cockpit';console.log('stage',window.stage);
+const cockpit=await createCockpit(camera,renderer,scene);window.stage='physics';console.log('stage',window.stage);
+const physics=await createPhysics({heightAt:()=>0,roadCenter:()=>0},0,0,cockpit.vehicleConfig);
+const driver=cockpit.cabin.getObjectByName('Anonymous hooded driver');
+const cameras=createDrivingCameras(camera,{heightAt:()=>0},cockpit);
+window.stage='settling';console.log('stage',window.stage);
+for(let i=0;i<120;i++)physics.step(1/60,new Set());
+let mode='third-person';const position=new THREE.Vector3(),rawPosition=new THREE.Vector3();
+function sync(){const p=physics.body.translation(),q=physics.body.rotation();rawPosition.set(p.x,p.y,p.z);car.quaternion.set(q.x,q.y,q.z,q.w);positionVehicleModel(position,rawPosition,car.quaternion,cockpit.bodyToModelY);car.position.copy(position);cockpit.update(0,0,car,position,{daylight:1,wetness:0,weatherAmount:0},physics.wheelState());scene.updateMatrixWorld(true);}
+function draw(view){mode=view==='cockpit'?'cockpit':'third-person';cockpit.setViewMode(mode);sync();
+ if(mode==='cockpit')camera.layers.disable(1);else camera.layers.enable(1);
+ if(view==='cockpit'){cameras.setMode('cockpit',{immediate:true});cameras.update(0,car,position,0,COCKPIT_VIEW.pitch);}
+ else if(view==='side'){camera.fov=45;camera.position.copy(position).add(new THREE.Vector3(6,1.1,.05));camera.lookAt(position.clone().add(new THREE.Vector3(0,.8,0)));}
+ else if(view==='mirror'){camera.fov=38;camera.position.copy(position).add(new THREE.Vector3(1.8,1.65,-1.5));camera.lookAt(position.clone().add(new THREE.Vector3(0,1.27,-.4)));}
+ else if(view==='driver'){camera.fov=58;camera.position.copy(position).add(new THREE.Vector3(-.18,1.25,.35));camera.lookAt(position.clone().add(new THREE.Vector3(.40,.95,-.25)));}
+ else if(view==='face'){camera.fov=38;camera.position.copy(position).add(new THREE.Vector3(.4,1.27,-1.15));camera.lookAt(position.clone().add(new THREE.Vector3(.4,1.21,-.07)));}
+ else if(view==='grip'){camera.fov=48;camera.position.copy(position).add(new THREE.Vector3(.4,1.24,-.136));camera.lookAt(position.clone().add(new THREE.Vector3(.4,.84,-.57)));}
+ else if(view==='grip-side'){camera.fov=40;camera.position.copy(position).add(new THREE.Vector3(-.10,1.12,-.12));camera.lookAt(position.clone().add(new THREE.Vector3(.4,.84,-.57)));}
+ else if(view==='lamps'){camera.fov=40;camera.position.copy(position).add(new THREE.Vector3(0,.65,-4.4));camera.lookAt(position.clone().add(new THREE.Vector3(0,.65,-2.4)));}
+ else{camera.fov=45;camera.position.copy(position).add(new THREE.Vector3(4,2.2,-5));camera.lookAt(position.clone().add(new THREE.Vector3(0,.8,-.4)));}
+ camera.updateProjectionMatrix();cockpit.update(0,0,car,position,{daylight:1,wetness:0,weatherAmount:0},physics.wheelState());render();return inspect();}
+function inspect(){
+ const glass=cockpit.cabin.getObjectByName('Weather_Glass'),body=cockpit.cabin.getObjectByName('Vehicle_Body');
+ const ray=new THREE.Raycaster(),eye=cockpit.driverEye.clone().applyMatrix4(cockpit.cabin.matrixWorld);
+ ray.set(eye,new THREE.Vector3(0,0,-1).applyQuaternion(car.quaternion));
+ const hits=ray.intersectObject(glass).map(h=>({distance:h.distance,point:h.point.toArray()}));
+ const m=JSON.parse(JSON.stringify(cockpit.state));
+ const b=glass.geometry.boundingBox||(glass.geometry.computeBoundingBox(),glass.geometry.boundingBox);
+ return {driverBounds:driver?new THREE.Box3().setFromObject(driver).getSize(new THREE.Vector3()).toArray():null,cockpit:m,physics:{position:rawPosition.toArray(),rotation:car.quaternion.toArray(),wheels:physics.wheelState().wheels},glass:{vertices:glass.geometry.attributes.position.count,triangles:glass.geometry.index.count/3,bounds:[b.min.toArray(),b.max.toArray()],frontHits:hits,opacity:glass.material.opacity,visible:glass.visible},bodyBounds:(body.geometry.computeBoundingBox(),[body.geometry.boundingBox.min.toArray(),body.geometry.boundingBox.max.toArray()])};
+}
+window.stage='ready';console.log('stage',window.stage);
+window.review={draw,inspect,headlamps:(level)=>{cockpit.headlamps.setLevel(level);sync();render();return cockpit.headlamps.state;},steer:(angle)=>{cockpit.wheel.rotation.z=angle;sync();render();return inspect();},
+ cockpitLook:(pitch=COCKPIT_VIEW.pitch)=>{draw('cockpit');cameras.update(0,car,position,0,pitch);sync();render();return inspect();},
+ driverPoints:()=>{const points={};for(const name of ['Head','L_Hand','R_Hand','L_Calf','R_Calf','L_Foot','R_Foot','L_Toe0','R_Toe0'])points[name]=driver.getObjectByName('Bip01_'+name).getWorldPosition(new THREE.Vector3());return {camera:cameras.state,localCamera:cockpit.cabin.worldToLocal(camera.position.clone()).toArray(),points:Object.fromEntries(Object.entries(points).map(([name,p])=>[name,{world:p.toArray(),local:cockpit.cabin.worldToLocal(p.clone()).toArray(),screen:p.clone().project(camera).toArray()}]))};},
+ gripPoints:()=>{const points={};driver.traverse(o=>{if(o.isBone&&/Hand|Finger/.test(o.name))points[o.name]=cockpit.cabin.worldToLocal(o.getWorldPosition(new THREE.Vector3())).toArray();});return points;},
+ gripContacts:()=>{const wheel=cockpit.cabin.getObjectByName('Authored_Steering'),g=wheel.geometry,p=g.attributes.position,tri=new THREE.Triangle(),closest=new THREE.Vector3(),point=new THREE.Vector3(),contacts=[];for(const side of ['L','R'])for(let finger=0;finger<5;finger++){const bone=driver.getObjectByName(`Bip01_${side}_Finger${finger}2`);wheel.worldToLocal(bone.getWorldPosition(point));let distance=Infinity;for(let i=0;i<g.index.count;i+=3){tri.setFromAttributeAndIndices(p,g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2));tri.closestPointToPoint(point,closest);distance=Math.min(distance,closest.distanceTo(point));}contacts.push({side,finger,distance});}return contacts;},
+ lampFaces:()=>{const mesh=cockpit.cabin.getObjectByName('Vehicle_Body'),g=mesh.geometry,faces=[];for(let i=0;i<g.index.count;i+=3){const ids=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)],points=ids.map(id=>new THREE.Vector3().fromBufferAttribute(g.attributes.position,id)),center=points.reduce((sum,p)=>sum.add(p),new THREE.Vector3()).multiplyScalar(1/3);if(center.z< -2.25&&center.y>.42&&center.y<1.05&&Math.abs(center.x)>.25)faces.push({index:i/3,center:center.toArray(),points:points.map(p=>p.toArray()),uv:ids.map(id=>[g.attributes.uv.getX(id),g.attributes.uv.getY(id)]),normal:ids.map(id=>new THREE.Vector3().fromBufferAttribute(g.attributes.normal,id).toArray())});}return faces;},
+ tilt:(pitch,roll)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,.3,roll));physics.body.setRotation(q,true);return draw('driver');},
+ nearHead:()=>{const head=driver.getObjectByName('Bip01_Head');head.getWorldPosition(camera.position);sync();render();return inspect();},
+ glass:(enabled)=>{cockpit.cabin.getObjectByName('Weather_Glass').visible=enabled;render();return inspect();}};draw('front');window.ready=true;
+</script></body></html>

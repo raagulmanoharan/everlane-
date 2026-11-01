@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {HEADLAMP_PROFILE} from './headlamps.js';
 
 /** One fixed particle buffer. Dust is visible only where a real nearby light catches it. */
 export function createLightDust(scene){
@@ -7,9 +8,9 @@ export function createLightDust(scene){
   for(let i=0;i<count;i++){positions.set([random()*40,random()*16,random()*40],i*3);seeds[i]=random();}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('dustSeed',new THREE.BufferAttribute(seeds,1));
   const slots=8;
-  const uniforms={eye:{value:new THREE.Vector3()},dustTime:{value:0},windStrength:{value:0},windOffset:{value:new THREE.Vector3()},dustAmount:{value:0},fogDensity:{value:.02},headOrigin:{value:new THREE.Vector3()},headDirection:{value:new THREE.Vector3(0,0,-1)},headStrength:{value:0},sourcePosition:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourceColor:{value:Array.from({length:slots},()=>new THREE.Color(0))},sourceDirection:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourcePower:{value:new Float32Array(slots)},sourceCone:{value:new Float32Array(slots)}};
+  const uniforms={eye:{value:new THREE.Vector3()},dustTime:{value:0},windStrength:{value:0},windOffset:{value:new THREE.Vector3()},dustAmount:{value:0},fogDensity:{value:.02},headOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},headDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},headCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},headRange:{value:HEADLAMP_PROFILE.range},headStrength:{value:0},sourcePosition:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourceColor:{value:Array.from({length:slots},()=>new THREE.Color(0))},sourceDirection:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourcePower:{value:new Float32Array(slots)},sourceCone:{value:new Float32Array(slots)}};
   const material=new THREE.ShaderMaterial({uniforms,transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
-    vertexShader:`attribute float dustSeed;uniform vec3 eye,headOrigin,headDirection;uniform vec3 windOffset;uniform float windStrength;uniform float dustTime,dustAmount,headStrength,fogDensity;
+    vertexShader:`attribute float dustSeed;uniform vec3 eye,headOrigin[2],headDirection[2];uniform vec2 headCosines;uniform vec3 windOffset;uniform float windStrength;uniform float dustTime,dustAmount,headStrength,headRange,fogDensity;
       uniform vec3 sourcePosition[8],sourceColor[8],sourceDirection[8];uniform float sourcePower[8],sourceCone[8];varying vec3 dustColor;varying float dustOpacity;
       void main(){
         vec3 drift=windOffset+vec3(sin(dustTime*.4+dustSeed*61.)*(.25+windStrength*.4),-dustTime*.025,sin(dustTime*.21+dustSeed*13.)*.25);
@@ -20,8 +21,12 @@ export function createLightDust(scene){
           if(sourceCone[i]>0.)cone=smoothstep(sourceCone[i],min(.999,sourceCone[i]+.2),dot(normalize(q),sourceDirection[i]));
           light+=sourceColor[i]*min(2.,sourcePower[i]/d2*.035)*cone*(1.-smoothstep(18.,26.,sqrt(d2)));
         }
-        vec3 q=p-headOrigin;float axial=dot(q,headDirection);float radial=length(q-headDirection*axial)/max(.6,axial*.34);
-        light+=vec3(1.,.78,.48)*headStrength*exp(-radial*radial*2.4)*smoothstep(1.,4.,axial)*(1.-smoothstep(18.,32.,axial));
+        for(int i=0;i<2;i++){
+          vec3 q=p-headOrigin[i];float d=max(length(q),.001),axial=dot(q,headDirection[i]);
+          float cone=smoothstep(headCosines.x,headCosines.y,axial/d)*smoothstep(.015,.18,axial);
+          float attenuation=pow(1.-pow(clamp(d/headRange,0.,1.),4.),2.)/(1.+d*d*.012);
+          light+=vec3(1.,.78,.48)*headStrength*.5*cone*attenuation;
+        }
         dustColor=min(light,vec3(1.8));dustOpacity=dustAmount*edge*smoothstep(1.8,3.8,distance)*exp(-pow(distance*fogDensity,2.))*(.35+dustSeed*.45);
         vec4 view=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;gl_PointSize=clamp((18.+dustSeed*12.)/max(1.,-view.z),.7,2.6);
       }`,
@@ -29,17 +34,18 @@ export function createLightDust(scene){
   const points=new THREE.Points(geometry,material);points.name='Light-caught airborne dust';points.frustumCulled=false;points.renderOrder=2;scene.add(points);
   let enabled=true,lastTime=null;
   return {set enabled(value){enabled=!!value;points.visible=enabled;},get enabled(){return enabled;},
-    update(camera,state,sources,headOrigin,headDirection,headStrength){
+    update(camera,state,sources,beams,headStrength){
       const seconds=lastTime===null?0:THREE.MathUtils.clamp((state.elapsed||0)-lastTime,0,.25);lastTime=state.elapsed||0;
       const wind=THREE.MathUtils.clamp(state.wind??.3,0,1);uniforms.windStrength.value=wind;
       uniforms.windOffset.value.x+=seconds*(.09+wind*2.8);uniforms.windOffset.value.z+=seconds*(.035+wind*.8);
       uniforms.eye.value.copy(camera.position);uniforms.dustTime.value=state.elapsed||0;
       uniforms.dustAmount.value=enabled?(1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.5))*(.4-(state.weatherAmount||0)*.16):0;
-      uniforms.fogDensity.value=state.fogDensity||.02;uniforms.headOrigin.value.copy(headOrigin);uniforms.headDirection.value.copy(headDirection);uniforms.headStrength.value=headStrength;
+      uniforms.fogDensity.value=state.fogDensity||.02;uniforms.headStrength.value=headStrength;
+      for(let i=0;i<2;i++){uniforms.headOrigin.value[i].copy(beams[i].origin);uniforms.headDirection.value[i].copy(beams[i].direction);}
       const ordered=sources.filter(l=>l.intensity>1).sort((a,b)=>a.position.distanceToSquared(camera.position)-b.position.distanceToSquared(camera.position));
       for(let i=0;i<slots;i++){const l=ordered[i];uniforms.sourcePower.value[i]=l?.intensity||0;if(!l)continue;uniforms.sourcePosition.value[i].copy(l.position);uniforms.sourceColor.value[i].copy(l.color);uniforms.sourceCone.value[i]=l.isSpotLight?Math.cos(l.angle):0;if(l.isSpotLight)uniforms.sourceDirection.value[i].subVectors(l.target.position,l.position).normalize();}
     },
-    get state(){return{enabled,capacity:count,drawCalls:1,amount:uniforms.dustAmount.value,sourceSlots:slots,depthTest:true,wind:uniforms.windStrength.value};},
+    get state(){return{enabled,capacity:count,drawCalls:1,amount:uniforms.dustAmount.value,sourceSlots:slots,headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
     dispose(){scene.remove(points);geometry.dispose();material.dispose();}};
 }
 

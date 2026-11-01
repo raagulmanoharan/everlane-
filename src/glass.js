@@ -17,11 +17,11 @@ export function createWeatherGlass({renderer,camera}={}) {
   const bufferSize=new THREE.Vector2();
   const wipers=[];
   const material=new THREE.MeshPhysicalMaterial({
-    name:'Weathered laminated glass',color:0x8da69b,metalness:0,roughness:.035,
+    name:'Weathered laminated glass',color:0x8da69b,metalness:0,roughness:.055,
     transparent:true,opacity:.095,side:THREE.DoubleSide,depthWrite:false,
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });
-  material.customProgramCacheKey=()=> 'everwild-weather-glass-v6';
+  material.customProgramCacheKey=()=> 'everwild-weather-glass-v7';
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
@@ -132,8 +132,13 @@ export function createWeatherGlass({renderer,camera}={}) {
         transmitted.r=texture2D(glassScene,clamp(screenUV+ripple+fringe,.001,.999)).r;
         transmitted.g=texture2D(glassScene,clamp(screenUV+ripple,.001,.999)).g;
         transmitted.b=texture2D(glassScene,clamp(screenUV+ripple-fringe,.001,.999)).b;
-        float coating=clamp(.035+glassDirt*.22+uploadedDust*.13+glassSpeck+glassRim*.12+glassFresnel*.08,.025,.38);
-        outgoingLight=mix(transmitted*vec3(.965,.985,.976),outgoingLight+vec3(.075,.082,.067)*glassDirt,coating);
+        float coating=clamp(glassDirt*.22+uploadedDust*.13+glassSpeck+glassRim*.12,.0,.32);
+        // The physical specular term already includes dielectric Fresnel.
+        // Scaling it by a second tiny coating alpha erased the windshield's
+        // sky reflections. Keep the reflected energy and attenuate transmission.
+        float reflectance=.04+.96*pow(1.-abs(dot(normal,normalize(vViewPosition))),5.);
+        outgoingLight=transmitted*vec3(.965,.985,.976)*(1.-reflectance)*(1.-coating)
+          +totalSpecular+totalDiffuse*coating+vec3(.075,.082,.067)*glassDirt;
         diffuseColor.a=1.;
       }
       #include <opaque_fragment>

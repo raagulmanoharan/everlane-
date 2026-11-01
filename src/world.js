@@ -781,10 +781,10 @@ export class World {
     this.backdrop?.update(position,this.weather,true);
     return this.state;
   }
-  readyAround(position,radius=180){
+  readyAround(position,radius=180,{detail=true}={}){
     const plan=chunkWindow(position,{size:this.size,radius:this.radius});
     if(plan.wanted.some(c=>Math.hypot(Math.max(0,Math.abs(c.x*this.size-position.x)-32),Math.max(0,Math.abs(c.z*this.size-position.z)-32))<radius&&!this.chunks.has(c.key)))return false;
-    for(const record of this.vegetation.records.values())if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!this.vegetation.error)return false;
+    if(detail)for(const record of this.vegetation.records.values())if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!this.vegetation.error)return false;
     return true;
   }
   update(position,{recovery=false}={}) {

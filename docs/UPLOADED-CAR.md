@@ -8,9 +8,9 @@ The game now uses the user's `dirty-car.zip` asset as a complete vehicle, includ
 
 The vehicle remains visible in both views. Third-person mode disables interior fill and mirror render-target updates, uses environment-lit mirror surfaces and enables body shadow casting/receiving. Returning to the cockpit restores its live mirrors. Camera movement and control bindings belong to `main.js` and `cameras.js`.
 
-`update(speed, dt, car, position, weather, vehicleState)` consumes four wheel states in front-left, front-right, rear-left, rear-right order. Each wheel has independent steer-Y and spin-X pivots. Rotation is applied directly about +X, matching negative Rapier rotation during forward travel along −Z. The visible wheel centre follows `connection.y - suspensionLength - bodyToModelY`, so the wheels remain on their raycast contact surfaces as the chassis compresses.
+`update(speed, dt, car, position, weather, vehicleState)` consumes four wheel states in front-left, front-right, rear-left, rear-right order. Each wheel has independent steer-Y and spin-X pivots. Rotation is applied directly about +X, matching negative physics rotation during forward travel along −Z. The visible wheel centre follows `connection.y - suspensionLength - bodyToModelY`. The body-to-model offset rotates in the chassis frame before translation, so the rendered wheels stay aligned with physical contacts as the chassis compresses, pitches and rolls. Applying that offset in world Y displaced the tires on slopes.
 
-`cockpit.state.wheels` exposes the actual mesh pivot angles, local/world centres, radius, suspension length and contact flags. The separately exposed Rapier telemetry can therefore be compared against the render geometry.
+`cockpit.state.wheels` exposes the actual mesh pivot angles, local/world centres, radius, suspension length and contact flags. The separately exposed Jolt telemetry can therefore be compared against the render geometry.
 
 ## Dimensions and ground alignment
 

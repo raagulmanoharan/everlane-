@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+/** A fitted, licensed character. Its original face is absent from the asset. */
+export async function createDriver({cabin,camera,steering}){
+  const {scene:root}=await new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=1.0.1');
+  root.name='Anonymous hooded driver';cabin.add(root);
+  const meshes=[],bones=new Map();let triangles=0,external=false;
+  root.traverse(o=>{
+    if(o.isBone)bones.set(o.name.replaceAll(' ','_'),o);
+    if(o.name.startsWith('Driver_Hood')||o.name.startsWith('Driver_FaceCover'))o.traverse(part=>part.layers.set(1));
+    if(o.isMesh){
+      // Retain black gloves, with enough grazing reflection to read the grip.
+      if(o.material.name==='Opaque black gloves and full-face mask'&&!o.name.startsWith('Driver_FaceCover')){
+        o.material=o.material.clone();o.material.color.setRGB(.008,.008,.008);o.material.roughness=.76;
+      }
+      meshes.push(o);triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;o.frustumCulled=false;o.receiveShadow=true;
+    }
+  });
+  cabin.updateMatrixWorld(true);
+  // The fitted skeleton's head joint is at the base of the skull. Place the
+  // viewpoint inside its covered face, at eye height, in cabin coordinates.
+  const head=bones.get('Bip01_Head');
+  if(!head)throw Error('Driver head rig is incomplete');
+  const eye=cabin.worldToLocal(head.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,.075,-.075));
+  const pivot=new THREE.Vector3().fromArray(steering.pivot),axis=new THREE.Vector3().fromArray(steering.axis).normalize();
+  const turn=new THREE.Quaternion(),cabinRotation=new THREE.Quaternion(),parentRotation=new THREE.Quaternion(),rotation=new THREE.Quaternion(),delta=new THREE.Quaternion();
+  const headPosition=new THREE.Vector3(),eyePosition=new THREE.Vector3();
+  const shoulder=new THREE.Vector3(),elbow=new THREE.Vector3(),wrist=new THREE.Vector3(),target=new THREE.Vector3(),pole=new THREE.Vector3(),direction=new THREE.Vector3(),bend=new THREE.Vector3(),goalElbow=new THREE.Vector3(),from=new THREE.Vector3(),to=new THREE.Vector3();
+  // Bring the shoulders forward as in a real seated reach. Leaving the source
+  // clavicles spread sideways made both arms almost straight at the rim.
+  for(const [side,sign] of [['L',-1],['R',1]]){
+    delta.setFromAxisAngle(new THREE.Vector3(0,1,0).transformDirection(cabin.matrixWorld),sign*.76);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
+    delta.setFromAxisAngle(new THREE.Vector3(0,0,1).transformDirection(cabin.matrixWorld),-sign*.10);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
+  }
+  const arms=['L','R'].map(side=>{
+    const upper=bones.get(`Bip01_${side}_UpperArm`),lower=bones.get(`Bip01_${side}_Forearm`),hand=bones.get(`Bip01_${side}_Hand`);
+    if(!upper||!lower||!hand)throw Error('Driver arm rig is incomplete');
+    upper.getWorldPosition(shoulder);lower.getWorldPosition(elbow);hand.getWorldPosition(wrist);
+    return {upper,lower,hand,upperRest:upper.quaternion.clone(),lowerRest:lower.quaternion.clone(),handRest:hand.quaternion.clone(),
+      wristLocal:cabin.worldToLocal(wrist.clone()),poleLocal:cabin.worldToLocal(elbow.clone()),handRotation:hand.getWorldQuaternion(new THREE.Quaternion()),
+      a:shoulder.distanceTo(elbow),b:elbow.distanceTo(wrist),error:0};
+  });
+  function rotateBone(bone,change){
+    bone.getWorldQuaternion(rotation).premultiply(change);
+    bone.parent.getWorldQuaternion(parentRotation).invert();
+    bone.quaternion.copy(parentRotation).multiply(rotation);bone.updateMatrixWorld(true);
+  }
+  function solveLimb(upper,lower,end,a,b){
+    upper.getWorldPosition(shoulder);lower.getWorldPosition(elbow);end.getWorldPosition(wrist);
+    direction.subVectors(target,shoulder);const distance=THREE.MathUtils.clamp(direction.length(),Math.abs(a-b)+.0001,a+b-.0001);direction.normalize();
+    const along=(a*a-b*b+distance*distance)/(2*distance);
+    bend.subVectors(pole,shoulder).addScaledVector(direction,-bend.dot(direction)).normalize();
+    goalElbow.copy(shoulder).addScaledVector(direction,along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));
+    from.subVectors(elbow,shoulder).normalize();to.subVectors(goalElbow,shoulder).normalize();delta.setFromUnitVectors(from,to);rotateBone(upper,delta);
+    lower.getWorldPosition(elbow);end.getWorldPosition(wrist);
+    from.subVectors(wrist,elbow).normalize();to.subVectors(target,elbow).normalize();delta.setFromUnitVectors(from,to);rotateBone(lower,delta);
+  }
+  // Calibrate the palm frame and each finger against the authored 18.1 cm
+  // rim, rather than treating a wrist near the wheel as a completed grip.
+  const wheelUp=new THREE.Vector3().crossVectors(axis,new THREE.Vector3(1,0,0)).normalize();
+  const sourceBasis=new THREE.Matrix4(),gripBasis=new THREE.Matrix4(),long=new THREE.Vector3(),across=new THREE.Vector3(),normal=new THREE.Vector3(),radial=new THREE.Vector3(),rimCenter=new THREE.Vector3();
+  for(const [index,arm] of arms.entries()){
+    const side=index===0?'L':'R',sign=index===0?-1:1,{upper,lower,hand,a,b}=arm;
+    target.copy(pivot).add(new THREE.Vector3(sign*.201,0,0)).addScaledVector(wheelUp,.02).addScaledVector(axis,.075);cabin.localToWorld(target);
+    pole.set(.4+sign*.29,.73,-.17);cabin.localToWorld(pole);solveLimb(upper,lower,hand,a,b);
+    hand.getWorldPosition(wrist);bones.get(`Bip01_${side}_Finger2`).getWorldPosition(elbow);long.subVectors(elbow,wrist).normalize();
+    bones.get(`Bip01_${side}_Finger1`).getWorldPosition(from);bones.get(`Bip01_${side}_Finger4`).getWorldPosition(to);
+    across.subVectors(from,to).addScaledVector(long,-across.dot(long)).normalize();normal.crossVectors(across,long).normalize();
+    sourceBasis.makeBasis(across,long,normal);
+    from.copy(wheelUp).transformDirection(cabin.matrixWorld);to.copy(axis).negate().transformDirection(cabin.matrixWorld);normal.crossVectors(from,to).normalize();
+    gripBasis.makeBasis(from,to,normal);delta.setFromRotationMatrix(gripBasis.multiply(sourceBasis.invert()));rotateBone(hand,delta);
+    for(let finger=0;finger<5;finger++){
+      const base=bones.get(`Bip01_${side}_Finger${finger}`),middle=bones.get(`Bip01_${side}_Finger${finger}1`),tip=bones.get(`Bip01_${side}_Finger${finger}2`);
+      base.getWorldPosition(shoulder);middle.getWorldPosition(elbow);tip.getWorldPosition(wrist);
+      const proximal=shoulder.distanceTo(elbow),intermediate=elbow.distanceTo(wrist);
+      cabin.worldToLocal(shoulder);radial.subVectors(shoulder,pivot).addScaledVector(axis,-radial.dot(axis)).normalize();
+      rimCenter.copy(pivot).addScaledVector(radial,.181);
+      target.copy(rimCenter).addScaledVector(radial,-.016).addScaledVector(axis,.018);
+      pole.copy(rimCenter).addScaledVector(radial,finger===0?-.038:-.025).addScaledVector(axis,finger===0?.035:-.025);
+      cabin.localToWorld(target);cabin.localToWorld(pole);solveLimb(base,middle,tip,proximal,intermediate);
+      // Rocketbox finger bones run along local X. Curl the terminal phalanx
+      // back around the tube; the thumb opposes the other four fingers.
+      tip.getWorldQuaternion(rotation);from.set(1,0,0).applyQuaternion(rotation);
+      to.copy(radial).multiplyScalar(finger===0?.8:1).addScaledVector(axis,finger===0?-.6:.2).transformDirection(cabin.matrixWorld);
+      delta.setFromUnitVectors(from,to);rotateBone(tip,delta);
+    }
+    arm.wristLocal=cabin.worldToLocal(hand.getWorldPosition(new THREE.Vector3()));
+    arm.poleLocal.set(.4+sign*.29,.73,-.17);
+    arm.handRotation.copy(hand.getWorldQuaternion(rotation));
+  }
+  // Fit once to the original clutch/accelerator faces (y .40, z -.884).
+  // The exported sitting pose had its ankles below the actual cabin floor.
+  ['L','R'].forEach((side,index)=>{
+    const upper=bones.get(`Bip01_${side}_Thigh`),lower=bones.get(`Bip01_${side}_Calf`),foot=bones.get(`Bip01_${side}_Foot`),toe=bones.get(`Bip01_${side}_Toe0`);
+    if(!upper||!lower||!foot||!toe)throw Error('Driver leg rig is incomplete');
+    upper.getWorldPosition(shoulder);lower.getWorldPosition(elbow);foot.getWorldPosition(wrist);
+    const a=shoulder.distanceTo(elbow),b=elbow.distanceTo(wrist),x=index===0?.352:.600;
+    target.set(x,.36,-.67);cabin.localToWorld(target);
+    pole.set(x,.75,-.33);cabin.localToWorld(pole);solveLimb(upper,lower,foot,a,b);
+    foot.getWorldPosition(wrist);toe.getWorldPosition(elbow);from.subVectors(elbow,wrist).normalize();
+    to.set(0,.18,-1).transformDirection(cabin.matrixWorld);delta.setFromUnitVectors(from,to);rotateBone(foot,delta);
+  });
+  function update(wheelAngle){
+    // Hold the actual rim through the wheel's full rotation. Compressing this
+    // angle made the palms slide off the rotating wheel at steering lock.
+    turn.setFromAxisAngle(axis,wheelAngle);cabin.getWorldQuaternion(cabinRotation);
+    for(const arm of arms){
+      const {upper,lower,hand,a,b}=arm;
+      upper.quaternion.copy(arm.upperRest);lower.quaternion.copy(arm.lowerRest);hand.quaternion.copy(arm.handRest);upper.updateMatrixWorld(true);
+      target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot);cabin.localToWorld(target);
+      pole.copy(arm.poleLocal);cabin.localToWorld(pole);
+      solveLimb(upper,lower,hand,a,b);
+      rotation.copy(cabinRotation).multiply(turn).multiply(arm.handRotation);hand.parent.getWorldQuaternion(parentRotation).invert();hand.quaternion.copy(parentRotation).multiply(rotation);hand.updateMatrixWorld(true);
+      hand.getWorldPosition(wrist);arm.error=wrist.distanceTo(target);
+    }
+    syncHeadVisibility();
+  }
+  function syncHeadVisibility(){
+    bones.get('Bip01_Head').getWorldPosition(headPosition);camera.getWorldPosition(eyePosition);
+    // Avoid flying through the hood during a smooth switch. Reflection cameras
+    // keep their own layer mask and still see the complete covered character.
+    if(external&&eyePosition.distanceTo(headPosition)>.42)camera.layers.enable(1);else camera.layers.disable(1);
+  }
+  function setViewMode(mode){
+    external=mode==='third-person';syncHeadVisibility();
+    for(const mesh of meshes)mesh.castShadow=mode==='third-person';
+  }
+  setViewMode('cockpit');update(0);
+  return {root,eye,update,setViewMode,get state(){return {source:'Microsoft Rocketbox Male_Adult_18',license:'MIT',appearance:'all-black',covered:true,sourceFaceRemoved:true,meshes:meshes.length,triangles,bones:bones.size,eyeLocal:eye.toArray(),handErrors:arms.map(a=>a.error),headInMainView:camera.layers.isEnabled(1),headInMirrors:true};}};
+}

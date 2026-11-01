@@ -59,14 +59,14 @@ const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
     verifyRenderedWheels(result.initial, 'initial cockpit');
     result.checks.push('uploaded car loads with four grounded physics wheels');
 
-    await page.locator('#view').tap(); await frames(2);
+    await page.locator('#view').tap(); await page.waitForFunction(() => !window.__everwild.snapshot().camera.transitioning);
     result.touchThird = await snapshot();
     assert.equal(result.touchThird.camera.mode, 'third-person');
     assert.equal(result.touchThird.cockpit.viewMode, 'third-person', 'vehicle rendering mode must follow the camera switch');
     assert(distance(result.touchThird.camera.position, result.touchThird.position) > 4, 'third-person view must place the camera outside the car');
     assert.equal(await page.locator('#view').getAttribute('aria-pressed'), 'true');
     verifyRenderedWheels(result.touchThird, 'touch third-person');
-    await page.keyboard.press('c'); await frames(2);
+    await page.keyboard.press('c'); await page.waitForFunction(() => !window.__everwild.snapshot().camera.transitioning);
     result.keyboardCockpit = await snapshot();
     assert.equal(result.keyboardCockpit.camera.mode, 'cockpit');
     assert.equal(result.keyboardCockpit.cockpit.viewMode, 'cockpit');

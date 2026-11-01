@@ -35,7 +35,12 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   // A malformed material pixel must never poison the whole blur pyramid.
   // Keep normal HDR highlights while rejecting NaN and unbounded radiance.
   bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );',`vec4 texel = texture2D( tDiffuse, vUv );
-    texel.rgb=vec3(texel.r>=0.?min(texel.r,64.):0.,texel.g>=0.?min(texel.g,64.):0.,texel.b>=0.?min(texel.b,64.):0.);`);
+    texel.rgb=vec3(texel.r>=0.?min(texel.r,64.):0.,texel.g>=0.?min(texel.g,64.):0.,texel.b>=0.?min(texel.b,64.):0.);`)
+    .replace('gl_FragColor = mix( outputColor, texel, alpha );',`// Select highlights in HDR, then bound only their optical spill. The
+      // unmodified scene retains bright lamps and wet-road reflections.
+      float peak=max(texel.r,max(texel.g,texel.b));
+      texel.rgb/=1.+peak*2.;
+      gl_FragColor = mix( outputColor, texel, alpha );`);
   const nativeBloomResize=bloom.setSize.bind(bloom);bloom.setSize=(w,h)=>{const scale=Math.min(.7,1280/Math.max(w,1));nativeBloomResize(Math.max(32,Math.round(w*scale)),Math.max(32,Math.round(h*scale)));};composer.addPass(bloom);
   grade=new ShaderPass(gradeShader);grade.material.toneMapped=false;composer.addPass(grade);
   const output=new OutputPass();composer.addPass(output);
@@ -92,13 +97,14 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     },
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(atmosphere){focus.uniforms.beaconOrigin.value.copy(atmosphere.origin);focus.uniforms.beaconDirection.value.copy(atmosphere.direction);focus.uniforms.beaconStrength.value=atmosphere.strength;},
-    setHeadlamp(origin,direction,strength){focus.uniforms.beamOrigin.value.copy(origin);focus.uniforms.beamDirection.value.copy(direction);focus.uniforms.eye.value.copy(camera.position);focus.uniforms.beamStrength.value=strength;},
+    setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.eye.value.copy(camera.position);focus.uniforms.beamStrength.value=strength;},
     get state() {
       return { enabled, ...current, grainFrame: film.uniforms.grainFrame.value,
         bloomResolution: [bloom.renderTargetBright.width,bloom.renderTargetBright.height],
+        bloomRadianceLimit:.5,
         lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value,extraPasses:0,worldSpaceBeams:true},
         beaconScatter:{samplesPerInterval:4,extraPasses:0,strength:focus.uniforms.beaconStrength.value,depthClipped:true},
-        headlampScatter:{samples:4,extraPasses:0,strength:focus.uniforms.beamStrength.value},
+        headlampScatter:{samples:4,beams:2,origins:focus.uniforms.beamOrigin.value.map(p=>p.toArray()),directions:focus.uniforms.beamDirection.value.map(p=>p.toArray()),depthClipped:true,extraPasses:0,strength:focus.uniforms.beamStrength.value},
         motionBlur:{enabled:focus.enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},
         ao: ao.enabled, pixelRatio: renderer.getPixelRatio(),
         depthOfField:{enabled:photoActive||enabled,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value,startsAt:90,fullAt:260},

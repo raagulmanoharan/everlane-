@@ -1,0 +1,79 @@
+{
+  "source": "microsoft/Microsoft-Rocketbox",
+  "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "asset": "Male_Adult_18",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "Export/Male_Adult_18.fbx",
+      "bytes": 475888,
+      "sha256": "94bc6fb7efcdf7acad06c6a6b90910e0a58446df6beae578e1ceb35585d85306"
+    },
+    {
+      "path": "Textures/m023_body_color.tga",
+      "bytes": 12582956,
+      "sha256": "b47dc98ae870bad036d658a1c732faf026f219eaab488317644f970184d8e7f9"
+    },
+    {
+      "path": "Textures/m023_body_normal.tga",
+      "bytes": 12582956,
+      "sha256": "dd2165f38a6c6a22d47f017f04a3980775e4365e703bc2dc24521deec581d834"
+    },
+    {
+      "path": "Textures/m023_body_specular.tga",
+      "bytes": 12582956,
+      "sha256": "4048113f04e1f2981c14bb6d4a7385ce1be192261723ae56e7bf08a49e94b2dc"
+    }
+  ],
+  "normalization": {
+    "source": "Microsoft Rocketbox Male_Adult_18",
+    "license": "MIT",
+    "seat": [
+      0.4,
+      0.52,
+      0
+    ],
+    "covered": true,
+    "sourceFaceRemoved": true,
+    "meshes": [
+      {
+        "name": "Driver_Body",
+        "vertices": 1979,
+        "triangles": 3912
+      },
+      {
+        "name": "Driver_Hood",
+        "vertices": 254,
+        "triangles": 438
+      },
+      {
+        "name": "Driver_FaceCover",
+        "vertices": 534,
+        "triangles": 1064
+      }
+    ],
+    "wristTargets": [
+      [
+        0.24337001144886017,
+        0.835800051689148,
+        -0.4849999248981476
+      ],
+      [
+        0.5633700489997864,
+        0.8358001112937927,
+        -0.4850001335144043
+      ]
+    ],
+    "bones": 52
+  },
+  "pipeline": "Blender 4.3.2; local GLB inspection and closed SHA-256 roster; no paid generation",
+  "modifications": [
+    "source face, eyes and neck geometry removed",
+    "opaque black full-face mask without eye openings",
+    "black gloves extending under sleeve cuffs",
+    "neutral black hoodie, trousers and shoes",
+    "seated pose fitted to the right-hand-drive sedan",
+    "52-bone rig retained for bounded steering IK"
+  ],
+  "scriptSha256": "02ef29517be10417f8de0f4ddd9df320f945a75c1d4e1cea39bf3fab63d30210"
+}

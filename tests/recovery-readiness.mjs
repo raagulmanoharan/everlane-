@@ -7,6 +7,8 @@ const w=Object.assign(Object.create(World.prototype),{size:64,radius:4,chunks:ne
 assert(w.readyAround(p));
 w.chunks.delete('2,0');assert(!w.readyAround(p),'terrain visible beyond 96 m must also be ready before reveal');w.chunks.set('2,0',{});
 w.vegetation.records.set('near',{t:{wx:90,wz:0},full:null});assert(!w.readyAround(p),'full tree detail must be ready throughout its visible range');
+assert(w.readyAround(p,180,{detail:false}),'resident forest fallback permits return while a tree worker is stalled');
+w.chunks.delete('0,0');assert(!w.readyAround(p,180,{detail:false}),'detail fallback must never bypass missing terrain');w.chunks.set('0,0',{});
 w.vegetation.records.get('near').full={};assert(w.readyAround(p));
 w.vegetation.records.set('far',{t:{wx:160,wz:0},full:null});assert(w.readyAround(p),'distant trees use their stable impostor and must not delay return');
 console.log('Recovery readiness: visible terrain reserve, full tree range and distant fallback passed.');

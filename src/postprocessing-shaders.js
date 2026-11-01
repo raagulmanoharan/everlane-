@@ -1,15 +1,17 @@
 import * as THREE from 'three';
-import {beaconScatteringGLSL,dustDensityGLSL} from './light-scattering.js';
+import {beaconScatteringGLSL,dustDensityGLSL,headlampScatteringGLSL} from './light-scattering.js';
+import {HEADLAMP_PROFILE} from './headlamps.js';
 const vertexShader = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 // Distant-only focus softening from the existing scene depth buffer. No extra
 // geometry or normal pass; the car and near road remain sharp for driving.
 const focusShader = {
   name: 'EverwildDistantFocus',
-  uniforms: {dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:new THREE.Vector3()},beamDirection:{value:new THREE.Vector3(0,0,-1)},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
+  uniforms: {dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},beamDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},beamCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},beamRange:{value:HEADLAMP_PROFILE.range},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
   vertexShader,
-  fragmentShader:`uniform mat4 inverseViewProjection,previousViewProjection;uniform float motionAmount,beamStrength;uniform vec3 beamOrigin,beamDirection,eye;uniform sampler2D tDiffuse,tDepth;uniform float near,far;uniform vec2 resolution;varying vec2 vUv;
+  fragmentShader:`uniform mat4 inverseViewProjection,previousViewProjection;uniform float motionAmount;uniform vec3 eye;uniform sampler2D tDiffuse,tDepth;uniform float near,far;uniform vec2 resolution;varying vec2 vUv;
     ${dustDensityGLSL}
+    ${headlampScatteringGLSL}
     ${beaconScatteringGLSL}
     void main(){
       vec4 center=texture2D(tDiffuse,vUv);float depth=texture2D(tDepth,vUv).x;
@@ -30,19 +32,12 @@ const focusShader = {
           color=mix(color,trail/total,motionAmount*smoothstep(10.,22.,distance));
         }
       }
-      // Four depth-bounded samples of one soft combined halogen cone. Reuses the
-      // existing depth/focus pass: no shadow map, ray queries or extra render target.
-      if(beamStrength>.001 && distance>3.){
+      // Each beam begins at its own fitted lens, including at close range.
+      if(beamStrength>.001){
         vec4 hit=inverseViewProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);hit/=hit.w;
-        vec3 viewRay=normalize(hit.xyz-eye);float span=min(length(hit.xyz-eye),82.);
-        float glow=0.;
-        for(int i=0;i<4;i++){
-          vec3 p=eye+viewRay*(span*(float(i)+.5)/4.);vec3 q=p-beamOrigin;
-          float axial=dot(q,beamDirection);float radius=max(1.,axial*.34);
-          float radial=length(q-beamDirection*axial)/radius;
-          glow+=exp(-radial*radial*2.4)*smoothstep(1.,7.,axial)*(1.-smoothstep(28.,95.,axial))*aerosolDensity(p);
-        }
-        color+=vec3(1.,.78,.48)*glow*span*.00032*beamStrength;
+        vec3 viewRay=normalize(hit.xyz-eye);float span=min(length(hit.xyz-eye),beamRange);
+        float glow=headlampCone(viewRay,span,beamOrigin[0],beamDirection[0])+headlampCone(viewRay,span,beamOrigin[1],beamDirection[1]);
+        color+=vec3(1.,.78,.48)*glow*.0012*beamStrength;
       }
       if(beaconStrength>.001){
         vec4 hit=inverseViewProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);hit/=hit.w;

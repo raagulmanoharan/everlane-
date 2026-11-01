@@ -42,7 +42,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`});
-  const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.far=48000;
+  const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.far=48000;virtualCamera.layers.enable(1);
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false});
  }
  return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode){

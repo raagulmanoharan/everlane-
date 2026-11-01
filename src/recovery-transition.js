@@ -1,5 +1,5 @@
 /** Relocate only under full black, hold for streamed scenery, then reveal. */
-export function createRecoveryTransition({relocate,ready=()=>true,onOpacity=()=>{},onFinish=()=>{}}){
+export function createRecoveryTransition({relocate,ready=()=>true,detailReady=()=>true,onOpacity=()=>{},onFinish=()=>{}}){
   let phase='idle',elapsed=0,reason=null,opacity=0,relocated=false;
   const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
   return {
@@ -12,7 +12,9 @@ export function createRecoveryTransition({relocate,ready=()=>true,onOpacity=()=>
       }else if(phase==='hold'){
         opacity=1;onOpacity(1);
         if(!relocated){relocated=true;relocate(reason);}
-        if(elapsed>=.22&&ready()){phase='in';elapsed=0;}
+        // Terrain is mandatory. Resident scenery can cover delayed cosmetic
+        // detail, so an unresponsive worker cannot hold the curtain forever.
+        if(elapsed>=.22&&ready()&&(elapsed>=2.5||detailReady())){phase='in';elapsed=0;}
       }else{
         opacity=1-smooth(elapsed/.78);onOpacity(opacity);
         if(elapsed>=.78){phase='idle';opacity=0;onOpacity(0);onFinish();}

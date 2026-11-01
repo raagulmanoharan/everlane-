@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "bytes": 1512332,
+  "triangles": 5414,
+  "bones": 52,
+  "images": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ]
+  ],
+  "selfContained": true,
+  "faceGeometryRemoved": true,
+  "appearance": "all-black",
+  "maxClothAlbedoByte": 34,
+  "opaqueMaskAndGloves": true
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "everwild.asset-package/v1",
+  "name": "anonymous-driver",
+  "version": "1.0.1",
+  "license": "MIT",
+  "files": {
+    "LICENSE.txt": {
+      "bytes": 1066,
+      "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352"
+    },
+    "model.glb": {
+      "bytes": 1512332,
+      "sha256": "f6bc2dfdb27715495b6c2fd7d779be1948eb3f4ef726623c0914cd4bfe3c24f7"
+    },
+    "provenance.json": {
+      "bytes": 2132,
+      "sha256": "8855b986d7932a21c271ff78c85fb452dc77985db23a3c92bc1f1ea7b321e4ef"
+    },
+    "validation.json": {
+      "bytes": 311,
+      "sha256": "ee7a7a8968be8ab6093adf35541171643e176e0396dcb5c718aa755031c8ccd9"
+    }
+  }
+}

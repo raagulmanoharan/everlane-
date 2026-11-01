@@ -1,0 +1,7 @@
+{
+  "tool": "image_gen",
+  "prompt": "Concept reference only, not a gameplay screenshot. Create a realistic game character reference sheet for a single anonymous adult driver, seated in an old right-hand-drive sedan. A real human proportioned figure wearing a matte charcoal black pullover hoodie with the hood fully up, a black balaclava covering every part of the face, dark gloves, loose dark trousers, and worn dark shoes. Absolutely no visible eyes, facial features, skin, or identity. No logos, no weapons, no supernatural features. The hood has a deep recessed opening entirely filled by opaque black fabric, not an empty body. Cloth has believable seams, folds and thickness. Seated driving posture, hips on the seat, knees bent, arms naturally forward with hands gripping a steering wheel. Show a full figure seated side view, a seated front three-quarter view, and a back view on a neutral gray studio background. Simple reference layout with no text. Muted ominous grounded realism appropriate to a gloomy abandoned driving game. This sheet guides selection and fitting of an existing 3D character asset; it is not the final asset.",
+  "image": "exec-3935b2fa-1096-4649-997e-c4febeb9d3ea.png",
+  "sha256": "c6ae68e199686032ef52a320fe23526fbd54821a4ce0eebf208bbfce9a0a2584",
+  "role": "concept reference only; runtime geometry derives from the licensed Rocketbox asset"
+}

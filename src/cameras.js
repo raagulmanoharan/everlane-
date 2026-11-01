@@ -1,19 +1,37 @@
 import * as THREE from 'three';
 
+// Keep the road and the driver's real grip in frame; scrolling down reveals
+// the seated body and pedal box without moving the camera out of the head.
+export const COCKPIT_VIEW=Object.freeze({fov:72,pitch:-.28});
+
 /** First-person eye and stable, terrain-aware third-person chase camera. */
 export function createDrivingCameras(camera,world,cockpit){
-  let mode='cockpit',snap=true;
+  let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
   const followOffset=new THREE.Vector3(),followHeading=new THREE.Vector3(0,0,-1);let mountY=0,boom=1;
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
-  function setMode(next){
-    mode=next==='third-person'?'third-person':'cockpit';snap=true;
-    camera.fov=mode==='cockpit'?70:58;camera.updateProjectionMatrix();
-    cockpit.setViewMode?.(mode);
+  const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
+  const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
+  function setViewMode(next){if(next!==viewMode){viewMode=next;cockpit.setViewMode?.(next);}}
+  function setMode(next,{immediate=false}={}){
+    next=next==='third-person'?'third-person':'cockpit';
+    if(next===mode&&!immediate)return mode;
+    // Capture the displayed pose, including a partially completed switch. Keep
+    // it relative to the vehicle so driving never leaves the camera behind.
+    inverseRotation.copy(lastRotation).invert();
+    transition=initialized&&!immediate?{
+      elapsed:0,offset:camera.position.clone().sub(lastPosition).applyQuaternion(inverseRotation),
+      rotation:inverseRotation.clone().multiply(camera.quaternion),fov:camera.fov
+    }:null;
+    mode=next;snap=true;
+    // Mirrors only render at the driver's eye, never during the flight through
+    // the cabin. Re-enable them once the cockpit camera has arrived.
+    setViewMode(transition?'third-person':mode);
     return mode;
   }
   function update(dt,car,position,yaw,pitch){
+    dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
     if(mode==='cockpit'){
       offset.copy(eye).applyQuaternion(car.quaternion);camera.position.copy(position).add(offset);
       lookEuler.set(pitch,yaw,0);lookRotation.setFromEuler(lookEuler);camera.quaternion.copy(car.quaternion).multiply(lookRotation);
@@ -54,7 +72,22 @@ export function createDrivingCameras(camera,world,cockpit){
       camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);
       camera.up.set(0,1,0);camera.lookAt(target);
     }
+    const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58;
+    let fov=destinationFov;
+    if(transition){
+      transition.elapsed+=dt;
+      const t=Math.min(1,transition.elapsed/.55),blend=t*t*(3-2*t);
+      startPosition.copy(transition.offset).applyQuaternion(car.quaternion).add(position);
+      startRotation.copy(car.quaternion).multiply(transition.rotation);
+      destinationRotation.copy(camera.quaternion);
+      camera.position.lerpVectors(startPosition,camera.position,blend);
+      camera.quaternion.slerpQuaternions(startRotation,destinationRotation,blend);
+      fov=THREE.MathUtils.lerp(transition.fov,destinationFov,blend);
+      if(t>=1){transition=null;setViewMode(mode);}
+    }
+    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+    lastPosition.copy(position);lastRotation.copy(car.quaternion);initialized=true;
     snap=false;camera.updateMatrixWorld(true);
   }
-  return {setMode,update,reset:()=>{snap=true;},get mode(){return mode;},get state(){return{mode,position:camera.position.toArray(),fov:camera.fov};}};
+  return {setMode,update,reset:()=>{snap=true;transition=null;setViewMode(mode);},get mode(){return mode;},get transitioning(){return transition!==null;},get state(){return{mode,transitioning:transition!==null,position:camera.position.toArray(),fov:camera.fov};}};
 }
