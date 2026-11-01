@@ -29,6 +29,20 @@ try{
   assert.equal(group.position.x,100);assert.equal(group.rotation.y,Math.PI/2);
   assert.ok(stats.triangles<=spec.budget.triangles,`${spec.id}: triangle budget`);
   assert.ok(stats.drawCalls<=spec.budget.drawCalls,`${spec.id}: draw budget`);
+  assert.ok(before.length<=spec.budget.colliders,`${spec.id}: collision solid budget`);
+  if(spec.campus?.hall){
+   const h=spec.campus.hall;
+   // Test the real shell collider plan: a normal car must pass both portals and
+   // the whole hall without following stairs or entering any equipment bank.
+   for(let z=h.front-3;z<=h.back+3;z+=1){
+    for(const b of before){
+     if(b.center[1]-b.halfExtents[1]>=3||b.center[1]+b.halfExtents[1]<=.4)continue;
+     const c=Math.cos(b.rotationY||0),s=Math.sin(b.rotationY||0),dx=h.laneX-b.center[0],dz=z-b.center[2];
+     const lx=c*dx-s*dz,lz=s*dx+c*dz;
+     assert(!(Math.abs(lx)<b.halfExtents[0]+1.2&&Math.abs(lz)<b.halfExtents[2]+2.5),`${spec.id}: hall driving corridor blocked at z=${z}`);
+    }
+   }
+  }
   group.traverse(object=>{if(object.geometry)for(const value of object.geometry.attributes.position.array)assert.ok(Number.isFinite(value),`${spec.id}: invalid vertex`);});
   for(const box of before){
    assert.ok([...box.center,...box.halfExtents].every(Number.isFinite));

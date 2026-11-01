@@ -29,12 +29,12 @@ Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. Return to the game on desktop, then use touch steering or enable calibrated tilt steering on the phone and tap **Start driving**. The phone provides DRIVE, BRAKE, REVERSE and HANDBRAKE controls. Same Wi-Fi and HTTPS are recommended; motion sensors require HTTPS. Losing the connection brakes the car, and desktop driving keys take priority. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
-An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Their approaches now range from coastal roads and field axes to town streets, nursery circuits and a drivable highway underpass. Local maps plot the actual branches and exits; shared directions use layout version 3. See [the journey review](docs/qa/DISCOVERY-JOURNEYS.md).
+An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded roads. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Paved highway branches lead into connected campus streets with separate outbound connections. North Meridian's supported flyover reaches a drive-through instrumentation hall; other sectors include industrial experiments, waterworks, survey colonnades and specimen streets. Local maps plot the actual branches and exits; shared directions use layout version 4, and older seed/site links resolve the current entrance. See [the connected-sector art direction](docs/art-direction/CONNECTED-RESEARCH-SECTORS.md).
 
 ## Implementation
 
 - Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
-- Terrain-aware road planning, lake bridges, driveable flyovers, grounded shoulders and barriers.
+- Terrain-aware road networks, lake bridges, destination-connected flyovers, grounded shoulders and barriers.
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
 - Gloomy rain/mist/night lighting, existing-light headlamp scattering, restrained bloom, halation, grain and motion blur. Screen-space ambient occlusion is disabled.
@@ -71,4 +71,4 @@ node tests/storm-budget.mjs
 
 Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Software WebGL captures validate geometry, shaders and placement, not hardware frame rate.
 
-The game is desktop-focused. Buildings are exterior scenery, not explorable interiors. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.
+The game is desktop-focused. Designated research halls, service arcades and campus streets are drivable; personnel rooms, stairs, machinery, pools and narrow piers remain outside vehicle routes. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.

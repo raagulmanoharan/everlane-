@@ -3,6 +3,7 @@ import {GRASS_CULL} from './grass-cover.js';
 import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
+import {roadSurfaceCandidates} from './destination-road-network.js';
 
 // World methods delegate here to keep scheduling separate from geometry and
 // placement. Calls into the world remain virtual, including test replacements.
@@ -52,17 +53,55 @@ export function isWorldReady(world,position,radius=180,{detail=true}={}){
   }
   return true;
 }
+// Traverse only the nearby graph prefix. Preparing both choices reorders the
+// existing reserve; it never adds unbounded tiles or preloads a whole campus.
+export function journeyLookahead(plan,sample,direction=1,distance=155){
+ const network=plan.journey,arcs=network.graph?.edges,targets=[];
+ const put=(edge,s,along)=>{
+  const q=sampleJourney(plan,edge.id,s/edge.length);if(!q)return;
+  const w=sitePoint(plan,q.x,q.z);
+  if(!targets.some(t=>Math.hypot(t.x-w.x,t.z-w.z)<8))targets.push({...w,distance:along,edge:edge.id});
+ };
+ const initial=network.edges.find(e=>e.id===sample.edge);if(!initial)return targets;
+ if(!arcs?.length){for(const d of [80,distance])put(initial,sample.s+direction*d,d);return targets;}
+ const start=arcs.find(a=>a.edgeId===sample.edge&&sample.s>=a.s0-.05&&sample.s<=a.s1+.05&&(direction>0?sample.s<a.s1-.05:sample.s>a.s0+.05));
+ if(!start)return targets;
+ const queue=[{arc:start,s:sample.s,direction,along:0,branch:false}],visited=new Set();let work=0;
+ while(queue.length&&work++<16&&targets.length<16){
+  const current=queue.shift(),{arc,direction,along}=current,key=arc.id+':'+direction;
+  if(visited.has(key))continue;visited.add(key);
+  const edge=network.edges.find(e=>e.id===arc.edgeId),end=direction>0?arc.s1:arc.s0,run=Math.abs(end-current.s),remaining=distance-along;
+  const stations=[80-along,distance-along];if(current.branch)stations.unshift(Math.min(35,run,remaining));
+  for(const d of stations)if(d>=0&&d<=run&&d<=remaining)put(edge,current.s+direction*d,along+d);
+  if(run>remaining)continue;
+  put(edge,end,along+run);
+  const node=direction>0?arc.to:arc.from;
+  for(const next of arcs.filter(a=>a.id!==arc.id&&(a.from===node||a.to===node)).sort((a,b)=>a.id.localeCompare(b.id))){
+   const dir=next.from===node?1:-1;if(visited.has(next.id+':'+dir))continue;
+   queue.push({arc:next,s:dir>0?next.s0:next.s1,direction:dir,along:along+run,branch:true});
+  }
+ }
+ return targets;
+}
 export function prioritizeJourney(world,tiles,position){
+ const heading=world.streamHeading,size=world.size||64;
+ if(heading&&Math.abs(heading.x)>.35){
+  const cx=Math.floor((position.x+size/2)/size),cz=Math.floor((position.z+size/2)/size);
+  for(const tile of tiles){const dx=tile.x-cx,dz=tile.z-cz;tile.distance=dx*dx+dz*dz-2.4*(dx*heading.x+dz*heading.z);}
+  tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
+ }
   for(const p of world.authored().near(position.z,20)){
-    const local=localPoint(p,position.x,position.z),q=nearestJourney(p,local.x,local.z);
+    const local=localPoint(p,position.x,position.z),candidates=roadSurfaceCandidates(p,local.x,local.z);
+    const q=candidates.filter(c=>!Number.isFinite(position.y)||Math.abs(position.y-c.surfaceY)<4).sort((a,b)=>a.distance-b.distance||Math.abs(position.y-a.surfaceY)-Math.abs(position.y-b.surfaceY))[0]||(!candidates.length?nearestJourney(p,local.x,local.z):null);
     if(!q||q.distance>18)continue;
     const edge=p.journey.edges.find(e=>e.id===q.edge),last=world.lastJourneySample;
-    const direction=last?.id===p.id&&last.edge===q.edge&&Math.abs(q.s-last.s)>1?Math.sign(q.s-last.s):(last?.direction||1);
+    const localVX=p.c*(world.streamVelocityX||0)-p.s*(world.streamVelocityZ||0),localVZ=p.s*(world.streamVelocityX||0)+p.c*(world.streamVelocityZ||0),forward=localVX*q.tx+localVZ*q.tz;
+    const direction=Math.abs(forward)>.02?Math.sign(forward):last?.id===p.id&&last.edge===q.edge&&Math.abs(q.s-last.s)>1?Math.sign(q.s-last.s):(last?.id===p.id?last.direction:1)||1;
     world.lastJourneySample={id:p.id,edge:q.edge,s:q.s,direction};
-    const targets=[80,155].map(d=>sampleJourney(p,q.edge,(q.s+direction*d)/edge.length)).map(t=>sitePoint(p,t.x,t.z));
+    const targets=journeyLookahead(p,q,direction);if(!targets.length)continue;
     for(const tile of tiles){
-      const x=tile.x*64,z=tile.z*64;
-      tile.distance=Math.min(tile.distance,Math.min(...targets.map(t=>((x-t.x)**2+(z-t.z)**2)/4096))+4);
+      const x=tile.x*size,z=tile.z*size;
+      tile.distance=Math.min(tile.distance,Math.min(...targets.map(t=>((x-t.x)**2+(z-t.z)**2)/(size*size)+t.distance/155))+4);
     }
     tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
     break;
@@ -71,6 +110,7 @@ export function prioritizeJourney(world,tiles,position){
 }
 export function updateWorld(world,position,{recovery=false}={}) {
   if(world.boundary().outside(position.x,position.z))return;
+  world.updateAuthoredSites?.(position);
   world.discoverySilhouettes?.update(position);
   world.lastPosition.copy(position);
   world.vegetation.anchor.copy(position);world.vegetation.setVehicle(position);
@@ -83,13 +123,23 @@ export function updateWorld(world,position,{recovery=false}={}) {
   let coverageDirty=false,membershipDirty=false;
   // Smooth per-frame movement so a genuine reversal changes priorities even
   // before the next cell boundary, without reacting to suspension jitter.
-  const dz=world.previousStreamZ===undefined?0:position.z-world.previousStreamZ;
-  world.previousStreamZ=position.z;world.streamVelocityZ=(world.streamVelocityZ||0)*.8+dz*.2;
+  let dx=world.previousStreamX===undefined?0:position.x-world.previousStreamX,dz=world.previousStreamZ===undefined?0:position.z-world.previousStreamZ;
+  if(Math.hypot(dx,dz)>world.size*2){
+    // Recovery/QA relocation is not travel velocity. Do not let a long lateral
+    // relocation bias a stationary campus visit for several future cells.
+    dx=dz=0;world.streamVelocityX=world.streamVelocityZ=0;world.streamHeading=undefined;world.streamPriorityHeading=undefined;
+  }
+  world.previousStreamX=position.x;world.previousStreamZ=position.z;
+  world.streamVelocityX=(world.streamVelocityX||0)*.8+dx*.2;world.streamVelocityZ=(world.streamVelocityZ||0)*.8+dz*.2;
+  const speed=Math.hypot(world.streamVelocityX,world.streamVelocityZ);
+  if(speed>.035)world.streamHeading={x:world.streamVelocityX/speed,z:world.streamVelocityZ/speed};
   const direction=Math.abs(world.streamVelocityZ)>.035?Math.sign(world.streamVelocityZ):(world.streamDirection||-1);
-  const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection;world.streamDirection=direction;
+  const heading=world.streamHeading,priorityHeading=world.streamPriorityHeading;
+  const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
+  const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection||turned;world.streamDirection=direction;
   if(reversed&&cell===world.lastCell&&world.streamCursor<world.pendingChunks.length){
     const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction});
-    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;
+    world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
   if(cell!==world.lastCell){
     world.lastCell=cell;world.updateDistant(cx,cz);
@@ -110,7 +160,7 @@ export function updateWorld(world,position,{recovery=false}={}) {
     const routeIndex=Math.round((position.z-96)/640);
     for(const i of world.buildingCache.keys())if(Math.abs(i-routeIndex)>3)world.buildingCache.delete(i);
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);
-    world.streamCursor=0;coverageDirty=true;
+    world.streamCursor=0;world.streamPriorityHeading=heading;coverageDirty=true;
   }
   // Keep a whole chunk until its nearest corner is beyond the grass fade.
   // Width stays fixed while grass settles into the distant ground texture.

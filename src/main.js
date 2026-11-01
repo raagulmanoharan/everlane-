@@ -3,6 +3,7 @@ import {createRemoteInput} from './remote-input.js';
 import {sampleJourney} from './authored-journeys.js';
 import {createDiscoveryJournal} from './discovery-journal.js';
 import {sitePoint} from './authored-sites.js';
+import {surveyEntrance} from './survey-wayfinding.js';
 import {installMaterialPatina} from './material-patina.js';
 import {bindRadioControls} from './radio-controls.js';
 import {createRecoveryTransition} from './recovery-transition.js';
@@ -89,10 +90,9 @@ try {
   document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
   const driverEye=cockpit.driverEye||new THREE.Vector3(-.20,1.015,.18);
   const destination=world.authored().plan(params.get('destination'));
-  // If a flyover spans the ordinary spawn, start before its advance sign.
-  // Otherwise a new drive begins underneath it with its only entry behind us.
-  const openingBranch=world.branchAt(180),openingZ=openingBranch?openingBranch.end+160:180;
-  const startZ=destination?destination.routeZ+65:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
+  // Shared seed/site links resolve to the current real entrance, including
+  // links created before the destination-road layout changed.
+  const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):180;
   let paused=true;
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(world.roadCenter(startZ)-1.8,0,startZ);
   let phoneHost=null,phoneLoading=false;

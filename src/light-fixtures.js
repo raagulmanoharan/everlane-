@@ -7,7 +7,7 @@ export function collectLightFixtures(world){
   const frontages=[],lamps=[],sources=[],beaconSources=[],homes=[];
   const point=new THREE.Vector3(),origin=new THREE.Vector3(),rotation=new THREE.Euler();
   const local=(lot,x,y,z)=>point.set(x,y,z).applyEuler(rotation.set(0,lot.angle||0,0)).add(origin.set(lot.x,lot.y,lot.z));
-  for(const chunk of world.chunks.values()){
+  for(const chunk of [...world.chunks.values(),...(world.authoredSiteInstances?.values()||[])]){
     for(const lot of chunk.group.userData.buildings||[]){
       if(lot.housing)homes.push(lot);
       if(!['cafe','service','shop','hall','lodge','landmark'].includes(lot.type))continue;

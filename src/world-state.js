@@ -19,6 +19,7 @@ export function getWorldState(world){
     grassInstances+=data.grass?.count||0;
     visibleGrassInstances+=data.grass?.visible?data.grass.count:0;
   }
+  for(const instance of world.authoredSiteInstances?.values()||[])loaded.push(...(instance.group.userData.authoredSites||[]));
   let pooledGrassBuffers=0;
   for(const pool of world.grassPool?.values()||[])pooledGrassBuffers+=pool.length;
   const forestImpostors=world.forestImpostors?.state;

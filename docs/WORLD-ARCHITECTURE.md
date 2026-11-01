@@ -12,7 +12,7 @@ changes and tests across the relevant layers.
 | --- | --- | --- |
 | Game loop and vehicle | `src/main.js`, `src/physics.js`, `src/vehicle-jolt.js` | Frame updates, Jolt vehicle and recovery. |
 | World and streaming | `src/world.js`, `src/world-streaming.js`, `src/world-resources.js`, `src/world-state.js` | Chunk creation, scheduling, publication, eviction, resource ownership and status. |
-| Roads and terrain | `src/route.js`, `src/regions.js`, `src/landscape.js` | Seeded road, terrain and region queries used by planning and geometry. |
+| Roads and terrain | `src/route.js`, `src/destination-road-network.js`, `src/authored-road-surfaces.js`, `src/regions.js`, `src/landscape.js` | Seeded trunk, connected destination roads, shared render/collision stations, terrain and region queries. |
 | Procedural places | `src/place-modules.js`, `src/settlements.js`, `src/buildings.js` | Stable place plans, lots and their rendered geometry. |
 | Authored destinations | `src/authored-discovery-plans.js`, `src/authored-sites.js`, `src/authored-journey-layouts.js`, `src/authored-journeys.js`, `src/authored-discovery-renderer.js` | Destination definitions, placement, road networks and rendering. |
 | Vegetation | `src/botanical-plan.js`, `src/vegetation.js`, `src/forest-impostors.js` | Seeded tree appearance, worker generation, LOD and impostors. |
@@ -49,6 +49,27 @@ each destination has both a style and a route. New destination kinds require
 coordinated updates to definitions, journeys, renderer, wayfinding and related
 tests; review compatibility with saved or shared directions when changing their
 layout.
+
+Destination layout version 4 adds explicit connected road graphs, campus streets
+and separate highway exits. `authored-campus-layouts.js` supplies shared vehicle
+corridors, hall portals, foundations, arrival volumes and photographic stops.
+`destination-road-network.js` supplies world-space road cells and height-aware
+surface candidates. Ground corridors grade terrain; elevated cells retain an
+independent top, underside and support structure. Geometry and Jolt collision
+consume the same cells, including at chunk boundaries.
+
+Large destination instances have extent-aware residency in
+`world.authoredSiteInstances`, independent of the terrain tile containing their
+centre. They share template buffers and feed their fixture descriptions into the
+existing light pools. Retirement removes their garden instances and owned water
+geometry before shared renderer/asset kits are disposed. Recovery stores the
+last safe road, surface level, pose and arc length; it can return the car to a
+campus street or elevated connector rather than always to the highway.
+
+Run `node tools/run-checks.mjs roads` for the bounded road/campus acceptance
+suite. It includes actual continuous Jolt itineraries, upper/lower crossings,
+full pavement overlap checks, direction markers, camera clearance and independent
+site residency. See [the connected-sector art direction](art-direction/CONNECTED-RESEARCH-SECTORS.md).
 
 New visual assets follow [the reference-first workflow](../AGENTS.md), and all
 third-party material needs provenance and license records. The performance

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {World} from '../src/world.js';
-import {routeDistance,surveyDirections,surveyMapPath,sightlineContains,drawSurveyMap,drawCountyMap,drawSurveyBillboard} from '../src/survey-wayfinding.js';
+import {routeDistance,surveyDirections,surveyMapPath,sightlineContains,drawSurveyMap,drawCountyMap,drawSurveyBillboard,surveyEntrance} from '../src/survey-wayfinding.js';
 import {createAuthoredWayfinding} from '../src/authored-approaches.js';
 import * as THREE from 'three';
 
@@ -38,13 +38,21 @@ assert(strokes.some(s=>s.color==='#bfa275'&&s.width===6&&s.points.length===3),'p
 assert(strokes.some(s=>s.color==='#83b0ab'&&s.points.length===3),'plot the real exit road');
 assert(strokes.some(s=>s.color==='#a6a48c'&&s.points.length===2),'plot the optional viewpoint spur');
 assert(text.some(t=>t.includes('SECOND JUNCTION')),'through-route directions must not tell the driver to retrace the approach');
-let maps=0,backward=0;const returnVariants=new Set();
+let maps=0,backward=0;const returnVariants=new Set(['through']);
+// Keep all navigation variants covered even when the authored campuses migrate
+// from return-only driveways to connected through streets.
+for(const circuit of [true,false]){
+ const local={...fixture,journey:{...fixture.journey,junctions:fixture.journey.junctions.slice(0,1),edges:circuit?fixture.journey.edges:fixture.journey.edges.filter(e=>e.id==='main')}};
+ text=[];drawSurveyMap(ctx,straight,local,{x:12,z:50});
+ assert(text.some(t=>t.includes(circuit?'LOCAL CIRCUIT':'RETURN VIA INLET LOOP')));
+ returnVariants.add(circuit?'circuit':'return');
+}
 const gravelTexture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 for(const seed of [1,42,-379914100]){
  const w=Object.assign(Object.create(World.prototype),{seed,size:64,gravelTexture,roadsideMetal:new THREE.MeshBasicMaterial(),pavements:{asphalt:new THREE.MeshBasicMaterial(),concrete:new THREE.MeshBasicMaterial()}}),planner=w.authored();
  for(const c of planner.clues()){
   const p=planner.plan(c.siteId),d=surveyDirections(w,p,c.z);if(!d.ahead)backward++;
-  assert(d.distance>=Math.abs(c.z-p.routeZ),'never use straight-line distance across bends');
+  assert(d.distance>=Math.abs(c.z-d.entrance.routeZ),'never use straight-line distance across bends');
   const sign=c.kind==='map'?{x:c.x+c.side*5.2,z:c.z-5}:c,eye={x:w.roadCenter(c.z+50),z:c.z+50};
   for(const t of [0,.25,.5,.75,1])assert(planner.treeExcludes(sign.x+(eye.x-sign.x)*t,sign.z+(eye.z-sign.z)*t,3),`${c.id}: maintain the reading corridor`);
   text=[];
@@ -53,16 +61,16 @@ for(const seed of [1,42,-379914100]){
   }
   const origin=sign,path=surveyMapPath(w,p,origin);
   assert.deepEqual(path.road[0],{x:w.roadCenter(origin.z),z:origin.z});
-  assert.deepEqual(path.road.at(-1),{x:p.roadX,z:p.routeZ});
-  assert(Math.hypot(path.access[0].x-p.roadX,path.access[0].z-p.routeZ)<w.roadHalfWidth(p.routeZ)+.01,'service route joins the actual highway edge');
+  const entrance=surveyEntrance(p);assert.deepEqual(path.road.at(-1),{x:w.roadCenter(entrance.routeZ),z:entrance.routeZ});
+  assert(Math.hypot(path.access[0].x-w.roadCenter(entrance.routeZ),path.access[0].z-entrance.routeZ)<w.roadHalfWidth(entrance.routeZ)+.01,'the branch joins its actual highway entry edge');
   assert.equal(path.routes.length,p.journey.edges.length,'map must include every real exit and optional spur');
   for(const edge of p.journey.edges){const mapped=path.routes.find(e=>e.id===edge.id);assert.equal(mapped.role,edge.role);assert.equal(mapped.points.length,edge.points.length);for(const i of [0,Math.floor(edge.points.length/2),edge.points.length-1]){const q=edge.points[i];assert.deepEqual(mapped.points[i],{x:p.x+q.x*p.c+q.z*p.s,z:p.z-q.x*p.s+q.z*p.c});}}
   assert.equal(path.continuations.length,p.journey.junctions.length-1,'show both county-road connections where present');
   const court=p.forecourt;assert.deepEqual(path.destination,{x:p.x+court.x*p.c+court.z*p.s,z:p.z-court.x*p.s+court.z*p.c},'arrival marker belongs at the actual viewing court');
   drawSurveyMap(ctx,w,p,origin);assert(text.some(t=>t.includes('YOU ARE HERE')));assert(text.some(t=>t.includes(`TURN ${surveyDirections(w,p,origin.z).turn}`)));assert(text.some(t=>t.includes(p.mapCode)));assert(!text.some(t=>/same service drive|FOLLOW BLUE PLATES/.test(t)));
-  if(p.id==='echo_underpass'){assert(text.some(t=>t.includes('SECOND JUNCTION')));returnVariants.add('through');}
-  if(p.id==='orchard_screen'){assert(text.some(t=>t.includes('LOCAL CIRCUIT')));returnVariants.add('circuit');}
-  if(p.id==='blue_hour_lido'){assert(text.some(t=>t.includes('RETURN VIA BATHS REAR ACCESS')));returnVariants.add('return');}
+  if(p.journey.junctions.length>1)assert(text.some(t=>t.includes('SECOND JUNCTION')),'the map must describe the actual downstream highway connection');
+  else if(p.journey.edges.some(e=>e.role==='exit'))assert(text.some(t=>t.includes('LOCAL CIRCUIT')),'a local circuit is distinct from a highway through-route');
+  else assert(text.some(t=>t.includes(`RETURN VIA ${p.journey.label.toUpperCase()}`)),'a single entrance needs truthful return directions');
   maps++;
  }
  text=[];drawCountyMap(ctx,planner.all());for(const p of planner.all())assert(text.some(t=>t.includes(p.name)));

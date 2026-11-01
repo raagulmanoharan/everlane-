@@ -2,7 +2,10 @@ import Alea from 'alea';
 const SPACING=1400,HALF_WIDTH=7.2,CACHE_LIMIT=96;
 const quietKinds=new Set(['field','wild_grass','bare_ground']);
 /** Random-access, non-self-intersecting countryside loops that rejoin the trunk. */
-export function createBranchPlanner(seed,{regionAt,placesNear,siteAt,bridgeAt=()=>null,reservedAt=()=>false}){
+export function createBranchPlanner(seed,{regionAt,placesNear,siteAt,bridgeAt=()=>null,reservedAt=()=>false,enabled=true}){
+ // Production now uses destination-connected journey roads. Keep the legacy
+ // sampler available to historical tooling without spawning loop-only ramps.
+ if(!enabled)return{sample:()=>null,plan:()=>null,get cacheSize(){return 0;},limits:{spacing:SPACING,cache:0}};
  const cache=new Map(),random=(channel,index)=>Alea('everwild-branch-v1',String(seed),channel,String(index))();
  function plan(index){
   index=index||0;

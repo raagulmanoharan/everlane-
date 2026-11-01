@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The connected-destination road and research-sector implementation follows [connected-destinations-reference.png](../../public/review/connected-destinations-reference.png), generated and inspected before new geometry. It establishes continuous paved highway branches, a supported crossing, human-scale details within monumental research halls, dormant experiment equipment beside clear vehicle lanes, and a terraced survey sanctuary. The image is a concept. See [CONNECTED-RESEARCH-SECTORS.md](CONNECTED-RESEARCH-SECTORS.md) for architecture and reuse provenance; actual game captures are separate evidence.
+
 The interface redesign follows [the interface concept](references/game-interface-concept.png), generated before the new loading/title/menu/HUD/camera/archive surfaces. The title background is captured from the actual game with its HUD hidden. See [GAME-INTERFACE.md](GAME-INTERFACE.md) for implementation, font licenses, interaction checks, and the distinction between isolated UI previews and full-game captures.
 
 The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.

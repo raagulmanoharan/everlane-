@@ -1,7 +1,8 @@
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
-import {sightlineContains} from './survey-wayfinding.js';
+import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
+import {nearestRoadSurface} from './destination-road-network.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 export const localPoint=(p,x,z)=>{const dx=x-p.x,dz=z-p.z;return {x:p.c*dx-p.s*dz,z:p.s*dx+p.c*dz};};
@@ -9,7 +10,7 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 
 /** Ten finite addresses. Natural terrain sampling never calls the developed-site planner. */
 export function createAuthoredSites(world){
- const cache=new Map(),nearCache=new Map(),clueNearCache=new Map();let clueCache;
+ const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  function plan(id){
   if(cache.has(id))return cache.get(id);
   const spec=Object.hasOwn(AUTHORED_DISCOVERY_BY_ID,id)?AUTHORED_DISCOVERY_BY_ID[id]:null;if(!spec)return null;
@@ -50,7 +51,7 @@ export function createAuthoredSites(world){
   // Do not allocate sampled geometry/spatial indexes for every rejected campus.
   candidates.sort((a,b)=>a.score-b.score);
   for(const candidate of candidates.slice(0,256)){
-   const network=createJourney(candidate,world,{coarse:true});if(previous&&network.worldBounds.maxZ>previous.journey.worldBounds.minZ-150)continue;let clear=true,worst=candidate.earthwork,sum=0;
+   const network=createJourney(candidate,world,{coarse:true});if(network.maxGrade>.08||previous&&network.worldBounds.maxZ>previous.journey.worldBounds.minZ-150)continue;let clear=true,worst=candidate.earthwork,sum=0;
    for(const j of network.junctions)if(world.bridgeAt(j.z)||world.bridgeAt(j.z-25)||world.bridgeAt(j.z+25))clear=false;
    if(network.underpass&&world.bridgeAt(network.underpass.z))clear=false;
    for(const edge of network.edges)for(const q of edge.points){
@@ -62,6 +63,7 @@ export function createAuthoredSites(world){
    if(!best||score<best.score)best={...candidate,score,earthwork:worst};
   }
   if(!best)throw new Error(`No safe authored approach in ${id} route window`);
+  best.gradedFoundations=[...(best.foundations||[{x:0,z:0,width:best.width,depth:best.depth}]),{x:best.forecourt.x,z:best.forecourt.z,width:best.forecourt.width,depth:best.forecourt.depth}];
   best.journey=createJourney(best,world);best.approachLength=best.journey.length;cache.set(id,best);return best;
  }
  function near(z,radius=0){
@@ -94,38 +96,45 @@ export function createAuthoredSites(world){
     if(sightlineContains(x,z,sign,eye,width,margin+5))return true;
    }
   }
-  for(const p of near(z,120))for(const j of p.journey.junctions){
-   const sign={x:j.x+j.side*3,z:j.z+8};
-   for(const offset of [-65,65])if(sightlineContains(x,z,sign,{x:world.roadCenter(j.z+offset),z:j.z+offset},2.4,margin+5))return true;
+  for(const p of near(z,280))for(const j of p.journey.junctions)for(const advance of j.edge==='main'?[0,-120,120]:[0]){
+   const signZ=j.z+(advance||8),sign={x:world.roadCenter(signZ)+j.side*(world.roadHalfWidth(signZ)+6.5),z:signZ};
+   for(const offset of [-65,65])if(sightlineContains(x,z,sign,{x:world.roadCenter(signZ+offset),z:signZ+offset},2.4,margin+5))return true;
   }
   return false;
  }
  function height(x,z,natural){
   let height=natural,bestLane=null;
   for(const p of near(z,65)){
-   const l=localPoint(p,x,z),roadDistance=Math.abs(x-world.roadCenter(z)),roadBlend=smooth(world.roadHalfWidth(z)+5,world.roadHalfWidth(z)+12,roadDistance);
-   if(!roadBlend&&!p.journey.underpass)continue;
+   const l=localPoint(p,x,z),roadDistance=Math.abs(x-world.roadCenter(z)),roadBlend=smooth(world.roadHalfWidth(z)+5,world.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(world.roadHalfWidth(z)+.25,world.roadHalfWidth(z)+1.5,roadDistance);
+   if(!laneRoadBlend&&!p.journey.underpass)continue;
    if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+Math.sin(l.x*.038)*Math.sin(l.z*.033)*1.8;height+=(field-height)*blend;}
-   let edge=Math.max(Math.abs(l.x)-p.width/2-4,Math.abs(l.z)-p.depth/2-4,0);
-   // The waterfront is a broad geological basin, not a circular hole punched
-   // through the first mountain ridge. Blend its outer banks into the valley.
-   if(p.waterLayout){const b=p.waterLayout.basin,e=Math.hypot((l.x-b.x)/b.rx,(l.z-b.z)/b.rz);edge=Math.min(edge,Math.max(0,e-1)*Math.min(b.rx,b.rz));}
-   const feather=Math.max(70,Math.abs(height-p.y)*4);
-   const pad=(1-smooth(0,feather,edge))*roadBlend;
-   height+=(p.y-height)*pad;
+   // Engineer individual foundations and vehicle courts. The reserved campus
+   // rectangle is not a giant concrete-flat terrain platform.
+   for(const f of p.gradedFoundations){
+    const edge=Math.max(Math.abs(l.x-f.x)-f.width/2-2,Math.abs(l.z-f.z)-f.depth/2-2,0),level=p.y+(f.level||0);
+    const feather=Math.min(36,Math.max(12,Math.abs(height-level)*1.7));
+    height+=(level-height)*(1-smooth(0,feather,edge))*roadBlend;
+   }
+   // Shore basins still grade as coherent geology, independent of the campus
+   // foundations and the later dry-island/support contract.
+   if(p.waterLayout){const b=p.waterLayout.basin,e=Math.hypot((l.x-b.x)/b.rx,(l.z-b.z)/b.rz),edge=Math.max(0,e-1)*Math.min(b.rx,b.rz);height+=(p.y-height)*(1-smooth(0,80,edge))*roadBlend;}
    if(p.id==='keeper_pier'){
     // A low maritime headland opens the sightline from the contour road to the
     // actual water, rather than leaving a forested berm around a hidden basin.
     const coast=smooth(-345,-310,l.x)*(1-smooth(-115,-80,l.x))*smooth(-120,-80,l.z)*(1-smooth(95,155,l.z));
     height+=(p.y-height)*coast;
    }
-   const lanePoint=nearestJourney(p,l.x,l.z);
+   const lanePoint=nearestRoadSurface(p,l.x,l.z,{structure:'ground'});
+   // A flyover is an independent deck; never raise the lower road/terrain up
+   // to its driving surface. Cut only obstructing earth outside the trunk.
+   const deck=nearestRoadSurface(p,l.x,l.z,{structure:'deck'});
+   if(deck&&deck.distance<deck.width/2+8){const weight=(1-smooth(deck.width/2+2,deck.width/2+8,deck.distance))*roadBlend;height+=(Math.min(height,deck.underY-.8)-height)*weight;}
    if(lanePoint){
-    if(!bestLane||lanePoint.distance<bestLane.distance)bestLane={...lanePoint,roadBlend,below:p.journey.underpass&&Math.abs(z-p.journey.underpass.z)<p.journey.underpass.halfLength+5};
+    if(!bestLane||lanePoint.distance<bestLane.distance)bestLane={...lanePoint,roadBlend:laneRoadBlend,below:p.journey.underpass&&Math.abs(z-p.journey.underpass.z)<p.journey.underpass.halfLength+5};
     const laneEdge=lanePoint.distance-lanePoint.width/2-5;
     const lane=1-smooth(0,Math.min(55,Math.max(24,Math.abs(height-lanePoint.y)*2)),laneEdge);
     const u=p.journey.underpass,below=u&&Math.abs(z-u.z)<u.halfLength+5;
-    height+=(lanePoint.y-height)*lane*(below?1:roadBlend);
+    height+=(lanePoint.y-height)*lane*(below?1:laneRoadBlend);
    }
    if(p.id==='last_mile_overlook'&&lanePoint&&lanePoint.edge==='main'){
     const cross=(l.x-lanePoint.x)*lanePoint.tz-(l.z-lanePoint.z)*lanePoint.tx,t=lanePoint.s/p.journey.length;
@@ -172,12 +181,13 @@ export function createAuthoredSites(world){
   if(clueCache)return clueCache;
   clueCache=[];
   for(const [index,p]of AUTHORED_DISCOVERIES.map(s=>plan(s.id)).entries())for(const kind of ['billboard','map']){
+   const entrance=surveyEntrance(p);
    let best=null;
    // Ads occupy a different stretch of county road, not the campus or its gate.
    // A seeded host search favors lower relief service corridors and excludes
    // bridges, existing driveways and the ten reserved entrance junctions.
    for(let n=0;n<160;n++){
-    const distance=620+index*17+(n%80)*61+(kind==='map'?420:0),z=p.routeZ+(n<80?distance:-distance),side=n%2?1:-1;
+    const distance=620+index*17+(n%80)*61+(kind==='map'?420:0),z=entrance.routeZ+(n<80?distance:-distance),side=n%2?1:-1;
     if(world.bridgeAt(z)||world.bridgeAt(z-20)||world.bridgeAt(z+20)||world.landscape().lakeAt(world.roadCenter(z),z)||clueCache.some(c=>Math.abs(c.z-z)<140)||AUTHORED_DISCOVERIES.some(s=>plan(s.id).journey.junctions.some(j=>Math.abs(j.z-z)<100)))continue;
     const width=p.billboard.width,x=world.roadCenter(z)+side*(world.roadHalfWidth(z)+(kind==='billboard'?width/2+20:10)),y=kind==='map'?world.roadHeight(z):world.heightAt(x,z,true);
     if(world.landscape().lakeAt(x,z)||Math.hypot(x-p.x,z-p.z)<650)continue;
@@ -193,12 +203,18 @@ export function createAuthoredSites(world){
  function cluesNear(z,radius=64){const cell=Math.floor(z/64),bucket=Math.ceil(radius/32),key=cell+':'+bucket;if(clueNearCache.has(key))return clueNearCache.get(key);const list=clues().filter(c=>Math.abs(c.z-(cell+.5)*64)<bucket*32+52);if(clueNearCache.size>=256)clueNearCache.delete(clueNearCache.keys().next().value);clueNearCache.set(key,list);return list;}
 
  function junctionsNear(z,radius=32){return near(z,radius).flatMap(p=>p.journey.junctions).filter(j=>Math.abs(j.z-z)<radius);}
+ function highwayAccess(side,z){
+  const key=`${side}:${z}`;if(accessCache.has(key))return accessCache.get(key);
+  const x=world.roadCenter(z)+side*(world.roadHalfWidth(z)+1.05),y=world.roadHeight(z);
+  const open=near(z,20).some(p=>{const q=nearestRoadSurface(p,x,z,{structure:'ground',worldSpace:true});return q&&q.distance<q.width/2+1.5&&Math.abs(q.y-y)<.5;});
+  if(accessCache.size>=1024)accessCache.delete(accessCache.keys().next().value);accessCache.set(key,open);return open;
+ }
  function underpassAt(z){for(const p of near(z,32)){const u=p.journey.underpass;if(u&&Math.abs(z-u.z)<u.halfLength+18)return u;}return null;}
- return {plan,near,influence,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
+ return {plan,near,influence,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,highwayAccess,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
 }
 
 export function discoveryDirections(plan,seed,origin){
  const url=new URL(origin);url.search='';url.hash='';url.searchParams.set('seed',seed);url.searchParams.set('destination',plan.id);url.searchParams.set('survey',JOURNEY_VERSION);
- const km=((180-plan.routeZ)/1000).toFixed(2);
- return {url:url.href,text:`${plan.name} · ${plan.mapCode}\nMere County route ${km} km. ${plan.side>0?'Right':'Left'} turn when travelling away from the start; ${plan.journey.instructions} ${Math.round(plan.approachLength)} m to the arrival along the ${plan.journey.label.toLowerCase()}.\n${url.href}`};
+ const entrance=surveyEntrance(plan),km=((180-entrance.routeZ)/1000).toFixed(2);
+ return {url:url.href,text:`${plan.name} · ${plan.mapCode}\nMere County route ${km} km. ${entrance.side>0?'Right':'Left'} turn when travelling away from the start; ${plan.journey.instructions} ${Math.round(plan.approachLength)} m to the arrival along the ${plan.journey.label.toLowerCase()}.\n${url.href}`};
 }

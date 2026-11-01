@@ -13,6 +13,23 @@ export function createDrivingCameras(camera,world,cockpit){
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
   const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
+  let solidCache={key:null,boxes:[]};
+  const insideBox=(p,x,y,z,h,angle=0)=>{
+    const c=Math.cos(angle),s=Math.sin(angle),dx=p.x-x,dz=p.z-z;
+    return Math.abs(c*dx-s*dz)<h[0]+.3&&Math.abs(p.y-y)<h[1]+.3&&Math.abs(s*dx+c*dz)<h[2]+.3;
+  };
+  function nearbySolids(position){
+    const key=`${Math.floor(position.x/4)},${Math.floor(position.z/4)}:${world.streamRevision||0}`;
+    if(solidCache.key!==key){
+      const source=world.cameraCollidersNear?.(position,16)||world.placeCollidersNear?.(position.z,20)||[];
+      const boxes=source.filter(b=>{
+        const h=b.halfExtents,c=Math.cos(b.rotationY||0),s=Math.sin(b.rotationY||0);
+        return h&&Math.abs(b.x-position.x)<16+Math.abs(c)*h[0]+Math.abs(s)*h[2]&&Math.abs(b.z-position.z)<16+Math.abs(s)*h[0]+Math.abs(c)*h[2];
+      });
+      solidCache={key,boxes};
+    }
+    return solidCache.boxes;
+  }
   function setViewMode(next){if(next!==viewMode){viewMode=next;cockpit.setViewMode?.(next);}}
   function setMode(next,{immediate=false}={}){
     next=next==='third-person'?'third-person':'cockpit';
@@ -46,20 +63,22 @@ export function createDrivingCameras(camera,world,cockpit){
       desired.y+=mountY-position.y;
       desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+1.1);
       const lots=world.nearbyLotsAt?.(position.z)||world.buildingLotsNear?.(position.z,32)||[];
+      const solids=nearbySolids(position);
       function obstructed(p){
         if(p.y<world.heightAt(p.x,p.z)+.45)return true;
+        if(world.cameraStructureObstructed?.(p,.3))return true;
+        for(const b of solids)if(insideBox(p,b.x,b.y,b.z,b.halfExtents,b.rotationY))return true;
         for(const lot of lots){
-          const c=Math.cos(lot.angle),s=Math.sin(lot.angle),dx=p.x-lot.x,dz=p.z-lot.z;
-          const x=c*dx-s*dz,z=s*dx+c*dz,y=p.y-lot.y;
-          for(const box of lot.colliders){const h=box.halfExtents,b=box.center;if(Math.abs(x-b[0])<h[0]+.3&&Math.abs(y-b[1])<h[1]+.3&&Math.abs(z-b[2])<h[2]+.3)return true;}
+          const c=Math.cos(lot.angle),s=Math.sin(lot.angle);
+          for(const box of lot.colliders){const b=box.center;if(insideBox(p,lot.x+b[0]*c+b[2]*s,lot.y+b[1],lot.z-b[0]*s+b[2]*c,box.halfExtents,lot.angle+(box.rotationY||0)))return true;}
         }
         return false;
       }
       // Pull forward rather than letting an orbiting camera pass through scenery.
       let safeBoom=1;
-      for(let i=1;i<=10;i++){
-        const t=i/10;point.lerpVectors(target,desired,t);
-        if(obstructed(point)){safeBoom=Math.max(.20,(i-1)/10);break;}
+      for(let i=1;i<=20;i++){
+        const t=i/20;point.lerpVectors(target,desired,t);
+        if(obstructed(point)){safeBoom=Math.max(.08,(i-1)/20);break;}
       }
       boom=snap||dt<=0?safeBoom:safeBoom<boom?safeBoom:THREE.MathUtils.damp(boom,safeBoom,3,dt);
       desired.lerpVectors(target,desired,boom);
@@ -89,5 +108,5 @@ export function createDrivingCameras(camera,world,cockpit){
     lastPosition.copy(position);lastRotation.copy(car.quaternion);initialized=true;
     snap=false;camera.updateMatrixWorld(true);
   }
-  return {setMode,update,reset:()=>{snap=true;transition=null;setViewMode(mode);},get mode(){return mode;},get transitioning(){return transition!==null;},get state(){return{mode,transitioning:transition!==null,position:camera.position.toArray(),fov:camera.fov};}};
+  return {setMode,update,reset:()=>{snap=true;transition=null;solidCache.key=null;setViewMode(mode);},get mode(){return mode;},get transitioning(){return transition!==null;},get state(){return{mode,transitioning:transition!==null,position:camera.position.toArray(),fov:camera.fov};}};
 }

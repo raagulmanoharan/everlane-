@@ -4,9 +4,15 @@ import {lakeBridgeCells} from './lake-bridges.js';
 import {flyoverCells,flyoverSupports} from './flyover.js';
 import { getBarrierCells } from './roadside.js';
 import {getPavementCells,pavementQuads} from './paving.js';
+import {authoredRoadCellsNear,deckRailQuads} from './authored-road-surfaces.js';
+
+function intersectsPatch(item,x,z,radius=96){
+  const h=item.halfExtents,angle=item.rotationY||0,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+  return Math.abs(item.x-x)<=radius+h[0]*c+h[2]*s&&Math.abs(item.z-z)<=radius+h[0]*s+h[2]*c;
+}
 
 export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false}={}) {
-  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input}=await createJoltVehicle(config,x,(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z);
+  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z);
   let ground,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
@@ -14,6 +20,15 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const size=128, steps=32, verts=[], faces=[];
     for(let iz=0;iz<=steps;iz++) for(let ix=0;ix<=steps;ix++){const px=centerX-size/2+ix*size/steps,pz=centerZ-size/2+iz*size/steps;verts.push(px,terrain.heightAt(px,pz),pz);if((iz*(steps+1)+ix)%32===31)yield;}
     for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){const a=iz*(steps+1)+ix,b=a+steps+1;faces.push(a,b,a+1,b,b+1,a+1);}
+    let roadWork=0;
+    if(terrain.authored)for(const cell of authoredRoadCellsNear(terrain,centerX,centerZ,80)){
+      // All road tops use the render stations, including ground roads whose
+      // designed grade is finer than the surrounding 4 m terrain heightfield.
+      const quads=[cell.points,...deckRailQuads(cell)];
+      if(cell.structure==='deck')quads.push(cell.points.map(([x,y,z])=>[x,y-cell.deckThickness,z]));
+      for(const quad of quads){const a=verts.length/3;for(const point of quad)verts.push(...point);faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);}
+      if(++roadWork%12===0)yield;
+    }
     // A separate deck permits collision on both levels at the crossing.
     for(let strip=centerZ-size/2;strip<centerZ+size/2;strip+=16){
     if(terrain.branchAt&&terrain.groundHeightAt)for(const cell of flyoverCells(terrain,strip,strip+16)){
@@ -44,16 +59,16 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     if(terrain.branchAt&&terrain.groundHeightAt)for(const pier of flyoverSupports(terrain,centerZ-size/2,centerZ+size/2))if(Math.abs(pier.x-centerX)<96)descriptors.push(ColliderDesc.cuboid(.45,pier.height/2,.45).setTranslation(pier.x,pier.y,pier.z));
     for(const rock of terrain.rocksNear?.(centerZ,80)||[]){if(Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9));}
-    for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(Math.abs(item.x-centerX)>96)continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85);if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
+    for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(!intersectsPatch(item,centerX,centerZ))continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85);if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
     for(const lot of terrain.buildingLotsNear?.(centerZ,96)||[]){
-      if(Math.abs(lot.x-centerX)>96+(lot.landmark?.campus?lot.far-lot.near:0))continue;
+      if(Math.abs(lot.x-centerX)>96+Math.max(lot.width||0,lot.depth||0,lot.landmark?.campus?lot.far-lot.near:0))continue;
       const c=Math.cos(lot.angle),s=Math.sin(lot.angle),rotation={x:0,y:Math.sin(lot.angle/2),z:0,w:Math.cos(lot.angle/2)};
       for(const box of lot.colliders){
         const [x,y,z]=box.center;
-        if(Math.abs(lot.x+x*c+z*s-centerX)>96||Math.abs(lot.z-x*s+z*c-centerZ)>96)continue;
+        if(!intersectsPatch({x:lot.x+x*c+z*s,z:lot.z-x*s+z*c,halfExtents:box.halfExtents,rotationY:lot.angle+(box.rotationY||0)},centerX,centerZ))continue;
         const description=ColliderDesc.cuboid(...box.halfExtents)
           .setTranslation(lot.x+x*c+z*s,lot.y+y,lot.z-x*s+z*c)
-          .setRotation(rotation).setFriction(.85);
+          .setRotation(box.rotationY?{x:0,y:Math.sin((lot.angle+box.rotationY)/2),z:0,w:Math.cos((lot.angle+box.rotationY)/2)}:rotation).setFriction(.85);
         descriptors.push(description);
         if(descriptors.length%8===0)yield;
       }
@@ -86,10 +101,10 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const longitudinal=v.x*2*(q.x*q.z+q.w*q.y)+v.y*2*(q.y*q.z-q.w*q.x)+v.z*(1-2*(q.x*q.x+q.y*q.y));
     return Math.abs(longitudinal)<.025?0:longitudinal;
   }
-  const recovery={count:0,reason:null,lastSafeZ:z,pending:false,tiltSeconds:0};
+  const recovery={count:0,reason:null,lastSafeZ:z,lastSafe:null,pending:false,tiltSeconds:0};
   function recover(reason){
-    const z=recovery.lastSafeZ,half=terrain.roadHalfWidth?.(z)||8.1,x=terrain.roadCenter(z)-Math.min(1.8,half*.25);
-    const y=(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,yaw=Math.atan((terrain.roadCenter(z+1)-terrain.roadCenter(z-1))/2);
+    const safe=recovery.lastSafe,z=safe?.z??recovery.lastSafeZ,half=terrain.roadHalfWidth?.(z)||8.1,x=safe?.x??terrain.roadCenter(z)-Math.min(1.8,half*.25);
+    const y=safe?.y??(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,yaw=safe?.yaw??Math.atan((terrain.roadCenter(z+1)-terrain.roadCenter(z-1))/2);
     body.setTranslation({x,y,z},true);body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
     drivetrain.reset();
     recovery.count++;recovery.reason=reason;recovery.pending=false;recovery.tiltSeconds=0;updateGround(x,z);
@@ -108,8 +123,11 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const invalid=![pos.x,pos.y,pos.z,q.x,q.y,q.z,q.w].every(Number.isFinite);
     const reason=invalid?'invalid-pose':recoveryReason(terrain,pos)|| (recovery.tiltSeconds>.65?'rollover':null) || (pos.y<terrain.heightAt(pos.x,pos.z)-6?'fallen':null);
     if(reason){requestRecovery(reason);return;}
-    const d=Math.abs(pos.x-terrain.roadCenter(pos.z));
-    if(upY>.85&&d<(terrain.roadHalfWidth?.(pos.z)||8.1)*.8){const clearance=pos.y-(terrain.roadSurfaceAt?.(pos.x,pos.z)??terrain.heightAt(pos.x,pos.z));if(clearance>.3&&clearance<2)recovery.lastSafeZ=pos.z;}
+    const surface=terrain.driveSurfaceAt?.(pos.x,pos.z,pos.y),d=Math.abs(pos.x-terrain.roadCenter(pos.z));
+    if(upY>.85&&(surface?surface.distance<surface.width*.4:d<(terrain.roadHalfWidth?.(pos.z)||8.1)*.8)){
+      const floor=surface?.surfaceY??terrain.roadSurfaceAt?.(pos.x,pos.z)??terrain.heightAt(pos.x,pos.z),clearance=pos.y-floor;
+      if(clearance>.3&&clearance<2){recovery.lastSafeZ=pos.z;recovery.lastSafe={x:pos.x,y:floor+1.2,z:pos.z,yaw:Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.x*q.x+q.y*q.y)),edge:surface?.edge||'highway',siteId:surface?.siteId||null,s:surface?.s??null,structure:surface?.structure||'ground'};}
+    }
     updateGround(pos.x,pos.z);
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();

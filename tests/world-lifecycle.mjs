@@ -26,7 +26,8 @@ function chunk(name,withGrass=false){
   group.name=name;scene.add(group);
   return {group,geometry,disposals:()=>count};
 }
-const resident=chunk('resident',true),staged=chunk('staged'),far=chunk('far');
+const resident=chunk('resident',true),staged=chunk('staged'),far=chunk('far'),campus=chunk('campus');
+world.authoredSiteInstances=new Map([['campus',campus]]);
 world.chunks.set('0,0',resident);world.farTerrain=far.group;
 world.chunkJob={task:(function*(){yield;assert(!events.includes('kit'),'staged geometry needs its shared kit');return staged;})()};
 world.farRequest={key:'obsolete'};
@@ -42,13 +43,14 @@ world.benchModel=new THREE.Group();world.benchModel.add(new THREE.Mesh(benchGeom
 world.dispose();
 assert.equal(world.chunkJob,null);assert.equal(world.farRequest,null);
 assert.equal(world.chunks.size,0);assert.equal(world.treeCache.size,0);assert.equal(world.buildingCache.size,0);
-for(const item of [resident,staged,far]){
+assert.equal(world.authoredSiteInstances.size,0,'independent campus instances are retired');
+for(const item of [resident,staged,far,campus]){
   assert.equal(item.group.parent,null,`${item.group.name} is detached`);
   assert.equal(item.disposals(),1,`${item.group.name} geometry is disposed once`);
 }
 assert.equal(world.grassPool.size,0,'pooled instance buffers are released');
 assert.equal(grassGeometryDisposals,1);assert.equal(grassMaterialDisposals,1);
 assert.deepEqual(benchCounts,{geometry:1,material:1,texture:1});
-assert.equal(events.filter(event=>event==='release').length,3);
+assert.equal(events.filter(event=>event==='release').length,4);
 assert(events.indexOf('release')<events.indexOf('kit'),'staged and resident chunks are released before shared kits');
 console.log('World lifecycle passed: staged, resident, pooled and shared resources are released.');
