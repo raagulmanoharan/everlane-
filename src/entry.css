@@ -1,37 +1,94 @@
+@font-face {
+  font-family: EverwildDisplay;
+  src: url('/assets/ui/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
 html { background: #101714; }
 #app[hidden], #mobile-entry[hidden] { display: none !important; }
 body[data-ui-state="mobile"] {
   margin: 0;
   color: #e6e1d4;
   background: #101714;
-  font: 16px/1.65 system-ui, sans-serif;
+  font: 15px/1.65 system-ui, sans-serif;
   color-scheme: dark;
 }
 #mobile-entry {
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
-  max-width: 480px;
   min-height: 100svh;
-  margin: 0 auto;
-  padding: max(64px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+  padding: max(44px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(230px, 37svh, 420px);
 }
-#mobile-entry h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
-#mobile-entry p { margin: 0 0 24px; color: #b4b7ad; }
-#mobile-entry strong { color: #e6e1d4; font-weight: 500; }
+/* A native gameplay still, fetched only when the mobile notice is visible.
+   Keep the car in the portrait crop; no video, canvas or animated filters. */
+#mobile-entry::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 18%;
+  background: url('/assets/ui/title-road.jpg') 100% center / cover no-repeat;
+}
+#mobile-entry::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #10171455, transparent 28%, #10171400 43%, #101714df 69%, #101714 83%);
+}
+#mobile-entry .mobile-title { text-align: center; text-shadow: 0 2px 24px #080d0b80; }
+#mobile-entry h1 {
+  margin: 0;
+  font: 400 clamp(48px, 13vw, 88px)/1 EverwildDisplay, Georgia, serif;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+#mobile-entry .mobile-title p {
+  margin: 12px 0 0;
+  color: #e6e1d4;
+  font-size: 10px;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+}
+#mobile-entry .mobile-invitation { width: 100%; max-width: 380px; margin: 0 auto; }
+#mobile-entry .mobile-invitation::before { content: ''; display: block; width: 34px; height: 1px; margin-bottom: 23px; background: #c7a66b; }
+#mobile-entry h2 { margin: 0 0 12px; font: 400 clamp(28px, 7.8vw, 34px)/1.15 EverwildDisplay, Georgia, serif; }
+#mobile-entry p { margin: 0 0 24px; color: #bfc2b9; }
 #mobile-entry button {
-  min-height: 48px;
-  margin: 0 0 28px;
+  width: 100%;
+  min-height: 52px;
   padding: 12px 20px;
-  border: 1px solid #c7a66b;
-  border-radius: 4px;
-  background: #c7a66b;
-  color: #101714;
+  border: 1px solid #c7a66b80;
+  border-radius: 3px;
+  background: #c7a66b18;
+  color: #e6e1d4;
   font: inherit;
   cursor: pointer;
 }
+#mobile-entry button:active { background: #c7a66b38; }
 #mobile-entry button:focus-visible, #mobile-entry input:focus-visible { outline: 2px solid #e6e1d4; outline-offset: 4px; }
-#mobile-entry input { box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 12px; border: 1px solid #b6b5a54d; background: #101714; color: inherit; font: inherit; }
+#mobile-entry input { box-sizing: border-box; width: 100%; margin-top: 16px; padding: 12px; border: 1px solid #b6b5a54d; background: #101714; color: inherit; font: inherit; }
+#mobile-entry #desktop-link-status { margin: 12px 0 0; font-size: 13px; }
 #mobile-entry [hidden] { display: none !important; }
+@media (min-aspect-ratio: 4/3) {
+  #mobile-entry { min-height: 100svh; gap: 40px; align-items: flex-start; justify-content: center; }
+  #mobile-entry::before { inset: 0; background-position: center; }
+  #mobile-entry::after { background: linear-gradient(90deg, #101714f5, #101714ca 38%, #10171415 78%); }
+  #mobile-entry .mobile-title { text-align: left; }
+  #mobile-entry h1 { font-size: 52px; }
+  #mobile-entry .mobile-invitation { max-width: 330px; margin: 0; }
+  #mobile-entry .mobile-invitation::before { display: none; }
+  #mobile-entry h2 { font-size: 28px; }
+}
+@media (min-aspect-ratio: 4/3) and (max-height: 480px) {
+  #mobile-entry {
+    gap: 24px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}

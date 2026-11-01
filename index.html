@@ -15,11 +15,17 @@
   </head>
   <body data-ui-state="loading">
     <main id="mobile-entry" hidden>
-      <h1>Everwild is a desktop game.</h1>
-      <p>Open this link in a browser on your computer to play.</p>
-      <button id="copy-desktop-link" type="button">Copy game link</button>
-      <input id="desktop-link" type="url" readonly aria-label="Game link" hidden />
-      <p id="desktop-link-status" role="status" aria-live="polite" hidden></p>
+      <header class="mobile-title">
+        <h1>Everwild</h1>
+        <p>The open road</p>
+      </header>
+      <section class="mobile-invitation" aria-labelledby="mobile-play-title">
+        <h2 id="mobile-play-title">Play on your computer.</h2>
+        <p>Everwild is a desktop driving game. Open this link in a browser on your computer to play.</p>
+        <button id="copy-desktop-link" type="button">Copy game link</button>
+        <input id="desktop-link" type="url" readonly aria-label="Game link" hidden />
+        <p id="desktop-link-status" role="status" aria-live="polite" hidden></p>
+      </section>
     </main>
     <main id="app" hidden>
       <div
