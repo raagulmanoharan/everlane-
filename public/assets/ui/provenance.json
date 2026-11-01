@@ -17,22 +17,33 @@
     "role": "Design reference only; not runtime scenery"
   },
   "mobileDrive": {
-    "file": "mobile-drive.mp4",
+    "file": "mobile-drive.gif",
     "source": "Native Everwild gameplay",
     "seed": "evergreen",
-    "sourceCommit": "28f562cc6f70369fdf3c6c3e1e8f94235af81e9c",
+    "sourceCommit": "97af621156f5719ca43c3b5be87ad9b006869ce0",
+    "location": {
+      "z": -5400,
+      "biome": "wild_meadow",
+      "description": "Empty countryside; nearly straight road, no nearby buildings or junctions"
+    },
+    "weather": "Night, low mist, wet road",
     "viewport": [
-      720,
-      480
+      960,
+      640
     ],
-    "fps": 24,
-    "durationSeconds": 4.25,
+    "fps": 20,
+    "durationSeconds": 4.85,
     "hudHidden": true,
     "generatedImage": false,
-    "audio": false,
-    "loopTransitionSeconds": 0.75,
-    "bytes": 458934,
-    "sha256": "5a00536a175679c60ec1181cf58be455070eac41bfbe2b4b772fdd7bb24bd44c",
+    "loop": 0,
+    "loopTransitionSeconds": 1,
+    "loopTravelMetres": 36,
+    "roadMarkingPeriodMetres": 12,
+    "exportTreatment": "Temporal grain cleanup and gentle shadow lift; 256-colour palette",
+    "optimizer": "gifsicle 1.96, O3, lossy=20",
+    "bytes": 2877685,
+    "sha256": "613a6dfe9cc7fee8d92ef0460183b361538018ac9f6609f470492e1958e28846",
+    "poster": "mobile-drive-poster.jpg",
     "captureTool": "tools/capture-mobile-drive.cjs"
   }
 }

@@ -8,8 +8,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const errors=[],checks=[];let signal,dev;
   fs.mkdirSync('artifacts/mobile-entry',{recursive:true});
-  const videoPath='/assets/ui/mobile-drive.mp4';
-  const mobileArtwork=new Set(['/assets/ui/title-road.jpg',videoPath,'/assets/ui/fonts/cormorant-garamond-latin.woff2']);
+  const animationPath='/assets/ui/mobile-drive.gif';
+  const mobileArtwork=new Set(['/assets/ui/mobile-drive-poster.jpg',animationPath,'/assets/ui/fonts/cormorant-garamond-latin.woff2']);
   const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)/.test(url)||(/\/assets\/ui\//.test(url)&&!mobileArtwork.has(new URL(url).pathname));
   try{
     for(const [name,device,ipad] of [
@@ -20,6 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       const context=await browser.newContext({...device,ignoreHTTPSErrors:!!process.env.GAME_URL});
       await context.addInitScript(ipad=>{
         window.__webglRequests=0;
+        HTMLMediaElement.prototype.play=()=>{throw Error('GIF backdrop must not use a media player');};
         const get=HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type)){window.__webglRequests++;throw Error('Mobile must not create WebGL');}return get.call(this,type,...args);};
         if(ipad){Object.defineProperty(navigator,'platform',{get:()=> 'MacIntel'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});}
@@ -31,40 +32,38 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       await p.goto(url,{waitUntil:'networkidle'});
       assert(await p.locator('#mobile-entry').isVisible());assert.equal(await p.locator('#app').count(),0);
       assert.equal(await p.evaluate(()=>window.__webglRequests),0);assert(!requests.some(engine),name+' requested a game asset');
-      assert(requests.some(url=>new URL(url).pathname==='/assets/ui/title-road.jpg'),name+' is missing the gameplay backdrop');
-      await p.waitForFunction(()=>{const v=document.getElementById('mobile-drive');return v.currentTime>0&&!v.paused&&v.videoWidth>0;});
-      assert(await p.locator('#mobile-drive').evaluate(v=>v.muted&&v.loop&&v.playsInline&&!v.controls));
-      await p.click('#mobile-motion');assert(await p.locator('#mobile-drive').evaluate(v=>v.paused));
+      assert(requests.some(url=>new URL(url).pathname==='/assets/ui/mobile-drive-poster.jpg'),name+' is missing the night fallback');
+      await p.waitForFunction(()=>{const image=document.getElementById('mobile-drive');return image.complete&&image.naturalWidth>=960&&getComputedStyle(image).opacity==='1';});
+      assert.equal(await p.locator('#mobile-entry video,#mobile-motion').count(),0);
+      assert.equal(await p.locator('#mobile-entry button').count(),1);
       assert(!(await p.locator('#mobile-entry').innerText()).includes('controller'));
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflows');
       await p.screenshot({path:`artifacts/mobile-entry/${name}.png`,scale:'css'});
-      await p.click('#mobile-motion');
-      await p.waitForFunction(()=>!document.getElementById('mobile-drive').paused);
       if(name==='iphone'){
-        await p.locator('#mobile-drive').evaluate(v=>{v.currentTime=v.duration-.15;});
-        await p.waitForFunction(()=>document.getElementById('mobile-drive').currentTime<1);
+        const before=await p.screenshot({scale:'css'});
+        await new Promise(resolve=>setTimeout(resolve,700));
+        assert(!before.equals(await p.screenshot({scale:'css'})),'GIF must animate without any tap');
         await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
-        assert(await p.locator('#mobile-drive').evaluate(v=>v.paused));
+        assert.equal(await p.locator('#mobile-drive').getAttribute('src'),null);
         await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
-        await p.waitForFunction(()=>!document.getElementById('mobile-drive').paused);
+        await p.waitForFunction(()=>document.getElementById('mobile-drive').naturalWidth>0);
       }
       await p.click('#copy-desktop-link');assert.equal(await p.evaluate(()=>window.__copied),url,'copied links preserve world and destination');
       await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('denied');};});await p.click('#copy-desktop-link');
       assert(await p.locator('#desktop-link').isVisible());assert.equal(await p.locator('#desktop-link').inputValue(),url);
-      checks.push(`${name}: muted inline driving loop and pause work without WebGL; shared link and clipboard fallback work`);await context.close();
+      checks.push(`${name}: night GIF loads automatically without player controls or WebGL; shared link and clipboard fallback work`);await context.close();
     }
-    for(const fallback of ['reduced-motion','data-saver','autoplay-blocked','video-error']){
+    for(const fallback of ['reduced-motion','data-saver','image-error']){
       const context=await browser.newContext({...devices['iPhone 13'],reducedMotion:fallback==='reduced-motion'?'reduce':'no-preference',ignoreHTTPSErrors:!!process.env.GAME_URL});
       await context.addInitScript(fallback=>{
         if(fallback==='data-saver')Object.defineProperty(navigator,'connection',{value:{saveData:true,addEventListener(){}}});
-        if(fallback==='autoplay-blocked')HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('Autoplay blocked','NotAllowedError'));
       },fallback);
       const p=await context.newPage(),requests=[];p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));
-      if(fallback==='video-error')await p.route('**/mobile-drive.mp4',r=>r.abort());
+      if(fallback==='image-error')await p.route('**/mobile-drive.gif',r=>r.abort());
       await p.goto(base,{waitUntil:'networkidle'});
-      assert(await p.locator('#mobile-entry').isVisible());assert(await p.locator('#mobile-motion').isHidden());
+      assert(await p.locator('#mobile-entry').isVisible());assert.equal(await p.locator('#mobile-motion').count(),0);
       assert.equal(await p.locator('#mobile-drive').evaluate(v=>getComputedStyle(v).opacity),'0');
-      if(fallback==='reduced-motion'||fallback==='data-saver')assert(!requests.some(url=>new URL(url).pathname===videoPath));
+      if(fallback==='reduced-motion'||fallback==='data-saver')assert(!requests.some(url=>new URL(url).pathname===animationPath));
       assert(!requests.some(engine));checks.push(`${fallback}: readable still-image fallback, no engine`);await context.close();
     }
     for(const [name,settings] of [['narrow-desktop',{viewport:{width:390,height:844}}],['touch-laptop',{viewport:{width:1280,height:800},hasTouch:true,userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'}]]){
@@ -72,12 +71,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       const requests=[];p.on('request',r=>requests.push(r.url()));
       await p.route(/\/assets\/main-[\w-]+\.js(?:\?.*)?$/,r=>r.fulfill({contentType:'application/javascript',body:'window.__desktopEntry = true;'}));
       await p.goto(base);await p.waitForFunction(()=>window.__desktopEntry===true);
-      assert.equal(await p.locator('#mobile-entry').count(),0);assert(await p.locator('#app').isVisible());assert(!requests.some(url=>new URL(url).pathname===videoPath));await p.close();checks.push(`${name}: desktop entry remains available, no mobile video download`);
+      assert.equal(await p.locator('#mobile-entry').count(),0);assert(await p.locator('#app').isVisible());assert(!requests.some(url=>new URL(url).pathname===animationPath));await p.close();checks.push(`${name}: desktop entry remains available, no mobile GIF download`);
     }
     const phone=await browser.newPage({...devices['iPhone 13'],ignoreHTTPSErrors:!!process.env.GAME_URL});const phoneRequests=[];
     phone.on('request',r=>phoneRequests.push(r.url()));phone.on('pageerror',e=>errors.push(e.message));
     await phone.goto(base+'/controller.html',{waitUntil:'networkidle'});assert(await phone.locator('#controller-page').isVisible());
-    assert.equal(await phone.locator('#mobile-entry').count(),0);assert(!phoneRequests.some(engine));assert(!phoneRequests.some(url=>new URL(url).pathname===videoPath));await phone.close();checks.push('controller URLs bypass the desktop notice and load no game engine or video');
+    assert.equal(await phone.locator('#mobile-entry').count(),0);assert(!phoneRequests.some(engine));assert(!phoneRequests.some(url=>new URL(url).pathname===animationPath));await phone.close();checks.push('controller URLs bypass the desktop notice and load no game engine or GIF');
     if(!process.env.GAME_URL){
       const {PeerServer}=require('peer');await new Promise(resolve=>PeerServer({port:0,host:'127.0.0.1',path:'/peerjs'},s=>{signal=s;resolve();}));
       process.env.VITE_PEER_HOST='127.0.0.1';process.env.VITE_PEER_PORT=String(signal.address().port);process.env.VITE_PEER_PATH='/peerjs';process.env.VITE_PEER_SECURE='false';
