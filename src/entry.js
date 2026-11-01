@@ -1,5 +1,8 @@
 import './entry.css';
 import {isMobileDevice} from './entry-device.js';
+import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
+
+initializeUsageAnalytics();
 
 // Keep the WebGL world and its styles behind this import boundary. A phone
 // opening a shared destination must not fetch the engine just to see a notice.
@@ -18,6 +21,7 @@ if (isMobileDevice(navigator)) {
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(field.value);
+      usageEvent('desktop_link_copied');
       status.textContent = 'Link copied.';
     } catch {
       field.hidden = false;

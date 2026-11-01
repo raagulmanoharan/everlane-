@@ -1,5 +1,6 @@
 import {surveyDirections} from './survey-wayfinding.js';
 import {discoveryDirections} from './authored-sites.js';
+import {usageEvent} from './usage-analytics.js';
 import './ui-journal.css';
 
 const STORAGE='everwild-night-survey-v1';
@@ -56,6 +57,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
     const distance=Math.hypot(position.x-plan.x,position.z-plan.z);
     if(distance<=Math.max(plan.width,plan.depth)*.55+12){
      found.add(plan.id);lastId=plan.id;persist();render();announce(plan,'recorded','Added to field guide.',7500);
+     usageEvent('place_discovered');
     }else if(notice.hidden&&!hinted.has(plan.id)&&Math.abs(plan.routeZ-position.z)<220&&Math.abs(plan.routeZ-position.z)>25&&Math.sign(plan.routeZ-position.z)===travel&&Math.abs(position.x-world.roadCenter(position.z))<world.roadHalfWidth(position.z)+6){
      const directions=surveyDirections(world,plan,position.z,travel);hinted.add(plan.id);announce(plan,'wayfinding',`${directions.headline.toLowerCase()} · turn ${directions.turn.toLowerCase()}`,6500);
     }

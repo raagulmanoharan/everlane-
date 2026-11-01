@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import {usageEvent} from './usage-analytics.js';
 import {createHostSession} from './remote-connection.js';
 import './phone-host.css';
 
@@ -30,6 +31,7 @@ export function createPhoneHost({button, input, blocked, options, onClose=()=>{}
         $('[data-retry]').hidden=!['error','expired'].includes(state.state);
         $('[data-disconnect]').hidden=!['connected','disconnected'].includes(state.state);
         if(state.state==='connected'){
+          usageEvent('phone_connected');
           $('[data-qr]').hidden=true;$('[data-link]').hidden=true;$('[data-copy]').hidden=true;
           if(dialog.open)close();
         }
@@ -49,7 +51,7 @@ export function createPhoneHost({button, input, blocked, options, onClose=()=>{}
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
   dialog.addEventListener('close',()=>{button.focus();onClose();});
   return {
-    open(){if(!dialog.open){dialog.showModal();input.setBlocked(true);}if(!session)start();},
+    open(){if(!dialog.open){dialog.showModal();input.setBlocked(true);usageEvent('phone_pairing_opened');}if(!session)start();},
     get isOpen(){return dialog.open;},
     dispose(){disposed=true;generation++;session?.dispose();dialog.remove();},
   };

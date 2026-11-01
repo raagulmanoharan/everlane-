@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createInstantCamera,createPhotoFinder } from './photo-camera.js';
 import { photoFov,finderFov,captureSize } from './photo-optics.js';
+import {usageEvent} from './usage-analytics.js';
 import { developInstantFilm } from './instant-film.js';
 import { createPhotoGallery } from './photo-gallery.js';
 import './ui-photography.css';
@@ -73,6 +74,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
       inform('Saving…',0);
 
       const createdAt=Date.now(),developed=await developInstantFilm(await pending,{createdAt,seed:createdAt});shots++;
+      usageEvent('photo_taken');
       const filename=`everwild-instant-${String(seed).replace(/[^a-zA-Z0-9-]/g,'').slice(0,16)}-${createdAt}.jpg`;
       const {blob,thumbnail,...printSize}=developed;
       lastCapture={...printSize,bytes:blob.size,filename,focusDistance,focalLength,fStop,position:camera.position.toArray(),rotation:camera.quaternion.toArray(),seed};

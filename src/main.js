@@ -1,4 +1,5 @@
 import {createLightDust} from './light-dust.js';
+import {usageEvent} from './usage-analytics.js';
 import {createRemoteInput} from './remote-input.js';
 import {sampleJourney} from './authored-journeys.js';
 import {createDiscoveryJournal} from './discovery-journal.js';
@@ -172,7 +173,7 @@ try {
   function setPaused(value){if(value)ui.open('pause');else ui.resume();}
   ui.connect({
     onPause(){paused=true;remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.state.enabled;if(resumeRadio)cockpit.radio.suspend();},
-    onResume(){paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();if(navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();if(resumeRadio){resumeRadio=false;cockpit.radio.power();}renderer.domElement.focus({preventScroll:true});},
+    onResume(){usageEvent('game_started');paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();if(navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();if(resumeRadio){resumeRadio=false;cockpit.radio.power();}renderer.domElement.focus({preventScroll:true});},
     onFullscreen:toggleFullscreen,
     onPhoneController:openPhoneController,
     onReset:reset,
@@ -300,4 +301,5 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{ui:()=>ui.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
   ui.ready({autoStart:params.has('qa')&&!params.has('menu')});
+  usageEvent('game_loaded');
 }catch(error){console.error(error);ui.fail();}

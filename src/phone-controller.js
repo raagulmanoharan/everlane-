@@ -1,4 +1,5 @@
 import {createPhoneSession, pairingDetails} from './remote-connection.js';
+import {initializeUsageAnalytics} from './usage-analytics.js';
 import {createTiltSteering} from './phone-tilt.js';
 import {createControllerSkin} from './controller-skin.js';
 import {PROTOCOL_VERSION, STATUS_TIMEOUT} from './remote-input.js';
@@ -190,6 +191,7 @@ export function createPhoneController({root=document, options}={}) {
 }
 
 if(document.querySelector('#controller-page')){
+  initializeUsageAnalytics();
   createPhoneController();
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
 }
