@@ -27,3 +27,35 @@ Rain and snow no longer switch at an integer season boundary. A continuous winte
 The existing 2,400 flakes and 2,400 line drops retain fixed buffers. A second 28.8 KB position array preserves their separate fall speeds during mixed weather. Particle opacity changes smoothly rather than inserting a block of flakes. The two existing draw calls overlap during transitions; no new particle mesh or material is created. Explicit QA weather snapshots remain immediate, while normal driving and weather evolution use the gradual transitions.
 
 `tests/precipitation-transitions.mjs` exercises the real Environment class at season entry/exit and wrap boundaries, abrupt regional moves, wet-front onset, independent falling speeds, audio continuity and buffer reuse. It is included in `npm test`. Existing climate continuity, storm budgets, wind movement and particle disposal checks remain active.
+
+## Visible wind-driven mist
+
+The earlier kilometre-scale drift was effectively static during a short stop.
+The shared atmosphere shader now adds smaller, irregular banks using two octaves
+of world-space value noise. Quintic interpolation keeps density and its slope
+continuous. Both octaves move with the same wind, with a slow, continuous gust
+offset; they do not reset, fade in and out together, or follow the camera.
+
+Mid-distance air mist and the ground layer reuse this field. This replaces the
+ground layer's two regular sine bands. Nearby driving space stays clear, and
+the dense distant streaming veil stays independent: a passing gap in a wisp
+cannot expose the loading boundary. Colours, mountain height falloff, weather
+timing and the number of render passes are unchanged.
+
+There are no new assets, dependencies, textures, render targets, particle systems
+or per-frame scene allocations. CPU animation still updates two shared numbers.
+There is extra fragment-shader arithmetic for the two noise samples; this is an
+analytic fog approximation, not ray-marched volumetric fog. Hardware FPS has not
+been measured in the software-rendered review environment.
+
+The real WebGL probe now checks a parked view over six seconds at seven spatial
+positions. Density must increase in some positions and decrease in others by
+more than 1/255, while a 1/60-second step stays below 1/255. Existing shared shader,
+neutral colour, smooth distance rolloff, streaming coverage and height tests pass.
+
+`GAME_URL=http://127.0.0.1:5421 node tools/check-moving-mist.cjs` captures actual
+gameplay at 0, 6 and 12 seconds with weather, camera, vegetation and film grain
+frozen. The QA-only `mistFrame(seconds)` hook advances fog alone. Road and slope
+captures and draw-call/geometry/texture counts are saved under
+`artifacts/moving-mist/`; the script checks that those resource counts stay fixed.
+These are gameplay captures, not generated visual references.

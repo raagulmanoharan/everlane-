@@ -14,7 +14,7 @@ import { createRenderBudget } from './render-budget.js';
 import { createVehiclePose } from './vehicle-pose.js';
 import {positionVehicleModel} from './vehicle-fit.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
-import { installHeightFog,setSurfaceFogEnabled } from './atmosphere.js';
+import { installHeightFog,setSurfaceFogEnabled,updateHeightFog } from './atmosphere.js';
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Environment } from './environment.js';
@@ -238,6 +238,7 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{
     surveyHeadlamps:(view='front')=>{toggleCamera('third-person');render(0);cockpit.cabin.updateMatrixWorld(true);camera.position.set(...(view==='side'?[4.2,1.05,-4.5]:[.8,1.1,-5.8])).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(0,.70,-2.28).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
     surfaceFog:(enabled)=>{setSurfaceFogEnabled(enabled);post.render(0);return window.__everwild.snapshot();},
+    mistFrame:(seconds)=>{updateHeightFog(seconds);renderer.info.reset();post.render(0);return window.__everwild.snapshot();},
     reset:()=>{reset();render(0);return window.__everwild.snapshot();},
     lightDust:(enabled)=>{lightDust.enabled=enabled;post.setLightDust(enabled);post.update(0,environment.state);post.render(0);return window.__everwild.snapshot();},
     localLighting:(enabled)=>{nightLighting.enabled=enabled;nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.render(0);return window.__everwild.snapshot();},

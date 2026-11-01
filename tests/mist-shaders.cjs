@@ -33,6 +33,12 @@ const assert=require('node:assert/strict'),fs=require('fs');
    const horizontal=[69.99,70,70.01].map(h=>sample(300,h));
    const translated=[0,1,2,3,4].map(x=>sample(1000,70,0,500+x));
    const motion=[0,30,60,90,120].map(time=>{updateHeightFog(time);return sample(300);});
+   // A six-second parked view must reveal spatial drift, not just a barely
+   // measurable change over two minutes or a uniform whole-scene pulse.
+   const wispSamples=[-90,-60,-30,0,30,60,90].map(x=>{
+    const values=[0,1/60,6,12].map(t=>{updateHeightFog(13320+t);return sample(90,70,0,x)[2];});
+    return {x,values};
+   });
    updateHeightFog(60);const motionVariants=materials.map((_,i)=>sample(190,70,i));
    updateHeightFog(0);const persistent=sample(300);materials[0].defines={};materials[0].needsUpdate=true;const streamed=sample(300);
    // Compare actual BatchedMesh transforms and the native/custom material paths.
@@ -60,7 +66,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
    batch.setGeometryAt(geometryId,mesh.geometry);batch.setMatrixAt(instanceId,new THREE.Matrix4().makeTranslation(0,70,0));batch.material=materials[0];mesh.visible=false;batch.visible=true;const rootBatch=readPose();batch.visible=false;mesh.visible=true;
    mesh.geometry.translate(0,10,0);camera.position.y=84;camera.lookAt(0,80,0);setSurfaceFogEnabled(false);const crownWithout=readPose();setSurfaceFogEnabled(true);const crownWith=readPose();
    mesh.geometry.translate(0,-10,0);camera.position.set(0,74,4);camera.lookAt(0,70,0);setSurfaceFogEnabled(false);const nearWithout=readPose();setSurfaceFogEnabled(true);const nearWith=readPose();
-   window.result={surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,horizontal,translated,motion,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
+   window.result={surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,horizontal,translated,motion,wispSamples,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
   await page.goto((process.env.GAME_URL||'http://127.0.0.1:5403')+'/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
   fs.writeFileSync('artifacts/mist-shaders.json',JSON.stringify({passed:false,errors,...r},null,2));
@@ -80,6 +86,9 @@ const assert=require('node:assert/strict'),fs=require('fs');
   }
   for(const v of r.variants)for(let c=0;c<3;c++)assert(Math.abs(v[c]-r.variants[0][c])<=1,'Standard and custom tree/terrain shader paths must agree');
   assert(new Set(r.motion.map(v=>v[2])).size>1,'Stationary mist must drift over time');
+  const wispChanges=r.wispSamples.map(p=>p.values[2]-p.values[0]);
+  assert(Math.max(...wispChanges)>1&&Math.min(...wispChanges)<-1,'Local mist banks must visibly arrive and leave in six seconds, not pulse together');
+  for(const p of r.wispSamples)assert(Math.abs(p.values[1]-p.values[0])<=1,'Wind advection must remain smooth between animation frames');
   for(let i=1;i<r.motion.length;i++)assert(Math.abs(r.motion[i][2]-r.motion[i-1][2])<5,'Mist motion must be subtle rather than flashing');
   for(const v of r.motionVariants)for(let c=0;c<3;c++)assert(Math.abs(v[c]-r.motionVariants[0][c])<=1,'Cloned standard and custom uniforms must share the same moving air');
   // The dense low valley can saturate the 8-bit target; raised ridges must

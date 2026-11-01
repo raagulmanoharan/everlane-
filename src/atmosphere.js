@@ -7,7 +7,10 @@ const surfaceMist={value:{x:1,y:3}};
 export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
 export function updateHeightFog(seconds){
   if(!Number.isFinite(seconds))return;
-  drift.value.x=seconds*1.3;drift.value.y=seconds*.45;
+  // Metres per second, with continuous gusts rather than a changing speed
+  // multiplied by elapsed time (which would jump the entire fog field).
+  drift.value.x=seconds*2.1+4*Math.sin(seconds*.065);
+  drift.value.y=seconds*.65+2*Math.sin(seconds*.043);
 }
 
 /** One continuous height-fog field for terrain, native trees and impostors.
@@ -37,7 +40,26 @@ export function installHeightFog(){
   #endif
 #endif
 `;
-  THREE.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;varying float vAtmosphereGround;uniform vec2 atmosphereDrift,surfaceMist;\n#endif\n';
+  THREE.ShaderChunk.fog_pars_fragment+=`
+#ifdef USE_FOG
+varying vec3 vAtmosphereWorld;
+varying float vAtmosphereGround;
+uniform vec2 atmosphereDrift,surfaceMist;
+float mistHash(vec2 p){
+  vec3 q=fract(vec3(p.xyx)*.1031);
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float mistNoise(vec2 p){
+  vec2 cell=floor(p),f=fract(p);
+  // Quintic interpolation keeps both density and its slope continuous as
+  // wind carries a bank across cell boundaries.
+  f=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mistHash(cell),mistHash(cell+vec2(1.,0.)),f.x),
+             mix(mistHash(cell+vec2(0.,1.)),mistHash(cell+vec2(1.)),f.x),f.y);
+}
+#endif
+`;
   THREE.ShaderChunk.fog_fragment=`
 #ifdef USE_FOG
   float airRange=length(vAtmosphereWorld-cameraPosition);
@@ -50,8 +72,8 @@ export function installHeightFog(){
     float heightDelta=h1-h0;
     float heightIntegral=abs(heightDelta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/heightDelta;
     vec2 airMid=(cameraPosition.xz+vAtmosphereWorld.xz)*.5-atmosphereDrift;
-    // Slow wind advection uses the same two sine samples as the static mist.
-    // The smaller bank gives gradual movement without another texture or pass.
+    // The broad bank preserves the distant streaming veil. Smaller advected
+    // wisps below provide readable motion without breathing the whole horizon.
     float bank=1.+.12*sin(airMid.x*.0023+airMid.y*.0011)+.06*sin(airMid.y*.0085+airMid.x*.004);
     // Keep nearby foliage out of a pale veil. A broader height layer avoids
     // separating tree crowns from the hillside; weak background aerosol still
@@ -64,6 +86,13 @@ export function installHeightFog(){
     float visibilityRange=max(airRange-30.,0.)/155.;
     float horizonLayer=exp(-max(vAtmosphereWorld.y-cameraPosition.y,0.)/140.);
     opticalDepth+=3.4*(1.-exp(-visibilityRange*visibilityRange))*horizonLayer*bank;
+    vec2 mistPosition=(vAtmosphereWorld.xz-atmosphereDrift)*vec2(.028,.018);
+    float wisps=.7*mistNoise(mistPosition)+.3*mistNoise(mat2(.8,-.6,.6,.8)*mistPosition*2.13+17.3);
+    float movingMist=smoothstep(.22,.78,wisps);
+    // Soft banks cross the middle distance even while parked. They only add
+    // density: gaps cannot expose scenery at the streaming boundary. Sample
+    // once for all material paths, then reuse it for low ground mist.
+    opticalDepth+=movingMist*.66*smoothstep(18.,65.,airRange)*exp(-airRange/240.)*horizonLayer;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
       // The terminal surface/root supplies local ground height. No terrain
       // lookup, fog plane, or extra volume mesh is needed on rolling slopes.
@@ -71,8 +100,7 @@ export function installHeightFog(){
       float lowEnd=max(vAtmosphereWorld.y-vAtmosphereGround,0.)/surfaceMist.y;
       float lowDelta=lowEnd-lowStart;
       float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
-      vec2 groundWind=vAtmosphereWorld.xz-atmosphereDrift;
-      float lowBank=.65+.25*sin(groundWind.x*.09+groundWind.y*.045)+.10*sin(groundWind.y*.19-groundWind.x*.07);
+      float lowBank=.25+1.1*movingMist;
       float lowDepth=min(airRange,110.)*.022*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
       opticalDepth+=min(.9,lowDepth)*surfaceMist.x;
     #endif
