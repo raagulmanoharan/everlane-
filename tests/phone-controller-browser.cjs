@@ -63,6 +63,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
     assert.equal(await phone.locator('.driving-controls img').count(),0);
     await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='tilt');
+    assert.equal(await phone.locator('header,.controller-brand').count(),0);
+    assert(await phone.evaluate(()=>{
+      const r=document.querySelector('.driving-controls').getBoundingClientRect();
+      return r.x===0&&r.y===0&&r.width===innerWidth&&r.height===innerHeight;
+    }),'gyro controls fill the viewport without a header or outer margins');
     assert(await phone.evaluate(()=>{
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
       const brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
