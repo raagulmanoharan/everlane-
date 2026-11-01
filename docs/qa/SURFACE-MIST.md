@@ -88,3 +88,31 @@ Matched before captures are `artifacts/layered-fog/before-{road,slopes}.png`;
 after captures use `artifacts/moving-mist/{road,slopes}-{0,6,12}.png` from the same
 stationary game review. The adjustment changes shader arithmetic only, with no
 new assets, noise samples, render passes, lights or streaming allocations.
+
+## Remove the camera-height shelf
+
+The low layer previously treated the destination surface's elevation as the
+ground beneath the viewer too. On a rising rock face, this made mist strongest
+in a horizontal strip at camera height. Changing overall fog density could not
+remove that artifact.
+
+The viewer now supplies its own local ground reference, sampled once per game
+render from the existing cached terrain triangles. Surface and plant-root
+references still supply the far end. The layer broadens from 3 to 4.5 metres,
+and smooth exponential saturation replaces the 110-metre path cap and .9
+optical-depth clamp. It overlaps the existing valley mist and fades gradually
+into aerial haze; no fog mesh or cutoff plane is added. Wind motion, neutral
+colour, the darker mountain layers and independent streaming dissolve remain.
+
+The new WebGL regression samples a rock face from 24 metres below to 24 metres
+above eye height. Previously its added mist peaked at 11/255 near eye height
+versus 2/255 at either end. It now ranges from 3–5/255 with no eye-height peak.
+Native, batched and imposter roots still agree, and nearby driving space stays
+clear. `fog-boundary-verification.json` records the measured before/after data.
+
+Actual matched gameplay captures cover the forward road and flyover cutting:
+`artifacts/fog-boundary/{before,after}-{drive,flyover}-{on,off}.png`.
+Repeat with `GAME_URL=http://127.0.0.1:5421 FOG_PREFIX=review node tools/check-fog-boundary.cjs`.
+The change adds one cached CPU ground query per game render and shader
+arithmetic, without additional draw calls, textures or render targets.
+Hardware frame time has not been measured.

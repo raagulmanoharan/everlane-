@@ -1,0 +1,263 @@
+{
+  "previousCommit": "3afaf7f350fd7d55a6ef761c0c428a434d044548",
+  "probe": "Real WebGL, 32 x 32 render target, blue channel on-minus-off in 8-bit units",
+  "previousPassesRegression": false,
+  "candidatePassesRegression": true,
+  "before": [
+    {
+      "height": 50,
+      "clear": [
+        9,
+        12,
+        16
+      ],
+      "mist": [
+        10,
+        14,
+        18
+      ],
+      "added": 2
+    },
+    {
+      "height": 60,
+      "clear": [
+        9,
+        12,
+        16
+      ],
+      "mist": [
+        11,
+        14,
+        19
+      ],
+      "added": 3
+    },
+    {
+      "height": 68,
+      "clear": [
+        9,
+        12,
+        15
+      ],
+      "mist": [
+        12,
+        16,
+        21
+      ],
+      "added": 6
+    },
+    {
+      "height": 72,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        14,
+        19,
+        25
+      ],
+      "added": 10
+    },
+    {
+      "height": 74,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        15,
+        19,
+        26
+      ],
+      "added": 11
+    },
+    {
+      "height": 76,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        14,
+        18,
+        24.3125
+      ],
+      "added": 9.3125
+    },
+    {
+      "height": 80,
+      "clear": [
+        8,
+        11,
+        14
+      ],
+      "mist": [
+        12,
+        15.875,
+        21
+      ],
+      "added": 7
+    },
+    {
+      "height": 88,
+      "clear": [
+        8,
+        10,
+        14
+      ],
+      "mist": [
+        10,
+        13,
+        17
+      ],
+      "added": 3
+    },
+    {
+      "height": 98,
+      "clear": [
+        7,
+        10,
+        13
+      ],
+      "mist": [
+        9,
+        11,
+        15
+      ],
+      "added": 2
+    }
+  ],
+  "after": [
+    {
+      "height": 50,
+      "clear": [
+        9,
+        12,
+        16
+      ],
+      "mist": [
+        12,
+        15,
+        20
+      ],
+      "added": 4
+    },
+    {
+      "height": 60,
+      "clear": [
+        9,
+        12,
+        16
+      ],
+      "mist": [
+        11,
+        15,
+        20
+      ],
+      "added": 4
+    },
+    {
+      "height": 68,
+      "clear": [
+        9,
+        12,
+        15
+      ],
+      "mist": [
+        11,
+        15,
+        20
+      ],
+      "added": 5
+    },
+    {
+      "height": 72,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        11,
+        15,
+        19
+      ],
+      "added": 4
+    },
+    {
+      "height": 74,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        11,
+        15,
+        19
+      ],
+      "added": 4
+    },
+    {
+      "height": 76,
+      "clear": [
+        9,
+        11,
+        15
+      ],
+      "mist": [
+        11,
+        14,
+        19
+      ],
+      "added": 4
+    },
+    {
+      "height": 80,
+      "clear": [
+        8,
+        11,
+        14
+      ],
+      "mist": [
+        11,
+        14,
+        18
+      ],
+      "added": 4
+    },
+    {
+      "height": 88,
+      "clear": [
+        8,
+        10,
+        14
+      ],
+      "mist": [
+        10,
+        13,
+        17
+      ],
+      "added": 3
+    },
+    {
+      "height": 98,
+      "clear": [
+        7,
+        10,
+        13
+      ],
+      "mist": [
+        9,
+        12,
+        16
+      ],
+      "added": 3
+    }
+  ],
+  "softwareRenderer": "Chromium ANGLE SwiftShader; no hardware frame-time claim"
+}

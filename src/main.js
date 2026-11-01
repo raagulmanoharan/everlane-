@@ -14,7 +14,7 @@ import { createRenderBudget } from './render-budget.js';
 import { createVehiclePose } from './vehicle-pose.js';
 import {positionVehicleModel} from './vehicle-fit.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
-import { installHeightFog,setSurfaceFogEnabled,updateHeightFog } from './atmosphere.js';
+import { installHeightFog,setSurfaceFogEnabled,setFogGroundHeight,updateHeightFog } from './atmosphere.js';
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Environment } from './environment.js';
@@ -214,6 +214,7 @@ try {
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.surveyClarity=world.authored().clarityAt(position.x,position.z);environment.region=world.regionAt(position.z);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
+    setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1});

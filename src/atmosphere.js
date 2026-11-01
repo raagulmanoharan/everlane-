@@ -3,8 +3,9 @@ import * as THREE from 'three';
 // A plain vector-shaped object deliberately retains its shared identity when
 // Three clones material uniforms. Every material sees the same drifting air.
 const drift={value:{x:0,y:0}};
-const surfaceMist={value:{x:1,y:3}};
+const surfaceMist={value:{x:1,y:4.5,z:0}};
 export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
+export function setFogGroundHeight(height){if(Number.isFinite(height))surfaceMist.value.z=height;}
 export function updateHeightFog(seconds){
   if(!Number.isFinite(seconds))return;
   // Metres per second, with continuous gusts rather than a changing speed
@@ -44,7 +45,8 @@ export function installHeightFog(){
 #ifdef USE_FOG
 varying vec3 vAtmosphereWorld;
 varying float vAtmosphereGround;
-uniform vec2 atmosphereDrift,surfaceMist;
+uniform vec2 atmosphereDrift;
+uniform vec3 surfaceMist;
 float mistHash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
   q+=dot(q,q.yzx+33.33);
@@ -98,15 +100,20 @@ float mistNoise(vec2 p){
     // the continuous valley veil; reuse the same field for low ground mist.
     opticalDepth+=movingMist*.66*smoothstep(18.,65.,airRange)*exp(-airRange/240.)*horizonLayer;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
-      // The terminal surface/root supplies local ground height. No terrain
-      // lookup, fog plane, or extra volume mesh is needed on rolling slopes.
-      float lowStart=max(abs(cameraPosition.y-vAtmosphereGround),1.)/surfaceMist.y;
+      // Each end uses its own ground reference. Reusing the destination's
+      // elevation at the camera created a bright horizontal stripe on cliffs
+      // wherever their surface crossed camera height.
+      float lowStart=max(cameraPosition.y-surfaceMist.z,1.)/surfaceMist.y;
       float lowEnd=max(vAtmosphereWorld.y-vAtmosphereGround,0.)/surfaceMist.y;
       float lowDelta=lowEnd-lowStart;
       float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
       float lowBank=.25+1.1*movingMist;
-      float lowDepth=min(airRange,110.)*.022*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
-      opticalDepth+=min(.9,lowDepth)*surfaceMist.x;
+      float lowPath=110.*(1.-exp(-airRange/110.));
+      float lowNear=1.-exp(-pow(airRange/42.,2.));
+      float lowDepth=lowPath*.020*lowIntegral*lowBank*lowNear;
+      // Smooth saturation and overlap, with no fixed-distance cap or shelf.
+      // Upper slopes and distant ridges keep the separate aerial haze above.
+      opticalDepth+=.7*(1.-exp(-lowDepth/.7))*horizonLayer*exp(-airRange/650.)*surfaceMist.x;
     #endif
     float fogFactor=1.-exp(-opticalDepth);
   #else

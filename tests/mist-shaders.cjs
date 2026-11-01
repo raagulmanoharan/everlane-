@@ -6,12 +6,12 @@ const assert=require('node:assert/strict'),fs=require('fs');
  try{
   const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('**/__mist-probe',r=>r.fulfill({contentType:'text/html',body:`<script type="module">
-   import {installHeightFog,updateHeightFog,setSurfaceFogEnabled} from '/src/atmosphere.js';
+   import {installHeightFog,updateHeightFog,setSurfaceFogEnabled,setFogGroundHeight} from '/src/atmosphere.js';
    // Resolve Vite's exact Three module: a second unbundled copy would silently
    // test the stock fog chunks rather than the application's patched chunks.
    const entry=await fetch('/src/atmosphere.js').then(r=>r.text());
    const THREE=await import(JSON.parse(entry.match(/from (.*?);/)[1]));
-   installHeightFog();
+   installHeightFog();setFogGroundHeight(70);
    const renderer=new THREE.WebGLRenderer(),scene=new THREE.Scene();renderer.setSize(32,32);
    scene.fog=new THREE.FogExp2(0x647181,.011);scene.background=new THREE.Color(0);
    const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,48000),target=new THREE.WebGLRenderTarget(32,32);
@@ -69,13 +69,24 @@ const assert=require('node:assert/strict'),fs=require('fs');
    batch.setGeometryAt(geometryId,mesh.geometry);batch.setMatrixAt(instanceId,new THREE.Matrix4().makeTranslation(0,70,0));batch.material=materials[0];mesh.visible=false;batch.visible=true;const rootBatch=readPose();batch.visible=false;mesh.visible=true;
    mesh.geometry.translate(0,10,0);camera.position.y=84;camera.lookAt(0,80,0);setSurfaceFogEnabled(false);const crownWithout=readPose();setSurfaceFogEnabled(true);const crownWith=readPose();
    mesh.geometry.translate(0,-10,0);camera.position.set(0,74,4);camera.lookAt(0,70,0);setSurfaceFogEnabled(false);const nearWithout=readPose();setSurfaceFogEnabled(true);const nearWith=readPose();
-   window.result={surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,ridges,horizontal,translated,motion,wispSamples,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
+   // A rock face crossing eye height must not acquire a bright fog stripe.
+   // This catches destination elevation being reused as the viewer's ground.
+   mesh.geometry=new THREE.PlaneGeometry(8,8);materials[0].defines={PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1};materials[0].needsUpdate=true;
+   const slopeProfile=[50,60,68,72,74,76,80,88,98].map(height=>{
+    camera.position.set(0,74,100);mesh.position.set(0,height,0);camera.lookAt(mesh.position);mesh.quaternion.copy(camera.quaternion);
+    setSurfaceFogEnabled(false);const clear=readPose();setSurfaceFogEnabled(true);const mist=readPose();
+    return {height,clear,mist,added:mist[2]-clear[2]};
+   });
+   window.result={slopeProfile,surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,ridges,horizontal,translated,motion,wispSamples,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
   await page.goto((process.env.GAME_URL||'http://127.0.0.1:5403')+'/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
   fs.writeFileSync('artifacts/mist-shaders.json',JSON.stringify({passed:false,errors,...r},null,2));
   for(let c=0;c<3;c++)assert(Math.abs(r.posedBatchedRGB[c]-r.poseControl[c])<=1,'fog must match after camera translation, pitch and a batched world transform');
   for(let c=0;c<3;c++)assert(Math.abs(r.batchedRGB[c]-r.batchControl[c])<=1,'batched trees must fog at their transformed world position');
   const surface=r.surface;assert(surface.groundWith[2]>surface.groundWithout[2]+3,'surface mist must hide ground detail');
+  const slope=r.slopeProfile,eye=slope.find(p=>p.height===74);
+  assert(eye.added<=Math.max(slope[0].added,slope.at(-1).added)+1,'crossing camera height must not create a bright horizontal mist shelf on slopes');
+  for(let i=1;i<slope.length;i++)assert(Math.abs(slope[i].added-slope[i-1].added)<=1,'surface mist must blend gradually across a rock face');
   for(let c=0;c<3;c++){assert(Math.abs(surface.groundWith[c]-surface.rootWith[c])<=1,'ground and native roots share the surface layer');assert(Math.abs(surface.rootBatch[c]-surface.rootWith[c])<=1,'batched roots share the surface layer');assert(Math.abs(surface.rootCard[c]-surface.rootWith[c])<=1,'distant tree cards share the surface layer');assert(Math.abs(surface.nearWith[c]-surface.nearWithout[c])<=1,'keep the immediate driving space clear');}
   assert(surface.crownWith[2]-surface.crownWithout[2]<(surface.groundWith[2]-surface.groundWithout[2])*.35,'mist must fade above the tree bases');
   assert.equal(errors.length,0,errors.join('\n'));assert.equal(r.gl,0);assert(r.programs.every(Boolean));
