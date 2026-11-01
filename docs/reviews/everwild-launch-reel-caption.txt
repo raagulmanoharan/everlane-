@@ -1,0 +1,9 @@
+Been building a world you can get in a car and explore.
+
+Drive through misty roads, tune the dashboard radio, find strange places and take photos along the way.
+
+Everwild runs in your browser. Try it on desktop — link in bio.
+
+I want to open-source it so people can build their own worlds too.
+
+#Everwild #IndieGame #GameDev #ProceduralGeneration #WorldBuilding #BrowserGame
