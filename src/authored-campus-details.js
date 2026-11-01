@@ -16,7 +16,8 @@ export function buildCampusDetails(spec,t){
    const cap=new THREE.SphereGeometry(r,24,12);cap.scale(1,1,.26);cap.translate(x,y,z+dz);add(cap,metal);hoop(x,y,z+dz,r+.15,.18,silver);
    for(let i=0;i<16;i++){const a=i*TAU/16;box(x+Math.cos(a)*(r+.14),y+Math.sin(a)*(r+.14),z+dz,.16,.16,.24,dark);}
   }
-  for(const dz of [-length*.28,length*.28]){box(x,1,z+dz,r*2+1.4,2,2.4,concrete);box(x,y-r*.75,z+dz,r*2+.4,r*.52,1.7,metal);}
+  const cradleBottom=y-r*1.01,pedestalHeight=Math.max(.35,cradleBottom+.15);
+  for(const dz of [-length*.28,length*.28]){box(x,pedestalHeight/2,z+dz,r*2+1.4,pedestalHeight,2.4,concrete);box(x,y-r*.75,z+dz,r*2+.4,r*.52,1.7,metal);}
   solid(x,y*.6,z,r*2+1.2,y*1.2+r,length+2);
  }
  function valve(x,y,z,r=.65){
@@ -103,12 +104,16 @@ export function buildCampusDetails(spec,t){
    for(const zz of [z+23,z+31]){cylinder(x-12,3.5,zz,2.6,2.8,7,blue,20);hoop(x-12,6.9,zz,2.8,.12,silver,'y');for(let k=0;k<8;k++)box(x-12+Math.cos(k*TAU/8)*2.8,3.5,zz+Math.sin(k*TAU/8)*2.8,.18,6.3,.18,metal);}
    solid(x-12,3.8,z+27,7,7.6,16);
   }else if(kind==='reactor'){
-   const rx=x-12,rz=z-10;cylinder(rx,9,rz,4.5,5.3,16,silver,28);cylinder(rx,17.4,rz,4.8,4.8,.7,metal,28);
+   const rx=x-12,rz=z-10;cylinder(rx,.55,rz,5.8,5.8,1.1,concrete,24);cylinder(rx,9,rz,4.5,5.3,16,silver,28);cylinder(rx,17.4,rz,4.8,4.8,.7,metal,28);
    for(const y of [2,5.8,10,14.5])hoop(rx,y,rz,5.4,.18,metal,'y');
    for(let i=0;i<8;i++){const a=i*TAU/8;beam([rx+Math.cos(a)*4.2,17.8,rz+Math.sin(a)*4.2],[rx+Math.cos(a)*5.4,22.5,rz+Math.sin(a)*5.4],.18,metal,8);}
    for(const dz of [-3,0,3]){beam([rx+4.8,4+dz*.3,rz+dz],[rx+6.5,4+dz*.3,rz+dz],.32,metal,12);valve(rx+5.1,4+dz*.3,rz+dz-.2,.55);}
    solid(rx,8.6,rz,12,17.2,13);
-   for(let i=0;i<5;i++){const zz=F+17+i*16;cabinet(x+13,zz,2.8,3.4);cylinder(x+13,6.0,zz+3.8,1.3,1.6,8,blue,16);hoop(x+13,10,zz+3.8,1.6,.08,silver,'y');}
+   for(let i=0;i<5;i++){
+    const zz=F+17+i*16,vx=x+13,vz=zz+3.8;cabinet(vx,zz,2.8,3.4);
+    for(let k=0;k<3;k++){const a=k*TAU/3,px=vx+Math.cos(a)*1.25,pz=vz+Math.sin(a)*1.25;box(px,.12,pz,.7,.24,.7,concrete);beam([px,.22,pz],[px,2.2,pz],.10,metal,6);}
+    cylinder(vx,6.0,vz,1.3,1.6,8,blue,16);hoop(vx,2.15,vz,1.63,.10,metal,'y');hoop(vx,10,vz,1.6,.08,silver,'y');
+   }
    solid(x+13,5.3,z,5,10.6,d-18);
   }else{
    for(const s of [-1,1]){const px=x+s*11;horizontalTank(px,3.6,z,2.1,d*.43);for(const yy of [4,5.1])beam([px,yy,F+4],[px,yy,B-4],.20,metal,10);valve(px,3.6,F+6,.5);}
