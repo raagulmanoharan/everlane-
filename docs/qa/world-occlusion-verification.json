@@ -1,0 +1,165 @@
+{
+  "baseline": "66ece108d3da38bee91df38756a8ec88111352e6",
+  "checks": {
+    "postprocessing": "passed",
+    "photography": "passed",
+    "webGL": "passed",
+    "build": "passed",
+    "actualGameCaptures": "passed"
+  },
+  "coverage": {
+    "buildings": {
+      "changed": 86163,
+      "mean": 0.6092875,
+      "centerMean": 3.787800963081862
+    },
+    "openGround": {
+      "changed": 49135,
+      "mean": 0.353995,
+      "centerMean": 0
+    },
+    "instancedTreeTrunks": {
+      "changed": 84328,
+      "mean": 0.52483,
+      "centerMean": 1.3897271268057785
+    },
+    "roadAndKerb": {
+      "changed": 62114,
+      "mean": 0.4420125,
+      "centerMean": 1.6191011235955055
+    },
+    "middleDistance": {
+      "changed": 55322,
+      "mean": 0.2378725,
+      "centerMean": 0.1348314606741573
+    },
+    "denseFog": {
+      "changed": 28413,
+      "mean": 0.0718925,
+      "centerMean": 0
+    }
+  },
+  "drawCosts": {
+    "off": {
+      "calls": 22,
+      "triangles": 56
+    },
+    "on": {
+      "calls": 24,
+      "triangles": 58
+    }
+  },
+  "limits": {
+    "samples": 12,
+    "fineSamples": 8,
+    "environmentSamples": 4,
+    "radiiMetres": [
+      1.6,
+      4.8
+    ],
+    "fadeMetres": [
+      65,
+      180
+    ],
+    "extraDraws": 2,
+    "extraGeometryPasses": 0,
+    "maxBytes": 8294400
+  },
+  "shaderErrors": [],
+  "glError": 0,
+  "captureFolder": "artifacts/world-occlusion",
+  "limitations": "Screen-space occlusion follows visible scene depth, with fog attenuation. Transparent surfaces without depth and hidden geometry cannot produce reliable occlusion. Software renderer validation does not establish desktop GPU frame rate.",
+  "actualGameErrors": [],
+  "actualGameViews": [
+    {
+      "name": "forest",
+      "ao": {
+        "enabled": true,
+        "resolution": [
+          640,
+          400
+        ],
+        "samples": 12,
+        "contactSamples": 8,
+        "worldSamples": 4,
+        "radius": 1.6,
+        "worldRadius": 4.8,
+        "strength": 0.55,
+        "maxAttenuation": 0.24,
+        "fade": [
+          65,
+          180
+        ],
+        "fogDensity": 0.010446,
+        "scope": "all depth-writing scenery",
+        "draws": 2,
+        "geometryPasses": 0,
+        "targets": 2,
+        "bytes": 4096000
+      },
+      "meanChannelDarkeningOf255": 2.2980185546875,
+      "maximumChannelDarkeningOf255": 30.0,
+      "changedPixelFraction": 0.5734541015625
+    },
+    {
+      "name": "buildings",
+      "ao": {
+        "enabled": true,
+        "resolution": [
+          640,
+          400
+        ],
+        "samples": 12,
+        "contactSamples": 8,
+        "worldSamples": 4,
+        "radius": 1.6,
+        "worldRadius": 4.8,
+        "strength": 0.55,
+        "maxAttenuation": 0.24,
+        "fade": [
+          65,
+          180
+        ],
+        "fogDensity": 0.010446,
+        "scope": "all depth-writing scenery",
+        "draws": 2,
+        "geometryPasses": 0,
+        "targets": 2,
+        "bytes": 4096000
+      },
+      "meanChannelDarkeningOf255": 0.6394049479166667,
+      "maximumChannelDarkeningOf255": 24.0,
+      "changedPixelFraction": 0.3189052734375
+    },
+    {
+      "name": "road",
+      "ao": {
+        "enabled": true,
+        "resolution": [
+          640,
+          400
+        ],
+        "samples": 12,
+        "contactSamples": 8,
+        "worldSamples": 4,
+        "radius": 1.6,
+        "worldRadius": 4.8,
+        "strength": 0.55,
+        "maxAttenuation": 0.24,
+        "fade": [
+          65,
+          180
+        ],
+        "fogDensity": 0.010446,
+        "scope": "all depth-writing scenery",
+        "draws": 2,
+        "geometryPasses": 0,
+        "targets": 2,
+        "bytes": 4096000
+      },
+      "meanChannelDarkeningOf255": 1.1050891927083333,
+      "maximumChannelDarkeningOf255": 46.0,
+      "changedPixelFraction": 0.3469345703125
+    }
+  ]
+}

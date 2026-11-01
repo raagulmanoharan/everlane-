@@ -1,7 +1,7 @@
 const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const folder='artifacts/soft-occlusion';fs.mkdirSync(folder,{recursive:true});
+ const folder=process.env.AO_WORLD?'artifacts/world-occlusion':'artifacts/soft-occlusion';fs.mkdirSync(folder,{recursive:true});
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const errors=[];
  try{
@@ -29,6 +29,25 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    draw(false);const before=pixels();draw(true);const after=pixels();
    let changed=0,delta=0,max=0,brightened=0,skyDelta=0;
    for(let i=0;i<before.length;i+=4){const d=before[i]-after[i];if(d>0)changed++;if(d<0)brightened++;delta+=d;max=Math.max(max,d);if(i>=800*450*4)skyDelta+=Math.abs(d);}
+   const structures=scene.children.filter(o=>o.isMesh&&o!==floor);
+   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.28,.48,6,9),material,3);
+   for(let i=0;i<3;i++)trunks.setMatrixAt(i,new THREE.Matrix4().makeTranslation((i-1)*2.5,3,i%2*2));
+   trunks.visible=false;scene.add(trunks);
+   const kerb=new THREE.Mesh(new THREE.BoxGeometry(9,.35,.5),material);kerb.position.set(0,.175,0);kerb.visible=false;scene.add(kerb);
+   function contactMeasurement(){
+    camera.updateMatrixWorld(true);renderer.setRenderTarget(target);renderer.render(scene,camera);
+    draw(false);const a=pixels();draw(true);const b=pixels();let total=0,changed=0,center=0,centerCount=0;const cp=new THREE.Vector3(0,.5,0).project(camera),cx=(cp.x*.5+.5)*800,cy=(cp.y*.5+.5)*500;
+    for(let i=0;i<a.length;i+=4){const d=Math.max(0,a[i]-b[i]);total+=d;if(d)changed++;const px=(i/4)%800,py=Math.floor(i/4/800);if(Math.abs(px-cx)<45&&Math.abs(py-cy)<35){center+=d;centerCount++;}}
+    return {changed,mean:total/(800*500),centerMean:center/Math.max(1,centerCount)};
+   }
+   const coverage={};
+   coverage.buildings=contactMeasurement();structures.forEach(o=>o.visible=false);coverage.openGround=contactMeasurement();
+   trunks.visible=true;coverage.instancedTreeTrunks=contactMeasurement();trunks.visible=false;
+   kerb.visible=true;coverage.roadAndKerb=contactMeasurement();kerb.visible=false;
+   structures.forEach(o=>o.visible=true);camera.position.set(25,24,92);camera.lookAt(0,0,0);
+   coverage.middleDistance=contactMeasurement();ao.occlusion.uniforms.fogDensity.value=.03;
+   coverage.denseFog=contactMeasurement();ao.occlusion.uniforms.fogDensity.value=0;
+   camera.position.set(7,6,10);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);renderer.setRenderTarget(target);renderer.render(scene,camera);
    const gl=renderer.getContext(),timings=[];gl.finish();
    for(let i=0;i<8;i++){const start=performance.now();draw(true);gl.finish();timings.push(performance.now()-start);}
    const post=createPostProcessing(renderer,scene,camera,{width:800,height:500});post.render(0);
@@ -49,7 +68,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    }
    const debug=gl.getExtension('WEBGL_debug_renderer_info');
    const programs=renderer.info.programs.map(p=>p.diagnostics?.runnable??true);
-   window.probe={draw,ready:true,result:{changed,meanDelta:delta/(800*500),max,brightened,skyDelta,state:ao.state,drawCosts,gpu,sharedDepth,photoDepth,gl:gl.getError(),programs,timings,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),gpuTimerAvailable:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')}};
+   window.probe={draw,ready:true,result:{changed,meanDelta:delta/(800*500),max,brightened,skyDelta,state:ao.state,coverage,drawCosts,gpu,sharedDepth,photoDepth,gl:gl.getError(),programs,timings,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),gpuTimerAvailable:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')}};
    draw(true);
   </script>`}));
   await page.goto((process.env.GAME_URL||'http://127.0.0.1:5421')+'/__ao-probe');await page.waitForFunction(()=>window.probe?.ready);
@@ -58,6 +77,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await page.evaluate(()=>probe.draw(true));await page.screenshot({path:folder+'/probe-after.png'});
   fs.writeFileSync(folder+'/probe.json',JSON.stringify({errors,...result,note:'Synthetic contact geometry; SwiftShader timings include software GPU work and are not desktop GPU or game frame times.'},null,2));
   assert.deepEqual(errors,[]);assert.equal(result.gl,0);assert(result.programs.every(Boolean));
+  for(const key of ['buildings','instancedTreeTrunks','roadAndKerb','middleDistance'])assert(result.coverage[key].changed>100,key+' participates in shared scene AO');
+  assert(result.coverage.denseFog.centerMean<result.coverage.middleDistance.centerMean*.25,'dense fog must conceal middle-distance AO naturally');
+  assert(result.coverage.openGround.mean<result.coverage.buildings.mean,'open ground stays lighter than contact-rich geometry');
   assert(result.changed>500,'contacts must gain measurable occlusion');assert(result.meanDelta<8,'AO must not darken the whole view');assert(result.max<65,'contact attenuation is bounded');assert.equal(result.brightened,0);assert.equal(result.skyDelta,0,'sky remains untouched');
   assert.equal(result.drawCosts.on.calls-result.drawCosts.off.calls,2,'exactly two extra half-resolution draws');assert.equal(result.drawCosts.on.triangles-result.drawCosts.off.triangles,2,'only two fullscreen triangles, no repeated world geometry');
   assert(result.sharedDepth&&result.photoDepth,'focus and photo optics retain the original scene depth with the non-swapping AO pass');

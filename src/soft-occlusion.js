@@ -14,13 +14,14 @@ const reconstruct=`
 const occlusionShader=`
  varying vec2 vUv;
  uniform vec2 sourceSize,targetSize;
- uniform float projectionScale,radius;
+ uniform float projectionScale,radius,worldRadius,fogDensity;
  ${reconstruct}
  void main(){
   vec3 p=positionAt(vUv);float z=-p.z;
   // Leave the cabin, sky and fog untouched. No long-distance depth noise.
-  if(z<.8||z>85.){gl_FragColor=vec4(0.,min(z,60000.),0.,1.);return;}
-  vec2 pixel=1./sourceSize;
+  if(z<.8||z>180.){gl_FragColor=vec4(0.,min(z,60000.),0.,1.);return;}
+  // Wider depth derivatives resist precision noise on distant roads and walls.
+  vec2 pixel=max(2.,floor(z/30.))/sourceSize;
   vec3 left=positionAt(vUv-vec2(pixel.x,0.)),right=positionAt(vUv+vec2(pixel.x,0.));
   vec3 down=positionAt(vUv-vec2(0.,pixel.y)),up=positionAt(vUv+vec2(0.,pixel.y));
   // Choose the neighbour on the same surface at object silhouettes.
@@ -28,20 +29,27 @@ const occlusionShader=`
   vec3 dy=abs(p.z-down.z)<abs(up.z-p.z)?p-down:up-p;
   vec3 n=cross(dx,dy);n*=inversesqrt(max(dot(n,n),1.e-12));
   if(dot(n,-p)<0.)n=-n;
-  float pixels=min(48.,radius*projectionScale*targetSize.y/max(z,.8));
   vec2 cell=floor(vUv*targetSize);
   float rotation=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453)*6.2831853;
-  float occ=0.;
+  float contact=0.,shelter=0.;
   for(int i=0;i<12;i++){
-   float f=float(i)+.5,angle=f*2.39996323+rotation;
-   vec2 uv=vUv+vec2(cos(angle),sin(angle))*sqrt(f/12.)*pixels/targetSize;
+   // Keep twelve taps: eight small contacts and four broader environmental
+   // samples for foundations, tree clusters, verges and retaining walls.
+   bool broad=i>=8;float f=float(broad?i-8:i)+.5;
+   float span=broad?worldRadius:radius,angle=float(i)*2.39996323+rotation;
+   float pixels=min(64.,span*projectionScale*targetSize.y/max(z,.8));
+   vec2 uv=vUv+vec2(cos(angle),sin(angle))*sqrt(f/(broad?4.:8.))*pixels/targetSize;
    if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))continue;
    vec3 delta=positionAt(uv)-p;float d2=dot(delta,delta);
-   float horizon=max(dot(n,delta)-.035,0.)*inversesqrt(max(d2,.0001));
-   occ+=horizon*(1.-smoothstep(radius*.25,radius,sqrt(d2)));
+   float bias=(broad?.10:.035)+max(0.,z-30.)*.001;
+   float horizon=max(dot(n,delta)-bias,0.)*inversesqrt(max(d2,.0001));
+   float amount=horizon*(1.-smoothstep(span*.25,span,sqrt(d2)));
+   if(broad)shelter+=amount;else contact+=amount;
   }
-  float fade=smoothstep(.8,1.8,z)*(1.-smoothstep(28.,85.,z));
-  gl_FragColor=vec4(clamp(occ/12.*2.4,0.,1.)*fade,z,0.,1.);
+  float fade=smoothstep(.8,1.8,z)*(1.-smoothstep(65.,180.,z));
+  // The whole scene participates, but fog conceals occlusion naturally.
+  fade*=exp(-fogDensity*fogDensity*z*z);
+  gl_FragColor=vec4(clamp(contact/8.*2.1+shelter/4.,0.,1.)*fade,z,0.,1.);
  }
 `;
 const blurShader=`
@@ -60,7 +68,7 @@ const blurShader=`
 export const softOcclusionGLSL=`
  uniform sampler2D tAO;uniform vec2 aoSize;uniform float aoStrength;
  vec3 applySoftOcclusion(vec3 color,vec2 uv,float z){
-  if(aoStrength<=0.||z<=.8||z>=85.)return color;
+  if(aoStrength<=0.||z<=.8||z>=180.)return color;
   float occlusion=0.,total=0.;vec2 p=uv*aoSize-.5,base=floor(p),f=fract(p);
   // Bilateral upsampling keeps dark foliage from outlining the sky/walls.
   for(int y=0;y<2;y++)for(int x=0;x<2;x++){
@@ -84,7 +92,7 @@ export class SoftOcclusionPass extends Pass{
   this.raw=new THREE.WebGLRenderTarget(1,1,options);this.filtered=this.raw.clone();
   const material=(name,fragmentShader,uniforms)=>new THREE.ShaderMaterial({name,vertexShader,fragmentShader,uniforms,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false});
   const view={tDepth:{value:null},inverseProjection:{value:new THREE.Matrix4()}};
-  this.occlusion=material('SoftContactOcclusion',occlusionShader,{...view,sourceSize:{value:new THREE.Vector2()},targetSize:{value:new THREE.Vector2()},projectionScale:{value:1},radius:{value:1.6}});
+  this.occlusion=material('SoftContactOcclusion',occlusionShader,{...view,sourceSize:{value:new THREE.Vector2()},targetSize:{value:new THREE.Vector2()},projectionScale:{value:1},radius:{value:1.6},worldRadius:{value:4.8},fogDensity:{value:0}});
   this.blur=material('SoftContactDenoise',blurShader,{tAO:{value:this.raw.texture},texel:{value:new THREE.Vector2()}});
   this.quad=new FullScreenQuad(this.occlusion);
  }
@@ -102,6 +110,6 @@ export class SoftOcclusionPass extends Pass{
   this.quad.material=this.occlusion;renderer.setRenderTarget(this.raw);this.quad.render(renderer);
   this.quad.material=this.blur;renderer.setRenderTarget(this.filtered);this.quad.render(renderer);
  }
- get state(){return {enabled:this.enabled,resolution:[this.raw.width,this.raw.height],samples:12,radius:1.6,strength:this.strength,maxAttenuation:.24,fade:[28,85],draws:this.enabled?2:0,geometryPasses:0,targets:2,bytes:this.raw.width*this.raw.height*16};}
+ get state(){return {enabled:this.enabled,resolution:[this.raw.width,this.raw.height],samples:12,contactSamples:8,worldSamples:4,radius:1.6,worldRadius:4.8,strength:this.strength,maxAttenuation:.24,fade:[65,180],fogDensity:this.occlusion.uniforms.fogDensity.value,scope:'all depth-writing scenery',draws:this.enabled?2:0,geometryPasses:0,targets:2,bytes:this.raw.width*this.raw.height*16};}
  dispose(){this.raw.dispose();this.filtered.dispose();this.occlusion.dispose();this.blur.dispose();this.quad.dispose();}
 }

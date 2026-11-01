@@ -102,6 +102,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},
     resetMotion(){motionValid=false;motionAmount=0;},
     render(dt = 0) {
+      ao.occlusion.uniforms.fogDensity.value=scene.fog?.isFogExp2?Math.max(0,scene.fog.density):0;
       camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       focus.uniforms.eye.value.copy(camera.position);focus.uniforms.inverseViewProjection.value.copy(viewProjection).invert();focus.uniforms.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);focus.uniforms.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
       composer.render(dt);previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;

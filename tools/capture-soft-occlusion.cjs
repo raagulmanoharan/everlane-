@@ -3,7 +3,7 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
 const fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const folder='artifacts/soft-occlusion';fs.mkdirSync(folder,{recursive:true});const report={errors:[],views:[],note:'Actual game, fixed QA camera and weather. SwiftShader rendering does not establish desktop GPU frame rate.'};
+ const folder=process.env.AO_WORLD?'artifacts/world-occlusion':'artifacts/soft-occlusion';fs.mkdirSync(folder,{recursive:true});const report={errors:[],views:[],note:'Actual game, fixed QA camera and weather. SwiftShader rendering does not establish desktop GPU frame rate.'};
  try{
   const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});page.setDefaultTimeout(300000);
   page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE|WebGL|shader/.test(m.text()))report.errors.push(m.text());});
@@ -13,8 +13,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await page.waitForFunction(()=>window.__everwild?.occlusion);await page.waitForSelector('#loading',{state:'detached'});
   console.log('Game ready');
   await page.evaluate(async()=>{__everwild.climate({elapsed:13320,solarElapsed:13320,mist:.78,weatherAmount:0,wetness:.4});await __everwild.botanyReady();});
-  for(const name of ['street','car','lane']){
-   await page.evaluate(name=>name==='street'?__everwild.surveyStreet(true):name==='car'?__everwild.surveyHeadlamps('side'):__everwild.surveyNeighborhood('lane'),name);
+  for(const name of process.env.AO_WORLD?['forest','buildings','road']:['street','car','lane']){
+   await page.evaluate(name=>name==='forest'?__everwild.surveyTree('Oak',false):name==='buildings'?__everwild.surveyNeighborhood('lane'):name==='road'?__everwild.surveyRoad():name==='street'?__everwild.surveyStreet(true):name==='car'?__everwild.surveyHeadlamps('side'):__everwild.surveyNeighborhood('lane'),name);
    const before=await page.evaluate(()=>__everwild.occlusion(false));
    await page.screenshot({path:folder+'/'+name+'-before.png'});
    const after=await page.evaluate(()=>__everwild.occlusion(true));

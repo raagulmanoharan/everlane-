@@ -41,6 +41,8 @@ checks.push('climate grade blends over time and grain advances at 24 Hz');
 post.resize(1920, 1080);
 assert.deepEqual(post.state.softOcclusion.resolution,[960,540]);assert.equal(post.state.softOcclusion.bytes,8294400);
 assert.equal(post.state.softOcclusion.geometryPasses,0);assert.equal(post.state.softOcclusion.samples,12);
+assert.equal(post.state.softOcclusion.contactSamples+post.state.softOcclusion.worldSamples,12,'two spatial scales share the existing sample budget');
+assert.deepEqual(post.state.softOcclusion.fade,[65,180]);
 assert.deepEqual(post.state.bloomResolution,[640,360], 'highlight pyramid remains bounded on large high-DPI viewports');
 ratio = 1;
 post.resize(800, 400);
