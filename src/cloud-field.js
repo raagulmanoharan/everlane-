@@ -30,14 +30,21 @@ export async function createCloudField(renderer,seed){
    float density(vec3 p){
     float base=max(950.,origin.y+320.),h=(shellHeight(p)-base)/1450.;
     float profile=smoothstep(0.,.16,h)*(1.-smoothstep(.65,1.,h));
-    vec3 q=(p+wind())*.00055;
+    // Wind-stretched, kilometre-scale stratus. Vertical variation stays dense
+    // enough for depth; horizontal cells no longer form tiny cottony islands.
+    vec3 drift=p+wind();
+    vec3 q=vec3(drift.x*.88+drift.z*.48,drift.y,drift.z*.88-drift.x*.48)*vec3(.00020,.00055,.00031);
     vec2 n=texture(densityMap,q).rg;
     float bank=texture(densityMap,q*.37+vec3(.31,.07,.73)).r;
     float billow=texture(densityMap,q*2.73+vec3(.17,.41,.23)).r;
-    float shape=n.r*.72+billow*.28+(bank-.5)*.40;
+    float shape=n.r*.86+billow*.14+(bank-.5)*.30;
     float erosion=texture(densityMap,q*2.31-vec3(clock*.000011,0.,0.)).g;
-    float threshold=mix(.54,.31,cloudCover)+(1.-profile)*.16;
-    return smoothstep(threshold,threshold+.25,shape-erosion*.10)*profile;
+    float threshold=mix(.54,.30,cloudCover)+(1.-profile)*.12;
+    float body=smoothstep(threshold,threshold+.32,shape-erosion*.035);
+    // Overcast joins into a continuous sheet instead of alternating bright
+    // holes and dark pockets. Coverage can still thin out continuously.
+    float stratus=smoothstep(.70,.98,cloudCover)*.40;
+    return mix(body,.22+body*.72,stratus)*profile;
    }
    float hitShell(vec3 ro,vec3 rd,float height){
     float radius=R+height,b=(R+ro.y)*rd.y;
@@ -59,7 +66,7 @@ export async function createCloudField(renderer,seed){
      float den=density(p);
      if(den>.002){
       float shadow=density(p+lightDir*220.)*.60+density(p+lightDir*620.)*.40;
-      float light=exp(-shadow*5.8);
+      float light=exp(-shadow*3.8);
       float alpha=1.-exp(-den*stepLength*(.0038+weather*.0012));
       float weight=trans*alpha;
       energy+=weight*light;

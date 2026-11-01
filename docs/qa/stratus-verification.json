@@ -1,0 +1,162 @@
+{
+  "baseline": "59b2002061cb2c425e40132bd576a3f6e78c43d3",
+  "reference": "artifacts/stratus/reference.png (concept, not gameplay)",
+  "checks": {
+    "cloudVolume": "passed",
+    "cloudWebGL": "passed",
+    "postprocessing": "passed",
+    "precipitationTransitions": "passed",
+    "build": "passed",
+    "actualGameCaptures": "passed"
+  },
+  "visualComparison": {
+    "seed": "evergreen",
+    "probeSize": [
+      900,
+      600
+    ],
+    "measure": "mean absolute red-channel difference from four neighbours at an 8-pixel radius in the upper sky",
+    "beforeLocalContrast": 1.0516398902821316,
+    "afterLocalContrast": 0.27462382445141065,
+    "localContrastReduction": 0.7388613469409807,
+    "beforeDay": {
+      "mean": 104.31882962962963,
+      "sd": 14.853112888619833,
+      "lo": 79,
+      "hi": 148
+    },
+    "afterDay": {
+      "mean": 105.26276851851851,
+      "sd": 11.84325338975001,
+      "lo": 86,
+      "hi": 123
+    },
+    "review": "Broad connected cloud banks and gentle underside relief replace bright scalloped patches; horizon and night remain subdued."
+  },
+  "renderChecks": {
+    "seam": {
+      "mean": 0.0011703703703703704,
+      "max": 1
+    },
+    "deterministic": {
+      "mean": 0,
+      "max": 0
+    },
+    "frame": {
+      "mean": 0.0012333333333333332,
+      "max": 1
+    },
+    "motion": {
+      "mean": 3.2882592592592594,
+      "max": 22
+    },
+    "resource": {
+      "geometries": 2,
+      "textures": 4
+    },
+    "clouds": {
+      "width": 1024,
+      "height": 256,
+      "strips": 16,
+      "steps": 32,
+      "updates": 10,
+      "draws": 55,
+      "noiseBytes": 524288,
+      "cacheBytes": 3145728
+    },
+    "gl": 0,
+    "programs": [
+      true,
+      true
+    ],
+    "reused": true
+  },
+  "maximumCompletedCacheFrameDifference": 0.0011851851851851852,
+  "budget": {
+    "additionalTextures": 0,
+    "additionalPasses": 0,
+    "textures": 4,
+    "totalBytes": 3670016,
+    "marchSteps": 32,
+    "shadowProbesPerOccupiedStep": 2,
+    "cacheStripsPerFrame": 1,
+    "cacheStrips": 16
+  },
+  "captureFolder": "artifacts/stratus",
+  "actualGameErrors": [],
+  "actualGameViews": [
+    {
+      "name": "sky",
+      "matchedCamera": true,
+      "camera": {
+        "mode": "third-person",
+        "transitioning": false,
+        "position": [
+          -0.7460505714053226,
+          46.88918068870061,
+          180.00685092365003
+        ],
+        "fov": 58
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    },
+    {
+      "name": "mountain",
+      "matchedCamera": true,
+      "camera": {
+        "mode": "third-person",
+        "transitioning": false,
+        "position": [
+          -0.7460505714053226,
+          46.88918068870061,
+          192.00685092365003
+        ],
+        "fov": 58
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    },
+    {
+      "name": "night",
+      "matchedCamera": true,
+      "camera": {
+        "mode": "third-person",
+        "transitioning": false,
+        "position": [
+          -0.7460505714053226,
+          46.88918068870061,
+          180.00685092365003
+        ],
+        "fov": 58
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 4,
+        "draws": 5,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    }
+  ],
+  "limitations": "SwiftShader confirms real shader output, deterministic motion and fixed resource limits; it does not establish desktop GPU FPS. Local contrast is a same-view regression metric, not a measure of photographic realism."
+}

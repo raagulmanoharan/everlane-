@@ -1,5 +1,36 @@
 # Procedural overcast clouds
 
+## Continuous overcast refinement
+
+The latest refinement addresses the patchy, cotton-like appearance of the first
+volume. Its ImageGen reference is `artifacts/stratus/reference.png` (original
+`exec-0d216945-6e18-47c9-bbf0-b8f8edb734ed.png`), generated and inspected before
+the shader changes. It is a concept, not a game capture: broad connected grey
+cloud sheets, understated underside detail and soft transitions into the horizon.
+
+The density field now uses rotated, anisotropic coordinates so horizontal banks
+are much broader than their vertical structure. Fine billows and cellular erosion
+contribute less. At high coverage, a smoothly blended density floor joins isolated
+clouds into a sheet. Lower coverage still thins continuously. Gentler self-shadow
+attenuation and a narrower scattered-light range preserve cloudy relief without
+high-contrast dark pockets and bright rims around every noise cell. These changes
+supersede the earlier review's increased intermediate billow detail.
+
+The seeded noise, wind advection, curved shell, gradual horizon haze, triple-buffer
+cache and strip scheduling are unchanged. No texture, render pass, shadow map,
+dependency or per-frame CPU generation was added. The fixed cloud allocation
+remains 3.5 MiB before driver overhead; this is a bounded resource claim, not a
+desktop frame-rate benchmark.
+
+`CLOUD_OUTPUT=artifacts/stratus/after node tests/cloud-render.cjs` records shader,
+seam, motion, stable-frame, completed-cache and resource checks. Its local contrast
+measurement samples the upper sky, separately from the broad horizon gradient;
+compare it with the same seed, time and view under `artifacts/stratus/before`.
+`CLOUD_OUTPUT=artifacts/stratus STAGE=after node tools/capture-clouds.cjs` records
+actual sky, mountain and night gameplay views. `CLOUD_BASELINE_DIR` can point at
+saved `sky.js` and `cloud-field.js` sources to make matched before captures.
+The generated reference is never sampled by the game renderer.
+
 The previous sky evaluated three layers of direction-space noise on a dome. It
 had no integrated thickness or shadowing, so it resembled a blurred painted
 surface. The replacement marches a seeded three-dimensional density field,

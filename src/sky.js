@@ -23,10 +23,11 @@ export async function createScenicSky(scene,{renderer,seed='evergreen'}={}){
     vec2 uv=vec2(atan(d.x,-d.z)/6.28318530718+.5,asin(clamp(d.y,0.,1.))/1.57079632679);
     vec4 field=mix(texture2D(previousCloud,uv),texture2D(currentCloud,uv),cloudBlend);
     float daylight=smoothstep(-.13,.22,s.y),opacity=1.-field.r;
-    // Linear light, before the existing tone map / film pipeline. Thick cores
-    // stay dark; transmitted skylight illuminates thinner, feathered edges.
-    vec3 upper=fogColor*mix(.88,1.30,daylight)*(1.-field.a*.20);
-    float bodyLight=mix(.36,.50,daylight)+field.g/max(opacity,.001)*mix(.34,1.10,daylight)+field.b/max(opacity,.001)*.18;
+    // Diffuse overcast light in linear space, before the existing film pipeline.
+    // Broad thickness changes carry the relief; soft undersides avoid mottled
+    // black pockets and bright, scalloped rims on each small noise feature.
+    vec3 upper=fogColor*mix(.88,1.13,daylight)*(1.-field.a*.12);
+    float bodyLight=mix(.40,.56,daylight)+field.g/max(opacity,.001)*mix(.22,.65,daylight)+field.b/max(opacity,.001)*.14;
     vec3 cloud=fogColor*bodyLight*(1.-weather*.08);
     vec3 col=mix(upper,cloud,opacity);
     vec3 lightDir=mix(normalize(vec3(-s.x,.55,-s.z)),s,daylight);

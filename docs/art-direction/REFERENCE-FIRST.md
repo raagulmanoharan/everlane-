@@ -1,5 +1,10 @@
 # Reference-first asset workflow
 
+The connected-overcast refinement follows `artifacts/stratus/reference.png`
+(ImageGen original `exec-0d216945-6e18-47c9-bbf0-b8f8edb734ed.png`), generated
+before the density and lighting changes. See [CLOUDS.md](CLOUDS.md) for the softer
+cloud structure, unchanged rendering budget and matched actual game captures.
+
 The sharper-crests and sparse mountain-woodland revision follows
 `artifacts/mountain-detail/reference.png` (ImageGen original
 `exec-4bd9b8e1-ef99-45c2-8f6d-5b5a25ea456c.png`), generated before the fractured
