@@ -59,6 +59,7 @@ export function createGameUI() {
       <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
       <button type="button" data-menu-action="field-guide" class="menu-item" data-pause-only><span>Places</span></button>
       <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
+      <button type="button" id="phone-controller" class="menu-item" data-pause-only><span>Phone controller</span></button>
       <button type="button" data-menu-action="settings" class="menu-item"><span>Settings</span></button>
       <a href="/credits.html" target="_blank" rel="noopener" data-menu-action="credits" class="menu-item" data-home-only><span>Credits</span></a>
       <button type="button" data-menu-action="reset" class="menu-item" data-pause-only><span>Reset car</span></button>

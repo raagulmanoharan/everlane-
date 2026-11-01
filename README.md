@@ -27,6 +27,8 @@ Drive with W/Up, brake with S/Down, steer with A/D or Left/Right. C changes came
 
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
 
+To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. Return to the game on desktop, then use touch steering or enable calibrated tilt steering on the phone and tap **Start driving**. The phone provides DRIVE, BRAKE, REVERSE and HANDBRAKE controls. Same Wi-Fi and HTTPS are recommended; motion sensors require HTTPS. Losing the connection brakes the car, and desktop driving keys take priority. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
+
 An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Their approaches now range from coastal roads and field axes to town streets, nursery circuits and a drivable highway underpass. Local maps plot the actual branches and exits; shared directions use layout version 3. See [the journey review](docs/qa/DISCOVERY-JOURNEYS.md).
 
 ## Implementation

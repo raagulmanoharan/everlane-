@@ -1,5 +1,11 @@
 # Asset credits
 
+## Phone controller libraries
+
+- [PeerJS 1.5.5](https://github.com/peers/peerjs), MIT, copyright Michelle Bu and Eric Zhang. Used for WebRTC signalling and the session channel; source is unmodified. [License](public/licenses/peerjs-MIT.txt).
+- [node-qrcode 1.5.4](https://github.com/soldair/node-qrcode), MIT, copyright Ryan Day. Generates pairing QR codes locally; source is unmodified. [License](public/licenses/qrcode-MIT.txt).
+- [PeerServer 1.0.2](https://github.com/peers/peerjs-server), MIT, copyright Michelle Bu and Eric Zhang. Development-only local signalling server for real WebRTC tests. [License](public/licenses/peer-server-MIT.txt).
+
 ## User-supplied vehicle (current)
 
 The current car comes from the user-supplied **`dirty-car.zip`** archive, including **`car_noname1.fbx`** and its supplied worn textures. The source is recorded as a **user-provided asset**. Supplied files, hashes and conversion details are recorded in `public/assets/uploaded-car-PROVENANCE.txt`.

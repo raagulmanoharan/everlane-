@@ -21,6 +21,7 @@ function checkTree(dir) {
 }
 checkTree(source);
 assert(statSync(join(output, 'index.html')).isFile());
+assert(statSync(join(output, 'controller.html')).isFile());
 for (const page of ['credits.html', 'reference-study.html', 'liminal-notes.html']) {
   const html = readFileSync(join(output, page), 'utf8');
   for (const [, path] of html.matchAll(/\/review\/([^"'<>\s]+)/g)) {

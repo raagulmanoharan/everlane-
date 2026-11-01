@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phone controller test fixture</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,"></head><body>
+<button id="pair" style="margin:30px">Phone controller</button><p>Controller integration fixture — no game scene</p>
+<script type="module">
+import {createRemoteInput} from '/src/remote-input.js';
+import {createPhoneHost} from '/src/phone-host.js';
+const input=createRemoteInput(), keys=new Set();let blocked=false, controls=keys;
+const host=createPhoneHost({button:document.querySelector('#pair'),input,blocked:()=>blocked});
+document.querySelector('#pair').onclick=()=>host.open();
+const timer=setInterval(()=>{controls=input.sample(keys,performance.now(),blocked||host.isOpen);},16);
+window.__phoneHarness={input,host,keys,block:value=>{blocked=value;input.setBlocked(value);},sample:()=>({state:input.state,steering:controls.steering||0,gas:controls.gas||0,brake:controls.has('brake'),reverse:controls.reverse||0,handbrake:controls.has('handbrake')})};
+window.addEventListener('pagehide',()=>{clearInterval(timer);host.dispose();});
+</script></body></html>
