@@ -1,5 +1,8 @@
 # Connected procedural mountain ranges
 
+The latest crest, weathering-map and woodland refinement is documented in
+[MOUNTAIN-DETAIL.md](MOUNTAIN-DETAIL.md).
+
 The old distant terrain added four Gaussian belts beside the road. Changing
 their heights still produced similar smooth humps, while a coarse middle grid
 and repeated rock projections exaggerated the artificial shape.
@@ -44,8 +47,8 @@ Smooth triplanar rock weights replace abrupt face-axis switches. Two rotated
 and differently scaled samples, coordinate warping, mineral variation and
 irregular strata break up texture repetition. Concavity darkens gullies and
 helps place scree and snow. Snow favours high, sheltered, upward-facing surfaces;
-steep faces retain exposed rock. Filtered rock relief adds close detail without
-another texture allocation. Continuous warped canopy shading replaces a visible
+steep faces retain exposed rock. A shared packed procedural map now supplies normals, height relief and
+roughness at two scales. Continuous warped canopy shading replaces a visible
 grid of circular forest crowns. Existing nearby 3D trees are unchanged.
 
 The existing soft neutral fog, moving mist, volumetric sky cache, film grade

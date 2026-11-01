@@ -38,7 +38,7 @@ export function createWorldBoundary(seed,{roadCenter=()=>0,baseHeight=()=>40,upl
   return height;
  }
  function waterLevelAt(x,z){const b=basinAt(x,z);return b&&b.weight>.01&&heightAt(x,z)<b.plan.level?b.plan.level:null;}
- return Object.freeze({heightAt,waterLevelAt,basinAt,coastAt,shoreAt,limit,offset,
+ return Object.freeze({heightAt,foothillRelief:mountains.foothillRelief,waterLevelAt,basinAt,coastAt,shoreAt,limit,offset,
   detailAllowed:(x,z,margin=0)=>Math.abs(offset(x,z))<=EXPLORATION_LIMITS.detail+margin,
   outside:(x,z)=>!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(offset(x,z))>limit(z,x<roadCenter(z)?-1:1),
   lakesNear(z,radius=36000){const result=[];for(let cell=Math.floor((z-radius-6600)/16000);cell<=Math.floor((z+radius+6600)/16000);cell++)for(const side of [-1,1]){const p=lake(cell,side);if(p)result.push(p);}return result;},

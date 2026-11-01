@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {botanicalAppearance} from './botanical-plan.js';
+import {mountainWoodland} from './mountain-ecology.js';
 
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
 const species=['Oak','Ash','Aspen','Pine'];
@@ -88,10 +89,14 @@ export function createForestImpostors(world){
    const region=world.regionAt(z),forest=world.forestAt(x,z);if((region.grassland||0)>.65||hash(gx,gz,world.seed+913)>forest*.94)continue;
    const roadDistance=Math.abs(x-world.roadCenter(z));if(roadDistance<world.roadHalfWidth(z)+14)continue;
    const y=world.heightAt(x,z);if(y<1||y>1450||world.waterAt(x,z))continue;
-   if(Math.hypot(world.heightAt(x+8,z)-world.heightAt(x-8,z),world.heightAt(x,z+8)-world.heightAt(x,z-8))/16>1.4)continue;
+   const e=28,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e);
+   const slope=Math.hypot(r-l,f-b)/(2*e),relativeHeight=y-world.roadHeight(z);
+   const habitat=mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed);
+   if(hash(gx,gz,world.seed+4423)>habitat*.72)continue;
    if(world.authored?.().treeExcludes(x,z,8))continue;
    if(roadDistance<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
-   add({id:'canopy:'+gx+':'+gz,wx:x,wz:z,y:y-2,scale:2.0+hash(gx,gz,world.seed+917)*1.5,conifers:.75+region.weights.mountain*.2,forest,rotation:hash(gx,gz,world.seed+919)*Math.PI*2},1);
+   const shelter=1-THREE.MathUtils.smoothstep(relativeHeight,350,1000);
+   add({id:'canopy:'+gx+':'+gz,wx:x,wz:z,y:y-.5,scale:(.8+hash(gx,gz,world.seed+917)*.9)*(.7+.3*shelter),conifers:.65+region.weights.mountain*.3,forest,rotation:hash(gx,gz,world.seed+919)*Math.PI*2},1);
   }
   // Transition values: -1 hides an old retained card, -2 fades an old
   // departing card, 0 keeps a new retained card, and 1 reveals a new card.

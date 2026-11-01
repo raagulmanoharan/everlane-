@@ -1,0 +1,133 @@
+{
+  "baseline": "aaad5781317a10064ada2eeade71343c32ca478e",
+  "checks": {
+    "quick": 39,
+    "world": 6,
+    "worldBoundary": {
+      "passed": true,
+      "waterSamples": 1626,
+      "maxSlopeStep": 0.3525543434634528,
+      "cache": 32,
+      "treeCache": 25,
+      "waterReturn": true,
+      "outerReturn": true
+    },
+    "backdropPool": {
+      "passed": true,
+      "terrainBuffers": 6,
+      "visibleVertices": 111747,
+      "maxWater": 3,
+      "maxJoinError": 0.303802490234375,
+      "slices": 349,
+      "maxSliceMs": 24.099689000000126
+    },
+    "build": "passed",
+    "realWebGL2": "passed"
+  },
+  "heightQueries": {
+    "samplesPerRound": 50000,
+    "rounds": 5,
+    "before": {
+      "medianMs": 71.56419400000004,
+      "minMs": 68.40207200000003,
+      "maxMs": 74.884187
+    },
+    "after": {
+      "medianMs": 71.11728299999999,
+      "minMs": 66.62369999999999,
+      "maxMs": 89.66661599999998
+    },
+    "checksum": 589642100.50264,
+    "note": "CPU height queries only, not desktop GPU frame rate."
+  },
+  "rockMap": {
+    "size": [
+      256,
+      256
+    ],
+    "baseBytes": 262144,
+    "mipmappedBytes": 349524,
+    "generatedOnceMs": 31.1,
+    "channels": "normal XY, height, roughness",
+    "sharedBy": "near ground, intermediate ground, mountain backdrop"
+  },
+  "forestReserve": {
+    "seed": "evergreen",
+    "beforeInstances": 21617,
+    "afterInstances": 5734,
+    "buffers": 2,
+    "capacity": 65536,
+    "note": "Fixed-location production-code test; counts vary by seed and location."
+  },
+  "approaches": {
+    "sitesChecked": 30,
+    "worstGrade": 0.08234060985518055,
+    "maximumCandidateGrade": 0.084
+  },
+  "gameViews": [
+    {
+      "name": "west",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false,
+        "limit": 22246.95045659592,
+        "distance": 1.8001303475752835,
+        "lakeCache": 12
+      },
+      "memory": {
+        "geometries": 343,
+        "textures": 228
+      }
+    },
+    {
+      "name": "east",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false,
+        "limit": 22246.95045659592,
+        "distance": 1.8001303475752835,
+        "lakeCache": 12
+      },
+      "memory": {
+        "geometries": 351,
+        "textures": 228
+      }
+    },
+    {
+      "name": "crag",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 6,
+        "maxSliceMs": 0.09999996423721313,
+        "pending": false,
+        "limit": 22458.179905715202,
+        "distance": 1.801687885913291,
+        "lakeCache": 12
+      },
+      "memory": {
+        "geometries": 337,
+        "textures": 382
+      }
+    }
+  ],
+  "captureFolder": "artifacts/mountain-detail",
+  "captureStage": "final",
+  "errors": [],
+  "limitations": "SwiftShader rendering and CPU query measurements do not establish desktop GPU frame rate. Crag image uses an elevated QA inspection camera. Erosion and ecology are visual approximations. Streaming slices are cooperative; scheduling and GC outliers are retained above."
+}

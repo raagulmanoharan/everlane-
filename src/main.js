@@ -251,6 +251,12 @@ try {
     compareAtmosphere:({effects=true,lights=true}={})=>{post.setEnabled(effects);nightLighting.setEnabled(lights);nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.render(0);return window.__everwild.snapshot();},
     cloudFrame:(seconds)=>{sky.material.uniforms.clock.value=seconds;sky.userData.updateClouds(true);post.render(0);return window.__everwild.snapshot();},
     surveySky:()=>{toggleCamera('third-person');render(0);camera.position.set(position.x,position.y+5,position.z);camera.lookAt(position.x,position.y+65,position.z-70);camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
+    surveyCrag:async()=>{
+      toggleCamera('third-person');render(0);const z=position.z,side=world.regionAt(z).mountainSide<0?-1:1;let best=null;
+      for(let d=160;d<=300;d+=28)for(let dz=-70;dz<=70;dz+=28){const q=z+dz,x=world.roadCenter(q)+side*d,y=world.heightAt(x,q),slope=Math.abs(world.heightAt(x+side*12,q)-world.heightAt(x-side*12,q))/24;if(!best||slope>best.slope)best={x,z:q,y,slope};}
+      camera.position.set(best.x-side*48,best.y+22,best.z+26);camera.lookAt(best.x,best.y-8,best.z);camera.updateMatrixWorld(true);
+      world.vegetation.update(camera.position,environment.state.elapsed,environment.state);await world.vegetation.settled();post.resetMotion();post.render(0);return window.__everwild.snapshot();
+    },
     overturn:()=>{physics.body.setRotation({x:0,y:0,z:1,w:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();for(let i=0;i<60;i++)poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();},
     boundarySites:()=>world.boundary().lakesNear(0,40000).map(p=>({...p,shore:world.boundary().shoreAt(p,p.z)})),
     boundaryShore:()=>{const p=world.boundary().lakesNear(position.z,16000).sort((a,b)=>Math.abs(a.z-position.z)-Math.abs(b.z-position.z))[0],z=p.z,x=world.roadCenter(z)+p.side*(world.boundary().shoreAt(p,z)-300);physics.body.setTranslation({x,y:world.groundHeightAt(x,z)+1.2,z},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();cameras.reset();syncPose(0);world.preload(position);render(0);return window.__everwild.snapshot();},

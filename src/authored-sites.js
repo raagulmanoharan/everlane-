@@ -59,10 +59,16 @@ export function createAuthoredSites(world){
    }
    if(!clear)continue;
    const score=candidate.score+worst*2+sum/(network.edges.reduce((n,e)=>n+e.points.length,0))*2;
-   if(!best||score<best.score)best={...candidate,score,earthwork:worst};
+   if(!best||score<best.score){
+    // New geology can change which candidate wins. Validate the final rounded
+    // geometry too: coarse sampling can miss a short, overly steep approach.
+    const journey=createJourney(candidate,world);
+    const safeGrade=journey.edges.every(e=>e.points.every((q,i)=>!i||Math.abs(q.y-e.points[i-1].y)<=.084*Math.hypot(q.x-e.points[i-1].x,q.z-e.points[i-1].z)));
+    if(safeGrade)best={...candidate,score,earthwork:worst,journey};
+   }
   }
   if(!best)throw new Error(`No safe authored approach in ${id} route window`);
-  best.journey=createJourney(best,world);best.approachLength=best.journey.length;cache.set(id,best);return best;
+  best.approachLength=best.journey.length;cache.set(id,best);return best;
  }
  function near(z,radius=0){
   // Grass/terrain call this thousands of times per tile. Reuse a conservative

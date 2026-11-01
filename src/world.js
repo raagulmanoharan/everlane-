@@ -15,6 +15,8 @@ import {createPavementMaterials} from './pavement-materials.js';
 import {createWorldBoundary} from './world-boundary.js';
 import {createWorldBackdrop} from './world-backdrop.js';
 import {createForestImpostors} from './forest-impostors.js';
+import {mountainWoodland} from './mountain-ecology.js';
+import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
 import {residentialLampsNear,addResidentialLamps} from './street-lamps.js';
@@ -63,6 +65,7 @@ export class World {
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
+    this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
     this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
     this.roadMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,bumpMap:this.asphaltTexture,bumpScale:.023,color:0xbabcc0,roughness:.88});
@@ -137,8 +140,12 @@ export class World {
       const forest=this.forestAt(wx,wz),density=(.10+forest*.92)*(1-(place.grassland||0))**3,spacing=4.6;
       if(random>=density||d>2200||d<this.roadHalfWidth(wz)+5.4||!trees.every(t=>Math.hypot(t.x-x,t.z-z)>spacing))continue;
       const y=this.groundHeightAt(wx,wz)-.06;if(y>1450||y<1)continue;
-      const slopeX=(this.heightAt(wx+3,wz)-this.heightAt(wx-3,wz))/6,slopeZ=(this.heightAt(wx,wz+3)-this.heightAt(wx,wz-3))/6;
+      const upland=THREE.MathUtils.smoothstep(d,160,320),e=upland?28:3;
+      const l=this.heightAt(wx-e,wz),r=this.heightAt(wx+e,wz),b=this.heightAt(wx,wz-e),f=this.heightAt(wx,wz+e);
+      const slopeX=(r-l)/(2*e),slopeZ=(f-b)/(2*e);
       if(Math.hypot(slopeX,slopeZ)>1.25)continue;
+      if(upland){const habitat=mountainWoodland(wx,wz,y-this.roadHeight(wz),Math.hypot(slopeX,slopeZ),(y-(l+r+b+f)*.25)/e,this.seed);
+       if(hash(cx*67+i,cz*97-i,this.seed+4421)>THREE.MathUtils.lerp(1,habitat,upland))continue;}
       if(!this.signTreeExcludes(wx,wz)&&!this.discoveryExcludes(wx,wz,2.8)&&!this.neighborhoodLaneAt(wx,wz) && (!site.active||Math.abs(wz-site.z)>25||d>38) && !this.buildingInfluence(wx,wz) && !this.liminalExcludes(wx,wz) && !this.branchExcludes(wx,wz,5) && !this.flyoverSignExcludes(wx,wz) && !this.waterAt(wx,wz))trees.push({id:`${cx},${cz}:${i}`,x,y,z,wx,wz,forest,scale:(.95+hash(cx+i,cz-i,this.seed+30)*1.35),conifers:place.conifers,rotation:hash(cx+i,cz+19,this.seed)*Math.PI*2});
     }
     if(cache)this.treeCache.set(key,trees);return trees;
@@ -187,8 +194,8 @@ export class World {
     const woodland=THREE.MathUtils.smoothstep(patch,.32,.68);
     const villageEdge=1-place.weights.village*.85;
     const field=fieldOverride===undefined?this.ruralFieldAt(z):fieldOverride,openField=field?1-.86*field.weight:1;
-    const mountainWoodland=Math.max(place.weights.mountain,THREE.MathUtils.smoothstep(d,180,550))*(.72+.25*woodland);
-    return Math.min(1,Math.max(mountainWoodland,Math.max(.02,woodland)*(place.woodland??1)))*villageEdge*openField*(.72+.28*THREE.MathUtils.smoothstep(d,8,20));
+    const uplandWoodland=Math.max(place.weights.mountain,THREE.MathUtils.smoothstep(d,180,550))*(.15+.65*woodland);
+    return Math.min(1,Math.max(uplandWoodland,Math.max(.02,woodland)*(place.woodland??1)))*villageEdge*openField*(.72+.28*THREE.MathUtils.smoothstep(d,8,20));
   }
   liminalNear(z,radius=80){
     const plan=this.placeModules().ruralAt(Math.round((z-96)/640));
@@ -302,6 +309,8 @@ export class World {
     const terraces=(Math.sin(x*.043+noise(x/130,z/180,s+307)*2)*2.2+noise(x/17,z/23,s+311)*2.5)*place.crags*THREE.MathUtils.smoothstep(d,15,48)*uphill;
     let land=THREE.MathUtils.lerp(THREE.MathUtils.lerp(this.landscape().rawHeight(x,z),rural,.45),alpine+terraces+18*place.crags*uphill*THREE.MathUtils.smoothstep(d,19,28),mountain);
     land=roadY+(land-roadY)*place.relief;
+    const cragWeight=Math.max(mountain,THREE.MathUtils.smoothstep(d,300,650)*.8);
+    if(cragWeight&&place.grassland!==1)land+=this.boundary().foothillRelief(x,z,d)*cragWeight;
     const rollingField=roadY+noise(x/180,z/260,s+2101)*9+noise(x/70,z/110,s+2111)*2.2;
     land=THREE.MathUtils.lerp(land,rollingField,place.grassland||0);
     const villageField=roadY+noise(x/110,z/170,s+119)*3+d*.018;

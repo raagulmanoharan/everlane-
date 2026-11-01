@@ -1,5 +1,10 @@
 # Reference-first asset workflow
 
+The sharper-crests and sparse mountain-woodland revision follows
+`artifacts/mountain-detail/reference.png` (ImageGen original
+`exec-4bd9b8e1-ef99-45c2-8f6d-5b5a25ea456c.png`), generated before the fractured
+rock map and placement changes. See [MOUNTAIN-DETAIL.md](MOUNTAIN-DETAIL.md).
+
 The mountain revision follows `artifacts/mountains/reference.png`, generated
 before implementation. See [PROCEDURAL-MOUNTAINS.md](PROCEDURAL-MOUNTAINS.md) for
 the connected terrain field, erosion approximation, LOD joins and actual captures.

@@ -29,7 +29,7 @@ export function createMountainField(seed){
   let total=0,gx=0,gz=0,flowX=0,flowZ=0,amp=.54,weight=1,weightX=0,weightZ=0;
   for(let octave=0;octave<5;octave++){
    mountainNoise(px,pz,seed+octave*193,sample);
-   const n=sample[0],a=Math.sqrt(n*n+.018),r=1-a,dx=(sample[1]*xx+sample[2]*zx)*(-n/a),dz=(sample[1]*xz+sample[2]*zz)*(-n/a);
+   const n=sample[0],a=Math.sqrt(n*n+(octave<2?.0036:.0144)),r=1-a,dx=(sample[1]*xx+sample[2]*zx)*(-n/a),dz=(sample[1]*xz+sample[2]*zz)*(-n/a);
    const signal=r*r,sx=2*r*dx,sz=2*r*dz;
    total+=signal*amp*weight;gx+=(sx*weight+signal*weightX)*amp;gz+=(sz*weight+signal*weightZ)*amp;
    // Keep drainage direction on the broad slopes; tiny crest gradients
@@ -40,18 +40,20 @@ export function createMountainField(seed){
    px=(px*.8-pz*.6)*2.09+13.7;pz=(oldX*.6+pz*.8)*2.09-9.1;
    xx=(xx*.8-zx*.6)*2.09;xz=(xz*.8-zz*.6)*2.09;zx=(oldXX*.6+zx*.8)*2.09;zz=(oldXZ*.6+zz*.8)*2.09;
   }
-  const h=Math.max(0,(total-.12)/.67),derivative=h>0?1.32*Math.pow(h,.32)/.67:0;
+  const h=Math.max(0,(total-.12)/.76),derivative=h>0?1.32*Math.pow(h,.32)/.76:0;
   ridge[0]=Math.pow(h,1.32);ridge[1]=flowX*derivative;ridge[2]=flowZ*derivative;
  }
  function height(x,z,d,eroded=true){
   const gate=smooth(200,2200,d),amplitude=gate*(1100+1500*smooth(1400,6500,d)+3900*smooth(6500,21000,d));
   if(amplitude===0)return 0;
   ridges(x+originX,z+originZ);let h=ridge[0]*amplitude,gx=ridge[1]*amplitude,gz=ridge[2]*amplitude;
-  if(!eroded)return h;
+  const cragWeight=smooth(300,900,d)*(1-smooth(4500,8000,d));
+  const crags=cragWeight?foothillRelief(x,z,d)*cragWeight:0;
+  if(!eroded)return Math.max(0,h+crags);
   // Compact cellular kernels carry stripes downhill. Each octave follows the
   // preceding slope, creating tributary-like gullies instead of random dents.
   // This is an erosion appearance filter, not a hydraulic sediment simulation.
-  let cell=1000,depth=135*Math.min(1.6,amplitude/3000);
+  let cell=1000,depth=185*Math.min(1.6,amplitude/3000);
   for(let octave=0;octave<3;octave++){
    const slope=Math.hypot(gx,gz),gate=1-(1-clamp(slope*.85))**2;
    if(gate<.0001)break;
@@ -71,7 +73,17 @@ export function createMountainField(seed){
    }
    cell*=.47;depth*=.46;
   }
-  return Math.max(0,h);
+  return Math.max(0,h+crags);
  }
- return Object.freeze({height});
+ function foothillRelief(x,z,d){
+  const gate=smooth(80,240,d);if(!gate)return 0;
+  mountainNoise((x+originX)/240,(z+originZ)/310,seed+3509,sample);
+  const crest=1-Math.sqrt(sample[0]*sample[0]+.0025);
+  mountainNoise((x+originX)/82,(z+originZ)/115,seed+3517,sample);
+  const fractures=1-Math.sqrt(sample[0]*sample[0]+.0064);
+  // Real geometry on the nearer 4–43 m grids: broken buttresses and angular
+  // crests survive silhouetting, while the first 80 m remain untouched.
+  return gate*((crest*crest*crest-.50)*105+(fractures*fractures-.52)*26);
+ }
+ return Object.freeze({height,foothillRelief});
 }

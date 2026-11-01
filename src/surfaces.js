@@ -1,6 +1,7 @@
 import {ecologyGLSL,ecologyUniform} from './ground-ecology.js';
 import * as THREE from 'three';
 import {getPavementCells,pavementQuads} from './paving.js';
+import {rockWeatheringGLSL} from './rock-weathering.js';
 
 const field = `
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -42,6 +43,8 @@ export function configureGround(world,material){
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
     worldPosition(shader);
+    shader.uniforms.rockWeathering={value:world.rockWeatheringTexture};
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+rockWeatheringGLSL);
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;varying float vTreeCover;varying float vFieldMask;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uGroundGrass,uGroundRock,uGroundSoil,uGroundGravel,uRoadCenters,uNearChunks;
@@ -84,13 +87,18 @@ vec2 stoneUV=p*.24+stoneWarp,faceUV=cliffUV*.24+stoneWarp;
 vec3 rockTop=terrainSample(uGroundRock,stoneUV),rockFace=terrainSample(uGroundRock,faceUV);
 rockTop*=.87+.19*surfaceNoise(p*.011);rockFace*=.87+.19*surfaceNoise(vec2(cliffUV.x*.013,cliffUV.y*.021));
 vec3 rock=mix(rockTop,rockFace,smoothstep(.08,.38,slope));
-float stoneLuma=dot(rock,vec3(.2126,.7152,.0722));rock=mix(rock,vec3(stoneLuma),.48)*vec3(.86,.93,.88);
+float stoneLuma=dot(rock,vec3(.2126,.7152,.0722));rock=mix(rock,vec3(stoneLuma),.48)*vec3(.84,.88,.94);
+vec3 mappedRockNormal;float mappedRockHeight,mappedRockRoughness;
+weatheredRock(vSurfaceWorld,vSurfaceNormal,mappedRockNormal,mappedRockHeight,mappedRockRoughness);
+rock*=.70+mappedRockHeight*.58;
 float moss=smoothstep(.48,.72,surfaceNoise(p*.065+vSurfaceWorld.y*.018))*.32;
 rock=mix(rock,grass*vec3(.70,.78,.61),moss);
 ground=mix(ground,rock,max(0.,-vFieldMask)*.74);
 float exposed=smoothstep(.10,.36,slope+surfaceNoise(p*.08)*.10);
 float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
-ground=mix(ground,rock,min(.90,exposed*.72+mountainRock));
+float uplandRock=smoothstep(200.,700.,dist)*smoothstep(.035,.25,slope);
+float rockCoverage=min(.98,max(uplandRock,exposed*.95+mountainRock));
+ground=mix(ground,rock,rockCoverage);
 float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
 ground*=mix(.75,1.12,smoothstep(.22,.78,mottling));
 float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;
@@ -109,11 +117,13 @@ float groundFresnel=pow(1.-clamp(dot(groundView,normalize(vSurfaceNormal)),0.,1.
 diffuseColor.rgb+=vec3(.18,.21,.20)*groundFresnel*(.025+surfaceWetness*.055)*(1.-snowMask*.4);`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 float groundRelief=(surfaceNoise(vSurfaceWorld.xz*3.1)*.34+surfaceNoise(vSurfaceWorld.xz*.73)*.66)*(.018+.085*slope);
-normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));`)
+normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));
+normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,rockCoverage*(1.-snowMask)*.85));
+normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*9.*rockCoverage*(1.-snowMask));`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-roughnessFactor=clamp(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12-surfaceWetness*patchSoil*.16,.55,1.);`);
+roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v8-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v9-${far}`;
 }
 
 export function configureRoad(world){
