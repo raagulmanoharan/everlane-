@@ -7,9 +7,10 @@ concept art; the review page contains actual browser captures.
 
 ## Geography and exploration
 
-`world-boundary.js` owns deterministic world-space geography. Four warped ridge
-bands, erosion noise, altitude snow and an outer escarpment build depth beyond
-the existing near-road terrain. Seeded regional basins replace sections of the
+`world-boundary.js` owns deterministic world-space geography. The original four
+Gaussian ridge bands are superseded by the connected ridge and drainage field
+in [PROCEDURAL-MOUNTAINS.md](PROCEDURAL-MOUNTAINS.md). Altitude snow and an outer
+escarpment build depth beyond the existing near-road terrain. Seeded regional basins replace sections of the
 ranges with broad water; both banks and water elevation use the same field.
 The same height function feeds visible terrain and vehicle collision.
 
@@ -21,9 +22,9 @@ The existing near-road botanical density remains unchanged.
 
 ## Bounded rendering
 
-Two terrain LOD meshes add 82,690 visible vertices, with four preallocated
-geometry buffers in total (visible plus staging). The inner grid covers 8 km;
-the outer grid covers 65 km. Camera and mirror far planes reach 48 km. Geometry
+Three terrain LOD meshes add 111,747 visible vertices, with six preallocated
+geometry buffers in total (visible plus staging). The grids cover 8, 24 and
+65 km; stitched edges join adjacent resolutions. Camera and mirror far planes reach 48 km. Geometry
 is world anchored and only replaced after a complete staged update. Ordinary
 updates use a nominal 0.8 ms CPU work budget, with yielding inside sampling and
 normal construction. Startup and recovery preload synchronously. No additional

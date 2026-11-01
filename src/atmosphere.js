@@ -124,6 +124,11 @@ float mistNoise(vec2 p){
   // grey approach the sky colour over distance, rather than whitening all
   // silhouettes to a single colour as soon as they enter fog.
   vec3 atmosphericFog=fogColor*mix(vec3(.78),vec3(.98,1.02,1.06),distanceHaze);
+  // High slopes sit in shadowed overcast, not sunlit horizon air. Terrain and
+  // its trees share this smooth response, keeping distant peaks from becoming
+  // pale cut-outs against the clouds without reducing valley extinction.
+  float cloudShadow=1.-exp(-max(vAtmosphereWorld.y-cameraPosition.y-350.,0.)/1500.);
+  atmosphericFog*=mix(1.,.56,cloudShadow);
   gl_FragColor.rgb=mix(gl_FragColor.rgb,atmosphericFog,clamp(fogFactor,0.,1.));
   #ifndef PERSISTENT_SCENERY
     // Dissolve only streamed details into the already fogged landscape. The

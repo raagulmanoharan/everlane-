@@ -1,3 +1,4 @@
+import {createMountainField} from './mountain-field.js';
 // World-space geography, independent of camera movement and generation order.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -6,7 +7,7 @@ function hash(x,z,s){let h=Math.imul(x|0,374761393)^Math.imul(z|0,668265263)^s;h
 function noise(x,z,s){const ix=Math.floor(x),iz=Math.floor(z),u=smooth(0,1,x-ix),v=smooth(0,1,z-iz);return mix(mix(hash(ix,iz,s),hash(ix+1,iz,s),u),mix(hash(ix,iz+1,s),hash(ix+1,iz+1,s),u),v);}
 export const EXPLORATION_LIMITS=Object.freeze({detail:640,minimum:20000,maximum:28000,view:48000,lakeCache:32});
 export function createWorldBoundary(seed,{roadCenter=()=>0,baseHeight=()=>40,uplift=()=>40}={}){
- const s=seed|0,lakes=new Map();
+ const s=seed|0,lakes=new Map(),mountains=createMountainField(s);
  const offset=(x,z)=>x-roadCenter(z);
  const limit=(z,side)=>20000+8000*noise(side*17,z/18000,s+301);
  function lake(cell,side){
@@ -28,16 +29,8 @@ export function createWorldBoundary(seed,{roadCenter=()=>0,baseHeight=()=>40,upl
  }
  function heightAt(x,z){
   const dx=offset(x,z),side=dx<0?-1:1,d=Math.abs(dx),base=baseHeight(x,z);
-  const ridge=(center,width,amplitude,index)=>{
-   const warp=(noise(z/1900,index*7+side,s+index*37)-.5)*width*.8;
-   const cross=Math.exp(-(((d-center-warp)/width)**2));
-   const crest=.30+.70*(1-Math.abs(noise(z/(950+index*210),side*19+index,s+index*97)*2-1))**1.5;
-   const erosion=.72+.28*noise(x/420+noise(z/600,side,s+331)*2,z/510,s+index*131);
-   return cross*amplitude*crest*erosion;
-  };
-  const mountains=ridge(1250,950,480,1)+ridge(3900,1600,1900,2)+ridge(9000,3100,4300,3)+ridge(17000,4300,6400,4);
   const outerWall=smooth(limit(z,side)-1200,limit(z,side)+500,d)*(4200+1800*noise(z/1100,side,s+997));
-  let height=base+mountains+outerWall;
+  let height=base+mountains.height(x,z,d)+outerWall;
   const coast=coastAt(z,side);
   if(coast&&coast.weight>0){const bank=mix(base,coast.plan.level+2,smooth(120,coast.shore,d));height=mix(height,bank,coast.weight*(1-smooth(coast.shore,coast.shore+160,d)));}
   const basin=basinAt(x,z);

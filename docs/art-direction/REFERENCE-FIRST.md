@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+The mountain revision follows `artifacts/mountains/reference.png`, generated
+before implementation. See [PROCEDURAL-MOUNTAINS.md](PROCEDURAL-MOUNTAINS.md) for
+the connected terrain field, erosion approximation, LOD joins and actual captures.
+
 The cloud replacement follows `artifacts/clouds/reference.png`, generated before
 implementation. See [CLOUDS.md](CLOUDS.md) for the procedural volume, library
 evaluation, bounded cache, actual gameplay captures and verification.

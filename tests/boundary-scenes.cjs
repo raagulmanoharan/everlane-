@@ -16,6 +16,6 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   report.waterRecovery=await page.evaluate(()=>__everwild.enterBoundaryWater());assert.equal(report.waterRecovery.recovery.reason,'water');assert(report.waterRecovery.boundary.distance<4);
   report.outerRecovery=await page.evaluate(()=>__everwild.exitBoundary());assert.equal(report.outerRecovery.recovery.reason,'boundary');assert(report.outerRecovery.boundary.distance<4);
   await page.evaluate(()=>{__everwild.climate({weatherAmount:.6,cloudCover:.94,mist:.77,elapsed:1800*7.45});__everwild.surveyBoundary(1);});await capture('mist');
-  assert.equal(report.errors.length,0);assert(report.captures.every(c=>c.boundary.terrainMeshes===2&&c.boundary.vertices<90000));report.passed=true;
+  assert.equal(report.errors.length,0);assert(report.captures.every(c=>c.boundary.terrainMeshes===3&&c.boundary.vertices<120000));report.passed=true;
  }finally{fs.writeFileSync('artifacts/boundary-scenes.json',JSON.stringify(report,null,2));await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

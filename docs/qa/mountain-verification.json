@@ -1,0 +1,214 @@
+{
+  "baseline": "2dd2e89173505ce1fa08fffca98aac9afe3d4e0b",
+  "checks": {
+    "quick": 38,
+    "world": 6,
+    "worldBoundary": "passed",
+    "backdropPool": {
+      "passed": true,
+      "terrainBuffers": 6,
+      "visibleVertices": 111747,
+      "maxWater": 3,
+      "maxJoinError": 0.3006591796875,
+      "slices": 437,
+      "maxSliceMs": 23.92322400000012
+    },
+    "build": "passed",
+    "realWebGL2": "passed"
+  },
+  "heightQueries": {
+    "samplesPerRound": 50000,
+    "rounds": 5,
+    "baseline": {
+      "medianMs": 45.706891999999925,
+      "minMs": 43.43805499999985,
+      "maxMs": 79.15907700000002
+    },
+    "candidate": {
+      "medianMs": 61.22052899999994,
+      "minMs": 57.29245200000014,
+      "maxMs": 98.42134099999998
+    },
+    "checksum": 745231686.777997,
+    "note": "Node CPU height queries on a shared machine; no GPU or game FPS measurement."
+  },
+  "boundary": {
+    "passed": true,
+    "waterSamples": 1626,
+    "maxSlopeStep": 0.35408434432588365,
+    "cache": 32,
+    "treeCache": 25,
+    "waterReturn": true,
+    "outerReturn": true
+  },
+  "isolatedViews": [
+    {
+      "name": "road",
+      "backdrop": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 3,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false
+      },
+      "render": {
+        "frame": 2,
+        "calls": 3,
+        "triangles": 221184,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 3,
+        "textures": 2
+      },
+      "gl": 0,
+      "programs": [
+        true
+      ]
+    },
+    {
+      "name": "ridge",
+      "backdrop": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 3,
+        "rebuilds": 6,
+        "maxSliceMs": 0,
+        "pending": false
+      },
+      "render": {
+        "frame": 3,
+        "calls": 3,
+        "triangles": 221184,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 6,
+        "textures": 2
+      },
+      "gl": 0,
+      "programs": [
+        true
+      ]
+    },
+    {
+      "name": "alpine",
+      "backdrop": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 3,
+        "rebuilds": 9,
+        "maxSliceMs": 0,
+        "pending": false
+      },
+      "render": {
+        "frame": 4,
+        "calls": 3,
+        "triangles": 221184,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 6,
+        "textures": 2
+      },
+      "gl": 0,
+      "programs": [
+        true
+      ]
+    }
+  ],
+  "gameViews": [
+    {
+      "name": "west",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false,
+        "limit": 22246.95045659592,
+        "distance": 1.8001303475752835,
+        "lakeCache": 12
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    },
+    {
+      "name": "east",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false,
+        "limit": 22246.95045659592,
+        "distance": 1.8001303475752835,
+        "lakeCache": 12
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    },
+    {
+      "name": "road",
+      "boundary": {
+        "layers": 3,
+        "terrainBuffers": 6,
+        "terrainMeshes": 3,
+        "vertices": 111747,
+        "waterMeshes": 8,
+        "rebuilds": 3,
+        "maxSliceMs": 0,
+        "pending": false,
+        "limit": 22246.95045659592,
+        "distance": 1.8001303475752835,
+        "lakeCache": 12
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 256,
+        "strips": 16,
+        "steps": 32,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 3145728
+      }
+    }
+  ],
+  "captureFolder": "artifacts/mountains",
+  "captureStage": "final",
+  "errors": [],
+  "limitations": "SwiftShader verifies rendering, not desktop GPU frame rate. Erosion is an analytical appearance filter, not hydraulic simulation. The 0.8 ms streaming target is cooperative; measured scheduling/GC outliers are retained above."
+}
