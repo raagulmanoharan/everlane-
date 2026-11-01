@@ -1,10 +1,11 @@
 import initJolt from 'jolt-physics';
 import {readVehicleInput} from './vehicle-input.js';
+import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
 let modulePromise;
 // Plain descriptors keep streamed collision planning independent of WASM lifetime.
-function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;}};}
-export const ColliderDesc={cuboid:(...v)=>descriptor('box',v),ball:r=>descriptor('sphere',r),trimesh:(v,i)=>descriptor('mesh',{v,i})};
-export async function createJoltVehicle(config,x,y,z){
+function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,material:'concrete',setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;},setMaterial(name){this.material=name;return this;}};}
+export const ColliderDesc={cuboid:(...v)=>descriptor('box',v),ball:r=>descriptor('sphere',r),trimesh:(v,i,tags)=>descriptor('mesh',{v,i,tags}).setMaterial('terrain')};
+export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
  const J=await(modulePromise??=initJolt()),owned=[];
  const own=o=>(owned.push(o),o),vec=(x=0,y=0,z=0)=>own(new J.Vec3(x,y,z));
  const settings=own(new J.JoltSettings()),pairs=new J.ObjectLayerPairFilterTable(2);pairs.EnableCollision(0,1);pairs.EnableCollision(1,1);
@@ -19,7 +20,28 @@ export async function createJoltVehicle(config,x,y,z){
  const shapeResult=own(offset.Create()),creation=own(new J.BodyCreationSettings(shapeResult.Get(),setP({x,y,z}),setQ({x:0,y:0,z:0,w:1}),J.EMotionType_Dynamic,1));
  creation.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;creation.mMassPropertiesOverride.mMass=config.mass||700;creation.mAllowSleeping=false;creation.mMotionQuality=J.EMotionQuality_LinearCast;creation.mLinearDamping=.03;creation.mAngularDamping=.15;
  const raw=bi.CreateBody(creation),id=raw.GetID();bi.AddBody(id,J.EActivation_Activate);
- const body={translation:()=>read(raw.GetPosition()),rotation:()=>readQ(raw.GetRotation()),linvel:()=>read(raw.GetLinearVelocity()),angvel:()=>read(raw.GetAngularVelocity()),setTranslation:a=>bi.SetPosition(id,setP(a),J.EActivation_Activate),setRotation:a=>bi.SetRotation(id,setQ(a),J.EActivation_Activate),setLinvel:a=>bi.SetLinearVelocity(id,setV(a)),setAngvel:a=>bi.SetAngularVelocity(id,setV(a)),wakeUp:()=>bi.ActivateBody(id)};
+ const contacts=createVehicleContacts(),colliderMaterials=new Map();
+ const contactListener=new J.ContactListenerJS();
+ contactListener.OnContactValidate=()=>J.ValidateResult_AcceptAllContactsForThisBodyPair;
+ contactListener.OnContactRemoved=()=>{};
+ contactListener.OnContactAdded=contactListener.OnContactPersisted=(p1,p2,pm)=>{
+  const b1=J.wrapPointer(p1,J.Body),b2=J.wrapPointer(p2,J.Body),first=b1.GetID().GetIndexAndSequenceNumber()===id.GetIndexAndSequenceNumber();
+  if(!first&&b2.GetID().GetIndexAndSequenceNumber()!==id.GetIndexAndSequenceNumber())return;
+  const other=first?b2:b1,m=J.wrapPointer(pm,J.ContactManifold);
+  const entry=colliderMaterials.get(other.GetID().GetIndexAndSequenceNumber());
+  let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(first?m.mSubShapeID2:m.mSubShapeID1)]||'terrain':entry?.material||'concrete';
+  const n=m.mWorldSpaceNormal,sign=first?1:-1,velocity=raw.GetLinearVelocity(),spin=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();
+  const points=first?m.mRelativeContactPointsOn1:m.mRelativeContactPointsOn2,count=points.size();if(!count)return;
+  let px=0,py=0,pz=0;for(let i=0;i<count;i++){const p=points.at(i);px+=p.GetX();py+=p.GetY();pz+=p.GetZ();}
+  const base=m.mBaseOffset,dx=base.GetX()+px/count-com.GetX(),dy=base.GetY()+py/count-com.GetY(),dz=base.GetZ()+pz/count-com.GetZ();
+  if(material==='terrain')material=surfaceAt?.({x:base.GetX()+px/count,y:base.GetY()+py/count,z:base.GetZ()+pz/count},Math.abs(n.GetY()))||'dirt';
+  const vx=velocity.GetX()+spin.GetY()*dz-spin.GetZ()*dy,vy=velocity.GetY()+spin.GetZ()*dx-spin.GetX()*dz,vz=velocity.GetZ()+spin.GetX()*dy-spin.GetY()*dx;
+  const normalSpeed=sign*(vx*n.GetX()+vy*n.GetY()+vz*n.GetZ()),q=raw.GetRotation();
+  const rightX=1-2*(q.GetY()**2+q.GetZ()**2),rightZ=2*(q.GetX()*q.GetZ()-q.GetW()*q.GetY());
+  contacts.observe({material,normalSpeed,tangentSpeed:Math.sqrt(Math.max(0,vx*vx+vy*vy+vz*vz-normalSpeed*normalSpeed)),normalY:n.GetY(),pan:Math.max(-.85,Math.min(.85,(dx*rightX+dz*rightZ)/1.6))});
+ };
+ system.SetContactListener(contactListener);
+ const body={translation:()=>read(raw.GetPosition()),rotation:()=>readQ(raw.GetRotation()),linvel:()=>read(raw.GetLinearVelocity()),angvel:()=>read(raw.GetAngularVelocity()),setTranslation:a=>{contacts.reset();bi.SetPosition(id,setP(a),J.EActivation_Activate);},setRotation:a=>bi.SetRotation(id,setQ(a),J.EActivation_Activate),setLinvel:a=>bi.SetLinearVelocity(id,setV(a)),setAngvel:a=>bi.SetAngularVelocity(id,setV(a)),wakeUp:()=>bi.ActivateBody(id)};
  const wheelDefinitions=config.wheels||[-1.25,1.25].flatMap(z=>[-.85,.85].map(x=>({x,z,radius:.38})));
  const vs=own(new J.VehicleConstraintSettings());vs.mForward=vec(0,0,-1);vs.mMaxPitchRollAngle=Math.PI;
  for(let i=0;i<4;i++){const d=wheelDefinitions[i],w=new J.WheelSettingsWV();w.mPosition=vec(d.x,config.connectionY??-.2,d.z);w.mWheelForward=vec(0,0,-1);w.mWheelUp=vec(0,1,0);w.mRadius=d.radius;w.mWidth=.19;w.mSuspensionMinLength=.20;w.mSuspensionMaxLength=config.suspensionRest??.5;w.mSuspensionSpring.mFrequency=1.7;w.mSuspensionSpring.mDamping=.7;w.mMaxSteerAngle=i<2?.58:0;w.mMaxBrakeTorque=i<2?700:450;w.mMaxHandBrakeTorque=i<2?0:1100;vs.mWheels.push_back(w);}
@@ -29,7 +51,7 @@ export async function createJoltVehicle(config,x,y,z){
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
  const state={backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false};let steer=0;
- function reset(){controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);steer=0;state.throttle=0;state.directionBrake=false;for(let i=0;i<4;i++){vehicle.GetWheel(i).SetAngularVelocity(0);vehicle.GetWheel(i).SetRotationAngle(0);}updateState();}
+ function reset(){contacts.reset();controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);steer=0;state.throttle=0;state.directionBrake=false;for(let i=0;i<4;i++){vehicle.GetWheel(i).SetAngularVelocity(0);vehicle.GetWheel(i).SetRotationAngle(0);}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction(),shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
  function input(dt,speed,keys){const axes=readVehicleInput(keys);let throttle=axes.gas||-axes.reverse;const hand=axes.handbrake,brake=axes.brake;state.directionBrake=throttle*speed<-.25;if(hand||brake||state.directionBrake)throttle=0;
  // Input shaping only: Jolt owns torque, shifting, tyre friction and forces.
@@ -41,6 +63,8 @@ export async function createJoltVehicle(config,x,y,z){
  state.throttle=throttle;controller.SetDriverInput(throttle,steer,state.directionBrake?1:brake||(!throttle&&Math.abs(speed)<.15?.3:0),hand);body.wakeUp();}
  const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
  function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
+ const soundWheels=wheelDefinitions.map(()=>({contact:false,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,material:'terrain'}));
+ function wheelAudio(){for(let i=0;i<4;i++){const w=J.castObject(vehicle.GetWheel(i),J.WheelWV),s=soundWheels[i];s.contact=w.HasContact();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=colliderMaterials.get(w.GetContactBodyID().GetIndexAndSequenceNumber())?.material||'terrain';}return soundWheels;}
  const statics=new Set(),staged=new Set();
  // Creating a collision mesh crosses the JS/WASM boundary thousands of
  // times. Prepare it incrementally without adding its body to the simulation.
@@ -50,23 +74,34 @@ export async function createJoltVehicle(config,x,y,z){
    if(d.kind==='box')shape=keep(new J.BoxShapeSettings(keep(new J.Vec3(...d.data)),.01));
    else if(d.kind==='sphere')shape=keep(new J.SphereShapeSettings(d.data));
    else{
-    shape=keep(new J.MeshShapeSettings());const {v:verts,i:indices}=d.data;
+    shape=keep(new J.MeshShapeSettings());const {v:verts,i:indices,tags}=d.data;shape.mPerTriangleUserData=!!tags;
     shape.mTriangleVertices.resize(verts.length/3);
     for(let i=0;i<verts.length;i+=3){const a=shape.mTriangleVertices.at(i/3);a.x=verts[i];a.y=verts[i+1];a.z=verts[i+2];if(i%384===381)yield;}
     shape.mIndexedTriangles.resize(indices.length/3);
-    for(let i=0;i<indices.length;i+=3){const t=shape.mIndexedTriangles.at(i/3);for(let j=0;j<3;j++)t.set_mIdx(j,indices[i+j]);if(i%384===381)yield;}
+    for(let i=0;i<indices.length;i+=3){const t=shape.mIndexedTriangles.at(i/3);for(let j=0;j<3;j++)t.set_mIdx(j,indices[i+j]);if(tags)t.mUserData=tags[i/3]||0;if(i%384===381)yield;}
     shape.Sanitize();yield;
    }
    const result=keep(shape.Create());if(result.HasError())throw Error(result.GetError().c_str());
    if(d.kind==='mesh')yield;
    const bc=keep(new J.BodyCreationSettings(result.Get(),setP(d.position),setQ(d.rotation),J.EMotionType_Static,0));bc.mFriction=d.friction;
-   const b=bi.CreateBody(bc);staged.add(b);return b;
+   const b=bi.CreateBody(bc);colliderMaterials.set(b.GetID().GetIndexAndSequenceNumber(),{material:d.material,mesh:d.kind==='mesh'&&d.data.tags?J.castObject(b.GetShape(),J.MeshShape):null});staged.add(b);return b;
   }finally{for(const t of temps.reverse())J.destroy(t);}
  }
  function activateCollider(b){if(!staged.has(b))throw Error('Collision body was not prepared');bi.AddBody(b.GetID(),J.EActivation_DontActivate);staged.delete(b);statics.add(b);return b;}
- function discardCollider(b){if(staged.delete(b))bi.DestroyBody(b.GetID());}
+ function discardCollider(b){if(staged.delete(b)){colliderMaterials.delete(b.GetID().GetIndexAndSequenceNumber());bi.DestroyBody(b.GetID());}}
  function createCollider(d){const task=prepareCollider(d);let result;do{result=task.next();}while(!result.done);return activateCollider(result.value);}
- function removeCollider(b){bi.RemoveBody(b.GetID());bi.DestroyBody(b.GetID());statics.delete(b);}
- const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){world.Step(this.timestep,2);updateState();},free(){system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
- return {sim,body,vehicle:{wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
+ function removeCollider(b){colliderMaterials.delete(b.GetID().GetIndexAndSequenceNumber());bi.RemoveBody(b.GetID());bi.DestroyBody(b.GetID());statics.delete(b);}
+ function wheelImpacts(before){
+  const after=raw.GetLinearVelocity(),change=Math.hypot(after.GetX()-before.x,after.GetY()-before.y,after.GetZ()-before.z);
+  if(change<.85)return;
+  for(let i=0;i<4;i++){
+   const w=vehicle.GetWheel(i);if(!w.HasContact())continue;
+   let material=colliderMaterials.get(w.GetContactBodyID().GetIndexAndSequenceNumber())?.material||'terrain';
+   if(material==='terrain')material=surfaceAt?.(read(w.GetContactPosition()),w.GetContactNormal().GetY());
+   if(!['metal','rock','concrete','wood'].includes(material))continue;
+   contacts.observe({material,normalSpeed:Math.min(change,Math.hypot(before.x,before.y,before.z)),tangentSpeed:0,normalY:1,pan:Math.sign(wheelDefinitions[i].x)*.6});
+  }
+ }
+ const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){const before=read(raw.GetLinearVelocity());contacts.beginStep(this.timestep);world.Step(this.timestep,2);wheelImpacts(before);updateState();},free(){system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
+ return {sim,body,contacts,wheelAudio,vehicle:{wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
 }

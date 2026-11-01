@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
-    'entry-device', 'usage-analytics', 'precipitation-transitions',
+    'entry-device', 'usage-analytics', 'precipitation-transitions', 'driving-surfaces', 'road-contact-physics', 'road-synthesis',
     'regions', 'route-generation', 'journey-registry', 'terrain-seams', 'botanical-paired',
     'tree-upload-queue', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'mirrors',

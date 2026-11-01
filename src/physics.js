@@ -1,4 +1,5 @@
 import {createJoltVehicle,ColliderDesc} from './vehicle-jolt.js';
+import {contactMaterialId,drivingSurfaceAt} from './driving-surfaces.js';
 import {recoveryReason} from './world-boundary.js';
 import {lakeBridgeCells} from './lake-bridges.js';
 import {flyoverCells,flyoverSupports} from './flyover.js';
@@ -6,14 +7,28 @@ import { getBarrierCells } from './roadside.js';
 import {getPavementCells,pavementQuads} from './paving.js';
 
 export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false}={}) {
-  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input}=await createJoltVehicle(config,x,(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z);
+  let collisionBarriers=[];
+  function contactSurfaceAt(point,normalY){
+    // Jolt's cylinder wheel cast exposes a body ID, but not the mesh subshape.
+    // Resolve exceptional wheel strikes against the exact resident rail cells.
+    // This runs only after contact, never as a proximity-triggered sound.
+    for(const b of collisionBarriers){
+      if(point.z<b.z0-.15||point.z>b.z1+.15)continue;
+      const t=Math.max(0,Math.min(1,(point.z-b.z0)/(b.z1-b.z0))),x=b.x0+(b.x1-b.x0)*t,y=b.y0+(b.y1-b.y0)*t;
+      if(Math.abs(point.x-x)<.16&&point.y>=y+b.bottom-.1&&point.y<=y+b.height+.1)return b.kind==='guardrail'?'metal':'rock';
+    }
+    return drivingSurfaceAt(terrain,point,normalY);
+  }
+  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,wheelAudio}=await createJoltVehicle(config,x,(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt});
   let ground,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
-    const descriptors=[];
-    const size=128, steps=32, verts=[], faces=[];
+    const descriptors=[],barriers=[];
+    const size=128, steps=32, verts=[], faces=[],tags=[];
+    const tagFaces=material=>{const tag=contactMaterialId(material);while(tags.length<faces.length/3)tags.push(tag);};
     for(let iz=0;iz<=steps;iz++) for(let ix=0;ix<=steps;ix++){const px=centerX-size/2+ix*size/steps,pz=centerZ-size/2+iz*size/steps;verts.push(px,terrain.heightAt(px,pz),pz);if((iz*(steps+1)+ix)%32===31)yield;}
     for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){const a=iz*(steps+1)+ix,b=a+steps+1;faces.push(a,b,a+1,b,b+1,a+1);}
+    tagFaces('terrain');
     // A separate deck permits collision on both levels at the crossing.
     for(let strip=centerZ-size/2;strip<centerZ+size/2;strip+=16){
     if(terrain.branchAt&&terrain.groundHeightAt)for(const cell of flyoverCells(terrain,strip,strip+16)){
@@ -28,23 +43,27 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       for(const z of [z0,z0+2])for(const side of [-1,1])verts.push(terrain.roadCenter(z)+side*(terrain.roadHalfWidth(z)+1.8),terrain.roadHeight(z)+.055,z);
       faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);
     }
+    tagFaces('asphalt');
     // Exactly the same 2 m boundary cells are used by the visible wall/rail mesh.
     // Open verges and driveway cells add no barrier; rails collide only at beam height.
     for(const cell of getBarrierCells(terrain,strip,strip+16)){
+      barriers.push(cell);
       const {x0,x1,y0,y1,z0,z1,height,bottom}=cell,a=verts.length/3;
       verts.push(x0,y0+bottom,z0,x0,y0+height,z0,x1,y1+bottom,z1,x1,y1+height,z1);
       faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);
+      tagFaces(cell.kind==='guardrail'?'metal':'rock');
     }
     // Pavement and curb faces use the exact visual slabs; driveway gaps stay open.
     for(const cell of getPavementCells(terrain,strip,strip+16))for(const quad of pavementQuads(cell)){
       const a=verts.length/3;for(const point of quad)verts.push(...point);
       faces.push(a,a+2,a+1,a,a+3,a+2,a,a+1,a+2,a,a+2,a+3);
     }
+    tagFaces('concrete');
     yield;
     }
     if(terrain.branchAt&&terrain.groundHeightAt)for(const pier of flyoverSupports(terrain,centerZ-size/2,centerZ+size/2))if(Math.abs(pier.x-centerX)<96)descriptors.push(ColliderDesc.cuboid(.45,pier.height/2,.45).setTranslation(pier.x,pier.y,pier.z));
-    for(const rock of terrain.rocksNear?.(centerZ,80)||[]){if(Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9));}
-    for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(Math.abs(item.x-centerX)>96)continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85);if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
+    for(const rock of terrain.rocksNear?.(centerZ,80)||[]){if(Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
+    for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(Math.abs(item.x-centerX)>96)continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85).setMaterial(item.material||'concrete');if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
     for(const lot of terrain.buildingLotsNear?.(centerZ,96)||[]){
       if(Math.abs(lot.x-centerX)>96+(lot.landmark?.campus?lot.far-lot.near:0))continue;
       const c=Math.cos(lot.angle),s=Math.sin(lot.angle),rotation={x:0,y:Math.sin(lot.angle/2),z:0,w:Math.cos(lot.angle/2)};
@@ -53,18 +72,18 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
         if(Math.abs(lot.x+x*c+z*s-centerX)>96||Math.abs(lot.z-x*s+z*c-centerZ)>96)continue;
         const description=ColliderDesc.cuboid(...box.halfExtents)
           .setTranslation(lot.x+x*c+z*s,lot.y+y,lot.z-x*s+z*c)
-          .setRotation(rotation).setFriction(.85);
+          .setRotation(rotation).setFriction(.85).setMaterial(box.material||'concrete');
         descriptors.push(description);
         if(descriptors.length%8===0)yield;
       }
     }
     yield;
-    return{centerX,centerZ,vertices:new Float32Array(verts),indices:new Uint32Array(faces),descriptors};
+    return{centerX,centerZ,vertices:new Float32Array(verts),indices:new Uint32Array(faces),tags:new Uint32Array(tags),descriptors,barriers};
   }
   function* prepareCollision(centerX,centerZ){
     const data=yield* prepareGround(centerX,centerZ),prepared=[];let complete=false;
     try{
-      prepared.push(yield* sim.prepareCollider(ColliderDesc.trimesh(data.vertices,data.indices).setFriction(1)));
+      prepared.push(yield* sim.prepareCollider(ColliderDesc.trimesh(data.vertices,data.indices,data.tags).setFriction(1)));
       for(const descriptor of data.descriptors){prepared.push(yield* sim.prepareCollider(descriptor));yield;}
       complete=true;return {...data,prepared};
     }finally{if(!complete)for(const collider of prepared)sim.discardCollider(collider);}
@@ -75,7 +94,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     // Publish between physics steps: never simulate a half-built replacement.
     if(ground)sim.removeCollider(ground,true);
     for(const collider of buildingColliders)sim.removeCollider(collider,true);
-    ground=next;buildingColliders=nextBuildings;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
+    ground=next;buildingColliders=nextBuildings;collisionBarriers=data.barriers;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
   }
   function updateGround(x,z){
     const distance=Math.max(Math.abs(x-lastX),Math.abs(z-lastZ));
@@ -93,6 +112,15 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const v=body.linvel(),q=body.rotation();
     const longitudinal=v.x*2*(q.x*q.z+q.w*q.y)+v.y*2*(q.y*q.z-q.w*q.x)+v.z*(1-2*(q.x*q.x+q.y*q.y));
     return Math.abs(longitudinal)<.025?0:longitudinal;
+  }
+  let acousticWait=0;
+  const acoustics={wheels:[],speed:0,epoch:0,scrape:{speed:0,material:'metal',pan:0},impacts:[]};
+  function audioState(){
+    Object.assign(acoustics,contacts.state);
+    const velocity=body.linvel();
+    acoustics.speed=Math.hypot(velocity.x,velocity.y,velocity.z);acoustics.impacts=contacts.drain();
+    if(recovery.pending||acoustics.suppressed){acoustics.wheels=[];acoustics.impacts=[];acoustics.scrape.speed=0;}
+    return acoustics;
   }
   const recovery={count:0,reason:null,lastSafeZ:z,pending:false,tiltSeconds:0};
   function recover(reason){
@@ -121,6 +149,8 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     updateGround(pos.x,pos.z);
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
+    acousticWait-=dt;
+    if(acousticWait<=0){acousticWait=.05;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin}));}
   }
-  return {body,vehicle,step,speed,wheelState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
+  return {body,vehicle,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {drivingSurfaceAt,createVehicleContacts} from '../src/driving-surfaces.js';
+import {roadAudioValues} from '../src/road-audio.js';
+const world={roadCenter:()=>0,roadHalfWidth:()=>8,roadHeight:()=>0,heightAt:()=>0};
+const at=(x,y=0,ny=1)=>drivingSurfaceAt(world,{x,y,z:0},ny);
+assert.equal(at(0),'asphalt');assert.equal(at(8.3),'gravel');assert.equal(at(9.5),'dirt');assert.equal(at(15),'grass');assert.equal(at(30,0,.65),'rock');
+assert.equal(at(0,-6),'grass','road overhead cannot turn ground below into asphalt');
+world.branchAt=()=>({signedOffset:25,halfWidth:4,rise:8});assert.equal(at(25,8),'asphalt');assert.equal(at(25,0),'grass','beneath a flyover remains ground');
+world.regionAt=()=>({weights:{village:1}});assert.equal(at(9),'concrete');world.buildingAccess=()=>true;assert.equal(at(9),'dirt');
+world.neighborhoodLaneAt=x=>x>20?1:0;assert.equal(at(24),'asphalt');
+const point={x:30,y:0,z:0};assert.equal(drivingSurfaceAt(world,point,1,'rock'),'rock');
+// Actual authored segment metadata in its local coordinate grid.
+const site={x:100,z:0,c:1,s:0,y:0,width:8,depth:8,journey:{edges:[{id:'main',surface:'gravel'}],grid:new Map([['0:0',[]]])}};
+site.journey.grid=new Map([['0,0',[{a:{x:0,z:0,y:0,s:0},b:{x:30,z:0,y:0,s:30},width:5,edge:'main'}]]]);
+world.authored=()=>({near:()=>[site]});assert.equal(drivingSurfaceAt(world,{x:120,y:0,z:0}),'gravel');
+const wheels=Array.from({length:4},(_,i)=>({contact:true,surface:i%2?'grass':'asphalt',slip:0,spin:15}));
+let v=roadAudioValues({speed:15,wheels});assert.equal(v.asphalt,.5);assert.equal(v.grass,.5);assert.equal(v.speed,15);
+v=roadAudioValues({speed:0,wheels});assert.equal(v.speed,0,'a stationary free wheel does not create rolling noise');
+v=roadAudioValues({speed:20,wheels:wheels.map(w=>({...w,contact:false,slip:1}))});assert.equal(v.speed,0);assert.equal(v.slip,0);assert.equal(v.asphalt,0);
+v=roadAudioValues({speed:15,wheels},{snowBlend:1,wetness:1},{cockpit:false});assert.equal(v.snow,.62);assert.equal(v.asphalt,.38);assert.equal(v.inside,0);
+const contacts=createVehicleContacts();contacts.observe({normalSpeed:10});assert.equal(contacts.drain().length,0,'startup is silent');
+contacts.beginStep(1);for(let i=0;i<25;i++)contacts.observe({material:'metal',normalSpeed:4,tangentSpeed:8,pan:.6});
+assert.equal(contacts.drain().length,1,'many contact triangles become one impact');assert.equal(contacts.state.scrape.speed,8);
+contacts.beginStep(.02);contacts.observe({material:'metal',normalSpeed:.1,tangentSpeed:6});assert.equal(contacts.drain().length,0,'resting/pushing does not re-trigger');
+contacts.beginStep(.3);contacts.observe({material:'rock',normalSpeed:5});contacts.beginStep(.3);assert.equal(contacts.drain().length,0,'stale impacts are discarded');
+contacts.reset();assert.equal(contacts.state.scrape.speed,0);contacts.observe({normalSpeed:20});assert.equal(contacts.drain().length,0,'teleports are silent');
+console.log('Driving surface classification, mixed wheel contacts, snow/wetness, impacts and reset guards passed.');

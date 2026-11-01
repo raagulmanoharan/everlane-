@@ -1,4 +1,5 @@
 import {createEngineAudio} from './engine-audio.js';
+import {createRoadAudio} from './road-audio.js';
 import {createWeatherAudio} from './weather-audio.js';
 import {rainfall} from './storm.js';
 import {createWorldAudio} from './world-audio.js';
@@ -7,7 +8,7 @@ import { HexGLAudioBus } from './vendor/hexgl-audio.js';
 // No AudioContext, downloads or playback are created before a driving gesture.
 export function createDrivingAudio({contextFactory,seed=1}={}) {
   let context,bus,master,pending,disposed=false,active=false,status='locked',volume=.7;
-  const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,engineAudio,lastShift=0,worldAudio,weatherAudio,limiter;
+  const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,engineAudio,lastShift=0,worldAudio,weatherAudio,roadAudio,limiter;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
     const length=Math.round(context.sampleRate*6),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
@@ -29,6 +30,7 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
     const ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,master,ambientNoise);
     weatherAudio=createWeatherAudio(context,master,{seed,noise:ambientNoise});
     engineAudio=createEngineAudio(context,master,{seed:731});
+    roadAudio=createRoadAudio(context,master,{seed});
     const shift=context.createBuffer(1,Math.round(context.sampleRate*.09),context.sampleRate),samples=shift.getChannelData(0);
     for(let i=0;i<samples.length;i++){const t=i/context.sampleRate;samples[i]=Math.sin(2*Math.PI*95*t)*Math.exp(-t*65)*.4;}
     bus.addSound(shift,'shift',false,makeFilter('lowpass',480));
@@ -43,7 +45,7 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
     pending=(async()=>{
       try{
         if(!context&&!initialize())return false;
-        await context.resume();active=context.state==='running';status=active?'running':'blocked';await Promise.all([weatherAudio?.ready,engineAudio?.ready]);
+        await context.resume();active=context.state==='running';status=active?'running':'blocked';await Promise.all([weatherAudio?.ready,engineAudio?.ready,roadAudio?.ready]);
         return active;
       }catch{active=false;status='blocked';return false;}
       finally{pending=null;}
@@ -60,16 +62,17 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
     levels.rain=rain*(spatial.cockpit===false?.105:.019);
     if(!active||!bus)return;
     worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial);engineAudio.update(drivetrain,spatial);bus.volume('reverse',levels.reverse,.1);
+    roadAudio.update(spatial.contact,weather,spatial);
     if((drivetrain.shiftId||0)!==lastShift){lastShift=drivetrain.shiftId||0;bus.play('shift');bus.volume('shift',.045,.008);}bus.volume('wind',levels.wind,.3);
     bus.playbackRate('reverse',.65+speed*.06,.08);bus.playbackRate('wind',.85+speed/200);
   }
   function setHorn(on){hornOn=!!on;if(!active||!bus)return;if(hornOn)bus.play('horn');bus.volume('horn',hornOn?.22:0,.025);}
   function pause(){
-    active=false;if(!context||disposed)return Promise.resolve();status='paused';
+    active=false;roadAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    disposed=true;active=false;status='disposed';engineAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();bus?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
+    disposed=true;active=false;status='disposed';engineAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();bus?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
-  return{unlock,update,setHorn,pause,dispose,setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:engineAudio?.state||{status:'locked'},weather:weatherAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:bus?[...bus.sounds.values()].filter(s=>s.bufferNode).length:0,source:'Original combustion AudioWorklet; HexGL bus for auxiliary sounds'};}};
+  return{unlock,update,setHorn,pause,dispose,setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:engineAudio?.state||{status:'locked'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:bus?[...bus.sounds.values()].filter(s=>s.bufferNode).length:0,source:'Original combustion AudioWorklet; HexGL bus for auxiliary sounds'};}};
 }
