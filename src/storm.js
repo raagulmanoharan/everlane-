@@ -2,7 +2,7 @@ import Alea from 'alea';
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 export const SOUND_SPEED=343;
 export const MIN_STORM_GAP=28;
-export function rainfall(weather={}) {return weather.seasonIndex===3?0:clamp(((weather.weatherAmount||0)-.42)/.5);}
+export function rainfall(weather={}) {return Number.isFinite(weather.rainIntensity)?clamp(weather.rainIntensity):weather.seasonIndex===3?0:clamp(((weather.weatherAmount||0)-.42)/.5);}
 const defaultFlash=[{offset:0,attack:.018,decay:.1,gain:1.5}];
 export function flashEnvelope(age,energy=1,pulses=defaultFlash){
  if(age<0||age>.9)return 0;

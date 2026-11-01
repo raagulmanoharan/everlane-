@@ -44,10 +44,12 @@ export function createPhoneController({root=document, options}={}) {
   function send(){
     if(!session?.connected||!status)return;
     const enabled=driving();
+    const conflictingPedals=down('gas')&&down('reverse');
     const axis=mode==='tilt'?tilt.value(Number($('sensitivity').value))*($('invert-steering').checked?-1:1):Number(down('right'))-Number(down('left'));
     session.send({type:'input',v:PROTOCOL_VERSION,seq:sequence++,epoch:status.epoch,lease:status.lease,
-      active:!!wantsControl(),steering:enabled?axis:0,gas:enabled&&down('gas')?1:0,
-      brake:enabled&&down('brake')?1:0,horn:enabled&&down('horn'),reverse:0,handbrake:0,sentAt:performance.now()});
+      active:!!wantsControl(),steering:enabled?axis:0,gas:enabled&&!conflictingPedals&&down('gas')?1:0,
+      brake:enabled&&(down('brake')||conflictingPedals)?1:0,horn:enabled&&down('horn'),
+      reverse:enabled&&!conflictingPedals&&down('reverse')?1:0,handbrake:0,sentAt:performance.now()});
   }
   function render(){
     let label='Connecting…';

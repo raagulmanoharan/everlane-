@@ -71,6 +71,9 @@ const assert=require('node:assert/strict'),fs=require('fs');
   assert(surface.crownWith[2]-surface.crownWithout[2]<(surface.groundWith[2]-surface.groundWithout[2])*.35,'mist must fade above the tree bases');
   assert.equal(errors.length,0,errors.join('\n'));assert.equal(r.gl,0);assert(r.programs.every(Boolean));
   assert(r.profile[0].rgb[2]<=1,'near driving space must not acquire a pale fog veil');
+  const fogLimit=r.profile.at(-1).rgb[2];
+  assert(r.profile.find(p=>p.distance===250).rgb[2]>fogLimit*.92,'the streaming edge must be veiled by dense mist');
+  assert(r.profile.find(p=>p.distance===50).rgb[2]<fogLimit*.25,'nearby driving detail must retain contrast');
   for(let i=0;i<r.profile.length;i++){
    const p=r.profile[i];assert(p.rgb[2]>=p.rgb[1]&&p.rgb[1]>=p.rgb[0],'Fog must be neutral/cool, never green');
    if(i){const prev=r.profile[i-1];assert(p.rgb[2]>=prev.rgb[2],'Extinction must increase smoothly with distance');if(p.distance-prev.distance===1)assert(Math.abs(p.rgb[2]-prev.rgb[2])<=1,'No former LOD/fog threshold may form a step');}

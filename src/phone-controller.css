@@ -32,6 +32,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #d1dabe; outline-
 .driving-controls button > * { pointer-events: none; }
 .pedal { font-size: clamp(23px, 6vh, 32px); font-weight: 500; letter-spacing: .10em; }
 .driving-controls .brake { background: #302e29; border-color: #aaa18a55; }
+.driving-controls .reverse { background: #2b3035; border-color: #9ba7b255; font-size: clamp(18px, 5vh, 28px); }
 .driving-controls .drive { background: #303d31; border-color: #aabb8c66; }
 .horn { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; letter-spacing: .09em; }
 .driving-controls .horn { background: #513816; color: #ffe1a0; border-color: #d4a84d99; }
@@ -40,7 +41,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #d1dabe; outline-
 .driving-controls .brake[aria-pressed='true'] { background: #6b5845; }
 #touch-steering { position: absolute; inset: 0; pointer-events: none; }
 #touch-steering button { pointer-events: auto; font-size: 44px; font-weight: 300; }
-.driving-controls:has(#touch-steering:not([hidden])) .brake { font-size: 18px; }
+.driving-controls:has(#touch-steering:not([hidden])) :is(.brake,.reverse) { font-size: 18px; }
 /* Only hide the live fallback labels after the correct render has decoded.
    Labels are printed into the Cycles image; accessible names stay on buttons. */
 .driving-controls[data-skin] button,

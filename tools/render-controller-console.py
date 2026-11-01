@@ -162,8 +162,9 @@ def pad(name,bounds):
     # Broad flat thumb face; the cross-section models the rolled shoulder.
     profile.append((min(h*.28,.006),.01035,.07))
     obj=shell(name+' sculpted thumb pad',w,h,r,profile,x,y,mat)
-    label={'gas':'DRIVE','brake':'BRAKE','horn':'HORN','left':'‹','right':'›','settings':'SETTINGS'}[name]
+    label={'gas':'DRIVE','brake':'BRAKE','reverse':'REVERSE','horn':'HORN','left':'‹','right':'›','settings':'SETTINGS'}[name]
     textsize=.0155 if name in ['gas','brake'] and vh>.3 else .0105
+    if name=='reverse':textsize=.012 if vh>.3 else .0085
     if name in ['left','right']:textsize=.023
     if name=='settings':
         print_label(label,x-.006,y+.001,.0095,obj)

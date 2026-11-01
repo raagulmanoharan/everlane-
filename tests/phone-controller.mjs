@@ -9,11 +9,15 @@ const input=createRemoteInput(),keys=new Set();let now=10000,seq=0;
 input.connect();
 const packet=(extra={})=>({type:'input',v:1,seq:seq++,epoch:input.status(now).epoch,lease:now,active:true,steering:.4,gas:0,reverse:0,brake:0,handbrake:0,...extra});
 assert(!input.receive(packet({gas:1}),now),'cannot connect with held accelerator');
+assert(!input.receive(packet({reverse:1}),now),'cannot connect with held reverse');
 assert(input.receive(packet(),now));assert(input.receive(packet({gas:.6}),now));
 let controls=input.sample(keys,now);assert.equal(controls.gas,.6);assert.equal(controls.steering,.4);
 keys.add('horn');assert(input.sample(keys,now).has('horn'));keys.clear();
 assert(input.receive(packet({horn:true}),now));assert(input.sample(keys,now).has('horn'),'phone horn reaches game controls');
 assert(input.receive(packet({horn:false}),now));assert(!input.sample(keys,now).has('horn'));
+assert(input.receive(packet({reverse:1}),now));
+assert.equal(readVehicleInput(input.sample(keys,now)).reverse,1,'remote reverse reaches vehicle input');
+assert(input.receive(packet(),now));assert.equal(input.sample(keys,now).reverse,0,'released reverse returns to neutral');
 const lease=now;now+=550;assert(input.state.armed);assert(input.receive(packet({lease,gas:.6}),now),'ordinary half-second network/render jitter does not discard control');
 for(let i=0;i<8;i++){now+=250;assert(input.receive(packet({lease,gas:.6}),now),'fresh input survives delayed return-path status');}
 const old=packet({gas:1});assert(input.receive(old,now));assert(!input.receive(old,now),'duplicate sequence rejected');

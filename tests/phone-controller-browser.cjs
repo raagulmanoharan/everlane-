@@ -57,9 +57,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     const sensor=async(beta=0,gamma=-60)=>phone.evaluate(({beta,gamma})=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma})),{beta,gamma});
     await sensor();await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);
     await phone.waitForFunction(()=>!document.querySelector('[data-control=gas]').disabled);
-    assert.equal(await phone.locator('.driving-controls [data-control]:visible').count(),3);
-    assert.equal(await phone.locator('.driving-controls button:visible').count(),4);
-    assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=reverse],[data-control=handbrake]').count(),0);
+    assert.equal(await phone.locator('.driving-controls [data-control]:visible').count(),4);
+    assert.equal(await phone.locator('.driving-controls button:visible').count(),5);
+    assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=handbrake]').count(),0);
+    assert(await phone.getByRole('button',{name:'Reverse',exact:true}).isVisible());
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
     assert.equal(await phone.locator('.driving-controls img').count(),0);
     await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='tilt');
@@ -70,18 +71,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     }),'gyro controls fill the viewport without a header or outer margins');
     assert(await phone.evaluate(()=>{
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
-      const brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
-      return brake.width>innerWidth*.4&&brake.height>innerHeight*.45
-        &&drive.width>innerWidth*.4&&drive.height>innerHeight*.45
-        &&horn.left===brake.left&&horn.right<drive.left&&horn.bottom<brake.top;
-    }),'full-width visible thumb pads and horn on the brake side');
+      const reverse=rect('reverse'),brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
+      return [reverse,brake,drive].every(r=>r.width>innerWidth*.28&&r.height>innerHeight*.45)
+        &&reverse.right<brake.left&&brake.right<drive.left
+        &&horn.left===reverse.left&&horn.bottom<reverse.top;
+    }),'separate large Reverse, Brake and Drive pads in tilt mode');
     assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button:disabled')].length===0));
     await phone.screenshot({path:'artifacts/phone-controller/simple-landscape.png'});
     assert(await phone.locator('#open-settings').evaluate(button=>{
       const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&!button.disabled
         &&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#open-settings')===button;
     }),'in-panel Settings is visible and clickable');
-    checks.push('scan pairs automatically; desktop panel closes; one iOS permission tap; only Brake, Horn and Drive in landscape');
+    checks.push('scan pairs automatically; desktop panel closes; one iOS permission tap; Reverse, Brake, Horn and Drive are visible in landscape');
 
     const cdp=await context.newCDPSession(phone);
     const point=async name=>{const r=await phone.locator(`[data-control=${name}]`).boundingBox();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};};
@@ -98,6 +99,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await desktop.waitForFunction(()=>__phoneHarness.sample().gas===0&&!__phoneHarness.sample().horn);
     await press(['brake']);await desktop.waitForFunction(()=>__phoneHarness.sample().brake);await release();
     checks.push('tilt is default; simultaneous Drive and Horn reach the game; idle sensors keep steering; cancellation releases every control');
+
+    await press(['reverse']);await desktop.waitForFunction(()=>__phoneHarness.sample().reverse===1&&__phoneHarness.sample().gas===0);
+    await phone.screenshot({path:'artifacts/phone-controller/reverse-tilt.png'});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await desktop.waitForFunction(()=>__phoneHarness.sample().reverse===0);
+    await press(['gas','reverse']);await desktop.waitForFunction(()=>{const s=__phoneHarness.sample();return s.brake&&s.gas===0&&s.reverse===0;});await release();
+    await press(['reverse']);await desktop.waitForFunction(()=>__phoneHarness.sample().reverse===1);
+    await phone.evaluate(()=>document.querySelector('#open-settings').click());
+    await desktop.waitForFunction(()=>!__phoneHarness.input.state.armed&&__phoneHarness.sample().reverse===0);
+    await release();await phone.click('#close-settings');await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);
+    assert.equal(await desktop.evaluate(()=>__phoneHarness.sample().reverse),0);
+    checks.push('Reverse is transmitted while held, cancels cleanly, clears on settings, and simultaneous Drive/Reverse brakes instead of applying conflicting throttle');
 
     await press(['gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().gas===1);
     await phone.evaluate(()=>window.__dropInputs=true);await phone.waitForTimeout(550);
@@ -157,6 +170,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await phone.screenshot({path:'artifacts/phone-controller/touch-landscape.png'});
     await press(['left','gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===-1&&__phoneHarness.sample().gas===1);await release();
     await press(['right','gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===1&&__phoneHarness.sample().gas===1);await release();
+    await press(['left','reverse']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===-1&&__phoneHarness.sample().reverse===1);await release();
+    await desktop.waitForFunction(()=>__phoneHarness.sample().reverse===0);
+    checks.push('touch steering and Reverse work together and release to neutral');
     await phone.click('#open-settings');await phone.evaluate(()=>window.__motionPermission='denied');await phone.click('#tilt-enabled');
     await phone.waitForFunction(()=>!document.querySelector('#tilt-enabled').checked);assert.match(await phone.locator('#motion-message').innerText(),/declined/);
     await phone.evaluate(()=>window.__motionPermission='granted');await phone.check('#tilt-enabled');await sensor();await phone.click('#close-settings');
@@ -182,10 +198,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     })));
     assert(await phone.evaluate(()=>{
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
-      const left=rect('left'),right=rect('right'),drive=rect('gas'),brake=rect('brake');
+      const left=rect('left'),right=rect('right'),drive=rect('gas'),brake=rect('brake'),reverse=rect('reverse');
       return left.width>120&&right.width>120&&left.height>120&&left.right<drive.left&&right.left>drive.right
         &&left.x<innerWidth*.1&&right.right>innerWidth*.9
-        &&brake.left===drive.left&&brake.bottom<drive.top;
+        &&reverse.left===drive.left&&Math.abs(brake.right-drive.right)<1&&reverse.right<brake.left
+        &&brake.bottom<drive.top&&reverse.bottom<drive.top;
     }),'touch steering is at opposite edges with central pedals');
     // A thumb near the outer lower edge must be inside the visible Drive pad.
     const edge=await phone.locator('[data-control=gas]').boundingBox();
@@ -242,18 +259,30 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       const game=await browser.newPage({viewport:{width:960,height:640}});game.setDefaultTimeout(240000);game.on('pageerror',error=>errors.push(error.message));
       await game.addInitScript(()=>{let api;Object.defineProperty(window,'__everwild',{configurable:true,get:()=>api,set:value=>{api=value;queueMicrotask(()=>api.stop?.());}});});
       await game.route('https://**/*',route=>route.fulfill({status:503,body:'Offline game capture'}));
-      await game.goto(base+'/?qa=1&seed=evergreen',{waitUntil:'domcontentloaded',timeout:120000});
+      await game.goto(base+'/?qa=1&menu=1&seed=evergreen',{waitUntil:'domcontentloaded',timeout:120000});
       await game.waitForFunction(()=>window.__everwild?.snapshot().frames>0,null,{timeout:600000});await game.evaluate(()=>__everwild.stop());
-      await game.waitForSelector('#loading',{state:'detached'});await game.keyboard.press('Escape');await game.click('#phone-controller');await game.waitForSelector('[data-qr]:not([hidden])');
+      await game.waitForSelector('#loading',{state:'detached'});
+      assert.equal(await game.evaluate(()=>__everwild.ui().screen),'home');assert(await game.locator('#phone-controller').isVisible());
+      await game.screenshot({path:'artifacts/phone-controller/game-title-pairing-menu.png'});
+      await game.click('#phone-controller');await game.waitForSelector('[data-qr]:not([hidden])');
+      await game.keyboard.press('Escape');assert.equal(await game.evaluate(()=>__everwild.ui().screen),'home');
+      assert.equal(await game.evaluate(()=>__everwild.snapshot().paused),true);
+      await game.click('#phone-controller');await game.waitForSelector('[data-qr]:not([hidden])');
       await game.screenshot({path:'artifacts/phone-controller/simple-game-pairing.png',timeout:240000});
       const actualPhone=await context.newPage();actualPhone.on('pageerror',error=>errors.push(error.message));await actualPhone.goto(await game.locator('[data-link]').inputValue());
       await game.waitForFunction(()=>__everwild.snapshot().phoneController.connected);if(await actualPhone.locator('#permission-gate').isVisible())await actualPhone.click('#allow-motion');
       await actualPhone.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:0,gamma:-60})));
-      await game.waitForFunction(()=>__everwild.snapshot().phoneController.armed);assert(!await game.locator('dialog.phone-pairing').evaluate(dialog=>dialog.open));
+      await game.waitForFunction(()=>!document.querySelector('dialog.phone-pairing').open);
+      assert.equal(await game.evaluate(()=>__everwild.ui().screen),'home');
+      assert.equal(await game.evaluate(()=>__everwild.snapshot().phoneController.armed),false);
+      await game.click('[data-menu-action=drive]');await game.waitForFunction(()=>__everwild.snapshot().phoneController.armed);
       await game.keyboard.press('Escape');await actualPhone.waitForFunction(()=>document.querySelector('[data-control=gas]').disabled);
       assert.equal(await game.evaluate(()=>__everwild.snapshot().phoneController.armed),false);
-      await game.keyboard.press('Escape');await game.waitForFunction(()=>__everwild.snapshot().phoneController.armed);
-      checks.push('actual 3D game pairs without Return to game or Start driving; Escape suspends input; resuming restores neutral control');
+      await game.screenshot({path:'artifacts/phone-controller/game-pause-pairing-menu.png'});
+      assert(await game.locator('#phone-controller').isVisible());await game.click('#phone-controller');
+      assert(await game.locator('dialog.phone-pairing').evaluate(dialog=>dialog.open));
+      await game.click('[data-close]');await game.waitForFunction(()=>__everwild.snapshot().phoneController.armed);
+      checks.push('actual game title/pause menus open pairing; cancelling and pairing from title stay on title until Play; closing connected pairing from pause resumes neutral control');
       await actualPhone.close();await game.close();
     }
     assert.deepEqual(errors,[]);

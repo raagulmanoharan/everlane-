@@ -187,7 +187,7 @@ diffuseColor.rgb*=.78+.22*surfaceNoise(vSurfaceWorld.xz*9.);`);
 export function updateSurfaceWeather(world,state){
   const u=uniforms(world),phase=(state.seasonPhase??((state.elapsed||0)/(1800*7)))%4;
   const weight=center=>{const d=Math.min(Math.abs(phase-center),4-Math.abs(phase-center));return 1-THREE.MathUtils.smoothstep(d,.25,1.0);};
-  u.surfaceWetness.value=state.wetness||0;u.surfaceAutumn.value=state.gloomy?0:weight(2.5);u.surfaceSnow.value=weight(3.5)*.92;u.surfaceSummer.value=state.gloomy?0:weight(1.5);
+  u.surfaceWetness.value=state.wetness||0;u.surfaceAutumn.value=state.gloomy?0:weight(2.5);u.surfaceSnow.value=(state.snowBlend??weight(3.5))*.92;u.surfaceSummer.value=state.gloomy?0:weight(1.5);
 }
 
 /** Human-scale pavement occurs around village cores, with open driveways. */

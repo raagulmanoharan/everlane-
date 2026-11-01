@@ -174,6 +174,7 @@ try {
     onPause(){paused=true;remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.state.enabled;if(resumeRadio)cockpit.radio.suspend();},
     onResume(){paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();if(navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();if(resumeRadio){resumeRadio=false;cockpit.radio.power();}renderer.domElement.focus({preventScroll:true});},
     onFullscreen:toggleFullscreen,
+    onPhoneController:openPhoneController,
     onReset:reset,
     onSetting(key,value){if(key==='sound')drivingAudio.setVolume(value/100);if(key==='radio')cockpit.radio.setVolume(value/100);}
   });
@@ -190,14 +191,14 @@ try {
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
   const remoteBlocked=()=>paused||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending;
-  $('phone-controller').addEventListener('click',async()=>{
-    if(phoneLoading)return;if(paused)ui.resume();ui.closeInfo();phoneLoading=true;
+  async function openPhoneController(){
+    if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
     try{
-      if(!phoneHost){const {createPhoneHost}=await import('./phone-host.js');phoneHost=createPhoneHost({button:$('phone-controller'),input:remoteInput,blocked:remoteBlocked,onClose:()=>{previous=performance.now();post.resetMotion();if(!paused){void drivingAudio.unlock();renderer.domElement.focus({preventScroll:true});}}});}
+      if(!phoneHost){const {createPhoneHost}=await import('./phone-host.js');phoneHost=createPhoneHost({button:$('phone-controller'),input:remoteInput,blocked:remoteBlocked,onClose:()=>{if(remoteInput.state.connected&&ui.state.screen==='paused')ui.resume();previous=performance.now();post.resetMotion();if(!paused){void drivingAudio.unlock();renderer.domElement.focus({preventScroll:true});}}});}
       keys.clear();accumulator=0;drivingAudio.setHorn(false);void drivingAudio.pause();phoneHost.open();
     }catch{$('phone-controller').title='Phone controller could not load. Click to retry.';}
     finally{phoneLoading=false;}
-  });
+  }
   window.addEventListener('pagehide',()=>{phoneHost?.dispose();phoneHost=null;});
   let renderWheels={wheels:[]},renderControls=keys;
   function syncPose(dt,alpha=1){

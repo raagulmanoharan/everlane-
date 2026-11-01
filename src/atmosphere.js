@@ -58,6 +58,12 @@ export function installHeightFog(){
     // merges high, distant ridges instead of leaving a cut-out skyline.
     float nearRange=airRange*smoothstep(0.,40.,airRange);
     float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.012)*bank+airRange*.000039;
+    // A soft, bounded bank hides the 150–260 m detail-streaming range. The
+    // first 30 m stay clear; elevated ridges retain their darker silhouettes.
+    // Apply the same field to scenery and terrain so fading props do not glow.
+    float visibilityRange=max(airRange-30.,0.)/155.;
+    float horizonLayer=exp(-max(vAtmosphereWorld.y-cameraPosition.y,0.)/140.);
+    opticalDepth+=3.4*(1.-exp(-visibilityRange*visibilityRange))*horizonLayer*bank;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
       // The terminal surface/root supplies local ground height. No terrain
       // lookup, fog plane, or extra volume mesh is needed on rolling slopes.
@@ -67,7 +73,7 @@ export function installHeightFog(){
       float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
       vec2 groundWind=vAtmosphereWorld.xz-atmosphereDrift;
       float lowBank=.65+.25*sin(groundWind.x*.09+groundWind.y*.045)+.10*sin(groundWind.y*.19-groundWind.x*.07);
-      float lowDepth=min(airRange,110.)*.018*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
+      float lowDepth=min(airRange,110.)*.022*lowIntegral*lowBank*smoothstep(10.,55.,airRange);
       opticalDepth+=min(.9,lowDepth)*surfaceMist.x;
     #endif
     float fogFactor=1.-exp(-opticalDepth);

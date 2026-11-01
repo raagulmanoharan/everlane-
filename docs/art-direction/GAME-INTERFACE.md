@@ -56,6 +56,11 @@ Escape or the persistent hamburger button opens pause. Controls,
 settings and the field guide are explicit panels; Escape returns one level.
 Return to title keeps the current drive in memory, and Continue returns to that
 same session. It does not promise a saved vehicle position after reloading.
+Phone controller is a visible action in both the title and pause menus. Pairing
+from the title waits for Play before accepting driving input; cancelling keeps
+the title open. Pairing from pause resumes after connection, while cancelling
+an unpaired session leaves the game paused. The dialog retains its short QR
+instructions and same-Wi-Fi guidance.
 Menus freeze driving and weather, clear held inputs, suspend driving/radio audio
 and reset frame timing on return. Hidden background controls are inert. Keyboard
 focus stays inside menus. Settings never trigger driving shortcuts.

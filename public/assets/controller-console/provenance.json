@@ -1,14 +1,14 @@
 {
   "source": "Original Blender model; Cycles CPU renders. ImageGen provided the concept and rubber albedo.",
-  "reference": "docs/art-direction/references/controller-console-led-concept.webp",
+  "reference": "docs/art-direction/references/controller-reverse-concept.png",
   "sourceFiles": "assets/source/controller-console/",
   "font": "DejaVu Sans Condensed Bold; license retained with the source model.",
   "runtime": "Static, mode-specific WebP backgrounds. No 3D engine or model download on the phone.",
   "files": [
     {
       "file": "tilt.webp",
-      "bytes": 151832,
-      "sha256": "97233ddedc2cf747d9748f07910bbd215cc43be3b011135d91ba6c0969396d38",
+      "bytes": 158754,
+      "sha256": "3b589c3010ae40dc8b62f96750c024638660787f5af4a4f5268fe8a41b06eff5",
       "cyclesRender": {
         "mode": "tilt",
         "engine": "CYCLES",
@@ -18,16 +18,16 @@
           1600,
           610
         ],
-        "triangles": 34938,
-        "objects": 35,
+        "triangles": 42408,
+        "objects": 42,
         "packedBlend": "tilt.blend",
-        "imageSha256": "6dc9a3f7319e4895bbf4d7ca173348db0bbc7a8035f5e9c6417e59ff38a45e91"
+        "imageSha256": "187452affb5037365e400bf64f1cd8283778d1dab38fd0167811e783ce0fea10"
       }
     },
     {
       "file": "touch.webp",
-      "bytes": 142468,
-      "sha256": "2e0a0727ad50b39e45d59f7a169290b529de3c07b6f0e70cd53872f98a105294",
+      "bytes": 141662,
+      "sha256": "976cc650fd66ad7f4ad7237720af1766ff36ce507b566eff6d697383781da8f7",
       "cyclesRender": {
         "mode": "touch",
         "engine": "CYCLES",
@@ -37,10 +37,10 @@
           1600,
           610
         ],
-        "triangles": 41234,
-        "objects": 47,
+        "triangles": 47620,
+        "objects": 52,
         "packedBlend": "touch.blend",
-        "imageSha256": "b4d307d0c38524cc05fc56fdfd36ce74f0f6aedc180c52205af571788c4ff480"
+        "imageSha256": "158f1ea1d333c1a9421866fbfdaf20f5a6836dae56950f5cb843d0ab2767443d"
       }
     }
   ]

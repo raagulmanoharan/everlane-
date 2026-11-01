@@ -4,11 +4,11 @@
   "scenes": [
     {
       "mode": "tilt",
-      "meshes": 35,
+      "meshes": 42,
       "packedImages": 1,
       "packedFonts": 1,
-      "nativeSceneBytes": 4781930,
-      "nativeSceneSha256": "b5c721765018aa0a5e3cc14a16af37fdb5ee79482d1363dc1bc06cc167ec7dd8",
+      "nativeSceneBytes": 4854734,
+      "nativeSceneSha256": "b01e458858ba5effdcb4d46c63c03a0ff34ae14afaecabaec00b04acc4e920bb",
       "render": {
         "mode": "tilt",
         "engine": "CYCLES",
@@ -18,19 +18,19 @@
           1600,
           610
         ],
-        "triangles": 34938,
-        "objects": 35,
+        "triangles": 42408,
+        "objects": 42,
         "packedBlend": "tilt.blend",
-        "imageSha256": "6dc9a3f7319e4895bbf4d7ca173348db0bbc7a8035f5e9c6417e59ff38a45e91"
+        "imageSha256": "187452affb5037365e400bf64f1cd8283778d1dab38fd0167811e783ce0fea10"
       }
     },
     {
       "mode": "touch",
-      "meshes": 47,
+      "meshes": 52,
       "packedImages": 1,
       "packedFonts": 1,
-      "nativeSceneBytes": 4799264,
-      "nativeSceneSha256": "c8d33e5dbff621905032301ab1d5cf2a79863614d694b0f3cdc15ca2ab3b70b0",
+      "nativeSceneBytes": 4880396,
+      "nativeSceneSha256": "c96fcb81b6c5e4397627b3483005d3c3e725f2c5198348825105d9e9ffe86fed",
       "render": {
         "mode": "touch",
         "engine": "CYCLES",
@@ -40,10 +40,10 @@
           1600,
           610
         ],
-        "triangles": 41234,
-        "objects": 47,
+        "triangles": 47620,
+        "objects": 52,
         "packedBlend": "touch.blend",
-        "imageSha256": "b4d307d0c38524cc05fc56fdfd36ce74f0f6aedc180c52205af571788c4ff480"
+        "imageSha256": "158f1ea1d333c1a9421866fbfdaf20f5a6836dae56950f5cb843d0ab2767443d"
       }
     }
   ]

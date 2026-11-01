@@ -4,6 +4,13 @@ const clamp01 = value => Math.min(1, Math.max(0, value));
 const fade = value => value * value * value * (value * (value * 6 - 15) + 10);
 const smoothRange = (a, b, value) => fade(clamp01((value - a) / (b - a)));
 
+/** Continuous winter coverage across regional/season wrap boundaries. */
+export function winterBlend(seasonPhase=0){
+  const phase=((seasonPhase%4)+4)%4,distance=Math.min(Math.abs(phase-3.5),4-Math.abs(phase-3.5));
+  const t=clamp01((distance-.25)/.75);
+  return 1-t*t*(3-2*t);
+}
+
 /** Shared rain-driven gusts for foliage, precipitation, audio and airborne grit. */
 export function weatherWind(base=0,rain=0,time=0){
   const wet=smoothRange(.35,.95,clamp01(rain));

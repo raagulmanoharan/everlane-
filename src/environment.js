@@ -2,7 +2,7 @@ import {createStorm} from './storm.js';
 import {createLightning} from './lightning.js';
 import * as THREE from 'three';
 import Alea from 'alea';
-import { createClimate,weatherWind } from './climate.js';
+import { createClimate,weatherWind,winterBlend } from './climate.js';
 import { updateHeightFog } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
@@ -11,6 +11,13 @@ export const SOLAR_CLOCK_RATE = 1; // Thirty-minute solar cycle; dusk develops o
 const SEASONS = ['Overcast', 'Overcast', 'Overcast', 'Winter'];
 const clamp = THREE.MathUtils.clamp;
 const damp = (current, target, seconds, dt) => current + (target - current) * (1 - Math.exp(-dt / seconds));
+function movePrecipitation(positions,velocities,dt,speed,wind,drift){
+  for(let i=0;i<velocities.length;i++){
+    positions[i*3+1]=(positions[i*3+1]-dt*speed*velocities[i]+25)%25;
+    positions[i*3]=(positions[i*3]+dt*wind*drift+18)%36-18;
+    positions[i*3+2]=(positions[i*3+2]+dt*wind*1.8+18)%36-18;
+  }
+}
 
 /** Distance-driven weather fronts, shared atmospheric lighting and local rain. */
 export class Environment {
@@ -20,6 +27,7 @@ export class Environment {
     this.solarElapsed=this.elapsed;
     this.climate = createClimate(seed);
     this._weather = night ? .59 : .30;
+    this._precipitation=0;this._snowBlend=null;this._rainIntensity=0;this._snowIntensity=0;
     this._wetness = night ? .82 : .55;
     this._mist = fogTown?.94:night ? .90 : .78;
     this._townFog=fogTown?1:0;
@@ -60,7 +68,11 @@ export class Environment {
       velocities[i] = .7 + random() * .6;
     }
     this.rainGeometry = new THREE.BufferGeometry();
-    this.rainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    this.rainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
+    this.rainGeometry.setDrawRange(0,count);
+    // Separate, fixed-size motion buffers let rain and snow overlap without
+    // turning fast drops into frozen flakes at a seasonal boundary.
+    this.rainPositions=positions.slice();
     this.rainMaterial = new THREE.PointsMaterial({ color: 0xc9dbe2, size: .12, transparent: true, opacity: 0, depthWrite: false });
     // Soft circular snowflakes avoid square point sprites at phone resolution.
     this.rainMaterial.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_particle_fragment>',`#include <map_particle_fragment>
@@ -74,7 +86,8 @@ export class Environment {
     // Fine streaks remain in world space around the moving car; snow keeps
     // the soft point particles. One dynamic geometry batches every drop.
     this.streakGeometry=new THREE.BufferGeometry();
-    this.streakGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*6),3));
+    this.streakGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*6),3).setUsage(THREE.DynamicDrawUsage));
+    this.streakGeometry.setDrawRange(0,count*2);
     const shades=new Float32Array(count*6);for(let i=0;i<count;i++){const shade=.45+random()*.5;shades.set([shade,shade,shade,shade*.55,shade*.55,shade*.55],i*6);}
     this.streakGeometry.setAttribute('color',new THREE.BufferAttribute(shades,3));
     this.streakMaterial=new THREE.LineBasicMaterial({color:0xc2d3d6,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
@@ -100,11 +113,12 @@ export class Environment {
       sunStrength: this._sunStrength,
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
+      rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
       townFog:this._townFog,storm:this._stormState,
       climateTarget: { ...this._climateTarget },
       season: SEASONS[seasonIndex], seasonIndex, seasonPhase,
       day: Math.floor(day) + 1, timeOfDay: day % 1,
-      weather: this._weather > .42 ? (seasonIndex === 3 ? 'Snow' : 'Rain')
+      weather: this._precipitation > .01 ? (this._snowBlend > .5 ? 'Snow' : 'Rain')
         : this._mist > .72 ? 'Mist' : 'Overcast',
     };
   }
@@ -161,10 +175,15 @@ export class Environment {
     this.scene.fog.color.copy(sky).lerp(this._storm,daylight*clamp(this._mood*.25+this._weather*.10,0,.35));
     this.scene.fog.color.lerp(this._townColor,this._townFog*daylight*.8);
     const seasonIndex = Math.floor(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000) % 4;
-    const isSnow = seasonIndex === 3;
+    const snowTarget=winterBlend(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000);
+    const precipitationTarget=clamp((this._weather-.42)/.5,0,1);
+    this._snowBlend=this._snowBlend===null||this._applyFogImmediately?snowTarget:damp(this._snowBlend,snowTarget,12,dt);
+    this._precipitation=this._applyFogImmediately?precipitationTarget:damp(this._precipitation,precipitationTarget,6,dt);
+    this._rainIntensity=this._precipitation*(1-this._snowBlend);
+    this._snowIntensity=this._precipitation*this._snowBlend;
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + (isSnow ? this._weather * .001 : 0);
+    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001;
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
@@ -175,39 +194,34 @@ export class Environment {
     this.sun.target.position.copy(this._anchor);
     this.sun.target.updateMatrixWorld();
 
-    this._stormState=this.storm.update(dt,{elapsed:this.elapsed,weatherAmount:this._weather,cloudCover:this._cloudCover,seasonIndex},this._anchor);
+    this._stormState=this.storm.update(dt,{elapsed:this.elapsed,weatherAmount:this._weather,rainIntensity:this._rainIntensity,cloudCover:this._cloudCover,seasonIndex},this._anchor);
     this.lightning.update(this._stormState,this._anchor);
     const flash=this._stormState.flash;this.ambient.intensity+=flash*.28;
     this.scene.fog.color.lerp(this._hemiNight,flash*.16);
 
     this.rain.position.set(this._anchor.x, this._anchor.y - 4, this._anchor.z);
-    this.rain.visible = this._weather > .42 && isSnow;
-    this.streaks.position.copy(this.rain.position);this.streaks.visible=this._weather>.42&&!isSnow;
-    this.streakMaterial.opacity=clamp((this._weather-.42)*.68,0,.36);
-    this.streakGeometry.setDrawRange(0,Math.max(0,Math.floor(this.velocities.length*clamp((this._weather-.42)/.4,0,1)))*2);
-    this.rainGeometry.setDrawRange(0,isSnow?Math.floor(this.velocities.length*clamp(.50+(this._weather-.42)*2.,0,1)):this.velocities.length);
-    this.rainMaterial.opacity = clamp((this._weather - .42) * 1.9, 0, .82);
-    this.rainMaterial.size = isSnow ? .16 : .12;
+    this.rain.visible = this._snowIntensity>.0001;
+    this.streaks.position.copy(this.rain.position);this.streaks.visible=this._rainIntensity>.0001;
+    // Fade the existing particle fields, rather than suddenly inserting half
+    // the flakes or changing the draw count when winter begins.
+    this.streakMaterial.opacity=.36*this._rainIntensity;
+    this.rainMaterial.opacity=.82*this._snowIntensity;
+    this.rainMaterial.size=.16;
     const wind=weatherWind(this._wind,this._weather,this.elapsed);
     const attr = this.rainGeometry.attributes.position;
-    if ((this.rain.visible||this.streaks.visible) && dt > 0) {
-      for (let i = 0; i < attr.count; i++) {
-        let y = attr.array[i * 3 + 1] - dt * (isSnow ? 3 : 22) * this.velocities[i];
-        if (y < 0) y += 25;
-        attr.array[i * 3 + 1] = y;
-        attr.array[i*3]=(attr.array[i*3]+dt*wind*(isSnow?2.5:7)+18)%36-18;
-        attr.array[i*3+2]=(attr.array[i*3+2]+dt*wind*1.8+18)%36-18;
-      }
+    if (this.rain.visible && dt > 0) {
+      movePrecipitation(attr.array,this.velocities,dt,3,wind,2.5);
       attr.needsUpdate = true;
     }
     if(this.streaks.visible){
+      if(dt>0)movePrecipitation(this.rainPositions,this.velocities,dt,22,wind,7);
       const streak=this.streakGeometry.attributes.position;
       const compression=1-clamp((this._weather-.42)/.53,0,1)*.28;
-      const visibleDrops=this.streakGeometry.drawRange.count/2;
+      const visibleDrops=this.velocities.length;
       for(let i=0;i<visibleDrops;i++){
-        let x=attr.array[i*3]*compression,z=attr.array[i*3+2]*compression;
+        let x=this.rainPositions[i*3]*compression,z=this.rainPositions[i*3+2]*compression;
         if(x*x+z*z<3.2*3.2)x=(x<0?-1:1)*Math.sqrt(Math.max(0,3.2*3.2-z*z));
-        const y=attr.array[i*3+1],length=.20+this.velocities[i]*.20;
+        const y=this.rainPositions[i*3+1],length=.20+this.velocities[i]*.20;
         streak.setXYZ(i*2,x,y,z);streak.setXYZ(i*2+1,x-wind*length*.65,y+length,z-wind*length*.18);
       }
       streak.needsUpdate=true;
