@@ -10,11 +10,11 @@
     "pause/resume works without Start buttons; keyboard keeps priority until a fresh phone press; blur is harmless and actual backgrounding stops input",
     "settings disable and restore tilt; touch arrows work; denied motion permission falls back without disconnecting",
     "controller stays landscape even in a portrait-locked browser; settings remain accessible; phone loads no game assets",
-    "three model renders load; compact touch targets stay in bounds; total controller artwork stays below 120 kB without a live 3D engine",
+    "visible full-width pads accept edge touches; Horn stays on the left; compact touch mode separates steering and pedals across the two thumbs",
     "Android-style motion support pairs and drives with no setup tap or new QR after a previous phone closes",
     "desktop disconnect revokes the old session"
   ],
   "errors": [],
   "transport": "local TURN over TCP",
-  "phoneRequests": 16
+  "phoneRequests": 13
 }

@@ -11,7 +11,7 @@ The controller stays landscape even when the browser is locked to portrait. Moti
 
 Pairing and reconnection are automatic. A real input interruption brakes the car; if buttons were held, release them before driving again. Hiding the phone, desktop pause, photography, recovery and the pairing panel also suspend driving. Closing Settings or resuming the game returns to neutral control automatically. Desktop driving keys take priority until a fresh phone button press. **Disconnect phone** revokes the session; a new code creates a new session and secret.
 
-The UI uses compact renders of original worn pedal and horn models over a vinyl texture, with live text labels and large touch targets. See [controller artwork](art-direction/PHONE-CONTROLLER.md) for the reference, source meshes and 51 kB artwork budget. No world or car scene assets change. The phone entry never loads the world, Three.js or vehicle WASM.
+The UI uses broad thumb pads with subtle grain. With tilt on, Horn and Brake sit on the left and Drive fills the right. With tilt off, steering fills the left and Brake/Drive sit on the right. See [controller layout](art-direction/PHONE-CONTROLLER.md) for the layout rationale and 3.6 kB texture budget. No world or car scene assets change. The phone entry never loads the world, Three.js or vehicle WASM.
 
 ## Hosting and transport
 
@@ -52,7 +52,7 @@ Implementation and API references: [PeerJS API](https://peerjs.com/docs/), the i
 
 ## Validation result — 2026-11-01
 
-All 26 quick checks, both production builds and the game-only distribution check pass. Existing Jolt externalization and large-game-chunk warnings remain. The initial controller implementation also passed the actual game pairing and pause/resume flow with rendering frozen for a software-rendered capture. The artwork follow-up passes 12 browser scenarios with zero page errors through local TURN over TCP, including image loading, compact touch targets and all existing connection behaviours. These checks do not measure continuous driving performance.
+All 26 quick checks, both production builds and the game-only distribution check pass. Existing Jolt externalization and large-game-chunk warnings remain. The initial controller implementation also passed the actual game pairing and pause/resume flow with rendering frozen for a software-rendered capture. The artwork follow-up passes 12 browser scenarios with zero page errors through local TURN over TCP, including pad edge touches, compact thumb layouts and all existing connection behaviours. These checks do not measure continuous driving performance.
 
 Automated coverage includes the input protocol and actual Jolt controls, plus real WebRTC between browser contexts: automatic QR pairing, the three controls and multi-touch, stationary tilt, permission grant/denial, portrait layout, Settings, short input/status interruptions, longer-loss braking with held-button protection, signalling outages, channel reconnection using the same code, keyboard priority, background/foreground handling and disconnection. The browser suite can also verify pairing and pause/resume in the actual game with `PHONE_TEST_GAME=1`.
 

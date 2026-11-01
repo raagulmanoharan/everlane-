@@ -1,28 +1,21 @@
-# Worn car controls on the phone
+# Phone controls designed for thumbs
 
-The [ImageGen concept](references/phone-controller-concept.webp) was generated before the meshes. It establishes charcoal rubber ribs, dull pewter backing, a faded olive horn cap and grained vinyl. It is a concept, not the implemented controller. The exact prompt and provenance are retained in `assets/source/phone-controller/`.
+The current controller has two broad columns. With default tilt steering, the left thumb operates Brake and the Horn pad directly above it; the right thumb holds Drive. Every visible pad is its full touch target. There are no narrow pedal silhouettes or detached rendered objects. Labels remain centred and readable, and the entire pressed pad changes colour and border contrast.
 
-The actual UI has three original Blender models: a broad brake with horizontal tread, a narrow accelerator with vertical tread, and a rounded horn cap with an oxidized bezel. Each uses seeded color, normal and roughness textures. Small scratches, groove dust, softened edges and mottled metal provide wear without high-contrast rust or polished chrome. Live HTML labels remain readable, and a simple horn glyph sits over its cap.
+With tilt disabled, the left column contains two large steering buttons below Horn; Brake sits above Drive on the right. This allows steering and acceleration with two thumbs. Horn stays in the same location across modes. Controls stay landscape in portrait-locked browsers, preserve safe-area padding and fit the checked 844 × 390, 390 × 844 and 667 × 320 viewports. Settings and its close button have 44-pixel targets.
 
-For the phone, the models are rendered offline to transparent WebP. Together with the seamless vinyl texture, the artwork totals 50,580 bytes. There is no live WebGL canvas, model download, render loop or new dependency on the phone. The GLB sources live outside `public/` and are excluded from both application distributions. CSS lowers the controls when pressed; reduced-motion preferences remove the transition. Original full-column touch targets, accessible button names, pointer capture, default tilt, Settings and reconnection behaviour remain intact. Touch steering uses at least 44 × 44 pixel buttons at the checked compact size.
+The palette retains the game's muted olive, brown and off-white. The original vinyl tile is used at 5.5% opacity on the buttons, with one restrained edge highlight. Texture bytes total 3,574; there are no model or prop-image downloads and no WebGL renderer. Reduced-motion preferences disable the short colour transition. Existing pairing, tilt, held-button release safety, keyboard priority and reconnection logic are unchanged.
 
-## Rebuild and provenance
+## Visual reference and archived models
 
-```sh
-blender -b -t 4 --python tools/generate-controller-props.py
-python3 tools/export-controller-art.py
-```
+The earlier [ImageGen concept](references/phone-controller-concept.webp) preceded three original Blender pedal/horn meshes. User feedback found the resulting controller artificial and difficult to use. That prop treatment is superseded. This correction changes existing UI geometry and reduces an existing texture; no new asset was generated.
 
-Blender 4.3.2 renders with Cycles on CPU; the export step needs Pillow and NumPy. No model-generation service, downloaded model, external material or paid provider is used. The optional game-dev CLI is absent in this environment, so production uses Blender directly. These are original project assets, not a third-party asset package.
+Earlier meshes, embedded PBR textures, hashes, validation and the exact reference prompt remain in `assets/source/phone-controller/`. Their former UI images are archived in `previous-ui/`, outside the public distribution. `tools/generate-controller-props.py` recreates those source models; `tools/export-controller-art.py` exports the archived renders and the current vinyl tile. The public provenance file now describes only the active texture.
 
-Sources are under `assets/source/phone-controller/`: portable GLBs with embedded PBR textures, generation manifest, hashes, reference prompt and static validation. Texture intermediates and full-resolution renders are generated in `artifacts/phone-controller-art/`. Pedal/horn renders and production hashes are under `public/assets/phone-controller/`. The vinyl tile lives at `src/controller-vinyl.webp` and is bundled into the controller stylesheet. GLBs use normalized authoring units for the UI; they are not fitted to the vehicle rig.
+## Validation
 
-The meshes contain 20,880 brake, 22,980 accelerator and 5,104 horn triangles. Static inspection verifies GLB 2.0 headers, byte lengths, hashes, finite bounds, triangle counts, embedded images and absence of external buffers. These are offline source models, not a claim of phone GPU performance.
+The real WebRTC browser suite passes 12 scenarios with zero page errors through the local TCP relay. It checks broad pad dimensions, Horn on the left, compact touch-mode steering on the left and pedals on the right, input at the outer lower edge of Drive, simultaneous Drive/Horn, motion permissions, backgrounding, release/cancellation, stale input, keyboard priority and automatic reconnect. It also asserts that the former prop images are not downloaded. See `docs/qa/phone-controller-results.json`.
 
-## Review
+Actual screenshots are saved under `artifacts/controller-ergonomics/`: `before.png`, `after.png` and `touch-mode.png`. The test also captures active controls and portrait-locked layouts under `artifacts/phone-controller/`. Browser geometry and simulated touches verify the layout and controls; physical thumb comfort still needs a phone-in-hand check.
 
-Actual controller captures are generated by `tests/phone-controller-browser.cjs` at 844 × 390 landscape, 390 × 844 portrait-locked landscape and 667 × 320 compact touch mode. It also captures held Drive/Horn, checks image loading and the 120 kB artwork budget, then exercises the real WebRTC pairing, tilt, multi-touch, loss, retry, pause and permission flows through a local relay. A fixed test race now waits for the fixture's next 16 ms input sample after transport disconnection before asserting braking.
-
-The browser report is retained in `docs/qa/phone-controller-results.json`. Screenshots under `artifacts/phone-controller/` are actual browser UI. The previous flat layout is retained locally at `artifacts/phone-controller-art/before.png` for comparison. Real-device touch feel and public signalling reliability still need physical phone validation.
-
-Both production builds and the game-only asset preservation check pass. Browser checks of both built distributions load all three model renders, the bundled vinyl and Settings with zero page or HTTP errors; see `docs/qa/phone-controller-art-builds.json`. The input protocol/Jolt check also passes. Existing Jolt externalization and game bundle-size warnings remain.
+Both production builds pass, including the game-only asset preservation check. Browser inspection of both built distributions confirms the default thumb layout, Settings toggle into touch mode, bundled subtle grain and absence of the retired prop images, with zero page or HTTP errors. See `docs/qa/phone-controller-art-builds.json`. Existing Jolt externalization and large-game-chunk warnings remain.

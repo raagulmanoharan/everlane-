@@ -1,6 +1,6 @@
 # Reference-first asset workflow
 
-The phone controller follows [the worn-controls concept](references/phone-controller-concept.webp), generated before the original Blender pedal and horn meshes. Compact renders of those models provide tactile rubber, metal and vinyl without a live 3D renderer on the phone. [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md) records the sources, runtime budget and actual browser captures.
+The earlier phone-controller prop treatment followed [the worn-controls concept](references/phone-controller-concept.webp). User feedback rejected its realism and ergonomics. The current revision reshapes the existing buttons into broad thumb pads and tones down the existing grain; it creates no new visual asset. The model sources are archived. [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md) records the current layout and actual browser captures.
 
 The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.
 

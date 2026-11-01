@@ -112,4 +112,4 @@ Microsoft Rocketbox **Male_Adult_18**, MIT, from [Microsoft Rocketbox](https://g
 
 ## Phone controller surfaces
 
-Original authored Blender pedal and horn models with seeded rubber, pewter and vinyl textures. The phone uses compressed offline renders; source GLBs are retained under `assets/source/phone-controller/`. No third-party models or textures are used. ImageGen supplied the design reference only. See `docs/art-direction/PHONE-CONTROLLER.md` and `public/assets/phone-controller/provenance.json`.
+Original authored Blender pedal and horn models with seeded rubber, pewter and vinyl textures. The current controller uses only subtle vinyl grain on large thumb pads. Earlier pedal/horn GLBs and renders are archived under `assets/source/phone-controller/`. No third-party models or textures are used. ImageGen supplied the design reference only. See `docs/art-direction/PHONE-CONTROLLER.md` and `public/assets/phone-controller/provenance.json`.

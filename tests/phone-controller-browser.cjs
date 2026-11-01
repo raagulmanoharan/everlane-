@@ -57,8 +57,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert.equal(await phone.locator('.driving-controls button:visible').count(),3);
     assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=reverse],[data-control=handbrake]').count(),0);
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
-    await phone.waitForFunction(()=>[...document.querySelectorAll('.control-object img')].every(image=>image.complete&&image.naturalWidth>0));
-    assert.equal(await phone.locator('.control-object img').count(),3);
+    assert.equal(await phone.locator('.driving-controls img').count(),0);
+    assert(await phone.evaluate(()=>{
+      const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
+      const brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
+      return brake.width>innerWidth*.4&&brake.height>innerHeight*.45
+        &&drive.width>innerWidth*.4&&drive.height>innerHeight*.65
+        &&horn.left===brake.left&&horn.right<drive.left&&horn.bottom<brake.top;
+    }),'full-width visible thumb pads and horn on the brake side');
     assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button:disabled')].length===0));
     await phone.screenshot({path:'artifacts/phone-controller/simple-landscape.png'});
     checks.push('scan pairs automatically; desktop panel closes; one iOS permission tap; only Brake, Horn and Drive in landscape');
@@ -153,9 +159,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button')].filter(button=>button.checkVisibility()).every(button=>{
       const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth;
     })));
-    const artBytes=fs.readdirSync('public/assets/phone-controller').filter(file=>file.endsWith('.webp')).reduce((sum,file)=>sum+fs.statSync('public/assets/phone-controller/'+file).size,fs.statSync('src/controller-vinyl.webp').size);
-    assert(artBytes<120000,'controller art stays small enough for quick pairing');
-    checks.push('three model renders load; compact touch targets stay in bounds; total controller artwork stays below 120 kB without a live 3D engine');
+    assert(await phone.evaluate(()=>{
+      const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
+      const left=rect('left'),right=rect('right'),drive=rect('gas'),brake=rect('brake');
+      return left.width>120&&right.width>120&&left.height>120&&right.right<drive.left
+        &&brake.left===drive.left&&brake.bottom<drive.top;
+    }),'touch steering is under the left thumb, pedals under the right');
+    // A thumb near the outer lower edge must be inside the visible Drive pad.
+    const edge=await phone.locator('[data-control=gas]').boundingBox();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(edge.x+edge.width-24),y:Math.round(edge.y+edge.height-24),id:1}]});
+    await desktop.waitForFunction(()=>__phoneHarness.sample().gas===1);await release();
+    await desktop.waitForFunction(()=>__phoneHarness.sample().gas===0);
+    assert(!requests.some(url=>/\/(brake|drive|horn)\.webp/.test(url)),'decorative prop renders are not downloaded');
+    checks.push('visible full-width pads accept edge touches; Horn stays on the left; compact touch mode separates steering and pedals across the two thumbs');
 
     await phone.close();await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
     const android=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});

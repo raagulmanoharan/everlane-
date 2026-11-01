@@ -3,16 +3,18 @@
   "results": [
     {
       "build": "dist",
-      "images": 3,
-      "bundledVinyl": true,
-      "settings": true,
+      "thumbPads": true,
+      "touchMode": true,
+      "bundledSubtleGrain": true,
+      "retiredRendersAbsent": true,
       "errors": []
     },
     {
       "build": "dist-game",
-      "images": 3,
-      "bundledVinyl": true,
-      "settings": true,
+      "thumbPads": true,
+      "touchMode": true,
+      "bundledSubtleGrain": true,
+      "retiredRendersAbsent": true,
       "errors": []
     }
   ]

@@ -1,62 +1,60 @@
 * { box-sizing: border-box; }
 html, body {
   margin: 0; width: 100%; height: 100%; overflow: hidden;
-  background: #171c18; color: #dedbca; font-family: Arial, sans-serif;
+  background: #121814; color: #e5e5d9; font-family: Arial, sans-serif;
   user-select: none; -webkit-user-select: none; overscroll-behavior: none; touch-action: none;
 }
 button, input { font: inherit; }
 button { color: inherit; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-button:disabled { opacity: .48; cursor: default; }
-button:focus-visible, input:focus-visible { outline: 2px solid #c9d1b0; outline-offset: 3px; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #d1dabe; outline-offset: 3px; }
 [hidden] { display: none !important; }
 #controller-page {
   position: fixed; inset: 0; display: flex; flex-direction: column;
-  padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  gap: 14px;
-  background: radial-gradient(ellipse at 30% 0, #9c998317, #03070542 90%), url('./controller-vinyl.webp') repeat;
-  background-size: auto, 128px 128px;
-  box-shadow: inset 0 0 65px #05080688;
+  padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  gap: 12px;
 }
-header { height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.controller-brand { font-size: 10px; letter-spacing: .22em; color: #c0bda8; text-shadow: 0 1px 1px #000; }
-#connection-state { font-size: 12px; color: #b3bc9f; text-align: center; text-shadow: 0 1px 2px #050705; }
+header { height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.controller-brand { font-size: 10px; letter-spacing: .22em; color: #a7b1a0; }
+#connection-state { font-size: 12px; color: #b5c1a8; text-align: center; }
 #open-settings {
-  position: relative; z-index: 4; border: 1px solid #bcbca52b; border-radius: 5px;
-  background: #171d1944; padding: 9px 14px; font-size: 11px; min-height: 36px;
-  box-shadow: inset 0 1px #c5c2a90c, 0 2px 4px #04060426;
+  position: relative; z-index: 4; border: 1px solid #86947a40; border-radius: 12px;
+  background: #1c241e; padding: 12px 16px; font-size: 12px; min-height: 44px;
 }
-.driving-controls { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr .6fr 1fr; gap: 24px; align-items: stretch; }
-.pedal, .horn {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  padding: 0; border: 0; background: transparent; border-radius: 12px;
+/* Each visible pad is its complete hit area. Primary controls sit under the
+   two thumbs; the left thumb reaches Horn while the right keeps Drive held. */
+.driving-controls {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: clamp(56px, 23%, 76px) minmax(0, 1fr);
+  grid-template-areas: 'horn drive' 'brake drive'; gap: 12px;
 }
-/* The generous full-column hit areas remain independent of the model silhouettes. */
-.pedal { min-width: 0; min-height: 0; }
-.control-object {
-  display: block; position: relative; width: 100%; height: 100%; pointer-events: none;
-  transform: translateY(-3px); filter: drop-shadow(0 7px 4px #030503a8);
-  transition: transform 70ms ease-out, filter 70ms ease-out;
+.driving-controls button {
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0;
+  border: 1px solid #a3ad9650; border-radius: 24px; padding: 16px;
+  background: #29312a; box-shadow: inset 0 1px #e0e8cc0c;
+  transition: background-color 60ms, border-color 60ms;
 }
-.control-object img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
-.control-label {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  color: #d5cbb3; font-size: clamp(18px, 5.5vh, 28px); font-weight: 600;
-  letter-spacing: .12em; line-height: 1; text-shadow: 0 1px #161914, 0 -1px #ded1ac22;
+.driving-controls button::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: url('./controller-vinyl.webp') repeat; background-size: 128px; opacity: .055;
 }
-.drive .control-label { font-size: clamp(16px, 4.8vh, 23px); letter-spacing: .07em; }
-.controller-center { display: flex; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.horn { width: 100%; max-width: 185px; aspect-ratio: 1; flex: 0 1 auto; min-height: 64px; }
-.horn-mark { position: absolute; inset: 29% 23% 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.horn-mark svg { width: 66%; max-height: 34px; stroke: #b7b099; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 1px 1px #080b08); }
-.horn .control-label { position: static; transform: none; font-size: 11px; font-weight: 400; letter-spacing: .14em; }
-[data-control][aria-pressed='true'] .control-object { transform: translateY(3px) scale(.975); filter: drop-shadow(0 2px 1px #020402aa) brightness(1.16); }
-[data-control][aria-pressed='true'] .control-label { color: #f0dfaa; }
-#touch-steering { display: flex; gap: 10px; }
-#touch-steering button {
-  height: 48px; width: 48px; border-radius: 7px; background: linear-gradient(#353b30, #20271f);
-  border: 1px solid #8f96834d; font-size: 30px; box-shadow: inset 0 1px #c8c5a51c, 0 3px 5px #0007;
+.driving-controls button > * { pointer-events: none; }
+.pedal { font-size: clamp(23px, 6vh, 32px); font-weight: 500; letter-spacing: .10em; }
+.driving-controls .brake { grid-area: brake; background: #302e29; border-color: #aaa18a55; }
+.driving-controls .drive { grid-area: drive; background: #303d31; border-color: #aabb8c66; }
+.horn { grid-area: horn; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; letter-spacing: .09em; }
+.horn svg { width: 28px; height: 22px; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.driving-controls button[aria-pressed='true'] {
+  background: #57664b; border-color: #d6e1bc; color: #fff5d6;
+  box-shadow: inset 0 2px 5px #0d160f40;
 }
-#touch-steering button[aria-pressed='true'] { background: #626e53; box-shadow: inset 0 2px 5px #0006; color: #f0e5c5; }
+.driving-controls .brake[aria-pressed='true'] { background: #6b5845; }
+/* With tilt off, the left thumb steers; the right operates Drive/Brake.
+   Horn remains at the same upper-left location in both modes. */
+.driving-controls:has(#touch-steering:not([hidden])) { grid-template-areas: 'horn brake' 'steer drive'; }
+#touch-steering { grid-area: steer; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+#touch-steering button { font-size: 44px; font-weight: 300; }
+.driving-controls:has(#touch-steering:not([hidden])) .brake { font-size: 18px; }
 #permission-gate { position: absolute; inset: 0; z-index: 3; background: #121913e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 #allow-motion { background: #c4c9ad; border: 1px solid #ddd9c088; border-radius: 8px; color: #172210; padding: 22px 44px; font-size: 20px; box-shadow: 0 4px 10px #0004; }
 #permission-gate p { font-size: 12px; color: #b6bea8; margin: 0; }
@@ -68,21 +66,19 @@ header { height: 36px; flex-shrink: 0; display: flex; align-items: center; justi
 #controller-settings::backdrop { background: #080e0ccc; }
 .settings-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .settings-heading h1 { font: normal 24px Georgia, serif; margin: 0; }
-.settings-heading button { width: 38px; height: 38px; padding: 0; font-size: 24px; }
+.settings-heading button { width: 44px; height: 44px; padding: 0; font-size: 24px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; font-size: 14px; }
 .setting-row input { accent-color: #b7c99f; min-height: 26px; min-width: 26px; }
 #sensitivity { width: 145px; touch-action: none; }
-#controller-settings button { min-height: 38px; border: 1px solid #a4b49544; border-radius: 6px; padding: 9px 14px; background: #a6b59a12; color: inherit; }
+#controller-settings button { min-height: 44px; border: 1px solid #a4b49544; border-radius: 6px; padding: 9px 14px; background: #a6b59a12; color: inherit; }
 #motion-message, #connection-detail { font-size: 12px; line-height: 1.5; color: #b0b99f; margin: 14px 0 0; }
 .settings-actions { display: flex; gap: 10px; margin-top: 16px; }
 @media (orientation: portrait) {
   #controller-page {
     inset: auto; top: 0; left: 100vw; width: 100dvh; height: 100vw;
     transform-origin: top left; transform: rotate(90deg);
-    padding: 16px max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+    padding: 10px max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
   }
-  .pedal .control-label { font-size: 23px; }
-  .drive .control-label { font-size: 20px; }
   #controller-settings {
     width: min(440px, calc(100dvh - 32px)); max-height: calc(100vw - 24px);
     position: fixed; inset: auto; left: 50%; top: 50%; margin: 0; max-width: none;
@@ -90,10 +86,9 @@ header { height: 36px; flex-shrink: 0; display: flex; align-items: center; justi
   }
 }
 @media (orientation: landscape) and (max-height: 360px) {
-  #controller-page { padding-top: 10px; padding-bottom: 14px; gap: 8px; }
-  .driving-controls { gap: 18px; }
-  .controller-center { gap: 6px; }
-  .horn { max-width: 138px; }
-  #touch-steering button { height: 44px; width: 44px; }
+  #controller-page { padding-top: 8px; padding-bottom: 12px; gap: 8px; }
+  .driving-controls { gap: 10px; }
+  .driving-controls button { border-radius: 20px; }
+  #touch-steering { gap: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .control-object { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .driving-controls button { transition: none; } }
