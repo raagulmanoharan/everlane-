@@ -1,0 +1,86 @@
+// Actual full-world gameplay screenshots; camera placement is a QA-only Vite
+// transform. This does not change shipping source, rendering or asset budgets.
+// Run from the game checkout. CAPTURE_PROJECT can point at a clean baseline
+// worktree; CAPTURE_LABEL chooses the artifact folder. CAPTURE_FRAMES accepts
+// comma-separated frame names for bounded recaptures. CAPTURE_NIGHT=1 selects
+// a fixed foggy-night inspection condition without changing the game climate.
+// CAPTURE_FRAME_OVERRIDES accepts a JSON object keyed by frame name, allowing
+// a legacy layout to use its real old approach instead of a new-road position.
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+let playwright;for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright','/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'].filter(Boolean)){try{playwright=require(location);break;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;}}
+if(!playwright)throw new Error('Playwright is required; install it locally or set PLAYWRIGHT_MODULE to its module path.');
+const {chromium}=playwright;
+const project=path.resolve(process.env.CAPTURE_PROJECT||'.'),label=process.env.CAPTURE_LABEL||'after',port=Number(process.env.CAPTURE_PORT||5413);
+const output=path.resolve(process.env.CAPTURE_OUTPUT||`artifacts/connected-destinations/${label}`);
+const selected=process.env.CAPTURE_FRAMES?.split(','),night=process.env.CAPTURE_NIGHT==='1',frameOverrides=JSON.parse(process.env.CAPTURE_FRAME_OVERRIDES||'{}');
+const frames=[
+ {name:'north-highway-split',id:'north_observatory',anchor:'entry',advance:-30,lookTowardBranch:true,mode:'cockpit'},
+ {name:'north-connector',id:'north_observatory',anchor:'flyover',edge:'main',fraction:.28,mode:'third-person'},
+ {name:'north-arrival',id:'north_observatory',anchor:'local',x:0,z:-92,tx:0,tz:1,mode:'third-person'},
+ {name:'north-campus-context',id:'north_observatory',anchor:'arrival',mode:'third-person',overview:true},
+ {name:'north-hall-interior',id:'north_observatory',anchor:'local',x:-92,z:-36,tx:0,tz:1,mode:'cockpit'},
+ {name:'north-hall-chase',id:'north_observatory',anchor:'local',x:-92,z:-30,tx:0,tz:1,mode:'third-person'},
+ {name:'north-outbound',id:'north_observatory',anchor:'local',x:98,z:82,tx:0,tz:-1,mode:'third-person'},
+ {name:'survey-sanctuary',id:'last_mile_overlook',anchor:'local',x:0,z:-120,tx:0,tz:1,mode:'cockpit',pitch:.20},
+ {name:'relay-research-works',id:'relay_garden',anchor:'local',x:-94,z:-38,tx:0,tz:1,mode:'cockpit'},
+ {name:'north-hall-night',id:'north_observatory',anchor:'local',x:-92,z:-36,tx:0,tz:1,mode:'cockpit',night:true,optional:true,separateNightOutput:true,fileName:'north-hall-interior'},
+ {name:'relay-research-night',id:'relay_garden',anchor:'local',x:-94,z:-38,tx:0,tz:1,mode:'cockpit',night:true,optional:true,separateNightOutput:true,fileName:'relay-research-works'},
+];
+const nightOutput=path.resolve(process.env.CAPTURE_NIGHT_OUTPUT||'artifacts/connected-destinations/after-night');
+const report={label,project,sourceCommit:null,kind:'Actual gameplay, deterministic QA camera placement; not physical-driving evidence',viewport:[1280,720],softwareRenderer:true,renderOptimizations:'None. Production renderer, LODs, textures, lighting and passes.',frameOverrides,errors:[],consoleErrors:[],shots:[],nightShots:[]};
+fs.mkdirSync(output,{recursive:true});
+function save(){fs.writeFileSync(path.join(output,'capture.json'),JSON.stringify(report,null,2));}
+function sourceDigest(){const hash=require('node:crypto').createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
+(async()=>{
+ const {execFileSync}=require('node:child_process');report.sourceCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim();
+ report.modifiedSourceFiles=execFileSync('git',['diff','--name-only','HEAD','--','src'],{cwd:project,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+ report.sourceContentSha256=sourceDigest();
+ if(selected&&fs.existsSync(path.join(output,'capture.json'))){const previous=JSON.parse(fs.readFileSync(path.join(output,'capture.json'),'utf8'));if(previous.sourceCommit===report.sourceCommit&&previous.sourceContentSha256===report.sourceContentSha256)report.shots=previous.shots.filter(s=>!selected.includes(s.requested.name));}
+ const {createServer}=await import(pathToFileURL(path.resolve(project,'node_modules/vite/dist/node/index.js')).href);
+ const helper=`
+ if(params.has('qa'))window.__connectedCapture={frame:async opts=>{
+   console.log('FRAME_STAGE',opts.name,'planning');const p=world.authored().plan(opts.id);if(!p)throw new Error('Missing site '+opts.id);
+   let q,heading,y,route;
+   if(opts.anchor==='entry'){
+     const j=p.journey.junctions[0],z=j.routeZ+(opts.advance||70),x=world.roadCenter(z)-1.8;
+     q={x,z};y=world.roadSurfaceAt(x,z);heading=Math.atan((world.roadCenter(z+1)-world.roadCenter(z-1))/2);
+   }else{
+     const fly=p.journey.flyover,edge=p.journey.edges.find(e=>e.id===(opts.edge||'main'));
+     const fraction=opts.anchor==='flyover'&&fly?(fly.crossStart+fly.crossEnd)/(2*edge.length):(opts.fraction??.5);
+     route=opts.anchor==='journey'||opts.anchor==='flyover'?sampleJourney(p,opts.edge||'main',fraction):opts.anchor==='arrival'?{...p.forecourt,tx:0,tz:1}:{x:opts.x,z:opts.z,tx:opts.tx||0,tz:opts.tz||1};
+     q=sitePoint(p,route.x,route.z);y=Number.isFinite(route.y)?route.y:world.groundHeightAt(q.x,q.z);heading=p.angle+Math.atan2(-route.tx,-route.tz);
+   }
+   console.log('FRAME_STAGE',opts.name,'physics');physics.body.setTranslation({x:q.x,y:y+1.2,z:q.z},true);physics.body.setRotation({x:0,y:Math.sin(heading/2),z:0,w:Math.cos(heading/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();
+   for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();accumulator=0;cameras.setMode(opts.mode||'third-person',{immediate:true});cameras.reset();lookYaw=opts.lookTowardBranch?-p.journey.junctions[0].side*.14:0;lookPitch=Number.isFinite(opts.pitch)?opts.pitch:opts.mode==='cockpit'?-.12:-.08;syncPose(0);
+   console.log('FRAME_STAGE',opts.name,'preload');world.preload(position);console.log('FRAME_STAGE',opts.name,'vegetation');await world.vegetation.settled();
+   // Keep the distance-dependent season overcast at every reviewed address;
+   // solar time is independently fixed, so distant sites do not turn snowy.
+   const reviewElapsed=Math.max(0,1800*7*(8.4-Math.abs(q.z-180)/4000));
+   environment.setState({elapsed:reviewElapsed,solarElapsed:1800*(opts.night?7.83:7.55),mist:opts.night?.80:.58,weatherAmount:.20,wetness:.78,cloudCover:.90,mood:.72,wind:.12});environment._applyFogImmediately=true;
+   console.log('FRAME_STAGE',opts.name,'render');for(let i=0;i<160;i++)post.update(.25,environment.state);post.resetMotion();render(0);
+   if(opts.overview){const eye=sitePoint(p,25,-110),aim=sitePoint(p,-25,25);camera.position.set(eye.x,p.y+70,eye.z);camera.lookAt(aim.x,p.y+16,aim.z);camera.updateMatrixWorld(true);world.discoverySilhouettes?.update(camera.position);renderer.info.reset();post.resetMotion();post.render(0);}
+   console.log('FRAME_STAGE',opts.name,'done');
+   const s=window.__everwild.snapshot();return{site:{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth},requested:opts,cameraKind:opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,render:s.render,memory:s.memory,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
+ }};
+ `;
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'connected-gameplay-capture',enforce:'pre',transform(code,id){if(!id.endsWith('/src/main.js'))return;const anchor='  ui.ready({autoStart:';if(!code.includes(anchor))throw new Error('Capture helper anchor missing');return code.replace(anchor,helper+anchor);}}]});
+ await server.listen();
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ try{
+   const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});page.setDefaultTimeout(300000);
+   page.on('pageerror',e=>{report.errors.push(e.message);console.log('PAGE_ERROR',e.message);save()});
+   page.on('console',m=>{if(m.text().startsWith('FRAME_STAGE'))console.log(m.text());if(m.type()==='error'){report.consoleErrors.push(m.text());if(/THREE.WebGL|Shader Error|VALIDATE_STATUS|GL_INVALID|Framebuffer/.test(m.text())){report.errors.push(m.text());console.log('RENDER_ERROR',m.text().slice(0,300));}save();}});
+   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(`http://127.0.0.1:${port}/assets/`)){report.errors.push(`Local game asset HTTP ${r.status()}: ${r.url()}`);save();}});
+   await page.route('https://**/*',r=>r.fulfill({status:503,body:'Offline gameplay review; external audio disabled'}));
+   console.log('WAIT_GAME',project,label);save();
+   await page.goto(`http://127.0.0.1:${port}/?qa=1&seed=evergreen&destination=north_observatory`,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.__everwild?.snapshot().frames>0);await page.evaluate(()=>__everwild.stop());await page.waitForSelector('#loading',{state:'detached'});console.log('GAME_READY');
+   await page.addStyleTag({content:'#game-hud,.game-ui,#game-ui,.recovery-curtain,#camera-prompt,.discovery-notice{visibility:hidden!important}'});
+   const chosen=selected?selected.map(name=>{const f=frames.find(f=>f.name===name);if(!f)throw new Error('Unknown frame name '+name);return f;}):frames.filter(f=>!f.optional);
+   for(const frame of chosen.map(f=>{const o={...f,...frameOverrides[f.name]};o.night=night||!!o.night;if(o.anchor==='journey'||o.anchor==='flyover')for(const key of ['x','z','tx','tz'])delete o[key];return o;})){
+     console.log('CAPTURE_BEGIN',frame.name);const start=Date.now();let timeout;const state=await Promise.race([page.evaluate(f=>__connectedCapture.frame(f),frame),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Frame exceeded six-minute capture bound: '+frame.name)),360000)})]).finally(()=>clearTimeout(timeout));
+     const file=(frame.fileName||frame.name)+'.jpg',folder=frame.separateNightOutput?nightOutput:output;fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,file),type:'jpeg',quality:93});(frame.separateNightOutput?report.nightShots:report.shots).push({file,...state,sourceContentSha256:report.sourceContentSha256,elapsedMs:Date.now()-start});save();console.log('CAPTURED',frame.name,Date.now()-start);if(state.recovery.pending)throw new Error('QA camera placement triggered vehicle recovery: '+frame.name);
+   }
+   report.sourceUnchanged=report.sourceContentSha256===sourceDigest();if(!report.sourceUnchanged)report.errors.push('Game source changed during capture; repeat against frozen source.');report.passed=report.errors.length===0;save();if(report.nightShots.length){const {nightShots,...metadata}=report;fs.writeFileSync(path.join(nightOutput,'capture.json'),JSON.stringify({...metadata,label:'after-night',shots:nightShots,derivedFrom:path.join(output,'capture.json')},null,2));}if(!report.passed)throw new Error(report.errors.join('\n'));console.log('CAPTURE_COMPLETE',output);
+ }finally{await browser.close();await server.close();}
+})().catch(e=>{report.failure=e.stack;save();console.error(e);process.exitCode=1;});

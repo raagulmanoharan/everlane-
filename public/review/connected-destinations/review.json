@@ -1,0 +1,1248 @@
+{
+  "createdAt": "2026-11-01T19:08:32.429203+00:00",
+  "kind": "Actual game before/after review; concept separately labelled",
+  "seed": "evergreen",
+  "comparison": "All comparison images are actual streamed game screenshots at 1280 \u00d7 720. The seed is evergreen. Corresponding site-local poses and semantic route positions are used; new planning changes addresses, layouts and route lengths. Overcast wet daytime conditions are recorded per frame. Cloud-animation phase is not pixel-matched.",
+  "evidenceLimits": "QA-only placement sets and settles the production car before each screenshot. It does not prove a route was driven continuously. Separate Jolt tests supply that evidence. Chromium/SwiftShader uses the production renderer, LODs, lighting, textures and passes. Software captures and draw counts do not establish hardware FPS or parity.",
+  "reviewedCandidateSourceSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+  "captureSources": {
+    "before": {
+      "sourceCommit": "cdb7392174948f0fc98848b0384521da5591a8f6",
+      "sourceContentSha256": "27395b0898ea19d9c3e209d89b85fddda28e2d44563f3f7858232e4f5f7470e3",
+      "passed": true,
+      "sourceUnchanged": true,
+      "viewport": [
+        1280,
+        720
+      ],
+      "softwareRenderer": true
+    },
+    "after": {
+      "sourceCommit": "72c3efa7e0f655ebee7bab4c6dc1f162fd355fe4",
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "passed": true,
+      "sourceUnchanged": true,
+      "viewport": [
+        1280,
+        720
+      ],
+      "softwareRenderer": true
+    }
+  },
+  "views": [
+    {
+      "name": "north-highway-split",
+      "title": "A road choice from the highway",
+      "camera": "Production cockpit camera with a small head turn",
+      "finding": "The old entrance reads as a roadside access. The candidate gives North Meridian a paved highway branch with continuous road markings."
+    },
+    {
+      "name": "north-connector",
+      "title": "The connected flyover",
+      "camera": "Production chase camera",
+      "finding": "The former narrow ground approach is compared with the new supported crossing. These are corresponding route contexts, not the same road station."
+    },
+    {
+      "name": "north-arrival",
+      "title": "Arrival at North Meridian",
+      "camera": "Production chase camera",
+      "finding": "The broad repeated arrival pad is replaced by campus circulation beside the retained observatory and its instrumentation sector."
+    },
+    {
+      "name": "north-campus-context",
+      "title": "Campus scale and arrangement",
+      "camera": "Raised QA inspection camera \u2014 actual streamed scene",
+      "finding": "This elevated inspection view explains the relationship between the dome, assembly hall, support wings and paved routes. It is not a normal driving camera."
+    },
+    {
+      "name": "north-hall-interior",
+      "title": "Inside the instrumentation hall",
+      "camera": "Production cockpit camera",
+      "finding": "At the same site-local driving pose, the new hall surrounds a clear paved lane. Dormant vacuum equipment and maintenance details occupy the side banks."
+    },
+    {
+      "name": "north-hall-chase",
+      "title": "Clearance through the hall",
+      "camera": "Production chase camera",
+      "finding": "The car and chase camera provide scale inside the new shell. Personnel stairs, platforms and machinery remain beside the vehicle route."
+    },
+    {
+      "name": "north-outbound",
+      "title": "A separate outbound street",
+      "camera": "Production chase camera",
+      "finding": "A campus street continues towards a distinct highway connection. The visit can be driven through rather than ending at a fa\u00e7ade."
+    },
+    {
+      "name": "survey-sanctuary",
+      "title": "The survey sanctuary",
+      "camera": "Production cockpit camera with an upward head tilt",
+      "finding": "Last Mile gains monumental pylons and an open colonnade. These are corresponding approach views from the old and new roads, not identical local poses. The vehicle route passes through the precinct without using personnel stairs."
+    },
+    {
+      "name": "relay-research-works",
+      "title": "The dormant research works",
+      "camera": "Production cockpit camera",
+      "finding": "Hollow Relay gains a process hall and coherent abandoned experiment equipment. The ordinary driving lane remains separate from the apparatus."
+    }
+  ],
+  "validation": {
+    "connected-destination-roads.json": {
+      "passed": true,
+      "sha256": "913b58d976be3b88849f3a79afede31134cbf7e4f78390df3f7e7ffaf4724fe7",
+      "samples": 13169,
+      "cells": 23431,
+      "overlappingRoadPairs": 1249,
+      "maximumGrade": 0.05399248574965298,
+      "minimumDeckClearance": 7.749876105525885,
+      "seeds": [
+        42,
+        1,
+        -379914100
+      ]
+    },
+    "connected-campus-driving.json": {
+      "passed": true,
+      "sha256": "4be6f9e1a41162ebedbf361f4719838b52f9f79737621c4e0bb56d112e62bb29",
+      "seed": 42,
+      "traversals": 2,
+      "results": [
+        {
+          "direction": 1,
+          "passed": true,
+          "length": 2570.1063681365417,
+          "progress": 2567.1946601978093,
+          "steps": 28405,
+          "maxTrackingError": 0.5645923695218514,
+          "insideHall": true,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ]
+        },
+        {
+          "direction": -1,
+          "passed": true,
+          "length": 2570.1063681365144,
+          "progress": 2567.110982054341,
+          "steps": 28310,
+          "maxTrackingError": 0.5635651740935363,
+          "insideHall": true,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ]
+        }
+      ],
+      "physicsSteps": 56715,
+      "manualHallRecovery": {
+        "siteId": "north_observatory",
+        "edge": "campus",
+        "structure": "ground",
+        "insideHall": true,
+        "manualResetCount": 1
+      }
+    },
+    "flyover-directions.json": {
+      "passed": true,
+      "sha256": "1a4c9058300af48396eb8e157d8f565d3accae57921ed81802ca07ee2154870a",
+      "traversals": 4,
+      "results": [
+        {
+          "reverse": false,
+          "level": "upper",
+          "progress": 148.01394076252174,
+          "maximumError": 0.04597362354311269,
+          "resets": 0,
+          "manualRecovery": {
+            "siteId": "north_observatory",
+            "edge": "main",
+            "structure": "deck",
+            "count": 1,
+            "lowerRoadClearance": 11.100727146107666
+          }
+        },
+        {
+          "reverse": true,
+          "level": "upper",
+          "progress": 148.01133771098782,
+          "maximumError": 0.04762224899581979,
+          "resets": 0,
+          "manualRecovery": {
+            "siteId": "north_observatory",
+            "edge": "main",
+            "structure": "deck",
+            "count": 1,
+            "lowerRoadClearance": 9.010051807262364
+          }
+        },
+        {
+          "reverse": false,
+          "level": "lower",
+          "progress": 139.4086101840934,
+          "maximumError": 0.027770543695460743,
+          "resets": 0,
+          "manualRecovery": null
+        },
+        {
+          "reverse": true,
+          "level": "lower",
+          "progress": 139.38189604864874,
+          "maximumError": 0.028549610947218574,
+          "resets": 0,
+          "manualRecovery": null
+        }
+      ],
+      "physicsSteps": 0
+    },
+    "authored-sites.json": {
+      "passed": true,
+      "sha256": "393a93008113c59ee403a4e1ff0bd2c292f455a207cb26752e19f0e1c55ec598",
+      "worstGrade": 0.05399656329577803,
+      "worstRoadChange": 0.017477876426880812,
+      "seeds": [
+        1,
+        42,
+        -379914100
+      ]
+    },
+    "discovery-journeys.json": {
+      "passed": true,
+      "sha256": "9f4c62647f538117e2245cb86e058f2b34217b25e6fc3c75c857ca1c71d0c58e",
+      "samples": 22028,
+      "maxGrade": 0.05399248574965298,
+      "maxSurfaceError": 0.08687920890021417,
+      "seeds": [
+        1,
+        42,
+        -379914100
+      ]
+    },
+    "connected-highway-access.json": {
+      "passed": true,
+      "sha256": "89cc3e1bf8a67b47a9952a3ead472d78edddd172a4bbd3e5e33d6438f606e374",
+      "seed": -379914100,
+      "accessCells": 530,
+      "openBeyondJunction": 386,
+      "worldFixtureSamples": 1554,
+      "retainedLowerRails": 4
+    },
+    "discovery-detours.json": {
+      "passed": true,
+      "sha256": "3a00d91b50d56c172ede131579ee1d5e42eb12fb4292a16247b3b2198498d683",
+      "seed": -379914100,
+      "requestedSites": "all",
+      "requestedEdges": "all",
+      "traversals": 80,
+      "results": [
+        {
+          "id": "keeper_pier",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 1313.297067313282,
+          "progress": 1310.366159110157,
+          "steps": 16764,
+          "maxError": 1.5513943501423841
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 1313.297067313282,
+          "progress": 2.9512967134021117,
+          "steps": 16778,
+          "maxError": 1.5587978504883897
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "view",
+          "reverse": false,
+          "passed": true,
+          "length": 63.56099432828286,
+          "progress": 60.56131049871042,
+          "steps": 823,
+          "maxError": 0.045060981392381655
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "view",
+          "reverse": true,
+          "passed": true,
+          "length": 63.56099432828286,
+          "progress": 2.9237579194276955,
+          "steps": 826,
+          "maxError": 0.054032701719737244
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 272.0152431851325,
+          "progress": 269.0178914628074,
+          "steps": 3442,
+          "maxError": 1.1947083148000084
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 272.0152431851325,
+          "progress": 2.9239501953125,
+          "steps": 3443,
+          "maxError": 1.205457490744251
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 861.5560690170921,
+          "progress": 858.5986995602192,
+          "steps": 11023,
+          "maxError": 0.6224134002031406
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 861.5560690170921,
+          "progress": 2.9353831858931514,
+          "steps": 11030,
+          "maxError": 0.7582697814748196
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 26.400757564888167,
+          "progress": 23.414328336822624,
+          "steps": 349,
+          "maxError": 0.010257571955538797
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 26.400757564888167,
+          "progress": 2.988564249312537,
+          "steps": 349,
+          "maxError": 0.004024766671617877
+        },
+        {
+          "id": "north_observatory",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 1183.602189636815,
+          "progress": 1180.6633346009357,
+          "steps": 15156,
+          "maxError": 0.7698660715672758
+        },
+        {
+          "id": "north_observatory",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 1183.602189636815,
+          "progress": 2.9701783587263577,
+          "steps": 15176,
+          "maxError": 0.617747986197718
+        },
+        {
+          "id": "north_observatory",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 611.698537200385,
+          "progress": 608.7485453372484,
+          "steps": 7809,
+          "maxError": 1.0639182078703455
+        },
+        {
+          "id": "north_observatory",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 611.698537200385,
+          "progress": 2.9332618094941783,
+          "steps": 7806,
+          "maxError": 1.056115095522055
+        },
+        {
+          "id": "north_observatory",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 750.4203916254567,
+          "progress": 747.4507262251676,
+          "steps": 9616,
+          "maxError": 0.19097021660352964
+        },
+        {
+          "id": "north_observatory",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 750.4203916254567,
+          "progress": 2.9499104806134255,
+          "steps": 9624,
+          "maxError": 0.19836638857331118
+        },
+        {
+          "id": "north_observatory",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 13,
+          "progress": 10.047110997483287,
+          "steps": 178,
+          "maxError": 0.005503337745949466
+        },
+        {
+          "id": "north_observatory",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 13,
+          "progress": 2.963126622483287,
+          "steps": 179,
+          "maxError": 0.017326202564228066
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 557.2073133408452,
+          "progress": 554.212405001826,
+          "steps": 7116,
+          "maxError": 1.0951590442724781
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 557.2073133408452,
+          "progress": 2.9552647273477697,
+          "steps": 7124,
+          "maxError": 1.0809138101409406
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 303.46372710449924,
+          "progress": 300.5337215756964,
+          "steps": 3869,
+          "maxError": 0.9855705987855918
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 303.46372710449924,
+          "progress": 2.948817246918395,
+          "steps": 3868,
+          "maxError": 0.9988865916219242
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 1310.863225723418,
+          "progress": 1307.898365848598,
+          "steps": 16787,
+          "maxError": 0.6567769751885122
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 1310.863225723418,
+          "progress": 2.996047671866933,
+          "steps": 16783,
+          "maxError": 0.7126582762744322
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 4,
+          "progress": 1.02197743081598,
+          "steps": 51,
+          "maxError": 0.0013286091013788204
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 4,
+          "progress": 2.97186756753473,
+          "steps": 51,
+          "maxError": 0.015204360123354412
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 637.7525278606411,
+          "progress": 634.760245735749,
+          "steps": 8127,
+          "maxError": 1.8898404966429008
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 637.7525278606411,
+          "progress": 2.9970801313249127,
+          "steps": 8129,
+          "maxError": 1.9167176688043426
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "view",
+          "reverse": false,
+          "passed": true,
+          "length": 62.0322496770833,
+          "progress": 59.032642649035196,
+          "steps": 805,
+          "maxError": 0.015732277613082997
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "view",
+          "reverse": true,
+          "passed": true,
+          "length": 62.0322496770833,
+          "progress": 2.969180596875579,
+          "steps": 808,
+          "maxError": 0.022759407639432364
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 452.6271223464158,
+          "progress": 449.67478345379334,
+          "steps": 5711,
+          "maxError": 1.2791858348656722
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 452.6271223464158,
+          "progress": 2.9815254354439453,
+          "steps": 5709,
+          "maxError": 1.3015373885455443
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 782.5802761155604,
+          "progress": 779.638783947531,
+          "steps": 10027,
+          "maxError": 0.8361906224401974
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 782.5802761155604,
+          "progress": 2.95125790692175,
+          "steps": 10017,
+          "maxError": 1.0279729928195096
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 20.34619884809926,
+          "progress": 17.385088712858657,
+          "steps": 272,
+          "maxError": 0.06326252226937942
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 20.34619884809926,
+          "progress": 2.9350183787599815,
+          "steps": 273,
+          "maxError": 0.0675176840557152
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 1037.6397766474527,
+          "progress": 1034.672239207435,
+          "steps": 13268,
+          "maxError": 1.2117850412706759
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 1037.6397766474527,
+          "progress": 2.974887294161966,
+          "steps": 13263,
+          "maxError": 1.2034670835167547
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 589.901103641816,
+          "progress": 586.9113365871874,
+          "steps": 7524,
+          "maxError": 0.9947781903100271
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 589.901103641816,
+          "progress": 2.9582438099823776,
+          "steps": 7523,
+          "maxError": 1.0013437531407756
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 511.45501614168,
+          "progress": 508.50097882958937,
+          "steps": 6550,
+          "maxError": 0.643841436795481
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 511.45501614168,
+          "progress": 2.9942635332857543,
+          "steps": 6545,
+          "maxError": 0.7228496806634342
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 23.809593936666268,
+          "progress": 20.843432247733805,
+          "steps": 316,
+          "maxError": 0.011948769193102034
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 23.809593936666268,
+          "progress": 2.9602386109984176,
+          "steps": 317,
+          "maxError": 0.016514526536364083
+        },
+        {
+          "id": "departure_court",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 640.240599530404,
+          "progress": 637.262280846282,
+          "steps": 8171,
+          "maxError": 0.8512664633344356
+        },
+        {
+          "id": "departure_court",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 640.240599530404,
+          "progress": 2.9763017160254477,
+          "steps": 8167,
+          "maxError": 0.8679248292835046
+        },
+        {
+          "id": "departure_court",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 152.94111508173944,
+          "progress": 150.00142440797086,
+          "steps": 1952,
+          "maxError": 0.7580977909798374
+        },
+        {
+          "id": "departure_court",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 152.94111508173944,
+          "progress": 2.9603418606587018,
+          "steps": 1951,
+          "maxError": 0.7553684053841357
+        },
+        {
+          "id": "departure_court",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 518.7092301227675,
+          "progress": 515.7728429976981,
+          "steps": 6643,
+          "maxError": 0.7486136165534987
+        },
+        {
+          "id": "departure_court",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 518.7092301227675,
+          "progress": 2.96858603896721,
+          "steps": 6637,
+          "maxError": 0.7548046607646182
+        },
+        {
+          "id": "departure_court",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 26,
+          "progress": 23.013224336675023,
+          "steps": 344,
+          "maxError": 0.0012332685283291199
+        },
+        {
+          "id": "departure_court",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 26,
+          "progress": 2.924875948003148,
+          "steps": 346,
+          "maxError": 0.015698034545584855
+        },
+        {
+          "id": "relay_garden",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 1010.3576317471155,
+          "progress": 1007.3665535723231,
+          "steps": 12856,
+          "maxError": 1.8909977750454623
+        },
+        {
+          "id": "relay_garden",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 1010.3576317471155,
+          "progress": 2.966492811426004,
+          "steps": 12852,
+          "maxError": 1.8446499238938932
+        },
+        {
+          "id": "relay_garden",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 600.8033666134595,
+          "progress": 597.8672522065959,
+          "steps": 7666,
+          "maxError": 1.1210983264630394
+        },
+        {
+          "id": "relay_garden",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 600.8033666134595,
+          "progress": 2.9902678001436653,
+          "steps": 7664,
+          "maxError": 1.1086837861625045
+        },
+        {
+          "id": "relay_garden",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 759.2780412669267,
+          "progress": 756.2878695229326,
+          "steps": 9727,
+          "maxError": 0.6932826837275938
+        },
+        {
+          "id": "relay_garden",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 759.2780412669267,
+          "progress": 2.9829845331301073,
+          "steps": 9737,
+          "maxError": 0.713434739490124
+        },
+        {
+          "id": "relay_garden",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 19.785424273910078,
+          "progress": 16.788906980613575,
+          "steps": 265,
+          "maxError": 0.04697142119538774
+        },
+        {
+          "id": "relay_garden",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 19.785424273910078,
+          "progress": 2.9675187711594906,
+          "steps": 266,
+          "maxError": 0.04545519931519241
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 544.3460477364131,
+          "progress": 541.4234168295069,
+          "steps": 6996,
+          "maxError": 0.8094290421030886
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 544.3460477364131,
+          "progress": 2.9497048836153335,
+          "steps": 6971,
+          "maxError": 0.8212861154939715
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 595.1466653994776,
+          "progress": 592.173434283166,
+          "steps": 7591,
+          "maxError": 1.0001166636372483
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 595.1466653994776,
+          "progress": 2.979703027642061,
+          "steps": 7591,
+          "maxError": 0.9964586047826731
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 481.59120677690805,
+          "progress": 478.61910395685743,
+          "steps": 6162,
+          "maxError": 0.7535863266733238
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 481.59120677690805,
+          "progress": 2.936140545968042,
+          "steps": 6174,
+          "maxError": 0.7534624431082341
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 25.199184826992603,
+          "progress": 22.238198869569537,
+          "steps": 332,
+          "maxError": 0.04072780325022925
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 25.199184826992603,
+          "progress": 2.9594517386408907,
+          "steps": 331,
+          "maxError": 0.022105940522004902
+        },
+        {
+          "id": "echo_underpass",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 738.967322092854,
+          "progress": 735.9934055194561,
+          "steps": 9451,
+          "maxError": 0.733039325686879
+        },
+        {
+          "id": "echo_underpass",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 738.967322092854,
+          "progress": 2.9902686197442128,
+          "steps": 9460,
+          "maxError": 0.6975353874811018
+        },
+        {
+          "id": "echo_underpass",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 1523.1949376818554,
+          "progress": 1520.2678331240152,
+          "steps": 19531,
+          "maxError": 0.6966146611439329
+        },
+        {
+          "id": "echo_underpass",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 1523.1949376818554,
+          "progress": 2.9843064507459793,
+          "steps": 19514,
+          "maxError": 0.7012375987907709
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "main",
+          "reverse": false,
+          "passed": true,
+          "length": 714.2948824036903,
+          "progress": 711.3371105886727,
+          "steps": 9095,
+          "maxError": 1.9619849447247089
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "main",
+          "reverse": true,
+          "passed": true,
+          "length": 714.2948824036903,
+          "progress": 2.959652473634375,
+          "steps": 9101,
+          "maxError": 1.9325326235605451
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 618.1250267145173,
+          "progress": 615.1702446233758,
+          "steps": 7893,
+          "maxError": 0.9933720494862316
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 618.1250267145173,
+          "progress": 2.950431309982378,
+          "steps": 7893,
+          "maxError": 0.9870187049536004
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "exit",
+          "reverse": false,
+          "passed": true,
+          "length": 565.8745310349024,
+          "progress": 562.9057405830226,
+          "steps": 7252,
+          "maxError": 0.6737382834133432
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "exit",
+          "reverse": true,
+          "passed": true,
+          "length": 565.8745310349024,
+          "progress": 2.934842952505484,
+          "steps": 7237,
+          "maxError": 0.7178532993019164
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "photo",
+          "reverse": false,
+          "passed": true,
+          "length": 15.284790239357143,
+          "progress": 12.324354697766102,
+          "steps": 206,
+          "maxError": 0.012271835956266625
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "photo",
+          "reverse": true,
+          "passed": true,
+          "length": 15.284790239357143,
+          "progress": 2.9243655923354517,
+          "steps": 208,
+          "maxError": 0.016993245079909323
+        }
+      ],
+      "physicsSteps": 535437,
+      "coveredMetres": 41641.69733058228
+    },
+    "connected-destinations/campus-street-driving.json": {
+      "passed": true,
+      "sha256": "8576af728502c7d8e73b29fdb79783353b585f00759b9b9264465201f6f31268",
+      "seed": -379914100,
+      "requestedSites": "all",
+      "requestedEdges": [
+        "campus"
+      ],
+      "traversals": 18,
+      "results": [
+        {
+          "id": "keeper_pier",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 278.42886773302183,
+          "progress": 275.46130218588354,
+          "steps": 3543,
+          "maxError": 1.586435498458004
+        },
+        {
+          "id": "keeper_pier",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 278.42886773302183,
+          "progress": 2.9974365234375,
+          "steps": 3531,
+          "maxError": 1.1950286266735657
+        },
+        {
+          "id": "north_observatory",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 618.1095631705161,
+          "progress": 615.1670169154228,
+          "steps": 7903,
+          "maxError": 1.0594152523169247
+        },
+        {
+          "id": "north_observatory",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 618.1095631705161,
+          "progress": 2.98486328125,
+          "steps": 7895,
+          "maxError": 1.0507085539221592
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 309.87475307463035,
+          "progress": 306.9205266567064,
+          "steps": 3955,
+          "maxError": 0.9982440569285311
+        },
+        {
+          "id": "last_mile_overlook",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 309.87475307463035,
+          "progress": 2.9627103046427123,
+          "steps": 3951,
+          "maxError": 1.0064155987744614
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 467.53714064896434,
+          "progress": 464.5994011225953,
+          "steps": 5913,
+          "maxError": 1.3022324912223417
+        },
+        {
+          "id": "reservoir_steps",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 467.53714064896434,
+          "progress": 2.97265625,
+          "steps": 5912,
+          "maxError": 1.2922649424660828
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 596.3121296119472,
+          "progress": 593.3138244452202,
+          "steps": 7610,
+          "maxError": 1.0113052087437535
+        },
+        {
+          "id": "orchard_screen",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 596.3121296119472,
+          "progress": 2.9833984375,
+          "steps": 7606,
+          "maxError": 1.012219089638372
+        },
+        {
+          "id": "departure_court",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 165.76316702200182,
+          "progress": 162.7646981208468,
+          "steps": 2128,
+          "maxError": 0.769880084511667
+        },
+        {
+          "id": "departure_court",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 165.76316702200182,
+          "progress": 2.9501953125000004,
+          "steps": 2123,
+          "maxError": 0.7603850049480764
+        },
+        {
+          "id": "relay_garden",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 613.5907080131001,
+          "progress": 610.6644969908174,
+          "steps": 7844,
+          "maxError": 1.1211299712981642
+        },
+        {
+          "id": "relay_garden",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 613.5907080131001,
+          "progress": 2.9274605203394093,
+          "steps": 7839,
+          "maxError": 1.128469145111463
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 601.5817151348426,
+          "progress": 598.5904562605726,
+          "steps": 7677,
+          "maxError": 0.9988649440959653
+        },
+        {
+          "id": "blue_hour_lido",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 601.5817151348426,
+          "progress": 2.990234375,
+          "steps": 7676,
+          "maxError": 0.996703994716827
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "campus",
+          "reverse": false,
+          "passed": true,
+          "length": 624.5360526846484,
+          "progress": 621.5872478166413,
+          "steps": 7980,
+          "maxError": 1.0235699209660083
+        },
+        {
+          "id": "winter_conservatory",
+          "edge": "campus",
+          "reverse": true,
+          "passed": true,
+          "length": 624.5360526846484,
+          "progress": 2.9609375,
+          "steps": 7979,
+          "maxError": 0.9858648924842356
+        }
+      ],
+      "physicsSteps": 109065
+    }
+  },
+  "additionalNightInspection": {
+    "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+    "passed": true,
+    "matchedBaseline": false,
+    "views": [
+      "north-hall-interior",
+      "relay-research-works"
+    ]
+  }
+}
