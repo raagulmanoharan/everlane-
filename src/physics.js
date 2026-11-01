@@ -61,9 +61,17 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     yield;
     return{centerX,centerZ,vertices:new Float32Array(verts),indices:new Uint32Array(faces),descriptors};
   }
+  function* prepareCollision(centerX,centerZ){
+    const data=yield* prepareGround(centerX,centerZ),prepared=[];let complete=false;
+    try{
+      prepared.push(yield* sim.prepareCollider(ColliderDesc.trimesh(data.vertices,data.indices).setFriction(1)));
+      for(const descriptor of data.descriptors){prepared.push(yield* sim.prepareCollider(descriptor));yield;}
+      complete=true;return {...data,prepared};
+    }finally{if(!complete)for(const collider of prepared)sim.discardCollider(collider);}
+  }
   function installGround(data){
-    const next=sim.createCollider(ColliderDesc.trimesh(data.vertices,data.indices).setFriction(1));
-    const nextBuildings=data.descriptors.map(d=>sim.createCollider(d));
+    const [next,...nextBuildings]=data.prepared;
+    for(const collider of data.prepared)sim.activateCollider(collider);
     // Publish between physics steps: never simulate a half-built replacement.
     if(ground)sim.removeCollider(ground,true);
     for(const collider of buildingColliders)sim.removeCollider(collider,true);
@@ -72,10 +80,10 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
   function updateGround(x,z){
     const distance=Math.max(Math.abs(x-lastX),Math.abs(z-lastZ));
     const nextX=Math.round(x/32)*32,nextZ=Math.round(z/32)*32;
-    if(!preparing&&(nextX!==lastX||nextZ!==lastZ))preparing=prepareGround(nextX,nextZ);
+    if(!preparing&&(nextX!==lastX||nextZ!==lastZ))preparing=prepareCollision(nextX,nextZ);
     if(!preparing)return;
     const urgent=!ground||distance>48,started=performance.now(),deadline=started+1;
-    if(urgent){preparing=prepareGround(nextX,nextZ);collisionStreaming.emergencyBuilds++;}
+    if(urgent){preparing.return();preparing=prepareCollision(nextX,nextZ);collisionStreaming.emergencyBuilds++;}
     do{const result=preparing.next();if(result.done){installGround(result.value);preparing=null;break;}}while(urgent||performance.now()<deadline);
     collisionStreaming.maxSliceMs=Math.max(collisionStreaming.maxSliceMs,performance.now()-started);
   }
@@ -114,5 +122,5 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
   }
-  return {body,vehicle,step,speed,wheelState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>sim.free()};
+  return {body,vehicle,step,speed,wheelState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

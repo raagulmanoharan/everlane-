@@ -1,35 +1,41 @@
 import * as THREE from 'three';
 import {botanicalAppearance} from './botanical-plan.js';
 
-export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650});
+export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
 const species=['Oak','Ash','Aspen','Pine'];
 function hash(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
- const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false;
- const uniforms={...THREE.UniformsLib.fog,...vegetation.uniforms,atlas:{value:null}};
+ const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
+ const uniforms={...THREE.UniformsLib.fog,...vegetation.uniforms,atlas:{value:null},forestBlend:{value:1}};
  const material=new THREE.ShaderMaterial({uniforms,fog:true,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_CARD:1},side:THREE.DoubleSide,vertexShader:`
   #include <common>
   #include <fog_pars_vertex>
-  attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute vec2 treeBorn;attribute float treeTint;attribute float treeTier;
+  attribute vec3 treeRoot;attribute vec4 treeShape;attribute float treeReady;attribute vec2 treeBorn;attribute float treeTint;attribute float treeTier;attribute float treeTransition;
   uniform vec3 vegAnchor;uniform float vegTime,vegWind;
-  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier,vForestTransition;
   void main(){
+   // Retained cards are drawn only by the replacement buffer during handoff.
+   if(treeTransition<-.5&&treeTransition> -1.5){gl_Position=vec4(2.,2.,2.,1.);return;}
    vec2 facing=normalize(cameraPosition.xz-treeRoot.xz+vec2(.0001));vec3 right=vec3(facing.y,0.,-facing.x);
    float scale=treeShape.x/10.;vec3 p=treeRoot+right*position.x*12.*scale*treeShape.y;
    p.y+=(position.y*12.+5.)*scale;
    float flex=pow(max(0.,position.y+.5),2.);p.xz+=vec2(.92,.39)*sin(vegTime*.92+treeRoot.x*.037+treeRoot.z*.029)*flex*vegWind*.4;
-   vTreeUv=uv;vTreeBorn=treeBorn;vTreeAngle=mod((atan(facing.x,facing.y)-treeShape.w)/6.2831853*4.+8.,4.);vTreeBase=treeShape.z;vReady=treeReady;vTint=treeTint;vDistance=distance(treeRoot.xz,vegAnchor.xz);vTier=treeTier;
+   vTreeUv=uv;vTreeBorn=treeBorn;vTreeAngle=mod((atan(facing.x,facing.y)-treeShape.w)/6.2831853*4.+8.,4.);vTreeBase=treeShape.z;vReady=treeReady;vTint=treeTint;vDistance=distance(treeRoot.xz,vegAnchor.xz);vTier=treeTier;vForestTransition=treeTransition;
    vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
   }`,fragmentShader:`
   #include <common>
   #include <fog_pars_fragment>
-  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn,vegRevealTime;
-  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier;
+  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn,vegRevealTime,forestBlend;
+  varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier,vForestTransition;
   float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   vec4 treeSample(float view){float row=floor(vTreeBase/2.),variant=mod(vTreeBase,2.);vec2 tile=vec2(variant*4.+mod(view,4.),3.-row);return texture2D(atlas,(tile+clamp(vTreeUv,.003,.997))/vec2(8.,4.));}
   void main(){
+   if(forestBlend<1.){
+    float transitionPixel=grain(gl_FragCoord.xy+vec2(79.,23.));
+    if((vForestTransition>.5&&transitionPixel>=forestBlend)||(vForestTransition< -1.5&&transitionPixel<forestBlend))discard;
+   }
    float nearWeight=1.-smoothstep(vegLodRange.x,vegLodRange.y,vDistance);
    float pixel=grain(gl_FragCoord.xy),rangePixel=grain(gl_FragCoord.yx+vec2(33.,17.));
    bool full=mod(vReady,2.)>.5,medium=vReady>1.5;
@@ -50,7 +56,7 @@ export function createForestImpostors(world){
   }`});
  function buffer(){
   const g=new THREE.InstancedBufferGeometry(),plane=new THREE.PlaneGeometry();g.index=plane.index.clone();for(const key of ['position','uv'])g.setAttribute(key,plane.attributes[key].clone());plane.dispose();
-  for(const [name,size]of [['treeRoot',3],['treeShape',4],['treeReady',1],['treeBorn',2],['treeTint',1],['treeTier',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
+  for(const [name,size]of [['treeRoot',3],['treeShape',4],['treeReady',1],['treeBorn',2],['treeTint',1],['treeTier',1],['treeTransition',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
   g.instanceCount=0;const mesh=new THREE.Mesh(g,material);mesh.name='Instanced four-view forest';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);return {mesh,geometry:g,ids:new Map(),count:0};
  }
  buffers.push(buffer(),buffer());
@@ -65,8 +71,8 @@ export function createForestImpostors(world){
   }
  }
  function* build(cx,cz,key){
-  const b=buffers[1-active];b.ids.clear();b.count=0;const a=b.geometry.attributes;
-  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed),ready=readyIds.get(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,species.indexOf(p.species)*2+p.seed%2,t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);b.ids.set(t.id,i);b.count++;};
+  const b=buffers[1-active],previous=buffers[active];b.ids.clear();b.count=0;const a=b.geometry.attributes;let additions=0;
+  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed),ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,species.indexOf(p.species)*2+p.seed%2,t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
   for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
    const trees=yield* world.buildTreePlacements(cx+dx,cz+dz,false);
    for(const t of trees)add(t,0);
@@ -87,16 +93,38 @@ export function createForestImpostors(world){
    if(roadDistance<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
    add({id:'canopy:'+gx+':'+gz,wx:x,wz:z,y:y-2,scale:2.0+hash(gx,gz,world.seed+917)*1.5,conifers:.75+region.weights.mountain*.2,forest,rotation:hash(gx,gz,world.seed+919)*Math.PI*2},1);
   }
-  return {b,key};
+  // Transition values: -1 hides an old retained card, -2 fades an old
+  // departing card, 0 keeps a new retained card, and 1 reveals a new card.
+  // Prepare the old mask without modifying its live GPU attribute, so a stale
+  // or cancelled build cannot change the visible forest.
+  const previousMask=new Float32Array(previous.count);let scanned=0,removals=0;
+  for(const [id,index]of previous.ids){const retained=b.ids.has(id);previousMask[index]=retained?-1:-2;if(!retained)removals++;if(++scanned%256===0)yield;}
+  return {b,key,previousMask,changed:!!(additions||removals)};
  }
  function update(position,immediate=false){
   if(disposed)return;const cx=Math.round(position.x/128)*2,cz=Math.round(position.z/128)*2,key=cx+':'+cz;
   if(key!==current){current=key;wanted={cx,cz,key};}
   const start=performance.now(),deadline=immediate?Infinity:start+.75;
+  if(retiring){
+   const progress=(start-handoffStart)/(FOREST_LIMITS.handoffSeconds*1000);
+   if(immediate||progress>=1){retiring.mesh.visible=false;retiring=null;uniforms.forestBlend.value=1;}
+   else{uniforms.forestBlend.value=Math.max(0,progress);return;}
+  }
   do{if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
-   const result=job.next();if(result.done){job=null;const {b,key}=result.value;if(key===current){for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute){a.clearUpdateRanges();a.needsUpdate=true;}b.geometry.instanceCount=b.count;buffers[active].mesh.visible=false;active=1-active;b.mesh.visible=true;rebuilds++;}}
+   const result=job.next();if(result.done){job=null;const {b,key,previousMask,changed}=result.value;if(key===current){
+    if(wanted?.key===key)wanted=null;
+    for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute){a.clearUpdateRanges();a.needsUpdate=true;}
+    b.geometry.instanceCount=b.count;
+    const old=buffers[active];active=1-active;b.mesh.visible=true;
+    if(!immediate&&old.mesh.visible&&old.count&&changed){
+     const transition=old.geometry.attributes.treeTransition;transition.array.set(previousMask);transition.clearUpdateRanges();transition.addUpdateRange(0,old.count);transition.needsUpdate=true;
+     retiring=old;handoffStart=performance.now();uniforms.forestBlend.value=0;
+    }else{old.mesh.visible=false;uniforms.forestBlend.value=1;}
+    rebuilds++;
+   }}
+   if(retiring)break;
   }while(performance.now()<deadline);
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-start);
  }
- return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,drawCalls:1,views:4,variants:8,rebuilds,pending:!!job||!!wanted,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();material.dispose();readyIds.clear();}};
+ return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,drawCalls:retiring?2:1,views:4,variants:8,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();material.dispose();readyIds.clear();}};
 }

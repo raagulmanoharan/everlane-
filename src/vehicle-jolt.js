@@ -41,11 +41,32 @@ export async function createJoltVehicle(config,x,y,z){
  state.throttle=throttle;controller.SetDriverInput(throttle,steer,state.directionBrake?1:brake||(!throttle&&Math.abs(speed)<.15?.3:0),hand);body.wakeUp();}
  const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
  function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
- const statics=new Set();
- function createCollider(d){const temps=[],keep=o=>(temps.push(o),o);let shape;
- if(d.kind==='box')shape=keep(new J.BoxShapeSettings(keep(new J.Vec3(...d.data)),.01));else if(d.kind==='sphere')shape=keep(new J.SphereShapeSettings(d.data));else{shape=keep(new J.MeshShapeSettings());const {v:verts,i:indices}=d.data;shape.mTriangleVertices.resize(verts.length/3);for(let i=0;i<verts.length;i+=3){const a=shape.mTriangleVertices.at(i/3);a.x=verts[i];a.y=verts[i+1];a.z=verts[i+2];}shape.mIndexedTriangles.resize(indices.length/3);for(let i=0;i<indices.length;i+=3){const t=shape.mIndexedTriangles.at(i/3);for(let j=0;j<3;j++)t.set_mIdx(j,indices[i+j]);}shape.Sanitize();}
- const result=keep(shape.Create());if(result.HasError())throw Error(result.GetError().c_str());const bc=keep(new J.BodyCreationSettings(result.Get(),setP(d.position),setQ(d.rotation),J.EMotionType_Static,0));bc.mFriction=d.friction;const b=bi.CreateBody(bc);bi.AddBody(b.GetID(),J.EActivation_DontActivate);statics.add(b);for(const t of temps.reverse())J.destroy(t);return b;}
+ const statics=new Set(),staged=new Set();
+ // Creating a collision mesh crosses the JS/WASM boundary thousands of
+ // times. Prepare it incrementally without adding its body to the simulation.
+ function* prepareCollider(d){
+  const temps=[],keep=o=>(temps.push(o),o);let shape;
+  try{
+   if(d.kind==='box')shape=keep(new J.BoxShapeSettings(keep(new J.Vec3(...d.data)),.01));
+   else if(d.kind==='sphere')shape=keep(new J.SphereShapeSettings(d.data));
+   else{
+    shape=keep(new J.MeshShapeSettings());const {v:verts,i:indices}=d.data;
+    shape.mTriangleVertices.resize(verts.length/3);
+    for(let i=0;i<verts.length;i+=3){const a=shape.mTriangleVertices.at(i/3);a.x=verts[i];a.y=verts[i+1];a.z=verts[i+2];if(i%384===381)yield;}
+    shape.mIndexedTriangles.resize(indices.length/3);
+    for(let i=0;i<indices.length;i+=3){const t=shape.mIndexedTriangles.at(i/3);for(let j=0;j<3;j++)t.set_mIdx(j,indices[i+j]);if(i%384===381)yield;}
+    shape.Sanitize();yield;
+   }
+   const result=keep(shape.Create());if(result.HasError())throw Error(result.GetError().c_str());
+   if(d.kind==='mesh')yield;
+   const bc=keep(new J.BodyCreationSettings(result.Get(),setP(d.position),setQ(d.rotation),J.EMotionType_Static,0));bc.mFriction=d.friction;
+   const b=bi.CreateBody(bc);staged.add(b);return b;
+  }finally{for(const t of temps.reverse())J.destroy(t);}
+ }
+ function activateCollider(b){if(!staged.has(b))throw Error('Collision body was not prepared');bi.AddBody(b.GetID(),J.EActivation_DontActivate);staged.delete(b);statics.add(b);return b;}
+ function discardCollider(b){if(staged.delete(b))bi.DestroyBody(b.GetID());}
+ function createCollider(d){const task=prepareCollider(d);let result;do{result=task.next();}while(!result.done);return activateCollider(result.value);}
  function removeCollider(b){bi.RemoveBody(b.GetID());bi.DestroyBody(b.GetID());statics.delete(b);}
- const sim={createCollider,removeCollider,timestep:1/60,step(){world.Step(this.timestep,2);updateState();},free(){system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
+ const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){world.Step(this.timestep,2);updateState();},free(){system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
  return {sim,body,vehicle:{wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
 }

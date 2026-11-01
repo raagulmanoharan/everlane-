@@ -456,7 +456,7 @@ export class World {
     for(const [i,t]of filler.trees.filter(p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8)).entries())group.userData.trees.push({id:`gap:${ox}:${oz}:${i}`,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
     yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
     group.userData.neighborhoodPlantings={plants:gardenPoints.length,trees:filler.trees.length};
-    yield;this.undergrowth.populateGarden(this,group,gardenPoints,ox,oz);
+    yield* this.undergrowth.buildGarden(this,group,gardenPoints,ox,oz);
   }
   fogTownAt(z){
     const region=this.regionAt(z);if(region.weights.village<.01)return 0;
@@ -740,7 +740,7 @@ export class World {
     if(cx===0){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
     const grass=yield* buildGrassCover(this,g,cx,cz);
     if(grass){group.add(grass);group.userData.grass=grass;}
-    yield;this.undergrowth.populate(this,group,ox,oz);yield;this.surfaceDetails.populate(group,cx,cz);yield;this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
+    yield* this.undergrowth.build(this,group,ox,oz);yield;this.surfaceDetails.populate(group,cx,cz);yield;this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
     yield* buildAuthoredApproaches(this,group,ox,oz);yield;this.authoredWayfinding.populate(group,ox,oz);yield;this.roadSignRenderer.populate(group,ox,oz);
     for(const plan of this.authored().near(oz,80)){
       if(Math.floor((plan.x+32)/64)!==cx||Math.floor((plan.z+32)/64)!==cz)continue;
@@ -749,7 +749,7 @@ export class World {
       (group.userData.authoredSites||=[]).push(plan.id);
       for(const [i,l]of (site.userData.lightSources||[]).entries()){if(l.kind==='street'&&site.userData.practicalLights?.some(p=>Math.hypot(p.position[0]-l.x,p.position[1]-l.y,p.position[2]-l.z)<.6))continue;const p=sitePoint(plan,l.x,l.z),source={...l,id:plan.id+':local:'+i,x:p.x,y:plan.y+l.y,z:p.z,angle:plan.angle};if(l.kind==='street')(group.userData.streetLamps||=[]).push({...source,headX:p.x,headY:source.y,y:plan.y+(l.ground||0)});else (group.userData.localLights||=[]).push(source);}
       const garden=(site.userData.authoredPlants||[]).map(t=>({...t,...sitePoint(plan,t.x,t.z)}));
-      if(garden.length)this.undergrowth.populateGarden(this,group,garden,ox,oz);
+      if(garden.length)yield* this.undergrowth.buildGarden(this,group,garden,ox,oz);
       if(plan.waterLayout){const w=plan.waterLayout,b=w.basin,g=new THREE.CircleGeometry(1,96);g.rotateX(-Math.PI/2);g.scale(b.rx,1,b.rz);const water=new THREE.Mesh(g,this.lakeMaterial);water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);}
     }
     return {group,geometry:g};

@@ -10,7 +10,7 @@ const suites = {
     'regions', 'route-generation', 'journey-registry', 'terrain-seams', 'botanical-paired',
     'tree-upload-queue', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'mirrors',
-    'mirror-clearing', 'render-motion', 'vehicle-controls', 'postprocessing',
+    'mirror-clearing', 'render-motion', 'vehicle-controls', 'collision-staging', 'postprocessing',
     'camera-transitions', 'driving-cameras', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
   ],
