@@ -19,7 +19,7 @@ export function createControllerSkin(panel) {
       mode=next;const current=++revision;
       delete panel.dataset.skin;panel.style.backgroundImage='';
       for(const [name,[x,y,width,height]] of Object.entries(design[mode])) {
-        const button=panel.querySelector(`[data-control="${name}"]`);
+        const button=panel.querySelector(name==='settings'?'#open-settings':`[data-control="${name}"]`);
         Object.assign(button.style,{left:`${100*x}%`,top:`${100*y}%`,width:`${100*width}%`,height:`${100*height}%`});
         const radius=Math.min(.008,height*design.height*.30);
         button.style.borderRadius=`${100*radius/(width*design.width)}% / ${100*radius/(height*design.height)}%`;

@@ -85,6 +85,20 @@ frame=surface('Worn painted bakelite housing',(.014,.018,.014),.48,.12,wear_stre
 gasket=surface('Dark rubber seam',(.003,.004,.003),.86,wear_strength=.08)
 steel=surface('Aged fastener steel',(.15,.135,.098),.41,.78,wear_strength=.18)
 ink=surface('Worn ivory printing',(.56,.50,.37),.68,wear_strength=.02)
+horn_lens=surface('Smoked amber backlit diffuser',(.030,.012,.003),.30,wear_strength=.2)
+horn_shader=horn_lens.node_tree.nodes.get('Principled BSDF')
+horn_shader.inputs['Emission Color'].default_value=(1,.20,.012,1)
+horn_shader.inputs['Emission Strength'].default_value=.08
+horn_ink=ink.copy();horn_ink.name='Warm illuminated horn legend'
+horn_shader=horn_ink.node_tree.nodes.get('Principled BSDF')
+horn_shader.inputs['Emission Color'].default_value=(1,.48,.07,1)
+horn_shader.inputs['Emission Strength'].default_value=1.5
+led=bpy.data.materials.new('Amber LED indicator');led.use_nodes=True
+led_shader=led.node_tree.nodes.get('Principled BSDF')
+led_shader.inputs['Base Color'].default_value=(.6,.18,.008,1)
+led_shader.inputs['Roughness'].default_value=.25
+led_shader.inputs['Emission Color'].default_value=(1,.38,.015,1)
+led_shader.inputs['Emission Strength'].default_value=3
 
 objects=[]
 def outline(w,h,r,segments=16):
@@ -130,10 +144,10 @@ def screw(x,y):
     obj=bpy.context.object;obj.name='Fastener recess';obj.data.materials.append(gasket);objects.append(obj)
 
 font=bpy.data.fonts.load(str(SOURCE/'DejaVuSansCondensed-Bold.ttf'))
-def print_label(word,x,y,size,target):
+def print_label(word,x,y,size,target,material=ink):
     data=bpy.data.curves.new('Printed '+word,'FONT');data.body=word;data.font=font;data.align_x='CENTER';data.align_y='CENTER';data.size=size;data.space_character=1.1;data.resolution_u=12
     obj=bpy.data.objects.new('Printed '+word,data);scene.collection.objects.link(obj);obj.location=(x,y,.012)
-    obj.data.materials.append(ink);bpy.ops.object.select_all(action='DESELECT');obj.select_set(True);bpy.context.view_layer.objects.active=obj;bpy.ops.object.convert(target='MESH')
+    obj.data.materials.append(material);bpy.ops.object.select_all(action='DESELECT');obj.select_set(True);bpy.context.view_layer.objects.active=obj;bpy.ops.object.convert(target='MESH')
     obj=bpy.context.object
     subdiv=obj.modifiers.new('Conform small printed strokes','SUBSURF');subdiv.subdivision_type='SIMPLE';subdiv.levels=1;bpy.ops.object.modifier_apply(modifier=subdiv.name)
     wrap=obj.modifiers.new('Ink follows curved rubber','SHRINKWRAP');wrap.target=target;wrap.wrap_method='NEAREST_SURFACEPOINT';wrap.offset=.00006
@@ -141,19 +155,26 @@ def print_label(word,x,y,size,target):
 
 def pad(name,bounds):
     u,v,uw,vh=bounds;w,h=uw*W,vh*H;x=(u+uw/2-.5)*W;y=(.5-v-vh/2)*H
-    mat=drive_mat if name=='gas' else brake_mat if name=='brake' else rubber
+    mat=drive_mat if name=='gas' else brake_mat if name=='brake' else horn_lens if name=='horn' else rubber
     r=min(.008,h*.30)
     slab(name+' seam',w+.0016,h+.0016,r+.0008,.0053,.0017,x,y,gasket)
     profile=[(0,.0048,.45),(0,.0068,.8),(.00035,.0081,1),(.0011,.0093,.8),(.0024,.0100,.5),(.004,.0103,.16)]
     # Broad flat thumb face; the cross-section models the rolled shoulder.
     profile.append((min(h*.28,.006),.01035,.07))
     obj=shell(name+' sculpted thumb pad',w,h,r,profile,x,y,mat)
-    label={'gas':'DRIVE','brake':'BRAKE','horn':'HORN','left':'‹','right':'›'}[name]
+    label={'gas':'DRIVE','brake':'BRAKE','horn':'HORN','left':'‹','right':'›','settings':'SETTINGS'}[name]
     textsize=.0155 if name in ['gas','brake'] and vh>.3 else .0105
     if name in ['left','right']:textsize=.023
-    print_label(label,x,y+.001,textsize,obj)
+    if name=='settings':
+        print_label(label,x-.006,y+.001,.0095,obj)
+        print_label('⚙',x+w*.33,y+.001,.012,obj)
+    else:
+        print_label(label,x+(.004 if name=='horn' else 0),y+.001,textsize,obj,horn_ink if name=='horn' else ink)
+    if name=='horn':
+        slab('Recessed indicator socket',.009,.0034,.0015,.01065,.0003,x-w*.34,y+.001,gasket)
+        slab('Amber LED lens',.0068,.0018,.0008,.0108,.0002,x-w*.34,y+.001,led)
     # Fine grip lines tucked against the lower edge, clear of the thumb/label.
-    for i in range(2 if h<.03 else 4):
+    for i in range(1 if name=='horn' else 2 if h<.03 else 4):
         gy=y-h/2+.0045+i*.00095
         slab(name+' fine grip groove',w-.015,.00040,.00019,.01048,.00014,x,gy,gasket)
 

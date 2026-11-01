@@ -50,11 +50,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await desktop.screenshot({path:'artifacts/phone-controller/pairing.png'});await phone.goto(link);
     await desktop.waitForFunction(()=>__phoneHarness.input.state.connected&&!__phoneHarness.host.isOpen);
     assert.equal(await phone.locator('#permission-gate').isVisible(),true);
+    await phone.screenshot({path:'artifacts/phone-controller/motion-permission-settings.png'});
+    await phone.click('#open-settings');assert(await phone.locator('#controller-settings').isVisible());await phone.click('#close-settings');
+    assert.equal(await phone.locator('#permission-gate').isVisible(),true);
     await phone.click('#allow-motion');
     const sensor=async(beta=0,gamma=-60)=>phone.evaluate(({beta,gamma})=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma})),{beta,gamma});
     await sensor();await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);
     await phone.waitForFunction(()=>!document.querySelector('[data-control=gas]').disabled);
-    assert.equal(await phone.locator('.driving-controls button:visible').count(),3);
+    assert.equal(await phone.locator('.driving-controls [data-control]:visible').count(),3);
+    assert.equal(await phone.locator('.driving-controls button:visible').count(),4);
     assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=reverse],[data-control=handbrake]').count(),0);
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
     assert.equal(await phone.locator('.driving-controls img').count(),0);
@@ -63,11 +67,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
       const brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
       return brake.width>innerWidth*.4&&brake.height>innerHeight*.45
-        &&drive.width>innerWidth*.4&&drive.height>innerHeight*.65
+        &&drive.width>innerWidth*.4&&drive.height>innerHeight*.45
         &&horn.left===brake.left&&horn.right<drive.left&&horn.bottom<brake.top;
     }),'full-width visible thumb pads and horn on the brake side');
     assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button:disabled')].length===0));
     await phone.screenshot({path:'artifacts/phone-controller/simple-landscape.png'});
+    assert(await phone.locator('#open-settings').evaluate(button=>{
+      const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&!button.disabled
+        &&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#open-settings')===button;
+    }),'in-panel Settings is visible and clickable');
     checks.push('scan pairs automatically; desktop panel closes; one iOS permission tap; only Brake, Horn and Drive in landscape');
 
     const cdp=await context.newCDPSession(phone);
@@ -124,6 +132,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     checks.push('a real data-channel close reconnects automatically using the same QR; old connections are disposed and throttle stays released');
 
     await desktop.evaluate(()=>__phoneHarness.block(true));await phone.waitForFunction(()=>document.querySelector('[data-control=gas]').disabled);
+    await phone.click('#open-settings');assert(await phone.locator('#controller-settings').isVisible());await phone.click('#close-settings');
+    assert(await phone.locator('[data-control=gas]').isDisabled());
     await desktop.evaluate(()=>__phoneHarness.block(false));await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);
     await desktop.evaluate(()=>__phoneHarness.keys.add('brake'));await phone.waitForFunction(()=>document.querySelector('#connection-state').textContent==='Keyboard in control');
     await desktop.evaluate(()=>__phoneHarness.keys.clear());await phone.waitForTimeout(250);
@@ -139,7 +149,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await phone.uncheck('#tilt-enabled');await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='touch');
     await phone.screenshot({path:'artifacts/phone-controller/simple-settings.png'});await phone.click('#close-settings');
     await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);assert.equal(await phone.locator('#touch-steering').isVisible(),true);
+    await phone.screenshot({path:'artifacts/phone-controller/touch-landscape.png'});
     await press(['left','gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===-1&&__phoneHarness.sample().gas===1);await release();
+    await press(['right','gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===1&&__phoneHarness.sample().gas===1);await release();
     await phone.click('#open-settings');await phone.evaluate(()=>window.__motionPermission='denied');await phone.click('#tilt-enabled');
     await phone.waitForFunction(()=>!document.querySelector('#tilt-enabled').checked);assert.match(await phone.locator('#motion-message').innerText(),/declined/);
     await phone.evaluate(()=>window.__motionPermission='granted');await phone.check('#tilt-enabled');await sensor();await phone.click('#close-settings');
@@ -166,22 +178,30 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert(await phone.evaluate(()=>{
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
       const left=rect('left'),right=rect('right'),drive=rect('gas'),brake=rect('brake');
-      return left.width>120&&right.width>120&&left.height>120&&right.right<drive.left
+      return left.width>120&&right.width>120&&left.height>120&&left.right<drive.left&&right.left>drive.right
+        &&left.x<innerWidth*.1&&right.right>innerWidth*.9
         &&brake.left===drive.left&&brake.bottom<drive.top;
-    }),'touch steering is under the left thumb, pedals under the right');
+    }),'touch steering is at opposite edges with central pedals');
     // A thumb near the outer lower edge must be inside the visible Drive pad.
     const edge=await phone.locator('[data-control=gas]').boundingBox();
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(edge.x+edge.width-24),y:Math.round(edge.y+edge.height-24),id:1}]});
     await desktop.waitForFunction(()=>__phoneHarness.sample().gas===1);await release();
     await desktop.waitForFunction(()=>__phoneHarness.sample().gas===0);
+    for(const name of ['left','right']){
+      const turn=await phone.locator(`[data-control=${name}]`).boundingBox();
+      const gasX=name==='right'?edge.x+24:edge.x+edge.width-24;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(gasX),y:Math.round(edge.y+edge.height/2),id:1},{x:Math.round(turn.x+turn.width/2),y:Math.round(turn.y+turn.height/2),id:2}]});
+      await desktop.waitForFunction(sign=>__phoneHarness.sample().gas===1&&__phoneHarness.sample().steering===sign,name==='right'?1:-1);
+      await release();await desktop.waitForFunction(()=>__phoneHarness.sample().gas===0);
+    }
     assert(!requests.some(url=>/\/(brake|drive|horn)\.webp/.test(url)),'decorative prop renders are not downloaded');
-    checks.push('visible full-width pads accept edge touches; Horn stays on the left; compact touch mode separates steering and pedals across the two thumbs');
+    checks.push('steering pads sit at opposite screen edges; central Drive works from either side while the other thumb steers');
 
     const design=JSON.parse(fs.readFileSync('assets/source/controller-console/design.json'));
     assert(await phone.evaluate(bounds=>{
       const panel=document.querySelector('.driving-controls').getBoundingClientRect();
       return Object.entries(bounds).every(([name,[x,y,w,h]])=>{
-        const r=document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
+        const r=document.querySelector(name==='settings'?'#open-settings':`[data-control=${name}]`).getBoundingClientRect();
         return Math.abs(r.left-panel.left-x*panel.width)<1&&Math.abs(r.top-panel.top-y*panel.height)<1
           &&Math.abs(r.width-w*panel.width)<1&&Math.abs(r.height-h*panel.height)<1;
       });
@@ -190,6 +210,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert(art.files.every(file=>file.cyclesRender.engine==='CYCLES'&&file.cyclesRender.samples>=128));
     assert(art.files.reduce((sum,file)=>sum+file.bytes,0)<design.runtimeBudgetBytes);
     checks.push('both Cycles skins decode; the artwork and touch bounds share model coordinates; static image budget passes');
+    checks.push('in-panel Settings stays accessible before motion permission, while paused, in both steering modes and portrait-locked layout');
 
     await phone.close();await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
     const android=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});

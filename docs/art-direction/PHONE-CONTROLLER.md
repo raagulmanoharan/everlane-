@@ -1,6 +1,6 @@
 # Earlier phone-controller iterations
 
-This flat-pad iteration is superseded by the [Cycles controller console](CONTROLLER-CONSOLE.md), which preserves its two-thumb layout.
+This flat-pad iteration is superseded by the [Cycles controller console](CONTROLLER-CONSOLE.md). Its latest revision moves touch steering to opposite screen edges and places Settings inside the panel.
 
 This iteration used two broad columns. With default tilt steering, the left thumb operates Brake and the Horn pad directly above it; the right thumb holds Drive. Every visible pad is its full touch target. There are no narrow pedal silhouettes or detached rendered objects. Labels remain centred and readable, and the entire pressed pad changes colour and border contrast.
 

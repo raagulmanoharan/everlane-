@@ -18,7 +18,7 @@ for mode in ['tilt','touch']:
 assert sum(f['bytes'] for f in files)<1000000
 report={
     'source':'Original Blender model; Cycles CPU renders. ImageGen provided the concept and rubber albedo.',
-    'reference':'docs/art-direction/references/controller-console-concept.webp',
+    'reference':'docs/art-direction/references/controller-console-led-concept.webp',
     'sourceFiles':'assets/source/controller-console/',
     'font':'DejaVu Sans Condensed Bold; license retained with the source model.',
     'runtime':'Static, mode-specific WebP backgrounds. No 3D engine or model download on the phone.',

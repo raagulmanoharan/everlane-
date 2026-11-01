@@ -116,4 +116,4 @@ Original authored Blender pedal and horn models with seeded rubber, pewter and v
 
 ## Cycles controller console
 
-Original Blender housing, rubber pads, grip strips and fasteners, rendered with Cycles. ImageGen provided the design reference and rubber albedo; prompts and source images are tracked in `assets/source/controller-console/`. The lettering uses DejaVu Sans Condensed Bold, with its Bitstream Vera/DejaVu license retained alongside the native scenes and in `public/assets/controller-console/FONT-LICENSE.txt`. Only static WebP renders reach the phone. See `docs/art-direction/CONTROLLER-CONSOLE.md`.
+Original Blender housing, rubber pads, grip strips, fasteners and amber horn diffuser/indicator, rendered with Cycles. ImageGen provided the design references and rubber albedo; prompts and source identities are tracked in `assets/source/controller-console/`. The lettering and settings gear use DejaVu Sans Condensed Bold, with its Bitstream Vera/DejaVu license retained alongside the native scenes and in `public/assets/controller-console/FONT-LICENSE.txt`. Only static WebP renders reach the phone. See `docs/art-direction/CONTROLLER-CONSOLE.md`.
