@@ -99,7 +99,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
    let material=colliderMaterials.get(w.GetContactBodyID().GetIndexAndSequenceNumber())?.material||'terrain';
    if(material==='terrain')material=surfaceAt?.(read(w.GetContactPosition()),w.GetContactNormal().GetY());
    if(!['metal','rock','concrete','wood'].includes(material))continue;
-   contacts.observe({material,normalSpeed:Math.min(change,Math.hypot(before.x,before.y,before.z)),tangentSpeed:0,normalY:1,pan:Math.sign(wheelDefinitions[i].x)*.6});
+   contacts.observe({material,kind:'tyre',normalSpeed:Math.min(change,Math.hypot(before.x,before.y,before.z)),tangentSpeed:0,normalY:1,pan:Math.sign(wheelDefinitions[i].x)*.6});
   }
  }
  const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){const before=read(raw.GetLinearVelocity());contacts.beginStep(this.timestep);world.Step(this.timestep,2);wheelImpacts(before);updateState();},free(){system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};

@@ -33,6 +33,7 @@ try{
   for(let i=0;i<120;i++)rail.step(1/60,new Set());rail.body.setLinvel({x:6,y:0,z:-8});const hits=[];
   for(let i=0;i<90;i++){rail.step(1/60,new Set());hits.push(...rail.audioState().impacts);}
   assert(hits.some(h=>h.material==='metal'),'the real shared barrier mesh retains its metal triangle tags');
+  assert(hits.some(h=>h.kind==='tyre'),'wheel strikes must reach the quieter tyre-impact channel');
 }finally{rail.dispose();}
 for(const [x,surface]of [[0,'asphalt'],[8,'mixed'],[20,'grass']]){
   const p=await createPhysics(flat,x,0);

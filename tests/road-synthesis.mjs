@@ -16,6 +16,14 @@ for(const rate of [24000,48000]){
     report.push({rate,surface,...levels,cabinRms:cabin.rms,renderMs:elapsed});if(rate===48000)wav(surface,out,rate);
   }
   const s=new RoadSynth(rate,13);s.set({inside:0});
+  for(const material of ['metal','rock','concrete']){
+    const body=new RoadSynth(rate,17),tyre=new RoadSynth(rate,17);
+    body.set({inside:0});tyre.set({inside:0});
+    body.impact({material,strength:.8});tyre.impact({material,strength:.8,kind:'tyre'});
+    const normal=stats(render(body,2)[0]),quiet=stats(render(tyre,2)[0]);
+    assert(quiet.rms<normal.rms*.08&&quiet.rms>0,'tyre impacts must be over 22 dB quieter while remaining audible');
+    assert(quiet.peak<normal.peak*.09,'tyre transients must stay subdued');
+  }
   for(const material of ['metal','rock','concrete','wood']){
     assert(s.impact({material,strength:.7,pan:.8}));const out=render(s,2),level=stats(out[0]);assert(level.peak>.01&&level.peak<.5);assert(stats(out[1]).rms>level.rms*2,'right contact pans right');
     if(rate===48000)wav(`impact-${material}`,out,rate);

@@ -46,13 +46,13 @@ export function createVehicleContacts() {
   const cooldown=new Map(),pending=[],scrape={material:'metal',speed:0,pan:0};
   return {
     beginStep(dt){time+=dt;scrape.speed=0;},
-    observe({material='concrete',normalSpeed=0,tangentSpeed=0,pan=0,normalY=0}) {
+    observe({material='concrete',normalSpeed=0,tangentSpeed=0,pan=0,normalY=0,kind='body'}) {
       if(time<suppressUntil)return;
       if(Math.abs(normalY)<.75&&tangentSpeed>scrape.speed&&tangentSpeed>.35)Object.assign(scrape,{material,speed:Math.min(25,tangentSpeed),pan});
       if(normalSpeed<.85||time-(cooldown.get(material)??-Infinity)<.18)return;
       cooldown.set(material,time);
       if(pending.length===6)pending.shift();
-      pending.push({id:++serial,time,material,strength:Math.min(1,Math.pow((normalSpeed-.5)/12,.65)),pan});
+      pending.push({id:++serial,time,material,kind:kind==='tyre'?'tyre':'body',strength:Math.min(1,Math.pow((normalSpeed-.5)/12,.65)),pan});
     },
     reset(){epoch++;suppressUntil=time+.65;pending.length=0;cooldown.clear();scrape.speed=0;},
     drain(){const events=pending.filter(e=>time-e.time<.18);pending.length=0;return events;},

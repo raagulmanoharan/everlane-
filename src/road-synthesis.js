@@ -3,6 +3,9 @@
 const TAU=Math.PI*2;
 const clamp=(n,a=0,b=1)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):a;
 export const ROAD_SURFACES=['asphalt','concrete','gravel','dirt','grass','rock','snow'];
+// Tyre knocks and small stone ticks sit well below the continuous road bed.
+// Keep chassis collisions separate from these frequent contact transients.
+const TYRE_IMPACT_GAIN=.06;
 class Noise {
   constructor(seed){this.seed=(seed>>>0)||1;}
   next(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/2147483648-1;}
@@ -36,7 +39,7 @@ export class RoadSynth {
       const offset=i*5,r=Math.exp(-1/(this.rate*tails[i]*(soft?.45:1))),w=TAU*frequencies[i]*detune*(soft?.7:1)/this.rate;
       v.modes[offset]=2*r*Math.cos(w);v.modes[offset+1]=-r*r;v.modes[offset+2]=Math.sin(w)*gains[i];v.modes[offset+3]=0;v.modes[offset+4]=gains[i];
     }
-    v.active=true;v.age=0;v.length=Math.round(this.rate*(metal?1.9:.8));v.strength=strength*(.28+this.random.next()*.025)*(soft?.45:1);v.pan=clamp(event.pan??0,-.9,.9);v.left=Math.sqrt((1-v.pan)*.5);v.right=Math.sqrt((1+v.pan)*.5);v.low=0;v.noise.seed=(this.random.seed^0x18731)>>>0;this.impactCount++;return true;
+    v.active=true;v.age=0;v.length=Math.round(this.rate*(metal?1.9:.8));v.strength=strength*(.28+this.random.next()*.025)*(soft?.45:1)*(event.kind==='tyre'?TYRE_IMPACT_GAIN:1);v.pan=clamp(event.pan??0,-.9,.9);v.left=Math.sqrt((1-v.pan)*.5);v.right=Math.sqrt((1+v.pan)*.5);v.low=0;v.noise.seed=(this.random.seed^0x18731)>>>0;this.impactCount++;return true;
   }
   process(left,right){
     if(this.disposed){left.fill(0);right.fill(0);return;}
@@ -70,7 +73,7 @@ export class RoadSynth {
         const rolling=roll*(body*(hard*.105+loose*.12+m.dirt*.14+m.grass*.105+m.snow*.09)
           +(s.mid-s.low)*(m.asphalt*.035+m.concrete*.05+loose*.055+m.dirt*.018+m.grass*.014+m.snow*.022)
           +rustle*(m.grass*.17+m.snow*.09)*patch
-          +(s.grain*(s.high-s.low)+s.grainBody*body)*(.22+loose*.20));
+          +(s.grain*(s.high-s.low)+s.grainBody*body)*(.22+loose*.20)*TYRE_IMPACT_GAIN);
         const scrub=s.slip.sample(noise)*m.slip*roll*(hard*.045+loose*.012);
         const spray=(s.high-s.mid)*m.wet*roll*(hard*.035+loose*.014);
         const scrapeNoise=s.grind.sample(noise)*.065+s.metal.sample(noise)*m.metal*.045;

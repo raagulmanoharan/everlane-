@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const HEADLAMP_PROFILE=Object.freeze({range:155,coneAngle:.43,penumbra:.78,peakIntensity:1750,aimDrop:.025,extraShadowMaps:0});
+export const HEADLAMP_PROFILE=Object.freeze({range:155,coneAngle:.43,penumbra:.78,peakIntensity:1750,lensIntensity:6,aimDrop:.025,extraShadowMaps:0});
 // The outer sealed-beam lenses of the uploaded sedan. Faces are measured in
 // its baked model geometry; cropping retains the original lens UV artwork.
 const fittings=[{id:'left',side:-1,faces:[3771,3774,3775,3776]},{id:'right',side:1,faces:[3305,3306,3307,3308]}];
@@ -46,6 +46,19 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
   for(const lens of lenses)for(const v of lens.vertices){points.push(...v.p.clone().addScaledVector(lens.outward,.0015).toArray());normals.push(...v.n.toArray());uvs.push(...v.uv.toArray());}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.computeBoundingSphere();
   const material=new THREE.MeshStandardMaterial({name:'Original halogen lens glass',map:bodyTexture,color:0x555555,emissive:0xffe2b5,emissiveMap:bodyTexture,emissiveIntensity:0,roughness:.28,metalness:.05,depthWrite:false});
+  // The car atlas records unlit, dirty glass; multiplying emission directly by
+  // those dark texels extinguished the bulb even while its SpotLight was on.
+  // Retain the glass detail but give the lit diffuser an HDR transmission floor,
+  // so the existing bloom sees a real luminous source at each beam origin.
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+      #ifdef USE_EMISSIVEMAP
+        vec3 lensGlass=texture2D(emissiveMap,vEmissiveMapUv).rgb;
+        totalEmissiveRadiance*=vec3(.4)+lensGlass*.6;
+      #endif
+    `);
+  };
+  material.customProgramCacheKey=()=> 'halogen-lit-diffuser-v1';
   const glass=new THREE.Mesh(geometry,material);glass.name='Fitted headlamp lenses';cabin.add(glass);
   const direction=new THREE.Vector3(0,-HEADLAMP_PROFILE.aimDrop,-1).normalize();
   const lights=lenses.map(lens=>{
@@ -55,7 +68,7 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
   });
   const beams=lights.map(()=>({origin:new THREE.Vector3(),direction:new THREE.Vector3()})),target=new THREE.Vector3();let level=0;
   function updateWorld(){cabin.updateMatrixWorld(true);for(let i=0;i<2;i++){lights[i].getWorldPosition(beams[i].origin);lights[i].target.getWorldPosition(target);beams[i].direction.subVectors(target,beams[i].origin).normalize();}}
-  function setLevel(value){level=THREE.MathUtils.clamp(Number.isFinite(value)?value:0,0,1);for(const light of lights)light.intensity=HEADLAMP_PROFILE.peakIntensity*level;material.emissiveIntensity=3.2*level;}
+  function setLevel(value){level=THREE.MathUtils.clamp(Number.isFinite(value)?value:0,0,1);for(const light of lights)light.intensity=HEADLAMP_PROFILE.peakIntensity*level;material.emissiveIntensity=HEADLAMP_PROFILE.lensIntensity*level;}
   updateWorld();
   return {lights,beams,setLevel,updateWorld,get level(){return level;},get state(){return {level,profile:HEADLAMP_PROFILE,lensDrawCalls:1,origins:beams.map(b=>b.origin.toArray()),directions:beams.map(b=>b.direction.toArray()),lensCenters:lenses.map(l=>l.surface.toArray()),emissiveIntensity:material.emissiveIntensity,shadowMaps:0};},dispose(){for(const light of lights)cabin.remove(light,light.target);cabin.remove(glass);geometry.dispose();material.dispose();}};
 }

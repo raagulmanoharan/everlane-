@@ -23,7 +23,7 @@ reduces distribution size; it does not reduce the assets downloaded by normal
 gameplay or increase FPS. Preview it locally with
 `npm run preview -- --outDir dist-game`.
 
-Drive with W/Up, brake with S/Down, steer with A/D or Left/Right. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
+Drive forward with W/Up, reverse with S/Down, and steer with A/D or Left/Right. Space applies the handbrake. Holding reverse while moving forward slows the car before engaging reverse. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
 

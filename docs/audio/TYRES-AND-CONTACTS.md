@@ -1,5 +1,12 @@
 # Tyres, surfaces and impacts
 
+Tyre strikes and granular stone ticks are now mixed at 6% of their earlier
+amplitude (about -24 dB). Wheel-contact events carry a tyre tag through the
+physics queue into the synthesizer, so this reduction leaves continuous rolling
+texture and body-collision sound levels unchanged. The audio check compares
+equal seeded impacts and verifies over 22 dB of tyre-impact attenuation; the
+real guardrail test verifies that wheel strikes retain the tyre tag.
+
 The car now has a contact-driven sound layer alongside its existing combustion
 engine, weather and radio. All new audio is original procedural synthesis; there
 are no sample downloads, new dependencies or third-party recording licences.

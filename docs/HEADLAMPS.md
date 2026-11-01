@@ -18,3 +18,19 @@ Validation:
 - `node tools/check-headlamps.cjs`: actual night gameplay, front/on-off, side and cockpit captures; matching surface/fog/dust origins; four fog samples; zero added shadow maps; no console or shader errors. Its front-view brightness check catches the former bloom whiteout.
 
 Gameplay images are written to `artifacts/headlamps-fixed-*.png`; `artifacts/headlamp-housings-fixed.png` is an isolated in-engine model view. Software WebGL verifies rendering and integration, not desktop GPU frame rate.
+
+## Visible lit glass
+
+The body atlas depicts unlit, dirty glass. Using it directly as an emissive map
+could leave the fitted lenses below the bloom threshold while the separate
+SpotLights still illuminated the road. Lit glass now retains that texture with
+a 40% minimum diffuser transmission and a bounded six-unit HDR intensity. The
+existing bloom creates the soft halo at the physical lenses; no sprite, texture,
+light, shadow map, mesh or postprocessing pass was added. Switching the lamps off
+still restores the original unlit glass.
+
+The gameplay check compares each projected lamp centre in matched on/off night
+captures, requiring a bright lens and measurable soft spill around both lamps.
+It retains the whole-frame whiteout guard and source/fog/dust alignment checks.
+The same browser session checks real S/Down key events, reverse engagement,
+Space handbrake and the removal of the desktop's separate brake pad.
