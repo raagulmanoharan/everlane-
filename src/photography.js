@@ -3,6 +3,7 @@ import { createInstantCamera,createPhotoFinder } from './photo-camera.js';
 import { photoFov,finderFov,captureSize } from './photo-optics.js';
 import { developInstantFilm } from './instant-film.js';
 import { createPhotoGallery } from './photo-gallery.js';
+import './ui-photography.css';
 
 /** A seat prop, seated optical view, and bounded native-resolution still capture. */
 export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnter,onExit,ready=async()=>{},canEnter=()=>true}){
@@ -17,20 +18,20 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
   const finder=createPhotoFinder(materials,scene.environment),ray=new THREE.Raycaster();
   let active=false,capturing=false,focusDistance=35,focalLength=35,fStop=5.6,lastCapture=null,shots=0,hover=false;
   const ui=document.createElement('section');ui.id='photography';ui.hidden=true;ui.setAttribute('aria-label','Instant camera');
-  ui.innerHTML=`<button class="photo-gallery-button" type="button" aria-label="Open photo gallery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h15v17H5zM2 6v17h15M8 6h9v9H8z"/></svg><span>Gallery</span></button>
-    <div class="photo-frame" aria-hidden="true"></div><p class="photo-help" role="status"></p>
+  ui.innerHTML=`<button class="photo-gallery-button" type="button" aria-label="Open photos"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h15v17H5zM2 6v17h15M8 6h9v9H8z"/></svg><span>Photos</span></button>
+    <div class="photo-frame" aria-hidden="true"></div><button class="photo-put-down" type="button" aria-label="Put down instant camera"><span>Back</span></button><button class="photo-shutter" type="button" aria-label="Take photograph" title="Take photo · Space"></button><p class="photo-help" role="status" aria-live="polite"></p>
     <div class="photo-eject" hidden aria-hidden="true"><img alt=""></div><div class="photo-flash"></div>`;
   const app=document.getElementById('app');app.append(ui);
-  const $=s=>ui.querySelector(s),prompt=document.createElement('button');prompt.id='camera-prompt';prompt.hidden=true;prompt.textContent='Pick up instant camera · P';app.append(prompt);
+  const $=s=>ui.querySelector(s),prompt=document.createElement('button');prompt.id='camera-prompt';prompt.hidden=true;prompt.textContent='Camera';app.append(prompt);
   const frame=$('.photo-frame'),status=$('.photo-help'),preview=$('.photo-eject');
   let uiTimer,printTimer;ui.tabIndex=-1;
-  function inform(text,duration=5000){clearTimeout(uiTimer);status.textContent=text;status.classList.add('visible');if(duration)uiTimer=setTimeout(()=>status.classList.remove('visible'),duration);}
-  const gallery=createPhotoGallery({host:ui,button:$('.photo-gallery-button'),onStatus:text=>inform(text,0)});
+  function inform(text,duration=5000,visible=false){clearTimeout(uiTimer);status.textContent=text;status.classList.toggle('visible',visible);if(duration)uiTimer=setTimeout(()=>status.classList.remove('visible'),duration);}
+  const gallery=createPhotoGallery({host:ui,button:$('.photo-gallery-button'),onStatus:text=>inform(text,0,true)});
   function sync(){
     if(active){camera.fov=finderFov(focalLength);camera.updateProjectionMatrix();post.setPhoto({focusDistance,focalLength,fStop,finder:1,frame:finder.aperture});}
   }
   function resize(w,h){finder.resize(w,h);const r=finder.aperture;Object.assign(frame.style,{left:`${r.x*100}%`,top:`${r.y*100}%`,width:`${r.width*100}%`,height:`${r.height*100}%`});if(active)sync();}
-  function enter(){if(active||capturing||!canEnter())return;onEnter();active=true;root.visible=false;ui.hidden=false;prompt.hidden=true;document.getElementById('app').classList.add('photo-active');const size=renderer.getSize(new THREE.Vector2());resize(size.x,size.y);sync();inform("SPACE · SHUTTER     DRAG · COMPOSE     CLICK · FOCUS     SCROLL · ZOOM     ESC · PUT DOWN",6500);ui.focus({preventScroll:true});}
+  function enter(){if(active||capturing||!canEnter())return;onEnter();active=true;root.visible=false;ui.hidden=false;prompt.hidden=true;document.getElementById('app').classList.add('photo-active');const size=renderer.getSize(new THREE.Vector2());resize(size.x,size.y);sync();ui.focus({preventScroll:true});}
   function exit(){if(!active||capturing)return;if(gallery.openState)gallery.close();active=false;root.visible=true;ui.hidden=true;clearTimeout(uiTimer);clearTimeout(printTimer);preview.hidden=true;post.setPhoto(null);document.getElementById('app').classList.remove('photo-active');onExit();renderer.domElement.focus({preventScroll:true});}
   function pick(ndc){if(active||capturing)return false;cockpit.cabin.updateMatrixWorld(true);camera.updateMatrixWorld(true);ray.setFromCamera(ndc,camera);return ray.intersectObject(root,true).length>0;}
   function point(ndc){hover=pick(ndc);prompt.hidden=!hover;renderer.domElement.style.cursor=hover?'pointer':active?'crosshair':'';return hover;}
@@ -49,8 +50,8 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
   function shutterSound(){try{sound??=new(window.AudioContext||window.webkitAudioContext)();void sound.resume();const time=sound.currentTime,buffer=sound.createBuffer(1,Math.floor(sound.sampleRate*.3),sound.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++){const t=i/sound.sampleRate;data[i]=(Math.random()*2-1)*Math.exp(-t*65)*.25+Math.sin(t*1250)*Math.exp(-t*14)*.018;}const source=sound.createBufferSource();source.buffer=buffer;source.connect(sound.destination);source.start(time);}catch{}}
   async function capture(){
     if(!active||capturing||gallery.openState)return null;
-    if(!gallery.canCapture){inform("Open Gallery to download or discard the unsaved print first.",0);return null;}
-    capturing=true;ui.classList.add('photo-busy');$('.photo-gallery-button').disabled=true;inform('Exposing your photograph…',0);shutterSound();
+    if(!gallery.canCapture){inform("Save or delete the unsaved photo first.",0,true);return null;}
+    capturing=true;ui.classList.add('photo-busy');$('.photo-gallery-button').disabled=true;$('.photo-put-down').disabled=true;$('.photo-shutter').disabled=true;ui.setAttribute('aria-busy','true');inform('Capturing…',0);shutterSound();
     const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),fov=camera.fov,aspect=camera.aspect;
     const gl=renderer.getContext(),dimensions=captureSize(renderer.capabilities.maxTextureSize,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
     let pending;
@@ -63,27 +64,28 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
       camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
       post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
       pending=new Promise((resolve,reject)=>renderer.domElement.toBlob(blob=>blob?resolve(blob):reject(Error('Unable to encode photograph')),'image/jpeg',.97));
-    }catch(error){inform('The photograph could not be captured. Please try again.',0);console.error(error);}
+    }catch(error){inform('Capture failed. Try again.',0,true);console.error(error);}
     finally{
       camera.fov=fov;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);post.resize(size.x,size.y);sync();post.render(0);finder.render(renderer);
     }
     try{
       if(!pending)return null;
-      inform('Developing your instant print…',0);
+      inform('Saving…',0);
+
       const createdAt=Date.now(),developed=await developInstantFilm(await pending,{createdAt,seed:createdAt});shots++;
       const filename=`everwild-instant-${String(seed).replace(/[^a-zA-Z0-9-]/g,'').slice(0,16)}-${createdAt}.jpg`;
       const {blob,thumbnail,...printSize}=developed;
       lastCapture={...printSize,bytes:blob.size,filename,focusDistance,focalLength,fStop,position:camera.position.toArray(),rotation:camera.quaternion.toArray(),seed};
-      const saved=await gallery.add({id:crypto.randomUUID(),createdAt,filename,thumbnail,...printSize,seed:String(seed)},blob);
+      const saved=await gallery.add({id:crypto.randomUUID(),createdAt,filename,thumbnail,...printSize,focalLength,fStop,focusDistance,seed:String(seed)},blob);
       lastCapture.saved=saved;
       preview.querySelector('img').src=thumbnail;preview.hidden=false;clearTimeout(printTimer);
       ui.classList.remove('photo-fired');void ui.offsetWidth;ui.classList.add('photo-fired');printTimer=setTimeout(()=>{preview.hidden=true;},6200);
-      if(saved)inform('Your print is developing · saved in Gallery',5500);
+      if(saved)inform('Saved',2000);
       return lastCapture;
-    }catch(error){inform('The photograph could not be developed. Please try again.',0);console.error(error);return null;}
-    finally{capturing=false;ui.classList.remove('photo-busy');$('.photo-gallery-button').disabled=false;if(Math.max(innerWidth,innerHeight)!==size.x||Math.min(innerWidth,innerHeight)!==size.y)window.dispatchEvent(new Event('resize'));}
+    }catch(error){inform('Save failed. Try again.',0,true);console.error(error);return null;}
+    finally{capturing=false;ui.classList.remove('photo-busy');$('.photo-gallery-button').disabled=false;$('.photo-put-down').disabled=false;$('.photo-shutter').disabled=false;ui.removeAttribute('aria-busy');if(Math.max(innerWidth,innerHeight)!==size.x||Math.min(innerWidth,innerHeight)!==size.y)window.dispatchEvent(new Event('resize'));}
   }
-  prompt.addEventListener('click',enter);
+  prompt.addEventListener('click',enter);$('.photo-put-down').addEventListener('click',exit);$('.photo-shutter').addEventListener('click',()=>void capture());
   function key(e){
     if(!active){if(e.code==='KeyP'&&!e.repeat){e.preventDefault();enter();return true;}return false;}
     if(gallery.openState){if(e.code==='Escape'){e.preventDefault();if(!e.repeat)gallery.back();}return true;}

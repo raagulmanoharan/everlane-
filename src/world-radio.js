@@ -2,15 +2,17 @@ import {INITIAL_STATIONS,refreshRadioDirectory,scanJourney,radioStorage} from '.
 
 function createReceiver(context){
  let node,pending={type:'stop'},disposed=false,status='loading';
+ const gain=context.createGain();gain.connect(context.destination);
  const send=data=>{pending=data;node?.port.postMessage(data);};
  const ready=context.audioWorklet.addModule(new URL('./radio-synthesis.js',import.meta.url)).then(()=>{
-  if(disposed)return;node=new AudioWorkletNode(context,'everwild-radio-receiver',{numberOfInputs:0,outputChannelCount:[1]});node.connect(context.destination);node.port.postMessage(pending);status='ready';
+  if(disposed)return;node=new AudioWorkletNode(context,'everwild-radio-receiver',{numberOfInputs:0,outputChannelCount:[1]});node.connect(gain);node.port.postMessage(pending);status='ready';
  }).catch(()=>{status='unavailable';});
- return{ready,scan:data=>send({type:'scan',...data}),lock:()=>send({type:'lock'}),stop:()=>send({type:'stop'}),get status(){return status;},dispose(){disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();}};
+ return{ready,scan:data=>send({type:'scan',...data}),lock:()=>send({type:'lock'}),stop:()=>send({type:'stop'}),setVolume(value){gain.gain.value=value;},get status(){return status;},dispose(){disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();gain.disconnect();}};
 }
 
 export function createWorldRadio({stations=INITIAL_STATIONS,mediaFactory=()=>new Audio(),contextFactory=()=>new(globalThis.AudioContext||globalThis.webkitAudioContext)(),receiverFactory=createReceiver,directory=refreshRadioDirectory,clock=()=>performance.now()/1000,random=Math.random,storage=radioStorage(),autoTick=true,onChange=()=>{}}={}){
  let catalog=stations.map(s=>({...s})),index=0,enabled=false,status='off',generation=0,context,receiver,slots=[],current,tail,timer,disposed=false,directoryStarted=false,directorySource='verified-fallback',apiServer=null,message='';
+ let volume=1;
  let failures=0,lastDirection=1,lastPlan={duration:0,kilometres:0,dialGap:0};const bad=new Set(),listeners=new Set([onChange]);
  try{const id=storage?.getItem('everwild.radio.station');index=Math.max(0,catalog.findIndex(s=>s.id===id));}catch{}
  function emit(){for(const listener of listeners)listener(api.state);}
@@ -20,7 +22,7 @@ export function createWorldRadio({stations=INITIAL_STATIONS,mediaFactory=()=>new
   if(autoTick&&!timer)timer=setInterval(update,25);
   if(slots.length)return;
   slots=[0,1].map(()=>{const audio=mediaFactory();audio.preload='none';audio.volume=0;return{audio,ready:false};});
-  try{context=contextFactory();receiver=receiverFactory(context);}catch{message='Tuning effect unavailable';}
+  try{context=contextFactory();receiver=receiverFactory(context);receiver?.setVolume?.(volume);}catch{message='Tuning effect unavailable';}
   if(!directoryStarted){directoryStarted=true;void directory().then(result=>{
    if(disposed)return;directorySource=result.source;apiServer=result.server;
    const refreshed=new Map(result.stations.map(s=>[s.id,s]));
@@ -66,7 +68,7 @@ export function createWorldRadio({stations=INITIAL_STATIONS,mediaFactory=()=>new
   const elapsed=now-current.start,remaining=current.plan.duration-elapsed;
   if(current.slot.ready){
    const capture=Math.max(0,Math.min(1,1-remaining/.38)),warm=Math.min(1,(now-current.readyAt)/.25);
-   current.slot.audio.volume=.24*capture*Math.max(0,warm);
+   current.slot.audio.volume=.24*volume*capture*Math.max(0,warm);
    if(remaining<=0&&!current.locked){current.locked=true;receiver?.lock();message='';failures=0;bad.delete(catalog[index].id);catalog[index].available=true;setStatus('live');
     if(apiServer&&!current.reported){current.reported=true;void fetch(apiServer+'/json/url/'+catalog[index].id,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3500)}).catch(()=>{});}
    }
@@ -76,8 +78,8 @@ export function createWorldRadio({stations=INITIAL_STATIONS,mediaFactory=()=>new
  function power(){if(disposed)return false;if(enabled&&status!=='blocked'&&status!=='no-signal'&&status!=='suspended')off();else{failures=0;message='';begin(catalog[index].available===false?nextIndex(1):index);}return enabled;}
  function tune(direction=1){if(disposed)return;failures=0;message='';return begin(nextIndex(direction<0?-1:1),direction<0?-1:1);}
  function suspend(){if(!enabled)return;generation++;receiver?.stop();for(const slot of slots)stopSlot(slot);current=null;tail=null;clearInterval(timer);timer=null;void context?.suspend().catch(()=>{});setStatus('suspended');}
- const api={power,tune,update,off,suspend,subscribe(listener){listeners.add(listener);listener(api.state);return()=>listeners.delete(listener);},select(i){failures=0;return begin(Math.max(0,Math.min(catalog.length-1,i)));},
-  get state(){return{enabled,status,message,index,count:catalog.length,station:{...catalog[index]},directorySource,staticStatus:receiver?.status||'idle',scan:{...lastPlan,progress:current?Math.max(0,Math.min(1,(clock()-current.start)/current.plan.duration)):0},activeStreams:slots.filter(s=>!!s.audio.getAttribute('src')).length};},
+ const api={power,tune,update,off,suspend,setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:1));receiver?.setVolume?.(volume);for(const slot of slots)slot.audio.volume=Math.min(slot.audio.volume,.24*volume);if(tail)tail.volume=Math.min(tail.volume,.24*volume);},subscribe(listener){listeners.add(listener);listener(api.state);return()=>listeners.delete(listener);},select(i){failures=0;return begin(Math.max(0,Math.min(catalog.length-1,i)));},
+  get state(){return{enabled,status,message,volume,index,count:catalog.length,station:{...catalog[index]},directorySource,staticStatus:receiver?.status||'idle',scan:{...lastPlan,progress:current?Math.max(0,Math.min(1,(clock()-current.start)/current.plan.duration)):0},activeStreams:slots.filter(s=>!!s.audio.getAttribute('src')).length};},
   dispose(){off();disposed=true;clearInterval(timer);receiver?.dispose();void context?.close().catch(()=>{});listeners.clear();status='disposed';}
  };return api;
 }

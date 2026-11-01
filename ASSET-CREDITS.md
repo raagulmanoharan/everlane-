@@ -96,6 +96,10 @@ Mall, church, apartment complex and records/observatory GLBs were composed and e
 
 `public/review/campus-reference.jpg`: original ImageGen art-direction sheet, generated before implementation. This is a concept, not gameplay. Gates, boundary fences, arch, approach roads, soil patches and service-corner debris are project-authored procedural geometry in `src/landmark-site-renderer.js`, driven by `src/landmark-grounds.js`. No additional external model or texture packages. Existing EZ Tree vegetation and shared pavement/stone materials retain their original credits.
 
+## Interface typography and title
+
+Cormorant Garamond by the Cormorant Project Authors and Manrope by the Manrope Project Authors, SIL Open Font License 1.1. The locally hosted Latin WOFF2 subsets are derived from [Google Fonts' Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond) and [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope). Copyright notices, full licenses, original file hashes and subset hashes are retained in `public/assets/ui/fonts/`. Interface line icons are original project SVG paths. The title background is a native game render; the generated concept in `docs/art-direction/references/game-interface-concept.png` is art-direction reference only.
+
 ## Jolt Physics
 
 Vehicle and collision simulation uses [Jolt Physics.js](https://github.com/jrouwe/JoltPhysics.js), version 1.1.1, and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), by Jorrit Rouwe and contributors, under the MIT license. See [license](public/licenses/Jolt-Physics-LICENSE.txt) and [integration notes](docs/physics/JOLT-VEHICLE.md).

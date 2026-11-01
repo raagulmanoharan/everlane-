@@ -1,0 +1,239 @@
+/* County notebook and brief roadside notices. The menu owns panel navigation. */
+.field-guide-host {
+  width: 100%;
+  min-width: 0;
+}
+.pause-menu .field-guide,
+.field-guide {
+  width: 100%;
+  max-width: 52rem;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  text-align: left;
+  color: var(--ui-ink, #e6e1d4);
+  font-family: var(--font-ui, Arial, sans-serif);
+}
+.field-guide .guide-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--ui-line, #b6b5a52b);
+}
+
+.pause-menu .field-guide h2,
+.field-guide h2 {
+  margin: 0;
+  color: var(--ui-ink, #e6e1d4);
+  font: 400 clamp(32px, 3.5vw, 48px) / 1.05 var(--font-display, Georgia, serif);
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+
+
+.field-guide .guide-empty {
+  padding: 34px 0 42px;
+  border-top: 1px solid var(--ui-line, #b6b5a52b);
+}
+
+.field-guide .guide-empty h3 {
+  margin: 18px 0 10px;
+  font: 400 23px/1.3 var(--font-display, Georgia, serif);
+  letter-spacing: -0.015em;
+}
+.pause-menu .field-guide .guide-empty p,
+.field-guide .guide-empty p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--ui-muted, #9b9d94);
+  font: 12px/1.85 var(--font-ui, Arial, sans-serif);
+  letter-spacing: 0;
+  opacity: 1;
+}
+.field-guide .guide-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  column-gap: 18px;
+  row-gap: 7px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--ui-line, #b6b5a52b);
+}
+
+.field-guide .guide-entry-name {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: var(--ui-ink, #e6e1d4);
+  font: 400 clamp(20px, 2vw, 25px) / 1.2 var(--font-display, Georgia, serif);
+  letter-spacing: -0.02em;
+}
+
+.pause-menu .field-guide .guide-copy,
+.field-guide .guide-copy {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ui-line, #b6b5a52b);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-ink, #e6e1d4);
+  font: 11px/1.5 var(--font-ui, Arial, sans-serif);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    border-color 0.18s;
+}
+.field-guide .guide-copy svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--ui-accent, #c7a66b);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pause-menu .field-guide .guide-copy:hover,
+.field-guide .guide-copy:hover {
+  background: transparent;
+  border-color: var(--ui-accent, #c7a66b);
+  color: var(--ui-accent, #c7a66b);
+}
+.field-guide .guide-copy:focus-visible {
+  outline: 1px solid var(--ui-accent, #c7a66b);
+  outline-offset: 5px;
+}
+.field-guide .guide-copy:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+.pause-menu .field-guide .guide-status,
+.field-guide .guide-status {
+  margin: 20px 0 0;
+  padding: 13px 0;
+  border-top: 1px solid var(--ui-line, #b6b5a52b);
+  color: var(--ui-accent, #c7a66b);
+  font: 11px/1.7 var(--font-ui, Arial, sans-serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+  opacity: 1;
+}
+.field-guide .guide-status:empty {
+  display: none;
+}
+.field-guide .guide-status[data-state="manual"] {
+  color: var(--ui-ink, #e6e1d4);
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: pan-y;
+}
+.field-guide .guide-status[data-state="manual"]:focus-visible {
+  outline: 1px solid var(--ui-accent, #c7a66b);
+  outline-offset: 5px;
+}
+.discovery-notice {
+  position: fixed;
+  left: var(--ui-gutter, clamp(24px, 4vw, 60px));
+  bottom: clamp(70px, 12vh, 112px);
+  z-index: 26;
+  width: min(360px, calc(100vw - 48px));
+  max-width: none;
+  padding: 18px 22px 18px 20px;
+  border: 0;
+  border-left: 1px solid var(--ui-accent, #c7a66b);
+  border-radius: 0;
+  background: linear-gradient(90deg, #101613ef, #101613bd);
+  box-shadow: none;
+  color: var(--ui-ink, #e6e1d4);
+  font-family: var(--font-ui, Arial, sans-serif);
+  pointer-events: none;
+  animation: county-notice-arrive 0.45s ease-out both;
+}
+
+.discovery-notice .discovery-notice-place {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.discovery-notice .discovery-notice-title {
+  font: 400 20px/1.2 var(--font-display, Georgia, serif);
+  letter-spacing: -0.01em;
+}
+.discovery-notice .discovery-notice-description {
+  margin: 11px 0 0;
+  color: var(--ui-muted, #9b9d94);
+  font: 10px/1.8 var(--font-ui, Arial, sans-serif);
+  letter-spacing: 0.015em;
+}
+body[data-ui-state]:not([data-ui-state="playing"]) .discovery-notice,
+body:has(#app.photo-active) .discovery-notice {
+  visibility: hidden;
+}
+@keyframes county-notice-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 760px) {
+  .field-guide .guide-heading {
+    padding-bottom: 20px;
+    gap: 16px;
+  }
+
+
+  .field-guide .guide-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 18px 0;
+  }
+
+  .field-guide .guide-entry-name {
+    font-size: 22px;
+  }
+  .pause-menu .field-guide .guide-copy,
+  .field-guide .guide-copy {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    min-height: 34px;
+    margin-top: 4px;
+  }
+
+  .discovery-notice {
+    bottom: 92px;
+    width: min(330px, calc(100vw - 40px));
+    padding: 15px 18px;
+  }
+  .discovery-notice .discovery-notice-title {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discovery-notice {
+    animation: none;
+  }
+  .field-guide .guide-copy {
+    transition: none;
+  }
+}

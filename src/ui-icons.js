@@ -1,0 +1,16 @@
+const paths = {
+  menu: "M4 7h16M4 12h16M4 17h16",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-10v6m0-10v.1",
+  hide: "m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.8 5.2A12 12 0 0 1 12 5c6 0 10 7 10 7a19 19 0 0 1-3.2 3.8M6.2 6.2A21 21 0 0 0 2 12s4 7 10 7a12 12 0 0 0 5.8-1.8",
+  horn: "m5 10 8-4v12l-8-4H3v-4h2Zm12-2c3 2 3 6 0 8m3-11c5 4 5 10 0 14",
+  radio: "M4 8h16v12H4zM7 8l10-5M7 12h4m-4 4h4m5-4v4",
+  view: "m3 16 2-7h14l2 7H3Zm3 0v3m12-3v3M7 9l2-4h6l2 4M7 13h1m8 0h1",
+  camera: "M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  reset: "M5 8a8 8 0 1 1-1 8M5 3v6h6",
+  fullscreen: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5",
+  arrow: "M4 12h15m-5-5 5 5-5 5",
+  chevron: "m9 5 7 7-7 7",
+};
+export function uiIcon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.menu}"/></svg>`;
+}

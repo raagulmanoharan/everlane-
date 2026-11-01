@@ -6,7 +6,7 @@ import { HexGLAudioBus } from './vendor/hexgl-audio.js';
 
 // No AudioContext, downloads or playback are created before a driving gesture.
 export function createDrivingAudio({contextFactory,seed=1}={}) {
-  let context,bus,master,pending,disposed=false,active=false,status='locked';
+  let context,bus,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,engineAudio,lastShift=0,worldAudio,weatherAudio,limiter;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
@@ -25,7 +25,7 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
   function initialize(){
     const Factory=contextFactory||(()=>{const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;return Constructor?new Constructor():null;});
     context=Factory();if(!context){status='unsupported';return false;}
-    master=context.createGain();master.gain.value=.42;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);bus=new HexGLAudioBus(context,master);
+    master=context.createGain();master.gain.value=.6*volume;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);bus=new HexGLAudioBus(context,master);
     const ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,master,ambientNoise);
     weatherAudio=createWeatherAudio(context,master,{seed,noise:ambientNoise});
     engineAudio=createEngineAudio(context,master,{seed:731});
@@ -71,5 +71,5 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
   function dispose(){
     disposed=true;active=false;status='disposed';engineAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();bus?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
-  return{unlock,update,setHorn,pause,dispose,get state(){return{status,running:active,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:engineAudio?.state||{status:'locked'},weather:weatherAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:bus?[...bus.sounds.values()].filter(s=>s.bufferNode).length:0,source:'Original combustion AudioWorklet; HexGL bus for auxiliary sounds'};}};
+  return{unlock,update,setHorn,pause,dispose,setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:engineAudio?.state||{status:'locked'},weather:weatherAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:bus?[...bus.sounds.values()].filter(s=>s.bufferNode).length:0,source:'Original combustion AudioWorklet; HexGL bus for auxiliary sounds'};}};
 }

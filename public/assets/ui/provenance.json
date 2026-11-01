@@ -1,0 +1,19 @@
+{
+  "title": {
+    "file": "title-road.jpg",
+    "source": "Native Everwild game render; seed evergreen, opening road, QA surveyTitle",
+    "viewport": [
+      1280,
+      800
+    ],
+    "hudHidden": true,
+    "generatedImage": false,
+    "sha256": "5d71492c22607e8b799569419278f54db526a926470a76b544da4e8372b28474",
+    "bytes": 200432
+  },
+  "reference": {
+    "file": "docs/art-direction/references/game-interface-concept.png",
+    "source": "OpenAI ImageGen",
+    "role": "Design reference only; not runtime scenery"
+  }
+}

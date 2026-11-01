@@ -1,0 +1,375 @@
+import { uiIcon } from "./ui-icons.js";
+
+const STORAGE = "everwild.interface.v1";
+// Keep trackpad gestures inside the game without breaking its photo strip.
+export function handleHorizontalNavigation(event) {
+  if (!event.deltaX || event.ctrlKey) return;
+  const strip = event.target.closest?.(".album-grid");
+  if (strip && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1;
+    strip.scrollLeft += event.deltaX * unit;
+  }
+  event.preventDefault();
+}
+const defaults = {
+  sensitivity: 1,
+  sound: 70,
+  radio: 70,
+  minimal: false,
+  motion: false,
+};
+export function readUISettings(storage) {
+  let saved = {};
+  try {
+    saved =
+      JSON.parse(
+        (storage ?? globalThis.localStorage).getItem(STORAGE) || "{}",
+      ) || {};
+  } catch {}
+  const finite = (key, min, max) =>
+    Number.isFinite(saved[key])
+      ? Math.max(min, Math.min(max, saved[key]))
+      : defaults[key];
+  return {
+    sensitivity: finite("sensitivity", 0.5, 1.5),
+    sound: finite("sound", 0, 100),
+    radio: finite("radio", 0, 100),
+    minimal: saved.minimal === true,
+    motion: saved.motion === true,
+  };
+}
+
+/** One navigation and focus owner for the title, pause and their submenus. */
+export function createGameUI() {
+  const app = document.getElementById("app"),
+    hud = document.getElementById("game-hud");
+  const game = document.getElementById("game");
+  game.tabIndex = -1;
+  const menu = document.createElement("section");
+  menu.className = "game-menu pause-menu";
+  menu.hidden = true;
+  menu.tabIndex = -1;
+  menu.setAttribute("role", "dialog");
+  menu.setAttribute("aria-modal", "true");
+  menu.setAttribute("aria-labelledby", "menu-title");
+  menu.innerHTML = `<div class="menu-backdrop" aria-hidden="true"></div>
+    <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
+    <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">EVERWILD</h1></div>
+    <nav class="menu-navigation" aria-label="Main menu">
+      <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
+      <button type="button" data-menu-action="field-guide" class="menu-item" data-pause-only><span>Places</span></button>
+      <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
+      <button type="button" data-menu-action="settings" class="menu-item"><span>Settings</span></button>
+      <a href="/credits.html" target="_blank" rel="noopener" data-menu-action="credits" class="menu-item" data-home-only><span>Credits</span></a>
+      <button type="button" data-menu-action="reset" class="menu-item" data-pause-only><span>Reset car</span></button>
+      <button type="button" data-menu-action="title" class="menu-item menu-item-secondary" data-pause-only><span>Main menu</span></button>
+    </nav></div>
+    <div class="menu-content">
+      <section data-menu-panel="overview" aria-hidden="true"></section>
+      <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
+        <dl class="control-list"><div><dt>Accelerate / brake</dt><dd><kbd>W</kbd><kbd>S</kbd><span>or arrow keys</span></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>X</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>M</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / reset to road</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
+      <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
+        <label class="setting-row" for="setting-sound"><span>Game volume</span><output for="setting-sound">70</output><input id="setting-sound" data-setting="sound" type="range" min="0" max="100" step="1"></label>
+        <label class="setting-row" for="setting-radio"><span>Radio volume</span><output for="setting-radio">70</output><input id="setting-radio" data-setting="radio" type="range" min="0" max="100" step="1"></label></div>
+        <div class="settings-group"><label class="setting-row" for="setting-sensitivity"><span>Sensitivity</span><output for="setting-sensitivity">1.0</output><input id="setting-sensitivity" data-setting="sensitivity" type="range" min=".5" max="1.5" step=".1"></label>
+
+        <label class="setting-toggle"><span>Hide HUD</span><input data-setting="minimal" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
+        <label class="setting-toggle"><span>Reduce interface motion</span><input data-setting="motion" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label></div>
+        <div class="settings-footer"><button class="text-button" type="button" data-menu-action="fullscreen">${uiIcon("fullscreen")}<span>Fullscreen</span></button><span class="settings-saved" role="status"></span></div></section>
+      <section data-menu-panel="field-guide" class="menu-panel" hidden><div class="field-guide-host"></div></section>
+      
+    </div></div>`;
+  app.append(menu);
+  let context = "home",
+    panel = "overview",
+    started = false,
+    ready = false,
+    callbacks = {},
+    lastPanelOpener = null;
+  const settings = readUISettings();
+  const info = document.getElementById("hud-controls"),
+    infoButton = document.getElementById("controls-toggle");
+  // Reuse the pause-menu controls so the compact overlay stays in sync.
+  const controls = menu.querySelector(".control-list");
+  controls.insertAdjacentHTML("beforeend", '<div><dt>Hide / show HUD</dt><dd><kbd>U</kbd></dd></div><div><dt>Show controls</dt><dd><kbd>I</kbd></dd></div>');
+  info.append(controls.cloneNode(true));
+  const canUseHUD = () => document.body.dataset.uiState === "playing" &&
+    !app.classList.contains("photo-active");
+  function closeInfo() {
+    info.hidden = true;
+    infoButton.setAttribute("aria-expanded", "false");
+    infoButton.setAttribute("aria-label", "Show controls");
+  }
+  function toggleInfo() {
+    if (!canUseHUD() || settings.minimal) return;
+    const show = info.hidden;
+    info.hidden = !show;
+    infoButton.setAttribute("aria-expanded", String(show));
+    infoButton.setAttribute("aria-label", show ? "Hide controls" : "Show controls");
+  }
+  function toggleHUD() {
+    if (!canUseHUD()) return;
+    setSetting("minimal", !settings.minimal);
+    (game.querySelector("canvas") || game).focus({ preventScroll: true });
+  }
+  infoButton.addEventListener("click", toggleInfo);
+  document.getElementById("hud-toggle").addEventListener("click", toggleHUD);
+  document.addEventListener("pointerdown", (event) => {
+    if (!info.hidden && !info.contains(event.target) && !infoButton.contains(event.target)) closeInfo();
+  });
+  const focusables = () =>
+    [...menu.querySelectorAll('button,a,input,select,[tabindex="0"]')].filter(
+      (el) => !el.disabled && el.getClientRects().length,
+    );
+  function updateSettings() {
+    for (const input of menu.querySelectorAll("[data-setting]")) {
+      const key = input.dataset.setting;
+      if (input.type === "checkbox") input.checked = settings[key];
+      else input.value = settings[key];
+      const out = input.parentElement.querySelector("output");
+      if (out)
+        out.textContent =
+          key === "sensitivity"
+            ? settings[key].toFixed(1)
+            : String(settings[key]);
+    }
+    document.body.classList.toggle("minimal-hud", settings.minimal);
+    hud.inert = settings.minimal || document.body.dataset.uiState !== "playing";
+    if (settings.minimal) closeInfo();
+    document.body.classList.toggle("reduce-ui-motion", settings.motion);
+  }
+  function setPanel(next, opener) {
+    panel = next;
+    lastPanelOpener = opener || lastPanelOpener;
+    menu.dataset.panel = next;
+    for (const section of menu.querySelectorAll("[data-menu-panel]"))
+      section.hidden = section.dataset.menuPanel !== next;
+    for (const button of menu.querySelectorAll("[data-menu-action]")) {
+      const selected = button.dataset.menuAction === next;
+      button.classList.toggle("selected", selected);
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    menu.querySelector("[data-menu-back]").hidden =
+      next === "overview" && context === "home";
+    if (next !== "overview") {
+      const section = menu.querySelector(`[data-menu-panel="${next}"]`);
+      const heading = section.querySelector("h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+  }
+  function open(next = "pause") {
+    closeInfo();
+    context = next === "pause" ? "pause" : "home";
+    menu.hidden = false;
+    menu.dataset.context = context;
+    document.body.dataset.uiState = context === "home" ? "home" : "paused";
+    hud.inert = true;
+    document.getElementById("game").inert = true;
+    menu.querySelector("#menu-title").textContent =
+      context === "home" ? "EVERWILD" : "Paused";
+    menu.querySelector('[data-menu-action="drive"] span').textContent =
+      context === "pause"
+        ? "Resume"
+        : started
+          ? "Continue"
+          : "Play";
+    menu
+      .querySelector("nav")
+      .setAttribute(
+        "aria-label",
+        context === "home" ? "Main menu" : "Pause menu",
+      );
+    for (const el of menu.querySelectorAll("[data-pause-only]"))
+      el.hidden = context !== "pause";
+    for (const el of menu.querySelectorAll("[data-home-only]"))
+      el.hidden = context !== "home";
+    setPanel("overview");
+    callbacks.onPause?.();
+    menu
+      .querySelector('[data-menu-action="drive"]')
+      .focus({ preventScroll: true });
+  }
+  function resume() {
+    if (!ready) return;
+    started = true;
+    menu.hidden = true;
+    document.body.dataset.uiState = "playing";
+    hud.inert = settings.minimal;
+    document.getElementById("game").inert = false;
+    (game.querySelector("canvas") || game).focus({ preventScroll: true });
+    callbacks.onResume?.();
+  }
+  function back() {
+    if (panel !== "overview") {
+      setPanel("overview");
+      lastPanelOpener?.focus({ preventScroll: true });
+    } else if (context === "pause") resume();
+  }
+  menu.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-menu-action]");
+    if (!button) return;
+    const action = button.dataset.menuAction;
+    if (action === "drive") resume();
+    else if (action === "title") open("home");
+    else if (action === "credits") return;
+    else if (action === "reset") { resume(); callbacks.onReset?.(); }
+    else if (action === "fullscreen") callbacks.onFullscreen?.();
+    else setPanel(action, button);
+  });
+  menu.querySelector("[data-menu-back]").addEventListener("click", back);
+  menu.addEventListener("input", (event) => {
+    const input = event.target.closest("[data-setting]");
+    if (!input) return;
+    const key = input.dataset.setting;
+    const value =
+      input.type === "checkbox"
+        ? input.checked
+        : input.type === "range"
+          ? Number(input.value)
+          : input.value;
+    setSetting(key, value);
+  });
+  function setSetting(key, value) {
+    settings[key] = value;
+    updateSettings();
+    let saved = true;
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(settings));
+    } catch {
+      saved = false;
+    }
+    menu.querySelector(".settings-saved").textContent = saved
+      ? ""
+      : "Not saved";
+    callbacks.onSetting?.(key, settings[key]);
+  }
+  function key(event) {
+    if (menu.hidden) {
+      if (!canUseHUD() || event.target.closest?.("input,select,textarea,[contenteditable='true']") || event.ctrlKey || event.metaKey || event.altKey) return false;
+      if (event.code === "KeyU" || event.code === "KeyI") {
+        event.preventDefault();
+        if (!event.repeat) {
+          if (event.code === "KeyU") toggleHUD();
+          else toggleInfo();
+        }
+        return true;
+      }
+      if (event.code === "Escape" && !info.hidden) {
+        event.preventDefault();
+        if (!event.repeat) { closeInfo(); infoButton.focus({ preventScroll: true }); }
+        return true;
+      }
+      return false;
+    }
+    if (event.code === "Escape") {
+      event.preventDefault();
+      if (!event.repeat) back();
+      return true;
+    }
+    if (event.key === "Tab") {
+      const nodes = focusables(),
+        first = nodes[0],
+        last = nodes.at(-1),
+        panelFirst =
+          panel !== "overview"
+            ? nodes.find((el) => el.closest(`[data-menu-panel="${panel}"]`))
+            : null;
+      if (!nodes.length) {
+        event.preventDefault();
+        menu.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement?.matches("h2") &&
+        panelFirst
+      ) {
+        event.preventDefault();
+        panelFirst.focus();
+      } else if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          !nodes.includes(document.activeElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          !nodes.includes(document.activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+      return true;
+    }
+    if (
+      ["ArrowUp", "ArrowDown"].includes(event.key) &&
+      !event.target.matches("input,select")
+    ) {
+      const nodes = [...menu.querySelectorAll(".menu-item")].filter(
+        (el) => el.getClientRects().length,
+      );
+      const index = nodes.indexOf(document.activeElement);
+      if (index >= 0) {
+        event.preventDefault();
+        nodes[
+          (index + (event.key === "ArrowDown" ? 1 : -1) + nodes.length) %
+            nodes.length
+        ].focus();
+      }
+      return true;
+    }
+    return true;
+  }
+  updateSettings();
+  document.body.dataset.uiState = "loading";
+  hud.inert = true;
+  document.getElementById("game").inert = true;
+  return {
+    menu,
+    settings,
+    key,
+    open,
+    resume,
+    back,
+    closeInfo,
+    get active() {
+      return !menu.hidden;
+    },
+    get state() {
+      return { screen: document.body.dataset.uiState, panel, started, ready };
+    },
+    connect(value) {
+      callbacks = value;
+      for (const [key, value] of Object.entries(settings))
+        callbacks.onSetting?.(key, value);
+    },
+    progress(label, value) {
+      const loading = document.getElementById("loading");
+      if (!loading) return;
+      loading.querySelector(".loading-stage").textContent = label;
+      loading.querySelector("progress").value = value;
+      loading.querySelector(".loading-count").textContent = String(
+        Math.round(value),
+      ).padStart(2, "0");
+    },
+    ready({ autoStart = false } = {}) {
+      ready = true;
+      this.progress("Ready", 100);
+      if (autoStart) resume();
+      else open("home");
+      const loading = document.getElementById("loading");
+      loading?.classList.add("done");
+      setTimeout(() => loading?.remove(), 700);
+    },
+    fail() {
+      document.body.dataset.uiState = "error";
+      menu.hidden = true;
+      document.getElementById("loading")?.remove();
+      document.getElementById("error").hidden = false;
+    },
+  };
+}

@@ -1,9 +1,191 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151b1e"><title>Everwild — The open road</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23151b1e'/%3E%3Cpath d='M12 29L20 9l8 20M15 22h10' fill='none' stroke='%23d7d6c6' stroke-width='2'/%3E%3C/svg%3E"><link rel="stylesheet" href="/style.css"></head>
-<body><main id="app"><div id="game" aria-label="First person driving game. Use arrows or WASD to drive; two-finger scroll or drag to look around."></div>
-<header><a class="brand" href="/credits.html" target="_blank" rel="noopener" aria-label="Everwild asset credits">EVERWILD<span>THE OPEN ROAD</span></a><div class="weather"><i></i><span id="season">THE HIGHLANDS</span></div></header>
-<div class="tools"><button data-control="horn" aria-label="Sound horn" title="Horn · H">◖))</button><button id="radio" aria-label="Turn world radio on" aria-pressed="false" title="Radio · M">♫</button><button id="view" aria-label="Switch to third-person view" aria-pressed="false" title="Third-person · C"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="reset" aria-label="Reset car on road" title="Reset · R">↺</button><button id="fullscreen" aria-label="Fullscreen landscape" title="Fullscreen">⛶</button></div>
-<div id="radio-controls" class="radio-controls" aria-label="World radio" hidden><button id="radio-previous" aria-label="Previous radio station">‹</button><div class="radio-readout"><span id="radio-station">WORLD RADIO</span><span id="radio-status" role="status" aria-live="polite">OFF</span></div><button id="radio-next" aria-label="Next radio station">›</button><a id="radio-source" target="_blank" rel="noopener noreferrer" aria-label="Visit broadcaster website">↗</a></div>
-<div class="controls" aria-label="Driving controls"><div class="steering"><button data-control="left" aria-label="Steer left">‹</button><button data-control="right" aria-label="Steer right">›</button></div><div class="pedals"><button data-control="handbrake" aria-label="Handbrake"><span>HAND<br>BRAKE</span></button><button data-control="reverse" aria-label="Reverse"><span>REV</span></button><button data-control="brake" aria-label="Brake"><span>BRAKE</span></button><button data-control="gas" aria-label="Accelerate"><span>DRIVE</span></button></div></div>
-<div id="hint">W A S D TO DRIVE <b>·</b> TWO-FINGER SCROLL OR DRAG TO LOOK <b>·</b> X REVERSE <b>·</b> SPACE HANDBRAKE <b>·</b> H HORN <b>·</b> C VIEW <b>·</b> P INSTANT CAMERA <b>·</b> ESC PAUSE</div><output id="status" class="sr-only" aria-live="off">0 km/h</output>
-<div id="loading"><span>EVERWILD</span><small>Finding the long way home</small><i></i></div><div id="error" hidden>Unable to start the game. Please reload in a browser with WebGL enabled.</div></main><script type="module" src="/src/main.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101714" />
+    <title>Everwild — The open road</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23101714'/%3E%3Cpath d='M12 29L20 9l8 20M15 22h10' fill='none' stroke='%23e6e1d4' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="/assets/ui/fonts/cormorant-garamond-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body data-ui-state="loading">
+    <main id="app">
+      <div
+        id="game"
+        aria-label="First person driving game. Use arrows or WASD to drive; two-finger scroll or drag to look around."
+      ></div>
+      <div id="game-hud">
+        <header class="game-header">
+          <a
+            class="brand" hidden
+            href="/credits.html"
+            target="_blank"
+            rel="noopener"
+            aria-label="Everwild asset credits"
+            >EVERWILD</a
+          ><button
+            id="controls-toggle"
+            class="hud-menu"
+            data-icon="info"
+            type="button"
+            aria-label="Show controls"
+            aria-expanded="false"
+            aria-controls="hud-controls"
+            title="Controls · I"
+          ></button><button
+            id="hud-toggle"
+            class="hud-menu"
+            data-icon="hide"
+            type="button"
+            aria-label="Hide HUD"
+            title="Hide HUD · U"
+          ></button><button
+            id="menu-toggle"
+            class="hud-menu"
+            data-icon="menu"
+            type="button"
+            aria-label="Open pause menu"
+            aria-haspopup="dialog"
+            title="Menu · Esc"
+          >
+          </button>
+        </header>
+        <aside id="hud-controls" aria-label="Controls" hidden></aside>
+        <div class="hud-location" hidden>
+          <span id="hud-region">The highlands</span>
+          <div class="hud-location-meta">
+            <span id="route-distance">ROUTE 00.0</span
+            ><span id="season">OVERCAST</span>
+          </div>
+        </div>
+        <div class="tools" role="toolbar" aria-label="On the road">
+          <button
+            data-control="horn" hidden
+            data-icon="horn"
+            data-tooltip="Horn · H"
+            aria-label="Sound horn"
+            title="Horn · H"
+          ></button
+          >
+          <div class="hud-radio" role="group" aria-label="Radio">
+            <button
+              id="radio"
+              data-icon="radio"
+              aria-label="Turn world radio on"
+              aria-pressed="false"
+              aria-expanded="false"
+              aria-controls="radio-controls"
+              title="Radio · M"
+            ></button>
+            <div id="radio-controls" class="radio-controls" aria-label="World radio" hidden>
+              <div class="radio-panel-tuning">
+                <button id="radio-previous" aria-label="Previous radio station">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                </button>
+                <div class="radio-readout">
+                  <span id="radio-station">WORLD RADIO</span>
+                  <span id="radio-status" role="status" aria-live="polite">OFF</span>
+                </div>
+                <button id="radio-next" aria-label="Next radio station">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+                </button>
+                <a id="radio-source" target="_blank" rel="noopener noreferrer" aria-label="Visit broadcaster website" hidden>↗</a>
+              </div>
+            </div>
+          </div>
+          <button
+            id="view"
+            data-icon="view"
+            data-tooltip="Driving view · C"
+            aria-label="Switch to third-person view"
+            aria-pressed="false"
+            title="Third-person · C"
+          ></button
+          ><button
+            id="instant-camera"
+            data-icon="camera"
+            data-tooltip="Instant camera · P"
+            aria-label="Pick up instant camera"
+            title="Instant camera · P"
+          ></button
+          ><span class="tools-divider" hidden></span
+          ><button
+            id="reset" hidden
+            data-icon="reset"
+            data-tooltip="Return to road · R"
+            aria-label="Reset car on road"
+            title="Reset · R"
+          ></button
+          ><button
+            id="fullscreen" hidden
+            data-icon="fullscreen"
+            data-tooltip="Fullscreen"
+            aria-label="Toggle fullscreen"
+            title="Fullscreen"
+          ></button>
+        </div>
+        <div class="controls" aria-label="Driving controls">
+          <div class="steering">
+            <button data-control="left" aria-label="Steer left">‹</button
+            ><button data-control="right" aria-label="Steer right">›</button>
+          </div>
+          <div class="pedals">
+            <button data-control="handbrake" aria-label="Handbrake">
+              <span>HOLD</span></button
+            ><button data-control="reverse" aria-label="Reverse">
+              <span>REV</span></button
+            ><button data-control="brake" aria-label="Brake">
+              <span>BRAKE</span></button
+            ><button data-control="gas" aria-label="Accelerate">
+              <span>DRIVE</span>
+            </button>
+          </div>
+        </div>
+        <output id="status" class="sr-only" aria-live="off">0 km/h</output>
+      </div>
+      <div id="loading" role="status" aria-live="polite">
+        <div class="loading-noise" aria-hidden="true"></div>
+
+        <div class="loading-wordmark">
+          <span class="loading-title">EVERWILD</span
+          >
+        </div>
+        <div class="loading-progress">
+          <div>
+            <span class="loading-stage sr-only">Loading</span
+            ><span class="loading-count sr-only">00</span>
+          </div>
+          <progress
+            max="100"
+            value="0"
+            aria-label="Loading"
+          ></progress>
+        </div>
+
+      </div>
+      <section id="error" hidden role="alert">
+
+        <h1>Couldn't start the drive.</h1>
+        <p>
+          Reload to try again. Everwild needs a browser with WebGL 2 enabled.
+        </p>
+        <button type="button" onclick="location.reload()">Try again</button
+        ><a href="/credits.html">Credits & licenses</a>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

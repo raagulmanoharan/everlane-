@@ -1,22 +1,49 @@
 import {surveyDirections} from './survey-wayfinding.js';
 import {discoveryDirections} from './authored-sites.js';
+import './ui-journal.css';
+
 const STORAGE='everwild-night-survey-v1';
+
 /** Bounded local notebook; sharing preserves both the world and the authored address. */
 export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.href}){
- let saved={};try{saved=JSON.parse(localStorage.getItem(STORAGE)||'{}');}catch{}
- const found=new Set(Array.isArray(saved[seed]?.ids)?saved[seed].ids:[]);const hinted=new Set();let elapsed=0,lastId='',previousZ=null;
- const section=document.createElement('section');section.className='field-guide';
- section.innerHTML='<h2>Night Survey</h2><p class="guide-intro">Look for county maps and old advertisements. Places you find are kept here.</p><div class="guide-entries"></div><p class="guide-status" aria-live="polite"></p>';
- pauseMenu.append(section);const intro=section.querySelector('.guide-intro');const entries=section.querySelector('.guide-entries'),status=section.querySelector('.guide-status');
- const notice=document.createElement('div');notice.className='discovery-notice';notice.hidden=true;notice.setAttribute('role','status');document.body.append(notice);let hideTimer;
- function persist(){try{saved[seed]={ids:[...found],time:Date.now()};const records=Object.entries(saved).sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}}
+ let saved={};
+ try{const stored=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))saved=stored;}catch{}
+ const found=new Set(Array.isArray(saved[seed]?.ids)?saved[seed].ids.filter(id=>typeof id==='string'):[]);
+ const hinted=new Set();let elapsed=0,lastId='',previousZ=null;
+ const section=document.createElement('section');section.className='field-guide';section.setAttribute('aria-labelledby','field-guide-title');
+ section.innerHTML=`<div class="guide-heading"><div><h2 id="field-guide-title">Places</h2></div></div><div class="guide-entries"></div><p class="guide-status" role="status" aria-live="polite" aria-atomic="true"></p>`;
+ (pauseMenu.querySelector('.field-guide-host')||pauseMenu).append(section);
+ const entries=section.querySelector('.guide-entries'),status=section.querySelector('.guide-status');
+ const notice=document.createElement('aside');notice.className='discovery-notice';notice.hidden=true;notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
+ notice.innerHTML='<div class="discovery-notice-place"><span class="discovery-notice-title"></span></div><p class="discovery-notice-description"></p>';
+ document.body.append(notice);let hideTimer;
+ const noticeTitle=notice.querySelector('.discovery-notice-title'),noticeDescription=notice.querySelector('.discovery-notice-description');
+ function persist(){
+  try{saved[seed]={ids:[...found],time:Date.now()};const records=Object.entries(saved).filter(([,record])=>record&&typeof record==='object').sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}
+ }
+ function announce(plan,kind,description,duration){
+  notice.dataset.kind=kind;noticeTitle.textContent=plan.name;noticeDescription.textContent=description;noticeDescription.hidden=kind==='recorded';
+  notice.hidden=false;clearTimeout(hideTimer);hideTimer=setTimeout(()=>{notice.hidden=true;},duration);
+ }
  function render(){
-  entries.replaceChildren();
-  if(!found.size){const p=document.createElement('p');p.textContent='No places recorded yet.';entries.append(p);return;}
-  for(const id of found){const p=world.authored().plan(id);if(!p)continue;const row=document.createElement('div');row.className='guide-entry';
-   const label=document.createElement('span');label.textContent=`${p.mapCode} · ${p.name}`;const small=document.createElement('small');small.textContent=`Route ${((180-p.routeZ)/1000).toFixed(2)} km · ${p.approachLength} m · ${p.journey.label}`;
-   const button=document.createElement('button');button.type='button';button.textContent='Copy directions';button.addEventListener('click',async()=>{const directions=discoveryDirections(p,seed,origin);try{await navigator.clipboard.writeText(directions.text);status.textContent='Directions copied, with a link to this world and its signed entrance.';}catch{status.textContent=directions.text;}});
-   row.append(label,small,button);entries.append(row);
+  entries.replaceChildren();status.textContent='';delete status.dataset.state;
+  const plans=[...found].map(id=>world.authored().plan(id)).filter(Boolean);
+  if(!plans.length){
+   const empty=document.createElement('div');empty.className='guide-empty';
+   const title=document.createElement('h3');title.textContent='No places';
+   empty.append(title);entries.append(empty);return;
+  }
+  for(const plan of plans){
+   const row=document.createElement('article');row.className='guide-entry';
+   const name=document.createElement('h3');name.className='guide-entry-name';name.textContent=plan.name;
+   const button=document.createElement('button');button.type='button';button.className='guide-copy';button.innerHTML='<span>Copy directions</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';button.setAttribute('aria-label',`Copy directions to ${plan.name}`);
+   button.addEventListener('click',async()=>{
+    const directions=discoveryDirections(plan,seed,origin);button.disabled=true;
+    try{await navigator.clipboard.writeText(directions.text);status.textContent='Directions copied.';delete status.dataset.state;}
+    catch{status.textContent=directions.text;status.dataset.state='manual';status.tabIndex=0;status.focus({preventScroll:true});}
+    finally{button.disabled=false;}
+   });
+   row.append(name,button);entries.append(row);
   }
  }
  render();
@@ -24,14 +51,13 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
   update(dt,position){
    elapsed+=dt;if(elapsed<.5)return;elapsed=0;
    const travel=previousZ===null?-1:Math.sign(position.z-previousZ)||-1;previousZ=position.z;
-   intro.textContent=`Route marker ${((180-position.z)/1000).toFixed(2)} km. Look for old routes, local maps and distant landmarks; your recorded places are listed below.`;
-   for(const p of world.authored().near(position.z,250)){
-    if(found.has(p.id))continue;
-    const distance=Math.hypot(position.x-p.x,position.z-p.z);
-    if(distance<=Math.max(p.width,p.depth)*.55+12){
-     found.add(p.id);lastId=p.id;persist();render();notice.textContent=`${p.mapCode}  /  ${p.name} — recorded in Night Survey [ESC]`;notice.hidden=false;clearTimeout(hideTimer);hideTimer=setTimeout(()=>{notice.hidden=true;},7500);
-    }else if(notice.hidden&&!hinted.has(p.id)&&Math.abs(p.routeZ-position.z)<220&&Math.abs(p.routeZ-position.z)>25&&Math.sign(p.routeZ-position.z)===travel&&Math.abs(position.x-world.roadCenter(position.z))<world.roadHalfWidth(position.z)+6){
-     const d=surveyDirections(world,p,position.z,travel);hinted.add(p.id);notice.textContent=`${p.mapCode} / ${p.name} · ${d.headline.toLowerCase()} · turn ${d.turn.toLowerCase()} at the blue sign`;notice.hidden=false;clearTimeout(hideTimer);hideTimer=setTimeout(()=>{notice.hidden=true;},6500);
+   for(const plan of world.authored().near(position.z,250)){
+    if(found.has(plan.id))continue;
+    const distance=Math.hypot(position.x-plan.x,position.z-plan.z);
+    if(distance<=Math.max(plan.width,plan.depth)*.55+12){
+     found.add(plan.id);lastId=plan.id;persist();render();announce(plan,'recorded','Added to field guide.',7500);
+    }else if(notice.hidden&&!hinted.has(plan.id)&&Math.abs(plan.routeZ-position.z)<220&&Math.abs(plan.routeZ-position.z)>25&&Math.sign(plan.routeZ-position.z)===travel&&Math.abs(position.x-world.roadCenter(position.z))<world.roadHalfWidth(position.z)+6){
+     const directions=surveyDirections(world,plan,position.z,travel);hinted.add(plan.id);announce(plan,'wayfinding',`${directions.headline.toLowerCase()} · turn ${directions.turn.toLowerCase()}`,6500);
     }
    }
   },
