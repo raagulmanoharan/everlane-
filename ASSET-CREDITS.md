@@ -112,4 +112,8 @@ Microsoft Rocketbox **Male_Adult_18**, MIT, from [Microsoft Rocketbox](https://g
 
 ## Phone controller surfaces
 
-Original authored Blender pedal and horn models with seeded rubber, pewter and vinyl textures. The current controller uses only subtle vinyl grain on large thumb pads. Earlier pedal/horn GLBs and renders are archived under `assets/source/phone-controller/`. No third-party models or textures are used. ImageGen supplied the design reference only. See `docs/art-direction/PHONE-CONTROLLER.md` and `public/assets/phone-controller/provenance.json`.
+Original authored Blender pedal and horn models with seeded rubber, pewter and vinyl textures. An earlier controller iteration used only subtle vinyl grain on large thumb pads. Earlier pedal/horn GLBs and renders are archived under `assets/source/phone-controller/`. No third-party models or textures are used. ImageGen supplied the design reference only. See `docs/art-direction/PHONE-CONTROLLER.md` and `public/assets/phone-controller/provenance.json`.
+
+## Cycles controller console
+
+Original Blender housing, rubber pads, grip strips and fasteners, rendered with Cycles. ImageGen provided the design reference and rubber albedo; prompts and source images are tracked in `assets/source/controller-console/`. The lettering uses DejaVu Sans Condensed Bold, with its Bitstream Vera/DejaVu license retained alongside the native scenes and in `public/assets/controller-console/FONT-LICENSE.txt`. Only static WebP renders reach the phone. See `docs/art-direction/CONTROLLER-CONSOLE.md`.

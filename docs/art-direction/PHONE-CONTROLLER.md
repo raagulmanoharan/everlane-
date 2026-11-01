@@ -1,6 +1,8 @@
-# Phone controls designed for thumbs
+# Earlier phone-controller iterations
 
-The current controller has two broad columns. With default tilt steering, the left thumb operates Brake and the Horn pad directly above it; the right thumb holds Drive. Every visible pad is its full touch target. There are no narrow pedal silhouettes or detached rendered objects. Labels remain centred and readable, and the entire pressed pad changes colour and border contrast.
+This flat-pad iteration is superseded by the [Cycles controller console](CONTROLLER-CONSOLE.md), which preserves its two-thumb layout.
+
+This iteration used two broad columns. With default tilt steering, the left thumb operates Brake and the Horn pad directly above it; the right thumb holds Drive. Every visible pad is its full touch target. There are no narrow pedal silhouettes or detached rendered objects. Labels remain centred and readable, and the entire pressed pad changes colour and border contrast.
 
 With tilt disabled, the left column contains two large steering buttons below Horn; Brake sits above Drive on the right. This allows steering and acceleration with two thumbs. Horn stays in the same location across modes. Controls stay landscape in portrait-locked browsers, preserve safe-area padding and fit the checked 844 × 390, 390 × 844 and 667 × 320 viewports. Settings and its close button have 44-pixel targets.
 

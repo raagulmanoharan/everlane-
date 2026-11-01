@@ -1,6 +1,6 @@
 # Reference-first asset workflow
 
-The earlier phone-controller prop treatment followed [the worn-controls concept](references/phone-controller-concept.webp). User feedback rejected its realism and ergonomics. The current revision reshapes the existing buttons into broad thumb pads and tones down the existing grain; it creates no new visual asset. The model sources are archived. [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md) records the current layout and actual browser captures.
+The current controller console follows [the new ImageGen concept](references/controller-console-concept.webp) and a dedicated generated rubber albedo, created before modeling the continuous housing and sculpted thumb pads in Blender. Both layouts are rendered with Cycles as static phone artwork. [CONTROLLER-CONSOLE.md](CONTROLLER-CONSOLE.md) records the native scenes, materials, hit-target alignment and actual browser review. Earlier controller attempts are archived in [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md).
 
 The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.
 

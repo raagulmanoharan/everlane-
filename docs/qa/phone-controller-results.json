@@ -11,10 +11,12 @@
     "settings disable and restore tilt; touch arrows work; denied motion permission falls back without disconnecting",
     "controller stays landscape even in a portrait-locked browser; settings remain accessible; phone loads no game assets",
     "visible full-width pads accept edge touches; Horn stays on the left; compact touch mode separates steering and pedals across the two thumbs",
+    "both Cycles skins decode; the artwork and touch bounds share model coordinates; static image budget passes",
     "Android-style motion support pairs and drives with no setup tap or new QR after a previous phone closes",
+    "failed artwork downloads leave visible, functional fallback controls and do not interrupt pairing",
     "desktop disconnect revokes the old session"
   ],
   "errors": [],
   "transport": "local TURN over TCP",
-  "phoneRequests": 13
+  "phoneRequests": 16
 }

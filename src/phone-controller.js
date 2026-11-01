@@ -1,5 +1,6 @@
 import {createPhoneSession, pairingDetails} from './remote-connection.js';
 import {createTiltSteering} from './phone-tilt.js';
+import {createControllerSkin} from './controller-skin.js';
 import {PROTOCOL_VERSION, STATUS_TIMEOUT} from './remote-input.js';
 import './phone-controller.css';
 
@@ -15,6 +16,7 @@ function controllerIdentity(){
 }
 
 export function createPhoneController({root=document, options}={}) {
+  const skin=createControllerSkin(root.querySelector('.driving-controls'));
   const $=id=>root.querySelector(`#${id}`), tilt=createTiltSteering(), held=new Map();
   const details=pairingDetails(location.hash), settings=$('controller-settings'), saved=savedSettings();
   const buttons=[...root.querySelectorAll('[data-control]')];
@@ -65,6 +67,7 @@ export function createPhoneController({root=document, options}={}) {
       button.disabled=!available();button.setAttribute('aria-pressed',String(driving()&&down(button.dataset.control)));
     }
     $('touch-steering').hidden=mode==='tilt';$('tilt-options').hidden=mode!=='tilt';
+    skin.setMode(mode);
     $('tilt-enabled').checked=mode==='tilt';
   }
   function interrupted(){mustRelease ||= held.size>0;steering=0;releaseWake();}
@@ -173,7 +176,7 @@ export function createPhoneController({root=document, options}={}) {
   },1000/30);
   function dispose(){
     if(destroyed)return;destroyed=true;neutral();permissionReady=false;send();session?.dispose();
-    clearInterval(timer);clearTimeout(sensorTimer);releaseWake();
+    clearInterval(timer);clearTimeout(sensorTimer);releaseWake();skin.dispose();
     window.removeEventListener('deviceorientation',sensor);window.removeEventListener('orientationchange',rotate);window.removeEventListener('resize',rotate);
     screen.orientation?.removeEventListener('change',rotate);document.removeEventListener('visibilitychange',visibility);
     window.removeEventListener('pointerup',releasePointer);window.removeEventListener('pointercancel',releasePointer);

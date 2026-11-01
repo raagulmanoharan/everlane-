@@ -21,40 +21,40 @@ header { height: 44px; flex-shrink: 0; display: flex; align-items: center; justi
   position: relative; z-index: 4; border: 1px solid #86947a40; border-radius: 12px;
   background: #1c241e; padding: 12px 16px; font-size: 12px; min-height: 44px;
 }
-/* Each visible pad is its complete hit area. Primary controls sit under the
-   two thumbs; the left thumb reaches Horn while the right keeps Drive held. */
+/* Orthographic artwork and hit areas share design.json coordinates. */
 .driving-controls {
-  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: clamp(56px, 23%, 76px) minmax(0, 1fr);
-  grid-template-areas: 'horn drive' 'brake drive'; gap: 12px;
+  position: relative; flex: 1; min-height: 0;
+  background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
 }
 .driving-controls button {
-  position: relative; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0;
-  border: 1px solid #a3ad9650; border-radius: 24px; padding: 16px;
+  position: absolute; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0;
+  border: 1px solid #a3ad9650; padding: 8px;
   background: #29312a; box-shadow: inset 0 1px #e0e8cc0c;
   transition: background-color 60ms, border-color 60ms;
 }
-.driving-controls button::before {
-  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: url('./controller-vinyl.webp') repeat; background-size: 128px; opacity: .055;
-}
 .driving-controls button > * { pointer-events: none; }
 .pedal { font-size: clamp(23px, 6vh, 32px); font-weight: 500; letter-spacing: .10em; }
-.driving-controls .brake { grid-area: brake; background: #302e29; border-color: #aaa18a55; }
-.driving-controls .drive { grid-area: drive; background: #303d31; border-color: #aabb8c66; }
-.horn { grid-area: horn; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; letter-spacing: .09em; }
+.driving-controls .brake { background: #302e29; border-color: #aaa18a55; }
+.driving-controls .drive { background: #303d31; border-color: #aabb8c66; }
+.horn { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; letter-spacing: .09em; }
 .horn svg { width: 28px; height: 22px; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.driving-controls button[aria-pressed='true'] {
-  background: #57664b; border-color: #d6e1bc; color: #fff5d6;
-  box-shadow: inset 0 2px 5px #0d160f40;
-}
+.driving-controls button[aria-pressed='true'] { background: #57664b; border-color: #d6e1bc; color: #fff5d6; box-shadow: inset 0 2px 5px #0d160f40; }
 .driving-controls .brake[aria-pressed='true'] { background: #6b5845; }
-/* With tilt off, the left thumb steers; the right operates Drive/Brake.
-   Horn remains at the same upper-left location in both modes. */
-.driving-controls:has(#touch-steering:not([hidden])) { grid-template-areas: 'horn brake' 'steer drive'; }
-#touch-steering { grid-area: steer; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
-#touch-steering button { font-size: 44px; font-weight: 300; }
+#touch-steering { position: absolute; inset: 0; pointer-events: none; }
+#touch-steering button { pointer-events: auto; font-size: 44px; font-weight: 300; }
 .driving-controls:has(#touch-steering:not([hidden])) .brake { font-size: 18px; }
+/* Only hide the live fallback labels after the correct render has decoded.
+   Labels are printed into the Cycles image; accessible names stay on buttons. */
+.driving-controls[data-skin] button,
+.driving-controls[data-skin] button[aria-pressed='true'] {
+  color: transparent; background: transparent; border-color: transparent; box-shadow: none;
+}
+.driving-controls[data-skin] button::after {
+  content: ''; position: absolute; inset: 3%; border-radius: inherit; pointer-events: none;
+  border: 2px solid #e2d3a3c7; background: #eee2b90a; opacity: 0;
+}
+.driving-controls[data-skin] button[aria-pressed='true']::after { opacity: 1; }
+.driving-controls[data-skin]:has(.drive:disabled) { filter: saturate(.6) brightness(.65); }
 #permission-gate { position: absolute; inset: 0; z-index: 3; background: #121913e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 #allow-motion { background: #c4c9ad; border: 1px solid #ddd9c088; border-radius: 8px; color: #172210; padding: 22px 44px; font-size: 20px; box-shadow: 0 4px 10px #0004; }
 #permission-gate p { font-size: 12px; color: #b6bea8; margin: 0; }
@@ -87,8 +87,5 @@ header { height: 44px; flex-shrink: 0; display: flex; align-items: center; justi
 }
 @media (orientation: landscape) and (max-height: 360px) {
   #controller-page { padding-top: 8px; padding-bottom: 12px; gap: 8px; }
-  .driving-controls { gap: 10px; }
-  .driving-controls button { border-radius: 20px; }
-  #touch-steering { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .driving-controls button { transition: none; } }

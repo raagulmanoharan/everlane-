@@ -3,18 +3,18 @@
   "results": [
     {
       "build": "dist",
-      "thumbPads": true,
-      "touchMode": true,
-      "bundledSubtleGrain": true,
-      "retiredRendersAbsent": true,
+      "cyclesTiltSkin": true,
+      "cyclesTouchSkin": true,
+      "settings": true,
+      "noRuntime3D": true,
       "errors": []
     },
     {
       "build": "dist-game",
-      "thumbPads": true,
-      "touchMode": true,
-      "bundledSubtleGrain": true,
-      "retiredRendersAbsent": true,
+      "cyclesTiltSkin": true,
+      "cyclesTouchSkin": true,
+      "settings": true,
+      "noRuntime3D": true,
       "errors": []
     }
   ]

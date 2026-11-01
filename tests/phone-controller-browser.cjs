@@ -58,6 +58,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=reverse],[data-control=handbrake]').count(),0);
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
     assert.equal(await phone.locator('.driving-controls img').count(),0);
+    await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='tilt');
     assert(await phone.evaluate(()=>{
       const rect=name=>document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
       const brake=rect('brake'),drive=rect('gas'),horn=rect('horn');
@@ -135,12 +136,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     checks.push('pause/resume works without Start buttons; keyboard keeps priority until a fresh phone press; blur is harmless and actual backgrounding stops input');
 
     await phone.click('#open-settings');await desktop.waitForFunction(()=>!__phoneHarness.input.state.armed);
-    await phone.uncheck('#tilt-enabled');await phone.screenshot({path:'artifacts/phone-controller/simple-settings.png'});await phone.click('#close-settings');
+    await phone.uncheck('#tilt-enabled');await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='touch');
+    await phone.screenshot({path:'artifacts/phone-controller/simple-settings.png'});await phone.click('#close-settings');
     await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);assert.equal(await phone.locator('#touch-steering').isVisible(),true);
     await press(['left','gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().steering===-1&&__phoneHarness.sample().gas===1);await release();
     await phone.click('#open-settings');await phone.evaluate(()=>window.__motionPermission='denied');await phone.click('#tilt-enabled');
     await phone.waitForFunction(()=>!document.querySelector('#tilt-enabled').checked);assert.match(await phone.locator('#motion-message').innerText(),/declined/);
     await phone.evaluate(()=>window.__motionPermission='granted');await phone.check('#tilt-enabled');await sensor();await phone.click('#close-settings');
+    await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='tilt');
     await desktop.waitForFunction(()=>__phoneHarness.input.state.armed);
     checks.push('settings disable and restore tilt; touch arrows work; denied motion permission falls back without disconnecting');
 
@@ -155,6 +158,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await phone.setViewportSize({width:667,height:320});
     await phone.evaluate(()=>{window.__angle=90;window.dispatchEvent(new Event('orientationchange'));});await sensor();
     await phone.click('#open-settings');await phone.uncheck('#tilt-enabled');await phone.click('#close-settings');
+    await phone.waitForFunction(()=>document.querySelector('.driving-controls').dataset.skin==='touch');
     await phone.screenshot({path:'artifacts/phone-controller/compact-touch-landscape.png'});
     assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button')].filter(button=>button.checkVisibility()).every(button=>{
       const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth;
@@ -173,14 +177,36 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert(!requests.some(url=>/\/(brake|drive|horn)\.webp/.test(url)),'decorative prop renders are not downloaded');
     checks.push('visible full-width pads accept edge touches; Horn stays on the left; compact touch mode separates steering and pedals across the two thumbs');
 
+    const design=JSON.parse(fs.readFileSync('assets/source/controller-console/design.json'));
+    assert(await phone.evaluate(bounds=>{
+      const panel=document.querySelector('.driving-controls').getBoundingClientRect();
+      return Object.entries(bounds).every(([name,[x,y,w,h]])=>{
+        const r=document.querySelector(`[data-control=${name}]`).getBoundingClientRect();
+        return Math.abs(r.left-panel.left-x*panel.width)<1&&Math.abs(r.top-panel.top-y*panel.height)<1
+          &&Math.abs(r.width-w*panel.width)<1&&Math.abs(r.height-h*panel.height)<1;
+      });
+    },design.touch),'button hit targets align with the Blender model rectangles');
+    const art=JSON.parse(fs.readFileSync('public/assets/controller-console/provenance.json'));
+    assert(art.files.every(file=>file.cyclesRender.engine==='CYCLES'&&file.cyclesRender.samples>=128));
+    assert(art.files.reduce((sum,file)=>sum+file.bytes,0)<design.runtimeBudgetBytes);
+    checks.push('both Cycles skins decode; the artwork and touch bounds share model coordinates; static image budget passes');
+
     await phone.close();await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
     const android=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
     await android.addInitScript(()=>{delete DeviceOrientationEvent.requestPermission;Object.defineProperty(screen.orientation,'angle',{get:()=>90});});
-    const autoPhone=await android.newPage();autoPhone.on('pageerror',error=>errors.push(error.message));await autoPhone.goto(link);
+    const autoPhone=await android.newPage();autoPhone.on('pageerror',error=>errors.push(error.message));
+    await autoPhone.route('**/assets/controller-console/*.webp',route=>route.abort());await autoPhone.goto(link);
     await desktop.waitForFunction(()=>__phoneHarness.input.state.connected&&__phoneHarness.input.state.armed);
     await autoPhone.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:0,gamma:-60})));
     assert.equal(await autoPhone.locator('#permission-gate').isVisible(),false);
     checks.push('Android-style motion support pairs and drives with no setup tap or new QR after a previous phone closes');
+    assert.equal(await autoPhone.locator('.driving-controls').getAttribute('data-skin'),null);
+    assert(await autoPhone.locator('[data-control=gas]').evaluate(button=>getComputedStyle(button).color!=='rgba(0, 0, 0, 0)'));
+    const fallbackInput=await android.newCDPSession(autoPhone),fallbackPad=await autoPhone.locator('[data-control=gas]').boundingBox();
+    await fallbackInput.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(fallbackPad.x+fallbackPad.width/2),y:Math.round(fallbackPad.y+fallbackPad.height/2),id:1}]});
+    await desktop.waitForFunction(()=>__phoneHarness.sample().gas===1);
+    await fallbackInput.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await desktop.waitForFunction(()=>__phoneHarness.sample().gas===0);
+    checks.push('failed artwork downloads leave visible, functional fallback controls and do not interrupt pairing');
     await desktop.click('#pair');await desktop.click('[data-disconnect]');await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
     assert.equal(await desktop.evaluate(()=>__phoneHarness.sample().gas),0);await autoPhone.close();await android.close();
     checks.push('desktop disconnect revokes the old session');

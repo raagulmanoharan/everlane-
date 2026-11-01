@@ -1,0 +1,47 @@
+{
+  "source": "Original Blender model; Cycles CPU renders. ImageGen provided the concept and rubber albedo.",
+  "reference": "docs/art-direction/references/controller-console-concept.webp",
+  "sourceFiles": "assets/source/controller-console/",
+  "font": "DejaVu Sans Condensed Bold; license retained with the source model.",
+  "runtime": "Static, mode-specific WebP backgrounds. No 3D engine or model download on the phone.",
+  "files": [
+    {
+      "file": "tilt.webp",
+      "bytes": 167212,
+      "sha256": "0f049724e60003a7a9e27251a76a26a8b4185d04a9d7e306a9797e197ac5a1b9",
+      "cyclesRender": {
+        "mode": "tilt",
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 128,
+        "resolution": [
+          1600,
+          610
+        ],
+        "triangles": 23984,
+        "objects": 28,
+        "packedBlend": "tilt.blend",
+        "imageSha256": "4f23055bf94ee4806f28c237692db9cf0497718ce0fc1929aeb4cf365664d559"
+      }
+    },
+    {
+      "file": "touch.webp",
+      "bytes": 159046,
+      "sha256": "900125c03eccac0a58069a8988615ebbf7bf95f2614ad24b8a2eb7293b7192be",
+      "cyclesRender": {
+        "mode": "touch",
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 128,
+        "resolution": [
+          1600,
+          610
+        ],
+        "triangles": 30280,
+        "objects": 40,
+        "packedBlend": "touch.blend",
+        "imageSha256": "c85cb70183d13f166e49fd985f80fb8536702e674d4fbdb5ef796321240cfdeb"
+      }
+    }
+  ]
+}
