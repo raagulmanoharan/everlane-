@@ -1,5 +1,20 @@
 # Phone controller
 
+Opening the game link on a phone or tablet shows a desktop-game notice and a
+copy-link button. This check runs before importing the game engine, its styles
+or 3D assets. Shared world and destination links are preserved when copied.
+QR links still open `controller.html` directly. Narrow desktop windows and
+touchscreen Windows laptops continue to load the game.
+
+The desktop pairing dialog has one heading, a QR code and the instruction to
+keep both devices on the same Wi-Fi. Connection problems remain visible;
+redundant waiting copy and the decorative brand label are removed.
+
+Check the production entry boundary with `npm run build` followed by
+`node tests/mobile-entry.cjs`. This covers mobile network requests, iPadOS
+desktop identification, desktop eligibility, copying shared links and the
+pairing dialog against a local signalling server.
+
 ## Playing
 
 1. Open the desktop game over HTTPS, open the pause menu (**Esc**), choose **Phone controller** and scan its QR code. The pairing panel closes automatically when connected. No account or app is required.
