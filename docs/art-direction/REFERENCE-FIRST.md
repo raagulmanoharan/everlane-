@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+The cloud replacement follows `artifacts/clouds/reference.png`, generated before
+implementation. See [CLOUDS.md](CLOUDS.md) for the procedural volume, library
+evaluation, bounded cache, actual gameplay captures and verification.
+
 The building-height revision follows `artifacts/skyline/reference.png`, generated
 before changing the procedural buildings. See [BUILDING-SKYLINES.md](BUILDING-SKYLINES.md)
 for contextual storey ranges, stepped massing, collision checks, construction
