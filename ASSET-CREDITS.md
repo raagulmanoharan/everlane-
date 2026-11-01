@@ -109,3 +109,7 @@ Vehicle and collision simulation uses [Jolt Physics.js](https://github.com/jrouw
 ## Anonymous hooded driver
 
 Microsoft Rocketbox **Male_Adult_18**, MIT, from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) at revision `0943055db6ec570bcef9f2c8b41c9e5467c808f9`. The original face, eyes and neck geometry and facial textures are removed; the existing hoodie is retained, with an opaque black face covering, gloves and neutral black clothing. The seated skeleton is fitted to the sedan and steering wheel. The [packaged license](public/assets/anonymous-driver/LICENSE.txt), provenance, validation and closed SHA-256 roster accompany the self-contained GLB. See [driver integration](docs/art-direction/ANONYMOUS-DRIVER.md) for the generated concept reference, modifications and reproduction pipeline.
+
+## Phone controller surfaces
+
+Original authored Blender pedal and horn models with seeded rubber, pewter and vinyl textures. The phone uses compressed offline renders; source GLBs are retained under `assets/source/phone-controller/`. No third-party models or textures are used. ImageGen supplied the design reference only. See `docs/art-direction/PHONE-CONTROLLER.md` and `public/assets/phone-controller/provenance.json`.

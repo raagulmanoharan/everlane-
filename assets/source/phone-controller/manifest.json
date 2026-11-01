@@ -1,0 +1,41 @@
+{
+  "generator": "tools/generate-controller-props.py",
+  "blender": "4.3.2",
+  "seed": 413,
+  "source": "Original authored meshes and procedural textures; no external model or texture inputs.",
+  "assets": [
+    {
+      "name": "brake",
+      "model": "brake.glb",
+      "triangles": 20880,
+      "sha256": "6572591c4476e77ce1e2a26cf8e6e5998dec5bc9772eb963747bed5d13009d37",
+      "render": "brake.png",
+      "resolution": [
+        768,
+        576
+      ]
+    },
+    {
+      "name": "drive",
+      "model": "drive.glb",
+      "triangles": 22980,
+      "sha256": "b8b0789e852774cf0787cd1afbd06f304efdbccde88812ddbffe00ec2522b1b2",
+      "render": "drive.png",
+      "resolution": [
+        360,
+        768
+      ]
+    },
+    {
+      "name": "horn",
+      "model": "horn.glb",
+      "triangles": 5104,
+      "sha256": "6fbcf988497b00e9d804c24d38cd1bdcb26ae261a93aa94031e0ccbb06af068c",
+      "render": "horn.png",
+      "resolution": [
+        512,
+        512
+      ]
+    }
+  ]
+}

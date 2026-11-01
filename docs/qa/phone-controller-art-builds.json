@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "build": "dist",
+      "images": 3,
+      "bundledVinyl": true,
+      "settings": true,
+      "errors": []
+    },
+    {
+      "build": "dist-game",
+      "images": 3,
+      "bundledVinyl": true,
+      "settings": true,
+      "errors": []
+    }
+  ]
+}

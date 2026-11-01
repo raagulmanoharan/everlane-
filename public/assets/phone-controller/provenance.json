@@ -1,0 +1,34 @@
+{
+  "source": "Original Blender meshes and seeded procedural textures authored for Everwild.",
+  "license": "Original project assets; no third-party model or texture license applies.",
+  "reference": "ImageGen concept only; see assets/source/phone-controller/reference-prompt.txt.",
+  "build": [
+    "tools/generate-controller-props.py",
+    "tools/export-controller-art.py"
+  ],
+  "runtime": "Pre-rendered WebP; no 3D engine, model download or animation loop on the phone.",
+  "files": [
+    {
+      "file": "brake.webp",
+      "bytes": 17052,
+      "sha256": "67453a64fe08489988f636028130908a66aa9f947e6082a0b199a734c1e78358"
+    },
+    {
+      "file": "drive.webp",
+      "bytes": 14572,
+      "sha256": "3fc133f1e7e97b5b2f6cf6bbce03212a1bbee08644b567531f6c21f631c1edcd"
+    },
+    {
+      "file": "horn.webp",
+      "bytes": 15382,
+      "sha256": "609c04e620c01576470b6f5b1638a74f2df89d13dfeb663b7a7f77e560eb74f1"
+    },
+    {
+      "file": "controller-vinyl.webp",
+      "bytes": 3574,
+      "sha256": "468ec7ac333044512bf778c28d6a007aff4114fcdfb0c76668b44ab8d39d9e63",
+      "source": "src/controller-vinyl.webp",
+      "runtime": "Bundled in the controller stylesheet"
+    }
+  ]
+}

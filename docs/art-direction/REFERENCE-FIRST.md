@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The phone controller follows [the worn-controls concept](references/phone-controller-concept.webp), generated before the original Blender pedal and horn meshes. Compact renders of those models provide tactile rubber, metal and vinyl without a live 3D renderer on the phone. [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md) records the sources, runtime budget and actual browser captures.
+
 The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.
 
 The mirror fitting repair follows the user’s screenshots and the measured silver-face rims of the existing uploaded sedan. See `MIRROR-FIT.md`; this corrects existing geometry without introducing a new visual asset.

@@ -57,6 +57,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     assert.equal(await phone.locator('.driving-controls button:visible').count(),3);
     assert.equal(await phone.locator('#start-driving,#enable-tilt,[data-control=reverse],[data-control=handbrake]').count(),0);
     assert(await phone.evaluate(()=>__channels.some(c=>c.label==='everwild-driving-v1'&&!c.ordered&&c.maxRetransmits===0)));
+    await phone.waitForFunction(()=>[...document.querySelectorAll('.control-object img')].every(image=>image.complete&&image.naturalWidth>0));
+    assert.equal(await phone.locator('.control-object img').count(),3);
+    assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button:disabled')].length===0));
     await phone.screenshot({path:'artifacts/phone-controller/simple-landscape.png'});
     checks.push('scan pairs automatically; desktop panel closes; one iOS permission tap; only Brake, Horn and Drive in landscape');
 
@@ -66,6 +69,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     const release=()=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await sensor(20);await press(['gas','horn']);
     await desktop.waitForFunction(()=>{const s=__phoneHarness.sample();return s.gas===1&&s.steering>.5&&s.horn;});
+    await phone.screenshot({path:'artifacts/phone-controller/pressed-landscape.png'});
     // No more sensor events: a stationary phone must remain connected and steer.
     await phone.waitForTimeout(1800);
     assert.equal(await desktop.evaluate(()=>__phoneHarness.input.state.armed),true);
@@ -102,7 +106,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 
     await press(['gas']);await desktop.waitForFunction(()=>__phoneHarness.sample().gas===1);
     await phone.evaluate(()=>__channels.find(c=>c.label==='everwild-driving-v1'&&c.readyState==='open').close());
-    await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
+    // The fixture samples driving input on its own 16 ms game tick. Wait for
+    // that tick as well as the transport event before inspecting the brake.
+    await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected&&__phoneHarness.sample().gas===0&&__phoneHarness.sample().brake,null,{timeout:1000});
     assert.equal(await desktop.evaluate(()=>__phoneHarness.sample().gas),0);await release();
     await desktop.waitForFunction(()=>__phoneHarness.input.state.connected&&__phoneHarness.input.state.armed);
     assert.equal(await desktop.locator('[data-link]').inputValue(),link);
@@ -139,6 +145,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await phone.click('#open-settings');await phone.screenshot({path:'artifacts/phone-controller/simple-portrait-settings.png'});await phone.click('#close-settings');
     assert(!requests.some(url=>/three(?:[/.?]|$)|jolt|\/src\/main.js|\.glb|\.wasm/.test(url)));
     checks.push('controller stays landscape even in a portrait-locked browser; settings remain accessible; phone loads no game assets');
+
+    await phone.setViewportSize({width:667,height:320});
+    await phone.evaluate(()=>{window.__angle=90;window.dispatchEvent(new Event('orientationchange'));});await sensor();
+    await phone.click('#open-settings');await phone.uncheck('#tilt-enabled');await phone.click('#close-settings');
+    await phone.screenshot({path:'artifacts/phone-controller/compact-touch-landscape.png'});
+    assert(await phone.evaluate(()=>[...document.querySelectorAll('.driving-controls button')].filter(button=>button.checkVisibility()).every(button=>{
+      const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth;
+    })));
+    const artBytes=fs.readdirSync('public/assets/phone-controller').filter(file=>file.endsWith('.webp')).reduce((sum,file)=>sum+fs.statSync('public/assets/phone-controller/'+file).size,fs.statSync('src/controller-vinyl.webp').size);
+    assert(artBytes<120000,'controller art stays small enough for quick pairing');
+    checks.push('three model renders load; compact touch targets stay in bounds; total controller artwork stays below 120 kB without a live 3D engine');
 
     await phone.close();await desktop.waitForFunction(()=>!__phoneHarness.input.state.connected);
     const android=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});

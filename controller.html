@@ -3,9 +3,9 @@
 <body><main id="controller-page">
   <header><span class="controller-brand">EVERWILD</span><span id="connection-state" role="status" aria-live="polite">Connecting…</span><button id="open-settings" aria-label="Controller settings">Settings</button></header>
   <section class="driving-controls" aria-label="Driving controls">
-    <button class="pedal brake" data-control="brake" disabled>BRAKE</button>
-    <div class="controller-center"><button class="horn" data-control="horn" disabled>HORN</button><div id="touch-steering" hidden><button data-control="left" aria-label="Steer left" disabled>‹</button><button data-control="right" aria-label="Steer right" disabled>›</button></div></div>
-    <button class="pedal drive" data-control="gas" disabled>DRIVE</button>
+    <button class="pedal brake" data-control="brake" aria-label="Brake" disabled><span class="control-object" aria-hidden="true"><img src="/assets/phone-controller/brake.webp" alt="" width="768" height="576" draggable="false"><span class="control-label">BRAKE</span></span></button>
+    <div class="controller-center"><button class="horn" data-control="horn" aria-label="Horn" disabled><span class="control-object" aria-hidden="true"><img src="/assets/phone-controller/horn.webp" alt="" width="512" height="512" draggable="false"><span class="horn-mark"><svg viewBox="0 0 64 40" fill="none"><path d="M12 10v20m0-15h12L48 6v28l-24-9H12m34-12h6v14h-6M24 25c-12 0-14 12-3 12h8c7 0 9-8 2-10"/></svg><span class="control-label">HORN</span></span></span></button><div id="touch-steering" hidden><button data-control="left" aria-label="Steer left" disabled>‹</button><button data-control="right" aria-label="Steer right" disabled>›</button></div></div>
+    <button class="pedal drive" data-control="gas" aria-label="Drive" disabled><span class="control-object" aria-hidden="true"><img src="/assets/phone-controller/drive.webp" alt="" width="360" height="768" draggable="false"><span class="control-label">DRIVE</span></span></button>
   </section>
   <div id="permission-gate" hidden><button id="allow-motion">Tap to drive</button><p>Allow motion to steer with your phone.</p></div>
   <dialog id="controller-settings" aria-labelledby="settings-title"><div class="settings-heading"><h1 id="settings-title">Settings</h1><button id="close-settings" aria-label="Close settings">×</button></div>
