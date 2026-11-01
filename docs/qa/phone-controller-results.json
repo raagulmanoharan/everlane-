@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "QR link pairs two browser contexts over real WebRTC with unordered, zero-retransmit input",
+    "simultaneous touch steering and throttle; cancellation releases both",
+    "reverse, handbrake and brake travel through the real input channel",
+    "desktop pause and keyboard takeover require explicit neutral restart",
+    "denied motion permission retains touch; granted motion provides calibrated analogue steering; rotation stops and recentres",
+    "400 ms lost-input watchdog brakes; restored packets do not auto-resume; phone blur releases control",
+    "portrait layout fits; phone loads no Three.js, Jolt, world or 3D assets",
+    "another phone cannot replace the paired controller with a wrong token",
+    "phone close brakes; new QR rotates credentials; repeat pairing and desktop disconnect work",
+    "actual 3D game toolbar pairs and arms the phone; Escape pauses remote input and requires restart"
+  ],
+  "errors": [],
+  "transport": "local TURN over TCP",
+  "phoneRequests": 11
+}
