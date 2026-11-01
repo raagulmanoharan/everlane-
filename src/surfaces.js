@@ -92,7 +92,7 @@ float exposed=smoothstep(.10,.36,slope+surfaceNoise(p*.08)*.10);
 float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
 ground=mix(ground,rock,min(.90,exposed*.72+mountainRock));
 float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
-ground*=mix(.75,1.12,smoothstep(.22,.78,mottling));
+ground*=mix(.94,1.04,smoothstep(.22,.78,mottling));
 float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;
 ground*=1.-slope*weatheredStrata*.10;
 ground*=1.-surfaceWetness*(.10+earthBand*.16);
@@ -113,7 +113,7 @@ normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v8-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v9-${far}`;
 }
 
 export function configureRoad(world){
@@ -133,27 +133,28 @@ road=mix(road,grit,worn);
 float tyre=exp(-pow((across-1.12)/.24,2.))+exp(-pow((across-2.60)/.24,2.));
 road*=1.-tyre*.035;
 float dirtPatch=smoothstep(.67,.79,surfaceNoise(p*.032)*.65+surfaceNoise(p*.19)*.35);
-float irregular=surfaceNoise(p*1.7);road=mix(road,grit*vec3(.86,.78,.63),dirtPatch*(.25+.32*irregular));
-float stains=smoothstep(.72,.90,surfaceNoise(p*.14))*.13;road*=1.-stains;
+float irregular=surfaceNoise(p*1.7);road=mix(road,grit*vec3(.86,.78,.63),dirtPatch*(.08+.10*irregular));
+float stains=smoothstep(.72,.90,surfaceNoise(p*.14))*.05;road*=1.-stains;
 road=mix(road,road*vec3(.88,.93,.99),surfaceWetness*.22);
 // Uneven ploughed banks and wind-blown patches, with clearer tyre tracks.
 float drift=surfaceNoise(p*vec2(.23,.065))*.65+surfaceNoise(p*vec2(.75,.28))*.35;
-float roadWater=smoothstep(.48,.72,drift*.65+irregular*.35)*smoothstep(.40,.90,surfaceWetness)*(1.-surfaceSnow);
-road*=1.-roadWater*.22;
+// Sparse shallow depressions interrupt a continuous damp surface, not a camouflage mask.
+float roadWater=smoothstep(.66,.85,drift*.80+irregular*.20)*smoothstep(.40,.90,surfaceWetness)*(1.-surfaceSnow);
+road*=1.-roadWater*.08;
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
 float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76);
 road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+drift*.12-surfaceWetness*irregular*.09,.24,1.);
+roughnessFactor=clamp(roughnessFactor+(drift-.5)*.04-surfaceWetness*(irregular-.5)*.025,.24,1.);
 roughnessFactor=max(.085,mix(roughnessFactor,.085+irregular*.035,roadWater));`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 // Reuse the shoulder aggregate sample; no albedo-as-height or new texture fetch.
 float aggregate=dot(grit,vec3(.2126,.7152,.0722));
 normal=terrainRelief(normal,-vViewPosition,aggregate*.008*(1.-roadWater*.65));`);
   };
-  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v7';
+  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v8';
 }
 
 export function configureAuxiliarySurfaces(world){

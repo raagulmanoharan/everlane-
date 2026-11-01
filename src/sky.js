@@ -30,17 +30,17 @@ export function createScenicSky(scene) {
         vec3 col=mix(fogColor,mix(clearZenith,overcastZenith,cloudCover),h);
         // Sample a curved cloud volume. Planar projection divided by d.y
         // used to stretch the same texture into a flat ceiling at the horizon.
-        vec3 cloudPoint=d*3.0+vec3(clock*.00022,0.,clock*.00007);
+        vec3 cloudPoint=d*vec3(7.5,4.8,7.5)+vec3(clock*.00022,0.,clock*.00007);
         float body=cloudVolume(cloudPoint),detail=cloudVolume(cloudPoint*2.0+4.);
         float cover=smoothstep(.57-cloudCover*.24,.76-cloudCover*.12,body+detail*.14);
         float strata=smoothstep(.33,.70,cloudVolume(cloudPoint*.43+vec3(8.,clock*.00004,3.)));
         cover=clamp(cover+strata*cloudCover*.27,0.,1.);
         // Dense interiors absorb more light; thinner edges retain skylight.
-        float cloudShade=clamp((1.-smoothstep(.28,.62,body*.55+detail*.25+strata*.30))*.75+(1.-cover)*.25,0.,1.);
+        float cloudShade=1.-smoothstep(.22,.65,body*.65+detail*.25+strata*.10);
         // Day cloud luminance follows the restored mist. A fixed dark-blue
         // ceiling behind pale extinction makes mountains look like cut-outs.
-        vec3 cloudDark=mix(fogColor*.55,fogColor*.48,weather*.55);
-        vec3 cloudLight=mix(fogColor*1.35,fogColor*1.18,mood*.30);
+        vec3 cloudDark=mix(fogColor*.68,fogColor*.60,weather*.55);
+        vec3 cloudLight=mix(fogColor*1.22,fogColor*1.12,mood*.30);
         vec3 cloud=mix(cloudDark,cloudLight,cloudShade);
         cloud+=vec3(.06,.035,.008)*warmth;
         col=mix(col,cloud,(.28+cover*.72)*smoothstep(.005,.16,d.y)*.94);
@@ -61,8 +61,8 @@ export function createScenicSky(scene) {
         // Keep the high night sky in the same luminance family as distant
         // extinction. A black zenith above fog-bright mountains inverted the
         // skyline and made it resemble a jagged ceiling.
-        vec3 nightSky=mix(fogColor*.91,fogColor*vec3(.74,.81,.94),h);
-        vec3 nightCloud=mix(fogColor*vec3(.65,.72,.84),fogColor*vec3(.94,.98,1.04),cloudShade);
+        vec3 nightSky=mix(fogColor*1.15,fogColor*vec3(.95,1.08,1.30),h);
+        vec3 nightCloud=mix(fogColor*vec3(.80,.90,1.05),fogColor*vec3(1.60,1.70,1.90),cloudShade);
         nightSky=mix(nightSky,nightCloud,cover*smoothstep(.005,.18,d.y)*.8);
         vec3 moonDirection=normalize(vec3(-s.x,.55,-s.z));
         float moonHalo=pow(max(dot(d,moonDirection),0.),30.)*(1.-cover*.88)*(1.-cloudCover*.75);

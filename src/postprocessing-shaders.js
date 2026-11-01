@@ -41,7 +41,7 @@ const focusShader = {
         vec4 hit=inverseViewProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);hit/=hit.w;
         vec3 ray=normalize(hit.xyz-eye);float end=min(length(hit.xyz-eye),1600.);
         float glow=beaconCone(ray,end,beaconDirection)+beaconCone(ray,end,-beaconDirection);
-        color+=vec3(1.,.84,.62)*glow*beaconStrength*.032;
+        color+=vec3(1.,.84,.62)*glow*beaconStrength*.012;
       }
       gl_FragColor=vec4(color,center.a);
     }`,
