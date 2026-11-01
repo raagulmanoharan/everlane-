@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {buildCampusLighting} from './campus-lighting-details.js';
+import {buildCampusAccess} from './campus-access-details.js';
 
 // Authored after inspecting the 2026-11-01 connected-campus ImageGen reference
 // exec-5b7e2c34-8f30-46b0-b42d-f913140e0a3a.png. All dimensions are metres.
@@ -88,10 +90,6 @@ export function buildCampusDetails(spec,t){
   const galleryX=x-w/2+6;box(galleryX,10.7,z,5,.35,d-20,metal,true);
   for(const sx of [-2.3,2.3])rail(galleryX+sx,F+11,galleryX+sx,B-11,10.9);
   serviceStairs(galleryX,F+4,10.8,2.4);
-  for(let zz=F+12;zz<B-10;zz+=18){
-   const lx=x+w/2-2.8;box(lx,8.4,zz,.6,.5,.8,metal);box(lx-.35,8.3,zz,.08,.25,.5,amber);
-   light(lx-.5,8.2,zz,{kind:'street',power:450});root.userData.practicalLights.push({kind:'campus',position:[lx-.5,8.2,zz],target:[x,.06,zz+2],power:1300,range:26,angle:1.05,color:0xffc899});
-  }
   for(const s of [-1,1])for(let zz=F+3;zz<B-3;zz+=7)box(x+s*4.5,.085,zz,.10,.015,3.2,ink);
   if(kind==='vacuum'){
    const cx=x-13,cz=z-17;horizontalTank(cx,7.2,cz,5.0,13);
@@ -189,4 +187,6 @@ export function buildCampusDetails(spec,t){
   }
   solid(x-6,2.2,z,4,4.4,60);lamp(x+7,z-29,5.5);lamp(x+7,z+27,5.5);
  }
+ buildCampusAccess(spec,t);
+ buildCampusLighting(spec,t);
 }

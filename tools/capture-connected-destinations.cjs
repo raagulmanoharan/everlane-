@@ -14,6 +14,7 @@ const project=path.resolve(process.env.CAPTURE_PROJECT||'.'),label=process.env.C
 const output=path.resolve(process.env.CAPTURE_OUTPUT||`artifacts/connected-destinations/${label}`);
 const selected=process.env.CAPTURE_FRAMES?.split(','),night=process.env.CAPTURE_NIGHT==='1',frameOverrides=JSON.parse(process.env.CAPTURE_FRAME_OVERRIDES||'{}');
 const frames=[
+ {name:'north-covered-entry',id:'north_observatory',anchor:'local',x:0,z:-137,tx:0,tz:1,mode:'third-person',optional:true},
  {name:'north-highway-split',id:'north_observatory',anchor:'entry',advance:-30,lookTowardBranch:true,mode:'cockpit'},
  {name:'north-connector',id:'north_observatory',anchor:'flyover',edge:'main',fraction:.28,mode:'third-person'},
  {name:'north-arrival',id:'north_observatory',anchor:'local',x:0,z:-92,tx:0,tz:1,mode:'third-person'},
@@ -51,7 +52,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
      q=sitePoint(p,route.x,route.z);y=Number.isFinite(route.y)?route.y:world.groundHeightAt(q.x,q.z);heading=p.angle+Math.atan2(-route.tx,-route.tz);
    }
    console.log('FRAME_STAGE',opts.name,'physics');physics.body.setTranslation({x:q.x,y:y+1.2,z:q.z},true);physics.body.setRotation({x:0,y:Math.sin(heading/2),z:0,w:Math.cos(heading/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();
-   for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();accumulator=0;cameras.setMode(opts.mode||'third-person',{immediate:true});cameras.reset();lookYaw=opts.lookTowardBranch?-p.journey.junctions[0].side*.14:0;lookPitch=Number.isFinite(opts.pitch)?opts.pitch:opts.mode==='cockpit'?-.12:-.08;syncPose(0);
+   for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();accumulator=0;cameras.setMode(opts.mode||'third-person',{immediate:true});cameras.reset();lookYaw=Number.isFinite(opts.yaw)?opts.yaw:opts.lookTowardBranch?-p.journey.junctions[0].side*.14:0;lookPitch=Number.isFinite(opts.pitch)?opts.pitch:opts.mode==='cockpit'?-.12:-.08;syncPose(0);
    console.log('FRAME_STAGE',opts.name,'preload');world.preload(position);console.log('FRAME_STAGE',opts.name,'vegetation');await world.vegetation.settled();
    // Keep the distance-dependent season overcast at every reviewed address;
    // solar time is independently fixed, so distant sites do not turn snowy.
@@ -60,7 +61,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    console.log('FRAME_STAGE',opts.name,'render');for(let i=0;i<160;i++)post.update(.25,environment.state);post.resetMotion();render(0);
    if(opts.overview){const eye=sitePoint(p,25,-110),aim=sitePoint(p,-25,25);camera.position.set(eye.x,p.y+70,eye.z);camera.lookAt(aim.x,p.y+16,aim.z);camera.updateMatrixWorld(true);world.discoverySilhouettes?.update(camera.position);renderer.info.reset();post.resetMotion();post.render(0);}
    console.log('FRAME_STAGE',opts.name,'done');
-   const s=window.__everwild.snapshot();return{site:{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth},requested:opts,cameraKind:opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,render:s.render,memory:s.memory,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
+   const s=window.__everwild.snapshot();return{site:{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth},requested:opts,cameraKind:opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,render:s.render,memory:s.memory,lighting:{...s.lighting,physicalPracticalLights:nightLighting.dustSources.map(l=>({type:l.type,color:l.color.getHex(),intensity:l.intensity,position:l.position.toArray(),castShadow:l.castShadow}))},post:s.post,headlamps:s.headlamps,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
  }};
  `;
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'connected-gameplay-capture',enforce:'pre',transform(code,id){if(!id.endsWith('/src/main.js'))return;const anchor='  ui.ready({autoStart:';if(!code.includes(anchor))throw new Error('Capture helper anchor missing');return code.replace(anchor,helper+anchor);}}]});

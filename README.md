@@ -31,6 +31,8 @@ To drive from your phone, choose **Phone** in the desktop toolbar and scan the Q
 
 An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded roads. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Paved highway branches lead into connected campus streets with separate outbound connections. North Meridian's supported flyover reaches a drive-through instrumentation hall; other sectors include industrial experiments, waterworks, survey colonnades and specimen streets. Local maps plot the actual branches and exits; shared directions use layout version 4, and older seed/site links resolve the current entrance. See [the connected-sector art direction](docs/art-direction/CONNECTED-RESEARCH-SECTORS.md).
 
+Research sectors use red practical lights, warm road lamps and the natural cool night sky. Weathered concrete and machinery sit behind security fences, with covered open vehicle entries, guardrails and closed maintenance gates. The intended paved routes and exits stay drivable. See [campus lighting, wear and access](docs/art-direction/CAMPUS-LIGHTING-WEAR.md) and the [actual gameplay comparison](public/review/campus-lighting-wear.html).
+
 ## Implementation
 
 - Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
