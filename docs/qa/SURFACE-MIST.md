@@ -59,3 +59,32 @@ frozen. The QA-only `mistFrame(seconds)` hook advances fog alone. Road and slope
 captures and draw-call/geometry/texture counts are saved under
 `artifacts/moving-mist/`; the script checks that those resource counts stay fixed.
 These are gameplay captures, not generated visual references.
+
+## Layered distance instead of an opaque fog wall
+
+The earlier streaming veil approached the final fog colour by 250 metres, and
+dense ground fog then kept accumulating along the entire ray to distant mountains.
+That made separate ridges converge on the same pale silhouette. This revision
+supersedes that near-opaque target while retaining moving mist and the independent
+150–260 metre coverage dissolve.
+
+Dense valley air now has a smoothly bounded effective path of 320 metres; its
+height integral and wind sample both use that same section of the ray. A thinner
+aerial haze continues accumulating over kilometres. The intermediate bank has a
+broader, lower-density falloff, with no cutoff plane. Shadowed valley mist blends
+from a slightly darker neutral grey toward the distant sky colour. Nearby road
+contrast, shared tree/terrain shading and soft wind advection are preserved.
+
+The WebGL probe now checks four mountain surfaces along the same apparent slope,
+from 900 to 12,000 metres. Each successive ridge must gain haze while retaining
+contrast; 250-metre extinction must no longer saturate. This also catches a subtle
+failure where bounding ray length but integrating the mountain's full height
+would make fog decrease along a receding uphill ray. Camera-transform, ground/root,
+cool-colour, moving-mist and streaming-dissolve checks remain active.
+The same probe run against the previous shader fails the new opaque-wall check;
+before/after measurements are recorded in `layered-fog-verification.json`.
+
+Matched before captures are `artifacts/layered-fog/before-{road,slopes}.png`;
+after captures use `artifacts/moving-mist/{road,slopes}-{0,6,12}.png` from the same
+stationary game review. The adjustment changes shader arithmetic only, with no
+new assets, noise samples, render passes, lights or streaming allocations.

@@ -64,34 +64,38 @@ float mistNoise(vec2 p){
 #ifdef USE_FOG
   float airRange=length(vAtmosphereWorld-cameraPosition);
   #ifdef FOG_EXP2
-    // Integrate exponential density along the sightline. Low valleys retain
-    // mist; a ray towards a high ridge spends less distance in the dense layer.
-    // Absolute world height avoids a fog plane attached to the camera.
+    // Integrate just the local part of the sightline through dense valley air.
+    // Its endpoint must use that same bounded distance: using the mountain's
+    // full height here would make fog decrease along a receding uphill ray.
+    float nearRange=airRange*smoothstep(0.,40.,airRange);
+    float valleyRange=320.*(1.-exp(-nearRange/320.));
+    float valleyEnd=mix(cameraPosition.y,vAtmosphereWorld.y,valleyRange/max(airRange,1.));
     float h0=clamp((cameraPosition.y-70.)/160.,-2.,60.);
-    float h1=clamp((vAtmosphereWorld.y-70.)/160.,-2.,60.);
+    float h1=clamp((valleyEnd-70.)/160.,-2.,60.);
     float heightDelta=h1-h0;
     float heightIntegral=abs(heightDelta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/heightDelta;
-    vec2 airMid=(cameraPosition.xz+vAtmosphereWorld.xz)*.5-atmosphereDrift;
+    vec2 airMid=mix(cameraPosition.xz,vAtmosphereWorld.xz,.5*valleyRange/max(airRange,1.))-atmosphereDrift;
     // The broad bank preserves the distant streaming veil. Smaller advected
     // wisps below provide readable motion without breathing the whole horizon.
     float bank=1.+.12*sin(airMid.x*.0023+airMid.y*.0011)+.06*sin(airMid.y*.0085+airMid.x*.004);
-    // Keep nearby foliage out of a pale veil. A broader height layer avoids
-    // separating tree crowns from the hillside; weak background aerosol still
-    // merges high, distant ridges instead of leaving a cut-out skyline.
-    float nearRange=airRange*smoothstep(0.,40.,airRange);
-    float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.012)*bank+airRange*.000039;
-    // A soft, bounded bank hides the 150–260 m detail-streaming range. The
-    // first 30 m stay clear; elevated ridges retain their darker silhouettes.
-    // Apply the same field to scenery and terrain so fading props do not glow.
-    float visibilityRange=max(airRange-30.,0.)/155.;
-    float horizonLayer=exp(-max(vAtmosphereWorld.y-cameraPosition.y,0.)/140.);
-    opticalDepth+=3.4*(1.-exp(-visibilityRange*visibilityRange))*horizonLayer*bank;
+    // Local valley mist occupies a finite weather bank, not the entire ray
+    // to a mountain kilometres away. Integrating dense ground fog over that
+    // whole distance used to erase every ridge into the same opaque grey.
+    float valleyDepth=valleyRange*fogDensity*.20*heightIntegral*bank;
+    // A broad, softer rolloff still veils the independently dissolved detail
+    // range, without a saturated wall at 250 m. Upper slopes emerge gradually.
+    float visibilityRange=max(airRange-30.,0.)/185.;
+    float horizonLayer=exp(-max(valleyEnd-cameraPosition.y,0.)/45.);
+    valleyDepth+=1.65*(1.-exp(-visibilityRange*visibilityRange))*horizonLayer*bank;
+    // Thin aerial haze accumulates over kilometres, separating middle ridges
+    // from distant massifs instead of giving them identical extinction.
+    float aerialDepth=airRange*(.000038+fogDensity*.0018);
+    float opticalDepth=valleyDepth+aerialDepth;
     vec2 mistPosition=(vAtmosphereWorld.xz-atmosphereDrift)*vec2(.028,.018);
     float wisps=.7*mistNoise(mistPosition)+.3*mistNoise(mat2(.8,-.6,.6,.8)*mistPosition*2.13+17.3);
     float movingMist=smoothstep(.22,.78,wisps);
-    // Soft banks cross the middle distance even while parked. They only add
-    // density: gaps cannot expose scenery at the streaming boundary. Sample
-    // once for all material paths, then reuse it for low ground mist.
+    // Soft banks cross the middle distance even while parked. They add to
+    // the continuous valley veil; reuse the same field for low ground mist.
     opticalDepth+=movingMist*.66*smoothstep(18.,65.,airRange)*exp(-airRange/240.)*horizonLayer;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
       // The terminal surface/root supplies local ground height. No terrain
@@ -109,7 +113,10 @@ float mistNoise(vec2 p){
     float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);
   #endif
   float distanceHaze=1.-exp(-airRange/8000.);
-  vec3 atmosphericFog=fogColor*mix(vec3(1.),vec3(.98,1.02,1.06),distanceHaze);
+  // Shadowed valley air scatters less light than the far sky. Let its neutral
+  // grey approach the sky colour over distance, rather than whitening all
+  // silhouettes to a single colour as soon as they enter fog.
+  vec3 atmosphericFog=fogColor*mix(vec3(.78),vec3(.98,1.02,1.06),distanceHaze);
   gl_FragColor.rgb=mix(gl_FragColor.rgb,atmosphericFog,clamp(fogFactor,0.,1.));
   #ifndef PERSISTENT_SCENERY
     // Dissolve only streamed details into the already fogged landscape. The

@@ -30,6 +30,9 @@ const assert=require('node:assert/strict'),fs=require('fs');
    const profile=distances.map(d=>({distance:d,rgb:sample(d)}));
    const variants=materials.map((_,i)=>sample(190,70,i));
    const heights=[70,120,220,500,1200].map(h=>({height:h,rgb:sample(2200,h)}));
+   // Mountain layers at the same apparent slope must retain material contrast
+   // and acquire more haze with depth, not collapse into one grey silhouette.
+   const ridges=[900,2200,5500,12000].map(d=>({distance:d,rgb:sample(d,70+d*.22)}));
    const horizontal=[69.99,70,70.01].map(h=>sample(300,h));
    const translated=[0,1,2,3,4].map(x=>sample(1000,70,0,500+x));
    const motion=[0,30,60,90,120].map(time=>{updateHeightFog(time);return sample(300);});
@@ -66,7 +69,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
    batch.setGeometryAt(geometryId,mesh.geometry);batch.setMatrixAt(instanceId,new THREE.Matrix4().makeTranslation(0,70,0));batch.material=materials[0];mesh.visible=false;batch.visible=true;const rootBatch=readPose();batch.visible=false;mesh.visible=true;
    mesh.geometry.translate(0,10,0);camera.position.y=84;camera.lookAt(0,80,0);setSurfaceFogEnabled(false);const crownWithout=readPose();setSurfaceFogEnabled(true);const crownWith=readPose();
    mesh.geometry.translate(0,-10,0);camera.position.set(0,74,4);camera.lookAt(0,70,0);setSurfaceFogEnabled(false);const nearWithout=readPose();setSurfaceFogEnabled(true);const nearWith=readPose();
-   window.result={surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,horizontal,translated,motion,wispSamples,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
+   window.result={surface:{groundWithout,groundWith,rootWith,rootBatch,rootCard,crownWithout,crownWith,nearWithout,nearWith},posedBatchedRGB,poseControl,batchedRGB,batchControl,profile,variants,heights,ridges,horizontal,translated,motion,wispSamples,motionVariants,persistent,streamed,gl:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
   await page.goto((process.env.GAME_URL||'http://127.0.0.1:5403')+'/__mist-probe');await page.waitForFunction(()=>window.result,null,{timeout:120000});const r=await page.evaluate(()=>window.result);
   fs.writeFileSync('artifacts/mist-shaders.json',JSON.stringify({passed:false,errors,...r},null,2));
@@ -78,7 +81,11 @@ const assert=require('node:assert/strict'),fs=require('fs');
   assert.equal(errors.length,0,errors.join('\n'));assert.equal(r.gl,0);assert(r.programs.every(Boolean));
   assert(r.profile[0].rgb[2]<=1,'near driving space must not acquire a pale fog veil');
   const fogLimit=r.profile.at(-1).rgb[2];
-  assert(r.profile.find(p=>p.distance===250).rgb[2]>fogLimit*.92,'the streaming edge must be veiled by dense mist');
+  const midFog=r.profile.find(p=>p.distance===250).rgb[2];
+  assert(midFog>fogLimit*.60&&midFog<fogLimit*.82,'the detail boundary must stay misty without saturating into an opaque wall');
+  for(let i=1;i<r.ridges.length;i++)assert(r.ridges[i].rgb[2]>r.ridges[i-1].rgb[2]+1,'successive ridges must acquire distinct, gradual aerial haze');
+  assert(r.ridges[0].rgb[2]<fogLimit*.65,'near ridges must retain dark material silhouettes');
+  assert(r.ridges.at(-1).rgb[2]<fogLimit*.90,'far mountains must retain contrast instead of becoming a solid fog blob');
   assert(r.profile.find(p=>p.distance===50).rgb[2]<fogLimit*.25,'nearby driving detail must retain contrast');
   for(let i=0;i<r.profile.length;i++){
    const p=r.profile[i];assert(p.rgb[2]>=p.rgb[1]&&p.rgb[1]>=p.rgb[0],'Fog must be neutral/cool, never green');

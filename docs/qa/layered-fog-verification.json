@@ -1,0 +1,610 @@
+{
+  "baseline": "3fbd31bd04bc506b13a5a6bba8a618ad93dcac49",
+  "renderer": "Chromium WebGL / SwiftShader",
+  "passed": true,
+  "errors": [],
+  "before": {
+    "ridges": [
+      {
+        "distance": 900,
+        "rgb": [
+          28.4375,
+          37,
+          49.625
+        ]
+      },
+      {
+        "distance": 2200,
+        "rgb": [
+          27,
+          35,
+          48
+        ]
+      },
+      {
+        "distance": 5500,
+        "rgb": [
+          30,
+          40,
+          54
+        ]
+      },
+      {
+        "distance": 12000,
+        "rgb": [
+          31,
+          41,
+          57
+        ]
+      }
+    ],
+    "profile": [
+      {
+        "distance": 10,
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "distance": 50,
+        "rgb": [
+          6,
+          8,
+          11
+        ]
+      },
+      {
+        "distance": 100,
+        "rgb": [
+          23,
+          30,
+          40
+        ]
+      },
+      {
+        "distance": 139,
+        "rgb": [
+          28,
+          36,
+          48
+        ]
+      },
+      {
+        "distance": 140,
+        "rgb": [
+          28,
+          36,
+          48
+        ]
+      },
+      {
+        "distance": 141,
+        "rgb": [
+          28,
+          36,
+          48
+        ]
+      },
+      {
+        "distance": 189,
+        "rgb": [
+          30,
+          39,
+          52.740234375
+        ]
+      },
+      {
+        "distance": 190,
+        "rgb": [
+          30,
+          39.2216796875,
+          52.890625
+        ]
+      },
+      {
+        "distance": 191,
+        "rgb": [
+          30,
+          39.478515625,
+          52.970703125
+        ]
+      },
+      {
+        "distance": 219,
+        "rgb": [
+          31,
+          40,
+          54
+        ]
+      },
+      {
+        "distance": 220,
+        "rgb": [
+          31,
+          40,
+          54
+        ]
+      },
+      {
+        "distance": 221,
+        "rgb": [
+          31,
+          40,
+          54
+        ]
+      },
+      {
+        "distance": 249,
+        "rgb": [
+          31,
+          41,
+          54
+        ]
+      },
+      {
+        "distance": 250,
+        "rgb": [
+          31,
+          41,
+          54
+        ]
+      },
+      {
+        "distance": 251,
+        "rgb": [
+          31,
+          41,
+          54
+        ]
+      },
+      {
+        "distance": 300,
+        "rgb": [
+          32,
+          41,
+          55
+        ]
+      },
+      {
+        "distance": 500,
+        "rgb": [
+          32,
+          42,
+          55
+        ]
+      },
+      {
+        "distance": 1000,
+        "rgb": [
+          32,
+          42,
+          56
+        ]
+      },
+      {
+        "distance": 3000,
+        "rgb": [
+          32,
+          42,
+          57
+        ]
+      },
+      {
+        "distance": 10000,
+        "rgb": [
+          32,
+          43,
+          58
+        ]
+      }
+    ]
+  },
+  "after": {
+    "ridges": [
+      {
+        "distance": 900,
+        "rgb": [
+          16,
+          20,
+          27
+        ]
+      },
+      {
+        "distance": 2200,
+        "rgb": [
+          17,
+          22,
+          30
+        ]
+      },
+      {
+        "distance": 5500,
+        "rgb": [
+          20,
+          26,
+          36
+        ]
+      },
+      {
+        "distance": 12000,
+        "rgb": [
+          24,
+          32,
+          44
+        ]
+      }
+    ],
+    "profile": [
+      {
+        "distance": 10,
+        "rgb": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "distance": 50,
+        "rgb": [
+          4,
+          5,
+          7
+        ]
+      },
+      {
+        "distance": 100,
+        "rgb": [
+          14,
+          18,
+          24
+        ]
+      },
+      {
+        "distance": 139,
+        "rgb": [
+          16,
+          21,
+          28
+        ]
+      },
+      {
+        "distance": 140,
+        "rgb": [
+          16,
+          21,
+          28
+        ]
+      },
+      {
+        "distance": 141,
+        "rgb": [
+          16,
+          21,
+          28
+        ]
+      },
+      {
+        "distance": 189,
+        "rgb": [
+          19,
+          25,
+          33
+        ]
+      },
+      {
+        "distance": 190,
+        "rgb": [
+          19,
+          25,
+          33
+        ]
+      },
+      {
+        "distance": 191,
+        "rgb": [
+          19,
+          25,
+          33
+        ]
+      },
+      {
+        "distance": 219,
+        "rgb": [
+          20,
+          26,
+          35
+        ]
+      },
+      {
+        "distance": 220,
+        "rgb": [
+          20,
+          26,
+          35
+        ]
+      },
+      {
+        "distance": 221,
+        "rgb": [
+          20,
+          26.630859375,
+          35
+        ]
+      },
+      {
+        "distance": 249,
+        "rgb": [
+          21,
+          27,
+          36
+        ]
+      },
+      {
+        "distance": 250,
+        "rgb": [
+          21,
+          27,
+          36
+        ]
+      },
+      {
+        "distance": 251,
+        "rgb": [
+          21,
+          27,
+          36
+        ]
+      },
+      {
+        "distance": 300,
+        "rgb": [
+          21,
+          28,
+          37
+        ]
+      },
+      {
+        "distance": 500,
+        "rgb": [
+          23,
+          29.875,
+          39
+        ]
+      },
+      {
+        "distance": 1000,
+        "rgb": [
+          23,
+          30,
+          40.625
+        ]
+      },
+      {
+        "distance": 3000,
+        "rgb": [
+          25,
+          33,
+          44
+        ]
+      },
+      {
+        "distance": 10000,
+        "rgb": [
+          28,
+          37,
+          51
+        ]
+      }
+    ],
+    "heights": [
+      {
+        "height": 70,
+        "rgb": [
+          24,
+          32,
+          43
+        ]
+      },
+      {
+        "height": 120,
+        "rgb": [
+          23,
+          31,
+          41
+        ]
+      },
+      {
+        "height": 220,
+        "rgb": [
+          22,
+          29,
+          38.59375
+        ]
+      },
+      {
+        "height": 500,
+        "rgb": [
+          18,
+          23,
+          31
+        ]
+      },
+      {
+        "height": 1200,
+        "rgb": [
+          13,
+          17,
+          22
+        ]
+      }
+    ],
+    "wispSamples": [
+      {
+        "x": -90,
+        "values": [
+          22.1806640625,
+          22.1591796875,
+          15.943359375,
+          16.1455078125
+        ]
+      },
+      {
+        "x": -60,
+        "values": [
+          22.9208984375,
+          22.9189453125,
+          22,
+          19.994140625
+        ]
+      },
+      {
+        "x": -30,
+        "values": [
+          19,
+          19,
+          21,
+          21
+        ]
+      },
+      {
+        "x": 0,
+        "values": [
+          23.1689453125,
+          23.146484375,
+          19.98046875,
+          21.3017578125
+        ]
+      },
+      {
+        "x": 30,
+        "values": [
+          17.8876953125,
+          17.9052734375,
+          21,
+          20
+        ]
+      },
+      {
+        "x": 60,
+        "values": [
+          15.7275390625,
+          15.7509765625,
+          17.90625,
+          15.1630859375
+        ]
+      },
+      {
+        "x": 90,
+        "values": [
+          14.673828125,
+          14.6572265625,
+          15.9228515625,
+          16
+        ]
+      }
+    ]
+  },
+  "note": "Black-surface linear render-target RGB; not a hardware FPS benchmark. Previous shader fails the new opaque-wall regression check.",
+  "gameplay": {
+    "passed": true,
+    "errors": [],
+    "views": [
+      {
+        "view": "road",
+        "frames": [
+          {
+            "seconds": 0,
+            "render": {
+              "frame": 169,
+              "calls": 395,
+              "triangles": 2914707,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 340,
+              "textures": 230
+            }
+          },
+          {
+            "seconds": 6,
+            "render": {
+              "frame": 188,
+              "calls": 395,
+              "triangles": 2914707,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 340,
+              "textures": 230
+            }
+          },
+          {
+            "seconds": 12,
+            "render": {
+              "frame": 207,
+              "calls": 395,
+              "triangles": 2914707,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 340,
+              "textures": 230
+            }
+          }
+        ]
+      },
+      {
+        "view": "slopes",
+        "frames": [
+          {
+            "seconds": 0,
+            "render": {
+              "frame": 321,
+              "calls": 311,
+              "triangles": 2880014,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 345,
+              "textures": 230
+            }
+          },
+          {
+            "seconds": 6,
+            "render": {
+              "frame": 340,
+              "calls": 311,
+              "triangles": 2880014,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 345,
+              "textures": 230
+            }
+          },
+          {
+            "seconds": 12,
+            "render": {
+              "frame": 359,
+              "calls": 311,
+              "triangles": 2880014,
+              "points": 0,
+              "lines": 0
+            },
+            "memory": {
+              "geometries": 345,
+              "textures": 230
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
