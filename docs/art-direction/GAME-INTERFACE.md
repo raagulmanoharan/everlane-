@@ -13,34 +13,25 @@ The title background is a real render of the seeded game, with its HUD hidden,
 saved as `public/assets/ui/title-road.jpg`. No generated scenery image is used
 as the game world or menu background.
 
-The phone landing page uses an automatically looping GIF of a native night drive,
-with a matching night still as its loading/error fallback. There is no video
-player or play/pause control; Copy game link is the only button. Portrait and
-landscape crops keep the car visible, and a dark gradient preserves readable text.
-It follows the existing interface concept above; no generated scenery replaces
-the game.
+The phone landing page uses a static 2560 × 1600 JPEG captured from the native
+nightfall scene. Portrait and landscape crops keep the car visible, and a dark
+gradient preserves readable text. Copy game link is the only button. It follows
+the existing interface concept above; no generated scenery replaces the game.
 
-`node tools/capture-mobile-drive.cjs` captures the seeded drive at 960 × 640 and
-20 fps on the nearly straight wild-meadow road at Z = −5400. The selected stretch
-has no nearby buildings, billboards or junctions. A fixed rear camera, low night
-mist and a soft one-second overlap reduce the visible loop seam. Captured travel
-selects an overlap at the same 12-metre road-marking phase. The capture-only
-Vite transform chooses the starting point and camera; it never ships in the game.
-FFmpeg applies temporal grain cleanup and a gentle shadow lift, then encodes a
-full-resolution, 256-colour GIF with infinite repetition. The intermediate MP4
-stays in ignored artifacts. An optional `GIFSICLE_PATH` applies Gifsicle 1.96
-optimization (`-O3 --lossy=20`). `ENCODE_ONLY=1` reuses completed capture frames.
-Media dimensions, duration, source commit and hashes are recorded in
-`public/assets/ui/provenance.json`.
+`node tools/capture-mobile-still.cjs` captures the opening road with wet asphalt,
+low mist and the HUD hidden. The camera transform is restricted to the offline
+capture server. It saves the full-resolution image directly at JPEG quality 95;
+there is no GIF palette, frame extraction or upscaling. Source commit, dimensions
+and hash are recorded in `public/assets/ui/provenance.json`.
 
-The mobile entry assigns the GIF source only after device detection, clears it
-in hidden tabs and keeps the night still for media errors, reduced motion or data
-saver. Reduced motion and data saver skip the animation download entirely. GIF
-playback needs no tap or browser media-autoplay permission. No game engine or
-WebGL starts on phones; desktop and controller links do not fetch the animation.
-`node tests/mobile-entry.cjs` checks mobile/tablet layouts, shared destination
-links, clipboard fallback, desktop entry and controller routing, with browser
-screenshots under `artifacts/mobile-entry/`.
+The image source is assigned only after mobile device detection. The old GIF,
+video playback, animation handlers and duplicate poster are removed. No game
+engine or WebGL starts on phones, and desktop/controller pages do not fetch the
+mobile image. If the image fails to load, the text and copy button remain usable
+against the dark background. `node tests/mobile-entry.cjs` checks mobile/tablet
+layouts, the static high-resolution image, shared destination links, clipboard
+fallback, desktop entry and controller routing, with browser screenshots under
+`artifacts/mobile-entry/`.
 
 `src/game-ui.js` owns title/pause navigation, settings and focus; `style.css`
 contains the shared tokens and shell/HUD. Photography and the county notebook

@@ -7,31 +7,10 @@ if (isMobileDevice(navigator)) {
   document.getElementById('app').remove();
   document.body.dataset.uiState = 'mobile';
   document.getElementById('mobile-entry').hidden = false;
-  const backdrop = document.getElementById('mobile-drive');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  function clearBackdrop() {
-    backdrop.classList.remove('is-ready');
-    backdrop.removeAttribute('src');
-  }
-  function updateBackdrop() {
-    if (reducedMotion.matches || navigator.connection?.saveData || document.hidden) {
-      clearBackdrop();
-    } else if (!backdrop.hasAttribute('src')) {
-      // A real GIF plays without user activation or video controls. Assign only
-      // on mobile; desktop and controller links never download the animation.
-      backdrop.src = '/assets/ui/mobile-drive.gif';
-    }
-  }
-  backdrop.addEventListener('load', () => {
-    if (backdrop.hasAttribute('src')) backdrop.classList.add('is-ready');
-  });
-  backdrop.addEventListener('error', () => backdrop.classList.remove('is-ready'));
-  reducedMotion.addEventListener('change', updateBackdrop);
-  navigator.connection?.addEventListener('change', updateBackdrop);
-  document.addEventListener('visibilitychange', updateBackdrop);
-  window.addEventListener('pagehide', clearBackdrop);
-  window.addEventListener('pageshow', updateBackdrop);
-  updateBackdrop();
+  const backdrop = document.getElementById('mobile-scenery');
+  // Only phones fetch this full-resolution still; no playback or renderer.
+  backdrop.addEventListener('error', () => { backdrop.hidden = true; });
+  backdrop.src = '/assets/ui/mobile-night.jpg';
   const button = document.getElementById('copy-desktop-link');
   const field = document.getElementById('desktop-link');
   const status = document.getElementById('desktop-link-status');
