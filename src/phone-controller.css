@@ -1,1 +1,92 @@
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#121a17;color:#e5e6da;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}body{padding:max(18px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));touch-action:pan-y}#controller-page{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:18px}header small{font-size:10px;letter-spacing:.26em;color:#afbca5}h1{font:normal 24px Georgia,serif;margin:6px 0}.connection{text-align:right;display:flex;flex-direction:column;gap:6px;font-size:12px}.connection #latency{font-size:10px;color:#a7b39f}#connection-state{color:#ced9be}button,input{font:inherit}button{min-height:44px;padding:10px 15px;border-radius:7px;border:1px solid #a7b5994a;background:#a7b59912;color:inherit;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}button:disabled{opacity:.35;cursor:default}button:focus-visible,#steering-pad:focus-visible,input:focus-visible{outline:2px solid #d5e9be;outline-offset:3px}button:active:not(:disabled),button[aria-pressed="true"]{background:#c7d6b4;color:#182016}button[hidden],[hidden]{display:none!important}.controller-setup{margin-top:14px;padding:14px 18px;border:1px solid #9dab8d32;background:#1d2821;border-radius:10px}.controller-setup p{font-size:13px;line-height:1.5;margin:0 0 10px;color:#d1dac8}.setup-actions{display:flex;gap:8px;flex-wrap:wrap}#start-driving{background:#b9c9a6;color:#152011;border-color:#c7d8b2;font-weight:bold}#start-driving[data-active="true"]{background:#b9a491;border-color:#cfbba7}#motion-message{margin:12px 0 0;font-size:11px;color:#aab8a0}#tilt-settings{display:flex;align-items:center;gap:24px;margin-top:12px;font-size:12px;flex-wrap:wrap}#tilt-settings label{display:flex;align-items:center;gap:10px}#sensitivity{width:130px;accent-color:#bdcda8;touch-action:none}#invert-steering{accent-color:#bdcda8;min-width:22px;min-height:22px}.driving-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin:24px 0 16px}.steering-area{min-width:0;display:flex;flex-direction:column;justify-content:center}.control-label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;color:#b7c6a9}#steering-pad{position:relative;height:128px;margin-top:14px;background:#1c2720;border:1px solid #9bab8b45;border-radius:14px;touch-action:none;overflow:hidden}#steering-pad[aria-disabled="true"]{opacity:.45}.steering-track{position:absolute;top:50%;left:32px;right:32px;height:2px;background:#798d6870}.steering-center{position:absolute;left:50%;height:30px;top:calc(50% - 15px);width:1px;background:#b2c59c75}#steering-thumb{position:absolute;width:46px;height:66px;top:calc(50% - 33px);left:50%;transform:translateX(-50%);border:1px solid #d1dfbe;background:#a8bc9259;border-radius:12px;box-shadow:0 3px 18px #0002}.steering-left,.steering-right{position:absolute;bottom:12px;font-size:11px;color:#acbb9f}.steering-left{left:16px}.steering-right{right:16px}#steering-hint{font-size:11px;line-height:1.5;color:#a6b39c;margin:10px 0 0}.phone-pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.phone-pedals button{min-height:66px;font-size:11px;letter-spacing:.1em;border-radius:12px}.phone-pedals [data-pedal="gas"],.phone-pedals [data-pedal="brake"]{min-height:104px;font-size:15px;letter-spacing:.16em}.phone-pedals [data-pedal="gas"]{background:#91a47c28;border-color:#aebe9260}.phone-pedals [data-pedal="brake"]{background:#aa8a7320;border-color:#bba18b5c}.phone-pedals button[aria-pressed="true"]{background:#cad9b9;color:#162011;border-color:#e0efcd}footer{font-size:10px;line-height:1.5;text-align:center;color:#88967e}@media(max-width:540px){body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}h1{font-size:22px}.driving-layout{grid-template-columns:1fr;gap:18px;margin-top:20px}#steering-pad{height:100px}.phone-pedals [data-pedal="gas"],.phone-pedals [data-pedal="brake"]{min-height:110px}.controller-setup{padding:14px}.setup-actions button{font-size:12px;padding:10px}.connection{font-size:11px}}@media(orientation:landscape) and (max-height:500px){body{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}header h1{font-size:18px;display:inline;margin-left:14px}header small{font-size:9px}.controller-setup{padding:9px 12px;margin-top:8px}.controller-setup p{font-size:11px;margin-bottom:7px}.setup-actions button{min-height:36px;font-size:11px;padding:7px 12px}#motion-message{font-size:10px;margin-top:7px}#tilt-settings{margin-top:8px}.driving-layout{margin:14px 0 10px;gap:18px}#steering-pad{height:105px}.phone-pedals button{min-height:42px}.phone-pedals [data-pedal="gas"],.phone-pedals [data-pedal="brake"]{min-height:78px}footer{font-size:9px}}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #121814; color: #e5e5d9; font-family: Arial, sans-serif;
+  user-select: none; -webkit-user-select: none; overscroll-behavior: none; touch-action: none;
+}
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #d1dabe; outline-offset: 3px; }
+[hidden] { display: none !important; }
+#controller-page {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#open-settings {
+  position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 12px;
+  border: 1px solid #b5bea366; background: #30372a; padding: 8px; font-size: 15px; letter-spacing: .08em; min-height: 44px;
+}
+/* Orthographic artwork and hit areas share design.json coordinates. */
+.driving-controls {
+  position: relative; flex: 1; min-height: 0;
+  background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+}
+.driving-controls button {
+  position: absolute; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0;
+  border: 1px solid #a3ad9650; padding: 8px;
+  background: #29312a; box-shadow: inset 0 1px #e0e8cc0c;
+  transition: background-color 60ms, border-color 60ms;
+}
+.driving-controls button > * { pointer-events: none; }
+.pedal { font-size: clamp(23px, 6vh, 32px); font-weight: 500; letter-spacing: .10em; }
+.driving-controls .brake { background: #302e29; border-color: #aaa18a55; }
+.driving-controls .drive { background: #303d31; border-color: #aabb8c66; }
+.horn { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; letter-spacing: .09em; }
+.driving-controls .horn { background: #513816; color: #ffe1a0; border-color: #d4a84d99; }
+.horn svg { width: 28px; height: 22px; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.driving-controls button[aria-pressed='true'] { background: #57664b; border-color: #d6e1bc; color: #fff5d6; box-shadow: inset 0 2px 5px #0d160f40; }
+.driving-controls .brake[aria-pressed='true'] { background: #6b5845; }
+#touch-steering { position: absolute; inset: 0; pointer-events: none; }
+#touch-steering button { pointer-events: auto; font-size: 44px; font-weight: 300; }
+.driving-controls:has(#touch-steering:not([hidden])) .brake { font-size: 18px; }
+/* Only hide the live fallback labels after the correct render has decoded.
+   Labels are printed into the Cycles image; accessible names stay on buttons. */
+.driving-controls[data-skin] button,
+.driving-controls[data-skin] #open-settings,
+.driving-controls[data-skin] button[aria-pressed='true'] {
+  color: transparent; background: transparent; border-color: transparent; box-shadow: none;
+}
+.driving-controls[data-skin] button::after {
+  content: ''; position: absolute; inset: 3%; border-radius: inherit; pointer-events: none;
+  border: 2px solid #e2d3a3c7; background: #eee2b90a; opacity: 0;
+}
+.driving-controls[data-skin] button[aria-pressed='true']::after { opacity: 1; }
+.driving-controls[data-skin] .horn[aria-pressed='true']::after { border-color: #ffdb94; background: #ffb84d20; box-shadow: inset 0 0 18px #ffab3e44; }
+.driving-controls[data-skin] [data-control]:disabled { opacity: 1; }
+.driving-controls[data-skin] [data-control]:disabled::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #050a0780; pointer-events: none; }
+/* The panel itself has no filter/stacking context: Settings must stay above
+   the motion-permission gate and remain available while driving is blocked. */
+#controller-page:has(#permission-gate:not([hidden])) #open-settings { color: #e5e6da; background: #30372a; border-color: #b5bea399; }
+#permission-gate { position: absolute; inset: 0; z-index: 3; background: #121913e8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#allow-motion { background: #c4c9ad; border: 1px solid #ddd9c088; border-radius: 8px; color: #172210; padding: 22px 44px; font-size: 20px; box-shadow: 0 4px 10px #0004; }
+#permission-gate p { font-size: 12px; color: #b6bea8; margin: 0; }
+#controller-settings {
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 22px; border: 1px solid #a8b99a50; border-radius: 12px;
+  background: #20271f; color: #e5e6da; touch-action: pan-y; box-shadow: 0 18px 50px #0009;
+}
+#controller-settings::backdrop { background: #080e0ccc; }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.settings-heading h1 { font: normal 24px Georgia, serif; margin: 0; }
+.settings-heading button { width: 44px; height: 44px; padding: 0; font-size: 24px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; font-size: 14px; }
+.setting-row input { accent-color: #b7c99f; min-height: 26px; min-width: 26px; }
+#sensitivity { width: 145px; touch-action: none; }
+#controller-settings button { min-height: 44px; border: 1px solid #a4b49544; border-radius: 6px; padding: 9px 14px; background: #a6b59a12; color: inherit; }
+#motion-message, #connection-detail { font-size: 12px; line-height: 1.5; color: #b0b99f; margin: 14px 0 0; }
+.settings-actions { display: flex; gap: 10px; margin-top: 16px; }
+@media (orientation: portrait) {
+  #controller-page {
+    inset: auto; top: 0; left: 100vw; width: 100dvh; height: 100vw;
+    transform-origin: top left; transform: rotate(90deg);
+    padding: env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top);
+  }
+  #controller-settings {
+    width: min(440px, calc(100dvh - 32px)); max-height: calc(100vw - 24px);
+    position: fixed; inset: auto; left: 50%; top: 50%; margin: 0; max-width: none;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .driving-controls button { transition: none; } }

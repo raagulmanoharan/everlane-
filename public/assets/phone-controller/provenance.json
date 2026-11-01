@@ -1,0 +1,20 @@
+{
+  "source": "Original seeded vinyl grain authored for Everwild.",
+  "license": "Original project assets; no third-party model or texture license applies.",
+  "reference": "ImageGen concept only; see assets/source/phone-controller/reference-prompt.txt.",
+  "build": [
+    "tools/generate-controller-props.py",
+    "tools/export-controller-art.py"
+  ],
+  "runtime": "Low-opacity grain on CSS thumb pads; no model renders or 3D engine.",
+  "files": [
+    {
+      "file": "controller-vinyl.webp",
+      "bytes": 3574,
+      "sha256": "468ec7ac333044512bf778c28d6a007aff4114fcdfb0c76668b44ab8d39d9e63",
+      "source": "src/controller-vinyl.webp",
+      "runtime": "Bundled in the controller stylesheet"
+    }
+  ],
+  "archivedModels": "assets/source/phone-controller/"
+}

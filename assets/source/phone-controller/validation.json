@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "model": "brake.glb",
+      "bytes": 1342192,
+      "triangles": 20880,
+      "materials": 4,
+      "embeddedTextures": 9,
+      "boundsFinite": true,
+      "externalDependencies": false
+    },
+    {
+      "model": "drive.glb",
+      "bytes": 1387988,
+      "triangles": 22980,
+      "materials": 4,
+      "embeddedTextures": 9,
+      "boundsFinite": true,
+      "externalDependencies": false
+    },
+    {
+      "model": "horn.glb",
+      "bytes": 1260540,
+      "triangles": 5104,
+      "materials": 4,
+      "embeddedTextures": 12,
+      "boundsFinite": true,
+      "externalDependencies": false
+    }
+  ],
+  "scope": "GLB bytes, hashes, topology, finite bounds and embedded texture dependencies. Not a runtime GPU benchmark."
+}

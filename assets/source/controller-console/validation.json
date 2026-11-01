@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "scope": "Native Blender import, Cycles settings, camera, finite meshes, packed dependencies and matching render hashes. Browser use is checked separately.",
+  "scenes": [
+    {
+      "mode": "tilt",
+      "meshes": 35,
+      "packedImages": 1,
+      "packedFonts": 1,
+      "nativeSceneBytes": 4781930,
+      "nativeSceneSha256": "b5c721765018aa0a5e3cc14a16af37fdb5ee79482d1363dc1bc06cc167ec7dd8",
+      "render": {
+        "mode": "tilt",
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 128,
+        "resolution": [
+          1600,
+          610
+        ],
+        "triangles": 34938,
+        "objects": 35,
+        "packedBlend": "tilt.blend",
+        "imageSha256": "6dc9a3f7319e4895bbf4d7ca173348db0bbc7a8035f5e9c6417e59ff38a45e91"
+      }
+    },
+    {
+      "mode": "touch",
+      "meshes": 47,
+      "packedImages": 1,
+      "packedFonts": 1,
+      "nativeSceneBytes": 4799264,
+      "nativeSceneSha256": "c8d33e5dbff621905032301ab1d5cf2a79863614d694b0f3cdc15ca2ab3b70b0",
+      "render": {
+        "mode": "touch",
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 128,
+        "resolution": [
+          1600,
+          610
+        ],
+        "triangles": 41234,
+        "objects": 47,
+        "packedBlend": "touch.blend",
+        "imageSha256": "b4d307d0c38524cc05fc56fdfd36ce74f0f6aedc180c52205af571788c4ff480"
+      }
+    }
+  ]
+}

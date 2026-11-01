@@ -1,0 +1,25 @@
+{
+  "generated": "2026-11-01",
+  "provider": "OpenAI ImageGen",
+  "concept": {
+    "original": "/workspace/generated_images/exec-d9357942-f995-4417-bba8-766569516ccf.png",
+    "retained": "docs/art-direction/references/controller-console-concept.webp",
+    "prompt": "reference-prompt.txt",
+    "use": "Design reference; not the runtime background."
+  },
+  "material": {
+    "original": "/workspace/generated_images/exec-f4b6304e-3090-4d24-b8b3-af71a34af56b.png",
+    "retained": "rubber-albedo.png",
+    "sha256": "1e455fd4e3304b367086a298386ffdb595676e927119eb599ff636f9573c5b5f",
+    "prompt": "texture-prompt.txt",
+    "use": "Base color input for the Blender rubber and housing shaders; also modulates micro-relief."
+  },
+  "models": "Original procedural Blender geometry authored in tools/render-controller-console.py.",
+  "font": "DejaVu Sans Condensed Bold; see FONT-LICENSE.txt. The font is packed in the Blender source.",
+  "ledAndLayoutRevision": {
+    "original": "/workspace/generated_images/exec-9bff589c-f976-4616-a9d6-440b09eb2043.png",
+    "retained": "docs/art-direction/references/controller-console-led-concept.webp",
+    "prompt": "led-layout-prompt.txt",
+    "use": "Amber horn, in-panel Settings and opposite-edge steering reference."
+  }
+}

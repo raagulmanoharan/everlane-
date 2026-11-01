@@ -1,0 +1,9 @@
+{
+  "source": "OpenAI ImageGen",
+  "generated": "2026-11-01",
+  "file": "artifacts/phone-controller-art/reference.png",
+  "original": "/workspace/generated_images/exec-6c45ac2f-6731-4515-8f81-9d5cfa72078a.png",
+  "use": "Visual reference only. Production artwork is rendered from original Blender meshes.",
+  "negativePrompt": "No device bezel, hands, extra controls, gauges, neon, glossy chrome or sci-fi lighting.",
+  "committedReference": "docs/art-direction/references/phone-controller-concept.webp"
+}

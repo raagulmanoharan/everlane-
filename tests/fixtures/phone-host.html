@@ -7,6 +7,6 @@ const input=createRemoteInput(), keys=new Set();let blocked=false, controls=keys
 const host=createPhoneHost({button:document.querySelector('#pair'),input,blocked:()=>blocked});
 document.querySelector('#pair').onclick=()=>host.open();
 const timer=setInterval(()=>{controls=input.sample(keys,performance.now(),blocked||host.isOpen);},16);
-window.__phoneHarness={input,host,keys,block:value=>{blocked=value;input.setBlocked(value);},sample:()=>({state:input.state,steering:controls.steering||0,gas:controls.gas||0,brake:controls.has('brake'),reverse:controls.reverse||0,handbrake:controls.has('handbrake')})};
+window.__phoneHarness={input,host,keys,block:value=>{blocked=value;input.setBlocked(value);},sample:()=>({state:input.state,steering:controls.steering||0,gas:controls.gas||0,brake:controls.has('brake'),horn:controls.has('horn'),reverse:controls.reverse||0,handbrake:controls.has('handbrake')})};
 window.addEventListener('pagehide',()=>{clearInterval(timer);host.dispose();});
 </script></body></html>

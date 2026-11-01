@@ -1,0 +1,14 @@
+{
+  "mode": "tilt",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "samples": 128,
+  "resolution": [
+    1600,
+    610
+  ],
+  "triangles": 34938,
+  "objects": 35,
+  "packedBlend": "tilt.blend",
+  "imageSha256": "6dc9a3f7319e4895bbf4d7ca173348db0bbc7a8035f5e9c6417e59ff38a45e91"
+}

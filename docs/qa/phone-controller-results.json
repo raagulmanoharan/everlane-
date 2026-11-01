@@ -1,18 +1,24 @@
 {
   "passed": true,
   "checks": [
-    "QR link pairs two browser contexts over real WebRTC with unordered, zero-retransmit input",
-    "simultaneous touch steering and throttle; cancellation releases both",
-    "reverse, handbrake and brake travel through the real input channel",
-    "desktop pause and keyboard takeover require explicit neutral restart",
-    "denied motion permission retains touch; granted motion provides calibrated analogue steering; rotation stops and recentres",
-    "400 ms lost-input watchdog brakes; restored packets do not auto-resume; phone blur releases control",
-    "portrait layout fits; phone loads no Three.js, Jolt, world or 3D assets",
-    "another phone cannot replace the paired controller with a wrong token",
-    "phone close brakes; new QR rotates credentials; repeat pairing and desktop disconnect work",
-    "actual 3D game toolbar pairs and arms the phone; Escape pauses remote input and requires restart"
+    "scan pairs automatically; desktop panel closes; one iOS permission tap; only Brake, Horn and Drive in landscape",
+    "tilt is default; simultaneous Drive and Horn reach the game; idle sensors keep steering; cancellation releases every control",
+    "550 ms input jitter and 1.4 s delayed status do not force a disconnect or manual restart",
+    "long input loss brakes without unpairing; releasing controls re-arms automatically; stale throttle packets stay rejected",
+    "signalling socket errors and reconnects do not tear down a healthy driving channel",
+    "a real data-channel close reconnects automatically using the same QR; old connections are disposed and throttle stays released",
+    "pause/resume works without Start buttons; keyboard keeps priority until a fresh phone press; blur is harmless and actual backgrounding stops input",
+    "settings disable and restore tilt; touch arrows work; denied motion permission falls back without disconnecting",
+    "controller stays landscape even in a portrait-locked browser; settings remain accessible; phone loads no game assets",
+    "steering pads sit at opposite screen edges; central Drive works from either side while the other thumb steers",
+    "both Cycles skins decode; the artwork and touch bounds share model coordinates; static image budget passes",
+    "in-panel Settings stays accessible before motion permission, while paused, in both steering modes and portrait-locked layout",
+    "Android-style motion support pairs and drives with no setup tap or new QR after a previous phone closes",
+    "failed artwork downloads leave visible, functional fallback controls and do not interrupt pairing",
+    "desktop disconnect revokes the old session",
+    "actual 3D game pairs without Return to game or Start driving; Escape suspends input; resuming restores neutral control"
   ],
   "errors": [],
   "transport": "local TURN over TCP",
-  "phoneRequests": 11
+  "phoneRequests": 16
 }

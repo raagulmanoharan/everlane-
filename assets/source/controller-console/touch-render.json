@@ -1,0 +1,14 @@
+{
+  "mode": "touch",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "samples": 128,
+  "resolution": [
+    1600,
+    610
+  ],
+  "triangles": 41234,
+  "objects": 47,
+  "packedBlend": "touch.blend",
+  "imageSha256": "b4d307d0c38524cc05fc56fdfd36ce74f0f6aedc180c52205af571788c4ff480"
+}

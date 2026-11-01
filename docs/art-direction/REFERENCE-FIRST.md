@@ -2,6 +2,8 @@
 
 The interface redesign follows [the interface concept](references/game-interface-concept.png), generated before the new loading/title/menu/HUD/camera/archive surfaces. The title background is captured from the actual game with its HUD hidden. See [GAME-INTERFACE.md](GAME-INTERFACE.md) for implementation, font licenses, interaction checks, and the distinction between isolated UI previews and full-game captures.
 
+The current controller console follows [the original ImageGen concept](references/controller-console-concept.webp), a dedicated generated rubber albedo and the subsequent [LED and layout concept](references/controller-console-led-concept.webp), created before their corresponding Blender modeling changes. Both layouts are rendered with Cycles as static phone artwork. The latest revision adds an illuminated amber Horn, an in-panel Settings pad and steering at opposite edges in touch mode. [CONTROLLER-CONSOLE.md](CONTROLLER-CONSOLE.md) records the native scenes, materials, hit-target alignment and actual browser review. Earlier controller attempts are archived in [PHONE-CONTROLLER.md](PHONE-CONTROLLER.md).
+
 The flyover correction follows the user's broken-deck screenshot and the existing flyover/sign geometry; no new asset family is introduced. The fog revision follows the user's preference for the earlier misty gameplay capture. See `../qa/FLYOVER-AND-MIST.md` and `/review/flyover.html` for geometry, driving and visual checks.
 
 The mirror fitting repair follows the user’s screenshots and the measured silver-face rims of the existing uploaded sedan. See `MIRROR-FIT.md`; this corrects existing geometry without introducing a new visual asset.

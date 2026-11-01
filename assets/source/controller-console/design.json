@@ -1,0 +1,24 @@
+{
+  "name": "everwild-controller-console",
+  "units": "metres",
+  "width": 0.24,
+  "height": 0.0915,
+  "camera": "orthographic, normal to panel",
+  "renderEngine": "Cycles CPU",
+  "runtime": "Static WebP backgrounds with independent accessible HTML hit targets",
+  "runtimeBudgetBytes": 1000000,
+  "tilt": {
+    "horn": [0.03, 0.06, 0.455, 0.2],
+    "settings": [0.515, 0.06, 0.455, 0.2],
+    "brake": [0.03, 0.3, 0.455, 0.64],
+    "gas": [0.515, 0.3, 0.455, 0.64]
+  },
+  "touch": {
+    "horn": [0.03, 0.06, 0.455, 0.2],
+    "settings": [0.515, 0.06, 0.455, 0.2],
+    "brake": [0.255, 0.3, 0.49, 0.22],
+    "gas": [0.255, 0.56, 0.49, 0.38],
+    "left": [0.03, 0.3, 0.2, 0.64],
+    "right": [0.77, 0.3, 0.2, 0.64]
+  }
+}
