@@ -8,7 +8,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const errors=[],checks=[];let signal,dev;
   fs.mkdirSync('artifacts/mobile-entry',{recursive:true});
-  const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)|\/assets\/ui\//.test(url);
+  const mobileArtwork=new Set(['/assets/ui/title-road.jpg','/assets/ui/fonts/cormorant-garamond-latin.woff2']);
+  const engine=url=>/\/src\/main\.js|\/assets\/main-[\w-]+\.js|botanical|\.glb(?:\?|$)|\.wasm(?:\?|$)/.test(url)||(/\/assets\/ui\//.test(url)&&!mobileArtwork.has(new URL(url).pathname));
   try{
     for(const [name,device,ipad] of [
       ['iphone',devices['iPhone 13']],['android',devices['Pixel 7']],
@@ -29,12 +30,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
       await p.goto(url,{waitUntil:'networkidle'});
       assert(await p.locator('#mobile-entry').isVisible());assert.equal(await p.locator('#app').count(),0);
       assert.equal(await p.evaluate(()=>window.__webglRequests),0);assert(!requests.some(engine),name+' requested a game asset');
+      assert(requests.some(url=>new URL(url).pathname==='/assets/ui/title-road.jpg'),name+' is missing the gameplay backdrop');
+      assert(!(await p.locator('#mobile-entry').innerText()).includes('controller'));
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflows');
-      await p.screenshot({path:`artifacts/mobile-entry/${name}.png`});
+      await p.screenshot({path:`artifacts/mobile-entry/${name}.png`,scale:'css'});
       await p.click('#copy-desktop-link');assert.equal(await p.evaluate(()=>window.__copied),url,'copied links preserve world and destination');
       await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('denied');};});await p.click('#copy-desktop-link');
       assert(await p.locator('#desktop-link').isVisible());assert.equal(await p.locator('#desktop-link').inputValue(),url);
-      checks.push(`${name}: no engine download or WebGL, shared link and clipboard fallback work`);await context.close();
+      checks.push(`${name}: gameplay still loads without engine or WebGL, shared link and clipboard fallback work`);await context.close();
     }
     for(const [name,settings] of [['narrow-desktop',{viewport:{width:390,height:844}}],['touch-laptop',{viewport:{width:1280,height:800},hasTouch:true,userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'}]]){
       const p=await browser.newPage({...settings,ignoreHTTPSErrors:!!process.env.GAME_URL});

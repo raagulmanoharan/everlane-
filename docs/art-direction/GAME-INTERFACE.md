@@ -13,6 +13,16 @@ The title background is a real render of the seeded game, with its HUD hidden,
 saved as `public/assets/ui/title-road.jpg`. No generated scenery image is used
 as the game world or menu background.
 
+The phone landing page reuses that same native gameplay still and display font,
+with a portrait crop that keeps the car visible and a separate landscape layout.
+A soft dark gradient keeps the desktop instruction and copy-link button readable.
+It follows the existing interface concept above; no new artwork was generated.
+The still and font add approximately 258 KiB, without loading the game engine,
+starting WebGL or adding animation. Controller links retain their separate entry.
+`node tests/mobile-entry.cjs` checks mobile/tablet layouts, shared destination
+links, clipboard fallback, desktop entry and controller routing, with browser
+screenshots under `artifacts/mobile-entry/`.
+
 `src/game-ui.js` owns title/pause navigation, settings and focus; `style.css`
 contains the shared tokens and shell/HUD. Photography and the county notebook
 own their scoped styles in `src/ui-photography.css` and `src/ui-journal.css`.
