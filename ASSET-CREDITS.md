@@ -99,3 +99,7 @@ Mall, church, apartment complex and records/observatory GLBs were composed and e
 ## Jolt Physics
 
 Vehicle and collision simulation uses [Jolt Physics.js](https://github.com/jrouwe/JoltPhysics.js), version 1.1.1, and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), by Jorrit Rouwe and contributors, under the MIT license. See [license](public/licenses/Jolt-Physics-LICENSE.txt) and [integration notes](docs/physics/JOLT-VEHICLE.md).
+
+## Anonymous hooded driver
+
+Microsoft Rocketbox **Male_Adult_18**, MIT, from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) at revision `0943055db6ec570bcef9f2c8b41c9e5467c808f9`. The original face, eyes and neck geometry and facial textures are removed; the existing hoodie is retained, with an opaque black face covering, gloves and neutral black clothing. The seated skeleton is fitted to the sedan and steering wheel. The [packaged license](public/assets/anonymous-driver/LICENSE.txt), provenance, validation and closed SHA-256 roster accompany the self-contained GLB. See [driver integration](docs/art-direction/ANONYMOUS-DRIVER.md) for the generated concept reference, modifications and reproduction pipeline.

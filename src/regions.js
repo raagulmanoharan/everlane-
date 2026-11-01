@@ -27,7 +27,8 @@ export const REGION_LIMITS = Object.freeze({
  * Coordinates and radii are metres. The ordinary drive advances toward -Z.
  */
 export function createRegions(seed = 'evergreen') {
-  const seedKey = String(seed), anchors = new Map(), samples = new Map(), boundaries = new Map(), cores = new Map();
+  const seedKey = String(seed), anchors = new Map(), samples = new Map(), boundaries = new Map(), cores = new Map(), villages = new Map();
+  let activeInterval = null;
   const random = (channel, index) => Alea('everwild-places-v1', seedKey, channel, String(index))();
 
   function anchor(index) {
@@ -74,11 +75,16 @@ export function createRegions(seed = 'evergreen') {
   function sample(z) {
     if (!Number.isFinite(z)) throw new RangeError('Region coordinate must be finite.');
     if (samples.has(z)) return samples.get(z);
-    let index = Math.floor(z / SPACING);
-    // Jitter is less than half the spacing, so these loops move at most once.
-    while (anchor(index).z > z) index--;
-    while (anchor(index + 1).z <= z) index++;
-    const a = anchor(index), b = anchor(index + 1), boundary = transition(index);
+    let interval=activeInterval;
+    if(!interval||z<interval.a.z||z>=interval.b.z){
+      let index = Math.floor(z / SPACING);
+      // Jitter is less than half the spacing, so these loops move at most once.
+      while (anchor(index).z > z) index--;
+      while (anchor(index + 1).z <= z) index++;
+      interval={index,a:anchor(index),b:anchor(index+1),boundary:transition(index)};
+      activeInterval=interval;
+    }
+    const {index,a,b,boundary}=interval;
     const t = fade(clamp01((z - boundary.start) / boundary.width));
     // A region core has identical immutable values at every coordinate. Reuse
     // those values instead of allocating a profile for every blade of grass.
@@ -109,12 +115,17 @@ export function createRegions(seed = 'evergreen') {
   }
 
   function villageDescriptor(a) {
+    const cached=villages.get(a.index);
+    if(cached)return cached;
     // Keep all cottage lots inside the fully weighted village core, rather than
     // building across a countryside/mountain blending boundary.
     const before = transition(a.index - 1), after = transition(a.index);
     const clearCore = Math.min(a.z - before.end, after.start - a.z);
     const radius = Math.min(180 + random('village-radius', a.index) * 80, clearCore * .9);
-    return Object.freeze({ id: a.id, index: a.index, z: a.z, radius, extent: radius * 2, seed: a.seed, name: a.name });
+    const village=Object.freeze({ id: a.id, index: a.index, z: a.z, radius, extent: radius * 2, seed: a.seed, name: a.name });
+    if(villages.size>=ANCHOR_CACHE_LIMIT)villages.delete(villages.keys().next().value);
+    villages.set(a.index,village);
+    return village;
   }
 
   /** Returns clusters whose developed radius overlaps the requested interval. */

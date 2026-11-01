@@ -19,8 +19,8 @@ export function botanicalGeometry(data){
 /** Fixed-size multi-draw pages. Retired geometry slots are overwritten in place;
  * a streamed tree never compacts or resizes all the already-visible trees. */
 export class BotanicalBatches{
- constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;}
- add(data,material,matrix,shadows){
+ constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();}
+ add(data,material,matrix,shadows,revealStart){
   const g=botanicalGeometry(data),v=g.attributes.position.count,i=g.index.count;
   const pages=this.materialPools.get(material.uuid)||[];
   let pool=null,slot=null,waste=Infinity;
@@ -41,7 +41,11 @@ export class BotanicalBatches{
   const m=pool.mesh;
   if(slot){pool.free.splice(pool.free.indexOf(slot),1);m.setGeometryAt(slot.geometry,g);this.reusedSlots++;}
   else slot={geometry:m.addGeometry(g,reservedV,reservedI),vertices:reservedV,indices:reservedI};
-  const instance=m.addInstance(slot.geometry);m.setMatrixAt(instance,matrix);g.dispose();pool.live++;
+  const instance=m.addInstance(slot.geometry);m.setMatrixAt(instance,matrix);
+  // The per-instance color texture carries a reveal timestamp. Tree shaders
+  // read it without tinting the material; other batch users need no texture.
+  if(revealStart!==undefined)m.setColorAt(instance,this.revealColor.setRGB(revealStart,1,1));
+  g.dispose();pool.live++;
   return {pool,slot,geometry:slot.geometry,instance,visible:true,triangles:i/3,bytes:Object.values(data).reduce((n,a)=>n+(a?.byteLength||0),0)};
  }
  visible(handle,value){if(handle&&!handle.released&&handle.visible!==value){handle.visible=value;handle.pool.mesh.setVisibleAt(handle.instance,value);}}

@@ -1,0 +1,423 @@
+{
+  "sourceBaseline": "032712bf555e18b8b9af24fd97e87374defafd00",
+  "layoutVersion": 3,
+  "geometry": {
+    "passed": true,
+    "samples": 10109,
+    "fixtureFootprintSamples": 675,
+    "independentFixtureSamples": 675,
+    "maxGrade": 0.08194404191962415,
+    "maxSurfaceError": 0.050533244667946065,
+    "failures": []
+  },
+  "geometrySeeds": [
+    1,
+    42,
+    -379914100
+  ],
+  "planningSweep": {
+    "passed": true,
+    "seeds": [
+      -513621993,
+      2140813768,
+      500282233,
+      -1140249302,
+      1514186459,
+      -126345076,
+      -1766876611,
+      887559150,
+      -752972385,
+      1901463376,
+      260931841,
+      -1379599694,
+      1274836067,
+      -365695468,
+      -2006227003,
+      648208758,
+      -992322777,
+      1662112984,
+      21581449,
+      -1618950086
+    ],
+    "sitesPerSeed": 10,
+    "cluesPerSeed": 20
+  },
+  "driving": {
+    "passed": true,
+    "distanceMetres": 11251.662065758666,
+    "runs": [
+      {
+        "id": "keeper_pier",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 978.3493014760779,
+        "maxError": 1.7316311903353137
+      },
+      {
+        "id": "keeper_pier",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 63.560994328282796,
+        "maxError": 0.054613977975549705
+      },
+      {
+        "id": "north_observatory",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 716.3400933287494,
+        "maxError": 1.5881124378634506
+      },
+      {
+        "id": "north_observatory",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 52,
+        "maxError": 0.04337999435671236
+      },
+      {
+        "id": "last_mile_overlook",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 312.94718210421223,
+        "maxError": 1.321799330137749
+      },
+      {
+        "id": "last_mile_overlook",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 39.84971769034254,
+        "maxError": 0.05959460624894513
+      },
+      {
+        "id": "reservoir_steps",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 521.9142633631213,
+        "maxError": 1.6165844178572808
+      },
+      {
+        "id": "reservoir_steps",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 62.03224967708327,
+        "maxError": 0.04246625421360261
+      },
+      {
+        "id": "orchard_screen",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 855.3618439626529,
+        "maxError": 1.7119984804892234
+      },
+      {
+        "id": "orchard_screen",
+        "edge": "exit",
+        "reverse": false,
+        "passed": true,
+        "length": 491.7810095015337,
+        "maxError": 1.4526257621281178
+      },
+      {
+        "id": "orchard_screen",
+        "edge": "audience",
+        "reverse": false,
+        "passed": true,
+        "length": 200.14539002948266,
+        "maxError": 1.2464738070389227
+      },
+      {
+        "id": "departure_court",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 610.5192725387986,
+        "maxError": 1.269615098856821
+      },
+      {
+        "id": "departure_court",
+        "edge": "exit",
+        "reverse": false,
+        "passed": true,
+        "length": 584.730311010906,
+        "maxError": 0.8975538471117827
+      },
+      {
+        "id": "relay_garden",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 1034.7950402184815,
+        "maxError": 2.3478119727378393
+      },
+      {
+        "id": "relay_garden",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 53.00000000000002,
+        "maxError": 0.013485151166468097
+      },
+      {
+        "id": "blue_hour_lido",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 256.6614597787996,
+        "maxError": 1.6809147618756648
+      },
+      {
+        "id": "echo_underpass",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 731.206031108084,
+        "maxError": 1.0522954442003656
+      },
+      {
+        "id": "echo_underpass",
+        "edge": "exit",
+        "reverse": false,
+        "passed": true,
+        "length": 1361.0610386585265,
+        "maxError": 0.6064010608111737
+      },
+      {
+        "id": "echo_underpass",
+        "edge": "exit",
+        "reverse": true,
+        "passed": true,
+        "length": 1361.0610386585265,
+        "maxError": 0.6126009236851526
+      },
+      {
+        "id": "winter_conservatory",
+        "edge": "main",
+        "reverse": false,
+        "passed": true,
+        "length": 499.001598176293,
+        "maxError": 1.7473342014026987
+      },
+      {
+        "id": "winter_conservatory",
+        "edge": "exit",
+        "reverse": false,
+        "passed": true,
+        "length": 423.34423014871214,
+        "maxError": 1.2714999008874588
+      },
+      {
+        "id": "winter_conservatory",
+        "edge": "view",
+        "reverse": false,
+        "passed": true,
+        "length": 42,
+        "maxError": 0.05423442909125242
+      }
+    ],
+    "upperHighway": {
+      "passed": true,
+      "upperDeckCrossed": true,
+      "minimumChassisAboveRoad": 0.9915126421817391
+    }
+  },
+  "geometryPreparation": {
+    "planningMs": 2225.168065,
+    "slices": {
+      "count": 6797,
+      "p95": 0.1637260000002243,
+      "p99": 0.3711489999996047,
+      "max": 4.037580000000162
+    },
+    "scope": "CPU geometry preparation without rendering, single host; no GPU/frame-rate claim",
+    "tiles": 185,
+    "p50": 0.7502070000000458,
+    "p95": 2.736174000000119,
+    "p99": 5.163553999999749,
+    "max": 6.748696999999993,
+    "worst": [
+      {
+        "site": "departure_court",
+        "x": 256,
+        "z": -12864,
+        "ms": 6.748696999999993,
+        "draws": 1
+      },
+      {
+        "site": "departure_court",
+        "x": 64,
+        "z": -12928,
+        "ms": 5.163553999999749,
+        "draws": 1
+      },
+      {
+        "site": "departure_court",
+        "x": 128,
+        "z": -12864,
+        "ms": 4.677291999999852,
+        "draws": 1
+      },
+      {
+        "site": "keeper_pier",
+        "x": -64,
+        "z": -1792,
+        "ms": 3.8579469999999674,
+        "draws": 1
+      },
+      {
+        "site": "relay_garden",
+        "x": 192,
+        "z": -15616,
+        "ms": 3.4900979999997617,
+        "draws": 1
+      },
+      {
+        "site": "keeper_pier",
+        "x": 0,
+        "z": -1792,
+        "ms": 3.1841679999997723,
+        "draws": 1
+      },
+      {
+        "site": "last_mile_overlook",
+        "x": -128,
+        "z": -8192,
+        "ms": 3.1799559999999474,
+        "draws": 1
+      },
+      {
+        "site": "relay_garden",
+        "x": 128,
+        "z": -15488,
+        "ms": 3.0835759999999937,
+        "draws": 1
+      },
+      {
+        "site": "last_mile_overlook",
+        "x": -64,
+        "z": -8128,
+        "ms": 3.0810129999999845,
+        "draws": 1
+      },
+      {
+        "site": "echo_underpass",
+        "x": 640,
+        "z": -20032,
+        "ms": 2.736174000000119,
+        "draws": 1
+      }
+    ]
+  },
+  "streaming": {
+    "passed": true,
+    "maxOffroadChunks": 81,
+    "distance": 12980,
+    "maxResident": 97,
+    "steadyChunks": 81,
+    "maxAllowed": 121,
+    "sharedIdentityChecks": 58380,
+    "minCreatedTreeDistance": 251.96077778128227,
+    "initialTrees": 260,
+    "treeCacheSize": 81
+  },
+  "captures": {
+    "passed": true,
+    "errors": [],
+    "frames": [
+      {
+        "image": "journey-keeper_pier.jpg",
+        "site": "keeper_pier",
+        "view": "journey:main:.65:site",
+        "chunks": 81
+      },
+      {
+        "image": "journey-north_observatory.jpg",
+        "site": "north_observatory",
+        "view": "journey:main:.55",
+        "chunks": 81
+      },
+      {
+        "image": "journey-last_mile_overlook.jpg",
+        "site": "last_mile_overlook",
+        "view": "journey:main:.48:edge",
+        "chunks": 81
+      },
+      {
+        "image": "journey-reservoir_steps.jpg",
+        "site": "reservoir_steps",
+        "view": "journey:main:.8:site",
+        "chunks": 81
+      },
+      {
+        "image": "journey-orchard_screen.jpg",
+        "site": "orchard_screen",
+        "view": "journey:main:.57:site",
+        "chunks": 81
+      },
+      {
+        "image": "journey-echo_underpass.jpg",
+        "site": "echo_underpass",
+        "view": "journey:main:.82",
+        "chunks": 81
+      },
+      {
+        "image": "journey-winter_conservatory.jpg",
+        "site": "winter_conservatory",
+        "view": "journey:main:.65:site",
+        "chunks": 81
+      },
+      {
+        "image": "journey-wharf-arrival.jpg",
+        "site": "keeper_pier",
+        "view": "waterfront",
+        "chunks": 81
+      },
+      {
+        "image": "journey-meridian-entry.jpg",
+        "site": "north_observatory",
+        "view": "journey:main:.12",
+        "chunks": 81
+      },
+      {
+        "image": "journey-crossing-exit.jpg",
+        "site": "echo_underpass",
+        "view": "journey:exit:.60",
+        "chunks": 81
+      },
+      {
+        "image": "journey-departure_court.jpg",
+        "site": "departure_court",
+        "view": "journey:main:.27",
+        "chunks": 81
+      },
+      {
+        "image": "journey-relay_garden.jpg",
+        "site": "relay_garden",
+        "view": "journey:main:.40",
+        "chunks": 81
+      },
+      {
+        "image": "journey-blue_hour_lido.jpg",
+        "site": "blue_hour_lido",
+        "view": "journey:main:.55",
+        "chunks": 81
+      }
+    ]
+  },
+  "finalMistIntegration": {
+    "shaderProbePassed": true,
+    "gameplayFrames": [
+      "journey-north_observatory.jpg",
+      "journey-crossing-exit.jpg"
+    ],
+    "errors": []
+  }
+}

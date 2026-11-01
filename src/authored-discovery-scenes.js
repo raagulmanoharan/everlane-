@@ -10,9 +10,6 @@ export function buildAuthoredScene(spec,t){
  const jitter=n=>{const a=Math.sin(n*127.1+17.3)*43758.5453;return a-Math.floor(a);};
  const {forecourt:court}=spec;
  footprint(court.width,court.depth,court.x,court.z,pavement);
- // A narrow continuation from the arrival gate meets the actual parking court.
- const start=-spec.depth/2,end=court.z+court.depth*.3;
- footprint(spec.approach.width,end-start,0,(start+end)/2,pavement);
  for(const x of [-1,1]){lamp(court.x+x*(court.width/2-2),court.z-5,4.7);bench(court.x+x*(court.width/2-6),court.z+court.depth/2-3);}
  parkLines(court.x+court.width*.16,court.z-court.depth*.20,Math.min(9,Math.floor(court.width*.32/2.8)));
  function ring(x,y,z,r,m=metal,tube=.09,segments=40){const g=new THREE.TorusGeometry(r,tube,5,segments);g.rotateX(Math.PI/2);g.translate(x,y,z);add(g,m);}

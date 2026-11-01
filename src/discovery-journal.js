@@ -14,7 +14,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
   entries.replaceChildren();
   if(!found.size){const p=document.createElement('p');p.textContent='No places recorded yet.';entries.append(p);return;}
   for(const id of found){const p=world.authored().plan(id);if(!p)continue;const row=document.createElement('div');row.className='guide-entry';
-   const label=document.createElement('span');label.textContent=`${p.mapCode} · ${p.name}`;const small=document.createElement('small');small.textContent=`Route ${((180-p.routeZ)/1000).toFixed(2)} km · ${p.approachLength} m winding service drive`;
+   const label=document.createElement('span');label.textContent=`${p.mapCode} · ${p.name}`;const small=document.createElement('small');small.textContent=`Route ${((180-p.routeZ)/1000).toFixed(2)} km · ${p.approachLength} m · ${p.journey.label}`;
    const button=document.createElement('button');button.type='button';button.textContent='Copy directions';button.addEventListener('click',async()=>{const directions=discoveryDirections(p,seed,origin);try{await navigator.clipboard.writeText(directions.text);status.textContent='Directions copied, with a link to this world and its signed entrance.';}catch{status.textContent=directions.text;}});
    row.append(label,small,button);entries.append(row);
   }
@@ -24,7 +24,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
   update(dt,position){
    elapsed+=dt;if(elapsed<.5)return;elapsed=0;
    const travel=previousZ===null?-1:Math.sign(position.z-previousZ)||-1;previousZ=position.z;
-   intro.textContent=`Route marker ${((180-position.z)/1000).toFixed(2)} km. Follow the named blue survey signs at service turns; your recorded places are listed below.`;
+   intro.textContent=`Route marker ${((180-position.z)/1000).toFixed(2)} km. Look for old routes, local maps and distant landmarks; your recorded places are listed below.`;
    for(const p of world.authored().near(position.z,250)){
     if(found.has(p.id))continue;
     const distance=Math.hypot(position.x-p.x,position.z-p.z);

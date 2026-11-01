@@ -1,0 +1,56 @@
+# Contributing to Everwild
+
+Everwild is a desktop WebGL2 driving game with a seeded, streamed world. Read
+[World architecture](docs/WORLD-ARCHITECTURE.md) before changing world
+generation, placement or resource ownership.
+
+## Setup
+
+Use Node.js 24, npm and a desktop WebGL2 browser:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite. Use `?seed=evergreen` to reproduce a world. The
+game needs interaction before browsers allow audio. `npm run build` makes the
+full distribution in `dist/`; `npm run build:game` makes a smaller optional
+distribution in `dist-game/`. Review galleries linked directly from the game
+credits are retained; the other review galleries are not part of that build.
+
+## Checks
+
+```sh
+npm test                 # quick Node regression checks
+npm run test:world       # longer world, route and driving checks
+npm run build
+npm run build:game && node tests/game-build.mjs  # optional smaller build
+```
+
+Choose additional checks from `tests/` for the subsystem changed. Many browser
+capture scripts currently rely on managed-environment Playwright/Chromium paths;
+they are not included in the portable Node suites. The
+[Mac performance guide](docs/performance/MAC-PROFILING.md) describes a separate
+hardware profile. Run before-and-after comparisons with the same seed, viewport,
+device and scenario; cloud software-renderer timing is not hardware FPS.
+The `discovery-detours` driving check has intermittently stalled or recovered
+in cloud runs. If it fails, retain its output and rerun the suite in isolation;
+a passing rerun does not by itself explain the earlier failure.
+
+Include a short description of the change, commands run, seeds or viewpoints
+used, and captures for visual changes. State any remaining gaps. Keep generated
+builds and `artifacts/` out of commits.
+
+## World and assets
+
+Keep generation deterministic for a seed and independent of chunk creation
+order. Preserve road and vehicle clearances, bounded streaming and GPU resource
+ownership. Respect the established deserted, gloomy atmosphere. New visual
+assets require the reference-first workflow described in
+[AGENTS.md](AGENTS.md) and [the art direction notes](docs/art-direction/REFERENCE-FIRST.md).
+
+Record origin, license and modifications for assets and dependencies in
+[ASSET-CREDITS.md](ASSET-CREDITS.md) and retain applicable notices. The project
+owner has not yet selected a license for the original source; the existing
+third-party licenses do not license the rest of the project.

@@ -1,9 +1,15 @@
+import {getWorldState} from './world-state.js';
+import {finishBuild} from './cooperative.js';
+import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
+import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
 import {wornSignFace} from './sign-wear.js';
 import {createRoadSignPlanner,createRoadSignRenderer} from './strange-road-signs.js';
 import {sightlineContains} from './survey-wayfinding.js';
 import {practicalLightLevel,registerPracticalLights} from './night-lighting.js';
-import {createAuthoredSites,localPoint,sitePoint} from './authored-sites.js';
-import {addAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
+import {createAuthoredSites,sitePoint} from './authored-sites.js';
+import {createDiscoverySilhouettes} from './discovery-silhouettes.js';
+import {journeyFixtureColliders} from './journey-fixtures.js';
+import {buildAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
 import {createAuthoredDiscoveryRenderer} from './authored-discovery-renderer.js';
 import {createPavementMaterials} from './pavement-materials.js';
 import {createWorldBoundary} from './world-boundary.js';
@@ -21,7 +27,7 @@ import {addFogTownStreets,fogTownFixtures} from './fog-town-streets.js';
 import {isFogTown} from './settlement-style.js';
 import {addVillageSpaces} from './village-spaces.js';
 import {lakeBridgeCells} from './lake-bridges.js';
-import {buildGrassCover,configureGrassCover,GRASS_FADE,GRASS_CULL} from './grass-cover.js';
+import {buildGrassCover,configureGrassCover} from './grass-cover.js';
 import {configureSnowMaterial} from './snow.js';
 import {flyoverCells,flyoverSupports,flyoverApproaches} from './flyover.js';
 import * as THREE from 'three';
@@ -30,10 +36,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Vegetation } from './vegetation.js';
 import { createUndergrowth } from './undergrowth.js';
 import { createSurfaceDetails, surfaceDetailsAt } from './surface-details.js';
-import { chunkWindow } from './streaming.js';
 import { configureGround, configureRoad, configureAuxiliarySurfaces, updateSurfaceWeather, addVillagePavement } from './surfaces.js';
 import {loadEZGrass} from './ez-grass.js';
-import { createGrass, updateGrass } from 'three.terrain.js';
+import { createGrass } from 'three.terrain.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BuildingKit, buildingLotAt } from './buildings.js';
 import { createRoute } from './route.js';
@@ -49,7 +54,6 @@ import { createRoadsidePlanner, createBarriers } from './roadside.js';
 function hash(x,z,s) { let h=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(s|0,1442695041);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295; }
 function noise(x,z,s) { const ix=Math.floor(x),iz=Math.floor(z);let u=x-ix,v=z-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);return THREE.MathUtils.lerp(THREE.MathUtils.lerp(hash(ix,iz,s),hash(ix+1,iz,s),u),THREE.MathUtils.lerp(hash(ix,iz+1,s),hash(ix+1,iz+1,s),u),v)*2-1; }
 function seedNumber(s) { let h=2166136261;for(const c of String(s??'evergreen'))h=Math.imul(h^c.charCodeAt(0),16777619);return h|0; }
-function finishBuild(task){let result;do{result=task.next();}while(!result.done);return result.value;}
 
 
 /** Deterministic world-space terrain, with a bounded near-field and distant LOD. */
@@ -111,10 +115,10 @@ export class World {
     this.configureGrass();
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false});
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
-    this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.roadSignRenderer=createRoadSignRenderer(this);
+    this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]);
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 
@@ -231,8 +235,8 @@ export class World {
   }
   bridgeAt(z) { this.route ||= createRoute(this.seed);return this.route.bridgeAt(z); }
   waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
-  roadSurfaceAt(x,z) { return this.bridgeAt(z)?this.roadHeight(z):this.heightAt(x,z); }
-  branchAt(z) { this.branches ||= createBranchPlanner(this.seed,{regionAt:q=>this.regionAt(q),placesNear:(q,r)=>this.placesNear(q,r),siteAt:q=>this.siteAt(q),bridgeAt:q=>this.bridgeAt(q),reservedAt:(a,b)=>this.authored().near((a+b)/2,(b-a)/2+100).some(p=>p.routeZ>=a-80&&p.routeZ<=b+80)});return this.branches.sample(z); }
+  roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
+  branchAt(z) { this.branches ||= createBranchPlanner(this.seed,{regionAt:q=>this.regionAt(q),placesNear:(q,r)=>this.placesNear(q,r),siteAt:q=>this.siteAt(q),bridgeAt:q=>this.bridgeAt(q),reservedAt:(a,b)=>this.authored().junctionsNear((a+b)/2,(b-a)/2+100).length>0||!!this.authored().underpassAt((a+b)/2)});return this.branches.sample(z); }
   branchAccess(side,z) { const b=this.branchAt(z),half=this.roadHalfWidth(z);return !!b&&b.join&&b.side===side&&b.offset+b.halfWidth>half&&b.offset<half+b.halfWidth+7; }
   flyoverSignExcludes(x,z) {
     this.branchAt(z);const index=Math.round((z-320)/this.branches.limits.spacing);
@@ -252,7 +256,7 @@ export class World {
   roadHalfWidth(z) { return this.roadSection(z).halfWidth; }
   regionAt(z) { this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
   barrierAt(side,z) {
-    this.roadside ||= createRoadsidePlanner(this.seed,{regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
+    this.roadside ||= createRoadsidePlanner(this.seed,{regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
     return this.roadside.sample(side,z);
   }
   roadsideNear(z,radius=96) {
@@ -272,7 +276,7 @@ export class World {
     // let 4 m terrain triangles sag below the road or cut through its edges.
     if(d<=14.1){
       const shelf=roadY+.018*Math.sin(x*.35+z*.035)*Math.sin(z*.10);
-      if(!bridge)return shelf;
+      if(!bridge)return !natural&&this.authored().underpassAt(z)?this.authored().height(x,z,shelf):shelf;
       const taper=THREE.MathUtils.smoothstep(z,bridge.start,bridge.start+12)*(1-THREE.MathUtils.smoothstep(z,bridge.end-12,bridge.end));
       // Cut high lake banks below the deck instead of letting terrain block
       // the bridge landing. The deck remains the driving surface above water.
@@ -394,7 +398,7 @@ export class World {
     }
     return best;
   }
-  buildingAccess(side,z) { return this.authored().cluesNear(z,16).some(c=>c.kind==='map'&&c.side===side&&Math.abs(z-c.z)<13)||this.authored().near(z,12).some(p=>p.side===side&&Math.abs(z-p.routeZ)<9)||this.neighborhoodLaneAt(this.roadCenter(z)+side*10,z)>.5 || this.branchAccess(side,z) || this.nearbyLotsAt(z).some(lot=>!lot.residentialRow&&lot.side===side&&Math.abs(z-lot.routeZ)<(lot.accessHalfWidth??6)) || this.placesNear(z,32).some(place=>place.elements.some(e=>(e.kind==='bus_shelter'||e.kind==='pull_off')&&e.side===side&&Math.abs(z-e.z)<(e.kind==='pull_off'?(e.length||35)/2:7))); }
+  buildingAccess(side,z) { return this.authored().cluesNear(z,16).some(c=>c.kind==='map'&&c.side===side&&Math.abs(z-c.z)<13)||this.authored().junctionsNear(z,12).some(j=>j.side===side)||this.neighborhoodLaneAt(this.roadCenter(z)+side*10,z)>.5 || this.branchAccess(side,z) || this.nearbyLotsAt(z).some(lot=>!lot.residentialRow&&lot.side===side&&Math.abs(z-lot.routeZ)<(lot.accessHalfWidth??6)) || this.placesNear(z,32).some(place=>place.elements.some(e=>(e.kind==='bus_shelter'||e.kind==='pull_off')&&e.side===side&&Math.abs(z-e.z)<(e.kind==='pull_off'?(e.length||35)/2:7))); }
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));
@@ -414,6 +418,7 @@ export class World {
     result.push(...(this.liminalKit?.collidersNear(z,radius)||[]));
     result.push(...(this.discoveryRenderer?.collidersNear(this.discoveryPlansNear(z,radius))||[]));
     for(const p of this.authored().near(z,radius)){
+      result.push(...journeyFixtureColliders(this,p).filter(b=>Math.abs(b.z-z)<radius+20));
       const boxes=this.authoredRenderer?.collidersFor?.(p)||[];
       for(const [i,b]of boxes.entries()){const [x,y,q]=b.center;result.push({id:p.id+':solid:'+i,x:p.x+x*p.c+q*p.s,y:p.y+y,z:p.z-x*p.s+q*p.c,halfExtents:b.halfExtents,rotationY:p.angle+(b.rotationY||0)});}
     }
@@ -466,7 +471,7 @@ export class World {
   biomeAt(x,z) { return this.regionAt(z).name; }
   // One authored grammar per 512 m: long empty approaches, then a familiar
   // place intended for people who are conspicuously absent. Never random clutter.
-  siteAt(z) {const index=Math.round((z-128)/512),center=index*512+128,place=this.regionAt(center);return {index,z:center,side:index===0?-1:hash(index,13,this.seed)>.5?1:-1,type:((index%3)+3)%3,active:!this.authored().near(center,40).some(p=>Math.abs(p.routeZ-center)<40)&&!(place.grassland>.25)&&place.weights.countryside>.65&&hash(index,66,this.seed)>.73};}
+  siteAt(z) {const index=Math.round((z-128)/512),center=index*512+128,place=this.regionAt(center);return {index,z:center,side:index===0?-1:hash(index,13,this.seed)>.5?1:-1,type:((index%3)+3)%3,active:!this.authored().junctionsNear(center,40).length>0&&!(place.grassland>.25)&&place.weights.countryside>.65&&hash(index,66,this.seed)>.73};}
   updateWeather(state) {
     this.weather=state||{};updateSurfaceWeather(this,this.weather);
     this.wetness=THREE.MathUtils.clamp(state?.wetness??state?.weatherAmount??0,0,1);
@@ -724,19 +729,8 @@ export class World {
     if(columns.length){const g=mergeGeometries(columns,false);columns.forEach(c=>c.dispose());const mesh=new THREE.Mesh(g,this.concreteMaterial);mesh.receiveShadow=true;mesh.castShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);}
     (group.userData.branches||=[]).push({id:cells[0].id,kind:'flyover'});
   }
-  // Reuse a small, bounded reserve of instance buffers. Shared grass geometry
-  // and material stay owned by the world; only instance data is recycled.
-  acquireGrass(capacity) {
-    this.grassPool ||= new Map();const pool=this.grassPool.get(capacity),mesh=pool?.pop()||new THREE.InstancedMesh(this.grass.geometry,this.grass.material,capacity);
-    if(!mesh.userData.grassPoolCapacity){mesh.userData.grassPoolCapacity=capacity;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);}else this.reusedGrassBuffers=(this.reusedGrassBuffers||0)+1;
-    mesh.count=capacity;mesh.visible=true;return mesh;
-  }
-  recycleGrass(mesh) {
-    const capacity=mesh.userData.grassPoolCapacity;if(!capacity){mesh.dispose();return;}
-    this.grassPool ||= new Map();let pool=this.grassPool.get(capacity);if(!pool){pool=[];this.grassPool.set(capacity,pool);}
-    mesh.removeFromParent();mesh.count=0;mesh.boundingSphere=null;
-    if(pool.length<8)pool.push(mesh);else mesh.dispose();
-  }
+  acquireGrass(capacity) {return acquireGrass(this,capacity);}
+  recycleGrass(mesh) {return recycleGrass(this,mesh);}
   createChunk(cx,cz) {const chunk=finishBuild(this.buildChunk(cx,cz));this.scene.add(chunk.group);return chunk;}
   *buildChunk(cx,cz) {
     const size=this.size,ox=cx*size,oz=cz*size,g=yield* this.buildTerrainGeometry(ox,oz,size,16),group=new THREE.Group();group.position.set(ox,0,oz);group.userData.ownedGeometries=[g];
@@ -747,7 +741,7 @@ export class World {
     const grass=yield* buildGrassCover(this,g,cx,cz);
     if(grass){group.add(grass);group.userData.grass=grass;}
     yield;this.undergrowth.populate(this,group,ox,oz);yield;this.surfaceDetails.populate(group,cx,cz);yield;this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
-    yield;addAuthoredApproaches(this,group,ox,oz);this.authoredWayfinding.populate(group,ox,oz);this.roadSignRenderer.populate(group,ox,oz);
+    yield* buildAuthoredApproaches(this,group,ox,oz);yield;this.authoredWayfinding.populate(group,ox,oz);yield;this.roadSignRenderer.populate(group,ox,oz);
     for(const plan of this.authored().near(oz,80)){
       if(Math.floor((plan.x+32)/64)!==cx||Math.floor((plan.z+32)/64)!==cz)continue;
       yield;const site=this.authoredRenderer.build(plan);site.position.set(plan.x-ox,plan.y,plan.z-oz);site.rotation.y=plan.angle;group.add(site);
@@ -772,104 +766,15 @@ export class World {
     for(const side of [-1,1])yield* this.buildRibbon(oz,ox,z=>side*(this.roadHalfWidth(z)-.25)-.055,z=>side*(this.roadHalfWidth(z)-.25)+.055,this.paintMaterial,group,.035,undefined,2048,4,false,true);
     return{group,samples,oz,key};
   }
-  release(chunk) {this.undergrowth?.release(chunk.group);this.scene.remove(chunk.group);const owned=new Set(),grass=[];chunk.group.traverse(o=>{for(const g of o.userData.ownedGeometries||[])owned.add(g);if(o.isInstancedMesh){if(o.userData.grassPoolCapacity)grass.push(o);else o.dispose();}});for(const o of grass)this.recycleGrass(o);for(const g of owned)g.dispose();}
-  preload(position) {
-    if(this.boundary().outside(position.x,position.z))return this.state;
-    this.preloading=true;
-    try{this.update(position);while(this.chunkJob||this.farJob||this.farRequest||this.streamCursor<this.pendingChunks.length)this.update(position);}
-    finally{this.preloading=false;}
-    this.backdrop?.update(position,this.weather,true);
-    return this.state;
-  }
-  readyAround(position,radius=180,{detail=true}={}){
-    const plan=chunkWindow(position,{size:this.size,radius:this.radius});
-    if(plan.wanted.some(c=>Math.hypot(Math.max(0,Math.abs(c.x*this.size-position.x)-32),Math.max(0,Math.abs(c.z*this.size-position.z)-32))<radius&&!this.chunks.has(c.key)))return false;
-    if(detail)for(const record of this.vegetation.records.values())if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!this.vegetation.error)return false;
-    return true;
-  }
-  update(position,{recovery=false}={}) {
-    if(this.boundary().outside(position.x,position.z))return;
-    this.lastPosition.copy(position);this.vegetation.anchor.copy(position);this.vegetation.setVehicle(position);this.grassViewer.value.copy(position);this.undergrowth?.update(position,this.weather);this.surfaceDetails?.update(position);
-    const time=this.weather.elapsed??performance.now()/1000;
-    updateGrass(this.grass,time);
-    const cx=Math.floor((position.x+this.size/2)/this.size),cz=Math.floor((position.z+this.size/2)/this.size),cell=`${cx},${cz}`;let coverageDirty=false,membershipDirty=false;
-    // Smooth per-frame movement so a genuine reversal changes priorities even
-    // before the next cell boundary, without reacting to suspension jitter.
-    const dz=this.previousStreamZ===undefined?0:position.z-this.previousStreamZ;
-    this.previousStreamZ=position.z;this.streamVelocityZ=(this.streamVelocityZ||0)*.8+dz*.2;
-    const direction=Math.abs(this.streamVelocityZ)>.035?Math.sign(this.streamVelocityZ):(this.streamDirection||-1);
-    const reversed=this.streamDirection!==undefined&&direction!==this.streamDirection;this.streamDirection=direction;
-    if(reversed&&cell===this.lastCell&&this.streamCursor<this.pendingChunks.length){
-      const plan=chunkWindow(position,{size:this.size,radius:this.radius,direction});
-      this.pendingChunks=plan.wanted.filter(c=>!this.chunks.has(c.key));this.streamCursor=0;
-    }
-    if(cell!==this.lastCell){
-      this.lastCell=cell;this.updateDistant(cx,cz);
-      const plan=chunkWindow(position,{size:this.size,radius:this.radius,direction:this.streamDirection});
-      this.targetKeys=new Set(plan.wanted.map(c=>c.key));
-      // A one-tile retention band keeps old offscreen detail alive while its
-      // replacement reserve is built. Teleports drop only remote obsolete tiles.
-      for(const [key,c] of this.chunks){const [x,z]=key.split(',').map(Number);if(Math.abs(x-cx)>this.retentionRadius||Math.abs(z-cz)>this.retentionRadius){this.release(c);this.chunks.delete(key);membershipDirty=true;}}
-      for(const key of this.treeCache.keys()){const [x,z]=key.split(',').map(Number);if(Math.abs(x-cx)>this.retentionRadius+1||Math.abs(z-cz)>this.retentionRadius+1)this.treeCache.delete(key);}
-      const routeIndex=Math.round((position.z-96)/640);for(const i of this.buildingCache.keys())if(Math.abs(i-routeIndex)>3)this.buildingCache.delete(i);
-      this.pendingChunks=plan.wanted.filter(c=>!this.chunks.has(c.key));this.streamCursor=0;coverageDirty=true;
-    }
-    // Keep a whole chunk until its nearest corner is beyond the grass fade.
-    // Width stays fixed while grass settles into the distant ground texture.
-    for(const chunk of this.chunks.values()){const distance=Math.hypot(chunk.group.position.x-position.x,chunk.group.position.z-position.z),grass=chunk.group.userData.grass;if(grass)grass.visible=distance<GRASS_CULL;for(const mesh of chunk.group.userData.undergrowthMeshes||[])mesh.visible=distance<188;}
-    // Work yields inside height sampling, ribbons and grass placement, not just
-    // after an entire tile. Only completed tiles are made visible.
-    // A black recovery frame has no scene draw; spend that budget preparing
-    // the return location without a synchronous preload or a visible stall.
-    const nextTile=this.chunkJob||this.pendingChunks[this.streamCursor];
-    const missingDistance=nextTile?Math.hypot(nextTile.x*this.size-position.x,nextTile.z*this.size-position.z):Infinity;
-    const streamBudget=recovery?12:missingDistance<155?5:missingDistance<215?3.5:2;
-    const deadline=this.preloading?Infinity:performance.now()+streamBudget;
-    while(performance.now()<deadline){
-      if(!this.chunkJob){
-        while(this.streamCursor<this.pendingChunks.length&&this.chunks.has(this.pendingChunks[this.streamCursor].key))this.streamCursor++;
-        if(this.streamCursor<this.pendingChunks.length){const c=this.pendingChunks[this.streamCursor++];this.chunkJob={...c,task:this.buildChunk(c.x,c.z)};}
-      }
-      if(this.chunkJob){const result=this.chunkJob.task.next();if(result.done){const job=this.chunkJob;this.chunkJob=null;if(this.targetKeys.has(job.key)&&!this.chunks.has(job.key)){this.scene?.add(result.value.group);this.chunks.set(job.key,result.value);this.streamRevision++;coverageDirty=true;membershipDirty=true;}else this.release(result.value);}else if(performance.now()>=deadline)break;}
-      else break;
-    }
-    // Keep the previous horizon intact until its complete replacement is ready.
-    const farDeadline=this.preloading?Infinity:performance.now()+.6;
-    while(performance.now()<farDeadline){
-      if(!this.farJob&&this.farRequest){this.farJob={task:this.buildDistant(this.farRequest)};this.farRequest=null;}
-      if(!this.farJob)break;
-      const result=this.farJob.task.next();if(result.done){this.farJob=null;const next=result.value;if(next.key===this.farCell){if(this.farTerrain)this.release({group:this.farTerrain});this.farTerrain=next.group;this.scene.add(next.group);this.roadSamples.set(next.samples);this.roadRange.set(next.oz-1024,4);this.roadLookup.needsUpdate=true;}else this.release(next);}
-    }
-    if(!this.chunkJob&&this.streamCursor===this.pendingChunks.length){
-      for(const [key,c] of this.chunks)if(!this.targetKeys.has(key)){this.release(c);this.chunks.delete(key);coverageDirty=true;membershipDirty=true;}
-    }
-    if(coverageDirty){
-      this.nearCoverageData.fill(0);this.nearCoverageOrigin.set(cx-this.retentionRadius,cz-this.retentionRadius);
-      for(const key of this.chunks.keys()){const [x,z]=key.split(',').map(Number),ix=x-(cx-this.retentionRadius),iz=z-(cz-this.retentionRadius);if(ix>=0&&iz>=0&&ix<this.gridSize&&iz<this.gridSize)this.nearCoverageData[(iz*this.gridSize+ix)*4]=255;}
-      this.nearCoverage.needsUpdate=true;
-    }
-    if(membershipDirty){
-      const trees=[];for(const chunk of this.chunks.values())trees.push(...chunk.group.userData.trees);
-      this.vegetation.setTrees(trees);this.residentTreeCount=trees.length;
-    }
-    this.vegetation.update(position,time,this.weather);
-    this.backdrop?.update(position,this.weather,this.preloading);
-    this.forestImpostors?.update(position,this.preloading);
-  }
+  release(chunk) {return releaseChunk(this,chunk);}
+  preload(position) {return preloadWorld(this,position);}
+  readyAround(position,radius=180,options) {return isWorldReady(this,position,radius,options);}
+  prioritizeJourney(tiles,position) {return prioritizeJourney(this,tiles,position);}
+  update(position,options) {return updateWorld(this,position,options);}
   scenerySnapshot(position=this.lastPosition,radius=180) {
     const trees=[];for(const chunk of this.chunks.values())for(const t of chunk.group.userData.trees||[])if(Math.hypot(t.wx-position.x,t.wz-position.z)<radius)trees.push({id:t.id,position:[t.wx,t.y,t.wz],scale:t.scale,rotation:t.rotation});
     return trees.sort((a,b)=>a.id.localeCompare(b.id));
   }
-  get state() {return {authored:{addresses:this.authored().size,clues:[...this.chunks.values()].flatMap(c=>c.group.userData.surveyClues||[]),loaded:[...this.chunks.values()].flatMap(c=>c.group.userData.authoredSites||[])},discoveries:this.discoveryPlansNear(this.lastPosition.z,250),campaign:districtCampaign(this.seed,this.lastPosition.z),residentialBatches:[...this.chunks.values()].reduce((a,c)=>{a.source+=c.group.userData.buildingBatches?.sourceMeshes||0;a.batched+=c.group.userData.buildingBatches?.batches||0;return a;},{source:0,batched:0}),neighborhoodServices:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.neighborhoodWear?.services||0),0),loadedChunks:this.chunks.size,targetChunks:(2*this.radius+1)**2,pendingChunks:this.pendingChunks.length-this.streamCursor+(this.chunkJob?1:0),maxResidentChunks:this.maxResidentChunks,generationRevision:this.streamRevision,streamDirection:this.streamDirection,grassBuffersReused:this.reusedGrassBuffers||0,pooledGrassBuffers:[...(this.grassPool?.values()||[])].reduce((n,p)=>n+p.length,0),treeCount:this.residentTreeCount||0,wholeTreeBillboards:this.forestImpostors?.state.instances||0,forestImpostors:this.forestImpostors?.state,prefetchDistance:256,billboards:[...this.chunks.values()].flatMap(c=>c.group.userData.billboards||[]),branches:[...this.chunks.values()].flatMap(c=>c.group.userData.branches||[]),flyoverApproaches:[...this.chunks.values()].flatMap(c=>c.group.userData.flyoverApproaches||[]),grassFade:GRASS_FADE,grassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.count||0),0),visibleGrassInstances:[...this.chunks.values()].reduce((n,c)=>n+(c.group.userData.grass?.visible?c.group.userData.grass.count:0),0),places:this.placesNear(this.lastPosition.z,120).map(p=>({id:p.id,type:p.type,z:p.z,name:p.name})),vegetation:this.vegetation.state};}
-  dispose() {
-    this.forestImpostors?.dispose();
-    this.backdrop?.dispose();
-    // Finish private staged resources while their shared kits are still alive.
-    if(this.chunkJob){this.release(finishBuild(this.chunkJob.task));this.chunkJob=null;}
-    if(this.farJob){this.release(finishBuild(this.farJob.task));this.farJob=null;}
-    this.farRequest=null;
-    for(const c of this.chunks.values())this.release(c);this.chunks.clear();this.treeCache.clear();this.pavements.dispose();this.buildingKit.dispose();this.liminalKit.dispose();this.discoveryRenderer.dispose();this.authoredRenderer.dispose();this.authoredWayfinding.dispose();this.roadSignRenderer.dispose();this.buildingCache.clear();this.settlementCache?.clear();this.lotCellCache?.clear();this.vegetation.dispose();if(this.benchModel){const geometries=new Set(),materials=new Set(),textures=new Set();this.benchModel.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:o.material?[o.material]:[]))materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);m.dispose();}for(const t of textures)t.dispose();for(const g of geometries)g.dispose();}this.undergrowth.dispose();this.surfaceDetails.dispose();for(const m of this.placeSigns?.values()||[]){m.map.dispose();m.dispose();}for(const m of this.flyoverSigns?.values()||[]){m.map.dispose();m.dispose();}for(const m of Object.values(this.placePalette||{}))m.dispose();if(this.farTerrain)this.release({group:this.farTerrain});
-    for(const pool of this.grassPool?.values()||[])for(const mesh of pool)mesh.dispose();this.grassPool?.clear();
-    for(const value of Object.values(this))if(value?.isMaterial||value?.isBufferGeometry||value?.isTexture)value.dispose();this.grass.geometry.dispose();this.grass.material.dispose();
-  }
+  get state() {return getWorldState(this);}
+  dispose() {return disposeWorld(this);}
 }

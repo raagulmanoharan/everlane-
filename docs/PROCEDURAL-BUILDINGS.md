@@ -6,7 +6,7 @@ The buildings extend the existing quiet countryside into recognizable places bet
 
 `buildingLotAt(index, seed, roadCenter, roadHeight)` in `src/buildings.js` is a pure layout function. A site is anchored at route coordinate `96 + index * 640` metres. The first site is a café on the left, 84 metres ahead of the initial car position. Continuing forward reaches a service station and a roadside lodge. Dimensions, roadside selection and sign variants are seeded, so returning to a location restores the same building.
 
-The descriptor includes the route coordinate, road point, world position, rotation, footprint, building dimensions and local collision boxes. Local X runs along the frontage; local +Z points away from the road. The building center sits 26 metres from the centerline. The paved site extends from 8 to 40 metres from the centerline, with sufficient side clearance for parking and planting. `getLotLocal` supplies the same transform for vegetation and terrain queries.
+The descriptor includes the route coordinate, road point, world position, rotation, footprint, building dimensions and local collision boxes. Local X runs along the frontage; local +Z points away from the road. Terrain queries transform coordinates into the lot's local space when calculating building influence.
 
 World integration grades the plot, blends its edges into the surrounding terrain, reserves sightlines, connects a driveway and opens the existing roadside wall. The roadway itself remains continuous. Geometry and collision placement use the same site data.
 

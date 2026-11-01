@@ -1,0 +1,56 @@
+# Measuring on a Mac laptop
+
+The cloud environment uses software-rendered Chromium, so it cannot establish
+Mac GPU frame rates. Run this workload locally on the laptop. It records frame
+intervals while accelerating in the cockpit, the browser's reported WebGL
+renderer, pixel dimensions, scene draw calls and triangles, recovery count,
+startup time, light state, browser long tasks and the seed. It writes only local files under `artifacts/`.
+
+Use Node.js 24, then install dependencies and the optional profiling tool:
+
+```sh
+npm ci
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+```
+
+In one terminal, start the game:
+
+```sh
+npm run dev -- --port 5410 --strictPort
+```
+
+In a second terminal run the profile. Leave the opened browser visible and avoid
+other heavy workloads during the test. It holds the accelerator for twelve seconds.
+
+```sh
+node tools/profile-laptop.cjs
+# To start near neighborhood streetlights:
+PROFILE_URL='http://127.0.0.1:5410/?mood=neighborhood' node tools/profile-laptop.cjs
+```
+
+Results are written to `artifacts/laptop-profile.json` and a gameplay capture to
+`artifacts/laptop-profile.png`. The default is a 1280 × 720 CSS viewport with
+DPR 2 on macOS; the game's existing pixel-ratio cap still applies. Set
+`PROFILE_DPR` to test another scale, `PROFILE_WIDTH` and `PROFILE_HEIGHT` to
+choose another viewport, `PROFILE_SEED` for another world, and
+`PROFILE_SECONDS` to a value from 2 to 120 for a longer route. To use an existing
+Chrome installation instead of Playwright's Chromium, set `CHROMIUM_PATH` to its
+executable before running the command.
+
+For a comparison, save the JSON under a separate name, change the code under
+review, and repeat with the same Mac, power mode, browser, window size, DPR,
+seed and workload. Compare p95 and p99 frame intervals, rendered pixels,
+reflection behavior, travelled distance, recoveries and visual captures. If the
+car hits an obstacle, the tab becomes hidden, or the render resolution changes,
+those runs need additional interpretation. A reported renderer and
+`basicConditionsMet` are sanity checks, not proof of GPU timing accuracy or
+hardware equivalence.
+
+Playwright's WebKit build can be profiled with `npx playwright install webkit`
+and `PROFILE_BROWSER=webkit node tools/profile-laptop.cjs`. It is a WebKit test
+build, not the installed Safari application. Validate Safari separately using
+its Web Inspector and the same seed and viewport.
+
+For a functionality-only cloud run, use `PROFILE_HEADLESS=1 PROFILE_SOFTWARE=1`.
+The resulting software-rendered timings must not be presented as Mac FPS.

@@ -7,7 +7,7 @@ import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-rendere
 import {sitePoint,localPoint} from '../src/authored-sites.js';
 const ctx=new Proxy({},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const w=Object.assign(Object.create(World.prototype),{seed:-379914100,size:64});
-const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);w.authoredRenderer=createAuthoredDiscoveryRenderer({stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture});
+const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);w.authoredRenderer=createAuthoredDiscoveryRenderer(Object.assign(w,{stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}));
 const config=JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig,results=[];
 for(const id of ['north_observatory','keeper_pier','echo_underpass']){
  const p=w.authored().plan(id),start=-p.depth/2-8,end=id==='echo_underpass'?60:p.forecourt.z-5,q=sitePoint(p,0,start),car=await createPhysics(w,q.x,q.z,config,{deferRecovery:true}),yaw=-p.angle;

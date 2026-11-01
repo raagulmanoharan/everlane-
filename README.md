@@ -15,11 +15,19 @@ npm run build
 npm run preview
 ```
 
+`npm run build` includes the published review galleries in `dist/`.
+For a smaller game-focused distribution, `npm run build:game` writes
+`dist-game/` with runtime files, credits, licenses, and the review material
+linked from the in-game credits. Other review galleries are omitted. This
+reduces distribution size; it does not reduce the assets downloaded by normal
+gameplay or increase FPS. Preview it locally with
+`npm run preview -- --outDir dist-game`.
+
 Drive with W/Up, brake with S/Down, steer with A/D or Left/Right. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
 
-An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed.
+An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Their approaches now range from coastal roads and field axes to town streets, nursery circuits and a drivable highway underpass. Local maps plot the actual branches and exits; shared directions use layout version 3. See [the journey review](docs/qa/DISCOVERY-JOURNEYS.md).
 
 ## Implementation
 
@@ -33,7 +41,16 @@ An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Co
 
 Source is in `src/`; runtime models, textures and review images are in `public/`. Asset provenance is recorded in [ASSET-CREDITS.md](ASSET-CREDITS.md) and adjacent license files. Runtime dependencies are pinned by `package-lock.json`. Generated builds, local evidence and caches are ignored by Git.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks, and
+[World architecture](docs/WORLD-ARCHITECTURE.md) for the current extension points
+and streaming constraints. A license for the project's original source has not
+yet been selected; third-party materials retain their own recorded terms.
+
 ## Checks
+
+`npm test` runs the quick Node regression suite. `npm run test:world` runs
+longer generation, driving and streaming checks. Both create `artifacts/` for
+reports on a fresh checkout. Individual checks can also be run directly:
 
 ```sh
 node tests/authored-sites.mjs

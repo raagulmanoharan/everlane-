@@ -34,6 +34,9 @@ export const ROUTE_LIMITS = Object.freeze({
 export function createRoute(seed = 'everwild') {
   const seedKey = String(seed);
   const cache = new Map(),landscape=createLandscape(seedKey),decisions=new Map(),bridgeCache=new Map(),bridgeCells=new Map(),sampleCaches=[];
+  // Terrain samples often have distinct z values within the same spline span.
+  // The four independently seeded knots are identical throughout that span.
+  const activeKnots=new Map();
   // Terrain, grass and colliders repeatedly ask for exactly the same road
   // coordinates. Reuse those values without quantizing or changing the route.
   function memoizeSample(sample){
@@ -94,10 +97,12 @@ export function createRoute(seed = 'everwild') {
     const u = z / config.spacing;
     const i = Math.floor(u);
     const t = u - i;
-    const a = knot(config.stream, i - 1);
-    const b = knot(config.stream, i);
-    const c = knot(config.stream, i + 1);
-    const d = knot(config.stream, i + 2);
+    let span=activeKnots.get(config.stream);
+    if(!span||span.index!==i){
+      span={index:i,a:knot(config.stream,i-1),b:knot(config.stream,i),c:knot(config.stream,i+1),d:knot(config.stream,i+2)};
+      activeKnots.set(config.stream,span);
+    }
+    const {a,b,c,d}=span;
     if (order === 1) {
       return config.amplitude / config.spacing * (
         -((1 - t) ** 2) * a / 2
@@ -179,6 +184,6 @@ export function createRoute(seed = 'everwild') {
     },
     get cacheSize() { return cache.size; },
     get sampleCacheSize() { return sampleCaches.reduce((size,c)=>size+c.size,0); },
-    clearCache() { cache.clear(); decisions.clear();bridgeCache.clear();bridgeCells.clear();for(const samples of sampleCaches)samples.clear(); },
+    clearCache() { cache.clear(); activeKnots.clear(); decisions.clear();bridgeCache.clear();bridgeCells.clear();for(const samples of sampleCaches)samples.clear(); },
   });
 }

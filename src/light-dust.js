@@ -17,11 +17,13 @@ export function createLightDust(scene){
         vec3 p=mod(position+drift-eye+vec3(20.,8.,20.),vec3(40.,16.,40.))-vec3(20.,8.,20.)+eye;
         float distance=length(p-eye),edge=(1.-smoothstep(14.,20.,distance))*(1.-smoothstep(6.,8.,abs(p.y-eye.y)));vec3 light=vec3(0.);
         for(int i=0;i<8;i++){
-          vec3 q=p-sourcePosition[i];float d2=max(dot(q,q),.7);float cone=1.;
+          // Empty slots cannot contribute; avoid their cone and distance work.
+          if(sourcePower[i]<=0.)continue;
+          vec3 q=p-sourcePosition[i];float d2=max(dot(q,q),.7);float lightDistance=sqrt(d2);if(lightDistance>=26.)continue;float cone=1.;
           if(sourceCone[i]>0.)cone=smoothstep(sourceCone[i],min(.999,sourceCone[i]+.2),dot(normalize(q),sourceDirection[i]));
-          light+=sourceColor[i]*min(2.,sourcePower[i]/d2*.035)*cone*(1.-smoothstep(18.,26.,sqrt(d2)));
+          light+=sourceColor[i]*min(2.,sourcePower[i]/d2*.035)*cone*(1.-smoothstep(18.,26.,lightDistance));
         }
-        for(int i=0;i<2;i++){
+        if(headStrength>0.)for(int i=0;i<2;i++){
           vec3 q=p-headOrigin[i];float d=max(length(q),.001),axial=dot(q,headDirection[i]);
           float cone=smoothstep(headCosines.x,headCosines.y,axial/d)*smoothstep(.015,.18,axial);
           float attenuation=pow(1.-pow(clamp(d/headRange,0.,1.),4.),2.)/(1.+d*d*.012);
@@ -33,6 +35,8 @@ export function createLightDust(scene){
     fragmentShader:`varying vec3 dustColor;varying float dustOpacity;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float soft=exp(-r*r*4.)*(1.-smoothstep(.65,1.,r));gl_FragColor=vec4(dustColor,dustOpacity*soft);}`});
   const points=new THREE.Points(geometry,material);points.name='Light-caught airborne dust';points.frustumCulled=false;points.renderOrder=2;scene.add(points);
   let enabled=true,lastTime=null;
+  const ordered=[],cameraPosition=new THREE.Vector3();
+  const nearestFirst=(a,b)=>a.position.distanceToSquared(cameraPosition)-b.position.distanceToSquared(cameraPosition);
   return {set enabled(value){enabled=!!value;points.visible=enabled;},get enabled(){return enabled;},
     update(camera,state,sources,beams,headStrength){
       const seconds=lastTime===null?0:THREE.MathUtils.clamp((state.elapsed||0)-lastTime,0,.25);lastTime=state.elapsed||0;
@@ -42,10 +46,16 @@ export function createLightDust(scene){
       uniforms.dustAmount.value=enabled?(1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.5))*(.4-(state.weatherAmount||0)*.16):0;
       uniforms.fogDensity.value=state.fogDensity||.02;uniforms.headStrength.value=headStrength;
       for(let i=0;i<2;i++){uniforms.headOrigin.value[i].copy(beams[i].origin);uniforms.headDirection.value[i].copy(beams[i].direction);}
-      const ordered=sources.filter(l=>l.intensity>1).sort((a,b)=>a.position.distanceToSquared(camera.position)-b.position.distanceToSquared(camera.position));
+      ordered.length=0;cameraPosition.copy(camera.position);
+      // Visible particles lie within 20 m of the eye, and sources contribute
+      // only within 26 m of a particle. Beyond 46 m their contribution is zero.
+      for(const light of sources)if(light.decay!==0&&light.intensity>1&&light.position.distanceToSquared(cameraPosition)<=46*46)ordered.push(light);
+      ordered.sort(nearestFirst);
       for(let i=0;i<slots;i++){const l=ordered[i];uniforms.sourcePower.value[i]=l?.intensity||0;if(!l)continue;uniforms.sourcePosition.value[i].copy(l.position);uniforms.sourceColor.value[i].copy(l.color);uniforms.sourceCone.value[i]=l.isSpotLight?Math.cos(l.angle):0;if(l.isSpotLight)uniforms.sourceDirection.value[i].subVectors(l.target.position,l.position).normalize();}
+      // The additive particles cannot affect the image without dust or light.
+      points.visible=enabled&&uniforms.dustAmount.value>0&&(ordered.length>0||headStrength>0);
     },
-    get state(){return{enabled,capacity:count,drawCalls:1,amount:uniforms.dustAmount.value,sourceSlots:slots,headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
+    get state(){return{enabled,capacity:count,drawCalls:points.visible?1:0,amount:uniforms.dustAmount.value,sourceSlots:slots,headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
     dispose(){scene.remove(points);geometry.dispose();material.dispose();}};
 }
 

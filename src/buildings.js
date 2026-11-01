@@ -37,11 +37,6 @@ export function buildingLotAt(index,seed,roadCenter,roadHeight,selection={}){
   return lot;
 }
 
-export function getLotLocal(lot,x,z){
-  const dx=x-lot.x,dz=z-lot.z,c=Math.cos(lot.angle),s=Math.sin(lot.angle);
-  return{x:c*dx-s*dz,z:s*dx+c*dz};
-}
-
 function canvasTexture(width,height,paint){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;paint(canvas.getContext('2d'),width,height);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;return texture;}
 
 /** Shared materials; a site becomes one mesh per material, with no live DOM. */

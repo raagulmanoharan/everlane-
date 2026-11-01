@@ -2,7 +2,8 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});try{const p=await b.newPage();await p.route('**/__journal',r=>r.fulfill({contentType:'text/html',body:`<section id="pause"></section><script type="module">
 import {createDiscoveryJournal} from '/src/discovery-journal.js';
 import {AUTHORED_DISCOVERIES} from '/src/authored-discovery-plans.js';
-const plans=AUTHORED_DISCOVERIES.map((p,i)=>({...p,x:i*1000,z:0,side:i%2?1:-1,routeZ:-i*1000}));window.plans=plans;
+import {JOURNEY_STYLES} from '/src/authored-journeys.js';
+const plans=AUTHORED_DISCOVERIES.map((p,i)=>({...p,x:i*1000,z:0,side:i%2?1:-1,routeZ:-i*1000,approachLength:500,journey:{label:JOURNEY_STYLES[p.id].label,instructions:JOURNEY_STYLES[p.id].directions}}));window.plans=plans;
 const world={roadCenter:()=>0,roadHeight:()=>0,roadHalfWidth:()=>8,authored:()=>({plan:id=>plans.find(p=>p.id===id),near:()=>plans})};
 Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text)=>window.copied=text},configurable:true});
 window.journal=createDiscoveryJournal({world,seed:'journal & seed',pauseMenu:document.querySelector('#pause'),origin:'https://everwild-exploration.vercel.app/?qa=1'});

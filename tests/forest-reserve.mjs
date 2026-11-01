@@ -20,8 +20,14 @@ try{
  for(let i=0;i<geometry.instanceCount;i++)if(Math.abs(root.getX(i)-t.wx)<.001&&Math.abs(root.getZ(i)-t.wz)<.001){index=i;break;}
  assert(index>=0,'the distant tree must share the nearby tree root');assert(Math.abs(geometry.attributes.treeShape.getX(index)-plan.height)<.001);
  for(const flags of [1,3,2,0]){forest.setReady(t.id,flags);assert.equal(geometry.attributes.treeReady.getX(index),flags,'native LOD readiness updates the matching impostor');}
+ forest.setReady(t.id,3,12.5,17.25);
+ assert.equal(geometry.attributes.treeBorn.getX(index),12.5);assert.equal(geometry.attributes.treeBorn.getY(index),17.25);
  for(let i=1;i<=4;i++){forest.update(new THREE.Vector3(world.roadCenter(i*-2000),50,i*-2000),true);assert(forest.state.instances<=FOREST_LIMITS.capacity);assert.deepEqual(meshes.map(m=>m.geometry.uuid).sort(),geometries);assert(world.treeCache.size<=25,'far reserve never fills the near tree cache');}
  forest.update(new THREE.Vector3(5000,100,180),true);assert.equal(forest.state.instances,0,'off-corridor exploration cannot expand the forest');
  forest.update(position,true);assert.equal(forest.state.instances,original.instances,'revisits reproduce the forest');
+ const revisited=meshes.find(m=>m.visible).geometry,roots=revisited.attributes.treeRoot;let revisitedIndex=-1;
+ for(let i=0;i<revisited.instanceCount;i++)if(Math.abs(roots.getX(i)-t.wx)<.001&&Math.abs(roots.getZ(i)-t.wz)<.001){revisitedIndex=i;break;}
+ assert(revisitedIndex>=0);assert.equal(revisited.attributes.treeReady.getX(revisitedIndex),3);
+ assert.equal(revisited.attributes.treeBorn.getX(revisitedIndex),12.5);assert.equal(revisited.attributes.treeBorn.getY(revisitedIndex),17.25,'handoff timing survives reserve rebuilds');
  console.log(JSON.stringify({passed:true,instances:original.instances,buffers:meshes.length,capacity:FOREST_LIMITS.capacity,sharedRoots:true,readyTransitions:true}));
 }finally{forest.dispose();THREE.TextureLoader.prototype.loadAsync=load;}

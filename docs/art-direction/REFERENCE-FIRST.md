@@ -59,4 +59,9 @@ invented sign assets. See [SIGN-WAYFINDING.md](SIGN-WAYFINDING.md) for navigatio
 two-sided geometry, vegetation clearance and the distinction between concept, mesh
 inspection and streamed-world captures.
 
+
+## Distinct discovery approaches
+
+The [ten-panel approach concept](references/discovery-journeys-concept.png) was generated and inspected before creating these road networks and their fixtures. It guided coastal, exposed-field, cliff, utility, municipal and estate approaches. Compare it with the actual [gameplay review](../../public/review/journeys.html); the concept is not rendered game output.
+
 The ground-mist layer follows `artifacts/surface-fog-reference.png` (original `exec-b5be986b-f7d2-4328-b4d0-c7f1b5a33c75.png`), generated before implementation. It guides terrain-following mist bands, softly veiled tree roots and clear nearby driving space. Actual on/off gameplay comparisons and the rendering approach are documented in `docs/qa/SURFACE-MIST.md`.
