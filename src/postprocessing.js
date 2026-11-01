@@ -8,6 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { photoOpticsShader } from './photo-optics.js';
+import { SoftOcclusionPass } from './soft-occlusion.js';
 
 export {deriveFilmSettings} from './film-settings.js';
 import {deriveFilmSettings} from './film-settings.js';
@@ -20,15 +21,23 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   const composer = new EffectComposer(renderer);
   const scenePass = new RenderPass(scene, camera);
   composer.addPass(scenePass);
+  const ao=new SoftOcclusionPass(camera);composer.addPass(ao);let aoRequested=true;
   const photoOptics=new ShaderPass(photoOpticsShader);photoOptics.enabled=false;
   function bindDepth(pass){
     pass.uniforms.near.value=camera.near;pass.uniforms.far.value=camera.far;
     const render=pass.render.bind(pass);
-    pass.render=(renderer,writeBuffer,readBuffer,...args)=>{pass.uniforms.tDepth.value=readBuffer.depthTexture;render(renderer,writeBuffer,readBuffer,...args);};
+    pass.render=(renderer,writeBuffer,readBuffer,...args)=>{
+      pass.uniforms.tDepth.value=readBuffer.depthTexture;
+      pass.uniforms.tAO.value=ao.filtered.texture;
+      pass.uniforms.aoSize.value.copy(ao.occlusion.uniforms.targetSize.value);
+      pass.uniforms.aoStrength.value=ao.enabled?ao.strength:0;
+      pass.uniforms.near.value=camera.near;pass.uniforms.far.value=camera.far;
+      render(renderer,writeBuffer,readBuffer,...args);
+    };
   }
   bindDepth(photoOptics);
   // One desktop pipeline on every device; depth consumers precede color-only passes.
-  const ao={enabled:false};let focus,bloom,grade,film;
+  let focus,bloom,grade,film;
   for(const target of [composer.renderTarget1,composer.renderTarget2])target.depthTexture=new THREE.DepthTexture(1,1,THREE.UnsignedIntType);
   focus=new ShaderPass(focusShader);bindDepth(focus);composer.addPass(focus);
   bloom=new UnrealBloomPass(new THREE.Vector2(32,32),.28,.55,1.04);bloom.highPassUniforms.smoothWidth.value=.16;
@@ -74,10 +83,11 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   }
   function setEnabled(value) {
     enabled = !!value;
+    ao.enabled=enabled&&aoRequested;
     focus.enabled=enabled&&!photoActive;bloom.enabled=grade.enabled=film.enabled=enabled;
   }
   function setPhoto(settings=null){
-    if(settings&&!photoActive)composer.passes.splice(1,0,photoOptics);
+    if(settings&&!photoActive)composer.passes.splice(2,0,photoOptics);
     if(!settings&&photoActive)composer.removePass(photoOptics);
     motionValid=false;photoActive=!!settings;photoOptics.enabled=photoActive;
     focus.enabled=enabled&&!photoActive;
@@ -89,6 +99,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   resize(width, height);
   return {
     composer, ao, bloom, update, resize, setEnabled,setPhoto,
+    setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},
     resetMotion(){motionValid=false;motionAmount=0;},
     render(dt = 0) {
       camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -106,9 +117,9 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
         beaconScatter:{samplesPerInterval:4,extraPasses:0,strength:focus.uniforms.beaconStrength.value,depthClipped:true},
         headlampScatter:{samples:4,beams:2,origins:focus.uniforms.beamOrigin.value.map(p=>p.toArray()),directions:focus.uniforms.beamDirection.value.map(p=>p.toArray()),depthClipped:true,extraPasses:0,strength:focus.uniforms.beamStrength.value},
         motionBlur:{enabled:focus.enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},
-        ao: ao.enabled, pixelRatio: renderer.getPixelRatio(),
+        ao: ao.enabled,softOcclusion:ao.state, pixelRatio: renderer.getPixelRatio(),
         depthOfField:{enabled:photoActive||enabled,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value,startsAt:90,fullAt:260},
-        order: ['scene', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
+        order: ['scene', 'soft-contact-occlusion',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
     dispose() {lensDust.dispose();
       if(!photoActive)photoOptics.dispose();

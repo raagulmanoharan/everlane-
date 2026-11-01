@@ -1,0 +1,137 @@
+{
+  "baseline": "2bf9e642ec358303cbc1bec169729fa971e52e60",
+  "checks": {
+    "quick": 39,
+    "build": "passed",
+    "webGL": "passed",
+    "photoOptics": "passed",
+    "gameCaptures": true
+  },
+  "syntheticProbe": {
+    "errors": [],
+    "changed": 133708,
+    "meanDelta": 0.7956175,
+    "max": 8,
+    "brightened": 0,
+    "skyDelta": 0,
+    "state": {
+      "enabled": true,
+      "resolution": [
+        400,
+        250
+      ],
+      "samples": 12,
+      "radius": 1.6,
+      "strength": 0.55,
+      "maxAttenuation": 0.24,
+      "fade": [
+        28,
+        85
+      ],
+      "draws": 2,
+      "geometryPasses": 0,
+      "targets": 2,
+      "bytes": 1600000
+    },
+    "drawCosts": {
+      "off": {
+        "calls": 22,
+        "triangles": 56
+      },
+      "on": {
+        "calls": 24,
+        "triangles": 58
+      }
+    },
+    "gpu": {
+      "on": [
+        352.757794,
+        372.953003,
+        388.290876,
+        330.449906
+      ],
+      "off": [
+        353.141513,
+        334.770552,
+        352.281571,
+        340.232153
+      ]
+    },
+    "sharedDepth": true,
+    "photoDepth": true,
+    "gl": 0,
+    "programs": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "timings": [
+      0.699999988079071,
+      0.10000002384185791,
+      0.10000002384185791,
+      0.19999998807907104,
+      0.10000002384185791,
+      0.09999996423721313,
+      0.10000002384185791,
+      0.09999996423721313
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "gpuTimerAvailable": true,
+    "note": "Synthetic contact geometry; SwiftShader timings include software GPU work and are not desktop GPU or game frame times."
+  },
+  "actualGame": {
+    "errors": [],
+    "views": [
+      "street",
+      "car",
+      "lane"
+    ],
+    "comparisons": [
+      {
+        "view": "street",
+        "meanChannelDarkeningOf255": 0.19351822916666667,
+        "maximumChannelDarkeningOf255": 26.0,
+        "changedPixelFraction": 0.1216630859375
+      },
+      {
+        "view": "car",
+        "meanChannelDarkeningOf255": 0.4494462890625,
+        "maximumChannelDarkeningOf255": 26.0,
+        "changedPixelFraction": 0.248294921875
+      },
+      {
+        "view": "lane",
+        "meanChannelDarkeningOf255": 0.40254264322916666,
+        "maximumChannelDarkeningOf255": 24.0,
+        "changedPixelFraction": 0.2599873046875
+      }
+    ]
+  },
+  "limits": {
+    "targets": 2,
+    "maxBytes": 8294400,
+    "maxResolution": [
+      960,
+      540
+    ],
+    "extraDraws": 2,
+    "extraGeometryPasses": 0
+  },
+  "captureFolder": "artifacts/soft-occlusion",
+  "limitations": "The actual game captures use fixed QA cameras. The reference is generated concept art. Timers are from SwiftShader on a shared machine, not a desktop GPU; do not infer hardware FPS. Screen-space AO cannot shadow hidden geometry or replace light-source cast shadows."
+}

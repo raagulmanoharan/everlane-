@@ -1,13 +1,15 @@
 import * as THREE from 'three';
+import {softOcclusionGLSL} from './soft-occlusion.js';
 
 // CoC in sensor space (thin lens). 24 depth-aware disk taps only in photo mode;
 // reuses the scene's existing depth attachment and requires no geometry pass.
 export const photoOpticsShader={
   name:'WayfarerOptics',
-  uniforms:{tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},focusDistance:{value:35},focalLength:{value:35},fStop:{value:5.6},frame:{value:new THREE.Vector4(0,0,1,1)},finder:{value:1}},
+  uniforms:{tAO:{value:null},aoSize:{value:new THREE.Vector2()},aoStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},focusDistance:{value:35},focalLength:{value:35},fStop:{value:5.6},frame:{value:new THREE.Vector4(0,0,1,1)},finder:{value:1}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
     uniform sampler2D tDiffuse,tDepth;uniform float near,far,focusDistance,focalLength,fStop,finder;uniform vec4 frame;varying vec2 vUv;
+    ${softOcclusionGLSL}
     float depthAt(vec2 uv){float d=texture2D(tDepth,uv).r;return near*far/max(.000001,far-d*(far-near));}
     float coc(float z){float f=focalLength*.001;return clamp((f*f*(z-focusDistance))/(max(.001,fStop*z*(focusDistance-f))*.024),-.030,.030);}
     void main(){
@@ -23,7 +25,7 @@ export const photoOpticsShader={
         float weight=dz<z*.92&&abs(dc)<radius*.7?.02:1.;
         sum+=texture2D(tDiffuse,sampleUV).rgb*weight;total+=weight;
       }
-      vec3 color=sum/total;
+      vec3 color=applySoftOcclusion(sum/total,uv,z);
       float edge=smoothstep(.26,.51,max(abs(q.x),abs(q.y)));
       if(finder>.5){
         vec2 softness=frame.zw*.006*edge*edge;

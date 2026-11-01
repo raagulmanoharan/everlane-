@@ -241,6 +241,7 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{
     controls:()=>[...keys],
     headlampTargets:()=>headlamps.beams.map(b=>{const p=b.origin.clone().project(camera);return{x:(p.x+1)/2,y:(1-p.y)/2};}),
+    occlusion:(enabled)=>{post.setOcclusion(enabled);post.render(0);return window.__everwild.snapshot();},
     surveyHeadlamps:(view='front')=>{toggleCamera('third-person');render(0);cockpit.cabin.updateMatrixWorld(true);camera.position.set(...(view==='side'?[4.2,1.05,-4.5]:[.8,1.1,-5.8])).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(0,.70,-2.28).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
     surfaceFog:(enabled)=>{setSurfaceFogEnabled(enabled);post.render(0);return window.__everwild.snapshot();},
     mistFrame:(seconds)=>{updateHeightFog(seconds);renderer.info.reset();post.render(0);return window.__everwild.snapshot();},

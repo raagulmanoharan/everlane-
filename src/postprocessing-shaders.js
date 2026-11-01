@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {softOcclusionGLSL} from './soft-occlusion.js';
 import {beaconScatteringGLSL,dustDensityGLSL,headlampScatteringGLSL} from './light-scattering.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
 const vertexShader = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -7,9 +8,10 @@ const vertexShader = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projection
 // geometry or normal pass; the car and near road remain sharp for driving.
 const focusShader = {
   name: 'EverwildDistantFocus',
-  uniforms: {dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},beamDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},beamCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},beamRange:{value:HEADLAMP_PROFILE.range},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
+  uniforms: {tAO:{value:null},aoSize:{value:new THREE.Vector2()},aoStrength:{value:0},dustClock:{value:0},dustTextureAmount:{value:1},beaconOrigin:{value:new THREE.Vector3()},beaconDirection:{value:new THREE.Vector3(1,0,0)},beaconStrength:{value:0},tDiffuse:{value:null},tDepth:{value:null},near:{value:.045},far:{value:1900},resolution:{value:new THREE.Vector2(1,1)},inverseViewProjection:{value:new THREE.Matrix4()},previousViewProjection:{value:new THREE.Matrix4()},motionAmount:{value:0},beamOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},beamDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},beamCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},beamRange:{value:HEADLAMP_PROFILE.range},eye:{value:new THREE.Vector3()},beamStrength:{value:0}},
   vertexShader,
   fragmentShader:`uniform mat4 inverseViewProjection,previousViewProjection;uniform float motionAmount;uniform vec3 eye;uniform sampler2D tDiffuse,tDepth;uniform float near,far;uniform vec2 resolution;varying vec2 vUv;
+    ${softOcclusionGLSL}
     ${dustDensityGLSL}
     ${headlampScatteringGLSL}
     ${beaconScatteringGLSL}
@@ -32,6 +34,7 @@ const focusShader = {
           color=mix(color,trail/total,motionAmount*smoothstep(10.,22.,distance));
         }
       }
+      color=applySoftOcclusion(color,vUv,distance);
       // Each beam begins at its own fitted lens, including at close range.
       if(beamStrength>.001){
         vec4 hit=inverseViewProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);hit/=hit.w;

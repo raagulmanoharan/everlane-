@@ -63,7 +63,7 @@ Implementation:
 - Normal and bump layers explicitly combine in the shader; assigning both properties alone would make Three.js select the normal map and ignore bump.
 - World-metre UVs prevent stretched driveways. Low-frequency world-space wear varies across lots. Lane-edge coordinates add uneven dirt along pavement/verge boundaries without a transparent decal layer. Wetness changes roughness unevenly, and the existing snow system remains active.
 
-Review daylight, wet night and close ground views before release. Do not add new ambient-occlusion passes or a light/shadow map per pole. Keep country fields free of residential street furniture.
+Review daylight, wet night and close ground views before release. Do not add a light/shadow map per pole. Keep country fields free of residential street furniture. The later user-requested, bounded soft contact AO pass supersedes this section's original blanket AO restriction; see [SOFT-OCCLUSION.md](SOFT-OCCLUSION.md) for its reference and limits.
 
 The whole-game local-light pass follows `artifacts/lighting-reference.png` (ImageGen original `exec-426fcfdb-e26b-47f6-b7d3-16ca7f5c1d1d.png`). It establishes warm downward street pools, entrance illumination, wet red/teal neon highlights and a soft rotating lighthouse beam. The generated reference is a concept. Matched `artifacts/lighting-*-on.png` and `-off.png` images are actual gameplay captures. See `docs/LOCAL-LIGHTING.md` for source registration, fixed light budgets, fog integration and validation.
 
