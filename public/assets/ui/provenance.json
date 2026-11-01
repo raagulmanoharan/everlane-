@@ -15,5 +15,24 @@
     "file": "docs/art-direction/references/game-interface-concept.png",
     "source": "OpenAI ImageGen",
     "role": "Design reference only; not runtime scenery"
+  },
+  "mobileDrive": {
+    "file": "mobile-drive.mp4",
+    "source": "Native Everwild gameplay",
+    "seed": "evergreen",
+    "sourceCommit": "28f562cc6f70369fdf3c6c3e1e8f94235af81e9c",
+    "viewport": [
+      720,
+      480
+    ],
+    "fps": 24,
+    "durationSeconds": 4.25,
+    "hudHidden": true,
+    "generatedImage": false,
+    "audio": false,
+    "loopTransitionSeconds": 0.75,
+    "bytes": 458934,
+    "sha256": "5a00536a175679c60ec1181cf58be455070eac41bfbe2b4b772fdd7bb24bd44c",
+    "captureTool": "tools/capture-mobile-drive.cjs"
   }
 }

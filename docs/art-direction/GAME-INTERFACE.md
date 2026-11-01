@@ -13,12 +13,25 @@ The title background is a real render of the seeded game, with its HUD hidden,
 saved as `public/assets/ui/title-road.jpg`. No generated scenery image is used
 as the game world or menu background.
 
-The phone landing page reuses that same native gameplay still and display font,
-with a portrait crop that keeps the car visible and a separate landscape layout.
-A soft dark gradient keeps the desktop instruction and copy-link button readable.
-It follows the existing interface concept above; no new artwork was generated.
-The still and font add approximately 258 KiB, without loading the game engine,
-starting WebGL or adding animation. Controller links retain their separate entry.
+The phone landing page uses a silent looping native gameplay capture, with the
+same still as its loading/error fallback and the shared display font. Portrait
+and landscape crops keep the car visible. A dark gradient keeps the desktop
+instruction and copy-link button readable. It follows the existing interface
+concept above; no generated scenery replaces the game.
+
+`node tools/capture-mobile-drive.cjs` captures the seeded drive offline at 24 fps,
+then FFmpeg encodes an H.264 MP4 with a soft loop transition, no audio track and
+its playback index at the start for progressive delivery. The capture-only Vite
+transform reuses the established title framing without the survey helper's extra
+render passes; it never ships in the game. Media details and hashes are recorded
+in `public/assets/ui/provenance.json`.
+The current clip is 4.25 seconds at 720 × 480, approximately 448 KiB.
+
+The mobile entry assigns the video source only after device detection. It pauses
+in hidden tabs, has a small pause/play control and keeps the still for blocked
+autoplay, media errors, reduced motion or data saver. Reduced motion and data
+saver skip the video download entirely. No game engine or WebGL starts on phones;
+desktop and controller links do not fetch the mobile video.
 `node tests/mobile-entry.cjs` checks mobile/tablet layouts, shared destination
 links, clipboard fallback, desktop entry and controller routing, with browser
 screenshots under `artifacts/mobile-entry/`.

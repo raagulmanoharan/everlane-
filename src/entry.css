@@ -18,20 +18,44 @@ body[data-ui-state="mobile"] {
   isolation: isolate;
   box-sizing: border-box;
   min-height: 100svh;
-  padding: max(44px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+  padding: calc(52px + env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(230px, 37svh, 420px);
 }
-/* A native gameplay still, fetched only when the mobile notice is visible.
-   Keep the car in the portrait crop; no video, canvas or animated filters. */
+/* Native gameplay media; the still stays beneath the video for loading errors,
+   reduced motion and data saver. Neither path starts a game renderer. */
 #mobile-entry::before {
   content: '';
   position: absolute;
-  z-index: -2;
+  z-index: -3;
   inset: 0 0 18%;
   background: url('/assets/ui/title-road.jpg') 100% center / cover no-repeat;
+}
+#mobile-drive {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 82%;
+  object-fit: cover;
+  object-position: 100% center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+#mobile-drive.is-playing { opacity: 1; }
+#mobile-entry #mobile-motion {
+  position: absolute;
+  top: calc(4px + env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  width: auto;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: #10171466;
+  font-size: 11px;
 }
 #mobile-entry::after {
   content: '';
@@ -78,12 +102,16 @@ body[data-ui-state="mobile"] {
 @media (min-aspect-ratio: 4/3) {
   #mobile-entry { min-height: 100svh; gap: 40px; align-items: flex-start; justify-content: center; }
   #mobile-entry::before { inset: 0; background-position: center; }
+  #mobile-drive { height: 100%; object-position: center; }
   #mobile-entry::after { background: linear-gradient(90deg, #101714f5, #101714ca 38%, #10171415 78%); }
   #mobile-entry .mobile-title { text-align: left; }
   #mobile-entry h1 { font-size: 52px; }
   #mobile-entry .mobile-invitation { max-width: 330px; margin: 0; }
   #mobile-entry .mobile-invitation::before { display: none; }
   #mobile-entry h2 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mobile-drive { transition: none; }
 }
 @media (min-aspect-ratio: 4/3) and (max-height: 480px) {
   #mobile-entry {
