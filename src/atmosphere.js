@@ -45,8 +45,8 @@ export function installHeightFog(){
     // Integrate exponential density along the sightline. Low valleys retain
     // mist; a ray towards a high ridge spends less distance in the dense layer.
     // Absolute world height avoids a fog plane attached to the camera.
-    float h0=clamp((cameraPosition.y-70.)/160.,-2.,60.);
-    float h1=clamp((vAtmosphereWorld.y-70.)/160.,-2.,60.);
+    float h0=clamp((cameraPosition.y-70.)/220.,-2.,60.);
+    float h1=clamp((vAtmosphereWorld.y-70.)/220.,-2.,60.);
     float heightDelta=h1-h0;
     float heightIntegral=abs(heightDelta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/heightDelta;
     vec2 airMid=(cameraPosition.xz+vAtmosphereWorld.xz)*.5-atmosphereDrift;
@@ -57,7 +57,7 @@ export function installHeightFog(){
     // separating tree crowns from the hillside; weak background aerosol still
     // merges high, distant ridges instead of leaving a cut-out skyline.
     float nearRange=airRange*smoothstep(12.,75.,airRange);
-    float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.012)*bank+airRange*.000039;
+    float opticalDepth=nearRange*fogDensity*(.20*heightIntegral+.025)*bank+airRange*.000039;
     #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
       // The terminal surface/root supplies local ground height. No terrain
       // lookup, fog plane, or extra volume mesh is needed on rolling slopes.
@@ -66,7 +66,7 @@ export function installHeightFog(){
       float lowDelta=lowEnd-lowStart;
       float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
       vec2 groundWind=vAtmosphereWorld.xz-atmosphereDrift;
-      float lowBank=.65+.25*sin(groundWind.x*.045+groundWind.y*.0225)+.10*sin(groundWind.y*.095-groundWind.x*.035);
+      float lowBank=.52+.32*sin(groundWind.x*.018+sin(groundWind.y*.012)*1.8)+.16*sin(groundWind.y*.035-groundWind.x*.016);
       float lowDepth=min(airRange,110.)*.014*lowIntegral*lowBank*smoothstep(18.,80.,airRange);
       opticalDepth+=min(.72,lowDepth)*surfaceMist.x;
     #endif

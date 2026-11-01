@@ -26,7 +26,7 @@ export function createPavementMaterials(uniforms){
    normal.set([128-dx/len*127,128-dy/len*127,128+127/len,255],(y*n+x)*4);
   }
   const texture=(bytes,color=false)=>{const t=new THREE.DataTexture(bytes,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(color)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;textures.push(t);return t;};
-  const m=new THREE.MeshStandardMaterial({map:texture(albedo,true),normalMap:texture(normal),normalScale:new THREE.Vector2(.5,.5),bumpMap:texture(bump),bumpScale:.024,roughnessMap:texture(rough),roughness:.98});
+  const m=new THREE.MeshPhysicalMaterial({clearcoat:.48,clearcoatRoughness:.17,map:texture(albedo,true),normalMap:texture(normal),normalScale:new THREE.Vector2(.5,.5),bumpMap:texture(bump),bumpScale:.024,roughnessMap:texture(rough),roughness:.98});
   m.userData.pavementKind=kind;
   m.defaultAttributeValues={pavingSpan:[0,0]};
   m.onBeforeCompile=shader=>{
@@ -41,6 +41,7 @@ export function createPavementMaterials(uniforms){
     varying vec3 vPavingWorld;varying vec2 vPavingSpan;uniform float pavementWet;
     float pavingHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
     float pavingNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pavingHash(i),pavingHash(i+vec2(1.,0.)),f.x),mix(pavingHash(i+vec2(0.,1.)),pavingHash(i+1.),f.x),f.y);}`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\nmaterial.clearcoat*=pavementWet;`)
    .replace('#include <map_fragment>',`#include <map_fragment>
     vec2 pavingP=vPavingWorld.xz;float pavingAge=pavingNoise(pavingP*.24),pavingDamp=smoothstep(.4,.8,pavingNoise(pavingP*.53+41.));
     float pavingJoint=0.;

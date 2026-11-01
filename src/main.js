@@ -266,6 +266,8 @@ try {
   // Deterministic simulation hook for streamed-world regression tests, enabled only by ?qa=1.
   if(params.has('qa'))Object.assign(window.__everwild,{
     headlampComparison:(enabled,scatter=true)=>{headlamps.setLevel(enabled?headlampLevel:0);post.setHeadlamps(headlamps.beams,scatter?headlamps.level*(.12+environment.state.mist*.68):0);post.render(0);return window.__everwild.snapshot();},
+    settleFilm:()=>{for(let i=0;i<160;i++)post.update(.25,environment.state);render(0);return window.__everwild.snapshot();},
+    captureState:()=>({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray(),weather:environment.state}),
     authoredPlans:()=>world.authored().all(),
     surveyAuthored:async(id,view='arrival')=>{
       const p=world.authored().plan(id);if(!p)throw new Error('Unknown survey address');

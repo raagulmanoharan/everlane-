@@ -65,12 +65,18 @@ export class World {
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
-    this.roadMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88});
+    this.roadMaterial=new THREE.MeshPhysicalMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
     this.residentialLaneMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
-    this.lakeMaterial=new THREE.MeshStandardMaterial({color:0x506b6c,metalness:.3,roughness:.3,transparent:true,opacity:.96,depthWrite:false});
+    this.lakeMaterial=new THREE.MeshStandardMaterial({color:0x263e4b,metalness:.08,roughness:.14,transparent:true,opacity:.96,depthWrite:false});
     this.lakeMaterial.onBeforeCompile=shader=>{
       shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lakePosition;').replace('#include <begin_vertex>','#include <begin_vertex>\nlakePosition=(modelMatrix*vec4(position,1.)).xyz;');
-      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lakePosition;').replace('#include <color_fragment>','#include <color_fragment>\nfloat ripple=sin(lakePosition.x*1.7+sin(lakePosition.z*.31))*sin(lakePosition.z*2.3);diffuseColor.rgb*=.91+.09*ripple;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lakePosition;').replace('#include <color_fragment>','#include <color_fragment>\nfloat ripple=sin(lakePosition.x*1.7+sin(lakePosition.z*.31))*sin(lakePosition.z*2.3);diffuseColor.rgb*=.97+.03*ripple;')
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+          float waterHeight=sin(lakePosition.x*.9+lakePosition.z*1.3)*.028+sin(lakePosition.z*2.1-lakePosition.x*.4)*.009;
+          vec3 waterDx=dFdx(-vViewPosition),waterDy=dFdy(-vViewPosition);
+          vec3 waterR1=cross(waterDy,normal),waterR2=cross(normal,waterDx);float waterDet=dot(waterDx,waterR1);
+          vec3 waterN=abs(waterDet)*normal-sign(waterDet)*(dFdx(waterHeight)*waterR1+dFdy(waterHeight)*waterR2);
+          if(dot(waterN,waterN)>1.e-12)normal=normalize(waterN);`);
     };
     this.vergeMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
     this.paintMaterial=new THREE.MeshStandardMaterial({color:0xd3d0b8,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});

@@ -31,7 +31,9 @@ export function createWorldBoundary(seed,{roadCenter=()=>0,baseHeight=()=>40,upl
   const ridge=(center,width,amplitude,index)=>{
    const warp=(noise(z/1900,index*7+side,s+index*37)-.5)*width*.8;
    const cross=Math.exp(-(((d-center-warp)/width)**2));
-   const crest=.30+.70*(1-Math.abs(noise(z/(950+index*210),side*19+index,s+index*97)*2-1))**1.5;
+   // Smooth ridge crests avoid needle-like cusps at the noise midpoint.
+   const ridgeSample=noise(z/(950+index*210),side*19+index,s+index*97);
+   const crest=.30+.70*Math.sin(ridgeSample*Math.PI)**2;
    const erosion=.72+.28*noise(x/420+noise(z/600,side,s+331)*2,z/510,s+index*131);
    return cross*amplitude*crest*erosion;
   };

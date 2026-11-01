@@ -152,9 +152,11 @@ roughnessFactor=max(.085,mix(roughnessFactor,.085+irregular*.035,roadWater));`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 // Reuse the shoulder aggregate sample; no albedo-as-height or new texture fetch.
 float aggregate=dot(grit,vec3(.2126,.7152,.0722));
-normal=terrainRelief(normal,-vViewPosition,aggregate*.008*(1.-roadWater*.65));`);
+normal=terrainRelief(normal,-vViewPosition,aggregate*.008*(1.-roadWater*.65));`)
+      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+material.clearcoat*=surfaceWetness;`);
   };
-  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v8';
+  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v9';
 }
 
 export function configureAuxiliarySurfaces(world){

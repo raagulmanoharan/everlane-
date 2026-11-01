@@ -145,7 +145,7 @@ export function createNightLighting(scene,world){
         else slot.level=Math.min(1,slot.level+dt*3);
         const l=slot.source;if(!l){light.intensity=0;return;}
         light.position.fromArray(l.position);light.target.position.fromArray(l.target);light.target.updateMatrixWorld();light.color.setHex(l.color??0xffc28b);light.distance=l.range??36;light.angle=l.angle??.94;light.penumbra=l.penumbra??.75;
-        const distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);light.intensity=practicalPower*(l.power??500)*slot.level*fade(distance,55,100);
+        const distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);light.intensity=practicalPower*(l.power??500)*slot.level*fade(distance,90,190);
       });streetTargets=slots.map(s=>s.source);
       lights.forEach((l,i)=>{const s=targets[i];if(!s){l.intensity=0;return;}if(s.role==='bounce'){
           const parent=slots.find(slot=>slot.source?.id===s.sourceId);if(!parent){l.intensity=0;return;}

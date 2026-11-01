@@ -87,7 +87,7 @@ export function createAuthoredDiscoveryRenderer(world){
  const glass=mat({color:0x213d3b,metalness:.58,roughness:.25});
  const water=mat({color:0x203c3d,metalness:.72,roughness:.24});
  const conservatoryGlass=mat({color:0x6d8580,transparent:true,opacity:.30,depthWrite:false,metalness:.34,roughness:.25});
- const amber=mat({color:0xffdb91,emissive:0xffb95e,emissiveIntensity:2.5,roughness:.32});
+ const amber=mat({color:0xffcb83,emissive:0xff963e,emissiveIntensity:1.7,roughness:.32});
  const cyan=mat({color:0x8accc3,emissive:0x72d5c5,emissiveIntensity:1.8,roughness:.35});
  const warning=mat({color:0xf26141,emissive:0xff4727,emissiveIntensity:1.9,roughness:.4});
  const ink=mat({color:0xb2af92,roughness:.9});

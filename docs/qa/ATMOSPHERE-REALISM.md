@@ -22,3 +22,29 @@ The road revision reduces broad dirt/stain tinting and roughness noise, and conf
 
 
 Hardware FPS parity has not been established. Software-renderer timings are not hardware performance evidence. The optional longer world suite is outside this rendering pass. A separate browser acceleration smoke run was interrupted to prioritize capture resources; it is not reported as passing.
+
+## Further reference pass and visual document
+
+The follow-up changes cloud shading from independent soft colour spots to warped density fields with denser interiors and thin, directionally lit edges. It keeps three density fields and three octaves per field. The final user-directed refinement uses a finer, nearly isotropic coordinate scale, less domain warp and softer edge light so clouds are smaller and less stretched. Smooth ridge crests remove the boundary height function's midpoint cusps. Longer-range aerosol and broader low banks separate the ridge layers.
+
+Road and shared pavement materials now carry a wetness-controlled clearcoat lobe over their existing aggregate and base roughness. No clearcoat texture is used. Lake highlights use surface-normal ripples rather than diffuse colour ripples alone. The same four practical-light slots fade over 90–190 m instead of 55–100 m; their local illumination ranges and the total pool remain bounded. Authored amber emitters use lower, warmer radiance to limit whitening through tone mapping.
+
+These changes add BRDF arithmetic and keep existing light slots active farther away. They do not establish hardware FPS parity. The original foliage, road-edge geometry, building detail and approximate reflection model still limit resemblance to the supplied concept.
+
+### Matched capture method
+
+`settleFilm()` is a QA-only hook: it converges grading without advancing weather or the solar clock. `captureState()` records the actual camera position, orientation and projection. The capture script fixes `evergreen`, elapsed time 13320, solar time `1800 * 7.74`, wetness .8, precipitation .35, cloud cover .96, mist .82, mood .86 and wind .32. It resets the car to the same road position before taking road, sky and lighthouse shore views.
+
+The before build is based on `661294c` plus capture-only QA hooks and is retained locally at `artifacts/atmosphere-comparison/baseline-build/`. It is not a second Git checkout or worktree. The raw captures and generated documents remain in ignored `artifacts/`.
+
+```sh
+# Serve the preserved before build on 5404, and the candidate build on 5402.
+CAPTURE_OUTPUT=artifacts/atmosphere-comparison/before GAME_URL=http://127.0.0.1:5404/ node tests/atmosphere-realism.cjs
+CAPTURE_OUTPUT=artifacts/atmosphere-comparison/after GAME_URL=http://127.0.0.1:5402/ node tests/atmosphere-realism.cjs
+node tools/make-atmosphere-review.cjs <reviewed-commit-sha>
+node tools/print-atmosphere-review.cjs
+```
+
+The generator refuses mismatched weather or lenses, material camera differences, capture errors and increased texture allocations. Its self-contained HTML embeds unedited before/after screenshots and offers an overlay wipe. The five-page PDF retains side-by-side comparisons and records validation, resource counts and remaining limitations. Outputs are `artifacts/atmosphere-comparison/Atmosphere-before-after.html` and `.pdf`.
+
+Validation for this follow-up: production build, all 28 quick checks, all six longer world checks, and targeted boundary, terrain-relief, pavement-contact and practical-light checks pass. Before and after capture reports record runtime/shader errors and renderer allocations; these are checked again when assembling the document.
