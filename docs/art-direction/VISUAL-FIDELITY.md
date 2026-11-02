@@ -1,5 +1,9 @@
 # Desktop visual fidelity pass
 
+This records the initial pass. The subsequent
+[browser realism revision](BROWSER-REALISM.md) replaces the highway maps and
+lighting probe and implements bounded road-only screen-space reflections.
+
 Preserve the existing driving camera, physics, world seed and road geometry. The
 user's wet-highway reference and `artifacts/visual-fidelity/reference.png` guide
 the materials. The latter is ImageGen concept art, created before implementation

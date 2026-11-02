@@ -3,6 +3,7 @@ import {softOcclusionGLSL} from './soft-occlusion.js';
 import {beaconScatteringGLSL,dustDensityGLSL,headlampScatteringGLSL} from './light-scattering.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
 import {volumeCompositeGLSL,volumeCompositeUniforms} from './volumetric-fog.js';
+import {reflectionCompositeGLSL,reflectionUniforms} from './wet-reflections.js';
 const vertexShader = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 // Depth-aware motion and light scattering share the existing scene depth buffer.
@@ -13,6 +14,7 @@ const focusShader = {
   vertexShader,
   fragmentShader:`uniform mat4 inverseViewProjection,previousViewProjection;uniform float motionAmount;uniform vec3 eye;uniform sampler2D tDiffuse,tDepth;uniform float near,far;uniform vec2 resolution;varying vec2 vUv;
     ${softOcclusionGLSL}
+    ${reflectionCompositeGLSL}
     ${dustDensityGLSL}
     ${headlampScatteringGLSL}
     ${beaconScatteringGLSL}
@@ -20,7 +22,7 @@ const focusShader = {
     void main(){
       vec4 center=texture2D(tDiffuse,vUv);float depth=texture2D(tDepth,vUv).x;
       float distance=(near*far)/max(.00001,far-depth*(far-near));
-      vec3 color=center.rgb;
+      vec3 color=applyWetReflection(center.rgb,vUv,distance);
       // Camera reprojection, only on scenery beyond the car. Three bounded taps
       // imitate a short shutter without history buffers or temporal ghost trails.
       if(motionAmount>0. && distance>10. && depth<.9999999){
@@ -53,6 +55,7 @@ const focusShader = {
     }`,
 };
 Object.assign(focusShader.uniforms,volumeCompositeUniforms());
+Object.assign(focusShader.uniforms,reflectionUniforms());
 
 const gradeShader = {
   name: 'EverwildAtmosphericGrade',

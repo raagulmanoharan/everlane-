@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {getPavementCells,pavementQuads} from './paving.js';
 import {rockWeatheringGLSL} from './rock-weathering.js';
 import {wetSurfaceGLSL} from './wet-surface.js';
+import {asphaltSamplingGLSL} from './road-material.js';
 
 const field = `
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -129,84 +130,87 @@ roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockR
 }
 
 export function configureRoad(world,material=world.roadMaterial){
-  // Reuse the already-resident four-map pavement set. No per-road textures.
-  if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
-  material.normalScale.set(.8,.8);material.envMapIntensity=1.15;
+  const maps=world.roadPBR;
+  if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
+  else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
+  material.normalScale.set(1.65,1.65);material.envMapIntensity=.85;
   const mainRoad=material===world.roadMaterial;
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,uniforms(world),{uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    Object.assign(shader.uniforms,uniforms(world),{roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
       #ifdef USE_NORMALMAP
-      vNormalMapUv=(modelMatrix*vec4(position,1.)).xz*.34;
-      #endif
-      #ifdef USE_ROUGHNESSMAP
-      vRoughnessMapUv=(modelMatrix*vec4(position,1.)).xz*.34;
+      vNormalMapUv=(modelMatrix*vec4(position,1.)).xz/3.;
       #endif`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
       uniform sampler2D uShoulder,uRoadCenters;uniform vec2 uRoadRange;uniform float surfaceTime,surfaceRain;
-      ${wetSurfaceGLSL}`)
+      ${wetSurfaceGLSL}
+      ${asphaltSamplingGLSL}`)
       .replace('#include <map_fragment>',`
-vec2 p=vSurfaceWorld.xz;
-vec3 road=terrainSample(map,vMapUv);
-// Reuse the admitted asphalt's dark seams for color/roughness only; it is not
-// a height map. The shoulder aggregate below supplies the actual relief.
-float roadSeam=1.-smoothstep(.028,.070,dot(road,vec3(.2126,.7152,.0722)));
-float roadFootprint=max(length(dFdx(p)),length(dFdy(p)));
-float roadGrainAA=1.-smoothstep(.015,.085,roadFootprint),roadMesoAA=1.-smoothstep(.04,.18,roadFootprint);
-float roadGrain=surfaceNoise(p*41.3),roadMeso=surfaceNoise(p*23.4);
+vec2 p=vSurfaceWorld.xz,roadA,roadB;float roadBlend;
+asphaltCoordinates(p,roadA,roadB,roadBlend);
+vec2 roadDx=dFdx(p/3.),roadDy=dFdy(p/3.);
+vec3 roadData=asphaltRead(roadSurface,roadA,roadB,roadBlend,roadDx,roadDy);
+// Millimetre-scale offset parallax uses the admitted height channel. It fades
+// before the horizon and never displaces the driving/collision mesh.
+float reliefFade=1.-smoothstep(8.,28.,length(vViewPosition));
+if(reliefFade>.001){
+ vec3 viewWorld=normalize(cameraPosition-vSurfaceWorld);
+ vec2 shift=clamp(viewWorld.xz/max(abs(viewWorld.y),.25),vec2(-3.),vec2(3.))*(roadData.r-.55)*.004*reliefFade;
+ roadA-=shift;roadB-=shift;
+ roadData=asphaltRead(roadSurface,roadA,roadB,roadBlend,roadDx,roadDy);
+}
+vec3 road=asphaltRead(roadColor,roadA,roadB,roadBlend,roadDx,roadDy);
 float across=abs(vMapUv.x*3.8);
 float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
-float worn=${mainRoad?'smoothstep(7.67,8.10,edgeAcross)*( .25+surfaceNoise(p*3.9)*.55)':'0.'};
+float worn=${mainRoad?'smoothstep(7.67,8.10,edgeAcross)*(.25+wetNoise(p*3.9)*.55)':'0.'};
 vec3 grit=texture2D(uShoulder,p*2.7).rgb*vec3(.65,.68,.66);
-float aggregate=dot(grit,vec3(.2126,.7152,.0722));
-road*=.91+(roadMeso-.5)*.14*roadMesoAA+(roadGrain-.5)*.18*roadGrainAA;
-road*=1.-roadSeam*.12;
+float irregular=wetNoise(p*1.7),age=wetNoise(p*.045);
+road*=mix(.78,1.04,age);
 road=mix(road,grit,worn);
-float tyre=exp(-pow((across-1.12)/.24,2.))+exp(-pow((across-2.60)/.24,2.));
-road*=1.-tyre*.035;
-float dirtPatch=smoothstep(.67,.79,surfaceNoise(p*.032)*.65+surfaceNoise(p*.19)*.35);
-float irregular=surfaceNoise(p*1.7);road=mix(road,grit*vec3(.86,.78,.63),dirtPatch*(.08+.10*irregular));
-float stains=smoothstep(.72,.90,surfaceNoise(p*.14))*.05;road*=1.-stains;
-road=mix(road,road*vec3(.88,.93,.99),surfaceWetness*.22);
-// Uneven ploughed banks and wind-blown patches, with clearer tyre tracks.
-float drift=surfaceNoise(p*vec2(.23,.065))*.65+surfaceNoise(p*vec2(.75,.28))*.35;
-// Sparse shallow depressions interrupt a continuous damp surface, not a camouflage mask.
+float tyre=exp(-pow((across-1.12)/.30,2.))+exp(-pow((across-2.60)/.30,2.));
+road*=1.-tyre*.055;
 float roadWater=pooledWater(p,surfaceWetness,surfaceSnow)*(1.-worn);
-road*=1.-roadWater*.22;
+// Water enters low parts of the actual scanned aggregate first. Soft edges and
+// continuous dampness avoid pale, opaque camouflage-like puddle decals.
+roadWater*=1.-smoothstep(.67,.86,roadData.r);
+road*=1.-surfaceWetness*.28-roadWater*.12;
+float drift=wetNoise(p*vec2(.23,.065))*.65+wetNoise(p*vec2(.75,.28))*.35;
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
 float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76);
 road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
-      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-// Exposed aggregate stays rough under a thin wet film. Only the sparse pooled
-// depressions approach water roughness; no uniform varnish covers the road.
-roughnessFactor=mix(roughnessFactor,.48+irregular*.16,surfaceWetness*.72);
-roughnessFactor=clamp(roughnessFactor+(roadMeso-.5)*.16*roadMesoAA+(roadGrain-.5)*.14*roadGrainAA+roadSeam*.06,.40,1.);
-roughnessFactor=max(.12,mix(roughnessFactor,.12+irregular*.08,roadWater));
+      .replace('#include <roughnessmap_fragment>',`
+float roughnessFactor=clamp(roadData.g*.98,.48,.98);
+roughnessFactor=mix(roughnessFactor,.26+roadData.g*.25,surfaceWetness*.90);
+roughnessFactor=max(.08,mix(roughnessFactor,.08+roadData.g*.07,roadWater));
 roughnessFactor=mix(roughnessFactor,.95,slush);`)
-      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-// Reuse the shoulder aggregate sample; no albedo-as-height or new texture fetch.
-float roadRelief=aggregate*.012+(roadMeso-.5)*.0009*roadMesoAA+(roadGrain-.5)*.0012*roadGrainAA;
-normal=terrainRelief(normal,-vViewPosition,roadRelief*(1.-slush*.8));
-normal=normalize(mix(normal,nonPerturbedNormal,roadWater*.52));
+      .replace('#include <normal_fragment_maps>',`
+#ifdef USE_NORMALMAP_TANGENTSPACE
+vec3 stoneNormal=asphaltRead(roadNormal,roadA,roadB,roadBlend,roadDx,roadDy)*2.-1.;
+stoneNormal.xy*=normalScale*mix(1.,.16,roadWater)*(1.-slush*.85);
+normal=normalize(tbn*normalize(stoneNormal));
+#endif
 float rippleHeight=rainRipple(p,surfaceTime)*roadWater*surfaceRain;
-normal=terrainRelief(normal,-vViewPosition,rippleHeight);`)
+// Scanned aggregate is millimetres across and correctly disappears into mips
+// farther ahead. Centimetre-scale weathering gives the middle ground relief
+// without enlarging the stones or adding displacement to the driving surface.
+float weatheredRelief=(wetNoise(p*1.3)*.014+wetNoise(p*3.9+41.)*.004)
+ *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(35.,100.,length(vViewPosition)));
+normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight);`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 #ifdef USE_CLEARCOAT
-// Three otherwise reflects the lights off the unperturbed geometry normal,
-// making a perfectly smooth coat above our granular substrate. Reuse the same
-// relief; shallow water softens it without erasing the aggregate underneath.
-clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.10));
+// The wet film follows the stones instead of varnishing a smooth road plane.
+clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.45));
 #endif`)
       .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-material.clearcoat=surfaceWetness*mix(.12,.74,roadWater)*(1.-surfaceSnow);
-material.clearcoatRoughness=clamp(mix(.36+(roadMeso-.5)*.16*roadMesoAA,.14+irregular*.06,roadWater),.12,.52);
+material.clearcoat=surfaceWetness*mix(.30,.80,roadWater)*(1.-surfaceSnow);
+material.clearcoatRoughness=clamp(mix(.22+roadData.g*.10,.085+roadData.g*.045,roadWater),.085,.45);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-asphalt-grit-water-v11:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v1:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){

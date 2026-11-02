@@ -54,6 +54,7 @@ function disposeModel(model){
 }
 
 export function disposeWorld(world){
+  world.roadPBR?.dispose();
   world.forestImpostors?.dispose();
   world.backdrop?.dispose();
   // Complete staged resources while their shared kits are still alive.

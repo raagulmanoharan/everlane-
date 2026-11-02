@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {softOcclusionGLSL} from './soft-occlusion.js';
 import {volumeCompositeGLSL,volumeCompositeUniforms} from './volumetric-fog.js';
+import {reflectionCompositeGLSL,reflectionUniforms} from './wet-reflections.js';
 
 // CoC in sensor space (thin lens). 24 depth-aware disk taps only in photo mode;
 // reuses the scene's existing depth attachment and requires no geometry pass.
@@ -11,6 +12,7 @@ export const photoOpticsShader={
   fragmentShader:`
     uniform sampler2D tDiffuse,tDepth;uniform float near,far,focusDistance,focalLength,fStop,finder;uniform vec4 frame;varying vec2 vUv;
     ${softOcclusionGLSL}
+    ${reflectionCompositeGLSL}
     ${volumeCompositeGLSL}
     float depthAt(vec2 uv){float d=texture2D(tDepth,uv).r;return near*far/max(.000001,far-d*(far-near));}
     float coc(float z){float f=focalLength*.001;return clamp((f*f*(z-focusDistance))/(max(.001,fStop*z*(focusDistance-f))*.024),-.030,.030);}
@@ -18,14 +20,14 @@ export const photoOpticsShader={
       vec2 q=(vUv-frame.xy)/frame.zw-.5;float r2=dot(q,q);
       vec2 uv=vUv+q*r2*.005*frame.zw;
       float z=depthAt(uv),c=coc(z),radius=abs(c)*.5;
-      vec3 sum=texture2D(tDiffuse,uv).rgb;float total=1.;
+      vec3 sum=applyWetReflection(texture2D(tDiffuse,uv).rgb,uv,z);float total=1.;
       for(int i=0;i<24;i++){
         float fi=float(i),a=fi*2.39996323,rr=sqrt((fi+.5)/24.);
         vec2 offset=vec2(cos(a)*.75,sin(a))*rr*radius*frame.zw;
         vec2 sampleUV=clamp(uv+offset,vec2(.001),vec2(.999));float dz=depthAt(sampleUV),dc=coc(dz);
         // Avoid bleeding a sharply focused foreground edge into distant bokeh.
         float weight=dz<z*.92&&abs(dc)<radius*.7?.02:1.;
-        sum+=texture2D(tDiffuse,sampleUV).rgb*weight;total+=weight;
+        sum+=applyWetReflection(texture2D(tDiffuse,sampleUV).rgb,sampleUV,dz)*weight;total+=weight;
       }
       vec3 color=applySoftOcclusion(sum/total,uv,z);
       float edge=smoothstep(.26,.51,max(abs(q.x),abs(q.y)));
@@ -45,6 +47,7 @@ export const photoOpticsShader={
     }`,
 };
 Object.assign(photoOpticsShader.uniforms,volumeCompositeUniforms());
+Object.assign(photoOpticsShader.uniforms,reflectionUniforms());
 
 export const photoFov=(mm=35)=>THREE.MathUtils.radToDeg(2*Math.atan(24/(2*mm)));
 export const finderFov=(mm=35)=>THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(photoFov(mm)/2))/.76));

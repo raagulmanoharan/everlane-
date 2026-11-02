@@ -1,4 +1,5 @@
 import {getWorldState} from './world-state.js';
+import {loadRoadMaterial} from './road-material.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
 import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
@@ -65,6 +66,7 @@ export class World {
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
+    this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
     this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
@@ -537,7 +539,7 @@ export class World {
     this.weather=state||{};updateSurfaceWeather(this,this.weather);
     this.wetness=THREE.MathUtils.clamp(state?.wetness??state?.weatherAmount??0,0,1);
     const wind=THREE.MathUtils.clamp(state?.wind??.3,0,1),grassWind=this.grass.material.userData.grassUniforms;
-    if(grassWind){grassWind.minimumLight.value=.008+.212*THREE.MathUtils.clamp(state?.daylight??1,0,1);grassWind.windStrength.value=.12+wind*.32;grassWind.windSpeed.value=.7+wind*.7;}
+    if(grassWind){grassWind.minimumLight.value=.008+.132*THREE.MathUtils.clamp(state?.daylight??1,0,1);grassWind.windStrength.value=.12+wind*.32;grassWind.windSpeed.value=.7+wind*.7;}
     // Wetness now lives in the spatial material mask, not a uniform varnish.
     this.roadMaterial.roughness=.96;this.branchMaterial.roughness=.96;
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);

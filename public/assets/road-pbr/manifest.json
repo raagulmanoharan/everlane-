@@ -1,0 +1,96 @@
+{
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "material": {
+    "name": "Asphalt 02",
+    "author": "Rob Tuytel",
+    "url": "https://polyhaven.com/a/asphalt_02",
+    "sizeMetres": [
+      3,
+      3
+    ],
+    "resolution": [
+      2048,
+      2048
+    ]
+  },
+  "environment": {
+    "name": "Kloofendal Overcast",
+    "url": "https://polyhaven.com/a/kloofendal_overcast",
+    "resolution": [
+      1024,
+      512
+    ],
+    "author": "Greg Zaal"
+  },
+  "channels": {
+    "color": "sRGB albedo",
+    "normal": "linear OpenGL tangent normal",
+    "surface": "linear R=height, G=roughness, B=unused"
+  },
+  "sources": [
+    {
+      "name": "asphalt-color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+      "sourceMd5": "336af399fd98a39ab986d8b3bf73b4ff",
+      "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+      "bytes": 3075676
+    },
+    {
+      "name": "asphalt-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+      "sourceMd5": "77ebd1cc0b020ccaa1c6b58f103d1f75",
+      "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+      "bytes": 4943950
+    },
+    {
+      "name": "asphalt-rough.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg",
+      "sourceMd5": "6fe669ab38640ef2009d6a28d1ad5ee9",
+      "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c",
+      "bytes": 2230457
+    },
+    {
+      "name": "asphalt-height.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/asphalt_02/asphalt_02_disp_2k.png",
+      "sourceMd5": "b1168067aaea6baf587248f925ed74e5",
+      "sha256": "b054079f3d7fc876d4aef72ba72b36543213d63fb4c7d71e1c9ccfc903690f40",
+      "bytes": 8503947
+    },
+    {
+      "name": "overcast.hdr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_overcast_1k.hdr",
+      "sourceMd5": "702c39d6253f4e482fa151edc03f1728",
+      "sha256": "9b3f50a2c958ab7dc9c14562905f639de6cd74eb8a0af0d129650b2a6444a021",
+      "bytes": 1590386
+    }
+  ],
+  "files": [
+    {
+      "file": "color.webp",
+      "bytes": 1887544,
+      "sha256": "9316355e26ebbc6f061a364ffd0502e69dbe98471227bcb36961271f3c0cf8f4"
+    },
+    {
+      "file": "normal.webp",
+      "bytes": 7544084,
+      "sha256": "f78d08508da44208ec0f14a1040e68fbbab8344e59e59e40d459a581c3963329"
+    },
+    {
+      "file": "surface.webp",
+      "bytes": 3708934,
+      "sha256": "3f9c83db6b22e9e3e263a21b8dc212ac3b45dae2b3e1aa4de6a94718173c9c32"
+    },
+    {
+      "file": "overcast.hdr",
+      "bytes": 1590386,
+      "sha256": "9b3f50a2c958ab7dc9c14562905f639de6cd74eb8a0af0d129650b2a6444a021"
+    }
+  ],
+  "encoding": {
+    "color": "WebP quality 88",
+    "normal": "WebP near-lossless quality 80, original OpenGL vectors",
+    "surface": "WebP near-lossless quality 80, source 16-bit height reduced to linear 8-bit",
+    "hdr": "original verified Radiance HDR bytes"
+  }
+}

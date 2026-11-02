@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+The browser realism revision continues from the same ImageGen wet-road material
+reference. [BROWSER-REALISM.md](BROWSER-REALISM.md) records the admitted CC0 maps,
+HDR probe, road-only reflections, detail retention and actual browser evidence.
+
 The desktop fidelity pass follows the user's wet-highway image and
 `artifacts/visual-fidelity/reference.png` (ImageGen original
 `exec-0f217a89-1a30-4178-a9af-94dc0523b665.png`), generated before the changes.

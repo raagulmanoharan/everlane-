@@ -6,9 +6,9 @@ export const wetSurfaceGLSL=/* glsl */`
  float pooledWater(vec2 p,float wetness,float snow){
    vec2 warp=vec2(wetNoise(p*.083),wetNoise(p*.071+19.))*2.8;
    vec2 q=p+warp;
-   float depression=wetNoise(q*vec2(.46,.28))*.50+wetNoise(q*1.13+31.)*.32+wetNoise(q*3.7+7.)*.18;
+   float depression=wetNoise(q*vec2(.48,.22))*.52+wetNoise(q*.13+31.)*.28+wetNoise(q*2.1+7.)*.20;
    float fill=smoothstep(.30,.95,wetness);
-   return smoothstep(.77-fill*.24,.87-fill*.22,depression)*fill*(1.-snow);
+   return smoothstep(.76-fill*.20,.88-fill*.15,depression)*fill*(1.-snow);
  }
  float rainRipple(vec2 p,float time){
    vec2 q=p*1.8,cell=floor(q),f=fract(q)-.5;

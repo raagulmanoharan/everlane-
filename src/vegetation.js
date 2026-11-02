@@ -23,7 +23,7 @@ export class Vegetation{
   // Native trees and their always-resident impostors share exactly the same
   // atmospheric response. Their own LOD coverage already handles streaming.
   if(!plant)m.defines={PERSISTENT_SCENERY:1};
-  m.envMapIntensity=leaves?.6:.4;this.shader(m,{leaves,high,evergreen,plant});
+  m.envMapIntensity=leaves?.42:.4;this.shader(m,{leaves,high,evergreen,plant});
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves?m.map:null,alphaTest:leaves?alphaTest:0,side:m.side});this.shader(depth,{leaves,high,evergreen,plant});m.userData.windDepth=depth;this.materials.set(key,m);return m;
  }
  request(record,detail){
@@ -84,7 +84,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v6-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v7-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
@@ -160,7 +160,14 @@ export class Vegetation{
       `);
       if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         ${!evergreen?'float foliageEmissionLuma=dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722));totalEmissiveRadiance=mix(totalEmissiveRadiance,foliageEmissionLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);':''}
-        totalEmissiveRadiance+=diffuseColor.rgb*vegDaylight*.012;totalEmissiveRadiance*=1.-foliageSnow;
+        totalEmissiveRadiance*=1.-foliageSnow;
+      `);
+      if(leaves&&!plant)shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+        // Interior branches see less sky than the outside of a crown. Affect
+        // ambient irradiance only; headlights and directional shadows survive.
+        float crownExposure=smoothstep(.65,${evergreen?'2.2':'3.6'},length(vVegLocal.xz));
+        float lowerShelter=mix(.86,1.,smoothstep(2.,8.,vVegLocal.y));
+        reflectedLight.indirectDiffuse*=mix(.58,1.,crownExposure)*lowerShelter;
       `);
     };
   }

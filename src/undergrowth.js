@@ -48,10 +48,13 @@ export function createUndergrowth(vegetation){
   // Chunk ownership prevents duplicate planting along shared borders.
   for(let i=0;i<24;i++){
    if(i%8===0)yield;
-   const z=oz-32+(i+.2+random(i+oz,world.seed))*(64/24),side=i%2?1:-1;
-   const x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+3.1+random(i+oz,world.seed+201)*8.5);
-   if(x<ox-32||x>=ox+32||z>=oz+32||world.forestAt(x,z)<.28||!allowed(world,x,z))continue;
-   points.push({x,z,size:.55+random(x,z)*1.15,kind:i%4===0?'shrub':i%3===0?'grass':'fern'});
+   const cluster=Math.floor(i/6),side=cluster%2?1:-1;
+   const centerZ=oz-25+random(cluster+oz,world.seed+201)*50;
+   const z=centerZ+(random(i+oz,world.seed+203)-.5)*9;
+   const depth=3.3+random(cluster+oz,world.seed+207)*6;
+   const x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+depth+(random(i+oz,world.seed+211)-.5)*4);
+   if(x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||world.forestAt(x,z)<.28||!allowed(world,x,z))continue;
+   points.push({x,z,size:.45+random(x,z)*1.3,kind:i%6===0?'shrub':i%3===0?'grass':'fern'});
   }
   let processed=0;for(const tree of group.userData.trees||[]){
    const n=2+Math.floor(random(tree.wx,tree.wz+31)*3);for(let j=0;j<n;j++){const a=random(tree.wx+j*29,tree.wz+world.seed)*6.28,r=.9+random(tree.wz+j*17,tree.wx)*1.6,x=tree.wx+Math.cos(a)*r,z=tree.wz+Math.sin(a)*r;if(allowed(world,x,z))points.push({x,z,size:.65+random(x,z)*1.1,kind:j%2?'shrub':'fern'});}

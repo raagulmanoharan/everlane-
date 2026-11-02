@@ -185,7 +185,7 @@ export class Environment {
     // Fade it out with daylight; practical lights retain their local contrast.
     // AgX preserves the dark end of the range. Calibrate sky fill against the
     // shared PMREM so their combined diffuse energy does not bleach foliage.
-    this.ambient.intensity = .24 + (1-daylight)*.16 + daylight * (.46 - this._cloudCover * .14 - this._weather * .09);
+    this.ambient.intensity = .20 + (1-daylight)*.16 + daylight * (.32 - this._cloudCover * .09 - this._weather * .05);
     this.sun.intensity = this._sunStrength * 1.05;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);

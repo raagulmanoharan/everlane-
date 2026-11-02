@@ -5,7 +5,7 @@ const output='artifacts/visual-fidelity',stage=process.env.STAGE||'after';
 const base=process.env.GAME_URL||'http://127.0.0.1:5440';
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage',...(process.env.SOFTWARE_GL==='0'?[]:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
  const errors=[],views=[];
  try{
   const fullHD=process.env.FULL_HD==='1';
@@ -16,7 +16,7 @@ const base=process.env.GAME_URL||'http://127.0.0.1:5440';
   await page.addInitScript(()=>{let api;Object.defineProperty(window,'__everwild',{configurable:true,get:()=>api,set:v=>{api=v;queueMicrotask(()=>api.stop?.());}});});
   await page.goto(base+'/?qa=1&seed=evergreen',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__everwild?.climate);await page.waitForSelector('#loading',{state:'detached'});
-  await page.setViewportSize({width:fullHD?1920:1280,height:fullHD?1080:720});
+  const captureWidth=Number(process.env.CAPTURE_WIDTH)||(fullHD?1920:1280);await page.setViewportSize({width:captureWidth,height:Math.round(captureWidth*9/16)});
   await page.evaluate(async()=>{await __everwild.botanyReady();__everwild.view('third-person');});
   await page.addStyleTag({content:'#hud,#start-screen,#pause-menu,#game-ui,.game-ui,#speedometer,.tools,.hud-actions,.controls{visibility:hidden!important}'});
   for(const name of (process.env.VIEWS||'wet,dry,night').split(',')){
