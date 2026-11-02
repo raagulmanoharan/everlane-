@@ -16,12 +16,12 @@ const post=createPostProcessing(renderer,new THREE.Scene(),camera,{width:1440,he
 const drivingPasses=[...post.composer.passes],target1=post.composer.renderTarget1,target2=post.composer.renderTarget2;
 for(let i=0;i<20;i++){
   post.setPhoto({focusDistance:20,focalLength:50,fStop:2.8,frame:{x:.2,y:.12,width:.6,height:.76}});
-  const optics=post.composer.passes[2];assert.equal(optics.material.name,'WayfarerOptics');
-  assert.equal(optics.uniforms.focusDistance.value,20);assert.equal(drivingPasses[2].enabled,false);
+  const optics=post.composer.passes[3];assert.equal(optics.material.name,'WayfarerOptics');
+  assert.equal(optics.uniforms.focusDistance.value,20);assert.equal(drivingPasses[3].enabled,false);
   assert.equal(post.state.depthOfField.photo,true);assert.equal(post.composer.passes.length,drivingPasses.length+1);
   post.setPhoto({focusDistance:100});assert.equal(post.composer.passes.length,drivingPasses.length+1,'focus changes must not insert duplicate passes');
   post.resize(3840,2880);assert.deepEqual(post.state.softOcclusion.resolution,[720,540],'photo export preserves AO budget');post.resize(1440,900);
-  post.setPhoto(null);assert.deepEqual(post.composer.passes,drivingPasses);assert.equal(drivingPasses[2].enabled,true);
+  post.setPhoto(null);assert.deepEqual(post.composer.passes,drivingPasses);assert.equal(drivingPasses[3].enabled,true);
   assert.equal(post.composer.renderTarget1,target1);assert.equal(post.composer.renderTarget2,target2,'capture reuses the composer, without orphaning targets');
 }
 post.dispose();

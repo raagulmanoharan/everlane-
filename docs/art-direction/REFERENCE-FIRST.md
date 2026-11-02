@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The shared volumetric cloud/fog revision follows the user's selected Three.js
+volume-lighting example and `artifacts/volumetric-atmosphere/reference.png`,
+generated before implementation. [VOLUMETRIC-ATMOSPHERE.md](VOLUMETRIC-ATMOSPHERE.md)
+documents the WebGL2 adaptation, shared noise, depth-aware reconstruction,
+bounded lighting and actual game verification. The reference is a concept.
+
 The full-canopy revision follows `artifacts/full-canopy/reference.png` (ImageGen
 original `exec-1420e1b9-b14f-4383-aa67-18702ccd8b06.png`), generated before changing
 leaf overlap, alpha cutoffs and detail ranges. [FULL-CANOPY.md](FULL-CANOPY.md)

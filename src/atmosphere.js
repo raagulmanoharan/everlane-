@@ -4,10 +4,14 @@ import * as THREE from 'three';
 // Three clones material uniforms. Every material sees the same drifting air.
 const drift={value:{x:0,y:0}};
 const surfaceMist={value:{x:1,y:4.5,z:0}};
+const volumeFogState={value:{x:0,y:0}};
+export const atmosphereUniforms={clock:{value:0},surfaceMist};
+export function setVolumetricFogActive(enabled){volumeFogState.value.x=enabled?1:0;}
 export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
 export function setFogGroundHeight(height){if(Number.isFinite(height))surfaceMist.value.z=height;}
 export function updateHeightFog(seconds){
   if(!Number.isFinite(seconds))return;
+  atmosphereUniforms.clock.value=seconds;
   // Metres per second, with continuous gusts rather than a changing speed
   // multiplied by elapsed time (which would jump the entire fog field).
   drift.value.x=seconds*2.1+4*Math.sin(seconds*.065);
@@ -18,35 +22,22 @@ export function updateHeightFog(seconds){
  * Streaming visibility is a separate coverage fade, never extra white fog. */
 export function installHeightFog(){
   if(THREE.ShaderChunk.fog_pars_vertex.includes('varying vec3 vAtmosphereWorld;'))return;
-  THREE.UniformsLib.fog.atmosphereDrift=drift;THREE.UniformsLib.fog.surfaceMist=surfaceMist;
-  for(const shader of Object.values(THREE.ShaderLib))if(shader.uniforms.fogColor){shader.uniforms.atmosphereDrift=drift;shader.uniforms.surfaceMist=surfaceMist;}
-  THREE.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;varying float vAtmosphereGround;\n#endif\n';
+  THREE.UniformsLib.fog.atmosphereDrift=drift;THREE.UniformsLib.fog.surfaceMist=surfaceMist;THREE.UniformsLib.fog.volumeFogState=volumeFogState;
+  for(const shader of Object.values(THREE.ShaderLib))if(shader.uniforms.fogColor){shader.uniforms.atmosphereDrift=drift;shader.uniforms.surfaceMist=surfaceMist;shader.uniforms.volumeFogState=volumeFogState;}
+  THREE.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;\n#endif\n';
   THREE.ShaderChunk.fog_vertex+=`
 #ifdef USE_FOG
   // Also valid for sprites and instances: undo the rigid view rotation.
   vAtmosphereWorld=cameraPosition+vec3(dot(viewMatrix[0].xyz,mvPosition.xyz),dot(viewMatrix[1].xyz,mvPosition.xyz),dot(viewMatrix[2].xyz,mvPosition.xyz));
-  vAtmosphereGround=0.;
-  #if defined(SURFACE_FOG_GROUND)
-    vAtmosphereGround=vAtmosphereWorld.y;
-  #elif defined(SURFACE_FOG_PLANT)
-    #ifdef USE_BATCHING
-      vAtmosphereGround=(modelMatrix*batchingMatrix[3]).y;
-    #elif defined(USE_INSTANCING)
-      vAtmosphereGround=(modelMatrix*instanceMatrix[3]).y;
-    #else
-      vAtmosphereGround=modelMatrix[3].y;
-    #endif
-  #elif defined(SURFACE_FOG_CARD)
-    vAtmosphereGround=treeRoot.y;
-  #endif
+
 #endif
 `;
   THREE.ShaderChunk.fog_pars_fragment+=`
 #ifdef USE_FOG
 varying vec3 vAtmosphereWorld;
-varying float vAtmosphereGround;
 uniform vec2 atmosphereDrift;
 uniform vec3 surfaceMist;
+uniform vec2 volumeFogState;
 float mistHash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
   q+=dot(q,q.yzx+33.33);
@@ -66,55 +57,23 @@ float mistNoise(vec2 p){
 #ifdef USE_FOG
   float airRange=length(vAtmosphereWorld-cameraPosition);
   #ifdef FOG_EXP2
-    // Integrate just the local part of the sightline through dense valley air.
-    // Its endpoint must use that same bounded distance: using the mountain's
-    // full height here would make fog decrease along a receding uphill ray.
-    float nearRange=airRange*smoothstep(12.,75.,airRange);
-    float valleyRange=320.*(1.-exp(-nearRange/320.));
-    float valleyEnd=mix(cameraPosition.y,vAtmosphereWorld.y,valleyRange/max(airRange,1.));
-    float h0=clamp((cameraPosition.y-70.)/160.,-2.,60.);
-    float h1=clamp((valleyEnd-70.)/160.,-2.,60.);
-    float heightDelta=h1-h0;
-    float heightIntegral=abs(heightDelta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/heightDelta;
-    vec2 airMid=mix(cameraPosition.xz,vAtmosphereWorld.xz,.5*valleyRange/max(airRange,1.))-atmosphereDrift;
-    // The broad bank preserves the distant streaming veil. Smaller advected
-    // wisps below provide readable motion without breathing the whole horizon.
-    float bank=1.+.12*sin(airMid.x*.0023+airMid.y*.0011)+.06*sin(airMid.y*.0085+airMid.x*.004);
-    // Local valley mist occupies a finite weather bank, not the entire ray
-    // to a mountain kilometres away. Integrating dense ground fog over that
-    // whole distance used to erase every ridge into the same opaque grey.
-    float valleyDepth=valleyRange*fogDensity*.20*heightIntegral*bank;
-    // A broad, softer rolloff still veils the independently dissolved detail
-    // range, without a saturated wall at 250 m. Upper slopes emerge gradually.
-    float visibilityRange=max(airRange-30.,0.)/185.;
-    float horizonLayer=exp(-max(valleyEnd-cameraPosition.y,0.)/45.);
-    valleyDepth+=1.65*(1.-exp(-visibilityRange*visibilityRange))*horizonLayer*bank;
-    // Thin aerial haze accumulates over kilometres, separating middle ridges
-    // from distant massifs instead of giving them identical extinction.
-    float aerialDepth=airRange*(.000038+fogDensity*.0018);
-    float opticalDepth=valleyDepth+aerialDepth;
-    vec2 mistPosition=(vAtmosphereWorld.xz-atmosphereDrift)*vec2(.028,.018);
-    float wisps=.7*mistNoise(mistPosition)+.3*mistNoise(mat2(.8,-.6,.6,.8)*mistPosition*2.13+17.3);
-    float movingMist=smoothstep(.22,.78,wisps);
-    // Soft banks cross the middle distance even while parked. They add to
-    // the continuous valley veil; reuse the same field for low ground mist.
-    opticalDepth+=movingMist*.66*smoothstep(18.,65.,airRange)*exp(-airRange/240.)*horizonLayer;
-    #if defined(SURFACE_FOG_GROUND) || defined(SURFACE_FOG_PLANT) || defined(SURFACE_FOG_CARD)
-      // Each end uses its own ground reference. Reusing the destination's
-      // elevation at the camera created a bright horizontal stripe on cliffs
-      // wherever their surface crossed camera height.
-      float lowStart=max(cameraPosition.y-surfaceMist.z,1.)/surfaceMist.y;
-      float lowEnd=max(vAtmosphereWorld.y-vAtmosphereGround,0.)/surfaceMist.y;
-      float lowDelta=lowEnd-lowStart;
-      float lowIntegral=abs(lowDelta)<.001?exp(-.5*(lowStart+lowEnd)):(exp(-lowStart)-exp(-lowEnd))/lowDelta;
-      float lowBank=.25+1.1*movingMist;
-      float lowPath=110.*(1.-exp(-airRange/110.));
-      float lowNear=1.-exp(-pow(airRange/42.,2.));
-      float lowDepth=lowPath*.014*lowIntegral*lowBank*lowNear;
-      // Smooth saturation and overlap, with no fixed-distance cap or shelf.
-      // Upper slopes and distant ridges keep the separate aerial haze above.
-      opticalDepth+=.7*(1.-exp(-lowDepth/.7))*horizonLayer*exp(-airRange/650.)*surfaceMist.x;
-    #endif
+    float opticalDepth=airRange*(.000038+fogDensity*.0018);
+    // Skip the analytical local integral entirely during volume rendering.
+    if(volumeFogState.x<.5){
+    // Cheap continuous fallback for mirrors/direct renders. The main view
+    // integrates local air in VolumetricFogPass instead, never twice.
+    float localRange=310.*(1.-exp(-airRange/310.));
+    float endY=mix(cameraPosition.y,vAtmosphereWorld.y,localRange/max(airRange,.001));
+    float h0=max(cameraPosition.y-surfaceMist.z,0.)/52.;
+    float h1=max(endY-surfaceMist.z,0.)/52.;
+    float delta=h1-h0;
+    float integral=abs(delta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/delta;
+    vec2 mid=mix(cameraPosition.xz,vAtmosphereWorld.xz,.5*localRange/max(airRange,.001))-atmosphereDrift;
+    float bank=.85+.3*mistNoise(mid*.005);
+    float low=exp(-abs((cameraPosition.y+endY)*.5-surfaceMist.z-2.)/13.)*surfaceMist.x;
+    float localDepth=localRange*fogDensity*1.1*bank*(.78*integral+.22*low);
+    opticalDepth+=localDepth;
+    }
     float fogFactor=1.-exp(-opticalDepth);
   #else
     float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);

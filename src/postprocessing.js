@@ -9,19 +9,22 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { photoOpticsShader } from './photo-optics.js';
 import { SoftOcclusionPass } from './soft-occlusion.js';
+import { VolumetricFogPass } from './volumetric-fog.js';
+import {setVolumetricFogActive} from './atmosphere.js';
 
 export {deriveFilmSettings} from './film-settings.js';
 import {deriveFilmSettings} from './film-settings.js';
 
 /**
  * Linear HDR scene → highlight bloom → grade → ACES/sRGB → FXAA → fine film.
- * Fog is atmospheric scene geometry shading and is not a flat screen overlay.
+ * Local air is a depth-clipped 3D density volume before optical grading.
  */
-export function createPostProcessing(renderer, scene, camera, { width = 1, height = 1 } = {}) {
+export function createPostProcessing(renderer, scene, camera, { width = 1, height = 1, densityMap=null, sun=null } = {}) {
   const composer = new EffectComposer(renderer);
   const scenePass = new RenderPass(scene, camera);
   composer.addPass(scenePass);
   const ao=new SoftOcclusionPass(camera);composer.addPass(ao);let aoRequested=true;
+  const volume=new VolumetricFogPass(camera,{densityMap,sun});composer.addPass(volume);let volumeRequested=!!densityMap;volume.enabled=volumeRequested;
   const photoOptics=new ShaderPass(photoOpticsShader);photoOptics.enabled=false;
   function bindDepth(pass){
     pass.uniforms.near.value=camera.near;pass.uniforms.far.value=camera.far;
@@ -31,6 +34,16 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
       pass.uniforms.tAO.value=ao.filtered.texture;
       pass.uniforms.aoSize.value.copy(ao.occlusion.uniforms.targetSize.value);
       pass.uniforms.aoStrength.value=ao.enabled?ao.strength:0;
+      pass.uniforms.tVolume.value=volume.filtered.texture;
+      pass.uniforms.volumeSize.value.set(volume.targetBuffer.width,volume.targetBuffer.height);
+      pass.uniforms.volumeEnabled.value=volume.enabled?1:0;
+      const air=volume.material.uniforms;
+      pass.uniforms.volumeDensity.value=air.fogDensity.value;
+      pass.uniforms.volumeGround.value=air.surfaceMist.value.z;
+      pass.uniforms.volumeFogColor.value.copy(air.fogColor.value);
+      pass.uniforms.volumeEye.value.copy(air.eye.value);
+      pass.uniforms.volumeInverseProjection.value.copy(camera.projectionMatrixInverse);
+      pass.uniforms.volumeCameraWorld.value.copy(camera.matrixWorld);
       pass.uniforms.near.value=camera.near;pass.uniforms.far.value=camera.far;
       render(renderer,writeBuffer,readBuffer,...args);
     };
@@ -64,6 +77,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   function update(dt, weather = {}, motion = {}) {
     const seconds = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .25) : 0;
     time += seconds;motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.72:0;
+    volume.update(weather,scene.fog);
     if(motion.reset)motionValid=false;
     const target = deriveFilmSettings(weather);
     const blend = initialized ? 1 - Math.exp(-seconds / 2.5) : 1;
@@ -84,10 +98,11 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   function setEnabled(value) {
     enabled = !!value;
     ao.enabled=enabled&&aoRequested;
+    volume.enabled=enabled&&volumeRequested;
     focus.enabled=enabled&&!photoActive;bloom.enabled=grade.enabled=film.enabled=enabled;
   }
   function setPhoto(settings=null){
-    if(settings&&!photoActive)composer.passes.splice(2,0,photoOptics);
+    if(settings&&!photoActive)composer.passes.splice(composer.passes.indexOf(focus),0,photoOptics);
     if(!settings&&photoActive)composer.removePass(photoOptics);
     motionValid=false;photoActive=!!settings;photoOptics.enabled=photoActive;
     focus.enabled=enabled&&!photoActive;
@@ -98,14 +113,20 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   }
   resize(width, height);
   return {
-    composer, ao, bloom, update, resize, setEnabled,setPhoto,
+    composer, ao, bloom, volume, update, resize, setEnabled,setPhoto,
+    setVolumeLights(lights){volume.setLights(lights);},
+    setVolumeEnabled(value){volumeRequested=!!value;volume.enabled=enabled&&volumeRequested;},
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},
     resetMotion(){motionValid=false;motionAmount=0;},
     render(dt = 0) {
       ao.occlusion.uniforms.fogDensity.value=scene.fog?.isFogExp2?Math.max(0,scene.fog.density):0;
       camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       focus.uniforms.eye.value.copy(camera.position);focus.uniforms.inverseViewProjection.value.copy(viewProjection).invert();focus.uniforms.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);focus.uniforms.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
-      composer.render(dt);previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
+      // Mirror cameras render outside this scope and retain the continuous
+      // analytical fallback. Never leave global fog disabled after an error.
+      setVolumetricFogActive(volume.enabled);
+      try{composer.render(dt);}finally{setVolumetricFogActive(false);}
+      previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
     },
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(atmosphere){focus.uniforms.beaconOrigin.value.copy(atmosphere.origin);focus.uniforms.beaconDirection.value.copy(atmosphere.direction);focus.uniforms.beaconStrength.value=atmosphere.strength;},
@@ -114,13 +135,14 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
       return { enabled, ...current, grainFrame: film.uniforms.grainFrame.value,
         bloomResolution: [bloom.renderTargetBright.width,bloom.renderTargetBright.height],
         bloomRadianceLimit:1/.85,
+        volumetricFog:volume.state,
         lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value,extraPasses:0,worldSpaceBeams:true},
         beaconScatter:{samplesPerInterval:4,extraPasses:0,strength:focus.uniforms.beaconStrength.value,depthClipped:true},
-        headlampScatter:{samples:4,beams:2,origins:focus.uniforms.beamOrigin.value.map(p=>p.toArray()),directions:focus.uniforms.beamDirection.value.map(p=>p.toArray()),depthClipped:true,extraPasses:0,strength:focus.uniforms.beamStrength.value},
+        headlampScatter:{samples:volume.enabled?volume.state.steps:4,sharedVolumePass:volume.enabled,beams:2,origins:focus.uniforms.beamOrigin.value.map(p=>p.toArray()),directions:focus.uniforms.beamDirection.value.map(p=>p.toArray()),depthClipped:true,extraPasses:0,strength:focus.uniforms.beamStrength.value},
         motionBlur:{enabled:focus.enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},
         ao: ao.enabled,softOcclusion:ao.state, pixelRatio: renderer.getPixelRatio(),
         depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value},
-        order: ['scene', 'soft-contact-occlusion',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
+        order: ['scene', 'soft-contact-occlusion','volumetric-air',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
     dispose() {lensDust.dispose();
       if(!photoActive)photoOptics.dispose();

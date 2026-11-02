@@ -1,0 +1,174 @@
+{
+  "baseCommit": "2a4ada089d1fedff980830168977e3d1a07c3f55",
+  "implementation": "Three.js volumetric lighting technique adapted to WebGL2; shared seeded cloud/fog volume",
+  "renderer": "Chromium / ANGLE SwiftShader; correctness and resource bounds only, not desktop GPU performance",
+  "quickChecks": 49,
+  "productionBuild": "passed",
+  "fog": {
+    "deterministic": 0,
+    "motion": 0.0038218488693237303,
+    "lightEnergy": 0.0013005170822143555,
+    "cockpitPeak": 0.1878662109375,
+    "backgroundTransmission": 0.0650634765625,
+    "blockedTransmission": 0.826171875,
+    "memoryBefore": {
+      "geometries": 15,
+      "textures": 23
+    },
+    "memoryAfter": {
+      "geometries": 15,
+      "textures": 23
+    },
+    "photoBudget": {
+      "enabled": true,
+      "technique": "Three.js volumetric lighting / WebGL2 port",
+      "resolution": [
+        360,
+        270
+      ],
+      "steps": 24,
+      "lightCapacity": 6,
+      "activeLights": 2,
+      "range": 900,
+      "nearClearRadius": 0,
+      "noiseBytes": 524288,
+      "sharedNoise": true,
+      "bytes": 1555200,
+      "geometryPasses": 0,
+      "extraShadowMaps": 0,
+      "depthClipped": true,
+      "denoise": "bilateral 3x3",
+      "draws": 2
+    },
+    "state": {
+      "enabled": true,
+      "technique": "Three.js volumetric lighting / WebGL2 port",
+      "resolution": [
+        160,
+        100
+      ],
+      "steps": 24,
+      "lightCapacity": 6,
+      "activeLights": 2,
+      "range": 900,
+      "nearClearRadius": 0,
+      "noiseBytes": 524288,
+      "sharedNoise": true,
+      "bytes": 256000,
+      "geometryPasses": 0,
+      "extraShadowMaps": 0,
+      "depthClipped": true,
+      "denoise": "bilateral 3x3",
+      "draws": 2
+    },
+    "gl": 0
+  },
+  "clouds": {
+    "reused": true,
+    "seam": {
+      "mean": 0.0006259259259259259,
+      "max": 1
+    },
+    "day": {
+      "mean": 98.74043333333333,
+      "sd": 13.763714478899447,
+      "lo": 85,
+      "hi": 124
+    },
+    "night": {
+      "mean": 8.791822222222223,
+      "sd": 5.158930316726472,
+      "lo": 5,
+      "hi": 18
+    },
+    "frame": {
+      "mean": 0.0006370370370370371,
+      "max": 1
+    },
+    "motion": {
+      "mean": 1.2519981481481481,
+      "max": 24
+    },
+    "resource": {
+      "geometries": 2,
+      "textures": 4
+    },
+    "clouds": {
+      "width": 1024,
+      "height": 256,
+      "strips": 16,
+      "steps": 32,
+      "technique": "Three.js volumetric lighting / cached cloud volume",
+      "sharedFogNoise": true,
+      "updates": 10,
+      "draws": 55,
+      "noiseBytes": 524288,
+      "cacheBytes": 3145728
+    },
+    "gl": 0
+  },
+  "game": {
+    "errors": [],
+    "views": [
+      {
+        "name": "drive",
+        "image": "artifacts/volumetric-atmosphere/after-drive.png",
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js volumetric lighting / WebGL2 port",
+          "resolution": [
+            250,
+            163
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 3,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 524288,
+          "sharedNoise": true,
+          "bytes": 652000,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "weather": "Mist"
+      },
+      {
+        "name": "cockpit",
+        "image": "artifacts/volumetric-atmosphere/after-cockpit.png",
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js volumetric lighting / WebGL2 port",
+          "resolution": [
+            250,
+            163
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 5,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 524288,
+          "sharedNoise": true,
+          "bytes": 652000,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "weather": "Rain"
+      }
+    ]
+  },
+  "reference": "artifacts/volumetric-atmosphere/reference.png (ImageGen concept, not gameplay)",
+  "limits": [
+    "No desktop hardware frame-time measurement.",
+    "Mirror ground mist uses analytical fallback.",
+    "Local lights reuse existing shadow policy; no new per-lamp shadows."
+  ],
+  "deployed": false
+}

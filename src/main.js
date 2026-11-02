@@ -73,7 +73,7 @@ try {
     scene.environmentIntensity=.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08)+(state.storm?.flash||0)*.2;
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
-  const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height}),ao=post.ao;
+  const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;
   const quality=createRenderBudget(renderer.getPixelRatio(),ratio=>{renderer.setPixelRatio(ratio);const size=viewport();renderer.setSize(size.width,size.height);post.resize(size.width,size.height);},{minRatio:Math.min(devicePixelRatio,1)});
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   let headlampLevel=0;
@@ -85,6 +85,7 @@ try {
   ui.progress('Loading',48);
   await world.ready;
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
+  post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
   post.render=(dt=0)=>{lightDust.update(camera,environment.state,nightLighting.dustSources,headlamps.beams,headlamps.level);renderWithDust(dt);};
@@ -246,6 +247,7 @@ try {
     occlusion:(enabled)=>{post.setOcclusion(enabled);post.render(0);return window.__everwild.snapshot();},
     surveyHeadlamps:(view='front')=>{toggleCamera('third-person');render(0);cockpit.cabin.updateMatrixWorld(true);camera.position.set(...(view==='side'?[4.2,1.05,-4.5]:[.8,1.1,-5.8])).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(0,.70,-2.28).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
     surfaceFog:(enabled)=>{setSurfaceFogEnabled(enabled);post.render(0);return window.__everwild.snapshot();},
+    volumetricFog:(enabled)=>{post.setVolumeEnabled(enabled);post.render(0);return window.__everwild.snapshot();},
     mistFrame:(seconds)=>{updateHeightFog(seconds);renderer.info.reset();post.render(0);return window.__everwild.snapshot();},
     reset:()=>{reset();render(0);return window.__everwild.snapshot();},
     lightDust:(enabled)=>{lightDust.enabled=enabled;post.setLightDust(enabled);post.update(0,environment.state);post.render(0);return window.__everwild.snapshot();},

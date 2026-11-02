@@ -47,6 +47,7 @@ export async function createScenicSky(scene,{renderer,seed='evergreen'}={}){
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1400,32,16),material);
  mesh.frustumCulled=false;mesh.renderOrder=-10;scene.add(mesh);
  mesh.userData.clouds=field.state;
+ mesh.userData.densityMap=field.densityMap;
  mesh.userData.updateClouds=(force=false)=>field.update(material.uniforms,mesh.position,force);
  mesh.userData.disposeClouds=()=>{field.dispose();mesh.geometry.dispose();material.dispose();scene.remove(mesh);};
  mesh.userData.updateClouds(true);

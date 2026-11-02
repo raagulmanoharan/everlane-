@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {volumeMediumGLSL} from './volume-medium.js';
 export const CLOUD_FIELD={width:1024,height:256,strips:16,steps:32};
 
 // Cache optical depth / scattered light in a directional panorama. Render only
@@ -19,11 +20,10 @@ export async function createCloudField(renderer,seed){
  const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms,
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
-   precision highp sampler3D;
+   ${volumeMediumGLSL}
    varying vec2 vUv;
-   uniform sampler3D densityMap;
    uniform vec3 origin,sun;
-   uniform float clock,cloudCover,weather;
+   uniform float cloudCover,weather;
    const float R=600000.;
    float shellHeight(vec3 p){return length(vec3(p.x-origin.x,R+p.y,p.z-origin.z))-R;}
    vec3 wind(){return vec3(clock*5.7,0.,clock*2.3);}
@@ -34,11 +34,10 @@ export async function createCloudField(renderer,seed){
     // enough for depth; horizontal cells no longer form tiny cottony islands.
     vec3 drift=p+wind();
     vec3 q=vec3(drift.x*.88+drift.z*.48,drift.y,drift.z*.88-drift.x*.48)*vec3(.00020,.00055,.00031);
-    vec2 n=texture(densityMap,q).rg;
-    float bank=texture(densityMap,q*.37+vec3(.31,.07,.73)).r;
-    float billow=texture(densityMap,q*2.73+vec3(.17,.41,.23)).r;
-    float shape=n.r*.86+billow*.14+(bank-.5)*.30;
-    float erosion=texture(densityMap,q*2.31-vec3(clock*.000011,0.,0.)).g;
+    // The same three advected noise octaves used by the linked Three.js
+    // volume-lighting example and our ground air, stretched into broad stratus.
+    float shape=volumeGrain(drift,vec3(.00022,.00065,.00030))*.90-.40;
+    float erosion=texture(densityMap,q*2.31).g;
     float threshold=mix(.54,.30,cloudCover)+(1.-profile)*.12;
     float body=smoothstep(threshold,threshold+.32,shape-erosion*.035);
     // Overcast joins into a continuous sheet instead of alternating bright
@@ -67,9 +66,9 @@ export async function createCloudField(renderer,seed){
      if(den>.002){
       float shadow=density(p+lightDir*220.)*.60+density(p+lightDir*620.)*.40;
       float light=exp(-shadow*3.8);
-      float alpha=1.-exp(-den*stepLength*(.0038+weather*.0012));
+      float alpha=1.-volumeTransmission(den*(.0038+weather*.0012),stepLength);
       float weight=trans*alpha;
-      energy+=weight*light;
+      energy+=weight*light*(.78+.12*min(volumePhase(dot(rd,lightDir),.35),3.));
       heightLight+=weight*clamp((shellHeight(p)-base)/1450.,0.,1.);
       trans*=1.-alpha;
       if(trans<.015)break;
@@ -84,7 +83,7 @@ export async function createCloudField(renderer,seed){
  const previous={value:targets[0].texture},current={value:targets[0].texture},blend={value:1};
  let old=0,front=0,back=1,strip=0,initialized=false,lastClock=NaN;
  const lastOrigin=new THREE.Vector3(Infinity,Infinity,Infinity),savedViewport=new THREE.Vector4(),savedScissor=new THREE.Vector4();
- const state={...CLOUD_FIELD,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3};
+ const state={...CLOUD_FIELD,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3};
  function draw(index,part){
   const target=renderer.getRenderTarget(),autoClear=renderer.autoClear,scissorTest=renderer.getScissorTest();
   const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
@@ -116,5 +115,5 @@ export async function createCloudField(renderer,seed){
   }
   lastClock=source.clock.value;lastOrigin.copy(position);
  }
- return {previous,current,blend,state,update,dispose(){noise.dispose();for(const t of targets)t.dispose();quad.geometry.dispose();material.dispose();}};
+ return {densityMap:noise,previous,current,blend,state,update,dispose(){noise.dispose();for(const t of targets)t.dispose();quad.geometry.dispose();material.dispose();}};
 }

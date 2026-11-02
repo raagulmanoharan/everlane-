@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {softOcclusionGLSL} from './soft-occlusion.js';
+import {volumeCompositeGLSL,volumeCompositeUniforms} from './volumetric-fog.js';
 
 // CoC in sensor space (thin lens). 24 depth-aware disk taps only in photo mode;
 // reuses the scene's existing depth attachment and requires no geometry pass.
@@ -10,6 +11,7 @@ export const photoOpticsShader={
   fragmentShader:`
     uniform sampler2D tDiffuse,tDepth;uniform float near,far,focusDistance,focalLength,fStop,finder;uniform vec4 frame;varying vec2 vUv;
     ${softOcclusionGLSL}
+    ${volumeCompositeGLSL}
     float depthAt(vec2 uv){float d=texture2D(tDepth,uv).r;return near*far/max(.000001,far-d*(far-near));}
     float coc(float z){float f=focalLength*.001;return clamp((f*f*(z-focusDistance))/(max(.001,fStop*z*(focusDistance-f))*.024),-.030,.030);}
     void main(){
@@ -38,9 +40,11 @@ export const photoOpticsShader={
       color*=1.-.18*smoothstep(.08,.56,r2);
       // A faint coated-glass edge reflection belongs to the finder, not the print.
       color+=finder*vec3(.005,.012,.014)*pow(clamp(r2*1.8,0.,1.),3.);
+      color=applyVolume(color,uv,z);
       gl_FragColor=vec4(max(color,vec3(0.)),1.);
     }`,
 };
+Object.assign(photoOpticsShader.uniforms,volumeCompositeUniforms());
 
 export const photoFov=(mm=35)=>THREE.MathUtils.radToDeg(2*Math.atan(24/(2*mm)));
 export const finderFov=(mm=35)=>THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(photoFov(mm)/2))/.76));
