@@ -7,7 +7,7 @@ import {createPavementMaterials} from '../src/pavement-materials.js';
 // captures additionally inspect reflected lamps and aggregate at driving scale.
 const surfaceWetness={value:.78},surfaceSnow={value:0},uniforms={surfaceWetness,surfaceSnow};
 const texture=new THREE.DataTexture(new Uint8Array([100,100,100,255]),1,1);
-const world={roadMaterial:new THREE.MeshPhysicalMaterial({map:texture,clearcoat:.55,roughness:.34}),surfaceUniforms:uniforms,gravelTexture:texture,roadLookup:texture,roadRange:new THREE.Vector2(-1024,4)};
+const world={roadMaterial:new THREE.MeshPhysicalMaterial({map:texture,clearcoat:.55,roughness:.34}),pavements:{asphalt:{normalMap:texture,roughnessMap:texture}},surfaceUniforms:uniforms,gravelTexture:texture,roadLookup:texture,roadRange:new THREE.Vector2(-1024,4)};
 const compile=material=>{
  const base=THREE.ShaderLib.physical,shader={uniforms:{},vertexShader:base.vertexShader,fragmentShader:base.fragmentShader};
  material.onBeforeCompile(shader);return shader;
@@ -20,6 +20,7 @@ try{
  assert.equal(road.uniforms.surfaceWetness,surfaceWetness);
  assert.equal(road.uniforms.uShoulder.value,texture,'aggregate reuses the admitted shoulder map');
  assert.equal(world.roadMaterial.bumpMap,null,'road albedo must not become a bump map');
+ assert.equal(world.roadMaterial.normalMap,texture,'road reuses shared aggregate normals');assert.equal(world.roadMaterial.roughnessMap,texture,'road reuses shared roughness');
  assert.equal(world.roadMaterial.clearcoatNormalMap,null,'reuse the computed normal without allocating another map');
  assert(fs.indexOf('clearcoatNormal=normalize(mix(normal,nonPerturbedNormal')>fs.indexOf('#include <clearcoat_normal_fragment_maps>'),'clearcoat must inherit aggregate after its stock smooth-normal initialization');
  assert(fs.indexOf('normal=terrainRelief')<fs.indexOf('clearcoatNormal=normalize'),'coat and substrate must share the same perturbed surface');
@@ -27,7 +28,7 @@ try{
  assert.match(fs,/roadGrainAA/);assert.match(fs,/roadMesoAA/,'fine relief and grain must filter before aliasing');
  assert.equal(calls(fs,'textureGrad'),2,'same two stochastic asphalt reads');
  assert.equal(calls(fs,'texture2D'),2,'same road lookup and aggregate reads');
- assert.match(fs,/roughnessFactor=max\(\.085,/,'small puddles retain their minimum roughness');
+ assert.match(fs,/roughnessFactor=max\(\.12,/,'small puddles retain a minimum roughness and cannot become perfect mirrors');
  assert.match(fs,/roughnessFactor=mix\(roughnessFactor,\.95,slush\)/,'snow cannot inherit water roughness');
 
  // Map generation has no browser dependency here: a uniform crack canvas lets
@@ -53,5 +54,5 @@ try{
  assert.equal(first.asphalt.map.colorSpace,THREE.SRGBColorSpace);assert.equal(first.asphalt.normalMap.colorSpace,THREE.NoColorSpace);
  let disposed=0;for(const map of owned)map.addEventListener('dispose',()=>disposed++);
  first.dispose();first=null;assert.equal(disposed,8,'all shared maps retire exactly once');
- console.log(JSON.stringify({passed:true,roadTextureReads:4,pavementTextures:8,mapSize:512,checks:['aggregate and coat normal coupling','patchy wet coat','filtered grain','retained puddles','snow ordering','live weather uniforms','deterministic maps','existing fetch and ownership budgets']}));
+ console.log(JSON.stringify({passed:true,roadTextureReads:6,pavementTextures:8,mapSize:512,checks:['aggregate and coat normal coupling','patchy wet coat','filtered grain','retained puddles','snow ordering','live weather uniforms','deterministic maps','shared normal and roughness maps']}));
 }finally{first?.dispose();second?.dispose();world.roadMaterial.dispose();texture.dispose();}

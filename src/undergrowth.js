@@ -43,6 +43,16 @@ export function createUndergrowth(vegetation){
    const x=ox+(random(i+ox,world.seed+83)-.5)*64,z=oz+(random(i+oz,world.seed+89)-.5)*64,woods=world.forestAt(x,z);if(woods<.22||!allowed(world,x,z))continue;
    points.push({x,z,size:.65+random(i+ox,oz+5)*1.0,kind:i%5===0?'grass':i%3===0?'shrub':'fern'});
   }
+  // Spend the extra instances beside wooded road verges, where they read from
+  // the driving camera. Keep open meadows, ramps, plots and driveways clear.
+  // Chunk ownership prevents duplicate planting along shared borders.
+  for(let i=0;i<24;i++){
+   if(i%8===0)yield;
+   const z=oz-32+(i+.2+random(i+oz,world.seed))*(64/24),side=i%2?1:-1;
+   const x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+3.1+random(i+oz,world.seed+201)*8.5);
+   if(x<ox-32||x>=ox+32||z>=oz+32||world.forestAt(x,z)<.28||!allowed(world,x,z))continue;
+   points.push({x,z,size:.55+random(x,z)*1.15,kind:i%4===0?'shrub':i%3===0?'grass':'fern'});
+  }
   let processed=0;for(const tree of group.userData.trees||[]){
    const n=2+Math.floor(random(tree.wx,tree.wz+31)*3);for(let j=0;j<n;j++){const a=random(tree.wx+j*29,tree.wz+world.seed)*6.28,r=.9+random(tree.wz+j*17,tree.wx)*1.6,x=tree.wx+Math.cos(a)*r,z=tree.wz+Math.sin(a)*r;if(allowed(world,x,z))points.push({x,z,size:.65+random(x,z)*1.1,kind:j%2?'shrub':'fern'});}
    if(++processed%4===0)yield;

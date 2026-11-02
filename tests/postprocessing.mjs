@@ -7,24 +7,22 @@ const checks = [];
 for (const mood of [0, .25, .5, .75, 1]) for (const mist of [0, .5, 1]) {
   const settings = deriveFilmSettings({ mood, mist, warmth: 1, weatherAmount: 1 }, true);
   for (const value of Object.values(settings)) assert(Number.isFinite(value));
-  assert(settings.saturation >= .68-1e-12 && settings.saturation <= .86);
-  assert(settings.exposure >= .985, 'grade must preserve readable cabin/road exposure');
-  assert(settings.grain >= .010 && settings.grain <= .014, 'grain is fine and bounded');
-  assert(settings.bloomThreshold > 1, 'ordinary cloud colours must not bloom');
-  assert.equal(settings.saturation,.86-mood*.18);
-  assert.equal(settings.exposure,1.02-mood*.035);
-  assert.equal(settings.contrast,1.08+mood*.08);
-  assert.equal(settings.chromatic,.35+mood*.2);
-  assert.equal(settings.bloomStrength,.18+mist*.16+mood*.025);
-  assert.equal(settings.bloomRadius,.42+mist*.14);
+  assert(settings.saturation >= .89 && settings.saturation <= .96,'retain natural material colour');
+  assert(settings.exposure >= 1 && settings.exposure <= 1.05,'keep shadow detail');
+  assert(settings.grain >= 0 && settings.grain < .004,'grain must not obscure asphalt detail');
+  assert(settings.bloomThreshold > 1,'ordinary cloud colours must not bloom');
+  assert(settings.contrast >= 1 && settings.contrast <= 1.08,'avoid crushed shadow contrast');
+  assert(settings.chromatic <= .1,'keep subpixel optical fringe');
+  assert(settings.bloomStrength < .25 && settings.vignette <= .061);
+
 }
 assert(!focusShader.fragmentShader.includes('stepSize'), 'driving pass must not sample distance blur');
 assert(focusShader.fragmentShader.includes('previousViewProjection'), 'retain camera motion blur');
-assert(gradeShader.fragmentShader.includes('vec3(.86,.96,1.06)'));
+assert(gradeShader.fragmentShader.includes('vec3(.97,.995,1.025)'));
 const night=deriveFilmSettings({daylight:0,mood:1,mist:1});
-assert.equal(night.halation,.045+.025);
-assert.equal(night.bloomStrength,.18+.16+.025+.10);
-assert.equal(night.bloomRadius,.42+.14+.08);
+assert(night.halation<=.021);
+assert(night.bloomStrength<.23);
+assert(night.bloomRadius<.5);
 const invalid = deriveFilmSettings({ mood: NaN, mist: Infinity, weatherAmount: -5, warmth: 5 });
 assert(Object.values(invalid).every(Number.isFinite));
 assert.equal(invalid.warmth, 1);
@@ -40,7 +38,7 @@ assert(post.bloom.materialHighPassFilter.fragmentShader.includes('texel.r>=0.?mi
 assert.equal(post.ao.enabled, true);
 assert(!post.composer.passes.some(pass => pass.constructor.name === 'SSAOPass'));
 assert.deepEqual(post.composer.passes.map(pass => pass.constructor.name), ['RenderPass','SoftOcclusionPass','VolumetricFogPass','ShaderPass','UnrealBloomPass','ShaderPass','OutputPass','ShaderPass','ShaderPass']);
-assert.deepEqual(post.state.order, ['scene', 'soft-contact-occlusion', 'volumetric-air', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain']);
+assert.deepEqual(post.state.order, ['scene', 'soft-contact-occlusion', 'volumetric-air', 'focus-motion', 'hdr-bloom', 'linear-grade', 'agx-srgb', 'fxaa', 'halation-fringe-grain']);
 assert.equal(post.state.depthOfField.enabled,false);assert(post.composer.renderTarget1.depthTexture,'pipeline retains depth for motion and light scattering');assert(post.composer.passes[3].uniforms.tDepth,'motion and scattering use scene depth in the existing atmosphere pass');
 checks.push('one shared pipeline retains HDR grade, optical film and depth-aware motion');
 
@@ -80,7 +78,7 @@ checks.push('effect comparison preserves output conversion and disposal');
 const desktop = createPostProcessing(renderer, scene, camera, { width: 800, height: 400 });
 assert.equal(desktop.ao.enabled, true);
 assert(!desktop.composer.passes.some(pass => pass.constructor.name === 'SSAOPass'), 'use the bounded shared-depth implementation, not a second scene pass');
-assert.deepEqual(desktop.state.order, ['scene', 'soft-contact-occlusion', 'volumetric-air', 'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain']);
+assert.deepEqual(desktop.state.order, ['scene', 'soft-contact-occlusion', 'volumetric-air', 'focus-motion', 'hdr-bloom', 'linear-grade', 'agx-srgb', 'fxaa', 'halation-fringe-grain']);
 const film=desktop.composer.passes.at(-1),mask=film.uniforms.lensDirt.value;
 assert.equal(film.uniforms.lightBloom.value,desktop.bloom.renderTargetsHorizontal[0].texture,'dirt must sample thresholded bloom rather than the unlit scene');
 desktop.update(0,{daylight:0,elapsed:100});assert(desktop.state.lightDust.lensAmount>0);

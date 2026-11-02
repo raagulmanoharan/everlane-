@@ -7,7 +7,7 @@ import {rainfall} from '../src/storm.js';
 const environment=new Environment(new THREE.Scene(),'precipitation-transition');
 const anchor=new THREE.Vector3(0,70,180),seasonSeconds=1800*7,dt=1/60;
 environment.climate={sample:()=>({weatherAmount:.94,mist:.85,cloudCover:.98,warmth:0,mood:.9,wind:.3})};
-const geometry=environment.rainGeometry,positions=geometry.attributes.position.array,rainPositions=environment.rainPositions;
+const geometry=environment.rainGeometry,positions=geometry.attributes.position.array,rainPositions=environment.streakGeometry.attributes.position.array;
 const rainGeometry=environment.streakGeometry,drawCount=rainGeometry.attributes.position.count;
 try{
   for(const boundary of [3,4,7,8]){
@@ -24,9 +24,15 @@ try{
   // Jump to a cold region without the explicit QA snapshot override.
   environment.elapsed=3.5*seasonSeconds;environment.update(dt,anchor);
   assert(environment.state.snowIntensity>0&&environment.state.snowIntensity<.002,'new snowfall starts almost transparent');
-  const yRain=rainPositions[1],ySnow=positions[1];environment.update(dt,anchor);
+  const rainVersion=rainGeometry.attributes.position.version,time=environment.gpuRain.uniforms.rainTime.value,yRain=rainPositions[1],ySnow=positions[1];environment.update(dt,anchor);
   const fall=(before,after)=>(before-after+25)%25;
-  assert(Math.abs(fall(yRain,rainPositions[1])/fall(ySnow,positions[1])-22/3)<.01,'rain and snow retain independent fall speeds during the overlap');
+  assert(fall(ySnow,positions[1])>0,'snow retains independent slow motion during the overlap');
+  assert.equal(rainPositions[1],yRain,'rain motion runs on the GPU without rewriting vertices');
+  assert.equal(rainGeometry.attributes.position.version,rainVersion,'rain must not upload a new buffer per frame');
+  assert(Math.abs(environment.gpuRain.uniforms.rainTime.value-time-dt)<1e-8,'GPU precipitation follows simulation time');
+  const drift=environment.gpuRain.uniforms.rainDrift.value.clone();
+  environment.gpuRain.update(environment.elapsed,anchor,.99,environment.state.rainIntensity);
+  assert(environment.gpuRain.uniforms.rainDrift.value.equals(drift),'changing wind without elapsed time must not teleport the particle field');
   let previous=environment.state,overlap=false;
   for(let i=0;i<60*60;i++){
     environment.update(dt,anchor);const state=environment.state;
@@ -51,7 +57,7 @@ try{
   }
   assert(onset!==null&&onset<.001&&environment.state.rainIntensity>.8);
   assert.equal(environment.rainGeometry,geometry);assert.equal(geometry.attributes.position.array,positions);
-  assert.equal(environment.rainPositions,rainPositions);assert.equal(environment.streakGeometry,rainGeometry);
+  assert.equal(environment.streakGeometry.attributes.position.array,rainPositions);assert.equal(environment.streakGeometry,rainGeometry);
   assert.equal(rainGeometry.attributes.position.count,drawCount,'transitions reuse bounded particle buffers');
   console.log('PASS: continuous seasonal precipitation, gradual onset, independent fall speeds, matching audio and bounded buffers.');
 }finally{environment.dispose();}

@@ -8,6 +8,7 @@ import { createCabinMirrors } from './mirrors.js';
 import {fitVehicleMirrors} from './vehicle-fit.js';
 import {createDriver} from './driver.js';
 import {createHeadlamps} from './headlamps.js';
+import {createVehicleFinish} from './vehicle-materials.js';
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
 export async function createCockpit(camera, renderer, scene, {mobile=false}={}) {
@@ -25,7 +26,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   const wipers=metadata.wipers.map(def=>{const group=new THREE.Group();group.name=def.node;group.position.fromArray(def.pivot);cabin.add(group);return{...def,group,pivot:new THREE.Vector3().fromArray(def.pivot),axis:new THREE.Vector3().fromArray(def.axis)};});
   gltf.scene.updateMatrixWorld(true);
   function floatAttribute(attribute){const result=new Float32Array(attribute.count*attribute.itemSize);for(let i=0;i<attribute.count;i++)for(let c=0;c<attribute.itemSize;c++)result[i*attribute.itemSize+c]=attribute.getComponent(i,c);return new THREE.BufferAttribute(result,attribute.itemSize);}
-  const bodyMeshes=[];
+  const bodyMeshes=[],finishes=new Map();
   gltf.scene.traverse(node=>{
     if(!node.isMesh)return;
     const geometry=node.geometry.clone();for(const key of ['position','normal'])if(geometry.attributes[key])geometry.setAttribute(key,floatAttribute(geometry.attributes[key]));geometry.applyMatrix4(node.matrixWorld);
@@ -42,7 +43,12 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
       p.needsUpdate=true;
     }
     if(node.name==='Weather_Glass')glazing.setSourceTexture(node.material.map);
-    const material=node.name==='Weather_Glass'?glazing.material:node.material;if(material!==glazing.material)material.envMapIntensity=.72;material.side=THREE.DoubleSide;
+    let material=node.name==='Weather_Glass'?glazing.material:node.material;
+    if(material.name==='Uploaded_body'){
+      if(!finishes.has(material))finishes.set(material,createVehicleFinish(material));
+      material=finishes.get(material).material;
+    }else if(material!==glazing.material){material.envMapIntensity=.55;material.roughness=Math.max(.82,material.roughness);}
+    material.side=THREE.DoubleSide;
     const mesh=new THREE.Mesh(geometry,material);mesh.name=node.name;const tire=wheelRigs.find(r=>r.node===node.name),wiper=wipers.find(w=>w.node===node.name);
     const target=node.name==='Authored_Steering'?actualWheel:node.name===metadata.selector.node?lever:tire?tire.spin:wiper?wiper.group:null;
     if(target){const pivot=tire?tire.steer.position:target.position;geometry.translate(-pivot.x,-pivot.y,-pivot.z);target.add(mesh);}else cabin.add(mesh);
@@ -122,6 +128,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
       rearLampMaterial.emissiveIntensity=braking?1.4:.16;
       if(displayGear!==previousGear)paintDisplays();
       glazing.update(speed,dt,weather);
+      for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
       for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;rig.steer.position.set(w.connection.x,w.connection.y-w.suspensionLength-metadata.bodyToModelY,w.connection.z);rig.steer.rotation.y=w.steering;rig.spin.rotation.x=w.rotation;rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       cabin.updateMatrixWorld(true);

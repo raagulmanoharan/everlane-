@@ -84,7 +84,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v5-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v6-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
@@ -150,6 +150,7 @@ export class Vegetation{
       // albedo by an orange tint leaves an olive canopy. The fine leaf contrast
       // and per-vertex shading survive this remap without a flat color overlay.
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        ${leaves?'diffuseColor.rgb*=mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),vVegSeasonSeed);':''}
         ${leaves&&!evergreen?`diffuseColor.rgb*=vegSeason;float foliageLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,foliageLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);`:''}
 
         float foliageSnow=vegSnow*${leaves?(evergreen?'(.50+.50*smoothstep(.05,.65,abs(normalize(vVegWorldNormal).y)))':'smoothstep(.04,.70,abs(normalize(vVegWorldNormal).y))'):'smoothstep(.18,.82,normalize(vVegWorldNormal).y)'};
@@ -159,7 +160,7 @@ export class Vegetation{
       `);
       if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         ${!evergreen?'float foliageEmissionLuma=dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722));totalEmissiveRadiance=mix(totalEmissiveRadiance,foliageEmissionLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);':''}
-        totalEmissiveRadiance+=diffuseColor.rgb*vegDaylight*.025;totalEmissiveRadiance*=1.-foliageSnow;
+        totalEmissiveRadiance+=diffuseColor.rgb*vegDaylight*.012;totalEmissiveRadiance*=1.-foliageSnow;
       `);
     };
   }

@@ -16,7 +16,7 @@ export {deriveFilmSettings} from './film-settings.js';
 import {deriveFilmSettings} from './film-settings.js';
 
 /**
- * Linear HDR scene → highlight bloom → grade → ACES/sRGB → FXAA → fine film.
+ * Linear HDR scene → highlight bloom → grade → AgX/sRGB → FXAA → fine film.
  * Local air is a depth-clipped 3D density volume before optical grading.
  */
 export function createPostProcessing(renderer, scene, camera, { width = 1, height = 1, densityMap=null, sun=null } = {}) {
@@ -76,7 +76,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   let current = deriveFilmSettings({});
   function update(dt, weather = {}, motion = {}) {
     const seconds = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .25) : 0;
-    time += seconds;motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.72:0;
+    time += seconds;motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.35:0;
     volume.update(weather,scene.fog);
     if(motion.reset)motionValid=false;
     const target = deriveFilmSettings(weather);
@@ -85,7 +85,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     initialized = true;
     const frame=Math.floor(time*24)%65536;
     focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;
-    film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.18:0;
+    film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.06:0;
     bloom.strength=current.bloomStrength;bloom.radius=current.bloomRadius;bloom.threshold=current.bloomThreshold;for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];film.uniforms.halation.value=current.halation;film.uniforms.chromatic.value=current.chromatic;film.uniforms.grain.value=current.grain;film.uniforms.vignette.value=current.vignette;film.uniforms.grainFrame.value=frame;
   }
   function resize(w, h) {
@@ -142,7 +142,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
         motionBlur:{enabled:focus.enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},
         ao: ao.enabled,softOcclusion:ao.state, pixelRatio: renderer.getPixelRatio(),
         depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photoOptics.uniforms.focusDistance.value},
-        order: ['scene', 'soft-contact-occlusion','volumetric-air',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'aces-srgb', 'fxaa', 'halation-fringe-grain'] };
+        order: ['scene', 'soft-contact-occlusion','volumetric-air',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'agx-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
     dispose() {lensDust.dispose();
       if(!photoActive)photoOptics.dispose();

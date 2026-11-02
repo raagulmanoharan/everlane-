@@ -17,7 +17,7 @@ export function createWeatherGlass({renderer,camera}={}) {
   const bufferSize=new THREE.Vector2();
   const wipers=[];
   const material=new THREE.MeshPhysicalMaterial({
-    name:'Weathered laminated glass',color:0x8da69b,metalness:0,roughness:.055,
+    name:'Weathered laminated glass',color:0xa4b3bb,metalness:0,roughness:.055,
     transparent:true,opacity:.095,side:THREE.DoubleSide,depthWrite:false,
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });

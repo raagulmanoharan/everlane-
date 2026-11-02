@@ -120,7 +120,7 @@ export class World {
     this.nearCoverage=new THREE.DataTexture(this.nearCoverageData,this.gridSize,this.gridSize,THREE.RGBAFormat);
     this.nearCoverage.minFilter=THREE.NearestFilter;this.nearCoverage.magFilter=THREE.NearestFilter;
     this.nearCoverageOrigin=new THREE.Vector2();this.coverageKey='';
-    this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureAuxiliarySurfaces(this);
+    this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureAuxiliarySurfaces(this);
     this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xbda15b);this.centerPaintMaterial.onBeforeCompile=this.paintMaterial.onBeforeCompile;this.centerPaintMaterial.customProgramCacheKey=this.paintMaterial.customProgramCacheKey;
     this.configureGrass();
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false});
@@ -538,8 +538,10 @@ export class World {
     this.wetness=THREE.MathUtils.clamp(state?.wetness??state?.weatherAmount??0,0,1);
     const wind=THREE.MathUtils.clamp(state?.wind??.3,0,1),grassWind=this.grass.material.userData.grassUniforms;
     if(grassWind){grassWind.minimumLight.value=.008+.212*THREE.MathUtils.clamp(state?.daylight??1,0,1);grassWind.windStrength.value=.12+wind*.32;grassWind.windSpeed.value=.7+wind*.7;}
-    this.roadMaterial.roughness=THREE.MathUtils.lerp(.88,.34,this.wetness);this.branchMaterial.roughness=this.roadMaterial.roughness;
+    // Wetness now lives in the spatial material mask, not a uniform varnish.
+    this.roadMaterial.roughness=.96;this.branchMaterial.roughness=.96;
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);
+    this.branchMaterial.color.copy(this.roadMaterial.color);
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
     const daylight=state?.timeOfDay===undefined?1:Math.max(0,Math.sin(state.timeOfDay*Math.PI*2-Math.PI/2));
     const dimness=THREE.MathUtils.clamp((1-daylight)*.7+(state?.cloudCover??0)*.38+(state?.mist??0)*.20,0,1);

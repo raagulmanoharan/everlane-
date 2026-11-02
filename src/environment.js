@@ -1,3 +1,4 @@
+import {createRainParticles} from './rain-particles.js';
 import {createStorm} from './storm.js';
 import {createLightning} from './lightning.js';
 import * as THREE from 'three';
@@ -70,9 +71,8 @@ export class Environment {
     this.rainGeometry = new THREE.BufferGeometry();
     this.rainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
     this.rainGeometry.setDrawRange(0,count);
-    // Separate, fixed-size motion buffers let rain and snow overlap without
-    // turning fast drops into frozen flakes at a seasonal boundary.
-    this.rainPositions=positions.slice();
+    // Snow retains its slow CPU field; rain uses a separate static GPU field,
+    // so seasonal crossfades never turn fast drops into frozen flakes.
     this.rainMaterial = new THREE.PointsMaterial({ color: 0xc9dbe2, size: .12, transparent: true, opacity: 0, depthWrite: false });
     // Soft circular snowflakes avoid square point sprites at phone resolution.
     this.rainMaterial.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_particle_fragment>',`#include <map_particle_fragment>
@@ -83,15 +83,9 @@ export class Environment {
     this.rain.visible = false;
     this.velocities = velocities;
     this.scene.add(this.rain);
-    // Fine streaks remain in world space around the moving car; snow keeps
-    // the soft point particles. One dynamic geometry batches every drop.
-    this.streakGeometry=new THREE.BufferGeometry();
-    this.streakGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*6),3).setUsage(THREE.DynamicDrawUsage));
-    this.streakGeometry.setDrawRange(0,count*2);
-    const shades=new Float32Array(count*6);for(let i=0;i<count;i++){const shade=.45+random()*.5;shades.set([shade,shade,shade,shade*.55,shade*.55,shade*.55],i*6);}
-    this.streakGeometry.setAttribute('color',new THREE.BufferAttribute(shades,3));
-    this.streakMaterial=new THREE.LineBasicMaterial({color:0xc2d3d6,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
-    this.streaks=new THREE.LineSegments(this.streakGeometry,this.streakMaterial);this.streaks.frustumCulled=false;this.streaks.visible=false;this.scene.add(this.streaks);
+    this.gpuRain=createRainParticles(seed,count);
+    this.streakGeometry=this.gpuRain.geometry;this.streakMaterial=this.gpuRain.material;
+    this.streaks=this.gpuRain.mesh;this.scene.add(this.streaks);
     this.update(0, this._anchor);
   }
 
@@ -189,7 +183,9 @@ export class Environment {
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
     // Broad, cool sky illumination keeps unlit terrain readable at night.
     // Fade it out with daylight; practical lights retain their local contrast.
-    this.ambient.intensity = .30 + (1-daylight)*.20 + daylight * (.56 - this._cloudCover * .15 - this._weather * .10);
+    // AgX preserves the dark end of the range. Calibrate sky fill against the
+    // shared PMREM so their combined diffuse energy does not bleach foliage.
+    this.ambient.intensity = .24 + (1-daylight)*.16 + daylight * (.46 - this._cloudCover * .14 - this._weather * .09);
     this.sun.intensity = this._sunStrength * 1.05;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
@@ -203,10 +199,9 @@ export class Environment {
 
     this.rain.position.set(this._anchor.x, this._anchor.y - 4, this._anchor.z);
     this.rain.visible = this._snowIntensity>.0001;
-    this.streaks.position.copy(this.rain.position);this.streaks.visible=this._rainIntensity>.0001;
+
     // Fade the existing particle fields, rather than suddenly inserting half
     // the flakes or changing the draw count when winter begins.
-    this.streakMaterial.opacity=.36*this._rainIntensity;
     this.rainMaterial.opacity=.82*this._snowIntensity;
     this.rainMaterial.size=.16;
     const wind=weatherWind(this._wind,this._weather,this.elapsed);
@@ -215,19 +210,7 @@ export class Environment {
       movePrecipitation(attr.array,this.velocities,dt,3,wind,2.5);
       attr.needsUpdate = true;
     }
-    if(this.streaks.visible){
-      if(dt>0)movePrecipitation(this.rainPositions,this.velocities,dt,22,wind,7);
-      const streak=this.streakGeometry.attributes.position;
-      const compression=1-clamp((this._weather-.42)/.53,0,1)*.28;
-      const visibleDrops=this.velocities.length;
-      for(let i=0;i<visibleDrops;i++){
-        let x=this.rainPositions[i*3]*compression,z=this.rainPositions[i*3+2]*compression;
-        if(x*x+z*z<3.2*3.2)x=(x<0?-1:1)*Math.sqrt(Math.max(0,3.2*3.2-z*z));
-        const y=this.rainPositions[i*3+1],length=.20+this.velocities[i]*.20;
-        streak.setXYZ(i*2,x,y,z);streak.setXYZ(i*2+1,x-wind*length*.65,y+length,z-wind*length*.18);
-      }
-      streak.needsUpdate=true;
-    }
+    this.gpuRain.update(this.elapsed,this._anchor,wind,this._rainIntensity);
   }
 
   dispose() {
@@ -235,6 +218,6 @@ export class Environment {
     this.scene.remove(this.ambient, this.sun, this.sun.target, this.rain, this.streaks);
     this.rainGeometry.dispose();
     this.rainMaterial.dispose();
-    this.streakGeometry.dispose();this.streakMaterial.dispose();
+    this.gpuRain.dispose();
   }
 }

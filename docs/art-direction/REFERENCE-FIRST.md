@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The desktop fidelity pass follows the user's wet-highway image and
+`artifacts/visual-fidelity/reference.png` (ImageGen original
+`exec-0f217a89-1a30-4178-a9af-94dc0523b665.png`), generated before the changes.
+[VISUAL-FIDELITY.md](VISUAL-FIDELITY.md) records the material, lighting and rain
+work, actual game comparisons and performance limits. The reference is a concept.
+
 The shared volumetric cloud/fog revision follows the user's selected Three.js
 volume-lighting example and `artifacts/volumetric-atmosphere/reference.png`,
 generated before implementation. [VOLUMETRIC-ATMOSPHERE.md](VOLUMETRIC-ATMOSPHERE.md)

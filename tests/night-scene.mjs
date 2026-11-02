@@ -9,7 +9,7 @@ assert.equal(night.state.daylight,0);assert(night.state.mist>.8);assert(night.st
 night.setState({elapsed:1800*7.92,mist:.9,weatherAmount:.6});
 const lightCount=scene.children.filter(o=>o.isLight).length;
 const nightAmbient=night.ambient.intensity,nightColor=night.ambient.color.clone(),nightSky=scene.background.clone();
-assert(nightAmbient>.45&&nightAmbient<.6,'night sky must illuminate unlit surfaces without resembling daylight');
+assert(nightAmbient>.35&&nightAmbient<.5,'AgX night sky must illuminate unlit surfaces without resembling daylight');
 assert(nightColor.b>nightColor.g&&nightColor.g>nightColor.r,'night ambient comes from a restrained blue sky');
 assert(nightSky.b>nightSky.g&&nightSky.g>nightSky.r);
 assert(nightSky.g>.05&&nightSky.g<.1,'night sky should stay faint but above the old near-black floor');
@@ -17,7 +17,7 @@ assert.equal(night.sun.intensity,0,'night readability must not depend on an unde
 const nightFog=scene.fog.density,nightBloom=deriveFilmSettings(night.state).bloomStrength;
 night.setState({elapsed:1800*7.5});
 assert.equal(night.state.daylight,1);assert(scene.fog.density<nightFog);assert(deriveFilmSettings(night.state).bloomStrength<nightBloom);
-assert(Math.abs(night.ambient.intensity-(.30+.56-night.state.cloudCover*.15-night.state.weatherAmount*.10))<1e-12,'daytime ambient endpoint stays unchanged');
+assert(night.ambient.intensity>.4&&night.ambient.intensity<.6,'overcast fill must leave room for PMREM illumination');
 const dayColor=new THREE.Color('#bfccce').lerp(new THREE.Color('#a8b8bd'),night.state.mood*.6);
 assert(colorDistance(night.ambient.color,dayColor)<1e-12,'daytime sky illumination retains its original color');
 let maxJump=0,maxAmbientJump=0,maxColorJump=0,last=night.state.daylight;

@@ -9,14 +9,14 @@ export function deriveFilmSettings(weather = {}) {
   const warmth = bounded(weather.warmth, .2);
   const night = 1-bounded(weather.daylight,1);
   return {
-    mood, mist, warmth, contrast:1.08+mood*.08, halation:.045+night*.025, chromatic:.35+mood*.2,
-    saturation: .86 - mood * .18,
-    exposure: 1.02 - mood * .035,
-    bloomStrength: (.18 + mist * .16 + mood * .025 + night*.10),
-    bloomRadius: .42 + mist * .14 + night*.08,
-    bloomThreshold: 1.04,
-    grain: .010 + mood * .004,
-    vignette: .13 + mood * .09,
+    mood, mist, warmth, contrast:1.045+mood*.03, halation:.012+night*.008, chromatic:.08,
+    saturation: .96 - mood * .06,
+    exposure: 1, // Exposure is calibrated once by the renderer's AgX output.
+    bloomStrength: .12 + mist * .055 + night*.045,
+    bloomRadius: .38 + mist * .10,
+    bloomThreshold: 1.15,
+    grain: .0025 + mood * .001,
+    vignette: .04 + mood * .02,
   };
 }
 

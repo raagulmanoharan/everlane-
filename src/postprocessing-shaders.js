@@ -67,9 +67,9 @@ const gradeShader = {
       float shadows=1.-smoothstep(.015,.38,luminance);
       float highlights=smoothstep(.55,2.,luminance);
       // A slight cool shadow bias and amber highlights, without flattening the scene.
-      color*=mix(vec3(1.),vec3(.86,.96,1.06),shadows*mood);
+      color*=mix(vec3(1.),vec3(.97,.995,1.025),shadows*mood);
       color=pow(max(color,vec3(.00001)),vec3(contrast))*pow(.18,1.-contrast);
-      color*=mix(vec3(1.),vec3(1.10,1.035,.88),highlights*(.22+warmth*.35));
+      color*=mix(vec3(1.),vec3(1.035,1.01,.975),highlights*warmth*.25);
       gl_FragColor=vec4(max(color*exposure,vec3(0.)),sampleColor.a);
     }`,
 };
