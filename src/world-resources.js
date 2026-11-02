@@ -61,7 +61,7 @@ export function disposeWorld(world){
   if(world.farJob){world.release(finishBuild(world.farJob.task));world.farJob=null;}
   world.farRequest=null;
   for(const chunk of world.chunks.values())world.release(chunk);
-  world.chunks.clear();world.treeCache.clear();
+  world.chunks.clear();world.treeCache.clear();world.groveCache?.clear();world.farGroveCache?.clear();
   world.pavements.dispose();world.buildingKit.dispose();world.liminalKit.dispose();
   world.discoveryRenderer.dispose();world.discoverySilhouettes?.dispose();
   world.authoredRenderer.dispose();world.authoredWayfinding.dispose();world.roadSignRenderer.dispose();

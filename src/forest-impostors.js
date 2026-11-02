@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import {botanicalAppearance} from './botanical-plan.js';
-import {mountainWoodland} from './mountain-ecology.js';
+import {GROVES,buildNaturalGrove} from './tree-groves.js';
 
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
 const species=['Oak','Ash','Aspen','Pine'];
-function hash(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
  const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
@@ -79,24 +78,15 @@ export function createForestImpostors(world){
    for(const t of trees)add(t,0);
    yield;
   }
-  // Distant foothill canopy: a separate coarse, deterministic grid. These
-  // sprites dissolve long before approaching the native seeded-tree reserve.
-  const centerX=cx*64,centerZ=cz*64,step=22;
-  for(let gz=Math.floor((centerZ-1850)/step);gz<=Math.ceil((centerZ+1850)/step);gz++)for(let gx=Math.floor((centerX-1850)/step);gx<=Math.ceil((centerX+1850)/step);gx++){
-   if(gx%8===0)yield;
-   const x=(gx+.15+hash(gx,gz,world.seed+905)*.7)*step,z=(gz+.15+hash(gx,gz,world.seed+909)*.7)*step,distance=Math.hypot(x-centerX,z-centerZ);
-   if(distance<450||distance>1850||Math.abs(world.boundary().offset(x,z))>2200)continue;
-   const region=world.regionAt(z),forest=world.forestAt(x,z);if((region.grassland||0)>.65||hash(gx,gz,world.seed+913)>forest*.94)continue;
-   const roadDistance=Math.abs(x-world.roadCenter(z));if(roadDistance<world.roadHalfWidth(z)+14)continue;
-   const y=world.heightAt(x,z);if(y<1||y>1450||world.waterAt(x,z))continue;
-   const e=28,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e);
-   const slope=Math.hypot(r-l,f-b)/(2*e),relativeHeight=y-world.roadHeight(z);
-   const habitat=mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed);
-   if(hash(gx,gz,world.seed+4423)>habitat*.72)continue;
-   if(world.authored?.().treeExcludes(x,z,8))continue;
-   if(roadDistance<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
-   const shelter=1-THREE.MathUtils.smoothstep(relativeHeight,350,1000);
-   add({id:'canopy:'+gx+':'+gz,wx:x,wz:z,y:y-.5,scale:(.8+hash(gx,gz,world.seed+917)*.9)*(.7+.3*shelter),conifers:.65+region.weights.mountain*.3,forest,rotation:hash(gx,gz,world.seed+919)*Math.PI*2},1);
+  // Distant stands use the same clustered layout, with coarser trees. Validate
+  // complete groves before clipping the reserve, so loading cannot reseed them.
+  const centerX=cx*64,centerZ=cz*64,{step,radius}=GROVES.far;
+  for(let gz=Math.floor((centerZ-1850-radius)/step);gz<=Math.ceil((centerZ+1850+radius)/step);gz++)for(let gx=Math.floor((centerX-1850-radius)/step);gx<=Math.ceil((centerX+1850+radius)/step);gx++){
+   yield;
+   const distance=Math.hypot((gx+.5)*step-centerX,(gz+.5)*step-centerZ);
+   if(distance<450-radius-step*.07||distance>1850+radius+step*.07)continue;
+   const grove=yield* buildNaturalGrove(world,gx,gz,'far');
+   for(const t of grove){const d=Math.hypot(t.wx-centerX,t.wz-centerZ);if(d>=450&&d<=1850)add(t,1);}
   }
   // Transition values: -1 hides an old retained card, -2 fades an old
   // departing card, 0 keeps a new retained card, and 1 reveals a new card.

@@ -1,0 +1,69 @@
+import Alea from 'alea';
+import {mountainWoodland} from './mountain-ecology.js';
+
+export const GROVES=Object.freeze({
+ near:Object.freeze({step:32,radius:14,minTrees:16,maxTrees:24,spacing:3.8,link:9}),
+ far:Object.freeze({step:56,radius:17,minTrees:5,maxTrees:9,spacing:5.8,link:12}),
+ cacheLimit:4096,
+});
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+
+/** World-anchored stands, shared by all chunks; no load-order random state. */
+export function groveBlueprint(gx,gz,seed,tier='near'){
+ const p=GROVES[tier],r=Alea('tree-groves-v1',String(seed),tier,String(gx),String(gz));
+ const x=(gx+.5)*p.step+(r()-.5)*p.step*.14,z=(gz+.5)*p.step+(r()-.5)*p.step*.14;
+ const probability=r(),habitatProbability=r(),angle=r()*Math.PI*2,rx=p.radius*(.82+r()*.18),rz=rx*(.65+r()*.35),count=p.minTrees+Math.floor(r()*(p.maxTrees-p.minTrees+1)),trees=[];
+ for(let attempt=0;attempt<count*24&&trees.length<count;attempt++){
+  const a=r()*Math.PI*2,d=trees.length?Math.sqrt(r()):0,u=Math.cos(a)*rx*d,v=Math.sin(a)*rz*d;
+  const wx=x+u*Math.cos(angle)-v*Math.sin(angle),wz=z+u*Math.sin(angle)+v*Math.cos(angle);
+  if(trees.some(t=>Math.hypot(t.wx-wx,t.wz-wz)<p.spacing)||trees.length&&!trees.some(t=>Math.hypot(t.wx-wx,t.wz-wz)<p.link))continue;
+  trees.push({id:`${tier}-grove:${gx}:${gz}:${trees.length}`,wx,wz,scale:.95+r()*1.35,rotation:r()*Math.PI*2});
+ }
+ return {x,z,probability,habitatProbability,trees};
+}
+
+/** Prune isolated remnants only after terrain/access exclusions cut a grove. */
+export function connectedTrees(trees,link=9,minimum=3,x='wx',z='wz'){
+ const seen=new Set(),kept=new Set();
+ for(let i=0;i<trees.length;i++){
+  if(seen.has(i))continue;const component=[i];seen.add(i);
+  for(let j=0;j<component.length;j++)for(let k=0;k<trees.length;k++){
+   if(seen.has(k))continue;const a=trees[component[j]],b=trees[k];
+   if(Math.hypot(a[x]-b[x],a[z]-b[z])<=link){seen.add(k);component.push(k);}
+  }
+  if(component.length>=minimum)for(const k of component)kept.add(k);
+ }
+ return trees.filter((_,i)=>kept.has(i));
+}
+
+/** Validate the whole stand before assigning roots to chunks or reserve bounds. */
+export function* buildNaturalGrove(world,gx,gz,tier='near'){
+ const cache=tier==='near'?(world.groveCache ||= new Map()):(world.farGroveCache ||= new Map()),key=`${gx},${gz}`;
+ if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
+ const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z),forest=world.forestAt(grove.x,grove.z),far=tier==='far',trees=[];
+ const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0))**3;
+ if(grove.probability<density&&Math.abs(world.boundary().offset(grove.x,grove.z))<2220){
+  for(const t of grove.trees){
+   yield;
+   const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z);
+   if((place.grassland||0)>.85||d>2200||d<world.roadHalfWidth(z)+(far?14:5.4))continue;
+   const y=(far?world.heightAt(x,z):world.groundHeightAt(x,z))-.06;if(y<1||y>1450||world.waterAt(x,z))continue;
+   const upland=far?1:smooth(160,320,d),e=upland?28:3,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e),slope=Math.hypot(r-l,f-b)/(2*e);
+   if(slope>1.25)continue;
+   const relativeHeight=y-world.roadHeight(z);
+   if(upland){const habitat=mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed);
+    // One ecological threshold per stand keeps treeline patches coherent.
+    if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
+   }
+   if(far){
+    if(world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
+   }else{
+    const site=world.siteAt(z);
+    if(world.signTreeExcludes(x,z)||world.discoveryExcludes(x,z,2.8)||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
+   }
+   trees.push({...t,y:far?y-.44:y,forest,conifers:far?.65+place.weights.mountain*.3:place.conifers,scale:far?(t.scale*.62+.2)*(.7+.3*(1-smooth(350,1000,relativeHeight))):t.scale});
+  }
+ }
+ const result=connectedTrees(trees,GROVES[tier].link);
+ if(cache.size>=GROVES.cacheLimit)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+}

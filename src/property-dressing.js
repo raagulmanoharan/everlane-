@@ -61,12 +61,14 @@ export function dressProperty(lot,plan,seed){
   const x=side*(halfWidth-.65),z=entry+.7+(frontEdge-entry-.9)*(i+.5)/5;
   if(z>entry+.4&&!blocked(x,z,.55)&&!pathAt(x,z))plantings.push({x,z,size:.85+r()*.65,kind:i%3===0?'grass':'shrub'});
  }
- // Mature yard trees use the existing botanical meshes and streaming/LOD pools.
- const treeCount=history==='open_lawn'?(r()<.7?1:0):2;
- for(let i=0;i<treeCount;i++)for(let attempt=0;attempt<12;attempt++){
-  const scale=.45+r()*.27,radius=scale*3.2,x=(r()-.5)*(halfWidth*2-radius*2),z=start+radius+r()*Math.max(.1,back-start-radius*2);
-  if(blocked(x,z,radius)||pathAt(x,z)||trees.some(t=>Math.hypot(t.x-x,t.z-z)<3.2))continue;
-  trees.push({x,z,scale,rotation:r()*Math.PI*2,conifers:r()<.16?1:0});patch(x,z,radius*.65,radius*.6,'mulch');break;
+ // Small companion groups instead of isolated specimens. If a garden cannot
+ // fit both trees safely, retain its existing shrubs and lawn instead.
+ const tr=Alea('yard-groves-v1',String(seed),lot.id);
+ if(history!=='open_lawn'||tr()<.7)for(let attempt=0;attempt<24;attempt++){
+  const cx=(tr()-.5)*(halfWidth*2-3),cz=start+2+tr()*Math.max(.1,back-start-4),angle=tr()*Math.PI*2,spacing=3.2+tr()*1.1;
+  const pair=[-1,1].map(side=>({x:cx+Math.cos(angle)*spacing*side*.5,z:cz+Math.sin(angle)*spacing*side*.5,scale:.45+tr()*.27,rotation:tr()*Math.PI*2,conifers:tr()<.16?1:0}));
+  if(pair.some(t=>{const radius=t.scale*3.2;return Math.abs(t.x)+radius>halfWidth||t.z-radius<start||t.z+radius>back||blocked(t.x,t.z,radius)||pathAt(t.x,t.z);}))continue;
+  trees.push(...pair);for(const t of pair)patch(t.x,t.z,t.scale*2.08,t.scale*1.92,'mulch');break;
  }
  // Repairs and dirt follow the access lines, not a uniform tiled overlay.
  for(const p of parts.filter(p=>/path|driveway/.test(p.role)))if(r()<.75){patch(p.x+(r()-.5)*p.w*.4,p.z+(r()-.5)*p.d*.6,p.w*.35,.35+r()*.8,'mud');}

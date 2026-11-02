@@ -99,3 +99,9 @@ The [ten-panel approach concept](references/discovery-journeys-concept.png) was 
 The ground-mist layer follows `artifacts/surface-fog-reference.png` (original `exec-b5be986b-f7d2-4328-b4d0-c7f1b5a33c75.png`), generated before implementation. It guides terrain-following mist bands, softly veiled tree roots and clear nearby driving space. Actual on/off gameplay comparisons and the rendering approach are documented in `docs/qa/SURFACE-MIST.md`.
 
 The controller Reverse revision follows [the generated layout reference](references/controller-reverse-concept.png), produced before rebuilding the native Blender consoles. Both Cycles renders and HTML hit targets share the updated layout specification. The concept is not the runtime skin; see [CONTROLLER-CONSOLE.md](CONTROLLER-CONSOLE.md).
+
+The clustered-woodland pass follows `artifacts/groves/reference.png` (ImageGen
+original `exec-918905a2-124e-4a0f-b1a3-97b7a4289577.png`). The concept guides
+irregular overlapping groves, companion garden trees and clear meadow openings.
+Actual gameplay comparisons are `artifacts/groves/before-*.png` and `after-*.png`;
+see [TREE-GROVES.md](TREE-GROVES.md) for deterministic grouping and cost checks.

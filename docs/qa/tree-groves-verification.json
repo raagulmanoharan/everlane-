@@ -1,0 +1,551 @@
+{
+  "passed": true,
+  "baselineCommit": "1eab0b4b5105be186498919f0d956a31ec7f2fc2",
+  "candidate": "clustered tree placement",
+  "concept": "artifacts/groves/reference.png",
+  "views": [
+    {
+      "name": "neighborhood",
+      "matchedCamera": true,
+      "matchedClimate": true,
+      "before": {
+        "trees": {
+          "trees": 869,
+          "nearInstances": 278,
+          "middleInstances": 259,
+          "pending": 188,
+          "geometryBytes": 484051456,
+          "renderedTriangles": 5257226,
+          "drawBatches": 59,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 212,
+          "calls": 1514,
+          "triangles": 34291924,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 586,
+          "textures": 271
+        },
+        "forestReserve": {
+          "instances": 3228,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 1,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 525
+        }
+      },
+      "after": {
+        "trees": {
+          "trees": 793,
+          "nearInstances": 289,
+          "middleInstances": 226,
+          "pending": 114,
+          "geometryBytes": 469977088,
+          "renderedTriangles": 5251556,
+          "drawBatches": 51,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 212,
+          "calls": 1501,
+          "triangles": 36950242,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 578,
+          "textures": 247
+        },
+        "forestReserve": {
+          "instances": 2524,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 1,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 466
+        }
+      },
+      "images": {
+        "before": "artifacts/groves/before-neighborhood.png",
+        "after": "artifacts/groves/after-neighborhood.png"
+      }
+    },
+    {
+      "name": "woodland",
+      "matchedCamera": true,
+      "matchedClimate": true,
+      "before": {
+        "trees": {
+          "trees": 965,
+          "nearInstances": 177,
+          "middleInstances": 312,
+          "pending": 0,
+          "geometryBytes": 473238784,
+          "renderedTriangles": 4454794,
+          "drawBatches": 54,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 297,
+          "calls": 797,
+          "triangles": 6688873,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 287,
+          "textures": 259
+        },
+        "forestReserve": {
+          "instances": 5734,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 2,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 580
+        }
+      },
+      "after": {
+        "trees": {
+          "trees": 688,
+          "nearInstances": 159,
+          "middleInstances": 211,
+          "pending": 0,
+          "geometryBytes": 317211904,
+          "renderedTriangles": 3506792,
+          "drawBatches": 36,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 297,
+          "calls": 668,
+          "triangles": 6585215,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 269,
+          "textures": 205
+        },
+        "forestReserve": {
+          "instances": 4903,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 2,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 350
+        }
+      },
+      "images": {
+        "before": "artifacts/groves/before-woodland.png",
+        "after": "artifacts/groves/after-woodland.png"
+      }
+    },
+    {
+      "name": "grove",
+      "matchedCamera": true,
+      "matchedClimate": true,
+      "before": {
+        "trees": {
+          "trees": 965,
+          "nearInstances": 171,
+          "middleInstances": 304,
+          "pending": 0,
+          "geometryBytes": 473238784,
+          "renderedTriangles": 4316470,
+          "drawBatches": 54,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 402,
+          "calls": 733,
+          "triangles": 6481812,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 296,
+          "textures": 259
+        },
+        "forestReserve": {
+          "instances": 5734,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 2,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 580
+        }
+      },
+      "after": {
+        "trees": {
+          "trees": 688,
+          "nearInstances": 152,
+          "middleInstances": 212,
+          "pending": 0,
+          "geometryBytes": 319931904,
+          "renderedTriangles": 3356996,
+          "drawBatches": 37,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "leafRetention": 1
+        },
+        "scene": {
+          "frame": 402,
+          "calls": 605,
+          "triangles": 5884432,
+          "points": 0,
+          "lines": 0
+        },
+        "memory": {
+          "geometries": 279,
+          "textures": 208
+        },
+        "forestReserve": {
+          "instances": 4903,
+          "capacity": 65536,
+          "drawCalls": 1,
+          "views": 4,
+          "variants": 8,
+          "rebuilds": 2,
+          "pending": false,
+          "handoff": false,
+          "maxSliceMs": 0,
+          "ready3D": 353
+        }
+      },
+      "images": {
+        "before": "artifacts/groves/before-grove.png",
+        "after": "artifacts/groves/after-grove.png"
+      }
+    }
+  ],
+  "placement": {
+    "before": [
+      {
+        "z": 180,
+        "trees": 965,
+        "core": 401,
+        "isolatedBeyond10m": 193,
+        "medianNearest": 9.89655817586886,
+        "placementMs": 1871.0175009999998,
+        "groveCache": 0
+      },
+      {
+        "z": -2000,
+        "trees": 677,
+        "core": 296,
+        "isolatedBeyond10m": 162,
+        "medianNearest": 10.356098277544426,
+        "placementMs": 1466.909729,
+        "groveCache": 0
+      },
+      {
+        "z": -4000,
+        "trees": 1096,
+        "core": 652,
+        "isolatedBeyond10m": 61,
+        "medianNearest": 6.248696759053888,
+        "placementMs": 1727.839266,
+        "groveCache": 0
+      },
+      {
+        "z": -6000,
+        "trees": 0,
+        "core": 0,
+        "isolatedBeyond10m": 0,
+        "placementMs": 1113.5350509999998,
+        "groveCache": 0
+      },
+      {
+        "z": 12930,
+        "trees": 621,
+        "core": 219,
+        "isolatedBeyond10m": 102,
+        "medianNearest": 9.767190015225873,
+        "placementMs": 1222.5715129999999,
+        "groveCache": 0
+      }
+    ],
+    "after": [
+      {
+        "z": 180,
+        "trees": 688,
+        "core": 308,
+        "isolatedBeyond10m": 0,
+        "medianNearest": 4.173101469656729,
+        "placementMs": 2839.53071,
+        "groveCache": 400
+      },
+      {
+        "z": -2000,
+        "trees": 687,
+        "core": 213,
+        "isolatedBeyond10m": 0,
+        "medianNearest": 4.200993901271953,
+        "placementMs": 2185.9177449999997,
+        "groveCache": 400
+      },
+      {
+        "z": -4000,
+        "trees": 1058,
+        "core": 629,
+        "isolatedBeyond10m": 0,
+        "medianNearest": 4.197251005230362,
+        "placementMs": 2212.413412,
+        "groveCache": 400
+      },
+      {
+        "z": -6000,
+        "trees": 0,
+        "core": 0,
+        "isolatedBeyond10m": 0,
+        "placementMs": 58.30749199999991,
+        "groveCache": 400
+      },
+      {
+        "z": 12930,
+        "trees": 496,
+        "core": 121,
+        "isolatedBeyond10m": 0,
+        "medianNearest": 4.280445844645184,
+        "placementMs": 1724.1859360000008,
+        "groveCache": 400
+      }
+    ]
+  },
+  "cpuStreaming": {
+    "before": {
+      "samples": [
+        {
+          "z": 180,
+          "ms": 2819.869261,
+          "instances": 5734,
+          "nativeCache": 0,
+          "distantCache": 0
+        },
+        {
+          "z": 52,
+          "ms": 1276.439434,
+          "instances": 5859,
+          "nativeCache": 0,
+          "distantCache": 0
+        },
+        {
+          "z": -76,
+          "ms": 1523.6826700000001,
+          "instances": 5736,
+          "nativeCache": 0,
+          "distantCache": 0
+        },
+        {
+          "z": -204,
+          "ms": 1340.8291440000003,
+          "instances": 5360,
+          "nativeCache": 0,
+          "distantCache": 0
+        },
+        {
+          "z": -332,
+          "ms": 1409.4627680000003,
+          "instances": 5083,
+          "nativeCache": 0,
+          "distantCache": 0
+        },
+        {
+          "z": -460,
+          "ms": 1129.265625,
+          "instances": 4772,
+          "nativeCache": 0,
+          "distantCache": 0
+        }
+      ],
+      "incrementalTotalMs": 6679.679641000001,
+      "note": "CPU placement fixture, not gameplay FPS. Immediate builds deliberately drain cooperative work."
+    },
+    "after": {
+      "samples": [
+        {
+          "z": 180,
+          "ms": 3056.5669180000004,
+          "instances": 4903,
+          "nativeCache": 1936,
+          "distantCache": 3312
+        },
+        {
+          "z": 52,
+          "ms": 75.57472800000005,
+          "instances": 5001,
+          "nativeCache": 2112,
+          "distantCache": 3506
+        },
+        {
+          "z": -76,
+          "ms": 80.8626690000001,
+          "instances": 5053,
+          "nativeCache": 2288,
+          "distantCache": 3692
+        },
+        {
+          "z": -204,
+          "ms": 74.75823700000001,
+          "instances": 4762,
+          "nativeCache": 2464,
+          "distantCache": 3874
+        },
+        {
+          "z": -332,
+          "ms": 73.72644200000013,
+          "instances": 4542,
+          "nativeCache": 2640,
+          "distantCache": 4054
+        },
+        {
+          "z": -460,
+          "ms": 77.06398600000011,
+          "instances": 4305,
+          "nativeCache": 2816,
+          "distantCache": 4096
+        }
+      ],
+      "incrementalTotalMs": 381.9860620000004,
+      "note": "CPU placement fixture, not gameplay FPS. Immediate builds deliberately drain cooperative work."
+    }
+  },
+  "streamingIdentity": {
+    "scenario": "evergreen, five 128 m reserve shifts",
+    "samples": [
+      {
+        "z": 52,
+        "added": 357,
+        "removed": 259,
+        "closest": 449.6292078211309,
+        "within300": 0,
+        "within650": 82,
+        "within1000": 353
+      },
+      {
+        "z": -76,
+        "added": 468,
+        "removed": 416,
+        "closest": 421.2471189234807,
+        "within300": 0,
+        "within650": 85,
+        "within1000": 453
+      },
+      {
+        "z": -204,
+        "added": 353,
+        "removed": 644,
+        "closest": 485.0910900243074,
+        "within300": 0,
+        "within650": 33,
+        "within1000": 338
+      },
+      {
+        "z": -332,
+        "added": 245,
+        "removed": 465,
+        "closest": 425.3872257923587,
+        "within300": 0,
+        "within650": 28,
+        "within1000": 230
+      },
+      {
+        "z": -460,
+        "added": 213,
+        "removed": 450,
+        "closest": 484.2386340113419,
+        "within300": 0,
+        "within650": 16,
+        "within1000": 178
+      }
+    ]
+  },
+  "checks": {
+    "quickSuite": 41,
+    "additional": [
+      "property-dressing",
+      "residential-blocks",
+      "residential-batching",
+      "garden-tree-lod"
+    ],
+    "build": "passed"
+  },
+  "limits": [
+    "Software WebGL captures are not hardware GPU/FPS measurements.",
+    "Neighborhood camera relocation leaves some asynchronous uploads pending; use the two settled woodland views for geometry comparisons.",
+    "Initial generation is similar in cost; caching primarily reduces subsequent reserve updates."
+  ],
+  "visualReview": "Woodland views show overlapping mixed-height groups instead of isolated specimens. Residential planting forms companion groups around gardens. Roads and open meadow remain clear. Existing winter tint/fog and authored avenue layouts are retained."
+}
