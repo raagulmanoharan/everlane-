@@ -33,6 +33,8 @@ An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Co
 
 Research sectors use red practical lights, warm road lamps and the natural cool night sky. Weathered concrete and machinery sit behind security fences, with covered open vehicle entries, guardrails and closed maintenance gates. The intended paved routes and exits stay drivable. See [campus lighting, wear and access](docs/art-direction/CAMPUS-LIGHTING-WEAR.md) and the [actual gameplay comparison](public/review/campus-lighting-wear.html).
 
+Wet-road reflections follow the asphalt aggregate and irregular water film. Two covered research bays use broad red fill, while surrounding campus lighting stays local. See [road grit and red bays](docs/qa/ROAD-GRIT-RED-FILL.md) and the [matched gameplay comparison](public/review/road-grit-red-fill.html).
+
 ## Implementation
 
 - Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.

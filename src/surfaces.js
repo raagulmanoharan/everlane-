@@ -125,10 +125,19 @@ export function configureRoad(world){
       .replace('#include <map_fragment>',`
 vec2 p=vSurfaceWorld.xz;
 vec3 road=terrainSample(map,vMapUv);
+// Reuse the admitted asphalt's dark seams for color/roughness only; it is not
+// a height map. The shoulder aggregate below supplies the actual relief.
+float roadSeam=1.-smoothstep(.028,.070,dot(road,vec3(.2126,.7152,.0722)));
+float roadFootprint=max(length(dFdx(p)),length(dFdy(p)));
+float roadGrainAA=1.-smoothstep(.015,.085,roadFootprint),roadMesoAA=1.-smoothstep(.04,.18,roadFootprint);
+float roadGrain=surfaceNoise(p*41.3),roadMeso=surfaceNoise(p*23.4);
 float across=abs(vMapUv.x*3.8);
 float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
 float worn=smoothstep(7.67,8.10,edgeAcross)*( .25+surfaceNoise(p*3.9)*.55);
-vec3 grit=texture2D(uShoulder,p*.64).rgb*vec3(.65,.68,.66);
+vec3 grit=texture2D(uShoulder,p*2.7).rgb*vec3(.65,.68,.66);
+float aggregate=dot(grit,vec3(.2126,.7152,.0722));
+road*=.91+(roadMeso-.5)*.14*roadMesoAA+(roadGrain-.5)*.18*roadGrainAA;
+road*=1.-roadSeam*.12;
 road=mix(road,grit,worn);
 float tyre=exp(-pow((across-1.12)/.24,2.))+exp(-pow((across-2.60)/.24,2.));
 road*=1.-tyre*.035;
@@ -147,16 +156,29 @@ float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76)
 road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-roughnessFactor=clamp(roughnessFactor+(drift-.5)*.04-surfaceWetness*(irregular-.5)*.025,.24,1.);
-roughnessFactor=max(.085,mix(roughnessFactor,.085+irregular*.035,roadWater));`)
+// Exposed aggregate stays rough under a thin wet film. Only the sparse pooled
+// depressions approach water roughness; no uniform varnish covers the road.
+roughnessFactor=clamp(max(roughnessFactor,.48)+(roadMeso-.5)*.16*roadMesoAA+(roadGrain-.5)*.14*roadGrainAA+roadSeam*.06,.40,1.);
+roughnessFactor=max(.085,mix(roughnessFactor,.085+irregular*.055,roadWater));
+roughnessFactor=mix(roughnessFactor,.95,slush);`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 // Reuse the shoulder aggregate sample; no albedo-as-height or new texture fetch.
-float aggregate=dot(grit,vec3(.2126,.7152,.0722));
-normal=terrainRelief(normal,-vViewPosition,aggregate*.008*(1.-roadWater*.65));`)
+float roadRelief=aggregate*.012+(roadMeso-.5)*.0009*roadMesoAA+(roadGrain-.5)*.0012*roadGrainAA;
+normal=terrainRelief(normal,-vViewPosition,roadRelief*(1.-roadWater*.65)*(1.-slush*.8));`)
+      .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+#ifdef USE_CLEARCOAT
+// Three otherwise reflects the lights off the unperturbed geometry normal,
+// making a perfectly smooth coat above our granular substrate. Reuse the same
+// relief; shallow water softens it without erasing the aggregate underneath.
+clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.25));
+#endif`)
       .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-material.clearcoat*=surfaceWetness;`);
+#ifdef USE_CLEARCOAT
+material.clearcoat*=surfaceWetness*mix(.18,.70,roadWater)*(1.-surfaceSnow);
+material.clearcoatRoughness=clamp(mix(.34+(roadMeso-.5)*.16*roadMesoAA,.14+irregular*.08,roadWater),.12,.52);
+#endif`);
   };
-  material.customProgramCacheKey=()=> 'everwild-asphalt-water-v9';
+  material.customProgramCacheKey=()=> 'everwild-asphalt-grit-water-v10';
 }
 
 export function configureAuxiliarySurfaces(world){

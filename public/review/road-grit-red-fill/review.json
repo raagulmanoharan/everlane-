@@ -1,0 +1,243 @@
+{
+  "createdAt": "2026-11-02T00:43:26.351487+00:00",
+  "kind": "Actual gameplay comparison; concept separately labelled",
+  "comparison": "Actual 1280 x 720 streamed gameplay, seed evergreen. Four overcast-day and four foggy-night comparison pairs use matching poses, cameras and recorded weather. The highway closeup alone is a labelled QA inspection; other views use ordinary cockpit/chase cameras. Screenshot pixels are unchanged.",
+  "limits": "The two red areas reuse the existing frontage/bounce light slots as diffuse area proxies. All twelve local lights, shadow-map and rendering-pass budgets remain fixed. Road textures retain their existing counts, dimensions and shader fetch budgets. Chromium/SwiftShader captures do not establish hardware FPS parity.",
+  "reviewedCandidateSourceSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+  "matching": {
+    "Overcast day": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "highway-road-grit",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000000000002,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.000000085169082,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "relay-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000937336808,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      }
+    ],
+    "Foggy night": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "highway-road-grit",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000000000002,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.000000085169082,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "relay-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000937336808,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      }
+    ]
+  },
+  "validation": {
+    "passed": true,
+    "sourceContentSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+    "startedAt": "2026-11-02T00:30:02.851035+00:00",
+    "commands": [
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "log": "final-validation-1.log"
+      },
+      {
+        "command": "node tests/authored-discovery-renderer.mjs",
+        "exitCode": 0,
+        "log": "final-validation-2.log"
+      },
+      {
+        "command": "node tests/snow-material.mjs",
+        "exitCode": 0,
+        "log": "final-validation-3.log"
+      },
+      {
+        "command": "node tests/terrain-relief.mjs",
+        "exitCode": 0,
+        "log": "final-validation-4.log"
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "log": "final-validation-5.log"
+      }
+    ],
+    "road-grit-webgl.json": {
+      "passed": true,
+      "variants": [
+        "road:normal",
+        "road:no-coat",
+        "road:flat",
+        "asphalt:normal",
+        "asphalt:no-coat",
+        "asphalt:no-bump",
+        "asphalt:flat",
+        "concrete:normal",
+        "concrete:no-coat",
+        "concrete:no-bump",
+        "concrete:flat"
+      ],
+      "programs": 11,
+      "textures": 9,
+      "glError": 0,
+      "errors": [],
+      "kind": "Isolated shader compile diagnostic, not gameplay or a hardware FPS measurement",
+      "sourceSha256": {
+        "src/surfaces.js": "928ffab6cfd0f3837489793ca1538ba93003d3f2295db3e5779bd0f1e5eb5b74",
+        "src/pavement-materials.js": "6caca966edccfdd2ff69def43487d15b5c5cd421f3f3a9336cf1f7e5c48782a0"
+      }
+    },
+    "campus-red-fill.json": {
+      "passed": true,
+      "sectors": 2,
+      "sourcesPerSector": 2,
+      "physicalLightCount": 12,
+      "checks": [
+        "room rotation and elevation",
+        "bounded horizontal and vertical fade",
+        "deep red diffuse-only physical sources",
+        "independent authored-site collection",
+        "disable and eviction",
+        "stable source identity",
+        "no extra textures, shadows or light objects"
+      ]
+    },
+    "sourceUnchanged": true,
+    "finishedAt": "2026-11-02T00:32:24.850766+00:00"
+  },
+  "captureSources": {
+    "before": {
+      "sourceCommit": "b71b0804c2b6b8e017cd2605db67f435fdcae41d",
+      "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after": {
+      "sourceCommit": "497b46218a4f7430d1b08763eb0ab06527627b6b",
+      "sourceContentSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "before-night": {
+      "sourceCommit": "b71b0804c2b6b8e017cd2605db67f435fdcae41d",
+      "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after-night": {
+      "sourceCommit": "497b46218a4f7430d1b08763eb0ab06527627b6b",
+      "sourceContentSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+      "passed": true,
+      "sourceUnchanged": true
+    }
+  }
+}

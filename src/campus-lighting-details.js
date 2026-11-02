@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {nearestJourney} from './authored-journeys.js';
+import {buildCampusRedFill} from './campus-red-fill.js';
 
 // Warm practical rhythm follows the inspected lighting/wear concept generated
 // before this pass: exec-88d6ab24-cb7c-475a-9a42-90fa76e0cd10.png. Fixtures are
@@ -157,4 +158,5 @@ export function buildCampusLighting(spec,t){
  case 'echo_underpass':for(const x of [-65,-44,-22,22,44,65])bulkhead(x,4.6,10.23,0,-1,1500,x<0?red:quiet);break;
  case 'winter_conservatory':for(const x of [-66.5,-41.5,41.5,66.5])bulkhead(x,3.4,11.24,0,-1,1100,x<0?red:quiet);break;
  }
+ buildCampusRedFill(spec,t);
 }

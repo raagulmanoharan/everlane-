@@ -14,6 +14,9 @@ const project=path.resolve(process.env.CAPTURE_PROJECT||'.'),label=process.env.C
 const output=path.resolve(process.env.CAPTURE_OUTPUT||`artifacts/connected-destinations/${label}`);
 const selected=process.env.CAPTURE_FRAMES?.split(','),night=process.env.CAPTURE_NIGHT==='1',frameOverrides=JSON.parse(process.env.CAPTURE_FRAME_OVERRIDES||'{}');
 const frames=[
+ {name:'highway-road-grit',id:'north_observatory',anchor:'entry',advance:160,mode:'third-person',roadDetail:true,optional:true},
+ {name:'north-red-sector',id:'north_observatory',anchor:'local',x:-92,z:22,tx:0,tz:-1,mode:'cockpit',pitch:.10,optional:true},
+ {name:'relay-red-sector',id:'relay_garden',anchor:'local',x:-94,z:15,tx:0,tz:-1,mode:'cockpit',pitch:.10,optional:true},
  {name:'north-covered-entry',id:'north_observatory',anchor:'local',x:0,z:-137,tx:0,tz:1,mode:'third-person',optional:true},
  {name:'north-highway-split',id:'north_observatory',anchor:'entry',advance:-30,lookTowardBranch:true,mode:'cockpit'},
  {name:'north-connector',id:'north_observatory',anchor:'flyover',edge:'main',fraction:.28,mode:'third-person'},
@@ -59,9 +62,18 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    const reviewElapsed=Math.max(0,1800*7*(8.4-Math.abs(q.z-180)/4000));
    environment.setState({elapsed:reviewElapsed,solarElapsed:1800*(opts.night?7.83:7.55),mist:opts.night?.80:.58,weatherAmount:.20,wetness:.78,cloudCover:.90,mood:.72,wind:.12});environment._applyFogImmediately=true;
    console.log('FRAME_STAGE',opts.name,'render');for(let i=0;i<160;i++)post.update(.25,environment.state);post.resetMotion();render(0);
-   if(opts.overview){const eye=sitePoint(p,25,-110),aim=sitePoint(p,-25,25);camera.position.set(eye.x,p.y+70,eye.z);camera.lookAt(aim.x,p.y+16,aim.z);camera.updateMatrixWorld(true);world.discoverySilhouettes?.update(camera.position);renderer.info.reset();post.resetMotion();post.render(0);}
+   if(opts.roadDetail){
+     // A clearly labelled inspection camera above the actual highway. It uses
+     // the production chase FOV and the settled car's real headlamps; materials,
+     // light pools, postprocessing, texture quality and visibility are unchanged.
+     const forward=new THREE.Vector3(-Math.sin(heading),0,-Math.cos(heading)),right=new THREE.Vector3(Math.cos(heading),0,-Math.sin(heading));
+     const eye=new THREE.Vector3(q.x,0,q.z).addScaledVector(forward,6).addScaledVector(right,.55),aim=new THREE.Vector3(q.x,0,q.z).addScaledVector(forward,10).addScaledVector(right,.65);
+     camera.position.set(eye.x,world.roadSurfaceAt(eye.x,eye.z)+1.1,eye.z);camera.lookAt(aim.x,world.roadSurfaceAt(aim.x,aim.z)+.04,aim.z);camera.updateMatrixWorld(true);
+     world.discoverySilhouettes?.update(camera.position);world.vegetation.update(camera.position,environment.state.elapsed,environment.state);world.undergrowth.update(camera.position,environment.state);await world.vegetation.settled();
+     nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);renderer.info.reset();post.resetMotion();post.render(0);
+   }else if(opts.overview){const eye=sitePoint(p,25,-110),aim=sitePoint(p,-25,25);camera.position.set(eye.x,p.y+70,eye.z);camera.lookAt(aim.x,p.y+16,aim.z);camera.updateMatrixWorld(true);world.discoverySilhouettes?.update(camera.position);renderer.info.reset();post.resetMotion();post.render(0);}
    console.log('FRAME_STAGE',opts.name,'done');
-   const s=window.__everwild.snapshot();return{site:{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth},requested:opts,cameraKind:opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,render:s.render,memory:s.memory,lighting:{...s.lighting,physicalPracticalLights:nightLighting.dustSources.map(l=>({type:l.type,color:l.color.getHex(),intensity:l.intensity,position:l.position.toArray(),castShadow:l.castShadow}))},post:s.post,headlamps:s.headlamps,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
+   const s=window.__everwild.snapshot();return{site:{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth},requested:opts,cameraKind:opts.roadDetail?'QA road-surface inspection at 1.1 m, production renderer and chase FOV':opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,render:s.render,memory:s.memory,lighting:{...s.lighting,physicalPracticalLights:nightLighting.dustSources.map(l=>({type:l.type,color:l.color.getHex(),intensity:l.intensity,position:l.position.toArray(),decay:l.decay,distance:l.distance,angle:l.angle??null,castShadow:l.castShadow}))},post:s.post,headlamps:s.headlamps,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
  }};
  `;
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'connected-gameplay-capture',enforce:'pre',transform(code,id){if(!id.endsWith('/src/main.js'))return;const anchor='  ui.ready({autoStart:';if(!code.includes(anchor))throw new Error('Capture helper anchor missing');return code.replace(anchor,helper+anchor);}}]});
