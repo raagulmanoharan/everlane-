@@ -21,7 +21,7 @@ export function createWeatherGlass({renderer,camera}={}) {
     transparent:true,opacity:.095,side:THREE.DoubleSide,depthWrite:false,
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });
-  material.customProgramCacheKey=()=> 'everwild-weather-glass-v7';
+  material.customProgramCacheKey=()=> 'everwild-weather-glass-v8';
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
@@ -76,7 +76,8 @@ export function createWeatherGlass({renderer,camera}={}) {
         float rim=(1.-smoothstep(radius*.72,radius*1.03,dist))*(1.-bead);
         float trail=(1.-smoothstep(.004,.014,abs(d.x)))*(1.-smoothstep(.025,.25,d.y))*step(0.,d.y)*moving*.13;
         float exists=step(1.-population,glassHash(cell+127.1));
-        return vec3(bead,rim,trail)*exists;
+        float footprint=max(length(dFdx(grid)),length(dFdy(grid)));
+        return vec3(bead,rim,trail)*exists*(1.-smoothstep(.3,1.,footprint));
       }
 
     `).replace('#include <color_fragment>',`#include <color_fragment>
@@ -191,7 +192,7 @@ export function createWeatherGlass({renderer,camera}={}) {
     },
     update(speed,dt,weather={}){
       const amount=Number.isFinite(weather.weatherAmount)?weather.weatherAmount:0;
-      lastRain=weather.seasonIndex===3?0:THREE.MathUtils.clamp((amount-.42)/.5,0,1);
+      lastRain=Number.isFinite(weather.rainIntensity)?weather.rainIntensity:THREE.MathUtils.clamp((amount-.42)/.5,0,1)*(1-(weather.snowBlend||0));
       // Residual droplets evaporate more slowly than rain starts; the initial
       // overcast view has clean, dry central glass with quiet edge wear.
       const target=Number.isFinite(weather.wetness)?weather.wetness:lastRain;

@@ -1,4 +1,5 @@
 import {createRainParticles} from './rain-particles.js';
+import {createRainSplashes} from './rain-splashes.js';
 import {createStorm} from './storm.js';
 import {createLightning} from './lightning.js';
 import * as THREE from 'three';
@@ -22,7 +23,7 @@ function movePrecipitation(positions,velocities,dt,speed,wind,drift){
 
 /** Distance-driven weather fronts, shared atmospheric lighting and local rain. */
 export class Environment {
-  constructor(scene, seed = 'evergreen', {night = false, fogTown = false} = {}) {
+  constructor(scene, seed = 'evergreen', {night = false, fogTown = false, world = null} = {}) {
     this.scene = scene;this.storm=createStorm(seed);this.lightning=createLightning(scene);this._stormState={flash:0,event:null};
     this.elapsed = DAY_SECONDS * (night ? 7.92 : fogTown?7.46:7.40);
     this.solarElapsed=this.elapsed;
@@ -86,6 +87,7 @@ export class Environment {
     this.gpuRain=createRainParticles(seed,count);
     this.streakGeometry=this.gpuRain.geometry;this.streakMaterial=this.gpuRain.material;
     this.streaks=this.gpuRain.mesh;this.scene.add(this.streaks);
+    this.splashes=world?createRainSplashes(world):null;if(this.splashes)this.scene.add(this.splashes.mesh);
     this.update(0, this._anchor);
   }
 
@@ -108,6 +110,7 @@ export class Environment {
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
       rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
+      splashes:this.splashes?.state??null,
       townFog:this._townFog,storm:this._stormState,
       climateTarget: { ...this._climateTarget },
       season: SEASONS[seasonIndex], seasonIndex, seasonPhase,
@@ -185,8 +188,8 @@ export class Environment {
     // Fade it out with daylight; practical lights retain their local contrast.
     // AgX preserves the dark end of the range. Calibrate sky fill against the
     // shared PMREM so their combined diffuse energy does not bleach foliage.
-    this.ambient.intensity = .20 + (1-daylight)*.16 + daylight * (.32 - this._cloudCover * .09 - this._weather * .05);
-    this.sun.intensity = this._sunStrength * 1.05;
+    this.ambient.intensity = .20 + (1-daylight)*.16 + daylight * (.22 - this._cloudCover * .07 - this._weather * .04);
+    this.sun.intensity = this._sunStrength * 1.22;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
     this.sun.target.position.copy(this._anchor);
@@ -211,6 +214,7 @@ export class Environment {
       attr.needsUpdate = true;
     }
     this.gpuRain.update(this.elapsed,this._anchor,wind,this._rainIntensity);
+    this.splashes?.update(this.elapsed,this._anchor,this._rainIntensity);
   }
 
   dispose() {
@@ -219,5 +223,6 @@ export class Environment {
     this.rainGeometry.dispose();
     this.rainMaterial.dispose();
     this.gpuRain.dispose();
+    if(this.splashes){this.scene.remove(this.splashes.mesh);this.splashes.dispose();}
   }
 }

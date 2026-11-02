@@ -42,8 +42,11 @@ export async function createCloudField(renderer,seed){
     float body=smoothstep(threshold,threshold+.32,shape-erosion*.035);
     // Overcast joins into a continuous sheet instead of alternating bright
     // holes and dark pockets. Coverage can still thin out continuously.
-    float stratus=smoothstep(.70,.98,cloudCover)*.40;
-    return mix(body,.22+body*.72,stratus)*profile;
+    float stratus=smoothstep(.70,.98,cloudCover)*.62;
+    // A connected upper deck with thinner, uneven lower fringes. Keep density
+    // variation inside the cloud, instead of cutting bright holes in the sky.
+    float layered=mix(.10+body*.72,.24+body*.55,smoothstep(.12,.48,h));
+    return mix(body,layered,stratus)*profile;
    }
    float hitShell(vec3 ro,vec3 rd,float height){
     float radius=R+height,b=(R+ro.y)*rd.y;

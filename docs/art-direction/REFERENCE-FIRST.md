@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The complete realism follow-up uses `artifacts/realism-completion/reference.png`
+(ImageGen original `exec-9136cc5c-7eca-4707-824a-c1d811fdf300.png`), generated before
+implementation. [REALISM-COMPLETION.md](REALISM-COMPLETION.md) tracks every requested
+area, actual screenshot iterations, measured budgets and the outstanding hardware
+60 FPS acceptance check. The reference is a concept, not gameplay.
+
 The foliage revision uses a new ImageGen woodland/verge reference generated
 before asset changes. [FOLIAGE-REALISM.md](FOLIAGE-REALISM.md) records canopy
 shading, bark mapping, physical grass, curved fronds and actual capture review.

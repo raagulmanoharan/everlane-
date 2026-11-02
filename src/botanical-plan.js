@@ -15,16 +15,23 @@ export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSe
 export function variation(preset,seed){
  const o=structuredClone(TreePreset[preset]),r=Alea('ez-genetics-v3',String(seed));o.seed=seed;
  // Retain the original recursive branching/leaf density and all native textures.
- for(const level of Object.keys(o.branch.length))o.branch.length[level]*=.90+r()*.20;
- for(const level of Object.keys(o.branch.angle))o.branch.angle[level]*=.89+r()*.22;
- for(const level of Object.keys(o.branch.gnarliness))o.branch.gnarliness[level]*=.82+r()*.36;
+ for(const level of Object.keys(o.branch.length))o.branch.length[level]*=.82+r()*.36;
+ for(const level of Object.keys(o.branch.angle))o.branch.angle[level]*=.80+r()*.38;
+ for(const level of Object.keys(o.branch.gnarliness))o.branch.gnarliness[level]*=.75+r()*.50;
  for(const level of Object.keys(o.branch.children))o.branch.children[level]=Math.max(2,Math.round(o.branch.children[level]*(.92+r()*.16)));
  // Fuller overlapping sprays without adding vertices or changing the native
  // branching/leaf count. Do not widen the demo's leaf-size variance further:
  // that was producing extra tiny, barely visible clusters inside the crown.
  const tree=!preset.startsWith('Bush');
+ // Change the crown's architecture, not its triangle budget: where lateral
+ // branches emerge, their curl and the spread of terminal sprays.
+ if(tree){
+  for(const level of Object.keys(o.branch.start))o.branch.start[level]=Math.max(.12,Math.min(.72,o.branch.start[level]+(r()-.5)*.16));
+  for(const level of Object.keys(o.branch.twist))o.branch.twist[level]+=(r()-.5)*.11;
+  o.leaves.angle*=.78+r()*.44;
+ }
  o.leaves.size*=(tree?1.02:.9)+r()*.16;o.leaves.sizeVariance=Math.min(.8,o.leaves.sizeVariance+(tree?0:.05));
- o.branch.force.direction.x=(r()-.5)*.15;o.branch.force.direction.z=(r()-.5)*.15;
+ o.branch.force.direction.x=(r()-.5)*.30;o.branch.force.direction.z=(r()-.5)*.30;
  o.leaves.roundedNormals=true;o.bark.flatShading=false;o.bark.textured=true;
  return o;
 }

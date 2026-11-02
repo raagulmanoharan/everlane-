@@ -27,7 +27,7 @@ export async function createScenicSky(scene,{renderer,seed='evergreen'}={}){
     // Broad thickness changes carry the relief; soft undersides avoid mottled
     // black pockets and bright, scalloped rims on each small noise feature.
     vec3 upper=fogColor*mix(.88,1.13,daylight)*(1.-field.a*.12);
-    float bodyLight=mix(.40,.56,daylight)+field.g/max(opacity,.001)*mix(.22,.65,daylight)+field.b/max(opacity,.001)*.14;
+    float bodyLight=mix(.40,.44,daylight)+field.g/max(opacity,.001)*mix(.22,.74,daylight)+field.b/max(opacity,.001)*.20;
     vec3 cloud=fogColor*bodyLight*(1.-weather*.08);
     vec3 col=mix(upper,cloud,opacity);
     vec3 lightDir=mix(normalize(vec3(-s.x,.55,-s.z)),s,daylight);

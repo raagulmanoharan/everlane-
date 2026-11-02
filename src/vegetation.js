@@ -84,7 +84,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v8-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v9-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
@@ -169,6 +169,13 @@ export class Vegetation{
           // not a generic spherical gradient. Direct light remains untouched.
           reflectedLight.indirectDiffuse*=mix(.30,1.,vCanopyExposure);
           reflectedLight.indirectSpecular*=mix(.65,1.,vCanopyExposure);
+          // Thin-leaf sky transmission follows actual ambient irradiance and
+          // canopy exposure. It cannot glow at night or illuminate deep crowns.
+          #if defined(RE_IndirectDiffuse)
+          float leafThrough=(1.-abs(dot(normal,geometryViewDir)))*vCanopyExposure;
+          reflectedLight.indirectDiffuse+=(irradiance+iblIrradiance)*diffuseColor.rgb
+            *vec3(.72,.88,.45)*leafThrough*${evergreen?'.012':'.035'}*(1.-foliageSnow);
+          #endif
         `);
       }
     };

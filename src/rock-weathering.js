@@ -35,7 +35,11 @@ void weatheredRock(vec3 p,vec3 geometricNormal,out vec3 rockNormal,out float roc
  vec3 q=p*.075+sin(p.zxy*.013+sin(p.yzx*.007))*.43;
  vec4 a=texture2D(rockWeathering,q.yz),b=texture2D(rockWeathering,q.xz+vec2(7.3,2.1)),c=texture2D(rockWeathering,q.xy+vec2(3.7,11.4));
  vec3 perturb=vec3(0.,a.rg*2.-1.)*w.x+vec3(b.r*2.-1.,0.,b.g*2.-1.)*w.y+vec3(c.rg*2.-1.,0.)*w.z;
- rockNormal=normalize(n+perturb-dot(perturb,n)*n);
+ // Fade unresolved microfractures in the distance. The macro strata remain;
+ // tiny normal ridges must not turn into noisy glitter on distant silhouettes.
+ float footprint=max(length(dFdx(p)),length(dFdy(p)));
+ float micro=1.-smoothstep(3.,18.,footprint);
+ rockNormal=normalize(n+(perturb-dot(perturb,n)*n)*micro);
  vec3 macro=p*.0045+sin(p.zxy*.0017)*.23;
  vec4 large=texture2D(rockWeathering,macro.yz)*w.x+texture2D(rockWeathering,macro.xz+vec2(3.1,7.7))*w.y+texture2D(rockWeathering,macro.xy+vec2(5.3,1.9))*w.z;
  vec4 mixed=a*w.x+b*w.y+c*w.z;rockHeight=large.b;rockRoughness=mix(mixed.a,large.a,.4);

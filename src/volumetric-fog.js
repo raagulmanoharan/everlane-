@@ -33,7 +33,7 @@ const fogShader=/* glsl */ `
    return smoothstep(q.z-.002,q.z+.0005,stored);
  }
  vec3 lighting(vec3 p,vec3 ray){
-   vec3 result=fogColor*(.76+flash*.24);
+   vec3 result=fogColor*(.70+flash*.24);
    result+=sunColor*sunVisibility(p)*volumePhase(dot(ray,sunDirection),.25)*.035;
    for(int j=0;j<${VOLUME_FOG_BUDGET.lights};j++){
      vec4 source=lampPosition[j];
@@ -108,7 +108,7 @@ export const volumeCompositeGLSL=/* glsl */ `
    float h1=max(volumeEye.y+delta.y*span/max(distance,.001)-volumeGround,0.)/52.;
    float d=h1-h0,integral=abs(d)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/d;
    float trans=exp(-span*volumeDensity*.78*integral);
-   return color*trans+volumeFogColor*.76*(1.-trans);
+   return color*trans+volumeFogColor*.70*(1.-trans);
  }
  vec3 applyVolume(vec3 color,vec2 uv,float z){
    if(volumeEnabled<.5)return color;

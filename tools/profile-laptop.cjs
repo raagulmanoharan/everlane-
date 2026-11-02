@@ -37,6 +37,13 @@ function stats(values){
   const browser=await playwright[browserName].launch(launch),errors=[];
   try{
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+    if(process.env.PROFILE_HARDWARE_ONLY==='1'){
+      const gpu=await page.evaluate(()=>{const c=document.createElement('canvas'),gl=c.getContext('webgl2');if(!gl)return null;const ext=gl.getExtension('WEBGL_debug_renderer_info'),name=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);return {renderer:name,timerAvailable:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')};});
+      if(!gpu||/swiftshader|llvmpipe|software/i.test(gpu.renderer)){
+        const report={status:'hardware-unavailable',targetPixels:[width*dpr,height*dpr],gpu,hardware60FpsEstablished:false,note:'Stopped before loading the game: a software renderer cannot validate desktop GPU FPS.'};
+        fs.writeFileSync(path.join('artifacts','laptop-profile.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));return;
+      }
+    }
     await page.addInitScript(()=>{
       window.__profileLongTasks=[];window.__profileLongTasksSupported=false;
       try{new PerformanceObserver(list=>{for(const event of list.getEntries())window.__profileLongTasks.push({startMs:event.startTime,durationMs:event.duration});}).observe({type:'longtask',buffered:true});window.__profileLongTasksSupported=true;}catch{}
@@ -48,6 +55,7 @@ function stats(values){
     await page.waitForFunction(()=>!!window.__everwild,null,{timeout:300000});
     await page.waitForSelector('#loading',{state:'detached',timeout:300000});
     await page.waitForTimeout(3000);
+    await page.evaluate(()=>window.__everwild.gpuTiming?.(true));
     const before=await page.evaluate(()=>{
       const canvas=document.querySelector('#game canvas'),gl=canvas.getContext('webgl2');
       const ext=gl?.getExtension('WEBGL_debug_renderer_info');
@@ -75,6 +83,7 @@ function stats(values){
       renderer:before.renderer??null,vendor:before.vendor??null,softwareRequested:software,softwareDetected,
       deviceScaleFactor:dpr,pixels:[before.pixelWidth,before.pixelHeight],startupAndWarmupMs:Date.now()-navigation-sample.elapsedMs,
       frameIntervals:stats(sample.frames),sampleElapsedMs:sample.elapsedMs,tabHidden:sample.hidden,
+      gpuMainRender:after.state.post.gpuTiming??null,
       drivenDistanceMeters:distance,recoveries:after.state.recovery.count-before.state.recovery.count,
       initialSpeedKmh:before.state.speed,finalSpeedKmh:after.state.speed,
       initialDrawCalls:before.state.render.calls,finalDrawCalls:after.state.render.calls,

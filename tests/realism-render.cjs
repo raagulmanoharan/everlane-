@@ -22,7 +22,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    const road=new THREE.Mesh(new THREE.PlaneGeometry(16.2,160),world.roadMaterial);road.rotation.x=-Math.PI/2;road.position.y=.055;scene.add(road);
    const shapes=[];for(let i=0;i<5;i++){const mesh=new THREE.Mesh(new THREE.BoxGeometry(1.7,4,1.7),new THREE.MeshStandardMaterial({color:i%2?0x145740:0x7d1515,roughness:.8}));mesh.position.set((i-2)*2.5,2,-9-(i%2)*5);scene.add(mesh);shapes.push(mesh);}
    const lamp=new THREE.PointLight(0xffb56a,100,20);lamp.position.set(-3,2,-4);scene.add(lamp);
-   const post=createPostProcessing(renderer,scene,camera,{width:800,height:500});post.setReflectionSource(world);post.update(0,{wetness:.95,snowBlend:0,daylight:1});
+   const post=createPostProcessing(renderer,scene,camera,{width:800,height:500});post.setReflectionSource(world);post.setGpuTiming(true);post.update(0,{wetness:.95,snowBlend:0,daylight:1});
    const read=()=>{post.render(0);const bytes=new Uint8Array(800*500*4),gl=renderer.getContext();gl.readPixels(0,0,800,500,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;};
    const difference=(a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/(a.length*255);
    post.setReflections(false);const noSSR=read();post.setReflections(true);const withSSR=read();
@@ -33,12 +33,16 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    const memoryBefore={...renderer.info.memory};for(let i=0;i<4;i++)post.render(0);const memoryAfter={...renderer.info.memory};
    post.setReflections(true);const wet=post.reflections.state;post.update(0,{wetness:0,snowBlend:0});const dryDisabled=!post.reflections.enabled;post.update(0,{wetness:1,snowBlend:1});const snowDisabled=!post.reflections.enabled;
    post.setReflections(true);post.update(0,{wetness:.95,snowBlend:0,daylight:1});post.render(0);
-   window.result={reflectionPixels,normalPixels:difference(flat,relief),roadNormalPixels:difference(flat.subarray(0,800*250*4),relief.subarray(0,800*250*4)),coverage,maxConfidence,wet,dryDisabled,snowDisabled,memoryBefore,memoryAfter,glError:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
+   // Query availability is asynchronous even when readPixels has completed.
+   await new Promise(resolve=>setTimeout(resolve,50));post.render(0);
+   window.result={gpuTiming:post.state.gpuTiming,reflectionPixels,normalPixels:difference(flat,relief),roadNormalPixels:difference(flat.subarray(0,800*250*4),relief.subarray(0,800*250*4)),coverage,maxConfidence,wet,dryDisabled,snowDisabled,memoryBefore,memoryAfter,glError:renderer.getContext().getError(),programs:renderer.info.programs.map(p=>p.diagnostics?.runnable??true)};
   </script>`}));
   await page.goto((process.env.GAME_URL||'http://127.0.0.1:5440')+'/__realism-probe');await page.waitForFunction(()=>window.result);
   const result=await page.evaluate(()=>window.result);await page.screenshot({path:'artifacts/realism/material-probe.png'});
   fs.writeFileSync('artifacts/realism/material-probe.json',JSON.stringify({errors,...result},null,2));console.log(JSON.stringify(result));
   assert.deepEqual(errors,[]);assert.equal(result.glError,0);assert(result.programs.every(Boolean));
+  assert.equal(typeof result.gpuTiming.available,'boolean');assert(result.gpuTiming.pending<=4,'GPU diagnostics cannot accumulate unbounded queries');
+  if(result.gpuTiming.available)assert(result.gpuTiming.samples>0&&result.gpuTiming.p95Ms>=0,'supported GPU queries must retire into measurements');
   assert(result.coverage>30&&result.maxConfidence>.01,'real scene geometry must appear in wet-road reflections');
   assert(result.reflectionPixels>.00002,'SSR must visibly affect real rendered pixels');assert(result.roadNormalPixels>.001,'scanned relief must affect light response in the road region');
   assert(result.dryDisabled&&result.snowDisabled);assert.deepEqual(result.memoryBefore,result.memoryAfter);

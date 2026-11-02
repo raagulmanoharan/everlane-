@@ -67,11 +67,11 @@ export function createWorldBackdrop(world){
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     // The mipmapped normal/height data retains real fractured surface relief.
     normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,exposed*(1.-cover)*(1.-ice)*.85));
-    normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*12.*exposed*(1.-cover)*(1.-ice));
+    normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.6*exposed*(1.-cover)*(1.-ice));
    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=mix(1.,mappedRockRoughness,exposed*(1.-cover)*(1.-ice));
    `);
-  };m.customProgramCacheKey=()=> 'world-boundary-eroded-rock-v4';return m;
+  };m.customProgramCacheKey=()=> 'world-boundary-eroded-rock-v5';return m;
  }
  const materials=levels.map((_,i)=>material(i));
  const waterMaterial=new THREE.MeshStandardMaterial({color:0x344b51,roughness:.31,metalness:.24,defines:{PERSISTENT_SCENERY:1}});
@@ -118,7 +118,11 @@ export function createWorldBackdrop(world){
   for(let i=0;i<p.count;i++){
    if(i%256===0)yield;
    const row=Math.floor(i/rows),col=i%rows,l=col?i-1:i,r=col<rows-1?i+1:i,b=row?i-rows:i,t=row<rows-1?i+rows:i;
-   const nx=(p.getY(l)-p.getY(r))/(step*(r-l||1)),nz=(p.getY(b)-p.getY(t))/(step*((t-b)/rows||1)),length=Math.hypot(nx,1,nz);n.setXYZ(i,nx/length,1/length,nz/length);
+   // Sobel slopes smooth lighting across coarse grid diagonals while leaving
+   // the actual pointed silhouette, collision heights and stitched edges intact.
+   const bl=b-col+(col?col-1:col),br=b-col+(col<rows-1?col+1:col),tl=t-col+(col?col-1:col),tr=t-col+(col<rows-1?col+1:col);
+   const nx=(p.getY(bl)+2*p.getY(l)+p.getY(tl)-p.getY(br)-2*p.getY(r)-p.getY(tr))/(4*step*(r-l||1));
+   const nz=(p.getY(bl)+2*p.getY(b)+p.getY(br)-p.getY(tl)-2*p.getY(t)-p.getY(tr))/(4*step*((t-b)/rows||1)),length=Math.hypot(nx,1,nz);n.setXYZ(i,nx/length,1/length,nz/length);
    cavity.setX(i,row&&col&&row<rows-1&&col<rows-1?THREE.MathUtils.clamp((p.getY(l)+p.getY(r)+p.getY(b)+p.getY(t)-4*p.getY(i))/(step*.65),-1,1):0);
   }
   g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5000,0),Math.hypot(settings.size*.72,15000));

@@ -51,7 +51,7 @@ try {
   $('game').appendChild(renderer.domElement);
     installHeightFog();installMaterialPatina();
     const params=new URLSearchParams(location.search),worldSeed=params.get('seed')||(params.has('qa')?'evergreen':crypto.randomUUID());
-    const world=new World(scene,worldSeed),environment=new Environment(scene,worldSeed,{night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    const world=new World(scene,worldSeed),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
   let forceCloudUpdate=false;
   function syncSky(state, origin=null){
     const u=sky.material.uniforms;u.sun.value.copy(environment.sun.position);if(origin)u.sun.value.sub(origin);
@@ -73,7 +73,7 @@ try {
   scene.environment=envTarget.texture;scene.environmentRotation.y=.65;
   pmrem.dispose();syncSky(environment.state);
   function refreshSkyLighting(state){
-    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.30-state.weatherAmount*.07)+(state.storm?.flash||0)*.10:.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08);
+    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.46-state.weatherAmount*.09)+(state.storm?.flash||0)*.10:.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08);
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;
@@ -236,7 +236,7 @@ try {
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,physics.drivetrain,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact:physics.audioState(),canopy:Math.min(1,(environment.region?.woodland??.3)*.8),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
-    contactShadow.update(position,car.quaternion,cameras.mode==='third-person');
+    contactShadow.update(position,car.quaternion,cameras.mode==='third-person',physics.vehicle);
     cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake); post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt);photography.render();journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=world.regionAt(position.z).name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.state.radioOn);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
@@ -246,6 +246,8 @@ try {
   document.addEventListener('visibilitychange',()=>{remoteInput.setBlocked(document.hidden||remoteBlocked());keys.clear();drag=null;accumulator=0;post.resetMotion?.();if(document.hidden){void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
   window.__everwild={snapshot:()=>({renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderer.info.render,frameMs,quality:quality.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   if(params.has('qa'))Object.assign(window.__everwild,{
+    contactReview:()=>({...contactShadow.state,points:[0,1,2,3].map(i=>physics.vehicle.wheelIsInContact(i)?physics.vehicle.wheelContactPoint(i):null),roadY:world.roadHeight(position.z)+.06}),
+    gpuTiming:(enabled)=>{post.setGpuTiming(enabled);return post.state.gpuTiming;},
     reviewExposure:(value)=>{renderer.toneMappingExposure=THREE.MathUtils.clamp(value,.3,1.5);post.render(0);return window.__everwild.snapshot();},
     reflections:(value)=>{post.setReflections(value);post.render(0);return window.__everwild.snapshot();},
     controls:()=>[...keys],

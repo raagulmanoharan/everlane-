@@ -28,7 +28,8 @@ try{
  assert.match(fs,/asphaltCoordinates\(p,roadA,roadB,roadBlend\)/);assert.match(fs,/roadData.r-.55/,'parallax uses actual height, not albedo');assert.match(fs,/smoothstep\(8.,28.,length\(vViewPosition\)\)/,'parallax fades before the horizon');
  assert.equal(calls(fs,'textureGrad'),4,'shared shader helpers use derivative-filtered reads');
  assert.equal(calls(fs,'texture2D'),2,'same road lookup and aggregate reads');
- assert.match(fs,/roughnessFactor=max\(\.08,/,'small puddles retain a minimum roughness and cannot become perfect mirrors');
+ const puddleFloor=Number(fs.match(/roughnessFactor=max\(([\d.]+),/)?.[1]);
+ assert(puddleFloor>=.08&&puddleFloor<=.25,'small puddles retain non-mirror roughness while staying smoother than exposed asphalt');
  assert.match(fs,/roughnessFactor=mix\(roughnessFactor,\.95,slush\)/,'snow cannot inherit water roughness');
 
  // Map generation has no browser dependency here: a uniform crack canvas lets

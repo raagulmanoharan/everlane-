@@ -122,18 +122,18 @@ diffuseColor.rgb+=vec3(.18,.21,.20)*groundFresnel*(.025+surfaceWetness*.055)*(1.
 float groundRelief=(surfaceNoise(vSurfaceWorld.xz*3.1)*.34+surfaceNoise(vSurfaceWorld.xz*.73)*.66)*(.018+.085*slope);
 normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));
 normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,rockCoverage*(1.-snowMask)*.85));
-normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*9.*rockCoverage*(1.-snowMask));`)
+normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCoverage*(1.-snowMask));`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v9-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v10-${far}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){
   const maps=world.roadPBR;
   if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
   else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
-  material.normalScale.set(1.65,1.65);material.envMapIntensity=.85;
+  material.normalScale.set(1.65,1.65);material.envMapIntensity=.65;
   const mainRoad=material===world.roadMaterial;
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   material.onBeforeCompile=shader=>{
@@ -163,10 +163,12 @@ if(reliefFade>.001){
 vec3 road=asphaltRead(roadColor,roadA,roadB,roadBlend,roadDx,roadDy);
 float across=abs(vMapUv.x*3.8);
 float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
-float worn=${mainRoad?'smoothstep(7.67,8.10,edgeAcross)*(.25+wetNoise(p*3.9)*.55)':'0.'};
+float worn=${mainRoad?'smoothstep(7.40,8.10,edgeAcross+wetNoise(p*1.7)*.14)*(.35+wetNoise(p*3.9)*.55)':'0.'};
 vec3 grit=texture2D(uShoulder,p*2.7).rgb*vec3(.65,.68,.66);
 float irregular=wetNoise(p*1.7),age=wetNoise(p*.045);
+float repair=roadRepair(p),repairEdge=4.*repair*(1.-repair);
 road*=mix(.78,1.04,age);
+road*=1.-repair*.24-repairEdge*.13;
 road=mix(road,grit,worn);
 float tyre=exp(-pow((across-1.12)/.30,2.))+exp(-pow((across-2.60)/.30,2.));
 road*=1.-tyre*.055;
@@ -183,34 +185,36 @@ road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`
 float roughnessFactor=clamp(roadData.g*.98,.48,.98);
-roughnessFactor=mix(roughnessFactor,.26+roadData.g*.25,surfaceWetness*.90);
-roughnessFactor=max(.08,mix(roughnessFactor,.08+roadData.g*.07,roadWater));
+roughnessFactor=mix(roughnessFactor,.32+roadData.g*.25,surfaceWetness*.90);
+roughnessFactor=mix(roughnessFactor,roughnessFactor*.86,repair);
+roughnessFactor=max(.14,mix(roughnessFactor,.14+roadData.g*.08,roadWater));
+roughnessFactor=mix(roughnessFactor,.92,worn);
 roughnessFactor=mix(roughnessFactor,.95,slush);`)
       .replace('#include <normal_fragment_maps>',`
 #ifdef USE_NORMALMAP_TANGENTSPACE
 vec3 stoneNormal=asphaltRead(roadNormal,roadA,roadB,roadBlend,roadDx,roadDy)*2.-1.;
-stoneNormal.xy*=normalScale*mix(1.,.16,roadWater)*(1.-slush*.85);
+stoneNormal.xy*=normalScale*mix(1.,.32,roadWater)*(1.-slush*.85);
 normal=normalize(tbn*normalize(stoneNormal));
 #endif
 float rippleHeight=rainRipple(p,surfaceTime)*roadWater*surfaceRain;
 // Scanned aggregate is millimetres across and correctly disappears into mips
 // farther ahead. Centimetre-scale weathering gives the middle ground relief
 // without enlarging the stones or adding displacement to the driving surface.
-float weatheredRelief=(wetNoise(p*1.3)*.014+wetNoise(p*3.9+41.)*.004)
- *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(35.,100.,length(vViewPosition)));
+float weatheredRelief=(wetNoise(p*1.3)*.019+wetNoise(p*3.9+41.)*.005-repairEdge*.003)
+ *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(45.,120.,length(vViewPosition)));
 normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight);`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 #ifdef USE_CLEARCOAT
 // The wet film follows the stones instead of varnishing a smooth road plane.
-clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.45));
+clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.28));
 #endif`)
       .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-material.clearcoat=surfaceWetness*mix(.30,.80,roadWater)*(1.-surfaceSnow);
-material.clearcoatRoughness=clamp(mix(.22+roadData.g*.10,.085+roadData.g*.045,roadWater),.085,.45);
+material.clearcoat=surfaceWetness*mix(.16,.46,roadWater)*(1.-surfaceSnow)*(1.-worn*.8);
+material.clearcoatRoughness=clamp(mix(.30+roadData.g*.12,.13+roadData.g*.06,roadWater),.13,.50);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v1:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v2:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){

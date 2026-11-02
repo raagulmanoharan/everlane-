@@ -12,6 +12,7 @@ import { SoftOcclusionPass } from './soft-occlusion.js';
 import { VolumetricFogPass } from './volumetric-fog.js';
 import {setVolumetricFogActive} from './atmosphere.js';
 import {WetReflectionPass} from './wet-reflections.js';
+import {createGpuTiming} from './gpu-timing.js';
 
 export {deriveFilmSettings} from './film-settings.js';
 import {deriveFilmSettings} from './film-settings.js';
@@ -81,6 +82,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   const lensDust=createLensDustTexture();let dustEnabled=true;
   film.uniforms.lensDirt.value=lensDust;film.uniforms.lightBloom.value=bloom.renderTargetsHorizontal[0].texture;
   let time = 0, initialized = false, enabled = true;
+  let gpuTiming=null;
   let photoActive=false,motionValid=false,motionAmount=0;const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
   let current = deriveFilmSettings({});
   function update(dt, weather = {}, motion = {}) {
@@ -126,6 +128,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   return {
     composer, ao, bloom, volume, reflections, update, resize, setEnabled,setPhoto,
     setReflectionSource(world){reflections.setSource(world);},
+    setGpuTiming(enabled){if(enabled)gpuTiming??=createGpuTiming(renderer.getContext());if(gpuTiming)gpuTiming.enabled=enabled;},
     setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},
     setReflectionBudget(ms){reflections.setBudget(ms);},
     setVolumeLights(lights){volume.setLights(lights);},
@@ -139,7 +142,8 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
       // Mirror cameras render outside this scope and retain the continuous
       // analytical fallback. Never leave global fog disabled after an error.
       setVolumetricFogActive(volume.enabled);
-      try{composer.render(dt);}finally{setVolumetricFogActive(false);}
+      gpuTiming?.begin();
+      try{composer.render(dt);}finally{gpuTiming?.end();setVolumetricFogActive(false);}
       previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
     },
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
@@ -147,6 +151,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.eye.value.copy(camera.position);focus.uniforms.beamStrength.value=strength;},
     get state() {
       return { enabled, ...current, grainFrame: film.uniforms.grainFrame.value,
+        gpuTiming:gpuTiming?.state??null,
         bloomResolution: [bloom.renderTargetBright.width,bloom.renderTargetBright.height],
         bloomRadianceLimit:1/.85,
         volumetricFog:volume.state,
@@ -160,6 +165,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
         order: ['scene', 'soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion', 'hdr-bloom', 'linear-grade', 'agx-srgb', 'fxaa', 'halation-fringe-grain'] };
     },
     dispose() {lensDust.dispose();
+      gpuTiming?.dispose();
       if(!photoActive)photoOptics.dispose();
       for (const pass of composer.passes) pass.dispose?.();
       composer.dispose();
