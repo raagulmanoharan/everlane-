@@ -46,8 +46,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const width=1.30+variation*.40;
     // A continuous short sward under taller blades, not widely spaced giant tufts.
-    const basal=(.34+patch*.16+variation*.13)*(1-woodland*.25);
-    const height=accent<.58?basal:basal+(.18+patch*.20+tall*.62)*(1-woodland*.55);
+    const basal=(.18+patch*patch*.25+variation*.13)*(1-woodland*.30);
+    const height=accent<.73-patch*.34?basal:basal+(.16+patch*.42+tall*.55)*(1-woodland*.45);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width,height,width*(.88+accent*.23)));
     grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);grass.setColorAt(used++,tint);
@@ -65,9 +65,9 @@ export function configureGrassCover(world){
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));
     shader.uniforms.grassViewer=world.grassViewer;Object.assign(shader.uniforms,world.surfaceUniforms);
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassViewer;uniform float surfaceSnow;varying float vGrassBladeHeight;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceSnow,surfaceAutumn,surfaceSummer;varying float vGrassBladeHeight;').replace('#include <color_fragment>',`
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceSnow,surfaceAutumn,surfaceSummer,surfaceWetness;varying float vGrassBladeHeight;').replace('#include <color_fragment>',`
       // The fine-blade atlas is greyscale: tint it once, preserving strand detail.
-      vec3 grassColor=mix(vec3(.24,.30,.13),vec3(.58,.64,.31),vGrassBladeHeight);
+      vec3 grassColor=mix(vec3(.20,.29,.13),vec3(.48,.60,.29),vGrassBladeHeight);
       vec3 strawColor=mix(vec3(.31,.27,.15),vec3(.68,.59,.36),vGrassBladeHeight);
       vec3 heathColor=mix(vec3(.22,.26,.17),vec3(.48,.49,.32),vGrassBladeHeight);
       grassColor=mix(grassColor,strawColor,vColor.r*.72);
@@ -77,6 +77,10 @@ export function configureGrassCover(world){
       float dormant=surfaceSnow*.82+surfaceAutumn*.28+surfaceSummer*.12;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.245,.19),min(.9,dormant));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.80,.79),surfaceSnow*smoothstep(.18,.78,vGrassBladeHeight)*.88);
+    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      roughnessFactor=mix(.90,.76,surfaceWetness)*(1.-vGrassBladeHeight*.04);
+    `).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse*=mix(.48,1.,smoothstep(.02,.70,vGrassBladeHeight));
     `);
     shader.vertexShader=shader.vertexShader.replace('smoothstep(0.0, 1.0, uv.y)','smoothstep(0.0, 1.0, position.y)')
       .replace('grassPatchZ += instanceMatrix[3].y;','grassPatchZ += instanceMatrix[3].z;')
@@ -102,5 +106,5 @@ export function configureGrassCover(world){
         if(grassDistance>${GRASS_FADE[1].toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v2';
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v3';
 }

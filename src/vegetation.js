@@ -84,7 +84,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v7-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v8-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
@@ -162,13 +162,15 @@ export class Vegetation{
         ${!evergreen?'float foliageEmissionLuma=dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722));totalEmissiveRadiance=mix(totalEmissiveRadiance,foliageEmissionLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);':''}
         totalEmissiveRadiance*=1.-foliageSnow;
       `);
-      if(leaves&&!plant)shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-        // Interior branches see less sky than the outside of a crown. Affect
-        // ambient irradiance only; headlights and directional shadows survive.
-        float crownExposure=smoothstep(.65,${evergreen?'2.2':'3.6'},length(vVegLocal.xz));
-        float lowerShelter=mix(.86,1.,smoothstep(2.,8.,vVegLocal.y));
-        reflectedLight.indirectDiffuse*=mix(.58,1.,crownExposure)*lowerShelter;
-      `);
+      if(leaves&&!plant){
+        shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float canopy;varying float vCanopyExposure;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCanopyExposure=canopy;');
+        shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vCanopyExposure;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+          // Worker-baked sky visibility follows the actual branches and sprays,
+          // not a generic spherical gradient. Direct light remains untouched.
+          reflectedLight.indirectDiffuse*=mix(.30,1.,vCanopyExposure);
+          reflectedLight.indirectSpecular*=mix(.65,1.,vCanopyExposure);
+        `);
+      }
     };
   }
  update(position,time,weather={}){

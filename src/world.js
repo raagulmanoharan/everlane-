@@ -115,6 +115,11 @@ export class World {
     this.capGeometry=new THREE.BoxGeometry(.56,.18,.53);
     // Native EZ demo textured tufts, shared across all streamed meadow chunks.
     this.grass=createGrass({width:1.6,height:.95,bladeCount:24,color:0xffffff,minimumLight:.24,windStrength:.20});
+    // Retain the shared wind interface, but use physical lighting: the former
+    // Lambert sward could not respond to the overcast environment or wetness.
+    const grassLambert=this.grass.material;
+    this.grass.material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.88,envMapIntensity:.12,side:THREE.DoubleSide});
+    this.grass.material.onBeforeCompile=grassLambert.onBeforeCompile;this.grass.material.userData.grassUniforms=grassLambert.userData.grassUniforms;grassLambert.dispose();
     const grassReady=loadEZGrass().then(({geometry,map})=>{this.grass.geometry.dispose();this.grass.geometry=geometry.clone();Object.assign(this.grass.material,{map,alphaTest:.38,side:THREE.DoubleSide,forceSinglePass:true});this.grass.material.needsUpdate=true;});
     this.farTerrain=null;this.farCell='';this.treeCache=new Map();
     this.roadSamples=new Float32Array(513*4);this.roadLookup=new THREE.DataTexture(this.roadSamples,513,1,THREE.RGBAFormat,THREE.FloatType);this.roadLookup.minFilter=this.roadLookup.magFilter=THREE.NearestFilter;this.roadRange=new THREE.Vector2(-1024,4);

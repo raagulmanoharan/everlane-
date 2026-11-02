@@ -11,6 +11,7 @@ export function acquireGrass(world,capacity){
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   }else world.reusedGrassBuffers=(world.reusedGrassBuffers||0)+1;
   mesh.count=capacity;mesh.visible=true;
+  mesh.receiveShadow=true;
   return mesh;
 }
 

@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+The foliage revision uses a new ImageGen woodland/verge reference generated
+before asset changes. [FOLIAGE-REALISM.md](FOLIAGE-REALISM.md) records canopy
+shading, bark mapping, physical grass, curved fronds and actual capture review.
+
 The browser realism revision continues from the same ImageGen wet-road material
 reference. [BROWSER-REALISM.md](BROWSER-REALISM.md) records the admitted CC0 maps,
 HDR probe, road-only reflections, detail retention and actual browser evidence.

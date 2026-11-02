@@ -30,7 +30,7 @@ export function loadEZGrass(){
   let mesh;gltf.scene.traverse(o=>{if(!mesh&&o.isMesh)mesh=o;});
   if(!mesh?.geometry||!mesh.material.map)throw new Error('EZ grass asset lacks geometry or texture');
   const geometry=shapeEZGrass(mesh.geometry);
-  const map=createMeadowAtlas();mesh.material.map.dispose();
+  const map=createMeadowAtlas(mesh.material.map.image);mesh.material.map.dispose();
   gltf.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
   return {geometry,map};
  });

@@ -1,4 +1,5 @@
 import {Tree} from './vendor/ez-tree/tree.js';
+import {canopyExposure} from './canopy-exposure.js';
 
 // Native EZ Tree skeleton/meshing API: no DOM, materials, or flattened normals.
 export function generateBotanical(options,detail='full'){
@@ -11,10 +12,25 @@ export function generateBotanical(options,detail='full'){
  // Keep half the native sprays with the library's natural-size compensation.
  // The old third-of-leaves/1.15 scale kept only ~44% of projected leaf area.
  const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:2,leafScale:1.3});
+ const exposure=canopyExposure(full.leaves);
+ // Native ring UVs alternate 0/1; dividing those by textureScale stretched one
+ // narrow bark strip over every section. Use actual branch arc length instead,
+ // with matching values at surviving rings in the reduced mesh.
+ function barkUVs(g){
+  const uv=g.attributes.uv.array.slice(),far=g!==full.branches,stride=far?6:1,factor=far?.4:1;let vertex=0;
+  for(const branch of tree.skeleton.branches){
+   const sections=branch.sections,segments=Math.max(3,Math.round(branch.segmentCount*factor)),distance=new Float32Array(sections.length);
+   for(let i=1;i<sections.length;i++)distance[i]=distance[i-1]+sections[i].origin.distanceTo(sections[i-1].origin);
+   const sampled=[];for(let i=0;i<sections.length;i+=stride)sampled.push(i);if(sampled.at(-1)!==sections.length-1)sampled.push(sections.length-1);
+   const o=sections[0].origin,phase=(o.x+o.y+o.z)*unit*.85;
+   for(const i of sampled)for(let j=0;j<=segments;j++)uv[(vertex++)*2+1]=phase+distance[i]*unit*.85;
+  }
+  return uv;
+ }
  const pack=(g,bark=false)=>{
   const position=Float32Array.from(g.attributes.position.array,v=>v*unit);
   const normal=Int16Array.from(g.attributes.normal.array,n=>Math.round(Math.max(-1,Math.min(1,n))*32767));
-  const uv=Float32Array.from(g.attributes.uv.array,(v,i)=>bark&&i%2?v/options.bark.textureScale.y:v);
+  const uv=bark?barkUVs(g):g.attributes.uv.array.slice();
   // Bounds travel with the worker result; the render thread must not rescan
   // every vertex twice when a completed tree is installed.
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
@@ -23,7 +39,9 @@ export function generateBotanical(options,detail='full'){
   const center=min.map((v,i)=>(v+max[i])*.5);let radiusSq=0;
   for(let i=0;i<position.length;i+=3)radiusSq=Math.max(radiusSq,(position[i]-center[0])**2+(position[i+1]-center[1])**2+(position[i+2]-center[2])**2);
   const radius=Math.sqrt(radiusSq)+.8;
-  return {position,normal,uv,index:g.index.array.slice(),bounds:{min,max,center,radius}};
+  const canopy=bark?null:new Uint8Array(position.length/3);
+  if(canopy)for(let i=0;i<canopy.length;i++)canopy[i]=Math.round(exposure(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i))*255);
+  return {position,normal,uv,...(canopy?{canopy}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
  const leafCount=tree.skeleton.leaves.length;
  const packLevel=g=>({bark:pack(g.branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});
