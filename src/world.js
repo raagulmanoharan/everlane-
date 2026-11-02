@@ -16,7 +16,7 @@ import {createPavementMaterials} from './pavement-materials.js';
 import {createWorldBoundary} from './world-boundary.js';
 import {createWorldBackdrop} from './world-backdrop.js';
 import {createForestImpostors} from './forest-impostors.js';
-import {mountainWoodland} from './mountain-ecology.js';
+import {GROVES,buildNaturalGrove,connectedTrees} from './tree-groves.js';
 import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
@@ -140,20 +140,11 @@ export class World {
     if(Math.abs(this.boundary().offset(cx*(this.size||64),cz*(this.size||64)))>2248)return [];
     this.treeCache ||= new Map();const key=`${cx},${cz}`;if(this.treeCache.has(key))return this.treeCache.get(key);
     const size=this.size||64,trees=[],ox=cx*size,oz=cz*size;
-    for(let i=0;i<96;i++) {
-      if(i%4===0)yield;
-      const x=(hash(cx*131+i,cz,this.seed+12)-.5)*size,z=(hash(cx,cz*131+i,this.seed+23)-.5)*size,wx=ox+x,wz=oz+z,d=Math.abs(wx-this.roadCenter(wz));
-      const grove=noise(wx/95,wz/95,this.seed+701),random=hash(cx*53+i,cz*71-i,this.seed+51),place=this.regionAt(wz),site=this.siteAt(wz);
-      const forest=this.forestAt(wx,wz),density=(.10+forest*.92)*(1-(place.grassland||0))**3,spacing=4.6;
-      if(random>=density||d>2200||d<this.roadHalfWidth(wz)+5.4||!trees.every(t=>Math.hypot(t.x-x,t.z-z)>spacing))continue;
-      const y=this.groundHeightAt(wx,wz)-.06;if(y>1450||y<1)continue;
-      const upland=THREE.MathUtils.smoothstep(d,160,320),e=upland?28:3;
-      const l=this.heightAt(wx-e,wz),r=this.heightAt(wx+e,wz),b=this.heightAt(wx,wz-e),f=this.heightAt(wx,wz+e);
-      const slopeX=(r-l)/(2*e),slopeZ=(f-b)/(2*e);
-      if(Math.hypot(slopeX,slopeZ)>1.25)continue;
-      if(upland){const habitat=mountainWoodland(wx,wz,y-this.roadHeight(wz),Math.hypot(slopeX,slopeZ),(y-(l+r+b+f)*.25)/e,this.seed);
-       if(hash(cx*67+i,cz*97-i,this.seed+4421)>THREE.MathUtils.lerp(1,habitat,upland))continue;}
-      if(!this.signTreeExcludes(wx,wz)&&!this.discoveryExcludes(wx,wz,2.8)&&!this.neighborhoodLaneAt(wx,wz) && (!site.active||Math.abs(wz-site.z)>25||d>38) && !this.buildingInfluence(wx,wz) && !this.liminalExcludes(wx,wz) && !this.branchExcludes(wx,wz,5) && !this.flyoverSignExcludes(wx,wz) && !this.waterAt(wx,wz))trees.push({id:`${cx},${cz}:${i}`,x,y,z,wx,wz,forest,scale:(.95+hash(cx+i,cz-i,this.seed+30)*1.35),conifers:place.conifers,rotation:hash(cx+i,cz+19,this.seed)*Math.PI*2});
+    const {step,radius}=GROVES.near,halo=radius+step*.07;
+    for(let gz=Math.floor((oz-size/2-halo)/step);gz<=Math.floor((oz+size/2+halo)/step);gz++)for(let gx=Math.floor((ox-size/2-halo)/step);gx<=Math.floor((ox+size/2+halo)/step);gx++){
+      const grove=yield* buildNaturalGrove(this,gx,gz);
+      for(const t of grove)if(Math.floor((t.wx+size/2)/size)===cx&&Math.floor((t.wz+size/2)/size)===cz)trees.push({...t,x:t.wx-ox,z:t.wz-oz});
+      yield;
     }
     if(cache)this.treeCache.set(key,trees);return trees;
   }
@@ -514,14 +505,16 @@ export class World {
       }
       if(!lot.housing&&!lot.landmark){const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...foundationPlantings(lot,this.seed).map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c})));}
       if(lot.housing){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),points=lot.housing.plantings.map(p=>({x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,size:p.size,kind:p.kind}));gardenPoints.push(...points.filter(p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)));
-        group.userData.trees ||= [];for(const [i,t]of lot.housing.trees.entries()){const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;if(this.discoveryExcludes(wx,wz,2.8)||this.signTreeExcludes(wx,wz))continue;group.userData.trees.push({id:lot.id+':garden:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});}
+        group.userData.trees ||= [];
+        const gardenTrees=lot.housing.trees.map((t,i)=>{const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;return {...t,id:lot.id+':garden:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04,forest:.4};}).filter(t=>!this.discoveryExcludes(t.wx,t.wz,2.8)&&!this.signTreeExcludes(t.wx,t.wz));
+        group.userData.trees.push(...connectedTrees(gardenTrees,5,2));
       }
       group.userData.buildings ||= [];group.userData.buildings.push(lot);yield;
     }
-    const filler=neighborhoodPlantings(this.buildingLotsNear(oz,90),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40));
     const valid=p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)&&!this.waterAt(p.x,p.z)&&this.groundNormalAt(p.x,p.z).y>.92;
+    const filler=neighborhoodPlantings(this.buildingLotsNear(oz,90),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8));
     gardenPoints.push(...filler.plants.filter(valid));group.userData.trees ||= [];
-    for(const [i,t]of filler.trees.filter(p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8)).entries())group.userData.trees.push({id:`gap:${ox}:${oz}:${i}`,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
+    for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
     yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
     group.userData.neighborhoodPlantings={plants:gardenPoints.length,trees:filler.trees.length};
     yield* this.undergrowth.buildGarden(this,group,gardenPoints,ox,oz);

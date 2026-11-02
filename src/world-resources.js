@@ -61,7 +61,7 @@ export function disposeWorld(world){
   if(world.farJob){world.release(finishBuild(world.farJob.task));world.farJob=null;}
   world.farRequest=null;
   for(const chunk of world.chunks.values())world.release(chunk);
-  world.chunks.clear();world.treeCache.clear();
+  world.chunks.clear();world.treeCache.clear();world.groveCache?.clear();world.farGroveCache?.clear();
   for(const instance of world.authoredSiteInstances?.values()||[])world.release(instance);
   world.authoredSiteInstances?.clear();
   world.pavements.dispose();world.buildingKit.dispose();world.liminalKit.dispose();

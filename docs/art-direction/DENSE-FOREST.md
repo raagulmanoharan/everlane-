@@ -57,3 +57,6 @@ respectively (reserved batch buffers, not total application memory). The initial
 dense version used 706 MB and 2,355 MB; native branch LODs and shorter geometry
 reserves reduced that cost before completion. All final browser captures reported
 zero console or page errors. The distant canopy adds about 43,000 triangles.
+
+Natural placement now uses complete seeded groves rather than independent points;
+see [TREE-GROVES.md](TREE-GROVES.md) for the current layout and cache bounds.
