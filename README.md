@@ -25,7 +25,7 @@ gameplay or increase FPS. Preview it locally with
 
 Drive with W/Up, brake with S/Down, steer with A/D or Left/Right. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
-Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
+Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A faint blue night sky gently illuminates unlit scenery while local lamps and red research bays remain distinct. See the [night-sky lighting comparison](public/review/night-sky-fill.html) and [validation notes](docs/qa/NIGHT-SKY-FILL.md).
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. Return to the game on desktop, then use touch steering or enable calibrated tilt steering on the phone and tap **Start driving**. The phone provides DRIVE, BRAKE, REVERSE and HANDBRAKE controls. Same Wi-Fi and HTTPS are recommended; motion sensors require HTTPS. Losing the connection brakes the car, and desktop driving keys take priority. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
