@@ -9,7 +9,11 @@ export function deriveFilmSettings(weather = {}) {
   const warmth = bounded(weather.warmth, .2);
   const night = 1-bounded(weather.daylight,1);
   return {
-    mood, mist, warmth, contrast:1.045+mood*.03, halation:.012+night*.008, chromatic:.08,
+    // Separate wet foreground materials from the mist without lifting fog or
+    // crushing night detail. Both refinements fade continuously with daylight.
+    mood, mist, warmth, contrast:1.045+mood*.03+(1-night)*.035,
+    occlusionStrength:.55+(1-night)*.10,
+    halation:.012+night*.008, chromatic:.08,
     saturation: .96 - mood * .06,
     exposure: 1, // Exposure is calibrated once by the renderer's AgX output.
     bloomStrength: .12 + mist * .055 + night*.045,

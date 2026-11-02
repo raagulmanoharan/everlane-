@@ -88,6 +88,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   let gpuTiming=null;
   let photoActive=false,motionValid=false,motionAmount=0;const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
   let current = deriveFilmSettings({});
+  ao.strength=current.occlusionStrength;
   function update(dt, weather = {}, motion = {}) {
     const seconds = Number.isFinite(dt) ? THREE.MathUtils.clamp(dt, 0, .25) : 0;
     time += seconds;motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.35:0;
@@ -98,6 +99,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     const blend = initialized ? 1 - Math.exp(-seconds / 2.5) : 1;
     for (const key of Object.keys(current)) current[key] += (target[key] - current[key]) * blend;
     initialized = true;
+    ao.strength=current.occlusionStrength;
     const frame=Math.floor(time*24)%65536;
     focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;
     film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.06:0;

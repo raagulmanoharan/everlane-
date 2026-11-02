@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+The restrained contrast follow-up preserves the approved lighting and fog.
+[TONAL-DEPTH.md](TONAL-DEPTH.md) records same-camera tonal comparisons, night
+preservation and the remaining foliage, mountain and wetness priorities.
+
 The follow-up to the user's “flat and bland” live-game feedback compares the
 same driving scene against the supplied wet-highway reference. It tunes existing
 assets and uses actual gameplay captures, including rejected lighting variants.
