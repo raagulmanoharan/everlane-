@@ -1,0 +1,324 @@
+{
+  "baseline": "227b1bfef430e0c1e209756ce31190c396cde5c2",
+  "reference": "artifacts/full-canopy/reference.png (concept, not gameplay)",
+  "checks": {
+    "botanical-diversity": "passed",
+    "ez-native-fidelity": "passed",
+    "botanical-paired": "passed",
+    "tree-upload-queue": "passed",
+    "botanical-batches": "passed",
+    "garden-tree-lod": "passed",
+    "tree-detail-policy": "passed",
+    "forest-reserve": "passed",
+    "canopy-render": "passed",
+    "tree-reveal": "passed",
+    "tree-shadow-shader": "passed",
+    "productionBuild": "passed",
+    "actualGameCaptures": "passed"
+  },
+  "coverage": [
+    {
+      "preset": "Oak Medium",
+      "seed": 41,
+      "fullTriangles": 13806,
+      "beforeReducedTriangles": 4670,
+      "afterReducedTriangles": 6442,
+      "views": [
+        {
+          "angle": 0,
+          "beforeRetainedCoverage": 0.7759370847062679,
+          "afterRetainedCoverage": 1.0419443688792165,
+          "fullCanopyCoverageGain": 0.07072509147840012
+        },
+        {
+          "angle": 1.5707963267948966,
+          "beforeRetainedCoverage": 0.7634079068342017,
+          "afterRetainedCoverage": 1.0219331303325394,
+          "fullCanopyCoverageGain": 0.07001951707340681
+        }
+      ]
+    },
+    {
+      "preset": "Ash Medium",
+      "seed": 36330,
+      "fullTriangles": 20000,
+      "beforeReducedTriangles": 5064,
+      "afterReducedTriangles": 6876,
+      "views": [
+        {
+          "angle": 0,
+          "beforeRetainedCoverage": 0.732460048150746,
+          "afterRetainedCoverage": 1.0156011976676997,
+          "fullCanopyCoverageGain": 0.08265246156470973
+        },
+        {
+          "angle": 1.5707963267948966,
+          "beforeRetainedCoverage": 0.7052604717290657,
+          "afterRetainedCoverage": 1.0044691611082175,
+          "fullCanopyCoverageGain": 0.08488571324413985
+        }
+      ]
+    },
+    {
+      "preset": "Aspen Large",
+      "seed": 22,
+      "fullTriangles": 13668,
+      "beforeReducedTriangles": 3224,
+      "afterReducedTriangles": 4304,
+      "views": [
+        {
+          "angle": 0,
+          "beforeRetainedCoverage": 0.8039240613611323,
+          "afterRetainedCoverage": 1.0216990213380395,
+          "fullCanopyCoverageGain": 0.05653021442495132
+        },
+        {
+          "angle": 1.5707963267948966,
+          "beforeRetainedCoverage": 0.7953472690492246,
+          "afterRetainedCoverage": 1.0070321811680571,
+          "fullCanopyCoverageGain": 0.060772083614295314
+        }
+      ]
+    },
+    {
+      "preset": "Pine Medium",
+      "seed": 37,
+      "fullTriangles": 20112,
+      "beforeReducedTriangles": 4328,
+      "afterReducedTriangles": 5988,
+      "views": [
+        {
+          "angle": 0,
+          "beforeRetainedCoverage": 0.7831171362366546,
+          "afterRetainedCoverage": 1.0107084175338534,
+          "fullCanopyCoverageGain": 0.14665309569699203
+        },
+        {
+          "angle": 1.5707963267948966,
+          "beforeRetainedCoverage": 0.8023028044527256,
+          "afterRetainedCoverage": 1.024876045368459,
+          "fullCanopyCoverageGain": 0.12256939467775063
+        }
+      ]
+    }
+  ],
+  "actualViews": [
+    {
+      "name": "Oak",
+      "matchedCamera": true,
+      "before": {
+        "nearInstances": 139,
+        "middleInstances": 316,
+        "renderedTriangles": 3157036,
+        "geometryBytes": 420923648,
+        "leafRetention": 0.7690698119033069,
+        "lodRange": [
+          70,
+          100
+        ],
+        "fadeRange": [
+          130,
+          190
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 1443,
+        "sceneTriangles": 27037032
+      },
+      "after": {
+        "nearInstances": 281,
+        "middleInstances": 293,
+        "renderedTriangles": 5468014,
+        "geometryBytes": 486443776,
+        "leafRetention": 1,
+        "lodRange": [
+          110,
+          150
+        ],
+        "fadeRange": [
+          170,
+          210
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 1463,
+        "sceneTriangles": 31128908
+      }
+    },
+    {
+      "name": "Pine",
+      "matchedCamera": true,
+      "before": {
+        "nearInstances": 114,
+        "middleInstances": 348,
+        "renderedTriangles": 2881974,
+        "geometryBytes": 424691968,
+        "leafRetention": 0.7690698119033069,
+        "lodRange": [
+          70,
+          100
+        ],
+        "fadeRange": [
+          130,
+          190
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 1515,
+        "sceneTriangles": 24273028
+      },
+      "after": {
+        "nearInstances": 241,
+        "middleInstances": 335,
+        "renderedTriangles": 5120004,
+        "geometryBytes": 519719680,
+        "leafRetention": 1,
+        "lodRange": [
+          110,
+          150
+        ],
+        "fadeRange": [
+          170,
+          210
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 1531,
+        "sceneTriangles": 28417298
+      }
+    },
+    {
+      "name": "road",
+      "matchedCamera": true,
+      "before": {
+        "nearInstances": 126,
+        "middleInstances": 324,
+        "renderedTriangles": 2949474,
+        "geometryBytes": 424691968,
+        "leafRetention": 0.7690698119033069,
+        "lodRange": [
+          70,
+          100
+        ],
+        "fadeRange": [
+          130,
+          190
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 745,
+        "sceneTriangles": 12394951
+      },
+      "after": {
+        "nearInstances": 268,
+        "middleInstances": 308,
+        "renderedTriangles": 5355038,
+        "geometryBytes": 519719680,
+        "leafRetention": 1,
+        "lodRange": [
+          110,
+          150
+        ],
+        "fadeRange": [
+          170,
+          210
+        ],
+        "workerCount": 2,
+        "trees": 869,
+        "uniqueGenomes": 869,
+        "sceneDraws": 756,
+        "sceneTriangles": 14618581
+      }
+    }
+  ],
+  "generationBenchmark": {
+    "scope": "Eight seeded species/size variants, both geometry levels, CPU generation only; excludes rendering/upload/world scheduling.",
+    "before": {
+      "medianMs": 382.8494190000001,
+      "bytes": 6562364,
+      "triangles": 152692
+    },
+    "after": {
+      "medianMs": 324.97814800000015,
+      "bytes": 7154892,
+      "triangles": 162908
+    },
+    "samples": {
+      "before": [
+        {
+          "milliseconds": 779.1889909999998,
+          "bytes": 6562364,
+          "triangles": 152692
+        },
+        {
+          "milliseconds": 382.8494190000001,
+          "bytes": 6562364,
+          "triangles": 152692
+        },
+        {
+          "milliseconds": 487.0805559999999,
+          "bytes": 6562364,
+          "triangles": 152692
+        },
+        {
+          "milliseconds": 320.10457899999983,
+          "bytes": 6562364,
+          "triangles": 152692
+        },
+        {
+          "milliseconds": 339.6763970000002,
+          "bytes": 6562364,
+          "triangles": 152692
+        }
+      ],
+      "after": [
+        {
+          "milliseconds": 754.6028269999997,
+          "bytes": 7154892,
+          "triangles": 162908
+        },
+        {
+          "milliseconds": 312.05234299999984,
+          "bytes": 7154892,
+          "triangles": 162908
+        },
+        {
+          "milliseconds": 369.6089810000003,
+          "bytes": 7154892,
+          "triangles": 162908
+        },
+        {
+          "milliseconds": 292.7836649999999,
+          "bytes": 7154892,
+          "triangles": 162908
+        },
+        {
+          "milliseconds": 324.97814800000015,
+          "bytes": 7154892,
+          "triangles": 162908
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "glError": 0,
+  "policy": {
+    "fullUntilMetres": 110,
+    "fullTransitionEndMetres": 150,
+    "nativeToImpostorFadeMetres": [
+      170,
+      210
+    ],
+    "workers": 2,
+    "uploadsPerDrivingFrame": 1,
+    "fullDetailTopologyChanged": false,
+    "addedTextures": 0
+  },
+  "captureFolder": "artifacts/full-canopy",
+  "limitations": "More native detail intentionally costs GPU work and memory. Captures use SwiftShader, not a desktop hardware benchmark. CPU timings are noisy shared-machine samples, not a performance guarantee. Coverage is a matched projection measure, not a claim of physical leaf area or photorealism."
+}

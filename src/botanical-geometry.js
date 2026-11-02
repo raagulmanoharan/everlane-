@@ -8,7 +8,9 @@ export function generateBotanical(options,detail='full'){
  for(const g of Object.values(full))for(let i=1;i<g.attributes.position.array.length;i+=3)height=Math.max(height,g.attributes.position.array[i]);
  // Normalize both detail levels against the COMPLETE crown so their roots,
  // branches and surviving leaf placements remain exactly aligned.
- const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:3,leafScale:1.15});
+ // Keep half the native sprays with the library's natural-size compensation.
+ // The old third-of-leaves/1.15 scale kept only ~44% of projected leaf area.
+ const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:2,leafScale:1.3});
  const pack=(g,bark=false)=>{
   const position=Float32Array.from(g.attributes.position.array,v=>v*unit);
   const normal=Int16Array.from(g.attributes.normal.array,n=>Math.round(Math.max(-1,Math.min(1,n))*32767));

@@ -15,8 +15,9 @@ lateral corridor; other detailed props retain their existing 640 m limit.
 ## Representation and budgets
 
 - Full individual EZ Tree geometry nearby, including its original leaves,
-  textures and wind. Geometry transitions at 70–100 m to native branch/leaf LOD.
-- Native geometry dissolves into four-view impostors at 130–190 m. The atlas is
+  textures and wind. The [full-canopy revision](FULL-CANOPY.md) moves the native
+  geometry transition from 70–100 m to 110–150 m and preserves crown coverage.
+- Native geometry dissolves into four-view impostors at 170–210 m. The atlas is
   rendered from eight EZ Tree shapes, with four azimuths each. These are distant
   approximations of unique crowns, sharing each tree's exact root, height and
   species. Complementary dithering uses actual geometry readiness, preventing
@@ -50,7 +51,7 @@ in place. `forest-scenes.cjs` captures overcast mountains, a mountain roadside a
 winter mist and rejects browser errors. SwiftShader captures verify rendering;
 they do not establish hardware desktop frame rates.
 
-Final captures: 21,461 impostors at the opening mountain view and 21,169 at the
+Original dense-forest captures: 21,461 impostors at the opening mountain view and 21,169 at the
 alpine roadside. Native geometry uses approximately 235 MB and 638 MB there,
 respectively (reserved batch buffers, not total application memory). The initial
 dense version used 706 MB and 2,355 MB; native branch LODs and shorter geometry

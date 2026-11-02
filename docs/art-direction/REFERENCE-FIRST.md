@@ -1,5 +1,10 @@
 # Reference-first asset workflow
 
+The full-canopy revision follows `artifacts/full-canopy/reference.png` (ImageGen
+original `exec-1420e1b9-b14f-4383-aa67-18702ccd8b06.png`), generated before changing
+leaf overlap, alpha cutoffs and detail ranges. [FULL-CANOPY.md](FULL-CANOPY.md)
+records the geometry/seasonal causes, bounded desktop policy and actual captures.
+
 The connected-overcast refinement follows `artifacts/stratus/reference.png`
 (ImageGen original `exec-0d216945-6e18-47c9-bbf0-b8f8edb734ed.png`), generated
 before the density and lighting changes. See [CLOUDS.md](CLOUDS.md) for the softer

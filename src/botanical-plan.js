@@ -19,7 +19,11 @@ export function variation(preset,seed){
  for(const level of Object.keys(o.branch.angle))o.branch.angle[level]*=.89+r()*.22;
  for(const level of Object.keys(o.branch.gnarliness))o.branch.gnarliness[level]*=.82+r()*.36;
  for(const level of Object.keys(o.branch.children))o.branch.children[level]=Math.max(2,Math.round(o.branch.children[level]*(.92+r()*.16)));
- o.leaves.size*=.9+r()*.16;o.leaves.sizeVariance=Math.min(.8,o.leaves.sizeVariance+.05);
+ // Fuller overlapping sprays without adding vertices or changing the native
+ // branching/leaf count. Do not widen the demo's leaf-size variance further:
+ // that was producing extra tiny, barely visible clusters inside the crown.
+ const tree=!preset.startsWith('Bush');
+ o.leaves.size*=(tree?1.02:.9)+r()*.16;o.leaves.sizeVariance=Math.min(.8,o.leaves.sizeVariance+(tree?0:.05));
  o.branch.force.direction.x=(r()-.5)*.15;o.branch.force.direction.z=(r()-.5)*.15;
  o.leaves.roundedNormals=true;o.bark.flatShading=false;o.bark.textured=true;
  return o;
