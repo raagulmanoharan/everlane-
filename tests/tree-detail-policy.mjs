@@ -25,7 +25,7 @@ console.log('PASS: full detail is prefetched, retained without churn, and releas
 // not cut holes in full-detail leafy crowns during ordinary misty driving.
 const seasonal=Object.assign(Object.create(Vegetation.prototype),{
  anchor:new THREE.Vector3(),lastPosition:new THREE.Vector3(),records:new Map(),time:0,flushUploads(){},
- uniforms:Object.fromEntries(['vegTime','vegRevealTime','vegWind','vegDaylight','vegRetention','vegAutumn','vegSnow'].map(k=>[k,{value:0}])),
+ uniforms:Object.fromEntries(['vegTime','vegRevealTime','vegWind','vegDaylight','vegWetness','vegRetention','vegAutumn','vegSnow'].map(k=>[k,{value:0}])),
 });
 seasonal.uniforms.vegSeason={value:new THREE.Color()};
 let previous=1;

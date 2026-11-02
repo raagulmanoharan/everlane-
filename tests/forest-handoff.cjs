@@ -5,17 +5,17 @@ const base=process.env.GAME_URL||'http://127.0.0.1:5414';
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const errors=[];
  try{
-  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const page=await browser.newPage();page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('**/__forest-handoff-test',route=>route.fulfill({contentType:'text/html',body:`<script type="module">
    import {createForestImpostors,FOREST_LIMITS} from '/src/forest-impostors.js';
    import {installHeightFog} from '/src/atmosphere.js';
    const entry=await fetch('/src/atmosphere.js').then(r=>r.text());const THREE=await import(JSON.parse(entry.match(/from (.*?);/)[1]));
    const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(128,96);renderer.setPixelRatio(1);
    installHeightFog();const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-12,12,9,-3,.1,100);scene.fog=new THREE.FogExp2(0x202927,.001);camera.position.set(0,3,25);camera.lookAt(0,3,0);
-   const uniforms={vegTime:{value:0},vegRevealTime:{value:10},vegWind:{value:0},vegDaylight:{value:1},vegAnchor:{value:new THREE.Vector3()},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSnow:{value:0},vegAutumn:{value:0}};
+   const uniforms={vegTime:{value:0},vegRevealTime:{value:10},vegWind:{value:0},vegDaylight:{value:1},vegWetness:{value:0},vegAnchor:{value:new THREE.Vector3()},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSnow:{value:0},vegAutumn:{value:0}};
    const tree=(id,x)=>({id,x:0,z:0,wx:x,wz:0,y:0,rotation:0,scale:.35,conifers:0,forest:.5});
    const common=tree('common',-8),old=tree('old',0),next=tree('next',8);
-   const world={scene,seed:42,vegetation:{uniforms},*buildTreePlacements(x,z){if(z!==0)return [];return x===0?[common]:x===-10?[old]:x===11?[next]:[];},boundary(){return{offset:()=>9999};}};
+   const world={scene,seed:42,vegetation:{uniforms},*buildTreePlacements(x,z){if(z!==0)return [];return x===0?[common]:x===-10?[old]:x===11?[next]:[];},regionAt:()=>({grassland:1}),forestAt:()=>0,boundary(){return{offset:()=>9999};}};
    const load=THREE.TextureLoader.prototype.loadAsync;THREE.TextureLoader.prototype.loadAsync=async()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.needsUpdate=true;return t;};
    const forest=createForestImpostors(world);await forest.ready;THREE.TextureLoader.prototype.loadAsync=load;
    const realNow=performance.now;let now=1000;performance.now=()=>now;

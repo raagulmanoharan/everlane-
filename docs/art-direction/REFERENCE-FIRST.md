@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The follow-up to the user's “flat and bland” live-game feedback compares the
+same driving scene against the supplied wet-highway reference. It tunes existing
+assets and uses actual gameplay captures, including rejected lighting variants.
+[REFERENCE-DEPTH.md](REFERENCE-DEPTH.md) records the lighting diagnosis, repeated
+visual review, wet surfaces, cloud/fog corrections and measured resource limits.
+
 The complete realism follow-up uses `artifacts/realism-completion/reference.png`
 (ImageGen original `exec-9136cc5c-7eca-4707-824a-c1d811fdf300.png`), generated before
 implementation. [REALISM-COMPLETION.md](REALISM-COMPLETION.md) tracks every requested

@@ -5,7 +5,7 @@ import {createLightning} from './lightning.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate,weatherWind,winterBlend } from './climate.js';
-import { updateHeightFog } from './atmosphere.js';
+import { updateHeightFog,setAtmosphereDaylight } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
@@ -164,6 +164,7 @@ export class Environment {
     const daylight = clamp((elevation + .1) / .45, 0, 1);
     const twilight = Math.max(0, 1 - Math.abs(elevation) / .22) * .48;
     this._daylight = daylight;
+    setAtmosphereDaylight(daylight);
     this._sunStrength = Math.max(0, elevation) * (1 - this._cloudCover * .76) * (1 - this._weather * .24);
 
     const sky = this.scene.background;
@@ -188,10 +189,10 @@ export class Environment {
     // Fade it out with daylight; practical lights retain their local contrast.
     // AgX preserves the dark end of the range. Calibrate sky fill against the
     // shared PMREM so their combined diffuse energy does not bleach foliage.
-    this.ambient.intensity = .20 + (1-daylight)*.16 + daylight * (.22 - this._cloudCover * .07 - this._weather * .04);
-    this.sun.intensity = this._sunStrength * 1.22;
+    this.ambient.intensity = (1-daylight)*.36 + daylight*(.18-this._cloudCover*.04-this._weather*.025);
+    this.sun.intensity = this._sunStrength * 4.8;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
-    this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
+    this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z - 180);
     this.sun.target.position.copy(this._anchor);
     this.sun.target.updateMatrixWorld();
 

@@ -29,7 +29,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    const rt=post.reflections.target,pixels=new Uint16Array(rt.width*rt.height*4);renderer.readRenderTargetPixels(rt,0,0,rt.width,rt.height,pixels);
    let coverage=0,maxConfidence=0;for(let i=3;i<pixels.length;i+=4){const a=THREE.DataUtils.fromHalfFloat(pixels[i]);if(a>.002)coverage++;maxConfidence=Math.max(a,maxConfidence);}
    const reflectionPixels=difference(noSSR,withSSR);post.setReflections(false);
-   world.roadMaterial.normalScale.set(0,0);const flat=read();world.roadMaterial.normalScale.set(1.65,1.65);const relief=read();
+   const configuredNormal=world.roadMaterial.normalScale.clone();world.roadMaterial.normalScale.set(0,0);const flat=read();world.roadMaterial.normalScale.copy(configuredNormal);const relief=read();
    const memoryBefore={...renderer.info.memory};for(let i=0;i<4;i++)post.render(0);const memoryAfter={...renderer.info.memory};
    post.setReflections(true);const wet=post.reflections.state;post.update(0,{wetness:0,snowBlend:0});const dryDisabled=!post.reflections.enabled;post.update(0,{wetness:1,snowBlend:1});const snowDisabled=!post.reflections.enabled;
    post.setReflections(true);post.update(0,{wetness:.95,snowBlend:0,daylight:1});post.render(0);

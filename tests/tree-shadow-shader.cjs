@@ -12,7 +12,7 @@ const base=process.env.GAME_URL||'http://127.0.0.1:5410';
    const renderer=new THREE.WebGLRenderer();renderer.setSize(32,32);renderer.shadowMap.enabled=true;
    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(0,3,8);camera.lookAt(0,1,0);
    scene.add(new THREE.AmbientLight(0xffffff,.2));const sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(32,32);scene.add(sun,sun.target);
-   const uniforms={vegTime:{value:0},vegRevealTime:{value:11},vegWind:{value:0},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:new THREE.Vector3()},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSeason:{value:new THREE.Color(0xffffff)},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+   const uniforms={vegTime:{value:0},vegRevealTime:{value:11},vegWind:{value:0},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:new THREE.Vector3()},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSeason:{value:new THREE.Color(0xffffff)},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
    const veg=Object.assign(Object.create(Vegetation.prototype),{uniforms}),material=new THREE.MeshStandardMaterial(),depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
    veg.shader(material,{leaves:false,high:true});veg.shader(depth,{leaves:false,high:true});material.userData.windDepth=depth;
    const g=new THREE.BoxGeometry(1,2,1),data={position:g.attributes.position.array,normal:g.attributes.normal.array,uv:g.attributes.uv.array,index:g.index.array};

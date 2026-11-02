@@ -9,7 +9,7 @@ const fogShader=/* glsl */ `
  uniform sampler2D tDepth,sunShadow;
  uniform mat4 inverseProjection,cameraWorld,shadowMatrix;
  uniform vec3 eye,fogColor,sunDirection,sunColor;
- uniform float fogDensity,shadowEnabled,flash;
+ uniform float fogDensity,shadowEnabled,flash,daylight;
  uniform vec3 surfaceMist;
  uniform vec4 lampPosition[${VOLUME_FOG_BUDGET.lights}],lampDirection[${VOLUME_FOG_BUDGET.lights}],lampColor[${VOLUME_FOG_BUDGET.lights}];
  ${volumeMediumGLSL}
@@ -33,8 +33,10 @@ const fogShader=/* glsl */ `
    return smoothstep(q.z-.002,q.z+.0005,stored);
  }
  vec3 lighting(vec3 p,vec3 ray){
-   vec3 result=fogColor*(.70+flash*.24);
-   result+=sunColor*sunVisibility(p)*volumePhase(dot(ray,sunDirection),.25)*.035;
+   float visibility=sunVisibility(p);
+   float skyAccess=smoothstep(2.,65.,p.y-surfaceMist.z);
+   vec3 result=fogColor*(mix(mix(.68,.38,daylight),.78,skyAccess)*(.72+.28*visibility)+flash*.24);
+   result+=sunColor*visibility*volumePhase(dot(ray,sunDirection),.25)*.035;
    for(int j=0;j<${VOLUME_FOG_BUDGET.lights};j++){
      vec4 source=lampPosition[j];
      if(source.w<=0.)continue;
@@ -97,8 +99,8 @@ const denoiseShader=/* glsl */ `
 export const volumeCompositeGLSL=/* glsl */ `
  uniform sampler2D tVolume;
  uniform vec2 volumeSize;
- uniform float volumeEnabled,volumeDensity,volumeGround;
- uniform vec3 volumeFogColor,volumeEye;
+ uniform float volumeEnabled,volumeDensity,volumeGround,volumeDaylight;
+ uniform vec3 volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection;
  uniform mat4 volumeInverseProjection,volumeCameraWorld;
  vec3 thinSurfaceFog(vec3 color,vec2 uv){
    vec4 hit=volumeInverseProjection*vec4(uv*2.-1.,texture2D(tDepth,uv).r*2.-1.,1.);
@@ -108,7 +110,11 @@ export const volumeCompositeGLSL=/* glsl */ `
    float h1=max(volumeEye.y+delta.y*span/max(distance,.001)-volumeGround,0.)/52.;
    float d=h1-h0,integral=abs(d)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/d;
    float trans=exp(-span*volumeDensity*.78*integral);
-   return color*trans+volumeFogColor*.70*(1.-trans);
+   float skyAccess=smoothstep(2.,65.,volumeEye.y+delta.y*span/max(distance,.001)*.5-volumeGround);
+   float cosine=dot(normalize(delta),volumeSunDirection);
+   float phase=.9375/pow(max(.04,1.0625-.5*cosine),1.5);
+   vec3 airLight=volumeFogColor*mix(mix(.68,.38,volumeDaylight),.78,skyAccess)+volumeSunColor*phase*.035;
+   return color*trans+airLight*(1.-trans);
  }
  vec3 applyVolume(vec3 color,vec2 uv,float z){
    if(volumeEnabled<.5)return color;
@@ -131,7 +137,7 @@ export const volumeCompositeGLSL=/* glsl */ `
  }
 `;
 
-export function volumeCompositeUniforms(){return {tVolume:{value:null},volumeSize:{value:new THREE.Vector2(1,1)},volumeEnabled:{value:0},volumeDensity:{value:0},volumeGround:{value:0},volumeFogColor:{value:new THREE.Color()},volumeEye:{value:new THREE.Vector3()},volumeInverseProjection:{value:new THREE.Matrix4()},volumeCameraWorld:{value:new THREE.Matrix4()}};}
+export function volumeCompositeUniforms(){return {tVolume:{value:null},volumeSize:{value:new THREE.Vector2(1,1)},volumeEnabled:{value:0},volumeDaylight:{value:1},volumeDensity:{value:0},volumeGround:{value:0},volumeFogColor:{value:new THREE.Color()},volumeSunColor:{value:new THREE.Color(0)},volumeSunDirection:{value:new THREE.Vector3(0,1,0)},volumeEye:{value:new THREE.Vector3()},volumeInverseProjection:{value:new THREE.Matrix4()},volumeCameraWorld:{value:new THREE.Matrix4()}};}
 
 /** The linked Three.js volume-lighting technique, ported to the game's WebGL2
  * pipeline: 3D advected density, Beer attenuation, native light sampling,
@@ -146,7 +152,7 @@ export class VolumetricFogPass extends Pass{
    this.filtered=this.targetBuffer.clone();
    this.denoise=new THREE.ShaderMaterial({name:'DepthAwareVolumeDenoise',vertexShader,fragmentShader:denoiseShader,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{tFog:{value:this.targetBuffer.texture},tDepth:{value:null},size:{value:new THREE.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far}}});
    this.material=new THREE.ShaderMaterial({name:'ThreeVolumeLightingWebGL2',vertexShader,fragmentShader:fogShader,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{
-     densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,
+     densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,daylight:atmosphereUniforms.daylight,
      tDepth:{value:null},inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},eye:{value:new THREE.Vector3()},fogColor:{value:new THREE.Color()},fogDensity:{value:.01},flash:{value:0},
      sunDirection:{value:new THREE.Vector3(0,1,0)},sunColor:{value:new THREE.Color(0)},sunShadow:{value:null},shadowMatrix:{value:new THREE.Matrix4()},shadowEnabled:{value:0},
      lampPosition:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampDirection:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampColor:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},

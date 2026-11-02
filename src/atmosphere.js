@@ -4,8 +4,9 @@ import * as THREE from 'three';
 // Three clones material uniforms. Every material sees the same drifting air.
 const drift={value:{x:0,y:0}};
 const surfaceMist={value:{x:1,y:4.5,z:0}};
-const volumeFogState={value:{x:0,y:0}};
-export const atmosphereUniforms={clock:{value:0},surfaceMist};
+const volumeFogState={value:{x:0,y:1}};
+export const atmosphereUniforms={clock:{value:0},daylight:{value:1},surfaceMist};
+export function setAtmosphereDaylight(value){atmosphereUniforms.daylight.value=THREE.MathUtils.clamp(value,0,1);volumeFogState.value.y=atmosphereUniforms.daylight.value;}
 export function setVolumetricFogActive(enabled){volumeFogState.value.x=enabled?1:0;}
 export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
 export function setFogGroundHeight(height){if(Number.isFinite(height))surfaceMist.value.z=height;}
@@ -58,6 +59,7 @@ float mistNoise(vec2 p){
   float airRange=length(vAtmosphereWorld-cameraPosition);
   #ifdef FOG_EXP2
     float opticalDepth=airRange*(.000038+fogDensity*.0018);
+    float localDepth=0.,localSkyAccess=0.;
     // Skip the analytical local integral entirely during volume rendering.
     if(volumeFogState.x<.5){
     // Cheap continuous fallback for mirrors/direct renders. The main view
@@ -71,8 +73,8 @@ float mistNoise(vec2 p){
     vec2 mid=mix(cameraPosition.xz,vAtmosphereWorld.xz,.5*localRange/max(airRange,.001))-atmosphereDrift;
     float bank=.85+.3*mistNoise(mid*.005);
     float low=exp(-abs((cameraPosition.y+endY)*.5-surfaceMist.z-2.)/13.)*surfaceMist.x;
-    float localDepth=localRange*fogDensity*1.1*bank*(.78*integral+.22*low);
-    opticalDepth+=localDepth;
+    localDepth=localRange*fogDensity*1.1*bank*(.78*integral+.22*low);
+    localSkyAccess=smoothstep(2.,65.,(cameraPosition.y+endY)*.5-surfaceMist.z);
     }
     float fogFactor=1.-exp(-opticalDepth);
   #else
@@ -89,6 +91,12 @@ float mistNoise(vec2 p){
   float cloudShadow=1.-exp(-max(vAtmosphereWorld.y-cameraPosition.y-350.,0.)/1500.);
   atmosphericFog*=mix(1.,.56,cloudShadow);
   gl_FragColor.rgb=mix(gl_FragColor.rgb,atmosphericFog,clamp(fogFactor,0.,1.));
+  #ifdef FOG_EXP2
+    // Mirrors use the same shadowed valley radiance as the main volume.
+    // Keep kilometre-scale haze separate instead of brightening nearby air.
+    vec3 localFog=fogColor*mix(mix(.68,.38,volumeFogState.y),.78,localSkyAccess);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,localFog,1.-exp(-localDepth));
+  #endif
   #ifndef PERSISTENT_SCENERY
     // Dissolve only streamed details into the already fogged landscape. The
     // previous opacity wall made nearby trees brighter than their backdrop.

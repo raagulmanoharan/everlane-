@@ -34,7 +34,7 @@ const output=process.env.CLOUD_OUTPUT||'artifacts/clouds';
   const result=await page.evaluate(()=>{
    const p=probe,a=p.pixels();p.render(0);const deterministic=p.diff(a,p.pixels());p.render(1/60);const frame=p.diff(a,p.pixels());p.render(60);const motion=p.diff(a,p.pixels());p.render(0);
    const timing=[],frames=[];let previous=p.pixels();
-   for(let i=1;i<=48;i++){const start=performance.now();p.render(i/60,false);const next=p.pixels();timing.push(performance.now()-start);frames.push(p.diff(previous,next));previous=next;}
+   for(let i=1;i<=p.sky.userData.clouds.strips*3;i++){const start=performance.now();p.render(i/60,false);const next=p.pixels();timing.push(performance.now()-start);frames.push(p.diff(previous,next));previous=next;}
    const resource={...p.renderer.info.memory},calls=p.sky.userData.clouds.draws;
    const cachedDraws=p.sky.userData.clouds.draws;
    for(let i=0;i<4;i++)p.renderer.render(p.scene,p.camera);
@@ -67,8 +67,12 @@ const output=process.env.CLOUD_OUTPUT||'artifacts/clouds';
   assert(result.reused,'mirror / photograph renders must reuse the cached volume');assert(result.seam.mean<.05,'the panorama wrap must be seamless');assert.deepEqual(errors,[]);assert.equal(result.gl,0);assert(result.programs.every(Boolean));assert.equal(result.deterministic.max,0);
   assert(result.motion.mean>1,'cloud banks must move in world space');assert(result.frame.mean<.2,'no sudden per-frame motion');
   assert(result.day.sd>5,'overcast must retain visible cloud relief');assert(result.night.mean<result.day.mean*.7,'night light stays restrained');
-  assert(result.textureContrast<.6,'fine cloud detail must not return to high-contrast mottling');
+  // Less than 1.1 display-code levels at the eight-pixel footprint. The older
+  // .6 threshold also rejected the reviewed, low-amplitude underside relief.
+  // Keep this separate from broad cloud contrast and temporal strip seams.
+  assert(result.textureContrast<1.1,'fine cloud relief must stay below visible high-contrast mottling');
   assert.equal(result.resource.textures,4,'the cloud system must retain only one volume and three fixed buffers');
+  assert(result.clouds.width*result.clouds.height/result.clouds.strips<=16384,'sharper clouds must not increase the per-frame raymarch footprint');
   assert(result.frames.every(f=>f.mean<.5),'partial updates must not appear as atlas bands');
   console.log(JSON.stringify({passed:true,...result,frames:undefined,timing:undefined}));
  }finally{await browser.close();}

@@ -5,7 +5,7 @@ const base=process.env.GAME_URL||'http://127.0.0.1:5410';
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const errors=[];
  try{
-  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const page=await browser.newPage();page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('**/__tree-reveal-test',route=>route.fulfill({contentType:'text/html',body:`<script type="module">
    import {Vegetation} from '/src/vegetation.js';
    import {BotanicalBatches} from '/src/botanical-runtime.js';
@@ -15,9 +15,9 @@ const base=process.env.GAME_URL||'http://127.0.0.1:5410';
    const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(64,64);renderer.setPixelRatio(1);
    const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-7,7,7,-7,.1,100);camera.position.set(0,5,10);camera.lookAt(0,5,0);
    scene.add(new THREE.AmbientLight(0xffffff,3));
-   const uniforms={vegTime:{value:0},vegRevealTime:{value:10},vegWind:{value:0},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:new THREE.Vector3(0,0,10)},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSeason:{value:new THREE.Color(0xffffff)},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+   const uniforms={vegTime:{value:0},vegRevealTime:{value:10},vegWind:{value:0},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:new THREE.Vector3(0,0,10)},vegLodRange:{value:new THREE.Vector2(70,100)},vegFadeRange:{value:new THREE.Vector2(130,190)},vegSeason:{value:new THREE.Color(0xffffff)},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
    const t={id:'probe',wx:0,wz:0,y:0,rotation:0,scale:1,conifers:0,forest:.5};
-   const world={scene,seed:42,vegetation:{uniforms},*buildTreePlacements(x,z){return x===0&&z===0?[t]:[];},boundary(){return{offset:()=>9999};}};
+   const world={scene,seed:42,vegetation:{uniforms},*buildTreePlacements(x,z){return x===0&&z===0?[t]:[];},regionAt:()=>({grassland:1}),forestAt:()=>0,boundary(){return{offset:()=>9999};}};
    const load=THREE.TextureLoader.prototype.loadAsync;THREE.TextureLoader.prototype.loadAsync=async()=>{const tex=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);tex.needsUpdate=true;return tex;};
    const forest=createForestImpostors(world);await forest.ready;THREE.TextureLoader.prototype.loadAsync=load;forest.update(new THREE.Vector3(),true);forest.setReady(t.id,1,10,-1000000);
    const card=scene.children.find(o=>o.name==='Instanced four-view forest'&&o.visible),p=botanicalAppearance(t,world.seed);

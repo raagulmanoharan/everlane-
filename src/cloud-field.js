@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import {volumeMediumGLSL} from './volume-medium.js';
-export const CLOUD_FIELD={width:1024,height:256,strips:16,steps:32};
+export const CLOUD_FIELD={width:2048,height:512,strips:64,steps:32};
 
 // Cache optical depth / scattered light in a directional panorama. Render only
-// 1/16 per driving frame. Triple buffering hides unfinished strips and blends
+// 1/64 per driving frame: the sharper panorama has the same 16,384 raymarched
+// pixels/frame as the old 1024x256 / 16-strip cache, at +9 MiB resident memory.
+// Triple buffering hides unfinished strips and blends
 // complete panoramas. Mirrors and photos reuse the same finished cloud field.
 export async function createCloudField(renderer,seed){
  const {data,size}=await new Promise((resolve,reject)=>{
@@ -29,23 +31,23 @@ export async function createCloudField(renderer,seed){
    vec3 wind(){return vec3(clock*5.7,0.,clock*2.3);}
    float density(vec3 p){
     float base=max(950.,origin.y+320.),h=(shellHeight(p)-base)/1450.;
-    float profile=smoothstep(0.,.16,h)*(1.-smoothstep(.65,1.,h));
+    float profile=smoothstep(0.,.10,h)*(1.-smoothstep(.65,1.,h));
     // Wind-stretched, kilometre-scale stratus. Vertical variation stays dense
     // enough for depth; horizontal cells no longer form tiny cottony islands.
     vec3 drift=p+wind();
     vec3 q=vec3(drift.x*.88+drift.z*.48,drift.y,drift.z*.88-drift.x*.48)*vec3(.00020,.00055,.00031);
     // The same three advected noise octaves used by the linked Three.js
     // volume-lighting example and our ground air, stretched into broad stratus.
-    float shape=volumeGrain(drift,vec3(.00022,.00065,.00030))*.90-.40;
+    float shape=volumeGrain(drift,vec3(.00038,.00065,.00052))*.90-.40;
     float erosion=texture(densityMap,q*2.31).g;
     float threshold=mix(.54,.30,cloudCover)+(1.-profile)*.12;
-    float body=smoothstep(threshold,threshold+.32,shape-erosion*.035);
+    float body=smoothstep(threshold,threshold+.26,shape-erosion*.18);
     // Overcast joins into a continuous sheet instead of alternating bright
     // holes and dark pockets. Coverage can still thin out continuously.
     float stratus=smoothstep(.70,.98,cloudCover)*.62;
     // A connected upper deck with thinner, uneven lower fringes. Keep density
     // variation inside the cloud, instead of cutting bright holes in the sky.
-    float layered=mix(.10+body*.72,.24+body*.55,smoothstep(.12,.48,h));
+    float layered=mix(.08+body*.80,.16+body*.80,smoothstep(.12,.48,h));
     return mix(body,layered,stratus)*profile;
    }
    float hitShell(vec3 ro,vec3 rd,float height){

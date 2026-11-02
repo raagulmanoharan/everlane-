@@ -46,7 +46,10 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
       const air=volume.material.uniforms;
       pass.uniforms.volumeDensity.value=air.fogDensity.value;
       pass.uniforms.volumeGround.value=air.surfaceMist.value.z;
+      pass.uniforms.volumeDaylight.value=air.daylight.value;
       pass.uniforms.volumeFogColor.value.copy(air.fogColor.value);
+      pass.uniforms.volumeSunColor.value.copy(air.sunColor.value);
+      pass.uniforms.volumeSunDirection.value.copy(air.sunDirection.value);
       pass.uniforms.volumeEye.value.copy(air.eye.value);
       pass.uniforms.volumeInverseProjection.value.copy(camera.projectionMatrixInverse);
       pass.uniforms.volumeCameraWorld.value.copy(camera.matrixWorld);

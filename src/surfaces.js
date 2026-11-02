@@ -106,18 +106,18 @@ float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
 ground*=mix(.94,1.04,smoothstep(.22,.78,mottling));
 float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;
 ground*=1.-slope*weatheredStrata*.10;
-ground*=1.-surfaceWetness*(.10+earthBand*.16);
+// Rain darkens porous earth and forest litter; raised vegetation keeps its
+// own leaf response. Avoid a luminous green substrate between the blades.
+ground*=1.-surfaceWetness*(.28+patchSoil*.12+undergrowth*.10);
 float snowMask=surfaceSnow*smoothstep(.32,.83,abs(vSurfaceNormal.y))*(.87+.13*fine)*smoothstep(8.25,9.65,dist);
 ground=mix(ground,vec3(.85,.88,.87)*(.96+.04*fine),snowMask);
 diffuseColor.rgb*=ground;
 // Snow covers the colored grass material too; otherwise its green base tint
 // turns the entire winter landscape pale green instead of snow.
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.82)*(.92+.08*fine),snowMask*.82);
-// Subtle grazing-angle lift: wet grass and exposed stone catch the sky while
-// retaining texture and avoiding a broad, painted-on white sheen.
-vec3 groundView=normalize(cameraPosition-vSurfaceWorld);
-float groundFresnel=pow(1.-clamp(dot(groundView,normalize(vSurfaceNormal)),0.,1.),4.);
-diffuseColor.rgb+=vec3(.18,.21,.20)*groundFresnel*(.025+surfaceWetness*.055)*(1.-snowMask*.4);`)
+// Fresnel reflection belongs to the PBR specular lobe, not diffuse albedo.
+// Adding a grey grazing-angle wash here made the entire verge look milky.
+`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 float groundRelief=(surfaceNoise(vSurfaceWorld.xz*3.1)*.34+surfaceNoise(vSurfaceWorld.xz*.73)*.66)*(.018+.085*slope);
 normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));
@@ -126,14 +126,16 @@ normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCove
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v10-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v11-${far}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){
   const maps=world.roadPBR;
   if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
   else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
-  material.normalScale.set(1.65,1.65);material.envMapIntensity=.65;
+  // Shared scene HDR intensity is authoritative in Three r180. Per-material
+  // envMapIntensity is ignored when envMap is inherited from scene.environment.
+  material.normalScale.set(3.1,3.1);
   const mainRoad=material===world.roadMaterial;
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   material.onBeforeCompile=shader=>{
@@ -176,7 +178,10 @@ float roadWater=pooledWater(p,surfaceWetness,surfaceSnow)*(1.-worn);
 // Water enters low parts of the actual scanned aggregate first. Soft edges and
 // continuous dampness avoid pale, opaque camouflage-like puddle decals.
 roadWater*=1.-smoothstep(.67,.86,roadData.r);
-road*=1.-surfaceWetness*.28-roadWater*.12;
+// Absorption darkens wet bitumen; the water's reflection is added by the PBR
+// lobes, not by lifting the diffuse colour into a grey puddle decal.
+road*=1.-surfaceWetness*.60-roadWater*.08;
+road*=mix(.78,1.,smoothstep(.24,.72,roadData.r));
 float drift=wetNoise(p*vec2(.23,.065))*.65+wetNoise(p*vec2(.75,.28))*.35;
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
@@ -185,7 +190,7 @@ road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`
 float roughnessFactor=clamp(roadData.g*.98,.48,.98);
-roughnessFactor=mix(roughnessFactor,.32+roadData.g*.25,surfaceWetness*.90);
+roughnessFactor=mix(roughnessFactor,.20+roadData.g*.25,surfaceWetness);
 roughnessFactor=mix(roughnessFactor,roughnessFactor*.86,repair);
 roughnessFactor=max(.14,mix(roughnessFactor,.14+roadData.g*.08,roadWater));
 roughnessFactor=mix(roughnessFactor,.92,worn);
@@ -200,7 +205,7 @@ float rippleHeight=rainRipple(p,surfaceTime)*roadWater*surfaceRain;
 // Scanned aggregate is millimetres across and correctly disappears into mips
 // farther ahead. Centimetre-scale weathering gives the middle ground relief
 // without enlarging the stones or adding displacement to the driving surface.
-float weatheredRelief=(wetNoise(p*1.3)*.019+wetNoise(p*3.9+41.)*.005-repairEdge*.003)
+float weatheredRelief=(wetNoise(p*1.3)*.025+wetNoise(p*3.9+41.)*.012-repairEdge*.003)
  *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(45.,120.,length(vViewPosition)));
 normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight);`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
@@ -210,11 +215,11 @@ clearcoatNormal=normalize(mix(normal,nonPerturbedNormal,roadWater*.28));
 #endif`)
       .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-material.clearcoat=surfaceWetness*mix(.16,.46,roadWater)*(1.-surfaceSnow)*(1.-worn*.8);
-material.clearcoatRoughness=clamp(mix(.30+roadData.g*.12,.13+roadData.g*.06,roadWater),.13,.50);
+material.clearcoat=surfaceWetness*mix(.20,.56,roadWater)*(1.-surfaceSnow)*(1.-worn*.8);
+material.clearcoatRoughness=clamp(mix(.12+roadData.g*.10,.10+roadData.g*.06,roadWater),.10,.50);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v2:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v3:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){

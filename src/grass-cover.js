@@ -73,12 +73,14 @@ export function configureGrassCover(world){
       grassColor=mix(grassColor,strawColor,vColor.r*.72);
       grassColor=mix(grassColor,heathColor,vColor.g*.58);
       grassColor=mix(grassColor,grassColor*vec3(.84,.98,.84),vColor.b*.40);
-      diffuseColor.rgb*=grassColor;
+      diffuseColor.rgb*=grassColor*(1.-surfaceWetness*.16);
       float dormant=surfaceSnow*.82+surfaceAutumn*.28+surfaceSummer*.12;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.245,.19),min(.9,dormant));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.80,.79),surfaceSnow*smoothstep(.18,.78,vGrassBladeHeight)*.88);
     `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=mix(.90,.76,surfaceWetness)*(1.-vGrassBladeHeight*.04);
+      // Fine ground-cover cards need a broad wet lobe; glossy shared normals
+      // reveal their crossed planes instead of the individual blade cutouts.
+      roughnessFactor=mix(.90,.72,surfaceWetness*(1.-surfaceSnow))*(1.-vGrassBladeHeight*.04);
     `).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       reflectedLight.indirectDiffuse*=mix(.48,1.,smoothstep(.02,.70,vGrassBladeHeight));
     `);
@@ -106,5 +108,5 @@ export function configureGrassCover(world){
         if(grassDistance>${GRASS_FADE[1].toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v3';
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v4';
 }

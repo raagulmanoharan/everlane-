@@ -9,7 +9,7 @@ const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 export class Vegetation{
  constructor(scene,{seed=0}={}){
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
-  this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+  this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
  }
@@ -23,7 +23,7 @@ export class Vegetation{
   // Native trees and their always-resident impostors share exactly the same
   // atmospheric response. Their own LOD coverage already handles streaming.
   if(!plant)m.defines={PERSISTENT_SCENERY:1};
-  m.envMapIntensity=leaves?.42:.4;this.shader(m,{leaves,high,evergreen,plant});
+  this.shader(m,{leaves,high,evergreen,plant});
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leaves?m.map:null,alphaTest:leaves?alphaTest:0,side:m.side});this.shader(depth,{leaves,high,evergreen,plant});m.userData.windDepth=depth;this.materials.set(key,m);return m;
  }
  request(record,detail){
@@ -84,10 +84,14 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v9-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v10-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
+      // Damp bark and waxy leaves share the weather state without new maps.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        roughnessFactor=mix(roughnessFactor,max(.40,roughnessFactor*${leaves?'.64':'.86'}),vegWetness*(1.-vegSnow));
+      `);
       // EZ Tree's rounded crown normals describe volume, not the facing side
       // of a leaf card. Keep the upstream back-face correction intact.
       if(leaves)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded EZ leaf normals remain outward */'));
@@ -134,7 +138,7 @@ export class Vegetation{
         vVegBorn=-1000000.;
         #endif`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-        uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight;uniform vec3 vegSeason;uniform float vegRetention,vegAutumn,vegSnow;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;${plant?'':'uniform float vegRevealTime;varying float vVegBorn;'}
+        uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegWetness;uniform vec3 vegSeason;uniform float vegRetention,vegAutumn,vegSnow;varying float vVegDistance;varying float vVegScale;varying vec3 vVegLocal;varying float vVegSeasonSeed;varying vec3 vVegWorldNormal;varying vec2 vLeafUv;${plant?'':'uniform float vegRevealTime;varying float vVegBorn;'}
         float vegetationHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
         vec3 vegetationAutumnHue(float seed){vec3 hue=mix(vec3(.62,.33,.045),vec3(.42,.105,.018),seed);return hue/dot(hue,vec3(.2126,.7152,.0722));}
       `).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
@@ -150,6 +154,7 @@ export class Vegetation{
       // albedo by an orange tint leaves an olive canopy. The fine leaf contrast
       // and per-vertex shading survive this remap without a flat color overlay.
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        diffuseColor.rgb*=1.-vegWetness*${leaves?'.18':'.12'}*(1.-vegSnow);
         ${leaves?'diffuseColor.rgb*=mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),vVegSeasonSeed);':''}
         ${leaves&&!evergreen?`diffuseColor.rgb*=vegSeason;float foliageLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,foliageLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);`:''}
 
@@ -181,7 +186,7 @@ export class Vegetation{
     };
   }
  update(position,time,weather={}){
-  this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegRevealTime.value=performance.now()/1000;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;
+  this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegRevealTime.value=performance.now()/1000;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;this.uniforms.vegWetness.value=THREE.MathUtils.clamp(weather.wetness??0,0,1);
   const cycle=weather.seasonPhase??Math.max(0,weather.elapsed??0)/(1800*7),season=weather.seasonIndex??Math.floor(cycle)%4,progress=THREE.MathUtils.smoothstep(cycle-Math.floor(cycle),.77,1),next=(season+1)%4,phase=cycle%4,weight=center=>1-THREE.MathUtils.smoothstep(Math.min(Math.abs(phase-center),4-Math.abs(phase-center)),.25,1);
   const snowBlend=weather.snowBlend??weight(3.5);
   // A little blended frost should not perforate an otherwise leafy canopy.
