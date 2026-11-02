@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {wornSignFace,weatherSignPrint} from './sign-wear.js';
@@ -96,6 +97,7 @@ export function createAuthoredDiscoveryRenderer(world){
  const atlas=makePrintAtlas(),mapTexture=makeMap(world);textures.push(atlas,mapTexture);
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
+ configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
  for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
@@ -169,7 +171,7 @@ export function createAuthoredDiscoveryRenderer(world){
     const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;
     drawSurveyBillboard(canvas.getContext('2d'),world,world.authored().plan(spec.id),plan.z,atlas.image,index,reverse?1:-1);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
-    const directionMaterial=mat({map:texture,roughness:.9});directionMaterial.userData.surveyPrint=true;
+    const directionMaterial=mat({map:texture,roughness:.9});directionMaterial.userData.surveyPrint=true;configureMaterialRelief(directionMaterial,'print',world.surfaceUniforms?.surfaceWetness);
     if(reverse){const g=wornSignFace(w,h,index+13);g.translate(x,y,z+.62);add(g,directionMaterial);}
     else panel(x,y,z-.23,w,h,directionMaterial);
    }

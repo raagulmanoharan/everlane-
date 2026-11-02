@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import {registerPracticalLights} from './night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -76,7 +77,7 @@ export function createAuthoredWayfinding(world){
    c.font='bold 74px Arial';c.fillText(trail?'↑':side*(reverse?-1:1)>0?'→':'←',407,87);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);cache.set(key,material);return material;
+  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);configureMaterialRelief(material,'print',world.surfaceUniforms?.surfaceWetness);cache.set(key,material);return material;
  }
  function populate(group,ox,oz){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);

@@ -14,7 +14,7 @@ float patinaGrain(vec3 p,vec3 weights){return dot(vec3(patinaNoise(p.yz),patinaN
 #endif
 `;
  THREE.ShaderChunk.color_fragment+=`
-#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP)
+#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP) && !defined(MATERIAL_RELIEF)
  vec3 patinaFace=cross(dFdx(vAtmosphereWorld),dFdy(vAtmosphereWorld));
  vec3 patinaWeights=pow(abs(patinaFace)/max(length(patinaFace),1.e-10),vec3(4.));
  patinaWeights/=max(dot(patinaWeights,vec3(1.)),.0001);
@@ -29,12 +29,12 @@ float patinaGrain(vec3 p,vec3 weights){return dot(vec3(patinaNoise(p.yz),patinaN
 #endif
 `;
  THREE.ShaderChunk.roughnessmap_fragment+=`
-#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP) && !defined(USE_ROUGHNESSMAP)
+#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP) && !defined(MATERIAL_RELIEF) && !defined(USE_ROUGHNESSMAP)
  roughnessFactor=clamp(roughnessFactor+((wearFine-.5)*.16+(patinaGrit-.5)*.20*patinaAA)*patinaAmount,.04,1.);
 #endif
 `;
  THREE.ShaderChunk.normal_fragment_maps+=`
-#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP) && !defined(USE_NORMALMAP) && !defined(USE_BUMPMAP) && !defined(FLAT_SHADED)
+#if defined(USE_FOG) && defined(STANDARD) && defined(OPAQUE) && !defined(USE_MAP) && !defined(MATERIAL_RELIEF) && !defined(USE_NORMALMAP) && !defined(USE_BUMPMAP) && !defined(FLAT_SHADED)
  // Derivative bump in view space: sub-millimetre relief, fading before aliasing.
  float patinaHeight=(patinaGrit-.5)*.0008*patinaAA*patinaAmount;
  vec3 patinaDx=dFdx(-vViewPosition),patinaDy=dFdy(-vViewPosition);

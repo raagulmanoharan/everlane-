@@ -29,6 +29,7 @@ function edgePaintMask(side,z){
   if(!paintMasks.has(oz)){
     const calls=[],probe=Object.create(world),paint={name:'paint'};
     Object.assign(probe,{paintMaterial:paint,centerPaintMaterial:{},roadMaterial:{},vergeMaterial:{},
+      *buildHighwayProfile(){},
       *buildRibbon(z,x,inner,outer,material,group,raise,skip){if(material===paint&&raise===.075)calls.push({side:Math.sign(inner(oz)),skip});},
     });
     // Consume the actual buildRoad generator only through its road/paint stage.

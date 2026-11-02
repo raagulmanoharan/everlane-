@@ -246,6 +246,26 @@ try {
   document.addEventListener('visibilitychange',()=>{remoteInput.setBlocked(document.hidden||remoteBlocked());keys.clear();drag=null;accumulator=0;post.resetMotion?.();if(document.hidden){void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
   window.__everwild={snapshot:()=>({renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderer.info.render,frameMs,quality:quality.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   if(params.has('qa'))Object.assign(window.__everwild,{
+    surveySurface:(kind='edge')=>{
+      toggleCamera('third-person');render(0);
+      if(kind==='stripe'){
+        const z=position.z-9,x=world.roadCenter(z);camera.position.set(x+1.1,world.roadHeight(z)+.95,z+2);camera.lookAt(world.roadCenter(z-2)+.14,world.roadHeight(z-2)+.24,z-2);
+      }else if(kind==='wall'){
+        const lot=world.buildingLotsNear(position.z,220).filter(l=>!l.landmark).sort((a,b)=>Math.abs(a.routeZ-position.z)-Math.abs(b.routeZ-position.z))[0];
+        if(!lot)throw Error('No resident wall');
+        const c=Math.cos(lot.angle),s=Math.sin(lot.angle),point=(x,y,z)=>new THREE.Vector3(lot.x+x*c+z*s,lot.y+y,lot.z-x*s+z*c);
+        camera.position.copy(point(-lot.width/2-3,2.0,lot.depth/2+3));camera.lookAt(point(-lot.width/2+2,1.4,lot.depth/2));
+      }else if(kind==='board'){
+        let plan=[...world.chunks.values()].flatMap(c=>c.group.userData.billboards||[]).sort((a,b)=>Math.abs(a.z-position.z)-Math.abs(b.z-position.z))[0];
+        if(!plan){plan=Array.from({length:129},(_,i)=>world.billboardAt(Math.round(position.z/384)+i-64)).filter(Boolean).sort((a,b)=>Math.abs(a.z-position.z)-Math.abs(b.z-position.z))[0];if(plan)window.__everwild.relocate(plan.z);}
+        if(!plan)throw Error('No resident billboard');
+        const y=world.groundHeightAt(plan.x,plan.z);camera.position.set(plan.x+4,y+6,plan.z+11);camera.lookAt(plan.x,y+5,plan.z);
+      }else{
+        const z=position.z-8,side=-1,x=world.roadCenter(z)+side*world.roadHalfWidth(z);
+        camera.position.set(x+side*1.6,world.roadHeight(z)+.72,z+3);camera.lookAt(world.roadCenter(z-8)+side*(world.roadHalfWidth(z-8)-.3),world.roadHeight(z-8)+.12,z-8);
+      }
+      camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();
+    },
     reviewTone:({contrast,occlusion}={})=>{
       const grade=post.composer.passes.find(pass=>pass.uniforms?.contrast);
       if(Number.isFinite(contrast))grade.uniforms.contrast.value=THREE.MathUtils.clamp(contrast,1,1.2);

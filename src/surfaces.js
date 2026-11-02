@@ -66,12 +66,14 @@ grass=mix(grass,grass*vec3(.82,.95,.77),meadow.z*.36);
 grass=mix(grass,grass*vec3(1.14,.96,.72),surfaceSummer*.15+surfaceAutumn*.55);
 vec3 soil=terrainSample(uGroundSoil,p*.5);
 vec3 grit=terrainSample(uGroundGravel,p*.64)*vec3(.79,.83,.77);
+grit=mix(grit,vec3(dot(grit,vec3(.2126,.7152,.0722)))*vec3(.94,.99,1.03),.72);
 float rs=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.),ri=floor(rs);
 vec4 region=mix(texture2D(uRoadCenters,vec2((ri+.5)/513.,.5)),texture2D(uRoadCenters,vec2((min(ri+1.,512.)+.5)/513.,.5)),fract(rs));
 float dist=abs(p.x-region.r)-(region.a-8.1);
-float ragged=surfaceNoise(p*2.1)*.10+surfaceNoise(p*.31)*.12;
-float gravelBand=1.-smoothstep(8.13+ragged*.4,8.47+ragged,dist);
-float earthBand=(1.-smoothstep(8.40+ragged,9.00+ragged,dist))*.25;
+float ragged=surfaceNoise(p*2.1)*.13+surfaceNoise(p*.31)*.28;
+float shoulderNoise=surfaceNoise(p*.83+17.);
+float gravelBand=1.-smoothstep(8.00+ragged,8.70+ragged+shoulderNoise*.35,dist);
+float earthBand=(1.-smoothstep(8.6+ragged,9.9+ragged+shoulderNoise*.5,dist))*(.5+shoulderNoise*.45);
 float undergrowth=smoothstep(.08,.42,vTreeCover)*smoothstep(8.55,12.05,dist)*(.58+surfaceAutumn*.16);
 float furrows=.88+.12*sin(p.x*1.15+surfaceNoise(p*.08)*2.);
 vec3 farmSoil=soil*vec3(.86,.81,.72)*furrows;
@@ -126,7 +128,7 @@ normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCove
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v11-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v12-${far}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){
@@ -165,8 +167,10 @@ if(reliefFade>.001){
 vec3 road=asphaltRead(roadColor,roadA,roadB,roadBlend,roadDx,roadDy);
 float across=abs(vMapUv.x*3.8);
 float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
-float worn=${mainRoad?'smoothstep(7.40,8.10,edgeAcross+wetNoise(p*1.7)*.14)*(.35+wetNoise(p*3.9)*.55)':'0.'};
-vec3 grit=texture2D(uShoulder,p*2.7).rgb*vec3(.65,.68,.66);
+float worn=${mainRoad?'max(smoothstep(7.65,8.36,edgeAcross+wetNoise(p*1.7)*.32)*(.38+wetNoise(p*3.9)*.62),smoothstep(8.03,8.34,edgeAcross+wetNoise(p*2.7)*.07))':'0.'};
+vec3 grit=texture2D(uShoulder,p*2.7).rgb;
+float gritLuma=dot(grit,vec3(.2126,.7152,.0722));
+grit=mix(grit,vec3(gritLuma)*vec3(.94,.99,1.03),.84)*(1.1+wetNoise(p*.83+17.)*.12);
 float irregular=wetNoise(p*1.7),age=wetNoise(p*.045);
 float repair=roadRepair(p),repairEdge=4.*repair*(1.-repair);
 road*=mix(.78,1.04,age);
@@ -180,8 +184,8 @@ float roadWater=pooledWater(p,surfaceWetness,surfaceSnow)*(1.-worn);
 roadWater*=1.-smoothstep(.67,.86,roadData.r);
 // Absorption darkens wet bitumen; the water's reflection is added by the PBR
 // lobes, not by lifting the diffuse colour into a grey puddle decal.
-road*=1.-surfaceWetness*.60-roadWater*.08;
-road*=mix(.78,1.,smoothstep(.24,.72,roadData.r));
+road*=1.-surfaceWetness*mix(.60,.28,worn)-roadWater*.08;
+road*=mix(mix(.78,1.,smoothstep(.24,.72,roadData.r)),1.,worn);
 float drift=wetNoise(p*vec2(.23,.065))*.65+wetNoise(p*vec2(.75,.28))*.35;
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
@@ -207,7 +211,7 @@ float rippleHeight=rainRipple(p,surfaceTime)*roadWater*surfaceRain;
 // without enlarging the stones or adding displacement to the driving surface.
 float weatheredRelief=(wetNoise(p*1.3)*.025+wetNoise(p*3.9+41.)*.012-repairEdge*.003)
  *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(45.,120.,length(vViewPosition)));
-normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight);`)
+normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight+(wetNoise(p*18.)-.5)*.009*worn*(1.-smoothstep(10.,35.,length(vViewPosition))));`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 #ifdef USE_CLEARCOAT
 // The wet film follows the stones instead of varnishing a smooth road plane.
@@ -219,46 +223,64 @@ material.clearcoat=surfaceWetness*mix(.20,.56,roadWater)*(1.-surfaceSnow)*(1.-wo
 material.clearcoatRoughness=clamp(mix(.12+roadData.g*.10,.10+roadData.g*.06,roadWater),.10,.50);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v3:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v4:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){
   world.paintMaterial.defines={...world.paintMaterial.defines,SURFACE_FOG_GROUND:1};
-  world.vergeMaterial.map=world.gravelTexture;world.vergeMaterial.color.copy(world.terrainMaterial.color);
+  world.vergeMaterial.map=world.gravelTexture;world.vergeMaterial.normalMap=world.botanicalSoilNormal||null;world.vergeMaterial.normalScale.set(.6,.6);world.vergeMaterial.color.copy(world.terrainMaterial.color);
   world.vergeMaterial.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,uniforms(world),{uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.forestTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    Object.assign(shader.uniforms,uniforms(world),{uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.botanicalSoilTexture||world.forestTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+#ifdef USE_NORMALMAP
+vNormalMapUv=(modelMatrix*vec4(position,1.)).xz*.5;
+#endif`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uVergeGrass,uVergeSoil,uRoadCenters;uniform vec2 uRoadRange;')
       .replace('#include <map_fragment>',`
 vec2 p=vSurfaceWorld.xz,rotated=mat2(.764,-.645,.645,.764)*p;float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edge=abs(vMapUv.x*3.8)-(rw-8.1);
 vec3 grit=terrainSample(map,p*.64)*vec3(.79,.83,.77);
-vec3 soil=terrainSample(uVergeSoil,p*.42)*vec3(.87,.91,.83);
+grit=mix(grit,vec3(dot(grit,vec3(.2126,.7152,.0722)))*vec3(.94,.99,1.03),.72);
+vec3 soil=terrainSample(uVergeSoil,p*.5);
 vec3 grass=terrainSample(uVergeGrass,p*.38);
 grass*=mix(vec3(.82,.96,.72),vec3(1.04,1.08,.87),smoothstep(.24,.76,surfaceNoise(p*.027)));
 grass=mix(grass,grass*vec3(1.14,.96,.72),surfaceSummer*.15+surfaceAutumn*.55);
-float ragged=surfaceNoise(p*2.1)*.10+surfaceNoise(p*.31)*.12;
-float gritBand=1.-smoothstep(8.13+ragged*.4,8.47+ragged,edge),earthBand=(1.-smoothstep(8.40+ragged,9.00+ragged,edge))*.25;
-vec3 ground=mix(mix(grass,soil,earthBand),grit,gritBand);ground*=1.-surfaceWetness*(.10+earthBand*.16);
+float ragged=surfaceNoise(p*2.1)*.13+surfaceNoise(p*.31)*.28;
+float shoulderNoise=surfaceNoise(p*.83+17.);
+float gritBand=1.-smoothstep(8.00+ragged,8.70+ragged+shoulderNoise*.35,edge),earthBand=(1.-smoothstep(8.6+ragged,9.9+ragged+shoulderNoise*.5,edge))*(.5+shoulderNoise*.45);
+vec3 ground=mix(mix(grass,soil,earthBand),grit,gritBand);ground*=1.-surfaceWetness*.28;
 ground=mix(ground,vec3(.84,.87,.86),surfaceSnow*smoothstep(8.25,9.65,edge)*.92);
-diffuseColor.rgb*=ground;`);
+diffuseColor.rgb*=ground;`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+float shoulderFootprint=max(length(dFdx(p)),length(dFdy(p)));
+float shoulderRelief=(surfaceNoise(p*14.)-.5)*.009*(1.-smoothstep(.03,.16,shoulderFootprint))+(surfaceNoise(p*3.1)-.5)*.024;
+normal=terrainRelief(normal,-vViewPosition,shoulderRelief);`)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+roughnessFactor=clamp(.92-surfaceWetness*earthBand*.22+(shoulderNoise-.5)*.12,.62,1.);`);
   };
-  world.vergeMaterial.customProgramCacheKey=()=> 'everwild-earth-verge-v3';
+  world.vergeMaterial.customProgramCacheKey=()=> 'everwild-earth-verge-v4';
   // Road paint loses tiny chips rather than remaining an immaculate solid stripe.
   world.paintMaterial.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world));worldPosition(shader);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+wetSurfaceGLSL);
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 stripeSpan;varying vec2 vStripeSpan;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStripeSpan=stripeSpan;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vStripeSpan;\n'+wetSurfaceGLSL);
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float paintFootprint=max(length(dFdx(vSurfaceWorld.xz)),length(dFdy(vSurfaceWorld.xz)));
 float paintAA=1.-smoothstep(.02,.12,paintFootprint);
-float wear=surfaceNoise(vSurfaceWorld.xz*38.);if(wear>.88&&paintAA>.5)discard;
+float wear=surfaceNoise(vSurfaceWorld.xz*38.);
+float paintPatch=surfaceNoise(vSurfaceWorld.xz*vec2(1.2,.7)+27.),paintChips=surfaceNoise(vSurfaceWorld.xz*vec2(17.,6.));
+float paintEdge=min(vStripeSpan.x,vStripeSpan.y-vStripeSpan.x);
+float paintMissing=smoothstep(.50,.76,paintChips)*smoothstep(.38,.68,paintPatch);
+float paintFray=(.004+paintPatch*.018+paintChips*.008)*(1.-smoothstep(.02,.14,paintFootprint));
+if(paintAA>.3&&((paintMissing>.35&&wear>.34)||(vStripeSpan.y>0.&&paintEdge<paintFray)))discard;
 float paintWater=pooledWater(vSurfaceWorld.xz,surfaceWetness,surfaceSnow);
-diffuseColor.rgb*=.74+.26*surfaceNoise(vSurfaceWorld.xz*9.);
+diffuseColor.rgb*=(.63+.28*paintPatch)*(.84+.16*wear)*(1.-paintMissing*.18);
 diffuseColor.rgb*=1.-surfaceWetness*.08-paintWater*.12;`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=mix(.82,.16,paintWater)*(1.-surfaceSnow)+surfaceSnow*.95;`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-normal=terrainRelief(normal,-vViewPosition,wear*.0008*paintAA*(1.-paintWater));`);
+normal=terrainRelief(normal,-vViewPosition,(wear*.0018+paintChips*.0012)*paintAA*(1.-paintWater));`);
   };
-  world.paintMaterial.customProgramCacheKey=()=> 'everwild-worn-road-paint-v2';
+  world.paintMaterial.customProgramCacheKey=()=> 'everwild-worn-road-paint-v3';
 }
 
 export function updateSurfaceWeather(world,state){

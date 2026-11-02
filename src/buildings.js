@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import {createNeonSigns} from './neon-signs.js';
 import {createLandmarkKit} from './landmarks.js';
 import {createHousing} from './housing-renderer.js';
@@ -44,7 +45,7 @@ function canvasTexture(width,height,paint){const canvas=document.createElement('
 
 /** Shared materials; a site becomes one mesh per material, with no live DOM. */
 export class BuildingKit{
-  constructor({stoneTexture,asphaltTexture,snowUniform,pavements}){
+  constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform}){
     this.materials=[];this.textures=[];
     const material=(options)=>{const m=new THREE.MeshStandardMaterial(options);this.materials.push(m);return m;};
     const texture=(w,h,paint)=>{const t=canvasTexture(w,h,paint);this.textures.push(t);return t;};
@@ -112,6 +113,12 @@ export class BuildingKit{
 
     const hallSign=texture(1024,192,(c,w,h)=>{c.fillStyle='#41453a';c.fillRect(0,0,w,h);c.strokeStyle='#a29e83';c.lineWidth=4;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#d7d0ae';c.textAlign='center';c.font='57px Georgia';c.fillText('COMMUNITY HALL',w/2,90);c.font='20px Arial';c.fillStyle='#a8ad98';c.fillText('MEETINGS   ·   LOCAL NOTICES',w/2,145);});
     this.hallSign=material({map:hallSign,roughness:.92});
+    // World-metre detail survives different building scales and shared batches.
+    for(const m of [this.plaster,this.wood])configureMaterialRelief(m,'wood',wetnessUniform);
+    for(const m of [this.limewash,this.pale,...Object.values(this.commercialWalls)])configureMaterialRelief(m,'plaster',wetnessUniform);
+    for(const m of [this.brick,this.roof,this.houseStone,...this.houseColors,...this.townWalls])configureMaterialRelief(m,'masonry',wetnessUniform);
+    for(const m of [this.trim,this.metal,this.townTrim,this.fadedRed,this.fadedTeal])configureMaterialRelief(m,'metal',wetnessUniform);
+    for(const m of [this.notice,this.villageSign,this.hallSign,this.townCivic,...this.townSigns])configureMaterialRelief(m,'print',wetnessUniform);
     this.neonSigns=createNeonSigns(this);
     this.landmarks=createLandmarkKit(this,snowUniform);
   }

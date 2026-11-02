@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import {registerPracticalLights} from './night-lighting.js';
 import {posterGeometry} from './discovery-atlas.js';
 import {districtCampaign} from './discovery-plan.js';
@@ -21,6 +22,8 @@ export function createLiminalKit(world){
   const glass=mat({color:0x465954,metalness:.24,roughness:.24,transparent:true,opacity:.64,depthWrite:false});
   const lamp=mat({color:0xe8cda1,emissive:0xffcf8a,emissiveIntensity:1.3,roughness:.35});
   for(const m of [concrete,dark,trim,metal,rust,painted,rubber])configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
+  configureMaterialRelief(concrete,'masonry',world.surfaceUniforms?.surfaceWetness);
+  for(const m of [trim,metal,rust,painted])configureMaterialRelief(m,'metal',world.surfaceUniforms?.surfaceWetness);
   function anchor(e){
     const z=e.z,x=world.roadCenter(z),y=world.roadHeight(z),slope=(world.roadCenter(z+1)-world.roadCenter(z-1))/2,angle=Math.atan(slope);
     return{x,y,z,angle};

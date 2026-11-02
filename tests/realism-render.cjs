@@ -9,7 +9,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   const page=await browser.newPage({viewport:{width:800,height:500}});page.setDefaultTimeout(240000);
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text());}});
   await page.route('**/__realism-probe',route=>route.fulfill({contentType:'text/html',body:`<style>body{margin:0}</style><script type="module">
-   import {loadRoadMaterial} from '/src/road-material.js';import {configureRoad} from '/src/surfaces.js';import {createPostProcessing} from '/src/postprocessing.js';
+   import {loadRoadMaterial} from '/src/road-material.js';import {buildHighwayProfile,highwayCrossSection} from '/src/road-profile.js';import {configureRoad} from '/src/surfaces.js';import {createPostProcessing} from '/src/postprocessing.js';
    const entry=await fetch('/src/road-material.js').then(r=>r.text()),THREE=await import(JSON.parse(entry.match(/from (.*?);/)[1]));
    const {HDRLoader}=await import('/node_modules/three/examples/jsm/loaders/HDRLoader.js');
    const renderer=new THREE.WebGLRenderer({preserveDrawingBuffer:true});renderer.setSize(800,500);renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=.62;document.body.append(renderer.domElement);
@@ -19,7 +19,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    const roadPBR=loadRoadMaterial();await roadPBR.ready;
    const lookup=new THREE.DataTexture(new Float32Array(513*4),513,1,THREE.RGBAFormat,THREE.FloatType);for(let i=0;i<513;i++)lookup.image.data[i*4+3]=8.1;lookup.needsUpdate=true;
    const world={roadPBR,roadMaterial:new THREE.MeshPhysicalMaterial({map:roadPBR.color,color:0xbabcc0,clearcoat:.55}),surfaceUniforms:{surfaceWetness:{value:.95},surfaceSnow:{value:0},surfaceTime:{value:14},surfaceRain:{value:.5}},gravelTexture:roadPBR.color,roadLookup:lookup,roadRange:new THREE.Vector2(-1024,4),roadCenter:()=>0,roadHeight:()=>0,roadHalfWidth:()=>8.1};configureRoad(world);
-   const road=new THREE.Mesh(new THREE.PlaneGeometry(16.2,160),world.roadMaterial);road.rotation.x=-Math.PI/2;road.position.y=.055;scene.add(road);
+   const laneMaterial=new THREE.MeshStandardMaterial({color:0x777b75});configureRoad(world,laneMaterial);const lane=new THREE.Mesh(new THREE.PlaneGeometry(3,35),laneMaterial);lane.rotation.x=-Math.PI/2;lane.position.set(10,.06,0);scene.add(lane);
+   world.size=160;world.highwayProfile=z=>highwayCrossSection(world,z);const road=new THREE.Group();road.userData.ownedGeometries=[];const roadBuild=buildHighwayProfile(world,0,0,road);while(!roadBuild.next().done){}scene.add(road);
    const shapes=[];for(let i=0;i<5;i++){const mesh=new THREE.Mesh(new THREE.BoxGeometry(1.7,4,1.7),new THREE.MeshStandardMaterial({color:i%2?0x145740:0x7d1515,roughness:.8}));mesh.position.set((i-2)*2.5,2,-9-(i%2)*5);scene.add(mesh);shapes.push(mesh);}
    const lamp=new THREE.PointLight(0xffb56a,100,20);lamp.position.set(-3,2,-4);scene.add(lamp);
    const post=createPostProcessing(renderer,scene,camera,{width:800,height:500});post.setReflectionSource(world);post.setGpuTiming(true);post.update(0,{wetness:.95,snowBlend:0,daylight:1});

@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
 import {finishBuild} from './cooperative.js';
@@ -48,6 +49,7 @@ import { BuildingKit, buildingLotAt } from './buildings.js';
 import { createRoute } from './route.js';
 import { createRegions } from './regions.js';
 import { createPlaceModules } from './place-modules.js';
+import {highwayCrossSection,highwaySurfaceAt,buildHighwayProfile} from './road-profile.js';
 import {createBranchPlanner} from './branch-roads.js';
 import {addUtilityLines} from './utility-lines.js';
 import {addNeighborhoodWear} from './neighborhood-streets.js';
@@ -109,7 +111,7 @@ export class World {
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
     for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
     this.pavements=createPavementMaterials(this.surfaceUniforms);this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();this.residentialLaneMaterial=this.pavements.asphalt;
-    this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,pavements:this.pavements});
+    this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements});
     this.liminalKit=createLiminalKit(this);
 
     this.capGeometry=new THREE.BoxGeometry(.56,.18,.53);
@@ -127,8 +129,10 @@ export class World {
     this.nearCoverage=new THREE.DataTexture(this.nearCoverageData,this.gridSize,this.gridSize,THREE.RGBAFormat);
     this.nearCoverage.minFilter=THREE.NearestFilter;this.nearCoverage.magFilter=THREE.NearestFilter;
     this.nearCoverageOrigin=new THREE.Vector2();this.coverageKey='';
-    this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureAuxiliarySurfaces(this);
+    this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureRoad(this,this.residentialLaneMaterial);configureAuxiliarySurfaces(this);
     this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xbda15b);this.centerPaintMaterial.onBeforeCompile=this.paintMaterial.onBeforeCompile;this.centerPaintMaterial.customProgramCacheKey=this.paintMaterial.customProgramCacheKey;
+    for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);
+    for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])configureMaterialRelief(m,'metal',this.surfaceUniforms.surfaceWetness);
     this.configureGrass();
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false});
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
@@ -234,6 +238,7 @@ export class World {
   grasslandStart(biome){this.regions ||= createRegions(this.seed);for(let i=0;i<120;i++){for(const index of i?[-i,i]:[0]){const a=this.regions.anchor(index);if(a.biome===biome)return a.z;}}return 180;}
   roadCenter(z) { this.route ||= createRoute(this.seed);return this.route.center(z); }
   roadHeight(z) { this.route ||= createRoute(this.seed);return this.route.height(z); }
+  highwayProfile(z){return highwayCrossSection(this,z);}
   landscape() { this.route ||= createRoute(this.seed);return this.route.landscape; }
   boundary(){return this.worldBoundary ||= createWorldBoundary(this.seed,{roadCenter:z=>this.roadCenter(z),baseHeight:(x,z)=>this.landscape().rawHeight(x,z),uplift:z=>this.landscape().uplift(z)});}
   waterLevelAt(x,z){
@@ -250,7 +255,7 @@ export class World {
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   driveSurfaceAt(x,z,y) {
     const candidates=authoredSurfaceCandidates(this,x,z);
-    if(Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.6)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:this.roadHeight(z)+.055,y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
+    if(Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
     usable.sort((a,b)=>Number.isFinite(y)?Math.abs(y-a.surfaceY-1.15)-Math.abs(y-b.surfaceY-1.15)||a.distance-b.distance:(a.structure==='deck')-(b.structure==='deck')||a.distance-b.distance);
     return usable[0]||null;
@@ -709,22 +714,23 @@ export class World {
   }
   ribbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {return finishBuild(this.buildRibbon(oz,ox,inner,outer,material,group,raise,skip,length,step,useGround,roadSurface));}
   *buildRibbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {
-    const positions=[],uv=[],indices=[];
-    for(let j=0;j<=length/step;j++) {if(j%8===0)yield;const z=oz-length/2+j*step,c=this.roadCenter(z);for(const x of [c+(typeof inner==='function'?inner(z):inner),c+(typeof outer==='function'?outer(z):outer)]){positions.push(x-ox,(roadSurface?this.roadSurfaceAt(x,z):useGround?this.groundHeightAt(x,z):this.heightAt(x,z))+raise,z-oz);uv.push((x-c)/3.8,z/3.8);}}
+    const positions=[],uv=[],indices=[],stripe=[];
+    for(let j=0;j<=length/step;j++) {if(j%8===0)yield;const z=oz-length/2+j*step,c=this.roadCenter(z);const left=c+(typeof inner==='function'?inner(z):inner),right=c+(typeof outer==='function'?outer(z):outer);for(const x of [left,right]){stripe.push(x-left,right-left);positions.push(x-ox,(roadSurface?highwaySurfaceAt(this,x,z)-.06:useGround?this.groundHeightAt(x,z):this.heightAt(x,z))+raise,z-oz);uv.push((x-c)/3.8,z/3.8);}}
     for(let j=0;j<length/step;j++){if(skip && skip(oz-length/2+j*step))continue;const a=j*2;indices.push(a,a+2,a+1,a+2,a+3,a+1);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);return mesh;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('stripeSpan',new THREE.Float32BufferAttribute(stripe,2));g.setIndex(indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);return mesh;
   }
   createRoad(ox,oz,group) {return finishBuild(this.buildRoad(ox,oz,group));}
+  *buildHighwayProfile(ox,oz,group,options){return yield* buildHighwayProfile(this,ox,oz,group,options);}
   *buildRoad(ox,oz,group) {
     // One owner per longitudinal road tile. No duplicate coplanar road surfaces.
     const half=z=>this.roadHalfWidth(z);
-    (yield* this.buildRibbon(oz,ox,z=>-half(z)-.5,z=>half(z)+.5,this.vergeMaterial,group,.035,undefined,this.size,2,false,true));
-    (yield* this.buildRibbon(oz,ox,z=>-half(z),half,this.roadMaterial,group,.06,undefined,this.size,2,false,true));
+    yield* this.buildHighwayProfile(ox,oz,group,{shoulder:true});
+    yield* this.buildHighwayProfile(ox,oz,group);
     for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,z=>side*(half(z)-.25)-.055,z=>side*(half(z)-.25)+.055,this.paintMaterial,group,.075,z=>this.branchAccess(side,z),this.size,2,false,true));
     // A broken line guides traffic into the auxiliary lane while it is still
     // joined to the carriageway; the solid edge resumes beyond the gore.
-    for(const side of [-1,1])if([oz-32,oz,oz+32].some(z=>this.branchAt(z)?.side===side))(yield* this.buildRibbon(oz,ox,z=>side*(half(z)-.25)-.055,z=>side*(half(z)-.25)+.055,this.paintMaterial,group,.08,z=>{const b=this.branchAt(z);return !this.branchAccess(side,z)||b.offset-b.halfWidth-half(z)>1||((Math.floor(z/8)%2+2)%2)!==0;}));
-    for(const side of [-1,1])if([oz-32,oz,oz+32].some(z=>this.branchAt(z)?.side===side))(yield* this.buildRibbon(oz,ox,z=>side*(half(z)-.25)-.055,z=>side*(half(z)-.25)+.055,this.paintMaterial,group,.08,z=>{const b=this.branchAt(z);return !this.branchAccess(side,z)||b.offset-b.halfWidth-half(z)<=1;}));
+    for(const side of [-1,1])if([oz-32,oz,oz+32].some(z=>this.branchAt(z)?.side===side))(yield* this.buildRibbon(oz,ox,z=>side*(half(z)-.25)-.055,z=>side*(half(z)-.25)+.055,this.paintMaterial,group,.08,z=>{const b=this.branchAt(z);return !this.branchAccess(side,z)||b.offset-b.halfWidth-half(z)>1||((Math.floor(z/8)%2+2)%2)!==0;},this.size,2,false,true));
+    for(const side of [-1,1])if([oz-32,oz,oz+32].some(z=>this.branchAt(z)?.side===side))(yield* this.buildRibbon(oz,ox,z=>side*(half(z)-.25)-.055,z=>side*(half(z)-.25)+.055,this.paintMaterial,group,.08,z=>{const b=this.branchAt(z);return !this.branchAccess(side,z)||b.offset-b.halfWidth-half(z)<=1;},this.size,2,false,true));
     for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,side*.14-.045,side*.14+.045,this.centerPaintMaterial,group,.078,undefined,this.size,2,false,true));
     // Extra broken lane markings appear only on sufficiently broad highway sections.
     for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,z=>side*half(z)*.52-.05,z=>side*half(z)*.52+.05,this.paintMaterial,group,.076,z=>half(z)<9.05||((Math.floor(z/6)%2+2)%2)!==0,this.size,2,false,true));
@@ -824,7 +830,7 @@ export class World {
     const g=yield* this.buildTerrainGeometry(ox,oz,2048,64,true),samples=new Float32Array(this.roadSamples.length);
     for(let i=0;i<=512;i++){if(i%16===0)yield;const z=oz-1024+i*4,p=this.regionAt(z);samples[i*4]=this.roadCenter(z);samples[i*4+1]=p.weights.mountain;samples[i*4+2]=p.weights.village;samples[i*4+3]=this.roadHalfWidth(z);}
     const group=new THREE.Group();group.userData.ownedGeometries=[g];group.add(new THREE.Mesh(g,this.farMaterial));group.position.set(ox,0,oz);
-    yield* this.buildRibbon(oz,ox,z=>-this.roadHalfWidth(z),z=>this.roadHalfWidth(z),this.roadMaterial,group,.025,undefined,2048,4,false,true);
+    yield* this.buildHighwayProfile(ox,oz,group,{length:2048,step:4,lower:.035});
     for(const side of [-1,1])yield* this.buildRibbon(oz,ox,z=>side*(this.roadHalfWidth(z)-.25)-.055,z=>side*(this.roadHalfWidth(z)-.25)+.055,this.paintMaterial,group,.035,undefined,2048,4,false,true);
     return{group,samples,oz,key};
   }

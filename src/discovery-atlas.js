@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {wornSignFace} from './sign-wear.js';
 export const ATLAS_COLUMNS=4,ATLAS_ROWS=6,ATLAS_TILES=ATLAS_COLUMNS*ATLAS_ROWS;
@@ -25,5 +26,6 @@ export function createDiscoveryArt(texture){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.54,.39),paperScuff*.48);`);
  };
  material.customProgramCacheKey=()=> 'county-poster-worn-edges-v1';
+ configureMaterialRelief(material,'print');
  return material;
 }

@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -21,6 +22,7 @@ export function createLandmarkKit(kit,snowUniform){
  float runoff=pow(.5+.5*sin(lmPosition.x*2.31+lmPosition.z*1.63),7.0)*(.5+.5*sin(lmPosition.y*.35));
  float baseWear=1.0-smoothstep(0.,2.,mod(lmPosition.y,3.1));
  diffuseColor.rgb*=1.0-runoff*.19-baseWear*.035;`);};concrete.customProgramCacheKey=()=> 'landmark-concrete-weather-v1';
+ configureMaterialRelief(concrete,'plaster');
  const loader=new GLTFLoader();
  async function load(kind,stage){
   const gltf=await loader.loadAsync('/assets/landmarks/'+catalog.models[kind][stage].file),parts=new Map(),sourceGeometries=new Set(),sourceMaterials=new Set();gltf.scene.updateMatrixWorld(true);

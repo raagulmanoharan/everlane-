@@ -17,6 +17,7 @@ const folder='artifacts/reference-depth',stage=process.env.STAGE||'candidate';
   const views=process.env.VIEWS?.split(',')||(process.env.DIAGNOSTIC==='1'?['drive','no-local-fog','lighting-study']:['drive','sky','car','night']);
   for(const name of views){
    const state=await p.evaluate(async name=>{
+    if(['edge','wall','board','stripe'].includes(name))return __everwild.surveySurface(name);
     if(name==='soft-contrast')return __everwild.reviewTone({contrast:1.106,occlusion:.55});
     if(name==='local-depth')return __everwild.reviewTone({contrast:1.106,occlusion:.65});
     if(name==='strong-contrast')return __everwild.reviewTone({contrast:1.15,occlusion:.65});

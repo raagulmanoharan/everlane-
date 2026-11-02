@@ -100,7 +100,7 @@ export class WetReflectionPass extends Pass{
  setSize(width,height){this.width=width;this.height=height;const scale=Math.min(.5,(this.budget?480:640)/width,(this.budget?270:360)/height);this.target.setSize(Math.max(1,Math.ceil(width*scale)),Math.max(1,Math.ceil(height*scale)));this.material.uniforms.sourceSize.value.set(width,height);}
  render(renderer,writeBuffer,readBuffer){
   const u=this.material.uniforms,camera=this.camera,cell=Math.floor(camera.position.z/128);
-  if(cell!==this.cell){this.cell=cell;const start=cell*128-256;for(let i=0;i<129;i++){const z=start+i*4,x=this.world.roadCenter(z);this.profileData.set([x,this.world.roadHeight(z)+.055,this.world.roadHalfWidth(z),0],i*4);}u.profileRange.value.set(start,4);this.profile.needsUpdate=true;this.profileUpdates++;}
+  if(cell!==this.cell){this.cell=cell;const start=cell*128-256;for(let i=0;i<129;i++){const z=start+i*4,x=this.world.roadCenter(z),section=this.world.highwayProfile?.(z);this.profileData.set([x,section?section[Math.floor(section.length/2)][1]:this.world.roadHeight(z)+.055,this.world.roadHalfWidth(z),0],i*4);}u.profileRange.value.set(start,4);this.profile.needsUpdate=true;this.profileUpdates++;}
   u.tDepth.value=readBuffer.depthTexture;u.tColor.value=readBuffer.texture;
   u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.projection.value.copy(camera.projectionMatrix);u.cameraWorld.value.copy(camera.matrixWorld);u.viewMatrixSSR.value.copy(camera.matrixWorldInverse);
   renderer.setRenderTarget(this.target);this.quad.render(renderer);

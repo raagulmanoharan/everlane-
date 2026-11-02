@@ -1,5 +1,10 @@
 # Reference-first asset workflow
 
+The road-edge and hard-surface pass follows ImageGen
+`exec-ab8147a0-f197-4960-b0da-9ba28db1da29.png`, generated before implementation.
+[ROAD-EDGES-SURFACES.md](ROAD-EDGES-SURFACES.md) records the real road cross-section,
+matching collision, worn markings, material-specific relief and gameplay review.
+
 The restrained contrast follow-up preserves the approved lighting and fog.
 [TONAL-DEPTH.md](TONAL-DEPTH.md) records same-camera tonal comparisons, night
 preservation and the remaining foliage, mountain and wetness priorities.

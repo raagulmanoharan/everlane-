@@ -1,3 +1,4 @@
+import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {posterGeometry} from './discovery-atlas.js';
@@ -26,6 +27,9 @@ export function createDiscoveryRenderer(world){
  const paper=material({color:0xbcb7a2,roughness:1,side:THREE.DoubleSide});
  const fabric=material({color:0x435c66,roughness:1,side:THREE.DoubleSide});
  for(const m of [wood,blue,cream,metal,red,fabric])configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
+ configureMaterialRelief(wood,'wood',world.surfaceUniforms?.surfaceWetness);
+ configureMaterialRelief(paper,'print',world.surfaceUniforms?.surfaceWetness);
+ for(const m of [blue,cream,metal,red])configureMaterialRelief(m,'metal',world.surfaceUniforms?.surfaceWetness);
  function build(entry){
   const root=new THREE.Group(),batches=new Map();root.name=`Mere County ${entry.kind}`;
   function add(g,m){if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);}
