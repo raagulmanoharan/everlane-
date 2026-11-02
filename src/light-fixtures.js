@@ -4,10 +4,10 @@ import {neonPlan} from './neon-state.js';
 // Chunk metadata is immutable after publication. Rebuild only when membership
 // changes; distance ranking and animated power remain the lighting system's job.
 export function collectLightFixtures(world){
-  const frontages=[],lamps=[],sources=[],beaconSources=[],homes=[];
+  const frontages=[],lamps=[],sources=[],beaconSources=[],homes=[],redFillZones=[];
   const point=new THREE.Vector3(),origin=new THREE.Vector3(),rotation=new THREE.Euler();
   const local=(lot,x,y,z)=>point.set(x,y,z).applyEuler(rotation.set(0,lot.angle||0,0)).add(origin.set(lot.x,lot.y,lot.z));
-  for(const chunk of world.chunks.values()){
+  for(const chunk of [...world.chunks.values(),...(world.authoredSiteInstances?.values()||[])]){
     for(const lot of chunk.group.userData.buildings||[]){
       if(lot.housing)homes.push(lot);
       if(!['cafe','service','shop','hall','lodge','landmark'].includes(lot.type))continue;
@@ -22,7 +22,8 @@ export function collectLightFixtures(world){
     }
     for(const l of chunk.group.userData.streetLamps||[]){lamps.push({id:l.id,kind:'street',position:[l.headX,l.headY-.13,l.z],target:[l.headX+(l.inside||0)*1.5,l.y,l.z],power:500*Math.pow(THREE.MathUtils.clamp((l.headY-l.y)/6,.4,1.4),2),range:32,angle:1.02,color:l.color||0xffc28b});}
     lamps.push(...(chunk.group.userData.practicalLights||[]));
+    redFillZones.push(...(chunk.group.userData.redFillZones||[]));
     for(const source of chunk.group.userData.localLights||[]){if(source.kind==='beacon')beaconSources.push(source);else sources.push(source);}
   }
-  return {frontages,lamps,sources,beaconSources,homes};
+  return {frontages,lamps,sources,beaconSources,homes,redFillZones};
 }

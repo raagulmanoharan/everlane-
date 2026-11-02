@@ -10,10 +10,26 @@ export function routeDistance(world,fromZ,toZ){
 }
 export const routeMarker=z=>((180-z)/1000).toFixed(2);
 export const distanceLabel=m=>m>=1000?`${(m/1000).toFixed(1).replace(/\.0$/,'')} KM`:`${Math.max(10,Math.round(m/10)*10)} M`;
+// The entrance can be on the opposite side from the campus when a connector
+// crosses the highway. Read the real graph port, not the building's address.
+export function surveyEntrance(plan){
+ const junctions=plan.journey?.junctions||[];
+ return junctions.find(j=>j.edge==='main')||junctions[0]||{routeZ:plan.routeZ,side:plan.side};
+}
+export function atSurveyArrival(plan,position){
+ const angle=plan.angle||0,c=plan.c??Math.cos(angle),s=plan.s??Math.sin(angle),dx=position.x-plan.x,dz=position.z-plan.z;
+ const x=c*dx-s*dz,z=s*dx+c*dz;
+ const volumes=plan.arrivalVolumes?.length?plan.arrivalVolumes:[plan.forecourt||{x:0,z:0,width:30,depth:30}];
+ return volumes.some(v=>{
+  const a=v.angle||0,vc=Math.cos(a),vs=Math.sin(a),lx=vc*(x-v.x)-vs*(z-v.z),lz=vs*(x-v.x)+vc*(z-v.z);
+  const y=position.y-(plan.y||0)-(v.y||0);
+  return Math.abs(lx)<=(v.width||30)/2&&Math.abs(lz)<=(v.depth||30)/2&&(!Number.isFinite(position.y)||y>=(v.minHeight??-3)&&y<=(v.maxHeight??8));
+ });
+}
 export function surveyDirections(world,plan,fromZ,travel=-1){
- const toward=Math.sign(plan.routeZ-fromZ)||travel,ahead=toward===travel;
- const distance=routeDistance(world,fromZ,plan.routeZ),turn=plan.side*toward<0?'RIGHT':'LEFT';
- return {distance,ahead,turn,arrow:turn==='RIGHT'?'→':'←',marker:routeMarker(plan.routeZ),
+ const entrance=surveyEntrance(plan),toward=Math.sign(entrance.routeZ-fromZ)||travel,ahead=toward===travel;
+ const distance=routeDistance(world,fromZ,entrance.routeZ),turn=entrance.side*toward<0?'RIGHT':'LEFT';
+ return {distance,ahead,turn,entrance,arrow:turn==='RIGHT'?'→':'←',marker:routeMarker(entrance.routeZ),
   headline:`${distanceLabel(distance)} ${ahead?'AHEAD':'BACK'}`,
   instruction:ahead?`TURN ${turn} AT ${plan.mapCode}`:`RETURN TOWARD ${toward>0?'START':'HIGHER KM'} · THEN ${turn}`};
 }
@@ -30,9 +46,9 @@ export function surveyMapPath(world,plan,origin){
  const transform=q=>({x:plan.x+q.x*plan.c+q.z*plan.s,z:plan.z-q.x*plan.s+q.z*plan.c});
  if(!plan.journey?.edges?.length)throw new Error(`Missing resolved survey journey: ${plan.id}`);
  const routes=plan.journey.edges.map(edge=>({id:edge.id,role:edge.role,points:edge.points.map(transform)}));
- const road=county(origin.z,plan.routeZ),access=routes.find(edge=>edge.id==='main').points;
+ const entrance=surveyEntrance(plan),road=county(origin.z,entrance.routeZ),access=routes.find(edge=>edge.id==='main').points;
  const junctions=plan.journey.junctions.map(j=>({x:j.x,z:j.z,routeZ:j.routeZ}));
- const continuations=junctions.filter(j=>Math.abs(j.routeZ-plan.routeZ)>.01).map(j=>county(plan.routeZ,j.routeZ));
+ const continuations=junctions.filter(j=>Math.abs(j.routeZ-entrance.routeZ)>.01).map(j=>county(entrance.routeZ,j.routeZ));
  const destination=transform(plan.forecourt||plan.journey.edges[0].points.at(-1));
  return {road,access,routes,junctions,continuations,destination,origin};
 }
@@ -71,7 +87,7 @@ export function drawCountyMap(c,plans){
  c.fillStyle='#e1dcc3';c.font='bold 35px Georgia';c.fillText('MERE COUNTY / NIGHT SURVEY',42,70);c.font='21px monospace';c.fillText('LOCAL ROADS & SURVEY GROUNDS · COUNTY ROUTE ADDRESSES',42,111);
  const sorted=[...plans].sort((a,b)=>b.routeZ-a.routeZ);
  c.strokeStyle='#425b58';c.lineWidth=7;c.beginPath();c.moveTo(72,172);c.lineTo(72,902);c.stroke();
- sorted.forEach((p,i)=>{const y=187+i*77;c.fillStyle='#8d543e';c.beginPath();c.arc(72,y,11,0,Math.PI*2);c.fill();c.fillStyle='#203a36';c.font='bold 27px Georgia';c.fillText(`${p.mapCode}  ${p.name}`,105,y,870);c.font='23px monospace';c.fillText(`ROUTE ${routeMarker(p.routeZ)} KM · ${p.side>0?'RIGHT':'LEFT'} · ${p.approachLength} M / ${p.journey?.label||'LOCAL ACCESS'}`,105,y+30,870);});
+ sorted.forEach((p,i)=>{const y=187+i*77,entry=surveyEntrance(p);c.fillStyle='#8d543e';c.beginPath();c.arc(72,y,11,0,Math.PI*2);c.fill();c.fillStyle='#203a36';c.font='bold 27px Georgia';c.fillText(`${p.mapCode}  ${p.name}`,105,y,870);c.font='23px monospace';c.fillText(`ROUTE ${routeMarker(entry.routeZ)} KM · ${entry.side>0?'RIGHT':'LEFT'} · ${p.approachLength} M / ${p.journey?.label||'LOCAL ACCESS'}`,105,y+30,870);});
  c.font='22px Arial';c.fillText('Turns shown travelling away from start (toward higher km).',38,955);c.fillText('Use each local map for its viewpoints, circuits and return roads.',38,991);weatherSignPrint(c,1024,1024,71,{paper:true});
 }
 

@@ -4,6 +4,7 @@ import {createRemoteInput} from './remote-input.js';
 import {sampleJourney} from './authored-journeys.js';
 import {createDiscoveryJournal} from './discovery-journal.js';
 import {sitePoint} from './authored-sites.js';
+import {surveyEntrance} from './survey-wayfinding.js';
 import {installMaterialPatina} from './material-patina.js';
 import {bindRadioControls} from './radio-controls.js';
 import {createRecoveryTransition} from './recovery-transition.js';
@@ -92,10 +93,11 @@ try {
   document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
   const driverEye=cockpit.driverEye||new THREE.Vector3(-.20,1.015,.18);
   const destination=world.authored().plan(params.get('destination'));
-  // If a flyover spans the ordinary spawn, start before its advance sign.
-  // Otherwise a new drive begins underneath it with its only entry behind us.
+  // Shared seed/site links resolve to the current real entrance, including
+  // links created before the destination-road layout changed.
+  // Keep a normal new drive ahead of any flyover entry that spans the spawn.
   const openingBranch=world.branchAt(180),openingZ=openingBranch?openingBranch.end+160:180;
-  const startZ=destination?destination.routeZ+65:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
+  const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   let paused=true;
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(world.roadCenter(startZ)-1.8,0,startZ);
   let phoneHost=null,phoneLoading=false;
@@ -291,6 +293,8 @@ try {
   // Deterministic simulation hook for streamed-world regression tests, enabled only by ?qa=1.
   if(params.has('qa'))Object.assign(window.__everwild,{
     headlampComparison:(enabled,scatter=true)=>{headlamps.setLevel(enabled?headlampLevel:0);post.setHeadlamps(headlamps.beams,scatter?headlamps.level*(.12+environment.state.mist*.68):0);post.render(0);return window.__everwild.snapshot();},
+    settleFilm:()=>{for(let i=0;i<160;i++)post.update(.25,environment.state);render(0);return window.__everwild.snapshot();},
+    captureState:()=>({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray(),weather:environment.state}),
     authoredPlans:()=>world.authored().all(),
     surveyAuthored:async(id,view='arrival')=>{
       const p=world.authored().plan(id);if(!p)throw new Error('Unknown survey address');
@@ -299,7 +303,7 @@ try {
       const court=view==='waterfront'&&p.shore?(id==='keeper_pier'?{x:26,z:-39}:{x:42,z:-10}):routeView?sampleJourney(p,edge,fraction):p.forecourt||{x:0,z:-p.depth/2+20};
       const q=view==='map'&&clue?{x:clue.x+clue.side*2,z:clue.z+3}:clue?{x:world.roadCenter(clue.z+48)+clue.side*(world.roadHalfWidth(clue.z+48)+1),z:clue.z+48}:sitePoint(p,court.x,court.z);
       physics.body.setTranslation({x:q.x,y:world.groundHeightAt(q.x,q.z)+1.2,z:q.z},true);const heading=clue?0:routeView?p.angle+Math.atan2(-court.tx,-court.tz):p.angle+Math.PI;physics.body.setRotation({x:0,y:Math.sin(heading/2),z:0,w:Math.cos(heading/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();poses.reset();syncPose(0);world.preload(position);await world.vegetation.settled();toggleCamera('third-person');environment._applyFogImmediately=true;render(0);
-      const eye=clue?{x:q.x,z:q.z}:view==='wide'?sitePoint(p,p.width*.46,-p.depth*.48):routeView?sitePoint(p,court.x-court.tx*8+court.tz*1.2,court.z-court.tz*8-court.tx*1.2):sitePoint(p,court.x+(view==='detail'?18:3),court.z-8);
+      const eye=clue?{x:q.x,z:q.z}:view==='shore'?sitePoint(p,p.width*.30,-p.depth*.40):view==='wide'?sitePoint(p,p.width*.46,-p.depth*.48):routeView?sitePoint(p,court.x-court.tx*8+court.tz*1.2,court.z-court.tz*8-court.tx*1.2):sitePoint(p,court.x+(view==='detail'?18:3),court.z-8);
       const base=clue?world.groundHeightAt(q.x,q.z):routeView?world.groundHeightAt(q.x,q.z):p.y;
       camera.position.set(eye.x,base+(view==='wide'?14:view==='billboard'?2.8:2.8),eye.z);
       const aim=parts[3]==='edge'?sitePoint(p,court.x+court.tz*65,court.z-court.tx*65):view==='map'&&clue?{x:clue.x+clue.side*5.2,z:clue.z-5}:clue?{x:clue.x,z:clue.z}:parts[3]==='site'?sitePoint(p,p.id==='keeper_pier'?14:0,p.id==='keeper_pier'?76:25):routeView?sitePoint(p,court.x+(court.tx||0)*30,court.z+(court.tz||1)*30):sitePoint(p,p.kind==='keeper_pier'?14:0,p.kind==='keeper_pier'?76:p.depth*.13);

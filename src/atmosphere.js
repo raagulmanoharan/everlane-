@@ -69,7 +69,7 @@ float mistNoise(vec2 p){
     // Integrate just the local part of the sightline through dense valley air.
     // Its endpoint must use that same bounded distance: using the mountain's
     // full height here would make fog decrease along a receding uphill ray.
-    float nearRange=airRange*smoothstep(0.,40.,airRange);
+    float nearRange=airRange*smoothstep(12.,75.,airRange);
     float valleyRange=320.*(1.-exp(-nearRange/320.));
     float valleyEnd=mix(cameraPosition.y,vAtmosphereWorld.y,valleyRange/max(airRange,1.));
     float h0=clamp((cameraPosition.y-70.)/160.,-2.,60.);
@@ -110,7 +110,7 @@ float mistNoise(vec2 p){
       float lowBank=.25+1.1*movingMist;
       float lowPath=110.*(1.-exp(-airRange/110.));
       float lowNear=1.-exp(-pow(airRange/42.,2.));
-      float lowDepth=lowPath*.020*lowIntegral*lowBank*lowNear;
+      float lowDepth=lowPath*.014*lowIntegral*lowBank*lowNear;
       // Smooth saturation and overlap, with no fixed-distance cap or shelf.
       // Upper slopes and distant ridges keep the separate aerial haze above.
       opticalDepth+=.7*(1.-exp(-lowDepth/.7))*horizonLayer*exp(-airRange/650.)*surfaceMist.x;

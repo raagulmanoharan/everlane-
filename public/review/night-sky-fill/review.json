@@ -1,0 +1,179 @@
+{
+  "createdAt": "2026-11-02T04:58:05.391102+00:00",
+  "kind": "Actual gameplay comparison",
+  "comparison": "Five matched comparisons of actual streamed gameplay at 1280 x 720, seed evergreen: four foggy-night views and one daylight control. The highway closeup is a labelled QA inspection; all other views use production cockpit/chase cameras. Screenshot pixels are unchanged.",
+  "limits": "The existing hemisphere light supplies the additional natural sky illumination. Exposure, red fixtures, the single startup reflection bake, all twelve local lights, shadow maps, textures and render passes retain their budgets. Chromium/SwiftShader captures do not establish hardware FPS parity or continuous-driving evidence.",
+  "reviewedCandidateSourceSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+  "matching": {
+    "Foggy night": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "highway-road-grit",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000000000002,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.000000085169082,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "relay-red-sector",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000937336808,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1408",
+          "#ff1408",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      }
+    ],
+    "Overcast day control": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      }
+    ]
+  },
+  "validation": {
+    "passed": true,
+    "sourceUnchanged": true,
+    "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+    "completedAt": "2026-11-02T04:52:13.798326+00:00",
+    "commands": [
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "log": "validation-1.log"
+      },
+      {
+        "command": "node tests/night-scene.mjs",
+        "exitCode": 0,
+        "log": "validation-2.log"
+      },
+      {
+        "command": "node tests/cinematic-clock.mjs",
+        "exitCode": 0,
+        "log": "validation-3.log"
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "log": "validation-4.log"
+      }
+    ],
+    "quickChecks": 35,
+    "nightScene": {
+      "passed": true,
+      "nightStart": true,
+      "nightMist": true,
+      "nightBloom": true,
+      "sunsetMaxStep": 0.0007757018740282839,
+      "pooledLights": 2,
+      "noShadowMaps": true,
+      "disposal": true
+    },
+    "solarClock": {
+      "passed": true,
+      "nightAt": 645.8,
+      "maxStep": 0.0007757018740282839,
+      "clockRate": 1
+    },
+    "hardwareFpsParity": "unverified",
+    "dayControl": {
+      "baselineAndCandidateJpegBytesIdentical": true,
+      "meanAbsoluteRgbDifference": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "captureSources": {
+    "before-night": {
+      "sourceCommit": "497b46218a4f7430d1b08763eb0ab06527627b6b",
+      "sourceContentSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after-night": {
+      "sourceCommit": "a107f0b9349404424cecd36e68801b81ec2da3cb",
+      "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "before": {
+      "sourceCommit": "497b46218a4f7430d1b08763eb0ab06527627b6b",
+      "sourceContentSha256": "87c0bd1a458398b7704cf900d5d0c5fbb06393e48f6b1e65010c0dfa63c1320d",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after": {
+      "sourceCommit": "a107f0b9349404424cecd36e68801b81ec2da3cb",
+      "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+      "passed": true,
+      "sourceUnchanged": true
+    }
+  }
+}

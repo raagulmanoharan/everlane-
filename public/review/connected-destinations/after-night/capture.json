@@ -1,0 +1,278 @@
+{
+  "label": "after-night",
+  "sourceCommit": "72c3efa7e0f655ebee7bab4c6dc1f162fd355fe4",
+  "kind": "Actual gameplay, deterministic QA camera placement; not physical-driving evidence",
+  "viewport": [
+    1280,
+    720
+  ],
+  "softwareRenderer": true,
+  "renderOptimizations": "None. Production renderer, LODs, textures, lighting and passes.",
+  "errors": [],
+  "consoleErrors": [],
+  "shots": [
+    {
+      "file": "north-hall-interior.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-hall-night",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": true,
+        "optional": true,
+        "separateNightOutput": true,
+        "fileName": "north-hall-interior"
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        539.1767536009537,
+        51.403793280409246,
+        -6104.5595778843945
+      ],
+      "camera": {
+        "position": [
+          539.3111764749846,
+          52.64574901863933,
+          -6104.159570844505
+        ],
+        "quaternion": [
+          -0.04187795530537333,
+          -0.7058619074037218,
+          -0.04188272037854242,
+          0.7058690605425371
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 86043.63661012356,
+        "solarElapsed": 14094,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.8,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0,
+        "daylight": 0,
+        "fogDensity": 0.003827199999999999,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9850919749241315,
+          "mist": 0.9834858380565906,
+          "warmth": 0,
+          "mood": 1,
+          "wind": 0.5920378574299041
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999942893604,
+        "day": 8,
+        "timeOfDay": 0.8300000000000001,
+        "weather": "Mist"
+      },
+      "render": {
+        "frame": 295,
+        "calls": 275,
+        "triangles": 1757143,
+        "points": 640,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 248,
+        "textures": 87
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6104.5595703125,
+        "lastSafe": {
+          "x": 539.1752319335938,
+          "y": 52.698492722966385,
+          "z": -6104.5595703125,
+          "yaw": -1.5707867436535516,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 111.02459072133615,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 52701
+    },
+    {
+      "file": "relay-research-works.jpg",
+      "site": {
+        "id": "relay_garden",
+        "name": "Hollow Relay Station",
+        "x": 666.4174378987095,
+        "y": 66.90559261425747,
+        "z": -16180.559806309982,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 280
+      },
+      "requested": {
+        "name": "relay-research-night",
+        "id": "relay_garden",
+        "anchor": "local",
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": true,
+        "optional": true,
+        "separateNightOutput": true,
+        "fileName": "relay-research-works"
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        628.4171543063269,
+        66.86582557428915,
+        -16086.559599109356
+      ],
+      "camera": {
+        "position": [
+          628.5515947566608,
+          68.10777089157185,
+          -16086.159565627348
+        ],
+        "quaternion": [
+          -0.04187629175841496,
+          -0.7058634467036642,
+          -0.04189586244757538,
+          0.7058668317036247
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 54600.336610123566,
+        "solarElapsed": 14094,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.8,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0,
+        "daylight": 0,
+        "fogDensity": 0.003827199999999999,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9806102088803083,
+          "mist": 1,
+          "warmth": 0,
+          "mood": 1,
+          "wind": 0.5003044160964444
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999948199845,
+        "day": 8,
+        "timeOfDay": 0.8300000000000001,
+        "weather": "Mist"
+      },
+      "render": {
+        "frame": 316,
+        "calls": 389,
+        "triangles": 2684043,
+        "points": 1920,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 273,
+        "textures": 234
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -16086.5595703125,
+        "lastSafe": {
+          "x": 628.4156494140625,
+          "y": 68.16059261425748,
+          "z": -16086.5595703125,
+          "yaw": -1.570793480990163,
+          "edge": "campus",
+          "siteId": "relay_garden",
+          "s": 127.46365597048084,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 49339
+    }
+  ],
+  "modifiedSourceFiles": [],
+  "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+  "sourceUnchanged": true,
+  "passed": true,
+  "derivedFrom": "/workspace/everlane-/artifacts/connected-destinations/after/capture.json",
+  "visualReview": {
+    "status": "approved",
+    "reviewer": "Codex root and visual-review agent",
+    "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+    "reviewedAt": "2026-11-01T19:06:43.818524+00:00",
+    "images": {
+      "north-hall-interior.jpg": "5f44826446075351d5720a6093f2f4f1330f6fe9edc6a05d6f8f16ed9c99d4f2",
+      "relay-research-works.jpg": "0c1dc0762ed96aebc922e5688f007807c510f96a5f31f19319de9ba5562d22cc"
+    }
+  }
+}

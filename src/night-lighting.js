@@ -1,5 +1,6 @@
 import {collectLightFixtures} from './light-fixtures.js';
 import {neonPower} from './neon-state.js';
+import {transformRedFillZone,redFillReceivers,redFillWeight} from './campus-red-fill.js';
 import * as THREE from 'three';
 
 // Constant-falloff practicals represent diffuse reflected light, not a second
@@ -54,6 +55,9 @@ export function registerPracticalLights(group,object,origin){
  const transform=([x,y,z])=>[origin.x+x*c+z*s,origin.y+y,origin.z-x*s+z*c];
  for(const [i,lamp]of (object.userData.practicalLights||[]).entries()){
   (group.userData.practicalLights||=[]).push({...lamp,id:`${origin.id}:light:${i}`,position:transform(lamp.position),target:transform(lamp.target)});
+ }
+ for(const [i,zone]of (object.userData.redFillZones||[]).entries()){
+  (group.userData.redFillZones||=[]).push(transformRedFillZone(zone,origin,i));
  }
 }
 
@@ -115,7 +119,7 @@ export function createNightLighting(scene,world){
         if(!fixtures||fixtureRevision!==world.streamRevision||world.streamRevision===undefined||dt===0){
           fixtures=collectLightFixtures(world);fixtureRevision=world.streamRevision;
         }
-        const {frontages,lamps,sources,beaconSources,homes}=fixtures;
+        const {frontages,lamps,sources,beaconSources,homes,redFillZones}=fixtures;
         const candidates=[];
         for(const entry of frontages){const distance=entry.position.distanceTo(position);if(distance<110)candidates.push({id:entry.id,lot:entry.lot,distance});}
         candidates.sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));
@@ -124,6 +128,10 @@ export function createNightLighting(scene,world){
         const chosen=lamps.filter(l=>l.distance<100).sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,streets.length),retained=new Set();
         const bounces=chosen.filter(l=>l.kind==='street').map(lamp=>homes.map(home=>streetBouncePlan(home,[lamp])).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]).filter(Boolean);
         const used=new Set(),receivers=candidates.map(c=>({...c,role:'frontage',score:c.distance*.9}));
+        // Only two covered research bays request broad red area illumination.
+        // Their proxies replace the existing two frontage/bounce sources while
+        // inside the room, retaining the same physical light count and shader.
+        receivers.push(...redFillReceivers(redFillZones,position));
         for(const bounce of bounces){if(used.has(bounce.sourceId))continue;used.add(bounce.sourceId);receivers.push({...bounce,score:Math.hypot(bounce.target[0]-position.x,bounce.target[2]-position.z)});}
         for(const receiver of receivers)if(targets.some(t=>t?.id===receiver.id))receiver.score*=.85;
         targets=receivers.sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,lights.length);
@@ -145,9 +153,15 @@ export function createNightLighting(scene,world){
         else slot.level=Math.min(1,slot.level+dt*3);
         const l=slot.source;if(!l){light.intensity=0;return;}
         light.position.fromArray(l.position);light.target.position.fromArray(l.target);light.target.updateMatrixWorld();light.color.setHex(l.color??0xffc28b);light.distance=l.range??36;light.angle=l.angle??.94;light.penumbra=l.penumbra??.75;
-        const distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);light.intensity=practicalPower*(l.power??500)*slot.level*fade(distance,55,100);
+        const distance=Math.hypot(l.position[0]-position.x,l.position[2]-position.z);light.intensity=practicalPower*(l.power??500)*slot.level*fade(distance,90,190);
       });streetTargets=slots.map(s=>s.source);
-      lights.forEach((l,i)=>{const s=targets[i];if(!s){l.intensity=0;return;}if(s.role==='bounce'){
+      lights.forEach((l,i)=>{const s=targets[i];if(!s){l.intensity=0;return;}if(s.role==='area-fill'){
+          l.position.fromArray(s.position);l.target.position.fromArray(s.target);l.target.updateMatrixWorld();l.color.setHex(s.color);l.decay=0;l.distance=s.range;l.angle=s.angle;l.penumbra=s.penumbra;
+          // A powered interior panel does not rely on an outdoor photocell.
+          // The existing diffuse-only path removes fictitious specular/coat
+          // highlights, so a whole red bay need not become a pink mirror.
+          l.intensity=this.enabled?s.intensity*redFillWeight(s.zone,position)*(.4+.6*practicalPower):0;return;
+        }if(s.role==='bounce'){
           const parent=slots.find(slot=>slot.source?.id===s.sourceId);if(!parent){l.intensity=0;return;}
           l.position.fromArray(s.position);l.target.position.fromArray(s.target);l.target.updateMatrixWorld();l.color.setHex(0xd9bd96);l.decay=0;l.distance=42;l.angle=1.35;l.penumbra=.95;
           l.intensity=practicalPower*s.power/Math.max(16,s.distance*s.distance+7)*parent.level*fade(Math.hypot(s.position[0]-position.x,s.position[2]-position.z),55,100);return;
@@ -170,7 +184,7 @@ export function createNightLighting(scene,world){
         if(i===0){beaconOrigin.copy(l.position);beaconDirection.subVectors(l.target.position,l.position).normalize();atmosphere.strength=night*THREE.MathUtils.clamp(state.mist??0,0,1)*fade(distance,450,700);}
       });
     },
-    get state(){return {enabled:this.enabled,sources:slots.flatMap((s,i)=>s.source?[{id:s.source.id,kind:s.source.kind,position:s.source.position,target:s.source.target,intensity:streets[i].intensity}]:[]),capacity:lights.length,active:lights.filter(l=>l.intensity>.001).length,frontageSources:targets.filter(Boolean).map((t,i)=>({role:t.role,id:t.id,intensity:lights[i].intensity,sourceId:t.sourceId,target:t.target})),streetCapacity:streets.length,streetActive:streets.filter(l=>l.intensity>1).length,streetTargets:streetTargets.filter(Boolean).map(l=>l.id),spillCapacity:spill.length,spillActive:spill.filter(l=>l.intensity>1).length,spillTargets:emitters.filter(Boolean).map(s=>s.id),beaconActive:beacons.filter(l=>l.intensity>1).length,beaconScatter:atmosphere.strength,totalCapacity:12,shadowMaps:0};},
+    get state(){return {enabled:this.enabled,sources:slots.flatMap((s,i)=>s.source?[{id:s.source.id,kind:s.source.kind,position:s.source.position,target:s.source.target,intensity:streets[i].intensity}]:[]),capacity:lights.length,active:lights.filter(l=>l.intensity>.001).length,frontageSources:targets.filter(Boolean).map((t,i)=>({role:t.role,id:t.id,intensity:lights[i].intensity,sourceId:t.sourceId,target:t.target,zoneId:t.zoneId,color:lights[i].color.getHex()})),areaFillActive:targets.filter((t,i)=>t?.role==='area-fill'&&lights[i].intensity>.001).length,streetCapacity:streets.length,streetActive:streets.filter(l=>l.intensity>1).length,streetTargets:streetTargets.filter(Boolean).map(l=>l.id),spillCapacity:spill.length,spillActive:spill.filter(l=>l.intensity>1).length,spillTargets:emitters.filter(Boolean).map(s=>s.id),beaconActive:beacons.filter(l=>l.intensity>1).length,beaconScatter:atmosphere.strength,totalCapacity:12,shadowMaps:0};},
     dispose(){for(const l of [...lights,...streets,...spill,...beacons]){scene.remove(l);if(l.target)scene.remove(l.target);l.dispose();}},
   };
 }

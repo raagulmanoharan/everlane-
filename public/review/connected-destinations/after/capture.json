@@ -1,0 +1,1365 @@
+{
+  "label": "after",
+  "sourceCommit": "72c3efa7e0f655ebee7bab4c6dc1f162fd355fe4",
+  "kind": "Actual gameplay, deterministic QA camera placement; not physical-driving evidence",
+  "viewport": [
+    1280,
+    720
+  ],
+  "softwareRenderer": true,
+  "renderOptimizations": "None. Production renderer, LODs, textures, lighting and passes.",
+  "errors": [],
+  "consoleErrors": [],
+  "shots": [
+    {
+      "file": "relay-research-works.jpg",
+      "site": {
+        "id": "relay_garden",
+        "name": "Hollow Relay Station",
+        "x": 666.4174378987095,
+        "y": 66.90559261425747,
+        "z": -16180.559806309982,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 280
+      },
+      "requested": {
+        "name": "relay-research-works",
+        "id": "relay_garden",
+        "anchor": "local",
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        628.4171543063269,
+        66.86582557428915,
+        -16086.559599109356
+      ],
+      "camera": {
+        "position": [
+          628.5515947566608,
+          68.10777089157185,
+          -16086.159565627348
+        ],
+        "quaternion": [
+          -0.04187629175841496,
+          -0.7058634467036642,
+          -0.04189586244757538,
+          0.7058668317036247
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 54600.336610123566,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9806102088803083,
+          "mist": 0.8587396380295398,
+          "warmth": 0,
+          "mood": 0.9959920111580313,
+          "wind": 0.5003044160964444
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999948199845,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 97,
+        "calls": 376,
+        "triangles": 2580813,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 221,
+        "textures": 223
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -16086.5595703125,
+        "lastSafe": {
+          "x": 628.4156494140625,
+          "y": 68.16059261425748,
+          "z": -16086.5595703125,
+          "yaw": -1.570793480990163,
+          "edge": "campus",
+          "siteId": "relay_garden",
+          "s": 127.46365597048084,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 107792
+    },
+    {
+      "file": "north-hall-interior.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-hall-interior",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        539.1767536009537,
+        51.403793280409246,
+        -6104.5595778843945
+      ],
+      "camera": {
+        "position": [
+          539.3111764749846,
+          52.64574901863933,
+          -6104.159570844505
+        ],
+        "quaternion": [
+          -0.04187795530537333,
+          -0.7058619074037218,
+          -0.04188272037854242,
+          0.7058690605425371
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 86043.63661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9850919749241315,
+          "mist": 0.8234858380565906,
+          "warmth": 0,
+          "mood": 0.9907339575809708,
+          "wind": 0.5920378574299041
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999942893604,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 118,
+        "calls": 268,
+        "triangles": 1751599,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 209,
+        "textures": 76
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6104.5595703125,
+        "lastSafe": {
+          "x": 539.1752319335938,
+          "y": 52.698492722966385,
+          "z": -6104.5595703125,
+          "yaw": -1.5707867436535516,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 111.02459072133615,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 36608
+    },
+    {
+      "file": "north-hall-chase.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-hall-chase",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": -92,
+        "z": -30,
+        "tx": 0,
+        "tz": 1,
+        "mode": "third-person",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        545.1767435745442,
+        51.40374748986739,
+        -6104.559535278692
+      ],
+      "camera": {
+        "position": [
+          538.5767435749758,
+          54.52374748986739,
+          -6104.5596107581305
+        ],
+        "quaternion": [
+          -0.09025740891132669,
+          -0.7013266941623978,
+          -0.0902584411260978,
+          0.7013186736408371
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 86043.63661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9850919749827098,
+          "mist": 0.8234858380545738,
+          "warmth": 0,
+          "mood": 0.9907339576039987,
+          "wind": 0.5920378590924297
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999932242178,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 137,
+        "calls": 184,
+        "triangles": 637444,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 231,
+        "textures": 80
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6104.5595703125,
+        "lastSafe": {
+          "x": 545.1752319335938,
+          "y": 52.698492722966385,
+          "z": -6104.5595703125,
+          "yaw": -1.5708077101308517,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 117.02459072133615,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -92,
+        "z": -30,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 23814
+    },
+    {
+      "file": "north-campus-context.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-campus-context",
+        "id": "north_observatory",
+        "anchor": "arrival",
+        "mode": "third-person",
+        "overview": true,
+        "night": false
+      },
+      "cameraKind": "Raised QA inspection view of the actual streamed game",
+      "position": [
+        503.1772904792784,
+        51.348796727452026,
+        -6196.559576912854
+      ],
+      "camera": {
+        "position": [
+          465.17699177944155,
+          121.44349272296638,
+          -6221.559806309983
+        ],
+        "quaternion": [
+          -0.10195222622226278,
+          -0.80758944175465,
+          -0.14648027675496045,
+          0.5620930222450085
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 85753.83661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9185896387723187,
+          "cloudCover": 0.9846968290285636,
+          "mist": 0.827501316828935,
+          "warmth": 0,
+          "mood": 0.9912379588544444,
+          "wind": 0.5868930775647675
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999942650718,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 175,
+        "calls": 166,
+        "triangles": 355380,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 255,
+        "textures": 94
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6104.5595703125,
+        "lastSafe": {
+          "x": 545.1752319335938,
+          "y": 52.698492722966385,
+          "z": -6104.5595703125,
+          "yaw": -1.5708077101308517,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 117.02459072133615,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": 0,
+        "z": -72,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 52152
+    },
+    {
+      "file": "north-highway-split.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-highway-split",
+        "id": "north_observatory",
+        "anchor": "entry",
+        "advance": -30,
+        "lookTowardBranch": true,
+        "mode": "cockpit",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        1.099732345533554,
+        41.448520784177575,
+        -5326.561783486633
+      ],
+      "camera": {
+        "position": [
+          1.5072165042780643,
+          42.68859078156569,
+          -5326.691059265737
+        ],
+        "quaternion": [
+          -0.0583676967446122,
+          0.06533153894556873,
+          0.0014987397529980149,
+          0.996154021841606
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 88494.33661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.010162,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9180185284714739,
+          "cloudCover": 0.9885630436864432,
+          "mist": 0.8931902946555235,
+          "warmth": 0,
+          "mood": 1,
+          "wind": 0.6536382033466296
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.400000494294163,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 196,
+        "calls": 380,
+        "triangles": 2900123,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 334,
+        "textures": 82
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -5326.55908203125,
+        "lastSafe": {
+          "x": 1.1049284934997559,
+          "y": 42.78849978100347,
+          "z": -5326.55908203125,
+          "yaw": -0.009305659419471805,
+          "edge": "highway",
+          "siteId": null,
+          "s": null,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": null,
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 74612
+    },
+    {
+      "file": "north-connector.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-connector",
+        "id": "north_observatory",
+        "anchor": "flyover",
+        "edge": "main",
+        "fraction": 0.28,
+        "mode": "third-person",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        6.687231709179262,
+        53.24246586581147,
+        -5661.303784753771
+      ],
+      "camera": {
+        "position": [
+          2.158024719494911,
+          56.362465865811465,
+          -5656.50313021042
+        ],
+        "quaternion": [
+          -0.11862555856934293,
+          -0.3661872292067677,
+          -0.047127093184382525,
+          0.9217450445258558
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 87439.89548931865,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.010162,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.8335146184891409,
+          "cloudCover": 0.9806635955311698,
+          "mist": 0.8228765493931178,
+          "warmth": 0,
+          "mood": 0.9801922099400057,
+          "wind": 0.6078216276280181
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.400000191372463,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 215,
+        "calls": 225,
+        "triangles": 1190792,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 354,
+        "textures": 82
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -5661.302734375,
+        "lastSafe": {
+          "x": 6.686205863952637,
+          "y": 54.537234766051625,
+          "z": -5661.302734375,
+          "yaw": -0.7563120121867124,
+          "edge": "main",
+          "siteId": "north_observatory",
+          "s": 401.3795092962007,
+          "structure": "deck"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -535.2567870460575,
+        "z": -568.4908020010377,
+        "y": 53.28223476605162,
+        "tx": 0.7273615050345716,
+        "tz": 0.6862545016200934
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 62115
+    },
+    {
+      "file": "north-arrival.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-arrival",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": 0,
+        "z": -92,
+        "tx": 0,
+        "tz": 1,
+        "mode": "third-person",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        483.1772180375179,
+        51.40380473564491,
+        -6196.559622229907
+      ],
+      "camera": {
+        "position": [
+          476.57721803870965,
+          54.52380473564491,
+          -6196.559496806295
+        ],
+        "quaternion": [
+          -0.09025878262785511,
+          -0.7013160200613918,
+          -0.09025706740437063,
+          0.7013293477014562
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 85753.83661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9185896391192325,
+          "cloudCover": 0.9846968289205216,
+          "mist": 0.8275013176859646,
+          "warmth": 0,
+          "mood": 0.9912379590173249,
+          "wind": 0.5868930774119567
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.39999995397998,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 234,
+        "calls": 202,
+        "triangles": 368386,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 214,
+        "textures": 94
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6196.5595703125,
+        "lastSafe": {
+          "x": 483.1756896972656,
+          "y": 52.698492722966385,
+          "z": -6196.5595703125,
+          "yaw": -1.5707772600563905,
+          "edge": "main",
+          "siteId": "north_observatory",
+          "s": 1169.7221762578897,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": 0,
+        "z": -92,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 50821
+    },
+    {
+      "file": "north-outbound.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-outbound",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": 98,
+        "z": 82,
+        "tx": 0,
+        "tz": -1,
+        "mode": "third-person",
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        657.1772889604594,
+        51.403697858130045,
+        -6294.559515087373
+      ],
+      "camera": {
+        "position": [
+          663.7772889604528,
+          54.52369785813004,
+          -6294.55950578318
+        ],
+        "quaternion": [
+          -0.0902579886396515,
+          0.7013221895763817,
+          0.09025786140067796,
+          0.7013231782494362
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 85445.13661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.8792995073687904,
+          "cloudCover": 0.9817680640128149,
+          "mist": 0.8252130700005673,
+          "warmth": 0,
+          "mood": 0.9856797903421185,
+          "wind": 0.5767166653060642
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999927194349,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 253,
+        "calls": 209,
+        "triangles": 547932,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 261,
+        "textures": 124
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6294.5595703125,
+        "lastSafe": {
+          "x": 657.1787719726562,
+          "y": 52.698492722966385,
+          "z": -6294.5595703125,
+          "yaw": 1.5707952162340684,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 457.69675700717056,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": 98,
+        "z": 82,
+        "tx": 0,
+        "tz": -1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 35461
+    },
+    {
+      "file": "survey-sanctuary.jpg",
+      "site": {
+        "id": "last_mile_overlook",
+        "name": "Last Mile Survey Terrace",
+        "x": -338.457280165191,
+        "y": 69.6377026143532,
+        "z": -8608.559806309982,
+        "angle": -1.5707963267948966,
+        "width": 240,
+        "depth": 240
+      },
+      "requested": {
+        "name": "survey-sanctuary",
+        "id": "last_mile_overlook",
+        "anchor": "local",
+        "x": 0,
+        "z": -120,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "pitch": 0.2,
+        "night": false
+      },
+      "cameraKind": "Production cockpit camera with upward head tilt",
+      "position": [
+        -218.4574102109473,
+        69.59795750411014,
+        -8608.559725540714
+      ],
+      "camera": {
+        "position": [
+          -218.59188833058988,
+          70.83997061594927,
+          -8608.95953584919
+        ],
+        "quaternion": [
+          -0.0711491951435372,
+          -0.7035340925022386,
+          0.07104437043653998,
+          -0.7035129120527953
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 78156.03661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.23174310435955747,
+          "cloudCover": 0.9312005884144233,
+          "mist": 0.7828553002361078,
+          "warmth": 0,
+          "mood": 0.8922256058489466,
+          "wind": 0.2913990541176602
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999979807681,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 274,
+        "calls": 371,
+        "triangles": 2123339,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 356,
+        "textures": 210
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -8608.5595703125,
+        "lastSafe": {
+          "x": -218.4559326171875,
+          "y": 70.89270261435321,
+          "z": -8608.5595703125,
+          "yaw": 1.570811260774266,
+          "edge": "main",
+          "siteId": "last_mile_overlook",
+          "s": 485.2465221665761,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": 0,
+        "z": -120,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 56767
+    }
+  ],
+  "nightShots": [
+    {
+      "file": "north-hall-interior.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-hall-night",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": true,
+        "optional": true,
+        "separateNightOutput": true,
+        "fileName": "north-hall-interior"
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        539.1767536009537,
+        51.403793280409246,
+        -6104.5595778843945
+      ],
+      "camera": {
+        "position": [
+          539.3111764749846,
+          52.64574901863933,
+          -6104.159570844505
+        ],
+        "quaternion": [
+          -0.04187795530537333,
+          -0.7058619074037218,
+          -0.04188272037854242,
+          0.7058690605425371
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 86043.63661012356,
+        "solarElapsed": 14094,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.8,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0,
+        "daylight": 0,
+        "fogDensity": 0.003827199999999999,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9850919749241315,
+          "mist": 0.9834858380565906,
+          "warmth": 0,
+          "mood": 1,
+          "wind": 0.5920378574299041
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999942893604,
+        "day": 8,
+        "timeOfDay": 0.8300000000000001,
+        "weather": "Mist"
+      },
+      "render": {
+        "frame": 295,
+        "calls": 275,
+        "triangles": 1757143,
+        "points": 640,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 248,
+        "textures": 87
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6104.5595703125,
+        "lastSafe": {
+          "x": 539.1752319335938,
+          "y": 52.698492722966385,
+          "z": -6104.5595703125,
+          "yaw": -1.5707867436535516,
+          "edge": "campus",
+          "siteId": "north_observatory",
+          "s": 111.02459072133615,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -92,
+        "z": -36,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 52701
+    },
+    {
+      "file": "relay-research-works.jpg",
+      "site": {
+        "id": "relay_garden",
+        "name": "Hollow Relay Station",
+        "x": 666.4174378987095,
+        "y": 66.90559261425747,
+        "z": -16180.559806309982,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 280
+      },
+      "requested": {
+        "name": "relay-research-night",
+        "id": "relay_garden",
+        "anchor": "local",
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1,
+        "mode": "cockpit",
+        "night": true,
+        "optional": true,
+        "separateNightOutput": true,
+        "fileName": "relay-research-works"
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        628.4171543063269,
+        66.86582557428915,
+        -16086.559599109356
+      ],
+      "camera": {
+        "position": [
+          628.5515947566608,
+          68.10777089157185,
+          -16086.159565627348
+        ],
+        "quaternion": [
+          -0.04187629175841496,
+          -0.7058634467036642,
+          -0.04189586244757538,
+          0.7058668317036247
+        ],
+        "fov": 72
+      },
+      "weather": {
+        "elapsed": 54600.336610123566,
+        "solarElapsed": 14094,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.8,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0,
+        "daylight": 0,
+        "fogDensity": 0.003827199999999999,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9199999999999999,
+          "cloudCover": 0.9806102088803083,
+          "mist": 1,
+          "warmth": 0,
+          "mood": 1,
+          "wind": 0.5003044160964444
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999948199845,
+        "day": 8,
+        "timeOfDay": 0.8300000000000001,
+        "weather": "Mist"
+      },
+      "render": {
+        "frame": 316,
+        "calls": 389,
+        "triangles": 2684043,
+        "points": 1920,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 273,
+        "textures": 234
+      },
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -16086.5595703125,
+        "lastSafe": {
+          "x": 628.4156494140625,
+          "y": 68.16059261425748,
+          "z": -16086.5595703125,
+          "yaw": -1.570793480990163,
+          "edge": "campus",
+          "siteId": "relay_garden",
+          "s": 127.46365597048084,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": -94,
+        "z": -38,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "elapsedMs": 49339
+    }
+  ],
+  "modifiedSourceFiles": [],
+  "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+  "sourceUnchanged": true,
+  "passed": true,
+  "visualReview": {
+    "status": "approved",
+    "reviewer": "Codex root and visual-review agent",
+    "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+    "reviewedAt": "2026-11-01T19:06:43.814165+00:00",
+    "images": {
+      "relay-research-works.jpg": "575b54c6ec1e2c6e23916aefe5b033bfba9cf0371f5169042b8b563a82f78971",
+      "north-hall-interior.jpg": "9a71890471a2faf888d1ce47fbc6a3e287cdb228bec60c32c7f2556996631df3",
+      "north-hall-chase.jpg": "dbd3eefe170fc09083c8219aeb8591828c992de4e906d25ecb5d0f7e9823cd2b",
+      "north-campus-context.jpg": "fa7587492aacffa35a69e96d027d5bcbc7a326e4001a9033792ae17542b8fe41",
+      "north-highway-split.jpg": "d8dcb5f9522d4d4c6bb2c9d5354c991d5a8b0adf72986b45f556df47e5e73379",
+      "north-connector.jpg": "277cee886176088022744bc29ae443332ecd8e539f9770011203f5db582ec1e2",
+      "north-arrival.jpg": "4b98589c37f1faec8a5958c8dc3502c3b5d6f1c1967717da7bb5cef702b40744",
+      "north-outbound.jpg": "277b01564d04de6a195313f8aced067794a143f7825952a5efa29ce22c45f376",
+      "survey-sanctuary.jpg": "a082ef6d22f1c4d67cae80a21e79222fcf251f01241f229ce95658a8c7834b65"
+    }
+  }
+}

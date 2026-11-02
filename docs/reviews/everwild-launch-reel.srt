@@ -1,0 +1,75 @@
+1
+00:00:00,150 --> 00:00:01,609
+Been building a world
+
+2
+00:00:01,609 --> 00:00:03,068
+you can drive around
+
+3
+00:00:03,068 --> 00:00:03,798
+and explore.
+
+4
+00:00:04,028 --> 00:00:05,808
+Roads, terrain and towns
+
+5
+00:00:05,808 --> 00:00:07,587
+generate as you go.
+
+6
+00:00:07,817 --> 00:00:09,363
+Tune the dashboard radio
+
+7
+00:00:09,363 --> 00:00:11,295
+and head into the mist.
+
+8
+00:00:11,525 --> 00:00:12,604
+Find lighthouses,
+
+9
+00:00:12,604 --> 00:00:13,684
+strange landmarks,
+
+10
+00:00:13,684 --> 00:00:16,383
+and quiet places to stop.
+
+11
+00:00:16,613 --> 00:00:17,943
+Grab the instant camera,
+
+12
+00:00:17,943 --> 00:00:20,936
+take a photo, and keep it in your gallery.
+
+13
+00:00:21,166 --> 00:00:22,282
+It's called Everwild,
+
+14
+00:00:22,282 --> 00:00:24,515
+and it runs in your browser.
+
+15
+00:00:24,745 --> 00:00:26,684
+I want to open-source it
+
+16
+00:00:26,684 --> 00:00:29,268
+so people can build their own worlds too.
+
+17
+00:00:29,498 --> 00:00:30,835
+Give it a spin
+
+18
+00:00:30,835 --> 00:00:31,503
+on desktop.
+
+19
+00:00:31,733 --> 00:00:33,205
+Link in bio.

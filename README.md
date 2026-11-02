@@ -25,16 +25,20 @@ gameplay or increase FPS. Preview it locally with
 
 Drive forward with W/Up, reverse with S/Down, and steer with A/D or Left/Right. Space applies the handbrake. Holding reverse while moving forward slows the car before engaging reverse. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
-Day and night progress over a 30-minute cycle, with gradual dawn and dusk.
+Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A faint blue night sky gently illuminates unlit scenery while local lamps and red research bays remain distinct. See the [night-sky lighting comparison](public/review/night-sky-fill.html) and [validation notes](docs/qa/NIGHT-SKY-FILL.md).
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
-An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded service drives. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Their approaches now range from coastal roads and field axes to town streets, nursery circuits and a drivable highway underpass. Local maps plot the actual branches and exits; shared directions use layout version 3. See [the journey review](docs/qa/DISCOVERY-JOURNEYS.md).
+An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded roads. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Paved highway branches lead into connected campus streets with separate outbound connections. North Meridian's supported flyover reaches a drive-through instrumentation hall; other sectors include industrial experiments, waterworks, survey colonnades and specimen streets. Local maps plot the actual branches and exits; shared directions use layout version 4, and older seed/site links resolve the current entrance. See [the connected-sector art direction](docs/art-direction/CONNECTED-RESEARCH-SECTORS.md).
+
+Research sectors use red practical lights, warm road lamps and the natural cool night sky. Weathered concrete and machinery sit behind security fences, with covered open vehicle entries, guardrails and closed maintenance gates. The intended paved routes and exits stay drivable. See [campus lighting, wear and access](docs/art-direction/CAMPUS-LIGHTING-WEAR.md) and the [actual gameplay comparison](public/review/campus-lighting-wear.html).
+
+Wet-road reflections follow the asphalt aggregate and irregular water film. Two covered research bays use broad red fill, while surrounding campus lighting stays local. See [road grit and red bays](docs/qa/ROAD-GRIT-RED-FILL.md) and the [matched gameplay comparison](public/review/road-grit-red-fill.html).
 
 ## Implementation
 
 - Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
-- Terrain-aware road planning, lake bridges, driveable flyovers, grounded shoulders and barriers.
+- Terrain-aware road networks, lake bridges, destination-connected flyovers, grounded shoulders and barriers.
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
 - Gloomy rain/mist/night lighting, existing-light headlamp scattering, restrained bloom, halation, grain and motion blur. Screen-space ambient occlusion is disabled.
@@ -71,4 +75,4 @@ node tests/storm-budget.mjs
 
 Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Software WebGL captures validate geometry, shaders and placement, not hardware frame rate.
 
-The game is desktop-focused. Buildings are exterior scenery, not explorable interiors. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.
+The game is desktop-focused. Designated research halls, service arcades and campus streets are drivable; personnel rooms, stairs, machinery, pools and narrow piers remain outside vehicle routes. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.

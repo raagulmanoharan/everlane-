@@ -1,0 +1,549 @@
+{
+  "createdAt": "2026-11-01T23:11:26.026300+00:00",
+  "kind": "Actual gameplay comparison; concept separately labelled",
+  "comparison": "Actual streamed gameplay at 1280 x 720, seed evergreen, production cockpit/chase cameras. Each pair uses the same requested pose and recorded weather condition. Day and night are separate comparisons. Screenshots are not retouched; the generated concept is shown separately.",
+  "limits": "Chromium/SwiftShader captures use production rendering, LODs and textures. QA-only placement settles the production car before each frame; this does not prove continuous driving. Hardware FPS parity has not been established. The fixed local-light pool, shadow-map and render-pass budgets are retained.",
+  "reviewedCandidateSourceSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+  "matching": {
+    "Overcast day": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-arrival",
+        "cameraPositionErrorMetres": 7.222429057974728e-05,
+        "cameraQuaternionAlignment": 0.9999999999854581,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffc28b",
+          "#ffdec2",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-hall-interior",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000883616902,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-hall-chase",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000000000002,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "survey-sanctuary",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.000000057021616,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ffdec2",
+          "#ffdec2",
+          "#ffc28b",
+          "#ffc28b"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "relay-research-works",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000765933519,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2"
+        ],
+        "artificialBlueSources": 0
+      }
+    ],
+    "Foggy night": [
+      {
+        "name": "north-covered-entry",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ff1e16",
+          "#ffdec2",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-arrival",
+        "cameraPositionErrorMetres": 8.90361880438442e-05,
+        "cameraQuaternionAlignment": 0.9999999999858726,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffc28b",
+          "#ffdec2",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "north-hall-interior",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000883616902,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "survey-sanctuary",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ffdec2",
+          "#ff1e16",
+          "#ffc28b",
+          "#ff1e16",
+          "#ff1e16",
+          "#ffce8b",
+          "#ffce8b",
+          "#ffce8b"
+        ],
+        "artificialBlueSources": 0
+      },
+      {
+        "name": "relay-research-works",
+        "cameraPositionErrorMetres": 0.0,
+        "cameraQuaternionAlignment": 1.0000000765933519,
+        "weatherMatched": true,
+        "localLightCapacity": 12,
+        "localShadowMaps": 0,
+        "activePracticalColors": [
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ffdec2",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16",
+          "#ff1e16"
+        ],
+        "artificialBlueSources": 0
+      }
+    ]
+  },
+  "validation": {
+    "passed": true,
+    "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+    "startedAt": "2026-11-01T22:56:13.015991+00:00",
+    "commands": [
+      {
+        "command": "CAMPUS_ACCESS_SEEDS=42,1,-379914100 node tests/campus-access-details.mjs",
+        "exitCode": 0,
+        "executedBy": "campus_restricted_access agent",
+        "evidence": "access-audit.json",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "env CAMPUS_LIGHTING_SEEDS=42,1,-379914100 node tests/campus-lighting-details.mjs",
+        "exitCode": 0,
+        "log": "release-validation-1.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "log": "release-validation-2.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "node tests/authored-discovery-renderer.mjs",
+        "exitCode": 0,
+        "log": "release-validation-3.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "node tests/snow-material.mjs",
+        "exitCode": 0,
+        "log": "release-validation-4.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "node tests/connected-highway-access.mjs",
+        "exitCode": 0,
+        "log": "release-validation-5.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "node tests/connected-campus-driving.mjs",
+        "exitCode": 0,
+        "log": "release-validation-6.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "log": "release-validation-7.log",
+        "sourceContentSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74"
+      },
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "sourceContentSha256": "09de5e3acd6a0b5e22569cbdbe504d4b0ec5e14a5ee5fe16e7137a07e8c5a461",
+        "log": "localized-lighting-validation-1.log"
+      },
+      {
+        "command": "node tests/authored-discovery-renderer.mjs",
+        "exitCode": 0,
+        "sourceContentSha256": "09de5e3acd6a0b5e22569cbdbe504d4b0ec5e14a5ee5fe16e7137a07e8c5a461",
+        "log": "localized-lighting-validation-2.log"
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "sourceContentSha256": "09de5e3acd6a0b5e22569cbdbe504d4b0ec5e14a5ee5fe16e7137a07e8c5a461",
+        "log": "localized-lighting-validation-3.log"
+      },
+      {
+        "command": "node tests/campus-lighting-details.mjs",
+        "exitCode": 0,
+        "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+        "log": "final-pole-fixtures.log"
+      },
+      {
+        "command": "node tests/authored-discovery-renderer.mjs",
+        "exitCode": 0,
+        "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+        "log": "final-pole-validation-1.log"
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+        "log": "final-pole-validation-2.log"
+      }
+    ],
+    "accessAudit": {
+      "passed": true,
+      "sites": [
+        {
+          "id": "keeper_pier",
+          "newColliders": 9,
+          "fenceMetres": 170.5,
+          "triangles": 17002,
+          "colliders": 33
+        },
+        {
+          "id": "north_observatory",
+          "newColliders": 9,
+          "fenceMetres": 271.5,
+          "triangles": 84426,
+          "colliders": 62
+        },
+        {
+          "id": "last_mile_overlook",
+          "newColliders": 7,
+          "fenceMetres": 255.5,
+          "triangles": 23790,
+          "colliders": 45
+        },
+        {
+          "id": "reservoir_steps",
+          "newColliders": 9,
+          "fenceMetres": 265.45,
+          "triangles": 34360,
+          "colliders": 53
+        },
+        {
+          "id": "orchard_screen",
+          "newColliders": 7,
+          "fenceMetres": 242.13333333333333,
+          "triangles": 22496,
+          "colliders": 26
+        },
+        {
+          "id": "departure_court",
+          "newColliders": 7,
+          "fenceMetres": 255.5,
+          "triangles": 34842,
+          "colliders": 32
+        },
+        {
+          "id": "relay_garden",
+          "newColliders": 9,
+          "fenceMetres": 341.06666666666666,
+          "triangles": 62326,
+          "colliders": 57
+        },
+        {
+          "id": "blue_hour_lido",
+          "newColliders": 7,
+          "fenceMetres": 257.06666666666666,
+          "triangles": 25944,
+          "colliders": 34
+        },
+        {
+          "id": "echo_underpass",
+          "newColliders": 7,
+          "fenceMetres": 215.5,
+          "triangles": 26932,
+          "colliders": 37
+        },
+        {
+          "id": "winter_conservatory",
+          "newColliders": 7,
+          "fenceMetres": 251.06666666666666,
+          "triangles": 49426,
+          "colliders": 32
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 42,
+          "sites": 10,
+          "roadSamples": 10757,
+          "chassisChecks": 232719,
+          "groundSamples": 497,
+          "maxGroundError": 0
+        },
+        {
+          "seed": 1,
+          "sites": 10,
+          "roadSamples": 11585,
+          "chassisChecks": 250332,
+          "groundSamples": 497,
+          "maxGroundError": 0
+        },
+        {
+          "seed": -379914100,
+          "sites": 10,
+          "roadSamples": 10490,
+          "chassisChecks": 226329,
+          "groundSamples": 497,
+          "maxGroundError": 0
+        }
+      ]
+    },
+    "poleAudit": {
+      "passed": true,
+      "sites": [
+        {
+          "id": "keeper_pier",
+          "fixtures": 14,
+          "poles": 8,
+          "zones": {
+            "warm": 11,
+            "red": 3
+          },
+          "triangles": 17002
+        },
+        {
+          "id": "north_observatory",
+          "fixtures": 53,
+          "poles": 17,
+          "zones": {
+            "warm": 34,
+            "red": 19
+          },
+          "triangles": 73330
+        },
+        {
+          "id": "last_mile_overlook",
+          "fixtures": 26,
+          "poles": 12,
+          "zones": {
+            "warm": 18,
+            "red": 8
+          },
+          "triangles": 18242
+        },
+        {
+          "id": "reservoir_steps",
+          "fixtures": 31,
+          "poles": 12,
+          "zones": {
+            "warm": 21,
+            "red": 10
+          },
+          "triangles": 34360
+        },
+        {
+          "id": "orchard_screen",
+          "fixtures": 19,
+          "poles": 13,
+          "zones": {
+            "warm": 16,
+            "red": 3
+          },
+          "triangles": 22496
+        },
+        {
+          "id": "departure_court",
+          "fixtures": 16,
+          "poles": 4,
+          "zones": {
+            "warm": 10,
+            "red": 6
+          },
+          "triangles": 26876
+        },
+        {
+          "id": "relay_garden",
+          "fixtures": 47,
+          "poles": 14,
+          "zones": {
+            "warm": 29,
+            "red": 18
+          },
+          "triangles": 56778
+        },
+        {
+          "id": "blue_hour_lido",
+          "fixtures": 24,
+          "poles": 14,
+          "zones": {
+            "warm": 20,
+            "red": 4
+          },
+          "triangles": 17978
+        },
+        {
+          "id": "echo_underpass",
+          "fixtures": 16,
+          "poles": 6,
+          "zones": {
+            "warm": 11,
+            "red": 5
+          },
+          "triangles": 21384
+        },
+        {
+          "id": "winter_conservatory",
+          "fixtures": 20,
+          "poles": 12,
+          "zones": {
+            "warm": 16,
+            "red": 4
+          },
+          "triangles": 41904
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 42,
+          "poles": 103,
+          "samples": 112797,
+          "maxGroundError": 0
+        },
+        {
+          "seed": 1,
+          "poles": 103,
+          "samples": 112575,
+          "maxGroundError": 0
+        },
+        {
+          "seed": -379914100,
+          "poles": 103,
+          "samples": 106026,
+          "maxGroundError": 0
+        }
+      ]
+    },
+    "sourceUnchanged": true,
+    "finishedAt": "2026-11-01T22:56:49.593647+00:00",
+    "priorStructuralValidationSourceSha256": "6cf1ba1f6770c9df635c9e6f4ae9286d30d9c54731f1d552fa24a1fb7874aa74",
+    "finalLightingCorrection": {
+      "scope": "Radiance, cone targets, lens color and town-level street-pole output only; geometry and collision plans unchanged",
+      "geometryRegressionMetricsUnchanged": true
+    }
+  },
+  "captureSources": {
+    "before": {
+      "sourceCommit": "72c3efa7e0f655ebee7bab4c6dc1f162fd355fe4",
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "before-night": {
+      "sourceCommit": "72c3efa7e0f655ebee7bab4c6dc1f162fd355fe4",
+      "sourceContentSha256": "6ffd3db3d5cc415487c841886397ee5d0e4a5ac4948d23cd9096630c36feb2d2",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after": {
+      "sourceCommit": "b71b0804c2b6b8e017cd2605db67f435fdcae41d",
+      "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+      "passed": true,
+      "sourceUnchanged": true
+    },
+    "after-night": {
+      "sourceCommit": "b71b0804c2b6b8e017cd2605db67f435fdcae41d",
+      "sourceContentSha256": "ec21bd67569dc00932a96cd56f799bb95b54584c067bce9887ea9137774f7318",
+      "passed": true,
+      "sourceUnchanged": true
+    }
+  }
+}

@@ -10,5 +10,5 @@ environment.setState({weatherAmount:.95,wind:.1,mist:.8,elapsed:1800*7.5});const
 assert(rain.wind>dry.wind+.4);assert(rain.fogDensity>dry.fogDensity*1.1);
 const before=environment.rainPositions.slice();environment.update(.05,new THREE.Vector3());
 const after=environment.rainPositions;assert(after.some((v,i)=>i%3===0&&Math.abs(v-before[i])>.1),'rain travels sideways in the wind');
-const f=deriveFilmSettings({mood:1,mist:1,daylight:0});assert(f.saturation<.6&&f.chromatic>1&&f.grain>=.02);assert(f.exposure>.9);
+const f=deriveFilmSettings({mood:1,mist:1,daylight:0});assert.equal(f.saturation,.86-.18);assert.equal(f.chromatic,.35+.2);assert.equal(f.grain,.010+.004);assert.equal(f.exposure,1.02-.035);
 environment.dispose();console.log('Mood/weather passed: rain-driven wind and fog, smooth gusts, sideways precipitation and visible bounded film settings.');

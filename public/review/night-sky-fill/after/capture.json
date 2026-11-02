@@ -1,0 +1,574 @@
+{
+  "label": "after",
+  "sourceCommit": "a107f0b9349404424cecd36e68801b81ec2da3cb",
+  "kind": "Actual gameplay, deterministic QA camera placement; not physical-driving evidence",
+  "viewport": [
+    1280,
+    720
+  ],
+  "softwareRenderer": true,
+  "renderOptimizations": "None. Production renderer, LODs, textures, lighting and passes.",
+  "frameOverrides": {},
+  "errors": [],
+  "consoleErrors": [],
+  "shots": [
+    {
+      "file": "north-covered-entry.jpg",
+      "site": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "x": 575.1769917794416,
+        "y": 51.44349272296638,
+        "z": -6196.559806309983,
+        "angle": 1.5707963267948966,
+        "width": 280,
+        "depth": 320
+      },
+      "requested": {
+        "name": "north-covered-entry",
+        "id": "north_observatory",
+        "anchor": "local",
+        "x": 0,
+        "z": -137,
+        "tx": 0,
+        "tz": 1,
+        "mode": "third-person",
+        "optional": true,
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        438.17716761220527,
+        51.40373985646067,
+        -6196.559621688508
+      ],
+      "camera": {
+        "position": [
+          431.5771676125992,
+          54.523739856460665,
+          -6196.559549573475
+        ],
+        "quaternion": [
+          -0.09025841812135676,
+          -0.7013188523944077,
+          -0.09025743191632278,
+          0.701326515410826
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 85753.83661012356,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "sunStrength": 0.2861082339101037,
+        "daylight": 1,
+        "fogDensity": 0.0032518399999999993,
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9185896391150892,
+          "cloudCover": 0.9846968289218124,
+          "mist": 0.8275013176757257,
+          "warmth": 0,
+          "mood": 0.991237959015379,
+          "wind": 0.5868930774137827
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.399999953844631,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "render": {
+        "frame": 95,
+        "calls": 214,
+        "triangles": 456148,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 196,
+        "textures": 94
+      },
+      "lighting": {
+        "dust": {
+          "enabled": true,
+          "capacity": 640,
+          "drawCalls": 0,
+          "amount": 0,
+          "sourceSlots": 8,
+          "headOrigins": [
+            [
+              440.46954879576225,
+              52.1122910805136,
+              -6197.2826810573415
+            ],
+            [
+              440.46967120481236,
+              52.1122186084,
+              -6195.835688846899
+            ]
+          ],
+          "depthTest": true,
+          "wind": 0.22
+        },
+        "probeBakes": 1,
+        "runtimeProbeBakes": 0,
+        "intensity": 0.529,
+        "night": {
+          "enabled": true,
+          "sources": [
+            {
+              "id": "north_observatory:light:5",
+              "kind": "campus",
+              "position": [
+                455.15699177944157,
+                55.96349272296638,
+                -6190.059806309983
+              ],
+              "target": [
+                452.17699177944155,
+                51.503492722966385,
+                -6193.559806309983
+              ],
+              "intensity": 217.53483178896403
+            },
+            {
+              "id": "north_observatory:light:7",
+              "kind": "campus",
+              "position": [
+                455.15699177944157,
+                55.96349272296638,
+                -6203.059806309983
+              ],
+              "target": [
+                452.17699177944155,
+                51.503492722966385,
+                -6199.559806309983
+              ],
+              "intensity": 217.53483178896403
+            },
+            {
+              "id": "north_observatory:light:6",
+              "kind": "campus",
+              "position": [
+                465.17699177944155,
+                57.48349272296638,
+                -6193.759806309983
+              ],
+              "target": [
+                465.17699177944155,
+                51.503492722966385,
+                -6193.759806309983
+              ],
+              "intensity": 119.03505995492111
+            },
+            {
+              "id": "north_observatory:light:8",
+              "kind": "campus",
+              "position": [
+                465.17699177944155,
+                57.48349272296638,
+                -6199.3598063099835
+              ],
+              "target": [
+                465.17699177944155,
+                51.503492722966385,
+                -6199.3598063099835
+              ],
+              "intensity": 119.03505995492111
+            }
+          ],
+          "capacity": 2,
+          "active": 0,
+          "frontageSources": [],
+          "areaFillActive": 0,
+          "streetCapacity": 4,
+          "streetActive": 4,
+          "streetTargets": [
+            "north_observatory:light:5",
+            "north_observatory:light:7",
+            "north_observatory:light:6",
+            "north_observatory:light:8"
+          ],
+          "spillCapacity": 4,
+          "spillActive": 0,
+          "spillTargets": [
+            "north_observatory:local:2",
+            "north_observatory:local:5",
+            "north_observatory:local:53",
+            "north_observatory:local:51"
+          ],
+          "beaconActive": 0,
+          "beaconScatter": 0,
+          "totalCapacity": 12,
+          "shadowMaps": 0
+        },
+        "headlightPreset": {
+          "range": 155,
+          "coneAngle": 0.43,
+          "penumbra": 0.78,
+          "peakIntensity": 1750,
+          "aimDrop": 0.025,
+          "extraShadowMaps": 0
+        },
+        "headlights": {
+          "level": 0.23800000000000002,
+          "profile": {
+            "range": 155,
+            "coneAngle": 0.43,
+            "penumbra": 0.78,
+            "peakIntensity": 1750,
+            "aimDrop": 0.025,
+            "extraShadowMaps": 0
+          },
+          "lensDrawCalls": 1,
+          "origins": [
+            [
+              440.46954879576225,
+              52.1122910805136,
+              -6197.2826810573415
+            ],
+            [
+              440.46967120481236,
+              52.1122186084,
+              -6195.835688846899
+            ]
+          ],
+          "directions": [
+            [
+              0.9997231242081955,
+              -0.023530294841931854,
+              -1.2167847885228193e-05
+            ],
+            [
+              0.9997231242081956,
+              -0.023530294841931875,
+              -1.2167847898220984e-05
+            ]
+          ],
+          "lensCenters": [
+            [
+              -0.7211349699697163,
+              0.704,
+              -2.2857476853532277
+            ],
+            [
+              0.7220369372567799,
+              0.704,
+              -2.2858419994469514
+            ]
+          ],
+          "emissiveIntensity": 0.7616,
+          "shadowMaps": 0
+        },
+        "skyFill": {
+          "hemisphereIntensity": 0.7050000000000001,
+          "skyColor": 11977927,
+          "groundColor": 5199178,
+          "background": 6911363,
+          "fogColor": 6648192,
+          "sunIntensity": 0.3004136456056089
+        },
+        "physicalPracticalLights": [
+          {
+            "type": "SpotLight",
+            "color": 16764555,
+            "intensity": 0,
+            "position": [
+              0,
+              1,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": 1.22,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16764555,
+            "intensity": 0,
+            "position": [
+              0,
+              1,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": 1.22,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16719382,
+            "intensity": 217.53483178896403,
+            "position": [
+              455.15699177944157,
+              55.96349272296638,
+              -6190.059806309983
+            ],
+            "decay": 2,
+            "distance": 22,
+            "angle": 0.82,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16719382,
+            "intensity": 217.53483178896403,
+            "position": [
+              455.15699177944157,
+              55.96349272296638,
+              -6203.059806309983
+            ],
+            "decay": 2,
+            "distance": 22,
+            "angle": 0.82,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16768706,
+            "intensity": 119.03505995492111,
+            "position": [
+              465.17699177944155,
+              57.48349272296638,
+              -6193.759806309983
+            ],
+            "decay": 2,
+            "distance": 32,
+            "angle": 1.05,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16768706,
+            "intensity": 119.03505995492111,
+            "position": [
+              465.17699177944155,
+              57.48349272296638,
+              -6199.3598063099835
+            ],
+            "decay": 2,
+            "distance": 32,
+            "angle": 1.05,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16719382,
+            "intensity": 0,
+            "position": [
+              455.15699177944157,
+              55.96349272296638,
+              -6190.059806309983
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16719382,
+            "intensity": 0,
+            "position": [
+              455.15699177944157,
+              55.96349272296638,
+              -6203.059806309983
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16719382,
+            "intensity": 0,
+            "position": [
+              524.2169917794415,
+              55.863492722966384,
+              -6111.1098063099835
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16719382,
+            "intensity": 0,
+            "position": [
+              524.2169917794415,
+              55.863492722966384,
+              -6098.009806309983
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          }
+        ]
+      },
+      "post": {
+        "enabled": true,
+        "mood": 0.7200000157549246,
+        "mist": 0.660000013504221,
+        "warmth": 0,
+        "contrast": 1.1376000012603942,
+        "halation": 0.045,
+        "chromatic": 0.4940000031509849,
+        "saturation": 0.7303999971641135,
+        "exposure": 0.9947999994485777,
+        "bloomStrength": 0.3036000025545485,
+        "bloomRadius": 0.5124000018905909,
+        "bloomThreshold": 1.04,
+        "grain": 0.012880000063019698,
+        "vignette": 0.1948000014179432,
+        "grainFrame": 960,
+        "bloomResolution": [
+          448,
+          252
+        ],
+        "bloomRadianceLimit": 1.1764705882352942,
+        "lightDust": {
+          "enabled": true,
+          "lensAmount": 0,
+          "extraPasses": 0,
+          "worldSpaceBeams": true
+        },
+        "beaconScatter": {
+          "samplesPerInterval": 4,
+          "extraPasses": 0,
+          "strength": 0,
+          "depthClipped": true
+        },
+        "headlampScatter": {
+          "samples": 4,
+          "beams": 2,
+          "origins": [
+            [
+              440.46954879576225,
+              52.1122910805136,
+              -6197.2826810573415
+            ],
+            [
+              440.46967120481236,
+              52.1122186084,
+              -6195.835688846899
+            ]
+          ],
+          "directions": [
+            [
+              0.9997231242081955,
+              -0.023530294841931854,
+              -1.2167847885228193e-05
+            ],
+            [
+              0.9997231242081956,
+              -0.023530294841931875,
+              -1.2167847898220984e-05
+            ]
+          ],
+          "depthClipped": true,
+          "extraPasses": 0,
+          "strength": 0.1353744
+        },
+        "motionBlur": {
+          "enabled": true,
+          "amount": 0,
+          "maxPixels": 4.2
+        },
+        "ao": false,
+        "pixelRatio": 1,
+        "depthOfField": {
+          "enabled": false,
+          "photo": false,
+          "focusDistance": 35
+        },
+        "order": [
+          "scene",
+          "focus-motion",
+          "hdr-bloom",
+          "linear-grade",
+          "aces-srgb",
+          "fxaa",
+          "halation-fringe-grain"
+        ]
+      },
+      "headlamps": 0.23800000000000002,
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -6196.5595703125,
+        "lastSafe": {
+          "x": 438.1756591796875,
+          "y": 52.698492722966385,
+          "z": -6196.5595703125,
+          "yaw": -1.5707853177074491,
+          "edge": "main",
+          "siteId": "north_observatory",
+          "s": 1125.015324806599,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": {
+        "x": 0,
+        "z": -137,
+        "tx": 0,
+        "tz": 1
+      },
+      "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+      "elapsedMs": 89021
+    }
+  ],
+  "nightShots": [],
+  "modifiedSourceFiles": [
+    "src/environment.js"
+  ],
+  "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+  "sourceUnchanged": true,
+  "passed": true,
+  "visualReview": {
+    "status": "approved",
+    "reviewer": "Codex night-sky capture agent and root",
+    "sourceContentSha256": "234f75aa2ea367341be09d15706787b91199e4f94766f942bd95986a801140c5",
+    "reviewedAt": "2026-11-02T04:57:52.095568+00:00",
+    "images": {
+      "north-covered-entry.jpg": "c554eb8b51f651e92ab1485f160325ed4abcb6865294861ba00be16d7e246f5f"
+    },
+    "notes": "Actual daylight checkpoint inspected. Appearance is unchanged from the previous revision: original JPEG bytes match exactly, including road aggregate, sky, facade and red practical highlights. No screenshot retouching or rendering-quality override."
+  },
+  "matchedBaselineReview": {
+    "source": "artifacts/night-sky-fill/before/capture.json",
+    "exactCameraErrorMetres": 0.0,
+    "matchedFiles": [
+      "north-covered-entry.jpg"
+    ],
+    "pixelIdentical": true,
+    "jpegBytesIdentical": true
+  }
+}

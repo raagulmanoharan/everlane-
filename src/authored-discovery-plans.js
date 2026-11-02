@@ -1,5 +1,6 @@
+import {CAMPUS_LAYOUTS} from './authored-campus-layouts.js';
 /** Authored, finite scenes. The world seed chooses their address, never their design. */
-export const AUTHORED_DISCOVERY_VERSION = 3;
+export const AUTHORED_DISCOVERY_VERSION = 4;
 const freeze = value => {
   if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;
@@ -18,19 +19,19 @@ export const AUTHORED_DISCOVERIES = freeze([
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['tapered lighthouse','keeper house assembly','pile-supported quay']},
   {id:'north_observatory',kind:'north_observatory',name:'North Meridian Observatory',mapCode:'NS-02',chapter:'Sky',
     routeWindow:[2500,4300],width:220,depth:210,approachLength:560,
-    hero:{width:116,depth:82,height:58},forecourt:{x:0,z:-72,width:104,depth:48},
+    hero:{width:200,depth:180,height:58},forecourt:{x:0,z:-72,width:104,depth:48},
     discovery:{billboardSetback:[600,1600],clueHostTypes:['cafe','bus_shelter','notice_board','viewpoint'],confirmAtEntrance:true},
     placement:{context:'open_field',maxGrade:.035,openRadius:190,avoid:'forest,village,water',side:'open'},
-    approach:{width:7.2,clearance:5.4,arrival:'Iron gate parked open; low paired bollard lamps; grass grows into the lane edges.',reveal:'A ribbed silver dome held against an empty, unlit field.',photo:'Park before the last pair of lamps; their reflection divides the approach.'},
+    approach:{width:8,clearance:8,arrival:'A paved research boulevard turns through an open instrumentation hall, then a separate outbound campus street.',reveal:'A ribbed dome rises above the long assembly hall and its inactive experiment apparatus.',photo:'Stop in the instrument court after driving beneath the crane and past the sealed vacuum chamber.'},
     billboard:{title:'ANOTHER CLEAR NIGHT',subtitle:'NORTH MERIDIAN · VISITING HOURS AFTER DUSK',motif:'missing-star',width:32,height:14,advance:350},
     callback:'The observation slit faces Lantern Wharf. The lobby chart omits the one star shown on its billboard.',
-    budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['ribbed observatory dome','instrument rotunda']},
+    budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['ribbed observatory dome','instrument rotunda','drive-through instrumentation hall','dormant vacuum experiment']},
   {id:'last_mile_overlook',kind:'last_mile_overlook',name:'Last Mile Survey Terrace',mapCode:'NS-03',chapter:'Edge',
     routeWindow:[4400,6200],width:170,depth:160,approachLength:680,
-    hero:{width:104,depth:68,height:26},forecourt:{x:0,z:-48,width:100,depth:44},
+    hero:{width:184,depth:140,height:58},forecourt:{x:0,z:-48,width:100,depth:44},
     discovery:{billboardSetback:[600,1600],clueHostTypes:['cafe','bus_shelter','notice_board','viewpoint'],confirmAtEntrance:true},
     placement:{context:'cliff',maxGrade:.05,minVistaDrop:12,avoid:'water,village',side:'downhill'},
-    approach:{width:7.2,clearance:5.4,arrival:'One safe spur behind a continuous cliff barrier; full turning court.',reveal:'A concrete survey frame holds the valley, with an ordinary red emergency phone attached.',photo:'Frame the distant valley through the survey lintel; phone remains at the left edge.'},
+    approach:{width:8,clearance:8,arrival:'A paved road enters the survey sanctuary between enormous pylons, crosses the valley court and leaves by an outer street.',reveal:'Weathered sixty-metre survey frames and long colonnades rise above normal doors, rails and an emergency cabinet.',photo:'Park off the through-lane in the valley court; frame the distant landscape through the great lintels.'},
     billboard:{title:'A VIEW TO KEEP',subtitle:'LAST MILE · PLEASE RETURN TO YOUR VEHICLE',motif:'empty-frame',width:25,height:11,advance:280},
     callback:'Two red-tipped survey stakes and a blue route plate echo the existing overlook discoveries.',
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['survey lintel','emergency telephone cabinet','angled map lectern']},
@@ -64,10 +65,10 @@ export const AUTHORED_DISCOVERIES = freeze([
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['coach-terminal canopy','route-map cabinet','arrival clock']},
   {id:'relay_garden',kind:'relay_garden',name:'Hollow Relay Station',mapCode:'NS-07',chapter:'Signal',
     routeWindow:[12300,14500],width:180,depth:180,approachLength:720,
-    hero:{width:108,depth:100,height:82},forecourt:{x:0,z:-60,width:105,depth:40},
+    hero:{width:230,depth:180,height:82},forecourt:{x:0,z:-60,width:105,depth:40},
     discovery:{billboardSetback:[600,1600],clueHostTypes:['cafe','bus_shelter','notice_board','viewpoint'],confirmAtEntrance:true},
     placement:{context:'upland',maxGrade:.055,minProminence:6,avoid:'water,village',side:'uphill'},
-    approach:{width:7.2,clearance:5.4,arrival:'A gently climbing service spur; chainlink boundary, open gate, gritty equipment court.',reveal:'A skeletal radio mast and still dishes above one low engineering building.',photo:'Mast disappears into fog while two office windows and one red tip remain.'},
+    approach:{width:8,clearance:9,arrival:'A climbing research road enters a thirty-metre-high experimental process hall and continues around an inactive test yard.',reveal:'Receiving dishes and a skeletal mast stand above the enormous hall and its pressure apparatus.',photo:'Stop beyond the process hall to frame the disconnected test cells beneath the silent dishes.'},
     billboard:{title:'YOU ARE WITHIN RANGE',subtitle:'HOLLOW RELAY · MERE COUNTY PUBLIC SERVICE',motif:'concentric-signal',width:28,height:12,advance:360},
     callback:'Its inspection plate carries the same observation number as the lighthouse; no transmitted voices.',
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['lattice antenna mast','fixed receiving dishes','equipment cabinets']},
@@ -98,6 +99,6 @@ export const AUTHORED_DISCOVERIES = freeze([
     billboard:{title:'SOMETHING IS STILL GROWING',subtitle:'MORROW WINTER GARDEN · OPEN THROUGH THE SEASON',motif:'single-leaf',width:30,height:13,advance:330},
     callback:'An enamel seed tray repeats the blue of the keeper’s mug. The final map folds back to Lantern Wharf.',
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['ribbed conservatory dome','glazed wings','raised winter beds']},
-]);
+].map(spec=>({...spec,width:CAMPUS_LAYOUTS[spec.id].width,depth:CAMPUS_LAYOUTS[spec.id].depth,campus:CAMPUS_LAYOUTS[spec.id],foundations:CAMPUS_LAYOUTS[spec.id].foundations,arrivalVolumes:CAMPUS_LAYOUTS[spec.id].arrivalVolumes})));
 
 export const AUTHORED_DISCOVERY_BY_ID = Object.freeze(Object.fromEntries(AUTHORED_DISCOVERIES.map(site=>[site.id,site])));

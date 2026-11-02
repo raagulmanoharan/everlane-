@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import {World} from '../src/world.js';
 import {sitePoint,localPoint} from '../src/authored-sites.js';
-import {sampleJourney,nearestJourney} from '../src/authored-journeys.js';
+import {sampleJourney,nearestJourney,JOURNEY_VERSION} from '../src/authored-journeys.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
 import {journeyFixtureColliders,journeyFixtures} from '../src/journey-fixtures.js';
 
@@ -35,20 +35,22 @@ function carHitsBox(point,box,baseY){
   box.halfExtents[0]*Math.abs(dot(bx,axis))+box.halfExtents[2]*Math.abs(dot(bz,axis))-.025);
 }
 try{
- for(const seed of [1,42,-379914100]){
-  const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}),plans=world.authored().all(),sites=[];
+ const seeds=process.env.JOURNEY_SEEDS?process.env.JOURNEY_SEEDS.split(',').map(Number):[1,42,-379914100];assert(seeds.length&&seeds.every(Number.isFinite));
+ for(const seed of seeds){
+  const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}),sites=[];let plans;
+  try{plans=world.authored().all();}catch(error){error.message=`Seed ${seed}: ${error.message}`;throw error;}
   renderer=createAuthoredDiscoveryRenderer(world);
   fail(plans.length===10,`${seed}: expected ten finite sites`);
   fail(new Set(plans.map(p=>p.journey?.style)).size===10,`${seed}: every journey needs a distinct authored style`);
   const signatures=[];
   for(const p of plans){
    const j=p.journey,label=`${seed}/${p.id}`;
-   assert(j,`${label}: missing journey`);assert.equal(j.version,3);
+   assert(j,`${label}: missing journey`);assert.equal(j.version,JOURNEY_VERSION);
    assert(j.edges.length>0&&j.junctions.length>0,`${label}: inaccessible graph`);
    assert(j.edges.some(e=>e.id==='main'),`${label}: no principal journey`);
    assert(j.instructions&&j.label,`${label}: route-specific navigation missing`);
    const fixtureBuildings=journeyFixtures(p).buildings;let independentFixtureSamples=0;
-   // These service buildings sit outside the destination pad and road reserve.
+   // These service buildings need footprint protection beyond the road reserve.
    // Sample their rotated interiors, including corners, so roadside grass/trees
    // cannot grow through a facade that is otherwise physically collision-safe.
    for(const [buildingIndex,b]of fixtureBuildings.entries()){
@@ -57,8 +59,8 @@ try{
      report.fixtureFootprintSamples++;
      fail(world.authoredExcludes(q.x,q.z),`${label}: vegetation can enter fixture ${buildingIndex} at (${fx},${fz})`);
      fail(world.authored().treeExcludes(q.x,q.z),`${label}: tree reserve misses fixture ${buildingIndex} at (${fx},${fz})`);
-     const lane=nearestJourney(p,x,z),outsidePad=Math.abs(x)>p.width/2||Math.abs(z)>p.depth/2;
-     if(outsidePad&&(!lane||lane.distance>=lane.width/2+3))independentFixtureSamples++;
+     const lane=nearestJourney(p,x,z);
+     if(!lane||lane.distance>=lane.width/2+3)independentFixtureSamples++;
     }
     if(p.id==='departure_court'){
      const lane=nearestJourney(p,b.x,b.z),toRoad=lane&&{x:lane.x-b.x,z:lane.z-b.z};
@@ -67,16 +69,15 @@ try{
    }
    if(['departure_court','blue_hour_lido'].includes(p.id)){
     fail(fixtureBuildings.length>0,`${label}: missing approach service buildings`);
-    fail(independentFixtureSamples>0,`${label}: footprint check never leaves the existing pad/road reserve`);
+    fail(independentFixtureSamples>0,`${label}: footprint check never leaves the road reserve`);
    }
    report.independentFixtureSamples+=independentFixtureSamples;
-   const boxes=[...renderer.collidersFor(p),...journeyFixtureColliders(world,p).map(b=>{const q=localPoint(p,b.x,b.z);return {id:b.id,center:[q.x,b.y-p.y,q.z],halfExtents:b.halfExtents,rotationY:(b.rotationY||0)-p.angle};})],conflicts=new Set(),visited=new Set(['main']);
-   // Edge endpoints can attach to the middle of another road at a real fork.
-   for(let pass=0;pass<j.edges.length;pass++)for(const e of j.edges){
-    if(visited.has(e.id))continue;
-    if([e.points[0],e.points.at(-1)].some(q=>j.edges.some(other=>visited.has(other.id)&&distanceToEdge(q.x,q.z,other)<.35)))visited.add(e.id);
-   }
-   fail(visited.size===j.edges.length,`${label}: disconnected edges ${j.edges.filter(e=>!visited.has(e.id)).map(e=>e.id)}`);
+   const boxes=[...renderer.collidersFor(p),...journeyFixtureColliders(world,p).map(b=>{const q=localPoint(p,b.x,b.z);return {id:b.id,center:[q.x,b.y-p.y,q.z],halfExtents:b.halfExtents,rotationY:(b.rotationY||0)-p.angle};})],conflicts=new Set(),visitedNodes=new Set([j.edges.find(e=>e.id==='main').from]);
+   // Follow explicit compatible-height graph ports. An X/Z crossing alone must
+   // not falsely connect a flyover to the carriageway underneath it.
+   assert(j.graph?.edges.length&&j.nodes?.length,`${label}: missing road connectivity`);
+   for(let pass=0;pass<j.nodes.length;pass++)for(const arc of j.graph.edges){if(visitedNodes.has(arc.from))visitedNodes.add(arc.to);if(arc.bidirectional&&visitedNodes.has(arc.to))visitedNodes.add(arc.from);}
+   fail(j.edges.every(e=>visitedNodes.has(e.from)&&visitedNodes.has(e.to)),`${label}: disconnected road graph`);
    for(const edge of j.edges){
     assert(edge.points.length>=2&&edge.width>=4.2,`${label}/${edge.id}: invalid road envelope`);
     assert(edge.points.every(q=>[q.x,q.y,q.z,q.s].every(Number.isFinite)),`${label}: nonfinite route point`);
@@ -93,7 +94,7 @@ try{
     }
     const count=Math.ceil(edge.length/3);
     for(let i=0;i<=count;i++){
-     const q=sampleJourney(p,edge.id,i/count),worldQ=sitePoint(p,q.x,q.z),nearest=nearestJourney(p,q.x,q.z);
+     const q=sampleJourney(p,edge.id,i/count),worldQ=sitePoint(p,q.x,q.z),nearest=nearestJourney(p,q.x,q.z,{height:q.y});
      report.samples++;
      fail(nearest&&nearest.distance<.1,`${label}/${edge.id}: spatial index misses its own centre at ${q.s.toFixed(1)}m`);
      fail(world.authored().near(worldQ.z,2).some(s=>s.id===p.id),`${label}/${edge.id}: longitudinal lookup misses corridor at ${q.s.toFixed(1)}m`);
@@ -106,7 +107,9 @@ try{
      // The crossing may preserve a separate highway deck above the lower road.
      const belowHighway=p.id==='echo_underpass'&&Math.abs(worldQ.x-world.roadCenter(worldQ.z))<world.roadHalfWidth(worldQ.z)+5&&q.y<world.roadHeight(worldQ.z)-3;
      const surface=world.groundHeightAt(worldQ.x,worldQ.z),error=Math.abs(surface-q.y);
-     if(!belowHighway){report.maxSurfaceError=Math.max(report.maxSurfaceError,error);fail(error<.32,`${label}/${edge.id}: road/ground mismatch ${error.toFixed(2)}m at ${q.s.toFixed(1)}m`);}
+     if(q.structure!=='deck'&&!belowHighway){report.maxSurfaceError=Math.max(report.maxSurfaceError,error);fail(error<.32,`${label}/${edge.id}: road/ground mismatch ${error.toFixed(2)}m at ${q.s.toFixed(1)}m`);}
+     const driveSurface=world.driveSurfaceAt(worldQ.x,worldQ.z,q.y+1.2);
+     fail(driveSurface&&Math.abs(driveSurface.surfaceY-q.y-.055)<.15,`${label}/${edge.id}: designed driving surface missing or on wrong level at ${q.s.toFixed(1)}m`);
      boxes.forEach((b,k)=>{if(carHitsBox(q,b,q.y-p.y)&&!conflicts.has(k)){conflicts.add(k);fail(false,`${label}/${edge.id}: car meets solid ${b.id||k} at ${q.s.toFixed(1)}m (local ${q.x.toFixed(1)},${q.z.toFixed(1)}), box ${b.center}`);}});
     }
    }
@@ -120,7 +123,7 @@ try{
     fail(u.y-u.floor>6.8,`${label}: insufficient driving/camera clearance below highway`);
    }
    if(p.id==='echo_underpass')fail(j.junctions.length===2&&Math.abs(j.junctions[0].routeZ-j.junctions[1].routeZ)>80,`${label}: crossing needs two separate highway junctions`);
-   if(p.id==='blue_hour_lido')fail(j.junctions.length===1,`${label}: baths should retain its short return access`);
+   fail(j.junctions.length===2&&Math.abs(j.junctions[0].routeZ-j.junctions[1].routeZ)>80,`${label}: campus route needs a distinct highway exit`);
    signatures.push(JSON.stringify(j.edges.map(e=>[e.role,Math.round(e.length/5),e.points.filter((_,i)=>i%5===0).map(q=>[Math.round(q.x),Math.round(q.z)])])));
    sites.push({id:p.id,style:j.style,edges:j.edges.map(e=>({id:e.id,role:e.role,length:Math.round(e.length),width:e.width,surface:e.surface})),junctions:j.junctions.length,conflictingSolids:conflicts.size});
   }

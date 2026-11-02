@@ -40,8 +40,8 @@ export class Environment {
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
     this._day = new THREE.Color('#6b7785');
-    this._night = new THREE.Color('#283444');
-    this._hemiNight = new THREE.Color('#9eafbd');
+    this._night = new THREE.Color('#34465c');
+    this._hemiNight = new THREE.Color('#a4bdd5');
     this._dusk = new THREE.Color('#626b79');
     this._storm = new THREE.Color('#525e70');
     this._sunDay = new THREE.Color('#e8e1cf');
@@ -187,8 +187,10 @@ export class Environment {
     const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
     this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
-    this.ambient.intensity = .40 + daylight * (.62 - this._cloudCover * .15 - this._weather * .10);
-    this.sun.intensity = this._sunStrength * .75;
+    // Broad, cool sky illumination keeps unlit terrain readable at night.
+    // Fade it out with daylight; practical lights retain their local contrast.
+    this.ambient.intensity = .30 + (1-daylight)*.20 + daylight * (.56 - this._cloudCover * .15 - this._weather * .10);
+    this.sun.intensity = this._sunStrength * 1.05;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z + 100);
     this.sun.target.position.copy(this._anchor);

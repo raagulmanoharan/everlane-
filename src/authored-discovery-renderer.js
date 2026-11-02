@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {wornSignFace,weatherSignPrint} from './sign-wear.js';
 import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
+import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 
@@ -74,43 +75,31 @@ export function createAuthoredDiscoveryRenderer(world){
  const mat=opts=>{const m=new THREE.MeshStandardMaterial(opts);ownedMaterials.push(m);return m;};
  const stone=world.stoneTexture,asphalt=world.asphaltTexture;
  const concrete=mat({map:stone,bumpMap:stone,bumpScale:.06,color:0x92988e,roughness:.94});
- const pale=mat({map:stone,bumpMap:stone,bumpScale:.035,color:0xc5c8b9,roughness:.85});
- const metal=mat({map:stone,color:0x48574f,metalness:.66,roughness:.53});
- const silver=mat({map:stone,color:0x95a6a1,metalness:.56,roughness:.56});
- const copper=mat({map:stone,bumpMap:stone,bumpScale:.025,color:0x70918a,metalness:.52,roughness:.72});
+ const pale=mat({map:stone,bumpMap:stone,bumpScale:.035,color:0xbac0af,roughness:.92});
+ const metal=mat({map:stone,color:0x48574f,metalness:.48,roughness:.68});
+ const silver=mat({map:stone,color:0x95a19a,metalness:.42,roughness:.69});
+ const copper=mat({map:stone,bumpMap:stone,bumpScale:.025,color:0x70918a,metalness:.38,roughness:.82});
  const dark=mat({map:stone,color:0x26302e,roughness:.85});
  const red=mat({map:stone,bumpMap:stone,bumpScale:.014,color:0x704139,roughness:.82});
- const blue=mat({map:stone,color:0x405c5c,metalness:.28,roughness:.64});
+ const blue=mat({map:stone,color:0x52625d,metalness:.20,roughness:.81});
  const wood=world.buildingKit?.wood||mat({map:stone,color:0x746d56,roughness:.91});
  const pavement=world.pavements?.asphalt||mat({map:asphalt,bumpMap:asphalt,bumpScale:.025,color:0x73786b,roughness:.88});
  const gravel=mat({map:world.gravelTexture||stone,bumpMap:world.gravelTexture||stone,bumpScale:.04,color:0x8c8975,roughness:1});
- const glass=mat({color:0x213d3b,metalness:.58,roughness:.25});
+ const glass=mat({color:0x213d3b,metalness:.34,roughness:.38});
  const water=mat({color:0x203c3d,metalness:.72,roughness:.24});
- const conservatoryGlass=mat({color:0x6d8580,transparent:true,opacity:.30,depthWrite:false,metalness:.34,roughness:.25});
- const amber=mat({color:0xffdb91,emissive:0xffb95e,emissiveIntensity:2.5,roughness:.32});
- const cyan=mat({color:0x8accc3,emissive:0x72d5c5,emissiveIntensity:1.8,roughness:.35});
- const warning=mat({color:0xf26141,emissive:0xff4727,emissiveIntensity:1.9,roughness:.4});
+ const conservatoryGlass=mat({color:0x6d8580,transparent:true,opacity:.30,depthWrite:false,metalness:.25,roughness:.38});
+ const amber=mat({color:0xffcb83,emissive:0xff963e,emissiveIntensity:1.7,roughness:.32});
+ // Keep the existing accent batch, but let only the night sky supply cool fill.
+ const cyan=mat({color:0xe2c3a0,emissive:0xffb477,emissiveIntensity:1.5,roughness:.35});
+ const warning=mat({color:0xff3524,emissive:0xff1e16,emissiveIntensity:1.25,roughness:.4});
  const ink=mat({color:0xb2af92,roughness:.9});
  const atlas=makePrintAtlas(),mapTexture=makeMap(world);textures.push(atlas,mapTexture);
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
- for(const m of [concrete,pale,metal,silver,copper,dark,red,blue,gravel]){
+ for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
-  const before=m.onBeforeCompile;
-  m.onBeforeCompile=shader=>{
-   before.call(m,shader);
-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 authoredPosition;').replace('#include <begin_vertex>','#include <begin_vertex>\nauthoredPosition=(modelMatrix*vec4(position,1.)).xyz;');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 authoredPosition;').replace('#include <color_fragment>',`#include <color_fragment>
-    // Existing stone is useful fine surface variation, but full multiplication
-    // makes plaster and galvanized metal look like dark masonry. Compress its
-    // albedo range; retain the bump and world-space weathering below.
-    diffuseColor.rgb=mix(diffuseColor.rgb,diffuse,.57);
-    float authoredWear=sin(authoredPosition.x*.319+sin(authoredPosition.z*.27))*sin(authoredPosition.y*.43+authoredPosition.z*.193);
-    float authoredRunoff=pow(.5+.5*sin(authoredPosition.x*2.31+authoredPosition.z*1.73),12.)*(.5+.5*sin(authoredPosition.y*.31));
-    diffuseColor.rgb*=.93+authoredWear*.065-authoredRunoff*.14;`);
-  };
-  m.customProgramCacheKey=()=>`authored-wear-snow-v1-${m.userData.seasonalSnow?1:0}`;
+  configureAuthoredWeathering(m,kind,world.surfaceUniforms?.surfaceWetness);
  }
 
  function assemble(plan,{billboardOnly=false}={}){

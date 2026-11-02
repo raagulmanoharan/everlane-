@@ -9,19 +9,24 @@ const suites = {
     'entry-device', 'cloud-volume', 'mountain-field', 'mountain-detail', 'usage-analytics', 'precipitation-transitions', 'driving-surfaces', 'road-contact-physics', 'road-synthesis',
     'regions', 'route-generation', 'journey-registry', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-upload-queue', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
-    'local-lighting', 'practical-lighting', 'light-dust', 'mirrors',
+    'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
     'mirror-clearing', 'render-motion', 'vehicle-controls', 'collision-staging', 'postprocessing',
-    'camera-transitions', 'driving-cameras', 'recovery-transition', 'recovery-readiness',
+    'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
   ],
   world: [
-    'authored-sites', 'discovery-detours', 'authored-discovery-renderer',
+    'authored-sites', 'discovery-journeys', 'discovery-detours', 'authored-discovery-renderer',
+    'connected-destination-roads', 'connected-highway-access', 'connected-campus-driving',
     'road-safety', 'lake-bridge-driving', 'scenery-streaming',
+  ],
+  roads: [
+    'connected-destination-roads', 'connected-highway-access', 'campus-navigation', 'authored-road-integration', 'procedural-road-network', 'flyover-continuity',
+    'flyover-directions', 'connected-campus-driving', 'discovery-highway', 'discovery-journeys',
   ],
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|world]');
+  console.error('Usage: node tools/run-checks.mjs [quick|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.
