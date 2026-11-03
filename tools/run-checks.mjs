@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
-    'entry-device', 'volumetric-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'material-relief',
+    'entry-device', 'volumetric-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
     'regions', 'route-generation', 'journey-registry', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
@@ -15,13 +15,14 @@ const suites = {
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
   ],
   world: [
-    'authored-sites', 'discovery-journeys', 'discovery-detours', 'authored-discovery-renderer',
+    'authored-sites', 'meadow-relief', 'discovery-journeys', 'discovery-detours', 'authored-discovery-renderer',
     'connected-destination-roads', 'connected-highway-access', 'connected-campus-driving',
     'road-safety', 'lake-bridge-driving', 'scenery-streaming',
   ],
   roads: [
+    'road-junction-safety', 'destination-scene-roads', 'road-bend-driving',
     'connected-destination-roads', 'connected-highway-access', 'campus-navigation', 'authored-road-integration', 'procedural-road-network', 'flyover-continuity',
-    'flyover-directions', 'connected-campus-driving', 'discovery-highway', 'discovery-journeys',
+    'flyover-directions', 'all-destination-driving', 'discovery-highway', 'discovery-journeys',
   ],
 };
 const suite = process.argv[2] || 'quick';

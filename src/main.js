@@ -2,6 +2,7 @@ import {createLightDust} from './light-dust.js';
 import {usageEvent} from './usage-analytics.js';
 import {createRemoteInput} from './remote-input.js';
 import {sampleJourney} from './authored-journeys.js';
+import {warmAuthoredRoads} from './authored-road-surfaces.js';
 import {createDiscoveryJournal} from './discovery-journal.js';
 import {sitePoint} from './authored-sites.js';
 import {surveyEntrance} from './survey-wayfinding.js';
@@ -88,6 +89,7 @@ try {
   bindRadioControls(cockpit.radio);
   ui.progress('Loading',48);
   await world.ready;
+  await warmAuthoredRoads(world);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);

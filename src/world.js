@@ -1,3 +1,4 @@
+import {meadowRelief} from './meadow-relief.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
@@ -168,6 +169,7 @@ export class World {
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
     return this.discoveryPlanner.near(z,radius);
   }
+  groundcoverExcludes(x,z,margin=.5){return this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   discoveryExcludes(x,z,margin=.5){return this.authoredExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   billboardAt(cell){
     this.billboardCache ||= new Map();if(this.billboardCache.has(cell))return this.billboardCache.get(cell);
@@ -282,7 +284,7 @@ export class World {
   roadHalfWidth(z) { return this.roadSection(z).halfWidth; }
   regionAt(z) { this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
   barrierAt(side,z) {
-    this.roadside ||= createRoadsidePlanner(this.seed,{regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
+    this.roadside ||= createRoadsidePlanner(this.seed,{curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
     return this.roadside.sample(side,z);
   }
   roadsideNear(z,radius=96) {
@@ -342,6 +344,9 @@ export class World {
     // Planning samples the exact pre-development terrain without entering the
     // place planner again through building or landmark grading.
     if(natural)return height;
+    // Small-scale meadow shape is development detail, not a new address seed.
+    // Rendering, grass roots and collision all sample this same heightfield.
+    if(place.grassland>0)height+=meadowRelief(x,z,s)*place.grassland*THREE.MathUtils.smoothstep(d,20,46);
     const lot=this.buildingInfluence(x,z);
     let graded=lot?THREE.MathUtils.lerp(height,lot.height,lot.weight):height;
     // Grade the whole landmark pad and feather it into the natural ground. This
@@ -362,7 +367,14 @@ export class World {
     if(branch){const distance=Math.abs(x-rx-branch.signedOffset),blend=1-THREE.MathUtils.smoothstep(distance,branch.halfWidth+4,branch.halfWidth+10),landing=1-THREE.MathUtils.smoothstep(branch.rise,.5,3),cut=Math.min(graded,roadY+branch.rise-.85);graded=THREE.MathUtils.lerp(graded,THREE.MathUtils.lerp(cut,roadY,landing),blend);}
     const lane=this.neighborhoodLaneAt(x,z);if(lane>0)graded=THREE.MathUtils.lerp(graded,roadY,lane);
     if(lake){const weight=(1-THREE.MathUtils.smoothstep(lake.distance,.90,lake.lake.id.startsWith('shore:')?1.6:1.12))*THREE.MathUtils.smoothstep(d,14.1,22);graded=THREE.MathUtils.lerp(graded,this.landscape().height(x,z),weight);}
-    return this.authored().height(x,z,graded);
+    const authoredHeight=this.authored().height(x,z,graded);
+    // Broad approach earthworks may reach an admitted neighbouring parcel.
+    // Its existing graded foundation remains authoritative; actual road
+    // footprints already exclude conflicting parcels before this step.
+    // The parcel feather may extend onto an access road even when the actual
+    // building is clear of it. Road support owns that shared edge.
+    const lotWeight=lot?lot.weight*(1-this.authored().groundRoadWeight(x,z)):0;
+    return THREE.MathUtils.lerp(authoredHeight,graded,lotWeight);
   }
   groundHeightAt(x,z) {
     // Barycentric height on exactly the visible 4 m terrain triangles.
@@ -712,6 +724,14 @@ export class World {
       let canopy=1;for(const tree of surrounding){const distanceSq=(x-tree.wx)**2+(z-tree.wz)**2,spread=tree.scale*tree.scale*22;if(distanceSq<spread*8){canopy*=1-Math.exp(-distanceSq/spread)*.27;canopy*=1-Math.exp(-distanceSq/(spread*.22))*.18;}}
       const groundShade=Math.max(.69,canopy);
       colors.push((.94+verge*.03)*shade*groundShade,shade*groundShade,(.91-verge*.01)*shade*groundShade);const field=this.ruralFieldAt(z);treeCover.push(Math.max(1-canopy,this.forestAt(x,z,field)*THREE.MathUtils.smoothstep(d,5.5,12)*.72));fieldMask.push(field?.type==='farmland'?field.weight*THREE.MathUtils.smoothstep(d,12,30):field?.type==='barren'?-field.weight*THREE.MathUtils.smoothstep(d,12,30):0);
+    }
+    // A restrained soil-darkening term in concave ground. Read the finished
+    // grid, never re-evaluate procedural heights per vertex or per frame.
+    const stride=segments+1,step=size/segments;
+    for(let iz=1;iz<segments;iz++)for(let ix=1;ix<segments;ix++){
+      const i=iz*stride+ix,around=(p.getY(i-1)+p.getY(i+1)+p.getY(i-stride)+p.getY(i+stride))*.25;
+      const damp=1-Math.min(.10,Math.max(0,around-p.getY(i))/step*.38);
+      for(let c=0;c<3;c++)colors[i*3+c]*=damp;
     }
     g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.Float32BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.Float32BufferAttribute(fieldMask,1));g.computeVertexNormals();return g;
   }

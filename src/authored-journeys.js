@@ -5,7 +5,7 @@ export {roadSurfaceCandidates as journeySurfaceCandidates,roadCells as journeyRo
 
 // Ten bounded authored road networks. Coordinates are local X/Z; Y is world height.
 // Rendering, grading, navigation and physics all consume these same samples.
-export const JOURNEY_VERSION=4;
+export const JOURNEY_VERSION=5;
 export const JOURNEY_STYLES={
  keeper_pier:{style:'shore-contour',label:'Harbour road',runs:[300,360,420],width:8,surface:'asphalt',directions:'Follow the paved harbour branch around the headland. Drive the broad quay street, stop on land before the pedestrian pier, and take the separate outbound road.'},
  north_observatory:{style:'meridian-axis',label:'North Meridian research road',runs:[340,400,460],width:8,surface:'asphalt',directions:'Follow the North Meridian highway branch over the crossing into the research sector. The service street passes through the instrumentation hall and instrument court. Follow the outbound road to the separate highway connection.'},
@@ -29,13 +29,22 @@ const interpolate=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t)}
 const point=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 // Rounded polylines preserve junction positions and avoid Catmull-Rom overshoot
 // into walls/water. Arc length, not local Z, determines all progress and grade.
-function rounded(nodes,step,{trimLimit=28}={}){
+function rounded(nodes,step,{trimLimit=28,circular=false}={}){
  const out=[nodes[0]],line=(a,b)=>{const n=Math.max(1,Math.ceil(length(a,b)/step));for(let i=1;i<=n;i++)out.push(interpolate(a,b,i/n));};
  let previous=nodes[0];
  for(let i=1;i<nodes.length-1;i++){
   const a=nodes[i-1],b=nodes[i],c=nodes[i+1],trim=Math.min(trimLimit,length(a,b)*.44,length(b,c)*.44),before=interpolate(b,a,trim/(length(a,b)||1)),after=interpolate(b,c,trim/(length(b,c)||1));
-  line(previous,before);const n=Math.max(3,Math.ceil((length(before,b)+length(b,after))/step));
-  for(let j=1;j<=n;j++){const t=j/n;out.push(interpolate(interpolate(before,b,t),interpolate(b,after,t),t));}previous=after;
+  line(previous,before);
+  const ux=(b.x-a.x)/(length(a,b)||1),uz=(b.z-a.z)/(length(a,b)||1),vx=(c.x-b.x)/(length(b,c)||1),vz=(c.z-b.z)/(length(b,c)||1);
+  const turn=Math.atan2(ux*vz-uz*vx,ux*vx+uz*vz),radius=trim/Math.tan(Math.abs(turn)/2);
+  if(circular&&Math.abs(turn)>.001&&Math.abs(turn)<Math.PI-.01){
+    const sign=Math.sign(turn),cx=before.x-uz*radius*sign,cz=before.z+ux*radius*sign,angle=Math.atan2(before.z-cz,before.x-cx),n=Math.max(3,Math.ceil(radius*Math.abs(turn)/step));
+    for(let j=1;j<=n;j++){const t=j/n,q=angle+turn*t;out.push({x:cx+radius*Math.cos(q),z:cz+radius*Math.sin(q),y:mix(before.y,after.y,t)});}
+  }else{
+    const n=Math.max(3,Math.ceil((length(before,b)+length(b,after))/step));
+    for(let j=1;j<=n;j++){const t=j/n;out.push(interpolate(interpolate(before,b,t),interpolate(b,after,t),t));}
+  }
+  previous=after;
  }
  line(previous,nodes.at(-1));let s=0;return out.map((v,i)=>({...v,s:i?(s+=length(out[i-1],v)):0}));
 }
@@ -76,8 +85,14 @@ export function createJourney(p,world,{coarse=false}={}){
  const spec=Object.hasOwn(JOURNEY_STYLES,p.id)?JOURNEY_STYLES[p.id]:null;
  const layout=Object.hasOwn(JOURNEY_LAYOUTS,p.id)?JOURNEY_LAYOUTS[p.id]:null;
  if(!spec||!layout)throw new Error(`No journey style or layout for authored discovery: ${p.id}`);
- const E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,campus=CAMPUS_LAYOUTS[p.id],edges=[],stops=[],structures=[],junctions=[];
+ const E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,baseCampus=CAMPUS_LAYOUTS[p.id],edges=[],stops=[],structures=[],junctions=[];
+ // The harbour has land only in front of its quay. Mirror its roads when the
+ // highway travel direction changes instead of crossing the approach to exit.
+ const harbourMirror=p.id==='keeper_pier'&&p.side<0;
+ const campus=harbourMirror?{...baseCampus,through:baseCampus.through.map(([x,z])=>[-x,z]),outbound:[-baseCampus.outbound[0],baseCampus.outbound[1]]}:baseCampus;
  const network={version:JOURNEY_VERSION,style:spec.style,label:spec.label,instructions:spec.directions,edges,junctions,stops,structures};
+ // Non-serialized context for the shared final pavement/guardrail builder.
+ Object.defineProperty(network,'world',{value:world});
  const roadLocal=lx=>p.side*(world.roadCenter(p.z-lx*p.side)-p.x);
  const junction=(lx,side=p.side)=>{
   const z=p.z-lx*p.side,x=world.roadCenter(z)+side*world.roadHalfWidth(z),y=world.roadHeight(z),q={x,y,z,side,routeZ:z};junctions.push(q);return[lx,p.side*(x-p.x),y];
@@ -85,7 +100,7 @@ export function createJourney(p,world,{coarse=false}={}){
  const add=(id,coords,{width=spec.width,surface=spec.surface,role=id==='main'?'main':id==='exit'?'exit':id==='campus'?'campus':'view',fromY=p.roadY,toY=p.y,crest=0,preset=null,targetSpeed=role==='campus'?5:role==='view'?4:8,trimLimit=85,levelPrefix=0}={})=>{
   let total=0;const ds=[0];for(let i=1;i<coords.length;i++){total+=Math.hypot(coords[i][0]-coords[i-1][0],coords[i][1]-coords[i-1][1]);ds.push(total);}
   const nodes=coords.map(([x,z,y],i)=>({x,z,y:y??(Math.abs(x)<p.width/2+8&&z>-p.depth/2-15&&z<p.depth/2+12?p.y:mix(fromY,toY,smooth(ds[i]/total))+crest*Math.sin(Math.PI*ds[i]/total)**2)}));
-  const points=preset||rounded(nodes,coarse?18:3,{trimLimit});
+  const points=preset||rounded(nodes,coarse?18:3,{trimLimit,circular:role==='main'||role==='exit'});
   if(!preset&&!coords.some(v=>v.length>2)){
    const end=points.at(-1).s;
    const level=points.find(q=>q.s>end*.40&&(p.id==='keeper_pier'?q.z>-180:Math.abs(q.x)<p.width/2+80&&q.z>B-60)&&q.z<p.depth/2+3)?.s??end;
@@ -105,7 +120,7 @@ export function createJourney(p,world,{coarse=false}={}){
  let main=layout.main({E,B,R,C});
  // Final approach headings agree with the first campus street. These are
  // road-scale bends outside personnel stairs and the protected shoreline.
- if(p.id==='keeper_pier')main=[...main.slice(0,-3),[80,-135],[80,-65],[0,-65]];
+ if(harbourMirror)main=main.map(([x,z])=>[-x,z]);
  if(p.id==='last_mile_overlook')main=[...main.slice(0,-2),[0,B-40],[0,C.z]];
  if(p.id==='reservoir_steps')main=[...main.slice(0,-3),[100,-112],[-12,-100],[-12,-52]];
  if(p.id==='winter_conservatory')main=[[0,E],[0,E+30],[-130,E+65],[-150,B-100],[-80,B-70],[75,B-70],[90,-72],[0,-72]];
@@ -145,13 +160,26 @@ export function createJourney(p,world,{coarse=false}={}){
  }else{
   // Start on a tangent to the highway, rather than turning ninety degrees
   // directly into a driveway. Every primary branch retains full road width.
-  const startX=main[0][0],entry=junction(startX-180*p.side),leadX=startX-85*p.side,leadZ=roadLocal(leadX)+world.roadHalfWidth(p.z-leadX*p.side)+8;
+  // Reserve a forward run before the first inland control point on either
+  // roadside. The old fixed lead could pass that point, then double back.
+  const startX=p.side>0?Math.min(main[0][0],main[2][0]):Math.max(main[0][0],main[2][0]),entry=junction(startX-180*p.side),leadX=startX-85*p.side,leadZ=roadLocal(leadX)+world.roadHalfWidth(p.z-leadX*p.side)+8;
   const approach=[entry.slice(0,2),[leadX,leadZ],...main.slice(2)];
   add('main',approach,{fromY:entry[2],crest:layout.crest??0});
  }
- const sample=(t)=>{const tmp={...p,journey:network};return sampleJourney(tmp,'main',t);};
- const pocket=(id,t,dx,dz,label)=>{const a=sample(t),end=[a.x+dx,a.z+dz,a.y];add(id,[[a.x,a.z,a.y],[a.x+dx*.7,a.z+dz*.7,a.y],end],{fromY:a.y,toY:a.y,width:7});stops.push({name:label,x:end[0],z:end[1],y:end[2]});};
- if(layout.pocket&&p.id!=='north_observatory')pocket(...layout.pocket);
+ const samplePlan={...p,journey:network},sample=t=>sampleJourney(samplePlan,'main',t);
+ const pocket=(id,t,dx,dz,label)=>{
+  const mainEdge=edges.find(e=>e.id==='main'),desired=t*mainEdge.length;
+  // A flat turnout needs a level junction across its full paved width. A
+  // centerline-only join on a steep ramp left opposing lane edges at different
+  // heights, even though both roads agreed at the single attachment point.
+  let level=null,distance=Infinity;
+  for(const q of mainEdge.points){const d=Math.abs(q.s-desired);if(d>=distance||q.s<=mainEdge.length*.2||q.s>=mainEdge.length*.9)continue;
+   if(Math.abs(sample((q.s-10)/mainEdge.length).y-sample((q.s+10)/mainEdge.length).y)<.06){level=q;distance=d;}
+  }
+  const a=sample(level?level.s/mainEdge.length:t),end=[a.x+dx,a.z+dz,a.y];
+  add(id,[[a.x,a.z,a.y],[a.x+dx*.7,a.z+dz*.7,a.y],end],{fromY:a.y,toY:a.y,width:7});stops.push({name:label,x:end[0],z:end[1],y:end[2]});
+ };
+ if(layout.pocket&&p.id!=='north_observatory'){const args=[...layout.pocket];if(harbourMirror)args[2]*=-1;pocket(...args);}
  if(campus.through.length>1)add('campus',campus.through,{fromY:p.y,toY:p.y,role:'campus',targetSpeed:5,trimLimit:28});
  if(p.id==='echo_underpass'){
   const t=p.side,out=junction(1000*t,-p.side),lz=280*t,z=p.z-lz*p.side,roadY=world.roadHeight(z),roadX=world.roadCenter(z),localZ=p.side*(roadX-p.x),floor=roadY-9,returnRoad=[];
@@ -194,7 +222,7 @@ export function createJourney(p,world,{coarse=false}={}){
   }
   const out=junction(outX),beforeX=outX-90*p.side,beforeZ=roadLocal(beforeX)+world.roadHalfWidth(p.z-beforeX*p.side)+12;
   const last=corridor.at(-1);
-  corridor.push([last[0],out[1]+165],[beforeX,beforeZ],out.slice(0,2));
+  corridor.push([last[0],Math.min(out[1]+110,last[1]-90)],[beforeX,beforeZ],out.slice(0,2));
   add('exit',corridor,{fromY:p.y,toY:out[2],levelPrefix});
  }
  const principal=edges.find(e=>e.id==='main'),internal=edges.find(e=>e.id==='campus'),outbound=edges.find(e=>e.id==='exit');

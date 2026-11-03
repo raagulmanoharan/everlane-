@@ -1,5 +1,7 @@
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
+import {roadCells} from './destination-road-network.js';
+import {clipPavedArea} from './road-paving.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {wornSignFace,weatherSignPrint} from './sign-wear.js';
 import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
@@ -110,7 +112,7 @@ export function createAuthoredDiscoveryRenderer(world){
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(spec);
-  const parts=new Map(),colliders=[],geometries=[],lightSources=[];root.userData.practicalLights=[];
+  const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
@@ -137,7 +139,17 @@ export function createAuthoredDiscoveryRenderer(world){
   function door(x,z,y=1.3,m=blue){root.userData.practicalLights.push({kind:"porch",position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
   function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);const back=wornSignFace(2.04,1.45,index+13);back.translate(x,2.02,z+.09);add(back,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
-  function footprint(w,d,x=0,z=0,m=pavement){const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;box(x,top-.008,z,w,.016,d,m);}
+  function footprint(w,d,x=0,z=0,m=pavement){
+   const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;
+   if(m!==pavement||!plan.journey){box(x,top-.008,z,w,.016,d,m);return;}
+   const points=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([sx,sz])=>{const lx=x+sx*w/2,lz=z+sz*d/2;return[plan.x+lx*plan.c+lz*plan.s,plan.y+top,plan.z-lx*plan.s+lz*plan.c];});
+   const faces=clipPavedArea(points,[...roadCells(plan),...pavedAreaCells]);
+   pavedAreaCells.push({points:[points[0],points[3],points[1],points[2]]});
+   (root.userData.pavedAreas||=[]).push({points,faces});
+   if(!faces.length)return;
+   const vertices=faces.flatMap(face=>face.flatMap(([wx,wy,wz])=>{const dx=wx-plan.x,dz=wz-plan.z;return[dx*plan.c-dz*plan.s,wy-plan.y,dx*plan.s+dz*plan.c];}));
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2));g.computeVertexNormals();add(g,m);
+  }
   function kerb(x,z,w,d){box(x,.12,z,w,.24,d,concrete);}
   function parkLines(x,z,n=5){for(let i=0;i<=n;i++)box(x+i*2.8,.075,z,.065,.014,5.1,ink);box(x+n*1.4,.075,z+2.53,n*2.8,.014,.065,ink);}
   function stairs(x,z,w,n,rise=.16,tread=.45){for(let i=0;i<n;i++)box(x,(i+1)*rise/2,z+i*tread,w,(i+1)*rise,tread+.03,concrete);}

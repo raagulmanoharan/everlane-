@@ -160,3 +160,17 @@ original `exec-918905a2-124e-4a0f-b1a3-97b7a4289577.png`). The concept guides
 irregular overlapping groves, companion garden trees and clear meadow openings.
 Actual gameplay comparisons are `artifacts/groves/before-*.png` and `after-*.png`;
 see [TREE-GROVES.md](TREE-GROVES.md) for deterministic grouping and cost checks.
+
+
+## Road safety and campus ground
+
+The [wayfinding concept](references/road-wayfinding-reference.png), ImageGen
+`exec-80b220c4-ad4f-4b7a-a803-ea8234b37f3f.png`, was generated and inspected
+before making the revised slate/ivory entrance, return and optional-spur signs.
+The [terrain concept](references/site-terrain-reference.png), ImageGen
+`exec-2932140d-fdc9-4987-88fd-59b53b76b684.png`, preceded the meadow relief and
+planting revision. It guides irregular hummocks, shallow swales, restrained
+soil contrast and small level foundations. Both images are art direction,
+not game output. The [road review](../../public/review/road-safety.html) uses
+actual browser captures of all ten destinations. See
+[the audit](../qa/ROAD-SAFETY-AUDIT.md) for physical routes and terrain checks.

@@ -13,10 +13,10 @@ import {CAMPUS_LAYOUTS} from '../src/authored-campus-layouts.js';
 const context=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>context})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
-const seed=Number(process.env.DESTINATION_SEED||42),config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
+const seed=Number(process.env.DESTINATION_SEED||42),siteId=process.env.DESTINATION_SITE||'north_observatory',config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
-const results=[],report={passed:false,seed,results};
+const results=[],report={passed:false,seed,siteId,results};
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
 function itineraryPoints(p){
@@ -96,8 +96,8 @@ async function hallRecovery(plan,hall){
 }
 
 try{
-  const plan=world.authored().plan('north_observatory'),hall=CAMPUS_LAYOUTS.north_observatory.hall;
-  assert(plan.journey.primaryItinerary.some(p=>p.edge==='campus'),'research route must pass through the campus');
+  const plan=world.authored().plan(siteId),hall=CAMPUS_LAYOUTS[siteId].hall;
+  if(CAMPUS_LAYOUTS[siteId].through.length>1)assert(plan.journey.primaryItinerary.some(p=>p.edge==='campus'),'through route must pass through the campus');
   const base=itineraryPoints(plan),directions=process.env.DESTINATION_TRAVEL?.split(',').map(Number)||[1,-1];
   for(const direction of directions){
     const points=stationPath(direction>0?base:[...base].reverse()),first=points[0],next=points[1],total=points.at(-1).s;
@@ -122,7 +122,7 @@ try{
         assert(clearance>.25&&clearance<2.1,`travel ${direction} lost designed road level at ${progress.toFixed(1)}m: chassis ${clearance.toFixed(2)}m above ${near.edge}`);
         assert(step-lastAdvance<1200,`travel ${direction} stalled at ${progress.toFixed(1)}m on ${near.edge}`);
         const local=localPoint(plan,position.x,position.z);
-        if(near.edge==='campus'&&Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front+8&&local.z<hall.back-8)result.insideHall=true;
+        if(hall&&near.edge==='campus'&&Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front+8&&local.z<hall.back-8)result.insideHall=true;
         if(progress>total-3){result.passed=true;break;}
         const speed=Math.abs(car.speed()),look=5.5+speed*.4,aim=atStation(points,progress+look),r=car.body.rotation();quat.set(r.x,r.y,r.z,r.w);forward.set(0,0,-1).applyQuaternion(quat);
         const actual=Math.atan2(-forward.x,-forward.z),desired=Math.atan2(-(aim.x-position.x),-(aim.z-position.z)),turn=Math.atan2(Math.sin(desired-actual),Math.cos(desired-actual));
@@ -134,17 +134,18 @@ try{
       }
       result.visitedEdges=[...visited];result.collision={...car.collisionStreaming};
       assert(result.passed,`travel ${direction} did not complete the uninterrupted itinerary`);
-      assert(result.insideHall,`travel ${direction} never physically drove inside the research hall`);
-      for(const edge of ['highway','main','campus','exit'])assert(visited.has(edge),`travel ${direction} skipped ${edge}`);
+      if(hall)assert(result.insideHall,`travel ${direction} never physically drove inside the research hall`);
+      for(const edge of ['highway',...plan.journey.primaryItinerary.map(p=>p.edge)])assert(visited.has(edge),`travel ${direction} skipped ${edge}`);
       console.log(JSON.stringify({...result,trace:undefined}));
     }finally{car.dispose();}
   }
-  report.manualHallRecovery=await hallRecovery(plan,hall);
+  if(hall)report.manualHallRecovery=await hallRecovery(plan,hall);
   report.passed=true;
 }catch(error){
   report.failure=error.message;
   throw error;
 }finally{
-  mkdirSync('artifacts',{recursive:true});writeFileSync('artifacts/connected-campus-driving.json',JSON.stringify(report,null,2));
+  const name=siteId==='north_observatory'?'connected-campus-driving':`connected-campus-driving-${siteId}-${seed}`;
+  mkdirSync('artifacts',{recursive:true});writeFileSync(`artifacts/${name}.json`,JSON.stringify(report,null,2));
   renderer.dispose();texture.dispose();
 }

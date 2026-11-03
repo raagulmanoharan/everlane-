@@ -47,8 +47,11 @@ try{
   for(const box of before){
    assert.ok([...box.center,...box.halfExtents].every(Number.isFinite));
    assert.ok(box.halfExtents.every(value=>value>0));
-   const atEntry=Math.abs((-spec.depth/2+3)-box.center[2])<box.halfExtents[2];
-   const acrossLane=Math.abs(box.center[0])<box.halfExtents[0]+3.6;
+   // The entrance follows this site's actual campus route, not the obsolete
+   // assumption that every destination enters down x=0 at its front boundary.
+   const [entryX,entryZ]=spec.campus.through[0],c=Math.cos(box.rotationY||0),s=Math.sin(box.rotationY||0),dx=entryX-box.center[0],dz=entryZ-box.center[2];
+   const atEntry=Math.abs(s*dx+c*dz)<box.halfExtents[2]+1.2;
+   const acrossLane=Math.abs(c*dx-s*dz)<box.halfExtents[0]+1.2;
    const carHeight=box.center[1]-box.halfExtents[1]<2&&box.center[1]+box.halfExtents[1]>.7;
    assert.ok(!(atEntry&&acrossLane&&carHeight),`${spec.id}: blocked entrance`);
   }

@@ -1,5 +1,7 @@
 // Shared designed-road data. Coordinates in an edge are site-local X/Z and
 // world-space Y. Decks remain separate from the terrain heightfield.
+import {prepareRoadPaving} from './road-paving.js';
+import {prepareJourneyRails} from './road-guardrails.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -147,5 +149,7 @@ export function roadCells(p,{deckOnly=false}={}){
    cells.push({id:`${p.id}:${edge.id}:${i-1}`,edge:edge.id,edgeId:edge.id,index:i-1,fromS:a.source.s,toS:b.source.s,station:(a.source.s+b.source.s)/2,points,centers:[a.center,b.center],center:{x:(a.center[0]+b.center[0])/2,y:(a.center[1]+b.center[1])/2,z:(a.center[2]+b.center[2])/2},structure,deckThickness:thickness,underY:Math.min(...points.map(q=>q[1]))-thickness,width:edge.width,role:edge.role,surface:edge.surface,targetSpeed:edge.targetSpeed??(edge.role==='campus'?5:12)});
   }
  }
+ prepareJourneyRails(p,cells);
+ prepareRoadPaving(cells,p.journey.world?.highwayProfile?.bind(p.journey.world));
  const entry={all:cells,deck:cells.filter(c=>c.structure==='deck')};cellCache.set(p.journey,entry);return deckOnly?entry.deck:entry.all;
 }

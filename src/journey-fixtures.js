@@ -18,10 +18,8 @@ export function journeyFixtures(p){
   b(0,-depth/2-.20,1.45,1.7,2.9,.20,'wood');b(0,-depth/2-.8,3.1,3,.18,1.7,'metal');b(width/2+.25,0,height*.48,.13,height*.95,.13,'metal');
   b(0,-depth/2-2,.10,width+3,.20,4,'concrete');
  }
- // Site-specific road edges replace the universal two-sided marker-post run.
- if(['keeper_pier','last_mile_overlook'].includes(p.id))for(let s=55;s<main.length-35;s+=8){
-  const q=at(s,main.width/2+1.1);laneBox(q,0,.53,.12,1.06,.12,'metal');laneBox(q,0,.86,.15,.23,7.9,'metal');
- }
+ // Highway/approach guardrails have one owner in road-guardrails.js. The old
+ // harbour and cliff decorative rails produced a second parallel barrier.
  if(p.id==='north_observatory')for(let s=60;s<main.length-80;s+=88){const q=at(s,5.5);laneBox(q,0,.46,.35,.92,.35);laneBox(q,0,.81,.38,.08,.38,'metal',false);}
  if(p.id==='reservoir_steps')for(let s=55;s<main.length-90;s+=12){const q=at(s,6);laneBox(q,0,1.0,.45,.45,11.8,'metal',false);laneBox(q,0,.5,.8,1,.6);}
  if(p.id==='relay_garden'){

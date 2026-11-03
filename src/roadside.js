@@ -8,7 +8,7 @@ const SECTOR = 192;
 const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
 
 /** Long seeded boundary runs. Both road sides are independent; no frame state. */
-export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roadHeight, roadHalfWidth=()=>8.1, bridgeAt=()=>null, accessAt=()=>false}) {
+export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roadHeight, roadHalfWidth=()=>8.1, bridgeAt=()=>null, accessAt=()=>false,curvatureAt=()=>0}) {
   const cache = new Map();
   const phase = side => side < 0 ? 0 : 74;
   function run(side, index) {
@@ -21,8 +21,9 @@ export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roa
     // Sample a short stretch, so a local bank or drop determines the boundary.
     let drop=0,rise=0;
     for(const dz of [-24,0,24]){const z=center+dz,x=roadCenter(z),edge=roadHeight(z),outer=heightAt(x+side*(roadHalfWidth(z)+18.95),z);drop+=Math.max(0,edge-outer)/3;rise+=Math.max(0,outer-edge)/3;}
+    let bend=0;for(let z=sectorStart-24;z<=sectorStart+SECTOR+24;z+=12)bend=Math.max(bend,curvatureAt(z));
     const draw=random();let kind='none';
-    if(drop>2.2)kind='guardrail';
+    if(drop>2.2||bend>1/260)kind='guardrail';
     else if(rise>3.0&&mountain>.25)kind='stone';
     else if(village>.45&&draw<.45)kind='stone';
     else if(village<.45&&mountain<.3&&rise<1.8&&draw<.12)kind='stone';

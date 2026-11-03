@@ -3,14 +3,14 @@ import * as THREE from 'three';
 const random=(n,s)=>{let h=Math.imul(n|0,374761393)^Math.imul(s|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;};
 export function surfaceDetailsAt(world,cx,cz){
  const key=`${cx},${cz}`;world.detailCache||=new Map();if(world.detailCache.has(key))return world.detailCache.get(key);
- const rocks=[],puddles=[],field=world.ruralFieldAt?.(cz*64),rockCount=world.regionAt?.(cz*64)?.grassland>.5?0:field?.type==='barren'?13:7;for(let i=0;i<rockCount;i++){const cluster=Math.floor(i/3),x=cx*64+(random(cluster+cx*97,world.seed+41)-.5)*50+(random(i+73,world.seed+cx)-.5)*10,z=cz*64+(random(cluster+cz*101,world.seed+43)-.5)*50+(random(i+91,world.seed+cz)-.5)*10,d=Math.abs(x-world.roadCenter(z));if(d<(world.roadHalfWidth?.(z)??8.1)+2.55||(d>80&&!world.authored?.().detailAllowed(x,z,-30))||world.waterAt?.(x,z)||world.authoredExcludes?.(x,z)||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2)||random(i+cz,world.seed)<.37)continue;const r=.40+random(i+cx,cz+9)*1.35;rocks.push({x,z,y:world.groundHeightAt(x,z),radius:r,rotation:random(i,cz+11)*Math.PI*2});}
+ const rocks=[],puddles=[],field=world.ruralFieldAt?.(cz*64),campus=world.authored?.().near(cz*64,32).some(p=>Math.abs(p.x-cx*64)<p.width/2+160),rockCount=world.regionAt?.(cz*64)?.grassland>.5&&!campus?0:field?.type==='barren'?13:7;for(let i=0;i<rockCount;i++){const cluster=Math.floor(i/3),x=cx*64+(random(cluster+cx*97,world.seed+41)-.5)*50+(random(i+73,world.seed+cx)-.5)*10,z=cz*64+(random(cluster+cz*101,world.seed+43)-.5)*50+(random(i+91,world.seed+cz)-.5)*10,d=Math.abs(x-world.roadCenter(z));if(d<(world.roadHalfWidth?.(z)??8.1)+2.55||(d>80&&!world.authored?.().detailAllowed(x,z,-30))||world.waterAt?.(x,z)||(world.groundcoverExcludes?.(x,z,3)??world.authoredExcludes?.(x,z))||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2)||random(i+cz,world.seed)<.37)continue;const r=campus ? .18+random(i+cx,cz+9)*.50 : .40+random(i+cx,cz+9)*1.35;rocks.push({x,z,y:world.groundHeightAt(x,z),radius:r,rotation:random(i,cz+11)*Math.PI*2});}
  // Sparse centimetre-scale aggregate breaks the engineered edge silhouette.
  // Fit within the existing ordinary-rock count; reuse its mesh/material. These
  // stones are decorative so small pebbles do not cause chassis impacts.
  for(let i=0;i<4&&rocks.length<rockCount;i++){
   const z=cz*64+(random(i+cz*71,world.seed+613)-.5)*64,side=i%2?1:-1;
   const x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+.48+random(i+cz,world.seed+617)*.65);
-  if(Math.floor((x+32)/64)!==cx||world.bridgeAt?.(z)||world.waterAt?.(x,z)||world.authoredExcludes?.(x,z)||world.buildingInfluence(x,z)||world.buildingAccess?.(side,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;
+  if(Math.floor((x+32)/64)!==cx||world.bridgeAt?.(z)||world.waterAt?.(x,z)||(world.groundcoverExcludes?.(x,z,3)??world.authoredExcludes?.(x,z))||world.buildingInfluence(x,z)||world.buildingAccess?.(side,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;
   rocks.push({x,z,y:world.groundHeightAt(x,z),radius:.035+random(i+cx,world.seed+619)*.055,rotation:random(i+cz,world.seed+623)*Math.PI*2,decorative:true});
  }
  // A few small stones at established roots make trees feel embedded in the
@@ -18,10 +18,10 @@ export function surfaceDetailsAt(world,cx,cz){
  for(const tree of world.treesAt?.(cx,cz)||[]){
   const chance=random(Math.floor(tree.wx*17),Math.floor(tree.wz*19)+world.seed);if(chance>.24)continue;
   const angle=chance*31.4,radius=.8+chance*3,x=tree.wx+Math.cos(angle)*radius,z=tree.wz+Math.sin(angle)*radius;
-  if(Math.abs(x-world.roadCenter(z))<(world.roadHalfWidth?.(z)??8.1)+2.55||world.waterAt?.(x,z)||world.authoredExcludes?.(x,z)||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;
+  if(Math.abs(x-world.roadCenter(z))<(world.roadHalfWidth?.(z)??8.1)+2.55||world.waterAt?.(x,z)||(world.groundcoverExcludes?.(x,z,3)??world.authoredExcludes?.(x,z))||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;
   rocks.push({x,z,y:world.groundHeightAt(x,z),radius:.22+chance*.9,rotation:angle});
  }
- for(let i=0;i<3;i++){const z=cz*64+(random(i+cz*31,world.seed+281)-.5)*64,side=random(i+cz,world.seed+283)<.5?-1:1,x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+.75+random(i,cz+23)*.8);if(Math.floor((x+32)/64)!==cx||world.waterAt?.(x,z)||world.authoredExcludes?.(x,z)||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;const normal=world.groundNormalAt(x,z);if(normal.y<.9997)continue;puddles.push({x,z,y:world.groundHeightAt(x,z),radius:.45+random(i,cz+13)*1.1,rotation:random(i,cz)*Math.PI*2});}
+ for(let i=0;i<3;i++){const z=cz*64+(random(i+cz*31,world.seed+281)-.5)*64,side=random(i+cz,world.seed+283)<.5?-1:1,x=world.roadCenter(z)+side*((world.roadHalfWidth?.(z)??8.1)+.75+random(i,cz+23)*.8);if(Math.floor((x+32)/64)!==cx||world.waterAt?.(x,z)||(world.groundcoverExcludes?.(x,z,3)??world.authoredExcludes?.(x,z))||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2))continue;const normal=world.groundNormalAt(x,z);if(normal.y<.9997)continue;puddles.push({x,z,y:world.groundHeightAt(x,z),radius:.45+random(i,cz+13)*1.1,rotation:random(i,cz)*Math.PI*2});}
  // Loose stones belong on stable ground; a horizontal rock on a cliff hangs
  // over its downhill edge even when its centre touches the terrain.
  const groundedRocks=rocks.filter(r=>world.groundNormalAt(r.x,r.z).y>.96);

@@ -3,7 +3,7 @@
 // Secondary roads and structures are assembled by authored-journeys.js.
 export const JOURNEY_LAYOUTS=Object.freeze({
   keeper_pier:{
-    main:({E,B,R})=>[[0,E],[0,E+32],[-115,E+R*.42],[-240,B-35],[-300,10],[-285,58],[-245,38],[-225,-65],[-150,-88],[-70,-88],[0,-88],[0,-65]],
+    main:({E,B,R})=>[[0,E],[0,E+32],[-115,E+R*.42],[-240,B-35],[-315,-10],[-320,100],[-205,100],[-190,-65],[-65,-65]],
     pocket:['view',.37,-62,14,'Upper harbour outlook'],
   },
   north_observatory:{
@@ -17,10 +17,10 @@ export const JOURNEY_LAYOUTS=Object.freeze({
     main:({E,B,C})=>[[0,E],[0,E+30],[110,E+65],[140,B-28],[100,-78],[0,-78],[-12,C.z]],
     pocket:['view',.55,58,-22,'Pump inspection apron'],
   },
-  orchard_screen:{main:({E,R})=>[[0,E],[0,E+30],[145,E+R*.45],[155,-55],[145,115],[96,115],[96,50],[96,-76],[0,-76]]},
+  orchard_screen:{main:({E,R})=>[[0,E],[0,E+30],[175,E+R*.45],[185,-55],[185,125],[85,125],[85,-76],[0,-76]]},
   departure_court:{main:({E,B,R})=>[[0,E],[0,E+35],[-90,E+R*.32],[-90,B-80],[35,B-80],[35,-82],[0,-65],[0,10]]},
   relay_garden:{
-    main:({E,B,R,C})=>[[0,E],[0,E+35],[-155,E+R*.22],[95,E+R*.38],[-145,E+R*.61],[80,B-65],[35,B-25],[0,C.z]],
+    main:({E,B,R,C})=>[[0,E],[0,E+35],[-155,E+R*.22],[95,E+R*.38],[-145,E+R*.61],[80,B-130],[35,B-25],[0,C.z]],
   },
   blue_hour_lido:{main:({E})=>[[0,E],[0,E+25],[70,E+50],[78,-105],[65,-58],[0,-52]]},
   echo_underpass:{main:({E,B,R})=>[[0,E],[0,E+40],[-90,E+R*.33],[-100,B-62],[0,B-28],[0,-78],[0,90]]},

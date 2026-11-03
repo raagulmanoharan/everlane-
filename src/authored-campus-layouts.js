@@ -5,8 +5,8 @@
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
 const layouts={
  keeper_pier:{
-  width:180,depth:260,through:[[0,-65],[-65,-65],[-65,-115],[65,-115],[65,-55]],
-  photo:{x:24,z:-54,name:'Lantern quay'},outbound:[65,-55],
+  width:180,depth:260,through:[[-65,-65],[65,-65],[65,-115]],
+  photo:{x:24,z:-54,name:'Lantern quay'},outbound:[65,-115],
   foundations:[{x:0,z:-54,width:114,depth:38},{x:-45,z:-37,width:10,depth:11},{x:45,z:-37,width:10,depth:11}],arrivalVolumes:[{x:0,z:-55,width:108,depth:38}],
  },
  north_observatory:{
@@ -57,4 +57,17 @@ const layouts={
   foundations:[{x:0,z:24,width:54,depth:54},{x:0,z:-5,width:22,depth:24},{x:-49,z:27,width:54,depth:35},{x:49,z:27,width:54,depth:35},{x:-78,z:65,width:32,depth:25},{x:106,z:18,width:22,depth:78}],arrivalVolumes:[{x:0,z:-65,width:130,depth:32},{x:106,z:18,width:20,depth:70}],
  },
 };
-export const CAMPUS_LAYOUTS=freeze(Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,{...layout,foundations:[...layout.foundations,{x:layout.photo.x,z:layout.photo.z,width:26,depth:17}]}])));
+// Existing garden beds, pedestrian paving and perimeter foundations must remain
+// supported when the unbuilt lawns gain relief. These are not cleared lawns.
+const landscapePads={
+ keeper_pier:[[-82,-90,12,22],[82,-90,12,22]],
+ north_observatory:[[-60,-38,20,31],[60,-38,20,31],[0,-46,16,44],[36,25,20,14]],
+ reservoir_steps:[[-108,-36,10,22],[112,-20,10,22]],
+ orchard_screen:[[-104,-40,14,47],[104,-40,14,47]],
+ departure_court:[[-96,-52,12,40],[96,-52,12,40]],
+ relay_garden:[[-126,44,3,156],[126,44,3,156],[0,120,255,3],[73,-36,14,26]],
+ blue_hour_lido:[[-88,-54,14,28],[88,-54,14,28]],
+ echo_underpass:[[-87,-70,12,34],[87,-70,12,34]],
+ winter_conservatory:[[0,-36,180,36],[-54,-17,29,14],[54,-17,29,14]],
+};
+export const CAMPUS_LAYOUTS=freeze(Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,{...layout,foundations:[...layout.foundations,...(landscapePads[id]||[]).map(([x,z,width,depth])=>({x,z,width,depth})),{x:layout.photo.x,z:layout.photo.z,width:26,depth:17}]}])));

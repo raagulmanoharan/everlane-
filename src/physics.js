@@ -49,9 +49,9 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     if(terrain.authored)for(const cell of authoredRoadCellsNear(terrain,centerX,centerZ,80)){
       // All road tops use the render stations, including ground roads whose
       // designed grade is finer than the surrounding 4 m terrain heightfield.
-      const quads=[{points:cell.points,material:cell.surface||'asphalt'},...deckRailQuads(cell).map(points=>({points,material:'metal'}))];
+      const quads=[...(cell.pavement||[cell.points]).map(points=>({points,material:cell.surface||'asphalt'})),...deckRailQuads(cell).map(points=>({points,material:'metal'}))];
       if(cell.structure==='deck')quads.push({points:cell.points.map(([x,y,z])=>[x,y-cell.deckThickness,z]),material:'concrete'});
-      for(const quad of quads){const a=verts.length/3;for(const point of quad.points)verts.push(...point);faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);tagFaces(quad.material);}
+      for(const quad of quads){const a=verts.length/3;for(const point of quad.points)verts.push(...point);if(quad.points.length===3)faces.push(a,a+2,a+1,a+1,a+2,a);else faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);tagFaces(quad.material);}
       if(++roadWork%12===0)yield;
     }
     // A separate deck permits collision on both levels at the crossing.

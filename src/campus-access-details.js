@@ -62,7 +62,10 @@ export function buildCampusAccess(spec,t){
   const edge=plan.journey.edges.find(e=>e.id==='main'),target=FRONTS[spec.id]-12,candidates=[];
   for(let s=Math.max(15,edge.length-240);s<edge.length-15;s+=3){
    const q=sampleJourney(plan,'main',s/edge.length),a=sampleJourney(plan,'main',(s-10)/edge.length),b=sampleJourney(plan,'main',(s+10)/edge.length);
-   if(q.structure!=='ground'||a.tx*b.tx+a.tz*b.tz<.998||Math.abs(q.x)>spec.width/2-10)continue;
+   // The harbour approaches the quay from its side. Its straight entry lies
+   // just outside the old front-only gate search; keep all clearance checks.
+   const entryExtent=spec.width/2+(spec.id==='keeper_pier'?10:-10);
+   if(q.structure!=='ground'||a.tx*b.tx+a.tz*b.tz<.998||Math.abs(q.x)>entryExtent)continue;
    // A coastal main/exit pair can run beside each other. In that case a wider
    // checkpoint covers both existing roads; never put a standard-width post
    // or folded gate into the neighbouring lane just to force an entry here.

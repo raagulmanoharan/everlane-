@@ -1,3 +1,4 @@
+import {meadowRelief,meadowRise} from './meadow-relief.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
@@ -69,7 +70,9 @@ export function createAuthoredSites(world){
    }
   }
   if(!best)throw new Error(`No safe authored approach in ${id} route window`);
-  best.gradedFoundations=[...(best.foundations||[{x:0,z:0,width:best.width,depth:best.depth}]),{x:best.forecourt.x,z:best.forecourt.z,width:best.forecourt.width,depth:best.forecourt.depth}];
+  // Only real foundations and paved footprints grade the campus. The old
+  // generic forecourt rectangle no longer has a matching parking surface.
+  best.gradedFoundations=[...(best.foundations||[{x:0,z:0,width:best.width,depth:best.depth}])];
   best.approachLength=best.journey.length;cache.set(id,best);return best;
  }
  function near(z,radius=0){
@@ -89,6 +92,31 @@ export function createAuthoredSites(world){
    for(const b of journeyFixtures(p).buildings){const dx=l.x-b.x,dz=l.z-b.z;if(Math.abs(b.c*dx-b.s*dz)<b.w/2+margin+1&&Math.abs(b.s*dx+b.c*dz)<b.d/2+margin+1)return p;}
   }
   for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return c;}return null;
+ }
+ function groundcoverExcludes(x,z,margin=.5){
+  for(const p of near(z,margin+40)){
+   const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
+   if(lane&&lane.distance<lane.width/2+1.15+margin)return true;
+   for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+1&&Math.abs(l.z-f.z)<f.depth/2+margin+1)return true;
+   const fixtures=journeyFixtures(p);
+   fixtures.groundcoverBoxes||=fixtures.boxes.filter(b=>b.y-b.h/2<1).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));
+   for(const b of fixtures.groundcoverBoxes){
+    const dx=l.x-b.x,dz=l.z-b.z;if(Math.abs(dx)>b.w+b.d+margin||Math.abs(dz)>b.w+b.d+margin)continue;
+    if(Math.abs(b.c*dx-b.s*dz)<b.w/2+margin&&Math.abs(b.s*dx+b.c*dz)<b.d/2+margin)return true;
+   }
+   for(const stop of p.journey.stops)if(Math.abs(l.x-stop.x)<10+margin&&Math.abs(l.z-stop.z)<8+margin)return true;
+   const w=p.waterLayout;if(w&&l.z>w.shoreZ-4&&Math.hypot((l.x-w.basin.x)/w.basin.rx,(l.z-w.basin.z)/w.basin.rz)<1.1)return true;
+  }
+  for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return true;}
+  return false;
+ }
+ function groundRoadWeight(x,z){
+  let weight=0;
+  for(const p of near(z,40)){
+   const l=localPoint(p,x,z),lane=nearestRoadSurface(p,l.x,l.z,{structure:'ground'});
+   if(lane)weight=Math.max(weight,1-smooth(6,18,lane.distance-lane.width/2));
+  }
+  return weight;
  }
  function treeExcludes(x,z,margin=0){
   if(influence(x,z,margin+5))return true;
@@ -113,11 +141,13 @@ export function createAuthoredSites(world){
   for(const p of near(z,65)){
    const l=localPoint(p,x,z),roadDistance=Math.abs(x-world.roadCenter(z)),roadBlend=smooth(world.roadHalfWidth(z)+5,world.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(world.roadHalfWidth(z)+.25,world.roadHalfWidth(z)+1.5,roadDistance);
    if(!laneRoadBlend&&!p.journey.underpass)continue;
-   if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+Math.sin(l.x*.038)*Math.sin(l.z*.033)*1.8;height+=(field-height)*blend;}
+   if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+meadowRise(x,z,world.seed)+meadowRelief(x,z,world.seed);height+=(field-height)*blend;}
    // Engineer individual foundations and vehicle courts. The reserved campus
    // rectangle is not a giant concrete-flat terrain platform.
+   let foundationClearance=Infinity;
    for(const f of p.gradedFoundations){
     const edge=Math.max(Math.abs(l.x-f.x)-f.width/2-2,Math.abs(l.z-f.z)-f.depth/2-2,0),level=p.y+(f.level||0);
+    foundationClearance=Math.min(foundationClearance,edge);
     const feather=Math.min(36,Math.max(12,Math.abs(height-level)*1.7));
     height+=(level-height)*(1-smooth(0,feather,edge))*roadBlend;
    }
@@ -127,7 +157,7 @@ export function createAuthoredSites(world){
    if(p.id==='keeper_pier'){
     // A low maritime headland opens the sightline from the contour road to the
     // actual water, rather than leaving a forested berm around a hidden basin.
-    const coast=smooth(-345,-310,l.x)*(1-smooth(-115,-80,l.x))*smooth(-120,-80,l.z)*(1-smooth(95,155,l.z));
+    const coastX=l.x*p.side,coast=smooth(-345,-310,coastX)*(1-smooth(-115,-80,coastX))*smooth(-120,-80,l.z)*(1-smooth(95,155,l.z));
     height+=(p.y-height)*coast;
    }
    const lanePoint=nearestRoadSurface(p,l.x,l.z,{structure:'ground'});
@@ -155,6 +185,15 @@ export function createAuthoredSites(world){
     height+=(Math.min(height,p.y-w.bedDepth)-height)*shore;
     for(const island of w.islands){const r=Math.hypot((l.x-island.x)/island.rx,(l.z-island.z)/island.rz),blend=1-smooth(.72,1.18,r);height+=(p.y+island.top-height)*blend;}
    }
+   // Break up the engineered earthwork outside the road support shelf and
+   // actual foundations. Smooth masks leave no ring or chunk boundary; shore
+   // basins and their islands retain their water/deck contract.
+   const campusEdge=Math.max(Math.abs(l.x)-p.width/2,Math.abs(l.z)-p.depth/2,0);
+   const laneClearance=lanePoint?lanePoint.distance-lanePoint.width/2:Infinity;
+   const extent=Math.max(1-smooth(45,125,campusEdge),lanePoint?1-smooth(38,85,laneClearance):0);
+   const coastMask=w?smooth(0,28,w.shoreZ-l.z):1;
+   const reliefWeight=extent*smooth(2,16,foundationClearance)*smooth(8,24,laneClearance)*roadBlend*coastMask;
+   if(reliefWeight>0)height+=meadowRelief(x,z,world.seed)*reliefWeight;
    if(p.kind==='last_mile_overlook'&&l.z>p.depth/2+4){const drop=smooth(p.depth/2+4,p.depth/2+30,l.z)*(1-smooth(p.depth/2+100,p.depth/2+180,l.z))*(1-smooth(p.width/2,p.width/2+55,Math.abs(l.x)))*roadBlend;height-=drop*22;}
   }
   if(bestLane){const b=bestLane,weight=(1-smooth(0,12,b.distance-b.width/2-5))*(b.below?1:b.roadBlend);height+=(b.y-height)*weight;}
@@ -216,7 +255,7 @@ export function createAuthoredSites(world){
   if(accessCache.size>=1024)accessCache.delete(accessCache.keys().next().value);accessCache.set(key,open);return open;
  }
  function underpassAt(z){for(const p of near(z,32)){const u=p.journey.underpass;if(u&&Math.abs(z-u.z)<u.halfLength+18)return u;}return null;}
- return {plan,near,influence,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,highwayAccess,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
+ return {plan,near,influence,groundcoverExcludes,groundRoadWeight,treeExcludes,height,waterAt,detailAllowed,clarityAt,clues,cluesNear,junctionsNear,highwayAccess,underpassAt,all:()=>AUTHORED_DISCOVERIES.map(s=>plan(s.id)),get size(){return cache.size;}};
 }
 
 export function discoveryDirections(plan,seed,origin){

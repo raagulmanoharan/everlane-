@@ -49,7 +49,7 @@ export function createUndergrowth(vegetation){
   }planted+=points.length;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+points.length;
  }
  function refresh(r){let count=0;for(let i=0;i<r.points.length;i++){const p=r.points[i],d=Math.hypot(p.x-viewer.x,p.z-viewer.z);if(r.high?d>39:d<21||d>141)continue;r.mesh.setMatrixAt(count++,r.matrices[i]);}r.mesh.count=count;r.mesh.instanceMatrix.needsUpdate=true;r.mesh.visible=count>0;r.mesh.castShadow=r.high&&count>0;r.mesh.computeBoundingSphere();if(r.mesh.boundingSphere)r.mesh.boundingSphere.radius+=1;r.lastX=viewer.x;r.lastZ=viewer.z;}
- function allowed(world,x,z){const d=Math.abs(x-world.roadCenter(z));return d>(world.roadHalfWidth?.(z)??8.1)+2.8&&(d<75||world.authored?.().detailAllowed(x,z,-25))&&!world.waterAt?.(x,z)&&!world.authoredExcludes?.(x,z)&&!world.signTreeExcludes?.(x,z)&&!world.buildingInfluence(x,z)&&!world.liminalExcludes?.(x,z)&&!world.branchExcludes?.(x,z,1)&&!world.neighborhoodLaneAt?.(x,z);}
+ function allowed(world,x,z){const d=Math.abs(x-world.roadCenter(z));return d>(world.roadHalfWidth?.(z)??8.1)+2.8&&(d<75||world.authored?.().detailAllowed(x,z,-25))&&!world.waterAt?.(x,z)&&!(world.groundcoverExcludes?.(x,z,2)??world.authoredExcludes?.(x,z))&&!world.signTreeExcludes?.(x,z)&&!world.buildingInfluence(x,z)&&!world.liminalExcludes?.(x,z)&&!world.branchExcludes?.(x,z,1)&&!world.neighborhoodLaneAt?.(x,z);}
  function* build(world,group,ox,oz){
   const points=[];
   for(let i=0;i<130;i++){

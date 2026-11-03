@@ -18,6 +18,15 @@ function indexed(plan){
  index={owned,overlapping};indices.set(plan.journey,index);return index;
 }
 
+/** Ten immutable destination networks: finish intersection clipping during the
+ * loading screen, never when a newly visible roadside tile needs its mesh. */
+export async function warmAuthoredRoads(world){
+ for(const plan of world.authored().all()){
+  indexed(plan);
+  await new Promise(resolve=>setTimeout(resolve,0));
+ }
+}
+
 export function authoredRoadCellsForTile(world,ox,oz){
  return world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[]);
 }
@@ -74,8 +83,8 @@ export function authoredRoadObstructs(world,point,margin=.3){
 }
 
 export function deckRailQuads(cell){
- if(cell.structure!=='deck')return[];
- return [[0,2],[1,3]].map(([a,b])=>{
+ const rails=cell.rails??[cell.structure==='deck',cell.structure==='deck'];
+ return [[0,2],[1,3]].filter((_,i)=>rails[i]).map(([a,b])=>{
   const p=cell.points[a],q=cell.points[b];
   return [[p[0],p[1]+.55,p[2]],[p[0],p[1]+1.05,p[2]],[q[0],q[1]+.55,q[2]],[q[0],q[1]+1.05,q[2]]];
  });

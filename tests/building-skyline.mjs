@@ -37,15 +37,15 @@ for(let index=-1;index>=-40;index--){
 }
 assert(towers.size>=4);
 // Moving a normal footprint by a metre once pushed a reference parcel across
-// an exclusion boundary. The connected-road layout legitimately reserves two
-// of the former fifteen plots; preserve the remaining thirteen and their anchor.
+// an exclusion boundary. The mirrored harbour approach and separate return
+// road reserve six parcels; preserve the remaining ten and their tall anchor.
 // Test the real world filter, not just the plan.
 let worldSeed=2166136261;for(const c of 'evergreen')worldSeed=Math.imul(worldSeed^c.charCodeAt(0),16777619);
 const world=Object.assign(Object.create(World.prototype),{seed:worldSeed|0});
 const visible=world.buildingLotsNear(world.settlementStart(),220).filter(l=>l.fogTown);
-assert.equal(visible.length,13,'height variation must retain town parcels outside the connected-road reservations');
-const roadReservations=new Set([8,12,14]);
-assert.deepEqual(visible.map(l=>l.id).sort(),Array.from({length:16},(_,i)=>i).filter(i=>!roadReservations.has(i)).map(i=>`village:-1:lot:${i}`).sort(),'only the three plots reserved by the Keeper Pier connector are omitted');
+assert.equal(visible.length,10,'height variation must retain town parcels outside the connected-road reservations');
+const roadReservations=new Set([1,3,4,8,10,14]);
+assert.deepEqual(visible.map(l=>l.id).sort(),Array.from({length:16},(_,i)=>i).filter(i=>!roadReservations.has(i)).map(i=>`village:-1:lot:${i}`).sort(),'only the six plots reserved by the revised Keeper Pier roads are omitted');
 const anchor=visible.find(l=>l.skylineAnchor),c=Math.cos(anchor.angle),s=Math.sin(anchor.angle);
 assert.equal(anchor.id,'village:-1:lot:2','the reference town must retain its skyline anchor');
 for(const u of [-.45,0,.45])for(const v of [-.45,0,.45]){

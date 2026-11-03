@@ -1,0 +1,55 @@
+import {sampleJourney} from './authored-journeys.js';
+import {sitePoint} from './authored-sites.js';
+import {surveyEntrance,routeDistance,distanceLabel} from './survey-wayfinding.js';
+import {roadSurfaceCandidates} from './destination-road-network.js';
+
+const cache=new WeakMap();
+const face=(title,subtitle,footer,arrow='↑')=>({title,subtitle,footer,arrow});
+
+// One bounded sign plan for the actual road graph. Highway return mouths must
+// never advertise themselves as the primary entrance to the same destination.
+export function journeyWayfinding(world,p){
+ if(cache.has(p.journey))return cache.get(p.journey);
+ const signs=[],entry=surveyEntrance(p),edges=p.journey.edges;
+ const local=(edge,s,role,front,back,targetS=s)=>{
+  let chosen;
+  for(const advance of role==='optional'?[0,8]:[0])for(const ds of [0,-8,8])for(const side of [1,-1])for(const gap of [2,3.5,5]){
+   if(chosen)continue;
+   const station=Math.max(1,Math.min(edge.length-1,s+ds)),q=sampleJourney(p,edge.id,station/edge.length),x=q.x+q.tx*advance+side*q.tz*(edge.width/2+gap),z=q.z+q.tz*advance-side*q.tx*(edge.width/2+gap),v=sitePoint(p,x,z);
+   if(roadSurfaceCandidates(p,x,z).some(r=>r.distance<r.width/2+1&&Math.abs(r.y-q.y)<1))continue;
+   if(Math.abs(v.x-world.roadCenter(v.z))<world.roadHalfWidth(v.z)+1&&Math.abs(q.y-world.roadHeight(v.z))<1)continue;
+   chosen={q,v,station};
+  }
+  if(!chosen)throw Error(`No clear wayfinding shoulder: ${p.id}/${edge.id}/${s}`);
+  const {q,v,station}=chosen;
+  if(role==='junction-guide'){
+   const aim=sampleJourney(p,edge.id,targetS/edge.length),dx=aim.x-q.x,dz=aim.z-q.z,turn=Math.atan2(dx*q.tz-dz*q.tx,dx*q.tx+dz*q.tz);
+   front={...front,arrow:turn>.38?'→':turn<-.38?'←':'↑'};
+  }
+  signs.push({id:`${p.id}:${role}:${edge.id}:${Math.round(s)}`,siteId:p.id,role,edge:edge.id,s:station,x:v.x,z:v.z,heading:p.angle+Math.atan2(-q.tx,-q.tz),faces:[front,back],target:{edge:edge.id,s:targetS}});
+ };
+ for(const j of p.journey.junctions){
+  const incoming=j.edge==='main',offsets=incoming?[8,120,-120]:[8];
+  for(const offset of offsets){
+   const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+6.5),advance=Math.abs(offset)>20;
+   const faces=[-1,1].map(travel=>{
+    if(!incoming){const ahead=(entry.routeZ-z)*travel>0;return face('RETURN ACCESS',`MAIN ENTRANCE ${distanceLabel(routeDistance(world,z,entry.routeZ))}`,p.mapCode+' · '+(ahead?'CONTINUE AHEAD':'RETURN ALONG COUNTY ROAD'),ahead?'↑':'↶');}
+    const turn=j.side*travel<0?'→':'←',ahead=(entry.routeZ-z)*travel>0;
+    return face(p.name.toUpperCase(),advance?`MAIN ENTRANCE ${distanceLabel(Math.abs(offset))}`:'MAIN ENTRANCE',advance?(ahead?'JUNCTION AHEAD':'JUNCTION BEHIND'):p.mapCode+' · '+distanceLabel(p.approachLength),advance?(ahead?'↑':'↶'):turn);
+   });
+   signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:0,faces,target:{edge:'main',s:0}});
+  }
+ }
+ const exit=edges.find(e=>e.id==='exit');
+ if(exit)for(const s of [Math.min(18,exit.length*.15),Math.max(20,exit.length-38)])local(exit,s,'way-out',face('COUNTY ROAD','WAY OUT',p.mapCode+' · RETURN ROAD'),face(p.name.toUpperCase(),'SITE ACCESS',p.mapCode+' · TWO-WAY ROAD'),exit.length);
+ for(const e of edges){
+  if(e.role==='view'){
+   const end=e.points.at(-1),stop=p.journey.stops.find(s=>Math.hypot(s.x-end.x,s.z-end.z)<1),title=stop?.name||'VIEWPOINT';
+   local(e,Math.min(14,e.length*.8),'optional',face(title.toUpperCase(),'OPTIONAL · DEAD END',p.mapCode),face('ACCESS ROAD','RETURN TO THROUGH ROAD',p.mapCode),e.length);
+  }
+  if(!['main','campus','exit'].includes(e.role))continue;
+  const junctions=e.connections.filter(c=>c.s>25&&c.s<e.length-20&&p.journey.graph.edges.filter(a=>a.from===c.node||a.to===c.node).length>=3);
+  for(const c of junctions.slice(0,6))local(e,c.s-12,'junction-guide',e.role==='main'?face(p.name.toUpperCase(),'CONTINUE ON APPROACH',p.mapCode):face('COUNTY ROAD','FOLLOW THROUGH ROAD',p.mapCode),face('RETURN VIA APPROACH','TWO-WAY ROAD',p.mapCode),Math.min(e.length,c.s+25));
+ }
+ cache.set(p.journey,signs);return signs;
+}

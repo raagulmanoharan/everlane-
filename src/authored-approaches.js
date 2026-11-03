@@ -1,11 +1,12 @@
 import {configureMaterialRelief} from './material-relief.js';
+import {pavementTriangles} from './road-paving.js';
 import {registerPracticalLights} from './night-lighting.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {weatherSignPrint,wornSignFace} from './sign-wear.js';
 import {drawSurveyMap} from './survey-wayfinding.js';
+import {journeyWayfinding} from './journey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
-import {sampleJourney} from './authored-journeys.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
 import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads} from './authored-road-surfaces.js';
 
@@ -19,29 +20,30 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  const quad=(points,material,underside=false)=>{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[x-ox,y,z-oz]),3));
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
-  const flip=(crossY<0)!==underside,front=flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
+  const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   g.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[x/3.8,z/3.8]),2));g.setIndex(front);g.computeVertexNormals();
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
   add(g,material);
  };
  const strip=(cell,offset,width,material,raise=.02)=>{
-  const points=[];for(let i=0;i<2;i++){const a=cell.points[i*2],b=cell.points[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+raise,a[2]+(b[2]-a[2])*t]);}}quad(points,material);
+  const points=[];for(let i=0;i<2;i++){const a=cell.points[i*2],b=cell.points[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+raise,a[2]+(b[2]-a[2])*t]);}}
+  for(const face of cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points])quad(face,material);
  };
  const junctions=world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus'));
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
   if(++work%16===0)yield;
   const {points}=cell;
-  quad(points,world.roadMaterial||materials.asphalt);
+  for(const face of cell.pavement||[points])quad(face,world.roadMaterial||materials.asphalt);
   if(cell.structure==='deck'){
    const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
-   for(const rail of deckRailQuads(cell))quad(rail,materials.metal);
-   if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1]){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   }else{
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025);
   }
+  for(const rail of deckRailQuads(cell))quad(rail,world.guardrailMaterial||materials.metal);
+  if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   if(!mainOverlap&&!atJunction){
@@ -65,12 +67,17 @@ export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.035,color:0x837d6e,roughness:.98});materials.push(world.journeyGravel);
 
- function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label){
-  // Each of the ten sites has one map clue, two entry faces and a trail plate.
-  const key=plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
+ function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
+  // Repeated way-out plates share a print even on opposite board faces.
+  const key=content?plan.id+':face:'+JSON.stringify(content):plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
   const canvas=document.createElement('canvas');canvas.width=map?1024:512;canvas.height=map?768:224;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   if(map)drawSurveyMap(c,world,plan,origin);
-  else{
+  else if(content){
+   c.fillStyle='#26393b';c.fillRect(0,0,w,h);c.strokeStyle='#9ba69e';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
+   c.font='bold 38px Arial';c.fillText(content.title,23,67,368);c.font='bold 30px Arial';c.fillText(content.subtitle,23,127,466);
+   c.font='21px monospace';c.fillText(content.footer,23,183,466);c.font='bold 76px Arial';c.fillText(content.arrow,407,81);
+   weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else{
    c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
    c.font='bold 63px monospace';c.fillText(plan.mapCode,24,79);c.font='bold 29px Georgia';c.fillText(trail?(reverse?'RETURN TO MAIN APPROACH':label):plan.name,24,131,462);
    c.font='24px monospace';c.fillText(trail?(reverse?plan.journey.label:'OPTIONAL TURNOFF'):`${plan.journey.label.toUpperCase()} ${plan.approachLength} M`,24,181,462);
@@ -81,13 +88,13 @@ export function createAuthoredWayfinding(world){
  }
  function populate(group,ox,oz){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);
-  const board=(p,x,z,map=false,heading=0,trail=false,force=false,side=p.side,label=p.journey.label)=>{
+  const board=(p,x,z,map=false,heading=0,trail=false,force=false,side=p.side,label=p.journey.label,faces=null)=>{
    if(!force&&!owns(x,z))return;
    const y=world.groundHeightAt(x,z),w=map?3.4:trail?1.6:2.4,h=map?2.55:trail?.70:1.05,center=map?2.6:2.2;
    // Hardware ends below the printed rectangle. Explicit front/back faces keep
    // lettering readable, and invert the entry arrow for the return journey.
    for(const reverse of [false,true]){
-    const g=wornSignFace(w,h,Math.round(p.routeZ)),sign=new THREE.Mesh(g,signMaterial(p,map,trail,{x,z},!map&&reverse,side,label));
+    const g=wornSignFace(w,h,Math.round(p.routeZ)),sign=new THREE.Mesh(g,signMaterial(p,map,trail,{x,z},!map&&reverse,side,label,faces?.[reverse?1:0]));
     const facing=heading+(reverse?Math.PI:0);sign.rotation.y=facing;sign.position.set(x-ox+Math.sin(facing)*.05,y+center,z-oz+Math.cos(facing)*.05);group.add(sign);group.userData.ownedGeometries.push(g);
    }
    const backing=new THREE.BoxGeometry(w+.06,h+.06,.075);backing.rotateY(heading);backing.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(backing,world.roadsideMetal));group.userData.ownedGeometries.push(backing);
@@ -97,12 +104,7 @@ export function createAuthoredWayfinding(world){
 
   };
   for(const p of world.authored().near(oz,240)){
-   for(const j of p.journey.junctions){
-    board(p,j.x+j.side*6.5,j.z+8,false,0,false,false,j.side);
-    if(j.edge==='main')for(const offset of [-120,120]){const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+6.5);board(p,x,z,false,0,false,false,j.side);}
-   }
-   // Confirm genuine forks, not two arbitrary percentages of every journey.
-   for(const e of p.journey.edges.filter(e=>e.role==='view')){const a=sampleJourney(p,e.id,Math.min(.40,15/e.length)),q=sitePoint(p,a.x+a.tz*(e.width/2+2),a.z-a.tx*(e.width/2+2));const end=e.points.at(-1),stop=p.journey.stops.find(s=>Math.hypot(s.x-end.x,s.z-end.z)<1);board(p,q.x,q.z,false,p.angle+Math.atan2(-a.tx,-a.tz),true,false,p.side,stop?.name||p.journey.label);}
+   for(const sign of journeyWayfinding(world,p))board(p,sign.x,sign.z,false,sign.heading,false,false,p.side,p.journey.label,sign.faces);
   }
   for(const clue of world.authored().cluesNear(oz,70)){
    if(!owns(clue.x,clue.z))continue;

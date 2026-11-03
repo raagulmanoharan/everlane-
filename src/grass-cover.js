@@ -43,7 +43,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const density=(.89+patch*.10-woodland*.04)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.40,1.35))continue;
     if((field?.type==='farmland'||field?.type==='barren')&&hash(sx,sz,seed+123)<field.weight*(field.type==='barren'?.96:.75))continue;
-    if(world.discoveryExcludes(wx,wz)||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||world.buildingInfluence(wx,wz))continue;
+    if((world.groundcoverExcludes?.(wx,wz)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||world.buildingInfluence(wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.38,1,THREE.MathUtils.smoothstep(shoulderDistance,.4,1.7));
