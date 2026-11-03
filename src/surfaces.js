@@ -75,12 +75,13 @@ float shoulderNoise=surfaceNoise(p*.83+17.);
 float gravelBand=1.-smoothstep(8.00+ragged,8.70+ragged+shoulderNoise*.35,dist);
 float earthBand=(1.-smoothstep(8.6+ragged,9.9+ragged+shoulderNoise*.5,dist))*(.5+shoulderNoise*.45);
 float undergrowth=smoothstep(.08,.42,vTreeCover)*smoothstep(8.55,12.05,dist)*(.58+surfaceAutumn*.16);
-float furrows=.88+.12*sin(p.x*1.15+surfaceNoise(p*.08)*2.);
+// Old cultivation survives only as broken furrows beneath recolonising plants.
+float furrows=.96+.04*sin(p.x*1.15+surfaceNoise(p*.08)*2.);
 vec3 farmSoil=soil*vec3(.86,.81,.72)*furrows;
 vec2 soilWarp=vec2(surfaceNoise(p*.031),surfaceNoise(p*.027+31.))*18.;
 float exposedEarth=smoothstep(.50,.74,surfaceNoise((p+soilWarp)*.12)*.6+surfaceNoise(p*.49)*.4);
-float patchSoil=max((1.-smoothstep(.08,.32,meadowPatch(p)))*.64,exposedEarth*.55)*smoothstep(8.55,10.,dist);
-vec3 ground=mix(grass,soil,max(patchSoil,max(earthBand,undergrowth)));ground=mix(ground,farmSoil,max(0.,vFieldMask)*.76);ground=mix(ground,grit,gravelBand);
+float patchSoil=max((1.-smoothstep(.08,.32,meadowPatch(p)))*.24,exposedEarth*.20)*smoothstep(8.55,10.,dist);
+vec3 ground=mix(grass,soil,max(patchSoil,max(earthBand,undergrowth)));ground=mix(ground,farmSoil,max(0.,vFieldMask)*(.10+exposedEarth*.32));ground=mix(ground,grit,gravelBand);
 // Project cliff stone along the dominant side of steep surfaces. A second
 // top-down sample keeps gradual shoulders seamless and limits texture cost.
 vec3 terrainNormal=abs(normalize(vSurfaceNormal));float slope=1.-terrainNormal.y;
@@ -98,7 +99,7 @@ weatheredRock(vSurfaceWorld,vSurfaceNormal,mappedRockNormal,mappedRockHeight,map
 rock*=.70+mappedRockHeight*.58;
 float moss=smoothstep(.48,.72,surfaceNoise(p*.065+vSurfaceWorld.y*.018))*.32;
 rock=mix(rock,grass*vec3(.70,.78,.61),moss);
-ground=mix(ground,rock,max(0.,-vFieldMask)*.74);
+ground=mix(ground,rock,max(0.,-vFieldMask)*(.28+exposedEarth*.38));
 float exposed=smoothstep(.10,.36,slope+surfaceNoise(p*.08)*.10);
 float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
 float uplandRock=smoothstep(200.,700.,dist)*smoothstep(.035,.25,slope);
@@ -128,7 +129,7 @@ normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCove
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v12-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v13-${far}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){

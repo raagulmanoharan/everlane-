@@ -8,7 +8,7 @@ const suites = {
   quick: [
     'entry-device', 'volumetric-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
     'regions', 'route-generation', 'journey-registry', 'building-skyline', 'terrain-seams', 'botanical-paired',
-    'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
+    'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
     'mirror-clearing', 'render-motion', 'vehicle-controls', 'collision-staging', 'postprocessing', 'wet-reflections',
     'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',

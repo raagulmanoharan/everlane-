@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
+import {buildingVegetationExcludes} from './overgrowth.js';
 import {applyGrassWind} from './grass-wind.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
@@ -36,21 +37,20 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const x=(ix+.12+hash(sx,sz,seed+411)*.76)*step-size/2,z=(iz+.12+hash(sx,sz,seed+427)*.76)*step-size/2;
     const wx=ox+x,wz=oz+z,d=Math.abs(wx-world.roadCenter(wz));
     const shoulderDistance=d-world.roadHalfWidth(wz);
-    if(shoulderDistance<.42||(d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
+    if(shoulderDistance<.25||(d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
     terrainGrassSample(geometry,size,x,z,surface);
-    if(surface.y<1||surface.normal.y<.68)continue;
+    if(surface.normal.y<.68)continue;
     const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field),patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);
-    const density=(.89+patch*.10-woodland*.04)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86);
-    if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.40,1.35))continue;
-    if((field?.type==='farmland'||field?.type==='barren')&&hash(sx,sz,seed+123)<field.weight*(field.type==='barren'?.96:.75))continue;
-    if((world.groundcoverExcludes?.(wx,wz)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||world.buildingInfluence(wx,wz))continue;
+    const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86);
+    if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
+    if((world.groundcoverExcludes?.(wx,wz,.15)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
-    const shoulderScale=THREE.MathUtils.lerp(.38,1,THREE.MathUtils.smoothstep(shoulderDistance,.4,1.7));
-    const width=(1.30+variation*.40)*shoulderScale;
-    // A continuous short sward under taller blades, not widely spaced giant tufts.
-    const basal=(.18+patch*patch*.25+variation*.13)*(1-woodland*.30);
-    const height=accent<.73-patch*.34?basal:basal+(.16+patch*.42+tall*.55)*(1-woodland*.45);
+    const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
+    const width=(2.02+variation*.46)*shoulderScale;
+    // Matted low growth beneath irregular tall colonies; no mown field interior.
+    const basal=(.40+patch*patch*.35+variation*.15)*(1-woodland*.25);
+    const height=accent<.62-patch*.33?basal:basal+(.22+patch*.62+tall*.48)*(1-woodland*.40);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width,height*shoulderScale,width*(.88+accent*.23)));
     grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);grass.setColorAt(used++,tint);

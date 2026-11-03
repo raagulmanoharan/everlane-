@@ -1,0 +1,148 @@
+{
+  "placement": {
+    "passed": true,
+    "openCountryPlants": 538,
+    "grassPerTile": {
+      "farmland": 9194,
+      "barren": 9194,
+      "pasture": 9194
+    },
+    "cap": 192,
+    "sites": [
+      {
+        "id": "keeper_pier",
+        "planted": 297
+      },
+      {
+        "id": "north_observatory",
+        "planted": 364
+      },
+      {
+        "id": "last_mile_overlook",
+        "planted": 376
+      },
+      {
+        "id": "reservoir_steps",
+        "planted": 317
+      },
+      {
+        "id": "orchard_screen",
+        "planted": 369
+      },
+      {
+        "id": "departure_court",
+        "planted": 277
+      },
+      {
+        "id": "relay_garden",
+        "planted": 384
+      },
+      {
+        "id": "blue_hour_lido",
+        "planted": 352
+      },
+      {
+        "id": "echo_underpass",
+        "planted": 319
+      },
+      {
+        "id": "winter_conservatory",
+        "planted": 283
+      }
+    ]
+  },
+  "terrainRegression": {
+    "passed": true,
+    "sites": 20,
+    "roads": 3093,
+    "lawns": 21114,
+    "foundations": 90,
+    "minimum": -2.0567988282011984,
+    "maximum": 2.1635347483146576,
+    "maxSlope": 0.3040385998841122
+  },
+  "quickChecks": 59,
+  "reference": "docs/art-direction/references/world-overgrowth-reference.png",
+  "captures": [
+    {
+      "view": "observatory",
+      "cameraMaxPositionDifferenceMetres": 0.0,
+      "sameCameraRotation": true,
+      "sameWeather": true,
+      "before": {
+        "frame": 206,
+        "calls": 377,
+        "triangles": 2645108,
+        "points": 0,
+        "lines": 0
+      },
+      "after": {
+        "frame": 206,
+        "calls": 437,
+        "triangles": 3142512,
+        "points": 0,
+        "lines": 0
+      },
+      "understory": {
+        "bushPresets": [
+          "Bush 1",
+          "Bush 2",
+          "Bush 3"
+        ],
+        "seededBushForms": 6,
+        "groundcoverForms": 3,
+        "grassForms": 3,
+        "residentBatches": 30,
+        "residentGroups": 427,
+        "activeInstances": 2740,
+        "fullInstances": 184,
+        "capacityPerBatch": 2048,
+        "dropped": 0,
+        "planted": 15165
+      },
+      "triangleChangePercent": 18.8,
+      "drawCallChangePercent": 15.9
+    },
+    {
+      "view": "field",
+      "cameraMaxPositionDifferenceMetres": 3.1853269319981337e-06,
+      "sameCameraRotation": true,
+      "sameWeather": true,
+      "before": {
+        "frame": 280,
+        "calls": 343,
+        "triangles": 2862844,
+        "points": 0,
+        "lines": 0
+      },
+      "after": {
+        "frame": 352,
+        "calls": 413,
+        "triangles": 3415148,
+        "points": 0,
+        "lines": 0
+      },
+      "understory": {
+        "bushPresets": [
+          "Bush 1",
+          "Bush 2",
+          "Bush 3"
+        ],
+        "seededBushForms": 6,
+        "groundcoverForms": 3,
+        "grassForms": 3,
+        "residentBatches": 30,
+        "residentGroups": 382,
+        "activeInstances": 3157,
+        "fullInstances": 261,
+        "capacityPerBatch": 2048,
+        "dropped": 0,
+        "planted": 23261
+      },
+      "triangleChangePercent": 19.3,
+      "drawCallChangePercent": 20.4
+    }
+  ],
+  "errors": [],
+  "hardwareFpsMeasured": false
+}

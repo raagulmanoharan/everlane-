@@ -94,10 +94,14 @@ export function createAuthoredSites(world){
   for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return c;}return null;
  }
  function groundcoverExcludes(x,z,margin=.5){
+  // Low grass reaches the actual pavement/foundation edge. Taller accent
+  // plants keep the wider vehicle and door clearance; a grading shoulder is
+  // not a maintained strip of bare soil in this abandoned landscape.
+  const low=margin<.4;
   for(const p of near(z,margin+40)){
    const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
-   if(lane&&lane.distance<lane.width/2+1.15+margin)return true;
-   for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+1&&Math.abs(l.z-f.z)<f.depth/2+margin+1)return true;
+   if(lane&&lane.distance<lane.width/2+(low?.1:1.15)+margin)return true;
+   for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+(low?.2:1)&&Math.abs(l.z-f.z)<f.depth/2+margin+(low?.2:1))return true;
    const fixtures=journeyFixtures(p);
    fixtures.groundcoverBoxes||=fixtures.boxes.filter(b=>b.y-b.h/2<1).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));
    for(const b of fixtures.groundcoverBoxes){

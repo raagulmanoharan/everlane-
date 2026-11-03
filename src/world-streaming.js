@@ -115,7 +115,7 @@ export function updateWorld(world,position,{recovery=false}={}) {
   world.lastPosition.copy(position);
   world.vegetation.anchor.copy(position);world.vegetation.setVehicle(position);
   world.grassViewer.value.copy(position);
-  world.undergrowth?.update(position,world.weather);world.surfaceDetails?.update(position);
+  world.surfaceDetails?.update(position);
   const time=world.weather.elapsed??performance.now()/1000;
   updateGrass(world.grass,time);
   const cx=Math.floor((position.x+world.size/2)/world.size),cz=Math.floor((position.z+world.size/2)/world.size);
@@ -229,4 +229,5 @@ export function updateWorld(world,position,{recovery=false}={}) {
   world.vegetation.update(position,time,world.weather);
   world.backdrop?.update(position,world.weather,world.preloading);
   world.forestImpostors?.update(position,world.preloading);
+  world.undergrowth?.update(position,world.weather);
 }

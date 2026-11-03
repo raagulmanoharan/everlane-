@@ -11,7 +11,7 @@ export function generateBotanical(options,detail='full'){
  // branches and surviving leaf placements remain exactly aligned.
  // Keep half the native sprays with the library's natural-size compensation.
  // The old third-of-leaves/1.15 scale kept only ~44% of projected leaf area.
- const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:2,leafScale:1.3});
+ const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:detail==='understory'?6:2,leafScale:detail==='understory'?2.25:1.3});
  const exposure=canopyExposure(full.leaves);
  // Native ring UVs alternate 0/1; dividing those by textureScale stretched one
  // narrow bark strip over every section. Use actual branch arc length instead,
@@ -44,10 +44,12 @@ export function generateBotanical(options,detail='full'){
   return {position,normal,uv,...(canopy?{canopy}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
  const leafCount=tree.skeleton.leaves.length;
- const packLevel=g=>({bark:pack(g.branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});
+ const packLevel=(g,branches=g.branches)=>({bark:pack(branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});
  // Both levels use the same seeded skeleton and normalization. Returning them
  // together avoids regenerating the complete crown for the lower-detail mesh.
- const result=detail==='both'?{full:packLevel(full),far:packLevel(geometry)}:packLevel(geometry);
+ // Sub-metre shrubs keep every close leaf. Simplify the hidden twig skeleton,
+ // and use compensated leaf sprays at distance. Full-sized trees are unchanged.
+ const result=detail==='understory'?{full:packLevel(full,geometry.branches),far:packLevel(geometry)}:detail==='both'?{full:packLevel(full),far:packLevel(geometry)}:packLevel(geometry);
  for(const g of new Set([...Object.values(full),...Object.values(geometry)]))g.dispose();
  for(const mesh of [tree.branchesMesh,tree.leavesMesh]){mesh.geometry.dispose();mesh.material.dispose();}
  return result;

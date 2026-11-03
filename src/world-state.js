@@ -36,6 +36,6 @@ export function getWorldState(world){
     wholeTreeBillboards:forestImpostors?.instances||0,forestImpostors,prefetchDistance:256,
     billboards,branches,flyoverApproaches,grassFade:GRASS_FADE,grassInstances,visibleGrassInstances,
     places:world.placesNear(world.lastPosition.z,120).map(p=>({id:p.id,type:p.type,z:p.z,name:p.name})),
-    vegetation:world.vegetation.state,
+    vegetation:world.vegetation.state,understory:world.undergrowth?.state,
   };
 }

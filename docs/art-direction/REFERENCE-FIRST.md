@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The reclaimed-world vegetation pass follows the generated
+[overgrowth reference](references/world-overgrowth-reference.png).
+[WORLD-OVERGROWTH.md](WORLD-OVERGROWTH.md) records irregular meadow colonies,
+building-edge growth, access clearances, fixed instance budgets and game captures.
+The reference is concept art; review images come from the running game.
+
 The pre-rain gust sequence follows the generated
 [wind-front reference](references/pre-rain-gusts-reference.png).
 [PRE-RAIN-GUSTS.md](PRE-RAIN-GUSTS.md) records library research, dry-ground dust,
