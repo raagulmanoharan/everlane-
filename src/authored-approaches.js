@@ -9,6 +9,7 @@ import {journeyWayfinding} from './journey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
 import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads} from './authored-road-surfaces.js';
+import {createRoadFinishMaterial,createMuddyPullOff} from './road-finish-material.js';
 
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
@@ -17,11 +18,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};
  const add=(g,m)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
  const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);};
- const quad=(points,material,underside=false)=>{
+ const quad=(points,material,underside=false,finishCell=null)=>{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[x-ox,y,z-oz]),3));
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
   const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   g.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[x/3.8,z/3.8]),2));g.setIndex(front);g.computeVertexNormals();
+  if(finishCell){const [a,b]=finishCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],den=dx*dx+dz*dz||1;
+   g.setAttribute('roadFinish',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>{const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[2])*dz)/den,0,1);return finishCell.finish[0].map((v,i)=>v+(finishCell.finish[1][i]-v)*t);}),2));
+  }
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
   add(g,material);
  };
@@ -33,7 +37,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
   if(++work%16===0)yield;
   const {points}=cell;
-  for(const face of cell.pavement||[points])quad(face,world.roadMaterial||materials.asphalt);
+  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null);
   if(cell.structure==='deck'){
    const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
@@ -46,7 +50,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
-  if(!mainOverlap&&!atJunction){
+  if(!mainOverlap&&!atJunction&&!cell.finish){
    for(const side of [-1,1])strip(cell,side*(cell.width/2-.22),.10,world.paintMaterial||materials.concrete);
    if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
@@ -54,7 +58,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  for(const p of world.authored().near(oz,80)){
   for(const pier of authoredRoadSupports(world,p))if(owns(pier)){box(pier.x,pier.y,pier.z,1.4,pier.height,1.8,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-.25,pier.z,Math.max(3.5,pier.width*.8),.5,1.8,materials.concrete,pier.rotationY);}
   const fixtures=journeyFixtures(p);
-  for(const b of fixtures.boxes){if(++work%16===0)yield;const q=sitePoint(p,b.x,b.z);if(!owns(q))continue;if(b.material==='gravel'&&!b.solid&&b.h<.15){const g=new THREE.PlaneGeometry(b.w,b.d,6,4);g.rotateX(-Math.PI/2);g.rotateY(p.angle+b.angle);const v=g.attributes.position;for(let i=0;i<v.count;i++){const x=q.x+v.getX(i),z=q.z+v.getZ(i);v.setXYZ(i,x-ox,world.groundHeightAt(x,z)+.025,z-oz);g.attributes.uv.setXY(i,x/5,z/5);}g.computeVertexNormals();add(g,materials.gravel);}else box(q.x,world.groundHeightAt(q.x,q.z)+b.y,q.z,b.w,b.h,b.d,materials[b.material],p.angle+b.angle);}
+  for(const b of fixtures.boxes){if(++work%16===0)yield;const q=sitePoint(p,b.x,b.z);if(!owns(q))continue;if(b.material==='gravel'&&!b.solid&&b.h<.15){const g=createMuddyPullOff(world,q.x,q.z,b.w,b.d,ox,oz,p.angle+b.angle);add(g,world.terminalRoadMaterial);}else box(q.x,world.groundHeightAt(q.x,q.z)+b.y,q.z,b.w,b.h,b.d,materials[b.material],p.angle+b.angle);}
   for(const [i,t]of fixtures.trees.entries()){const q=sitePoint(p,t.x,t.z);if(!owns(q))continue;group.userData.trees||=[];group.userData.trees.push({id:p.id+':orchard:'+i,wx:q.x,wz:q.z,x:q.x-ox,z:q.z-oz,y:world.groundHeightAt(q.x,q.z)-.03,scale:t.scale,rotation:i*2.37,conifers:t.conifers,forest:.5});}
   for(const wire of fixtures.wires){yield;const a=sitePoint(p,wire.a.x,wire.a.z),b=sitePoint(p,wire.b.x,wire.b.z);if(!owns(a))continue;const ay=world.groundHeightAt(a.x,a.z)+6.6,by=world.groundHeightAt(b.x,b.z)+6.6;for(const offset of [-.9,0,.9])for(let i=0;i<12;i++){const t=i/12,u=(i+1)/12,v0=new THREE.Vector3(a.x+(b.x-a.x)*t-ox,ay+(by-ay)*t-Math.sin(t*Math.PI)*1.1,a.z+(b.z-a.z)*t-oz+offset),v1=new THREE.Vector3(a.x+(b.x-a.x)*u-ox,ay+(by-ay)*u-Math.sin(u*Math.PI)*1.1,a.z+(b.z-a.z)*u-oz+offset),g=new THREE.CylinderGeometry(.023,.023,v0.distanceTo(v1),3);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v1.clone().sub(v0).normalize()));g.translate(...v0.add(v1).multiplyScalar(.5).toArray());add(g,materials.metal);}}
   for(const l of fixtures.lights){const q=sitePoint(p,l.x,l.z);if(!owns(q))continue;registerPracticalLights(group,{position:new THREE.Vector3(),rotation:{y:0},userData:{practicalLights:[{kind:'porch',position:[q.x,world.groundHeightAt(q.x,q.z)+l.y,q.z],target:[q.x,.06+world.groundHeightAt(q.x,q.z),q.z],power:1400,range:25,angle:1.1,color:0xffd3a2}]}},{id:p.id+':street',x:0,y:0,z:0,angle:0});}
@@ -65,6 +69,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
+ world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
  world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.035,color:0x837d6e,roughness:.98});materials.push(world.journeyGravel);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
@@ -111,9 +116,8 @@ export function createAuthoredWayfinding(world){
    const p=world.authored().plan(clue.siteId);
    if(clue.kind==='map'){
     board(p,clue.x+clue.side*5.2,clue.z-5,true,0,false,true);
-    const g=new THREE.PlaneGeometry(13,24,5,8);g.rotateX(-Math.PI/2);const v=g.attributes.position;
-    for(let i=0;i<v.count;i++){const x=clue.x+v.getX(i),z=clue.z+v.getZ(i);v.setXYZ(i,x-ox,world.groundHeightAt(x,z)+.025,z-oz);g.attributes.uv.setXY(i,x/5,z/5);}g.computeVertexNormals();
-    const mesh=new THREE.Mesh(g,world.pavements.asphalt);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);
+    const g=createMuddyPullOff(world,clue.x,clue.z,13,24,ox,oz);
+    const mesh=new THREE.Mesh(g,world.terminalRoadMaterial);mesh.name='Muddy map pull-off';mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);
    }
    else{
     const root=world.authoredRenderer.buildBillboard(clue);root.position.set(clue.x-ox,world.groundHeightAt(clue.x,clue.z),clue.z-oz);root.rotation.y=clue.angle;group.add(root);registerPracticalLights(group,root,{...clue,y:world.groundHeightAt(clue.x,clue.z)});

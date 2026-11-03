@@ -84,7 +84,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,{leaves,high,evergreen=false,plant=false}){
     material.defines={...material.defines,SURFACE_FOG_PLANT:1};
-    material.customProgramCacheKey=()=>`ez-desktop-foliage-v10-${leaves}-${high}-${evergreen}-${plant}`;
+    material.customProgramCacheKey=()=>`ez-desktop-foliage-v11-${leaves}-${high}-${evergreen}-${plant}`;
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,this.uniforms);
       const hasColorVertex=shader.vertexShader.includes('#include <color_vertex>');
@@ -154,7 +154,7 @@ export class Vegetation{
       // albedo by an orange tint leaves an olive canopy. The fine leaf contrast
       // and per-vertex shading survive this remap without a flat color overlay.
       shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        diffuseColor.rgb*=1.-vegWetness*${leaves?'.18':'.12'}*(1.-vegSnow);
+        diffuseColor.rgb*=1.-vegWetness*${leaves?'.26':'.16'}*(1.-vegSnow);
         ${leaves?'diffuseColor.rgb*=mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),vVegSeasonSeed);':''}
         ${leaves&&!evergreen?`diffuseColor.rgb*=vegSeason;float foliageLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(diffuseColor.rgb,foliageLuma*vegetationAutumnHue(vVegSeasonSeed),vegAutumn);`:''}
 

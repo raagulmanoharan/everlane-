@@ -77,7 +77,7 @@ export function configureGrassCover(world){
       grassColor=mix(grassColor,strawColor,vColor.r*.72);
       grassColor=mix(grassColor,heathColor,vColor.g*.58);
       grassColor=mix(grassColor,grassColor*vec3(.84,.98,.84),vColor.b*.40);
-      diffuseColor.rgb*=grassColor*(1.-surfaceWetness*.16);
+      diffuseColor.rgb*=grassColor*(1.-surfaceWetness*.23*(1.-surfaceSnow));
       float dormant=surfaceSnow*.82+surfaceAutumn*.28+surfaceSummer*.12;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.245,.19),min(.9,dormant));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.80,.79),surfaceSnow*smoothstep(.18,.78,vGrassBladeHeight)*.88);
@@ -102,5 +102,5 @@ export function configureGrassCover(world){
         if(grassDistance>${GRASS_FADE[1].toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v5';
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v6';
 }

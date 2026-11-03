@@ -106,12 +106,19 @@ export function createAuthoredSites(world){
    fixtures.groundcoverBoxes||=fixtures.boxes.filter(b=>b.y-b.h/2<1).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));
    for(const b of fixtures.groundcoverBoxes){
     const dx=l.x-b.x,dz=l.z-b.z;if(Math.abs(dx)>b.w+b.d+margin||Math.abs(dz)>b.w+b.d+margin)continue;
+    if(low&&b.material==='gravel'&&!b.solid&&b.h<.15){if(Math.hypot((b.c*dx-b.s*dz)/(b.w*.375+margin),(b.s*dx+b.c*dz)/(b.d*.375+margin))<1)return true;continue;}
     if(Math.abs(b.c*dx-b.s*dz)<b.w/2+margin&&Math.abs(b.s*dx+b.c*dz)<b.d/2+margin)return true;
    }
-   for(const stop of p.journey.stops)if(Math.abs(l.x-stop.x)<10+margin&&Math.abs(l.z-stop.z)<8+margin)return true;
+   for(const stop of p.journey.stops){
+    if(low){if(Math.hypot((l.x-stop.x)/(6.75+margin),(l.z-stop.z)/(4.875+margin))<1)return true;}
+    else if(Math.abs(l.x-stop.x)<10+margin&&Math.abs(l.z-stop.z)<8+margin)return true;
+   }
    const w=p.waterLayout;if(w&&l.z>w.shoreZ-4&&Math.hypot((l.x-w.basin.x)/w.basin.rx,(l.z-w.basin.z)/w.basin.rz)<1.1)return true;
   }
-  for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return true;}
+  for(const c of cluesNear(z,25)){
+   if(c.kind==='map'&&low){if(Math.hypot((x-c.x)/(4.9+margin),(z-c.z)/(9+margin))<1)return true;continue;}
+   const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return true;
+  }
   return false;
  }
  function groundRoadWeight(x,z){

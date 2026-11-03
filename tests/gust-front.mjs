@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createGustFront} from '../src/gust-front.js';
 import {Environment} from '../src/environment.js';
+import {WET_CLIMATE} from '../src/climate.js';
 
 const approaching={weather:.4,target:.94,wetness:.1},a=createGustFront('evergreen'),b=createGustFront('evergreen');
 let previous={intensity:0,rainGate:0},peak=0,held=0;
@@ -33,7 +34,7 @@ assert(!cancelled.state.active&&cancelled.state.dust===0);
 
 const env=new Environment(new THREE.Scene(),'evergreen'),anchor=new THREE.Vector3();
 try{
-  env.setState({elapsed:13320,solarElapsed:13320,weatherAmount:.30,wetness:.10,wind:.3});
+  env.setState({elapsed:13320,solarElapsed:13320,weatherAmount:.30,wind:.3});
   env.climate={sample:()=>({weatherAmount:.94,mist:.8,cloudCover:.98,warmth:0,mood:.9,wind:.42})};
   let firstRain=null,firstWind=null,last=env.state,maxStep=0;
   for(let i=0;i<60*100;i++){
@@ -41,7 +42,7 @@ try{
     if(firstWind===null&&now.gustFront.intensity>.2)firstWind=i/60;
     if(firstRain===null&&now.rainIntensity>.01)firstRain=i/60;
     maxStep=Math.max(maxStep,now.rainIntensity-last.rainIntensity);
-    if(now.gustFront.intensity>.4&&now.rainIntensity===0)assert(now.wetness<.11,'clouds alone must not soak the dust source');
+    if(now.gustFront.intensity>.4&&now.rainIntensity===0){assert(now.wetness>=WET_CLIMATE.minimum);assert.equal(now.gustFront.dust,0,'saturated roads do not emit a dry dust storm');assert(now.gustFront.mist>0,'wind carries low mist ahead of the rain');}
     last=now;
   }
   assert(firstRain>firstWind+10);assert(maxStep<.001);assert(env.state.wetness>.8);assert.equal(env.state.gustFront.id,1);

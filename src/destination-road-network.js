@@ -2,6 +2,7 @@
 // world-space Y. Decks remain separate from the terrain heightfield.
 import {prepareRoadPaving} from './road-paving.js';
 import {prepareJourneyRails} from './road-guardrails.js';
+import {roadEndFinish,roadContactSurface} from './road-endings.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -150,6 +151,10 @@ export function roadCells(p,{deckOnly=false}={}){
   }
  }
  prepareJourneyRails(p,cells);
+ for(const cell of cells){
+  const edge=p.journey.edges.find(e=>e.id===cell.edge);
+  if(edge.mudEnd&&cell.toS>edge.mudEnd.start){cell.finish=[roadEndFinish(edge,cell.fromS),roadEndFinish(edge,cell.toS)];cell.surface=roadContactSurface(edge,cell.station);}
+ }
  prepareRoadPaving(cells,p.journey.world?.highwayProfile?.bind(p.journey.world));
  const entry={all:cells,deck:cells.filter(c=>c.structure==='deck')};cellCache.set(p.journey,entry);return deckOnly?entry.deck:entry.all;
 }

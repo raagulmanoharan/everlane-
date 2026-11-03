@@ -1,0 +1,123 @@
+{
+  "weatherCaptures": [
+    {
+      "view": "overcast",
+      "matchingCamera": true,
+      "beforeWetness": 0.55,
+      "afterWetness": 0.86,
+      "beforeDrawCalls": 346,
+      "afterDrawCalls": 346,
+      "beforeTriangles": 3224874,
+      "afterTriangles": 3224874
+    },
+    {
+      "view": "night",
+      "matchingCamera": true,
+      "beforeWetness": 0.55,
+      "afterWetness": 0.86,
+      "beforeDrawCalls": 341,
+      "afterDrawCalls": 341,
+      "beforeTriangles": 2929812,
+      "afterTriangles": 2929812
+    }
+  ],
+  "errors": [],
+  "hardwareFpsMeasured": false,
+  "roadAudit": {
+    "sites": 30,
+    "pavementCells": 21884,
+    "clippedCells": 1039,
+    "originalOverlapPairs": 2943,
+    "remainingOverlapPairs": 0,
+    "groundRailCells": 9716,
+    "minimumApproachRadius": 32.979001584097034,
+    "maximumGrade": 0.05384615384615474,
+    "highwayBendChecks": 1468,
+    "failures": [],
+    "passed": true
+  },
+  "driving": {
+    "seed": 42,
+    "sites": 10,
+    "drives": 20,
+    "passed": true,
+    "distanceKm": 42.54133451974324,
+    "maximumTrackingErrorMetres": 0.9840448454976802
+  },
+  "quickChecks": 61,
+  "climateRegression": {
+    "passed": true,
+    "checks": [
+      "100 km bounded spatial field",
+      "20,000 seconds of smooth time variation",
+      "seed and cache-order determinism",
+      "continuous knot derivatives",
+      "no climate/fog snap after relocation",
+      "damped regional transitions",
+      "QA weather and winter compatibility",
+      "frame-rate consistency",
+      "owned-object disposal"
+    ],
+    "weatherRange": [
+      0.06,
+      0.9199999999999999
+    ],
+    "maxMetreChange": 0.002844158767850491,
+    "maxSecondChange": 0.0015774486820574474,
+    "maxFrameChange": 0.0008092783863686837,
+    "maxFrameRateDifference": 9.136605044535173e-06
+  },
+  "finalTargetedChecks": [
+    "overgrowth",
+    "road-end-treatments",
+    "authored-road-integration"
+  ],
+  "roadVisualReview": {
+    "errors": [],
+    "hardwareFpsMeasured": false,
+    "captures": [
+      {
+        "id": "bend",
+        "view": "journey:main:0.6158850628151954",
+        "wetness": 0.86,
+        "snowBlend": 0,
+        "render": {
+          "frame": 223,
+          "calls": 350,
+          "triangles": 1736874,
+          "points": 0,
+          "lines": 0
+        },
+        "accepted": true
+      },
+      {
+        "id": "tail",
+        "view": "journey:view:.74",
+        "wetness": 0.86,
+        "snowBlend": 0,
+        "render": {
+          "frame": 179,
+          "calls": 421,
+          "triangles": 2753646,
+          "points": 0,
+          "lines": 0
+        },
+        "accepted": true
+      },
+      {
+        "id": "map",
+        "view": "map",
+        "wetness": 0.86,
+        "snowBlend": 0,
+        "render": {
+          "frame": 277,
+          "calls": 565,
+          "triangles": 7013258,
+          "points": 0,
+          "lines": 0
+        },
+        "accepted": true
+      }
+    ]
+  }
+}

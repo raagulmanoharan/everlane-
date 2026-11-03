@@ -4,6 +4,10 @@ const clamp01 = value => Math.min(1, Math.max(0, value));
 const fade = value => value * value * value * (value * (value * 6 - 15) + 10);
 const smoothRange = (a, b, value) => fade(clamp01((value - a) / (b - a)));
 
+// Saturated ground outlasts individual showers in this permanently damp world.
+// Rain may pause; roads, soil and foliage must not evaporate back to a dry biome.
+export const WET_CLIMATE = Object.freeze({ minimum: .78, initial: .86 });
+
 /** Continuous winter coverage across regional/season wrap boundaries. */
 export function winterBlend(seasonPhase=0){
   const phase=((seasonPhase%4)+4)%4,distance=Math.min(Math.abs(phase-3.5),4-Math.abs(phase-3.5));
@@ -44,13 +48,14 @@ export function createClimate(seed = 'evergreen') {
       const weather = .06 + smoothRange(-.38, .55, front) * .86;
       const moisture = clamp01(.51 + field('mist-valleys', z / 850 - seconds / 11000) * .34
         + field('mist-time', seconds / 1100) * .14);
+      const wetness = clamp01(WET_CLIMATE.minimum + moisture * .14 + weather * .06);
       const valley = 1 - smoothRange(4, 36, altitude);
       const mist = clamp01(.66 + moisture * .23 + valley * .07 + weather * .05);
       const cloudCover = clamp01(.90 + weather * .06 + .04 * (field('cloud-depth', z / 1800 + seconds / 9300) * .5 + .5));
       const warmth = 0; // Perpetual overcast: fronts vary, clear/sunny breaks do not.
       const mood = clamp01(.34 + cloudCover * .40 + mist * .20 + weather * .10 - warmth * .16);
       const wind = clamp01(.20 + weather * .32 + .20 * (field('wind', z / 900 + seconds / 2200) * .5 + .5));
-      return { weatherAmount: weather, cloudCover, mist, warmth, mood, wind };
+      return { weatherAmount: weather, wetness, cloudCover, mist, warmth, mood, wind };
     },
     get cacheSize() { return cache.size; },
   };

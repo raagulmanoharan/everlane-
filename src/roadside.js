@@ -1,4 +1,5 @@
 import {flyoverCells} from './flyover.js';
+import {BEND_RAIL_CURVATURE} from './road-guardrails.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -23,7 +24,7 @@ export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roa
     for(const dz of [-24,0,24]){const z=center+dz,x=roadCenter(z),edge=roadHeight(z),outer=heightAt(x+side*(roadHalfWidth(z)+18.95),z);drop+=Math.max(0,edge-outer)/3;rise+=Math.max(0,outer-edge)/3;}
     let bend=0;for(let z=sectorStart-24;z<=sectorStart+SECTOR+24;z+=12)bend=Math.max(bend,curvatureAt(z));
     const draw=random();let kind='none';
-    if(drop>2.2||bend>1/260)kind='guardrail';
+    if(drop>2.2||bend>BEND_RAIL_CURVATURE)kind='guardrail';
     else if(rise>3.0&&mountain>.25)kind='stone';
     else if(village>.45&&draw<.45)kind='stone';
     else if(village<.45&&mountain<.3&&rise<1.8&&draw<.12)kind='stone';

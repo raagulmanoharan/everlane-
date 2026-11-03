@@ -27,7 +27,7 @@ export function createForestImpostors(world){
   }`,fragmentShader:`
   #include <common>
   #include <fog_pars_fragment>
-  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegSnow,vegAutumn,vegRevealTime,forestBlend;
+  uniform sampler2D atlas;uniform vec2 vegLodRange,vegFadeRange;uniform float vegDaylight,vegWetness,vegSnow,vegAutumn,vegRevealTime,forestBlend;
   varying vec2 vTreeUv,vTreeBorn;varying float vTreeAngle,vTreeBase,vReady,vDistance,vTint,vTier,vForestTransition;
   float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   vec4 treeSample(float view){float row=floor(vTreeBase/2.),variant=mod(vTreeBase,2.);vec2 tile=vec2(variant*4.+mod(view,4.),3.-row);return texture2D(atlas,(tile+clamp(vTreeUv,.003,.997))/vec2(8.,4.));}
@@ -48,6 +48,7 @@ export function createForestImpostors(world){
    vec4 texel=mix(treeSample(floor(vTreeAngle)),treeSample(floor(vTreeAngle)+1.),fract(vTreeAngle));if(texel.a<.38)discard;
    vec3 color=texel.rgb;float luma=dot(color,vec3(.2126,.7152,.0722));
    if(vTreeBase<6.)color=mix(color,luma*vec3(1.35,.7,.22),vegAutumn*.85);
+   color*=1.-vegWetness*.26*(1.-vegSnow);
    float crown=smoothstep(.25,.8,vTreeUv.y);color=mix(color,vec3(.55,.61,.61),vegSnow*crown*.75);
    color*=vTint*(.035+.72*vegDaylight);gl_FragColor=vec4(color,1.);
    #include <tonemapping_fragment>

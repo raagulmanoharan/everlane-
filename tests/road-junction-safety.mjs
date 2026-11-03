@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {World} from '../src/world.js';
 import {roadCells} from '../src/destination-road-network.js';
-import {roadCurvature} from '../src/road-guardrails.js';
+import {roadCurvature,BEND_RAIL_CURVATURE} from '../src/road-guardrails.js';
 import {roadPolygon,roadIntersection,roadHeightOn,polygonArea} from '../src/road-paving.js';
 
 const failures=[],report={sites:0,pavementCells:0,clippedCells:0,originalOverlapPairs:0,remainingOverlapPairs:0,groundRailCells:0,minimumApproachRadius:Infinity,maximumGrade:0,highwayBendChecks:0,failures};
@@ -65,7 +65,7 @@ for(const seed of seeds){
  }
  overlaps(allRoads,`${seed}/between-sites`,true);
  // Highway bend protection was missing entirely from the old sector policy.
- for(let z=-20000;z<0;z+=12)if(world.route.curvature(z)>1/250)for(const side of [-1,1]){
+ for(let z=-20000;z<0;z+=12)if(world.route.curvature(z)>BEND_RAIL_CURVATURE)for(const side of [-1,1]){
   const rail=world.barrierAt(side,z),cell=Math.floor(z/2)*2;
   if([cell+.01,cell+1,cell+1.99].some(q=>world.fogTownAt(q)>.5||world.buildingAccess(side,q)||world.branchAccess(side,q)||world.nearbyLotsAt(q).some(l=>l.commons&&l.side===side&&Math.abs(q-l.commons.z)<l.commons.halfLength+3)))continue;
   report.highwayBendChecks++;check(rail.kind==='guardrail',`${seed}: unprotected highway bend ${z}/${side}`);

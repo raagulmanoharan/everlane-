@@ -1,5 +1,7 @@
 import {localRoadPoint} from './destination-road-network.js';
 
+export const BEND_RAIL_CURVATURE=1/650;
+
 export function roadCurvature(a,b,c){
  const ab=Math.hypot(b.x-a.x,b.z-a.z),bc=Math.hypot(c.x-b.x,c.z-b.z),ac=Math.hypot(c.x-a.x,c.z-a.z);
  return 2*Math.abs((b.x-a.x)*(c.z-b.z)-(b.z-a.z)*(c.x-b.x))/(ab*bc*ac||1);
@@ -11,9 +13,9 @@ export function prepareJourneyRails(plan,cells){
  const hazards=new Map(),indices=new Map(),world=plan.journey.world;
  for(const edge of plan.journey.edges){
   const stations=[];
-  if(['main','exit'].includes(edge.role))for(let i=1;i<edge.points.length-1;i++){
+  for(let i=1;i<edge.points.length-1;i++){
    const a=edge.points[i-1],b=edge.points[i],c=edge.points[i+1];
-   if(roadCurvature(a,b,c)>1/100||Math.abs(c.y-a.y)/(Math.hypot(c.x-a.x,c.z-a.z)||1)>.05)stations.push(b.s);
+   if(roadCurvature(a,b,c)>BEND_RAIL_CURVATURE||Math.abs(c.y-a.y)/(Math.hypot(c.x-a.x,c.z-a.z)||1)>.05)stations.push(b.s);
   }
   hazards.set(edge.id,stations);indices.set(edge.id,0);
  }

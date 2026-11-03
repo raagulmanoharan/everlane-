@@ -74,7 +74,7 @@ try {
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
   function refreshSkyLighting(state){
-    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.30-state.weatherAmount*.06)+(state.storm?.flash||0)*.10:.085+state.daylight*(.55-state.cloudCover*.10-state.weatherAmount*.08);
+    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.28-state.weatherAmount*.06)+(state.storm?.flash||0)*.10:.085+state.daylight*(.51-state.cloudCover*.10-state.weatherAmount*.08);
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   const post=createPostProcessing(renderer,scene,camera,{width:v.width,height:v.height,densityMap:sky.userData.densityMap,sun:environment.sun}),ao=post.ao;

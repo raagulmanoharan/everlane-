@@ -5,7 +5,7 @@ import { createClimate } from '../src/climate.js';
 import { Environment } from '../src/environment.js';
 
 const climate = createClimate('evergreen'), alternate = createClimate('another-road');
-const keys = ['weatherAmount', 'mist', 'cloudCover', 'warmth', 'mood', 'wind'];
+const keys = ['weatherAmount', 'wetness', 'mist', 'cloudCover', 'warmth', 'mood', 'wind'];
 let maxMetreChange = 0, maxSecondChange = 0, minimumWeather = 1, maximumWeather = 0;
 const remembered = climate.sample(-850.2, 731.4, 19);
 for (let z = -50000; z <= 50000; z += 17) {
@@ -23,7 +23,7 @@ for (let seconds = 0; seconds < 20000; seconds += 7) {
 }
 assert(maxMetreChange < .006, 'regional fronts must not produce spatial steps');
 assert(maxSecondChange < .004, 'stationary weather must change gradually');
-assert(minimumWeather < .15 && maximumWeather > .85, 'the procedural field must contain dry and rainy regions');
+assert(minimumWeather < .15 && maximumWeather > .85, 'the procedural field must contain rainless and rainy regions, both with wet ground');
 assert.equal(climate.cacheSize, 256, 'control-point cache remains bounded');
 assert.deepEqual(climate.sample(-850.2, 731.4, 19), remembered, 'cache eviction and random access preserve the climate');
 assert.notDeepEqual(alternate.sample(-850.2, 731.4, 19), remembered, 'world seed changes the climate');

@@ -1,6 +1,7 @@
 import {nearestJourney} from './authored-journeys.js';
+import {roadContactSurface} from './road-endings.js';
 
-export const CONTACT_MATERIALS = ['terrain','asphalt','concrete','metal','rock','wood'];
+export const CONTACT_MATERIALS = ['terrain','asphalt','concrete','metal','rock','wood','dirt'];
 export const contactMaterialId = name => Math.max(0, CONTACT_MATERIALS.indexOf(name));
 
 /** Acoustic surface at an actual wheel contact. Reuses road/lot/journey bounds;
@@ -16,7 +17,7 @@ export function drivingSurfaceAt(world, point, normalY=1, colliderMaterial='terr
   for(const site of world.authored?.().near(z,64)||[]) {
     const dx=x-site.x,dz=z-site.z,lx=site.c*dx-site.s*dz,lz=site.s*dx+site.c*dz;
     const lane=nearestJourney(site,lx,lz);
-    if(lane&&lane.distance<lane.width/2&&Math.abs(y-lane.y)<1)return site.journey.edges.find(e=>e.id===lane.edge)?.surface||'asphalt';
+    if(lane&&lane.distance<lane.width/2&&Math.abs(y-lane.y)<1)return roadContactSurface(site.journey.edges.find(e=>e.id===lane.edge),lane.s);
     // The arrival court is paved; the surrounding estate remains soft ground.
     if(Math.abs(lx)<site.width/2&&Math.abs(lz)<site.depth/2&&Math.abs(y-site.y)<1)return 'concrete';
   }

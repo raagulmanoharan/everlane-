@@ -7,7 +7,7 @@ import {createUnderstoryBatches} from './understory-batches.js';
 import {planUndergrowth} from './overgrowth.js';
 import {createMeadowGrassGeometry} from './meadow-grass.js';
 import {createFernGeometry,createFernAtlas} from './fern-geometry.js';
-import shrubAtlas from './shrub-standin-atlas.json';
+import shrubAtlas from './shrub-standin-atlas.json' with {type:'json'};
 import {createShrubStandin} from './shrub-standins.js';
 const random=(n,s)=>{const v=Math.sin(n*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
 

@@ -6,7 +6,7 @@ import {createGustFront} from './gust-front.js';
 import {createPreRainDust} from './pre-rain-dust.js';
 import * as THREE from 'three';
 import Alea from 'alea';
-import { createClimate,weatherWind,winterBlend } from './climate.js';
+import { createClimate,weatherWind,winterBlend,WET_CLIMATE } from './climate.js';
 import { updateHeightFog,setAtmosphereDaylight } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
@@ -33,7 +33,7 @@ export class Environment {
     this.climate = createClimate(seed);
     this._weather = night ? .59 : .30;
     this._precipitation=0;this._snowBlend=null;this._rainIntensity=0;this._snowIntensity=0;
-    this._wetness = night ? .82 : .55;
+    this._wetness = WET_CLIMATE.initial;
     this._mist = fogTown?.94:night ? .90 : .78;
     this._townFog=fogTown?1:0;
     this._townColor=new THREE.Color('#66717d');
@@ -44,7 +44,7 @@ export class Environment {
     this._sunStrength = .2;
     this._daylight = 1;
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#6b7785');
+    this._day = new THREE.Color('#647080');
     this._night = new THREE.Color('#34465c');
     this._hemiNight = new THREE.Color('#a4bdd5');
     this._dusk = new THREE.Color('#626b79');
@@ -168,7 +168,7 @@ export class Environment {
     const twilight = Math.max(0, 1 - Math.abs(elevation) / .22) * .48;
     this._daylight = daylight;
     setAtmosphereDaylight(daylight);
-    this._sunStrength = Math.max(0, elevation) * (1 - this._cloudCover * .76) * (1 - this._weather * .24);
+    this._sunStrength = Math.max(0, elevation) * (1 - this._cloudCover * .85) * (1 - this._weather * .24);
 
     const sky = this.scene.background;
     sky.copy(this._night).lerp(this._day, daylight).lerp(this._dusk, twilight + this._warmth * daylight * .12);
@@ -183,9 +183,9 @@ export class Environment {
     this._precipitation=this._applyFogImmediately?precipitationTarget:Math.min(this._precipitation+dt*.05,damp(this._precipitation,precipitationTarget,6,dt));
     this._rainIntensity=this._precipitation*(1-this._snowBlend);
     this._snowIntensity=this._precipitation*this._snowBlend;
-    // Actual precipitation wets the surface; the approaching cloud alone must
-    // not wet a dry shoulder before the gust can lift its loose dust.
-    const wetTarget=clamp(this._rainIntensity*1.25+this._snowIntensity*.28,0,1);
+    // Rain fills the existing film; quiet fronts only drain back to saturated
+    // ground. Explicit dry QA overrides remain available for effect comparisons.
+    const wetTarget=clamp(Math.max(WET_CLIMATE.minimum,target.wetness??WET_CLIMATE.minimum,this._rainIntensity*1.25+this._snowIntensity*.28),0,1);
     this._wetness=damp(this._wetness,wetTarget,wetTarget>this._wetness?10:150,dt);
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
@@ -197,7 +197,7 @@ export class Environment {
     // Fade it out with daylight; practical lights retain their local contrast.
     // AgX preserves the dark end of the range. Calibrate sky fill against the
     // shared PMREM so their combined diffuse energy does not bleach foliage.
-    this.ambient.intensity = (1-daylight)*.36 + daylight*(.18-this._cloudCover*.04-this._weather*.025);
+    this.ambient.intensity = (1-daylight)*.36 + daylight*(.17-this._cloudCover*.04-this._weather*.025);
     this.sun.intensity = this._sunStrength * 4.8;
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
     this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z - 180);

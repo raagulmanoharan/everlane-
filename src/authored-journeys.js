@@ -1,6 +1,7 @@
 import {JOURNEY_LAYOUTS} from './authored-journey-layouts.js';
 import {CAMPUS_LAYOUTS} from './authored-campus-layouts.js';
 import {connectRoadNetwork,indexRoadNetwork,ROAD_DECK_THICKNESS} from './destination-road-network.js';
+import {markRoadEndings} from './road-endings.js';
 export {roadSurfaceCandidates as journeySurfaceCandidates,roadCells as journeyRoadCells} from './destination-road-network.js';
 
 // Ten bounded authored road networks. Coordinates are local X/Z; Y is world height.
@@ -244,6 +245,7 @@ export function createJourney(p,world,{coarse=false}={}){
  network.worldBounds={minX:Math.min(...worldPoints.map(q=>q.x))-40,maxX:Math.max(...worldPoints.map(q=>q.x))+40,minZ:Math.min(...worldPoints.map(q=>q.z))-40,maxZ:Math.max(...worldPoints.map(q=>q.z))+40};
  network.maxGrade=Math.max(...edges.flatMap(e=>e.points.slice(1).map((q,i)=>Math.abs(q.y-e.points[i].y)/(q.s-e.points[i].s||1))));
  connectRoadNetwork(p,network,{intersections:!coarse});
+ markRoadEndings(network);
  // Index segments once. Terrain queries touch a handful of nearby cells instead
  // of scanning every point of every destination for every grass/ground vertex.
  if(coarse)return network;
