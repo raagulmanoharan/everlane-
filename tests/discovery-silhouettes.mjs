@@ -10,8 +10,8 @@ const world=Object.assign(Object.create(World.prototype),{seed:42,size:64,scene,
 world.authoredRenderer=createAuthoredDiscoveryRenderer(world);
 const silhouettes=createDiscoverySilhouettes(world);
 try{
- await silhouettes.prepare();assert.equal(silhouettes.state.batches,11);assert(silhouettes.state.triangles<10000,'recognition shells must not duplicate detailed campus geometry');
- assert.equal(scene.children.length,11);assert(scene.children.every(m=>Object.keys(m.geometry.attributes).join()==='position'));
+ await silhouettes.prepare();assert.equal(silhouettes.state.batches,10);assert(silhouettes.state.triangles<10000,'recognition shells must not duplicate detailed campus geometry');
+ assert.equal(scene.children.length,10);assert(!scene.children.some(m=>m.name.includes('Grove')),'the grove uses native forest impostors, not a duplicate sculpted shell');assert(scene.children.every(m=>Object.keys(m.geometry.attributes).join()==='position'));
  for(const mesh of scene.children){assert(mesh.geometry.boundingSphere===null||Number.isFinite(mesh.geometry.boundingSphere.radius));assert(mesh.material.fog);assert(mesh.material.defines.PERSISTENT_SCENERY);}
  const p=world.authored().plan('north_observatory'),mesh=scene.children.find(m=>m.name.includes(p.name));
  silhouettes.update(new THREE.Vector3(p.x,p.y,p.z));assert(!mesh.visible,'full model owns close range');
@@ -19,6 +19,6 @@ try{
  silhouettes.update(new THREE.Vector3(p.x+1500,p.y,p.z));assert(!mesh.visible,'distant draw work stays bounded');
  const template=world.authoredRenderer.build(p).children.find(m=>m.isMesh).geometry;let templateDisposals=0;template.addEventListener('dispose',()=>templateDisposals++);
  const owned=scene.children.map(m=>m.geometry);let released=0;owned.forEach(g=>g.addEventListener('dispose',()=>released++));
- silhouettes.dispose();assert.equal(released,11);assert.equal(templateDisposals,0,'silhouette disposal must preserve shared hero geometry');assert.equal(scene.children.length,0);assert.equal(silhouettes.state.batches,0);
- console.log('PASS: eleven inexpensive position-only recognition shells, distance visibility and independent disposal.');
+ silhouettes.dispose();assert.equal(released,10);assert.equal(templateDisposals,0,'silhouette disposal must preserve shared hero geometry');assert.equal(scene.children.length,0);assert.equal(silhouettes.state.batches,0);
+ console.log('PASS: ten inexpensive position-only recognition shells, distance visibility and independent disposal.');
 }finally{world.authoredRenderer.dispose();texture.dispose();}

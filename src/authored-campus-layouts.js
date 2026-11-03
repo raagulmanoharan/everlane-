@@ -6,8 +6,8 @@ const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).for
 const layouts={
  hollow_grove:{
   width:320,depth:340,through:[[0,-100],[0,80],[100,80],[112,50],[112,-100]],
-  photo:{x:35,z:58,name:'The other side'},outbound:[112,-100],
-  foundations:[{x:0,z:0,width:62,depth:54},...([[-46,-105],[48,-75],[-68,-5],[58,20],[-42,112],[64,136],[-128,70]].map(([x,z])=>({x,z,width:48,depth:48})))],
+  photo:{x:35,z:58,name:'Canopy clearing'},outbound:[112,-100],
+  foundations:[],
   arrivalVolumes:[{x:0,z:0,width:35,depth:42},{x:35,z:58,width:24,depth:18}],
  },
  keeper_pier:{

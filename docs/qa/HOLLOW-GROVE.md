@@ -1,54 +1,52 @@
-# Hollow Grove verification
+# Old-Growth Grove verification
 
-The new NS-11 destination is an authored grove within the existing procedural
-world. Its approach, hollow trunk, photo spur and return junction use the
-production road, terrain, physics and discovery systems.
+NS-11 now uses native EZ Tree forest planting around the road. The bespoke
+hollow trunk, giant roots, collision arch and separate distant tree shell have
+been removed. The `hollow_grove` destination ID remains compatible with old
+links and discoveries.
 
-## Checks
+## Automated checks
 
-- `npm test`: 63 quick checks passed, including the new real-mesh aperture and
-  collision-envelope checks. The institutional campus-only checks still cover
-  the original ten sites; the new woodland is separately checked for its two
-  practical lamps and open vehicle passage.
-- `tests/authored-sites.mjs`: eleven destinations across three seeds.
-- `tests/discovery-journeys.mjs`: 23,262 route samples; no conflicting solids,
-  disconnected routes or wet vehicle tracks.
-- `tests/road-junction-safety.mjs`: 33 site/seed pairs, no remaining pavement
-  overlap pairs and 1,468 highway-bend checks.
-- `tests/survey-wayfinding.mjs`: 33 maps across three seeds, with real entry,
-  return, spur, sightline and face orientation checks.
-- `tests/connected-campus-driving.mjs` with `DESTINATION_SITE=hollow_grove`
-  and `DESTINATION_SEED=42`: full 1.88 km highway → grove → highway course in
-  both directions, using the actual production chassis. Maximum tracking error
-  was below 0.60 m; no reset or blocked passage.
-- `tests/authored-discovery-renderer.mjs`: shared templates, bounded geometry,
-  repeat visits and disposal. All eleven destinations use 28,252,972 bytes of
-  geometry, below the existing 32 MiB limit.
-- `tests/discovery-silhouettes.mjs`: eleven bounded distant shells, under 10,000
-  triangles total, independent visibility and disposal.
-- Deep comparison against the previous main commit `8a652b0` confirms the
-  original ten destination plans, addresses and route geometry are unchanged
-  for seeds 1, 42 and -379914100.
-- `tests/discovery-journal.cjs`: all eleven locations persist after reload, and
-  the new grove copies a shareable seed/destination URL.
-- Production Vite build passed. Final browser captures reported no runtime or
-  shader errors.
+- `npm test`: all 63 quick checks passed. Production Vite build passed.
 
-## Visual review
+- `tests/old-growth-grove.mjs`: seeds 42, 1 and -379914100 produce 229–246
+  grounded native trees, with varied 19–45 m heights and three tree species.
+  Root identities and terrain heights are stable across tile loading order and
+  revisits. Road shoulders, stopping bays and entrances stay clear. Actual
+  low native branch vertices are checked for driver/chase-camera clearance.
+  Only the photo bay retains a grading foundation.
+- The small authored fixtures total 292 triangles and five material batches;
+  the trees use the existing separate botanical worker/batching system. The
+  fixture-only number is not the total forest rendering cost.
+- `tests/tree-groves.mjs`: ordinary forest and residential grove grouping,
+  deterministic ownership and bounded caches remain intact.
+- `tests/discovery-silhouettes.mjs`: ten architectural recognition shells;
+  NS-11 has no duplicate sculpted shell. Native forest impostors handle its
+  distant trees through the same placement generator used by close geometry.
+- `tests/authored-discovery-renderer.mjs`: shared templates and disposal pass.
+  Authored static geometry falls from 28,252,972 to 20,920,752 bytes; additional
+  native trees are accounted for in the separate vegetation system.
+- `tests/connected-campus-driving.mjs`, `DESTINATION_SITE=hollow_grove`, seed
+  42: production physics completes the 1.88 km highway/main/campus/exit course
+  in both directions. Maximum tracking error remains below 0.60 m.
 
-The capture tool uses the actual built game in Chromium WebGL at 960 × 600.
-The QA camera only changes the view and settles the car; it does not substitute
-assets, materials, lighting or terrain.
+## Browser review
 
-Initial captures exposed an upper-trunk slit, sparse lower crowns and the
-standard scenery fade dissolving the far side of this unusually large grove.
-Those issues were corrected in geometry and the shared material/silhouette
-transition. Final captures are published in the
-[review page](../../public/review/hollow-grove.html).
+`tools/capture-hollow-grove.cjs` captures the production Vite build in Chromium
+WebGL at 960 × 600. It uses actual native tree geometry, textures, production
+lighting and terrain. The QA hook settles the car and positions the camera;
+no scene assets are substituted for the screenshots. All three captures completed
+with zero runtime or shader errors. The approach, inner drive and stopping-bay
+views show normal solid trunks, full overlapping crowns and dense undergrowth;
+the car and road remain readable beneath the taller forest.
 
-The geometry limit is 120,000 triangles for this one location. There is no
-extra per-frame tree-building work, new downloaded texture family, independent
-light pool or physics mesh. Software WebGL rendering does not establish real
-desktop GPU frame rates; no hardware FPS claim is made.
+The new [generated reference](../art-direction/references/old-growth-forest-concept.png)
+preceded the change. It is art direction, not a gameplay screenshot. The
+[public review](../../public/review/hollow-grove.html) contains actual captures.
+
+Hardware FPS was not measured. This adds native trees rather than an extra
+renderer or a custom volumetric pass. The existing two workers, bounded upload
+queue, instanced understory, tree LODs and distant stand-ins limit the active
+work; they do not make the additional foliage free.
 
 Machine-readable results: [hollow-grove-verification.json](hollow-grove-verification.json).

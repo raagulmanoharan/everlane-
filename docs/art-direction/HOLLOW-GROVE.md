@@ -1,51 +1,36 @@
-# The Hollow Grove — NS-11
+# The Old-Growth Grove — NS-11
 
-A fixed eleventh discovery in the generated world. Eight colossal living trees
-share a composition; the highest crown reaches roughly 109 metres. The normal
-car, timber delineators and two small lamps supply scale. The central trunk
-has a real open arch, 10.8 metres wide and 10.8 metres high at its crown, with
-6.6 metres of straight-sided clearance before the arch begins.
+The user's correction replaces the hollow-tree sculpture with a dense, natural
+forest around the road. There is no hollow trunk, drive-through tree, giant
+root model or separate geometric forest silhouette.
 
-The approach leaves the highway and bends through woodland. It passes between
-giant buttressed trees before aligning with the hollow. Beyond the trunk is
-a small photographic stopping spur with a weathered bench. The road loops
-back through a separate highway junction, and works in either direction.
-The site's position is stable for a given seed. Existing maps, journal and
-shared destination links include it without moving the original ten discoveries.
+The [new generated reference](references/old-growth-forest-concept.png) was made
+before implementation. It guides the enclosing canopy, ordinary solid trunks,
+layered tree heights and overgrown floor. It is concept art. The
+[review page](../../public/review/hollow-grove.html) contains actual game captures.
 
-A distant billboard reads **THERE IS STILL ROOM** / **THE ROAD WAS HERE FIRST**.
-Growth rings around a narrow opening hint at the destination; the billboard
-and county maps are remote clues. A small blue survey plate on the trunk
-connects the discovery to those clues. There are no inhabitants or animals.
+The scene uses the game's native EZ Tree generator: individually seeded Oak
+Large, Ash Large and Pine Large trees, roughly 19–45 metres high. Irregular
+roadside groups establish the enclosure; jittered interior stands and younger
+trees fill the spaces behind them. Low pine branches are kept farther from the
+road, and the entire road graph, stopping bays and highway entrances remain
+clear. The full crown geometry, bark maps, leaf textures, wind, wetness and
+shadows come from the existing botanical pipeline.
 
-## Reference and actual rendering
+The forest extends along the approach and return drive as well as around the
+stopping place. Its roughly 230–250 trees stream through the existing two
+workers and bounded upload queue. The same root identities feed the four-view
+forest impostors; full-detail trees and stand-ins use the normal smooth LOD
+handoff. No separate giant mesh or additional renderer is installed. This is
+more native tree detail than the previous eight-tree composition, so it is not
+a claim of unchanged GPU cost or measured hardware FPS.
 
-[Generated concept](references/hollow-grove-concept.png) preceded implementation.
-[Actual gameplay captures](../../public/review/hollow-grove.html) show the
-procedural mesh and production materials. The concept's photographic foliage
-is an art-direction target, not a claim about the game's output.
+The large tree foundation pads have been removed. Roots follow actual terrain
+height. Only the small stopping bay has a level foundation. Shared instanced
+ferns and shrubs supplement the normal grass and undergrowth. Two ordinary
+lamps, a weathered bench and a blue NS-11 plate mark the stopping place.
 
-The first browser review found a slit between separately constructed upper
-and lower trunk sections. The final hollow tree uses one continuous exterior
-shell. Additional lower crown clusters enclose the road. Upper branches begin inside
-the trunk and secondary forks join the actual parent curve; no detached
-branch bases hang beneath the crowns. Ferns cluster among the buttresses. That review also
-found the normal 150–260 metre scenery dissolve cutting away trees across
-the same grove. Its two shared materials now fade by distance to the grove's
-centre at 300–380 metres, matching its lightweight distant silhouette.
-
-## Bounded cost
-
-- 114,712 triangles, seven draw calls and ten collision boxes for the authored
-  grove, including two lamps, reflectors, bench and survey plate.
-- Shared EZ Tree bark color/normal/roughness and oak foliage textures; no new
-  texture downloads for the grove. Leaves are alpha tested with shader wind.
-- Geometry is prepared once after existing textures load. Revisit clones share
-  buffers; the extra construction is kept out of driving.
-- The complete eleven-destination renderer remains below its existing 32 MiB
-  geometry budget. Distant silhouettes for all eleven sites remain below
-  10,000 triangles total. Lamps use the existing fixed pool.
-- Software WebGL captures verify appearance and shader compilation, not desktop
-  GPU frame rates. Full hardware performance has not been measured.
-
-See [verification](../qa/HOLLOW-GROVE.md) for driving and rendering checks.
+The display name is **The Old-Growth Grove**. Its internal `hollow_grove` ID is
+retained so existing saved discoveries and shared destination links still work.
+The original approach, return junction, map code and other ten destinations
+retain their addresses. Remote billboard art now shows unbroken growth rings.

@@ -349,10 +349,11 @@ try {
     captureState:()=>({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray(),weather:environment.state}),
     authoredPlans:()=>world.authored().all(),
     surveyGrove:async(view='approach')=>{
-      await window.__everwild.surveyAuthored('hollow_grove',view==='inside'?'journey:campus:.23':'journey:campus:.12');
+      const edge=view==='approach'?'main':'campus',fraction=view==='approach'?.88:view==='inside'?.27:.46;
+      await window.__everwild.surveyAuthored('hollow_grove',`journey:${edge}:${fraction}`);
       for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();syncPose(0);render(0);
-      const p=world.authored().plan('hollow_grove'),eye=view==='inside'?[1.2,3.0,-6]:view==='wide'?[-31,6,-145]:[1.2,3.5,-62],aim=view==='inside'?[0,4,26]:view==='wide'?[0,32,0]:[0,18,0];
-      const a=sitePoint(p,eye[0],eye[2]),b=sitePoint(p,aim[0],aim[2]);camera.position.set(a.x,p.y+eye[1],a.z);camera.lookAt(b.x,p.y+aim[1],b.z);camera.updateMatrixWorld(true);
+      const p=world.authored().plan('hollow_grove'),q=sampleJourney(p,edge,fraction),base=world.groundHeightAt(position.x,position.z);
+      const a=sitePoint(p,q.x-q.tx*11+q.tz,q.z-q.tz*11-q.tx),b=sitePoint(p,q.x+q.tx*35,q.z+q.tz*35);camera.position.set(a.x,base+4.5,a.z);camera.lookAt(b.x,base+5,b.z);camera.updateMatrixWorld(true);
       nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.resetMotion();post.render(0);
       return {...window.__everwild.snapshot(),grove:world.authoredRenderer.build(p).userData.grove,geometry:world.authoredRenderer.state,camera:window.__everwild.captureState()};
     },

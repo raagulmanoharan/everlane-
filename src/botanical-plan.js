@@ -6,10 +6,10 @@ export const BUSH_PRESETS=['Bush 1','Bush 2','Bush 3'];
 export function botanicalAppearance(t,worldSeed){
  const id=t.id??`${t.wx},${t.wz}`,r=Alea('ez-botany-v3',String(worldSeed),id);
  const conifer=r()<(t.conifers??(.25+(t.forest??0)*.4));
- const species=conifer?'Pine':['Oak','Ash','Aspen'][Math.floor(r()*3)];
- const age=['Small','Medium','Large'][Math.floor(r()*3)],preset=species+' '+age,seed=Math.floor(r()*0x7fffffff);
- const height=(species==='Aspen'?10.8:species==='Pine'?10.2:9.5)*t.scale*({Small:.71,Medium:.92,Large:1.13}[age])*(.88+r()*.24);
- return {id,preset,species,evergreen:conifer,seed,height,width:.86+r()*.25,lean:(r()-.5)*.05,tint:.91+r()*.14};
+ const generatedSpecies=conifer?'Pine':['Oak','Ash','Aspen'][Math.floor(r()*3)];
+ const age=['Small','Medium','Large'][Math.floor(r()*3)],preset=TREE_PRESETS.includes(t.preset)?t.preset:generatedSpecies+' '+age,seed=Math.floor(r()*0x7fffffff),species=preset.split(' ')[0];
+ const generatedHeight=(generatedSpecies==='Aspen'?10.8:generatedSpecies==='Pine'?10.2:9.5)*t.scale*({Small:.71,Medium:.92,Large:1.13}[age])*(.88+r()*.24),height=t.height??generatedHeight;
+ return {id,preset,species,evergreen:species==='Pine',seed,height,width:.86+r()*.25,lean:(r()-.5)*.05,tint:.91+r()*.14};
 }
 export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSeed);return {...p,options:variation(p.preset,p.seed)};}
 export function variation(preset,seed){

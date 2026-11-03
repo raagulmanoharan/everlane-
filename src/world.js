@@ -21,6 +21,7 @@ import {createWorldBoundary} from './world-boundary.js';
 import {createWorldBackdrop} from './world-backdrop.js';
 import {createForestImpostors} from './forest-impostors.js';
 import {GROVES,buildNaturalGrove,connectedTrees} from './tree-groves.js';
+import {buildOldGrowthPlacements} from './old-growth-grove.js';
 import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
@@ -160,6 +161,7 @@ export class World {
       for(const t of grove)if(Math.floor((t.wx+size/2)/size)===cx&&Math.floor((t.wz+size/2)/size)===cz)trees.push({...t,x:t.wx-ox,z:t.wz-oz});
       yield;
     }
+    trees.push(...(yield* buildOldGrowthPlacements(this,cx,cz)));
     if(cache)this.treeCache.set(key,trees);return trees;
   }
 

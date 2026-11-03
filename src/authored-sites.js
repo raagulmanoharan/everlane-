@@ -137,6 +137,12 @@ export function createAuthoredSites(world){
  }
  function treeExcludes(x,z,margin=0){
   if(influence(x,z,margin+5))return true;
+  // NS-11 supplies its own native tree placements along the approach. Keep
+  // ordinary random groves from growing through those same large trunks.
+  for(const p of near(z,65))if(p.placement.context==='old_growth'){
+   const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);
+   if(q&&q.distance<32+margin)return true;
+  }
   for(const p of near(z,140)){if(p.placement.openRadius&&Math.hypot(x-p.x,z-p.z)<p.placement.openRadius)return true;if(p.id==='north_observatory'||p.id==='keeper_pier'||p.id==='last_mile_overlook'){const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);if(q&&q.distance<(p.id==='north_observatory'?105:55))return true;}}
   // Keep the crown, not only the trunk, out of the view from the road.
   for(const c of cluesNear(z,115)){

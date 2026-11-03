@@ -8,7 +8,6 @@ import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
-import {createGroveMaterials} from './old-growth-grove.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 
 // The ten compositions follow the ImageGen reference generated before authoring:
@@ -56,7 +55,7 @@ function makePrintAtlas(){
    c.fillRect(-43,-50,86,4);c.fillRect(-39,46,78,4);
   }else if(i===10){
    for(let ring=0;ring<7;ring++){c.beginPath();c.ellipse(0,0,22+ring*10,20+ring*5,.08*ring,0,TWO_PI);c.stroke();}
-   c.fillStyle='#283530';c.fillRect(-11,-5,22,55);c.strokeStyle=ink;c.beginPath();c.moveTo(-11,45);c.lineTo(-11,5);c.quadraticCurveTo(0,-17,11,5);c.lineTo(11,45);c.stroke();
+   // Unbroken growth rings hint at the old forest, never a hole in a trunk.
   }else{
    c.beginPath();c.moveTo(-26,43);c.bezierCurveTo(72,-7,42,-65,-13,-23);c.bezierCurveTo(-45,1,-28,24,-26,43);c.stroke();c.beginPath();c.moveTo(-26,43);c.lineTo(27,-27);c.stroke();for(let k=0;k<5;k++){c.beginPath();c.moveTo(-17+k*8,30-k*10);c.lineTo(-23+k*7,2-k*7);c.stroke();}
   }
@@ -104,7 +103,6 @@ export function createAuthoredDiscoveryRenderer(world){
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
  configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
- let groveMaterials;const getGroveMaterials=()=>groveMaterials??=createGroveMaterials(world,mat);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
  for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
@@ -213,7 +211,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,getGroveMaterials,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
   let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;drawCalls++;}});
