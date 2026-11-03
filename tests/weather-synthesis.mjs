@@ -18,6 +18,11 @@ assert(cases[3].rms<cases[2].rms*.3&&cases[3].rms<.001,'cabin atmosphere remains
 assert(cases[3].peak<.015,'no loud cabin impacts');
 assert(cases[0].rms>.0001&&cases[0].rms<.002,'empty-space wind is present but very low');
 assert(Math.abs(cases[2].stereoCorrelation)<.3,'rain channels are decorrelated');
+const gustOutside=render('approaching-front',{wind:.75,front:.8,gloom:.9,canopy:.5,inside:0});
+const gustCabin=render('approaching-front-cabin',{wind:.75,front:.8,gloom:.9,canopy:.5,inside:1});
+assert(gustOutside.rms>cases[0].rms&&gustOutside.rms<.003,'front adds a restrained low rumble');
+assert(gustCabin.rms<gustOutside.rms*.55&&gustCabin.peak<.015,'cabin keeps the gust quiet');
+cases.push(gustOutside,gustCabin);
 const storm=createStorm('test',{sessionSeed:'repeatable-qa'}),again=createStorm('test',{sessionSeed:'repeatable-qa'}),strikes=[];let previous=null;
 for(let i=0;i<10*3600;i++){
  const weather={elapsed:i/10,seasonIndex:1,weatherAmount:.98,cloudCover:.98},position={x:0,y:10,z:-i/3};const a=storm.update(.1,weather,position),b=again.update(.1,weather,position);assert.deepEqual(a,b);

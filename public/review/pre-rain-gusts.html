@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before the rain — Everwild</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131719;color:#d5dadd;font:16px/1.6 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:40px 20px 64px}h1{font-weight:450;font-size:clamp(26px,5vw,44px);margin:12px 0}a{color:#b8cdd4}p{max-width:760px;color:#aab6bd}img,video{width:100%;display:block;background:#20272b;border-radius:6px}figure{margin:24px 0}figcaption{padding:10px 0;color:#aab6bd;font-size:14px}.switch{display:flex;gap:8px;margin:16px 0}button{font:inherit;color:inherit;background:#242c31;border:1px solid #3a474f;border-radius:5px;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{background:#c1d0d4;color:#172027}.sequence{display:grid;grid-template-columns:1fr 1fr;gap:20px}.sequence figure{margin:0}summary{cursor:pointer;margin-top:24px}small{color:#8e9ba3}@media(max-width:600px){.sequence{grid-template-columns:1fr}}
+</style>
+<main>
+<a href="/">← Open Everwild</a>
+<h1>Before the rain</h1>
+<p>Wind builds through the verge, carrying low wisps of loose dust. The first rain settles it. These are actual game renders from a fixed roadside camera, not concept art.</p>
+<div class="switch" aria-label="Compare at the same weather and time"><button data-image="gust" aria-pressed="true">Gust on</button><button data-image="gust-disabled" aria-pressed="false">Gust off</button></div>
+<figure><img id="comparison" src="pre-rain-gusts/gust.png" alt="The road during an approaching rain front, with low moving dust"><figcaption id="caption">Gust on. Both comparison images use the same weather, time and camera.</figcaption></figure>
+<div class="sequence">
+<figure><img loading="lazy" src="pre-rain-gusts/before.png" alt="The same road before the gust"><figcaption>Before the front arrives.</figcaption></figure>
+<figure><img loading="lazy" src="pre-rain-gusts/first-rain.png" alt="Rain starts and the low dust settles"><figcaption>First rain: airborne dust washes out.</figcaption></figure>
+</div>
+<details><summary>See the motion in a test scene</summary><p>This isolated scene runs the game's actual fog and dust shaders. It makes the movement easier to inspect; the boxes are test geometry.</p><video controls muted loop playsinline preload="none" poster="pre-rain-gusts/motion.jpg" src="pre-rain-gusts/motion.mp4"></video></details>
+<p><small>The effect reuses the fog pass and a fixed particle pool. No additional ray-march pass or physics simulation. Resource checks passed; desktop GPU frame rate has not been measured here.</small></p>
+</main>
+<script>
+const buttons=document.querySelectorAll('button[data-image]');for(const button of buttons)button.addEventListener('click',()=>{for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));document.querySelector('#comparison').src='pre-rain-gusts/'+button.dataset.image+'.png';document.querySelector('#comparison').alt=button.dataset.image==='gust'?'The road during the gust, with low drifting dust':'The same weather and camera with the added gust disabled';document.querySelector('#caption').textContent=button.textContent+'. Both comparison images use the same weather, time and camera.';});
+</script>
+</html>

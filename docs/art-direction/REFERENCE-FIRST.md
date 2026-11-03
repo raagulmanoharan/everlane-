@@ -1,5 +1,11 @@
 # Reference-first asset workflow
 
+The pre-rain gust sequence follows the generated
+[wind-front reference](references/pre-rain-gusts-reference.png).
+[PRE-RAIN-GUSTS.md](PRE-RAIN-GUSTS.md) records library research, dry-ground dust,
+coordinated wind, gradual rainfall, fixed rendering budgets and validation.
+The reference is concept art; review captures are rendered by the game.
+
 The road-edge and hard-surface pass follows ImageGen
 `exec-ab8147a0-f197-4960-b0da-9ba28db1da29.png`, generated before implementation.
 [ROAD-EDGES-SURFACES.md](ROAD-EDGES-SURFACES.md) records the real road cross-section,

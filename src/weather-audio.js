@@ -4,7 +4,7 @@ const panTo=(event,spatial)=>{const p=spatial.position||{x:0,z:0},f=spatial.forw
 /** One audio-thread synthesizer, a bounded thunder queue and no render-loop DSP. */
 export function createWeatherAudio(context,destination,{seed=1,noise}={}){
  let node,disposed=false,status='loading',error=null,lastUpdate=-Infinity,lastEvent=null,scheduled=0;const pending=new Map(),fallback=[];
- const values={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0};
+ const values={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0,front:0};
  let seedNumber=2166136261;for(const c of String(seed))seedNumber=Math.imul(seedNumber^c.charCodeAt(0),16777619);
  seedNumber^=globalThis.crypto?.getRandomValues?.(new Uint32Array(1))[0]??Math.floor(Math.random()*4294967296);
  const ready=(async()=>{
@@ -21,7 +21,7 @@ export function createWeatherAudio(context,destination,{seed=1,noise}={}){
  })();
  return{ready,update(weather={},spatial={}){
   if(disposed)return;const now=context.currentTime;
-  values.wind=clamp(weather.wind??.25);values.rain=rainfall(weather);values.inside=spatial.cockpit===false?0:1;values.canopy=clamp(spatial.canopy??.3);values.shelter=clamp(spatial.shelter??0);values.gloom=clamp((weather.mist??.5)*.6+(1-(weather.daylight??1))*.4);
+  values.wind=clamp(weather.wind??.25);values.front=clamp(weather.gustFront?.intensity??0);values.rain=rainfall(weather);values.inside=spatial.cockpit===false?0:1;values.canopy=clamp(spatial.canopy??.3);values.shelter=clamp(spatial.shelter??0);values.gloom=clamp((weather.mist??.5)*.6+(1-(weather.daylight??1))*.4);
   if(now-lastUpdate>=.09){lastUpdate=now;node?.port.postMessage({type:'weather',values});for(const v of fallback){
    if(v.kind==='rain'){v.filter.type=values.inside?'bandpass':'lowpass';v.filter.frequency.setTargetAtTime(values.inside?700:1200,now,.2);}
    v.gain.gain.setTargetAtTime(values[v.kind]*(v.kind==='wind'?(values.inside?.006:.012):(values.inside?.006:.022)),now,.6);

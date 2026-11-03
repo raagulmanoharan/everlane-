@@ -138,6 +138,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
     setReflectionBudget(ms){reflections.setBudget(ms);},
     setVolumeLights(lights){volume.setLights(lights);},
     setVolumeEnabled(value){volumeRequested=!!value;volume.enabled=enabled&&volumeRequested;},
+    setGustField(uniforms){volume.setGustField(uniforms);},
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},
     resetMotion(){motionValid=false;motionAmount=0;},
     render(dt = 0) {

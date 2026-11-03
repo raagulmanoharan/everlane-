@@ -2,6 +2,8 @@ import {createRainParticles} from './rain-particles.js';
 import {createRainSplashes} from './rain-splashes.js';
 import {createStorm} from './storm.js';
 import {createLightning} from './lightning.js';
+import {createGustFront} from './gust-front.js';
+import {createPreRainDust} from './pre-rain-dust.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate,weatherWind,winterBlend } from './climate.js';
@@ -25,6 +27,7 @@ function movePrecipitation(positions,velocities,dt,speed,wind,drift){
 export class Environment {
   constructor(scene, seed = 'evergreen', {night = false, fogTown = false, world = null} = {}) {
     this.scene = scene;this.storm=createStorm(seed);this.lightning=createLightning(scene);this._stormState={flash:0,event:null};
+    this.gustFront=createGustFront(seed);this.preRainDust=world?createPreRainDust(scene,world):null;
     this.elapsed = DAY_SECONDS * (night ? 7.92 : fogTown?7.46:7.40);
     this.solarElapsed=this.elapsed;
     this.climate = createClimate(seed);
@@ -105,7 +108,8 @@ export class Environment {
       mist: this._mist,
       mood: this._mood,
       warmth: this._warmth,
-      wind: weatherWind(this._wind,this._weather,this.elapsed),
+      wind: clamp(weatherWind(this._wind,this._weather,this.elapsed)+this.gustFront.state.intensity*.38,0,1),
+      gustFront:{...this.gustFront.state},preRainDust:this.preRainDust?.state??null,
       sunStrength: this._sunStrength,
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
@@ -127,6 +131,7 @@ export class Environment {
     const properties = { weatherAmount: '_weather', wetness: '_wetness', mist: '_mist', cloudCover: '_cloudCover', mood: '_mood', warmth: '_warmth', wind: '_wind' };
     for (const [key, property] of Object.entries(properties)) if (Number.isFinite(state[key])) this[property] = clamp(state[key], 0, 1);
     this._cloudCover=Math.max(.9,this._cloudCover);this._mist=Math.max(.66,this._mist);this._warmth=0;
+    this.gustFront.reset(this._weather>.42);
     // Explicit QA weather values remain exact at dt=0; gradual generation resumes
     // on the next simulation tick rather than silently overwriting the override.
     this._applyFogImmediately=true;
@@ -155,8 +160,6 @@ export class Environment {
     this._warmth = damp(this._warmth, target.warmth, 42, dt);
     this._mood = damp(this._mood, target.mood, 38, dt);
     this._wind = damp(this._wind, target.wind, 20, dt);
-    const wetTarget = clamp((this._weather - .30) / .55, 0, 1);
-    this._wetness = damp(this._wetness, wetTarget, wetTarget > this._wetness ? 10 : 150, dt);
 
     const dayFraction = (this.solarElapsed / DAY_SECONDS) % 1;
     const angle = dayFraction * Math.PI * 2 - Math.PI / 2;
@@ -174,11 +177,16 @@ export class Environment {
     this.scene.fog.color.lerp(this._townColor,this._townFog*daylight*.8);
     const seasonIndex = Math.floor(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000) % 4;
     const snowTarget=winterBlend(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000);
-    const precipitationTarget=clamp((this._weather-.42)/.5,0,1);
     this._snowBlend=this._snowBlend===null||this._applyFogImmediately?snowTarget:damp(this._snowBlend,snowTarget,12,dt);
-    this._precipitation=this._applyFogImmediately?precipitationTarget:damp(this._precipitation,precipitationTarget,6,dt);
+    const front=this.gustFront.update(dt,{weather:this._weather,target:target.weatherAmount,rain:this._rainIntensity,snow:this._snowBlend,wetness:this._wetness});
+    const precipitationTarget=clamp((this._weather-.42)/.5,0,1)*(this._applyFogImmediately?1:front.rainGate);
+    this._precipitation=this._applyFogImmediately?precipitationTarget:Math.min(this._precipitation+dt*.05,damp(this._precipitation,precipitationTarget,6,dt));
     this._rainIntensity=this._precipitation*(1-this._snowBlend);
     this._snowIntensity=this._precipitation*this._snowBlend;
+    // Actual precipitation wets the surface; the approaching cloud alone must
+    // not wet a dry shoulder before the gust can lift its loose dust.
+    const wetTarget=clamp(this._rainIntensity*1.25+this._snowIntensity*.28,0,1);
+    this._wetness=damp(this._wetness,wetTarget,wetTarget>this._wetness?10:150,dt);
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
     const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001;
@@ -208,7 +216,7 @@ export class Environment {
     // the flakes or changing the draw count when winter begins.
     this.rainMaterial.opacity=.82*this._snowIntensity;
     this.rainMaterial.size=.16;
-    const wind=weatherWind(this._wind,this._weather,this.elapsed);
+    const wind=clamp(weatherWind(this._wind,this._weather,this.elapsed)+front.intensity*.38,0,1);
     const attr = this.rainGeometry.attributes.position;
     if (this.rain.visible && dt > 0) {
       movePrecipitation(attr.array,this.velocities,dt,3,wind,2.5);
@@ -216,10 +224,12 @@ export class Environment {
     }
     this.gpuRain.update(this.elapsed,this._anchor,wind,this._rainIntensity);
     this.splashes?.update(this.elapsed,this._anchor,this._rainIntensity);
+    this.preRainDust?.update(this.elapsed,this._anchor,this.state);
   }
 
   dispose() {
     this.lightning.dispose();
+    this.preRainDust?.dispose();
     this.scene.remove(this.ambient, this.sun, this.sun.target, this.rain, this.streaks);
     this.rainGeometry.dispose();
     this.rainMaterial.dispose();

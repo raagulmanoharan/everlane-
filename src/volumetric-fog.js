@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {volumeMediumGLSL,VOLUME_FOG_BUDGET,volumeResolution} from './volume-medium.js';
 import {atmosphereUniforms} from './atmosphere.js';
+import {gustMediumGLSL,gustUniforms} from './gust-medium.js';
 
 const vertexShader='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const fogShader=/* glsl */ `
@@ -13,6 +14,7 @@ const fogShader=/* glsl */ `
  uniform vec3 surfaceMist;
  uniform vec4 lampPosition[${VOLUME_FOG_BUDGET.lights}],lampDirection[${VOLUME_FOG_BUDGET.lights}],lampColor[${VOLUME_FOG_BUDGET.lights}];
  ${volumeMediumGLSL}
+ ${gustMediumGLSL}
  #include <packing>
  float fogMedium(vec3 p,float distance){
    // Broad height falloff has no camera-radius clearing or stepped ceiling.
@@ -23,7 +25,7 @@ const fogShader=/* glsl */ `
    float low=exp(-abs(relativeHeight-2.)/13.)*surfaceMist.x;
    // The finite local weather bank blends into kilometre-scale aerial haze.
    // Exponential taper reaches the bounded ray end with negligible density.
-   return fogDensity*(.53+.75*wisps)*(.78*valley+.22*low)*exp(-distance/310.);
+   return fogDensity*(.53+.75*wisps)*(.78*valley+.22*low)*exp(-distance/310.)+gustMedium(p,eye,bank);
  }
  float sunVisibility(vec3 p){
    if(shadowEnabled<.5)return 1.;
@@ -152,7 +154,7 @@ export class VolumetricFogPass extends Pass{
    this.filtered=this.targetBuffer.clone();
    this.denoise=new THREE.ShaderMaterial({name:'DepthAwareVolumeDenoise',vertexShader,fragmentShader:denoiseShader,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{tFog:{value:this.targetBuffer.texture},tDepth:{value:null},size:{value:new THREE.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far}}});
    this.material=new THREE.ShaderMaterial({name:'ThreeVolumeLightingWebGL2',vertexShader,fragmentShader:fogShader,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{
-     densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,daylight:atmosphereUniforms.daylight,
+     ...gustUniforms(),densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,daylight:atmosphereUniforms.daylight,
      tDepth:{value:null},inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},eye:{value:new THREE.Vector3()},fogColor:{value:new THREE.Color()},fogDensity:{value:.01},flash:{value:0},
      sunDirection:{value:new THREE.Vector3(0,1,0)},sunColor:{value:new THREE.Color(0)},sunShadow:{value:null},shadowMatrix:{value:new THREE.Matrix4()},shadowEnabled:{value:0},
      lampPosition:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampDirection:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},lampColor:{value:Array.from({length:VOLUME_FOG_BUDGET.lights},()=>new THREE.Vector4())},
@@ -160,6 +162,7 @@ export class VolumetricFogPass extends Pass{
    this.quad=new FullScreenQuad(this.material);
  }
  setLights(lights){this.lights=lights.map(light=>({light,position:new THREE.Vector3(),score:0}));}
+ setGustField(field){if(field)for(const key of ['gustGround','gustRegion','gustFlow','gustAmounts'])this.material.uniforms[key]=field[key];}
  setSize(w,h){const size=volumeResolution(w,h);this.targetBuffer.setSize(...size);this.filtered.setSize(...size);this.denoise.uniforms.size.value.set(...size);}
  update(weather={},fog){
    const u=this.material.uniforms;

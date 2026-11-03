@@ -14,7 +14,7 @@ const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51
 export class WeatherSynth {
  constructor(rate=48000,seed=1){
   this.rate=rate;this.frame=0;this.random=new Noise(seed);this.channels=[channel(rate,seed^0x61732),channel(rate,seed^0x31ef91)];
-  this.target={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0};this.mix={...this.target,wind:0,gloom:0};
+  this.target={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0,front:0};this.mix={...this.target,wind:0,gloom:0};
   this.gust=.5;this.gustTarget=.5;this.gustWait=0;this.swell=.5;this.swellTarget=.5;this.swellWait=0;
   this.voices=Array.from({length:4},()=>({active:false,segments:new Float64Array(12),noise:new Noise(1),low:0,body:0,soft:0}));
   this.coeff={wind:1-Math.exp(-TAU*100/rate),sub:1-Math.exp(-TAU*24/rate),rainLow:1-Math.exp(-TAU*2200/rate),rainBass:1-Math.exp(-TAU*180/rate),canopy:1-Math.exp(-TAU*300/rate),cabin:1-Math.exp(-TAU*800/rate),dc:Math.exp(-TAU*22/rate)};
@@ -40,7 +40,7 @@ export class WeatherSynth {
   this.swellWait-=dt;if(this.swellWait<=0){this.swellTarget=this.random.next();this.swellWait=8+this.random.next()*14;}
   this.gust+=(this.gustTarget-this.gust)*(1-Math.exp(-dt/1.8));this.swell+=(this.swellTarget-this.swell)*(1-Math.exp(-dt/5));
   const gust=.42+this.gust*.8,wind=m.wind*gust,wet=m.rain*(1-m.shelter*.88),inside=m.inside;
-  const lowGain=(.004+wind*.028)*(1-m.shelter*.55),leafGain=.0012*wind*m.canopy;
+  const lowGain=(.004+wind*.028+m.front*.006)*(1-m.shelter*.55),leafGain=.0012*wind*m.canopy;
   const rainGain=.065*Math.pow(wet,.82),voidGain=.006*m.gloom*(.25+this.swell*.75);
   for(let i=0;i<n;i++){
    let thunderL=0,thunderR=0;
