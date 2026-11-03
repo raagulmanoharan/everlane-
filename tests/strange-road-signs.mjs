@@ -15,13 +15,15 @@ for(const p of signs){
  assert(!w.waterAt(p.x,p.z));assert(!w.branchExcludes(p.x,p.z,6));assert(!w.buildingAccess(p.side,p.z));
  assert(!w.authored().cluesNear(p.z,100).some(c=>Math.abs(c.z-p.z)<100),'keep strange signs apart from navigation clues');
  assert(planner.treeExcludes(p.x,p.z));
+ const approach=new THREE.Vector3(w.roadCenter(p.z+45)-p.x,0,45).normalize();
+ assert(new THREE.Vector3(Math.sin(p.heading),0,Math.cos(p.heading)).dot(approach)>.999,'county plate must face the road approach, including on bends');
 }
 // Render every design from its real templates, checking that both print faces
 // point outward and the post cannot cover either face.
 const renderer=createRoadSignRenderer(w),original=w.roadSigns;
 for(let index=0;index<ROAD_SIGN_DESIGNS.length;index++){
- w.roadSigns=()=>({near:()=>[{x:0,y:0,z:0,index}]});const group=new THREE.Group();renderer.populate(group,0,0);
- const root=group.children[0],faces=root.children.filter(o=>o.geometry.type==='PlaneGeometry'||o.geometry.userData.signFace);
+ w.roadSigns=()=>({near:()=>[{x:0,y:0,z:0,index,heading:.51}]});const group=new THREE.Group();renderer.populate(group,0,0);
+ const root=group.children[0];assert.equal(root.rotation.y,.51,'rotate supports and both print faces together');const faces=root.children.filter(o=>o.geometry.type==='PlaneGeometry'||o.geometry.userData.signFace);
  assert.equal(faces.length,2);assert.equal(faces[0].material,faces[1].material);assert(new THREE.Vector3(0,0,1).applyQuaternion(faces[1].quaternion).z<-.99);
  assert.equal(faces[0].material.side,THREE.FrontSide,'back lettering must use an outward face rather than mirrored double-sided text');
  const pole=root.children.find(o=>o.geometry.type==='CylinderGeometry');pole.geometry.computeBoundingBox();assert(pole.geometry.boundingBox.max.y<faces[0].position.y-faces[0].geometry.parameters.height/2);

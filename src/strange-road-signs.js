@@ -2,6 +2,7 @@ import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {weatherSignPrint,wornSignFace} from './sign-wear.js';
 import {sightlineContains} from './survey-wayfinding.js';
+import {roadApproachHeading} from './sign-orientation.js';
 
 export const ROAD_SIGN_DESIGNS=Object.freeze([
  {top:'YESTERDAY',bottom:'2 KM',symbol:'loop',color:'#324542'},
@@ -26,7 +27,7 @@ export function createRoadSignPlanner(world){
    if(Math.abs(y-world.roadHeight(z))<2.5){
     // Alternate ordinary county plates with the invented, unreliable ones.
     const index=cell%3===0?6+(Math.abs(cell)%2):Math.floor(random(cell,world.seed+117)*6),design=ROAD_SIGN_DESIGNS[index];
-    plan={id:`county-sign:${cell}`,cell,x,y,z,side,index,width:design.diamond?2.3:1.8,height:design.diamond?2.3:2.35};
+    plan={id:`county-sign:${cell}`,cell,x,y,z,side,index,heading:roadApproachHeading(world,x,z),width:design.diamond?2.3:1.8,height:design.diamond?2.3:2.35};
    }
   }
   if(cache.size>=128)cache.delete(cache.keys().next().value);cache.set(cell,plan);return plan;
@@ -79,6 +80,6 @@ export function createRoadSignRenderer(world){
  }
  return {populate(group,ox,oz){for(const p of world.roadSigns().near(oz,32)){
   if(Math.floor((p.x+32)/64)!==Math.round(ox/64)||Math.floor((p.z+32)/64)!==Math.round(oz/64))continue;
-  const sign=template(p.index).clone();sign.position.set(p.x-ox,p.y,p.z-oz);group.add(sign);(group.userData.roadSigns||=[]).push({...p,...ROAD_SIGN_DESIGNS[p.index]});
+  const sign=template(p.index).clone();sign.position.set(p.x-ox,p.y,p.z-oz);sign.rotation.y=p.heading??0;group.add(sign);(group.userData.roadSigns||=[]).push({...p,...ROAD_SIGN_DESIGNS[p.index]});
  }},dispose(){geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());templates.clear();},get state(){return {templates:templates.size,textures:textures.length};}};
 }

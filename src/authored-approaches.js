@@ -10,6 +10,7 @@ import {sitePoint} from './authored-sites.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
 import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads} from './authored-road-surfaces.js';
 import {createRoadFinishMaterial,createMuddyPullOff} from './road-finish-material.js';
+import {mapBoardPose} from './sign-orientation.js';
 
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
@@ -115,7 +116,7 @@ export function createAuthoredWayfinding(world){
    if(!owns(clue.x,clue.z))continue;
    const p=world.authored().plan(clue.siteId);
    if(clue.kind==='map'){
-    board(p,clue.x+clue.side*5.2,clue.z-5,true,0,false,true);
+    const pose=mapBoardPose(clue);board(p,pose.x,pose.z,true,pose.heading,false,true);
     const g=createMuddyPullOff(world,clue.x,clue.z,13,24,ox,oz);
     const mesh=new THREE.Mesh(g,world.terminalRoadMaterial);mesh.name='Muddy map pull-off';mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);
    }

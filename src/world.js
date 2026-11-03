@@ -8,6 +8,7 @@ import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-s
 import {wornSignFace} from './sign-wear.js';
 import {createRoadSignPlanner,createRoadSignRenderer} from './strange-road-signs.js';
 import {sightlineContains} from './survey-wayfinding.js';
+import {roadApproachHeading} from './sign-orientation.js';
 import {practicalLightLevel,registerPracticalLights} from './night-lighting.js';
 import {createAuthoredSites,sitePoint} from './authored-sites.js';
 import {createDiscoverySilhouettes} from './discovery-silhouettes.js';
@@ -178,7 +179,7 @@ export class World {
       const host=this.buildingLotsNear(z,280).filter(l=>!l.settlement&&z-l.routeZ>45&&z-l.routeZ<260).sort((a,b)=>Math.abs(a.routeZ-z)-Math.abs(b.routeZ-z))[0];
       if(host&&hash(cell,77,this.seed+783)>.25){
         const massive=hash(cell,3,this.seed+783)>.86,scale=massive?1.8:1,side=host.side,x=this.roadCenter(z)+side*(massive?25:18);
-        if(!this.buildingInfluence(x,z)&&!this.branchExcludes(x,z,8)&&!this.waterAt(x,z)&&Math.abs(this.heightAt(x-3,z)-this.heightAt(x+3,z))<2){const campaign=districtCampaign(this.seed,host.routeZ);plan={id:`campaign-board:${host.index}`,cell,z,x,side,massive,scale,width:6.5*scale,posterIndex:campaign.posterIndex,hostId:host.id||String(host.index),districtId:campaign.id,family:campaign.family};}
+        if(!this.buildingInfluence(x,z)&&!this.branchExcludes(x,z,8)&&!this.waterAt(x,z)&&Math.abs(this.heightAt(x-3,z)-this.heightAt(x+3,z))<2){const campaign=districtCampaign(this.seed,host.routeZ);plan={id:`campaign-board:${host.index}`,cell,z,x,side,massive,scale,angle:roadApproachHeading(this,x,z,60),width:6.5*scale,posterIndex:campaign.posterIndex,hostId:host.id||String(host.index),districtId:campaign.id,family:campaign.family};}
       }
     }
     if(this.billboardCache.size>=96)this.billboardCache.delete(this.billboardCache.keys().next().value);this.billboardCache.set(cell,plan);return plan;
@@ -461,12 +462,12 @@ export class World {
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));
-    for(const p of this.roadSigns().near(z,radius)){result.push({id:p.id+':post',x:p.x,y:p.y+.7,z:p.z,halfExtents:[.07,.7,.07]},{id:p.id+':panel',x:p.x,y:p.y+1.4+p.height/2,z:p.z,halfExtents:[p.width/2,p.height/2,.05]});}
+    for(const p of this.roadSigns().near(z,radius)){result.push({id:p.id+':post',x:p.x,y:p.y+.7,z:p.z,halfExtents:[.07,.7,.07]},{id:p.id+':panel',x:p.x,y:p.y+1.4+p.height/2,z:p.z,halfExtents:[p.width/2,p.height/2,.05],rotationY:p.heading});}
     for(const place of this.placesNear(z,radius))for(const e of place.elements){
       if(Math.abs(e.z-z)>radius)continue;
       const shape=e.kind==='telephone_booth'?[.52,1.2,.52]:e.kind==='bus_shelter'?[.80,1.20,1.8]:e.kind==='notice_board'?[.20,1.4,1.5]:e.kind==='farm_gate'?[.1,.65,2.05]:null;
       if(!shape)continue;const x=this.roadCenter(e.z)+e.side*e.offset,y=this.heightAt(x,e.z);
-      result.push({id:e.id,x,y:y+shape[1],z:e.z,halfExtents:shape});
+      result.push({id:e.id,x,y:y+shape[1],z:e.z,halfExtents:shape,rotationY:e.kind==='notice_board'?roadApproachHeading(this,x,e.z,20)+e.side*Math.PI/2:0});
     }
     for(const place of this.placesNear(z,radius)){const c=place.commons;if(!c)continue;
       for(const dz of [-c.halfLength+1,c.halfLength-1])for(const [offset,hy,w,d]of [[c.near+1,1.65,.09,.09],[c.far,.23,.4,1.2]]){
@@ -585,12 +586,20 @@ export class World {
     // Campaign boards advertise actual nearby destinations. No forced opening spectacle.
     for(let cell=Math.ceil((oz-32)/384);cell*384<oz+32;cell++){
       const plan=this.billboardAt(cell);if(!plan)continue;
-      const {z,x,side,massive,scale}=plan,w=plan.width,h=2.45*scale,postHeight=massive?8.0:5.8,faceY=postHeight-h*.45;
-      const y=Math.max(this.heightAt(x,z),this.heightAt(x-w*.34,z),this.heightAt(x+w*.34,z));
-      for(const dx of [-w*.34,w*.34]){const postZ=z-.30*scale,foot=this.heightAt(x+dx,postZ);post(x+dx,foot,postZ,.13*scale,y+postHeight-foot,this.roadsideMetal);box(x+dx,foot+.15,postZ,.48*scale,.3,.48*scale,this.concreteMaterial);}
-      box(x,y+faceY,z-.2*scale,w,h,.19+.4*scale,this.roadsideRoof);
-      const face=posterGeometry(w-.2,h-.2,plan.posterIndex);face.translate(x-ox,y+faceY,z-oz+.105);add(face,this.discoveryArt);const back=posterGeometry(w-.2,h-.2,plan.posterIndex);back.rotateY(Math.PI);back.translate(x-ox,y+faceY,z-oz-.11-.4*scale);add(back,this.discoveryArt);(group.userData.billboards||=[]).push({...plan,art:true});
-      for(const dx of [-w*.31,w*.31]){box(x+dx,y+postHeight+.2,z+.35,.10,.08,.72,this.roadsideMetal);box(x+dx,y+postHeight+.14,z+.65,.32,.05,.18,this.roadsideLamp);(group.userData.practicalLights||=[]).push({id:`billboard:${cell}:${dx}`,kind:'billboard',position:[x+dx,y+postHeight+.08,z+.7],target:[x+dx,y+faceY-.45,z+.12],power:1500,range:20,angle:1.08,color:0xffd5a2});}
+      const {z,x,massive,scale,angle}=plan,w=plan.width,h=2.45*scale,postHeight=massive?8.0:5.8,faceY=postHeight-h*.45;
+      const c=Math.cos(angle),sn=Math.sin(angle),point=(dx,dz)=>({x:x+c*dx+sn*dz,z:z-sn*dx+c*dz});
+      const feet=[-w*.34,w*.34].map(dx=>point(dx,-.30*scale));
+      const y=Math.max(this.heightAt(x,z),...feet.map(p=>this.heightAt(p.x,p.z)));
+      const boardBox=(dx,dy,dz,bw,bh,bd,material)=>{const q=point(dx,dz);box(q.x,y+dy,q.z,bw,bh,bd,material,angle);};
+      for(const q of feet){const foot=this.heightAt(q.x,q.z);post(q.x,foot,q.z,.13*scale,y+postHeight-foot,this.roadsideMetal);box(q.x,foot+.15,q.z,.48*scale,.3,.48*scale,this.concreteMaterial,angle);}
+      boardBox(0,faceY,-.2*scale,w,h,.19+.4*scale,this.roadsideRoof);
+      for(const reverse of [false,true]){const face=posterGeometry(w-.2,h-.2,plan.posterIndex);if(reverse)face.rotateY(Math.PI);face.translate(0,faceY,reverse?-.11-.4*scale:.105);face.rotateY(angle);face.translate(x-ox,y,z-oz);add(face,this.discoveryArt);}
+      (group.userData.billboards||=[]).push({...plan,art:true});
+      for(const dx of [-w*.31,w*.31]){
+        boardBox(dx,postHeight+.2,.35,.10,.08,.72,this.roadsideMetal);boardBox(dx,postHeight+.14,.65,.32,.05,.18,this.roadsideLamp);
+        const lamp=point(dx,.7),target=point(dx,.12);
+        (group.userData.practicalLights||=[]).push({id:`billboard:${cell}:${dx}`,kind:'billboard',position:[lamp.x,y+postHeight+.08,lamp.z],target:[target.x,y+faceY-.45,target.z],power:1500,range:20,angle:1.08,color:0xffd5a2});
+      }
     }
 
     // Advance and decision signs in both directions describe the physical joins.
@@ -612,9 +621,10 @@ export class World {
         const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
         this.flyoverSigns.set(key,new THREE.MeshStandardMaterial({map,roughness:.86,side:THREE.DoubleSide}));
       }
-      post(x,y,z,.085,3.3,this.roadsideMetal);box(x,y+2.85,z,3.75,1.4,.10,this.roadsideRoof);
-      const face=new THREE.PlaneGeometry(3.65,1.3);if(travel>0)face.rotateY(Math.PI);face.translate(x-ox,y+2.85,z-oz-travel*.06);add(face,this.flyoverSigns.get(key));
-      (group.userData.flyoverApproaches||=[]).push({...approach,branchId:plan.id,x,y});
+      const heading=roadApproachHeading(this,x,z,45,travel);
+      post(x,y,z,.085,3.3,this.roadsideMetal);box(x,y+2.85,z,3.75,1.4,.10,this.roadsideRoof,heading);
+      const face=new THREE.PlaneGeometry(3.65,1.3);face.rotateY(heading);face.translate(x-ox+Math.sin(heading)*.06,y+2.85,z-oz+Math.cos(heading)*.06);add(face,this.flyoverSigns.get(key));
+      (group.userData.flyoverApproaches||=[]).push({...approach,branchId:plan.id,x,y,heading});
       }
     }
 
@@ -674,15 +684,20 @@ export class World {
       this.placePalette ||= Object.fromEntries(Object.entries({cedar:0x665145,faded_sage:0x68776a,weathered_stone:0x686c65,ochre:0x776a50}).map(([name,color])=>[name,new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.72})]));
       const accent=this.placePalette[element.style?.palette]||this.roadsideMetal;
       if(element.kind==='notice_board'){
-        for(const dz of [-1,1])post(x+side*.15,y,z+dz,.055,1.0,this.roadsideMetal);
-        box(x,y+1.9,z,.12,1.8,2.9,this.roadsideDark);
-        box(x-side*.075,y+1.9,z,.025,1.7,2.8,this.roadsideRoof);
+        const angle=roadApproachHeading(this,x,z,20)+side*Math.PI/2,c=Math.cos(angle),sn=Math.sin(angle);
+        const point=(dx,dz)=>({x:x+c*dx+sn*dz,z:z-sn*dx+c*dz});
+        const boardBox=(dx,dy,dz,w,h,d,m)=>{const q=point(dx,dz);box(q.x,y+dy,q.z,w,h,d,m,angle);};
+        const addPanel=(g,dx,dz,reverse,material)=>{g.rotateY((reverse?side:-side)*Math.PI/2);g.translate(dx,1.9,dz);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,material);};
+        for(const dz of [-1,1]){const q=point(side*.15,dz);post(q.x,y,q.z,.055,1.0,this.roadsideMetal);}
+        boardBox(0,1.9,0,.12,1.8,2.9,this.roadsideDark);
+        boardBox(-side*.075,1.9,0,.025,1.7,2.8,this.roadsideRoof);
         const campaign=districtCampaign(this.seed,place.z);
-        const map=wornSignFace(1.65,1.65,37);map.rotateY(-side*Math.PI/2);map.translate(x-side*.105-ox,y+1.9,z-.52-oz);add(map,this.authoredRenderer.mapMaterial);
-        const backMap=wornSignFace(1.65,1.65,37);backMap.rotateY(side*Math.PI/2);backMap.translate(x+side*.105-ox,y+1.9,z-.52-oz);add(backMap,this.authoredRenderer.mapMaterial);
-        const print=posterGeometry(.75,.375,campaign.familyIndex*8+campaign.variation);print.rotateY(-side*Math.PI/2);print.translate(x-side*.105-ox,y+1.9,z+.85-oz);add(print,this.discoveryArt);
-        const backPrint=posterGeometry(.75,.375,campaign.familyIndex*8+campaign.variation);backPrint.rotateY(side*Math.PI/2);backPrint.translate(x+side*.105-ox,y+1.9,z+.85-oz);add(backPrint,this.discoveryArt);
-        const tornTrim=new THREE.BoxGeometry(.09,.06,.65);tornTrim.rotateX(side*.16);tornTrim.translate(x-ox,y+1.0,z+1.05-oz);add(tornTrim,this.roadsideMetal);
+        for(const reverse of [false,true]){
+          const dx=(reverse?side:-side)*.105;
+          addPanel(wornSignFace(1.65,1.65,37),dx,-.52,reverse,this.authoredRenderer.mapMaterial);
+          addPanel(posterGeometry(.75,.375,campaign.familyIndex*8+campaign.variation),dx,.85,reverse,this.discoveryArt);
+        }
+        const tornTrim=new THREE.BoxGeometry(.09,.06,.65);tornTrim.rotateX(side*.16);tornTrim.translate(0,1.0,1.05);tornTrim.rotateY(angle);tornTrim.translate(x-ox,y,z-oz);add(tornTrim,this.roadsideMetal);
       }else if(element.kind==='bench'){
         if(this.benchModel){const bench=this.benchModel.clone();bench.position.set(x-ox,y,z-oz);bench.rotation.y=Math.PI/2;group.add(bench);}
       }else if(element.kind==='farm_gate'){

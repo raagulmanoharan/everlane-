@@ -81,7 +81,10 @@ for(const seed of [1,42,-379914100]){
  wayfinding.populate(group,Math.round(c.x/64)*64,Math.round(c.z/64)*64);
  const faces=group.children.filter(o=>o.geometry?.userData.signFace&&o.geometry.parameters.width===3.4);
  assert.equal(faces.length,2);assert.equal(faces[0].material,faces[1].material);
- assert(Math.abs(faces[0].rotation.y-faces[1].rotation.y)===Math.PI);
+ assert(Math.abs(Math.abs(faces[0].rotation.y-faces[1].rotation.y)-Math.PI)<1e-12);
+ const eye=new THREE.Vector3(c.x,c.y,c.z+3),boardPosition=new THREE.Vector3(c.x+c.side*5.2,c.y,c.z-5);
+ const towardCar=eye.sub(boardPosition).normalize(),front=new THREE.Vector3(0,0,1).applyQuaternion(faces[0].quaternion);
+ assert(front.dot(towardCar)>.999,'the map must face the parked car inside its pull-off');
  const mapBottom=faces[0].position.y-1.275;
  const supports=group.children.filter(o=>o.geometry?.type==='CylinderGeometry');assert(supports.length>=2);
  for(const post of supports){post.geometry.computeBoundingBox();assert(post.geometry.boundingBox.max.y<=mapBottom,'post must not cross printed content');}

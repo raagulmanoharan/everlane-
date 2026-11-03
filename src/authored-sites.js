@@ -3,6 +3,7 @@ import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discover
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
+import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
 import {nearestRoadSurface} from './destination-road-network.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -91,7 +92,12 @@ export function createAuthoredSites(world){
    if(edge<margin||inLane)return p;
    for(const b of journeyFixtures(p).buildings){const dx=l.x-b.x,dz=l.z-b.z;if(Math.abs(b.c*dx-b.s*dz)<b.w/2+margin+1&&Math.abs(b.s*dx+b.c*dz)<b.d/2+margin+1)return p;}
   }
-  for(const c of cluesNear(z,25)){const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return c;}return null;
+  for(const c of cluesNear(z,25))if(clueFootprintContains(c,x,z,margin))return c;return null;
+ }
+ function clueFootprintContains(c,x,z,margin){
+  const map=c.kind==='map',width=map?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=map?24:8;
+  const angle=map?0:c.angle,co=Math.cos(angle),si=Math.sin(angle),dx=x-c.x,dz=z-c.z;
+  return Math.abs(co*dx-si*dz)<width/2+margin&&Math.abs(si*dx+co*dz)<depth/2+margin;
  }
  function groundcoverExcludes(x,z,margin=.5){
   // Low grass reaches the actual pavement/foundation edge. Taller accent
@@ -117,7 +123,7 @@ export function createAuthoredSites(world){
   }
   for(const c of cluesNear(z,25)){
    if(c.kind==='map'&&low){if(Math.hypot((x-c.x)/(4.9+margin),(z-c.z)/(9+margin))<1)return true;continue;}
-   const width=c.kind==='map'?13:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width+5,depth=c.kind==='map'?24:8;if(Math.abs(x-c.x)<width/2+margin&&Math.abs(z-c.z)<depth/2+margin)return true;
+   if(clueFootprintContains(c,x,z,margin))return true;
   }
   return false;
  }
@@ -134,7 +140,7 @@ export function createAuthoredSites(world){
   for(const p of near(z,140)){if(p.placement.openRadius&&Math.hypot(x-p.x,z-p.z)<p.placement.openRadius)return true;if(p.id==='north_observatory'||p.id==='keeper_pier'||p.id==='last_mile_overlook'){const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);if(q&&q.distance<(p.id==='north_observatory'?105:55))return true;}}
   // Keep the crown, not only the trunk, out of the view from the road.
   for(const c of cluesNear(z,115)){
-   const sign=c.kind==='map'?{x:c.x+c.side*5.2,z:c.z-5}:c;
+   const sign=c.kind==='map'?mapBoardPose(c):c;
    const width=c.kind==='map'?3.4:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width;
    for(const offset of c.kind==='map'?[-65,-35,0,35,65]:[-95,-50,0,50,95]){
     const eye={x:world.roadCenter(c.z+offset),z:c.z+offset};
@@ -247,7 +253,9 @@ export function createAuthoredSites(world){
     if(world.bridgeAt(z)||world.bridgeAt(z-20)||world.bridgeAt(z+20)||world.landscape().lakeAt(world.roadCenter(z),z)||clueCache.some(c=>Math.abs(c.z-z)<140)||AUTHORED_DISCOVERIES.some(s=>plan(s.id).journey.junctions.some(j=>Math.abs(j.z-z)<100)))continue;
     const width=p.billboard.width,x=world.roadCenter(z)+side*(world.roadHalfWidth(z)+(kind==='billboard'?width/2+20:10)),y=kind==='map'?world.roadHeight(z):world.heightAt(x,z,true);
     if(world.landscape().lakeAt(x,z)||Math.hypot(x-p.x,z-p.z)<650)continue;
-    const angle=Math.PI+side*.12,feet=[-width*.32,width*.32].map(dx=>world.heightAt(x+Math.cos(angle)*dx,z-Math.sin(angle)*dx,true)-y);
+    // The survey billboard's primary print faces local -Z; point it at the
+    // incoming county-road lane, with its independent return print behind it.
+    const angle=roadApproachHeading(world,x,z,70)+Math.PI,feet=[-width*.32,width*.32].map(dx=>world.heightAt(x+Math.cos(angle)*dx,z-Math.sin(angle)*dx,true)-y);
     const supportRelief=Math.max(...feet.map(Math.abs));if(kind==='billboard'&&supportRelief>4.5)continue;
     const uneven=Math.abs(world.heightAt(x-18,z,true)-y)+Math.abs(world.heightAt(x+18,z,true)-y);
     const region=world.regionAt(z),score=(kind==='billboard'?Math.max(0,supportRelief-1.5)*30:0)+uneven*2+Math.abs(y-world.roadHeight(z))+(region.weights?.mountain||0)*40-(region.weights?.village||0)*9+n*.04;

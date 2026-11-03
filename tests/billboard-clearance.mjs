@@ -6,6 +6,7 @@ const boards=[];for(let cell=-160;cell<160;cell++){const b=w.billboardAt(cell);i
 assert(boards.length>2);assert.equal(w.billboardAt(0),null,'no forced opening spectacle');
 let trees=0;
 for(const b of boards.slice(0,8)){
+ assert(Math.abs(Math.atan2(w.roadCenter(b.z+60)-b.x,60)-b.angle)<1e-12,'campaign board aims down its actual road approach');
  assert(w.billboardExcludes(b.x,b.z));assert(!w.billboardExcludes(b.x,b.z-120));assert(w.billboardExcludes((b.x+w.roadCenter(b.z+85))/2,b.z+42.5));
  const host=w.buildingLotsNear(b.z,280).find(l=>(l.id||String(l.index))===b.hostId);
  assert(host&&!host.settlement);assert(b.z-host.routeZ>45&&b.z-host.routeZ<260);

@@ -3,6 +3,7 @@ import {registerPracticalLights} from './night-lighting.js';
 import {posterGeometry} from './discovery-atlas.js';
 import {districtCampaign} from './discovery-plan.js';
 import {configureSnowMaterial} from './snow.js';
+import {roadApproachHeading} from './sign-orientation.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -26,6 +27,10 @@ export function createLiminalKit(world){
   for(const m of [trim,metal,rust,painted])configureMaterialRelief(m,'metal',world.surfaceUniforms?.surfaceWetness);
   function anchor(e){
     const z=e.z,x=world.roadCenter(z),y=world.roadHeight(z),slope=(world.roadCenter(z+1)-world.roadCenter(z-1))/2,angle=Math.atan(slope);
+    if(e.kind==='strange_billboard'){
+      const bx=x+Math.cos(angle)*e.side*e.offset,bz=z-Math.sin(angle)*e.side*e.offset;
+      return{x:bx,y,z:bz,angle:roadApproachHeading(world,bx,bz,60)};
+    }
     return{x,y,z,angle};
   }
   function transform(a,x,z){const c=Math.cos(a.angle),s=Math.sin(a.angle);return{x:a.x+c*x+s*z,z:a.z-s*x+c*z};}
@@ -35,7 +40,7 @@ export function createLiminalKit(world){
     const low=Math.min(...corners),top=Math.max(...corners)+.04;return{low,top,depth:Math.max(.15,top-low+.15)};
   }
   function siteGeometry(e){
-    const a=anchor(e),localX=e.side*e.offset,parts=new Map(),solids=[],glows=[];
+    const a=anchor(e),localX=e.kind==='strange_billboard'?0:e.side*e.offset,parts=new Map(),solids=[],glows=[];
     function add(g,m){if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}if(m===concrete){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i));uv.setXY(i,(ny>.7?p.getX(i):nx>.7?p.getZ(i):p.getX(i))/3,(ny>.7?p.getZ(i):p.getY(i))/3);}}if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);}
     function box(x,y,z,w,h,d,m,rotation=0){const g=new THREE.BoxGeometry(w,h,d);if(rotation)g.rotateZ(rotation);g.translate(x,y,z);add(g,m);if(m===lamp)glows.push([x,y,z,Math.max(w,d)]);}
     function cylinder(x,y,z,r,h,m,segments=10){const g=new THREE.CylinderGeometry(r,r,h,segments);g.translate(x,y,z);add(g,m);}
@@ -113,6 +118,7 @@ export function createLiminalKit(world){
       const x=localX,base=pad(11,3),w=clamp(e.width||9,7,10),h=clamp(e.height||6,5,7);
       for(const dx of [-w*.36,w*.36]){cylinder(x+dx,base+2.6,0,.13,5.2,metal,8);box(x+dx,base+.12,0,.60,.24,.6,concrete);beam([x+dx,base+.7,-.9],[x+dx,base+3.4,0],.055,metal);solid(x+dx,base+2.4,0,.28,4.8,.30);}
       box(x,base+5.5,0,w,h*.50,.22,trim);const sign=posterGeometry(w-.22,h*.50-.22,districtCampaign(world.seed,e.z).posterIndex);sign.translate(x,base+5.5,.13);add(sign,world.discoveryArt||painted);
+      const back=posterGeometry(w-.22,h*.50-.22,districtCampaign(world.seed,e.z).posterIndex);back.rotateY(Math.PI);back.translate(x,base+5.5,-.13);add(back,world.discoveryArt||painted);
       for(const dx of [-w*.3,w*.3]){box(x+dx,base+7.12,.3,.12,.08,.6,metal);box(x+dx,base+7.04,.58,.34,.04,.20,lamp);}
     }else if(e.kind==='watchtower'){
       const x=localX,w=clamp(e.width||8,7,10),d=7.5,H=clamp(e.height||24,20,33),base=pad(w+2,d+2);
@@ -130,10 +136,10 @@ export function createLiminalKit(world){
         for(const [material,geometries]of parts){const merged=mergeGeometries(geometries,false);for(const g of geometries)g.dispose();if(!merged)throw new Error(`Cannot merge ${e.kind} geometry`);const mesh=new THREE.Mesh(merged,material);mesh.receiveShadow=true;mesh.castShadow=material!==glass;root.add(mesh);group.userData.ownedGeometries.push(merged);}if(world.roadsideGlow)for(const [x,y,z,width] of glows){const halo=new THREE.Sprite(world.roadsideGlow);halo.position.set(x,y,z);const size=clamp(width*2.5,1.6,4);halo.scale.set(size,size,1);root.add(halo);}root.userData.practicalLights=glows.map(([x,y,z])=>({kind:e.kind==='strange_billboard'?'billboard':'fixture',position:[x,y-.04,z],target:e.kind==='strange_billboard'?[x,y-2,.12]:[x,ground(a,x,z)+.03,z],power:e.kind==='strange_billboard'?1800:y>3?900:100,range:28,angle:1.02}));registerPracticalLights(group,root,{...a,id:e.id});group.add(root);(group.userData.liminalElements||=([])).push({id:e.id,kind:e.kind,z:e.z});}
     },
     collidersNear(z,radius=96){const result=[];for(const e of elementsNear(z,radius+32))if(Math.abs(e.z-z)<=radius+Math.max(e.length||0,20)/2){const built=siteGeometry(e);result.push(...built.solids);for(const list of built.parts.values())for(const geometry of list)geometry.dispose();}return result;},
-    excludes(x,z){for(const e of elementsNear(z,45)){const a=anchor(e),dx=x-a.x,dz=z-e.z,c=Math.cos(a.angle),s=Math.sin(a.angle),lx=c*dx-s*dz,lz=s*dx+c*dz;
+    excludes(x,z){for(const e of elementsNear(z,45)){const a=anchor(e),dx=x-a.x,dz=z-a.z,c=Math.cos(a.angle),s=Math.sin(a.angle),lx=c*dx-s*dz,lz=s*dx+c*dz;
       if(e.kind==='play_structure'&&Math.abs(lz-3.2)<1.2){const verge=(world.roadHalfWidth?.(e.z)||8.1)+.45;if(lx*e.side>verge&&lx*e.side<e.offset-6.1)return true;}
       if(roadKinds.has(e.kind)){if(Math.abs(lx)<Math.max(e.offset||12,13)+4&&Math.abs(lz)<(e.length||34)/2+5)return true;}
-      else if(Math.hypot(lx-e.side*e.offset,lz)<(e.footprintRadius||e.extent||9)+2)return true;
+      else if(Math.hypot(lx-(e.kind==='strange_billboard'?0:e.side*e.offset),lz)<(e.footprintRadius||e.extent||9)+2)return true;
     }return false;},
     dispose(){for(const m of materials)m.dispose();for(const t of textures)t.dispose();},
     state(){return{materials:materials.length,textures:textures.length};},

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "seeds": 3,
+  "signs": 261,
+  "billboards": 30,
+  "minFront": 0.9872017387046281,
+  "minReturn": 0.5380668013444398,
+  "checks": [
+    "both driving directions",
+    "curved approaches",
+    "rotated support clearances",
+    "matching panel collisions"
+  ],
+  "visualReview": {
+    "errors": [],
+    "captures": [
+      {
+        "view": "map",
+        "render": {
+          "frame": 179,
+          "calls": 555,
+          "triangles": 6681954,
+          "points": 0,
+          "lines": 0
+        },
+        "accepted": true
+      },
+      {
+        "view": "billboard",
+        "render": {
+          "frame": 277,
+          "calls": 650,
+          "triangles": 7579130,
+          "points": 0,
+          "lines": 0
+        },
+        "accepted": true
+      }
+    ],
+    "hardwareFpsMeasured": false
+  }
+}

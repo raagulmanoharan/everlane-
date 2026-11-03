@@ -2,6 +2,7 @@ import {sampleJourney} from './authored-journeys.js';
 import {sitePoint} from './authored-sites.js';
 import {surveyEntrance,routeDistance,distanceLabel} from './survey-wayfinding.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
+import {headingToward,roadApproachHeading} from './sign-orientation.js';
 
 const cache=new WeakMap();
 const face=(title,subtitle,footer,arrow='↑')=>({title,subtitle,footer,arrow});
@@ -26,7 +27,9 @@ export function journeyWayfinding(world,p){
    const aim=sampleJourney(p,edge.id,targetS/edge.length),dx=aim.x-q.x,dz=aim.z-q.z,turn=Math.atan2(dx*q.tz-dz*q.tx,dx*q.tx+dz*q.tz);
    front={...front,arrow:turn>.38?'→':turn<-.38?'←':'↑'};
   }
-  signs.push({id:`${p.id}:${role}:${edge.id}:${Math.round(s)}`,siteId:p.id,role,edge:edge.id,s:station,x:v.x,z:v.z,heading:p.angle+Math.atan2(-q.tx,-q.tz),faces:[front,back],target:{edge:edge.id,s:targetS}});
+  const prior=sampleJourney(p,edge.id,Math.max(0,station-24)/edge.length),extend=Math.max(0,24-station);
+  const eye=sitePoint(p,prior.x-prior.tx*extend,prior.z-prior.tz*extend);
+  signs.push({id:`${p.id}:${role}:${edge.id}:${Math.round(s)}`,siteId:p.id,role,edge:edge.id,s:station,x:v.x,z:v.z,heading:headingToward(v,eye),faces:[front,back],target:{edge:edge.id,s:targetS}});
  };
  for(const j of p.journey.junctions){
   const incoming=j.edge==='main',offsets=incoming?[8,120,-120]:[8];
@@ -37,7 +40,7 @@ export function journeyWayfinding(world,p){
     const turn=j.side*travel<0?'→':'←',ahead=(entry.routeZ-z)*travel>0;
     return face(p.name.toUpperCase(),advance?`MAIN ENTRANCE ${distanceLabel(Math.abs(offset))}`:'MAIN ENTRANCE',advance?(ahead?'JUNCTION AHEAD':'JUNCTION BEHIND'):p.mapCode+' · '+distanceLabel(p.approachLength),advance?(ahead?'↑':'↶'):turn);
    });
-   signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:0,faces,target:{edge:'main',s:0}});
+   signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:roadApproachHeading(world,x,z),faces,target:{edge:'main',s:0}});
   }
  }
  const exit=edges.find(e=>e.id==='exit');
