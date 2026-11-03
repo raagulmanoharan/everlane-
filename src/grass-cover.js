@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
+import {applyGrassWind} from './grass-wind.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=96;
@@ -64,6 +65,7 @@ export function configureGrassCover(world){
   material.defines={...material.defines,SURFACE_FOG_PLANT:1};
   material.onBeforeCompile=shader=>{
     compile(shader);
+    applyGrassWind(shader,material.userData.grassUniforms);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));
     shader.uniforms.grassViewer=world.grassViewer;Object.assign(shader.uniforms,world.surfaceUniforms);
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassViewer;uniform float surfaceSnow;varying float vGrassBladeHeight;');
@@ -86,21 +88,11 @@ export function configureGrassCover(world){
     `).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       reflectedLight.indirectDiffuse*=mix(.48,1.,smoothstep(.02,.70,vGrassBladeHeight));
     `);
-    shader.vertexShader=shader.vertexShader.replace('smoothstep(0.0, 1.0, uv.y)','smoothstep(0.0, 1.0, position.y)')
-      .replace('grassPatchZ += instanceMatrix[3].y;','grassPatchZ += instanceMatrix[3].z;')
-      .replace('* 0.012 + grassTime','* 0.075 + grassTime')
-      .replace('sin(grassPhase) * 0.7 + sin(grassPhase * 0.43 + 1.7) * 0.3','.40 + sin(grassPhase) * .42 + sin(grassPhase * .43 + 1.7) * .18')
-      .replace('transformed += vec3(grassWindDirection.x, 0.0, grassWindDirection.y) * grassBend;',`
-        vec3 worldGrassWind=vec3(grassWindDirection.x,0.,grassWindDirection.y);
-        vec3 localGrassWind=vec3(dot(normalize(instanceMatrix[0].xyz),worldGrassWind),0.,dot(normalize(instanceMatrix[2].xyz),worldGrassWind));
-        float windScale=length(instanceMatrix[1].xyz)/max(.1,length(instanceMatrix[0].xyz));
-        transformed+=localGrassWind*grassBend*windScale;
-      `).replace('#include <project_vertex>',`
+    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
         vGrassBladeHeight=clamp(position.y,0.,1.);
-        vec3 grassRoot=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
         float grassDistance=distance(grassRoot.xz,grassViewer.xz);
         #ifdef USE_MAP
-          float bladeVariant=floor(fract(sin(dot(vec2(grassPatchX,grassPatchZ),vec2(12.9898,78.233)))*43758.5453)*4.);
+          float bladeVariant=floor(fract(sin(dot(grassRoot.xz,vec2(12.9898,78.233)))*43758.5453)*4.);
           vMapUv.x=(vMapUv.x+bladeVariant)*.25;
         #endif
         // Keep the footprint: width shrinking exposed concentric rings of soil.
@@ -110,5 +102,5 @@ export function configureGrassCover(world){
         if(grassDistance>${GRASS_FADE[1].toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v4';
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v5';
 }

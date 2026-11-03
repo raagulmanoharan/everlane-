@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everwild — grass wind</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111615;color:#e1e6df;font:16px/1.6 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:40px 24px}a{color:#bdcdbc}h1{font-size:clamp(28px,4vw,46px);font-weight:500;line-height:1.2;margin:12px 0}p{max-width:750px;color:#aebbb3}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}figure{margin:0}figcaption{margin:0 0 10px}video,img{display:block;width:100%;background:#29312e}button{font:inherit;color:inherit;background:#293b30;border:1px solid #6a7e6f;padding:10px 20px;cursor:pointer;margin:18px 0 10px;border-radius:4px}.scene{margin-top:36px;max-width:960px}.note{font-size:14px}@media(max-width:760px){.pair{grid-template-columns:1fr}main{padding:24px 16px}}
+</style>
+<main>
+<a href="/">Everwild</a>
+<h1>Grass moving with the wind</h1>
+<p>Slower gusts travel through neighboring clumps. Roots stay planted; stems curve and tips settle as the gust passes.</p>
+<div class="pair">
+<figure><figcaption>Before</figcaption><video muted playsinline preload="auto" src="grass-wind-before.mp4"></video></figure>
+<figure><figcaption>After</figcaption><video muted playsinline preload="auto" src="grass-wind-after.mp4"></video></figure>
+</div>
+<button id="replay">Replay comparison</button>
+<p class="note">An isolated test using the game's grass geometry, material and rainy-weather wind. Same camera and weather; eight seconds captured at 24 simulation frames per second. These clips show motion, not measured game frame rate.</p>
+<figure class="scene"><figcaption>In the game</figcaption><img src="grass-wind-roadside.png" alt="Dense roadside grass beside a weathered highway in the misty game world" width="960" height="540"></figure>
+<p class="note">The grass keeps the same density and 12 triangles per tuft. The change adds shader math, with no extra textures, draw calls or per-blade CPU simulation.</p>
+</main>
+<script>
+const videos=[...document.querySelectorAll('video')];
+async function replay(){for(const v of videos){v.pause();v.currentTime=0}await Promise.all(videos.map(v=>v.play().catch(()=>{})))}
+document.querySelector('#replay').addEventListener('click',replay);
+Promise.all(videos.map(v=>v.readyState>=3?Promise.resolve():new Promise(resolve=>v.addEventListener('canplay',resolve,{once:true})))).then(replay);
+</script>
+</html>
