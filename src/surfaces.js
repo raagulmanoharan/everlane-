@@ -44,6 +44,8 @@ export function configureGround(world,material){
   material.defines={...material.defines,PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1};
   const far=material===world.farMaterial;
   material.onBeforeCompile=shader=>{
+    const cemetery=world.authored?.().plan?.('sad_hill');
+    shader.uniforms.cemeteryCenter={value:new THREE.Vector2(cemetery?.x??1e8,cemetery?.z??1e8)};
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
     worldPosition(shader);
     shader.uniforms.rockWeathering={value:world.rockWeatheringTexture};
@@ -51,7 +53,7 @@ export function configureGround(world,material){
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;varying float vTreeCover;varying float vFieldMask;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uGroundGrass,uGroundRock,uGroundSoil,uGroundGravel,uRoadCenters,uNearChunks;
-uniform vec2 uRoadRange,uNearOrigin;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;
+uniform vec2 uRoadRange,uNearOrigin,cemeteryCenter;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;
 ${ecologyGLSL}`)
       .replace('#include <map_fragment>',`
 ${far?'vec2 cover=(floor((vSurfaceWorld.xz+32.)/64.)-uNearOrigin+.5)/uCoverageSize;if(all(greaterThanEqual(cover,vec2(0.)))&&all(lessThan(cover,vec2(1.)))&&texture2D(uNearChunks,cover).r>.5)discard;':''}
@@ -109,6 +111,11 @@ float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
 ground*=mix(.94,1.04,smoothstep(.22,.78,mottling));
 float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;
 ground*=1.-slope*weatheredStrata*.10;
+// Local short limestone-valley turf: weathered soil between clumps rather than
+// enormous photographed blades stretched over the entire grave field.
+float cemeteryTurf=1.-smoothstep(150.,190.,distance(p,cemeteryCenter));
+vec3 cemeterySoil=mix(soil*vec3(.88,.87,.78),grass*vec3(.65,.74,.55),.30+surfaceNoise(p*.23)*.20);
+ground=mix(ground,cemeterySoil,cemeteryTurf);
 // Rain darkens porous earth and forest litter; raised vegetation keeps its
 // own leaf response. Avoid a luminous green substrate between the blades.
 ground*=1.-surfaceWetness*(.28+patchSoil*.12+undergrowth*.10);
@@ -129,7 +136,7 @@ normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCove
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v13-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v14-${far}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){

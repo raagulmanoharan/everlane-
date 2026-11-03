@@ -55,7 +55,7 @@ export function createDiscoverySilhouettes(world){
   async prepare(){for(const {id}of AUTHORED_DISCOVERIES){
    if(disposed)return;
    // Native forest impostors already own every tree at NS-11.
-   if(id==='hollow_grove')continue;
+   if(id==='hollow_grove'||id==='sad_hill')continue;
    const p=world.authored().plan(id),g=silhouetteGeometry(p),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
    await new Promise(resolve=>setTimeout(resolve,0));
   }},

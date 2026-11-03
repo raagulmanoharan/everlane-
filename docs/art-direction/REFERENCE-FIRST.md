@@ -191,3 +191,7 @@ previous giant-trunk concept: the user's intent is a dense forest of tall,
 natural trees surrounding the road. No hollow trunk remains. The image is
 concept art; the [browser review](../../public/review/hollow-grove.html) uses
 actual gameplay. Implementation notes are in [HOLLOW-GROVE.md](HOLLOW-GROVE.md).
+
+## Sad Hill Cemetery (2026-11-03)
+
+The [Sad Hill study](SAD-HILL.md) records official/history sources, real photographic references, the generated concept inspected before authoring, verified CC0 scanned materials, scale estimates and the drivable adaptation. The concept is in `references/sad-hill-concept.png`; final review captures must come from the running game.

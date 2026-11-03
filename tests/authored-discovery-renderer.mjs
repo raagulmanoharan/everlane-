@@ -11,14 +11,14 @@ globalThis.document={createElement:()=>({getContext:()=>context,width:0,height:0
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const world=Object.assign(Object.create(World.prototype),{seed:42,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);
-assert.equal(new Set(AUTHORED_DISCOVERIES.map(p=>p.id)).size,11);
+assert.equal(new Set(AUTHORED_DISCOVERIES.map(p=>p.id)).size,12);
 const results=[];
 try{
  for(const spec of AUTHORED_DISCOVERIES){
   const plan={...spec,x:100,y:20,z:-1000,angle:Math.PI/2};
   const before=renderer.collidersFor(plan),group=renderer.build(plan),stats=group.userData.authoredDiscovery;
   const templateBuilds=renderer.state.builds,revisit=renderer.build(plan);
-  const sources=group.userData.lightSources;assert(sources.length>=2,`${spec.id}: authored fixtures need illumination sources`);
+  const sources=group.userData.lightSources;assert(spec.id==='sad_hill'?sources.length===0:sources.length>=2,`${spec.id}: authored fixtures need illumination sources`);
   assert(sources.every(l=>[l.x,l.y,l.z].every(Number.isFinite)),`${spec.id}: finite fixture positions`);
   assert.equal(sources.filter(l=>l.kind==='beacon').length,spec.id==='keeper_pier'?1:0,'only the lighthouse has a rotating beacon');
   assert.deepEqual(revisit.userData.lightSources,sources,'shared template instances preserve local source plans');
@@ -86,9 +86,9 @@ try{
   board.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
   group.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
  }
- assert.equal(renderer.state.cachedColliderPlans,22);
- assert.equal(renderer.state.cachedTemplates,22);
+ assert.equal(renderer.state.cachedColliderPlans,24);
+ assert.equal(renderer.state.cachedTemplates,24);
  assert.ok(renderer.state.geometryBytes<32*1024*1024,'authored geometry templates must stay below32 MiB');
- assert.equal(renderer.state.sharedTextures,24,'two atlases plus two directional faces per site, reused on revisit');
+ assert.equal(renderer.state.sharedTextures,26,'two atlases plus two directional faces per site, reused on revisit');
  console.log(JSON.stringify({passed:true,sites:results,shared:renderer.state},null,2));
 }finally{renderer.dispose();texture.dispose();}

@@ -1,0 +1,4 @@
+Poly Haven scanned textures, CC0 1.0 Universal.
+https://polyhaven.com/license
+All original download URLs and SHA-256 hashes are recorded in manifest.json.
+Rock Face 03 color is shared with ../rock-face.jpg; see ../ROCK-FACE-LICENSE.txt.

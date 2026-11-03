@@ -108,6 +108,16 @@ export const AUTHORED_DISCOVERIES = freeze([
     billboard:{title:'THERE IS STILL ROOM',subtitle:'OLD-GROWTH GROVE · THE ROAD WAS HERE FIRST',motif:'growth-rings',width:27,height:12,advance:330},
     callback:'A small blue NS-11 survey plate beside the overgrown stopping place matches the distant county maps.',
     budget:{triangles:120000,drawCalls:14,colliders:48},newAssets:['native EZ Tree old-growth planting','layered fern understory']},
+  {id:'sad_hill',kind:'sad_hill',name:'Sad Hill Cemetery',mapCode:'NS-12',chapter:'Silence',
+    landscapeRadius:700,
+    routeWindow:[25200,29000],width:440,depth:440,approachLength:900,
+    hero:{width:292,depth:292,height:1.35},forecourt:{x:0,z:-155,width:12,depth:20},
+    discovery:{billboardSetback:[600,1600],clueHostTypes:['cafe','bus_shelter','notice_board','viewpoint'],confirmAtEntrance:true},
+    placement:{context:'cemetery',maxGrade:.035,openRadius:210,avoid:'water,village,dense_forest',side:'open'},
+    approach:{width:7.2,clearance:8,arrival:'A gravel track turns into an open valley. Five thousand low grave markers form concentric rings around a cobbled circle; a clear avenue crosses the field and joins the outer return track.',reveal:'The ordinary scale of the wooden crosses reveals the extraordinary size of the cemetery.',photo:'Stop beside the central stone circle, with close weathered crosses and distant grave rings disappearing into the valley.'},
+    billboard:{title:'THE CIRCLE IS STILL HERE',subtitle:'SAD HILL · FOLLOW THE VALLEY TRACK',motif:'grave-rings',width:28,height:12,advance:350},
+    callback:'A distant county map marks a circle without a building. Three small stone positions remain inside the empty arena.',
+    budget:{triangles:1150000,drawCalls:28,colliders:24},newAssets:['instanced weathered wooden crosses','fieldstone grave edging','scanned cobbled arena','limestone valley outcrops']},
 ].map(spec=>({...spec,width:CAMPUS_LAYOUTS[spec.id].width,depth:CAMPUS_LAYOUTS[spec.id].depth,campus:CAMPUS_LAYOUTS[spec.id],foundations:CAMPUS_LAYOUTS[spec.id].foundations,arrivalVolumes:CAMPUS_LAYOUTS[spec.id].arrivalVolumes})));
 
 export const AUTHORED_DISCOVERY_BY_ID = Object.freeze(Object.fromEntries(AUTHORED_DISCOVERIES.map(site=>[site.id,site])));

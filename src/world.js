@@ -22,6 +22,7 @@ import {createWorldBackdrop} from './world-backdrop.js';
 import {createForestImpostors} from './forest-impostors.js';
 import {GROVES,buildNaturalGrove,connectedTrees} from './tree-groves.js';
 import {buildOldGrowthPlacements} from './old-growth-grove.js';
+import {buildSadHillPlacements} from './sad-hill-trees.js';
 import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
@@ -72,6 +73,9 @@ export class World {
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
+    for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness',sadCobbleColor:'cobble-color',sadCobbleNormal:'cobble-normal',sadCobbleRoughness:'cobble-roughness'})){
+      this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
+    }
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
     this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
@@ -143,7 +147,7 @@ export class World {
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();return this.discoverySilhouettes.prepare();});
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();return this.discoverySilhouettes.prepare();});
   }
 
 
@@ -162,6 +166,7 @@ export class World {
       yield;
     }
     trees.push(...(yield* buildOldGrowthPlacements(this,cx,cz)));
+    trees.push(...(yield* buildSadHillPlacements(this,cx,cz)));
     if(cache)this.treeCache.set(key,trees);return trees;
   }
 

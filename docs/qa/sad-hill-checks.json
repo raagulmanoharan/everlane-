@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "seeds": [
+    {
+      "seed": 42,
+      "x": -699.5241445531883,
+      "z": -32453,
+      "grade": 0.03862687773704659,
+      "routeLength": 853,
+      "nativeTrees": 67
+    },
+    {
+      "seed": 1,
+      "x": 686.1569154496592,
+      "z": -32348.68088337913,
+      "grade": 0.041163666385435255,
+      "routeLength": 751,
+      "nativeTrees": 67
+    },
+    {
+      "seed": -379914100,
+      "x": 685.6558955284188,
+      "z": -29408,
+      "grade": 0.05296427496912011,
+      "routeLength": 721,
+      "nativeTrees": 67
+    }
+  ],
+  "render": {
+    "id": "sad_hill",
+    "name": "Sad Hill Cemetery",
+    "mapCode": "NS-12",
+    "triangles": 828620,
+    "drawCalls": 19,
+    "role": "destination",
+    "instances": 40691,
+    "geometryBytes": 34136,
+    "instanceBytes": 3092516,
+    "preparationMs": 382.5183419999994
+  },
+  "maps": {
+    "count": 8,
+    "bytes": 5282482
+  }
+}

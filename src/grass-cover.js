@@ -30,6 +30,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   if(Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
+  const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   for(let i=0;i<GRASS_CAPACITY;i++){
     if(i%8===0)yield;
     // Jittered cells preserve organic placement without random large empty holes.
@@ -52,7 +53,9 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const basal=(.40+patch*patch*.35+variation*.15)*(1-woodland*.25);
     const height=accent<.62-patch*.33?basal:basal+(.22+patch*.62+tall*.48)*(1-woodland*.40);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
-    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width,height*shoulderScale,width*(.88+accent*.23)));
+    const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
+    const turfWidth=cemetery?.62:1;
+    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*(cemetery?.50:1),width*(.88+accent*.23)*turfWidth));
     grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);grass.setColorAt(used++,tint);
   }
   grass.count=used;

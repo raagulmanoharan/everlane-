@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {buildOldGrowthGrove} from './old-growth-grove.js';
+import {buildSadHill} from './sad-hill.js';
 import catalog from './landmark-catalog.js';
 import {buildCampusDetails} from './authored-campus-details.js';
 
@@ -9,6 +10,7 @@ import {buildCampusDetails} from './authored-campus-details.js';
 export function buildAuthoredScene(spec,t){
  const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
  if(spec.id==='hollow_grove'){buildOldGrowthGrove(t);return;}
+ if(spec.id==='sad_hill'){buildSadHill(t);return;}
  const TAU=Math.PI*2,plants=[];root.userData.authoredPlants=plants;
  const jitter=n=>{const a=Math.sin(n*127.1+17.3)*43758.5453;return a-Math.floor(a);};
  const {forecourt:court}=spec;

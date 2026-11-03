@@ -4,6 +4,11 @@
 // swept corridors. They are details to appreciate from a normal paved road.
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
 const layouts={
+ sad_hill:{
+  width:440,depth:440,through:[[0,-155],[0,174],[176,174],[176,-155]],
+  photo:{x:8,z:0,name:'The stone circle',noPad:true},outbound:[176,-155],
+  foundations:[],arrivalVolumes:[{x:0,z:0,width:29,depth:29}],
+ },
  hollow_grove:{
   width:320,depth:340,through:[[0,-100],[0,80],[100,80],[112,50],[112,-100]],
   photo:{x:35,z:58,name:'Canopy clearing'},outbound:[112,-100],
@@ -76,4 +81,4 @@ const landscapePads={
  echo_underpass:[[-87,-70,12,34],[87,-70,12,34]],
  winter_conservatory:[[0,-36,180,36],[-54,-17,29,14],[54,-17,29,14]],
 };
-export const CAMPUS_LAYOUTS=freeze(Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,{...layout,foundations:[...layout.foundations,...(landscapePads[id]||[]).map(([x,z,width,depth])=>({x,z,width,depth})),{x:layout.photo.x,z:layout.photo.z,width:26,depth:17}]}])));
+export const CAMPUS_LAYOUTS=freeze(Object.fromEntries(Object.entries(layouts).map(([id,layout])=>[id,{...layout,foundations:[...layout.foundations,...(landscapePads[id]||[]).map(([x,z,width,depth])=>({x,z,width,depth})),...(layout.photo.noPad?[]:[{x:layout.photo.x,z:layout.photo.z,width:26,depth:17}])]}])));

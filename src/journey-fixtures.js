@@ -40,7 +40,7 @@ export function journeyFixtures(p){
  if(p.id==='orchard_screen')for(let s=55;s<main.length*.32;s+=24)for(const side of [-1,1])for(const row of [0,1]){const q=at(s,side*(12+row*14));trees.push({x:q.x,z:q.z,scale:.55+(s%5)*.07,conifers:false});}
  if(p.id==='winter_conservatory')for(let s=main.length*.58;s<main.length*.84;s+=16){const q=at(s,-13);trees.push({x:q.x,z:q.z,scale:.6,conifers:false});laneBox(q,0,.2,3,.4,7,'wood');}
  for(const stop of p.journey.stops){
-  if(stop.name==='Arrival viewpoint')continue;
+  if(stop.name==='Arrival viewpoint'||p.id==='sad_hill')continue;
   box(stop.x,stop.z,.025,18,.04,13,'gravel',false);
   box(stop.x+6,stop.z+3,.47,2.1,.14,.6,'wood',false);for(const dx of [5.25,6.75])box(stop.x+dx,stop.z+3,.23,.12,.46,.5,'metal');
   if(p.id==='relay_garden'||p.id==='reservoir_steps'){box(stop.x+6,stop.z-3,1.4,3,2.8,2,'metal');for(let k=0;k<7;k++)box(stop.x+6,stop.z-4.05,1+k*.18,2,.06,.08,'dark',false);}

@@ -15,7 +15,7 @@ const makeWorld=seed=>Object.assign(Object.create(World.prototype),{seed,size:64
 const world=makeWorld(42),renderer=createAuthoredDiscoveryRenderer(world),summary={passed:false,sites:[],seeds:[]};
 try{
  // Woodland discoveries deliberately have no institutional checkpoint or perimeter lamps.
- for(const spec of AUTHORED_DISCOVERIES.filter(s=>s.placement.context!=='old_growth')){
+ for(const spec of AUTHORED_DISCOVERIES.filter(s=>!['old_growth','cemetery'].includes(s.placement.context))){
   const plan={...spec,x:0,y:0,z:0,angle:0},group=renderer.build(plan),fixtures=group.userData.campusLightFixtures;
   assert(fixtures.length>=10,`${spec.id}: a campus needs a visible practical-light rhythm`);
   assert.equal(new Set(fixtures.map(f=>f.id)).size,fixtures.length,'stable unique local fixture IDs');
@@ -81,7 +81,7 @@ try{
  // The quick suite retains source/ownership checks without repeating world planning.
  for(const seed of process.env.CAMPUS_LIGHTING_SEEDS?.split(',').map(Number)||[]){
   const w=makeWorld(seed),r=createAuthoredDiscoveryRenderer(w),entry={seed,poles:0,samples:0,maxGroundError:0};
-  try{for(const p of w.authored().all().filter(s=>s.placement.context!=='old_growth')){
+  try{for(const p of w.authored().all().filter(s=>!['old_growth','cemetery'].includes(s.placement.context))){
    const group=r.build(p),poles=group.userData.campusLightFixtures.filter(f=>f.poleBase),colliders=group.userData.authoredColliders;
    const checkpoint=group.userData.campusAccess?.entry;
    if(checkpoint)for(const f of group.userData.campusLightFixtures.filter(f=>f.kind==='checkpoint-bulkhead')){

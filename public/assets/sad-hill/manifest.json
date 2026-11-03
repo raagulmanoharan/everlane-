@@ -1,0 +1,68 @@
+{
+  "provider": "Poly Haven",
+  "license": "https://polyhaven.com/license",
+  "materials": [
+    "https://polyhaven.com/a/cobblestone_floor_08",
+    "https://polyhaven.com/a/rock_face_03",
+    "https://polyhaven.com/a/weathered_planks"
+  ],
+  "existingStoneColor": "../rock-face.jpg (see ROCK-FACE-LICENSE.txt)",
+  "files": [
+    {
+      "file": "cobble-color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg",
+      "bytes": 585727,
+      "sha256": "ec131f7a99a1e7f9df25d4725609c55a6dad1df487630685e9a66ecbf41ec33a",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "cobble-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg",
+      "bytes": 1002410,
+      "sha256": "26bfff70b266a4e86983814c7e56a9b48daf93cd34dcdc16a5db13e4fabcfbb6",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "cobble-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_rough_1k.jpg",
+      "bytes": 408718,
+      "sha256": "f92bcaf897cd98bc3cf11e6409b3e42145e7d0f659eaaad8807dfb0c5d16afc6",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "stone-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg",
+      "bytes": 1146788,
+      "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "stone-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_rough_1k.jpg",
+      "bytes": 638904,
+      "sha256": "9e3d9a2fd75244892e7acb6bab2eaed1279299510a7970672c0ee27ff1c19fea",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "wood-color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg",
+      "bytes": 599581,
+      "sha256": "01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "wood-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_gl_1k.jpg",
+      "bytes": 681552,
+      "sha256": "381d298f3194ec4961b04b4912b9b6efea4b2ff7b914dac57e24c8b6b0be6a25",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "wood-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_rough_1k.jpg",
+      "bytes": 218802,
+      "sha256": "a017728183597417a350d1846a5a46db9702ee6d472a21c5da2f23015d606aa3",
+      "license": "CC0-1.0"
+    }
+  ]
+}

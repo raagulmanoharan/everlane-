@@ -2,6 +2,7 @@
 // front of the site, R the approach run, and C the destination forecourt.
 // Secondary roads and structures are assembled by authored-journeys.js.
 export const JOURNEY_LAYOUTS=Object.freeze({
+  sad_hill:{main:({E,R})=>[[0,E],[0,E+36],[-130,E+R*.34],[-185,-300],[-148,-220],[0,-205],[0,-155]]},
   hollow_grove:{main:({E,R})=>[[0,E],[0,E+30],[-100,E+R*.30],[-140,-260],[-105,-195],[0,-170],[0,-100]]},
   keeper_pier:{
     main:({E,B,R})=>[[0,E],[0,E+32],[-115,E+R*.42],[-240,B-35],[-315,-10],[-320,100],[-205,100],[-190,-65],[-65,-65]],

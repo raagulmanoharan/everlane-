@@ -1,4 +1,5 @@
 import {meadowRelief,meadowRise} from './meadow-relief.js';
+import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt} from './sad-hill-layout.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
@@ -43,7 +44,7 @@ export function createAuthoredSites(world){
     const worst=Math.max(...heights.map(h=>Math.abs(h-y))),sum=heights.reduce((n,h)=>n+Math.abs(h-y),0),mountain=region.weights?.mountain||0,village=region.weights?.village||0,context=spec.placement.context;
     let score=worst*4+sum*.025+village*5;
     if(context==='upland')score-=mountain*5;
-    if(context==='open_field'||context==='park_edge')score+=mountain*12-(region.grassland||0)*8;
+    if(context==='open_field'||context==='park_edge'||context==='cemetery')score+=mountain*12-(region.grassland||0)*8;
     if(context==='settlement_edge'||context==='transport_edge')score-=village*12;
     score+=Math.sin(distance*.17+world.seed*.00013+side)*.15;
     candidates.push({...candidate,score,earthwork:worst,addressShift:Math.max(shift,distance-spec.routeWindow[1]+80)});
@@ -82,7 +83,7 @@ export function createAuthoredSites(world){
   const cell=Math.floor(z/64),bucket=Math.ceil(radius/32),key=cell+':'+bucket;
   if(nearCache.has(key))return nearCache.get(key);
   const center=(cell+.5)*64,reach=bucket*32+32;
-  const sites=AUTHORED_DISCOVERIES.map(s=>plan(s.id)).filter(p=>p.journey.worldBounds.minZ<=center+reach+100&&p.journey.worldBounds.maxZ>=center-reach-100);
+  const sites=AUTHORED_DISCOVERIES.map(s=>plan(s.id)).filter(p=>Math.min(p.journey.worldBounds.minZ,p.z-(p.landscapeRadius||0))<=center+reach+100&&Math.max(p.journey.worldBounds.maxZ,p.z+(p.landscapeRadius||0))>=center-reach-100);
   if(nearCache.size>=256)nearCache.delete(nearCache.keys().next().value);nearCache.set(key,sites);return sites;
  }
  function influence(x,z,margin=0){
@@ -106,6 +107,10 @@ export function createAuthoredSites(world){
   const low=margin<.4;
   for(const p of near(z,margin+40)){
    const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
+   if(p.id==='sad_hill'){
+    const r=Math.hypot(l.x,l.z);
+    if(r<15.25+margin||!low&&r<149||r<148&&sadHillGraveAt(l.x,l.z,margin))return true;
+   }
    if(lane&&lane.distance<lane.width/2+(low?.1:1.15)+margin)return true;
    for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+(low?.2:1)&&Math.abs(l.z-f.z)<f.depth/2+margin+(low?.2:1))return true;
    const fixtures=journeyFixtures(p);
@@ -164,7 +169,8 @@ export function createAuthoredSites(world){
   for(const p of near(z,65)){
    const l=localPoint(p,x,z),roadDistance=Math.abs(x-world.roadCenter(z)),roadBlend=smooth(world.roadHalfWidth(z)+5,world.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(world.roadHalfWidth(z)+.25,world.roadHalfWidth(z)+1.5,roadDistance);
    if(!laneRoadBlend&&!p.journey.underpass)continue;
-   if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+meadowRise(x,z,world.seed)+meadowRelief(x,z,world.seed);height+=(field-height)*blend;}
+   if(p.id==='sad_hill'){const blend=sadHillFieldWeight(l.x,l.z)*roadBlend;height+=(p.y+sadHillRelief(l.x,l.z)-height)*blend;}
+   else if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+meadowRise(x,z,world.seed)+meadowRelief(x,z,world.seed);height+=(field-height)*blend;}
    // Engineer individual foundations and vehicle courts. The reserved campus
    // rectangle is not a giant concrete-flat terrain platform.
    let foundationClearance=Infinity;
@@ -216,7 +222,7 @@ export function createAuthoredSites(world){
    const extent=Math.max(1-smooth(45,125,campusEdge),lanePoint?1-smooth(38,85,laneClearance):0);
    const coastMask=w?smooth(0,28,w.shoreZ-l.z):1;
    const reliefWeight=extent*smooth(2,16,foundationClearance)*smooth(8,24,laneClearance)*roadBlend*coastMask;
-   if(reliefWeight>0)height+=meadowRelief(x,z,world.seed)*reliefWeight;
+   if(reliefWeight>0)height+=meadowRelief(x,z,world.seed)*reliefWeight*(p.id==='sad_hill'?1-sadHillFieldWeight(l.x,l.z):1);
    if(p.kind==='last_mile_overlook'&&l.z>p.depth/2+4){const drop=smooth(p.depth/2+4,p.depth/2+30,l.z)*(1-smooth(p.depth/2+100,p.depth/2+180,l.z))*(1-smooth(p.width/2,p.width/2+55,Math.abs(l.x)))*roadBlend;height-=drop*22;}
   }
   if(bestLane){const b=bestLane,weight=(1-smooth(0,12,b.distance-b.width/2-5))*(b.below?1:b.roadBlend);height+=(b.y-height)*weight;}
@@ -237,7 +243,7 @@ export function createAuthoredSites(world){
   }return null;
  }
  function clarityAt(x,z){
-  let clarity=0;for(const p of near(z,160)){const l=localPoint(p,x,z),edge=Math.max(Math.abs(l.x)-p.width/2,Math.abs(l.z)-p.depth/2,0);clarity=Math.max(clarity,1-smooth(0,95,edge));}return clarity;
+  let clarity=0;for(const p of near(z,160)){const l=localPoint(p,x,z),edge=Math.max(Math.abs(l.x)-p.width/2,Math.abs(l.z)-p.depth/2,0);clarity=Math.max(clarity,(1-smooth(0,95,edge))*(p.id==='sad_hill'?.60:1));}return clarity;
  }
  function detailAllowed(x,z,margin=0){
   for(const p of near(z,margin+120)){const l=localPoint(p,x,z);

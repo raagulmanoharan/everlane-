@@ -1,4 +1,5 @@
 import {configureMaterialRelief} from './material-relief.js';
+import {configureValleyTrack} from './sad-hill-materials.js';
 import {pavementTriangles} from './road-paving.js';
 import {registerPracticalLights} from './night-lighting.js';
 import * as THREE from 'three';
@@ -17,15 +18,18 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  let work=0;
  const batches=new Map(),owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};
- const add=(g,m)=>{if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
+ const add=(g,m)=>{if(m===world.journeyGravel&&!g.hasAttribute('trackDistance')){const values=new Float32Array(g.attributes.position.count*2);for(let i=1;i<values.length;i+=2)values[i]=1000;g.setAttribute('trackDistance',new THREE.BufferAttribute(values,2));}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
  const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);};
- const quad=(points,material,underside=false,finishCell=null)=>{
+ const quad=(points,material,underside=false,finishCell=null,trackCell=null)=>{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[x-ox,y,z-oz]),3));
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
   const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   g.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[x/3.8,z/3.8]),2));g.setIndex(front);g.computeVertexNormals();
   if(finishCell){const [a,b]=finishCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],den=dx*dx+dz*dz||1;
    g.setAttribute('roadFinish',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>{const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[2])*dz)/den,0,1);return finishCell.finish[0].map((v,i)=>v+(finishCell.finish[1][i]-v)*t);}),2));
+  }
+  if(trackCell){const [a,b]=trackCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1;
+   g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[((x-a[0])*dz-(z-a[2])*dx)/length,trackCell.width/2]),2));
   }
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
   add(g,material);
@@ -38,7 +42,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
   if(++work%16===0)yield;
   const {points}=cell;
-  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null);
+  const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
+  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null);
   if(cell.structure==='deck'){
    const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
@@ -51,7 +56,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
-  if(!mainOverlap&&!atJunction&&!cell.finish){
+  if(!mainOverlap&&!atJunction&&!cell.finish&&!unpaved){
    for(const side of [-1,1])strip(cell,side*(cell.width/2-.22),.10,world.paintMaterial||materials.concrete);
    if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
@@ -71,7 +76,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
- world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.035,color:0x837d6e,roughness:.98});materials.push(world.journeyGravel);
+ world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness);materials.push(world.journeyGravel);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.

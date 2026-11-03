@@ -47,11 +47,21 @@ export function journeyWayfinding(world,p){
  if(exit)for(const s of [Math.min(18,exit.length*.15),Math.max(20,exit.length-38)])local(exit,s,'way-out',face('COUNTY ROAD','WAY OUT',p.mapCode+' · RETURN ROAD'),face(p.name.toUpperCase(),'SITE ACCESS',p.mapCode+' · TWO-WAY ROAD'),exit.length);
  for(const e of edges){
   if(e.role==='view'){
+   // The cemetery photo spur is an open stone circle, not a signed dead end.
+   // Keep navigation on the valley approach, outside the historic composition.
+   if(p.id==='sad_hill'&&e.id==='photo'){
+    const approach=edges.find(edge=>edge.id==='main');
+    local(approach,approach.length-24,'view-guide',face('THE STONE CIRCLE','CONTINUE INTO GRAVE FIELD',p.mapCode),face('COUNTY ROAD','RETURN VIA VALLEY TRACK',p.mapCode),approach.length);
+    continue;
+   }
    const end=e.points.at(-1),stop=p.journey.stops.find(s=>Math.hypot(s.x-end.x,s.z-end.z)<1),title=stop?.name||'VIEWPOINT';
    local(e,Math.min(14,e.length*.8),'optional',face(title.toUpperCase(),'OPTIONAL · DEAD END',p.mapCode),face('ACCESS ROAD','RETURN TO THROUGH ROAD',p.mapCode),e.length);
   }
   if(!['main','campus','exit'].includes(e.role))continue;
-  const junctions=e.connections.filter(c=>c.s>25&&c.s<e.length-20&&p.journey.graph.edges.filter(a=>a.from===c.node||a.to===c.node).length>=3);
+  const junctions=e.connections.filter(c=>{
+   if(p.id==='sad_hill'){const q=sampleJourney(p,e.id,c.s/e.length);if(Math.hypot(q.x,q.z)<30)return false;}
+   return c.s>25&&c.s<e.length-20&&p.journey.graph.edges.filter(a=>a.from===c.node||a.to===c.node).length>=3;
+  });
   for(const c of junctions.slice(0,6))local(e,c.s-12,'junction-guide',e.role==='main'?face(p.name.toUpperCase(),'CONTINUE ON APPROACH',p.mapCode):face('COUNTY ROAD','FOLLOW THROUGH ROAD',p.mapCode),face('RETURN VIA APPROACH','TWO-WAY ROAD',p.mapCode),Math.min(e.length,c.s+25));
  }
  cache.set(p.journey,signs);return signs;

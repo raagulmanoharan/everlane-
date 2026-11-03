@@ -92,6 +92,7 @@ try {
   await warmAuthoredRoads(world);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
+  await world.authoredRenderer.precompileCemetery(renderer,camera,scene);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
@@ -348,6 +349,18 @@ try {
     settleFilm:()=>{for(let i=0;i<160;i++)post.update(.25,environment.state);render(0);return window.__everwild.snapshot();},
     captureState:()=>({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray(),weather:environment.state}),
     authoredPlans:()=>world.authored().all(),
+    surveySadHill:async(view='approach')=>{
+      const p=world.authored().plan('sad_hill');
+      const campus=p.journey.edges.find(e=>e.id==='campus'),fraction=view==='approach'?.04:155/campus.length;
+      await window.__everwild.surveyAuthored('sad_hill',`journey:campus:${fraction}`);
+      for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();syncPose(0);render(0);
+      const shot=view==='wide'?{eye:[-100,72,-205],aim:[0,0,15]}:view==='detail'?{eye:[-8,1.6,-28],aim:[-20,1,-40]}:view==='arena'?{eye:[7,1.8,-12],aim:[0,.5,3]}:{eye:[1,3.5,-155],aim:[0,1.2,0]};
+      const a=sitePoint(p,shot.eye[0],shot.eye[2]),b=sitePoint(p,shot.aim[0],shot.aim[2]);
+      camera.position.set(a.x,p.y+shot.eye[1],a.z);camera.lookAt(b.x,p.y+shot.aim[1],b.z);camera.updateMatrixWorld(true);
+      nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.resetMotion();post.render(0);
+      const preview=world.authoredRenderer.build(p),sadHill=preview.userData.sadHill;preview.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+      return {...window.__everwild.snapshot(),sadHill,geometry:world.authoredRenderer.state,camera:window.__everwild.captureState()};
+    },
     surveyGrove:async(view='approach')=>{
       const edge=view==='approach'?'main':'campus',fraction=view==='approach'?.88:view==='inside'?.27:.46;
       await window.__everwild.surveyAuthored('hollow_grove',`journey:${edge}:${fraction}`);

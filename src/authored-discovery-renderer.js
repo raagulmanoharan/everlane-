@@ -53,6 +53,10 @@ function makePrintAtlas(){
   }else if(i===8){
    c.lineWidth=3;c.strokeRect(-32,-46,64,92);c.strokeRect(-27,-39,54,85);c.lineWidth=1;c.strokeRect(-20,-30,40,25);c.strokeRect(-20,4,40,32);c.beginPath();c.arc(18,0,2,0,TWO_PI);c.fill();
    c.fillRect(-43,-50,86,4);c.fillRect(-39,46,78,4);
+  }else if(i===11){
+   for(let ring=0;ring<7;ring++){c.beginPath();c.ellipse(0,0,26+ring*9,13+ring*5,0,0,TWO_PI);c.stroke();}
+   c.fillStyle='#283530';c.fillRect(-5,-50,10,100);
+   c.fillStyle=ink;for(let k=0;k<3;k++){const a=k*TWO_PI/3;c.beginPath();c.arc(Math.sin(a)*13,Math.cos(a)*7,2,0,TWO_PI);c.fill();}
   }else if(i===10){
    for(let ring=0;ring<7;ring++){c.beginPath();c.ellipse(0,0,22+ring*10,20+ring*5,.08*ring,0,TWO_PI);c.stroke();}
    // Unbroken growth rings hint at the old forest, never a hole in a trunk.
@@ -116,6 +120,8 @@ export function createAuthoredDiscoveryRenderer(world){
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(spec);
   const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
+  const ownGeometry=g=>{if(!geometries.includes(g))geometries.push(g);return g;};
+  const instanced=(g,m,count)=>{const mesh=new THREE.InstancedMesh(ownGeometry(g),m,count);mesh.receiveShadow=true;mesh.castShadow=false;root.add(mesh);return mesh;};
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
@@ -211,10 +217,10 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,instanced,ownGeometry,material:mat,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
-  let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;drawCalls++;}});
+  let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);drawCalls++;}});
   root.userData.lightSources=lightSources;root.userData.ownedGeometries=geometries;root.userData.authoredColliders=colliders;root.userData.authoredDiscovery={id:spec.id,name:spec.name,mapCode:spec.mapCode,triangles,drawCalls,role:billboardOnly?'billboard':'destination'};
   colliderCache.set((billboardOnly?'billboard:':'site:')+spec.id,colliders);count.builds++;count.triangles+=triangles;count.maxTriangles=Math.max(count.maxTriangles,triangles);count.maxDrawCalls=Math.max(count.maxDrawCalls,drawCalls);
   return root;
@@ -239,11 +245,22 @@ export function createAuthoredDiscoveryRenderer(world){
  function buildBillboard(plan){return instance(plan,true);}
  function collidersFor(plan){return templateFor(plan,false).root.userData.authoredColliders;}
  function billboardCollidersFor(plan){return templateFor(plan,true).root.userData.authoredColliders;}
+ async function precompileCemetery(renderer,camera,scene){
+  const {root}=templateFor(world.authored().plan('sad_hill')),maps=new Set();
+  root.traverse(o=>{if(o.material)for(const value of Object.values(o.material))if(value?.isTexture)maps.add(value);});
+  if(world.journeyGravel?.map)maps.add(world.journeyGravel.map);
+  for(const map of maps)renderer.initTexture(map);
+  await renderer.compileAsync(root,camera,scene);
+  // The track is streamed as ordinary merged geometry, not instanced geometry.
+  const g=new THREE.PlaneGeometry(1,1);g.setAttribute('trackDistance',new THREE.Float32BufferAttribute([0,4,0,4,0,4,0,4],2));
+  const mesh=new THREE.Mesh(g,world.journeyGravel);mesh.receiveShadow=true;
+  try{await renderer.compileAsync(mesh,camera,scene);}finally{g.dispose();}
+ }
  // One scene and remote-board template per discovery; chunks own no template
  // buffers. Revisit and physics queries never reconstruct the authored meshes.
- function dispose(){for(const {owned}of templates.values())owned.forEach(g=>g.dispose());templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
- return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),get state(){
-  let geometryBytes=0;for(const {owned}of templates.values())for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
-  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes};
+ function dispose(){for(const {owned,root}of templates.values()){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
+ return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
+  let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
+  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes,instanceBytes};
  }};
 }

@@ -92,7 +92,7 @@ try{
   for(const seed of seeds){
     const world=makeWorld(seed),renderer=createAuthoredDiscoveryRenderer(world),plans=world.authored().all(),sites=[];
     try{
-      assert.equal(plans.length,11,'all eleven Night Survey identities remain available');
+      assert.equal(plans.length,12,'all twelve Night Survey identities remain available');
       for(const p of plans){
         const j=p.journey,label=`${seed}/${p.id}`;
         assert(Array.isArray(j.nodes)&&Array.isArray(j.graph?.edges),`${label}: sampled roads need an explicit connected graph`);
@@ -131,8 +131,9 @@ try{
         check(exitLast.z-exitPrevious.z<-.01,`${label}: outbound highway merge points against the primary travel direction`);
         const solids=renderer.collidersFor(p),conflicting=new Set();
         for(const edge of j.edges){
-          check(edge.width>=(edge.role==='view'?7:8)-.001,`${label}/${edge.id}: insufficient paved road width`);
-          check(edge.surface==='asphalt',`${label}/${edge.id}: paved access must stay visually continuous`);
+          const rural=['old_growth','cemetery'].includes(p.placement.context);
+          check(edge.width>=(edge.role==='view'?7:rural?7.2:8)-.001,`${label}/${edge.id}: insufficient drivable road width`);
+          check(edge.surface===(p.id==='sad_hill'?'gravel':'asphalt'),`${label}/${edge.id}: access surface must stay visually continuous`);
           for(let i=1;i<edge.points.length;i++){
             const a=edge.points[i-1],b=edge.points[i],run=distance(a,b),grade=Math.abs(b.y-a.y)/(run||1);
             report.maximumGrade=Math.max(report.maximumGrade,grade);
