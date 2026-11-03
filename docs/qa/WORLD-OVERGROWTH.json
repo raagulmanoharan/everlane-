@@ -79,7 +79,7 @@
       "after": {
         "frame": 206,
         "calls": 437,
-        "triangles": 3142512,
+        "triangles": 3060600,
         "points": 0,
         "lines": 0
       },
@@ -90,6 +90,8 @@
           "Bush 3"
         ],
         "seededBushForms": 6,
+        "standinForms": 6,
+        "standinTriangles": 12,
         "groundcoverForms": 3,
         "grassForms": 3,
         "residentBatches": 30,
@@ -100,8 +102,9 @@
         "dropped": 0,
         "planted": 15165
       },
-      "triangleChangePercent": 18.8,
-      "drawCallChangePercent": 15.9
+      "triangleChangePercent": 15.7,
+      "drawCallChangePercent": 15.9,
+      "trianglesSavedByStandins": 81912
     },
     {
       "view": "field",
@@ -118,7 +121,7 @@
       "after": {
         "frame": 352,
         "calls": 413,
-        "triangles": 3415148,
+        "triangles": 3358236,
         "points": 0,
         "lines": 0
       },
@@ -129,6 +132,8 @@
           "Bush 3"
         ],
         "seededBushForms": 6,
+        "standinForms": 6,
+        "standinTriangles": 12,
         "groundcoverForms": 3,
         "grassForms": 3,
         "residentBatches": 30,
@@ -139,8 +144,9 @@
         "dropped": 0,
         "planted": 23261
       },
-      "triangleChangePercent": 19.3,
-      "drawCallChangePercent": 20.4
+      "triangleChangePercent": 17.3,
+      "drawCallChangePercent": 20.4,
+      "trianglesSavedByStandins": 56912
     }
   ],
   "errors": [],

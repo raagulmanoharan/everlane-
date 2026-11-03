@@ -1,0 +1,56 @@
+{
+  "source": "Offline renders of vendored EZ Tree release/v2.0.0 (MIT); full leaf geometry, albedo and canopy occlusion; no baked direct lighting.",
+  "columns": 3,
+  "rows": 6,
+  "views": 3,
+  "entries": [
+    {
+      "variant": 0,
+      "preset": "Bush 1",
+      "seed": 5713,
+      "width": 16.17173379540661,
+      "height": 10.4,
+      "bottom": -0.2
+    },
+    {
+      "variant": 1,
+      "preset": "Bush 1",
+      "seed": 5850,
+      "width": 16.872389766128194,
+      "height": 10.4,
+      "bottom": -0.2
+    },
+    {
+      "variant": 2,
+      "preset": "Bush 2",
+      "seed": 5987,
+      "width": 13.011691017461878,
+      "height": 10.4,
+      "bottom": -0.2
+    },
+    {
+      "variant": 3,
+      "preset": "Bush 2",
+      "seed": 6124,
+      "width": 13.740312232347147,
+      "height": 10.4,
+      "bottom": -0.2
+    },
+    {
+      "variant": 4,
+      "preset": "Bush 3",
+      "seed": 6261,
+      "width": 20.864403241529775,
+      "height": 10.4,
+      "bottom": -0.2
+    },
+    {
+      "variant": 5,
+      "preset": "Bush 3",
+      "seed": 6398,
+      "width": 17.912494239687323,
+      "height": 10.4,
+      "bottom": -0.2
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Everwild shrub stand-in atlas
+
+Rendered offline from the actual seeded EZ Tree shrubs used by this game.
+EZ Tree by Daniel Greenheck is MIT licensed:
+https://github.com/dgreenheck/ez-tree
+The full upstream license is included in ez-tree-v2/LICENSE.md.
+
+tools/bake-shrub-standins.cjs records the reproducible render procedure.
+src/shrub-standin-atlas.json records all six presets/seeds, dimensions and views.
+The atlas contains albedo and canopy occlusion, without baked direct lighting.
+It is loaded once and shared by the world's distant shrubs. No runtime baking.

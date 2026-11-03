@@ -7,14 +7,21 @@ import {createUnderstoryBatches} from './understory-batches.js';
 import {planUndergrowth} from './overgrowth.js';
 import {createMeadowGrassGeometry} from './meadow-grass.js';
 import {createFernGeometry,createFernAtlas} from './fern-geometry.js';
+import shrubAtlas from './shrub-standin-atlas.json';
+import {createShrubStandin} from './shrub-standins.js';
 const random=(n,s)=>{const v=Math.sin(n*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
 
 export function createUndergrowth(vegetation){
  const prototypes=[],batches=createUnderstoryBatches(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
  const ready=vegetation.ready.then(async()=>{
+  const standinMap=await new THREE.TextureLoader().loadAsync('/assets/shrub-standins.png');standinMap.colorSpace=THREE.SRGBColorSpace;standinMap.anisotropy=4;ownedTextures.push(standinMap);
+  const standinMaterial=new THREE.MeshStandardMaterial({map:standinMap,alphaTest:.38,forceSinglePass:true,side:THREE.DoubleSide,roughness:.9});
+  vegetation.shader(standinMaterial,{leaves:true,high:false,plant:true});
+  const standinDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:standinMap,alphaTest:.38,side:THREE.DoubleSide});vegetation.shader(standinDepth,{leaves:true,high:false,plant:true});standinMaterial.userData.windDepth=standinDepth;ownedMaterials.push(standinMaterial,standinDepth);
   for(let variant=0;variant<6;variant++){
    const options=variation(BUSH_PRESETS[Math.floor(variant/2)],5713+variant*137),stages=[],pair=await vegetation.generator.generate(options,'understory',-20);
-   for(const high of [true,false]){const data=pair[high?'full':'far'],parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){if(!high&&!leaves)continue;const geometry=botanicalGeometry(data[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(data,leaves,high,true)});}stages.push({high,parts});}
+   const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(pair.full[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(pair.full,leaves,true,true)});}stages.push({high:true,parts});
+   const card=createShrubStandin(shrubAtlas.entries[variant]);ownedGeometries.push(card);stages.push({high:false,parts:[{geometry:card,material:standinMaterial}]});
    prototypes.push({kind:'shrub',variant,stages});
   }
   function plantMaterial({high,fern=false,map=null,variant=0}){
@@ -58,5 +65,5 @@ export function createUndergrowth(vegetation){
   const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[]);
   yield* buildPlants(world,group,points,ox,oz);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
  }
- return {ready,build,buildGarden:buildPlants,populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position){viewer.copy(position);batches.update(viewer);},release(group){batches.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,groundcoverForms:3,grassForms:3,...batches.state,planted};},dispose(){batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
+ return {ready,build,buildGarden:buildPlants,populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position){viewer.copy(position);batches.update(viewer);},release(group){batches.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,planted};},dispose(){batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
 }

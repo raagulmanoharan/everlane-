@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import {createUnderstoryBatches,UNDERSTORY_POOL_CAPACITY} from '../src/understory-batches.js';
 import {generateBotanical} from '../src/botanical-geometry.js';
 import {variation} from '../src/botanical-plan.js';
+import {readFileSync} from 'node:fs';
+import {createShrubStandin} from '../src/shrub-standins.js';
 
 const scene=new THREE.Scene(),batches=createUnderstoryBatches(scene),geometry=new THREE.BoxGeometry(.3,.5,.3),material=new THREE.MeshStandardMaterial();
 const prototype={kind:'grass',variant:0,stages:[true,false].map(high=>({high,parts:[{geometry,material}]}))};
@@ -24,5 +26,14 @@ for(const preset of ['Bush 1','Bush 2','Bush 3']){
  assert(understory.full.bark.index.length<native.full.bark.index.length/3);
  assert(understory.far.foliage.index.length<=native.far.foliage.index.length*.51);
  assert(understory.far.foliage.bounds.radius>understory.full.foliage.bounds.radius*.85,'compensated distant sprays retain the crown silhouette');
+}
+const atlas=JSON.parse(readFileSync(new URL('../src/shrub-standin-atlas.json',import.meta.url),'utf8'));
+assert.equal(atlas.entries.length,6);
+for(const entry of atlas.entries){
+ const card=createShrubStandin(entry),source=generateBotanical(variation(entry.preset,entry.seed),'full');
+ assert.equal(card.index.count/3,12,'a distant shrub must be twelve triangles, independent of its native complexity');
+ const p=source.foliage.position;for(let i=0;i<p.length;i+=3)assert(Math.hypot(p[i],p[i+2])<entry.width/2,'the baked views enclose the matching full crown');
+ card.computeBoundingBox();assert.equal(card.boundingBox.min.y,Math.fround(entry.bottom));assert([...card.attributes.uv.array].every(v=>v>0&&v<1));
+ assert(source.foliage.index.length/card.index.count>30,'stand-ins must materially reduce geometry');card.dispose();
 }
 console.log('Understory: shared bounded draws, staged publication, same-frame release, travel reuse and intact close leaves passed.');

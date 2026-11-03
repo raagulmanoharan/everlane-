@@ -34,13 +34,14 @@ buffers, geometry and material. Undergrowth is capped at 192 planned roots per
 tile, generated cooperatively. Two of the six shrub forms are selected per tile; all six remain represented
 across the world. At most six shrub roots per tile keep the remainder as less
 expensive ferns and grasses. Close leaves remain intact; native reduced twigs and
-compensated distant sprays reduce shrub geometry. Full-sized trees are unchanged.
+distant three-view stand-ins reduce shrub geometry. Full-sized trees are unchanged.
 
 Scene-wide pools share each botanical form and LOD across all tiles, with at most
 30 fixed instanced batches of 2,048 entries. Buffers refresh after movement or chunk
 membership changes, respect staged publication and retire released roots before
-rendering. Existing full/far distances remain. No new lights, textures, shadow
-passes, render passes or per-frame terrain queries are introduced. Footprint
+rendering. Existing full/far distances remain. One shared, offline-rendered shrub atlas replaces the distant shrub meshes.
+There are no new lights, shadow passes, render passes, runtime bakes or per-frame
+terrain queries. Footprint
 descriptors use a WeakMap keyed by the existing bounded lot cache.
 
 `tests/overgrowth.mjs` checks repeatable planting, chunk ownership, instance bounds,
@@ -58,7 +59,7 @@ The first visual candidate was rejected: the observatory view added 47% triangle
 and 72% draw calls. The shared-batch revision follows that measured regression,
 and the user’s follow-up removes all sparse-soil exceptions.
 
-## Final game comparison
+## Continuous-cover comparison before stand-ins
 
 | View | Draw calls before → after | Triangles before → after |
 | --- | ---: | ---: |
@@ -73,3 +74,31 @@ candidate had 649 draw calls and 3,886,586 triangles at the observatory.
 
 [Actual before/after images](../../public/review/overgrowth.html) and
 [validation data](../qa/WORLD-OVERGROWTH.json) accompany this change.
+
+## Mixed stand-ins
+
+Following the user's request, distant shrubs now use an offline atlas of all six
+existing seeded models, with three views per shrub. Three crossed, bent cards
+provide a 12-triangle silhouette from any direction. Full close leaves blend into
+these cards over the existing 22–38 m range, with the same root, dimensions, wind
+and seed. Dense grass already uses shared photograph cards; nearer accent grasses
+and ferns retain curved geometry. Distant tree stand-ins remain in use too.
+
+`tools/bake-shrub-standins.cjs` generates the atlas ahead of deployment. Albedo and
+canopy occlusion are captured without baking directional light, so the cards still
+respond to the game's lighting and weather. No atlas generation runs in the game.
+`tests/understory-batches.mjs` verifies every matching crown fits the recorded atlas
+bounds, all six card meshes have 12 triangles and UVs remain within atlas bounds.
+
+## Final stand-in comparison
+
+| View | Draw calls: original → final | Triangles: original → final | Triangles saved versus dense 3D shrubs |
+| --- | ---: | ---: | ---: |
+| observatory | 377 → 437 | 2,645,108 → 3,060,600 | 81,912 |
+| field | 343 → 413 | 2,862,844 → 3,358,236 | 56,912 |
+
+The stand-in revision passes the extended pool/atlas tests and production build.
+Both actual-game captures report no shader/runtime errors and no pool overflow.
+The shared atlas costs one texture; replacing distant shrubs adds no draw calls
+compared with the pooled dense version. Total scene geometry remains 15.7–17.3%
+above the original sparse world; these counts do not measure hardware frame time.
