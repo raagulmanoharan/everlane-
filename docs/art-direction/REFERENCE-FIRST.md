@@ -180,3 +180,14 @@ soil contrast and small level foundations. Both images are art direction,
 not game output. The [road review](../../public/review/road-safety.html) uses
 actual browser captures of all ten destinations. See
 [the audit](../qa/ROAD-SAFETY-AUDIT.md) for physical routes and terrain checks.
+
+
+## The Hollow Grove
+
+The [Hollow Grove concept](references/hollow-grove-concept.png), ImageGen
+`exec-f3bc18f8-45ed-4e0c-8002-c29c909d071e.png`, was generated and inspected
+before authoring the colossal trees and their hollow trunk. The user's photograph
+of intertwined living limbs guided the dense enclosure, wet bark and tiny human
+fixtures. The generated image is a concept, not a game screenshot. See
+[HOLLOW-GROVE.md](HOLLOW-GROVE.md) and the actual
+[browser captures](../../public/review/hollow-grove.html).

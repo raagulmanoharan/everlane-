@@ -26,7 +26,7 @@ for(const seed of [42,1,-379914100]){
   for(const cell of roadCells(plan))if(cell.finish){assert(cell.structure!=='deck');assert(cell.finish.flat().every(Number.isFinite));}
  }
 }
-assert.equal(sites,30);assert(tails>=24);
+assert.equal(sites,33);assert(tails>=24);
 const ground={groundHeightAt:(x,z)=>3+x*.04+z*.02},patch=createMuddyPullOff(ground,100,-200,13,24,64,-192),a=patch.attributes;
 for(let i=0;i<a.position.count;i++){const x=a.position.getX(i)+64,z=a.position.getZ(i)-192;assert(Math.abs(a.position.getY(i)-ground.groundHeightAt(x,z)-.025)<1e-5);assert(a.normal.getY(i)>.99);assert.equal(a.roadFinish.getX(i),1);}
 assert(a.roadFinish.array.some((v,i)=>i%2&&v===0),'the ragged boundary fades into soil');assert(patch.index.count/3<200);patch.dispose();

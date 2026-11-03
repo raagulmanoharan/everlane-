@@ -87,7 +87,7 @@ export function drawCountyMap(c,plans){
  c.fillStyle='#e1dcc3';c.font='bold 35px Georgia';c.fillText('MERE COUNTY / NIGHT SURVEY',42,70);c.font='21px monospace';c.fillText('LOCAL ROADS & SURVEY GROUNDS · COUNTY ROUTE ADDRESSES',42,111);
  const sorted=[...plans].sort((a,b)=>b.routeZ-a.routeZ);
  c.strokeStyle='#425b58';c.lineWidth=7;c.beginPath();c.moveTo(72,172);c.lineTo(72,902);c.stroke();
- sorted.forEach((p,i)=>{const y=187+i*77,entry=surveyEntrance(p);c.fillStyle='#8d543e';c.beginPath();c.arc(72,y,11,0,Math.PI*2);c.fill();c.fillStyle='#203a36';c.font='bold 27px Georgia';c.fillText(`${p.mapCode}  ${p.name}`,105,y,870);c.font='23px monospace';c.fillText(`ROUTE ${routeMarker(entry.routeZ)} KM · ${entry.side>0?'RIGHT':'LEFT'} · ${p.approachLength} M / ${p.journey?.label||'LOCAL ACCESS'}`,105,y+30,870);});
+ sorted.forEach((p,i)=>{const y=187+i*Math.min(77,713/Math.max(1,sorted.length-1)),entry=surveyEntrance(p);c.fillStyle='#8d543e';c.beginPath();c.arc(72,y,11,0,Math.PI*2);c.fill();c.fillStyle='#203a36';c.font='bold 27px Georgia';c.fillText(`${p.mapCode}  ${p.name}`,105,y,870);c.font='23px monospace';c.fillText(`ROUTE ${routeMarker(entry.routeZ)} KM · ${entry.side>0?'RIGHT':'LEFT'} · ${p.approachLength} M / ${p.journey?.label||'LOCAL ACCESS'}`,105,y+30,870);});
  c.font='22px Arial';c.fillText('Turns shown travelling away from start (toward higher km).',38,955);c.fillText('Use each local map for its viewpoints, circuits and return roads.',38,991);weatherSignPrint(c,1024,1024,71,{paper:true});
 }
 

@@ -142,7 +142,7 @@ export class World {
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();return this.discoverySilhouettes.prepare();});
   }
 
 

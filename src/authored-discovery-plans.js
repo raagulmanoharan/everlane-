@@ -99,6 +99,15 @@ export const AUTHORED_DISCOVERIES = freeze([
     billboard:{title:'SOMETHING IS STILL GROWING',subtitle:'MORROW WINTER GARDEN · OPEN THROUGH THE SEASON',motif:'single-leaf',width:30,height:13,advance:330},
     callback:'An enamel seed tray repeats the blue of the keeper’s mug. The final map folds back to Lantern Wharf.',
     budget:{triangles:85000,drawCalls:40,colliders:64},newAssets:['ribbed conservatory dome','glazed wings','raised winter beds']},
+  {id:'hollow_grove',kind:'hollow_grove',name:'The Hollow Grove',mapCode:'NS-11',chapter:'Growth',
+    routeWindow:[22200,24800],width:320,depth:340,approachLength:680,
+    hero:{width:92,depth:82,height:112},forecourt:{x:0,z:-100,width:30,depth:25},
+    discovery:{billboardSetback:[600,1600],clueHostTypes:['cafe','bus_shelter','notice_board','viewpoint'],confirmAtEntrance:true},
+    placement:{context:'old_growth',maxGrade:.035,avoid:'water,cliff,village',side:'forest'},
+    approach:{width:7.2,clearance:9,arrival:'A winding forest drive enters a grove of colossal trees and passes through the oldest living trunk. A muddy photo bay sits beyond the passage.',reveal:'Buttressed trunks enclose the drive before the hollow tree comes into view; the canopy is lost in mist.',photo:'A normal car, tiny inspection lights and timber posts reveal the scale of a 112-metre tree.'},
+    billboard:{title:'THERE IS STILL ROOM',subtitle:'HOLLOW GROVE · THE ROAD WAS HERE FIRST',motif:'growth-rings',width:27,height:12,advance:330},
+    callback:'An old survey nail has almost disappeared into the bark. Its blue NS-11 plate matches the distant county maps.',
+    budget:{triangles:120000,drawCalls:14,colliders:48},newAssets:['hollow living trunk','colossal buttressed grove','hanging roots and layered canopy']},
 ].map(spec=>({...spec,width:CAMPUS_LAYOUTS[spec.id].width,depth:CAMPUS_LAYOUTS[spec.id].depth,campus:CAMPUS_LAYOUTS[spec.id],foundations:CAMPUS_LAYOUTS[spec.id].foundations,arrivalVolumes:CAMPUS_LAYOUTS[spec.id].arrivalVolumes})));
 
 export const AUTHORED_DISCOVERY_BY_ID = Object.freeze(Object.fromEntries(AUTHORED_DISCOVERIES.map(site=>[site.id,site])));

@@ -4,6 +4,12 @@
 // swept corridors. They are details to appreciate from a normal paved road.
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
 const layouts={
+ hollow_grove:{
+  width:320,depth:340,through:[[0,-100],[0,80],[100,80],[112,50],[112,-100]],
+  photo:{x:35,z:58,name:'The other side'},outbound:[112,-100],
+  foundations:[{x:0,z:0,width:62,depth:54},...([[-46,-105],[48,-75],[-68,-5],[58,20],[-42,112],[64,136],[-128,70]].map(([x,z])=>({x,z,width:48,depth:48})))],
+  arrivalVolumes:[{x:0,z:0,width:35,depth:42},{x:35,z:58,width:24,depth:18}],
+ },
  keeper_pier:{
   width:180,depth:260,through:[[-65,-65],[65,-65],[65,-115]],
   photo:{x:24,z:-54,name:'Lantern quay'},outbound:[65,-115],

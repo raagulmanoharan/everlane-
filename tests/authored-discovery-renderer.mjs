@@ -11,7 +11,7 @@ globalThis.document={createElement:()=>({getContext:()=>context,width:0,height:0
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const world=Object.assign(Object.create(World.prototype),{seed:42,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);
-assert.equal(new Set(AUTHORED_DISCOVERIES.map(p=>p.id)).size,10);
+assert.equal(new Set(AUTHORED_DISCOVERIES.map(p=>p.id)).size,11);
 const results=[];
 try{
  for(const spec of AUTHORED_DISCOVERIES){
@@ -86,9 +86,9 @@ try{
   board.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
   group.userData.ownedGeometries.forEach(geometry=>geometry.dispose());
  }
- assert.equal(renderer.state.cachedColliderPlans,20);
- assert.equal(renderer.state.cachedTemplates,20);
+ assert.equal(renderer.state.cachedColliderPlans,22);
+ assert.equal(renderer.state.cachedTemplates,22);
  assert.ok(renderer.state.geometryBytes<32*1024*1024,'authored geometry templates must stay below32 MiB');
- assert.equal(renderer.state.sharedTextures,22,'two atlases plus two directional faces per site, reused on revisit');
+ assert.equal(renderer.state.sharedTextures,24,'two atlases plus two directional faces per site, reused on revisit');
  console.log(JSON.stringify({passed:true,sites:results,shared:renderer.state},null,2));
 }finally{renderer.dispose();texture.dispose();}

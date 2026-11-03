@@ -31,7 +31,8 @@ function chassisHits(q,p,box,offset){
  return [forward,right,bx,bz].every(axis=>Math.abs(dot(delta,axis))<2.35*Math.abs(dot(forward,axis))+1.02*Math.abs(dot(right,axis))+box.halfExtents[0]*Math.abs(dot(bx,axis))+box.halfExtents[2]*Math.abs(dot(bz,axis))-.025);
 }
 try{
- for(const spec of AUTHORED_DISCOVERIES){
+ // Woodland discoveries deliberately have no institutional checkpoint or perimeter lamps.
+ for(const spec of AUTHORED_DISCOVERIES.filter(s=>s.placement.context!=='old_growth')){
   const plan={...spec,x:0,y:0,z:0,angle:0},group=renderer.build(plan),access=group.userData.campusAccess,stats=group.userData.authoredDiscovery;
   assert(access,`${spec.id}: missing restricted-access geometry`);
   assert(access.entry,`${spec.id}: no covered open vehicle entry`);
@@ -53,7 +54,7 @@ try{
  const seeds=process.env.CAMPUS_ACCESS_SEEDS?.split(',').map(Number)||[];
  for(const seed of seeds){
   const w=makeWorld(seed),r=createAuthoredDiscoveryRenderer(w),entry={seed,sites:0,roadSamples:0,chassisChecks:0,groundSamples:0,maxGroundError:0};
-  try{for(const p of w.authored().all()){
+  try{for(const p of w.authored().all().filter(s=>s.placement.context!=='old_growth')){
    const group=r.build(p),access=group.userData.campusAccess,boxes=group.userData.authoredColliders;
    assert(access.entry,`${seed}/${p.id}: actual generated approach needs a covered entry`);
    assert(access.closedGate,`${seed}/${p.id}: actual generated precinct needs a closed service gate`);

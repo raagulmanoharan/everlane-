@@ -9,7 +9,7 @@ const seeds=process.env.JOURNEY_SEEDS?process.env.JOURNEY_SEEDS.split(',').map(N
 for(const seed of seeds){
  const world=Object.assign(Object.create(World.prototype),{seed,size:64});let sites;
  try{sites=world.authored().all();}catch(error){error.message=`Seed ${seed}: ${error.message}`;throw error;}
- assert.equal(sites.length,10);assert.equal(new Set(sites.map(p=>p.id)).size,10);
+ assert.equal(sites.length,11);assert.equal(new Set(sites.map(p=>p.id)).size,11);
  for(const p of sites){
   assert.equal(world.authored().plan(p.id),p);
   for(const j of p.journey.junctions){assert(!world.bridgeAt(j.routeZ),'destination junction must avoid an existing lake bridge');assert(!world.branchAt(j.routeZ),'a legacy branch cannot occupy a destination junction');}
@@ -26,9 +26,9 @@ for(const seed of seeds){
   assert(p.journey.length>100);assert(Math.abs(p.x-p.roadX)>world.roadHalfWidth(p.routeZ)+p.depth/2,'destination needs its own reserved grounds');
   if(p.shore){const q=sitePoint(p,80,p.waterLayout.basin.z);assert(world.waterAt(q.x,q.z),'shore must contain real reset water');assert(Number.isFinite(world.waterLevelAt(q.x,q.z)));}
  }
- const clues=world.authored().clues();assert.equal(clues.length,20);assert.equal(clues.filter(c=>c.kind==='billboard').length,10);
+ const clues=world.authored().clues();assert.equal(clues.length,22);assert.equal(clues.filter(c=>c.kind==='billboard').length,11);
  for(const c of clues){const p=world.authored().plan(c.siteId),entry=surveyEntrance(p);assert(Math.hypot(c.x-p.x,c.z-p.z)>600,`${c.id} ad must be remote from its landmark`);assert(Math.abs(c.z-entry.routeZ)>=600,'advertising not at the actual entrance');assert(p.journey.junctions.every(j=>Math.abs(c.z-j.routeZ)>100),'clue must not crowd a secondary entrance');}
  const reverse=Object.assign(Object.create(World.prototype),{seed,size:64}),snapshot=p=>[p.id,p.x,p.y,p.z,p.journey];assert.deepEqual(sites.map(snapshot),sites.slice().reverse().map(p=>reverse.authored().plan(p.id)).reverse().map(snapshot),'addresses and networks must not depend on exploration order');
  report.seeds.push({seed,sites:sites.map(p=>({id:p.id,x:p.x,y:p.y,z:p.z,side:p.side}))});
 }
-report.passed=true;fs.writeFileSync('artifacts/authored-sites.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:true,sites:seeds.length*10,worstGrade:report.worstGrade,worstRoadChange:report.worstRoadChange}));
+report.passed=true;fs.writeFileSync('artifacts/authored-sites.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:true,sites:seeds.length*11,worstGrade:report.worstGrade,worstRoadChange:report.worstRoadChange}));

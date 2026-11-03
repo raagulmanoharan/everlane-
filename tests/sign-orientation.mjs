@@ -42,7 +42,7 @@ for(const seed of [1,42,-379914100]){
  const panel=world.placeCollidersNear(county.z,2).find(c=>c.id===county.id+':panel');
  assert.equal(panel.rotationY,county.heading,'collision panel must rotate with the visible county sign');
 }
-assert.equal(billboards,30);
+assert.equal(billboards,33);
 mkdirSync('artifacts',{recursive:true});
 const report={passed:true,seeds:3,signs,billboards,minFront,minReturn,checks:['both driving directions','curved approaches','rotated support clearances','matching panel collisions']};
 writeFileSync('artifacts/sign-orientation-checks.json',JSON.stringify(report,null,2)+'\n');

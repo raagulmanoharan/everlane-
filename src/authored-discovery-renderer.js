@@ -8,6 +8,7 @@ import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
+import {createGroveMaterials} from './old-growth-grove.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 
 // The ten compositions follow the ImageGen reference generated before authoring:
@@ -17,7 +18,7 @@ const TWO_PI=Math.PI*2;
 const hash=n=>{let x=Math.imul(n+11,374761393);x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967295;};
 
 function makePrintAtlas(){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.ceil(Math.ceil(AUTHORED_DISCOVERIES.length/2)*204.8);
  const c=canvas.getContext('2d'),w=512,h=204.8;
  for(let i=0;i<AUTHORED_DISCOVERIES.length;i++){
   const site=AUTHORED_DISCOVERIES[i],x=(i%2)*w,y=Math.floor(i/2)*h;
@@ -53,6 +54,9 @@ function makePrintAtlas(){
   }else if(i===8){
    c.lineWidth=3;c.strokeRect(-32,-46,64,92);c.strokeRect(-27,-39,54,85);c.lineWidth=1;c.strokeRect(-20,-30,40,25);c.strokeRect(-20,4,40,32);c.beginPath();c.arc(18,0,2,0,TWO_PI);c.fill();
    c.fillRect(-43,-50,86,4);c.fillRect(-39,46,78,4);
+  }else if(i===10){
+   for(let ring=0;ring<7;ring++){c.beginPath();c.ellipse(0,0,22+ring*10,20+ring*5,.08*ring,0,TWO_PI);c.stroke();}
+   c.fillStyle='#283530';c.fillRect(-11,-5,22,55);c.strokeStyle=ink;c.beginPath();c.moveTo(-11,45);c.lineTo(-11,5);c.quadraticCurveTo(0,-17,11,5);c.lineTo(11,45);c.stroke();
   }else{
    c.beginPath();c.moveTo(-26,43);c.bezierCurveTo(72,-7,42,-65,-13,-23);c.bezierCurveTo(-45,1,-28,24,-26,43);c.stroke();c.beginPath();c.moveTo(-26,43);c.lineTo(27,-27);c.stroke();for(let k=0;k<5;k++){c.beginPath();c.moveTo(-17+k*8,30-k*10);c.lineTo(-23+k*7,2-k*7);c.stroke();}
   }
@@ -100,6 +104,7 @@ export function createAuthoredDiscoveryRenderer(world){
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
  configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
+ let groveMaterials;const getGroveMaterials=()=>groveMaterials??=createGroveMaterials(world,mat);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
  for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
@@ -116,8 +121,8 @@ export function createAuthoredDiscoveryRenderer(world){
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
   function add(g,m){
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
-   if(m!==art&&m!==mapMaterial&&!m.userData.surveyPrint){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
-   for(const a of Object.keys(g.attributes))if(!['position','normal','uv'].includes(a))g.deleteAttribute(a);
+   if(m!==art&&m!==mapMaterial&&!m.userData.surveyPrint&&!m.userData.preserveUv){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
+   for(const a of Object.keys(g.attributes))if(!['position','normal','uv',...(m.vertexColors?['color']:[])].includes(a))g.deleteAttribute(a);
    if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);
   }
   function solid(x,y,z,w,h,d){colliders.push({center:[x,y,z],halfExtents:[w/2,h/2,d/2]});}
@@ -125,7 +130,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);add(g,m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
   function beam(a,b,r=.045,m=metal,sides=6){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);add(g,m);}
   function panel(x,y,z,w,h,m=glass,rx=0){const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);add(g,m);}
-  function artPanel(x,y,z,w,h){const g=wornSignFace(w,h,index+13);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*.2+pad+uv.getY(i)*(.2-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
+  function artPanel(x,y,z,w,h){const g=wornSignFace(w,h,index+13);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*(204.8/atlas.image.height)+pad+uv.getY(i)*(204.8/atlas.image.height-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
   function rail(x0,z0,x1,z1,y=.06){
    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/3.2);
    for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box(x,y+.56,z,.11,1.12,.11,metal);box(x,y+.04,z,.28,.08,.28,metal);}
@@ -208,7 +213,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   buildAuthoredScene(spec,{world,root,plan,getGroveMaterials,light,colliders,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
   let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;drawCalls++;}});
@@ -236,10 +241,10 @@ export function createAuthoredDiscoveryRenderer(world){
  function buildBillboard(plan){return instance(plan,true);}
  function collidersFor(plan){return templateFor(plan,false).root.userData.authoredColliders;}
  function billboardCollidersFor(plan){return templateFor(plan,true).root.userData.authoredColliders;}
- // Exactly ten scene and ten remote-board templates; chunks own no template
+ // One scene and remote-board template per discovery; chunks own no template
  // buffers. Revisit and physics queries never reconstruct the authored meshes.
  function dispose(){for(const {owned}of templates.values())owned.forEach(g=>g.dispose());templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
- return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,get state(){
+ return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),get state(){
   let geometryBytes=0;for(const {owned}of templates.values())for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
   return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes};
  }};

@@ -40,8 +40,8 @@ try{
   const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture}),sites=[];let plans;
   try{plans=world.authored().all();}catch(error){error.message=`Seed ${seed}: ${error.message}`;throw error;}
   renderer=createAuthoredDiscoveryRenderer(world);
-  fail(plans.length===10,`${seed}: expected ten finite sites`);
-  fail(new Set(plans.map(p=>p.journey?.style)).size===10,`${seed}: every journey needs a distinct authored style`);
+  fail(plans.length===11,`${seed}: expected eleven finite sites`);
+  fail(new Set(plans.map(p=>p.journey?.style)).size===11,`${seed}: every journey needs a distinct authored style`);
   const signatures=[];
   for(const p of plans){
    const j=p.journey,label=`${seed}/${p.id}`;
@@ -127,7 +127,7 @@ try{
    signatures.push(JSON.stringify(j.edges.map(e=>[e.role,Math.round(e.length/5),e.points.filter((_,i)=>i%5===0).map(q=>[Math.round(q.x),Math.round(q.z)])])));
    sites.push({id:p.id,style:j.style,edges:j.edges.map(e=>({id:e.id,role:e.role,length:Math.round(e.length),width:e.width,surface:e.surface})),junctions:j.junctions.length,conflictingSolids:conflicts.size});
   }
-  fail(new Set(signatures).size===10,`${seed}: duplicated route geometry`);report.seeds.push({seed,sites});renderer.dispose();renderer=null;
+  fail(new Set(signatures).size===11,`${seed}: duplicated route geometry`);report.seeds.push({seed,sites});renderer.dispose();renderer=null;
  }
  report.passed=!failures.length;report.failures=failures;
  fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/discovery-journeys.json',JSON.stringify(report,null,2));

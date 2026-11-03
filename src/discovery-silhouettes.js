@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import {GROVE_TREES} from './old-growth-grove.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {AUTHORED_DISCOVERIES} from './authored-discovery-plans.js';
 
-// Ten lightweight recognition shells. Interiors, windows, cables and equipment
+// Lightweight recognition shells. Interiors, windows, cables and equipment
 // are intentionally absent: never duplicate a whole detailed campus at distance.
 // These dimensions follow the actual authored structures, not catalogue bounds.
 // Complementary screen-door coverage replaces the normal 150–260 m detail fade.
@@ -21,6 +22,14 @@ function silhouetteGeometry(p){
  };
  if(p.campus?.hall)hall(p.campus.hall);
  switch(p.id){
+  case'hollow_grove':
+   for(const t of GROVE_TREES){const s=t.scale,x=t.x,z=t.z;
+    if(t.hollow){box(x-10,5,z,9,10,16);box(x+10,5,z,9,10,16);box(x,16,z,21,11,17);cyl(x,48,z,3,11,64);}
+    else cyl(x,38*s,z,3*s,13*s,80*s);
+    for(let k=0;k<5;k++){const a=k*2.399,rx=Math.cos(a)*23*s,rz=Math.sin(a)*23*s,y=(77+k*5)*s;
+     const g=new THREE.IcosahedronGeometry(1,1);g.scale(22*s,14*s,21*s);g.translate(x+rx,y,z+rz);add(g);beam([x,40*s,z],[x+rx,y,z+rz],1.9*s);
+    }
+   }break;
   case'keeper_pier':cyl(14,28,79,4.8,7.3,55);cyl(14,59.1,79,3.8,3.8,4.4);cyl(14,63.1,79,0,5.2,3.2);box(-1,2.8,67,14,5.6,11);box(0,-.44,22,7.5,1.12,112);break;
   case'north_observatory':cyl(0,11.8,25,28,28,22.4);dome(0,23.7,25,28,29);box(0,4.9,-13,24,9.8,22);records(-45,80);records(57,25);cyl(-45,10.9,58,2.6,2.6,21.8);dome(-45,22.2,58,4,4);box(-54,13.8,25,32,6.9,13);break;
   case'last_mile_overlook':
@@ -50,15 +59,20 @@ export function createDiscoverySilhouettes(world){
    if(surveyPixel>=surveyCoverage)discard;
    #endif
  `);};material.customProgramCacheKey=()=> 'survey-silhouettes-v1';
+ const groveMaterial=material.clone(),grovePlan=world.authored().plan('hollow_grove');groveMaterial.defines={...material.defines};
+ groveMaterial.onBeforeCompile=shader=>{
+  material.onBeforeCompile(shader);shader.uniforms.groveOrigin={value:new THREE.Vector3(grovePlan.x,grovePlan.y,grovePlan.z)};
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 groveOrigin;').replace('smoothstep(150.,260.,rangeToSurvey)','smoothstep(300.,380.,length(cameraPosition.xz-groveOrigin.xz))');
+ };groveMaterial.customProgramCacheKey=()=> 'grove-silhouette-v1';
  const entries=[];let disposed=false;
  return{
   async prepare(){for(const {id}of AUTHORED_DISCOVERIES){
    if(disposed)return;
-   const p=world.authored().plan(id),g=silhouetteGeometry(p),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
+   const p=world.authored().plan(id),g=silhouetteGeometry(p),mesh=new THREE.Mesh(g,id==='hollow_grove'?groveMaterial:material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
    await new Promise(resolve=>setTimeout(resolve,0));
   }},
   update(position){for(const {p,mesh}of entries){const distance=Math.hypot(position.x-p.x,position.z-p.z);mesh.visible=distance>100&&distance<1150;}},
   get state(){return{batches:entries.length,triangles:entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count/3,0)};},
-  dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();}
+  dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();groveMaterial.dispose();}
  };
 }

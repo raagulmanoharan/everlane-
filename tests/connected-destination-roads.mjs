@@ -92,7 +92,7 @@ try{
   for(const seed of seeds){
     const world=makeWorld(seed),renderer=createAuthoredDiscoveryRenderer(world),plans=world.authored().all(),sites=[];
     try{
-      assert.equal(plans.length,10,'all ten Night Survey identities remain available');
+      assert.equal(plans.length,11,'all eleven Night Survey identities remain available');
       for(const p of plans){
         const j=p.journey,label=`${seed}/${p.id}`;
         assert(Array.isArray(j.nodes)&&Array.isArray(j.graph?.edges),`${label}: sampled roads need an explicit connected graph`);
