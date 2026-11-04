@@ -2,6 +2,7 @@ import { decodePavement } from "./county-pavement.js";
 import { coastDistance, coastHeight } from "./county-coast.js";
 import { COUNTY, insideCounty } from "./county-config.js";
 import { createDistrictIndex } from "./county-districts.js";
+import { createCountyStreamingIndex } from "./county-streaming-index.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -70,7 +71,8 @@ export function createCountyAtlas({
     pavement?.length !== manifest.pavementFloats
   )
     throw Error("County atlas version or buffer mismatch");
-  const districts = createDistrictIndex(manifest);
+  const districts = createDistrictIndex(manifest),
+    streaming = createCountyStreamingIndex(manifest);
   const stride = 8,
     grid = new Map(),
     roads = new Map(manifest.roads.map((r) => [r.id, r])),
@@ -473,6 +475,7 @@ export function createCountyAtlas({
     sites,
     roads,
     districts,
+    streaming,
     junctionNodes,
     points,
     trunkAt,

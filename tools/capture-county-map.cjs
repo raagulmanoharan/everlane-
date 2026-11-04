@@ -14,12 +14,21 @@ const fs = require("node:fs");
       (process.env.GAME_URL || "http://127.0.0.1:5173") +
         "/review/scenic-routes.html",
     );
-    const png = await page.evaluate(async () => {
+    const result = await page.evaluate(async () => {
       const { loadCountyAtlas } = await import("/src/county-atlas.js"),
         { createCountyMap } = await import("/src/county-map.js"),
         county = await loadCountyAtlas();
       document.body.innerHTML = "";
-      createCountyMap({
+      const NativePath = window.Path2D;
+      let pathCount = 0;
+      window.Path2D = class extends NativePath {
+        constructor(...args) {
+          super(...args);
+          pathCount++;
+        }
+      };
+      const start = performance.now();
+      const map = createCountyMap({
         world: {
           county,
           roadCenter: (z) => county.trunkAt(z).x,
@@ -29,9 +38,18 @@ const fs = require("node:fs");
         position: { x: county.trunkAt(180).x, z: 180 },
         discovered: () => [],
       });
+      const closedSetupMs = performance.now() - start;
+      map.draw();
+      if (pathCount !== 0)
+        throw Error("Closed map prepared road geometry during startup");
       const root = document.querySelector(".county-map");
       root.open = true;
+      const opened = performance.now();
       root.dispatchEvent(new Event("toggle"));
+      const firstOpenMs = performance.now() - opened,
+        firstPaths = pathCount;
+      if (firstPaths !== county.manifest.roads.length + 2)
+        throw Error("Map omitted geography");
       const canvas = root.querySelector("canvas"),
         before = canvas.toDataURL();
       root.querySelector('[data-map="in"]').click();
@@ -44,13 +62,33 @@ const fs = require("node:fs");
       if (canvas.toDataURL() === before)
         throw Error("Map did not find the car");
       root.querySelector('[data-map="home"]').click();
-      return canvas.toDataURL("image/png").split(",")[1];
+      if (pathCount !== firstPaths)
+        throw Error("Map rebuilt paths while navigating");
+      const png = canvas.toDataURL("image/png").split(",")[1];
+      root.open = false;
+      map.draw();
+      if (pathCount !== firstPaths) throw Error("Closed map rebuilt geometry");
+      map.dispose();
+      window.Path2D = NativePath;
+      return {
+        png,
+        closedSetupMs,
+        firstOpenMs,
+        paths: firstPaths,
+        closedPaths: 0,
+      };
     });
     fs.mkdirSync("artifacts/county", { recursive: true });
     fs.writeFileSync(
       "artifacts/county/district-map.png",
-      Buffer.from(png, "base64"),
+      Buffer.from(result.png, "base64"),
     );
+    delete result.png;
+    fs.writeFileSync(
+      "artifacts/county/map-performance.json",
+      JSON.stringify(result, null, 2),
+    );
+    console.log(result);
   } finally {
     await browser.close();
   }

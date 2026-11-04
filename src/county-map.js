@@ -22,21 +22,33 @@ export function createCountyMap({ world, host, position, discovered }) {
     460 + (x - centerX) * base * zoom,
     500 - (z - centerZ) * base * zoom,
   ];
-  const paths = atlas.manifest.roads.map((r) => {
-    const path = new Path2D(),
-      bounds = [Infinity, Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < r.count; i++) {
-      const a = (r.start + i) * 8,
-        x = atlas.points[a],
-        z = atlas.points[a + 2];
-      bounds[0] = Math.min(bounds[0], x);
-      bounds[1] = Math.min(bounds[1], z);
-      bounds[2] = Math.max(bounds[2], x);
-      bounds[3] = Math.max(bounds[3], z);
-      i ? path.lineTo(x, -z) : path.moveTo(x, -z);
-    }
-    return { r, path, bounds };
-  });
+  let paths = null,
+    land = null,
+    trunk = null;
+  function prepareGeometry() {
+    if (paths) return;
+    paths = atlas.manifest.roads.map((r) => {
+      const path = new Path2D(),
+        bounds = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < r.count; i++) {
+        const a = (r.start + i) * 8,
+          x = atlas.points[a],
+          z = atlas.points[a + 2];
+        bounds[0] = Math.min(bounds[0], x);
+        bounds[1] = Math.min(bounds[1], z);
+        bounds[2] = Math.max(bounds[2], x);
+        bounds[3] = Math.max(bounds[3], z);
+        i ? path.lineTo(x, -z) : path.moveTo(x, -z);
+      }
+      return { r, path, bounds };
+    });
+    land = landShape();
+    trunk = new Path2D();
+    for (let z = COUNTY.trunk.minZ; z <= COUNTY.trunk.maxZ; z += 64)
+      z === COUNTY.trunk.minZ
+        ? trunk.moveTo(world.roadCenter(z), -z)
+        : trunk.lineTo(world.roadCenter(z), -z);
+  }
   function landShape() {
     const path = new Path2D();
     path.moveTo(b.maxX, -b.maxZ);
@@ -46,12 +58,6 @@ export function createCountyMap({ world, host, position, discovered }) {
     path.closePath();
     return path;
   }
-  const land = landShape(),
-    trunk = new Path2D();
-  for (let z = COUNTY.trunk.minZ; z <= COUNTY.trunk.maxZ; z += 64)
-    z === COUNTY.trunk.minZ
-      ? trunk.moveTo(world.roadCenter(z), -z)
-      : trunk.lineTo(world.roadCenter(z), -z);
   const label = (text, x, z, color = "#d0d1c2", size = 15) => {
     const p = project(x, z);
     if (p[0] < 20 || p[0] > 900 || p[1] < 20 || p[1] > 980) return;
@@ -64,6 +70,10 @@ export function createCountyMap({ world, host, position, discovered }) {
     c.fillText(text, ...p);
   };
   function draw() {
+    // The map lives in the pause menu. Do not allocate half a million path
+    // vertices during game startup, or repaint it while the player drives.
+    if (!root.open) return;
+    prepareGeometry();
     const scale = base * zoom;
     c.fillStyle = "#122733";
     c.fillRect(0, 0, 920, 1000);

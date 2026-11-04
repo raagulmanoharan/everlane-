@@ -239,6 +239,32 @@ export function createDistrictIndex(manifest) {
         if (Math.abs(l.z - z) <= r + 25) out.push(l);
     return out;
   };
+  // The existing footprint grid includes every lot centre. Reuse it for local
+  // chunk queries instead of visiting an entire east-west strip of cities.
+  function within(x, z, r = 64) {
+    const found = new Set(),
+      reach = r + 25;
+    for (
+      let ix = Math.floor((x - reach) / 128);
+      ix <= Math.floor((x + reach) / 128);
+      ix++
+    )
+      for (
+        let iz = Math.floor((z - reach) / 128);
+        iz <= Math.floor((z + reach) / 128);
+        iz++
+      )
+        for (const lot of grid.get(`${ix},${iz}`) || [])
+          if (Math.abs(lot.x - x) <= reach && Math.abs(lot.z - z) <= reach)
+            found.add(lot);
+    // Match the old band order so batching and plant seeds remain stable.
+    return [...found].sort(
+      (a, b) =>
+        Math.floor(a.z / 64) - Math.floor(b.z / 64) ||
+        lotOrder.get(a) - lotOrder.get(b),
+    );
+  }
+  const lotOrder = new Map(lots.map((lot, i) => [lot, i]));
   function influence(x, z) {
     let best = null;
     for (const l of grid.get(key(x, z)) || []) {
@@ -288,6 +314,7 @@ export function createDistrictIndex(manifest) {
         regions.get(`${Math.floor(x / 4096)},${Math.floor(z / 4096)}`) || [],
       ),
     near,
+    within,
     influence,
     barriersNear,
     localLots: (x, z) => grid.get(key(x, z)) || [],

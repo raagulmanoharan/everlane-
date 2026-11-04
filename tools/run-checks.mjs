@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
-    'county-atlas', 'county-districts', 'coastal-county', 'entry-device', 'volumetric-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'persistent-wet-weather', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
+    'county-atlas', 'county-districts', 'coastal-county', 'county-streaming', 'entry-device', 'volumetric-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'persistent-wet-weather', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',
     'old-growth-grove', 'sad-hill', 'sign-orientation', 'regions', 'route-generation', 'journey-registry', 'road-end-treatments', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',

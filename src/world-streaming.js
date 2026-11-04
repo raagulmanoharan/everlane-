@@ -95,9 +95,7 @@ export function prioritizeJourney(world,tiles,position){
   // This reorders the same bounded reserve; it does not add more resident tiles.
   const q=world.county.nearest(position.x,position.z,{radius:24});
   if(q){const forward=Math.sign(q.tx*heading.x+q.tz*heading.z)||1,targets=[{x:position.x+q.tx*forward*155,z:position.z+q.tz*forward*155}];
-   for(const n of world.county.manifest.nodes)if(Math.hypot(n.x-position.x,n.z-position.z)<180)for(const edge of world.county.manifest.graph)if(edge.from===n.id||edge.to===n.id){
-    const other=world.county.manifest.nodes.find(v=>v.id===(edge.from===n.id?edge.to:edge.from));if(!other)continue;const d=Math.hypot(other.x-n.x,other.z-n.z)||1;targets.push({x:n.x+(other.x-n.x)/d*130,z:n.z+(other.z-n.z)/d*130});
-   }
+   targets.push(...world.county.streaming.targetsNear(position.x,position.z));
    for(const tile of tiles)for(const target of targets)tile.distance=Math.min(tile.distance,((tile.x*size-target.x)**2+(tile.z*size-target.z)**2)/(size*size)+4);
    tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
   }

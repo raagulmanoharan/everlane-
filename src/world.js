@@ -439,7 +439,7 @@ export class World {
     if(this.settlementCache.size>8)this.settlementCache.delete(this.settlementCache.keys().next().value);
     return lots;
   }
-  buildingLotsNear(z,radius=64) {
+  buildingLotsNear(z,radius=64,x) {
     const lots=[];
     for(let i=Math.ceil((z-radius-96)/640);i<=Math.floor((z+radius-96)/640);i++){
       const lot=this.buildingAt(i);if(lot)lots.push(lot);
@@ -448,7 +448,8 @@ export class World {
     for(const village of this.regions.villageCentersNear(z,radius+32))for(const lot of this.settlementLots(village))if(Math.abs(lot.routeZ-z)<=radius+8)lots.push(lot);
     this.landmarkPlanner ||= createLandmarkPlanner(this.seed,{roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),terrainHeight:(x,z)=>this.heightAt(x,z,true),waterAt:(x,z)=>!!this.landscape().lakeAt(x,z),bridgeAt:z=>this.bridgeAt(z),branchAt:z=>this.branchAt(z),roadHalfWidth:z=>this.roadHalfWidth(z),occupiedLots:v=>{const lots=[...this.settlementLots(v)];for(let i=Math.ceil((v.z-400-96)/640);i<=Math.floor((v.z+400-96)/640);i++){const l=this.buildingAt(i);if(l)lots.push(l);}return lots;}});
     for(const village of this.regions.villageCentersNear(z,radius+440)){const lot=this.landmarkPlanner.plan(village);if(lot&&Math.abs(lot.routeZ-z)<=radius+(lot.reachAlong||8))lots.push(lot);}
-    return [...lots.filter(lot=>!this.buildingConflictsWithAuthored(lot)&&!this.landscape().lakeAt(lot.x,lot.z)&&!this.bridgeAt(lot.routeZ)),...(this.county?.districts.near(z,radius)||[])];
+    const districtLots=this.county?(Number.isFinite(x)?this.county.districts.within(x,z,radius):this.county.districts.near(z,radius)):[];
+    return [...lots.filter(lot=>!this.buildingConflictsWithAuthored(lot)&&!this.landscape().lakeAt(lot.x,lot.z)&&!this.bridgeAt(lot.routeZ)),...districtLots];
   }
   buildingConflictsWithAuthored(lot) {
     this.authoredLotConflictCache ||= new WeakMap();
@@ -546,7 +547,7 @@ export class World {
   }
   *buildBuildings(ox,oz,group) {
     const gardenPoints=[],buildings=[];
-    for(const lot of this.buildingLotsNear(oz,64)){
+    for(const lot of this.buildingLotsNear(oz,64,ox)){
       if(Math.floor((lot.x+32)/64)!==Math.round(ox/64)||Math.floor((lot.z+32)/64)!==Math.round(oz/64))continue;
       const building=this.buildingKit.create(lot);building.position.x-=ox;building.position.z-=oz;buildings.push(building);
       if(lot.landmark){
@@ -565,7 +566,7 @@ export class World {
       group.userData.buildings ||= [];group.userData.buildings.push(lot);yield;
     }
     const valid=p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)&&!this.waterAt(p.x,p.z)&&this.groundNormalAt(p.x,p.z).y>.92;
-    const filler=neighborhoodPlantings(this.buildingLotsNear(oz,90),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8));
+    const filler=neighborhoodPlantings(this.buildingLotsNear(oz,90,ox),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8));
     gardenPoints.push(...filler.plants.filter(valid));group.userData.trees ||= [];
     for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
     yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
