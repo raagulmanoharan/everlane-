@@ -1,4 +1,6 @@
 import {meadowRelief} from './meadow-relief.js';
+import {createCountyBoundary} from './county-boundary.js';
+import {createCountyRoute} from './county-route.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
@@ -68,8 +70,9 @@ function seedNumber(s) { let h=2166136261;for(const c of String(s??'evergreen'))
 
 /** Deterministic world-space terrain, with a bounded near-field and distant LOD. */
 export class World {
-  constructor(scene,seed) {
+  constructor(scene,seed,{county=null}={}) {
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
+    this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
@@ -156,7 +159,7 @@ export class World {
   configureGrass() {configureGrassCover(this);}
   treesAt(cx,cz){return finishBuild(this.buildTreePlacements(cx,cz));}
   *buildTreePlacements(cx,cz,cache=true){
-    if(Math.abs(this.boundary().offset(cx*(this.size||64),cz*(this.size||64)))>2248)return [];
+    if(this.county?!this.county.inside(cx*(this.size||64),cz*(this.size||64)):Math.abs(this.boundary().offset(cx*(this.size||64),cz*(this.size||64)))>2248)return [];
     this.treeCache ||= new Map();const key=`${cx},${cz}`;if(this.treeCache.has(key))return this.treeCache.get(key);
     const size=this.size||64,trees=[],ox=cx*size,oz=cz*size;
     const {step,radius}=GROVES.near,halo=radius+step*.07;
@@ -172,12 +175,14 @@ export class World {
 
   authored(){return this.authoredSitePlanner ||= createAuthoredSites(this);}
   detailAllowed(x,z,margin=0){return this.boundary().detailAllowed(x,z,margin)||this.authored().detailAllowed(x,z,margin);}
-  authoredExcludes(x,z,margin=0){return !!this.authored().influence(x,z,margin);}
+  authoredExcludes(x,z,margin=0){return !!this.county?.excludes(x,z,margin)||!!this.authored().influence(x,z,margin);}
+  highwayActive(z){return !this.county||this.county.trunkActive(z);}
+  roadClearance(x,z){const q=this.county?.nearest(x,z,{radius:64}),d=this.highwayActive(z)?Math.abs(x-this.roadCenter(z))-this.roadHalfWidth(z):Infinity;return Math.min(d,q?q.distance-q.width/2:Infinity);}
   discoveryPlansNear(z,radius=64){
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
     return this.discoveryPlanner.near(z,radius);
   }
-  groundcoverExcludes(x,z,margin=.5){return this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
+  groundcoverExcludes(x,z,margin=.5){return !!this.county?.excludes(x,z,margin)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   discoveryExcludes(x,z,margin=.5){return this.authoredExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   billboardAt(cell){
     this.billboardCache ||= new Map();if(this.billboardCache.has(cell))return this.billboardCache.get(cell);
@@ -197,7 +202,7 @@ export class World {
   }
   roadSigns(){return this.roadSignPlanner ||= createRoadSignPlanner(this);}
   signTreeExcludes(x,z){
-    if(this.authored().treeExcludes(x,z,3)||this.billboardExcludes(x,z)||this.roadSigns().treeExcludes(x,z))return true;
+    if(this.county?.excludes(x,z,6)||this.authored().treeExcludes(x,z,3)||this.billboardExcludes(x,z)||this.roadSigns().treeExcludes(x,z))return true;
     for(const place of this.placesNear(z,80))for(const e of place.elements){
       if(!['notice_board','bus_shelter'].includes(e.kind))continue;
       const sign={x:this.roadCenter(e.z)+e.side*e.offset,z:e.z};
@@ -219,6 +224,7 @@ export class World {
   }
   liminalNear(z,radius=80){
     const plan=this.placeModules().ruralAt(Math.round((z-96)/640));
+    if(this.county&&!this.county.manifest.liminal?.some(p=>p.id===plan?.id))return null;
     return plan && !this.authored().near(plan.z,100).some(p=>Math.abs(p.routeZ-plan.z)<100) && ['underpass','overpass','fountain_plaza','playground','monumental_billboard','lonely_tower'].includes(plan.type) && Math.abs(plan.z-z)<radius ? plan : null;
   }
   villageSpaceAt(x,z){
@@ -251,10 +257,10 @@ export class World {
   roadHeight(z) { this.route ||= createRoute(this.seed);return this.route.height(z); }
   highwayProfile(z){return highwayCrossSection(this,z);}
   landscape() { this.route ||= createRoute(this.seed);return this.route.landscape; }
-  boundary(){return this.worldBoundary ||= createWorldBoundary(this.seed,{roadCenter:z=>this.roadCenter(z),baseHeight:(x,z)=>this.landscape().rawHeight(x,z),uplift:z=>this.landscape().uplift(z)});}
+  boundary(){return this.worldBoundary ||= this.county?createCountyBoundary(this):createWorldBoundary(this.seed,{roadCenter:z=>this.roadCenter(z),baseHeight:(x,z)=>this.landscape().rawHeight(x,z),uplift:z=>this.landscape().uplift(z)});}
   waterLevelAt(x,z){
     const authoredWater=this.authored().waterAt(x,z);if(authoredWater)return authoredWater.level;
-    if(this.authoredExcludes(x,z,2))return null;
+    if(this.authored().influence(x,z,2)||this.county?.candidates(x,z).some(q=>q.structure==='ground'))return null;
     const large=this.boundary().waterLevelAt(x,z);
     if(large!==null&&this.heightAt(x,z)<large-.1)return large;
     if(Math.abs(x-this.roadCenter(z))>640)return null;
@@ -266,14 +272,14 @@ export class World {
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   driveSurfaceAt(x,z,y) {
     const candidates=authoredSurfaceCandidates(this,x,z);
-    if(Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
+    if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
     usable.sort((a,b)=>Number.isFinite(y)?Math.abs(y-a.surfaceY-1.15)-Math.abs(y-b.surfaceY-1.15)||a.distance-b.distance:(a.structure==='deck')-(b.structure==='deck')||a.distance-b.distance);
     return usable[0]||null;
   }
   cameraStructureObstructed(point,margin=.3) {return authoredRoadObstructs(this,point,margin);}
   branchAt(z) { this.branches ||= createBranchPlanner(this.seed,{enabled:false,regionAt:q=>this.regionAt(q),placesNear:(q,r)=>this.placesNear(q,r),siteAt:q=>this.siteAt(q),bridgeAt:q=>this.bridgeAt(q)});return this.branches.sample(z); }
-  branchAccess(side,z) {return this.authored().highwayAccess(side,z);}
+  branchAccess(side,z) {return !!this.county?.access(side,z)||this.authored().highwayAccess(side,z);}
   flyoverSignExcludes(x,z) {
     this.branchAt(z);const index=Math.round((z-320)/this.branches.limits.spacing);
     for(let i=index-1;i<=index+1;i++){
@@ -290,8 +296,9 @@ export class World {
   branchExcludes(x,z,margin=0) { const b=this.branchAt(z);return !!b&&b.offset+b.halfWidth>this.roadHalfWidth(z)&&Math.abs(x-(this.roadCenter(z)+b.side*b.offset))<b.halfWidth+margin; }
   roadSection(z) { this.route ||= createRoute(this.seed);return this.route.crossSection(z,this.regionAt(z).weights); }
   roadHalfWidth(z) { return this.roadSection(z).halfWidth; }
-  regionAt(z) { this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
+  regionAt(z) { if(this.county)return this.county.regionAt(z);this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
   barrierAt(side,z) {
+    if(!this.highwayActive(z))return {kind:'none',type:'none',height:0,bottom:0,offset:0};
     this.roadside ||= createRoadsidePlanner(this.seed,{curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
     return this.roadside.sample(side,z);
   }
@@ -305,6 +312,17 @@ export class World {
     return segments;
   }
   heightAt(x,z,natural=false) {
+    if(!this.county)return this.legacyHeightAt(x,z,natural);
+    const d=Math.abs(x-this.roadCenter(z));let h;
+    if(d<900&&this.highwayActive(z))h=this.legacyHeightAt(x,z,natural);
+    else{
+      h=this.county.terrainAt(x,z)+meadowRelief(x,z,this.seed)*.22;
+      if(d<1400&&this.highwayActive(z)){const t=THREE.MathUtils.smoothstep(d,900,1400);h=THREE.MathUtils.lerp(this.legacyHeightAt(x,z,natural),h,t);}
+      if(!natural)h=this.authored().height(x,z,h);
+    }
+    return natural?h:this.county.grade(x,z,h);
+  }
+  legacyHeightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);
     if(d>=1000){const h=this.boundary().heightAt(x,z);return natural?h:this.authored().height(x,z,h);}
     const lake=this.landscape().lakeAt(x,z),bridge=this.bridgeAt(z);
@@ -761,7 +779,7 @@ export class World {
   *buildRibbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {
     const positions=[],uv=[],indices=[],stripe=[];
     for(let j=0;j<=length/step;j++) {if(j%8===0)yield;const z=oz-length/2+j*step,c=this.roadCenter(z);const left=c+(typeof inner==='function'?inner(z):inner),right=c+(typeof outer==='function'?outer(z):outer);for(const x of [left,right]){stripe.push(x-left,right-left);positions.push(x-ox,(roadSurface?highwaySurfaceAt(this,x,z)-.06:useGround?this.groundHeightAt(x,z):this.heightAt(x,z))+raise,z-oz);uv.push((x-c)/3.8,z/3.8);}}
-    for(let j=0;j<length/step;j++){if(skip && skip(oz-length/2+j*step))continue;const a=j*2;indices.push(a,a+2,a+1,a+2,a+3,a+1);}
+    for(let j=0;j<length/step;j++){if(!this.highwayActive(oz-length/2+(j+.5)*step)||skip && skip(oz-length/2+j*step))continue;const a=j*2;indices.push(a,a+2,a+1,a+2,a+3,a+1);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('stripeSpan',new THREE.Float32BufferAttribute(stripe,2));g.setIndex(indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);return mesh;
   }
   createRoad(ox,oz,group) {return finishBuild(this.buildRoad(ox,oz,group));}
@@ -858,7 +876,7 @@ export class World {
     const terrain=new THREE.Mesh(g,this.terrainMaterial);terrain.receiveShadow=true;group.add(terrain);this.createLakes(ox,oz,group);
     const trees=this.treesAt(cx,cz);group.userData.trees=[...trees];
     if(!this.detailAllowed(ox,oz,48))return {group,geometry:g};
-    if(cx===0){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
+    if(cx===0&&this.highwayActive(oz)){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
     const grass=yield* buildGrassCover(this,g,cx,cz);
     if(grass){group.add(grass);group.userData.grass=grass;}
     yield* this.undergrowth.build(this,group,ox,oz);yield;this.surfaceDetails.populate(group,cx,cz);yield;this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);

@@ -5,7 +5,8 @@ import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './aut
 import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
-import {nearestRoadSurface} from './destination-road-network.js';
+import {nearestRoadSurface,indexRoadNetwork} from './destination-road-network.js';
+import {COUNTY} from './county-config.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 export const localPoint=(p,x,z)=>{const dx=x-p.x,dz=z-p.z;return {x:p.c*dx-p.s*dz,z:p.s*dx+p.c*dz};};
@@ -13,7 +14,10 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 
 /** Ten finite addresses. Natural terrain sampling never calls the developed-site planner. */
 export function createAuthoredSites(world){
- const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
+ const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache=world.county?.manifest.clues;
+ if(world.county)for(const stored of world.county.sites){
+  const p=structuredClone(stored);p.journey.world=world;indexRoadNetwork(p.journey);cache.set(p.id,p);
+ }
  function plan(id){
   if(cache.has(id))return cache.get(id);
   const spec=Object.hasOwn(AUTHORED_DISCOVERY_BY_ID,id)?AUTHORED_DISCOVERY_BY_ID[id]:null;if(!spec)return null;
@@ -159,7 +163,7 @@ export function createAuthoredSites(world){
    const sign=c.kind==='map'?mapBoardPose(c):c;
    const width=c.kind==='map'?3.4:AUTHORED_DISCOVERY_BY_ID[c.siteId].billboard.width;
    for(const offset of c.kind==='map'?[-65,-35,0,35,65]:[-95,-50,0,50,95]){
-    const eye={x:world.roadCenter(c.z+offset),z:c.z+offset};
+    const eye=c.roadEye?{x:c.roadEye.x+c.roadDirection.x*offset,z:c.roadEye.z+c.roadDirection.z*offset}:{x:world.roadCenter(c.z+offset),z:c.z+offset};
     if(sightlineContains(x,z,sign,eye,width,margin+5))return true;
    }
   }
@@ -295,7 +299,7 @@ export function createAuthoredSites(world){
 }
 
 export function discoveryDirections(plan,seed,origin){
- const url=new URL(origin);url.search='';url.hash='';url.searchParams.set('seed',seed);url.searchParams.set('destination',plan.id);url.searchParams.set('survey',JOURNEY_VERSION);
+ const url=new URL(origin);url.search='';url.hash='';if(plan.journey.world?.county){url.searchParams.set('world',COUNTY.id);url.searchParams.set('map',COUNTY.version);}else url.searchParams.set('seed',seed);url.searchParams.set('destination',plan.id);url.searchParams.set('survey',JOURNEY_VERSION);
  const entrance=surveyEntrance(plan),km=((180-entrance.routeZ)/1000).toFixed(2);
  return {url:url.href,text:`${plan.name} · ${plan.mapCode}\nMere County route ${km} km. ${entrance.side>0?'Right':'Left'} turn when travelling away from the start; ${plan.journey.instructions} ${Math.round(plan.approachLength)} m to the arrival along the ${plan.journey.label.toLowerCase()}.\n${url.href}`};
 }

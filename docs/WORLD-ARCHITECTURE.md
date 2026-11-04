@@ -1,10 +1,15 @@
 # World architecture and extension guide
 
-The game creates a repeatable world from a seed. Changing planning or random
-number usage can change existing worlds and shared directions, so compare fixed
-seeds and consider compatibility before changing their output. There is no
-general third-party plug-in API yet: new world content currently requires code
-changes and tests across the relevant layers.
+The production game loads one versioned finite atlas: **Mere County**, 64 × 80 km.
+`src/county-config.js` names the release and its bounds. The mandatory atlas loader
+reads checked-in roads, terrain, regional descriptors and twelve landmark plans
+from `public/world/mere-v1/`. A URL seed cannot generate a different world.
+
+See [the fixed-world workflow](FIXED-WORLD.md) before editing geography. The old
+route and destination-siting functions are retained as offline authoring tools
+and regression fixtures. Production never falls back to a random map if atlas
+loading fails. Foliage, ordinary building geometry and material variation still
+use a fixed art seed within bounded resident tiles.
 
 ## Where things live
 
@@ -12,7 +17,7 @@ changes and tests across the relevant layers.
 | --- | --- | --- |
 | Game loop and vehicle | `src/main.js`, `src/physics.js`, `src/vehicle-jolt.js` | Frame updates, Jolt vehicle and recovery. |
 | World and streaming | `src/world.js`, `src/world-streaming.js`, `src/world-resources.js`, `src/world-state.js` | Chunk creation, scheduling, publication, eviction, resource ownership and status. |
-| Roads and terrain | `src/route.js`, `src/destination-road-network.js`, `src/authored-road-surfaces.js`, `src/regions.js`, `src/landscape.js` | Seeded trunk, connected destination roads, shared render/collision stations, terrain and region queries. |
+| Roads and terrain | `src/county-atlas.js`, `src/county-route.js`, `src/county-boundary.js`, `src/destination-road-network.js`, `src/authored-road-surfaces.js` | Baked county graph and terrain, connected destination roads, shared render/collision stations. |
 | Procedural places | `src/place-modules.js`, `src/settlements.js`, `src/buildings.js` | Stable place plans, lots and their rendered geometry. |
 | Authored destinations | `src/authored-discovery-plans.js`, `src/authored-sites.js`, `src/authored-journey-layouts.js`, `src/authored-journeys.js`, `src/authored-discovery-renderer.js` | Destination definitions, placement, road networks and rendering. |
 | Vegetation | `src/botanical-plan.js`, `src/vegetation.js`, `src/forest-impostors.js` | Seeded tree appearance, worker generation, LOD and impostors. |
@@ -38,7 +43,7 @@ a complete location: some journey and rendering paths explicitly switch on IDs.
    chunks and be disposed by their owner. Keep light sources within existing
    bounded pools, and avoid unbounded worker queues or allocations per frame.
 5. Run `npm test` and `npm run test:world`, plus the subsystem's existing tests.
-   Check multiple seeds, boundary cases and actual gameplay captures. Measure
+   Check the baked county, boundary cases and actual gameplay captures. Legacy multi-seed checks exercise the offline authoring algorithms. Measure
    performance on the target device for changes to rendering or streaming.
 
 Authored destinations currently share versioned journey directions and have

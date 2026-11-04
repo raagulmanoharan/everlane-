@@ -1,5 +1,9 @@
 # Asset credits
 
+## Offline road authoring
+
+[scenariogeneration 0.16.3](https://github.com/pyoscx/scenariogeneration), MPL-2.0, by the pyoscx contributors. Used unmodified as an offline Python dependency to write OpenDRIVE parametric road geometry. The bake tool reads back that geometry and creates the browser atlas. Python and the library are not bundled in the game. [Upstream license](https://github.com/pyoscx/scenariogeneration/blob/main/LICENSE). The county connectivity, elevations, pavement ownership and runtime renderer are project code.
+
 ## Phone controller libraries
 
 - [PeerJS 1.5.5](https://github.com/peers/peerjs), MIT, copyright Michelle Bu and Eric Zhang. Used for WebRTC signalling and the session channel; source is unmodified. [License](public/licenses/peerjs-MIT.txt).

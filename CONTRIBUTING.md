@@ -1,6 +1,6 @@
 # Contributing to Everwild
 
-Everwild is a desktop WebGL2 driving game with a seeded, streamed world. Read
+Everwild is a desktop WebGL2 driving game with a fixed, streamed county. Read
 [World architecture](docs/WORLD-ARCHITECTURE.md) before changing world
 generation, placement or resource ownership.
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Use `?seed=evergreen` to reproduce a world. The
+Open the URL printed by Vite. Every visit uses the same county. Use `?qa=1` to enable local review tools. The
 game needs interaction before browsers allow audio. `npm run build` makes the
 full distribution in `dist/`; `npm run build:game` makes a smaller optional
 distribution in `dist-game/`. Review galleries linked directly from the game
@@ -23,7 +23,8 @@ credits are retained; the other review galleries are not part of that build.
 
 ```sh
 npm test                 # quick Node regression checks
-npm run test:world       # longer world, route and driving checks
+npm run test:world       # legacy authoring and destination checks
+npm run test:county      # fixed graph, merge audit and continuous Jolt drives
 npm run build
 npm run build:game && node tests/game-build.mjs  # optional smaller build
 ```

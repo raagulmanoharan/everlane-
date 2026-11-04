@@ -1,0 +1,403 @@
+import { COUNTY, insideCounty } from "./county-config.js";
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
+  mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+export async function loadCountyAtlas(fetcher = fetch) {
+  const root = COUNTY.assetRoot;
+  const read = async (name, binary = false) => {
+    const r = await fetcher(`${root}/${name}`);
+    if (!r.ok) throw Error(`County map unavailable: ${name} (${r.status})`);
+    return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
+  };
+  const [manifest, points, trunk, terrain, sites, regions] = await Promise.all([
+    read("manifest.json"),
+    read("roads.bin", true),
+    read("trunk.bin", true),
+    read("terrain.bin", true),
+    read("sites.json"),
+    read("regions.json"),
+  ]);
+  return createCountyAtlas({
+    manifest,
+    points,
+    trunk,
+    terrain,
+    sites,
+    regions,
+  });
+}
+
+/** Immutable compact geography; mutable caches hold only nearby render cells.
+ * The 128 m spatial index stores segment IDs, never meshes or collider bodies. */
+export function createCountyAtlas({
+  manifest,
+  points,
+  trunk,
+  terrain,
+  sites,
+  regions,
+}) {
+  if (
+    manifest.id !== COUNTY.id ||
+    manifest.version !== COUNTY.version ||
+    points.length !== manifest.pointFloats ||
+    trunk.length !== manifest.trunkFloats ||
+    terrain.length !== manifest.terrainFloats
+  )
+    throw Error("County atlas version or buffer mismatch");
+  const stride = 8,
+    grid = new Map(),
+    roads = new Map(manifest.roads.map((r) => [r.id, r])),
+    cellCache = new Map(),
+    sampleCache = new Map(),
+    b = COUNTY.bounds;
+  const key = (x, z) => `${x},${z}`,
+    roadIndex = new Uint16Array(points.length / stride);
+  for (let ri = 0; ri < manifest.roads.length; ri++) {
+    const r = manifest.roads[ri];
+    for (let i = r.start; i < r.start + r.count - 1; i++) {
+      roadIndex[i] = ri;
+      const a = i * stride,
+        c = a + stride;
+      for (
+        let x = Math.floor(Math.min(points[a], points[c]) / 128);
+        x <= Math.floor(Math.max(points[a], points[c]) / 128);
+        x++
+      )
+        for (
+          let z = Math.floor(Math.min(points[a + 2], points[c + 2]) / 128);
+          z <= Math.floor(Math.max(points[a + 2], points[c + 2]) / 128);
+          z++
+        ) {
+          const k = key(x, z);
+          if (!grid.has(k)) grid.set(k, []);
+          grid.get(k).push(i);
+        }
+    }
+  }
+  function segments(x, z, radius = 72) {
+    const out = new Set();
+    for (
+      let ix = Math.floor((x - radius) / 128);
+      ix <= Math.floor((x + radius) / 128);
+      ix++
+    )
+      for (
+        let iz = Math.floor((z - radius) / 128);
+        iz <= Math.floor((z + radius) / 128);
+        iz++
+      )
+        for (const i of grid.get(key(ix, iz)) || []) out.add(i);
+    return out;
+  }
+  function project(i, x, z) {
+    const a = i * stride,
+      c = a + stride,
+      dx = points[c] - points[a],
+      dz = points[c + 2] - points[a + 2],
+      run = Math.hypot(dx, dz) || 1,
+      t = clamp(
+        ((x - points[a]) * dx + (z - points[a + 2]) * dz) / (run * run),
+      ),
+      qx = mix(points[a], points[c], t),
+      qz = mix(points[a + 2], points[c + 2], t),
+      y = mix(points[a + 1], points[c + 1], t),
+      r = manifest.roads[roadIndex[i]],
+      deck = !!(points[a + 6] & 4);
+    return {
+      index: i,
+      edge: r.id,
+      id: r.id,
+      road: r,
+      distance: Math.hypot(x - qx, z - qz),
+      x: qx,
+      z: qz,
+      worldX: qx,
+      worldZ: qz,
+      y,
+      surfaceY: y + 0.055,
+      underY: y + 0.055 - 1.2,
+      width: r.width,
+      tx: dx / run,
+      tz: dz / run,
+      s: mix(points[a + 3], points[c + 3], t),
+      structure: deck ? "deck" : "ground",
+      deckThickness: 1.2,
+    };
+  }
+  function nearest(x, z, { ground = false, radius = 72 } = {}) {
+    let best = -1,
+      distance = radius * radius;
+    for (
+      let ix = Math.floor((x - radius) / 128);
+      ix <= Math.floor((x + radius) / 128);
+      ix++
+    )
+      for (
+        let iz = Math.floor((z - radius) / 128);
+        iz <= Math.floor((z + radius) / 128);
+        iz++
+      )
+        for (const i of grid.get(key(ix, iz)) || []) {
+          const a = i * stride,
+            c = a + stride;
+          if (ground && points[a + 6] & 4) continue;
+          const dx = points[c] - points[a],
+            dz = points[c + 2] - points[a + 2],
+            t = clamp(
+              ((x - points[a]) * dx + (z - points[a + 2]) * dz) /
+                (dx * dx + dz * dz || 1),
+            ),
+            qx = x - points[a] - dx * t,
+            qz = z - points[a + 2] - dz * t,
+            d = qx * qx + qz * qz;
+          if (d < distance) {
+            distance = d;
+            best = i;
+          }
+        }
+    return best < 0 ? null : project(best, x, z);
+  }
+  function candidates(x, z) {
+    const found = [];
+    for (const i of segments(x, z, 24)) {
+      const q = project(i, x, z);
+      if (q.distance > q.width / 2 + 0.6) continue;
+      if (!found.some((v) => v.edge === q.edge && Math.abs(v.s - q.s) < 16))
+        found.push(q);
+    }
+    return found;
+  }
+
+  function cell(i) {
+    if (cellCache.has(i)) {
+      const c = cellCache.get(i);
+      cellCache.delete(i);
+      cellCache.set(i, c);
+      return c;
+    }
+    const a = i * stride,
+      c = a + stride,
+      r = manifest.roads[roadIndex[i]],
+      half = r.width / 2;
+    const edgePoint = (n, side) => {
+      const k = n * stride;
+      return [
+        points[k] + points[k + 5] * half * side,
+        points[k + 1] + 0.055,
+        points[k + 2] - points[k + 4] * half * side,
+      ];
+    };
+    const flags = points[a + 6],
+      v = {
+        id: `county:${i}`,
+        index: i - r.start,
+        edge: r.id,
+        edgeId: r.id,
+        fromS: points[a + 3],
+        toS: points[c + 3],
+        station: (points[a + 3] + points[c + 3]) / 2,
+        width: r.width,
+        role: r.kind,
+        surface: "asphalt",
+        targetSpeed: r.speed,
+        points: [
+          edgePoint(i, 1),
+          edgePoint(i, -1),
+          edgePoint(i + 1, 1),
+          edgePoint(i + 1, -1),
+        ],
+        centers: [
+          [points[a], points[a + 1] + 0.055, points[a + 2]],
+          [points[c], points[c + 1] + 0.055, points[c + 2]],
+        ],
+        center: {
+          x: (points[a] + points[c]) / 2,
+          y: (points[a + 1] + points[c + 1]) / 2 + 0.055,
+          z: (points[a + 2] + points[c + 2]) / 2,
+        },
+        rails: [!!(flags & 1), !!(flags & 2)],
+        structure: flags & 4 ? "deck" : "ground",
+        deckThickness: 1.2,
+        county: true,
+      };
+    const cuts = manifest.pavement?.[i];
+    if (cuts) {
+      v.pavement = cuts.faces;
+      v.pavementCuts = cuts.cutters;
+    }
+    if (cellCache.size >= 4096) cellCache.delete(cellCache.keys().next().value);
+    cellCache.set(i, v);
+    return v;
+  }
+  function cellsNear(x, z, radius = 80, owned = false) {
+    const found = [];
+    for (const i of segments(x, z, radius + 16)) {
+      const a = i * stride,
+        c = a + stride,
+        mx = (points[a] + points[c]) / 2,
+        mz = (points[a + 2] + points[c + 2]) / 2;
+      if (
+        owned
+          ? Math.floor((mx + 32) / 64) !== Math.round(x / 64) ||
+            Math.floor((mz + 32) / 64) !== Math.round(z / 64)
+          : Math.abs(mx - x) > radius + 12 || Math.abs(mz - z) > radius + 12
+      )
+        continue;
+      found.push(cell(i));
+    }
+    return found;
+  }
+  function trunkAt(z) {
+    const u = clamp(
+        (z - COUNTY.trunk.minZ) / COUNTY.trunk.step,
+        0,
+        trunk.length / 3 - 1,
+      ),
+      i = Math.min(trunk.length / 3 - 2, Math.floor(u)),
+      t = u - i;
+    return {
+      x: mix(trunk[i * 3], trunk[(i + 1) * 3], t),
+      y: mix(trunk[i * 3 + 1], trunk[(i + 1) * 3 + 1], t),
+      halfWidth: mix(trunk[i * 3 + 2], trunk[(i + 1) * 3 + 2], t),
+    };
+  }
+  function terrainAt(x, z) {
+    const step = COUNTY.terrainStep,
+      nx = Math.round((b.maxX - b.minX) / step) + 1,
+      nz = Math.round((b.maxZ - b.minZ) / step) + 1,
+      u = clamp((x - b.minX) / step, 0, nx - 1),
+      v = clamp((z - b.minZ) / step, 0, nz - 1),
+      ix = Math.min(nx - 2, Math.floor(u)),
+      iz = Math.min(nz - 2, Math.floor(v)),
+      a = iz * nx + ix;
+    return mix(
+      mix(terrain[a], terrain[a + 1], u - ix),
+      mix(terrain[a + nx], terrain[a + nx + 1], u - ix),
+      v - iz,
+    );
+  }
+  function grade(x, z, base) {
+    for (const station of manifest.interchanges || []) {
+      const t = trunkAt(z),
+        weight =
+          (1 - smooth(450, 1500, Math.abs(x - t.x))) *
+          (1 - smooth(900, 1600, Math.abs(z - station)));
+      base = mix(base, t.y, weight);
+    }
+    const q = nearest(x, z, { ground: true, radius: 100 });
+    let h = base;
+    if (q) {
+      const distance = Math.max(0, q.distance - q.width / 2 - 5),
+        feather = Math.min(95, Math.max(24, Math.abs(base - q.y) * 2));
+      h = mix(base, q.y, 1 - smooth(0, feather, distance));
+    }
+    const deck = nearest(x, z, { radius: 24 });
+    if (deck?.structure === "deck" && deck.distance < deck.width / 2 + 8)
+      h = mix(
+        h,
+        Math.min(h, deck.underY - 0.8),
+        1 - smooth(deck.width / 2 + 2, deck.width / 2 + 8, deck.distance),
+      );
+    return h;
+  }
+  function access(side, z) {
+    return manifest.access.some(
+      (a) => a.side === side && z >= a.minZ && z <= a.maxZ,
+    );
+  }
+  function excludes(x, z, margin = 0) {
+    const q = nearest(x, z, { radius: 32 + margin });
+    return !!q && q.distance < q.width / 2 + margin;
+  }
+  function waterLevelAt(x, z) {
+    if (!insideCounty(x, z)) return 0;
+    for (const l of manifest.lakes)
+      if (Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) < 1) return l.level;
+    return null;
+  }
+  function regionAt(z) {
+    if (sampleCache.has(z)) return sampleCache.get(z);
+    const u = clamp(
+        (z - regions.minZ) / regions.step,
+        0,
+        regions.samples.length - 1,
+      ),
+      i = Math.min(regions.samples.length - 2, Math.floor(u)),
+      t = u - i,
+      a = regions.samples[i],
+      c = regions.samples[i + 1],
+      r = { ...(t < 0.5 ? a : c), weights: {} };
+    for (const k of Object.keys(a))
+      if (
+        typeof a[k] === "number" &&
+        !["index", "coreIndex", "seed", "z"].includes(k)
+      )
+        r[k] = mix(a[k], c[k], t);
+    for (const k of Object.keys(a.weights))
+      r.weights[k] = mix(a.weights[k], c.weights[k], t);
+    if (sampleCache.size >= 1024)
+      sampleCache.delete(sampleCache.keys().next().value);
+    sampleCache.set(z, r);
+    return r;
+  }
+  function supportsNear(x, z, radius = 80, groundAt = terrainAt) {
+    const result = [];
+    for (const i of segments(x, z, radius)) {
+      const a = i * stride;
+      if (
+        !(points[a + 6] & 4) ||
+        Math.floor(points[a + 3] / 32) ===
+          Math.floor(points[a + stride + 3] / 32)
+      )
+        continue;
+      const c = cell(i),
+        p = c.center;
+      if (Math.abs(p.x - trunkAt(p.z).x) < trunkAt(p.z).halfWidth + 4) continue;
+      const ground = groundAt(p.x, p.z),
+        top = p.y - 1.2,
+        h = top - ground;
+      if (h > 1.4)
+        result.push({
+          id: `${c.id}:pier`,
+          x: p.x,
+          y: ground + h / 2,
+          z: p.z,
+          height: h,
+          width: c.width,
+          halfExtents: [0.7, h / 2, 0.9],
+          rotationY: Math.atan2(points[a + 4], points[a + 5]),
+        });
+    }
+    return result;
+  }
+  return {
+    manifest,
+    sites,
+    roads,
+    points,
+    trunkAt,
+    terrainAt,
+    nearest,
+    candidates,
+    cellsNear,
+    grade,
+    access,
+    excludes,
+    waterLevelAt,
+    regionAt,
+    supportsNear,
+    inside: insideCounty,
+    trunkActive: (z) => z >= COUNTY.trunk.minZ && z <= COUNTY.trunk.maxZ,
+    get cacheSize() {
+      return cellCache.size;
+    },
+    clear() {
+      cellCache.clear();
+      sampleCache.clear();
+    },
+  };
+}

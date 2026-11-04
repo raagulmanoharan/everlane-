@@ -1,0 +1,2386 @@
+{
+  "id": "mere-county",
+  "version": 1,
+  "name": "Mere County",
+  "seed": "evergreen",
+  "bounds": {
+    "minX": -32000,
+    "maxX": 32000,
+    "minZ": -74000,
+    "maxZ": 6000
+  },
+  "trunk": {
+    "minZ": -70000,
+    "maxZ": 2000,
+    "step": 4
+  },
+  "terrainStep": 128,
+  "roadStep": 8,
+  "assetRoot": "/world/mere-v1",
+  "seedNumber": -379914100,
+  "bridges": [
+    {
+      "id": "bridge:lake:-1,-58",
+      "lakeId": "lake:-1,-58",
+      "start": -58604,
+      "end": -58484,
+      "span": 120,
+      "waterLevel": 32.547110909564815,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-55",
+      "lakeId": "lake:0,-55",
+      "start": -56376,
+      "end": -56216,
+      "span": 160,
+      "waterLevel": 34.97362308483798,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:-1,-53",
+      "lakeId": "lake:-1,-53",
+      "start": -53860,
+      "end": -53640,
+      "span": 220,
+      "waterLevel": 21.89751485355093,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-33",
+      "lakeId": "lake:0,-33",
+      "start": -33504,
+      "end": -33312,
+      "span": 192,
+      "waterLevel": 28.8944352361953,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:-1,-33",
+      "lakeId": "lake:-1,-33",
+      "start": -33272,
+      "end": -33072,
+      "span": 200,
+      "waterLevel": 27.29244517307667,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:-1,-32",
+      "lakeId": "lake:-1,-32",
+      "start": -32488,
+      "end": -32304,
+      "span": 184,
+      "waterLevel": 26.24231776551456,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-30",
+      "lakeId": "lake:0,-30",
+      "start": -30272,
+      "end": -30092,
+      "span": 180,
+      "waterLevel": 36.121417564771455,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:-1,-29",
+      "lakeId": "lake:-1,-29",
+      "start": -29040,
+      "end": -28848,
+      "span": 192,
+      "waterLevel": 22.55174196013888,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-14",
+      "lakeId": "lake:0,-14",
+      "start": -13948,
+      "end": -13760,
+      "span": 188,
+      "waterLevel": 41.77965109781226,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-8",
+      "lakeId": "lake:0,-8",
+      "start": -7308,
+      "end": -7092,
+      "span": 216,
+      "waterLevel": 47.681291656949554,
+      "kind": "bridge"
+    },
+    {
+      "id": "bridge:lake:0,-7",
+      "lakeId": "lake:0,-7",
+      "start": -7060,
+      "end": -6792,
+      "span": 268,
+      "waterLevel": 44.36634272592945,
+      "kind": "bridge"
+    }
+  ],
+  "stations": [
+    2000,
+    -3608,
+    -20008,
+    -38008,
+    -54872,
+    -70000
+  ],
+  "nodes": [
+    {
+      "id": "j0:-24",
+      "x": -24000,
+      "z": 2000,
+      "heading": 0
+    },
+    {
+      "id": "j0:-8",
+      "x": -8000,
+      "z": 2000,
+      "heading": 0
+    },
+    {
+      "id": "j0:0",
+      "x": 31.101843453967582,
+      "z": 2000,
+      "heading": 0
+    },
+    {
+      "id": "j0:8",
+      "x": 8000,
+      "z": 2000,
+      "heading": 0
+    },
+    {
+      "id": "j0:24",
+      "x": 24000,
+      "z": 2000,
+      "heading": 0
+    },
+    {
+      "id": "j1:-24",
+      "x": -24000,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:-8",
+      "x": -8000,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:0",
+      "x": 1.3004574644403093,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:8",
+      "x": 8000,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:24",
+      "x": 24000,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:r-1",
+      "x": -348.6995425355597,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "j1:r1",
+      "x": 351.3004574644403,
+      "z": -3608,
+      "heading": 0
+    },
+    {
+      "id": "slip-1--1--1",
+      "x": 12.0572604965133,
+      "z": -4368,
+      "heading": 0
+    },
+    {
+      "id": "slip-1--1-1",
+      "x": 4.430643969235076,
+      "z": -2848,
+      "heading": 0
+    },
+    {
+      "id": "slip-1-1--1",
+      "x": 12.0572604965133,
+      "z": -4368,
+      "heading": 0
+    },
+    {
+      "id": "slip-1-1-1",
+      "x": 4.430643969235076,
+      "z": -2848,
+      "heading": 0
+    },
+    {
+      "id": "j2:-24",
+      "x": -24000,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:-8",
+      "x": -8000,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:0",
+      "x": 9.629740742192165,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:8",
+      "x": 8000,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:24",
+      "x": 24000,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:r-1",
+      "x": -340.37025925780785,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "j2:r1",
+      "x": 359.62974074219215,
+      "z": -20008,
+      "heading": 0
+    },
+    {
+      "id": "slip-2--1--1",
+      "x": -32.69746696047585,
+      "z": -20768,
+      "heading": 0
+    },
+    {
+      "id": "slip-2--1-1",
+      "x": -3.1855459622217284,
+      "z": -19248,
+      "heading": 0
+    },
+    {
+      "id": "slip-2-1--1",
+      "x": -32.69746696047585,
+      "z": -20768,
+      "heading": 0
+    },
+    {
+      "id": "slip-2-1-1",
+      "x": -3.1855459622217284,
+      "z": -19248,
+      "heading": 0
+    },
+    {
+      "id": "j3:-24",
+      "x": -24000,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:-8",
+      "x": -8000,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:0",
+      "x": -0.6850700363787919,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:8",
+      "x": 8000,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:24",
+      "x": 24000,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:r-1",
+      "x": -350.6850700363788,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "j3:r1",
+      "x": 349.3149299636212,
+      "z": -38008,
+      "heading": 0
+    },
+    {
+      "id": "slip-3--1--1",
+      "x": 1.9670812680618757,
+      "z": -38768,
+      "heading": 0
+    },
+    {
+      "id": "slip-3--1-1",
+      "x": -29.88601044641008,
+      "z": -37248,
+      "heading": 0
+    },
+    {
+      "id": "slip-3-1--1",
+      "x": 1.9670812680618757,
+      "z": -38768,
+      "heading": 0
+    },
+    {
+      "id": "slip-3-1-1",
+      "x": -29.88601044641008,
+      "z": -37248,
+      "heading": 0
+    },
+    {
+      "id": "j4:-24",
+      "x": -24000,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:-8",
+      "x": -8000,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:0",
+      "x": 14.585821371857543,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:8",
+      "x": 8000,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:24",
+      "x": 24000,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:r-1",
+      "x": -335.41417862814245,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "j4:r1",
+      "x": 364.58582137185755,
+      "z": -54872,
+      "heading": 0
+    },
+    {
+      "id": "slip-4--1--1",
+      "x": -12.253062374133528,
+      "z": -55632,
+      "heading": 0
+    },
+    {
+      "id": "slip-4--1-1",
+      "x": -28.238898533363102,
+      "z": -54112,
+      "heading": 0
+    },
+    {
+      "id": "slip-4-1--1",
+      "x": -12.253062374133528,
+      "z": -55632,
+      "heading": 0
+    },
+    {
+      "id": "slip-4-1-1",
+      "x": -28.238898533363102,
+      "z": -54112,
+      "heading": 0
+    },
+    {
+      "id": "j5:-24",
+      "x": -24000,
+      "z": -70000,
+      "heading": 0
+    },
+    {
+      "id": "j5:-8",
+      "x": -8000,
+      "z": -70000,
+      "heading": 0
+    },
+    {
+      "id": "j5:0",
+      "x": 16.15977396055457,
+      "z": -70000,
+      "heading": 0
+    },
+    {
+      "id": "j5:8",
+      "x": 8000,
+      "z": -70000,
+      "heading": 0
+    },
+    {
+      "id": "j5:24",
+      "x": 24000,
+      "z": -70000,
+      "heading": 0
+    },
+    {
+      "id": "valley--24-1",
+      "x": -25500,
+      "z": -804,
+      "heading": 0
+    },
+    {
+      "id": "valley--24-2",
+      "x": -22800,
+      "z": -11808,
+      "heading": 0
+    },
+    {
+      "id": "valley--24-3",
+      "x": -25500,
+      "z": -29008,
+      "heading": 0
+    },
+    {
+      "id": "valley--24-4",
+      "x": -22800,
+      "z": -46440,
+      "heading": 0
+    },
+    {
+      "id": "valley--24-5",
+      "x": -25500,
+      "z": -62436,
+      "heading": 0
+    },
+    {
+      "id": "valley--8-1",
+      "x": -9500,
+      "z": -804,
+      "heading": 0
+    },
+    {
+      "id": "valley--8-2",
+      "x": -6800,
+      "z": -11808,
+      "heading": 0
+    },
+    {
+      "id": "valley--8-3",
+      "x": -9500,
+      "z": -29008,
+      "heading": 0
+    },
+    {
+      "id": "valley--8-4",
+      "x": -6800,
+      "z": -46440,
+      "heading": 0
+    },
+    {
+      "id": "valley--8-5",
+      "x": -9500,
+      "z": -62436,
+      "heading": 0
+    },
+    {
+      "id": "valley-8-1",
+      "x": 9500,
+      "z": -804,
+      "heading": 0
+    },
+    {
+      "id": "valley-8-2",
+      "x": 6800,
+      "z": -11808,
+      "heading": 0
+    },
+    {
+      "id": "valley-8-3",
+      "x": 9500,
+      "z": -29008,
+      "heading": 0
+    },
+    {
+      "id": "valley-8-4",
+      "x": 6800,
+      "z": -46440,
+      "heading": 0
+    },
+    {
+      "id": "valley-8-5",
+      "x": 9500,
+      "z": -62436,
+      "heading": 0
+    },
+    {
+      "id": "valley-24-1",
+      "x": 25500,
+      "z": -804,
+      "heading": 0
+    },
+    {
+      "id": "valley-24-2",
+      "x": 22800,
+      "z": -11808,
+      "heading": 0
+    },
+    {
+      "id": "valley-24-3",
+      "x": 25500,
+      "z": -29008,
+      "heading": 0
+    },
+    {
+      "id": "valley-24-4",
+      "x": 22800,
+      "z": -46440,
+      "heading": 0
+    },
+    {
+      "id": "valley-24-5",
+      "x": 25500,
+      "z": -62436,
+      "heading": 0
+    },
+    {
+      "id": "detour-1--1:bend",
+      "x": -16300,
+      "z": -2604,
+      "heading": 0
+    },
+    {
+      "id": "detour-1-1:bend",
+      "x": 16300,
+      "z": -2604,
+      "heading": 0
+    },
+    {
+      "id": "detour-2--1:bend",
+      "x": -16300,
+      "z": -13608,
+      "heading": 0
+    },
+    {
+      "id": "detour-2-1:bend",
+      "x": 16300,
+      "z": -13608,
+      "heading": 0
+    },
+    {
+      "id": "detour-3--1:bend",
+      "x": -16300,
+      "z": -30808,
+      "heading": 0
+    },
+    {
+      "id": "detour-3-1:bend",
+      "x": 16300,
+      "z": -30808,
+      "heading": 0
+    },
+    {
+      "id": "detour-4--1:bend",
+      "x": -16300,
+      "z": -48240,
+      "heading": 0
+    },
+    {
+      "id": "detour-4-1:bend",
+      "x": 16300,
+      "z": -48240,
+      "heading": 0
+    },
+    {
+      "id": "detour-5--1:bend",
+      "x": -16300,
+      "z": -64236,
+      "heading": 0
+    },
+    {
+      "id": "detour-5-1:bend",
+      "x": 16300,
+      "z": -64236,
+      "heading": 0
+    }
+  ],
+  "roads": [
+    {
+      "id": "cross-0-1",
+      "name": "Northshore Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j0:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j0:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-0-2",
+      "name": "Northshore Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j0:-8",
+          "dx": 2677.033947817989,
+          "dz": 0
+        },
+        {
+          "node": "j0:0",
+          "dx": 2677.033947817989,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-0-3",
+      "name": "Northshore Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j0:0",
+          "dx": 2656.299385515344,
+          "dz": 0
+        },
+        {
+          "node": "j0:8",
+          "dx": 2656.299385515344,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-0-4",
+      "name": "Northshore Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j0:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j0:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-1-1",
+      "name": "Greywater Crossing",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j1:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j1:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      }
+    },
+    {
+      "id": "cross-1-2",
+      "name": "Greywater Crossing",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j1:-8",
+          "dx": 2550.43348582148,
+          "dz": 0
+        },
+        {
+          "node": "j1:r-1",
+          "dx": 2550.43348582148,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      }
+    },
+    {
+      "id": "cross-1-3",
+      "name": "Greywater Crossing",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j1:r-1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        },
+        {
+          "node": "j1:r1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      }
+    },
+    {
+      "id": "cross-1-4",
+      "name": "Greywater Crossing",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j1:r1",
+          "dx": 2549.56651417852,
+          "dz": 0
+        },
+        {
+          "node": "j1:8",
+          "dx": 2549.56651417852,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      }
+    },
+    {
+      "id": "cross-1-5",
+      "name": "Greywater Crossing",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j1:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j1:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      }
+    },
+    {
+      "id": "ramp-1--1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-1--1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j1:r-1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      },
+      "trunkJoin": -4368
+    },
+    {
+      "id": "ramp-1--1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-1--1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j1:r-1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      },
+      "trunkJoin": -2848
+    },
+    {
+      "id": "ramp-1-1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-1-1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j1:r1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      },
+      "trunkJoin": -4368
+    },
+    {
+      "id": "ramp-1-1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-1-1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j1:r1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 1.3004574644403093,
+        "z": -3608
+      },
+      "trunkJoin": -2848
+    },
+    {
+      "id": "cross-2-1",
+      "name": "Morrow Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j2:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j2:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      }
+    },
+    {
+      "id": "cross-2-2",
+      "name": "Morrow Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j2:-8",
+          "dx": 2553.2099135807307,
+          "dz": 0
+        },
+        {
+          "node": "j2:r-1",
+          "dx": 2553.2099135807307,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      }
+    },
+    {
+      "id": "cross-2-3",
+      "name": "Morrow Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j2:r-1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        },
+        {
+          "node": "j2:r1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      }
+    },
+    {
+      "id": "cross-2-4",
+      "name": "Morrow Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j2:r1",
+          "dx": 2546.7900864192693,
+          "dz": 0
+        },
+        {
+          "node": "j2:8",
+          "dx": 2546.7900864192693,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      }
+    },
+    {
+      "id": "cross-2-5",
+      "name": "Morrow Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j2:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j2:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      }
+    },
+    {
+      "id": "ramp-2--1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-2--1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j2:r-1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      },
+      "trunkJoin": -20768
+    },
+    {
+      "id": "ramp-2--1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-2--1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j2:r-1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      },
+      "trunkJoin": -19248
+    },
+    {
+      "id": "ramp-2-1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-2-1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j2:r1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      },
+      "trunkJoin": -20768
+    },
+    {
+      "id": "ramp-2-1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-2-1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j2:r1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 9.629740742192165,
+        "z": -20008
+      },
+      "trunkJoin": -19248
+    },
+    {
+      "id": "cross-3-1",
+      "name": "Black Fell Highway",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j3:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j3:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      }
+    },
+    {
+      "id": "cross-3-2",
+      "name": "Black Fell Highway",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j3:-8",
+          "dx": 2549.771643321207,
+          "dz": 0
+        },
+        {
+          "node": "j3:r-1",
+          "dx": 2549.771643321207,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      }
+    },
+    {
+      "id": "cross-3-3",
+      "name": "Black Fell Highway",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j3:r-1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        },
+        {
+          "node": "j3:r1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      }
+    },
+    {
+      "id": "cross-3-4",
+      "name": "Black Fell Highway",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j3:r1",
+          "dx": 2550.228356678793,
+          "dz": 0
+        },
+        {
+          "node": "j3:8",
+          "dx": 2550.228356678793,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      }
+    },
+    {
+      "id": "cross-3-5",
+      "name": "Black Fell Highway",
+      "width": 12,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j3:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j3:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      }
+    },
+    {
+      "id": "ramp-3--1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-3--1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j3:r-1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      },
+      "trunkJoin": -38768
+    },
+    {
+      "id": "ramp-3--1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-3--1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j3:r-1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      },
+      "trunkJoin": -37248
+    },
+    {
+      "id": "ramp-3-1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-3-1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j3:r1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      },
+      "trunkJoin": -38768
+    },
+    {
+      "id": "ramp-3-1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-3-1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j3:r1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": -0.6850700363787919,
+        "z": -38008
+      },
+      "trunkJoin": -37248
+    },
+    {
+      "id": "cross-4-1",
+      "name": "West Reach Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j4:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j4:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      }
+    },
+    {
+      "id": "cross-4-2",
+      "name": "West Reach Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j4:-8",
+          "dx": 2554.861940457286,
+          "dz": 0
+        },
+        {
+          "node": "j4:r-1",
+          "dx": 2554.861940457286,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      }
+    },
+    {
+      "id": "cross-4-3",
+      "name": "West Reach Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j4:r-1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        },
+        {
+          "node": "j4:r1",
+          "dx": 233.33333333333334,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      }
+    },
+    {
+      "id": "cross-4-4",
+      "name": "West Reach Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j4:r1",
+          "dx": 2545.138059542714,
+          "dz": 0
+        },
+        {
+          "node": "j4:8",
+          "dx": 2545.138059542714,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      }
+    },
+    {
+      "id": "cross-4-5",
+      "name": "West Reach Road",
+      "width": 9,
+      "speed": 16,
+      "kind": "arterial",
+      "points": [
+        {
+          "node": "j4:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j4:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      }
+    },
+    {
+      "id": "ramp-4--1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-4--1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j4:r-1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      },
+      "trunkJoin": -55632
+    },
+    {
+      "id": "ramp-4--1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-4--1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j4:r-1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      },
+      "trunkJoin": -54112
+    },
+    {
+      "id": "ramp-4-1--1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-4-1--1",
+          "dx": 0,
+          "dz": 300
+        },
+        {
+          "node": "j4:r1",
+          "dx": 0,
+          "dz": 300
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      },
+      "trunkJoin": -55632
+    },
+    {
+      "id": "ramp-4-1-1",
+      "name": "Greywater slip road",
+      "width": 7.8,
+      "speed": 11,
+      "kind": "ramp",
+      "points": [
+        {
+          "node": "slip-4-1-1",
+          "dx": 0,
+          "dz": -300
+        },
+        {
+          "node": "j4:r1",
+          "dx": 0,
+          "dz": -300
+        }
+      ],
+      "crossing": {
+        "x": 14.585821371857543,
+        "z": -54872
+      },
+      "trunkJoin": -54112
+    },
+    {
+      "id": "cross-5-1",
+      "name": "Southern Shore Road",
+      "width": 12,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j5:-24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j5:-8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-5-2",
+      "name": "Southern Shore Road",
+      "width": 12,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j5:-8",
+          "dx": 2672.053257986852,
+          "dz": 0
+        },
+        {
+          "node": "j5:0",
+          "dx": 2672.053257986852,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-5-3",
+      "name": "Southern Shore Road",
+      "width": 12,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j5:0",
+          "dx": 2661.2800753464817,
+          "dz": 0
+        },
+        {
+          "node": "j5:8",
+          "dx": 2661.2800753464817,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "cross-5-4",
+      "name": "Southern Shore Road",
+      "width": 12,
+      "speed": 16,
+      "kind": "county",
+      "points": [
+        {
+          "node": "j5:8",
+          "dx": 5333.333333333333,
+          "dz": 0
+        },
+        {
+          "node": "j5:24",
+          "dx": 5333.333333333333,
+          "dz": 0
+        }
+      ],
+      "crossing": null
+    },
+    {
+      "id": "belt--24-1",
+      "name": "West Coast Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j0:-24",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "valley--24-1",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "j1:-24",
+          "dx": 0,
+          "dz": -934.6666666666666
+        }
+      ]
+    },
+    {
+      "id": "belt--24-2",
+      "name": "West Coast Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j1:-24",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "valley--24-2",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "j2:-24",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt--24-3",
+      "name": "West Coast Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j2:-24",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "valley--24-3",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "j3:-24",
+          "dx": 0,
+          "dz": -3000
+        }
+      ]
+    },
+    {
+      "id": "belt--24-4",
+      "name": "West Coast Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j3:-24",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "valley--24-4",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "j4:-24",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        }
+      ]
+    },
+    {
+      "id": "belt--24-5",
+      "name": "West Coast Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j4:-24",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "valley--24-5",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "j5:-24",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt--8-1",
+      "name": "Bracken Valley Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j0:-8",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "valley--8-1",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "j1:-8",
+          "dx": 0,
+          "dz": -934.6666666666666
+        }
+      ]
+    },
+    {
+      "id": "belt--8-2",
+      "name": "Bracken Valley Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j1:-8",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "valley--8-2",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "j2:-8",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt--8-3",
+      "name": "Bracken Valley Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j2:-8",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "valley--8-3",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "j3:-8",
+          "dx": 0,
+          "dz": -3000
+        }
+      ]
+    },
+    {
+      "id": "belt--8-4",
+      "name": "Bracken Valley Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j3:-8",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "valley--8-4",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "j4:-8",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        }
+      ]
+    },
+    {
+      "id": "belt--8-5",
+      "name": "Bracken Valley Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j4:-8",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "valley--8-5",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "j5:-8",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt-8-1",
+      "name": "Mere Forest Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j0:8",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "valley-8-1",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "j1:8",
+          "dx": 0,
+          "dz": -934.6666666666666
+        }
+      ]
+    },
+    {
+      "id": "belt-8-2",
+      "name": "Mere Forest Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j1:8",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "valley-8-2",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "j2:8",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt-8-3",
+      "name": "Mere Forest Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j2:8",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "valley-8-3",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "j3:8",
+          "dx": 0,
+          "dz": -3000
+        }
+      ]
+    },
+    {
+      "id": "belt-8-4",
+      "name": "Mere Forest Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j3:8",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "valley-8-4",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "j4:8",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        }
+      ]
+    },
+    {
+      "id": "belt-8-5",
+      "name": "Mere Forest Road",
+      "width": 12,
+      "speed": 20,
+      "kind": "highway",
+      "points": [
+        {
+          "node": "j4:8",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "valley-8-5",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "j5:8",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt-24-1",
+      "name": "Eastern Ridge Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j0:24",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "valley-24-1",
+          "dx": 0,
+          "dz": -934.6666666666666
+        },
+        {
+          "node": "j1:24",
+          "dx": 0,
+          "dz": -934.6666666666666
+        }
+      ]
+    },
+    {
+      "id": "belt-24-2",
+      "name": "Eastern Ridge Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j1:24",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "valley-24-2",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        },
+        {
+          "node": "j2:24",
+          "dx": 0,
+          "dz": -2733.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "belt-24-3",
+      "name": "Eastern Ridge Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j2:24",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "valley-24-3",
+          "dx": 0,
+          "dz": -3000
+        },
+        {
+          "node": "j3:24",
+          "dx": 0,
+          "dz": -3000
+        }
+      ]
+    },
+    {
+      "id": "belt-24-4",
+      "name": "Eastern Ridge Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j3:24",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "valley-24-4",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        },
+        {
+          "node": "j4:24",
+          "dx": 0,
+          "dz": -2810.6666666666665
+        }
+      ]
+    },
+    {
+      "id": "belt-24-5",
+      "name": "Eastern Ridge Road",
+      "width": 8.6,
+      "speed": 14,
+      "kind": "coast",
+      "points": [
+        {
+          "node": "j4:24",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "valley-24-5",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        },
+        {
+          "node": "j5:24",
+          "dx": 0,
+          "dz": -2521.3333333333335
+        }
+      ]
+    },
+    {
+      "id": "detour-1--1",
+      "name": "Old Quarry Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley--8-1",
+          "dx": -2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-1--1:bend",
+          "dx": -2600,
+          "dz": 0
+        },
+        {
+          "node": "valley--24-1",
+          "dx": -2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-1-1",
+      "name": "High Moor Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley-8-1",
+          "dx": 2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-1-1:bend",
+          "dx": 2600,
+          "dz": 0
+        },
+        {
+          "node": "valley-24-1",
+          "dx": 2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-2--1",
+      "name": "Old Quarry Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley--8-2",
+          "dx": -2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-2--1:bend",
+          "dx": -2600,
+          "dz": 0
+        },
+        {
+          "node": "valley--24-2",
+          "dx": -2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-2-1",
+      "name": "High Moor Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley-8-2",
+          "dx": 2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-2-1:bend",
+          "dx": 2600,
+          "dz": 0
+        },
+        {
+          "node": "valley-24-2",
+          "dx": 2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-3--1",
+      "name": "Old Quarry Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley--8-3",
+          "dx": -2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-3--1:bend",
+          "dx": -2600,
+          "dz": 0
+        },
+        {
+          "node": "valley--24-3",
+          "dx": -2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-3-1",
+      "name": "High Moor Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley-8-3",
+          "dx": 2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-3-1:bend",
+          "dx": 2600,
+          "dz": 0
+        },
+        {
+          "node": "valley-24-3",
+          "dx": 2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-4--1",
+      "name": "Old Quarry Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley--8-4",
+          "dx": -2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-4--1:bend",
+          "dx": -2600,
+          "dz": 0
+        },
+        {
+          "node": "valley--24-4",
+          "dx": -2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-4-1",
+      "name": "High Moor Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley-8-4",
+          "dx": 2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-4-1:bend",
+          "dx": 2600,
+          "dz": 0
+        },
+        {
+          "node": "valley-24-4",
+          "dx": 2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-5--1",
+      "name": "Old Quarry Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley--8-5",
+          "dx": -2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-5--1:bend",
+          "dx": -2600,
+          "dz": 0
+        },
+        {
+          "node": "valley--24-5",
+          "dx": -2200,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "detour-5-1",
+      "name": "High Moor Detour",
+      "width": 7.2,
+      "speed": 12,
+      "kind": "detour",
+      "points": [
+        {
+          "node": "valley-8-5",
+          "dx": 2200,
+          "dz": 0
+        },
+        {
+          "node": "detour-5-1:bend",
+          "dx": 2600,
+          "dz": 0
+        },
+        {
+          "node": "valley-24-5",
+          "dx": 2200,
+          "dz": 0
+        }
+      ]
+    }
+  ],
+  "siteIds": [
+    "keeper_pier",
+    "north_observatory",
+    "last_mile_overlook",
+    "reservoir_steps",
+    "orchard_screen",
+    "departure_court",
+    "relay_garden",
+    "blue_hour_lido",
+    "echo_underpass",
+    "winter_conservatory",
+    "hollow_grove",
+    "sad_hill"
+  ],
+  "liminal": [
+    {
+      "id": "place:rural:-4",
+      "type": "overpass"
+    },
+    {
+      "id": "place:rural:-30",
+      "type": "underpass"
+    }
+  ]
+}

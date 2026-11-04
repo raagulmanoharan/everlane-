@@ -1,3 +1,4 @@
+import {countySigns} from './county-wayfinding.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {configureValleyTrack} from './sad-hill-materials.js';
 import {pavementTriangles} from './road-paving.js';
@@ -42,7 +43,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const points=[];for(let i=0;i<2;i++){const a=cell.points[i*2],b=cell.points[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+raise,a[2]+(b[2]-a[2])*t]);}}
   for(const face of cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points])quad(face,material);
  };
- const junctions=world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus'));
+ const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.manifest.nodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
   if(++work%16===0)yield;
   const {points}=cell;
@@ -65,6 +66,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
  }
+ for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){box(pier.x,pier.y,pier.z,1.4,pier.height,1.8,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-.25,pier.z,Math.max(3.5,pier.width*.8),.5,1.8,materials.concrete,pier.rotationY);}
  for(const p of world.authored().near(oz,80)){
   for(const pier of authoredRoadSupports(world,p))if(owns(pier)){box(pier.x,pier.y,pier.z,1.4,pier.height,1.8,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-.25,pier.z,Math.max(3.5,pier.width*.8),.5,1.8,materials.concrete,pier.rotationY);}
   const fixtures=journeyFixtures(p);
@@ -118,6 +120,11 @@ export function createAuthoredWayfinding(world){
    for(const dx of map?[-w*.38,w*.38]:[0]){const post=new THREE.CylinderGeometry(.055,.07,postHeight,6);post.translate(x-ox+Math.cos(heading)*dx,y+postHeight/2,z-oz-Math.sin(heading)*dx);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);}
 
   };
+  if(world.county)for(const sign of countySigns(world.county))if(owns(sign.x,sign.z)){
+   const p={id:'county:'+sign.title,routeZ:0,side:1,journey:{label:'County road'}};
+   const face={title:sign.title,subtitle:sign.subtitle,footer:'MERE COUNTY',arrow:sign.arrow};
+   board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,face]);
+  }
   for(const p of world.authored().near(oz,240)){
    for(const sign of journeyWayfinding(world,p))board(p,sign.x,sign.z,false,sign.heading,false,false,p.side,p.journey.label,sign.faces);
   }

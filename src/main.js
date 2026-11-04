@@ -1,3 +1,6 @@
+import {createCountyMap} from './county-map.js';
+import {COUNTY} from './county-config.js';
+import {loadCountyAtlas} from './county-atlas.js';
 import {sadHillLayout} from './sad-hill-layout.js';
 import {createLightDust} from './light-dust.js';
 import {usageEvent} from './usage-analytics.js';
@@ -52,8 +55,9 @@ try {
   renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   $('game').appendChild(renderer.domElement);
     installHeightFog();installMaterialPatina();
-    const params=new URLSearchParams(location.search),worldSeed=params.get('seed')||(params.has('qa')?'evergreen':crypto.randomUUID());
-    const world=new World(scene,worldSeed),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
+    const county=await loadCountyAtlas();
+    const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
   let forceCloudUpdate=false;
   function syncSky(state, origin=null){
     const u=sky.material.uniforms;u.sun.value.copy(environment.sun.position);if(origin)u.sun.value.sub(origin);
@@ -195,6 +199,7 @@ try {
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=createDiscoveryJournal({world,seed:worldSeed,pauseMenu});
+  createCountyMap({world,host:pauseMenu.querySelector('.field-guide-host')||pauseMenu,position,discovered:()=>journal.state.found});
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
     onOpacity:value=>{recoveryCurtain.style.opacity=String(value);recoveryCurtain.style.pointerEvents=value>0?'auto':'none';},
@@ -250,7 +255,22 @@ try {
   window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);});
   document.addEventListener('visibilitychange',()=>{remoteInput.setBlocked(document.hidden||remoteBlocked());keys.clear();drag=null;accumulator=0;post.resetMotion?.();if(document.hidden){void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
   window.__everwild={snapshot:()=>({renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderer.info.render,frameMs,quality:quality.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
+  Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
   if(params.has('qa'))Object.assign(window.__everwild,{
+    countyFrame:(id,station=.5,overview=false)=>{
+      const r=county.roads.get(id),a=(r.start+Math.round((r.count-1)*station))*8,x=county.points[a],y=county.points[a+1],z=county.points[a+2];
+      if(overview){camera.position.set(x+95,y+76,z+95);camera.lookAt(x,y,z);camera.updateMatrixWorld(true);}
+      post.resetMotion();post.render(0);return window.__everwild.captureState();
+    },
+    relocateCounty:(id,station=0,overview=false)=>{
+      const r=county.roads.get(id);if(!r)throw Error('Unknown county road');
+      const i=r.start+Math.min(r.count-2,Math.max(0,Math.round((r.count-1)*station))),a=i*8,x=county.points[a],z=county.points[a+2],y=county.points[a+1]+1.2,yaw=Math.atan2(-county.points[a+4],-county.points[a+5]);
+      physics.body.setTranslation({x,y,z},true);physics.body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();
+      for(let i=0;i<90;i++)physics.step(1/60,new Set());poses.reset();accumulator=0;cameras.reset();syncPose(0);world.preload(position);toggleCamera('third-person');render(0);
+      if(overview){camera.position.set(x+95,y+75,z+95);camera.lookAt(x,y,z);camera.updateMatrixWorld(true);post.resetMotion();post.render(0);}
+      return window.__everwild.snapshot();
+    },
+
     beginRainFront:(wetness=.12)=>{
       environment.setState({elapsed:13320,solarElapsed:13320,weatherAmount:.30,wetness,wind:.30});
       const original=environment.climate;
@@ -316,9 +336,9 @@ try {
     },
     overturn:()=>{physics.body.setRotation({x:0,y:0,z:1,w:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();for(let i=0;i<60;i++)poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();},
     boundarySites:()=>world.boundary().lakesNear(0,40000).map(p=>({...p,shore:world.boundary().shoreAt(p,p.z)})),
-    boundaryShore:()=>{const p=world.boundary().lakesNear(position.z,16000).sort((a,b)=>Math.abs(a.z-position.z)-Math.abs(b.z-position.z))[0],z=p.z,x=world.roadCenter(z)+p.side*(world.boundary().shoreAt(p,z)-300);physics.body.setTranslation({x,y:world.groundHeightAt(x,z)+1.2,z},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();cameras.reset();syncPose(0);world.preload(position);render(0);return window.__everwild.snapshot();},
+    boundaryShore:()=>{const p=world.boundary().lakesNear(position.z,16000).sort((a,b)=>Math.abs(a.z-position.z)-Math.abs(b.z-position.z))[0],z=p.z,x=world.county?p.x-p.rx-300:world.roadCenter(z)+p.side*(world.boundary().shoreAt(p,z)-300);physics.body.setTranslation({x,y:world.groundHeightAt(x,z)+1.2,z},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);poses.reset();cameras.reset();syncPose(0);world.preload(position);render(0);return window.__everwild.snapshot();},
     surveyBoundary:(side=1,water=false)=>{toggleCamera('third-person');render(0);world.backdrop.update(position,environment.state,true);camera.position.set(position.x,position.y+5,position.z+12);camera.lookAt(position.x+side*(water?10000:7500),position.y+(water?700:1700),position.z-(water?1500:8500));camera.updateMatrixWorld(true);post.render(0);return window.__everwild.snapshot();},
-    enterBoundaryWater:()=>{const p=world.boundary().lakesNear(position.z,16000)[0];if(!p)throw new Error('No regional water');const x=world.roadCenter(p.z)+p.side*(world.boundary().shoreAt(p,p.z)+1600);physics.body.setTranslation({x,y:p.level+.2,z:p.z},true);poses.reset();poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();},
+    enterBoundaryWater:()=>{const p=world.boundary().lakesNear(position.z,16000)[0];if(!p)throw new Error('No regional water');const x=world.county?p.x:world.roadCenter(p.z)+p.side*(world.boundary().shoreAt(p,p.z)+1600);physics.body.setTranslation({x,y:p.level+.2,z:p.z},true);poses.reset();poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();},
     exitBoundary:()=>{physics.body.setTranslation({x:world.roadCenter(position.z)+world.boundary().limit(position.z,1)+10,y:8000,z:position.z},true);poses.reset();poses.step(1/60,new Set());render(0);return window.__everwild.snapshot();}
   });
   if(params.has('qa'))window.__everwild.storm=(options={})=>{environment.storm.strike(environment.elapsed,position,options);render(.04);return window.__everwild.snapshot();};
@@ -412,7 +432,8 @@ try {
       return{...window.__everwild.snapshot(),flyover:p,view};
     },
   });
-  if(params.has('qa'))Object.assign(window.__everwild,{ui:()=>ui.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
+  if(params.has('qa'))Object.assign(window.__everwild,{
+    ui:()=>ui.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
   ui.ready({autoStart:params.has('qa')&&!params.has('menu')});
   usageEvent('game_loaded');

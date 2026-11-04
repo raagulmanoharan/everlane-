@@ -1,8 +1,8 @@
 # Everwild
 
-A desktop WebGL2 driving and photography game set in a deserted, gloomy county. Seeded roads, hills, water, villages and roadside services stream around a combustion-engine car. Ten authored Night Survey destinations give players places to discover, photograph and revisit.
+A desktop WebGL2 driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 834 km of connected roads, regional loops, detours and grade-separated interchanges. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
-[Play](https://everwild-exploration.vercel.app) · [Gameplay review](https://everwild-exploration.vercel.app/review/night-survey.html)
+[Play](https://everwild-exploration.vercel.app) · [County review](https://everwild-exploration.vercel.app/review/county.html)
 
 ## Run
 
@@ -29,7 +29,9 @@ Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A fai
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
-An unseeded visit starts a new world. `?seed=your-world` makes it repeatable. Copy directions from a discovered location to share its world and entrance. Clues on remote billboards and county map boards point toward the survey-coded roads. The structures are intentionally authored once; their addresses are selected deterministically for each seed. Paved highway branches lead into connected campus streets with separate outbound connections. North Meridian's supported flyover reaches a drive-through instrumentation hall; other sectors include industrial experiments, waterworks, survey colonnades and specimen streets. Local maps plot the actual branches and exits; shared directions use layout version 4, and older seed/site links resolve the current entrance. See [the connected-sector art direction](docs/art-direction/CONNECTED-RESEARCH-SECTORS.md).
+Every visit loads the same versioned county. `?seed=` no longer changes the geography; old destination links still resolve by landmark ID. Copy directions from the discovery notebook to share a persistent entrance. The county map shows the road network, your position and only the landmarks you have found. Existing local photographs and discovered places are preserved.
+
+Road geometry is authored offline with the open-source OpenDRIVE `scenariogeneration` library, then sampled into checked-in binary assets. Runtime terrain grading, visible pavement and vehicle collision query the same atlas. Procedural decoration remains a way to fill resident tiles reproducibly, not a way to create an endless map. See [the fixed-world architecture and bake workflow](docs/FIXED-WORLD.md).
 
 Research sectors use red practical lights, warm road lamps and the natural cool night sky. Weathered concrete and machinery sit behind security fences, with covered open vehicle entries, guardrails and closed maintenance gates. The intended paved routes and exits stay drivable. See [campus lighting, wear and access](docs/art-direction/CAMPUS-LIGHTING-WEAR.md) and the [actual gameplay comparison](public/review/campus-lighting-wear.html).
 
@@ -43,7 +45,7 @@ Wet-road reflections follow the asphalt aggregate and irregular water film. Two 
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
 - Gloomy rain/mist/night lighting, existing-light headlamp scattering, restrained bloom, halation, grain and motion blur. Screen-space ambient occlusion is disabled.
 - Continuous combustion AudioWorklet with a muffled exhaust rumble; synthesized wind, rain, thunder, neon and radio-tuning sounds, plus verified-at-curation-time public radio sources.
-- Ten remote authored sites, shared billboard atlas, bounded discovery notebook and seed-preserving links.
+- Twelve fixed authored sites, a shared billboard atlas, bounded discovery notebook and versioned county links.
 
 Source is in `src/`; runtime models, textures and review images are in `public/`. Asset provenance is recorded in [ASSET-CREDITS.md](ASSET-CREDITS.md) and adjacent license files. Runtime dependencies are pinned by `package-lock.json`. Generated builds, local evidence and caches are ignored by Git.
 

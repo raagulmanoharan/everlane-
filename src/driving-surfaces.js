@@ -11,7 +11,8 @@ export function drivingSurfaceAt(world, point, normalY=1, colliderMaterial='terr
   if(colliderMaterial!=='terrain')return colliderMaterial==='metal'?'concrete':colliderMaterial;
   const {x,y,z}=point,center=world.roadCenter(z),distance=Math.abs(x-center);
   const half=world.roadHalfWidth?.(z)??8.1,roadY=world.roadHeight?.(z)??world.heightAt(center,z);
-  if(distance<=half&&Math.abs(y-roadY)<.8)return 'asphalt';
+  if((!world.highwayActive||world.highwayActive(z))&&distance<=half&&Math.abs(y-roadY)<.8)return 'asphalt';
+  if(world.county?.candidates(x,z).some(q=>Math.abs(y-q.surfaceY)<.8))return 'asphalt';
   const branch=world.branchAt?.(z);
   if(branch&&Math.abs(x-center-branch.signedOffset)<branch.halfWidth&&Math.abs(y-roadY-branch.rise)<.8)return 'asphalt';
   for(const site of world.authored?.().near(z,64)||[]) {

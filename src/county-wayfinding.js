@@ -1,0 +1,106 @@
+// Reuse the weathered county sign model; the fixed graph supplies its content.
+const cache = new WeakMap();
+export function countySigns(atlas) {
+  if (cache.has(atlas)) return cache.get(atlas);
+  const result = [],
+    nodes = new Map(atlas.manifest.nodes.map((n) => [n.id, n])),
+    degree = new Map();
+  // Sign the main highway as well as the side roads: its exits and finite ends
+  // must be understandable from the driving lane before the decision point.
+  function highwaySign(id, z, travel, title, subtitle, arrow) {
+    const p = atlas.trunkAt(z),
+      a = atlas.trunkAt(z - 4),
+      b = atlas.trunkAt(z + 4),
+      run = Math.hypot(b.x - a.x, 8),
+      tx = ((b.x - a.x) / run) * travel,
+      tz = (8 / run) * travel;
+    result.push({
+      id,
+      x: p.x + tz * (p.halfWidth + 3.2),
+      z: z - tx * (p.halfWidth + 3.2),
+      heading: Math.atan2(-tx, -tz),
+      routeZ: z,
+      title,
+      subtitle,
+      arrow,
+      road: "trunk",
+    });
+  }
+  for (const [index, z] of atlas.manifest.interchanges.entries())
+    for (const travel of [-1, 1]) {
+      highwaySign(
+        `county-exit:${index}:${travel}`,
+        z - travel * 940,
+        travel,
+        atlas.roads.get(`cross-${index + 1}-3`).name,
+        "EXIT AHEAD",
+        "→",
+      );
+    }
+  for (const [end, travel, name] of [
+    [atlas.manifest.trunk.maxZ, 1, "Northshore Road"],
+    [atlas.manifest.trunk.minZ, -1, "Southern Shore Road"],
+  ]) {
+    highwaySign(
+      `county-terminal:${travel}`,
+      end - travel * 180,
+      travel,
+      name,
+      "JUNCTION · GIVE WAY",
+      "↔",
+    );
+  }
+  for (const e of atlas.manifest.graph) {
+    degree.set(e.from, (degree.get(e.from) || 0) + 1);
+    degree.set(e.to, (degree.get(e.to) || 0) + 1);
+  }
+  for (const r of atlas.manifest.roads)
+    for (const join of r.connections) {
+      if ((degree.get(join.node) || 0) < 3) continue;
+      const node = nodes.get(join.node);
+      if (!node) continue;
+      const other = atlas.manifest.graph.find(
+        (e) => (e.from === node.id || e.to === node.id) && e.road !== r.id,
+      );
+      const destination =
+        other?.road === "trunk"
+          ? "Mere Highway"
+          : atlas.roads.get(other?.road)?.name;
+      if (!destination) continue;
+      for (const direction of [-1, 1]) {
+        const station = join.s - direction * 140;
+        if (station < 30 || station > r.length - 30) continue;
+        let i = r.start;
+        while (
+          i < r.start + r.count - 2 &&
+          atlas.points[(i + 1) * 8 + 3] < station
+        )
+          i++;
+        const a = i * 8,
+          x = atlas.points[a],
+          z = atlas.points[a + 2],
+          tx = atlas.points[a + 4] * direction,
+          tz = atlas.points[a + 5] * direction;
+        const target = nodes.get(
+            other.from === node.id ? other.to : other.from,
+          ),
+          cross = target
+            ? tx * (target.z - node.z) - tz * (target.x - node.x)
+            : 0;
+        result.push({
+          id: `county-sign:${r.id}:${join.node}:${direction}`,
+          x: x + tz * (r.width / 2 + 3.2),
+          z: z - tx * (r.width / 2 + 3.2),
+          heading: Math.atan2(-tx, -tz),
+          routeZ: node.z,
+          title: destination,
+          subtitle:
+            r.kind === "ramp" ? "GIVE WAY AT JUNCTION" : "JUNCTION AHEAD",
+          arrow: cross > 0 ? "→" : "←",
+          road: r.id,
+        });
+      }
+    }
+  cache.set(atlas, result);
+  return result;
+}

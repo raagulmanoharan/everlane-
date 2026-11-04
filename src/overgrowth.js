@@ -44,7 +44,7 @@ export function buildingVegetationExcludes(world,x,z,margin=.15){
 }
 export function undergrowthAllowed(world,x,z,kind='grass'){
  const margin=kind==='shrub'?1.2:.5,d=Math.abs(x-world.roadCenter(z));
- if(d<=(world.roadHalfWidth?.(z)??8.1)+1.1+margin||d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
+ if((world.county?world.roadClearance(x,z)<1.1+margin:d<=(world.roadHalfWidth?.(z)??8.1)+1.1+margin)||!world.county&&d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
  return !world.waterAt?.(x,z)&&!(world.groundcoverExcludes?.(x,z,margin)??world.authoredExcludes?.(x,z))
   &&!buildingVegetationExcludes(world,x,z,margin)&&!world.liminalExcludes?.(x,z)
   &&!world.branchExcludes?.(x,z,margin)&&!world.neighborhoodLaneAt?.(x,z);

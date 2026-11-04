@@ -44,6 +44,7 @@ export function* buildHighwayProfile(world,ox,oz,group,{length=world.size,step=H
   })):highwayCrossSection(world,z);
   for(const [x,y]of points){positions.push(x-ox,y-lower,z-oz);uv.push((x-c)/3.8,z/3.8);}
   if(j)for(let k=0;k<columns-1;k++){
+   if(world.highwayActive&&!world.highwayActive(z-step/2))continue;
    if(shoulder&&(world.bridgeAt?.(z-step/2)||world.authored?.().underpassAt(z-step/2)))continue;
    if(shoulder&&k===3)continue;
    const a=(j-1)*columns+k,b=a+columns;

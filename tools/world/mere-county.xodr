@@ -1,0 +1,2536 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OpenDRIVE>
+    <header name="Mere County" revMajor="1" revMinor="7" date="2026-11-04T00:00:00" north="0.0" south="0.0" east="0.0" west="0.0" />
+    <road name="Northshore Road" rule="RHT" id="1" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="2000" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Northshore Road" rule="RHT" id="2" junction="-1" length="8031.101843453969">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="2000" hdg="0.0" length="8031.101843453969">
+                <paramPoly3 aU="0" bU="8031.101843453967" cU="1.8189894035458565e-12" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Northshore Road" rule="RHT" id="3" junction="-1" length="7968.898156546031">
+        <link />
+        <planView>
+            <geometry s="0" x="31.101843453967582" y="2000" hdg="0.0" length="7968.898156546031">
+                <paramPoly3 aU="0" bU="7968.898156546033" cU="-1.8189894035458565e-12" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Northshore Road" rule="RHT" id="4" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="2000" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater Crossing" rule="RHT" id="5" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-3608" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater Crossing" rule="RHT" id="6" junction="-1" length="7651.30045746444">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-3608" hdg="0.0" length="7651.30045746444">
+                <paramPoly3 aU="0" bU="7651.30045746444" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater Crossing" rule="RHT" id="7" junction="-1" length="700.0">
+        <link />
+        <planView>
+            <geometry s="0" x="-348.6995425355597" y="-3608" hdg="0.0" length="700.0">
+                <paramPoly3 aU="0" bU="700.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater Crossing" rule="RHT" id="8" junction="-1" length="7648.69954253556">
+        <link />
+        <planView>
+            <geometry s="0" x="351.3004574644403" y="-3608" hdg="0.0" length="7648.69954253556">
+                <paramPoly3 aU="0" bU="7648.69954253556" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater Crossing" rule="RHT" id="9" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-3608" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="10" junction="-1" length="858.7613013751208">
+        <link />
+        <planView>
+            <geometry s="0" x="12.0572604965133" y="-4368" hdg="1.5707963267948966" length="858.7613013751208">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="1082.2704090962193" dV="-721.5136060641462" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="11" junction="-1" length="854.957610531955">
+        <link />
+        <planView>
+            <geometry s="0" x="4.430643969235076" y="-2848" hdg="-1.5707963267948966" length="854.957610531955">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="-1059.3905595143844" dV="706.2603730095897" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="12" junction="-1" length="848.1813382017907">
+        <link />
+        <planView>
+            <geometry s="0" x="12.0572604965133" y="-4368" hdg="1.5707963267948966" length="848.1813382017907">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="-1017.7295909037808" dV="678.4863939358538" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="13" junction="-1" length="851.8786224836756">
+        <link />
+        <planView>
+            <geometry s="0" x="4.430643969235076" y="-2848" hdg="-1.5707963267948966" length="851.8786224836756">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="1040.6094404856156" dV="-693.7396269904103" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Morrow Road" rule="RHT" id="14" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-20008" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Morrow Road" rule="RHT" id="15" junction="-1" length="7659.6297407421935">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-20008" hdg="0.0" length="7659.6297407421935">
+                <paramPoly3 aU="0" bU="7659.629740742192" cU="3.637978807091713e-12" dU="-1.8189894035458565e-12" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Morrow Road" rule="RHT" id="16" junction="-1" length="700.0">
+        <link />
+        <planView>
+            <geometry s="0" x="-340.37025925780785" y="-20008" hdg="0.0" length="700.0">
+                <paramPoly3 aU="0" bU="700.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Morrow Road" rule="RHT" id="17" junction="-1" length="7640.3702592578065">
+        <link />
+        <planView>
+            <geometry s="0" x="359.62974074219215" y="-20008" hdg="0.0" length="7640.3702592578065">
+                <paramPoly3 aU="0" bU="7640.370259257808" cU="-3.637978807091713e-12" dU="1.8189894035458565e-12" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Morrow Road" rule="RHT" id="18" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-20008" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="19" junction="-1" length="833.525871449667">
+        <link />
+        <planView>
+            <geometry s="0" x="-32.69746696047585" y="-20768" hdg="1.5707963267948966" length="833.525871449667">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="923.0183768919959" dV="-615.345584594664" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="20" junction="-1" length="847.1936379618559">
+        <link />
+        <planView>
+            <geometry s="0" x="-3.1855459622217284" y="-19248" hdg="-1.5707963267948966" length="847.1936379618559">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="-1011.5541398867584" dV="674.3694265911723" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="21" junction="-1" length="875.101378703934">
+        <link />
+        <planView>
+            <geometry s="0" x="-32.69746696047585" y="-20768" hdg="1.5707963267948966" length="875.101378703934">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="-1176.981623108004" dV="784.654415405336" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="22" junction="-1" length="859.797753756906">
+        <link />
+        <planView>
+            <geometry s="0" x="-3.1855459622217284" y="-19248" hdg="-1.5707963267948966" length="859.797753756906">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="1088.4458601132415" dV="-725.6305734088277" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Black Fell Highway" rule="RHT" id="23" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-38008" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Black Fell Highway" rule="RHT" id="24" junction="-1" length="7649.3149299636225">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-38008" hdg="0.0" length="7649.3149299636225">
+                <paramPoly3 aU="0" bU="7649.314929963622" cU="9.094947017729282e-13" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Black Fell Highway" rule="RHT" id="25" junction="-1" length="700.0">
+        <link />
+        <planView>
+            <geometry s="0" x="-350.6850700363788" y="-38008" hdg="0.0" length="700.0">
+                <paramPoly3 aU="0" bU="700.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Black Fell Highway" rule="RHT" id="26" junction="-1" length="7650.685070036378">
+        <link />
+        <planView>
+            <geometry s="0" x="349.3149299636212" y="-38008" hdg="0.0" length="7650.685070036378">
+                <paramPoly3 aU="0" bU="7650.685070036378" cU="-9.094947017729282e-13" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Black Fell Highway" rule="RHT" id="27" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-38008" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="28" junction="-1" length="854.7211167720193">
+        <link />
+        <planView>
+            <geometry s="0" x="1.9670812680618757" y="-38768" hdg="1.5707963267948966" length="854.7211167720193">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="1057.956453913322" dV="-705.3043026088815" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="29" junction="-1" length="839.4896642959658">
+        <link />
+        <planView>
+            <geometry s="0" x="-29.88601044641008" y="-37248" hdg="-1.5707963267948966" length="839.4896642959658">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="-962.3971787699063" dV="641.5981191799376" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="30" junction="-1" length="852.1123392314099">
+        <link />
+        <planView>
+            <geometry s="0" x="1.9670812680618757" y="-38768" hdg="1.5707963267948966" length="852.1123392314099">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="-1042.043546086678" dV="694.6956973911185" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="31" junction="-1" length="868.1935954199182">
+        <link />
+        <planView>
+            <geometry s="0" x="-29.88601044641008" y="-37248" hdg="-1.5707963267948966" length="868.1935954199182">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="1137.6028212300935" dV="-758.4018808200624" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Reach Road" rule="RHT" id="32" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-54872" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Reach Road" rule="RHT" id="33" junction="-1" length="7664.585821371858">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-54872" hdg="0.0" length="7664.585821371858">
+                <paramPoly3 aU="0" bU="7664.585821371858" cU="-1.8189894035458565e-12" dU="1.8189894035458565e-12" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Reach Road" rule="RHT" id="34" junction="-1" length="700.0">
+        <link />
+        <planView>
+            <geometry s="0" x="-335.41417862814245" y="-54872" hdg="0.0" length="700.0">
+                <paramPoly3 aU="0" bU="700.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Reach Road" rule="RHT" id="35" junction="-1" length="7635.414178628142">
+        <link />
+        <planView>
+            <geometry s="0" x="364.58582137185755" y="-54872" hdg="0.0" length="7635.414178628142">
+                <paramPoly3 aU="0" bU="7635.414178628142" cU="1.8189894035458565e-12" dU="-1.8189894035458565e-12" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Reach Road" rule="RHT" id="36" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-54872" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.5" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="37" junction="-1" length="840.5826696037709">
+        <link />
+        <planView>
+            <geometry s="0" x="-12.253062374133528" y="-55632" hdg="1.5707963267948966" length="840.5826696037709">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="969.4833487620268" dV="-646.3222325080179" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="38" junction="-1" length="833.3035497308609">
+        <link />
+        <planView>
+            <geometry s="0" x="-28.238898533363102" y="-54112" hdg="-1.5707963267948966" length="833.3035497308609">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="-921.5258402843381" dV="614.3505601895588" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="39" junction="-1" length="866.9675445316585">
+        <link />
+        <planView>
+            <geometry s="0" x="-12.253062374133528" y="-55632" hdg="1.5707963267948966" length="866.9675445316585">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="5.510910596163089e-14" cV="-1130.516651237973" dV="753.6777674919821" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Greywater slip road" rule="RHT" id="40" junction="-1" length="875.3663065148419">
+        <link />
+        <planView>
+            <geometry s="0" x="-28.238898533363102" y="-54112" hdg="-1.5707963267948966" length="875.3663065148419">
+                <paramPoly3 aU="0" bU="900.0" cU="-420.0" dU="280.0" aV="0" bV="-5.510910596163089e-14" cV="1178.4741597156617" dV="-785.6494398104412" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.9" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Southern Shore Road" rule="RHT" id="41" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-70000" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Southern Shore Road" rule="RHT" id="42" junction="-1" length="8016.159773960553">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-70000" hdg="0.0" length="8016.159773960553">
+                <paramPoly3 aU="0" bU="8016.159773960555" cU="-1.8189894035458565e-12" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Southern Shore Road" rule="RHT" id="43" junction="-1" length="7983.840226039447">
+        <link />
+        <planView>
+            <geometry s="0" x="16.15977396055457" y="-70000" hdg="0.0" length="7983.840226039447">
+                <paramPoly3 aU="0" bU="7983.840226039445" cU="1.8189894035458565e-12" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Southern Shore Road" rule="RHT" id="44" junction="-1" length="15999.999999999998">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-70000" hdg="0.0" length="15999.999999999998">
+                <paramPoly3 aU="0" bU="16000.0" cU="0.0" dU="0.0" aV="0" bV="0.0" cV="0.0" dV="0.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Coast Road" rule="RHT" id="45" junction="-1" length="6476.6373101114095">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="2000" hdg="-1.5707963267948966" length="3238.3186550557048">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="-4500.000000000001" dV="3000.0000000000005" pRange="normalized" />
+            </geometry>
+            <geometry s="3238.3186550557048" x="-25500.0" y="-804.0000000000001" hdg="-1.5707963267948966" length="3238.3186550557043">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="4499.999999999999" dV="-2999.9999999999995" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Coast Road" rule="RHT" id="46" junction="-1" length="16608.835667316176">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-3608" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8304.417833658088" x="-22800.0" y="-11808.0" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Coast Road" rule="RHT" id="47" junction="-1" length="18296.519135708302">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-20008" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9148.259567854151" x="-25500.0" y="-29008.0" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Coast Road" rule="RHT" id="48" junction="-1" length="17067.187928348227">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-38008" hdg="-1.5707963267948966" length="8533.593964174112">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8533.593964174112" x="-22800.0" y="-46440.0" hdg="-1.5707963267948966" length="8533.593964174113">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="West Coast Road" rule="RHT" id="49" junction="-1" length="15479.150968646241">
+        <link />
+        <planView>
+            <geometry s="0" x="-24000" y="-54872" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7739.575484323121" x="-25500.0" y="-62436.0" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Bracken Valley Road" rule="RHT" id="50" junction="-1" length="6476.6373101114095">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="2000" hdg="-1.5707963267948966" length="3238.3186550557048">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="-4500.000000000001" dV="3000.0000000000005" pRange="normalized" />
+            </geometry>
+            <geometry s="3238.3186550557048" x="-9500.0" y="-804.0000000000001" hdg="-1.5707963267948966" length="3238.3186550557043">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="4499.999999999999" dV="-2999.9999999999995" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Bracken Valley Road" rule="RHT" id="51" junction="-1" length="16608.835667316176">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-3608" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8304.417833658088" x="-6800.0" y="-11808.0" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Bracken Valley Road" rule="RHT" id="52" junction="-1" length="18296.519135708302">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-20008" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9148.259567854151" x="-9500.0" y="-29008.0" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Bracken Valley Road" rule="RHT" id="53" junction="-1" length="17067.187928348227">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-38008" hdg="-1.5707963267948966" length="8533.593964174112">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8533.593964174112" x="-6800.0" y="-46440.0" hdg="-1.5707963267948966" length="8533.593964174113">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Bracken Valley Road" rule="RHT" id="54" junction="-1" length="15479.150968646241">
+        <link />
+        <planView>
+            <geometry s="0" x="-8000" y="-54872" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7739.575484323121" x="-9500.0" y="-62436.0" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Mere Forest Road" rule="RHT" id="55" junction="-1" length="6476.6373101114095">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="2000" hdg="-1.5707963267948966" length="3238.3186550557043">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="4499.999999999999" dV="-2999.9999999999995" pRange="normalized" />
+            </geometry>
+            <geometry s="3238.3186550557043" x="9500.0" y="-803.9999999999999" hdg="-1.5707963267948966" length="3238.3186550557048">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="-4500.000000000001" dV="3000.0000000000005" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Mere Forest Road" rule="RHT" id="56" junction="-1" length="16608.835667316176">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-3608" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8304.417833658088" x="6800.0" y="-11808.0" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Mere Forest Road" rule="RHT" id="57" junction="-1" length="18296.519135708302">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-20008" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9148.259567854151" x="9500.0" y="-29008.0" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Mere Forest Road" rule="RHT" id="58" junction="-1" length="17067.187928348227">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-38008" hdg="-1.5707963267948966" length="8533.593964174113">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8533.593964174113" x="6800.0" y="-46440.0" hdg="-1.5707963267948966" length="8533.593964174112">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Mere Forest Road" rule="RHT" id="59" junction="-1" length="15479.150968646241">
+        <link />
+        <planView>
+            <geometry s="0" x="8000" y="-54872" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7739.575484323121" x="9500.0" y="-62436.0" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="6.0" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Eastern Ridge Road" rule="RHT" id="60" junction="-1" length="6476.6373101114095">
+        <link />
+        <planView>
+            <geometry s="0" x="24000" y="2000" hdg="-1.5707963267948966" length="3238.3186550557043">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="4499.999999999999" dV="-2999.9999999999995" pRange="normalized" />
+            </geometry>
+            <geometry s="3238.3186550557043" x="25500.0" y="-803.9999999999999" hdg="-1.5707963267948966" length="3238.3186550557048">
+                <paramPoly3 aU="0" bU="2804.0" cU="0.0" dU="0.0" aV="0" bV="-1.7169548124045893e-13" cV="-4500.000000000001" dV="3000.0000000000005" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Eastern Ridge Road" rule="RHT" id="61" junction="-1" length="16608.835667316176">
+        <link />
+        <planView>
+            <geometry s="0" x="24000" y="-3608" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8304.417833658088" x="22800.0" y="-11808.0" hdg="-1.5707963267948966" length="8304.417833658088">
+                <paramPoly3 aU="0" bU="8200.0" cU="0.0" dU="0.0" aV="0" bV="-5.021051876504148e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Eastern Ridge Road" rule="RHT" id="62" junction="-1" length="18296.519135708302">
+        <link />
+        <planView>
+            <geometry s="0" x="24000" y="-20008" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9148.259567854151" x="25500.0" y="-29008.0" hdg="-1.5707963267948966" length="9148.259567854151">
+                <paramPoly3 aU="0" bU="9000.0" cU="0.0" dU="0.0" aV="0" bV="-5.51091059616309e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Eastern Ridge Road" rule="RHT" id="63" junction="-1" length="17067.187928348227">
+        <link />
+        <planView>
+            <geometry s="0" x="24000" y="-38008" hdg="-1.5707963267948966" length="8533.593964174113">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="-3600.0" dV="2400.0" pRange="normalized" />
+            </geometry>
+            <geometry s="8533.593964174113" x="22800.0" y="-46440.0" hdg="-1.5707963267948966" length="8533.593964174112">
+                <paramPoly3 aU="0" bU="8432.0" cU="0.0" dU="0.0" aV="0" bV="-5.163110905205241e-13" cV="3600.0" dV="-2400.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Eastern Ridge Road" rule="RHT" id="64" junction="-1" length="15479.150968646241">
+        <link />
+        <planView>
+            <geometry s="0" x="24000" y="-54872" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="4500.0" dV="-3000.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7739.575484323121" x="25500.0" y="-62436.0" hdg="-1.5707963267948966" length="7739.575484323121">
+                <paramPoly3 aU="0" bU="7564.0" cU="0.0" dU="0.0" aV="0" bV="-4.63161419437529e-13" cV="-4500.0" dV="3000.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="4.3" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Old Quarry Detour" rule="RHT" id="65" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="-9500" y="-804" hdg="3.141592653589793" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="8.082668874372531e-13" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="-16300.0" y="-2604.0" hdg="3.141592653589793" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="9.552245033349356e-13" cV="-5399.999999999999" dV="3599.9999999999995" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="High Moor Detour" rule="RHT" id="66" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="9500" y="-804" hdg="0.0" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="0.0" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="16300.0" y="-2604.0" hdg="0.0" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="0.0" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Old Quarry Detour" rule="RHT" id="67" junction="-1" length="16488.592127118747">
+        <link />
+        <planView>
+            <geometry s="0" x="-6800" y="-11808" hdg="3.141592653589793" length="9689.770924822293">
+                <paramPoly3 aU="0" bU="6600.0" cU="7500.0" dU="-4600.0" aV="0" bV="8.082668874372531e-13" cV="5400.000000000001" dV="-3600.0000000000005" pRange="normalized" />
+            </geometry>
+            <geometry s="9689.770924822293" x="-16300.0" y="-13608.0" hdg="3.141592653589793" length="6798.821202296454">
+                <paramPoly3 aU="0" bU="7800.0" cU="-2700.0" dU="1400.0" aV="0" bV="9.552245033349356e-13" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="High Moor Detour" rule="RHT" id="68" junction="-1" length="16488.592127118747">
+        <link />
+        <planView>
+            <geometry s="0" x="6800" y="-11808" hdg="0.0" length="9689.770924822293">
+                <paramPoly3 aU="0" bU="6600.0" cU="7500.0" dU="-4600.0" aV="0" bV="0.0" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9689.770924822293" x="16300.0" y="-13608.0" hdg="0.0" length="6798.821202296455">
+                <paramPoly3 aU="0" bU="7800.0" cU="-2700.0" dU="1400.0" aV="0" bV="0.0" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Old Quarry Detour" rule="RHT" id="69" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="-9500" y="-29008" hdg="3.141592653589793" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="8.082668874372531e-13" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="-16300.0" y="-30808.0" hdg="3.141592653589793" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="9.552245033349356e-13" cV="-5399.999999999999" dV="3599.9999999999995" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="High Moor Detour" rule="RHT" id="70" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="9500" y="-29008" hdg="0.0" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="0.0" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="16300.0" y="-30808.0" hdg="0.0" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="0.0" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Old Quarry Detour" rule="RHT" id="71" junction="-1" length="16488.592127118747">
+        <link />
+        <planView>
+            <geometry s="0" x="-6800" y="-46440" hdg="3.141592653589793" length="9689.770924822293">
+                <paramPoly3 aU="0" bU="6600.0" cU="7500.0" dU="-4600.0" aV="0" bV="8.082668874372531e-13" cV="5400.000000000001" dV="-3600.0000000000005" pRange="normalized" />
+            </geometry>
+            <geometry s="9689.770924822293" x="-16300.0" y="-48240.0" hdg="3.141592653589793" length="6798.821202296454">
+                <paramPoly3 aU="0" bU="7800.0" cU="-2700.0" dU="1400.0" aV="0" bV="9.552245033349356e-13" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="High Moor Detour" rule="RHT" id="72" junction="-1" length="16488.592127118747">
+        <link />
+        <planView>
+            <geometry s="0" x="6800" y="-46440" hdg="0.0" length="9689.770924822293">
+                <paramPoly3 aU="0" bU="6600.0" cU="7500.0" dU="-4600.0" aV="0" bV="0.0" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="9689.770924822293" x="16300.0" y="-48240.0" hdg="0.0" length="6798.821202296455">
+                <paramPoly3 aU="0" bU="7800.0" cU="-2700.0" dU="1400.0" aV="0" bV="0.0" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="Old Quarry Detour" rule="RHT" id="73" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="-9500" y="-62436" hdg="3.141592653589793" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="8.082668874372531e-13" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="-16300.0" y="-64236.0" hdg="3.141592653589793" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="9.552245033349356e-13" cV="-5399.999999999999" dV="3599.9999999999995" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+    <road name="High Moor Detour" rule="RHT" id="74" junction="-1" length="16479.46949748358">
+        <link />
+        <planView>
+            <geometry s="0" x="9500" y="-62436" hdg="0.0" length="7082.53814090428">
+                <paramPoly3 aU="0" bU="6600.0" cU="-600.0" dU="800.0" aV="0" bV="0.0" cV="-5400.0" dV="3600.0" pRange="normalized" />
+            </geometry>
+            <geometry s="7082.53814090428" x="16300.0" y="-64236.0" hdg="0.0" length="9396.9313565793">
+                <paramPoly3 aU="0" bU="7800.0" cU="5400.0" dU="-4000.0" aV="0" bV="0.0" cV="5400.0" dV="-3600.0" pRange="normalized" />
+            </geometry>
+        </planView>
+        <elevationProfile />
+        <lateralProfile />
+        <lanes>
+            <laneSection s="0">
+                <left>
+                    <lane id="1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </left>
+                <center>
+                    <lane id="0" type="none" level="false">
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </center>
+                <right>
+                    <lane id="-1" type="driving" level="false">
+                        <link />
+                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
+                    </lane>
+                </right>
+            </laneSection>
+        </lanes>
+    </road>
+</OpenDRIVE>

@@ -13,3 +13,4 @@ mobile-driving.png
 
 __pycache__/
 *.pyc
+tools/world/plan-view.json

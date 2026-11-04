@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { World } from "../src/world.js";
+import { loadCountyAtlas } from "../src/county-atlas.js";
+import { countySigns } from "../src/county-wayfinding.js";
+import { createCountyRoute } from "../src/county-route.js";
+import { COUNTY } from "../src/county-config.js";
+import { readAtlas } from "../tools/world/read-atlas.mjs";
+import {
+  authoredRoadCellsNear,
+  authoredRoadCellsForTile,
+} from "../src/authored-road-surfaces.js";
+import { recoveryReason } from "../src/world-boundary.js";
+import { getBarrierCells } from "../src/roadside.js";
+import {
+  roadIntersection,
+  roadPolygon,
+  polygonArea,
+} from "../src/road-paving.js";
+const atlas = readAtlas(),
+  m = atlas.manifest;
+const fetchAsset = async (url) =>
+  new Response(await fs.readFile(new URL(`../public${url}`, import.meta.url)));
+const loaded = await loadCountyAtlas(fetchAsset);
+assert.equal(
+  loaded.manifest.sha256,
+  createHash("sha256")
+    .update(new Uint8Array(loaded.points.buffer))
+    .digest("hex"),
+  "published road bytes match the atlas revision",
+);
+assert.deepEqual(
+  loaded.sites.map((p) => p.id),
+  m.siteIds,
+);
+await assert.rejects(
+  loadCountyAtlas(async (url) =>
+    url.endsWith("/roads.bin")
+      ? new Response("", { status: 404 })
+      : fetchAsset(url),
+  ),
+  /County map unavailable/,
+  "missing geography must not silently fall back to another world",
+);
+await assert.rejects(
+  loadCountyAtlas(async (url) =>
+    url.endsWith("/manifest.json")
+      ? Response.json({ ...m, version: 999 })
+      : fetchAsset(url),
+  ),
+  /version or buffer mismatch/,
+  "mixed map versions must fail closed",
+);
+const world = Object.assign(Object.create(World.prototype), {
+  county: atlas,
+  seed: m.seedNumber,
+  route: createCountyRoute(atlas),
+  size: 64,
+});
+assert.equal(m.siteIds.length, 12);
+assert.equal(new Set(m.siteIds).size, 12);
+assert(m.statistics.roadKilometres > 800);
+assert.equal(world.authored().size, 12);
+assert.deepEqual(
+  world
+    .authored()
+    .all()
+    .map((p) => p.id),
+  m.siteIds,
+);
+const signs = countySigns(atlas);
+assert.equal(
+  signs.filter((s) => s.road === "trunk").length,
+  10,
+  "every main-highway approach and terminal is signed",
+);
+for (const s of signs)
+  assert(
+    Number.isFinite(s.x) && Number.isFinite(s.z) && atlas.inside(s.x, s.z),
+    s.id,
+  );
+const neighbors = new Map(m.nodes.map((n) => [n.id, new Set()]));
+for (const e of m.graph) {
+  assert(neighbors.has(e.from) && neighbors.has(e.to), e.id);
+  neighbors.get(e.from).add(e.to);
+  neighbors.get(e.to).add(e.from);
+}
+for (const r of m.roads)
+  for (const join of r.connections)
+    assert(
+      neighbors.has(join.node),
+      `wayfinding connection ${join.node} must resolve after node aliases`,
+    );
+const visited = new Set(),
+  queue = [m.nodes[0].id];
+while (queue.length) {
+  const n = queue.pop();
+  if (visited.has(n)) continue;
+  visited.add(n);
+  queue.push(...neighbors.get(n));
+}
+assert.equal(
+  visited.size,
+  m.nodes.length,
+  "all regional roads and trunk connections form one reachable map",
+);
+for (const [n, adj] of neighbors)
+  assert(adj.size >= 2, `unexpected paved dead end at ${n}`);
+let samples = 0,
+  maxRoadGrade = 0,
+  maxTerrainError = 0,
+  deck = 0;
+for (const road of m.roads) {
+  for (let i = road.start; i < road.start + road.count - 1; i++) {
+    const a = i * 8,
+      b = a + 8,
+      dx = atlas.points[b] - atlas.points[a],
+      dz = atlas.points[b + 2] - atlas.points[a + 2],
+      grade =
+        Math.abs(atlas.points[b + 1] - atlas.points[a + 1]) /
+        Math.hypot(dx, dz);
+    maxRoadGrade = Math.max(maxRoadGrade, grade);
+    assert(grade < 0.086, `${road.id} grade ${grade}`);
+    assert(
+      atlas.inside(atlas.points[a], atlas.points[a + 2], 1000),
+      "all routes remain well inside the natural perimeter",
+    );
+    if (i % 31) continue;
+    const x = (atlas.points[a] + atlas.points[b]) / 2,
+      z = (atlas.points[a + 2] + atlas.points[b + 2]) / 2,
+      y = (atlas.points[a + 1] + atlas.points[b + 1]) / 2,
+      q = world.driveSurfaceAt(x, z, y + 1.2);
+    assert(q, `missing driving surface ${road.id} ${i}`);
+    assert(
+      Math.abs(q.surfaceY - (y + 0.055)) < 0.3,
+      `wrong elevation ${road.id}`,
+    );
+    assert(
+      world.groundcoverExcludes(x, z, 0.15),
+      `foliage reservation ${road.id}`,
+    );
+    if (atlas.points[a + 6] & 4) {
+      deck++;
+      assert(
+        world.heightAt(x, z) < y - 1.5,
+        `earth blocks bridge ${road.id} ${i}`,
+      );
+    } else {
+      const error = Math.abs(world.heightAt(x, z) - y);
+      maxTerrainError = Math.max(maxTerrainError, error);
+      assert(error < 0.28, `road floats/buried ${road.id} ${i}: ${error}`);
+    }
+    samples++;
+  }
+}
+assert(deck > 0);
+assert.equal(
+  recoveryReason(world, { x: COUNTY.bounds.maxX, y: 100, z: 0 }),
+  "boundary",
+);
+assert.equal(
+  recoveryReason(world, { x: 0, y: 100, z: COUNTY.bounds.minZ }),
+  "boundary",
+);
+const lake = m.lakes[0],
+  water = world.waterLevelAt(lake.x, lake.z);
+assert.equal(water, lake.level);
+assert.equal(
+  recoveryReason(world, { x: lake.x, z: lake.z, y: lake.level }),
+  "water",
+);
+for (const z of [COUNTY.trunk.minZ - 1, COUNTY.trunk.maxZ + 1])
+  assert(!world.highwayActive(z));
+// Every merge, not only the interchange selected for the continuous drive.
+let merges = 0;
+for (const r of m.roads.filter((r) => r.kind === "ramp")) {
+  for (let i = r.start; i < r.start + r.count; i += 2) {
+    const a = i * 8,
+      x = atlas.points[a],
+      z = atlas.points[a + 2],
+      y = atlas.points[a + 1];
+    if (Math.abs(x - world.roadCenter(z)) > world.roadHalfWidth(z) + r.width)
+      continue;
+    for (const rail of getBarrierCells(world, z - 2, z + 2)) {
+      const t = Math.max(0, Math.min(1, (z - rail.z0) / (rail.z1 - rail.z0))),
+        rx = rail.x0 + (rail.x1 - rail.x0) * t;
+      if (Math.abs(rx - x) < 1.8 && Math.abs(y - rail.y0) < 1)
+        assert.fail(`barrier blocks ${r.id} at ${z}`);
+    }
+  }
+  merges++;
+}
+// Clipped junction triangles must never cover the same bit of ground twice.
+for (const n of m.nodes.filter((n) => neighbors.get(n.id).size >= 3)) {
+  const cells = atlas.cellsNear(n.x, n.z, 24);
+  for (let i = 0; i < cells.length; i++)
+    for (let j = i + 1; j < cells.length; j++) {
+      const a = cells[i],
+        b = cells[j];
+      if (a.edge === b.edge || Math.abs(a.center.y - b.center.y) > 0.2)
+        continue;
+      for (const ap of a.pavement || [roadPolygon(a)])
+        for (const bp of b.pavement || [roadPolygon(b)]) {
+          const hit = roadIntersection(ap, bp);
+          assert(
+            !hit.length || Math.abs(polygonArea(hit)) < 0.015,
+            `double pavement at ${n.id}`,
+          );
+        }
+    }
+}
+// The visual and physical queries return exactly the same cells and triangles.
+for (const n of m.nodes.filter((n) => n.id.includes(":r")).slice(0, 4)) {
+  const ox = Math.round(n.x / 64) * 64,
+    oz = Math.round(n.z / 64) * 64,
+    visual = authoredRoadCellsForTile(world, ox, oz).filter((c) => c.county),
+    physical = authoredRoadCellsNear(world, ox, oz, 96);
+  for (const c of visual)
+    assert.equal(
+      physical.find((p) => p.id === c.id),
+      c,
+    );
+}
+for (const road of m.roads)
+  for (let i = road.start; i < road.start + road.count; i += 64)
+    atlas.cellsNear(atlas.points[i * 8], atlas.points[i * 8 + 2], 64);
+assert(
+  atlas.cacheSize <= 4096,
+  "driving over the county must not retain every road mesh cell",
+);
+console.log(
+  JSON.stringify({
+    passed: true,
+    sites: 12,
+    roads: m.roads.length,
+    connectedNodes: visited.size,
+    merges,
+    roadKm: m.statistics.roadKilometres,
+    samples,
+    deck,
+    maxRoadGrade,
+    maxTerrainError,
+    cache: atlas.cacheSize,
+  }),
+);

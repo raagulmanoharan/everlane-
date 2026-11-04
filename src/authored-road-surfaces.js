@@ -28,11 +28,11 @@ export async function warmAuthoredRoads(world){
 }
 
 export function authoredRoadCellsForTile(world,ox,oz){
- return world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[]);
+ return [...(world.county?.cellsNear(ox,oz,48,true)||[]),...world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[])];
 }
 
 export function authoredRoadCellsNear(world,x,z,radius=80){
- const cells=[],seen=new Set();
+ const cells=[...(world.county?.cellsNear(x,z,radius)||[])],seen=new Set();
  for(const p of world.authored().near(z,radius+24)){
   const index=indexed(p);
   for(let cx=tile(x-radius);cx<=tile(x+radius);cx++)for(let cz=tile(z-radius);cz<=tile(z+radius);cz++)for(const cell of index.overlapping.get(key(cx,cz))||[]){
@@ -43,7 +43,7 @@ export function authoredRoadCellsNear(world,x,z,radius=80){
 }
 
 export function authoredSurfaceCandidates(world,x,z){
- const out=[];
+ const out=[...(world.county?.candidates(x,z)||[])];
  for(const plan of world.authored().near(z,32))for(const q of roadSurfaceCandidates(plan,x,z,{worldSpace:true})){
   if(q.distance>q.width/2+.6)continue;
   const wx=q.tx*plan.c+q.tz*plan.s,wz=-q.tx*plan.s+q.tz*plan.c;

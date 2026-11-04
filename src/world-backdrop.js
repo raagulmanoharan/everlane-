@@ -88,8 +88,9 @@ export function createWorldBackdrop(world){
   const wanted=new Set();
   for(const p of world.boundary().lakesNear(z,34000)){
    wanted.add(p.id);if(waterMeshes.has(p.id))continue;
-   const geometry=new THREE.PlaneGeometry(35400,p.radius*2);geometry.rotateX(-Math.PI/2);
-   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.position.set(p.side*18300,p.level,p.z);mesh.name=p.id;root.add(mesh);waterMeshes.set(p.id,mesh);
+   const geometry=world.county?new THREE.CircleGeometry(1,96):new THREE.PlaneGeometry(35400,p.radius*2);geometry.rotateX(-Math.PI/2);
+   if(world.county)geometry.scale(p.rx,1,p.rz);
+   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.position.set(world.county?p.x:p.side*18300,p.level,p.z);mesh.name=p.id;root.add(mesh);waterMeshes.set(p.id,mesh);
   }
   for(const [id,mesh]of waterMeshes)if(!wanted.has(id)){root.remove(mesh);mesh.geometry.dispose();waterMeshes.delete(id);}
  }

@@ -2,6 +2,7 @@ import {surveyDirections,atSurveyArrival,surveyEntrance} from './survey-wayfindi
 import {discoveryDirections} from './authored-sites.js';
 import {usageEvent} from './usage-analytics.js';
 import './ui-journal.css';
+import {COUNTY} from './county-config.js';
 
 const STORAGE='everwild-night-survey-v1';
 
@@ -9,7 +10,9 @@ const STORAGE='everwild-night-survey-v1';
 export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.href}){
  let saved={};
  try{const stored=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))saved=stored;}catch{}
- const found=new Set(Array.isArray(saved[seed]?.ids)?saved[seed].ids.filter(id=>typeof id==='string'):[]);
+ const storageKey=world.county?COUNTY.id:seed;
+ const previous=world.county?Object.values(saved).flatMap(record=>Array.isArray(record?.ids)?record.ids:[]):saved[seed]?.ids||[];
+ const found=new Set(previous.filter(id=>typeof id==='string'&&(!world.county||world.county.manifest.siteIds.includes(id))));
  const hinted=new Set();let elapsed=0,lastId='',previousZ=null;
  const section=document.createElement('section');section.className='field-guide';section.setAttribute('aria-labelledby','field-guide-title');
  section.innerHTML=`<div class="guide-heading"><div><h2 id="field-guide-title">Places</h2></div></div><div class="guide-entries"></div><p class="guide-status" role="status" aria-live="polite" aria-atomic="true"></p>`;
@@ -20,7 +23,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
  document.body.append(notice);let hideTimer;
  const noticeTitle=notice.querySelector('.discovery-notice-title'),noticeDescription=notice.querySelector('.discovery-notice-description');
  function persist(){
-  try{saved[seed]={ids:[...found],time:Date.now()};const records=Object.entries(saved).filter(([,record])=>record&&typeof record==='object').sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}
+  try{saved[storageKey]={ids:[...found],time:Date.now()};const records=Object.entries(saved).filter(([,record])=>record&&typeof record==='object').sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}
  }
  function announce(plan,kind,description,duration){
   notice.dataset.kind=kind;noticeTitle.textContent=plan.name;noticeDescription.textContent=description;noticeDescription.hidden=kind==='recorded';

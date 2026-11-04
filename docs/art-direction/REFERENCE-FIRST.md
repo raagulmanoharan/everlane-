@@ -1,5 +1,7 @@
 # Reference-first asset workflow
 
+The finite county road network follows [this generated road reference](references/county-roads-reference.png), inspected before creating the new road geometry. [The county architecture](../FIXED-WORLD.md) describes the offline OpenDRIVE workflow, connected graph and gameplay validation. The sheet is concept art; it is not a gameplay claim.
+
 The reclaimed-world vegetation pass follows the generated
 [overgrowth reference](references/world-overgrowth-reference.png).
 [WORLD-OVERGROWTH.md](WORLD-OVERGROWTH.md) records irregular meadow colonies,

@@ -1,0 +1,2 @@
+# Offline only. MPL-2.0; generated geometry has no Python runtime dependency.
+scenariogeneration==0.16.3

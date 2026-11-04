@@ -38,6 +38,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     // Actual crowned asphalt and tapered edges, using the visible 2 m stations.
     // Keep the coarse terrain underneath; do not raise the surrounding world.
     if(terrain.highwayProfile)for(let z0=centerZ-size/2;z0<centerZ+size/2;z0+=2){
+      if(terrain.highwayActive&&!terrain.highwayActive(z0+1))continue;
       if(Math.abs(terrain.roadCenter(z0+1)-centerX)>size/2+terrain.roadHalfWidth(z0+1)+3)continue;
       const first=terrain.highwayProfile(z0),next=terrain.highwayProfile(z0+2),a=verts.length/3,n=first.length;
       for(const p of [...first,...next])verts.push(...p);
@@ -56,6 +57,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     // A separate deck permits collision on both levels at the crossing.
     for(let strip=centerZ-size/2;strip<centerZ+size/2;strip+=16){
+    if(Math.abs(centerX-terrain.roadCenter(strip))>96||terrain.highwayActive&&!terrain.highwayActive(strip+8))continue;
     if(terrain.branchAt&&terrain.groundHeightAt)for(const cell of flyoverCells(terrain,strip,strip+16)){
       const a=verts.length/3;for(const point of cell.points)verts.push(...point);
       faces.push(a,a+2,a+4,a+2,a+5,a+4,a+4,a+5,a+1,a+5,a+3,a+1,a+4,a+2,a,a+4,a+5,a+2,a+1,a+5,a+4,a+1,a+3,a+5);
@@ -87,6 +89,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     yield;
     }
     if(terrain.branchAt&&terrain.groundHeightAt)for(const pier of flyoverSupports(terrain,centerZ-size/2,centerZ+size/2))if(Math.abs(pier.x-centerX)<96)descriptors.push(ColliderDesc.cuboid(.45,pier.height/2,.45).setTranslation(pier.x,pier.y,pier.z));
+    for(const pier of terrain.county?.supportsNear(centerX,centerZ,96,(x,z)=>terrain.groundHeightAt(x,z))||[])descriptors.push(ColliderDesc.cuboid(...pier.halfExtents).setTranslation(pier.x,pier.y,pier.z).setRotation({x:0,y:Math.sin(pier.rotationY/2),z:0,w:Math.cos(pier.rotationY/2)}));
     for(const rock of terrain.rocksNear?.(centerZ,80)||[]){if(rock.decorative||Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
     for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(!intersectsPatch(item,centerX,centerZ))continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85).setMaterial(item.material||'concrete');if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
     for(const lot of terrain.buildingLotsNear?.(centerZ,96)||[]){
