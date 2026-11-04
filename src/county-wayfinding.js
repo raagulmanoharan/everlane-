@@ -122,6 +122,54 @@ export function countySigns(atlas) {
         });
       }
     }
+  result.push(...(atlas.manifest.roadworks || []).flatMap((w) => w.signs));
+  // Settlement gateways name the place when entering from either end of a street.
+  const streets = new Map();
+  for (const l of atlas.manifest.districtLots || []) {
+    const key = l.countyDistrict + ":" + l.countyRoad;
+    if (!streets.has(key))
+      streets.set(key, {
+        district: l.countyDistrict,
+        road: l.countyRoad,
+        min: l.station,
+        max: l.station,
+      });
+    const s = streets.get(key);
+    s.min = Math.min(s.min, l.station);
+    s.max = Math.max(s.max, l.station);
+  }
+  for (const street of streets.values()) {
+    const d = atlas.manifest.districts.find((d) => d.id === street.district),
+      r = atlas.roads.get(street.road);
+    for (const direction of [1, -1]) {
+      const station = direction === 1 ? street.min - 100 : street.max + 100;
+      if (station < 25 || station > r.length - 25) continue;
+      let i = r.start;
+      while (
+        i < r.start + r.count - 2 &&
+        atlas.points[(i + 1) * 8 + 3] < station
+      )
+        i++;
+      const a = i * 8,
+        x = atlas.points[a],
+        z = atlas.points[a + 2],
+        tx = atlas.points[a + 4] * direction,
+        tz = atlas.points[a + 5] * direction;
+      result.push({
+        id: `district:${d.id}:${r.id}:${direction}`,
+        x: x + tz * (r.width / 2 + 3.2),
+        z: z - tx * (r.width / 2 + 3.2),
+        heading: Math.atan2(-tx, -tz),
+        routeZ: z,
+        title: d.name,
+        subtitle:
+          d.kind === "city" ? "CITY LIMIT · 40 KM/H" : "VILLAGE · 30 KM/H",
+        footer: "MERE COUNTY",
+        arrow: "↑",
+        road: r.id,
+      });
+    }
+  }
   cache.set(atlas, result);
   return result;
 }

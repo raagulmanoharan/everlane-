@@ -1,8 +1,8 @@
 # Everwild
 
-A desktop WebGL2 driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 887 km of connected roads, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
+A desktop WebGL2 driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 887 km of connected roads, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Two city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
-[Play](https://everwild-exploration.vercel.app) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
+[Play](https://everwild-exploration.vercel.app) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
 
 ## Run
 

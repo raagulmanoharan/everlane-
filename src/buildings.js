@@ -333,6 +333,8 @@ export class BuildingKit{
       windows.push({x:-w*.31,y:1.65,w:1.55,h:1.65},{x:w*.31,y:1.65,w:1.55,h:1.65});
     }else if(lot.type==='barn'){
       windows.push({x:-w*.33,y:2.65,w:1.1,h:.75},{x:w*.33,y:2.65,w:1.1,h:.75});
+    }else if(lot.countyDistrict){
+      for(let row=0;row<lot.floors;row++)for(const side of [-1,1])windows.push({x:side*w*.30,y:1.5+row*2.8,w:1.15,h:1.45});
     }
     const doorWidth=lot.type==='barn'?3.2:1.08,doorHeight=lot.type==='barn'?2.8:2.25;
     // Front wall is a strip decomposition around the openings: no hidden coplanar wall behind a window.

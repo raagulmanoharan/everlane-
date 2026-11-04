@@ -19,10 +19,35 @@ approaches and addresses. A second district never creates another copy of them.
   pins appear only for places the player has already discovered.
 
 The original twelve destinations remain concentrated along the first roughly
-30 km of the historic highway. Outer routes currently contain landscape and
-references, not hundreds of kilometres of bespoke buildings. This is the fixed
-world foundation for further authored districts; map area is not a claim of
-uniform handcrafted content density.
+30 km of the historic highway. Outer roads now connect two city districts,
+three villages, forest, countryside, lakeside and desert regions. Buildings use
+shared architecture kits; the county is not uniformly filled with bespoke sites.
+
+## Districts and diversions
+
+`county-districts.js` defines twelve named land-use areas with soft ecological
+borders. Mere City and Dunwich have 679 and 614 varied-height buildings. Bracken,
+Alder and Millstead have 51, 41 and 38 village parcels. All 1,423 plots are baked
+against oriented road segments, with road clearance and graded foundations.
+Resident buildings reuse the existing weathered materials and merged geometry.
+Street lamps share the bounded practical-light pool; settlement gateways face
+incoming traffic. No inhabitants are added.
+
+Blackwater and Pine Reach are forest regions. North Fell and Mere Downs provide
+countryside, and Bracken Lakes and Mere Reservoir retain their shore roads and
+bridges. Ash Basin is a rocky, scrub-covered desert under the same gloomy, wet
+weather. Terraced relief is baked before junction grading so it cannot raise
+earth through an intersection. Desert terrain and grass share an interpolated
+aridity attribute; tree density fades across district borders.
+
+Blackwater Forest Track and Ash Basin Scrub Track are connected dirt/gravel
+routes, including their curved junction approaches. Their materials, wheel
+contact sounds and collision surfaces use the same surface designation.
+
+Three 420 m roadworks sections shift a two-way, 6.4 m corridor through 100 m
+tapers. Concrete dividers have matching collision shapes, yellow temporary
+markings replace ordinary paint, and warning signs stand on both approaches.
+They appear on the map, alongside named districts and dashed off-road routes.
 
 ## Offline road authoring
 
@@ -87,7 +112,7 @@ Jolt collision, road audio, terrain grading and vegetation exclusions use the
 same road surface cells. Junction clipping is baked rather than recomputed
 while driving. Bridges have separate deck and ground heights.
 
-The atlas is approximately 9.65 MB raw / 4.14 MB gzip. The browser loads geography
+The atlas is approximately 11.04 MB raw / 4.40 MB gzip. The browser loads geography
 once, then reconstructs nearby decoration from a fixed art seed. It does not
 build the whole county's mesh or all its trees. Existing resident tile limits
 remain 121 chunks; the new road-cell LRU is capped at 4,096 entries. Streaming
@@ -95,6 +120,11 @@ prioritizes the road ahead and nearby junction choices within those same limits.
 Junction grading pads use a separate 1,024 m spatial index. The more detailed
 turn geometry and pavement clipping are baked offline; they add no runtime
 road-design solver or additional resident chunk budget.
+District candidates use a 4,096 m grid; parcel foundations and roadwork barriers
+use 128 m grids. Grass reads aridity from existing terrain vertices rather than
+querying every region for every blade. Desert rocks reuse four shared rock
+geometries and the existing surface-detail cache. All building meshes remain
+resident-tile work; the full parcel list is data, not a world-sized scene graph.
 
 The original route/region/site-siting algorithms remain for the offline baker
 and legacy regression fixtures. They no longer choose production geography.
@@ -116,3 +146,4 @@ and pedals. A regional bend test targets 72 km/h.
 reference created before implementation, not gameplay evidence. See
 `docs/qa/FIXED-COUNTY.md` for the initial release and
 `docs/qa/SCENIC-ROUTES.md` for the subsequent junction and scenery correction.
+`docs/qa/COUNTY-DISTRICTS.md` covers the settlement, ecology and diversion pass.

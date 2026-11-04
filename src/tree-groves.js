@@ -40,12 +40,12 @@ export function connectedTrees(trees,link=9,minimum=3,x='wx',z='wz'){
 export function* buildNaturalGrove(world,gx,gz,tier='near'){
  const cache=tier==='near'?(world.groveCache ||= new Map()):(world.farGroveCache ||= new Map()),key=`${gx},${gz}`;
  if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
- const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z),forest=world.forestAt(grove.x,grove.z),far=tier==='far',trees=[];
+ const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),forest=world.forestAt(grove.x,grove.z),far=tier==='far',trees=[];
  const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0))**3;
  if(grove.probability<density&&(world.county?world.county.inside(grove.x,grove.z):Math.abs(world.boundary().offset(grove.x,grove.z))<2220)){
   for(const t of grove.trees){
    yield;
-   const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z);
+   const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z,x);
    if((place.grassland||0)>.85||!world.county&&d>2200||(world.county?world.roadClearance(x,z)<(far?14:5.4):d<world.roadHalfWidth(z)+(far?14:5.4)))continue;
    const y=(far?world.heightAt(x,z):world.groundHeightAt(x,z))-.06;if(y<1||y>1450||world.waterAt(x,z))continue;
    const upland=far?1:smooth(160,320,d),e=upland?28:3,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e),slope=Math.hypot(r-l,f-b)/(2*e);
@@ -56,7 +56,7 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
     if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
    }
    if(far){
-    if(world.county?.excludes(x,z,12)||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
+    if(world.county?.excludes(x,z,12)||world.county?.districts.influence(x,z)||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
    }else{
     const site=world.siteAt(z);
     if(world.signTreeExcludes(x,z)||world.discoveryExcludes(x,z,2.8)||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;

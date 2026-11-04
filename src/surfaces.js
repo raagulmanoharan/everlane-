@@ -50,10 +50,10 @@ export function configureGround(world,material){
     worldPosition(shader);
     shader.uniforms.rockWeathering={value:world.rockWeatheringTexture};
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+rockWeatheringGLSL);
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;varying float vTreeCover;varying float vFieldMask;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;attribute float aridity;varying float vTreeCover;varying float vFieldMask;varying float vAridity;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;vAridity=aridity;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uGroundGrass,uGroundRock,uGroundSoil,uGroundGravel,uRoadCenters,uNearChunks;
-uniform vec2 uRoadRange,uNearOrigin,cemeteryCenter;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;
+uniform vec2 uRoadRange,uNearOrigin,cemeteryCenter;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;varying float vAridity;
 ${ecologyGLSL}`)
       .replace('#include <map_fragment>',`
 ${far?'vec2 cover=(floor((vSurfaceWorld.xz+32.)/64.)-uNearOrigin+.5)/uCoverageSize;if(all(greaterThanEqual(cover,vec2(0.)))&&all(lessThan(cover,vec2(1.)))&&texture2D(uNearChunks,cover).r>.5)discard;':''}
@@ -107,6 +107,8 @@ float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.4
 float uplandRock=smoothstep(200.,700.,dist)*smoothstep(.035,.25,slope);
 float rockCoverage=min(.98,max(uplandRock,exposed*.95+mountainRock));
 ground=mix(ground,rock,rockCoverage);
+vec3 badlands=mix(soil*vec3(1.05,.94,.80),rock*vec3(1.16,1.04,.87),.48+exposedEarth*.35);
+ground=mix(ground,badlands,vAridity*.95);
 float mottling=surfaceNoise((p+soilWarp)*.045)*.68+surfaceNoise(p*.42)*.32;
 ground*=mix(.94,1.04,smoothstep(.22,.78,mottling));
 float weatheredStrata=sin(vSurfaceWorld.y*.64+surfaceNoise(cliffUV*.07)*7.)*.5+.5;

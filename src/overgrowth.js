@@ -16,6 +16,7 @@ function lotMask(lot){
   rect(0,front-2.2,lot.width+3,3.4);
   rect(entry.x,(start+entry.z)/2,3.6,Math.abs(entry.z-start));
  }else{
+  if(lot.countyDistrict&&lot.fogTown)rect(0,-lot.depth/2-2.2,lot.width+3,3.9);
   rect(0,0,lot.width+.5,lot.depth+.5);
   const min=lot.near-lot.offset,max=lot.far-lot.offset,front=-lot.depth/2;
   if(['cafe','service','lodge'].includes(lot.type))rect(0,(min+max)/2,lot.lotHalfWidth*2,max-min);
@@ -31,6 +32,7 @@ export function lotVegetationExcludes(lot,x,z,margin=.15){
  return false;
 }
 export function buildingVegetationExcludes(world,x,z,margin=.15){
+ for(const lot of world.county?.districts.localLots(x,z)||[])if(lotVegetationExcludes(lot,x,z,margin))return true;
  // Procedural parcels are bounded to the highway corridor. Farther out, the
  // finite discovery-site masks already own structures and access surfaces.
  if(Math.abs(x-world.roadCenter(z))>220)return false;
@@ -55,7 +57,8 @@ export function undergrowthAllowed(world,x,z,kind='grass'){
 export function* planUndergrowth(world,ox,oz,trees=[]){
  const points=[],random=plantRandom,seed=world.seed,offset=ecologyUniform(world).value;let shrubs=0;
  const add=(x,z,size,kind)=>{
-  if(kind==='shrub'&&shrubs>=6)kind='fern';
+  const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){if(random(x,z+seed)<district.weight*.88)return;kind='shrub';size*=.48;}
+  if(kind==='shrub'&&shrubs>=6){if(district?.kind==='desert')return;kind='fern';}
   if(points.length>=UNDERGROWTH_LIMIT||x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||!undergrowthAllowed(world,x,z,kind))return;
   points.push({x,z,size,kind});if(kind==='shrub')shrubs++;
  };

@@ -5,6 +5,14 @@ export function surfaceDetailsAt(world,cx,cz){
  const key=`${cx},${cz}`;world.detailCache||=new Map();if(world.detailCache.has(key))return world.detailCache.get(key);
  const rocks=[],puddles=[],field=world.ruralFieldAt?.(cz*64),campus=world.authored?.().near(cz*64,32).some(p=>Math.abs(p.x-cx*64)<p.width/2+160),rockCount=world.regionAt?.(cz*64)?.grassland>.5&&!campus?0:field?.type==='barren'?13:7;for(let i=0;i<rockCount;i++){const cluster=Math.floor(i/3),x=cx*64+(random(cluster+cx*97,world.seed+41)-.5)*50+(random(i+73,world.seed+cx)-.5)*10,z=cz*64+(random(cluster+cz*101,world.seed+43)-.5)*50+(random(i+91,world.seed+cz)-.5)*10,d=Math.abs(x-world.roadCenter(z));if(d<(world.roadHalfWidth?.(z)??8.1)+2.55||(d>80&&!world.authored?.().detailAllowed(x,z,-30))||world.waterAt?.(x,z)||(world.groundcoverExcludes?.(x,z,3)??world.authoredExcludes?.(x,z))||world.buildingInfluence(x,z)||world.liminalExcludes?.(x,z)||world.branchExcludes?.(x,z,2)||random(i+cz,world.seed)<.37)continue;const r=campus ? .18+random(i+cx,cz+9)*.50 : .40+random(i+cx,cz+9)*1.35;rocks.push({x,z,y:world.groundHeightAt(x,z),radius:r,rotation:random(i,cz+11)*Math.PI*2});}
  // Sparse centimetre-scale aggregate breaks the engineered edge silhouette.
+ const arid=world.county?.districts.at(cx*64,cz*64);
+ if(arid?.kind==='desert')for(let i=0;i<10;i++){
+  if(random(i+cx*107,cz+world.seed) > arid.weight*.75)continue;
+  const x=cx*64+(random(i+cx*41,cz+world.seed+907)-.5)*60,z=cz*64+(random(i+cz*47,cx+world.seed+911)-.5)*60,
+   radius=.45+random(i+cx*37,cz+world.seed+919)**2*2.5;
+  if(world.roadClearance(x,z)<radius+4||world.waterAt(x,z)||world.buildingInfluence(x,z)||world.authoredExcludes(x,z,radius+2))continue;
+  rocks.push({x,z,y:world.groundHeightAt(x,z)-radius*.08,radius,rotation:random(i+cx,cz+931)*Math.PI*2});
+ }
  // Fit within the existing ordinary-rock count; reuse its mesh/material. These
  // stones are decorative so small pebbles do not cause chassis impacts.
  for(let i=0;i<4&&rocks.length<rockCount;i++){

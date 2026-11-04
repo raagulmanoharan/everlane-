@@ -7436,9 +7436,9 @@
     },
     {
       "id": "detour-3--1/part-1-1",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "detour",
       "points": [
         {
@@ -7452,14 +7452,15 @@
           "dz": 0
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "parent": "detour-3--1"
     },
     {
       "id": "detour-3--1",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "detour",
       "points": [
         {
@@ -7473,7 +7474,8 @@
           "dz": 126.48770859695287
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "parent": "detour-3--1"
     },
     {
@@ -7736,9 +7738,9 @@
     },
     {
       "id": "detour-5-1/part-1-1",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "detour",
       "points": [
         {
@@ -7752,14 +7754,15 @@
           "dz": 0
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "parent": "detour-5-1"
     },
     {
       "id": "detour-5-1",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "detour",
       "points": [
         {
@@ -7773,7 +7776,8 @@
           "dz": 126.48770859695651
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "parent": "detour-5-1"
     },
     {
@@ -9996,9 +10000,9 @@
     },
     {
       "id": "valley--24-3/turn-0-2",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "fork",
       "points": [
         {
@@ -10012,16 +10016,17 @@
           "dz": -8.031345449076634
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley--24-3"
     },
     {
       "id": "valley--24-3/turn-1-2",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "fork",
       "points": [
         {
@@ -10035,7 +10040,8 @@
           "dz": -7.7970686910670315
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley--24-3"
@@ -10226,9 +10232,9 @@
     },
     {
       "id": "valley--8-3/turn-0-2",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "fork",
       "points": [
         {
@@ -10242,16 +10248,17 @@
           "dz": -9.146438500606688
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley--8-3"
     },
     {
       "id": "valley--8-3/turn-1-2",
-      "name": "Old Quarry Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Blackwater Forest Track",
+      "width": 6.4,
+      "speed": 9,
       "kind": "fork",
       "points": [
         {
@@ -10265,7 +10272,8 @@
           "dz": -8.866122180847809
         }
       ],
-      "scenic": "countryside",
+      "scenic": "forest",
+      "surface": "dirt",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley--8-3"
@@ -10550,9 +10558,9 @@
     },
     {
       "id": "valley-8-5/turn-0-2",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "fork",
       "points": [
         {
@@ -10566,16 +10574,17 @@
           "dz": -9.171633421195668
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley-8-5"
     },
     {
       "id": "valley-8-5/turn-1-2",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "fork",
       "points": [
         {
@@ -10589,7 +10598,8 @@
           "dz": -8.892148645230217
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley-8-5"
@@ -10782,9 +10792,9 @@
     },
     {
       "id": "valley-24-5/turn-0-2",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "fork",
       "points": [
         {
@@ -10798,16 +10808,17 @@
           "dz": -8.008201438804525
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley-24-5"
     },
     {
       "id": "valley-24-5/turn-1-2",
-      "name": "High Moor Detour",
-      "width": 7.2,
-      "speed": 12,
+      "name": "Ash Basin Scrub Track",
+      "width": 6.4,
+      "speed": 10,
       "kind": "fork",
       "points": [
         {
@@ -10821,7 +10832,8 @@
           "dz": -7.77325847931806
         }
       ],
-      "scenic": "countryside",
+      "scenic": "desert",
+      "surface": "gravel",
       "crossing": null,
       "trunkJoin": null,
       "junction": "valley-24-5"

@@ -8350,7 +8350,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="254" junction="-1" length="6822.537773810057">
+    <road name="Blackwater Forest Track" rule="RHT" id="254" junction="-1" length="6822.537773810057">
         <link />
         <planView>
             <geometry s="0" x="-9759.828631744187" y="-29016.204449790657" hdg="-3.079173631899525" length="6822.537773810057">
@@ -8364,7 +8364,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -8376,14 +8376,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="255" junction="-1" length="9136.937257154921">
+    <road name="Blackwater Forest Track" rule="RHT" id="255" junction="-1" length="9136.937257154921">
         <link />
         <planView>
             <geometry s="0" x="-16300" y="-30808" hdg="3.141592653589793" length="9136.937257154921">
@@ -8397,7 +8397,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -8409,7 +8409,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
@@ -8812,7 +8812,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="268" junction="-1" length="6822.537773810056">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="268" junction="-1" length="6822.537773810056">
         <link />
         <planView>
             <geometry s="0" x="9759.828631744187" y="-62444.20444979066" hdg="-0.062419021690266405" length="6822.537773810056">
@@ -8826,7 +8826,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -8838,14 +8838,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="269" junction="-1" length="9136.937257154921">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="269" junction="-1" length="9136.937257154921">
         <link />
         <planView>
             <geometry s="0" x="16300" y="-64236" hdg="0.0" length="9136.937257154921">
@@ -8859,7 +8859,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -8871,7 +8871,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
@@ -12178,7 +12178,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="370" junction="-1" length="410.2112538394481">
+    <road name="Blackwater Forest Track" rule="RHT" id="370" junction="-1" length="410.2112538394481">
         <link />
         <planView>
             <geometry s="0" x="-25496.31774756304" y="-28748.034717061157" hdg="-1.5988396595193366" length="410.2112538394481">
@@ -12192,7 +12192,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -12204,14 +12204,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="371" junction="-1" length="402.94307703485464">
+    <road name="Blackwater Forest Track" rule="RHT" id="371" junction="-1" length="402.94307703485464">
         <link />
         <planView>
             <geometry s="0" x="-25496.31774756304" y="-29267.965282938843" hdg="1.5988396595193213" length="402.94307703485464">
@@ -12225,7 +12225,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -12237,7 +12237,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
@@ -12508,7 +12508,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="380" junction="-1" length="413.6280348295548">
+    <road name="Blackwater Forest Track" rule="RHT" id="380" junction="-1" length="413.6280348295548">
         <link />
         <planView>
             <geometry s="0" x="-9496.317747563036" y="-28748.034717061157" hdg="-1.5988396595193355" length="413.6280348295548">
@@ -12522,7 +12522,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -12534,14 +12534,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="Old Quarry Detour" rule="RHT" id="381" junction="-1" length="406.2486349049708">
+    <road name="Blackwater Forest Track" rule="RHT" id="381" junction="-1" length="406.2486349049708">
         <link />
         <planView>
             <geometry s="0" x="-9496.317747563036" y="-29267.965282938843" hdg="1.5988396595193421" length="406.2486349049708">
@@ -12555,7 +12555,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -12567,7 +12567,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
@@ -12970,7 +12970,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="394" junction="-1" length="414.2734999939423">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="394" junction="-1" length="414.2734999939423">
         <link />
         <planView>
             <geometry s="0" x="9494.807685667894" y="-62176.06883371028" hdg="-1.531333732011963" length="414.2734999939423">
@@ -12984,7 +12984,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -12996,14 +12996,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="395" junction="-1" length="406.952045563218">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="395" junction="-1" length="406.952045563218">
         <link />
         <planView>
             <geometry s="0" x="9494.807685667894" y="-62695.93116628972" hdg="1.5313337320119575" length="406.952045563218">
@@ -13017,7 +13017,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -13029,7 +13029,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
@@ -13300,7 +13300,7 @@
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="404" junction="-1" length="409.5220415303566">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="404" junction="-1" length="409.5220415303566">
         <link />
         <planView>
             <geometry s="0" x="25494.807685667896" y="-62176.06883371028" hdg="-1.5313337320119615" length="409.5220415303566">
@@ -13314,7 +13314,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -13326,14 +13326,14 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>
             </laneSection>
         </lanes>
     </road>
-    <road name="High Moor Detour" rule="RHT" id="405" junction="-1" length="402.1980210807204">
+    <road name="Ash Basin Scrub Track" rule="RHT" id="405" junction="-1" length="402.1980210807204">
         <link />
         <planView>
             <geometry s="0" x="25494.807685667896" y="-62695.93116628972" hdg="1.5313337320119575" length="402.1980210807204">
@@ -13347,7 +13347,7 @@
                 <left>
                     <lane id="1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </left>
@@ -13359,7 +13359,7 @@
                 <right>
                     <lane id="-1" type="driving" level="false">
                         <link />
-                        <width a="3.6" b="0.0" c="-0.0" d="0.0" sOffset="0" />
+                        <width a="3.2" b="0.0" c="-0.0" d="0.0" sOffset="0" />
                         <roadMark sOffset="0" type="solid" weight="standard" color="standard" width="0.2" />
                     </lane>
                 </right>

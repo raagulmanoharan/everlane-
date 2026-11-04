@@ -1,4 +1,5 @@
 import {countySigns} from './county-wayfinding.js';
+import {buildCountyStreets} from './county-streets.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {configureValleyTrack} from './sad-hill-materials.js';
 import {pavementTriangles} from './road-paving.js';
@@ -16,6 +17,7 @@ import {mapBoardPose} from './sign-orientation.js';
 
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
+ yield* buildCountyStreets(world,group,ox,oz);
  let work=0;
  const batches=new Map(),owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};
@@ -48,7 +50,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(++work%16===0)yield;
   const {points}=cell;
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
-  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null);
+  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null);
   if(cell.structure==='deck'){
    const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
@@ -61,7 +63,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
-  if(!mainOverlap&&!atJunction&&!cell.finish&&!unpaved){
+  const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
+  if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
    for(const side of [-1,1])strip(cell,side*(cell.width/2-.22),.10,world.paintMaterial||materials.concrete);
    if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
@@ -83,6 +86,7 @@ export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
  world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness);materials.push(world.journeyGravel);
+ world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true});materials.push(world.journeyDirt);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.

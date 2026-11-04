@@ -8,7 +8,7 @@ export const GRASS_GRID=96;
 export const GRASS_CAPACITY=GRASS_GRID*GRASS_GRID;
 export const GRASS_FADE=[78,132];
 export const GRASS_CULL=GRASS_FADE[1]+Math.SQRT2*32+2;
-const up=new THREE.Vector3(0,1,0);
+const up=new THREE.Vector3(0,1,0),aridTint=new THREE.Color(.36,.33,.24);
 function hash(x,z,s){let h=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(s|0,1442695041);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
 
 // Use the already-built triangles, rather than evaluating the procedural world
@@ -20,6 +20,7 @@ export function terrainGrassSample(geometry,size,x,z,out){
   const a=p.getY(i),b=p.getY(i+1),c=p.getY(i+n+1),d=p.getY(i+n+2);
   const dx=u+v<=1?b-a:d-c,dz=u+v<=1?c-a:d-b;
   out.y=u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+  const aridity=geometry.attributes.aridity;if(aridity){const a=aridity.getX(i),b=aridity.getX(i+1),c=aridity.getX(i+n+1),d=aridity.getX(i+n+2);out.aridity=u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);}else out.aridity=0;
   out.normal.set(-dx/step,1,-dz/step).normalize();return out;
 }
 
@@ -42,7 +43,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     terrainGrassSample(geometry,size,x,z,surface);
     if(surface.normal.y<.68)continue;
     const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field),patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);
-    const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86);
+    const arid=surface.aridity||0;
+    const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.84);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     if((world.groundcoverExcludes?.(wx,wz,.15)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
@@ -56,7 +58,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
     const turfWidth=cemetery?.39+patch*.24:1,turfHeight=cemetery?.55+patch*patch*.90+(accent>.9?.22:0):1;
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth));
-    grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);grass.setColorAt(used++,tint);
+    grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
   }
   grass.count=used;
   if(!used){world.recycleGrass(grass);return null;}

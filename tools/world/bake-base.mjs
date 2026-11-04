@@ -388,6 +388,22 @@ const unrefined = {
   lakes: [lake, inlet, eastLake],
   viaducts: [viaduct],
 };
+for (const r of roads) {
+  if (r.id === "detour-3--1") {
+    r.surface = "dirt";
+    r.name = "Blackwater Forest Track";
+    r.width = 6.4;
+    r.speed = 9;
+    r.scenic = "forest";
+  }
+  if (r.id === "detour-5-1") {
+    r.surface = "gravel";
+    r.name = "Ash Basin Scrub Track";
+    r.width = 6.4;
+    r.speed = 10;
+    r.scenic = "desert";
+  }
+}
 const manifest = refineRoads(unrefined);
 fs.writeFileSync(
   "tools/world/county-layout.json",

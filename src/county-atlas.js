@@ -1,4 +1,5 @@
 import { COUNTY, insideCounty } from "./county-config.js";
+import { createDistrictIndex } from "./county-districts.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -48,6 +49,7 @@ export function createCountyAtlas({
     terrain.length !== manifest.terrainFloats
   )
     throw Error("County atlas version or buffer mismatch");
+  const districts = createDistrictIndex(manifest);
   const stride = 8,
     grid = new Map(),
     roads = new Map(manifest.roads.map((r) => [r.id, r])),
@@ -226,7 +228,7 @@ export function createCountyAtlas({
         station: (points[a + 3] + points[c + 3]) / 2,
         width: r.width,
         role: r.kind,
-        surface: "asphalt",
+        surface: r.surface || "asphalt",
         targetSpeed: r.speed,
         points: [
           edgePoint(i, 1),
@@ -358,6 +360,14 @@ export function createCountyAtlas({
         trunk.y,
         1 - smooth(trunk.halfWidth + 1, trunk.halfWidth + 6, offset),
       );
+    const lot = districts.influence(x, z);
+    if (lot)
+      h = mix(
+        h,
+        lot.height,
+        lot.weight *
+          (q ? smooth(q.width / 2 + 1, q.width / 2 + 4, q.distance) : 1),
+      );
     return h;
   }
   function access(side, z) {
@@ -438,6 +448,7 @@ export function createCountyAtlas({
     manifest,
     sites,
     roads,
+    districts,
     junctionNodes,
     points,
     trunkAt,

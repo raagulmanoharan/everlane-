@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { COUNTY } from "../../src/county-config.js";
+import { badlandRelief } from "../../src/county-districts.js";
+import { bakeDistricts } from "./bake-districts.mjs";
 import { createLandscape } from "../../src/landscape.js";
 import { createWorldBoundary } from "../../src/world-boundary.js";
 import { prepareRoadPaving } from "../../src/road-paving.js";
@@ -70,7 +72,8 @@ function naturalHeight(x, z) {
     Math.pow(1 - Math.abs(Math.sin(x / 3800 + Math.sin(z / 7300) * 0.6)), 2) *
     (0.5 + 0.5 * Math.sin(z / 8900 + 1)) *
     210;
-  let h = base + hill * 65 + ridges * smooth(2000, 5000, d);
+  let h =
+    base + hill * 65 + ridges * smooth(2000, 5000, d) + badlandRelief(x, z);
   // Preserve the approved mountain foreground around the historic spine.
   if (d < 2600) h = mix(oldBoundary.heightAt(x, z), h, smooth(900, 2600, d));
   const border = Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z);
@@ -272,6 +275,7 @@ for (const spec of layout.roads) {
     width: spec.width,
     speed: spec.speed,
     kind: spec.kind,
+    surface: spec.surface || "asphalt",
     parent: spec.parent || spec.id,
     scenic: spec.scenic || null,
     junction: spec.junction || null,
@@ -586,6 +590,7 @@ const manifest = {
   },
   sha256: createHash("sha256").update(bytes).digest("hex"),
 };
+Object.assign(manifest, bakeDistricts(manifest, samples));
 fs.writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest));
 console.log(
   JSON.stringify({

@@ -117,6 +117,13 @@ const fs = require("node:fs");
       fs.writeFileSync(`${dir}/${reportName}`, JSON.stringify(report, null, 2));
       console.log("Captured", shot.name);
     }
+    const map = await page.evaluate(() => {
+      const root = document.querySelector(".county-map");
+      root.open = true;
+      root.dispatchEvent(new Event("toggle"));
+      return root.querySelector("canvas").toDataURL("image/png").split(",")[1];
+    });
+    fs.writeFileSync(`${dir}/district-map.png`, Buffer.from(map, "base64"));
   } finally {
     fs.writeFileSync(`${dir}/${reportName}`, JSON.stringify(report, null, 2));
     await browser.close();

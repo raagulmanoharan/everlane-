@@ -20,7 +20,7 @@ export function collectLightFixtures(world){
       const lower=local(lot,n.localX,3.24,n.localZ-.75).clone();
       sources.push({id:n.id+':pylon',x:lower.x,y:lower.y,z:lower.z,color:0x25d9c5,power:70,seed:n.seed+19});
     }
-    for(const l of chunk.group.userData.streetLamps||[]){lamps.push({id:l.id,kind:'street',position:[l.headX,l.headY-.13,l.z],target:[l.headX+(l.inside||0)*1.5,l.y,l.z],power:500*Math.pow(THREE.MathUtils.clamp((l.headY-l.y)/6,.4,1.4),2),range:32,angle:1.02,color:l.color||0xffc28b});}
+    for(const l of chunk.group.userData.streetLamps||[]){lamps.push({id:l.id,kind:'street',position:[l.headX,l.headY-.13,l.headZ??l.z],target:[l.headX+(l.inside||0)*1.5,l.y,l.headZ??l.z],power:500*Math.pow(THREE.MathUtils.clamp((l.headY-l.y)/6,.4,1.4),2),range:32,angle:1.02,color:l.color||0xffc28b});}
     lamps.push(...(chunk.group.userData.practicalLights||[]));
     redFillZones.push(...(chunk.group.userData.redFillZones||[]));
     for(const source of chunk.group.userData.localLights||[]){if(source.kind==='beacon')beaconSources.push(source);else sources.push(source);}

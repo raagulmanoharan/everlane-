@@ -1,5 +1,12 @@
 # Reference-first asset workflow
 
+The named county districts and roadwork diversions follow the generated
+[district reference](references/county-districts-reference.png), created and
+inspected before implementation. It covers deserted city streets, wooded
+villages, wet badlands and tapered concrete barriers. Actual renderer captures
+and iteration notes are in [COUNTY-DISTRICTS.md](../qa/COUNTY-DISTRICTS.md).
+The reference is concept art, not gameplay.
+
 The finite county road network follows [this generated road reference](references/county-roads-reference.png), inspected before creating the new road geometry. [The county architecture](../FIXED-WORLD.md) describes the offline OpenDRIVE workflow, connected graph and gameplay validation. The sheet is concept art; it is not a gameplay claim.
 
 The reclaimed-world vegetation pass follows the generated

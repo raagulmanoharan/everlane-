@@ -5,21 +5,46 @@ export function createCountyMap({ world, host, position, discovered }) {
     root = document.createElement("details");
   root.className = "county-map";
   root.innerHTML =
-    '<summary>County map</summary><p>Mere County · 64 × 80 km</p><canvas width="920" height="1100" aria-label="Mere County road map. Your position and places you have discovered are marked." role="img"></canvas><p class="county-map-key">You are here · Roads · Places found</p>';
+    '<summary>County map</summary><p>Mere County · 64 × 80 km</p><canvas width="920" height="1100" aria-label="Mere County: cities, villages, forests, countryside, lakes, desert, highways and dirt tracks. Roadworks, your position and discovered places are marked." role="img"></canvas><p class="county-map-key">Gold: highway · Solid: paved road · Dashed: off-road · Orange: roadworks</p>';
   host.append(root);
-  const routes=document.createElement("p");routes.textContent="Scenic drives: Bracken Lakeside · Mere Reservoir Shore · Black Fell Ridge · Old Quarry";root.append(routes);
+  const routes = document.createElement("p");
+  routes.textContent =
+    "Scenic drives: Bracken Lakeside · Mere Reservoir Shore · Black Fell Ridge · Old Quarry";
+  root.append(routes);
   const canvas = root.querySelector("canvas"),
     c = canvas.getContext("2d"),
     b = COUNTY.bounds;
   const project = (x, z) => [
     35 + ((x - b.minX) / (b.maxX - b.minX)) * 850,
-    35 + ((z - b.minZ) / (b.maxZ - b.minZ)) * 1030,
+    35 + ((b.maxZ - z) / (b.maxZ - b.minZ)) * 1030,
   ];
   function draw() {
     c.fillStyle = "#172024";
     c.fillRect(0, 0, 920, 1100);
     c.lineJoin = "round";
     c.lineCap = "round";
+    for (const d of atlas.manifest.districts || []) {
+      const [x, z] = project(d.x, d.z);
+      c.fillStyle = {
+        city: "#3d3d40",
+        village: "#39413b",
+        forest: "#203a31",
+        countryside: "#303d30",
+        desert: "#464138",
+        lakeside: "#24343e",
+      }[d.kind];
+      c.beginPath();
+      c.ellipse(
+        x,
+        z,
+        (d.rx / 64000) * 850,
+        (d.rz / 80000) * 1030,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      c.fill();
+    }
     c.strokeStyle = "#334148";
     c.lineWidth = 1;
     for (let x = -24000; x <= 24000; x += 8000) {
@@ -45,6 +70,7 @@ export function createCountyMap({ world, host, position, discovered }) {
       c.fill();
     }
     for (const r of atlas.manifest.roads) {
+      c.setLineDash(r.surface && r.surface !== "asphalt" ? [5, 5] : []);
       c.strokeStyle = r.kind === "detour" ? "#697774" : "#a8aba0";
       c.lineWidth = r.kind === "highway" ? 3.2 : 1.8;
       c.beginPath();
@@ -61,6 +87,7 @@ export function createCountyMap({ world, host, position, discovered }) {
       c.lineTo(...project(atlas.points[a], atlas.points[a + 2]));
       c.stroke();
     }
+    c.setLineDash([]);
     c.strokeStyle = "#d2b77c";
     c.lineWidth = 3;
     c.beginPath();
@@ -69,6 +96,29 @@ export function createCountyMap({ world, host, position, discovered }) {
       z === COUNTY.trunk.minZ ? c.moveTo(...p) : c.lineTo(...p);
     }
     c.stroke();
+    c.font = "16px sans-serif";
+    c.textAlign = "center";
+    c.fillStyle = "#c9c9b7";
+    for (const d of atlas.manifest.districts || []) {
+      const [x, z] = project(d.x, d.z);
+      c.fillText(d.name, x, z - 12);
+      if (["city", "village"].includes(d.kind)) {
+        c.beginPath();
+        c.arc(x, z, d.kind === "city" ? 5 : 3, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+    for (const w of atlas.manifest.roadworks || []) {
+      const p = w.path[Math.floor(w.path.length / 2)],
+        [x, z] = project(p.x, p.z);
+      c.fillStyle = "#d49a5c";
+      c.beginPath();
+      c.moveTo(x, z - 7);
+      c.lineTo(x + 6, z + 5);
+      c.lineTo(x - 6, z + 5);
+      c.closePath();
+      c.fill();
+    }
     c.font = "19px sans-serif";
     c.textAlign = "left";
     for (const id of discovered()) {
