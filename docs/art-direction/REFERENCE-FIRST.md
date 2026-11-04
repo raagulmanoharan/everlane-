@@ -195,3 +195,9 @@ actual gameplay. Implementation notes are in [HOLLOW-GROVE.md](HOLLOW-GROVE.md).
 ## Sad Hill Cemetery (2026-11-03)
 
 The [Sad Hill study](SAD-HILL.md) records official/history sources, real photographic references, the generated concept inspected before authoring, verified CC0 scanned materials, scale estimates and the drivable adaptation. The concept is in `references/sad-hill-concept.png`; final review captures must come from the running game.
+
+### Sad Hill naturalisation — 4 November 2026
+
+Inspected real restoration photography and previous engine captures, then generated and inspected [the overgrowth/entrance reference](references/sad-hill-overgrowth-concept.png) before authoring varied markers, dry-stone entrance details and clustered vegetation. The reality-check agent reviews actual browser captures independently. Cinematic deliverables are actual engine screenshots, not the concept image.
+
+- 2026-11-04 — Sad Hill tribute and worn clearing: inspected the user’s ARCH STANTON headboard photo, then generated and inspected [the combined reference](references/sad-hill-tribute-circle-concept.png) before implementing the single grave tribute and broken limestone/soil clearing. Exact final inscription: ARCH STANTON / 3 FEBRUARY 1862. Generated concepts are separate from engine photographs.

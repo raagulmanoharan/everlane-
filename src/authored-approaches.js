@@ -29,7 +29,11 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    g.setAttribute('roadFinish',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>{const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[2])*dz)/den,0,1);return finishCell.finish[0].map((v,i)=>v+(finishCell.finish[1][i]-v)*t);}),2));
   }
   if(trackCell){const [a,b]=trackCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1;
-   g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[((x-a[0])*dz-(z-a[2])*dx)/length,trackCell.width/2]),2));
+   // The gravel mouth reaches the highway cut. Wear tapers in gradually after
+   // the junction rather than leaving a ragged gap across the entry seam.
+   const highwayGap=Math.abs(trackCell.center.x-world.roadCenter(trackCell.center.z))-world.roadHalfWidth(trackCell.center.z);
+   const mouth=['main','exit'].includes(trackCell.role)?Math.max(0,1-Math.max(0,highwayGap)/14)*1.05:0;
+   g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[((x-a[0])*dz-(z-a[2])*dx)/length,trackCell.width/2+mouth]),2));
   }
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
   add(g,material);
@@ -47,7 +51,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(cell.structure==='deck'){
    const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
-  }else{
+  }else if(!unpaved){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025);

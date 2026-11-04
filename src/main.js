@@ -1,3 +1,4 @@
+import {sadHillLayout} from './sad-hill-layout.js';
 import {createLightDust} from './light-dust.js';
 import {usageEvent} from './usage-analytics.js';
 import {createRemoteInput} from './remote-input.js';
@@ -351,12 +352,24 @@ try {
     authoredPlans:()=>world.authored().all(),
     surveySadHill:async(view='approach')=>{
       const p=world.authored().plan('sad_hill');
-      const campus=p.journey.edges.find(e=>e.id==='campus'),fraction=view==='approach'?.04:155/campus.length;
-      await window.__everwild.surveyAuthored('sad_hill',`journey:campus:${fraction}`);
+      const campus=p.journey.edges.find(e=>e.id==='campus'),edge=['entry','junction'].includes(view)?'main':'campus',fraction=view==='junction'?.14:view==='entry'?.99:view==='approach'?.04:155/campus.length;
+      await window.__everwild.surveyAuthored('sad_hill',`journey:${edge}:${fraction}`);
       for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();syncPose(0);render(0);
-      const shot=view==='wide'?{eye:[-100,72,-205],aim:[0,0,15]}:view==='detail'?{eye:[-8,1.6,-28],aim:[-20,1,-40]}:view==='arena'?{eye:[7,1.8,-12],aim:[0,.5,3]}:{eye:[1,3.5,-155],aim:[0,1.2,0]};
+      const shots={wide:{eye:[-90,34,-178],aim:[12,1,20],fov:52},detail:{eye:[-9,1.75,-38],aim:[-20,.7,-49],fov:39},arena:{eye:[13,1.9,-17],aim:[-20,1.4,42],fov:52},entry:{eye:[-7,2.9,-178],aim:[0,2.1,-115],fov:54},approach:{eye:[1,3.5,-155],aim:[0,1.2,0],fov:58}};
+      if(view==='tribute'){
+        const g=sadHillLayout().tribute,x=g.x+Math.sin(g.angle)*.84,z=g.z+Math.cos(g.angle)*.84,v=sitePoint(p,x,z),base=world.groundHeightAt(v.x,v.z)-p.y;
+        shots.tribute={eye:[x-Math.sin(g.angle)*3.3+Math.cos(g.angle)*.4,base+1.55,z-Math.cos(g.angle)*3.3-Math.sin(g.angle)*.4],aim:[x,base+.98,z],fov:42};
+      }
+      const shot=shots[view]||shots.approach;
+      if(view==='junction'){
+        const q=sampleJourney(p,'main',.12),base=q.y-p.y;
+        shot.eye=[q.x-q.tx*38-q.tz*13,base+8,q.z-q.tz*38+q.tx*13];shot.aim=[q.x+q.tx*24,base+1,q.z+q.tz*24];shot.fov=58;
+      }
       const a=sitePoint(p,shot.eye[0],shot.eye[2]),b=sitePoint(p,shot.aim[0],shot.aim[2]);
-      camera.position.set(a.x,p.y+shot.eye[1],a.z);camera.lookAt(b.x,p.y+shot.aim[1],b.z);camera.updateMatrixWorld(true);
+      camera.fov=shot.fov;camera.updateProjectionMatrix();camera.position.set(a.x,p.y+shot.eye[1],a.z);camera.lookAt(b.x,p.y+shot.aim[1],b.z);camera.updateMatrixWorld(true);
+      // QA cameras sample normal streaming and vegetation from their true eye
+      // position, including the distant approach and low foreground details.
+      world.preload(camera.position);world.grassViewer.value.copy(camera.position);world.undergrowth.update(camera.position,environment.state);world.vegetation.update(camera.position,environment.state.elapsed,environment.state);await world.vegetation.settled();
       nightLighting.update(0,camera.position,environment.state);post.setBeacon(nightLighting.atmosphere);post.resetMotion();post.render(0);
       const preview=world.authoredRenderer.build(p),sadHill=preview.userData.sadHill;preview.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
       return {...window.__everwild.snapshot(),sadHill,geometry:world.authoredRenderer.state,camera:window.__everwild.captureState()};

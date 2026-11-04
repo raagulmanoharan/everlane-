@@ -1,0 +1,1353 @@
+{
+  "errors": [],
+  "captures": [
+    {
+      "view": "tribute",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675736,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          657.6855225147425,
+          60.47503613305061,
+          -29394.421380058004
+        ],
+        "quaternion": [
+          -0.04970134277914989,
+          0.8073606391145063,
+          0.06871848390053817,
+          0.5839317981622315
+        ],
+        "projection": [
+          1.4653625988902637,
+          0,
+          0,
+          0,
+          0,
+          2.605089064693802,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 32,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.006539232,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.9099436579637883,
+            "wetness": 0.901171022486687,
+            "cloudCover": 0.9676985270404491,
+            "mist": 0.8148694164127446,
+            "warmth": 0,
+            "mood": 0.9810476598951076,
+            "wind": 0.5559694466587352
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 8.99999998842151,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 252,
+        "calls": 665,
+        "triangles": 8873557,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 32,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.006539232,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9099436579637883,
+          "wetness": 0.901171022486687,
+          "cloudCover": 0.9676985270404491,
+          "mist": 0.8148694164127446,
+          "warmth": 0,
+          "mood": 0.9810476598951076,
+          "wind": 0.5559694466587352
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.99999998842151,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "24abde7dce71a3a749c2ddc1a05b28c0f1f23826a66dcb9853b4a53fd1c1171e"
+      }
+    },
+    {
+      "view": "arena",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675824,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          668.6558955284188,
+          60.80804624016064,
+          -29421
+        ],
+        "quaternion": [
+          -0.0018708033609913422,
+          -0.8625927517041967,
+          -0.0031899345597430264,
+          0.5058854308236908
+        ],
+        "projection": [
+          1.1532959108883543,
+          0,
+          0,
+          0,
+          0,
+          2.0503038415792965,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 32,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.006539232,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.9099436579637883,
+            "wetness": 0.901171022486687,
+            "cloudCover": 0.9676985270404491,
+            "mist": 0.8148694164127446,
+            "warmth": 0,
+            "mood": 0.9810476598951076,
+            "wind": 0.5559694466587352
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 8.99999998842151,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 252,
+        "calls": 695,
+        "triangles": 7909757,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 32,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.006539232,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9099436579637883,
+          "wetness": 0.901171022486687,
+          "cloudCover": 0.9676985270404491,
+          "mist": 0.8148694164127446,
+          "warmth": 0,
+          "mood": 0.9810476598951076,
+          "wind": 0.5559694466587352
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.99999998842151,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "e3d94a472818dbc81a7fbb8de36aecc68c547264c5cc283e849b4b0cc3857ba0"
+      }
+    },
+    {
+      "view": "detail",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675736,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          647.6558955284188,
+          60.658046240160644,
+          -29399
+        ],
+        "quaternion": [
+          -0.012892907553933068,
+          0.9233550499442934,
+          0.031126232275127737,
+          0.38246618457261294
+        ],
+        "projection": [
+          1.5884509981504507,
+          0,
+          0,
+          0,
+          0,
+          2.8239128856008007,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 48,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.006539232,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.9099436579637883,
+            "wetness": 0.901171022486687,
+            "cloudCover": 0.9676985270404491,
+            "mist": 0.8148694164127446,
+            "warmth": 0,
+            "mood": 0.9810476598951076,
+            "wind": 0.5559694466587352
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 8.99999998842151,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 496,
+        "calls": 635,
+        "triangles": 8238621,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 48,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.006539232,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9099436579637883,
+          "wetness": 0.901171022486687,
+          "cloudCover": 0.9676985270404491,
+          "mist": 0.8148694164127446,
+          "warmth": 0,
+          "mood": 0.9810476598951076,
+          "wind": 0.5559694466587352
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.99999998842151,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "b411838b895a80029d598ea50567cc61c12561c6c8ed939ebfe967d18cd9ef06"
+      }
+    },
+    {
+      "view": "entry",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675736,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          507.6558955284188,
+          61.80804624016064,
+          -29401
+        ],
+        "quaternion": [
+          -0.0047017548355354774,
+          -0.6669081851433505,
+          -0.004208271780593135,
+          0.7451131837102936
+        ],
+        "projection": [
+          1.1039684093466473,
+          0,
+          0,
+          0,
+          0,
+          1.9626105055051508,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 56,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.006539232,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.9099436706659627,
+            "wetness": 0.9011710249396396,
+            "cloudCover": 0.9676985278818636,
+            "mist": 0.8148694198256327,
+            "warmth": 0,
+            "mood": 0.9810476621844683,
+            "wind": 0.5559694643843319
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 9.0000000182377,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 618,
+        "calls": 757,
+        "triangles": 8376447,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 56,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.006539232,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9099436706659627,
+          "wetness": 0.9011710249396396,
+          "cloudCover": 0.9676985278818636,
+          "mist": 0.8148694198256327,
+          "warmth": 0,
+          "mood": 0.9810476621844683,
+          "wind": 0.5559694643843319
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 9.0000000182377,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "424ea204cf0bdf051c335fad678143501b377b646172dc07de6d971e08bcbb56"
+      }
+    },
+    {
+      "view": "wide",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675736,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          507.6558955284188,
+          92.90804624016064,
+          -29318
+        ],
+        "quaternion": [
+          -0.06273728649675693,
+          -0.5191901190067034,
+          -0.03825343760565734,
+          0.851494173626678
+        ],
+        "projection": [
+          1.1532959108883543,
+          0,
+          0,
+          0,
+          0,
+          2.0503038415792965,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 64,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.006539232,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.9099436579637883,
+            "wetness": 0.901171022486687,
+            "cloudCover": 0.9676985270404491,
+            "mist": 0.8148694164127446,
+            "warmth": 0,
+            "mood": 0.9810476598951076,
+            "wind": 0.5559694466587352
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 8.99999998842151,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 740,
+        "calls": 698,
+        "triangles": 7983085,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 64,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.006539232,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.9099436579637883,
+          "wetness": 0.901171022486687,
+          "cloudCover": 0.9676985270404491,
+          "mist": 0.8148694164127446,
+          "warmth": 0,
+          "mood": 0.9810476598951076,
+          "wind": 0.5559694466587352
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.99999998842151,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "6edc724f1d9acc9791e870766d28a059f0910f677e930413e173f25d3b2f348f"
+      }
+    },
+    {
+      "view": "junction",
+      "sadHill": {
+        "graves": 5000,
+        "rings": 33,
+        "diameter": 291,
+        "arenaDiameter": 30,
+        "arena": {
+          "stones": 1047,
+          "missing": 266
+        },
+        "tribute": {
+          "graveId": 153,
+          "text": "ARCH STANTON",
+          "date": "3 FEBRUARY 1862",
+          "x": -14.619435382548517,
+          "y": -0.018010107110033008,
+          "z": -31.127381600726768,
+          "angle": 6.722271605596878
+        },
+        "representation": "shared static instances",
+        "materials": "Poly Haven CC0 scans",
+        "heightSamples": 21921,
+        "entranceClearWidth": 12.1,
+        "stoneMarkers": 568,
+        "exposedMounds": 1805,
+        "overgrowth": 433
+      },
+      "geometry": {
+        "builds": 2,
+        "triangles": 592622,
+        "maxTriangles": 592330,
+        "maxDrawCalls": 27,
+        "sharedMaterials": 25,
+        "sharedTextures": 3,
+        "cachedColliderPlans": 2,
+        "cachedTemplates": 2,
+        "geometryBytes": 2675736,
+        "instanceBytes": 1955252
+      },
+      "camera": {
+        "position": [
+          50.091713450147495,
+          49.87462243464613,
+          -29142.679145979615
+        ],
+        "quaternion": [
+          -0.05452554219290103,
+          -0.1307521709021548,
+          -0.007202158651574912,
+          0.9898883593434674
+        ],
+        "projection": [
+          1.0147768623401758,
+          0,
+          0,
+          0,
+          0,
+          1.8040477552714238,
+          0,
+          0,
+          0,
+          0,
+          -1.0000018750017576,
+          -1,
+          0,
+          0,
+          -0.0900000843750791,
+          0
+        ],
+        "weather": {
+          "elapsed": 20197.799999999996,
+          "solarElapsed": 13320,
+          "clockRate": 1,
+          "gloomy": true,
+          "weatherAmount": 0.3,
+          "wetness": 0.86,
+          "cloudCover": 0.96,
+          "mist": 0.78,
+          "mood": 0.86,
+          "warmth": 0,
+          "wind": 0.32,
+          "gustFront": {
+            "active": false,
+            "id": 0,
+            "age": 0,
+            "duration": 0,
+            "intensity": 0,
+            "dust": 0,
+            "mist": 0,
+            "rainGate": 1
+          },
+          "preRainDust": {
+            "capacity": 256,
+            "textureSize": 16,
+            "queries": 4,
+            "maxQueries": 4,
+            "totalQueries": 72,
+            "complete": false,
+            "drawCalls": 0,
+            "dust": 0,
+            "mist": 0
+          },
+          "sunStrength": 0.13814126982351127,
+          "daylight": 1,
+          "fogDensity": 0.011046,
+          "rainIntensity": 0,
+          "snowIntensity": 0,
+          "snowBlend": 0,
+          "splashes": {
+            "capacity": 576,
+            "activeCells": 0,
+            "surfaceQueries": 0,
+            "maxQueriesPerUpdate": 0,
+            "drawCalls": 0
+          },
+          "townFog": 0,
+          "storm": {
+            "flash": 0,
+            "event": null
+          },
+          "climateTarget": {
+            "weatherAmount": 0.8533799787457508,
+            "wetness": 0.8955696006281079,
+            "cloudCover": 0.9642337440404014,
+            "mist": 0.8084144592070976,
+            "warmth": 0,
+            "mood": 0.9727143873321552,
+            "wind": 0.5170805704330416
+          },
+          "season": "Overcast",
+          "seasonIndex": 0,
+          "seasonPhase": 8.946729505310348,
+          "day": 8,
+          "timeOfDay": 0.40000000000000036,
+          "weather": "Mist"
+        }
+      },
+      "render": {
+        "frame": 862,
+        "calls": 1120,
+        "triangles": 10187034,
+        "points": 0,
+        "lines": 0
+      },
+      "weather": {
+        "elapsed": 20197.799999999996,
+        "solarElapsed": 13320,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.3,
+        "wetness": 0.86,
+        "cloudCover": 0.96,
+        "mist": 0.78,
+        "mood": 0.86,
+        "warmth": 0,
+        "wind": 0.32,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 72,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.13814126982351127,
+        "daylight": 1,
+        "fogDensity": 0.011046,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.8533799787457508,
+          "wetness": 0.8955696006281079,
+          "cloudCover": 0.9642337440404014,
+          "mist": 0.8084144592070976,
+          "warmth": 0,
+          "mood": 0.9727143873321552,
+          "wind": 0.5170805704330416
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 8.946729505310348,
+        "day": 8,
+        "timeOfDay": 0.40000000000000036,
+        "weather": "Mist"
+      },
+      "canvas": {
+        "width": 1920,
+        "height": 1080
+      },
+      "image": {
+        "width": 1920,
+        "height": 1080,
+        "sha256": "e57a4e348cd9a794478fbfe9c5d8378799421ef281a81a6351c6f7159eef91a4"
+      }
+    }
+  ],
+  "hardwareFpsMeasured": false,
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "preparationViewport": {
+    "width": 960,
+    "height": 540
+  },
+  "cinematic": true,
+  "source": "Actual browser game; QA camera positions; no generated or edited scenery",
+  "arenaCorrection": "Arena recaptured after final perimeter settling and damp-soil albedo correction; center surface and route unchanged.",
+  "arenaPreparationViewport": {
+    "width": 480,
+    "height": 270
+  }
+}

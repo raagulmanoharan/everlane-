@@ -73,7 +73,7 @@ export class World {
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
-    for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness',sadCobbleColor:'cobble-color',sadCobbleNormal:'cobble-normal',sadCobbleRoughness:'cobble-roughness'})){
+    for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
       this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
     }
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);

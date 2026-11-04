@@ -19,25 +19,32 @@ export function sadHillLayout(){
  [...rings].sort((a,b)=>b.fraction-a.fraction).slice(0,extra).forEach(r=>r.count++);
  const graves=[];
  for(const r of rings)for(let i=0;i<r.count;i++){
-  const id=graves.length;let distance=(i+.5+(hillHash(id+91)-.5)*.25)*r.span/r.count,angle;
+  const id=graves.length;let distance=(i+.5+(hillHash(id+91)-.5)*.52)*r.span/r.count,angle;
   for(const [a,b]of r.arcs){if(distance<=b-a){angle=a+distance;break;}distance-=b-a;}
-  const radius=r.radius+(hillHash(id+12)-.5)*.16;
-  const grave={id,ring:r.index,angle,x:Math.sin(angle)*radius,z:Math.cos(angle)*radius,height:.78+hillHash(id+77)*.54,width:.86+hillHash(id+111)*.13,length:2.15+hillHash(id+141)*.22,stone:hillHash(id+403)>.965,broken:hillHash(id+233)<.085};
+  const radius=r.radius+(hillHash(id+12)-.5)*.62,x=Math.sin(angle)*radius,z=Math.cos(angle)*radius;
+  const growth=sadHillGrowth(x,z),exposed=hillHash(id+672)>growth*.65+.34;
+  const grave={id,ring:r.index,angle,x,z,height:.52+Math.pow(hillHash(id+77),.8)*1.10,width:.72+hillHash(id+111)*.36,length:1.85+hillHash(id+141)*.58,stone:hillHash(id+403)>.89,broken:hillHash(id+233)<.16,fallen:hillHash(id+531)<.035,growth,exposed,markerWidth:.67+hillHash(id+19)*.85,lean:(hillHash(id+47)-.5)*.36,borderCount:Math.floor(hillHash(id+725)*5)+1};
   r.graves.push(grave);graves.push(grave);
  }
- layout={rings,graves};return layout;
+ const tribute=graves.filter(g=>!g.stone).reduce((best,g)=>Math.hypot(g.x+16,g.z+31)<Math.hypot(best.x+16,best.z+31)?g:best);
+ tribute.tribute=true;tribute.broken=false;tribute.fallen=false;tribute.height=1.28;
+ layout={rings,graves,tribute};return layout;
 }
 // Fast lookup for grass: binary search only the nearest concentric row.
 export function sadHillGraveAt(x,z,margin=0){
  const radius=Math.hypot(x,z),i=Math.round((radius-SAD_HILL.innerRadius)/SAD_HILL.ringSpacing);
  if(i<0||i>=SAD_HILL.rings)return null;
- const ring=sadHillLayout().rings[i];if(Math.abs(radius-ring.radius)>1.3+margin)return null;
+ const ring=sadHillLayout().rings[i];if(Math.abs(radius-ring.radius)>1.55+margin)return null;
  const angle=(Math.atan2(x,z)+TAU)%TAU,a=ring.graves;let lo=0,hi=a.length;
  while(lo<hi){const m=(lo+hi)>>1;if(a[m].angle<angle)lo=m+1;else hi=m;}
  for(const j of [lo-1,lo]){const g=a[(j+a.length)%a.length],dx=x-g.x,dz=z-g.z,s=Math.sin(g.angle),c=Math.cos(g.angle);
   if(Math.abs(c*dx-s*dz)<g.width/2+margin&&Math.abs(s*dx+c*dz)<g.length/2+margin)return g;
  }return null;
 }
+// Shared broad growth patches, avoiding per-grave random speckle. Evaluated only
+// while building static placement data, never in a frame loop.
+export function sadHillGrowth(x,z){return clamp(.46+.23*Math.sin(x*.049+Math.sin(z*.027)*1.8)+.21*Math.cos(z*.063-x*.021));}
+export function sadHillArenaWear(x,z){return clamp(.48+.26*Math.sin(x*.47+Math.cos(z*.3))+.24*Math.cos(z*.39+x*.18));}
 export function sadHillRelief(x,z){
  const r=Math.hypot(x,z),field=smooth(17,35,r);
  // Broad bowl and small settled hummocks. The arena stays level; route grading

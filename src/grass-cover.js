@@ -54,8 +54,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const height=accent<.62-patch*.33?basal:basal+(.22+patch*.62+tall*.48)*(1-woodland*.40);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
-    const turfWidth=cemetery?.62:1;
-    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*(cemetery?.50:1),width*(.88+accent*.23)*turfWidth));
+    const turfWidth=cemetery?.39+patch*.24:1,turfHeight=cemetery?.55+patch*patch*.90+(accent>.9?.22:0):1;
+    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth));
     grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);grass.setColorAt(used++,tint);
   }
   grass.count=used;

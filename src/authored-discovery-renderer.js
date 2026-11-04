@@ -217,7 +217,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,instanced,ownGeometry,material:mat,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,instanced,ownGeometry,ownTexture:texture=>{textures.push(texture);return texture;},material:mat,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
   for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
   let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);drawCalls++;}});

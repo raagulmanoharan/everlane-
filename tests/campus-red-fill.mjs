@@ -30,7 +30,7 @@ try{
    assert.equal(redFillWeight(zone,center.clone().sub(new THREE.Vector3(0,zone.halfExtents[1]+zone.verticalFade+1,0))),0,'a lower road cannot activate the room above');
   }
  }
- assert.equal(renderer.state.sharedTextures,2,'red area panels allocate no additional texture');
+ assert.equal(renderer.state.sharedTextures,3,'only the two atlases and cemetery tribute allocate textures; red area panels add none');
 
  const streamed=new THREE.Group(),source=groups.get('north_observatory'),origin={id:'rotated-bay',x:300,y:37,z:-900,angle:Math.PI/2};
  registerPracticalLights(streamed,source,origin);

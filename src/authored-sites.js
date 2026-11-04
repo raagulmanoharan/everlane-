@@ -1,5 +1,5 @@
 import {meadowRelief,meadowRise} from './meadow-relief.js';
-import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt} from './sad-hill-layout.js';
+import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt,sadHillArenaWear} from './sad-hill-layout.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
@@ -109,9 +109,14 @@ export function createAuthoredSites(world){
    const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
    if(p.id==='sad_hill'){
     const r=Math.hypot(l.x,l.z);
-    if(r<15.25+margin||!low&&r<149||r<148&&sadHillGraveAt(l.x,l.z,margin))return true;
+    if(r<12.3+margin||r<14.5+margin&&sadHillArenaWear(l.x,l.z)<.48)return true;
+    const grave=r<148?sadHillGraveAt(l.x,l.z,margin):null;
+    if(grave&&grave.exposed&&low&&Math.hypot(l.x-grave.x,l.z-grave.z)<.35)return true;
+    // A supported 7.2 m lane remains safe to drive. Low weeds can reclaim its
+    // feathered edges, but never the central wheel tracks or the entrance gap.
+    if(lane&&lane.distance<lane.width/2+(low?-.68:1.15)+margin)return true;
    }
-   if(lane&&lane.distance<lane.width/2+(low?.1:1.15)+margin)return true;
+   if(p.id!=='sad_hill'&&lane&&lane.distance<lane.width/2+(low?.1:1.15)+margin)return true;
    for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+(low?.2:1)&&Math.abs(l.z-f.z)<f.depth/2+margin+(low?.2:1))return true;
    const fixtures=journeyFixtures(p);
    fixtures.groundcoverBoxes||=fixtures.boxes.filter(b=>b.y-b.h/2<1).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));

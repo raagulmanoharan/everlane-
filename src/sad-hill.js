@@ -1,12 +1,15 @@
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {sadHillLayout,SAD_HILL,hillHash as hash} from './sad-hill-layout.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {sadHillLayout,SAD_HILL,sadHillGrowth,sadHillArenaWear,hillHash as hash} from './sad-hill-layout.js';
+import {sadHillArenaGeometry,sadHillArenaSoil} from './sad-hill-arena.js';
+import {buildSadHillTribute} from './sad-hill-tribute.js';
 import {sitePoint} from './authored-sites.js';
+import {nearestJourney} from './authored-journeys.js';
 
 // Shared scanned materials + finite static instances. No per-grave Object3Ds,
 // lights, frame callbacks, physics bodies, or procedural geometry while driving.
 export function buildSadHill(t){
- const {world,root,plan,instanced,ownGeometry,material,add}=t;
+ const {world,root,plan,instanced,ownGeometry,material,add,colliders}=t;
  const p=plan.journey?plan:world.authored().plan('sad_hill');
  const kit=opts=>{const m=material({...Object.fromEntries(Object.entries(opts).filter(([,v])=>v!==undefined)),defines:{PERSISTENT_SCENERY:1}});m.userData.preserveUv=true;return m;};
  const rock=kit({map:world.rockTexture||world.stoneTexture,normalMap:world.sadStoneNormal,normalScale:new THREE.Vector2(.8,.8),roughnessMap:world.sadStoneRoughness,color:0xbbb6a5,roughness:.84});
@@ -18,7 +21,31 @@ export function buildSadHill(t){
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.50);`);};wood.customProgramCacheKey=()=> 'sad-hill-weathered-timber-v1';
  const soil=world.botanicalSoilTexture||world.forestTexture||world.gravelTexture;
  const earth=kit({map:soil,bumpMap:soil,bumpScale:.035,color:0xb1a18b,roughness:.97});
- const paving=kit({map:world.sadCobbleColor||world.stoneTexture,normalMap:world.sadCobbleNormal,normalScale:new THREE.Vector2(.9,.9),roughnessMap:world.sadCobbleRoughness,color:0xb6b5ab,roughness:.77});
+ const paving=kit({map:rock.map,normalMap:rock.normalMap,normalScale:new THREE.Vector2(.65,.65),roughnessMap:rock.roughnessMap,vertexColors:true,color:0xaaa99d,roughness:.88});
+ paving.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 vArenaLocal;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArenaLocal=position.xz;');
+  shader.fragmentShader='varying vec2 vArenaLocal;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ float stoneLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(stoneLuma)*vec3(1.02,1.03,1.0),.90)*1.45;
+ vec2 mossP=vArenaLocal;
+ float mossPatch=sin(mossP.x*.65+sin(mossP.y*.37))*cos(mossP.y*.47-mossP.x*.15)*.5+.5;
+ float moss=smoothstep(.53,.84,mossPatch)*(.25+.75*smoothstep(7.,15.,length(mossP)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.52,.62,.42),moss*.55);`);
+ };paving.customProgramCacheKey=()=> 'sad-hill-settled-flagstones-v3';
+ const arenaSoil=kit({map:soil,bumpMap:soil,bumpScale:.025,color:0xb9bdaf,roughness:.98});
+ arenaSoil.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 vArenaSoil;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArenaSoil=position.xz;');
+  shader.fragmentShader='varying vec2 vArenaSoil;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ float soilEdge=13.1+.85*sin(vArenaSoil.x*.8+sin(vArenaSoil.y*.6))+.6*cos(vArenaSoil.y*.9-vArenaSoil.x*.4);
+ float soilSpeck=fract(sin(dot(floor(vArenaSoil*26.),vec2(127.1,311.7)))*43758.5453);
+ if(length(vArenaSoil)>soilEdge+soilSpeck*1.5)discard;
+ float soilLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(soilLuma)*vec3(1.,1.04,.96),.80)*1.55+vec3(.016,.018,.013);`);
+ };arenaSoil.customProgramCacheKey=()=> 'sad-hill-worn-soil-infill-v1';
  const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),scale=new THREE.Vector3(),rotation=new THREE.Quaternion(),euler=new THREE.Euler(),tint=new THREE.Color();
  const heightCache=new Map();
  const ground=(x,z)=>{const key=x.toFixed(3)+','+z.toFixed(3);if(heightCache.has(key))return heightCache.get(key);const q=sitePoint(p,x,z),y=world.groundHeightAt(q.x,q.z)-p.y;heightCache.set(key,y);return y;};
@@ -26,7 +53,7 @@ export function buildSadHill(t){
   if(!items.length)return;
   const mesh=instanced(geometry,mat,items.length);mesh.name=name;
   for(let i=0;i<items.length;i++){
-   const o=items[i];rotation.setFromEuler(euler.set(o.rx||0,o.ry||0,o.rz||0));
+   const o=items[i];if(o.quat)rotation.fromArray(o.quat);else rotation.setFromEuler(euler.set(o.rx||0,o.ry||0,o.rz||0));
    matrix.compose(position.set(o.x,o.y,o.z),rotation,scale.set(o.w||1,o.h||1,o.d||1));mesh.setMatrixAt(i,matrix);
    const tone=o.tone??(.78+hash(i+53)*.22);tint.setRGB(tone,tone*(o.warm? .96:1),tone*(o.warm?.87:.96));mesh.setColorAt(i,tint);
   }
@@ -40,43 +67,63 @@ export function buildSadHill(t){
    if(v.getY(i)>h*.49)v.setY(i,v.getY(i)-hash(i+33)*.025);
   }g.computeVertexNormals();return g;
  };
- const upright=beam(.10,1,.075);upright.translate(0,.5,0);
- const arm=beam(.09,.53,.068);arm.rotateZ(Math.PI/2);arm.translate(0,.72,-.008);
- const cross=ownGeometry(mergeGeometries([upright,arm],false));arm.dispose();
- const stake=ownGeometry(upright); // Broken crosses retain only their upright.
+ const timber=ownGeometry(beam(.10,1,.075));timber.translate(0,.5,0);
  const fieldstone=ownGeometry(new THREE.IcosahedronGeometry(1,0));
  const v=fieldstone.attributes.position,uv=fieldstone.attributes.uv;
  // Coherent deformation by position keeps coincident face vertices connected.
  for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i),z=v.getZ(i),n=1+.10*Math.sin(x*7+z*4)+.06*Math.cos(y*9-x*3);v.setXYZ(i,x*n,y*n,z*n);uv.setXY(i,x*.34+z*.13,y*.35+z*.18);}
  fieldstone.computeVertexNormals();
- const mound=ownGeometry(new THREE.IcosahedronGeometry(1,0));
- const {graves}=sadHillLayout();
+ const normal=fieldstone.attributes.normal;
+ for(let i=0;i<v.count;i++){const n=new THREE.Vector3(v.getX(i),v.getY(i),v.getZ(i)).normalize();n.lerp(new THREE.Vector3(normal.getX(i),normal.getY(i),normal.getZ(i)),.24).normalize();normal.setXYZ(i,n.x,n.y,n.z);}
+ const mound=ownGeometry(new THREE.SphereGeometry(1,10,4,0,Math.PI*2,0,Math.PI/2));
+ const slab=(wide=false)=>{
+  const shape=new THREE.Shape(),points=wide?[[-.48,0],[-.46,.71],[-.32,.85],[.23,.90],[.45,.75],[.49,0]]:[[-.32,0],[-.35,.79],[-.26,.96],[-.08,1.03],[.16,.94],[.31,.78],[.34,0]];
+  shape.moveTo(...points[0]);for(const q of points.slice(1))shape.lineTo(...q);shape.closePath();
+  const g=new THREE.ExtrudeGeometry(shape,{depth:.15,bevelEnabled:true,bevelSize:.025,bevelThickness:.018,bevelSegments:1,steps:1});g.translate(0,0,-.075);
+  const a=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;
+  // Project the scanned stone across each face, including the narrow sides.
+  // Front-only UVs collapse depth into a line and stretch the edge into stripes.
+  for(let i=0;i<a.count;i++){
+   const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
+   if(ny>nx&&ny>nz)u.setXY(i,a.getX(i)*.7+.5,a.getZ(i)*.75+.5);
+   else u.setXY(i,(nx>nz?a.getZ(i):a.getX(i))*.7+.5,a.getY(i)*.75);
+  }return ownGeometry(g);
+ };
+ const slabs=[slab(false),slab(true)],markerQ=new THREE.Quaternion(),armQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2),offset=new THREE.Vector3();
+ const {graves,tribute}=sadHillLayout();
  for(let sector=0;sector<4;sector++){
-  const crosses=[],stakes=[],stones=[],mounds=[];
+  const timbers=[],headstones=[[],[]],stones=[],mounds=[];
   for(const g of graves){if(Math.floor(g.angle/(Math.PI/2))!==sector)continue;
    const s=Math.sin(g.angle),c=Math.cos(g.angle),headX=g.x+s*.84,headZ=g.z+c*.84;
-   const o={x:headX,y:ground(headX,headZ)-.055,z:headZ,w:.84+hash(g.id+19)*.34,h:g.height,d:.9+hash(g.id+39)*.2,ry:g.angle,rz:(hash(g.id+47)-.5)*.16,rx:(hash(g.id+49)-.5)*.09,tone:.7+hash(g.id+17)*.37,warm:true};
-   if(g.stone)stones.push({...o,y:o.y+.34,w:.23,h:.43,d:.17,warm:false});else(g.broken?stakes:crosses).push({...o,h:g.broken?g.height*.58:g.height});
-   mounds.push({x:g.x,y:ground(g.x,g.z)+.025,z:g.z,w:g.width*.52,h:.12+hash(g.id+81)*.07,d:g.length*.51,ry:g.angle,tone:.75+hash(g.id+189)*.23,warm:true});
-   // Six irregular fieldstones suggest each low grave boundary; individual
-   // stones are sunk into sampled terrain rather than hovering above a pad.
-   for(let j=0;j<6;j++){
-    const side=j<3?-1:1,along=(j%3-1)*.77,across=side*(g.width*.51),x=g.x+c*across+s*along,z=g.z-s*across+c*along;
-    stones.push({x,y:ground(x,z)+.05,z,w:.16+hash(g.id*6+j+43)*.10,h:.10+hash(g.id*6+j+97)*.10,d:.24+hash(g.id*6+j+62)*.14,ry:g.angle+(hash(g.id*6+j+21)-.5)*.6,rx:(hash(g.id*6+j+31)-.5)*.3,tone:.68+hash(g.id*6+j+51)*.35});
+   const o={x:headX,y:ground(headX,headZ)-.045,z:headZ,w:g.markerWidth,h:g.height,d:.68+hash(g.id+39)*.72,ry:g.angle+(hash(g.id+117)-.5)*.35,rz:g.lean,rx:(hash(g.id+49)-.5)*.22,tone:.72+hash(g.id+17)*.35,warm:true};
+   if(g.stone)headstones[g.id%2].push({...o,w:.51+hash(g.id+62)*.55,h:g.height*.83,d:.65+hash(g.id+73)*1.1,warm:false});
+   else if(!g.tribute){
+    if(g.fallen){o.rx=1.36;o.y+=.04;}
+    if(g.broken)o.h*=.51+hash(g.id+132)*.25;
+    markerQ.setFromEuler(euler.set(o.rx,o.ry,o.rz));timbers.push({...o,quat:markerQ.toArray()});
+    if(!g.broken){
+     const span=.38+hash(g.id+124)*.41,armLevel=.57+hash(g.id+163)*.22;
+     offset.set(-span/2,o.h*armLevel,-.012).applyQuaternion(markerQ);
+     timbers.push({...o,x:o.x+offset.x,y:o.y+offset.y,z:o.z+offset.z,w:o.w*(.65+hash(g.id+180)*.35),h:span,d:o.d*.88,quat:markerQ.clone().multiply(armQ).toArray()});
+    }
+   }
+   // Old graves settle into the turf. Only some retain an exposed low mound;
+   // the other grave footprints are reclaimed by the normal grass pipeline.
+   if(g.exposed)mounds.push({x:g.x,y:ground(g.x,g.z)-.012,z:g.z,w:g.width*.48,h:.028+hash(g.id+81)*.065,d:g.length*.47,ry:g.angle,tone:.78+hash(g.id+189)*.18,warm:true});
+   for(let j=0;j<g.borderCount;j++){
+    const side=j%2?-1:1,along=(hash(g.id*7+j+68)-.5)*g.length,across=side*g.width*(.38+hash(g.id*6+j+43)*.18),x=g.x+c*across+s*along,z=g.z-s*across+c*along;
+    stones.push({x,y:ground(x,z)-.025+hash(g.id+j+97)*.07,z,w:.10+hash(g.id*6+j+43)*.17,h:.055+hash(g.id*6+j+97)*.13,d:.14+hash(g.id*6+j+62)*.20,ry:g.angle+(hash(g.id*6+j+21)-.5)*1.4,rx:(hash(g.id*6+j+31)-.5)*.5,tone:.68+hash(g.id*6+j+51)*.35});
    }
   }
-  batch(cross,wood,crosses,`Sad Hill crosses ${sector}`);batch(stake,wood,stakes,`Sad Hill broken crosses ${sector}`);
+  batch(timber,wood,timbers,`Sad Hill crosses ${sector}`);
+  for(let i=0;i<2;i++)batch(slabs[i],rock,headstones[i],`Sad Hill worn stone markers ${sector}-${i}`);
   batch(fieldstone,rock,stones,`Sad Hill fieldstones ${sector}`);batch(mound,earth,mounds,`Sad Hill earth graves ${sector}`);
  }
- // The circular surface overlays the road by centimetres. Physics uses the
- // same level driving shelf: no raised plinth, kerb, or rectangular car park.
- const arena=new THREE.CylinderGeometry(SAD_HILL.arenaRadius,SAD_HILL.arenaRadius,.06,128,1),a=arena.attributes.position,u=arena.attributes.uv;
- for(let i=0;i<a.count;i++)u.setXY(i,a.getX(i)/3.7,a.getZ(i)/3.7);arena.translate(0,.085,0);add(arena,paving);
+ buildSadHillTribute(t,tribute,wood,ground);
+ // Real gaps reveal damp soil. The shared physical shelf stays level, and all
+ // stones settle below the old .115 m top rather than becoming car obstacles.
+ const arena=sadHillArenaGeometry(),arenaStats={...arena.userData};add(arena,paving);add(sadHillArenaSoil(),arenaSoil);
  const cobbles=[];
- for(let ring=0;ring<3;ring++){
-  const radius=14.6-ring*.36,n=Math.round(radius*Math.PI*2/.41);
-  for(let j=0;j<n;j++){const angle=j*Math.PI*2/n;cobbles.push({x:Math.sin(angle)*radius,y:.10,z:Math.cos(angle)*radius,w:.19,h:.045+hash(j+ring*17)*.03,d:.15,ry:angle,tone:.77+hash(j+ring*13)*.22});}
- }
  // Three worn ground positions recall the composition without character props.
  for(let i=0;i<3;i++){const angle=i*Math.PI*2/3+.3;for(let j=0;j<7;j++)cobbles.push({x:Math.sin(angle)*5+(hash(j+i*13)-.5)*.8,y:.10,z:Math.cos(angle)*5+(hash(j+i*17+31)-.5)*.8,w:.13,h:.035,d:.14,ry:j,tone:.9});}
  batch(fieldstone,rock,cobbles,'Sad Hill arena stonework');
@@ -86,13 +133,37 @@ export function buildSadHill(t){
  for(const [x,z]of [[-200,80],[-211,-46],[-189,148],[210,115],[200,-35]])for(let layer=0;layer<3;layer++){
   const xx=x+layer*2,zz=z+layer*3;outcrops.push({x:xx,y:ground(xx,zz)+layer*1.6+.4,z:zz,w:10-layer*1.5,h:2.0-layer*.23,d:7-layer*.6,ry:hash(x+layer)*2,tone:.7+hash(z+layer)*.22});
  }
- batch(fieldstone,rock,outcrops,'Sad Hill valley limestone');
- root.userData.authoredPlants=[];
- for(let i=0;i<120;i++){
-  const a=hash(i+21)*Math.PI*2,r=155+hash(i+61)*48,x=Math.sin(a)*r,z=Math.cos(a)*r;
-  // Local lane clearance also excludes the outer return track.
-  if(Math.abs(x)<11||Math.abs(x-176)<12||Math.abs(z-174)<12)continue;
-  root.userData.authoredPlants.push({x,z,kind:i%5?'grass':'shrub',size:i%5?.35+hash(i)*.4:.65+hash(i)*.45});
+ const entrance=[],gateStone=ownGeometry(new RoundedBoxGeometry(1,1,1,1,.055));
+ const gateVertices=gateStone.attributes.position;
+ for(let i=0;i<gateVertices.count;i++){const x=gateVertices.getX(i),y=gateVertices.getY(i),z=gateVertices.getZ(i);gateVertices.setXYZ(i,x*(1+.12*Math.sin(y*9+z*7)),y+.045*Math.sin(x*8+z*11),z*(1+.09*Math.cos(x*11+y*6)));}gateStone.computeVertexNormals();
+ for(const side of [-1,1]){
+  const x=side*6.7,z=-157,y=ground(x,z),height=side<0?1.62:1.89;
+  for(let layer=0;layer<5;layer++)for(const half of [-1,1])entrance.push({x:x+half*.28+(hash(layer+side*29)-.5)*.12,y:y+(layer+.5)*height/5+(hash(layer+half*11)-.5)*.055,z:z+(hash(layer+half*23)-.5)*.15,w:.51+hash(layer+half*33)*.14,h:height/5*(.82+hash(layer+half*41)*.22),d:.91+hash(layer+half*44)*.26,ry:(hash(layer+side*38)-.5)*.22,rz:(hash(layer+half*51)-.5)*.13,tone:.85+hash(layer+91)*.22});
+  outcrops.push({x,y:y+height-.015,z,w:.70,h:.15,d:.62,ry:side*.12,tone:.98});
+  colliders.push({center:[x,y+height/2,z],halfExtents:[.65,height/2,.65]});
+  for(let j=0;j<18;j++)for(let layer=0;layer<2;layer++){
+   if(layer===1&&hash(j+side*73)<.28)continue;
+   const xx=side*(7.8+j*.93),zz=z+.16*Math.sin(j*.6)+(j/18)**2*2,yy=ground(xx,zz);
+   entrance.push({x:xx+(hash(j+layer*13)-.5)*.12,y:yy+.20+layer*.32+(hash(j+layer*41)-.5)*.14,z:zz,w:.66+hash(j+49)*.52,h:.24+hash(j+layer*31)*.22,d:.64+hash(j+84)*.28,ry:(hash(j+side*62)-.5)*.40,rz:(hash(j+side*54)-.5)*.24,tone:.76+hash(j+18)*.31});
+   if(layer===0&&j%3===0)outcrops.push({x:xx+side*.3,y:yy+.06,z:zz-1.1,w:.25+hash(j)*.23,h:.11,d:.26,ry:j,tone:.83});
+   if(layer===1&&j%4===0)outcrops.push({x:xx,y:yy+.66,z:zz,w:.52,h:.12,d:.45,ry:j*.7,tone:.92});
+  }
+  // Short support bands follow the wall, leaving the whole road mouth open.
+  for(const xx of [side*11.5,side*19.5]){const zz=z+(Math.abs(xx)-7.8)/17,yy=ground(xx,zz);colliders.push({center:[xx,yy+.48,zz],halfExtents:[4,.48,.65]});}
  }
- root.userData.sadHill={graves:graves.length,rings:SAD_HILL.rings,diameter:SAD_HILL.radius*2,arenaDiameter:SAD_HILL.arenaRadius*2,representation:'shared static instances',materials:'Poly Haven CC0 scans',heightSamples:heightCache.size};
+ batch(fieldstone,rock,outcrops,'Sad Hill valley limestone and wall fragments');
+ batch(gateStone,rock,entrance,'Sad Hill open dry-stone entrance');
+ root.userData.authoredPlants=[];
+ for(let i=0;i<100;i++){
+  const angle=hash(i+820)*Math.PI*2,r=12.7+hash(i+191)*3,x=Math.sin(angle)*r,z=Math.cos(angle)*r,lane=nearestJourney(p,x,z);
+  if(sadHillArenaWear(x,z)<.60||lane&&lane.distance<lane.width/2+1.1)continue;
+  root.userData.authoredPlants.push({x,z,kind:'grass',size:.22+hash(i+75)*.27});
+ }
+ for(let i=0;i<1150;i++){
+  const a=hash(i+21)*Math.PI*2,r=28+Math.sqrt(hash(i+61))*211,x=Math.sin(a)*r,z=Math.cos(a)*r,growth=sadHillGrowth(x,z),lane=nearestJourney(p,x,z);
+  if(growth<.53||lane&&lane.distance<lane.width/2+1.6||Math.abs(z+157)<4&&Math.abs(x)<27)continue;
+  const inner=r<146,kind=inner?(i%7?'grass':'fern'):(i%4?'fern':'shrub');
+  root.userData.authoredPlants.push({x,z,kind,size:inner?.45+growth*.55:.8+growth*.8});
+ }
+ root.userData.sadHill={graves:graves.length,rings:SAD_HILL.rings,diameter:SAD_HILL.radius*2,arenaDiameter:SAD_HILL.arenaRadius*2,arena:arenaStats,tribute:root.userData.sadHillTribute,representation:'shared static instances',materials:'Poly Haven CC0 scans',heightSamples:heightCache.size,entranceClearWidth:12.1,stoneMarkers:graves.filter(g=>g.stone).length,exposedMounds:graves.filter(g=>g.exposed).length,overgrowth:root.userData.authoredPlants.length};
 }

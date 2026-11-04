@@ -89,6 +89,6 @@ try{
  assert.equal(renderer.state.cachedColliderPlans,24);
  assert.equal(renderer.state.cachedTemplates,24);
  assert.ok(renderer.state.geometryBytes<32*1024*1024,'authored geometry templates must stay below32 MiB');
- assert.equal(renderer.state.sharedTextures,26,'two atlases plus two directional faces per site, reused on revisit');
+ assert.equal(renderer.state.sharedTextures,27,'two atlases, one tribute inscription, and two directional faces per site, reused on revisit');
  console.log(JSON.stringify({passed:true,sites:results,shared:renderer.state},null,2));
 }finally{renderer.dispose();texture.dispose();}

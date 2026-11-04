@@ -1,4 +1,6 @@
-# Sad Hill Cemetery verification
+# Sad Hill Cemetery verification — initial version
+
+This records the 3 November 2026 version. The later overgrowth/entrance revision is covered by [Sad Hill naturalisation verification](SAD-HILL-NATURAL.md).
 
 The change adds NS-12 without replacing or reordering the existing eleven destinations. See [art direction and research](../art-direction/SAD-HILL.md) for references, design estimates and asset provenance.
 

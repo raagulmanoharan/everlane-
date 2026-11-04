@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "seed": -379914100,
+  "siteId": "sad_hill",
+  "results": [
+    {
+      "direction": 1,
+      "passed": true,
+      "length": 2329.2451838004254,
+      "progress": 2326.2854903821303,
+      "maxTrackingError": 0.5005558348392483,
+      "minimumRoadClearance": 0.9085137302795516,
+      "maximumRoadClearance": 1.1016676894859927,
+      "visitedEdges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "insideHall": false,
+      "steps": 26356,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 499.7630060000006
+      },
+      "collision": {
+        "rebuilds": 86,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 31.556966000000102
+      }
+    },
+    {
+      "direction": -1,
+      "passed": true,
+      "length": 2329.2451838004235,
+      "progress": 2326.3182829213756,
+      "maxTrackingError": 0.501367325124941,
+      "minimumRoadClearance": 0.9111236712405244,
+      "maximumRoadClearance": 1.1022785683841718,
+      "visitedEdges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "insideHall": false,
+      "steps": 26310,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 38.95191599999998
+      },
+      "collision": {
+        "rebuilds": 85,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 28.087260000000242
+      }
+    }
+  ]
+}

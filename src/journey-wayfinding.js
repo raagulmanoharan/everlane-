@@ -44,6 +44,17 @@ export function journeyWayfinding(world,p){
   }
  }
  const exit=edges.find(e=>e.id==='exit');
+ if(p.id==='sad_hill'){
+  const main=edges.find(e=>e.id==='main');
+  // The shallow merge starts beside the highway; mark the actual point where
+  // the gravel visibly peels away as well as the advance highway entrance.
+  for(let s=24;s<main.length*.4;s+=4){
+   const q=sampleJourney(p,'main',s/main.length),v=sitePoint(p,q.x,q.z);
+   if(Math.abs(v.x-world.roadCenter(v.z))<world.roadHalfWidth(v.z)+5)continue;
+   const aim=sampleJourney(p,'main',(s+28)/main.length),turn=q.tx*(aim.z-q.z)-q.tz*(aim.x-q.x);
+   local(main,s,'peel-off',face('SAD HILL','GRAVEL ENTRANCE',p.mapCode,turn>=0?'↗':'↖'),face('COUNTY ROAD','FOLLOW GRAVEL TRACK',p.mapCode),s+28);break;
+  }
+ }
  if(exit)for(const s of [Math.min(18,exit.length*.15),Math.max(20,exit.length-38)])local(exit,s,'way-out',face('COUNTY ROAD','WAY OUT',p.mapCode+' · RETURN ROAD'),face(p.name.toUpperCase(),'SITE ACCESS',p.mapCode+' · TWO-WAY ROAD'),exit.length);
  for(const e of edges){
   if(e.role==='view'){
