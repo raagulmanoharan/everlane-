@@ -1,5 +1,6 @@
 // Offline only: freeze the previously generated corridor and destination plans.
 import fs from "node:fs";
+import { refineRoads } from "./refine-roads.mjs";
 import { World } from "../../src/world.js";
 import { COUNTY } from "../../src/county-config.js";
 const out = "public/world/mere-v1";
@@ -217,7 +218,165 @@ for (let i = 3; i >= -110; i--) {
   )
     liminal.push({ id: p.id, type: p.type });
 }
-const manifest = {
+// Break up the former straight cross-county grid with terrain-following sweeps.
+for (const road of roads.filter((r) => r.id.startsWith("cross-"))) {
+  const [a, b] = road.points,
+    p = nodes[a.node],
+    q = nodes[b.node],
+    run = q.x - p.x;
+  if (run < 2000) continue;
+  const row = Number(road.id.split("-")[1]),
+    offset = Math.sin(row * 2.7 + p.x * 0.0003) * Math.min(1150, run * 0.14);
+  const m = node(`${road.id}:meander`, (p.x + q.x) / 2, p.z + offset, 0);
+  road.points = [
+    { ...a, dx: run / 6 },
+    { node: m, dx: run / 6, dz: 0 },
+    { ...b, dx: run / 6 },
+  ];
+}
+// A road hugging the actual shore, with a short bridge across a connected inlet.
+const lake = {
+  id: "bracken-water",
+  name: "Bracken Lake",
+  x: -23300,
+  z: -12600,
+  rx: 1100,
+  rz: 2400,
+  level: world.landscape().uplift(-12600) - 7,
+};
+const inlet = {
+  id: "bracken-inlet",
+  x: -22180,
+  z: -12600,
+  rx: 420,
+  rz: 240,
+  level: lake.level,
+};
+const eastLake = {
+  id: "mere-eastern-water",
+  name: "Mere Reservoir",
+  x: 16300,
+  z: -47700,
+  rx: 1500,
+  rz: 2100,
+  level: world.landscape().uplift(-47700) - 12,
+};
+function shore(roadId, water, angles, radius, name) {
+  const r = roads.find((r) => r.id === roadId),
+    ends = [r.points[0], r.points.at(-1)],
+    step = Math.abs(angles[1] - angles[0]),
+    direction = Math.sign(angles[1] - angles[0]),
+    handle = (4 / 3) * Math.tan(step / 4);
+  r.points = [
+    ends[0],
+    ...angles.map((angle, i) => ({
+      node: node(
+        `${roadId}:shore-${i}`,
+        water.x + water.rx * radius * Math.cos(angle),
+        water.z + water.rz * radius * Math.sin(angle),
+        0,
+      ),
+      dx: -Math.sin(angle) * water.rx * radius * direction * handle,
+      dz: Math.cos(angle) * water.rz * radius * direction * handle,
+    })),
+    ends[1],
+  ];
+  const first = r.points[1],
+    last = r.points.at(-2);
+  for (const [point, neighbor, prefix] of [
+    [first, ends[0], "in"],
+    [last, ends[1], "out"],
+  ]) {
+    const a = nodes[point.node],
+      b = nodes[neighbor.node],
+      run = Math.min(2000, Math.hypot(a.x - b.x, a.z - b.z) / 3),
+      mag = Math.hypot(point.dx, point.dz);
+    point[prefix + "Dx"] = (point.dx / mag) * run;
+    point[prefix + "Dz"] = (point.dz / mag) * run;
+  }
+  r.name = name;
+  r.scenic = "lakeside";
+  r.shore = water.id;
+  r.speed = 13;
+}
+shore(
+  "belt--24-2",
+  lake,
+  [Math.PI / 2, Math.PI / 4, 0, -Math.PI / 4, -Math.PI / 2],
+  1.09,
+  "Bracken Lakeside Drive",
+);
+const lakeApproach = node("bracken-country-fork", -23800, -8000, 0);
+roads
+  .find((r) => r.id === "belt--24-2")
+  .points.splice(1, 0, { node: lakeApproach, dx: 0, dz: -1400 });
+roads.find((r) => r.id === "detour-2--1").points.at(-1).node = lakeApproach;
+
+shore(
+  "detour-4-1",
+  eastLake,
+  [Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75, Math.PI * 2],
+  1.025,
+  "Mere Reservoir Shore Road",
+);
+const viaduct = {
+  id: "black-fell-viaduct",
+  road: "belt-24-3",
+  x: 25350,
+  z: -27000,
+  rx: 900,
+  rz: 570,
+};
+const ridge = roads.find((r) => r.id === viaduct.road);
+ridge.viaduct = viaduct;
+ridge.name = "Black Fell Ridge Road";
+ridge.scenic = "ridge";
+for (const r of roads)
+  if (r.id.startsWith("detour") && !r.scenic) r.scenic = "countryside";
+// End the trunk at a broad Y neck, before the old perpendicular end node.
+for (const [row, end, travel] of [
+  [0, COUNTY.trunk.maxZ, 1],
+  [5, COUNTY.trunk.minZ, -1],
+]) {
+  const x = world.roadCenter(end),
+    anchor = node(`terminal-${row}`, x, end, 0);
+  nodes[anchor].trunkJoin = true;
+  for (const side of [-1, 1]) {
+    const crossRoad = roads.find(
+        (r) => r.id === `cross-${row}-${side < 0 ? 2 : 3}`,
+      ),
+      old = `j${row}:0`,
+      outer = crossRoad.points.find((p) => p.node !== old),
+      target = node(
+        `terminal-${row}-${side}`,
+        world.roadCenter(stations[row]) + side * 340,
+        stations[row],
+        0,
+      );
+    // Insert a through-road merge station; retain the main cross-county route.
+    const idx = crossRoad.points.findIndex((p) => p.node === old),
+      join = {
+        node: target,
+        dx: 113,
+        dz: 0,
+        inDx: side < 0 ? 900 : 113,
+        outDx: side < 0 ? 113 : 900,
+      };
+    crossRoad.points.splice(side < 0 ? idx : idx + 1, 0, join);
+    crossRoad.points[crossRoad.points.findIndex((p) => p.node === old)].dx =
+      113;
+    edge(
+      `terminal-fork-${row}-${side}`,
+      row === 0 ? "Northshore Road" : "Southern Shore Road",
+      [
+        { node: anchor, dx: 0, dz: travel * 155 },
+        { node: target, dx: side * 190, dz: 0 },
+      ],
+      { width: 9, speed: 13, kind: "fork", trunkJoin: end },
+    );
+  }
+}
+const unrefined = {
   ...COUNTY,
   seedNumber: seed,
   bridges,
@@ -226,7 +385,10 @@ const manifest = {
   roads,
   siteIds: sites.map((p) => p.id),
   liminal,
+  lakes: [lake, inlet, eastLake],
+  viaducts: [viaduct],
 };
+const manifest = refineRoads(unrefined);
 fs.writeFileSync(
   "tools/world/county-layout.json",
   JSON.stringify(manifest, null, 2),
@@ -234,8 +396,8 @@ fs.writeFileSync(
 console.log(
   JSON.stringify({
     sites: sites.length,
-    roads: roads.length,
-    nodes: Object.keys(nodes).length,
+    roads: manifest.roads.length,
+    nodes: manifest.nodes.length,
     stations,
   }),
 );

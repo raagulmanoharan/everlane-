@@ -39,16 +39,26 @@ const landscape = createLandscape(String(layout.seedNumber)),
     baseHeight: landscape.rawHeight,
     uplift: landscape.uplift,
   });
-const lakes = [
-  {
-    id: "mere-eastern-water",
-    x: 16300,
-    z: -47700,
-    rx: 1500,
-    rz: 2100,
-    level: landscape.uplift(-47700) - 12,
-  },
-];
+const lakes = layout.lakes;
+const junctions = (layout.junctions || []).map((n) => ({
+  ...n,
+  y:
+    (n.raised || Math.abs(n.x - trunkAt(n.z).x) < 700
+      ? trunkAt(n.z).y
+      : landscape.rawHeight(n.x, n.z)) + n.raised,
+}));
+for (const [z, travel] of [
+  [COUNTY.trunk.maxZ, 1],
+  [COUNTY.trunk.minZ, -1],
+])
+  junctions.push({
+    id: "terminal-pad:" + travel,
+    x: trunkAt(z).x,
+    z: z + travel * 120,
+    radius: 1200,
+    y: trunkAt(z).y,
+    raised: 0,
+  });
 function naturalHeight(x, z) {
   const d = Math.abs(x - trunkAt(z).x),
     base = landscape.rawHeight(x, z),
@@ -74,12 +84,91 @@ function naturalHeight(x, z) {
       (1 - smooth(900, 1600, Math.abs(z - station)));
     h = mix(h, trunkAt(z).y, weight);
   }
+  for (const j of junctions) {
+    const w =
+      1 - smooth(j.radius * 0.5, j.radius, Math.hypot(x - j.x, z - j.z));
+    h = mix(h, j.y, w);
+  }
+  for (const v of layout.viaducts || []) {
+    const w =
+      (1 - smooth(v.rx * 0.35, v.rx, Math.abs(x - v.x))) *
+      (1 - smooth(v.rz * 0.45, v.rz * 1.4, Math.abs(z - v.z)));
+    h -= 48 * w;
+  }
   for (const l of lakes) {
     const r = Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz);
-    h = mix(h, l.level - 18, 1 - smooth(0.72, 1.12, r));
+    h = mix(
+      h,
+      l.level + Math.max(-18, (r - 1) * 35),
+      1 - smooth(1.25, 1.85, r),
+    );
   }
   return h;
 }
+const nodes = new Map(
+  layout.nodes.map((n) => [n.id, { ...n, y: naturalHeight(n.x, n.z) }]),
+);
+for (const n of nodes.values()) {
+  if (n.id.startsWith("slip-") || n.trunkJoin) n.y = trunkAt(n.z).y;
+  if (n.id.startsWith("terminal-") || n.id === "j0:0" || n.id === "j5:0")
+    n.y = trunkAt(
+      n.id.startsWith("terminal-0") || n.id === "j0:0"
+        ? COUNTY.trunk.maxZ
+        : COUNTY.trunk.minZ,
+    ).y;
+  for (const l of lakes)
+    if (Math.hypot((n.x - l.x) / l.rx, (n.z - l.z) / l.rz) < 1.12)
+      n.y = Math.max(n.y, l.level + 6);
+  if (/:r-?1$/.test(n.id) || /:r-?1$/.test(n.junctionOrigin || ""))
+    n.y = trunkAt(n.z).y + 8.4;
+}
+// Relax the shared node elevations as a graph, before designing each vertical
+// curve. Clamping isolated pieces cannot fix incompatible fixed endpoints.
+const groups = new Map(),
+  groupOf = (n) => n.junctionOrigin || n.id;
+for (const n of nodes.values()) {
+  const id = groupOf(n),
+    j = junctions.find((j) => j.id === id);
+  if (!groups.has(id)) groups.set(id, { id, y: j?.y ?? n.y, fixed: false });
+  if (
+    n.trunkJoin ||
+    n.id.startsWith("terminal-") ||
+    n.id === "j0:0" ||
+    n.id === "j5:0" ||
+    n.id.startsWith("slip-") ||
+    /:r-?1$/.test(n.id) ||
+    /:r-?1$/.test(n.junctionOrigin || "")
+  )
+    groups.get(id).fixed = true;
+}
+const gradeEdges = layout.roads.map((r) => {
+  const p = plan[r.id];
+  let length = 0;
+  for (let i = 1; i < p.length; i++)
+    length += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  return {
+    a: groups.get(groupOf(nodes.get(r.points[0].node))),
+    b: groups.get(groupOf(nodes.get(r.points.at(-1).node))),
+    limit: length * 0.043,
+  };
+});
+for (let pass = 0; pass < 180; pass++)
+  for (const e of gradeEdges) {
+    const delta = e.b.y - e.a.y,
+      excess = Math.abs(delta) - e.limit;
+    if (excess <= 0) continue;
+    const direction = Math.sign(delta);
+    if (e.a.fixed && e.b.fixed)
+      throw Error("Incompatible fixed elevations " + e.a.id + " " + e.b.id);
+    if (e.a.fixed) e.b.y = e.a.y + direction * e.limit;
+    else if (e.b.fixed) e.a.y = e.b.y - direction * e.limit;
+    else {
+      e.a.y += direction * excess * 0.5;
+      e.b.y -= direction * excess * 0.5;
+    }
+  }
+for (const n of nodes.values()) n.y = groups.get(groupOf(n)).y;
+for (const j of junctions) if (groups.has(j.id)) j.y = groups.get(j.id).y;
 const terrain = [];
 for (let z = COUNTY.bounds.minZ; z <= COUNTY.bounds.maxZ; z += 128)
   for (let x = COUNTY.bounds.minX; x <= COUNTY.bounds.maxX; x += 128)
@@ -88,13 +177,6 @@ fs.writeFileSync(
   `${root}/terrain.bin`,
   Buffer.from(new Float32Array(terrain).buffer),
 );
-const nodes = new Map(
-  layout.nodes.map((n) => [n.id, { ...n, y: naturalHeight(n.x, n.z) }]),
-);
-for (const n of nodes.values()) {
-  if (n.id.startsWith("slip-") || n.id.endsWith(":0")) n.y = trunkAt(n.z).y;
-  if (/:r-?1$/.test(n.id)) n.y = trunkAt(n.z).y + 8.4;
-}
 const roads = [],
   samples = [],
   cells = [];
@@ -143,11 +225,29 @@ for (const spec of layout.roads) {
     }
   }
   for (const p of list) {
-    if (spec.kind === "ramp")
-      p.y = mix(trunkAt(p.z).y, p.y, smooth(100, 320, p.s));
+    // Carry the road over the gully instead of laying a concrete slab on it.
+    if (spec.viaduct) {
+      const v = spec.viaduct;
+      p.y += 40 * (1 - smooth(0.25, 1.6, Math.abs(p.z - v.z) / v.rz));
+    }
+    if (spec.crossing && Math.abs(p.z - spec.crossing.z) < 200) {
+      const offset = Math.abs(p.x - trunkAt(p.z).x),
+        lift = 8.4 * (1 - smooth(350, 650, offset));
+      p.y = Math.max(p.y, trunkAt(spec.crossing.z).y + lift);
+    }
+    if (
+      spec.kind === "ramp" &&
+      spec.trunkJoin !== undefined &&
+      spec.trunkJoin !== null
+    )
+      p.y = mix(
+        trunkAt(p.z).y,
+        p.y,
+        smooth(100, 320, Math.abs(p.z - spec.trunkJoin)),
+      );
     for (const lake of lakes) {
       const r = Math.hypot((p.x - lake.x) / lake.rx, (p.z - lake.z) / lake.rz);
-      p.y += Math.max(0, lake.level + 5 - p.y) * (1 - smooth(1.12, 1.7, r));
+      p.y += Math.max(0, lake.level + 6 - p.y) * (1 - smooth(1.12, 1.7, r));
     }
   }
   // Smooth the interior grade without moving authored junction elevations.
@@ -172,6 +272,10 @@ for (const spec of layout.roads) {
     width: spec.width,
     speed: spec.speed,
     kind: spec.kind,
+    parent: spec.parent || spec.id,
+    scenic: spec.scenic || null,
+    junction: spec.junction || null,
+    shore: spec.shore || null,
     start: samples.length,
     count: list.length,
     length: s,
@@ -192,9 +296,11 @@ for (const spec of layout.roads) {
         Math.abs(p.x - trunkAt(p.z).x) < 75 &&
         Math.abs(p.z - cross.z) < 45;
     const water = lakes.some(
-      (l) => Math.hypot((p.x - l.x) / l.rx, (p.z - l.z) / l.rz) < 1.12,
+      (l) => Math.hypot((p.x - l.x) / l.rx, (p.z - l.z) / l.rz) < 1.015,
     );
-    p.deck = bridge || water;
+    const v = spec.viaduct,
+      viaduct = v && Math.abs(p.x - v.x) < v.rx && Math.abs(p.z - v.z) < v.rz;
+    p.deck = bridge || water || viaduct;
     p.flags = 0;
     samples.push(p);
   }
@@ -208,8 +314,25 @@ for (const spec of layout.roads) {
         roadCurvature(previous, a, b),
         roadCurvature(a, b, next),
       );
-    maxGrade = Math.max(maxGrade, grade);
-    if (curvature > 0) minRadius = Math.min(minRadius, 1 / curvature);
+    if (grade > maxGrade) {
+      maxGrade = grade;
+      if (grade > 0.085)
+        console.log(
+          JSON.stringify({
+            unsafe: spec.id,
+            grade,
+            from: [a.x, a.y, a.z],
+            to: [b.x, b.y, b.z],
+          }),
+        );
+    }
+    if (curvature > 0 && 1 / curvature < minRadius) {
+      minRadius = 1 / curvature;
+      if (minRadius < 75)
+        console.log(
+          JSON.stringify({ tight: spec.id, radius: minRadius, at: [a.x, a.z] }),
+        );
+    }
     const point = (p, side) => [
         p.x + ((p.tz * road.width) / 2) * side,
         p.y + 0.055,
@@ -342,7 +465,15 @@ for (const [bucket, local] of buckets) {
     .sort(
       (a, b) => a.edge.localeCompare(b.edge) || a.pointIndex - b.pointIndex,
     );
-  prepareRoadPaving(copies, main ? (z) => highwayCrossSection(world, z) : null);
+  prepareRoadPaving(
+    copies,
+    main
+      ? (z) =>
+          z >= COUNTY.trunk.minZ && z <= COUNTY.trunk.maxZ
+            ? highwayCrossSection(world, z)
+            : null
+      : null,
+  );
   for (const c of copies)
     if (local.some((v) => v.pointIndex === c.pointIndex) && c.pavement) pv(c);
 }
@@ -405,7 +536,7 @@ for (const r of roads)
       length: r.connections[i].s - r.connections[i - 1].s,
     });
 const trunkNodes = [...nodes.values()]
-  .filter((n) => n.id.startsWith("slip-") || n.id.endsWith(":0"))
+  .filter((n) => n.id.startsWith("slip-") || n.trunkJoin)
   .sort((a, b) => a.z - b.z);
 for (let i = 1; i < trunkNodes.length; i++)
   graphEdges.push({
@@ -437,6 +568,9 @@ const manifest = {
   access,
   pavement,
   lakes,
+  junctions,
+  viaducts: layout.viaducts,
+  movements: layout.movements,
   clues,
   liminal: layout.liminal,
   bridges: layout.bridges,

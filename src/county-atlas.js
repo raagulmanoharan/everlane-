@@ -56,6 +56,13 @@ export function createCountyAtlas({
     b = COUNTY.bounds;
   const key = (x, z) => `${x},${z}`,
     roadIndex = new Uint16Array(points.length / stride);
+  const degree = new Map();
+  for (const e of manifest.graph)
+    for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) || 0) + 1);
+  // Curve control points are not junctions: keep their road markings intact.
+  const junctionNodes = manifest.nodes.filter(
+    (n) => (degree.get(n.id) || 0) >= 3,
+  );
   for (let ri = 0; ri < manifest.roads.length; ri++) {
     const r = manifest.roads[ri];
     for (let i = r.start; i < r.start + r.count - 1; i++) {
@@ -77,6 +84,23 @@ export function createCountyAtlas({
           grid.get(k).push(i);
         }
     }
+  }
+  const gradingGrid = new Map();
+  for (const j of manifest.junctions || []) {
+    for (
+      let x = Math.floor((j.x - j.radius) / 1024);
+      x <= Math.floor((j.x + j.radius) / 1024);
+      x++
+    )
+      for (
+        let z = Math.floor((j.z - j.radius) / 1024);
+        z <= Math.floor((j.z + j.radius) / 1024);
+        z++
+      ) {
+        const k = key(x, z);
+        if (!gradingGrid.has(k)) gradingGrid.set(k, []);
+        gradingGrid.get(k).push(j);
+      }
   }
   function segments(x, z, radius = 72) {
     const out = new Set();
@@ -288,6 +312,25 @@ export function createCountyAtlas({
           (1 - smooth(900, 1600, Math.abs(z - station)));
       base = mix(base, t.y, weight);
     }
+    for (const j of gradingGrid.get(
+      key(Math.floor(x / 1024), Math.floor(z / 1024)),
+    ) || []) {
+      if (Math.abs(x - j.x) > j.radius || Math.abs(z - j.z) > j.radius)
+        continue;
+      base = mix(
+        base,
+        j.y,
+        1 - smooth(j.radius * 0.5, j.radius, Math.hypot(x - j.x, z - j.z)),
+      );
+    }
+    for (const l of manifest.lakes) {
+      const r = Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz);
+      base = mix(
+        base,
+        l.level + Math.max(-18, (r - 1) * 35),
+        1 - smooth(1.1, 1.35, r),
+      );
+    }
     const q = nearest(x, z, { ground: true, radius: 100 });
     let h = base;
     if (q) {
@@ -301,6 +344,19 @@ export function createCountyAtlas({
         h,
         Math.min(h, deck.underY - 0.8),
         1 - smooth(deck.width / 2 + 2, deck.width / 2 + 8, deck.distance),
+      );
+    const trunk = trunkAt(z),
+      offset = Math.abs(x - trunk.x);
+    if (
+      z >= COUNTY.trunk.minZ &&
+      z <= COUNTY.trunk.maxZ &&
+      offset < trunk.halfWidth + 6 &&
+      !manifest.bridges.some((b) => z >= b.start && z <= b.end)
+    )
+      h = mix(
+        h,
+        trunk.y,
+        1 - smooth(trunk.halfWidth + 1, trunk.halfWidth + 6, offset),
       );
     return h;
   }
@@ -368,7 +424,11 @@ export function createCountyAtlas({
           z: p.z,
           height: h,
           width: c.width,
-          halfExtents: [0.7, h / 2, 0.9],
+          halfExtents: [
+            Math.max(0.7, Math.min(1.6, h * 0.035)),
+            h / 2,
+            Math.max(0.9, Math.min(1.9, h * 0.045)),
+          ],
           rotationY: Math.atan2(points[a + 4], points[a + 5]),
         });
     }
@@ -378,6 +438,7 @@ export function createCountyAtlas({
     manifest,
     sites,
     roads,
+    junctionNodes,
     points,
     trunkAt,
     terrainAt,

@@ -46,7 +46,7 @@ export function countySigns(atlas) {
       end - travel * 180,
       travel,
       name,
-      "JUNCTION · GIVE WAY",
+      "ROAD FORKS AHEAD",
       "↔",
     );
   }
@@ -56,16 +56,37 @@ export function countySigns(atlas) {
   }
   for (const r of atlas.manifest.roads)
     for (const join of r.connections) {
-      if ((degree.get(join.node) || 0) < 3) continue;
+      if (
+        r.length < 400 ||
+        r.kind === "fork" ||
+        r.kind === "bend" ||
+        (degree.get(join.node) || 0) < 3
+      )
+        continue;
       const node = nodes.get(join.node);
       if (!node) continue;
-      const other = atlas.manifest.graph.find(
+      const options = atlas.manifest.graph.filter(
         (e) => (e.from === node.id || e.to === node.id) && e.road !== r.id,
       );
+      const other =
+        options.find(
+          (e) =>
+            e.road === "trunk" || atlas.roads.get(e.road)?.parent !== r.parent,
+        ) || options[0];
+      let destinationRoad = atlas.roads.get(other?.road);
+      if (destinationRoad?.kind === "fork") {
+        const far = other.from === node.id ? other.to : other.from;
+        const exit = atlas.manifest.graph.find(
+          (e) =>
+            (e.from === far || e.to === far) &&
+            e.road !== other.road &&
+            atlas.roads.get(e.road)?.kind !== "fork" &&
+            atlas.roads.get(e.road)?.parent !== r.parent,
+        );
+        destinationRoad = atlas.roads.get(exit?.road) || destinationRoad;
+      }
       const destination =
-        other?.road === "trunk"
-          ? "Mere Highway"
-          : atlas.roads.get(other?.road)?.name;
+        other?.road === "trunk" ? "Mere Highway" : destinationRoad?.name;
       if (!destination) continue;
       for (const direction of [-1, 1]) {
         const station = join.s - direction * 140;

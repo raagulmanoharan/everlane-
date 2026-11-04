@@ -56,24 +56,26 @@ const fs = require("node:fs");
     console.log("Game ready");
     await page.evaluate(() => __everwild.botanyReady());
     report.county = await page.evaluate(() => __everwild.county());
-    const shots = process.env.SHOT
-      ? [JSON.parse(process.env.SHOT)]
-      : [
-          {
-            id: "cross-1-3",
-            station: 0.5,
-            overview: true,
-            name: "interchange",
-          },
-          { id: "ramp-1-1-1", station: 0.45, name: "slip-road" },
-          { id: "belt--8-3", station: 0.3, name: "regional-highway" },
-          {
-            id: "cross-0-2",
-            station: 0.999,
-            overview: true,
-            name: "northern-junction",
-          },
-        ];
+    const shots = process.env.CAPTURE_PLAN
+      ? JSON.parse(fs.readFileSync(process.env.CAPTURE_PLAN))
+      : process.env.SHOT
+        ? [JSON.parse(process.env.SHOT)]
+        : [
+            {
+              id: "cross-1-3",
+              station: 0.5,
+              overview: true,
+              name: "interchange",
+            },
+            { id: "ramp-1-1-1", station: 0.45, name: "slip-road" },
+            { id: "belt--8-3", station: 0.3, name: "regional-highway" },
+            {
+              id: "cross-0-2",
+              station: 0.999,
+              overview: true,
+              name: "northern-junction",
+            },
+          ];
     await page.addStyleTag({
       content: "#app > :not(#game){visibility:hidden !important}",
     });

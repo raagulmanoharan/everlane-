@@ -7,6 +7,7 @@ export function createCountyMap({ world, host, position, discovered }) {
   root.innerHTML =
     '<summary>County map</summary><p>Mere County · 64 × 80 km</p><canvas width="920" height="1100" aria-label="Mere County road map. Your position and places you have discovered are marked." role="img"></canvas><p class="county-map-key">You are here · Roads · Places found</p>';
   host.append(root);
+  const routes=document.createElement("p");routes.textContent="Scenic drives: Bracken Lakeside · Mere Reservoir Shore · Black Fell Ridge · Old Quarry";root.append(routes);
   const canvas = root.querySelector("canvas"),
     c = canvas.getContext("2d"),
     b = COUNTY.bounds;

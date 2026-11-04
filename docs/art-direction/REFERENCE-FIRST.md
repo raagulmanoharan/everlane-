@@ -203,3 +203,10 @@ The [Sad Hill study](SAD-HILL.md) records official/history sources, real photogr
 Inspected real restoration photography and previous engine captures, then generated and inspected [the overgrowth/entrance reference](references/sad-hill-overgrowth-concept.png) before authoring varied markers, dry-stone entrance details and clustered vegetation. The reality-check agent reviews actual browser captures independently. Cinematic deliverables are actual engine screenshots, not the concept image.
 
 - 2026-11-04 — Sad Hill tribute and worn clearing: inspected the user’s ARCH STANTON headboard photo, then generated and inspected [the combined reference](references/sad-hill-tribute-circle-concept.png) before implementing the single grave tribute and broken limestone/soil clearing. Exact final inscription: ARCH STANTON / 3 FEBRUARY 1862. Generated concepts are separate from engine photographs.
+
+- 2026-11-04 — Natural forks and scenic county routes: generated and inspected
+  [the road study](references/scenic-roads-reference.png) before rebuilding the
+  junctions. ImageGen source: `exec-a2a34295-88e0-41bc-b610-4d00c22a315f.png`.
+  The four concepts guide sweeping Y forks, a supported highway overpass, a low
+  lake inlet bridge and a ridge viaduct. Actual game captures are published
+  separately at `/review/scenic-routes.html`; the concept is not gameplay.

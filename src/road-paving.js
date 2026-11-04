@@ -64,7 +64,7 @@ export function prepareRoadPaving(cells,highway){
  const insert=cell=>{const b=bounds(cell.points);for(const key of keys(b)){if(!grid.has(key))grid.set(key,[]);grid.get(key).push({cell,b});}};
  if(highway){
   const zs=cells.flatMap(c=>c.points.map(p=>p[2])),min=Math.floor(Math.min(...zs)/2)*2,max=Math.ceil(Math.max(...zs)/2)*2;
-  for(let z=min;z<max;z+=2){const a=highway(z),b=highway(z+2);insert({edge:'highway',index:z/2,structure:'ground',points:[a[0],a.at(-1),b[0],b.at(-1)]});}
+  for(let z=min;z<max;z+=2){const a=highway(z),b=highway(z+2);if(!a||!b)continue;insert({edge:'highway',index:z/2,structure:'ground',points:[a[0],a.at(-1),b[0],b.at(-1)]});}
  }
  for(const cell of ordered){
   const b=bounds(cell.points),poly=roadPolygon(cell),seen=new Set(),cuts=[];

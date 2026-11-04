@@ -2,6 +2,9 @@
 
 Date: 2026-11-04. See `docs/FIXED-WORLD.md` for architecture and bake commands.
 
+This records the initial county conversion. Its junction layout and figures
+are superseded by [the sweeping-fork and scenic-route review](SCENIC-ROUTES.md).
+
 ## Geometry and vehicle checks
 
 - One connected graph: 76 nodes, 74 sampled regional road edges, 16 slip roads.

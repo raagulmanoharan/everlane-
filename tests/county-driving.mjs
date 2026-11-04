@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { connectedDrive, parentDrive } from "../tools/world/drive-path.mjs";
+import { COUNTY } from "../src/county-config.js";
 import { World } from "../src/world.js";
 import { createCountyRoute } from "../src/county-route.js";
 import { createPhysics } from "../src/physics.js";
@@ -181,21 +183,35 @@ async function drive(name, path, targetSpeed = 5) {
   console.log(JSON.stringify({ ...report, trace: undefined }));
   return report;
 }
+const crossing = atlas.roads.get("cross-1-3"),
+  start = atlas.roads.get("ramp-1--1-1").connections[0].node,
+  end = atlas.roads.get("ramp-1-1--1").connections[0].node;
 const route = [
-  ...edge("ramp-1--1-1"),
+  ...connectedDrive(atlas, world, start, crossing.connections[0].node, {
+    allowTrunk: false,
+  }),
   ...edge("cross-1-3"),
-  ...edge("ramp-1-1--1", true),
+  ...connectedDrive(atlas, world, crossing.connections.at(-1).node, end, {
+    allowTrunk: false,
+  }),
 ];
 const results = [];
-results.push(await drive("diamond interchange: entrance, bridge, exit", route));
 results.push(
-  await drive("diamond interchange: return journey", [...route].reverse()),
+  await drive(
+    "curved interchange: entrance, bridge, exit at 40 km/h",
+    route,
+    40 / 3.6,
+  ),
 );
-const remote = edge("belt--8-3");
 results.push(
-  await drive("remote road and terrain streaming", remote.slice(130, 230)),
+  await drive(
+    "curved interchange: return journey at 40 km/h",
+    [...route].reverse(),
+    40 / 3.6,
+  ),
 );
-const middle = Math.floor(remote.length / 2);
+const remote = parentDrive(atlas, world, "belt--8-3"),
+  middle = Math.floor(remote.length / 2);
 results.push(
   await drive(
     "regional bends at 72 km/h",
@@ -203,9 +219,9 @@ results.push(
     20,
   ),
 );
-for (const [name, endpoint, direction, road, reverse] of [
-  ["north", 2000, 1, "cross-0-2", true],
-  ["south", -70000, -1, "cross-5-3", false],
+for (const [name, endpoint, direction, row, side] of [
+  ["north", COUNTY.trunk.maxZ, 1, 0, -1],
+  ["south", COUNTY.trunk.minZ, -1, 5, 1],
 ]) {
   const trunk = [];
   for (let distance = 200; distance >= 0; distance -= 4) {
@@ -218,13 +234,80 @@ for (const [name, endpoint, direction, road, reverse] of [
       id: "trunk",
     });
   }
+  const turn = connectedDrive(
+    atlas,
+    world,
+    `terminal-${row}`,
+    `j${row}:${side * 8}`,
+    { allowTrunk: false },
+  );
   results.push(
-    await drive(`${name} terminal: highway into county road`, [
-      ...trunk,
-      ...edge(road, reverse).slice(0, 25),
-    ]),
+    await drive(
+      `${name} terminal sweeping fork`,
+      [...trunk, ...turn.slice(0, 125)],
+      9,
+    ),
   );
 }
+for (const [name, parent, x, z] of [
+  ["Bracken inlet bridge", "belt--24-2", -22101, -12600],
+  ["Black Fell viaduct", "belt-24-3", 25350, -27000],
+  ["reservoir shore route", "detour-4-1", 16300, -49968],
+]) {
+  const all = parentDrive(atlas, world, parent);
+  let closest = 0,
+    best = Infinity;
+  all.forEach((p, i) => {
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < best) {
+      best = d;
+      closest = i;
+    }
+  });
+  results.push(
+    await drive(
+      name,
+      all.slice(
+        Math.max(0, closest - 150),
+        Math.min(all.length, closest + 150),
+      ),
+      10,
+    ),
+  );
+}
+const countryApproach = parentDrive(atlas, world, "detour-2--1").slice(-80);
+const countryTurn = connectedDrive(
+  atlas,
+  world,
+  "bracken-country-fork/arm-2",
+  "bracken-country-fork/arm-1",
+  { allowTrunk: false },
+);
+const onward = atlas.manifest.roads.filter(
+  (r) =>
+    r.parent === "belt--24-2" &&
+    r.connections.some((n) => n.node === "bracken-country-fork/arm-1"),
+);
+const incoming = countryTurn.at(-1),
+  previous = countryTurn.at(-2);
+const countryExit = onward
+  .map((r) =>
+    edge(r.id, r.connections[0].node !== "bracken-country-fork/arm-1"),
+  )
+  .find(
+    (p) =>
+      (p[1].x - p[0].x) * (incoming.x - previous.x) +
+        (p[1].z - p[0].z) * (incoming.z - previous.z) >
+      0,
+  )
+  .slice(0, 80);
+results.push(
+  await drive(
+    "countryside Y fork through the turn",
+    [...countryApproach, ...countryTurn, ...countryExit],
+    10,
+  ),
+);
 fs.mkdirSync("artifacts/county", { recursive: true });
 fs.writeFileSync(
   "artifacts/county/driving.json",

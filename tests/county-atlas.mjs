@@ -107,6 +107,71 @@ assert.equal(
 );
 for (const [n, adj] of neighbors)
   assert(adj.size >= 2, `unexpected paved dead end at ${n}`);
+// Turn paths must enter and leave with the adjoining road's tangent. This
+// catches the point-connected right angles that a connectivity-only test misses.
+const directions = new Map();
+for (const road of m.roads) {
+  for (const [join, start] of [
+    [road.connections[0], true],
+    [road.connections.at(-1), false],
+  ]) {
+    const i = start ? road.start : road.start + road.count - 1,
+      j = start ? i + 1 : i - 1,
+      dx = atlas.points[j * 8] - atlas.points[i * 8],
+      dz = atlas.points[j * 8 + 2] - atlas.points[i * 8 + 2],
+      run = Math.hypot(dx, dz);
+    if (!directions.has(join.node)) directions.set(join.node, []);
+    directions.get(join.node).push({ road: road.id, x: dx / run, z: dz / run });
+  }
+}
+for (const turn of m.movements) {
+  const r = atlas.roads.get(turn.id);
+  assert(r, "baked turn missing " + turn.id);
+  for (const node of [turn.from, turn.to]) {
+    const list = directions.get(node),
+      v = list.find((v) => v.road === r.id);
+    assert(
+      list.some(
+        (other) =>
+          other.road !== v.road && v.x * other.x + v.z * other.z < -0.99,
+      ),
+      "kink at " + turn.id + " " + node,
+    );
+  }
+}
+assert(
+  m.movements.length > 100,
+  "all junction families need smooth turning movements",
+);
+for (const z of m.interchanges) {
+  const q = atlas.nearest(world.roadCenter(z), z);
+  assert.equal(q.structure, "deck");
+  assert(q.underY - world.roadHeight(z) > 6.5, "flyover vehicle clearance");
+}
+for (const parent of ["belt--24-2", "belt-24-3"]) {
+  let deckStations = 0;
+  for (const r of m.roads.filter((r) => r.parent === parent))
+    for (let i = r.start; i < r.start + r.count - 1; i++)
+      if (atlas.points[i * 8 + 6] & 4) deckStations++;
+  assert(deckStations > 30, "missing inlet bridge / ridge viaduct " + parent);
+}
+const viaduct = atlas.nearest(25350, -27000, { radius: 100 });
+assert(
+  viaduct.underY - world.groundHeightAt(viaduct.x, viaduct.z) > 25,
+  "Black Fell must visibly span the gully, not sit on the ground",
+);
+assert(
+  atlas.supportsNear(viaduct.x, viaduct.z, 80, (x, z) =>
+    world.groundHeightAt(x, z),
+  ).length >= 4,
+  "the viaduct needs physical supporting piers",
+);
+const shore = atlas.nearest(16300, -49852.5, { radius: 100 });
+assert.equal(
+  shore.structure,
+  "ground",
+  "the reservoir shore is a grounded road, not an endless bridge",
+);
 let samples = 0,
   maxRoadGrade = 0,
   maxTerrainError = 0,
@@ -172,6 +237,38 @@ assert.equal(
 );
 for (const z of [COUNTY.trunk.minZ - 1, COUNTY.trunk.maxZ + 1])
   assert(!world.highwayActive(z));
+// The former infinite trunk must not cut phantom holes into the new Y forks.
+// Sample a small patch around both carriageways all the way past each endpoint.
+for (const road of m.roads.filter((r) =>
+  r.parent.startsWith("terminal-fork-"),
+)) {
+  for (let i = road.start; i < road.start + road.count; i += 3) {
+    const x = atlas.points[i * 8],
+      z = atlas.points[i * 8 + 2];
+    if (world.highwayActive(z)) continue;
+    const patch = [
+      [x - 0.1, 0, z - 0.1],
+      [x + 0.1, 0, z - 0.1],
+      [x + 0.1, 0, z + 0.1],
+      [x - 0.1, 0, z + 0.1],
+    ];
+    const area = atlas
+      .cellsNear(x, z, 16)
+      .reduce(
+        (sum, c) =>
+          sum +
+          (c.pavement || [roadPolygon(c)]).reduce(
+            (s, p) => s + Math.abs(polygonArea(roadIntersection(patch, p))),
+            0,
+          ),
+        0,
+      );
+    assert(
+      area > 0.035,
+      `missing fork pavement on ${road.id} at ${x}, ${z}: ${area}`,
+    );
+  }
+}
 // Every merge, not only the interchange selected for the continuous drive.
 let merges = 0;
 for (const r of m.roads.filter((r) => r.kind === "ramp")) {

@@ -10,7 +10,7 @@ export const COUNTY = Object.freeze({
     minZ: -74000,
     maxZ: 6000,
   }),
-  trunk: Object.freeze({ minZ: -70000, maxZ: 2000, step: 4 }),
+  trunk: Object.freeze({ minZ: -69760, maxZ: 1760, step: 4 }),
   terrainStep: 128,
   roadStep: 8,
   assetRoot: "/world/mere-v1",
