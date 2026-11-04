@@ -1,3 +1,5 @@
+import { decodePavement } from "./county-pavement.js";
+import { coastDistance, coastHeight } from "./county-coast.js";
 import { COUNTY, insideCounty } from "./county-config.js";
 import { createDistrictIndex } from "./county-districts.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
@@ -11,16 +13,32 @@ export async function loadCountyAtlas(fetcher = fetch) {
   const read = async (name, binary = false) => {
     const r = await fetcher(`${root}/${name}`);
     if (!r.ok) throw Error(`County map unavailable: ${name} (${r.status})`);
+    if (name.endsWith(".gz")) {
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      // Static hosts may already send Content-Encoding: gzip; fetch then
+      // returns decoded bytes. Accept both that and an ordinary gzip file.
+      const data =
+        bytes[0] === 0x1f && bytes[1] === 0x8b
+          ? await new Response(
+              new Blob([bytes])
+                .stream()
+                .pipeThrough(new DecompressionStream("gzip")),
+            ).arrayBuffer()
+          : bytes.buffer;
+      return new Float32Array(data);
+    }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [manifest, points, trunk, terrain, sites, regions] = await Promise.all([
-    read("manifest.json"),
-    read("roads.bin", true),
-    read("trunk.bin", true),
-    read("terrain.bin", true),
-    read("sites.json"),
-    read("regions.json"),
-  ]);
+  const [manifest, points, trunk, terrain, sites, regions, pavement] =
+    await Promise.all([
+      read("manifest.json"),
+      read("roads.bin.gz", true),
+      read("trunk.bin", true),
+      read("terrain.bin", true),
+      read("sites.json"),
+      read("regions.json"),
+      read("pavement.bin.gz", true),
+    ]);
   return createCountyAtlas({
     manifest,
     points,
@@ -28,6 +46,7 @@ export async function loadCountyAtlas(fetcher = fetch) {
     terrain,
     sites,
     regions,
+    pavement,
   });
 }
 
@@ -40,13 +59,15 @@ export function createCountyAtlas({
   terrain,
   sites,
   regions,
+  pavement,
 }) {
   if (
     manifest.id !== COUNTY.id ||
     manifest.version !== COUNTY.version ||
     points.length !== manifest.pointFloats ||
     trunk.length !== manifest.trunkFloats ||
-    terrain.length !== manifest.terrainFloats
+    terrain.length !== manifest.terrainFloats ||
+    pavement?.length !== manifest.pavementFloats
   )
     throw Error("County atlas version or buffer mismatch");
   const districts = createDistrictIndex(manifest);
@@ -188,14 +209,14 @@ export function createCountyAtlas({
     return best < 0 ? null : project(best, x, z);
   }
   function candidates(x, z) {
-    const found = [];
+    const found = new Map();
     for (const i of segments(x, z, 24)) {
       const q = project(i, x, z);
       if (q.distance > q.width / 2 + 0.6) continue;
-      if (!found.some((v) => v.edge === q.edge && Math.abs(v.s - q.s) < 16))
-        found.push(q);
+      const old = found.get(q.edge);
+      if (!old || q.distance < old.distance) found.set(q.edge, q);
     }
-    return found;
+    return [...found.values()].sort((a, b) => a.distance - b.distance);
   }
 
   function cell(i) {
@@ -250,7 +271,7 @@ export function createCountyAtlas({
         deckThickness: 1.2,
         county: true,
       };
-    const cuts = manifest.pavement?.[i];
+    const cuts = decodePavement(pavement, manifest.pavementOffsets?.[i]);
     if (cuts) {
       v.pavement = cuts.faces;
       v.pavementCuts = cuts.cutters;
@@ -307,6 +328,8 @@ export function createCountyAtlas({
     );
   }
   function grade(x, z, base) {
+    if (manifest.coast && coastDistance(x, z) < 0)
+      return coastHeight(x, z, base);
     for (const station of manifest.interchanges || []) {
       const t = trunkAt(z),
         weight =
@@ -380,6 +403,7 @@ export function createCountyAtlas({
     return !!q && q.distance < q.width / 2 + margin;
   }
   function waterLevelAt(x, z) {
+    if (manifest.coast && coastDistance(x, z) < 0) return manifest.coast.level;
     if (!insideCounty(x, z)) return 0;
     for (const l of manifest.lakes)
       if (Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) < 1) return l.level;

@@ -51,7 +51,13 @@ const fs = require("node:fs");
     await page.goto(
       (process.env.GAME_URL || "http://127.0.0.1:5173") + "/?qa=1",
     );
-    await page.waitForFunction(() => window.__everwild?.relocateCounty);
+    await page.waitForFunction(
+      () =>
+        window.__everwild?.relocateCounty ||
+        document.body.dataset.uiState === "error",
+    );
+    if (!(await page.evaluate(() => !!window.__everwild?.relocateCounty)))
+      throw Error("Game startup failed before the capture API became ready");
     await page.waitForSelector("#loading", { state: "detached" });
     console.log("Game ready");
     await page.evaluate(() => __everwild.botanyReady());

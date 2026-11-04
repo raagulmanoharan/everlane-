@@ -59,7 +59,11 @@ results.push(
 const remote = parentDrive(atlas, world, "belt--8-3"),
   middle = Math.floor(remote.length / 2);
 results.push(
-  await drive("regional bends at 72 km/h", remote.slice(100, 500), 20),
+  await drive(
+    "regional bends outside the city at 72 km/h",
+    remote.filter((p) => p.z < -26000 && p.z > -29000),
+    20,
+  ),
 );
 for (const [name, endpoint, direction, row, side] of [
   ["north", COUNTY.trunk.maxZ, 1, 0, -1],

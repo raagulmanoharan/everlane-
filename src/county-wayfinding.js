@@ -4,7 +4,8 @@ export function countySigns(atlas) {
   if (cache.has(atlas)) return cache.get(atlas);
   const result = [],
     nodes = new Map(atlas.manifest.nodes.map((n) => [n.id, n])),
-    degree = new Map();
+    degree = new Map(),
+    adjacency = new Map();
   // Sign the main highway as well as the side roads: its exits and finite ends
   // must be understandable from the driving lane before the decision point.
   function highwaySign(id, z, travel, title, subtitle, arrow) {
@@ -51,6 +52,10 @@ export function countySigns(atlas) {
     );
   }
   for (const e of atlas.manifest.graph) {
+    for (const id of [e.from, e.to]) {
+      if (!adjacency.has(id)) adjacency.set(id, []);
+      adjacency.get(id).push(e);
+    }
     degree.set(e.from, (degree.get(e.from) || 0) + 1);
     degree.set(e.to, (degree.get(e.to) || 0) + 1);
   }
@@ -65,8 +70,8 @@ export function countySigns(atlas) {
         continue;
       const node = nodes.get(join.node);
       if (!node) continue;
-      const options = atlas.manifest.graph.filter(
-        (e) => (e.from === node.id || e.to === node.id) && e.road !== r.id,
+      const options = (adjacency.get(node.id) || []).filter(
+        (e) => e.road !== r.id,
       );
       const other =
         options.find(
@@ -76,7 +81,7 @@ export function countySigns(atlas) {
       let destinationRoad = atlas.roads.get(other?.road);
       if (destinationRoad?.kind === "fork") {
         const far = other.from === node.id ? other.to : other.from;
-        const exit = atlas.manifest.graph.find(
+        const exit = (adjacency.get(far) || []).find(
           (e) =>
             (e.from === far || e.to === far) &&
             e.road !== other.road &&
@@ -126,6 +131,7 @@ export function countySigns(atlas) {
   // Settlement gateways name the place when entering from either end of a street.
   const streets = new Map();
   for (const l of atlas.manifest.districtLots || []) {
+    if (atlas.roads.get(l.countyRoad)?.urban) continue;
     const key = l.countyDistrict + ":" + l.countyRoad;
     if (!streets.has(key))
       streets.set(key, {

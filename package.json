@@ -10,7 +10,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node tools/run-checks.mjs",
     "test:world": "node tools/run-checks.mjs world",
-    "test:county": "node tests/county-atlas.mjs && node tests/county-districts.mjs && node tests/county-driving.mjs && node tests/county-district-driving.mjs",
+    "test:county": "node tests/county-atlas.mjs && node tests/county-districts.mjs && node tests/county-driving.mjs && node tests/county-district-driving.mjs && node tests/coastal-county.mjs && node tests/coastal-driving.mjs",
     "world:bake": "node tools/world/bake-base.mjs && python tools/world/generate-opendrive.py && node tools/world/bake-atlas.mjs && node tests/county-atlas.mjs",
     "assets:trees": "node tools/generate-trees.cjs",
     "audit:routes": "node tools/audit-routes.mjs"
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "1.1.0",
+    "delaunator": "5.0.1",
     "peer": "1.0.2",
     "vite": "^7.1.0"
   }

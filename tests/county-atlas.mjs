@@ -36,7 +36,7 @@ assert.deepEqual(
 );
 await assert.rejects(
   loadCountyAtlas(async (url) =>
-    url.endsWith("/roads.bin")
+    url.endsWith("/roads.bin.gz")
       ? new Response("", { status: 404 })
       : fetchAsset(url),
   ),

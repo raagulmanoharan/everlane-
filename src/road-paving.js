@@ -2,7 +2,7 @@
 // of stacking ribbons; the same triangles are used by rendering and collision.
 const cross=(a,b,p)=>(b[0]-a[0])*(p[2]-a[2])-(b[2]-a[2])*(p[0]-a[0]);
 export const roadPolygon=c=>[c.points[0],c.points[1],c.points[3],c.points[2]];
-export const polygonArea=p=>p.reduce((sum,v,i)=>{const q=p[(i+1)%p.length];return sum+v[0]*q[2]-q[0]*v[2];},0)/2;
+export const polygonArea=p=>{if(p.length<3)return 0;const o=p[0];return p.reduce((sum,v,i)=>{const q=p[(i+1)%p.length];return sum+(v[0]-o[0])*(q[2]-o[2])-(q[0]-o[0])*(v[2]-o[2]);},0)/2;};
 const bounds=p=>({minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),minZ:Math.min(...p.map(q=>q[2])),maxZ:Math.max(...p.map(q=>q[2]))});
 const overlaps=(a,b)=>a.minX<b.maxX-1e-6&&a.maxX>b.minX+1e-6&&a.minZ<b.maxZ-1e-6&&a.maxZ>b.minZ+1e-6;
 function halfPlane(poly,a,b,sign,inside,weld){
@@ -14,7 +14,7 @@ function halfPlane(poly,a,b,sign,inside,weld){
  return out.filter((q,i)=>!i||Math.hypot(q[0]-out[i-1][0],q[2]-out[i-1][2])>1e-7);
 }
 export function roadIntersection(subject,clip){
- let p=subject;const sign=Math.sign(polygonArea(clip));
+ let p=subject;const area=polygonArea(clip);if(Math.abs(area)<1e-6)return[];const sign=Math.sign(area);
  for(let i=0;i<clip.length&&p.length>=3;i++)p=halfPlane(p,clip[i],clip[(i+1)%clip.length],sign,true);
  return p.length>=3&&Math.abs(polygonArea(p))>1e-6?p:[];
 }

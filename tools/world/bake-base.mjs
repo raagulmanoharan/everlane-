@@ -1,6 +1,8 @@
 // Offline only: freeze the previously generated corridor and destination plans.
 import fs from "node:fs";
+import { consolidateJunctions } from "./consolidate-junctions.mjs";
 import { refineRoads } from "./refine-roads.mjs";
+import { expandCounty } from "./expand-county.mjs";
 import { World } from "../../src/world.js";
 import { COUNTY } from "../../src/county-config.js";
 const out = "public/world/mere-v1";
@@ -404,7 +406,8 @@ for (const r of roads) {
     r.scenic = "desert";
   }
 }
-const manifest = refineRoads(unrefined);
+const expanded = expandCounty(unrefined);
+const manifest = refineRoads(consolidateJunctions(expanded));
 fs.writeFileSync(
   "tools/world/county-layout.json",
   JSON.stringify(manifest, null, 2),

@@ -1,13 +1,23 @@
 // Fixed land-use districts. Soft borders are shared by maps, ecology and terrain.
 export const COUNTY_DISTRICTS = [
   {
+    id: "greyhaven",
+    name: "Greyhaven Port",
+    kind: "city",
+    style: "port",
+    x: -26380.129437709587,
+    z: -35500,
+    rx: 2200,
+    rz: 2600,
+  },
+  {
     id: "mere-city",
     name: "Mere City",
     kind: "city",
     x: -8000,
     z: -21000,
-    rx: 2500,
-    rz: 2700,
+    rx: 3600,
+    rz: 3400,
   },
   {
     id: "dunwich",
@@ -15,8 +25,8 @@ export const COUNTY_DISTRICTS = [
     kind: "city",
     x: 8000,
     z: -54872,
-    rx: 2200,
-    rz: 2400,
+    rx: 3200,
+    rz: 3100,
   },
   {
     id: "bracken-village",

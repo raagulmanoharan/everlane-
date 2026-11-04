@@ -39,15 +39,31 @@ odr.write_xml(str(path))
 # Reproducible interchange asset; a rebuild must not change only its timestamp.
 tree=ET.parse(path)
 tree.getroot().find('header').set('date','2026-11-04T00:00:00')
+for element in tree.iter():
+    if element.text is not None and not element.text.strip(): element.text=None
+    if element.tail is not None and not element.tail.strip(): element.tail=None
 tree.write(path,encoding='utf-8',xml_declaration=True)
 
 # Round trip: sample the interchange file with a maximum ~8 m station interval.
 sampled = {}
+spec_by_id = {r["id"]: r for r in layout["roads"]}
 for road in ET.parse(path).getroot().findall('road'):
     points=[]
     for geometry in road.findall('./planView/geometry'):
         p=geometry.find('paramPoly3'); x=float(geometry.get('x')); z=float(geometry.get('y')); h=float(geometry.get('hdg')); length=float(geometry.get('length'))
-        count=max(2, math.ceil(length/layout['roadStep']))
+        step = 3 if spec_by_id[road_ids[road.get('id')]].get('urban') else layout['roadStep']
+        radius = float('inf')
+        for k in range(101):
+            t=k/100
+            du=float(p.get('bU'))+2*float(p.get('cU'))*t+3*float(p.get('dU'))*t*t
+            dv=float(p.get('bV'))+2*float(p.get('cV'))*t+3*float(p.get('dV'))*t*t
+            au=2*float(p.get('cU'))+6*float(p.get('dU'))*t
+            av=2*float(p.get('cV'))+6*float(p.get('dV'))*t
+            cross=abs(du*av-dv*au)
+            if cross>1e-9: radius=min(radius,math.hypot(du,dv)**3/cross)
+        # Tight urban turns need shorter chords than long regional straights.
+        step=min(step,max(.6,radius*.055))
+        count=max(2, math.ceil(length/step))
         for j in range(count+1):
             if points and j==0: continue
             t=j/count

@@ -1,7 +1,11 @@
 import fs from "node:fs";
+import { gzipSync } from "node:zlib";
+import { reserveDiscoveries } from "./reserve-discoveries.mjs";
+import { packPavement } from "../../src/county-pavement.js";
 import { createHash } from "node:crypto";
 import { COUNTY } from "../../src/county-config.js";
 import { badlandRelief } from "../../src/county-districts.js";
+import { coastDistance, coastHeight } from "../../src/county-coast.js";
 import { bakeDistricts } from "./bake-districts.mjs";
 import { createLandscape } from "../../src/landscape.js";
 import { createWorldBoundary } from "../../src/world-boundary.js";
@@ -47,7 +51,7 @@ const junctions = (layout.junctions || []).map((n) => ({
   y:
     (n.raised || Math.abs(n.x - trunkAt(n.z).x) < 700
       ? trunkAt(n.z).y
-      : landscape.rawHeight(n.x, n.z)) + n.raised,
+      : coastHeight(n.x, n.z, landscape.rawHeight(n.x, n.z))) + n.raised,
 }));
 for (const [z, travel] of [
   [COUNTY.trunk.maxZ, 1],
@@ -61,6 +65,22 @@ for (const [z, travel] of [
     y: trunkAt(z).y,
     raised: 0,
   });
+const junctionGrid = new Map();
+for (const j of junctions)
+  for (
+    let x = Math.floor((j.x - j.radius) / 1024);
+    x <= Math.floor((j.x + j.radius) / 1024);
+    x++
+  )
+    for (
+      let z = Math.floor((j.z - j.radius) / 1024);
+      z <= Math.floor((j.z + j.radius) / 1024);
+      z++
+    ) {
+      const key = `${x},${z}`;
+      if (!junctionGrid.has(key)) junctionGrid.set(key, []);
+      junctionGrid.get(key).push(j);
+    }
 function naturalHeight(x, z) {
   const d = Math.abs(x - trunkAt(z).x),
     base = landscape.rawHeight(x, z),
@@ -80,6 +100,7 @@ function naturalHeight(x, z) {
   h +=
     (1 - smooth(800, 4200, border)) *
     (900 + 450 * Math.sin(x / 900 + z / 2100) ** 2);
+  h = coastHeight(x, z, h);
   // Interchanges occupy broad engineered valley floors, not narrow trenches.
   for (const station of layout.stations.slice(1, -1)) {
     const weight =
@@ -87,7 +108,9 @@ function naturalHeight(x, z) {
       (1 - smooth(900, 1600, Math.abs(z - station)));
     h = mix(h, trunkAt(z).y, weight);
   }
-  for (const j of junctions) {
+  for (const j of junctionGrid.get(
+    `${Math.floor(x / 1024)},${Math.floor(z / 1024)}`,
+  ) || []) {
     const w =
       1 - smooth(j.radius * 0.5, j.radius, Math.hypot(x - j.x, z - j.z));
     h = mix(h, j.y, w);
@@ -106,7 +129,7 @@ function naturalHeight(x, z) {
       1 - smooth(1.25, 1.85, r),
     );
   }
-  return h;
+  return coastDistance(x, z) < 0 ? coastHeight(x, z, h) : h;
 }
 const nodes = new Map(
   layout.nodes.map((n) => [n.id, { ...n, y: naturalHeight(n.x, n.z) }]),
@@ -223,8 +246,10 @@ for (const spec of layout.roads) {
       // beside the graded shoulders, instead of jolting the car over every noise hill.
       p.y =
         baseline +
-        Math.sin(t * Math.PI) ** 2 *
-          clamp(naturalHeight(p.x, p.z) - baseline, -18, 18);
+        (groupOf(from) === groupOf(to)
+          ? 0
+          : Math.sin(t * Math.PI) ** 2 *
+            clamp(naturalHeight(p.x, p.z) - baseline, -18, 18));
     }
   }
   for (const p of list) {
@@ -233,7 +258,11 @@ for (const spec of layout.roads) {
       const v = spec.viaduct;
       p.y += 40 * (1 - smooth(0.25, 1.6, Math.abs(p.z - v.z) / v.rz));
     }
-    if (spec.crossing && Math.abs(p.z - spec.crossing.z) < 200) {
+    if (
+      spec.crossing &&
+      Math.abs(p.z - spec.crossing.z) < 200 &&
+      Math.abs(p.x - trunkAt(p.z).x) < 650
+    ) {
       const offset = Math.abs(p.x - trunkAt(p.z).x),
         lift = 8.4 * (1 - smooth(350, 650, offset));
       p.y = Math.max(p.y, trunkAt(spec.crossing.z).y + lift);
@@ -275,6 +304,9 @@ for (const spec of layout.roads) {
     width: spec.width,
     speed: spec.speed,
     kind: spec.kind,
+    urban: !!spec.urban,
+    settlement: spec.settlement || null,
+    expanded: !!spec.expanded,
     surface: spec.surface || "asphalt",
     parent: spec.parent || spec.id,
     scenic: spec.scenic || null,
@@ -287,6 +319,8 @@ for (const spec of layout.roads) {
   };
   roads.push(road);
   totalLength += s;
+  const design = list.map((p) => ({ x: p.x, y: p.y, z: p.z }));
+  let roadRadius = Infinity;
   for (let i = 0; i < list.length; i++) {
     const p = list[i],
       a = list[Math.max(0, i - 1)],
@@ -306,6 +340,7 @@ for (const spec of layout.roads) {
       viaduct = v && Math.abs(p.x - v.x) < v.rx && Math.abs(p.z - v.z) < v.rz;
     p.deck = bridge || water || viaduct;
     p.flags = 0;
+    for (const k of ["x", "y", "z", "tx", "tz"]) p[k] = Math.fround(p[k]);
     samples.push(p);
   }
   for (let i = 1; i < list.length; i++) {
@@ -315,9 +350,14 @@ for (const spec of layout.roads) {
       next = list[Math.min(list.length - 1, i + 1)],
       grade = Math.abs(b.y - a.y) / (b.s - a.s),
       curvature = Math.max(
-        roadCurvature(previous, a, b),
-        roadCurvature(a, b, next),
+        roadCurvature(design[Math.max(0, i - 2)], design[i - 1], design[i]),
+        roadCurvature(
+          design[i - 1],
+          design[i],
+          design[Math.min(list.length - 1, i + 1)],
+        ),
       );
+    if (curvature > 0) roadRadius = Math.min(roadRadius, 1 / curvature);
     if (grade > maxGrade) {
       maxGrade = grade;
       if (grade > 0.085)
@@ -332,7 +372,7 @@ for (const spec of layout.roads) {
     }
     if (curvature > 0 && 1 / curvature < minRadius) {
       minRadius = 1 / curvature;
-      if (minRadius < 75)
+      if (minRadius < 12)
         console.log(
           JSON.stringify({ tight: spec.id, radius: minRadius, at: [a.x, a.z] }),
         );
@@ -361,9 +401,10 @@ for (const spec of layout.roads) {
         y: (a.y + b.y) / 2 + 0.055,
         z: (a.z + b.z) / 2,
       },
-      rail: deck || curvature > 1 / 900 || grade > 0.035,
+      rail: deck || (!spec.urban && (curvature > 1 / 900 || grade > 0.035)),
     });
   }
+  road.speed = Math.min(road.speed, Math.sqrt(roadRadius * 3));
 }
 console.log(
   JSON.stringify({
@@ -375,7 +416,7 @@ console.log(
   }),
 );
 if (maxGrade > 0.085) throw Error(`Unsafe county grade ${maxGrade}`);
-if (minRadius < 75) throw Error(`Unsafe county turn radius ${minRadius}`);
+if (minRadius < 12) throw Error(`Unsafe county turn radius ${minRadius}`);
 const buckets = new Map();
 for (const c of cells) {
   const k = `${Math.floor(c.center.x / 64)},${Math.floor(c.center.z / 64)}`;
@@ -490,7 +531,7 @@ function pv(c) {
 const flat = [];
 for (const p of samples) flat.push(p.x, p.y, p.z, p.s, p.tx, p.tz, p.flags, 0);
 const bytes = Buffer.from(new Float32Array(flat).buffer);
-fs.writeFileSync(`${root}/roads.bin`, bytes);
+fs.writeFileSync(`${root}/roads.bin.gz`, gzipSync(bytes, { level: 9 }));
 const clues = JSON.parse(fs.readFileSync("tools/world/county-clues.json"));
 const sites = JSON.parse(fs.readFileSync(`${root}/sites.json`));
 // Distant references point back to the one real place; never instantiate a
@@ -562,6 +603,11 @@ for (const e of graphEdges) {
 }
 for (const r of roads)
   for (const join of r.connections) join.node = aliases[join.node] || join.node;
+const packedPavement = packPavement(pavement);
+fs.writeFileSync(
+  `${root}/pavement.bin.gz`,
+  gzipSync(Buffer.from(packedPavement.data.buffer), { level: 9 }),
+);
 const manifest = {
   ...COUNTY,
   seedNumber: layout.seedNumber,
@@ -570,10 +616,14 @@ const manifest = {
   nodes: [...nodes.values()].filter((n) => !aliases[n.id]),
   graph: graphEdges.filter((e) => e.from !== e.to),
   access,
-  pavement,
+  pavementOffsets: packedPavement.offsets,
+  pavementFloats: packedPavement.data.length,
   lakes,
   junctions,
   viaducts: layout.viaducts,
+  coast: layout.coast,
+  settlements: layout.settlements,
+  overpasses: layout.overpasses,
   movements: layout.movements,
   clues,
   liminal: layout.liminal,
@@ -586,11 +636,19 @@ const manifest = {
     roadKilometres: totalLength / 1000,
     maxGrade,
     minimumRadius: minRadius,
-    countyAreaKm2: 5120,
+    countyAreaKm2:
+      ((COUNTY.bounds.maxX - COUNTY.bounds.minX) *
+        (COUNTY.bounds.maxZ - COUNTY.bounds.minZ)) /
+      1e6,
   },
   sha256: createHash("sha256").update(bytes).digest("hex"),
 };
 Object.assign(manifest, bakeDistricts(manifest, samples));
+manifest.discoveryReserves = reserveDiscoveries(
+  manifest,
+  samples,
+  naturalHeight,
+);
 fs.writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest));
 console.log(
   JSON.stringify({

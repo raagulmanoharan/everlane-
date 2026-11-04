@@ -1,13 +1,13 @@
 # Mere County: finite-world conversion
 
-Everwild now loads one persistent 64 × 80 km county (5,120 km²). Geography and
+Everwild now loads one persistent 76.8 × 80 km county (6,144 km², including the western sea). Geography and
 landmark placement are release assets, rather than an unbounded route selected
 by a new seed at startup. The twelve existing destinations keep their identities,
 approaches and addresses. A second district never creates another copy of them.
 
 ## What is fixed
 
-- A 71.52 km trunk highway and 405 baked road pieces: approximately 886.6 km in
+- A 71.52 km trunk highway and 10,034 baked road pieces: approximately 2,777 km in
   total, including turn lanes but excluding existing destination approach roads.
 - Four diamond interchanges with sixteen slip roads, regional loops, ten detours,
   six cross-county routes, grade-separated crossings and connected trunk ends.
@@ -20,14 +20,36 @@ approaches and addresses. A second district never creates another copy of them.
 
 The original twelve destinations remain concentrated along the first roughly
 30 km of the historic highway. Outer roads now connect two city districts,
-three villages, forest, countryside, lakeside and desert regions. Buildings use
+Greyhaven port, three villages, forest, countryside, lakeside and desert regions. Buildings use
 shared architecture kits; the county is not uniformly filled with bespoke sites.
+
+## Coastal expansion
+
+Greywater Sea occupies the western side. A 74 km coastal drive follows a shared
+irregular shoreline through headlands and bays, with multiple inland connections.
+Water rendering, seabed terrain and car recovery use the same coastal function.
+Mere and Dunwich now have interconnected local street grids; Greyhaven has four
+curved street rings and radial connections. Regional roads form irregular,
+winding circuits designed offline with Delaunator. Existing bridges and the
+four diamond interchanges remain; this pass does not add new urban flyovers.
+
+The map can be zoomed, panned and recentered on the player. Its roads come from
+the drivable atlas. Thirty-two clear off-road parcels are reserved in the release
+data for future landmarks. They are not built attractions and have no player
+map pins. The twelve existing secret locations are not duplicated or relocated.
+
+Road stations are stored in `roads.bin.gz`. Dense junction paving is stored in `pavement.bin.gz`, with coordinates relative
+to local origins. Only resident cells are decoded, inside the existing 4,096-cell
+cache. The browser does not run Delaunay or OpenDRIVE generation. The larger
+county does increase initial map download and indexing; hardware frame-rate
+parity has not been established by the software-rendered review.
 
 ## Districts and diversions
 
-`county-districts.js` defines twelve named land-use areas with soft ecological
-borders. Mere City and Dunwich have 679 and 614 varied-height buildings. Bracken,
-Alder and Millstead have 51, 41 and 38 village parcels. All 1,423 plots are baked
+`county-districts.js` defines thirteen named land-use areas with soft ecological
+borders. Mere City and Dunwich have 2,299 and 1,195 varied-height buildings;
+Greyhaven has 316. Bracken, Alder and Millstead have 120, 210 and 37 village
+parcels. All 4,177 plots are baked
 against oriented road segments, with road clearance and graded foundations.
 Resident buildings reuse the existing weathered materials and merged geometry.
 Street lamps share the bounded practical-light pool; settlement gateways face
@@ -79,7 +101,7 @@ Both trunk ends feed Y forks. The baker writes these controls into
 `county-layout.json`. It can use
 `--reuse-sites` while iterating on roads to retain the frozen sites and clues.
 `generate-opendrive.py` writes `mere-county.xodr` and the ignored intermediate
-`plan-view.json`. `bake-atlas.mjs` produces the six assets in
+`plan-view.json`. `bake-atlas.mjs` produces the seven assets in
 `public/world/mere-v1/`. Commit the source controls, OpenDRIVE file and final
 atlas together. Changing map addresses requires a versioned migration; do not
 silently change `COUNTY.seed` to regenerate a different county.

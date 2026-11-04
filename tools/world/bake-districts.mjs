@@ -1,4 +1,5 @@
 import Alea from "alea";
+import { coastDistance } from "../../src/county-coast.js";
 import {
   COUNTY_DISTRICTS,
   districtWeight,
@@ -16,13 +17,11 @@ export function bakeDistricts(manifest, points) {
       const p = points[i],
         k = key(p.x, p.z);
       if (!roadGrid.has(k)) roadGrid.set(k, []);
-      roadGrid
-        .get(k)
-        .push({
-          p,
-          end: points[Math.min(i + 1, road.start + road.count - 1)],
-          width: road.width,
-        });
+      roadGrid.get(k).push({
+        p,
+        end: points[Math.min(i + 1, road.start + road.count - 1)],
+        width: road.width,
+      });
     }
   const around = (grid, x, z) => {
     const out = [],
@@ -33,15 +32,21 @@ export function bakeDistricts(manifest, points) {
         out.push(...(grid.get(`${ix + dx},${iz + dz}`) || []));
     return out;
   };
+  const nodeGrid = new Map();
+  for (const n of manifest.junctions) {
+    const k = key(n.x, n.z);
+    if (!nodeGrid.has(k)) nodeGrid.set(k, []);
+    nodeGrid.get(k).push(n);
+  }
   for (const d of COUNTY_DISTRICTS.filter((d) =>
     ["city", "village"].includes(d.kind),
   )) {
     const city = d.kind === "city",
-      spacing = city ? 36 : 53;
+      spacing = city ? 44 : 28;
     for (const r of manifest.roads) {
       if (["fork", "bend", "ramp"].includes(r.kind) || r.surface === "dirt")
         continue;
-      let next = spacing;
+      let next = city ? spacing : 20;
       for (let i = r.start + 1; i < r.start + r.count - 1; i++) {
         const p = points[i];
         if (p.s < next) continue;
@@ -52,10 +57,14 @@ export function bakeDistricts(manifest, points) {
           Math.abs(points[i + 1].y - p.y) / (points[i + 1].s - p.s) > 0.045
         )
           continue;
-        if (manifest.nodes.some((n) => Math.hypot(n.x - p.x, n.z - p.z) < 65))
+        if (
+          around(nodeGrid, p.x, p.z).some(
+            (n) => Math.hypot(n.x - p.x, n.z - p.z) < (r.urban ? 40 : 65),
+          )
+        )
           continue;
         for (const side of [-1, 1])
-          for (let row = 0; row < (city ? 2 : 1); row++) {
+          for (let row = 0; row < (city && !r.urban ? 2 : 1); row++) {
             if (random() < (city ? 0.09 : 0.24)) continue;
             const width = city ? 17 + random() * 9 : 7 + random() * 6,
               depth = city ? 15 + random() * 9 : 7 + random() * 3;
@@ -68,6 +77,7 @@ export function bakeDistricts(manifest, points) {
               angle = Math.atan2(nx, nz),
               radius = Math.hypot(width, depth) / 2 + 3;
             if (
+              coastDistance(x, z) < 60 ||
               manifest.lakes.some(
                 (l) => Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) < 1.06,
               )
@@ -114,7 +124,9 @@ export function bakeDistricts(manifest, points) {
             )
               continue;
             const floors = city
-                ? 3 + Math.floor(random() * 9)
+                ? d.style === "port"
+                  ? 2 + Math.floor(random() * 4)
+                  : 3 + Math.floor(random() * 9)
                 : 1 + (random() > 0.65 ? 1 : 0),
               height = city ? floors * 2.9 + 0.5 : floors * 2.8,
               variant = Math.floor(random() * 3),
@@ -185,11 +197,11 @@ export function bakeDistricts(manifest, points) {
     "belt-8-4",
   ].entries()) {
     const r = manifest.roads
-      .filter((r) => r.parent === parent && r.width >= 10 && r.length > 1600)
+      .filter((r) => r.parent === parent && r.width >= 10 && r.length > 950)
       .sort((a, b) => b.length - a.length)[0];
     if (!r) throw Error("No roadworks host " + parent);
     const length = 420,
-      start = r.length * 0.52,
+      start = (r.length - length) / 2,
       at = (s) => {
         let i = r.start;
         while (i < r.start + r.count - 2 && points[i + 1].s < s) i++;

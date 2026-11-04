@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {coastX} from './county-coast.js';
+import {COUNTY} from './county-config.js';
 import {createRockWeatheringTexture,rockWeatheringGLSL} from './rock-weathering.js';
 
 const field=`
@@ -74,18 +76,32 @@ export function createWorldBackdrop(world){
   };m.customProgramCacheKey=()=> 'world-boundary-eroded-rock-v5';return m;
  }
  const materials=levels.map((_,i)=>material(i));
- const waterMaterial=new THREE.MeshStandardMaterial({color:0x344b51,roughness:.31,metalness:.24,defines:{PERSISTENT_SCENERY:1}});
+ const waterMaterial=new THREE.MeshStandardMaterial({color:0x293d46,roughness:.31,metalness:.24,defines:{PERSISTENT_SCENERY:1}});
  waterMaterial.onBeforeCompile=shader=>{
   shader.uniforms.boundaryTime=clock;
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBasinWorld;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBasinWorld=(modelMatrix*vec4(position,1.)).xyz;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBasinWorld;uniform float boundaryTime;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBasinWorld;uniform float boundaryTime;'+field)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    float waves=sin(vBasinWorld.x*.18+vBasinWorld.z*.12+boundaryTime*.28)*.018+sin(vBasinWorld.z*.43-boundaryTime*.41)*.012;
-    normal=normalize(normal+vec3(waves,0.,waves*.4));
+    vec2 p=vBasinWorld.xz;
+    float drift=ridgeNoise(p*.009+vec2(boundaryTime*.008,0.))*3.;
+    float a=dot(p,vec2(.14,.09))+boundaryTime*.28+drift;
+    float b=dot(p,vec2(-.08,.21))-boundaryTime*.23+drift*.7;
+    float aa=1.-smoothstep(.3,1.8,fwidth(a)),ab=1.-smoothstep(.3,1.8,fwidth(b));
+    vec2 waves=vec2(sin(a)*aa*.025+sin(b)*ab*.015,cos(a)*aa*.017-cos(b)*ab*.023);
+    normal=normalize(normal+mat3(viewMatrix)*vec3(waves.x,0.,waves.y));
    `);
- };waterMaterial.customProgramCacheKey=()=> 'world-boundary-water-v1';
+ };waterMaterial.customProgramCacheKey=()=> 'world-boundary-water-v2';
  function syncWater(z){
   const wanted=new Set();
+  if(world.county?.manifest.coast){
+   const id='greywater-sea';wanted.add(id);
+   if(!waterMeshes.has(id)){
+    const vertices=[],indices=[],north=COUNTY.bounds.maxZ+40000,south=COUNTY.bounds.minZ-40000,count=Math.ceil((north-south)/128);
+    for(let i=0;i<=count;i++){const z=north-(north-south)*i/count;vertices.push(-120000,0,z,coastX(z)+8,0,z);if(i){const a=(i-1)*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+    const mesh=new THREE.Mesh(g,waterMaterial);mesh.name=id;root.add(mesh);waterMeshes.set(id,mesh);
+   }
+  }
   for(const p of world.boundary().lakesNear(z,34000)){
    wanted.add(p.id);if(waterMeshes.has(p.id))continue;
    const geometry=world.county?new THREE.CircleGeometry(1,96):new THREE.PlaneGeometry(35400,p.radius*2);geometry.rotateX(-Math.PI/2);

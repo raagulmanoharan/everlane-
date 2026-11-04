@@ -84,12 +84,19 @@ export function refineRoads(layout) {
       arm(a.id, { s, start: true, out: unit(sub(c[1], c[0])) });
       arm(b.id, { s, start: false, out: unit(sub(c[2], c[3])) });
     }
+  const cutNodes = new Map();
   function cut(a, d, id) {
     const t = distanceT(a.s.c, d, !a.start),
       parts = split(a.s.c, t),
       p = parts[0][3],
       out = unit(sub(parts[0][3], parts[0][2])),
-      n = put({ id, x: p.x, z: p.z, junctionOrigin: id.split("/")[0] });
+      origin = id.split("/")[0],
+      nearby = cutNodes.get(origin) || [],
+      n =
+        nearby.find((n) => Math.hypot(n.x - p.x, n.z - p.z) < 0.05) ||
+        put({ id, x: p.x, z: p.z, junctionOrigin: origin });
+    if (!cutNodes.has(origin)) cutNodes.set(origin, nearby);
+    if (!nearby.includes(n)) nearby.push(n);
     a.s.cuts.push({ t, node: n });
     return { node: n, t, out: a.start ? out : add({ x: 0, z: 0 }, out, -1) };
   }
@@ -97,12 +104,50 @@ export function refineRoads(layout) {
   function connect(id, a, b, da, db, source, kind = "fork", origin = null) {
     const run = length(sub(b, a)),
       handle = run * 0.39;
+    if (a.id === b.id || run < 1) return;
+    const c = [a, add(a, da, handle), add(b, db, -handle), b];
+    let radius = Infinity;
+    for (let k = 0; k <= 80; k++) {
+      const t = k / 80,
+        u = 1 - t,
+        vx =
+          3 *
+          (u * u * (c[1].x - c[0].x) +
+            2 * u * t * (c[2].x - c[1].x) +
+            t * t * (c[3].x - c[2].x)),
+        vz =
+          3 *
+          (u * u * (c[1].z - c[0].z) +
+            2 * u * t * (c[2].z - c[1].z) +
+            t * t * (c[3].z - c[2].z)),
+        ax =
+          6 *
+          (u * (c[2].x - 2 * c[1].x + c[0].x) +
+            t * (c[3].x - 2 * c[2].x + c[1].x)),
+        az =
+          6 *
+          (u * (c[2].z - 2 * c[1].z + c[0].z) +
+            t * (c[3].z - 2 * c[2].z + c[1].z)),
+        cross = Math.abs(vx * az - vz * ax);
+      if (cross > 1e-9)
+        radius = Math.min(radius, Math.hypot(vx, vz) ** 3 / cross);
+    }
+    // Very acute same-direction branches are not a legal U-turn. Keep their
+    // forward merge but do not create a looping strip of asphalt between them.
+    if (radius < 12) {
+      if (kind === "bend") throw Error("Tight bend " + id);
+      return;
+    }
     connectors.push({
       ...source,
       id,
       name: source.name,
       kind,
-      speed: Math.min(source.speed, 13),
+      speed: Math.min(
+        source.speed,
+        source.urban ? 7 : 13,
+        Math.sqrt(radius * 3),
+      ),
       points: [
         { node: a.id, dx: da.x * handle, dz: da.z * handle },
         { node: b.id, dx: db.x * handle, dz: db.z * handle },
@@ -129,10 +174,29 @@ export function refineRoads(layout) {
         }
       }
     if (arms.length === 2 && best < -0.98) continue;
-    const span = id.includes(":r") ? 170 : arms.length === 2 ? 220 : 260;
+    const urban = n.urban || arms.some((a) => a.s.road.urban),
+      requested = urban
+        ? 45
+        : id.includes(":r")
+          ? 170
+          : arms.length === 2
+            ? 220
+            : 260,
+      available =
+        Math.min(...arms.map((a) => length(sub(a.s.c[3], a.s.c[0])))) * 0.32,
+      span = Math.min(requested, available);
+    if (span < 9)
+      throw Error(
+        "Unresolved closely spaced junction " +
+          id +
+          " (" +
+          span.toFixed(1) +
+          " m)",
+      );
     junctions.push({
       ...n,
       radius: span * 2.2,
+      urban,
       raised: /:r-?1$/.test(id) ? 8.4 : 0,
     });
     const cuts = arms.map((a, i) => cut(a, span, `${id}/arm-${i}`));
@@ -163,7 +227,12 @@ export function refineRoads(layout) {
         for (let j = i + 1; j < arms.length; j++) {
           const dot =
             arms[i].out.x * arms[j].out.x + arms[i].out.z * arms[j].out.z;
-          if (dot < -0.85) continue;
+          // Same-direction arms would create a hairpin or U-turn, not a fork.
+          if (
+            dot < -0.85 &&
+            (arms.length !== 3 || (major.includes(i) && major.includes(j)))
+          )
+            continue;
           const source =
             arms[i].s.road.kind === "ramp" ? arms[i].s.road : arms[j].s.road;
           connect(
@@ -174,6 +243,7 @@ export function refineRoads(layout) {
             cuts[j].out,
             {
               ...source,
+              urban,
               width: Math.min(8, source.width),
               crossing: null,
               trunkJoin: null,

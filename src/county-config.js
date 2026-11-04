@@ -5,7 +5,7 @@ export const COUNTY = Object.freeze({
   name: "Mere County",
   seed: "evergreen",
   bounds: Object.freeze({
-    minX: -32000,
+    minX: -44800,
     maxX: 32000,
     minZ: -74000,
     maxZ: 6000,

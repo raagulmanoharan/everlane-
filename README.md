@@ -29,6 +29,8 @@ Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A fai
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).
 
+The county spans 76.8 × 80 km including its western sea, with a 74 km coastal route, two city grids, Greyhaven, village streets and winding regional circuits. See the [map and actual game screenshots](public/review/coastal-county.html).
+
 Every visit loads the same versioned county. `?seed=` no longer changes the geography; old destination links still resolve by landmark ID. Copy directions from the discovery notebook to share a persistent entrance. The county map shows the road network, your position and only the landmarks you have found. Existing local photographs and discovered places are preserved.
 
 Road geometry is authored offline with the open-source OpenDRIVE `scenariogeneration` library, then sampled into checked-in binary assets. Runtime terrain grading, visible pavement and vehicle collision query the same atlas. Procedural decoration remains a way to fill resident tiles reproducibly, not a way to create an endless map. See [the fixed-world architecture and bake workflow](docs/FIXED-WORLD.md).
