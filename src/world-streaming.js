@@ -31,12 +31,12 @@ function updateTreeMembership(world){
   world.residentTreeCount=trees.length;
 }
 
-export function preloadWorld(world,position) {
+export function preloadWorld(world,position,options={}) {
   if(world.boundary().outside(position.x,position.z))return world.state;
   world.preloading=true;
   try{
-    world.update(position);
-    while(world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length)world.update(position);
+    world.update(position,options);
+    while(world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length)world.update(position,options);
   }finally{world.preloading=false;}
   world.backdrop?.update(position,world.weather,true);
   return world.state;
@@ -118,13 +118,16 @@ export function prioritizeJourney(world,tiles,position){
   }
   return tiles;
 }
-export function updateWorld(world,position,{recovery=false}={}) {
+export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   world.updateAuthoredSites?.(position);
   world.discoverySilhouettes?.update(position);
   world.lastPosition.copy(position);
-  world.vegetation.anchor.copy(position);world.vegetation.setVehicle(position);
-  world.grassViewer.value.copy(position);
+  // Residency, travel priorities and vehicle interaction still follow the
+  // car. Visible vegetation LOD follows the actual eye, including remote QA
+  // and photo views; otherwise their foreground is treated as far grass.
+  world.vegetation.anchor.copy(viewer);world.vegetation.setVehicle(position);
+  world.grassViewer.value.copy(viewer);
   world.surfaceDetails?.update(position);
   const time=world.weather.elapsed??performance.now()/1000;
   updateGrass(world.grass,time);
@@ -235,9 +238,10 @@ export function updateWorld(world,position,{recovery=false}={}) {
     }
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
+  world.countySilhouettes?.update(position,!!world.preloading);
   if(membershipDirty)updateTreeMembership(world);
-  world.vegetation.update(position,time,world.weather);
+  world.vegetation.update(viewer,time,world.weather);
   world.backdrop?.update(position,world.weather,world.preloading);
   world.forestImpostors?.update(position,world.preloading);
-  world.undergrowth?.update(position,world.weather);
+  world.undergrowth?.update(viewer,world.weather);
 }

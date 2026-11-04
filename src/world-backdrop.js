@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {coastX} from './county-coast.js';
 import {COUNTY} from './county-config.js';
+import {createWaterMaterial,createWaterUniforms,disposeWaterUniforms,updateWaterWeather,setWaterDepth,createBasinWaterGeometry,WATER_BUDGET} from './water-material.js';
 import {createRockWeatheringTexture,rockWeatheringGLSL} from './rock-weathering.js';
 
 const field=`
@@ -13,9 +14,12 @@ export function createWorldBackdrop(world){
  const scene=world.scene,root=new THREE.Group();root.name='Layered mountain and water horizon';scene.add(root);
  const ownsWeathering=!world.rockWeatheringTexture,weathering=world.rockWeatheringTexture||createRockWeatheringTexture(world.seed||0);
  const cutouts=Array.from({length:3},()=>new THREE.Vector4()),snow={value:0},clock={value:0};
- const levels=[{size:8192,segments:192,snap:1024,drop:2},{size:24576,segments:192,snap:4096,drop:6},{size:65536,segments:192,snap:4096,drop:12}];
+ const levels=[{size:8192,segments:256,snap:1024,drop:2},{size:24576,segments:192,snap:4096,drop:6},{size:65536,segments:256,snap:4096,drop:12}];
  // Visible and staging geometry are allocated once. More resolution is kept
- // on the first two ridgelines, where the previous 256 m grid formed pyramids.
+ // on the first ridgeline (32 m cells), matching the finer county atlas and
+ // connected erosion relief. The far range uses 256 m rather than 341 m
+ // cells so its eroded crests survive silhouetting. The added 57,344 far
+ // triangles keep the same two buffers and 16-vertex cooperative yields.
  const geometryPools=levels.map(s=>Array.from({length:2},()=>{const g=new THREE.PlaneGeometry(s.size,s.size,s.segments,s.segments);g.rotateX(-Math.PI/2);g.setAttribute('mountainConcavity',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count),1));return g;}));
  const tiles=levels.map(()=>null),requests=levels.map(()=>null),keys=levels.map(()=>''),waterMeshes=new Map();let job=null,rebuilds=0,maxSliceMs=0;
  function material(index){
@@ -76,47 +80,40 @@ export function createWorldBackdrop(world){
   };m.customProgramCacheKey=()=> 'world-boundary-eroded-rock-v5';return m;
  }
  const materials=levels.map((_,i)=>material(i));
- const waterMaterial=new THREE.MeshStandardMaterial({color:0x293d46,roughness:.31,metalness:.24,defines:{PERSISTENT_SCENERY:1}});
- waterMaterial.onBeforeCompile=shader=>{
-  shader.uniforms.boundaryTime=clock;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBasinWorld;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBasinWorld=(modelMatrix*vec4(position,1.)).xyz;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBasinWorld;uniform float boundaryTime;'+field)
-   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    vec2 p=vBasinWorld.xz;
-    float drift=ridgeNoise(p*.009+vec2(boundaryTime*.008,0.))*3.;
-    float a=dot(p,vec2(.14,.09))+boundaryTime*.28+drift;
-    float b=dot(p,vec2(-.08,.21))-boundaryTime*.23+drift*.7;
-    float aa=1.-smoothstep(.3,1.8,fwidth(a)),ab=1.-smoothstep(.3,1.8,fwidth(b));
-    vec2 waves=vec2(sin(a)*aa*.025+sin(b)*ab*.015,cos(a)*aa*.017-cos(b)*ab*.023);
-    normal=normalize(normal+mat3(viewMatrix)*vec3(waves.x,0.,waves.y));
-   `);
- };waterMaterial.customProgramCacheKey=()=> 'world-boundary-water-v2';
+ const ownsWaterUniforms=!world.waterUniforms,waterUniforms=world.waterUniforms||createWaterUniforms();
+ const waterMaterial=createWaterMaterial(waterUniforms,{persistent:true});
  function syncWater(z){
   const wanted=new Set();
   if(world.county?.manifest.coast){
    const id='greywater-sea';wanted.add(id);
    if(!waterMeshes.has(id)){
-    const vertices=[],indices=[],north=COUNTY.bounds.maxZ+40000,south=COUNTY.bounds.minZ-40000,count=Math.ceil((north-south)/128);
-    for(let i=0;i<=count;i++){const z=north-(north-south)*i/count;vertices.push(-120000,0,z,coastX(z)+8,0,z);if(i){const a=(i-1)*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+    const vertices=[],indices=[],depth=[],north=COUNTY.bounds.maxZ+40000,south=COUNTY.bounds.minZ-40000,count=Math.ceil((north-south)/128),columns=4;
+    for(let i=0;i<=count;i++){
+     const z=north-(north-south)*i/count,edge=coastX(z),xs=[-120000,edge-60,edge-5,edge+8];
+     for(let k=0;k<columns;k++){vertices.push(xs[k],0,z);depth.push(k===3?0:Math.min(32,3+Math.max(0,edge-xs[k])*.13));}
+     if(i)for(let k=0;k<columns-1;k++){const a=(i-1)*columns+k,b=a+columns;indices.push(a,a+1,b,a+1,b+1,b);}
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();setWaterDepth(g,depth);
     const mesh=new THREE.Mesh(g,waterMaterial);mesh.name=id;root.add(mesh);waterMeshes.set(id,mesh);
    }
   }
   for(const river of world.county?.manifest.rivers||[]){
    wanted.add(river.id);if(waterMeshes.has(river.id))continue;
-   const vertices=[],indices=[],ps=river.points;
+   const vertices=[],indices=[],depth=[],ps=river.points,columns=[-1,-.96,-.65,0,.65,.96,1];
    for(let i=0;i<ps.length;i++){
     const p=ps[i],a=ps[Math.max(0,i-1)],b=ps[Math.min(ps.length-1,i+1)],length=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=(b.z-a.z)/length,nz=-(b.x-a.x)/length;
-    for(const side of [-1,1])vertices.push(p.x+nx*p.width*.5*side,p.y,p.z+nz*p.width*.5*side);
-    if(i){const a=(i-1)*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
+    // Small bank overlap reaches the actual sampled terrain triangles. The
+    // ideal hydrology edge alone can end centimetres above a coarse bank;
+    // land depth hides the excess without changing water level or mesh count.
+    for(const side of columns){const distance=p.width*.5*side+(Math.abs(side)===1?Math.sign(side)*6:0);vertices.push(p.x+nx*distance,p.y,p.z+nz*distance);depth.push(Math.min(8,(1-Math.abs(side))*p.width*.5*.12));}
+    if(i)for(let k=0;k<columns.length-1;k++){const a=(i-1)*columns.length+k,b=a+columns.length;indices.push(a,b,a+1,a+1,b,b+1);}
    }
-   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();setWaterDepth(geometry,depth);
    const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.name=river.id;root.add(mesh);waterMeshes.set(river.id,mesh);
   }
   for(const p of world.boundary().lakesNear(z,34000)){
    wanted.add(p.id);if(waterMeshes.has(p.id))continue;
-   const geometry=world.county?new THREE.CircleGeometry(1,96):new THREE.PlaneGeometry(35400,p.radius*2);geometry.rotateX(-Math.PI/2);
-   if(world.county)geometry.scale(p.rx,1,p.rz);
+   const geometry=world.county?createBasinWaterGeometry(p.rx,p.rz):new THREE.PlaneGeometry(35400,p.radius*2);if(!world.county)geometry.rotateX(-Math.PI/2);
    const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.position.set(world.county?p.x:p.side*18300,p.level,p.z);mesh.name=p.id;root.add(mesh);waterMeshes.set(p.id,mesh);
   }
   for(const [id,mesh]of waterMeshes)if(!wanted.has(id)){root.remove(mesh);mesh.geometry.dispose();waterMeshes.delete(id);}
@@ -158,7 +155,7 @@ export function createWorldBackdrop(world){
   const mesh=new THREE.Mesh(g,materials[index]);mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }
  function update(position,weather={},immediate=false){
-  snow.value=world.surfaceUniforms?.surfaceSnow.value||0;clock.value=weather.elapsed||0;
+  snow.value=world.surfaceUniforms?.surfaceSnow.value||0;clock.value=weather.elapsed||0;updateWaterWeather(waterUniforms,weather);
   const f=world.farTerrain?.position;if(f)cutouts[0].set(f.x-1008,f.z-1008,f.x+1008,f.z+1008);
   for(let i=0;i<levels.length;i++){
    const snap=levels[i].snap,ox=Math.round(position.x/snap)*snap,oz=Math.round(position.z/snap)*snap,key=`${ox}:${oz}`;
@@ -175,8 +172,8 @@ export function createWorldBackdrop(world){
   }while(performance.now()<deadline);
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-started);
  }
- return {update,get state(){return{layers:3,terrainBuffers:levels.length*2,terrainMeshes:tiles.filter(Boolean).length,vertices:tiles.reduce((n,t)=>n+(t?.mesh.geometry.attributes.position.count||0),0),waterMeshes:waterMeshes.size,rebuilds,maxSliceMs,pending:!!job||requests.some(Boolean)};},dispose(){
+ return {update,get state(){return{layers:3,terrainBuffers:levels.length*2,terrainMeshes:tiles.filter(Boolean).length,vertices:tiles.reduce((n,t)=>n+(t?.mesh.geometry.attributes.position.count||0),0),waterMeshes:waterMeshes.size,water:{...WATER_BUDGET,ior:1.333,reflection:waterUniforms.waterSkyEnabled.value?'shared visible sky cache':'existing environment'},rebuilds,maxSliceMs,pending:!!job||requests.some(Boolean)};},dispose(){
   if(job){let r;do{r=job.task.next();}while(!r.done);r.value.mesh.geometry.dispose();job=null;}
-  for(const t of tiles)t?.mesh.geometry.dispose();for(const pool of geometryPools)for(const g of pool)g.dispose();for(const m of waterMeshes.values())m.geometry.dispose();for(const m of materials)m.dispose();waterMaterial.dispose();if(ownsWeathering)weathering.dispose();scene.remove(root);
+  for(const t of tiles)t?.mesh.geometry.dispose();for(const pool of geometryPools)for(const g of pool)g.dispose();for(const m of waterMeshes.values())m.geometry.dispose();for(const m of materials)m.dispose();waterMaterial.dispose();if(ownsWaterUniforms)disposeWaterUniforms(waterUniforms);if(ownsWeathering)weathering.dispose();scene.remove(root);
  }};
 }

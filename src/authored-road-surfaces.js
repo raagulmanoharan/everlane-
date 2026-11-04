@@ -31,8 +31,8 @@ export function authoredRoadCellsForTile(world,ox,oz){
  return [...(world.county?.cellsNear(ox,oz,48,true)||[]),...world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[])];
 }
 
-export function authoredRoadCellsNear(world,x,z,radius=80){
- const cells=[...(world.county?.cellsNear(x,z,radius)||[])],seen=new Set();
+export function authoredRoadCellsNear(world,x,z,radius=80,{includeCounty=true}={}){
+ const cells=includeCounty?[...(world.county?.cellsNear(x,z,radius)||[])]:[],seen=new Set();
  for(const p of world.authored().near(z,radius+24)){
   const index=indexed(p);
   for(let cx=tile(x-radius);cx<=tile(x+radius);cx++)for(let cz=tile(z-radius);cz<=tile(z+radius);cz++)for(const cell of index.overlapping.get(key(cx,cz))||[]){

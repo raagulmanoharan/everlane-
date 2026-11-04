@@ -5,8 +5,27 @@ import * as THREE from 'three';
 export const HIGHWAY_STATION_STEP=2;
 export const HIGHWAY_COLUMNS=9;
 const profiles=new WeakMap();
+const accessBands=new WeakMap();
+function countyAccessWeight(world,z){
+ const county=world.county;if(!county)return 1;
+ let bands=accessBands.get(county);
+ if(!bands){
+  bands=[];
+  for(const q of [...(county.manifest.access||[])].sort((a,b)=>a.minZ-b.minZ)){
+   const last=bands.at(-1);
+   if(last&&q.minZ<=last[1]+1)last[1]=Math.max(last[1],q.maxZ);
+   else bands.push([q.minZ,q.maxZ]);
+  }
+  accessBands.set(county,bands);
+ }
+ let lo=0,hi=bands.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(bands[mid][1]<z)lo=mid+1;else hi=mid;}
+ let distance=Infinity;
+ for(const i of [lo-1,lo]){const b=bands[i];if(b)distance=Math.min(distance,Math.max(b[0]-z,z-b[1],0));}
+ return THREE.MathUtils.smoothstep(distance,0,25);
+}
 export function highwayProfileWeight(world,z){
- let weight=1;
+ let weight=countyAccessWeight(world,z);
  for(const q of [z-20,z,z+20]){
   const bridge=world.bridgeAt?.(q);
   if(bridge){const distance=Math.max(bridge.start-z,z-bridge.end,0);weight=Math.min(weight,THREE.MathUtils.smoothstep(distance,0,20));}
@@ -33,7 +52,7 @@ export function highwaySurfaceAt(world,x,z){
  return points.at(-1)[1];
 }
 export function* buildHighwayProfile(world,ox,oz,group,{length=world.size,step=HIGHWAY_STATION_STEP,shoulder=false,lower=0}={}){
- const positions=[],uv=[],indices=[],columns=shoulder?8:HIGHWAY_COLUMNS;
+ const positions=[],uv=[],surfaceRoad=[],indices=[],columns=shoulder?8:HIGHWAY_COLUMNS;
  for(let j=0;j<=length/step;j++){
   if(j%8===0)yield;
   const z=oz-length/2+j*step,c=world.roadCenter(z),half=world.roadHalfWidth(z);
@@ -42,17 +61,23 @@ export function* buildHighwayProfile(world,ox,oz,group,{length=world.size,step=H
    const y=deck?world.roadHeight(z)+.035:world.groundHeightAt(x,z)+.018;
    return [x,y,z];
   })):highwayCrossSection(world,z);
-  for(const [x,y]of points){positions.push(x-ox,y-lower,z-oz);uv.push((x-c)/3.8,z/3.8);}
+  for(const [x,y]of points){positions.push(x-ox,y-lower,z-oz);uv.push((x-c)/3.8,z/3.8);surfaceRoad.push(x-c,half);}
   if(j)for(let k=0;k<columns-1;k++){
    if(world.highwayActive&&!world.highwayActive(z-step/2))continue;
    if(shoulder&&(world.bridgeAt?.(z-step/2)||world.authored?.().underpassAt(z-step/2)))continue;
    if(shoulder&&k===3)continue;
+   if(shoulder&&world.county){
+    const x=(points[k][0]+points[k+1][0])*.5,q=world.county.nearest(x,z-step/2,{ground:true,radius:20});
+    // The ramp's owned pavement replaces the verge inside a shared mouth.
+    // Do not draw a muddy strip through the traversable auxiliary lane.
+    if(q&&q.distance<q.width*.5+.12&&Math.abs(q.y-world.roadHeight(z-step/2))<.3)continue;
+   }
    const a=(j-1)*columns+k,b=a+columns;
    if(shoulder&&k<3)indices.push(a,a+1,b,b,a+1,b+1);
    else indices.push(a,b,a+1,b,b+1,a+1);
   }
  }
- const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(indices);geometry.computeVertexNormals();
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(surfaceRoad,2));geometry.setIndex(indices);geometry.computeVertexNormals();
  const mesh=new THREE.Mesh(geometry,shoulder?world.vergeMaterial:world.roadMaterial);mesh.name=shoulder?'graded-shoulder':'crowned-highway';mesh.receiveShadow=true;
  group.add(mesh);group.userData.ownedGeometries.push(geometry);return mesh;
 }

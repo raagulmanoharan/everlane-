@@ -1,11 +1,13 @@
 import Alea from 'alea';
 import {nearestJourney,sampleJourney} from './authored-journeys.js';
 import {sitePoint} from './authored-sites.js';
+import {finishBuild} from './cooperative.js';
 
 // NS-11 is a forest composition, not a bespoke tree sculpture. These roots
 // enter the normal EZ Tree worker / full-detail / impostor pipeline.
 const plantings=new WeakMap(),tilePlans=new WeakMap();
-export function oldGrowthPlanting(plan,seed){
+export function oldGrowthPlanting(plan,seed){return finishBuild(buildOldGrowthPlanting(plan,seed));}
+export function* buildOldGrowthPlanting(plan,seed){
  if(plantings.has(plan))return plantings.get(plan);
  const random=Alea('old-growth-forest-v1',String(seed)),trees=[];
  const place=(x,z,roadside=false)=>{
@@ -25,6 +27,7 @@ export function oldGrowthPlanting(plan,seed){
   for(let s=72;s<edge.length-25;s+=22+random()*13){
    const q=sampleJourney(plan,edge.id,s/edge.length);
    for(const side of [-1,1]){
+    yield;
     const offset=side*(12+random()*8),along=(random()-.5)*12;
     place(q.x+q.tz*offset+q.tx*along,q.z-q.tx*offset+q.tz*along,true);
    }
@@ -32,7 +35,7 @@ export function oldGrowthPlanting(plan,seed){
  }
  // Jittered interior stands fill the spaces behind the verges. Several age
  // classes avoid a uniform plantation roof; all trunks are ordinary EZ trees.
- for(let z=-158;z<162;z+=24)for(let x=-150;x<155;x+=24)place(x+(random()-.5)*18,z+(random()-.5)*18);
+ for(let z=-158;z<162;z+=24)for(let x=-150;x<155;x+=24){yield;place(x+(random()-.5)*18,z+(random()-.5)*18);}
  plantings.set(plan,trees);return trees;
 }
 
@@ -43,7 +46,7 @@ export function* buildOldGrowthPlacements(world,cx,cz){
   let tiles=tilePlans.get(plan);
   if(!tiles){
    tiles=new Map();
-   for(const t of oldGrowthPlanting(plan,world.seed)){
+   for(const t of yield* buildOldGrowthPlanting(plan,world.seed)){
     const p=sitePoint(plan,t.x,t.z),key=`${Math.floor((p.x+size/2)/size)},${Math.floor((p.z+size/2)/size)}`;
     if(!tiles.has(key))tiles.set(key,[]);
     tiles.get(key).push({...t,wx:p.x,wz:p.z,rotation:t.rotation+plan.angle});

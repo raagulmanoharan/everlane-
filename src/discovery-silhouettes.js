@@ -5,7 +5,8 @@ import {AUTHORED_DISCOVERIES} from './authored-discovery-plans.js';
 // Lightweight recognition shells. Interiors, windows, cables and equipment
 // are intentionally absent: never duplicate a whole detailed campus at distance.
 // These dimensions follow the actual authored structures, not catalogue bounds.
-// Complementary screen-door coverage replaces the normal 150–260 m detail fade.
+// The complete shell owns distance only while its detailed site is absent.
+// Atmosphere must never turn either representation into a dotted stencil.
 function silhouetteGeometry(p){
  const parts=[],add=g=>{const source=g.index?g.toNonIndexed():g,part=new THREE.BufferGeometry();part.setAttribute('position',source.getAttribute('position').clone());parts.push(part);if(source!==g)source.dispose();g.dispose();};
  const box=(x,y,z,w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);add(g);};
@@ -40,16 +41,16 @@ function silhouetteGeometry(p){
  const g=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());g.computeBoundingSphere();return g;
 }
 export function createDiscoverySilhouettes(world){
- const material=new THREE.MeshBasicMaterial({color:0x20272d,fog:true,side:THREE.DoubleSide});
+ const material=new THREE.MeshBasicMaterial({color:0x20272d,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:true});
+ material.forceSinglePass=true;
  material.defines={PERSISTENT_SCENERY:1};
  material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
    #ifdef USE_FOG
    float rangeToSurvey=length(vAtmosphereWorld-cameraPosition);
-   float surveyPixel=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-   float surveyCoverage=smoothstep(150.,260.,rangeToSurvey)*(1.-smoothstep(750.,1050.,rangeToSurvey));
-   if(surveyPixel>=surveyCoverage)discard;
+   if(rangeToSurvey>=1100.)discard;
+   gl_FragColor.a*=1.-smoothstep(800.,1100.,rangeToSurvey);
    #endif
- `);};material.customProgramCacheKey=()=> 'survey-silhouettes-v1';
+ `);};material.customProgramCacheKey=()=> 'survey-solid-residency-v2';
  const entries=[];let disposed=false;
  return{
   async prepare(){for(const {id}of AUTHORED_DISCOVERIES){
@@ -59,8 +60,13 @@ export function createDiscoverySilhouettes(world){
    const p=world.authored().plan(id),g=silhouetteGeometry(p),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
    await new Promise(resolve=>setTimeout(resolve,0));
   }},
-  update(position){for(const {p,mesh}of entries){const distance=Math.hypot(position.x-p.x,position.z-p.z);mesh.visible=distance>100&&distance<1150;}},
-  get state(){return{batches:entries.length,triangles:entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count/3,0)};},
+  update(position){for(const {p,mesh}of entries){
+   const distance=Math.hypot(position.x-p.x,position.z-p.z);
+   // Use the same real residency event as the entire detailed campus. A proxy
+   // must not show through its windows, or vanish before the hero is admitted.
+   mesh.visible=!world.authoredSiteInstances?.has(p.id)&&distance<1100+mesh.geometry.boundingSphere.radius;
+  }},
+  get state(){return{batches:entries.length,visible:entries.filter(e=>e.mesh.visible).length,triangles:entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count/3,0),detailOwnership:'complete authored site'};},
   dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();}
  };
 }

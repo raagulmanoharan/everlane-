@@ -1,11 +1,12 @@
 import {meadowRelief,meadowRise} from './meadow-relief.js';
-import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt,sadHillArenaWear} from './sad-hill-layout.js';
+import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt,sadHillArenaEdge,sadHillArenaCell,sadHillFootpath,sadHillExposedEarth,SAD_HILL_LANDSCAPE_RADIUS} from './sad-hill-layout.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './authored-journeys.js';
 import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
 import {nearestRoadSurface,indexRoadNetwork} from './destination-road-network.js';
+import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
 import {COUNTY} from './county-config.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -14,7 +15,7 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 
 /** Ten finite addresses. Natural terrain sampling never calls the developed-site planner. */
 export function createAuthoredSites(world){
- const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache=world.county?.manifest.clues;
+ const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  if(world.county)for(const stored of world.county.sites){
   const p=structuredClone(stored);p.journey.world=world;indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
@@ -87,7 +88,7 @@ export function createAuthoredSites(world){
   const cell=Math.floor(z/64),bucket=Math.ceil(radius/32),key=cell+':'+bucket;
   if(nearCache.has(key))return nearCache.get(key);
   const center=(cell+.5)*64,reach=bucket*32+32;
-  const sites=AUTHORED_DISCOVERIES.map(s=>plan(s.id)).filter(p=>Math.min(p.journey.worldBounds.minZ,p.z-(p.landscapeRadius||0))<=center+reach+100&&Math.max(p.journey.worldBounds.maxZ,p.z+(p.landscapeRadius||0))>=center-reach-100);
+  const sites=AUTHORED_DISCOVERIES.map(s=>plan(s.id)).filter(p=>{const landscape=p.id==='sad_hill'?SAD_HILL_LANDSCAPE_RADIUS:p.landscapeRadius||0;return Math.min(p.journey.worldBounds.minZ,p.z-landscape)<=center+reach+100&&Math.max(p.journey.worldBounds.maxZ,p.z+landscape)>=center-reach-100;});
   if(nearCache.size>=256)nearCache.delete(nearCache.keys().next().value);nearCache.set(key,sites);return sites;
  }
  function influence(x,z,margin=0){
@@ -113,9 +114,11 @@ export function createAuthoredSites(world){
    const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
    if(p.id==='sad_hill'){
     const r=Math.hypot(l.x,l.z);
-    if(r<12.3+margin||r<14.5+margin&&sadHillArenaWear(l.x,l.z)<.48)return true;
+    if(r<13.75+margin||r<16+margin&&(r<sadHillArenaEdge(l.x,l.z)+.28+margin||sadHillArenaCell(l.x,l.z).stone))return true;
     const grave=r<148?sadHillGraveAt(l.x,l.z,margin):null;
-    if(grave&&grave.exposed&&low&&Math.hypot(l.x-grave.x,l.z-grave.z)<.35)return true;
+    if(grave&&low&&sadHillExposedEarth(grave,l.x,l.z,margin*.3))return true;
+    const footpath=sadHillFootpath(l.x,l.z);
+    if(footpath.weight>.1&&footpath.distance<(low?footpath.halfWidth*.72:footpath.halfWidth+.4)+margin)return true;
     // A supported 7.2 m lane remains safe to drive. Low weeds can reclaim its
     // feathered edges, but never the central wheel tracks or the entrance gap.
     if(lane&&lane.distance<lane.width/2+(low?-.68:1.15)+margin)return true;
@@ -263,7 +266,15 @@ export function createAuthoredSites(world){
  function clues(){
   if(clueCache)return clueCache;
   clueCache=[];
-  for(const [index,p]of AUTHORED_DISCOVERIES.map(s=>plan(s.id)).entries())for(const kind of ['billboard','map']){
+  const plans=AUTHORED_DISCOVERIES.map(s=>plan(s.id)),roadAt=createClueRoadQuery(world,plans);
+  if(world.county?.manifest.clues){
+   clueCache=clearBillboardRoads(world.county.manifest.clues,{
+    widthFor:c=>c.billboardWidth||plan(c.siteId).billboard.width,roadAt,
+    heightAt:(x,z)=>world.heightAt(x,z,true),
+    validPoint:(x,z)=>world.county.inside(x,z)&&world.county.waterLevelAt(x,z)===null,
+   });return clueCache;
+  }
+  for(const [index,p]of plans.entries())for(const kind of ['billboard','map']){
    const entrance=surveyEntrance(p);
    let best=null;
    // Ads occupy a different stretch of county road, not the campus or its gate.
@@ -278,6 +289,7 @@ export function createAuthoredSites(world){
     // incoming county-road lane, with its independent return print behind it.
     const angle=roadApproachHeading(world,x,z,70)+Math.PI,feet=[-width*.32,width*.32].map(dx=>world.heightAt(x+Math.cos(angle)*dx,z-Math.sin(angle)*dx,true)-y);
     const supportRelief=Math.max(...feet.map(Math.abs));if(kind==='billboard'&&supportRelief>4.5)continue;
+    if(kind==='billboard'&&billboardRoadObstruction({x,z,angle},width,roadAt))continue;
     const uneven=Math.abs(world.heightAt(x-18,z,true)-y)+Math.abs(world.heightAt(x+18,z,true)-y);
     const region=world.regionAt(z),score=(kind==='billboard'?Math.max(0,supportRelief-1.5)*30:0)+uneven*2+Math.abs(y-world.roadHeight(z))+(region.weights?.mountain||0)*40-(region.weights?.village||0)*9+n*.04;
     if(!best||score<best.score)best={id:p.id+':'+kind,siteId:p.id,kind,x,y,z,side,angle,footHeights:feet,score};

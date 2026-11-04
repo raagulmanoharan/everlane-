@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {wetSurfaceGLSL} from './wet-surface.js';
+import {createWetRoadMask,wetRoadMaskGLSL} from './wet-road-mask.js';
 
 const vertexShader='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const fragmentShader=/* glsl */`
@@ -10,6 +11,7 @@ const fragmentShader=/* glsl */`
  uniform vec2 sourceSize,profileRange;
  uniform float wetness,snow,airDensity,steps;
  ${wetSurfaceGLSL}
+ ${wetRoadMaskGLSL}
  vec3 positionAt(vec2 uv){vec4 p=inverseProjection*vec4(uv*2.-1.,texture2D(tDepth,uv).r*2.-1.,1.);return p.xyz/p.w;}
  vec2 projectAt(vec3 p){vec4 clip=projection*vec4(p,1.);return clip.xy/clip.w*.5+.5;}
  void main(){
@@ -17,12 +19,13 @@ const fragmentShader=/* glsl */`
   vec3 p=positionAt(vUv);float z=-p.z;
   if(z<1.||z>100.||wetness<.30||snow>.8)return;
   vec3 world=(cameraWorld*vec4(p,1.)).xyz;
-  float sampleIndex=(world.z-profileRange.x)/profileRange.y;
-  if(sampleIndex<0.||sampleIndex>128.)return;
-  float i=floor(sampleIndex);vec4 route=mix(texture2D(roadProfile,vec2((i+.5)/129.,.5)),texture2D(roadProfile,vec2((min(i+1.,128.)+.5)/129.,.5)),fract(sampleIndex));
-  // Select actual highway asphalt by its profile, elevation and normal. Car,
-  // buildings, verges, water and flyovers at a different elevation cannot qualify.
-  if(abs(world.x-route.x)>route.z-.28||abs(world.y-route.y)>.115)return;
+  if(useRoadMask>.5){if(countyReflectionSurface(world)<.5)return;}
+  else{
+   float sampleIndex=(world.z-profileRange.x)/profileRange.y;
+   if(sampleIndex<0.||sampleIndex>128.)return;
+   float i=floor(sampleIndex);vec4 route=mix(texture2D(roadProfile,vec2((i+.5)/129.,.5)),texture2D(roadProfile,vec2((min(i+1.,128.)+.5)/129.,.5)),fract(sampleIndex));
+   if(abs(world.x-route.x)>route.z-.28||abs(world.y-route.y)>.115)return;
+  }
   vec2 pixel=1./sourceSize;
   vec3 left=positionAt(vUv-vec2(pixel.x,0.)),right=positionAt(vUv+vec2(pixel.x,0.));
   vec3 down=positionAt(vUv-vec2(0.,pixel.y)),up=positionAt(vUv+vec2(0.,pixel.y));
@@ -91,20 +94,22 @@ export class WetReflectionPass extends Pass{
   super();this.needsSwap=false;this.enabled=false;this.camera=camera;this.world=null;this.cell=NaN;this.profileUpdates=0;
   this.profileData=new Float32Array(129*4);this.profile=new THREE.DataTexture(this.profileData,129,1,THREE.RGBAFormat,THREE.FloatType);this.profile.minFilter=this.profile.magFilter=THREE.NearestFilter;
   this.target=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false});
-  this.material=new THREE.ShaderMaterial({name:'SelectiveWetHighwayReflection',vertexShader,fragmentShader,depthWrite:false,depthTest:false,toneMapped:false,blending:THREE.NoBlending,uniforms:{tDepth:{value:null},tColor:{value:null},roadProfile:{value:this.profile},inverseProjection:{value:new THREE.Matrix4()},projection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},viewMatrixSSR:{value:new THREE.Matrix4()},sourceSize:{value:new THREE.Vector2()},profileRange:{value:new THREE.Vector2()},wetness:{value:0},snow:{value:0},airDensity:{value:0},steps:{value:32}}});
+  this.material=new THREE.ShaderMaterial({name:'SelectiveWetRoadReflection',vertexShader,fragmentShader,depthWrite:false,depthTest:false,toneMapped:false,blending:THREE.NoBlending,uniforms:{tDepth:{value:null},tColor:{value:null},roadProfile:{value:this.profile},roadMask:{value:this.profile},roadMaskRange:{value:new THREE.Vector4()},useRoadMask:{value:0},inverseProjection:{value:new THREE.Matrix4()},projection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},viewMatrixSSR:{value:new THREE.Matrix4()},sourceSize:{value:new THREE.Vector2()},profileRange:{value:new THREE.Vector2()},wetness:{value:0},snow:{value:0},airDensity:{value:0},steps:{value:32}}});
   this.quad=new FullScreenQuad(this.material);this.available=false;this.requested=true;this.budget=0;this.width=1;this.height=1;
  }
- setSource(world){this.world=world;this.available=!!world;this.cell=NaN;}
+ setSource(world){this.mask?.dispose();this.world=world;this.available=!!world;this.cell=NaN;this.mask=world?.county?createWetRoadMask(world):null;const u=this.material.uniforms;u.roadMask.value=this.mask?.texture||this.profile;u.roadMaskRange.value=this.mask?.range||new THREE.Vector4();u.useRoadMask.value=this.mask?1:0;}
+ async settleMask(){await this.mask?.settle(this.camera.position);}
  update(weather,fog){const u=this.material.uniforms;u.wetness.value=weather.wetness||0;u.snow.value=weather.snowBlend||0;u.airDensity.value=fog?.density||0;this.enabled=this.requested&&this.available&&u.wetness.value>.30&&u.snow.value<.8;}
  setBudget(ms){const next=ms>29?1:ms<19?0:this.budget;if(next!==this.budget){this.budget=next;this.material.uniforms.steps.value=next?20:32;this.setSize(this.width,this.height);}}
  setSize(width,height){this.width=width;this.height=height;const scale=Math.min(.5,(this.budget?480:640)/width,(this.budget?270:360)/height);this.target.setSize(Math.max(1,Math.ceil(width*scale)),Math.max(1,Math.ceil(height*scale)));this.material.uniforms.sourceSize.value.set(width,height);}
  render(renderer,writeBuffer,readBuffer){
   const u=this.material.uniforms,camera=this.camera,cell=Math.floor(camera.position.z/128);
-  if(cell!==this.cell){this.cell=cell;const start=cell*128-256;for(let i=0;i<129;i++){const z=start+i*4,x=this.world.roadCenter(z),section=this.world.highwayProfile?.(z);this.profileData.set([x,section?section[Math.floor(section.length/2)][1]:this.world.roadHeight(z)+.055,this.world.roadHalfWidth(z),0],i*4);}u.profileRange.value.set(start,4);this.profile.needsUpdate=true;this.profileUpdates++;}
+  if(this.mask)this.mask.update(camera.position);
+  else if(cell!==this.cell){this.cell=cell;const start=cell*128-256;for(let i=0;i<129;i++){const z=start+i*4,x=this.world.roadCenter(z),section=this.world.highwayProfile?.(z);this.profileData.set([x,section?section[Math.floor(section.length/2)][1]:this.world.roadHeight(z)+.055,this.world.roadHalfWidth(z),0],i*4);}u.profileRange.value.set(start,4);this.profile.needsUpdate=true;this.profileUpdates++;}
   u.tDepth.value=readBuffer.depthTexture;u.tColor.value=readBuffer.texture;
   u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.projection.value.copy(camera.projectionMatrix);u.cameraWorld.value.copy(camera.matrixWorld);u.viewMatrixSSR.value.copy(camera.matrixWorldInverse);
   renderer.setRenderTarget(this.target);this.quad.render(renderer);
  }
- get state(){return {enabled:this.enabled,resolution:[this.target.width,this.target.height],steps:this.material.uniforms.steps.value,geometryPasses:0,draws:this.enabled?1:0,historyFrames:0,scope:'wet highway only',fallback:'overcast PMREM',bytes:this.target.width*this.target.height*8+this.profileData.byteLength,profileUpdates:this.profileUpdates};}
- dispose(){this.target.dispose();this.profile.dispose();this.material.dispose();this.quad.dispose();}
+ get state(){return {enabled:this.enabled,resolution:[this.target.width,this.target.height],steps:this.material.uniforms.steps.value,geometryPasses:0,draws:this.enabled?1:0,historyFrames:0,scope:this.mask?'wet county asphalt/concrete, ground and deck layers':'wet highway only',fallback:'overcast PMREM',bytes:this.target.width*this.target.height*8+this.profileData.byteLength+(this.mask?.state.bytes||0),profileUpdates:this.profileUpdates,mask:this.mask?.state||null};}
+ dispose(){this.mask?.dispose();this.target.dispose();this.profile.dispose();this.material.dispose();this.quad.dispose();}
 }

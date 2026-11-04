@@ -19,6 +19,7 @@ import {flyoverCells} from './flyover.js';
 import { createRenderBudget } from './render-budget.js';
 import { createVehiclePose } from './vehicle-pose.js';
 import {positionVehicleModel} from './vehicle-fit.js';
+import {createReplayController} from './qa-replay.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
 import { installHeightFog,setSurfaceFogEnabled,setFogGroundHeight,updateHeightFog } from './atmosphere.js';
 import * as THREE from 'three';
@@ -26,6 +27,7 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import { World } from './world.js';
 import { Environment } from './environment.js';
 import { createScenicSky } from './sky.js';
+import { bindWaterSky } from './water-material.js';
 import { createPostProcessing } from './postprocessing.js';
 import { createPhysics } from './physics.js';
 import { createCockpit } from './cockpit.js';
@@ -58,6 +60,7 @@ try {
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     const county=await loadCountyAtlas();
     const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
   function syncSky(state, origin=null){
     const u=sky.material.uniforms;u.sun.value.copy(environment.sun.position);if(origin)u.sun.value.sub(origin);
@@ -220,8 +223,14 @@ try {
     finally{phoneLoading=false;}
   }
   window.addEventListener('pagehide',()=>{phoneHost?.dispose();phoneHost=null;});
-  let renderWheels={wheels:[]},renderControls=keys;
+  let renderWheels={wheels:[]},renderControls=keys,qaReplayController=null;
+  let qaNativeTracing=false,qaNativeStart=null;const qaNativeFrames=[];
+  const qaSystemSnapshot=()=>({quality:structuredClone(quality.state),proxies:world.countySilhouettes?.state,
+    grassDetail:world.undergrowth?.state.groundDetail,reflections:post.reflections.state,
+    vegetation:world.vegetation.state,loadedChunks:world.chunks.size,generationRevision:world.streamRevision,
+    snowOverride:environment.state.snowOverride});
   function syncPose(dt,alpha=1){
+    if(qaReplayController?.active){const pose=qaReplayController.apply();position.copy(car.position);lastVelocity=pose.speed;renderWheels=pose.wheels;return;}
     const pose=poses.sample(alpha),p=pose.position,q=pose.rotation;positionVehicleModel(position,p,q,cockpit.bodyToModelY);
     car.position.copy(position);car.quaternion.copy(q);lastVelocity=physics.speed();renderWheels={wheels:pose.wheels,drivetrain:physics.drivetrain};
     cameras.update(dt,car,position,lookYaw,lookPitch);
@@ -231,12 +240,12 @@ try {
     if(photography.capturing)return;
     if(physics.recovery.pending&&!recoveryTransition.active){keys.clear();accumulator=0;recoveryTransition.request(physics.recovery.reason);}
     recoveryTransition.update(dt);
-    renderer.info.reset();syncPose(dt,alpha);environment.surveyClarity=world.authored().clarityAt(position.x,position.z);environment.region=world.regionAt(position.z);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
+    renderer.info.reset();syncPose(dt,alpha);environment.surveyClarity=world.authored().clarityAt(position.x,position.z);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
     setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
-    if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1});
+    if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
@@ -246,16 +255,50 @@ try {
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,physics.drivetrain,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact:physics.audioState(),canopy:Math.min(1,(environment.region?.woodland??.3)*.8),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
-    contactShadow.update(position,car.quaternion,cameras.mode==='third-person',physics.vehicle);
+    contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
     cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake); post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt);photography.render();journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=world.regionAt(position.z,position.x).name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.state.radioOn);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
-  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();render(0);
-  renderer.setAnimationLoop(now=>{const elapsed=Math.max(0,(now-previous)/1000);previous=now;renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen)return;if(!photography.active){quality.update(elapsed*1000);post.setReflectionBudget(quality.state.averageMs);}frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)accumulator+=dt;while(accumulator>=1/60){poses.step(1/60,renderControls);accumulator-=1/60;}render(photography.active?0:dt,photography.active?1:accumulator*60);});
+  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
+  const animateGame=now=>{
+    const callbackStart=qaNativeTracing?performance.now():0;
+    const elapsed=Math.max(0,(now-previous)/1000);previous=now;
+    renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
+    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen)return;
+    if(!photography.active){quality.update(elapsed*1000);post.setReflectionBudget(quality.state.averageMs);}
+    frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;
+    if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)accumulator+=dt;
+    while(accumulator>=1/60){poses.step(1/60,renderControls);accumulator-=1/60;physicsSteps++;}
+    render(photography.active?0:dt,photography.active?1:accumulator*60);
+    if(qaNativeTracing){
+      qaNativeFrames.push({frame:frames,elapsedMs:elapsed*1000,simulationDt:dt,physicsSteps,callbackMs:performance.now()-callbackStart,
+        position:position.toArray(),speed:Math.abs(lastVelocity)*3.6,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),
+        residentChunks:world.chunks.size,treeJobs:world.vegetation.pending.size,treeRecords:world.vegetation.records.size,
+        drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,
+        recoveryCount:physics.recovery.count,snowBlend:environment.state.snowBlend});
+      if(qaNativeFrames.length>360)qaNativeFrames.shift();
+    }
+  };
+  renderer.setAnimationLoop(animateGame);
   window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);});
   document.addEventListener('visibilitychange',()=>{remoteInput.setBlocked(document.hidden||remoteBlocked());keys.clear();drag=null;accumulator=0;post.resetMotion?.();if(document.hidden){void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
   window.__everwild={snapshot:()=>({renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderer.info.render,frameMs,quality:quality.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
+  if(params.has('qa')){
+    qaReplayController=createReplayController({world,environment,renderer,camera,car,cockpit,physics,render,setView:toggleCamera,post,refreshClouds(){forceCloudUpdate=true;},resetPose(){poses.reset();accumulator=0;cameras.reset();}});
+    Object.assign(window.__everwild,{
+      replayCapture:async input=>{forceCloudUpdate=true;const replay=await qaReplayController.prepare(input);return {replay,snapshot:window.__everwild.snapshot()};},
+      replayState:()=>qaReplayController.state,
+      rendererInfo:()=>{const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');return {version:gl.getParameter(gl.VERSION),renderer:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER),vendor:gl.getParameter(debug?debug.UNMASKED_VENDOR_WEBGL:gl.VENDOR),maximumTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE)};},
+      startNativeLoop:(controls=[])=>{qaReplayController.clear();qaNativeFrames.length=0;qaNativeTracing=true;if(paused)setPaused(false);keys.clear();for(const control of controls)keys.add(control);previous=performance.now();qaNativeStart=qaSystemSnapshot();renderer.setAnimationLoop(animateGame);return window.__everwild.snapshot();},
+      setNativeControls:(controls=[])=>{keys.clear();for(const control of controls)keys.add(control);},
+      motionSnapshot:()=>({frame:frames,position:position.toArray(),quaternion:car.quaternion.toArray(),bodyQuaternion:physics.body.rotation(),speed:physics.speed(),recovery:{count:physics.recovery.count,pending:physics.recovery.pending},streaming:{revision:world.streamRevision,loaded:world.chunks.size,pending:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),maximum:world.maxResidentChunks},forest:world.forestImpostors?.state,proxies:world.countySilhouettes?.state,vegetation:{poolVersion:world.vegetation.poolVersion,membershipVersion:world.vegetation.membershipVersion,pending:world.vegetation.pending.size,uploads:{...world.vegetation.uploadStats,queued:world.vegetation.uploads.length},error:world.vegetation.error?.message??null},coverage:{origin:world.nearCoverageOrigin.toArray(),size:world.gridSize,chunkKeys:[...world.chunks.keys()],data:Array.from(world.nearCoverageData)},render:{...renderer.info.render},memory:{...renderer.info.memory}}),
+      stopNativeLoop:()=>{renderer.setAnimationLoop(null);qaNativeTracing=false;keys.clear();return window.__everwild.snapshot();},
+      nativeTrace:()=>({renderer:renderer.capabilities.isWebGL2?'WebGL2':'WebGL',hardwareTiming:false,snowOverride:environment.state.snowOverride,start:qaNativeStart,end:qaSystemSnapshot(),frames:structuredClone(qaNativeFrames)}),
+      leaveReplay:()=>{qaReplayController.clear();render(0);return window.__everwild.snapshot();},
+      driveFrames:(count=1,controls=[])=>{qaReplayController.clear();const input=new Set(controls),frames=Math.min(60,Math.max(1,Math.floor(count)));renderControls=input;for(let i=0;i<frames;i++){poses.step(1/60,input);render(1/60,1);}renderControls=keys;return window.__everwild.snapshot();}
+    });
+  }
   if(params.has('qa'))Object.assign(window.__everwild,{
     countyFrame:(id,station=.5,overview=false)=>{
       const r=county.roads.get(id),a=(r.start+Math.round((r.count-1)*station))*8,x=county.points[a],y=county.points[a+1],z=county.points[a+2];

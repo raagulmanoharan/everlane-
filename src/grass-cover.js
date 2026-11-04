@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
 import {applyGrassWind} from './grass-wind.js';
+import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
-export const GRASS_GRID=96;
+export const GRASS_GRID=80;
 export const GRASS_CAPACITY=GRASS_GRID*GRASS_GRID;
 export const GRASS_FADE=[78,132];
 export const GRASS_CULL=GRASS_FADE[1]+Math.SQRT2*32+2;
@@ -30,6 +31,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
+  grass.userData.detailVariants ||= new Uint8Array(GRASS_CAPACITY);
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   for(let i=0;i<GRASS_CAPACITY;i++){
@@ -44,37 +46,45 @@ export function* buildGrassCover(world,geometry,cx,cz){
     if(surface.normal.y<.68)continue;
     const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field),patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);
     const arid=surface.aridity||0;
-    const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.84);
+    // Wet badlands retain low hardy cover; their aridity shapes height/species,
+    // not huge empty patches among a few isolated identical grass cards.
+    const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.30);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     if((world.groundcoverExcludes?.(wx,wz,.15)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
-    const width=(2.02+variation*.46)*shoulderScale;
+    const width=(2.18+variation*.58)*shoulderScale;
     // Matted low growth beneath irregular tall colonies; no mown field interior.
-    const basal=(.40+patch*patch*.35+variation*.15)*(1-woodland*.25);
-    const height=accent<.62-patch*.33?basal:basal+(.22+patch*.62+tall*.48)*(1-woodland*.40);
+    const basal=(.43+patch*patch*.34+variation*.15)*(1-woodland*.25)*(1-arid*.35);
+    const height=accent<.62-patch*.33?basal:basal+(.22+patch*.65+tall*.38)*(1-woodland*.30)*(1-arid*.35);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
     const turfWidth=cemetery?.39+patch*.24:1,turfHeight=cemetery?.55+patch*patch*.90+(accent>.9?.22:0):1;
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth));
-    grass.setMatrixAt(used,world.matrix);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
+    grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
   }
   grass.count=used;
   if(!used){world.recycleGrass(grass);return null;}
   grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;grass.computeBoundingSphere();return grass;
 }
 
-export function configureGrassCover(world){
-  world.grassViewer={value:new THREE.Vector3()};const material=world.grass.material,compile=material.onBeforeCompile;
-  material.defines={...material.defines,SURFACE_FOG_PLANT:1};
+export function configureGrassCover(world,{material=world.grass.material,detail=false,detailVariant=0}={}){
+  world.grassViewer ||= {value:new THREE.Vector3()};const compile=material.onBeforeCompile;
+  material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
+  // This shader owns colour, leaf relief and roughness. The generic patina
+  // chunk declares its variables in color_fragment, which we replace below;
+  // applying only its later roughness/normal chunks would fail compilation.
+  material.defines={...material.defines,SURFACE_FOG_PLANT:1,MATERIAL_RELIEF:1};
   material.onBeforeCompile=shader=>{
     compile(shader);
     applyGrassWind(shader,material.userData.grassUniforms);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));
     shader.uniforms.grassViewer=world.grassViewer;Object.assign(shader.uniforms,world.surfaceUniforms);
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassViewer;uniform float surfaceSnow;varying float vGrassBladeHeight;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceSnow,surfaceAutumn,surfaceSummer,surfaceWetness;varying float vGrassBladeHeight;').replace('#include <color_fragment>',`
+    // A per-material value keeps all three near forms on one shader program.
+    shader.uniforms.grassSnowCompression={value:detail?(detailVariant===1?.20:detailVariant===2?.48:.35):.50};
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassViewer;uniform float surfaceSnow,grassSnowCompression;varying float vGrassBladeHeight,vGrassUp;varying vec2 vGrassBladeUv;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceSnow,surfaceAutumn,surfaceSummer,surfaceWetness;varying float vGrassBladeHeight,vGrassUp;varying vec2 vGrassBladeUv;').replace('#include <color_fragment>',`
       // The fine-blade atlas is greyscale: tint it once, preserving strand detail.
       vec3 grassColor=mix(vec3(.20,.29,.13),vec3(.48,.60,.29),vGrassBladeHeight);
       vec3 strawColor=mix(vec3(.31,.27,.15),vec3(.68,.59,.36),vGrassBladeHeight);
@@ -82,10 +92,13 @@ export function configureGrassCover(world){
       grassColor=mix(grassColor,strawColor,vColor.r*.72);
       grassColor=mix(grassColor,heathColor,vColor.g*.58);
       grassColor=mix(grassColor,grassColor*vec3(.84,.98,.84),vColor.b*.40);
-      diffuseColor.rgb*=grassColor*(1.-surfaceWetness*.23*(1.-surfaceSnow));
+      diffuseColor.rgb*=grassColor*${detail?'.48':'1.'}*(1.-surfaceWetness*.23*(1.-surfaceSnow));
+      ${detail?`float rib=pow(max(0.,1.-abs(vGrassBladeUv.x*2.-1.)),5.);
+      float vein=.89+.11*sin(vGrassBladeUv.x*36.+vGrassBladeUv.y*2.);
+      diffuseColor.rgb*=mix(.74,1.12,vGrassBladeUv.y)*vein*(.91+.09*rib);`:''}
       float dormant=surfaceSnow*.82+surfaceAutumn*.28+surfaceSummer*.12;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.245,.19),min(.9,dormant));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.80,.79),surfaceSnow*smoothstep(.18,.78,vGrassBladeHeight)*.88);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.80),surfaceSnow*smoothstep(.23,.75,vGrassBladeHeight)*smoothstep(.12,.74,vGrassUp)*.84);
     `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       // Fine ground-cover cards need a broad wet lobe; glossy shared normals
       // reveal their crossed planes instead of the individual blade cutouts.
@@ -95,17 +108,26 @@ export function configureGrassCover(world){
     `);
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
         vGrassBladeHeight=clamp(position.y,0.,1.);
+        vGrassBladeUv=uv;
         float grassDistance=distance(grassRoot.xz,grassViewer.xz);
+        vec3 grassScale2=vec3(dot(grassTransform[0].xyz,grassTransform[0].xyz),dot(grassTransform[1].xyz,grassTransform[1].xyz),dot(grassTransform[2].xyz,grassTransform[2].xyz));
+        vGrassUp=normalize(mat3(grassTransform)*(grassBentNormal/max(grassScale2,vec3(.001)))).y;
         #ifdef USE_MAP
           float bladeVariant=floor(fract(sin(dot(grassRoot.xz,vec2(12.9898,78.233)))*43758.5453)*4.);
           vMapUv.x=(vMapUv.x+bladeVariant)*.25;
         #endif
         // Keep the footprint: width shrinking exposed concentric rings of soil.
-        transformed.y*=1.-smoothstep(${GRASS_FADE[0].toFixed(1)},${GRASS_FADE[1].toFixed(1)},grassDistance);
-        transformed.y*=1.-surfaceSnow*.58;
+        ${detail?`transformed.y*=1.-smoothstep(${GROUND_DETAIL.full.toFixed(1)},${GROUND_DETAIL.end.toFixed(1)},grassDistance);`:`
+        // Mats remain beneath true blades. Stand-in blades grow gradually as
+        // the mesh blades lower into them; neither layer exposes a bare ring.
+        transformed.y*=mix(.92,1.,smoothstep(${GROUND_DETAIL.full.toFixed(1)},${GROUND_DETAIL.end.toFixed(1)},grassDistance));
+        transformed.y*=1.-smoothstep(${GRASS_FADE[0].toFixed(1)},${GRASS_FADE[1].toFixed(1)},grassDistance);`}
+        // Snow presses soft mats down; upright sedge stems hold more height.
+        // Compressing every species like ground litter erased the near field.
+        transformed.y*=1.-surfaceSnow*grassSnowCompression;
         #include <project_vertex>
-        if(grassDistance>${GRASS_FADE[1].toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
+        if(grassDistance>${(detail?GROUND_DETAIL.end:GRASS_FADE[1]).toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v6';
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v8:'+detail;
 }

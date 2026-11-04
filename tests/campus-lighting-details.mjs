@@ -74,7 +74,7 @@ try{
   assert.deepEqual(renderer.build(plan).userData.campusLightFixtures,fixtures,'revisits preserve the exact shared source plan');
   summary.sites.push({id:spec.id,fixtures:fixtures.length,poles:fixtures.filter(f=>f.poleBase).length,zones:Object.fromEntries(['warm','red'].map(zone=>[zone,fixtures.filter(f=>f.zone===zone).length])),triangles:group.userData.authoredDiscovery.triangles});
  }
- assert.equal(renderer.state.sharedTextures,2,'lighting introduces no new texture family');
+ assert.equal(renderer.state.sharedTextures,3,'two print/map atlases plus the shared water ripple; lighting introduces no texture family');
 
  // Opt-in generated-world audit checks actual grades and the complete production
  // chassis at both traffic-lane offsets on every road, across independent seeds.

@@ -12,6 +12,7 @@ export class BotanicalGenerator{
 export function botanicalGeometry(data){
  const g=new THREE.BufferGeometry();for(const name of ['position','normal','uv'])g.setAttribute(name,new THREE.BufferAttribute(data[name],name==='uv'?2:3,name==='normal'&&data[name] instanceof Int16Array));g.setIndex(new THREE.BufferAttribute(data.index,1));
  if(data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(data.canopy,1,true));
+ if(data.snowNormal)g.setAttribute('snowNormal',new THREE.BufferAttribute(data.snowNormal,3,true));
  if(data.bounds){g.boundingBox=new THREE.Box3(new THREE.Vector3(...data.bounds.min),new THREE.Vector3(...data.bounds.max));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...data.bounds.center),data.bounds.radius);}
  else{g.computeBoundingBox();g.computeBoundingSphere();g.boundingSphere.radius+=.8;}
  return g;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {finishBuild} from './cooperative.js';
+import {disposeWaterUniforms} from './water-material.js';
 
 // Instance buffers are chunk-owned; grass geometry and materials are shared.
 export function acquireGrass(world,capacity){
@@ -55,6 +56,8 @@ function disposeModel(model){
 }
 
 export function disposeWorld(world){
+  world.countySilhouettes?.dispose();
+  world.countySurfaceContext?.clear();
   world.roadPBR?.dispose();
   world.forestImpostors?.dispose();
   world.backdrop?.dispose();
@@ -81,4 +84,5 @@ export function disposeWorld(world){
   world.grassPool?.clear();
   for(const value of Object.values(world))if(value?.isMaterial||value?.isBufferGeometry||value?.isTexture)value.dispose();
   world.grass.geometry.dispose();world.grass.material.dispose();
+  disposeWaterUniforms(world.waterUniforms);
 }

@@ -6,7 +6,8 @@ import {createGustFront} from './gust-front.js';
 import {createPreRainDust} from './pre-rain-dust.js';
 import * as THREE from 'three';
 import Alea from 'alea';
-import { createClimate,weatherWind,winterBlend,WET_CLIMATE } from './climate.js';
+import { createClimate,weatherWind,winterBlend,countySnowPotential,WET_CLIMATE } from './climate.js';
+import { districtAt } from './county-districts.js';
 import { updateHeightFog,setAtmosphereDaylight } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
@@ -26,6 +27,7 @@ function movePrecipitation(positions,velocities,dt,speed,wind,drift){
 /** Distance-driven weather fronts, shared atmospheric lighting and local rain. */
 export class Environment {
   constructor(scene, seed = 'evergreen', {night = false, fogTown = false, world = null} = {}) {
+    this.world=world;this._snowOverride=null;this._snowTarget=0;
     this.scene = scene;this.storm=createStorm(seed);this.lightning=createLightning(scene);this._stormState={flash:0,event:null};
     this.gustFront=createGustFront(seed);this.preRainDust=world?createPreRainDust(scene,world):null;
     this.elapsed = DAY_SECONDS * (night ? 7.92 : fogTown?7.46:7.40);
@@ -96,8 +98,12 @@ export class Environment {
 
   get state() {
     const day = this.solarElapsed / DAY_SECONDS;
-    const seasonPhase = this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000;
-    const seasonalIndex = Math.floor(seasonPhase) % 4;
+    const county=!!this.world?.county;
+    // Retain legacy sandbox/QA seasonal behaviour outside the authored county.
+    // County material consumers receive snowBlend explicitly; this synthetic
+    // phase remains only a compatibility label for older palette consumers.
+    const seasonPhase = county ? .5 + (this._snowBlend||0)*3 : this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000;
+    const seasonalIndex = county?((this._snowBlend||0)>.5?3:0):Math.floor(seasonPhase) % 4;
     const seasonIndex = seasonalIndex === 3 ? 3 : 0;
     return {
       elapsed: this.elapsed, solarElapsed:this.solarElapsed, clockRate:SOLAR_CLOCK_RATE,
@@ -114,6 +120,7 @@ export class Environment {
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
       rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
+      snowTarget:this._snowTarget,seasonSource:county?'county-altitude':'legacy-route',snowOverride:this._snowOverride,
       splashes:this.splashes?.state??null,
       townFog:this._townFog,storm:this._stormState,
       climateTarget: { ...this._climateTarget },
@@ -128,6 +135,10 @@ export class Environment {
     if (!state || typeof state !== 'object') return;
     if (Number.isFinite(state.elapsed) && state.elapsed >= 0) this.solarElapsed=this.elapsed=state.elapsed;
     if(Number.isFinite(state.solarElapsed)&&state.solarElapsed>=0)this.solarElapsed=state.solarElapsed;
+    // An explicit recorded snow value supports honest matched-state audit
+    // replay. Passing null returns to native county climate. Normal play never
+    // installs this override, and time-of-day changes alone do not create it.
+    if(Object.hasOwn(state,'snowBlend'))this._snowOverride=Number.isFinite(state.snowBlend)?clamp(state.snowBlend,0,1):null;
     const properties = { weatherAmount: '_weather', wetness: '_wetness', mist: '_mist', cloudCover: '_cloudCover', mood: '_mood', warmth: '_warmth', wind: '_wind' };
     for (const [key, property] of Object.entries(properties)) if (Number.isFinite(state[key])) this[property] = clamp(state[key], 0, 1);
     this._cloudCover=Math.max(.9,this._cloudCover);this._mist=Math.max(.66,this._mist);this._warmth=0;
@@ -144,7 +155,8 @@ export class Environment {
     this.elapsed += dt;this.solarElapsed+=dt*SOLAR_CLOCK_RATE;
     updateHeightFog(this.elapsed);
     if (position) this._anchor.copy(position);
-    const target = this.climate.sample(this._anchor.z, this.elapsed, this._anchor.y);
+    const county=!!this.world?.county;
+    const target = this.climate.sample(this._anchor.z, this.elapsed, this._anchor.y,county?this._anchor.x:0);
     const nightWeight=1-clamp((Math.sin(this.solarElapsed/DAY_SECONDS*Math.PI*2-Math.PI/2)+.1)/.45,0,1);
     // Cooler air thickens the seeded valley mist gradually after sunset.
     target.mist=clamp(target.mist+nightWeight*.16,0,1);
@@ -175,8 +187,11 @@ export class Environment {
     sky.lerp(this._storm, this._weather * daylight * .42);
     this.scene.fog.color.copy(sky).lerp(this._storm,daylight*clamp(this._mood*.25+this._weather*.10,0,.35));
     this.scene.fog.color.lerp(this._townColor,this._townFog*daylight*.8);
-    const seasonIndex = Math.floor(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000) % 4;
-    const snowTarget=winterBlend(this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000);
+    const legacyPhase=this.elapsed / DAY_SECONDS / DAYS_PER_SEASON + Math.abs(this._anchor.z - 180) / 4000;
+    const nativeSnow=county?this.world.surfaceContext?.()?.climateAt(this._anchor.x,this._anchor.z,this._anchor.y).snowPotential
+      ??countySnowPotential(this._anchor.y,this.world.county.districts?.at?.(this._anchor.x,this._anchor.z)??districtAt(this._anchor.x,this._anchor.z)):winterBlend(legacyPhase);
+    const snowTarget=this._snowOverride??nativeSnow;this._snowTarget=snowTarget;
+    const seasonIndex=county?(snowTarget>.5?3:0):Math.floor(legacyPhase)%4;
     this._snowBlend=this._snowBlend===null||this._applyFogImmediately?snowTarget:damp(this._snowBlend,snowTarget,12,dt);
     const front=this.gustFront.update(dt,{weather:this._weather,target:target.weatherAmount,rain:this._rainIntensity,snow:this._snowBlend,wetness:this._wetness});
     const precipitationTarget=clamp((this._weather-.42)/.5,0,1)*(this._applyFogImmediately?1:front.rainGate);

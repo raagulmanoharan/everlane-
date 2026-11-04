@@ -8,7 +8,12 @@ const surface={seed:17,groundHeightAt:(x,z)=>10+x*.03+z*.01};
 assert.equal(rainSurfaceAt({...surface,waterAt:()=>true},0,0,11),null);
 assert.equal(rainSurfaceAt({...surface,waterAt:()=>true,driveSurfaceAt:()=>({surfaceY:25})},0,0,26),25,'water under a bridge must not replace its deck');
 assert.equal(rainSurfaceAt({...surface,buildingInfluence:()=>1},0,0,11),null);
-assert.equal(rainSurfaceAt({...surface,authoredExcludes:()=>true},0,0,11),null);
+assert.equal(rainSurfaceAt({...surface,authoredExcludes:()=>true,driveSurfaceAt:()=>({surfaceY:10})},0,0,11),10,'a road plant-exclusion footprint is not shelter');
+assert.equal(rainSurfaceAt({...surface,driveSurfaceAt:()=>({surfaceY:10}),county:{candidates:()=>[{surfaceY:10},{surfaceY:22}]}},0,0,11),null,'upper road deck shelters the lower road');
+assert.equal(rainSurfaceAt({...surface,driveSurfaceAt:()=>({surfaceY:22}),county:{candidates:()=>[{surfaceY:10},{surfaceY:22}]}},0,0,23),22,'upper road deck receives rain');
+const covered={plan:{x:0,y:10,z:0,c:1,s:0},group:{children:[{userData:{authoredColliders:[{center:[0,4,0],halfExtents:[5,.2,5]}]}}]}};
+assert.equal(rainSurfaceAt({...surface,authoredSiteInstances:new Map([['canopy',covered]])},0,0,11),null,'resident canopy geometry shelters campus ground');
+assert.equal(rainSurfaceAt({...surface,authoredSiteInstances:new Map([['canopy',covered]])},7,0,11),10.21,'open campus pavement still receives rain');
 assert.equal(rainSurfaceAt({...surface,driveSurfaceAt:()=>({id:'highway',surfaceY:10}),authored:()=>({underpassAt:()=>({})})},0,0,11),null);
 const splash=createRainSplashes(surface),anchor=new THREE.Vector3(0,10.4,0);
 try{

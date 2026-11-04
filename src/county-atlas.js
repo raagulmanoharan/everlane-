@@ -6,12 +6,18 @@ import { createCountyStreamingIndex } from "./county-streaming-index.js";
 import { createRiverField } from "./county-rivers.js";
 import { junctionApron, containsRoadPolygon } from "./junction-apron.js";
 import { roadHeightOn } from "./road-paving.js";
+import {countyProfileWeight, countyCrossSectionRise, profileCountyPavement} from './county-road-profile.js';
+import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS} from './county-terrain-detail.js';
+import {countyRailSideRequired,COUNTY_RAIL_PROBES,COUNTY_RAIL_RUNOUT} from './county-rail-safety.js';
+import {roadCurvature} from './road-guardrails.js';
+import {createCountyHighlands,extendCountyEdgeSlope} from './county-highlands.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
   const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
 export async function loadCountyAtlas(fetcher = fetch) {
   const root = COUNTY.assetRoot;
   const read = async (name, binary = false) => {
@@ -90,7 +96,9 @@ export function createCountyAtlas({
     throw Error("County atlas version or buffer mismatch");
   const districts = createDistrictIndex(manifest),
     riverField = createRiverField(manifest.rivers),
-    streaming = createCountyStreamingIndex(manifest);
+    streaming = createCountyStreamingIndex(manifest),
+    terrainDetail=createCountyTerrainDetail(manifest.seedNumber),
+    highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds);
   const stride = 8,
     grid = new Map(),
     apronGrid = new Map(),
@@ -98,6 +106,15 @@ export function createCountyAtlas({
     cellCache = new Map(),
     sampleCache = new Map(),
     b = COUNTY.bounds;
+  // One byte per fixed atlas sample, not a growing per-drive cache. Bits 0/1
+  // are side hazards and bit 2 marks a completed classification. Reuse this
+  // between raw recognition cells, detailed pavement and Jolt cell decodes.
+  const railHazards=new Uint8Array(points.length/stride),railStats={segments:0,terrainProbes:0,waterProbes:0,bytes:railHazards.byteLength};
+  const terrainStep=manifest.terrainStep||128,
+    terrainColumns=Math.round((b.maxX-b.minX)/terrainStep)+1,
+    terrainRows=Math.round((b.maxZ-b.minZ)/terrainStep)+1;
+  const terrainSample=(x,z)=>terrain[clamp(z,0,terrainRows-1)*terrainColumns+clamp(x,0,terrainColumns-1)];
+  const terrainRow=(ix,iz,tx)=>terrainCubic(terrainSample(ix-1,iz),terrainSample(ix,iz),terrainSample(ix+1,iz),terrainSample(ix+2,iz),tx);
   const key = (x, z) => `${x},${z}`,
     roadIndex = new (manifest.roads.length > 65535 ? Uint32Array : Uint16Array)(
       points.length / stride,
@@ -190,7 +207,11 @@ export function createCountyAtlas({
       qz = mix(points[a + 2], points[c + 2], t),
       y = mix(points[a + 1], points[c + 1], t),
       r = manifest.roads[roadIndex[i]],
-      deck = !!(points[a + 6] & 4);
+      deck = !!(points[a + 6] & 4),
+      s = mix(points[a + 3], points[c + 3], t),
+      lateral = ((x - qx) * dz - (z - qz) * dx) / run,
+      profileWeight = mix(countyProfileWeight(r,points[a+3]),countyProfileWeight(r,points[c+3]),t),
+      crown = countyCrossSectionRise(r.width,r.surface,lateral/(r.width*.5),profileWeight);
     return {
       index: i,
       edge: r.id,
@@ -202,12 +223,15 @@ export function createCountyAtlas({
       worldX: qx,
       worldZ: qz,
       y,
-      surfaceY: y + 0.055,
+      surfaceY: y + 0.055 + crown,
       underY: y + 0.055 - 1.2,
       width: r.width,
       tx: dx / run,
       tz: dz / run,
-      s: mix(points[a + 3], points[c + 3], t),
+      s,
+      lateral,
+      profileWeight,
+      surface: r.surface || 'asphalt',
       structure: deck ? "deck" : "ground",
       deckThickness: 1.2,
     };
@@ -264,12 +288,57 @@ export function createCountyAtlas({
     }
     return [...found.values()].sort((a, b) => a.distance - b.distance);
   }
+  // A bounded segment query, rather than one result per road. Consumers cache
+  // these IDs per small cell and project locally for dense grass queries.
+  function surfacesNear(x,z,radius=32){
+    const out=[];
+    for(const i of segments(x,z,radius+16)){
+      const q=project(i,x,z);
+      if(q.distance<=radius+q.width/2)out.push(q);
+    }
+    return out;
+  }
 
-  function cell(i) {
-    if (cellCache.has(i)) {
-      const c = cellCache.get(i);
-      cellCache.delete(i);
-      cellCache.set(i, c);
+  function sideHazards(i){
+    if(railHazards[i]&4)return railHazards[i]&3;
+    const r=manifest.roads[roadIndex[i]],k=i*stride,end=r.start+r.count-1,deck=!!(points[k+6]&4);
+    let mask=0;
+    if(deck)mask=3;
+    else if(!r.urban){
+      const point=n=>({x:points[n*stride],y:points[n*stride+1],z:points[n*stride+2]});
+      const a=point(i),b=point(i+1),curvature=Math.max(roadCurvature(point(Math.max(r.start,i-1)),a,b),roadCurvature(a,b,point(Math.min(end,i+2))));
+      if(countyRailSideRequired({curvature}))mask=3;
+      else{
+        const tx=points[k+4]+points[k+stride+4],tz=points[k+5]+points[k+stride+5],length=Math.hypot(tx,tz)||1;
+        const cx=(a.x+b.x)*.5,cz=(a.z+b.z)*.5,y=(a.y+b.y)*.5;
+        for(let side=0;side<2;side++){
+          const sign=side?-1:1,nx=tz/length*sign,nz=-tx/length*sign,drops=[];let water=false;
+          for(const distance of COUNTY_RAIL_PROBES){
+            const x=cx+nx*(r.width*.5+distance),z=cz+nz*(r.width*.5+distance);
+            drops.push(y-terrainAt(x,z));railStats.terrainProbes++;
+            if(!water){water=waterLevelAt(x,z)!==null;railStats.waterProbes++;}
+          }
+          if(countyRailSideRequired({dropNear:drops[0],dropFar:drops[1],water}))mask|=1<<side;
+        }
+      }
+    }
+    railStats.segments++;railHazards[i]=mask|4;return mask;
+  }
+  function cellRails(i,r,flags){
+    let mask=0;const station=points[i*stride+3],end=r.start+r.count-2;
+    // Short coherent runouts protect the approach to a hazard, rather than
+    // alternating isolated eight-metre panels at a threshold crossing.
+    for(let j=Math.max(r.start,i-3);j<=Math.min(end,i+3);j++)
+      if(Math.abs(points[j*stride+3]-station)<=COUNTY_RAIL_RUNOUT)mask|=sideHazards(j);
+    // Existing pavement ownership wins: never close an actual junction mouth.
+    return [!!(mask&1)&&!(flags&8),!!(mask&2)&&!(flags&16)];
+  }
+  function cell(i,profiled=true) {
+    const cacheKey=profiled?i:~i;
+    if (cellCache.has(cacheKey)) {
+      const c = cellCache.get(cacheKey);
+      cellCache.delete(cacheKey);
+      cellCache.set(cacheKey, c);
       return c;
     }
     const a = i * stride,
@@ -316,12 +385,14 @@ export function createCountyAtlas({
           y: (points[a + 1] + points[c + 1]) / 2 + 0.055,
           z: (points[a + 2] + points[c + 2]) / 2,
         },
-        rails: [!!(flags & 1), !!(flags & 2)],
+        rails: cellRails(i,r,flags),
         structure: flags & 4 ? "deck" : "ground",
         deckThickness: 1.2,
         county: true,
+        profileWeight: [countyProfileWeight(r,points[a+3]),countyProfileWeight(r,points[c+3])],
       };
     if (flags & 32) {
+      v.profileWeight=[0,0];
       v.markingPoints = v.points;
       v.points = junctionApron(v.points, junctionById.get(r.junction));
     }
@@ -343,17 +414,18 @@ export function createCountyAtlas({
       v.pavement = cuts.faces;
       v.pavementCuts = cuts.cutters;
     }
+    if(profiled)v.pavement=profileCountyPavement(v,v.pavement||[v.points]);
     if (cellCache.size >= 4096) cellCache.delete(cellCache.keys().next().value);
-    cellCache.set(i, v);
+    cellCache.set(cacheKey, v);
     return v;
   }
-  function cellsNear(x, z, radius = 80, owned = false) {
-    const found = [];
+  function* cellItemsNear(x, z, radius = 80, owned = false, {decksOnly=false,profiled=true}={}) {
     for (const i of segments(x, z, radius + 16)) {
       const a = i * stride,
         c = a + stride,
         mx = (points[a] + points[c]) / 2,
         mz = (points[a + 2] + points[c + 2]) / 2;
+      if(decksOnly&&!(points[a+6]&4))continue;
       if (
         owned
           ? Math.floor((mx + 32) / 64) !== Math.round(x / 64) ||
@@ -362,9 +434,17 @@ export function createCountyAtlas({
             (Math.abs(mx - x) > radius + 12 || Math.abs(mz - z) > radius + 12)
       )
         continue;
-      found.push(cell(i));
+      yield cell(i,profiled);
     }
-    return found;
+  }
+  function cellsNear(x,z,radius=80,owned=false,options){
+    return [...cellItemsNear(x,z,radius,owned,options)];
+  }
+  // Read only the decoded cells owned by one named baked road. Material chart
+  // preparation consumes this iterator cooperatively; it never scans the map.
+  function* cellItemsForRoad(id,{profiled=true}={}){
+    const road=roads.get(id);if(!road)return;
+    for(let i=road.start;i<road.start+road.count-1;i++)yield cell(i,profiled);
   }
   function trunkAt(z) {
     const u = clamp(
@@ -381,19 +461,35 @@ export function createCountyAtlas({
     };
   }
   function terrainAt(x, z) {
-    const step = COUNTY.terrainStep,
-      nx = Math.round((b.maxX - b.minX) / step) + 1,
-      nz = Math.round((b.maxZ - b.minZ) / step) + 1,
+    if(x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ){
+      // Continue the complete rendered edge (including its erosion and massif
+      // profile), not just the base row. Bounded one-sided samples preserve
+      // normals as well as height; they are guaranteed to be inside the atlas.
+      const edgeX=clamp(x,b.minX,b.maxX),edgeZ=clamp(z,b.minZ,b.maxZ),sx=Math.sign(x-edgeX),sz=Math.sign(z-edgeZ),epsilon=.01,distance=Math.hypot(x-edgeX,z-edgeZ);
+      const edge=terrainAt(edgeX,edgeZ),dx=sx?(edge-terrainAt(edgeX-sx*128,edgeZ))/(sx*128):0,dz=sz?(edge-terrainAt(edgeX,edgeZ-sz*128))/(sz*128):0;
+      // Fine rock relief has a short continuation; extending its derivative
+      // for kilometres would magnify small grooves into noisy vertical fins.
+      const fineDx=distance<256&&sx?(edge-terrainAt(edgeX-sx*epsilon,edgeZ))/(sx*epsilon):dx,
+        fineDz=distance<256&&sz?(edge-terrainAt(edgeX,edgeZ-sz*epsilon))/(sz*epsilon):dz;
+      return highlands(x,z,extendCountyEdgeSlope(x,z,edge,dx,dz,b,fineDx,fineDz),true);
+    }
+    const step = terrainStep,
+      nx = terrainColumns,
+      nz = terrainRows,
       u = clamp((x - b.minX) / step, 0, nx - 1),
       v = clamp((z - b.minZ) / step, 0, nz - 1),
       ix = Math.min(nx - 2, Math.floor(u)),
-      iz = Math.min(nz - 2, Math.floor(v)),
-      a = iz * nx + ix;
-    return mix(
-      mix(terrain[a], terrain[a + 1], u - ix),
-      mix(terrain[a + nx], terrain[a + nx + 1], u - ix),
-      v - iz,
-    );
+      iz = Math.min(nz - 2, Math.floor(v));
+    const tx=u-ix,tz=v-iz;
+    // Bicubic interpolation removes the 64/128 m planar grid from the near
+    // terrain. Clamp each row to its enclosing samples to avoid spline spikes
+    // at engineered shorelines and city pads.
+    const height=terrainCubic(terrainRow(ix,iz-1,tx),terrainRow(ix,iz,tx),terrainRow(ix,iz+1,tx),terrainRow(ix,iz+2,tx),tz),
+      // Interpolate shared node gradients. A per-cell bilinear gradient jumps
+      // at the atlas lattice and would make slope-driven erosion jump with it.
+      dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
+      dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
+    return highlands(x,z,height+terrainDetail(x,z,height,Math.hypot(dx,dz)));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)
@@ -425,12 +521,10 @@ export function createCountyAtlas({
       );
     }
     base = riverField.height(x, z, base);
-    const q = nearest(x, z, { ground: true, radius: 100 });
+    const q = nearest(x, z, { ground: true, radius: COUNTY_GRADING_RADIUS });
     let h = base;
     if (q) {
-      const distance = Math.max(0, q.distance - q.width / 2 - 5),
-        feather = Math.min(95, Math.max(24, Math.abs(base - q.y) * 2));
-      h = mix(base, q.y, 1 - smooth(0, feather, distance));
+      h=gradedRoadBank(base,q.y,q.distance,q.width,{surface:q.road.surface,x,z,seed:manifest.seedNumber});
     }
     const trunk = trunkAt(z),
       offset = Math.abs(x - trunk.x);
@@ -532,8 +626,7 @@ export function createCountyAtlas({
     sampleCache.set(z, r);
     return r;
   }
-  function supportsNear(x, z, radius = 80, groundAt = terrainAt) {
-    const result = [];
+  function* supportItemsNear(x, z, radius = 80, groundAt = terrainAt) {
     for (const i of segments(x, z, radius)) {
       const a = i * stride;
       if (
@@ -542,7 +635,7 @@ export function createCountyAtlas({
           Math.floor(points[a + stride + 3] / 32)
       )
         continue;
-      const c = cell(i),
+      const c = cell(i,false),
         p = c.center;
       if (Math.abs(p.x - trunkAt(p.z).x) < trunkAt(p.z).halfWidth + 4) continue;
       // The lower street must stay driveable as well as the bridge deck.
@@ -555,18 +648,29 @@ export function createCountyAtlas({
       if (h > 1.4) {
         const capHeight = Math.min(1.2, 0.65 + h * 0.016),
           depth = Math.max(0.9, Math.min(1.9, h * 0.045)),
-          rotationY = Math.atan2(points[a + 4], points[a + 5]);
-        result.push({
+          rotationY = Math.atan2(points[a + 4], points[a + 5]),
+          halfWidth=Math.max(0.7,Math.min(1.6,h*.035)),co=Math.cos(rotationY),si=Math.sin(rotationY);
+        // A flat pier foot cannot stop at the centre ground sample on a sloped
+        // riverbed. Seat the whole rotated footprint below its lowest corner.
+        // Five bounded terrain queries per yielded pier; cap, girder contact,
+        // column width and draw count retain their original geometry.
+        let foundation=ground;
+        for(const dx of [-halfWidth,halfWidth])for(const dz of [-depth,depth])foundation=Math.min(foundation,groundAt(p.x+co*dx+si*dz,p.z-si*dx+co*dz));
+        foundation-=.35;
+        const columnHeight=top-foundation;
+        yield {
           id: `${c.id}:pier`,
           x: p.x,
-          y: ground + h / 2,
+          y: foundation + columnHeight / 2,
           z: p.z,
-          height: h,
+          height: columnHeight,
+          groundY:ground,
+          foundationY:foundation,
           width: c.width,
           halfExtents: [
-            Math.max(0.7, Math.min(1.6, h * 0.035)),
-            h / 2,
-            Math.max(0.9, Math.min(1.9, h * 0.045)),
+            halfWidth,
+            columnHeight / 2,
+            depth,
           ],
           rotationY,
           cap: {
@@ -581,10 +685,12 @@ export function createCountyAtlas({
             ],
             rotationY,
           },
-        });
+        };
       }
     }
-    return result;
+  }
+  function supportsNear(x,z,radius=80,groundAt=terrainAt){
+    return [...supportItemsNear(x,z,radius,groundAt)];
   }
   return {
     manifest,
@@ -599,18 +705,23 @@ export function createCountyAtlas({
     terrainAt,
     nearest,
     candidates,
+    surfacesNear,
     cellsNear,
+    cellItemsNear,
+    cellItemsForRoad,
     grade,
     access,
     excludes,
     waterLevelAt,
     regionAt,
     supportsNear,
+    supportItemsNear,
     inside: insideCounty,
     trunkActive: (z) => z >= COUNTY.trunk.minZ && z <= COUNTY.trunk.maxZ,
     get cacheSize() {
       return cellCache.size;
     },
+    get railSafety(){return {...railStats};},
     clear() {
       cellCache.clear();
       sampleCache.clear();

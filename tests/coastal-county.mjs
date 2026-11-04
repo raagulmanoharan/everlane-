@@ -81,7 +81,9 @@ console.log(
 
 // Browser fetch can remove HTTP gzip before the loader sees the asset.
 const decoded = await loadCountyAtlas(async (url) => {
-  const raw = fs.readFileSync(new URL("../public" + url, import.meta.url));
+  const raw = fs.readFileSync(process.env.COUNTY_ATLAS_ROOT
+    ? process.env.COUNTY_ATLAS_ROOT+'/'+url.split('/').at(-1)
+    : new URL("../public" + url, import.meta.url));
   return new Response(url.endsWith(".gz") ? gunzipSync(raw) : raw, {
     headers: url.endsWith(".gz") ? { "content-encoding": "gzip" } : {},
   });

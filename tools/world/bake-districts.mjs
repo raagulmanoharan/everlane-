@@ -2,6 +2,8 @@ import Alea from "alea";
 import { coastDistance } from "../../src/county-coast.js";
 import { junctionApron } from "../../src/junction-apron.js";
 import { roadIntersection, roadPolygon } from "../../src/road-paving.js";
+import { countyBuildingMassing } from "../../src/county-building-massing.js";
+import {countyProfileWeight,countyCrossSectionRise} from "../../src/county-road-profile.js";
 import {
   COUNTY_DISTRICTS,
   districtWeight,
@@ -77,7 +79,7 @@ export function bakeDistricts(manifest, points) {
     ["city", "village"].includes(d.kind),
   )) {
     const city = d.kind === "city",
-      spacing = city ? 44 : 24;
+      spacing = city ? 40 : 24;
     for (const r of manifest.roads) {
       if (["fork", "bend", "ramp"].includes(r.kind) || r.surface === "dirt")
         continue;
@@ -98,13 +100,19 @@ export function bakeDistricts(manifest, points) {
           )
         )
           continue;
-        for (const side of [-1, 1])
-          for (let row = 0; row < (city && !r.urban ? 2 : 1); row++) {
-            if (random() < (city ? 0.09 : 0.12)) continue;
-            const width = city ? 17 + random() * 9 : 7 + random() * 6,
-              depth = city ? 15 + random() * 9 : 7 + random() * 3;
+        for (const side of [-1, 1]) {
+            if (random() < (city ? 0.035 : 0.12)) continue;
+            // A street segment shares a building language and a narrow height
+            // band. Individual premises vary within it, rather than alternating
+            // unrelated towers on every plot. One frontage row keeps every
+            // entrance connected without paths through somebody else's parcel.
+            const blockRandom=Alea(d.id,r.parent||r.id,Math.floor(p.s/240),'architecture-v2'),
+              blockTone=blockRandom(),
+              family=d.style==='port'?(blockTone<.78?'loft':'masonry'):blockTone<.46?'terrace':blockTone<.78?'masonry':'stepped',
+              width = city ? 33 + random() * 4.5 : 7 + random() * 6,
+              depth = city ? 17 + random() * 7 : 7 + random() * 3;
             const offset =
-                r.width / 2 + 5 + depth / 2 + row * 38 + (random() - 0.5) * 3,
+                r.width / 2 + (city?3.6:5) + depth / 2 + (random() - 0.5) * (city?.6:3),
               nx = p.tz * side,
               nz = -p.tx * side,
               x = p.x + nx * offset,
@@ -130,9 +138,13 @@ export function bakeDistricts(manifest, points) {
                   ],
                   a = local(q.p),
                   b = local(q.end),
+                  // A ground station immediately before a bridge is not a
+                  // safe building parcel: its far corners can intersect the
+                  // under-deck clearance/abutment cut on the next segment.
+                  margin=q.p.deck||q.end.deck?8.2:2,
                   half = [
-                    width / 2 + q.width / 2 + 2,
-                    depth / 2 + q.width / 2 + 2,
+                    width / 2 + q.width / 2 + margin,
+                    depth / 2 + q.width / 2 + margin,
                   ];
                 let enter = 0,
                   leave = 1;
@@ -152,12 +164,6 @@ export function bakeDistricts(manifest, points) {
               })
             )
               continue;
-            if (
-              around(occupied, x, z).some(
-                (l) => Math.hypot(l.x - x, l.z - z) < radius + l.radius,
-              )
-            )
-              continue;
             const c = Math.cos(angle),
               s = Math.sin(angle),
               parcel = [
@@ -170,6 +176,9 @@ export function bakeDistricts(manifest, points) {
                   b = v * (depth / 2 + 2);
                 return [x + c * a + s * b, p.y, z - s * a + c * b];
               });
+            // Oriented parcel footprints retain real alleys on curved streets;
+            // bounding circles unnecessarily removed neighbouring frontages.
+            if(around(occupied,x,z).some(l=>Math.hypot(l.x-x,l.z-z)<radius+l.radius&&roadIntersection(parcel,l.parcel).length))continue;
             if (
               around(apronGrid, x, z).some(
                 (poly) => roadIntersection(parcel, poly).length,
@@ -186,8 +195,12 @@ export function bakeDistricts(manifest, points) {
               ),
               floors = city
                 ? d.style === "port"
-                  ? 2 + Math.floor(random() * 4)
-                  : 3 + Math.floor(random() * 8 + core * (8 + random() * 10))
+                  ? 2 + Math.floor(blockRandom()*2+random()*2)
+                  : family==='terrace'
+                    ? 3+Math.floor(blockRandom()*2+random()*1.8+core*2)
+                    : family==='stepped'
+                      ? 6+Math.floor(blockRandom()*3+random()*3+core*12)
+                      : 4+Math.floor(blockRandom()*3+random()*2+core*6)
                 : 1 + (random() > 0.65 ? 1 : 0),
               height = city ? floors * 2.9 + 0.5 : floors * 2.8,
               variant = Math.floor(random() * 3),
@@ -229,6 +242,8 @@ export function bakeDistricts(manifest, points) {
               variant,
               decay: 0.5 + random() * 0.4,
               fogTown: city,
+              architectureFamily: city?family:'village',
+              streetBlock: `${d.id}:${r.parent||r.id}:${Math.floor(p.s/240)}`,
               signVariant: Math.floor(random() * 18),
               district: d.kind,
               villageForm: "forecourt",
@@ -243,10 +258,11 @@ export function bakeDistricts(manifest, points) {
                 },
               ],
             };
+            if(city)lot.colliders=countyBuildingMassing(lot).masses.map(m=>({center:[m.x,m.y,m.z],halfExtents:[m.w/2,m.h/2,m.d/2]}));
             lots.push(lot);
             const k = key(x, z);
             if (!occupied.has(k)) occupied.set(k, []);
-            occupied.get(k).push({ ...lot, radius });
+            occupied.get(k).push({ x,z,radius,parcel });
           }
       }
     }
@@ -275,6 +291,7 @@ export function bakeDistricts(manifest, points) {
           z: a.z + (b.z - a.z) * t,
           tx: a.tx,
           tz: a.tz,
+          profileWeight:countyProfileWeight(r,a.s)*(1-t)+countyProfileWeight(r,b.s)*t,
         };
       };
     const weight = (s) => {
@@ -293,6 +310,7 @@ export function bakeDistricts(manifest, points) {
         ...p,
         x: p.x + p.tz * shift,
         z: p.z - p.tx * shift,
+        y: p.y+countyCrossSectionRise(r.width,r.surface,shift/(r.width/2),p.profileWeight),
         width: 6.4,
         s,
       });
@@ -300,7 +318,7 @@ export function bakeDistricts(manifest, points) {
       barriers.push({
         id: `roadworks-${index}:${s}`,
         x: p.x + p.tz * offset,
-        y: p.y + 0.44,
+        y: p.y + countyCrossSectionRise(r.width,r.surface,offset/(r.width/2),p.profileWeight) + 0.44,
         z: p.z - p.tx * offset,
         halfExtents: [0.35, 0.44, 1.75],
         rotationY: Math.atan2(p.tx, p.tz),

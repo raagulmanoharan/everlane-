@@ -39,9 +39,20 @@ export function generateBotanical(options,detail='full'){
   const center=min.map((v,i)=>(v+max[i])*.5);let radiusSq=0;
   for(let i=0;i<position.length;i+=3)radiusSq=Math.max(radiusSq,(position[i]-center[0])**2+(position[i+1]-center[1])**2+(position[i+2]-center[2])**2);
   const radius=Math.sqrt(radiusSq)+.8;
-  const canopy=bark?null:new Uint8Array(position.length/3);
-  if(canopy)for(let i=0;i<canopy.length;i++)canopy[i]=Math.round(exposure(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i))*255);
-  return {position,normal,uv,...(canopy?{canopy}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
+  const canopy=bark?null:new Uint8Array(position.length/3),snowNormal=bark?null:new Int8Array(position.length);
+  if(canopy){
+   for(let i=0;i<canopy.length;i++)canopy[i]=Math.round(exposure(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i))*255);
+   // Rounded lighting normals describe the crown volume. Snow needs the real
+   // leaf plane, including its underside, not that rounded outward direction.
+   // EZ leaves are independent four-vertex sprays with a stable winding.
+   for(let i=0;i<position.length;i+=12){
+    const ax=position[i+3]-position[i],ay=position[i+4]-position[i+1],az=position[i+5]-position[i+2];
+    const bx=position[i+6]-position[i],by=position[i+7]-position[i+1],bz=position[i+8]-position[i+2];
+    const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,length=Math.hypot(nx,ny,nz)||1;
+    for(let v=0;v<4;v++){snowNormal[i+v*3]=Math.round(nx/length*127);snowNormal[i+v*3+1]=Math.round(ny/length*127);snowNormal[i+v*3+2]=Math.round(nz/length*127);}
+   }
+  }
+  return {position,normal,uv,...(canopy?{canopy,snowNormal}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
  const leafCount=tree.skeleton.leaves.length;
  const packLevel=(g,branches=g.branches)=>({bark:pack(branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});

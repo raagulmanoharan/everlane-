@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import {volumeMediumGLSL} from './volume-medium.js';
-export const CLOUD_FIELD={width:2048,height:512,strips:64,steps:32};
+export const CLOUD_FIELD={width:1024,height:512,strips:64,steps:64};
 
-// Cache optical depth / scattered light in a directional panorama. Render only
-// 1/64 per driving frame: the sharper panorama has the same 16,384 raymarched
-// pixels/frame as the old 1024x256 / 16-strip cache, at +9 MiB resident memory.
+// Cache transmission / scattered light in a directional panorama. Render only
+// 1/64 per driving frame: 8,192 rays at 64 steps, the same 524,288 step-pixels as
+// the old 16,384 rays at 32 steps. More integration samples remove horizon bands;
+// the broad stratus does not need the former fine horizontal cache texels.
+// Half floats retain the small
+// differences in the low-energy lighting channels that RGBA8 quantized into
+// visible bands. Three complete buffers occupy 12 MiB (6 MiB RGBA8 fallback).
 // Triple buffering hides unfinished strips and blends
 // complete panoramas. Mirrors and photos reuse the same finished cloud field.
 export async function createCloudField(renderer,seed){
@@ -17,7 +21,9 @@ export async function createCloudField(renderer,seed){
  const noise=new THREE.Data3DTexture(data,size,size,size);
  noise.format=THREE.RGFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
- const targets=Array.from({length:3},()=>new THREE.WebGLRenderTarget(CLOUD_FIELD.width,CLOUD_FIELD.height,{depthBuffer:false,stencilBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
+ const highPrecision=renderer.extensions?.has('EXT_color_buffer_float')??false;
+ const type=highPrecision?THREE.HalfFloatType:THREE.UnsignedByteType;
+ const targets=Array.from({length:3},()=>new THREE.WebGLRenderTarget(CLOUD_FIELD.width,CLOUD_FIELD.height,{type,depthBuffer:false,stencilBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
  const uniforms={densityMap:{value:noise},clock:{value:0},origin:{value:new THREE.Vector3()},sun:{value:new THREE.Vector3(0,1,0)},cloudCover:{value:.96},weather:{value:.3}};
  const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms,
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -27,7 +33,12 @@ export async function createCloudField(renderer,seed){
    uniform vec3 origin,sun;
    uniform float cloudCover,weather;
    const float R=600000.;
-   float shellHeight(vec3 p){return length(vec3(p.x-origin.x,R+p.y,p.z-origin.z))-R;}
+   // Avoid subtracting two ~600 km float values. The rational form keeps
+   // centimetre-scale cloud-height variation continuous across the county.
+   float shellHeight(vec3 p){
+    vec2 offset=p.xz-origin.xz;float horizontal=dot(offset,offset),radial=R+p.y;
+    return p.y+horizontal/(sqrt(radial*radial+horizontal)+radial);
+   }
    vec3 wind(){return vec3(clock*5.7,0.,clock*2.3);}
    float density(vec3 p){
     float base=max(950.,origin.y+320.),h=(shellHeight(p)-base)/1450.;
@@ -51,8 +62,8 @@ export async function createCloudField(renderer,seed){
     return mix(body,layered,stratus)*profile;
    }
    float hitShell(vec3 ro,vec3 rd,float height){
-    float radius=R+height,b=(R+ro.y)*rd.y;
-    return -b+sqrt(max(0.,b*b+radius*radius-(R+ro.y)*(R+ro.y)));
+    float b=(R+ro.y)*rd.y,delta=(height-ro.y)*(2.*R+height+ro.y);
+    return delta/(sqrt(max(0.,b*b+delta))+b);
    }
    void main(){
     float az=(vUv.x-.5)*6.28318530718,el=vUv.y*1.57079632679;
@@ -62,9 +73,10 @@ export async function createCloudField(renderer,seed){
     float stepLength=(end-start)/float(${CLOUD_FIELD.steps});
     vec3 lightDir=normalize(vec3(sun.x,max(.45,abs(sun.y)),sun.z));
     float trans=1.,energy=0.,heightLight=0.;
-    // Spatially fixed sub-step offsets remove contour bands. The pattern never
-    // changes between frames, so there is no animated grain or reprojection.
-    float offset=.35+.3*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    // A stable midpoint integral gives adjacent panorama rays the same
+    // quadrature. Pixel-coordinate jitter was magnified into a fixed diagonal
+    // weave when the panorama was projected onto the sky; it was not cloud.
+    const float offset=.5;
     for(int i=0;i<${CLOUD_FIELD.steps};i++){
      vec3 p=ro+rd*(start+(float(i)+offset)*stepLength);
      float den=density(p);
@@ -88,7 +100,7 @@ export async function createCloudField(renderer,seed){
  const previous={value:targets[0].texture},current={value:targets[0].texture},blend={value:1};
  let old=0,front=0,back=1,strip=0,initialized=false,lastClock=NaN;
  const lastOrigin=new THREE.Vector3(Infinity,Infinity,Infinity),savedViewport=new THREE.Vector4(),savedScissor=new THREE.Vector4();
- const state={...CLOUD_FIELD,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3};
+ const state={...CLOUD_FIELD,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3*(highPrecision?2:1),precision:highPrecision?'rgba16f':'rgba8',integration:'stable midpoint',rayPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height/CLOUD_FIELD.strips,stepPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height*CLOUD_FIELD.steps/CLOUD_FIELD.strips};
  function draw(index,part){
   const target=renderer.getRenderTarget(),autoClear=renderer.autoClear,scissorTest=renderer.getScissorTest();
   const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();

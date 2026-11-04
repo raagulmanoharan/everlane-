@@ -16,11 +16,10 @@ function lotMask(lot){
   rect(0,front-2.2,lot.width+3,3.4);
   rect(entry.x,(start+entry.z)/2,3.6,Math.abs(entry.z-start));
  }else{
-  if(lot.countyDistrict&&lot.fogTown)rect(0,-lot.depth/2-2.2,lot.width+3,3.9);
   rect(0,0,lot.width+.5,lot.depth+.5);
   const min=lot.near-lot.offset,max=lot.far-lot.offset,front=-lot.depth/2;
   if(['cafe','service','lodge'].includes(lot.type))rect(0,(min+max)/2,lot.lotHalfWidth*2,max-min);
-  else{rect(0,(min+front)/2,lot.type==='shop'?5.8:1.3,front-min+.8);if(lot.type==='shop')rect(0,front-1.5,lot.width+1,3.2);}
+  else if(!lot.countyDistrict){rect(0,(min+front)/2,lot.type==='shop'?5.8:1.3,front-min+.8);if(lot.type==='shop')rect(0,front-1.5,lot.width+1,3.2);}
  }
  const mask={c:Math.cos(lot.angle||0),s:Math.sin(lot.angle||0),boxes};lotMasks.set(lot,mask);return mask;
 }
@@ -46,7 +45,7 @@ export function buildingVegetationExcludes(world,x,z,margin=.15){
 }
 export function undergrowthAllowed(world,x,z,kind='grass'){
  const margin=kind==='shrub'?1.2:.5,d=Math.abs(x-world.roadCenter(z));
- if((world.county?world.roadClearance(x,z)<1.1+margin:d<=(world.roadHalfWidth?.(z)??8.1)+1.1+margin)||!world.county&&d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
+ if((world.county?world.roadClearance(x,z,kind==='shrub'?2.2:1)<1.1+margin:d<=(world.roadHalfWidth?.(z)??8.1)+1.1+margin)||!world.county&&d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
  return !world.waterAt?.(x,z)&&!(world.groundcoverExcludes?.(x,z,margin)??world.authoredExcludes?.(x,z))
   &&!buildingVegetationExcludes(world,x,z,margin)&&!world.liminalExcludes?.(x,z)
   &&!world.branchExcludes?.(x,z,margin)&&!world.neighborhoodLaneAt?.(x,z);
@@ -57,7 +56,7 @@ export function undergrowthAllowed(world,x,z,kind='grass'){
 export function* planUndergrowth(world,ox,oz,trees=[]){
  const points=[],random=plantRandom,seed=world.seed,offset=ecologyUniform(world).value;let shrubs=0;
  const add=(x,z,size,kind)=>{
-  const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){if(random(x,z+seed)<district.weight*.88)return;kind='shrub';size*=.48;}
+  const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){if(random(x,z+seed)<district.weight*.28)return;kind=kind==='shrub'?'shrub':'grass';size*=.54;}
   if(kind==='shrub'&&shrubs>=6){if(district?.kind==='desert')return;kind='fern';}
   if(points.length>=UNDERGROWTH_LIMIT||x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||!undergrowthAllowed(world,x,z,kind))return;
   points.push({x,z,size,kind});if(kind==='shrub')shrubs++;

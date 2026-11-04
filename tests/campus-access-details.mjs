@@ -50,7 +50,7 @@ try{
   assert.deepEqual(renderer.build(plan).userData.campusAccess,access,'revisit shares the exact deterministic boundary plan');
   summary.sites.push({id:spec.id,newColliders:access.newColliderCount,fenceMetres:access.fences.reduce((sum,f)=>sum+f.length,0),triangles:stats.triangles,colliders:group.userData.authoredColliders.length});
  }
- assert.equal(renderer.state.sharedTextures,2,'access detail allocates no texture');
+ assert.equal(renderer.state.sharedTextures,3,'two print/map atlases plus the shared water ripple; access detail allocates no texture');
  const seeds=process.env.CAMPUS_ACCESS_SEEDS?.split(',').map(Number)||[];
  for(const seed of seeds){
   const w=makeWorld(seed),r=createAuthoredDiscoveryRenderer(w),entry={seed,sites:0,roadSamples:0,chassisChecks:0,groundSamples:0,maxGroundError:0};

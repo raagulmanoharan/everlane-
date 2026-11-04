@@ -134,7 +134,7 @@ export function createNightLighting(scene,world){
         receivers.push(...redFillReceivers(redFillZones,position));
         for(const bounce of bounces){if(used.has(bounce.sourceId))continue;used.add(bounce.sourceId);receivers.push({...bounce,score:Math.hypot(bounce.target[0]-position.x,bounce.target[2]-position.z)});}
         for(const receiver of receivers)if(targets.some(t=>t?.id===receiver.id))receiver.score*=.85;
-        targets=receivers.sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,lights.length);
+        targets=stable(targets,receivers.sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)),lights.length);
         for(const slot of slots){const match=chosen.find(l=>l.id===slot.source?.id);if(match){slot.source=match;slot.pending=match;retained.add(match.id);}else slot.pending=null;}
         const waiting=chosen.filter(l=>!retained.has(l.id));for(const slot of slots)if(!slot.pending)slot.pending=waiting.shift()||null;
         for(const s of sources)s.distance=Math.hypot(s.x-position.x,s.y-position.y,s.z-position.z);

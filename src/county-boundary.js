@@ -10,10 +10,13 @@ export function createCountyBoundary(world) {
   });
   return {
     ...original,
-    heightAt: (x, z) =>
-      Math.abs(x - world.roadCenter(z)) < 1000
-        ? original.heightAt(x, z)
-        : atlas.terrainAt(x, z),
+    heightAt: (x, z) => {
+      const distance=Math.abs(x-world.roadCenter(z));
+      if(distance<=640)return original.heightAt(x,z);
+      if(distance>=1000)return atlas.terrainAt(x,z);
+      const t=(distance-640)/360,blend=t*t*(3-2*t);
+      return original.heightAt(x,z)*(1-blend)+atlas.terrainAt(x,z)*blend;
+    },
     outside: (x, z) => !insideCounty(x, z, 96),
     detailAllowed: (x, z) => insideCounty(x, z),
     limit: (z, side) =>

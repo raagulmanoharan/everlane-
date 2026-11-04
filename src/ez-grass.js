@@ -2,26 +2,25 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createMeadowAtlas} from './meadow-atlas.js';
 
-// The demo's three-cross grass tuft, refined with bent spans and fine blades.
-// One shared asset for meadow and forest floor, never camera-facing billboards.
+// Distant ground cover uses separated curved ribbons, not three large planes
+// crossing through one point. The admitted EZ image remains the shared atlas.
 let asset;
 export function shapeEZGrass(source){
- // Two vertical spans per card let wind bend the middle as well as the tips.
- // Preserve the EZ atlas and its three fixed crossing angles (12 triangles).
- const p=source.attributes.position,uv=source.attributes.uv,n=source.attributes.normal;
- if(p.count!==12)throw new Error('Unexpected EZ grass card layout');
- source.computeBoundingBox();const bottom=source.boundingBox.min.y,height=source.boundingBox.max.y-bottom;
+ if(!source?.attributes?.position)throw new Error('EZ grass requires source geometry');
  const positions=[],normals=[],uvs=[],indices=[];
- for(let card=0;card<3;card++){
-  const start=positions.length/3,base=card*4;
-  for(let row=0;row<3;row++)for(let side=0;side<2;side++){
-   const t=row/2,a=base+side,b=a+2;
-   const y=(THREE.MathUtils.lerp(p.getY(a),p.getY(b),t)-bottom)/height;
-   positions.push(THREE.MathUtils.lerp(p.getX(a),p.getX(b),t)/height+Math.cos(card*2.1)*.10*y*y,y,THREE.MathUtils.lerp(p.getZ(a),p.getZ(b),t)/height+Math.sin(card*2.1)*.10*y*y);
-   const normal=new THREE.Vector3(n.getX(a),.7,n.getZ(a)).normalize();normals.push(normal.x,normal.y,normal.z);
-   uvs.push(THREE.MathUtils.lerp(uv.getX(a),uv.getX(b),t),THREE.MathUtils.lerp(uv.getY(a),uv.getY(b),t));
+ for(let ribbon=0;ribbon<6;ribbon++){
+  const start=positions.length/3,angle=ribbon*2.399963+.23,rootAngle=angle+1.15;
+  const rootX=Math.cos(rootAngle)*(.12+(ribbon%3)*.065),rootZ=Math.sin(rootAngle)*(.12+(ribbon%3)*.065);
+  // The reduced root count needs overlapping opaque leaf area, not shorter
+  // copies of the photograph. Retain tall tufts under winter compression.
+  const width=.64+(ribbon%3)*.08,height=.82+(ribbon%4)*.055,lean=.13+(ribbon%2)*.07;
+  for(const [t,side]of [[0,-1],[0,1],[.53,-1],[.53,1],[1,0]]){
+   const bend=lean*t*t,half=width*.5*(1-t*.60),x=rootX+Math.cos(angle)*bend,z=rootZ+Math.sin(angle)*bend;
+   positions.push(x-Math.sin(angle)*half*side,height*t,z+Math.cos(angle)*half*side);
+   const normal=new THREE.Vector3(Math.cos(angle)*.35,1,Math.sin(angle)*.35).normalize();normals.push(normal.x,normal.y,normal.z);
+   uvs.push((side+1)/2,1-t);
   }
-  for(let row=0;row<2;row++){const a=start+row*2;indices.push(a,a+1,a+3,a,a+3,a+2);}
+  indices.push(start,start+1,start+3,start,start+3,start+2,start+2,start+3,start+4);
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(positions.length).fill(1),3));geometry.setIndex(indices);return geometry;
 }

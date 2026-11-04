@@ -99,7 +99,13 @@ export class BuildingKit{
       for(let i=0;i<130;i++){c.fillStyle='#252c2433';c.fillRect(hash(i,12)*w,hash(i,24)*h,1+hash(i,51)*7,10+hash(i,85)*70);}
     });townBrick.wrapS=townBrick.wrapT=THREE.RepeatWrapping;
     this.townWalls=[0xb9b2a4,0x969f99,0xc2c0b3].map((color,i)=>material({map:i===2?plaster:townBrick,bumpMap:i===2?plaster:townBrick,bumpScale:.025,color,roughness:.98}));
-    this.townTrim=material({color:0x96998d,roughness:.95});
+    this.townWalls.forEach((m,i)=>{m.userData.metresPerTile=i===2?3:1.25;});
+    this.townTrim=material({map:plaster,bumpMap:plaster,bumpScale:.009,color:0x8a8d85,roughness:.90});
+    // Opaque dirty glass avoids transparent sorting through an entire tower;
+    // a real dark recess behind each front opening supplies its depth.
+    this.townGlass=material({color:0x2c3539,metalness:.18,roughness:.29});
+    const damp=texture(128,256,(c,w,h)=>{c.clearRect(0,0,w,h);for(let i=0;i<48;i++){const x=hash(i,928)*w,span=3+hash(i,117)*18,drop=.2+hash(i,732)*.8,g=c.createLinearGradient(0,0,0,h*drop);g.addColorStop(0,'rgba(30,39,33,.34)');g.addColorStop(.6,'rgba(30,39,33,.12)');g.addColorStop(1,'rgba(30,39,33,0)');c.fillStyle=g;c.fillRect(x,0,span,h*drop);}});
+    this.townDamp=material({map:damp,roughness:1,transparent:true,depthWrite:false,alphaTest:.025,polygonOffset:true,polygonOffsetFactor:-1});
     this.yardGround=material({map:stoneTexture,bumpMap:stoneTexture,bumpScale:.012,vertexColors:true,roughness:1});configureSnowMaterial(this.yardGround,snowUniform);
     this.yardPatch=material({map:stoneTexture,vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});configureSnowMaterial(this.yardPatch,snowUniform);
     const patchSnow=this.yardPatch.onBeforeCompile;
@@ -309,10 +315,10 @@ export class BuildingKit{
     // Small domestic yards replace the commercial parking-pad grammar.
     // Keep domestic gardens as terrain, with paving confined to front doors.
     if(lot.type==='shop')box(0,-.13,front-1.5,w+1,.055,3.2,this.brick);
-    if(lot.type!=='hall')box(0,-.09,(minZ+front)/2,lot.type==='shop'?5.8:1.30,.04,front-minZ+.8,this.asphalt);
+    if(lot.type!=='hall'&&!lot.countyDistrict)box(0,-.09,(minZ+front)/2,lot.type==='shop'?5.8:1.30,.04,front-minZ+.8,this.asphalt);
     box(0,-.055,0,w+.42,.30,d+.42,this.brick);
     box(0,.03,front-.40,1.35,.18,.85,this.brick);
-    if(lot.type!=='hall')for(const x of [-lot.lotHalfWidth,lot.lotHalfWidth]){box(x,-.015,(minZ+maxZ)/2,.16,.14,maxZ-minZ,this.brick);}
+    if(lot.type!=='hall'&&!lot.countyDistrict)for(const x of [-lot.lotHalfWidth,lot.lotHalfWidth]){box(x,-.015,(minZ+maxZ)/2,.16,.14,maxZ-minZ,this.brick);}
     // Actual recessed front openings, with shallow dark interiors behind glass.
     box(0,h/2,d/2,w,h,.30,wall);
     for(const x of [-w/2,w/2])box(x,h/2,0,.30,h,d,wall);

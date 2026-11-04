@@ -40,6 +40,185 @@ ${field}
 ${stochastic}`);
 }
 
+// Called once per streamed terrain vertex, not per frame or fragment. A bridge
+// footprint does not turn the soil underneath it into a motorway shoulder.
+export function groundSurfaceParameters(world,x,z){
+  const context=world.surfaceContext?.();
+  if(!context)return [Math.abs(x-world.roadCenter(z))-(world.roadHalfWidth(z)-8.1),world.regionAt(z).weights.mountain||0];
+  const distance=context.clearance(x,z,{height:0,includeSupports:false});
+  return [Math.min(1000,Number.isFinite(distance)?distance+8.1:1000),world.regionAt(z,x).weights.mountain||0];
+}
+
+// Material coordinates follow the actual shared road edges. Projecting onto
+// each segment's centre chord changed the lateral value at curved joins, so
+// snow/tyre lanes jumped by 30–40 cm even on perfectly coplanar road faces.
+// Invert the bilinear quad once per generated vertex; no shader/runtime query.
+export function roadSurfaceCoordinates(cell,x,z){
+  // Junction ownership can expand the inner two corners into one apron fan
+  // vertex. Its footprint is not a lane chart; the original shared lane edges
+  // are retained as markingPoints. Using the collapsed fan caused [0,0] and
+  // world-X snow/tyre stripes across an otherwise curved carriageway.
+  const p=cell.markingPoints||cell.points,half=cell.width/2;
+  if(p?.length!==4||!Number.isFinite(half)||half<=0)return [0,0];
+  const fallback=()=>{
+    const a=cell.centers?.[0]||[(p[0][0]+p[1][0])*.5,0,(p[0][2]+p[1][2])*.5];
+    const b=cell.centers?.[1]||[(p[2][0]+p[3][0])*.5,0,(p[2][2]+p[3][2])*.5];
+    const dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz);
+    return [length>1e-8?((x-a[0])*dz-(z-a[2])*dx)/length:0,half];
+  };
+  const ax=p[1][0]-p[0][0],az=p[1][2]-p[0][2],bx=p[2][0]-p[0][0],bz=p[2][2]-p[0][2];
+  const cx=p[3][0]-p[2][0]-ax,cz=p[3][2]-p[2][2]-az,qx=x-p[0][0],qz=z-p[0][2],det=ax*bz-az*bx;
+  if(Math.abs(det)<1e-9)return fallback();
+  let u=(qx*bz-qz*bx)/det,t=(ax*qz-az*qx)/det;
+  for(let i=0;i<4;i++){
+    const ex=qx-u*ax-t*bx-u*t*cx,ez=qz-u*az-t*bz-u*t*cz,ux=ax+t*cx,uz=az+t*cz,tx=bx+u*cx,tz=bz+u*cz,d=ux*tz-uz*tx;
+    if(Math.abs(d)<1e-9)break;
+    u+=(ex*tz-ez*tx)/d;t+=(ux*ez-uz*ex)/d;
+  }
+  if(!Number.isFinite(u)||!Number.isFinite(t))return fallback();
+  // Do not clamp u: shoulders intentionally continue beyond the asphalt edge.
+  return [(1-2*u)*half,half];
+}
+
+// A widened turn's ownership apron may extend beyond any one lane segment.
+// Both its lane distance and asphalt/mud finish must use one canonical chart,
+// rather than extrapolating the particular triangle owner's short segment.
+// These charts are sampled only while generating vertices. Ordinary quads keep
+// their existing charts; no fragment lookup or per-frame query is introduced.
+export const ROAD_MATERIAL_CHART_LIMITS=Object.freeze({charts:32,points:96,edges:2048,values:256,depth:8,stride:5,typedBytes:2097152});
+const roadCharts=new WeakMap(),chartKey=(x,z)=>`${Math.round(x*1e5)},${Math.round(z*1e5)}`;
+function chartBytes(chart){return chart.data.byteLength+(chart.edges?.byteLength||0);}
+function trimCharts(state){
+ let bytes=[...state.charts.values()].reduce((n,c)=>n+chartBytes(c),0);
+ while(state.charts.size>ROAD_MATERIAL_CHART_LIMITS.charts||bytes>ROAD_MATERIAL_CHART_LIMITS.typedBytes){
+  const id=state.charts.keys().next().value;bytes-=chartBytes(state.charts.get(id));state.charts.delete(id);
+ }
+}
+function junctionChart(county,cell){
+ if(!county||!cell.markingPoints)return null;
+ const road=county.roads?.get(cell.edge);if(!road||road.count<2)return null;
+ let state=roadCharts.get(county);
+ if(!state){state={charts:new Map(),builds:0,samples:0,reduced:0,edgeLimits:0,welds:0,depthLimits:0};roadCharts.set(county,state);}
+ if(state.charts.has(road.id))return state.charts.get(road.id);
+ const count=Math.min(ROAD_MATERIAL_CHART_LIMITS.points,road.count),data=new Float64Array(count*5);
+ for(let i=0;i<count;i++){
+  const index=road.start+Math.round(i*(road.count-1)/(count-1)),k=index*8,n=i*5;
+  data[n]=county.points[k];data[n+1]=county.points[k+2];data[n+2]=county.points[k+3];
+  data[n+3]=county.points[k+5];data[n+4]=-county.points[k+4];
+ }
+ const chart={id:road.id,data,count,half:road.width/2,length:road.length,transition:road.accessTransition,state,values:new Map(),ready:false,edges:null};
+ state.charts.set(road.id,chart);state.builds++;if(count<road.count)state.reduced++;trimCharts(state);
+ return chart;
+}
+
+// Clipped apron faces can share an edge with different subdivisions. Merely
+// evaluating a nonlinear lane field at every vertex still creates a seam:
+// one face interpolates A--B while its neighbour interpolates A--T--B. Collect
+// those actual edges cooperatively, then weld T's attributes to A--B. Geometry,
+// ownership and physics remain byte-for-byte unchanged. Work is bounded to a
+// single short junction road, never a radius/full-world scan.
+export function* prepareJunctionMaterialChart(county,cell){
+ const chart=junctionChart(county,cell);if(!chart||chart.ready)return;
+ // Another chunk can resume the same small builder if the first chunk is
+ // cancelled while streaming. Never wait on an abandoned generator's flag.
+ if(!chart.preparation){chart.preparation=collectJunctionEdges(county,chart);yield;}
+ while(!chart.ready){const next=chart.preparation.next();if(next.done)break;yield;}
+}
+function* collectJunctionEdges(county,chart){
+ const edges=new Map();let work=0,limited=false;
+ for(const c of county.cellItemsForRoad?.(chart.id,{profiled:false})||[]){
+  yield; // one cached/decoded cell is the largest query unit
+  for(const face of c.pavement||[c.points]){
+   const order=face.length===4?[0,1,3,2]:face.map((_,i)=>i);
+   for(let n=0;n<order.length;n++){
+    const p=face[order[n]],q=face[order[(n+1)%order.length]],pk=chartKey(p[0],p[2]),qk=chartKey(q[0],q[2]);
+    if(pk!==qk){const first=pk<qk,edgeKey=first?`${pk}|${qk}`:`${qk}|${pk}`;
+     if(!edges.has(edgeKey)){
+      if(edges.size>=ROAD_MATERIAL_CHART_LIMITS.edges){limited=true;break;}
+      edges.set(edgeKey,first?[p[0],p[2],q[0],q[2]]:[q[0],q[2],p[0],p[2]]);
+     }
+    }
+    if(++work%32===0)yield;
+   }
+   if(limited)break;
+  }
+  if(limited)break;
+ }
+ // Oversized custom junctions keep the canonical lane chart but do not apply a
+ // partial, traversal-order-dependent weld. The shipped atlas stays under cap.
+ if(limited){chart.state.edgeLimits++;chart.edges=new Float64Array(0);}
+ else{
+  chart.edges=new Float64Array(edges.size*5);let i=0;
+  for(const [ax,az,bx,bz] of edges.values()){
+   chart.edges.set([ax,az,bx,bz,(bx-ax)**2+(bz-az)**2],i);i+=5;
+   if(i%160===0)yield;
+  }
+ }
+ chart.values.clear();chart.ready=true;chart.preparation=null;trimCharts(chart.state);
+}
+export function roadMaterialChartState(county){
+ const s=roadCharts.get(county),charts=s?[...s.charts.values()]:[];
+ return {charts:charts.length,bytes:charts.reduce((n,c)=>n+chartBytes(c),0),values:charts.reduce((n,c)=>n+c.values.size,0),
+  edges:charts.reduce((n,c)=>n+(c.edges?.length||0)/5,0),pending:charts.filter(c=>!c.ready).length,
+  builds:s?.builds||0,samples:s?.samples||0,reduced:s?.reduced||0,welds:s?.welds||0,depthLimits:s?.depthLimits||0,edgeLimits:s?.edgeLimits||0,
+  maximumCharts:ROAD_MATERIAL_CHART_LIMITS.charts,maximumPoints:ROAD_MATERIAL_CHART_LIMITS.points,
+  maximumEdgesPerChart:ROAD_MATERIAL_CHART_LIMITS.edges,maximumValues:ROAD_MATERIAL_CHART_LIMITS.charts*ROAD_MATERIAL_CHART_LIMITS.values,
+  maximumTypedBytes:ROAD_MATERIAL_CHART_LIMITS.typedBytes};
+}
+function canonicalMaterialParameters(chart,x,z){
+ const p=chart.data;let closest=Infinity,lateral=0,station=0;
+ for(let i=0;i<chart.count-1;i++){
+  const a=i*5,b=a+5,dx=p[b]-p[a],dz=p[b+1]-p[a+1],length2=dx*dx+dz*dz;
+  if(length2<1e-12)continue;
+  const t=Math.max(0,Math.min(1,((x-p[a])*dx+(z-p[a+1])*dz)/length2)),ex=x-p[a]-dx*t,ez=z-p[a+1]-dz*t,d2=ex*ex+ez*ez;
+  if(d2>=closest)continue;
+  const nx=p[a+3]+(p[b+3]-p[a+3])*t,nz=p[a+4]+(p[b+4]-p[a+4])*t,n=Math.hypot(nx,nz)||1;
+  closest=d2;lateral=(ex*nx+ez*nz)/n;station=p[a+2]+(p[b+2]-p[a+2])*t;
+ }
+ let finish=null;
+ if(chart.transition){
+  const end=Math.min(60,chart.length*.45),start=Math.min(18,end*.3),fromAsphalt=chart.transition.from==='asphalt';
+  let t=fromAsphalt?(station-start)/(end-start):(station-(chart.length-end))/(end-start);
+  t=Math.max(0,Math.min(1,t));const blend=t*t*(3-2*t);finish=[fromAsphalt?blend:1-blend,1];
+ }
+ return {road:[lateral,chart.half],finish,station};
+}
+function weldedMaterialParameters(chart,x,z,depth=0,visiting=new Set()){
+ const key=chartKey(x,z),cached=chart.values.get(key);if(cached)return cached;
+ const edges=chart.edges;let chosen=-1,longest=0,along=0;
+ if(depth<ROAD_MATERIAL_CHART_LIMITS.depth&&!visiting.has(key))for(let i=0;i<(edges?.length||0);i+=5){
+  const ax=edges[i],az=edges[i+1],bx=edges[i+2],bz=edges[i+3],length2=edges[i+4];
+  if(length2<=longest||x<Math.min(ax,bx)-.0001||x>Math.max(ax,bx)+.0001||z<Math.min(az,bz)-.0001||z>Math.max(az,bz)+.0001)continue;
+  const dx=bx-ax,dz=bz-az,t=((x-ax)*dx+(z-az)*dz)/length2;
+  if(t<1e-6||t>1-1e-6)continue;
+  const ex=x-ax-t*dx,ez=z-az-t*dz;if(ex*ex+ez*ez>1e-8)continue;
+  chosen=i;longest=length2;along=t;
+ }
+ let value;
+ if(chosen>=0){
+  visiting.add(key);
+  const a=weldedMaterialParameters(chart,edges[chosen],edges[chosen+1],depth+1,visiting),b=weldedMaterialParameters(chart,edges[chosen+2],edges[chosen+3],depth+1,visiting);
+  visiting.delete(key);
+  const blend=(a,b)=>a+(b-a)*along;
+  value={road:a.road.map((v,i)=>blend(v,b.road[i])),finish:a.finish?.map((v,i)=>blend(v,b.finish[i]))||null,station:blend(a.station,b.station)};
+  chart.state.welds++;
+ }else{
+  if(depth>=ROAD_MATERIAL_CHART_LIMITS.depth)chart.state.depthLimits++;
+  value=canonicalMaterialParameters(chart,x,z);
+ }
+ if(chart.values.size>=ROAD_MATERIAL_CHART_LIMITS.values)chart.values.delete(chart.values.keys().next().value);
+ chart.values.set(key,value);return value;
+}
+export function junctionMaterialParameters(county,cell,x,z){
+ const chart=junctionChart(county,cell);if(!chart)return null;chart.state.samples++;
+ return weldedMaterialParameters(chart,x,z);
+}
+
+function roadCoordinates(shader){
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 surfaceRoad;varying vec2 vSurfaceRoad;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSurfaceRoad=surfaceRoad;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSurfaceRoad;');
+}
+
 export function configureGround(world,material){
   material.defines={...material.defines,PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1};
   const far=material===world.farMaterial;
@@ -48,6 +227,7 @@ export function configureGround(world,material){
     shader.uniforms.cemeteryCenter={value:new THREE.Vector2(cemetery?.x??1e8,cemetery?.z??1e8)};
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
     worldPosition(shader);
+    roadCoordinates(shader);
     shader.uniforms.rockWeathering={value:world.rockWeatheringTexture};
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+rockWeatheringGLSL);
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float treeCover;attribute float fieldMask;attribute float aridity;varying float vTreeCover;varying float vFieldMask;varying float vAridity;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTreeCover=treeCover;vFieldMask=fieldMask;vAridity=aridity;');
@@ -69,9 +249,9 @@ grass=mix(grass,grass*vec3(1.14,.96,.72),surfaceSummer*.15+surfaceAutumn*.55);
 vec3 soil=terrainSample(uGroundSoil,p*.5);
 vec3 grit=terrainSample(uGroundGravel,p*.64)*vec3(.79,.83,.77);
 grit=mix(grit,vec3(dot(grit,vec3(.2126,.7152,.0722)))*vec3(.94,.99,1.03),.72);
-float rs=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.),ri=floor(rs);
+${world.county?'float dist=vSurfaceRoad.x;float regionalMountain=vSurfaceRoad.y;':`float rs=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.),ri=floor(rs);
 vec4 region=mix(texture2D(uRoadCenters,vec2((ri+.5)/513.,.5)),texture2D(uRoadCenters,vec2((min(ri+1.,512.)+.5)/513.,.5)),fract(rs));
-float dist=abs(p.x-region.r)-(region.a-8.1);
+float dist=abs(p.x-region.r)-(region.a-8.1);float regionalMountain=region.g;`}
 float ragged=surfaceNoise(p*2.1)*.13+surfaceNoise(p*.31)*.28;
 float shoulderNoise=surfaceNoise(p*.83+17.);
 float gravelBand=1.-smoothstep(8.00+ragged,8.70+ragged+shoulderNoise*.35,dist);
@@ -103,7 +283,7 @@ float moss=smoothstep(.48,.72,surfaceNoise(p*.065+vSurfaceWorld.y*.018))*.32;
 rock=mix(rock,grass*vec3(.70,.78,.61),moss);
 ground=mix(ground,rock,max(0.,-vFieldMask)*(.28+exposedEarth*.38));
 float exposed=smoothstep(.10,.36,slope+surfaceNoise(p*.08)*.10);
-float mountainRock=region.g*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
+float mountainRock=regionalMountain*smoothstep(9.,35.,dist)*(.45+surfaceNoise(p*.037)*.42);
 float uplandRock=smoothstep(200.,700.,dist)*smoothstep(.035,.25,slope);
 float rockCoverage=min(.98,max(uplandRock,exposed*.95+mountainRock));
 ground=mix(ground,rock,rockCoverage);
@@ -138,7 +318,7 @@ normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCove
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v14-${far}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v15-${far}-${!!world.county}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){
@@ -152,6 +332,7 @@ export function configureRoad(world,material=world.roadMaterial){
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    roadCoordinates(shader);
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
       #ifdef USE_NORMALMAP
       vNormalMapUv=(modelMatrix*vec4(position,1.)).xz/3.;
@@ -175,9 +356,11 @@ if(reliefFade>.001){
  roadData=asphaltRead(roadSurface,roadA,roadB,roadBlend,roadDx,roadDy);
 }
 vec3 road=asphaltRead(roadColor,roadA,roadB,roadBlend,roadDx,roadDy);
-float across=abs(vMapUv.x*3.8);
-float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edgeAcross=across-(rw-8.1);
-float worn=${mainRoad?'max(smoothstep(7.65,8.36,edgeAcross+wetNoise(p*1.7)*.32)*(.38+wetNoise(p*3.9)*.62),smoothstep(8.03,8.34,edgeAcross+wetNoise(p*2.7)*.07))':'0.'};
+float across=abs(vSurfaceRoad.y>0.?vSurfaceRoad.x:vMapUv.x*3.8);
+float rw=vSurfaceRoad.y;
+${mainRoad?'if(rw<=0.){float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;}':''}
+float edgeAcross=rw>0.?across-rw+8.1:across;
+float worn=rw>0.?max(smoothstep(7.65,8.36,edgeAcross+wetNoise(p*1.7)*.32)*(.38+wetNoise(p*3.9)*.62),smoothstep(8.03,8.34,edgeAcross+wetNoise(p*2.7)*.07)):0.;
 vec3 grit=texture2D(uShoulder,p*2.7).rgb;
 float gritLuma=dot(grit,vec3(.2126,.7152,.0722));
 grit=mix(grit,vec3(gritLuma)*vec3(.94,.99,1.03),.84)*(1.1+wetNoise(p*.83+17.)*.12);
@@ -186,7 +369,12 @@ float repair=roadRepair(p),repairEdge=4.*repair*(1.-repair);
 road*=mix(.78,1.04,age);
 road*=1.-repair*.24-repairEdge*.13;
 road=mix(road,grit,worn);
-float tyre=exp(-pow((across-1.12)/.30,2.))+exp(-pow((across-2.60)/.30,2.));
+float laneWidth=rw>0.?rw/(rw>6.5?2.:1.):3.7;
+// Widened junction aprons and shoulders are not extra lanes. Do not repeat
+// tracks periodically outside the retained physical lane footprint.
+float laneCenter=(min(floor(across/laneWidth),rw>6.5?1.:0.)+.5)*laneWidth;
+float tyre=exp(-pow((abs(across-laneCenter)-.80)/.30,2.))
+ *step(.001,rw)*(1.-smoothstep(rw-.18,rw+.18,across));
 road*=1.-tyre*.055;
 float roadWater=pooledWater(p,surfaceWetness,surfaceSnow)*(1.-worn);
 // Water enters low parts of the actual scanned aggregate first. Soft edges and
@@ -233,7 +421,7 @@ material.clearcoat=surfaceWetness*mix(.20,.56,roadWater)*(1.-surfaceSnow)*(1.-wo
 material.clearcoatRoughness=clamp(mix(.12+roadData.g*.10,.10+roadData.g*.06,roadWater),.10,.50);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v4:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v5:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){
@@ -241,13 +429,15 @@ export function configureAuxiliarySurfaces(world){
   world.vergeMaterial.map=world.gravelTexture;world.vergeMaterial.normalMap=world.botanicalSoilNormal||null;world.vergeMaterial.normalScale.set(.6,.6);world.vergeMaterial.color.copy(world.terrainMaterial.color);
   world.vergeMaterial.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world),{uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.botanicalSoilTexture||world.forestTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});worldPosition(shader);
+    roadCoordinates(shader);
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
 #ifdef USE_NORMALMAP
 vNormalMapUv=(modelMatrix*vec4(position,1.)).xz*.5;
 #endif`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uVergeGrass,uVergeSoil,uRoadCenters;uniform vec2 uRoadRange;')
       .replace('#include <map_fragment>',`
-vec2 p=vSurfaceWorld.xz,rotated=mat2(.764,-.645,.645,.764)*p;float ri=clamp((p.y-uRoadRange.x)/uRoadRange.y,0.,512.);float rw=texture2D(uRoadCenters,vec2((floor(ri)+.5)/513.,.5)).a;float edge=abs(vMapUv.x*3.8)-(rw-8.1);
+vec2 p=vSurfaceWorld.xz,rotated=mat2(.764,-.645,.645,.764)*p;
+float edge=vSurfaceRoad.y>0.?abs(vSurfaceRoad.x)-vSurfaceRoad.y+8.1:10.;
 vec3 grit=terrainSample(map,p*.64)*vec3(.79,.83,.77);
 grit=mix(grit,vec3(dot(grit,vec3(.2126,.7152,.0722)))*vec3(.94,.99,1.03),.72);
 vec3 soil=terrainSample(uVergeSoil,p*.5);
@@ -267,7 +457,7 @@ normal=terrainRelief(normal,-vViewPosition,shoulderRelief);`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(.92-surfaceWetness*earthBand*.22+(shoulderNoise-.5)*.12,.62,1.);`);
   };
-  world.vergeMaterial.customProgramCacheKey=()=> 'everwild-earth-verge-v4';
+  world.vergeMaterial.customProgramCacheKey=()=> 'everwild-earth-verge-v5';
   // Road paint loses tiny chips rather than remaining an immaculate solid stripe.
   world.paintMaterial.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms(world));worldPosition(shader);

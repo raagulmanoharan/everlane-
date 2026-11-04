@@ -133,6 +133,7 @@ export function createPostProcessing(renderer, scene, camera, { width = 1, heigh
   return {
     composer, ao, bloom, volume, reflections, update, resize, setEnabled,setPhoto,
     setReflectionSource(world){reflections.setSource(world);},
+    settleReflections(){return reflections.settleMask();},
     setGpuTiming(enabled){if(enabled)gpuTiming??=createGpuTiming(renderer.getContext());if(gpuTiming)gpuTiming.enabled=enabled;},
     setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},
     setReflectionBudget(ms){reflections.setBudget(ms);},

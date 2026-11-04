@@ -8,6 +8,18 @@ const smoothRange = (a, b, value) => fade(clamp01((value - a) / (b - a)));
 // Rain may pause; roads, soil and foliage must not evaporate back to a dry biome.
 export const WET_CLIMATE = Object.freeze({ minimum: .78, initial: .86 });
 
+// County geography replaces the old "one season every four kilometres" rule.
+// Snow belongs to high alpine ground; ordinary settlements, wet badlands and
+// low forest roads keep their dark, saturated surfaces in every part of the map.
+export const COUNTY_SNOWLINE = Object.freeze({ start: 900, full: 1450 });
+export function countySnowPotential(altitude = 0, district = null) {
+  if (!Number.isFinite(altitude)) throw new RangeError('Snow altitude must be finite.');
+  const alpine = smoothRange(COUNTY_SNOWLINE.start, COUNTY_SNOWLINE.full, altitude);
+  const temperate = ['city','village','desert','lakeside'].includes(district?.kind)
+    ? clamp01(district.weight ?? 1) : 0;
+  return alpine * (1 - temperate);
+}
+
 /** Continuous winter coverage across regional/season wrap boundaries. */
 export function winterBlend(seasonPhase=0){
   const phase=((seasonPhase%4)+4)%4,distance=Math.min(Math.abs(phase-3.5),4-Math.abs(phase-3.5));
@@ -38,23 +50,23 @@ export function createClimate(seed = 'evergreen') {
     return knot(channel, index) * (1 - t) + knot(channel, index + 1) * t;
   }
   return {
-    sample(z, seconds, altitude = 16) {
-      if (![z, seconds, altitude].every(Number.isFinite)) throw new RangeError('Climate coordinates must be finite.');
+    sample(z, seconds, altitude = 16, x = 0) {
+      if (![x, z, seconds, altitude].every(Number.isFinite)) throw new RangeError('Climate coordinates must be finite.');
       // Fronts drift through the world as well as changing along the route. Each
       // layer uses its own seeded stream, avoiding synchronised rain/fog cycles.
-      const front = field('front-local', z / 1250 + seconds / 7200) * .64
-        + field('front-regional', z / 4200 - seconds / 18000) * .36
+      const front = field('front-local', (z + x * .37) / 1250 + seconds / 7200) * .64
+        + field('front-regional', (z - x * .61) / 4200 - seconds / 18000) * .36
         + field('front-time', seconds / 820) * .24;
       const weather = .06 + smoothRange(-.38, .55, front) * .86;
-      const moisture = clamp01(.51 + field('mist-valleys', z / 850 - seconds / 11000) * .34
+      const moisture = clamp01(.51 + field('mist-valleys', (z + x * .53) / 850 - seconds / 11000) * .34
         + field('mist-time', seconds / 1100) * .14);
       const wetness = clamp01(WET_CLIMATE.minimum + moisture * .14 + weather * .06);
       const valley = 1 - smoothRange(4, 36, altitude);
       const mist = clamp01(.66 + moisture * .23 + valley * .07 + weather * .05);
-      const cloudCover = clamp01(.90 + weather * .06 + .04 * (field('cloud-depth', z / 1800 + seconds / 9300) * .5 + .5));
+      const cloudCover = clamp01(.90 + weather * .06 + .04 * (field('cloud-depth', (z-x*.29) / 1800 + seconds / 9300) * .5 + .5));
       const warmth = 0; // Perpetual overcast: fronts vary, clear/sunny breaks do not.
       const mood = clamp01(.34 + cloudCover * .40 + mist * .20 + weather * .10 - warmth * .16);
-      const wind = clamp01(.20 + weather * .32 + .20 * (field('wind', z / 900 + seconds / 2200) * .5 + .5));
+      const wind = clamp01(.20 + weather * .32 + .20 * (field('wind', (z+x*.71) / 900 + seconds / 2200) * .5 + .5));
       return { weatherAmount: weather, wetness, cloudCover, mist, warmth, mood, wind };
     },
     get cacheSize() { return cache.size; },

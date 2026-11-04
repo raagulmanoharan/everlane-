@@ -7,11 +7,24 @@ const hash=(x,z,s)=>{let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Mat
  * out of the splash field; a bridge deck uses its driving surface, not its bed. */
 export function rainSurfaceAt(world,x,z,y){
  const road=world.driveSurfaceAt?.(x,z,y);
- if(world.buildingInfluence?.(x,z)||world.authoredExcludes?.(x,z))return null;
+ if(world.buildingInfluence?.(x,z)&&!road)return null;
+ const height=road?.surfaceY??world.groundHeightAt(x,z);
+ // Road exclusion is a plant-placement contract, not a roof. The old blanket
+ // authoredExcludes check suppressed every county road's rain interaction.
+ // Upper decks really shelter the lower road while remaining valid receivers.
+ if(world.county?.candidates(x,z).some(q=>q.surfaceY>height+.6))return null;
+ for(const {plan,group} of world.authoredSiteInstances?.values()||[]){
+  const dx=x-plan.x,dz=z-plan.z,lx=plan.c*dx-plan.s*dz,lz=plan.s*dx+plan.c*dz;
+  const boxes=group.children?.[0]?.userData.authoredColliders||[];
+  for(const b of boxes){
+   if(plan.y+b.center[1]+b.halfExtents[1]<=height+.6)continue;
+   const bx=lx-b.center[0],bz=lz-b.center[2],c=Math.cos(b.rotationY||0),s=Math.sin(b.rotationY||0);
+   if(Math.abs(c*bx-s*bz)<b.halfExtents[0]&&Math.abs(s*bx+c*bz)<b.halfExtents[2])return null;
+  }
+ }
  const underpass=world.authored?.().underpassAt?.(z);
  if(underpass&&road?.id==='highway')return null;
  if(world.waterAt?.(x,z)&&!road)return null;
- const height=road?.surfaceY??world.groundHeightAt(x,z);
  return Number.isFinite(height)?height:null;
 }
 

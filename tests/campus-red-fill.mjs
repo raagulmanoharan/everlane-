@@ -14,6 +14,8 @@ const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const world=Object.assign(Object.create(World.prototype),{seed:42,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world),groups=new Map();
 try{
+ const baseTextures=renderer.state.sharedTextures;
+ assert.equal(baseTextures,3,'print/map atlases and the shared water-ripple normal are prepared once');
  for(const spec of AUTHORED_DISCOVERIES){
   const group=renderer.build({...spec,x:0,y:0,z:0,angle:0});groups.set(spec.id,group);
   const zones=group.userData.redFillZones||[];
@@ -30,7 +32,7 @@ try{
    assert.equal(redFillWeight(zone,center.clone().sub(new THREE.Vector3(0,zone.halfExtents[1]+zone.verticalFade+1,0))),0,'a lower road cannot activate the room above');
   }
  }
- assert.equal(renderer.state.sharedTextures,3,'only the two atlases and cemetery tribute allocate textures; red area panels add none');
+ assert.equal(renderer.state.sharedTextures,baseTextures+1,'only the cemetery tribute adds a texture after shared preparation; red area panels add none');
 
  const streamed=new THREE.Group(),source=groups.get('north_observatory'),origin={id:'rotated-bay',x:300,y:37,z:-900,angle:Math.PI/2};
  registerPracticalLights(streamed,source,origin);

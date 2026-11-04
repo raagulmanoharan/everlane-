@@ -1,8 +1,9 @@
+import {interchangeSigns} from './county-interchanges.js';
 // Reuse the weathered county sign model; the fixed graph supplies its content.
 const cache = new WeakMap();
 export function countySigns(atlas) {
   if (cache.has(atlas)) return cache.get(atlas);
-  const result = [],
+  const result = [...interchangeSigns(atlas)],
     nodes = new Map(atlas.manifest.nodes.map((n) => [n.id, n])),
     degree = new Map(),
     adjacency = new Map();
@@ -27,17 +28,8 @@ export function countySigns(atlas) {
       road: "trunk",
     });
   }
-  for (const [index, z] of atlas.manifest.interchanges.entries())
-    for (const travel of [-1, 1]) {
-      highwaySign(
-        `county-exit:${index}:${travel}`,
-        z - travel * 940,
-        travel,
-        atlas.roads.get(`cross-${index + 1}-3`).name,
-        "EXIT AHEAD",
-        "→",
-      );
-    }
+  // Highway departures use physical-taper signs above. The former graph-based
+  // boards were behind the driver by the time the actual ramp became visible.
   for (const [end, travel, name] of [
     [atlas.manifest.trunk.maxZ, 1, "Northshore Road"],
     [atlas.manifest.trunk.minZ, -1, "Southern Shore Road"],

@@ -21,7 +21,9 @@ import {
 const atlas = readAtlas(),
   m = atlas.manifest;
 const fetchAsset = async (url) =>
-  new Response(await fs.readFile(new URL(`../public${url}`, import.meta.url)));
+  new Response(await fs.readFile(process.env.COUNTY_ATLAS_ROOT
+    ? process.env.COUNTY_ATLAS_ROOT+'/'+url.split('/').at(-1)
+    : new URL(`../public${url}`, import.meta.url)));
 const loaded = await loadCountyAtlas(fetchAsset);
 assert.equal(
   loaded.manifest.sha256,
@@ -201,9 +203,11 @@ for (const road of m.roads) {
       Math.abs(q.surfaceY - (y + 0.055)) < 0.3,
       `wrong elevation ${road.id}`,
     );
-    assert(
+    // Elevated decks must not clear an artificial grass corridor below them.
+    // Height-aware canopy/pier reservations are tested in county-surface-context.
+    if(!(atlas.points[a + 6] & 4))assert(
       world.groundcoverExcludes(x, z, 0.15),
-      `foliage reservation ${road.id}`,
+      `ground-road foliage reservation ${road.id}`,
     );
     if (atlas.points[a + 6] & 4) {
       deck++;

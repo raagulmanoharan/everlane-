@@ -1,5 +1,6 @@
 import Alea from 'alea';
 import {mountainWoodland} from './mountain-ecology.js';
+import {botanicalAppearance} from './botanical-plan.js';
 
 export const GROVES=Object.freeze({
  near:Object.freeze({step:32,radius:14,minTrees:16,maxTrees:24,spacing:3.8,link:9}),
@@ -46,22 +47,28 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
   for(const t of grove.trees){
    yield;
    const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z,x);
-   if((place.grassland||0)>.85||!world.county&&d>2200||(world.county?world.roadClearance(x,z)<(far?14:5.4):d<world.roadHalfWidth(z)+(far?14:5.4)))continue;
+   if((place.grassland||0)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
    const y=(far?world.heightAt(x,z):world.groundHeightAt(x,z))-.06;if(y<1||y>1450||world.waterAt(x,z))continue;
    const upland=far?1:smooth(160,320,d),e=upland?28:3,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e),slope=Math.hypot(r-l,f-b)/(2*e);
    if(slope>1.25)continue;
    const relativeHeight=y-world.roadHeight(z);
+   const candidate={...t,y:far?y-.44:y,forest,conifers:far?.65+place.weights.mountain*.3:place.conifers,scale:far?(t.scale*.62+.2)*(.7+.3*(1-smooth(350,1000,relativeHeight))):t.scale};
+   const height=botanicalAppearance(candidate,world.seed).height;
+   // Use the complete root-to-crown envelope. A bridge footprint alone does
+   // not remove a fitting tree, but a canopy cannot intersect a low deck.
+   if(world.county&&world.roadClearance(x,z,height)<(far?14:5.4))continue;
    if(upland){const habitat=mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed);
     // One ecological threshold per stand keeps treeline patches coherent.
     if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
    }
    if(far){
-    if(world.county?.excludes(x,z,12)||world.county?.districts.influence(x,z)||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
+    if(world.surfaceContext?.()?.excludes(x,z,{height,margin:12})||world.county?.districts.influence(x,z)||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
    }else{
     const site=world.siteAt(z);
-    if(world.signTreeExcludes(x,z)||world.discoveryExcludes(x,z,2.8)||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
+    const discovery=world.county?world.authored().treeExcludes(x,z,2.8)||world.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+2.8):world.discoveryExcludes(x,z,2.8);
+    if(world.signTreeExcludes(x,z,height)||discovery||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
    }
-   trees.push({...t,y:far?y-.44:y,forest,conifers:far?.65+place.weights.mountain*.3:place.conifers,scale:far?(t.scale*.62+.2)*(.7+.3*(1-smooth(350,1000,relativeHeight))):t.scale});
+   trees.push(candidate);
   }
  }
  const result=connectedTrees(trees,GROVES[tier].link);

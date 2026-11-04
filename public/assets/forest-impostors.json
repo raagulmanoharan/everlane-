@@ -1,60 +1,361 @@
 {
   "source": "Vendored EZ Tree release/v2.0.0 (MIT)",
+  "lighting": "Production overcast Environment + HDR; dry native materials, directional snow lighting",
+  "tileSize": 192,
   "columns": 8,
-  "rows": 4,
+  "rows": 12,
   "views": 4,
-  "treeHeight": 10,
+  "variants": 2,
   "planeWidth": 12,
   "planeHeight": 12,
   "bottom": -1,
+  "width": 1536,
+  "height": 2304,
   "entries": [
     {
       "species": "Oak",
+      "age": "Small",
       "variant": 0,
-      "preset": "Oak Medium",
-      "seed": 1201
+      "preset": "Oak Small",
+      "row": 0,
+      "index": 0,
+      "seed": 1201,
+      "leafCount": 900,
+      "triangles": 6806
     },
     {
       "species": "Oak",
+      "age": "Small",
+      "variant": 1,
+      "preset": "Oak Small",
+      "row": 0,
+      "index": 1,
+      "seed": 2508,
+      "leafCount": 900,
+      "triangles": 6806
+    },
+    {
+      "species": "Oak",
+      "age": "Medium",
+      "variant": 0,
+      "preset": "Oak Medium",
+      "row": 1,
+      "index": 2,
+      "seed": 3240,
+      "leafCount": 2660,
+      "triangles": 13806
+    },
+    {
+      "species": "Oak",
+      "age": "Medium",
+      "variant": 1,
+      "preset": "Oak Medium",
+      "row": 1,
+      "index": 3,
+      "seed": 4547,
+      "leafCount": 2660,
+      "triangles": 13806
+    },
+    {
+      "species": "Oak",
+      "age": "Large",
+      "variant": 0,
+      "preset": "Oak Large",
+      "row": 2,
+      "index": 4,
+      "seed": 5279,
+      "leafCount": 2904,
+      "triangles": 24696
+    },
+    {
+      "species": "Oak",
+      "age": "Large",
       "variant": 1,
       "preset": "Oak Large",
-      "seed": 2508
+      "row": 2,
+      "index": 5,
+      "seed": 6586,
+      "leafCount": 2640,
+      "triangles": 22566
     },
     {
       "species": "Ash",
+      "age": "Small",
+      "variant": 0,
+      "preset": "Ash Small",
+      "row": 3,
+      "index": 6,
+      "seed": 2032,
+      "leafCount": 1364,
+      "triangles": 11072
+    },
+    {
+      "species": "Ash",
+      "age": "Small",
+      "variant": 1,
+      "preset": "Ash Small",
+      "row": 3,
+      "index": 7,
+      "seed": 3339,
+      "leafCount": 1364,
+      "triangles": 11072
+    },
+    {
+      "species": "Ash",
+      "age": "Medium",
       "variant": 0,
       "preset": "Ash Medium",
-      "seed": 2032
+      "row": 4,
+      "index": 8,
+      "seed": 4071,
+      "leafCount": 2720,
+      "triangles": 20000
     },
     {
       "species": "Ash",
+      "age": "Medium",
+      "variant": 1,
+      "preset": "Ash Medium",
+      "row": 4,
+      "index": 9,
+      "seed": 5378,
+      "leafCount": 2720,
+      "triangles": 20000
+    },
+    {
+      "species": "Ash",
+      "age": "Large",
+      "variant": 0,
+      "preset": "Ash Large",
+      "row": 5,
+      "index": 10,
+      "seed": 6110,
+      "leafCount": 2420,
+      "triangles": 21512
+    },
+    {
+      "species": "Ash",
+      "age": "Large",
       "variant": 1,
       "preset": "Ash Large",
-      "seed": 3339
+      "row": 5,
+      "index": 11,
+      "seed": 7417,
+      "leafCount": 2200,
+      "triangles": 19600
     },
     {
       "species": "Aspen",
+      "age": "Small",
+      "variant": 0,
+      "preset": "Aspen Small",
+      "row": 6,
+      "index": 12,
+      "seed": 2863,
+      "leafCount": 280,
+      "triangles": 3616
+    },
+    {
+      "species": "Aspen",
+      "age": "Small",
+      "variant": 1,
+      "preset": "Aspen Small",
+      "row": 6,
+      "index": 13,
+      "seed": 4170,
+      "leafCount": 280,
+      "triangles": 3616
+    },
+    {
+      "species": "Aspen",
+      "age": "Medium",
       "variant": 0,
       "preset": "Aspen Medium",
-      "seed": 2863
+      "row": 7,
+      "index": 14,
+      "seed": 4902,
+      "leafCount": 528,
+      "triangles": 7200
     },
     {
       "species": "Aspen",
+      "age": "Medium",
+      "variant": 1,
+      "preset": "Aspen Medium",
+      "row": 7,
+      "index": 15,
+      "seed": 6209,
+      "leafCount": 480,
+      "triangles": 6576
+    },
+    {
+      "species": "Aspen",
+      "age": "Large",
+      "variant": 0,
+      "preset": "Aspen Large",
+      "row": 8,
+      "index": 16,
+      "seed": 6941,
+      "leafCount": 1617,
+      "triangles": 13668
+    },
+    {
+      "species": "Aspen",
+      "age": "Large",
       "variant": 1,
       "preset": "Aspen Large",
-      "seed": 4170
+      "row": 8,
+      "index": 17,
+      "seed": 8248,
+      "leafCount": 1617,
+      "triangles": 13668
     },
     {
       "species": "Pine",
+      "age": "Small",
+      "variant": 0,
+      "preset": "Pine Small",
+      "row": 9,
+      "index": 18,
+      "seed": 3694,
+      "leafCount": 1953,
+      "triangles": 19164
+    },
+    {
+      "species": "Pine",
+      "age": "Small",
+      "variant": 1,
+      "preset": "Pine Small",
+      "row": 9,
+      "index": 19,
+      "seed": 5001,
+      "leafCount": 1932,
+      "triangles": 18960
+    },
+    {
+      "species": "Pine",
+      "age": "Medium",
       "variant": 0,
       "preset": "Pine Medium",
-      "seed": 3694
+      "row": 10,
+      "index": 20,
+      "seed": 5733,
+      "leafCount": 2370,
+      "triangles": 19152
     },
     {
       "species": "Pine",
+      "age": "Medium",
+      "variant": 1,
+      "preset": "Pine Medium",
+      "row": 10,
+      "index": 21,
+      "seed": 7040,
+      "leafCount": 2370,
+      "triangles": 19152
+    },
+    {
+      "species": "Pine",
+      "age": "Large",
+      "variant": 0,
+      "preset": "Pine Large",
+      "row": 11,
+      "index": 22,
+      "seed": 7772,
+      "leafCount": 1818,
+      "triangles": 19584
+    },
+    {
+      "species": "Pine",
+      "age": "Large",
       "variant": 1,
       "preset": "Pine Large",
-      "seed": 5001
+      "row": 11,
+      "index": 23,
+      "seed": 9079,
+      "leafCount": 1890,
+      "triangles": 20352
+    }
+  ],
+  "diagnostics": {
+    "opaque": 492348,
+    "leafPixels": 452388,
+    "darkSnowMask": 309143,
+    "snowCovered": 43161,
+    "alphaMismatch": 0
+  },
+  "hashes": {
+    "forest-impostors.png": "9a5b5d70b3cdd560a97e99aaeefaaf6e0458fbf6998c136d85e7012ab2909156",
+    "forest-impostor-traits.png": "c046a7c68c9cae90e088e90c3cee417c4eba8163dd2ba33ad4b7e8161e7155c7"
+  },
+  "formats": {
+    "color": "RGBA8 sRGB + mipmaps",
+    "traits": "RGBA8 linear + mipmaps; R physical exposed snow, G foliage, B snow irradiance"
+  },
+  "textureBytesBase": 28311552,
+  "textureBytesWithMipmaps": 37748712,
+  "shaderSamplesPerFragment": 4,
+  "generatedAt": "2026-11-04T15:42:24.090Z",
+  "mipLevels": [
+    {
+      "width": 1536,
+      "height": 2304,
+      "bytes": 28311552
+    },
+    {
+      "width": 768,
+      "height": 1152,
+      "bytes": 7077888
+    },
+    {
+      "width": 384,
+      "height": 576,
+      "bytes": 1769472
+    },
+    {
+      "width": 192,
+      "height": 288,
+      "bytes": 442368
+    },
+    {
+      "width": 96,
+      "height": 144,
+      "bytes": 110592
+    },
+    {
+      "width": 48,
+      "height": 72,
+      "bytes": 27648
+    },
+    {
+      "width": 24,
+      "height": 36,
+      "bytes": 6912
+    },
+    {
+      "width": 12,
+      "height": 18,
+      "bytes": 1728
+    },
+    {
+      "width": 6,
+      "height": 9,
+      "bytes": 432
+    },
+    {
+      "width": 3,
+      "height": 4,
+      "bytes": 96
+    },
+    {
+      "width": 1,
+      "height": 2,
+      "bytes": 16
+    },
+    {
+      "width": 1,
+      "height": 1,
+      "bytes": 8
     }
   ]
 }

@@ -32,7 +32,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const descriptors=[],barriers=[];
     const size=128, steps=32, verts=[], faces=[],tags=[];
     const tagFaces=material=>{const tag=contactMaterialId(material);while(tags.length<faces.length/3)tags.push(tag);};
-    for(let iz=0;iz<=steps;iz++) for(let ix=0;ix<=steps;ix++){const px=centerX-size/2+ix*size/steps,pz=centerZ-size/2+iz*size/steps;verts.push(px,terrain.heightAt(px,pz),pz);if((iz*(steps+1)+ix)%32===31)yield;}
+    for(let iz=0;iz<=steps;iz++) for(let ix=0;ix<=steps;ix++){const px=centerX-size/2+ix*size/steps,pz=centerZ-size/2+iz*size/steps;verts.push(px,terrain.heightAt(px,pz),pz);if((iz*(steps+1)+ix)%8===7)yield;}
     for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){const a=iz*(steps+1)+ix,b=a+steps+1;faces.push(a,b,a+1,b,b+1,a+1);}
     tagFaces('terrain');
     // Actual crowned asphalt and tapered edges, using the visible 2 m stations.
@@ -47,7 +47,13 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     tagFaces('asphalt');
     let roadWork=0;
-    if(terrain.authored)for(const cell of authoredRoadCellsNear(terrain,centerX,centerZ,80)){
+    // Preserve county-first ordering while yielding through its decoder. The
+    // eager array call could profile an entire district before the first yield.
+    function* roadCells(){
+      yield* terrain.county?.cellItemsNear?.(centerX,centerZ,80)||terrain.county?.cellsNear(centerX,centerZ,80)||[];
+      yield* authoredRoadCellsNear(terrain,centerX,centerZ,80,{includeCounty:false});
+    }
+    if(terrain.authored)for(const cell of roadCells()){
       // All road tops use the render stations, including ground roads whose
       // designed grade is finer than the surrounding 4 m terrain heightfield.
       const quads=[...(cell.pavement||[cell.points]).map(points=>({points,material:cell.surface||'asphalt'})),...deckRailQuads(cell).map(points=>({points,material:'metal'}))];
@@ -89,9 +95,14 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     yield;
     }
     if(terrain.branchAt&&terrain.groundHeightAt)for(const pier of flyoverSupports(terrain,centerZ-size/2,centerZ+size/2))if(Math.abs(pier.x-centerX)<96)descriptors.push(ColliderDesc.cuboid(.45,pier.height/2,.45).setTranslation(pier.x,pier.y,pier.z));
-    for(const pier of terrain.county?.supportsNear(centerX,centerZ,96,(x,z)=>terrain.groundHeightAt(x,z))||[])for(const support of [pier,...(pier.cap?[pier.cap]:[])])descriptors.push(ColliderDesc.cuboid(...support.halfExtents).setTranslation(support.x,support.y,support.z).setRotation({x:0,y:Math.sin(support.rotationY/2),z:0,w:Math.cos(support.rotationY/2)}));
+    const supports=terrain.county?.supportItemsNear?.(centerX,centerZ,96,(x,z)=>terrain.groundHeightAt(x,z))||terrain.county?.supportsNear(centerX,centerZ,96,(x,z)=>terrain.groundHeightAt(x,z))||[];
+    for(const pier of supports){
+      for(const support of [pier,...(pier.cap?[pier.cap]:[])])descriptors.push(ColliderDesc.cuboid(...support.halfExtents).setTranslation(support.x,support.y,support.z).setRotation({x:0,y:Math.sin(support.rotationY/2),z:0,w:Math.cos(support.rotationY/2)}));
+      yield;
+    }
     for(const p of terrain.county?.districts.barriersNear(centerX,centerZ,96)||[])descriptors.push(ColliderDesc.cuboid(...p.halfExtents).setTranslation(p.x,p.y,p.z).setRotation({x:0,y:Math.sin(p.rotationY/2),z:0,w:Math.cos(p.rotationY/2)}).setMaterial('concrete'));
-    for(const rock of terrain.rocksNear?.(centerZ,80,centerX)||[]){if(rock.decorative||Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
+    const rocks=terrain.buildRocksNear?yield* terrain.buildRocksNear(centerZ,80,centerX):terrain.rocksNear?.(centerZ,80,centerX)||[];
+    for(const rock of rocks){if(rock.decorative||Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
     for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(!intersectsPatch(item,centerX,centerZ))continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85).setMaterial(item.material||'concrete');if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
     for(const lot of terrain.buildingLotsNear?.(centerZ,96)||[]){
       if(Math.abs(lot.x-centerX)>96+Math.max(lot.width||0,lot.depth||0,lot.landmark?.campus?lot.far-lot.near:0))continue;
@@ -130,7 +141,11 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const nextX=Math.round(x/32)*32,nextZ=Math.round(z/32)*32;
     if(!preparing&&(nextX!==lastX||nextZ!==lastZ))preparing=prepareCollision(nextX,nextZ);
     if(!preparing)return;
-    const urgent=!ground||distance>48,started=performance.now(),deadline=started+1;
+    // The old fixed1ms allowance could let a large but now cooperative rock
+    // query fall behind and force a synchronous rebuild. Spend at most3ms as
+    // coverage runs low, before reaching the unchanged safety boundary.
+    const budget=distance>40?3:distance>28?1.75:1;
+    const urgent=!ground||distance>48,started=performance.now(),deadline=started+budget;
     if(urgent){preparing.return();preparing=prepareCollision(nextX,nextZ);collisionStreaming.emergencyBuilds++;}
     do{const result=preparing.next();if(result.done){installGround(result.value);preparing=null;break;}}while(urgent||performance.now()<deadline);
     collisionStreaming.maxSliceMs=Math.max(collisionStreaming.maxSliceMs,performance.now()-started);

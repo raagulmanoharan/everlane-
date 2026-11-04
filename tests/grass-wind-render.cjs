@@ -27,10 +27,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    window.capture=(mode,t)=>{mesh.material=mode==='before'?before:after;const u=mesh.material.userData.grassUniforms,wind=weatherWind(.35,.76,t);u.time.value=t;u.windStrength.value=mode==='before'?.12+wind*.32:.28+wind*.52;u.windSpeed.value=.7+wind*.7;renderer.render(scene,camera);return {render:{...renderer.info.render},memory:{...renderer.info.memory},glError:renderer.getContext().getError()};};
    const initial=capture('after',13320);window.result={check,initial,trianglesPerTuft:geometry.index.count/3};
   </script>`}));
-  await page.goto('http://127.0.0.1:5440/__grass-wind');await page.waitForFunction(()=>window.result);const result=await page.evaluate(()=>window.result);assert.equal(result.check.glError,0);assert.equal(result.trianglesPerTuft,12);
+  await page.goto('http://127.0.0.1:5440/__grass-wind');await page.waitForFunction(()=>window.result);const result=await page.evaluate(()=>window.result);assert.equal(result.check.glError,0);assert(result.trianglesPerTuft<=18,'shared stand-ins must retain their bounded triangle budget');
   for(const mode of compare?['before','after']:['after']){
    fs.mkdirSync(`${folder}/${mode}`,{recursive:true});
-   for(let i=0;i<frames;i++){const state=await page.evaluate(({mode,t})=>capture(mode,t),{mode,t:13320+i/24});assert.equal(state.glError,0);assert.equal(state.render.calls,2);assert.equal(state.render.triangles,21602);await page.screenshot({path:`${folder}/${mode}/${String(i).padStart(4,'0')}.png`});result[mode]=state;}
+   for(let i=0;i<frames;i++){const state=await page.evaluate(({mode,t})=>capture(mode,t),{mode,t:13320+i/24});assert.equal(state.glError,0);assert.equal(state.render.calls,2);assert.equal(state.render.triangles,1800*result.trianglesPerTuft+2);await page.screenshot({path:`${folder}/${mode}/${String(i).padStart(4,'0')}.png`});result[mode]=state;}
    console.log('Captured',mode,frames,'frames');
   }
   assert.deepEqual(errors,[]);fs.writeFileSync(`${folder}/motion-check.json`,JSON.stringify({errors,...result},null,2));console.log(JSON.stringify(result));

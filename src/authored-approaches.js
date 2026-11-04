@@ -1,4 +1,9 @@
 import {countySigns} from './county-wayfinding.js';
+import {countyInterchangePaintForTile,COUNTY_GUIDE_PRINT,countyGuideTitle} from './county-interchanges.js';
+import {countyRoadSurfaceAt} from './county-road-profile.js';
+import {roadSurfaceCoordinates,junctionMaterialParameters,prepareJunctionMaterialChart} from './surfaces.js';
+import {highwaySurfaceAt} from './road-profile.js';
+import {clipCountyExterior} from './county-road-envelope.js';
 import {buildCountyStreets} from './county-streets.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {configureValleyTrack} from './sad-hill-materials.js';
@@ -14,6 +19,8 @@ import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
 import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads} from './authored-road-surfaces.js';
 import {createRoadFinishMaterial,createMuddyPullOff} from './road-finish-material.js';
 import {mapBoardPose} from './sign-orientation.js';
+import {drawWayfindingArrow} from './wayfinding-arrow.js';
+import {clipSadHillRoadVisual} from './sad-hill-arena.js';
 
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
@@ -21,36 +28,45 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  let work=0;
  const batches=new Map(),owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};
- const add=(g,m)=>{if(m===world.journeyGravel&&!g.hasAttribute('trackDistance')){const values=new Float32Array(g.attributes.position.count*2);for(let i=1;i<values.length;i+=2)values[i]=1000;g.setAttribute('trackDistance',new THREE.BufferAttribute(values,2));}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
+ const roadMaterials=new Set([world.branchMaterial,world.roadMaterial,world.vergeMaterial,world.journeyDirt,world.journeyGravel,world.terminalRoadMaterial]);
+ const add=(g,m)=>{if(roadMaterials.has(m)&&!g.hasAttribute('surfaceRoad'))g.setAttribute('surfaceRoad',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(m===world.journeyGravel&&!g.hasAttribute('trackDistance')){const values=new Float32Array(g.attributes.position.count*2);for(let i=1;i<values.length;i+=2)values[i]=1000;g.setAttribute('trackDistance',new THREE.BufferAttribute(values,2));}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
  const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);};
- const quad=(points,material,underside=false,finishCell=null,trackCell=null)=>{
+ const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null)=>{
+  const materialParameters=surfaceCell?.markingPoints?points.map(([x,,z])=>junctionMaterialParameters(world.county,surfaceCell,x,z)):null;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[x-ox,y,z-oz]),3));
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
   const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   g.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[x/3.8,z/3.8]),2));g.setIndex(front);g.computeVertexNormals();
-  if(finishCell){const [a,b]=finishCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],den=dx*dx+dz*dz||1;
-   g.setAttribute('roadFinish',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>{const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[2])*dz)/den,0,1);return finishCell.finish[0].map((v,i)=>v+(finishCell.finish[1][i]-v)*t);}),2));
+  if(surfaceCell&&roadMaterials.has(material)){
+   g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(points.flatMap(([x,,z],i)=>materialParameters?.[i]?.road||roadSurfaceCoordinates(surfaceCell,x,z)),2));
   }
-  if(trackCell){const [a,b]=trackCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1;
+  if(finishCell){const [a,b]=finishCell.centers,dx=b[0]-a[0],dz=b[2]-a[2],den=dx*dx+dz*dz||1;
+   g.setAttribute('roadFinish',new THREE.Float32BufferAttribute(points.flatMap(([x,,z],index)=>{if(materialParameters?.[index]?.finish)return materialParameters[index].finish;const t=THREE.MathUtils.clamp(((x-a[0])*dx+(z-a[2])*dz)/den,0,1);return finishCell.finish[0].map((v,i)=>v+(finishCell.finish[1][i]-v)*t);}),2));
+  }
+  if(trackCell){
    // The gravel mouth reaches the highway cut. Wear tapers in gradually after
    // the junction rather than leaving a ragged gap across the entry seam.
    const highwayGap=Math.abs(trackCell.center.x-world.roadCenter(trackCell.center.z))-world.roadHalfWidth(trackCell.center.z);
    const mouth=['main','exit'].includes(trackCell.role)?Math.max(0,1-Math.max(0,highwayGap)/14)*1.05:0;
-   g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z])=>[((x-a[0])*dz-(z-a[2])*dx)/length,trackCell.width/2+mouth]),2));
+   g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z],i)=>{const q=materialParameters?.[i]?.road||roadSurfaceCoordinates(trackCell,x,z);return[q[0],q[1]+mouth];}),2));
   }
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
   add(g,material);
  };
- const strip=(cell,offset,width,material,raise=.02)=>{
-  const points=[],lane=cell.markingPoints||cell.points;for(let i=0;i<2;i++){const a=lane[i*2],b=lane[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+raise,a[2]+(b[2]-a[2])*t]);}}
-  for(const face of cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points])quad(face,material);
+ const exteriorCuts=new Map();
+ const strip=(cell,offset,width,material,raise=.02,exterior=false)=>{
+  const points=[],lane=cell.markingPoints||cell.points;for(let i=0;i<2;i++){const a=lane[i*2],b=lane[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;points.push([x,(cell.county?countyRoadSurfaceAt(cell,x,z):a[1]+(b[1]-a[1])*t)+raise,z]);}}
+  let faces=cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points];
+  if(exterior&&cell.county)faces=clipCountyExterior(world,cell,faces,exteriorCuts);
+  for(const face of faces)quad(face,material,false,null,null,cell);
  };
  const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.junctionNodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
-  if(++work%16===0)yield;
+  if(cell.markingPoints)yield* prepareJunctionMaterialChart(world.county,cell);
+  if(++work%16===0||cell.markingPoints)yield;
   const {points}=cell;
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
-  for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null);
+  for(const face of clipSadHillRoadVisual(world,cell,cell.pavement||[points]))quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null,cell);
   if(cell.structure==='deck'){
    const slab=cell.county?.38:cell.deckThickness;
    const bottom=points.map(([x,y,z])=>[x,y-slab,z]);quad(bottom,materials.concrete,true);
@@ -82,28 +98,52 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   }else if(!unpaved){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
-   for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025);
+   for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025,true);
   }
-  for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
+  if(cell.county&&cell.structure!=='deck'){
+   // Formed steel catches real headlight highlights instead of a flat black
+   // ribbon. Keep the collision-shared barrier plane and traffic clearance.
+   const profile=[[.015,.55],[-.035,.61],[.04,.70],[-.025,.79],[.04,.89],[-.035,.99],[.015,1.05]];
+   for(const side of [0,1])if(cell.rails?.[side]){
+    const p=points[side],q=points[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1,nx=dz/run*sign,nz=-dx/run*sign;
+    const at=(p,v)=>[p[0]+nx*v[0],p[1]+v[1],p[2]+nz*v[0]];
+    for(let i=1;i<profile.length;i++)quad([at(p,profile[i-1]),at(p,profile[i]),at(q,profile[i-1]),at(q,profile[i])],world.guardrailMaterial||materials.metal);
+    const index=Number(cell.id.split(':')[1]),mask=1<<side,previous=cell.index>0?world.county.points[(index-1)*8+6]:mask,next=world.county.points[(index+1)*8+6];
+    for(const end of [!(previous&mask)?p:null,!(next&mask)?q:null].filter(Boolean)){
+     const angle=Math.atan2(dx,dz);box(end[0]+nx*.11,end[1]+.80,end[2]+nz*.11,.26,.48,.20,materials.metal,angle);
+     box(end[0]+nx*.11,end[1]+.82,end[2]+nz*.11,.11,.19,.225,world.roadsideReflector||materials.concrete,angle);
+    }
+   }
+  }else for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
   if(!(cell.county&&cell.structure==='deck')&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
   if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
-   for(const side of [-1,1])if(cell.edgePaint?.[side===1?0:1]!==false)strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.10,world.paintMaterial||materials.concrete);
+   const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
+   for(const side of [-1,1])if(!urbanLocal&&cell.edgePaint?.[side===1?0:1]!==false)strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.13,world.paintMaterial||materials.concrete,.025,cell.structure!=='deck');
    if(cell.county&&(cell.laneLayout==='four-lane'||cell.role==='highway'&&cell.width>=14)){
     for(const side of [-1,1]){strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);if(Math.floor(cell.station/7)%2===0)strip(cell,side*cell.width/4,.10,world.paintMaterial||materials.concrete,.025);}
     if(cell.laneLayout==='four-lane'&&Math.floor(cell.fromS/120)!==Math.floor(cell.toS/120)){
      const [a,b]=cell.centers,dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz)||1,tx=dx/run,tz=dz/run;
      for(const direction of [-1,1])for(const lane of [1,3]){
       const offset=direction*cell.width*lane/8,
-        p=(x,s)=>[a[0]+tz*(offset+x)+tx*s*direction,a[1]+.026+(b[1]-a[1])*s*direction/run,a[2]-tx*(offset+x)+tz*s*direction];
+        p=(x,s)=>{const wx=a[0]+tz*(offset+x)+tx*s*direction,wz=a[2]-tx*(offset+x)+tz*s*direction;return [wx,countyRoadSurfaceAt(cell,wx,wz)+.026,wz];};
       quad([p(-.12,-2),p(.12,-2),p(-.12,.5),p(.12,.5)],world.paintMaterial||materials.concrete);
       quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
      }
     }
    }else if(cell.role!=='fork'&&cell.laneLayout!=='slip'&&cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
+ }
+ if(world.county)for(const mark of countyInterchangePaintForTile(world.county,ox,oz)){
+  if(++work%16===0)yield;
+  const points=mark.points.map(([x,y,z])=>{
+   const onTrunk=world.highwayActive(z)&&Math.abs(x-world.roadCenter(z))<world.roadHalfWidth(z)+.2;
+   const candidate=onTrunk?null:world.county.candidates(x,z).filter(q=>q.structure==='ground'&&q.distance<=q.width/2+.1).sort((a,b)=>(a.edge===mark.road?-1:0)-(b.edge===mark.road?-1:0))[0];
+   return [x,(onTrunk?highwaySurfaceAt(world,x,z):candidate?.surfaceY??y+.055)+.029,z];
+  });
+  quad(points,world.paintMaterial||materials.concrete);
  }
  for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){
   const [hx,,hz]=pier.halfExtents,top=pier.y+pier.height/2;
@@ -126,24 +166,35 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
- world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness);materials.push(world.journeyGravel);
- world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true});materials.push(world.journeyDirt);
+ world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness,{soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.gravelTexture});materials.push(world.journeyGravel);
+ world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true,soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.gravelTexture});materials.push(world.journeyDirt);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.
-  const key=content?plan.id+':face:'+JSON.stringify(content):plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
-  const canvas=document.createElement('canvas');canvas.width=map?1024:512;canvas.height=map?768:224;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const key=content?(plan.id.startsWith('county:')?'county:'+!!plan.signSpec?.highway:plan.id)+':face:'+JSON.stringify(content):plan.id+map+trail+reverse+side+label;if(cache.has(key))return cache.get(key);
+  const canvas=document.createElement('canvas'),scale=plan.signSpec?.highway?2:1;canvas.width=map?1024:512*scale;canvas.height=map?768:224*scale;const c=canvas.getContext('2d'),w=canvas.width/scale,h=canvas.height/scale;c.scale(scale,scale);
   if(map)drawSurveyMap(c,world,plan,origin);
-  else if(content){
+  else if(content?.restricted){
+   c.fillStyle='#c5c7bd';c.fillRect(0,0,w,h);c.strokeStyle='#3d4645';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12);
+   c.fillStyle='#8b302b';c.beginPath();c.ellipse(w*.5,h*.35,w*.15,h*.28,0,0,Math.PI*2);c.fill();c.fillStyle='#e8e5d7';c.fillRect(w*.39,h*.30,w*.22,h*.10);
+   c.fillStyle='#202a2b';c.textAlign='center';c.font='bold 34px Arial';c.fillText('NO ENTRY',w*.5,h*.78,w*.88);c.font='20px Arial';c.fillText('ONCOMING TRAFFIC',w*.5,h*.93,w*.88);c.textAlign='left';weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else if(content&&plan.signSpec?.highway){
+   const print=COUNTY_GUIDE_PRINT;
+   c.fillStyle='#183332';c.fillRect(0,0,w,h);c.strokeStyle='#d1d9cc';c.lineWidth=3.5;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#f6f4de';
+   c.font=`bold ${print.titleFont}px Arial`;c.fillText(countyGuideTitle(content.title),22,print.titleBaseline,468);
+   c.font=`bold ${plan.signSpec.advance?print.advanceFont:print.exitFont}px Arial`;c.fillText(content.subtitle,22,print.exitBaseline,370);
+   drawWayfindingArrow(c,content.arrow,449,157,100);
+   weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+  }else if(content){
    c.fillStyle='#26393b';c.fillRect(0,0,w,h);c.strokeStyle='#9ba69e';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
-   c.font='bold 38px Arial';c.fillText(content.title,23,67,368);c.font='bold 30px Arial';c.fillText(content.subtitle,23,127,466);
-   c.font='21px monospace';c.fillText(content.footer,23,183,466);c.font='bold 76px Arial';c.fillText(content.arrow,407,81);
+   c.font='bold 40px Arial';c.fillText(content.title.toUpperCase(),23,67,368);c.font='bold 32px Arial';c.fillText(content.subtitle,23,127,466);
+   c.font='21px monospace';c.fillText(content.footer,23,183,466);drawWayfindingArrow(c,content.arrow,449,54,67);
    weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }else{
    c.fillStyle='#263f40';c.fillRect(0,0,w,h);c.strokeStyle='#a6b0a0';c.lineWidth=3;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#e1dcc3';
    c.font='bold 63px monospace';c.fillText(plan.mapCode,24,79);c.font='bold 29px Georgia';c.fillText(trail?(reverse?'RETURN TO MAIN APPROACH':label):plan.name,24,131,462);
    c.font='24px monospace';c.fillText(trail?(reverse?plan.journey.label:'OPTIONAL TURNOFF'):`${plan.journey.label.toUpperCase()} ${plan.approachLength} M`,24,181,462);
-   c.font='bold 74px Arial';c.fillText(trail?'↑':side*(reverse?-1:1)>0?'→':'←',407,87);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
+   drawWayfindingArrow(c,trail?'↑':side*(reverse?-1:1)>0?'→':'←',449,60,67);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
   const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);configureMaterialRelief(material,'print',world.surfaceUniforms?.surfaceWetness);cache.set(key,material);return material;
@@ -152,22 +203,32 @@ export function createAuthoredWayfinding(world){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);
   const board=(p,x,z,map=false,heading=0,trail=false,force=false,side=p.side,label=p.journey.label,faces=null)=>{
    if(!force&&!owns(x,z))return;
-   const y=world.groundHeightAt(x,z),w=map?3.4:trail?1.6:2.4,h=map?2.55:trail?.70:1.05,center=map?2.6:2.2;
+   const spec=p.signSpec||{},y=world.groundHeightAt(x,z),w=spec.width??(map?3.4:trail?1.6:2.4),h=spec.height??(map?2.55:trail?.70:1.05),center=spec.center??(map?2.6:2.2);
    // Hardware ends below the printed rectangle. Explicit front/back faces keep
    // lettering readable, and invert the entry arrow for the return journey.
    for(const reverse of [false,true]){
+    if(reverse&&spec.oneSided)continue;
     const g=wornSignFace(w,h,Math.round(p.routeZ)),sign=new THREE.Mesh(g,signMaterial(p,map,trail,{x,z},!map&&reverse,side,label,faces?.[reverse?1:0]));
     const facing=heading+(reverse?Math.PI:0);sign.rotation.y=facing;sign.position.set(x-ox+Math.sin(facing)*.05,y+center,z-oz+Math.cos(facing)*.05);group.add(sign);group.userData.ownedGeometries.push(g);
    }
    const backing=new THREE.BoxGeometry(w+.06,h+.06,.075);backing.rotateY(heading);backing.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(backing,world.roadsideMetal));group.userData.ownedGeometries.push(backing);
    const bent=new THREE.BoxGeometry(w*.23,.055,.09);bent.rotateZ(.13);bent.translate(w*.35,-h/2-.035,0);bent.rotateY(heading);bent.translate(x-ox,y+center,z-oz);group.add(new THREE.Mesh(bent,world.roadsideMetal));group.userData.ownedGeometries.push(bent);
    const postHeight=center-h/2-.02;
-   for(const dx of map?[-w*.38,w*.38]:[0]){const post=new THREE.CylinderGeometry(.055,.07,postHeight,6);post.translate(x-ox+Math.cos(heading)*dx,y+postHeight/2,z-oz-Math.sin(heading)*dx);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);}
+   for(const dx of map||w>3?[-w*.34,w*.34]:[0]){const post=new THREE.CylinderGeometry(spec.highway?.085:.055,spec.highway?.105:.07,postHeight,6);post.translate(x-ox+Math.cos(heading)*dx,y+postHeight/2,z-oz-Math.sin(heading)*dx);group.add(new THREE.Mesh(post,world.roadsideMetal));group.userData.ownedGeometries.push(post);}
+   if(spec.highway){
+    // One small, grounded face-wash fixture. It joins the existing fixed light
+    // pool; the sign itself remains an ordinary lit PBR surface, never emissive.
+    const nx=Math.sin(heading),nz=Math.cos(heading),top=y+center+h/2+.12;
+    for(const [distance,width,height,depth,material]of [[.52,.065,.065,1.05,world.roadsideMetal],[1.05,.48,.12,.24,world.roadsideMetal],[1.05,.37,.018,.17,world.roadsideLamp]]){
+     const fixture=new THREE.BoxGeometry(width,height,depth);fixture.rotateY(heading);fixture.translate(x-ox+nx*distance,top-(material===world.roadsideLamp?.065:0),z-oz+nz*distance);group.add(new THREE.Mesh(fixture,material));group.userData.ownedGeometries.push(fixture);
+    }
+    registerPracticalLights(group,{userData:{practicalLights:[{kind:'sign',position:[x+nx*1.05,top-.065,z+nz*1.05],target:[x+nx*.06,y+center-.25,z+nz*.06],power:18,range:7,angle:1.25,penumbra:.65,color:0xe7e4d8}]}},{id:p.id+':guide-wash',x:0,y:0,z:0,angle:0});
+   }
 
   };
   if(world.county)for(const sign of countySigns(world.county))if(owns(sign.x,sign.z)){
-   const p={id:'county:'+sign.title,routeZ:0,side:1,journey:{label:'County road'}};
-   const face={title:sign.title,subtitle:sign.subtitle,footer:'MERE COUNTY',arrow:sign.arrow};
+   const p={id:'county:'+sign.id,routeZ:sign.routeZ||0,side:1,journey:{label:'County road'},signSpec:{...sign,oneSided:!!(sign.highway||sign.restricted)}};
+   const face={title:sign.title,subtitle:sign.subtitle,footer:sign.footer??'MERE COUNTY',arrow:sign.arrow,restricted:!!sign.restricted};
    board(p,sign.x,sign.z,false,sign.heading,false,true,1,'County road',[face,face]);
   }
   for(const p of world.authored().near(oz,240)){

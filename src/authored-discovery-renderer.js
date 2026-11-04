@@ -8,6 +8,7 @@ import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
+import {createWaterMaterial} from './water-material.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
 
 // The ten compositions follow the ImageGen reference generated before authoring:
@@ -96,7 +97,8 @@ export function createAuthoredDiscoveryRenderer(world){
  const pavement=world.pavements?.asphalt||mat({map:asphalt,bumpMap:asphalt,bumpScale:.025,color:0x73786b,roughness:.88});
  const gravel=mat({map:world.gravelTexture||stone,bumpMap:world.gravelTexture||stone,bumpScale:.04,color:0x8c8975,roughness:1});
  const glass=mat({color:0x213d3b,metalness:.34,roughness:.38});
- const water=mat({color:0x203c3d,metalness:.72,roughness:.24});
+ const water=createWaterMaterial(world.waterUniforms);ownedMaterials.push(water);
+ if(!world.waterUniforms)textures.push(water.userData.water.uniforms.waterRipple.value);
  const conservatoryGlass=mat({color:0x6d8580,transparent:true,opacity:.30,depthWrite:false,metalness:.25,roughness:.38});
  const amber=mat({color:0xffcb83,emissive:0xff963e,emissiveIntensity:1.7,roughness:.32});
  // Keep the existing accent batch, but let only the night sky supply cool fill.
@@ -259,7 +261,11 @@ export function createAuthoredDiscoveryRenderer(world){
  // One scene and remote-board template per discovery; chunks own no template
  // buffers. Revisit and physics queries never reconstruct the authored meshes.
  function dispose(){for(const {owned,root}of templates.values()){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
- return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
+ // Build this final CPU template during World.ready, beside the existing
+ // cemetery/grove preparation. The first streaming placement only clones it;
+ // no scene attachment or distant detail residency is introduced here.
+ function prepareKeeper(){return templateFor(world.authored().plan('keeper_pier'));}
+ return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
   let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
   return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes,instanceBytes};
  }};

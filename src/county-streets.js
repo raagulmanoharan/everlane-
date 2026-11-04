@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {countyStreetPlan,countyWalkPolygon,countyStreetLights} from "./county-street-plan.js";
+import {polygonArea} from "./road-paving.js";
 
 // Only resident street furniture is built. Materials and light pools are shared.
 export function* buildCountyStreets(world, group, ox, oz) {
@@ -23,71 +25,86 @@ export function* buildCountyStreets(world, group, ox, oz) {
     g.translate(x - ox, y, z - oz);
     add(g, m);
   };
+  const paving=(polygon,material,raise=.07,depth=0)=>{
+    const ordered=polygonArea(polygon)>0?[...polygon].reverse():polygon;
+    const vertices=ordered.map(([x,,z])=>[x-ox,world.groundHeightAt(x,z)+raise,z-oz]);
+    const pos=vertices.flat(),uv=vertices.flatMap(([x,,z])=>[(x+ox)/2.4,(z+oz)/2.4]),indices=[];
+    for(let i=1;i<vertices.length-1;i++)indices.push(0,i,i+1);
+    if(depth)for(let i=0;i<vertices.length;i++){
+      const a=vertices[i],b=vertices[(i+1)%vertices.length],start=pos.length/3;
+      for(const p of [a,[a[0],a[1]-depth,a[2]],b,[b[0],b[1]-depth,b[2]]]){pos.push(...p);uv.push((p[0]+ox)/2.4,(p[2]+oz)/2.4);}
+      indices.push(start,start+1,start+2,start+2,start+1,start+3);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();add(g,material);
+  };
+  const ribbon=(a,b,width,material,raise=.07,depth=0)=>paving(countyWalkPolygon(a,b,width),material,raise,depth);
+  const plan=countyStreetPlan(world,ox,oz);
+  for(const walk of plan.walks){
+    if(!owns((walk.a.x+walk.b.x)/2,(walk.a.z+walk.b.z)/2))continue;
+    yield;
+    for(const polygon of walk.polygons)paving(polygon,world.pavements.concrete,.085,.30);
+    for(const polygon of walk.curbs)paving(polygon,world.pavements.concrete,.15,.34);
+    for(const polygon of walk.gutters)paving(polygon,world.pavements.concrete,.04);
+  }
+  const nearbyLots=new Map(district.within(ox,oz,70).map(l=>[l.id,l]));
+  for(const path of plan.paths){
+    // The owning lot determines which chunk emits the entire short entrance.
+    const lot=nearbyLots.get(path.lot);if(!lot||!owns(lot.x,lot.z))continue;
+    yield;
+    const count=Math.max(1,Math.ceil(Math.hypot(path.b.x-path.a.x,path.b.z-path.a.z)/1.5));
+    for(let i=0;i<count;i++){
+      const point=t=>({x:path.a.x+(path.b.x-path.a.x)*t,z:path.a.z+(path.b.z-path.a.z)*t});
+      // Pedestrian slabs use their own weathered paving response. The asphalt
+      // road material also carries lane/snow tyre masks, which do not belong on
+      // a narrow front-door path or drainage gutter.
+      ribbon(point(i/count),point((i+1)/count),path.width,world.pavements.concrete,.035,.11);
+    }
+  }
+  const lamps=countyStreetLights(plan).filter(l=>owns(l.x,l.z));
   for (const l of district.within(ox, oz, 45)) {
     if (!owns(l.x, l.z)) continue;
     yield;
+    if(district.at(l.x,l.z)?.kind==='city')continue;
     const c = Math.cos(l.angle),
       s = Math.sin(l.angle),
-      front = -l.depth / 2 - 2.2,
-      x = l.x + front * s,
-      z = l.z + front * c;
-    if (l.fogTown) {
-      box(
-        x,
-        l.y - 0.04,
-        z,
-        l.width + 3,
-        0.16,
-        3.8,
-        l.angle,
-        world.pavements.concrete,
-      );
-      const curb = front - 1.85;
-      box(
-        l.x + curb * s,
-        l.y + 0.04,
-        l.z + curb * c,
-        l.width + 3,
-        0.24,
-        0.18,
-        l.angle,
-        world.pavements.concrete,
-      );
-    }
+      front = -l.depth / 2 - 2.2;
     const number = Number(l.id.split(":").at(-1));
     if (number % 3) continue;
-    const lx = l.x - l.width * 0.48 * c + (front - 0.7) * s,
-      lz = l.z + l.width * 0.48 * s + (front - 0.7) * c,
-      h = l.fogTown ? 7.2 : 5;
-    box(lx, l.y + h / 2, lz, 0.13, h, 0.13, 0, world.roadsideMetal);
+    lamps.push({id:l.id+':street',x:l.x-l.width*.48*c+(front-.7)*s,z:l.z+l.width*.48*s+(front-.7)*c,height:l.fogTown?7.2:5,angle:l.angle});
+  }
+  for(const lamp of lamps){
+    yield;
+    const lx=lamp.x,lz=lamp.z,h=lamp.height,c=Math.cos(lamp.angle),s=Math.sin(lamp.angle),
+      groundY=world.groundHeightAt(lx,lz);
+    box(lx, groundY + h / 2-.06, lz, 0.13, h+.12, 0.13, 0, world.roadsideMetal);
     box(
       lx - s * 0.45,
-      l.y + h,
+      groundY + h,
       lz - c * 0.45,
       0.12,
       0.12,
       1.1,
-      l.angle,
+      lamp.angle,
       world.roadsideMetal,
     );
     box(
       lx - s * 0.9,
-      l.y + h - 0.1,
+      groundY + h - 0.1,
       lz - c * 0.9,
       0.38,
       0.13,
       0.65,
-      l.angle,
+      lamp.angle,
       world.roadsideLamp,
     );
     (group.userData.streetLamps ||= []).push({
-      id: l.id + ":street",
+      id: lamp.id,
       x: lx,
       z: lz,
-      y: l.y,
+      y: groundY,
       height: h,
       headX: lx - s * 0.9,
-      headY: l.y + h - 0.1,
+      headY: groundY + h - 0.1,
       headZ: lz - c * 0.9,
     });
   }
@@ -127,11 +144,10 @@ export function* buildCountyStreets(world, group, ox, oz) {
       for (const offset of [-2.65, 0, 2.65]) {
         if (offset === 0 && i % 4 > 1) continue;
         const points = [a, b].flatMap((p) =>
-          [-0.055, 0.055].flatMap((d) => [
-            p.x + p.tz * (offset + d) - ox,
-            p.y + 0.08,
-            p.z - p.tx * (offset + d) - oz,
-          ]),
+          [-0.055, 0.055].flatMap((d) => {
+            const x=p.x+p.tz*(offset+d),z=p.z-p.tx*(offset+d),q=world.county.candidates(x,z).find(q=>q.edge===w.road);
+            return [x-ox,(q?.surfaceY??p.y)+.025,z-oz];
+          }),
         );
         const g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));

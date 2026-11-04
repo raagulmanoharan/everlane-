@@ -20,7 +20,8 @@ export function updateHeightFog(seconds){
 }
 
 /** One continuous height-fog field for terrain, native trees and impostors.
- * Streaming visibility is a separate coverage fade, never extra white fog. */
+ * Residency and LOD belong to the object renderer, not to the air shader.
+ * In particular a solid bridge must never acquire holes as distance grows. */
 export function installHeightFog(){
   if(THREE.ShaderChunk.fog_pars_vertex.includes('varying vec3 vAtmosphereWorld;'))return;
   THREE.UniformsLib.fog.atmosphereDrift=drift;THREE.UniformsLib.fog.surfaceMist=surfaceMist;THREE.UniformsLib.fog.volumeFogState=volumeFogState;
@@ -97,13 +98,10 @@ float mistNoise(vec2 p){
     vec3 localFog=fogColor*mix(mix(.68,.38,volumeFogState.y),.78,localSkyAccess);
     gl_FragColor.rgb=mix(gl_FragColor.rgb,localFog,1.-exp(-localDepth));
   #endif
-  #ifndef PERSISTENT_SCENERY
-    // Dissolve only streamed details into the already fogged landscape. The
-    // previous opacity wall made nearby trees brighter than their backdrop.
-    float streamFade=smoothstep(150.,260.,airRange);
-    float streamPixel=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    if(streamPixel<streamFade)discard;
-  #endif
+  // Solid-object residency is represented by bounded recognition geometry.
+  // Do not apply a screen-door visibility mask here: this chunk also shades
+  // buildings, decks and columns, which must retain complete silhouettes.
+  // Native vegetation owns its separate, complementary mesh/impostor LOD.
 #endif
 `;
 }

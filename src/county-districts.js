@@ -147,8 +147,12 @@ export function districtRegion(region, d) {
   if (!d) return region;
   const w = d.weight,
     blend = (a, b) => (a ?? 0) * (1 - w) + b * w,
-    r = { ...region, weights: { ...region.weights }, district: d.id };
+    r = { ...region, weights: { ...region.weights }, district: d.id, landUse:d.kind };
   r.name = d.name;
+  if(w>.5){
+    r.type=['city','village'].includes(d.kind)?'village':'countryside';
+    r.biome=({city:'urban',village:'settlement',forest:'wet-forest',desert:'wet-badland',lakeside:'wetland',countryside:'wet-meadow'})[d.kind]||r.biome;
+  }
   if (d.kind === "forest") {
     r.woodland = blend(r.woodland, 1);
     r.grassland = blend(r.grassland, 0);

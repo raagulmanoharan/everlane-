@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {buildOldGrowthGrove} from './old-growth-grove.js';
 import {buildSadHill} from './sad-hill.js';
+import {buildKeeperPierDetails} from './keeper-pier-details.js';
 import catalog from './landmark-catalog.js';
 import {buildCampusDetails} from './authored-campus-details.js';
 
@@ -57,8 +58,8 @@ export function buildAuthoredScene(spec,t){
  case 'keeper_pier':{
   const wl=spec.waterLayout;footprint(112,23,0,-39,concrete);rail(-56,-49,-56,-28);rail(56,-49,56,-28);rail(-56,-28,-4,-28);rail(4,-28,56,-28);
   vehicleStop(wl.vehicleStopZ,-4,4);
-  for(const p of wl.piers){const h=p.top-p.bottom;box(p.x,(p.top+p.bottom)/2,p.z,p.width,h,p.depth,concrete,true);for(let z=p.z-p.depth/2+3;z<p.z+p.depth/2;z+=9)for(const x of [-2.8,2.8])cylinder(x,-5,z,.48,.68,10,concrete,10);rail(-3.55,p.z-p.depth/2,-3.55,p.z+p.depth/2,p.top);rail(3.55,p.z-p.depth/2,3.55,p.z+p.depth/2,p.top);}
-  for(const z of [-24,0,24,48,70])lamp(3.25,z,3.2);
+  buildKeeperPierDetails(t);
+  for(const z of [24,48,70])lamp(3.25,z,3.2);
   box(14,-.70,76,46,2,42,concrete,true);for(const x of [-9,37])rail(x,56,x,96,.3);rail(-9,96,37,96,.3);
   const x=14,z=79;light(x,59.1,z,{kind:'beacon'});cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
   for(const y of [7,15,23,31,39,47]){cylinder(x,y+.7,z,7.3-y*.045,7.3-y*.045,.17,metal,36);for(const s of [-1,1]){box(x+s*2.3,y,z-(7.2-y*.043),.95,2.2,.18,metal);panel(x+s*2.3,y,z-(7.3-y*.043),.70,1.95,y===31&&s===1?amber:glass);}}

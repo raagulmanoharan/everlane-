@@ -22,7 +22,7 @@ assert.equal(finishBuild(planUndergrowth(flat,1024,0)).length,0,'off-road traver
 const ground=new THREE.PlaneGeometry(64,64,16,16);ground.rotateX(-Math.PI/2);
 const counts={};for(const type of ['farmland','barren','pasture']){
  const w={...flat,ruralFieldAt:()=>({type,weight:1})},mesh=finishBuild(buildGrassCover(w,ground,1,0));
- assert(mesh.count<GRASS_CAPACITY);assert(mesh.count>9100,'all dry flat soils, including barren and abandoned fields, must retain continuous cover');counts[type]=mesh.count;
+ assert(mesh.count<GRASS_CAPACITY);assert(mesh.count>GRASS_CAPACITY*.987,'all flat soils, including barren and abandoned fields, must retain continuous root coverage');counts[type]=mesh.count;
  mesh.geometry.dispose();mesh.material.dispose();mesh.dispose();
 }
 ground.dispose();
