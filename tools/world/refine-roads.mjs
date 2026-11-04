@@ -181,13 +181,23 @@ export function refineRoads(layout) {
       }
     if (arms.length === 2 && best < -0.98) continue;
     const urban = n.urban || arms.some((a) => a.s.road.urban),
+      access =
+        !urban &&
+        arms.some(
+          (a) =>
+            a.s.road.kind === "detour" ||
+            a.s.road.kind === "track" ||
+            ["dirt", "gravel"].includes(a.s.road.surface),
+        ),
       requested = urban
         ? 45
         : id.includes(":r")
           ? 170
           : arms.length === 2
             ? 220
-            : 260,
+            : access
+              ? 65
+              : 85,
       available =
         Math.min(...arms.map((a) => length(sub(a.s.c[3], a.s.c[0])))) * 0.32,
       span = Math.min(requested, available);
@@ -239,8 +249,18 @@ export function refineRoads(layout) {
             (arms.length !== 3 || (major.includes(i) && major.includes(j)))
           )
             continue;
+          const left = arms[i].s.road,
+            right = arms[j].s.road;
           const source =
-            arms[i].s.road.kind === "ramp" ? arms[i].s.road : arms[j].s.road;
+            left.kind === "ramp"
+              ? left
+              : right.kind === "ramp"
+                ? right
+                : [left, right].find((r) =>
+                    ["dirt", "gravel"].includes(r.surface),
+                  ) || right;
+          const fromSurface = left.surface || "asphalt",
+            toSurface = right.surface || "asphalt";
           connect(
             `${id}/turn-${i}-${j}`,
             cuts[i].node,
@@ -253,6 +273,15 @@ export function refineRoads(layout) {
               width: Math.min(8, source.width),
               crossing: null,
               trunkJoin: null,
+              overpass: false,
+              elevatedDistrict: null,
+              engineeredProfile: true,
+              laneLayout: null,
+              accessTransition:
+                fromSurface !== toSurface
+                  ? { from: fromSurface, to: toSurface }
+                  : null,
+              accessKind: access ? "rural-turnoff" : null,
             },
             "fork",
             id,

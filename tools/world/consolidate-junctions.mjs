@@ -13,6 +13,7 @@ export function consolidateJunctions(layout) {
         const a = nodes.get(road.points[i - 1].node),
           b = nodes.get(road.points[i].node);
         const spacing = a.urban || b.urban || road.urban ? 145 : 380;
+        if (a.highwayApron || b.highwayApron) continue;
         if (a.id === b.id || Math.hypot(a.x - b.x, a.z - b.z) >= spacing)
           continue;
         if (

@@ -88,3 +88,8 @@ clues. Use `--reuse-sites` while changing roads away from the destination corrid
 `bake-atlas.mjs` writes versioned runtime assets. Commit source controls and all
 baked artifacts together. Review [the masterplan](world-plans/COUNTY-ROAD-REDESIGN.md)
 and actual in-game captures before publishing a geography revision.
+
+The [road engineering follow-up](qa/ROAD-ENGINEERING.md) adds parallel highway
+slips, aligned flyover profiles, spaced rural turnoffs and continuous junction
+pavement. The offline atlas command allows a 6 GB Node heap; this is a build-time
+limit, not a browser allocation. Shared pavement cutters reduce repeated data.

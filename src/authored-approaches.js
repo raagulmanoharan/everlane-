@@ -42,7 +42,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   add(g,material);
  };
  const strip=(cell,offset,width,material,raise=.02)=>{
-  const points=[];for(let i=0;i<2;i++){const a=cell.points[i*2],b=cell.points[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+raise,a[2]+(b[2]-a[2])*t]);}}
+  const points=[],lane=cell.markingPoints||cell.points;for(let i=0;i<2;i++){const a=lane[i*2],b=lane[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2);points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+raise,a[2]+(b[2]-a[2])*t]);}}
   for(const face of cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points])quad(face,material);
  };
  const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.junctionNodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
@@ -52,26 +52,65 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
   for(const face of cell.pavement||[points])quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null);
   if(cell.structure==='deck'){
-   const bottom=points.map(([x,y,z])=>[x,y-cell.deckThickness,z]);quad(bottom,materials.concrete,true);
+   const slab=cell.county?.38:cell.deckThickness;
+   const bottom=points.map(([x,y,z])=>[x,y-slab,z]);quad(bottom,materials.concrete,true);
    for(const [a,b]of [[0,2],[1,3]])quad([points[a],bottom[a],points[b],bottom[b]],materials.concrete);
+   if(cell.county){
+    // Three longitudinal girders carry a thin deck slab. Their depth stays
+    // inside the already-verified 1.2 m underside/camera collision envelope.
+    for(const offset of [-cell.width*.3,0,cell.width*.3]){
+     const beams=[];for(let i=0;i<2;i++)for(const d of [offset-.24,offset+.24]){
+      const a=points[i*2],b=points[i*2+1],t=.5-d/cell.width;
+      beams.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-slab,a[2]+(b[2]-a[2])*t]);
+     }
+     const feet=beams.map(([x,y,z])=>[x,y-(cell.deckThickness-slab),z]);
+     quad(feet,materials.concrete,true);
+     for(const [a,b]of [[0,2],[1,3]])quad([beams[a],feet[a],beams[b],feet[b]],materials.concrete);
+    }
+    if(Math.floor(cell.fromS/32)!==Math.floor(cell.toS/32)){
+     const t=Math.min(1,.08/Math.max(.1,cell.toS-cell.fromS));
+     const joint=[points[0],points[1],...points.slice(0,2).map((p,i)=>p.map((v,k)=>v+(points[i+2][k]-v)*t))].map(([x,y,z])=>[x,y+.006,z]);
+     quad(joint,materials.metal);
+    }
+    // Short approach walls disappear into the embankment before the open span.
+    for(const [a,b]of [[0,2],[1,3]]){
+     const p=bottom[a],q=bottom[b],py=world.groundHeightAt(p[0],p[2]),qy=world.groundHeightAt(q[0],q[2]);
+     if(Math.max(p[1]-py,q[1]-qy)<4.5&&Math.min(p[1]-py,q[1]-qy)>.1)
+      quad([p,[p[0],py-.12,p[2]],q,[q[0],qy-.12,q[2]]],materials.concrete);
+    }
+   }
   }else if(!unpaved){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025);
   }
-  for(const rail of deckRailQuads(cell))quad(rail,world.guardrailMaterial||materials.metal);
-  if(Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
+  for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
+  if(!(cell.county&&cell.structure==='deck')&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
   if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
-   for(const side of [-1,1])strip(cell,side*(cell.width/2-.22),.10,world.paintMaterial||materials.concrete);
-   if(cell.county&&cell.role==='highway'&&cell.width>=14){
+   for(const side of [-1,1])if(cell.edgePaint?.[side===1?0:1]!==false)strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.10,world.paintMaterial||materials.concrete);
+   if(cell.county&&(cell.laneLayout==='four-lane'||cell.role==='highway'&&cell.width>=14)){
     for(const side of [-1,1]){strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);if(Math.floor(cell.station/7)%2===0)strip(cell,side*cell.width/4,.10,world.paintMaterial||materials.concrete,.025);}
-   }else if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
+    if(cell.laneLayout==='four-lane'&&Math.floor(cell.fromS/120)!==Math.floor(cell.toS/120)){
+     const [a,b]=cell.centers,dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz)||1,tx=dx/run,tz=dz/run;
+     for(const direction of [-1,1])for(const lane of [1,3]){
+      const offset=direction*cell.width*lane/8,
+        p=(x,s)=>[a[0]+tz*(offset+x)+tx*s*direction,a[1]+.026+(b[1]-a[1])*s*direction/run,a[2]-tx*(offset+x)+tz*s*direction];
+      quad([p(-.12,-2),p(.12,-2),p(-.12,.5),p(.12,.5)],world.paintMaterial||materials.concrete);
+      quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
+     }
+    }
+   }else if(cell.role!=='fork'&&cell.laneLayout!=='slip'&&cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
  }
- for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){const [hx,,hz]=pier.halfExtents,cap=Math.min(1.2,.5+pier.height*.016);box(pier.x,pier.y,pier.z,hx*2,pier.height,hz*2,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-cap/2,pier.z,Math.max(3.5,pier.width*.8),cap,hz*2,materials.concrete,pier.rotationY);}
+ for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){
+  const [hx,,hz]=pier.halfExtents,top=pier.y+pier.height/2;
+  box(pier.x,pier.y,pier.z,hx*2,pier.height,hz*2,materials.concrete,pier.rotationY);
+  if(pier.cap)box(pier.cap.x,pier.cap.y,pier.cap.z,...pier.cap.halfExtents.map(v=>v*2),materials.concrete,pier.rotationY);
+  for(const d of [-pier.width*.3,0,pier.width*.3])box(pier.x+Math.cos(pier.rotationY)*d,top-.08,pier.z-Math.sin(pier.rotationY)*d,.65,.16,hz*1.5,materials.dark,pier.rotationY);
+ }
  for(const p of world.authored().near(oz,80)){
   for(const pier of authoredRoadSupports(world,p))if(owns(pier)){box(pier.x,pier.y,pier.z,1.4,pier.height,1.8,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-.25,pier.z,Math.max(3.5,pier.width*.8),.5,1.8,materials.concrete,pier.rotationY);}
   const fixtures=journeyFixtures(p);

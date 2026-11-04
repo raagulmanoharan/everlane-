@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everwild — roads and flyovers</title>
+<style>
+body{margin:0;background:#141b20;color:#d6ddda;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:40px 24px}h1{font-size:34px;font-weight:500}
+p{max-width:850px;color:#bac3c5}a{color:#dfbf8b}figure{margin:36px 0}
+img{display:block;width:100%;height:auto;border:1px solid #354147}
+figcaption{padding:12px 0;color:#bac3c5}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:750px){.pair{display:block}}
+</style>
+<main>
+<a href="/">Open Everwild</a>
+<h1>Roads that lead into the journey</h1>
+<p>Longer highway slips, aligned flyover approaches and rounded rural entrances.
+The existing county remains connected, with all twelve unique destinations preserved.</p>
+<figure><a href="road-engineering/layout.svg"><img src="road-engineering/layout.svg" alt="Actual road plans for the city flyover, diamond interchange and forest turnoff"></a>
+<figcaption>Actual baked alignments. The forest entrance now has spaced neighbouring turnoffs; upper bridge crossings remain separate from the streets below.</figcaption></figure>
+<figure><img src="road-engineering/engineered-flyover.png" alt="A supported four-lane concrete flyover crossing a separate city street">
+<figcaption>Thin deck slab, longitudinal girders, concrete parapets, pier caps and bearings. The visual and physical bridge boundaries agree.</figcaption></figure>
+<figure><img src="road-engineering/flyover-entrance.png" alt="The receiving avenue leading into the city flyover ramp">
+<figcaption>The ramp follows the avenue's direction, stays level while the carriageways separate, then climbs gradually.</figcaption></figure>
+<div class="pair">
+<figure><img src="road-engineering/highway-slip-lane.png" alt="A highway exit peeling away along a parallel approach">
+<figcaption>Highway exits have a 220-metre approach before bending away. Edge paint and barriers leave the opening clear.</figcaption></figure>
+<figure><img src="road-engineering/forest-turnoff.png" alt="A broad curved entrance from the paved road onto a forest track">
+<figcaption>Rural turnoffs have curved returns and a gradual wet-pavement-to-earth transition.</figcaption></figure>
+</div>
+<p>These are actual Three.js captures. The ImageGen sheet used during design is a separate concept reference.</p>
+<p><a href="road-engineering/verification.json">Geometry and driving results</a>.
+The checks cover road connectivity, grades, tangent continuity, pavement overlaps, bridge clearance and entrance/return drives. Nearby scenery and collision remain streamed. Hardware frame-rate parity has not been measured.</p>
+<p>Design references:
+<a href="https://www.oregon.gov/odot/Engineering/Documents_RoadwayEng/HDM-0600.pdf">ODOT highway approaches</a>,
+<a href="https://www.fhwa.dot.gov/publications/research/safety/17048/010.cfm">FHWA interchange readability</a>,
+<a href="https://www.txdot.gov/content/txdotoms/us/en/manuals/des/rdw/chapter-16-driveways/16-2-general-design-guidelines.html">TxDOT driveway returns</a>,
+<a href="https://wsdot.wa.gov/engineering-standards/design-topics/superstructure-design-bridges-structures">WSDOT bridge structure</a>.</p>
+</main>
+</html>

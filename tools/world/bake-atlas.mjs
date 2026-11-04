@@ -18,7 +18,8 @@ import {
 } from "../../src/mountain-field.js";
 import { createLandscape } from "../../src/landscape.js";
 import { createWorldBoundary } from "../../src/world-boundary.js";
-import { prepareRoadPaving } from "../../src/road-paving.js";
+import { prepareRoadPaving, pavementTriangles } from "../../src/road-paving.js";
+import { junctionApron } from "../../src/junction-apron.js";
 import { roadCurvature } from "../../src/road-guardrails.js";
 import { highwayCrossSection } from "../../src/road-profile.js";
 const root = `public${COUNTY.assetRoot}`,
@@ -184,7 +185,8 @@ for (const n of nodes.values()) {
   if (n.urbanDeck) n.y = cityDatums.get(n.urbanDeck) + 9.6;
   const river = riverField.at(n.x, n.z, 80);
   if (river) n.y = Math.max(n.y, river.level + 9);
-  if (n.id.startsWith("slip-") || n.trunkJoin) n.y = trunkAt(n.z).y;
+  if (n.id.startsWith("slip-") || n.trunkJoin || n.highwayApron)
+    n.y = trunkAt(n.z).y;
   if (n.id.startsWith("terminal-") || n.id === "j0:0" || n.id === "j5:0")
     n.y = trunkAt(
       n.id.startsWith("terminal-0") || n.id === "j0:0"
@@ -207,6 +209,7 @@ for (const n of nodes.values()) {
   if (!groups.has(id)) groups.set(id, { id, y: j?.y ?? n.y, fixed: false });
   if (
     n.urbanDeck ||
+    n.highwayApron ||
     n.trunkJoin ||
     n.id.startsWith("terminal-") ||
     n.id === "j0:0" ||
@@ -256,6 +259,7 @@ fs.writeFileSync(
 const roads = [],
   samples = [],
   cells = [];
+const junctionById = new Map(junctions.map((j) => [j.id, j]));
 let maxGrade = 0,
   minRadius = Infinity,
   totalLength = COUNTY.trunk.maxZ - COUNTY.trunk.minZ;
@@ -296,13 +300,34 @@ for (const spec of layout.roads) {
       // beside the graded shoulders, instead of jolting the car over every noise hill.
       p.y =
         baseline +
-        (groupOf(from) === groupOf(to)
+        (spec.engineeredProfile || groupOf(from) === groupOf(to)
           ? 0
           : Math.sin(t * Math.PI) ** 2 *
             clamp(naturalHeight(p.x, p.z) - baseline, -18, 18));
     }
   }
   for (const p of list) {
+    if (spec.overpass && spec.flyoverProfile) {
+      const f = spec.flyoverProfile,
+        d = Math.min(
+          Math.hypot(p.x - f.start.x, p.z - f.start.z),
+          Math.hypot(p.x - f.end.x, p.z - f.end.z),
+        ),
+        run = f.rampLength - f.flat,
+        u = clamp(d - f.flat, 0, run),
+        e = f.ease,
+        integral =
+          u < e
+            ? (u * u) / (2 * e)
+            : u > run - e
+              ? run - e - (run - u) ** 2 / (2 * e)
+              : u - e / 2;
+      // Stay exactly coplanar until the two pavement envelopes have separated.
+      // A rounded grade change follows; a rising overlapping ribbon is never
+      // patched by hiding the lower road or increasing clipping tolerances.
+      p.y =
+        cityDatums.get(spec.elevatedDistrict) + (9.6 * integral) / (run - e);
+    }
     // Carry the road over the gully instead of laying a concrete slab on it.
     if (spec.viaduct) {
       const v = spec.viaduct;
@@ -368,6 +393,9 @@ for (const spec of layout.roads) {
     junction: spec.junction || null,
     shore: spec.shore || null,
     elevatedDistrict: spec.elevatedDistrict || null,
+    laneLayout: spec.laneLayout || null,
+    accessTransition: spec.accessTransition || null,
+    accessKind: spec.accessKind || null,
     start: samples.length,
     count: list.length,
     length: s,
@@ -464,6 +492,19 @@ for (const spec of layout.roads) {
       },
       rail: deck || (!spec.urban && (curvature > 1 / 900 || grade > 0.035)),
     });
+    const cell = cells.at(-1),
+      j = junctionById.get(spec.junction);
+    if (
+      !deck &&
+      spec.kind === "fork" &&
+      j &&
+      (road.surface === "asphalt" || road.accessTransition) &&
+      Math.abs(cell.center.y - j.y - 0.055) < 0.1
+    ) {
+      cell.points = junctionApron(cell.points, j);
+      cell.apron = true;
+      cell.pavement = pavementTriangles(cell);
+    }
   }
   road.speed = Math.min(road.speed, Math.sqrt(roadRadius * 3));
 }
@@ -487,51 +528,51 @@ for (const c of cells) {
 const access = [];
 for (const c of cells) {
   const q = samples[c.pointIndex];
-  q.flags = c.structure === "deck" ? 4 : 0;
-  for (let side = 0; side < 2; side++)
-    if (c.rail) {
-      const a = c.points[side],
-        d = c.points[side + 2],
-        x = (a[0] + d[0]) / 2,
-        z = (a[2] + d[2]) / 2,
-        y = (a[1] + d[1]) / 2;
-      let blocked = false;
-      const t = trunkAt(z);
-      if (
-        z >= COUNTY.trunk.minZ &&
-        z <= COUNTY.trunk.maxZ &&
-        Math.abs(x - t.x) < t.half + 2.5 &&
-        Math.abs(y - t.y) < 0.6
-      )
-        blocked = true;
+  q.flags = (c.structure === "deck" ? 4 : 0) | (c.apron ? 32 : 0);
+  for (let side = 0; side < 2; side++) {
+    const a = c.points[side],
+      d = c.points[side + 2],
+      x = (a[0] + d[0]) / 2,
+      z = (a[2] + d[2]) / 2,
+      y = (a[1] + d[1]) / 2;
+    let blocked = false;
+    const t = trunkAt(z);
+    if (
+      z >= COUNTY.trunk.minZ &&
+      z <= COUNTY.trunk.maxZ &&
+      Math.abs(x - t.x) < t.half + 2.5 &&
+      Math.abs(y - t.y) < 0.6
+    )
+      blocked = true;
+    for (
+      let ix = Math.floor(x / 64) - 1;
+      ix <= Math.floor(x / 64) + 1 && !blocked;
+      ix++
+    )
       for (
-        let ix = Math.floor(x / 64) - 1;
-        ix <= Math.floor(x / 64) + 1 && !blocked;
-        ix++
+        let iz = Math.floor(z / 64) - 1;
+        iz <= Math.floor(z / 64) + 1 && !blocked;
+        iz++
       )
-        for (
-          let iz = Math.floor(z / 64) - 1;
-          iz <= Math.floor(z / 64) + 1 && !blocked;
-          iz++
-        )
-          for (const other of buckets.get(`${ix},${iz}`) || []) {
-            if (other.edge === c.edge) continue;
-            const p = samples[other.pointIndex],
-              r = samples[other.pointIndex + 1],
-              dx = r.x - p.x,
-              dz = r.z - p.z,
-              u = clamp(
-                ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz),
-              );
-            if (
-              Math.hypot(x - p.x - dx * u, z - p.z - dz * u) <
-                other.width / 2 + 2 &&
-              Math.abs(y - mix(p.y, r.y, u)) < 0.7
-            )
-              blocked = true;
-          }
-      if (!blocked) q.flags |= side ? 2 : 1;
-    }
+        for (const other of buckets.get(`${ix},${iz}`) || []) {
+          if (other.edge === c.edge) continue;
+          const p = samples[other.pointIndex],
+            r = samples[other.pointIndex + 1],
+            dx = r.x - p.x,
+            dz = r.z - p.z,
+            u = clamp(((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz));
+          if (
+            Math.hypot(x - p.x - dx * u, z - p.z - dz * u) <
+              other.width / 2 + 2 &&
+            Math.abs(y - mix(p.y, r.y, u)) < 0.7
+          )
+            blocked = true;
+        }
+    // The same open mouth removes both the barrier and the painted edge.
+    // Leaving a stripe across the turnoff makes connected pavement read closed.
+    if (blocked) q.flags |= side ? 16 : 8;
+    else if (c.rail) q.flags |= side ? 2 : 1;
+  }
   const t = trunkAt(c.center.z);
   if (
     c.structure === "ground" &&
@@ -546,6 +587,25 @@ for (const c of cells) {
 // Clip only local clusters; distant road segments cannot overlap. This bounds
 // the offline polygon operation as well as the runtime tile renderer.
 const pavement = {};
+const overlapGrid = new Map();
+for (const c of cells) {
+  const xs = c.points.map((p) => p[0]),
+    zs = c.points.map((p) => p[2]);
+  for (
+    let x = Math.floor(Math.min(...xs) / 64);
+    x <= Math.floor(Math.max(...xs) / 64);
+    x++
+  )
+    for (
+      let z = Math.floor(Math.min(...zs) / 64);
+      z <= Math.floor(Math.max(...zs) / 64);
+      z++
+    ) {
+      const key = `${x},${z}`;
+      if (!overlapGrid.has(key)) overlapGrid.set(key, []);
+      overlapGrid.get(key).push(c);
+    }
+}
 const world = {
   seed: layout.seedNumber,
   roadCenter: (z) => trunkAt(z).x,
@@ -554,11 +614,24 @@ const world = {
   bridgeAt: (z) => layout.bridges.find((b) => z >= b.start && z <= b.end),
 };
 for (const [bucket, local] of buckets) {
-  const [cx, cz] = bucket.split(",").map(Number),
-    near = [];
-  for (let dx = -1; dx <= 1; dx++)
-    for (let dz = -1; dz <= 1; dz++)
-      near.push(...(buckets.get(`${cx + dx},${cz + dz}`) || []));
+  const nearSet = new Set();
+  for (const c of local) {
+    const xs = c.points.map((p) => p[0]),
+      zs = c.points.map((p) => p[2]);
+    for (
+      let x = Math.floor(Math.min(...xs) / 64);
+      x <= Math.floor(Math.max(...xs) / 64);
+      x++
+    )
+      for (
+        let z = Math.floor(Math.min(...zs) / 64);
+        z <= Math.floor(Math.max(...zs) / 64);
+        z++
+      )
+        for (const other of overlapGrid.get(`${x},${z}`) || [])
+          nearSet.add(other);
+  }
+  const near = [...nearSet];
   // Most cells are isolated portions of one edge. Only junctions and main-road
   // merges need polygon ownership; skip the expensive operation elsewhere.
   const main = local.some(
@@ -586,7 +659,7 @@ for (const [bucket, local] of buckets) {
 function pv(c) {
   pavement[c.pointIndex] = {
     faces: c.pavement,
-    cutters: c.pavementCuts.map((v) => ({ points: v.points })),
+    cutters: (c.pavementCuts || []).map((v) => ({ points: v.points })),
   };
 }
 const flat = [];

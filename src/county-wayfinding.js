@@ -51,6 +51,49 @@ export function countySigns(atlas) {
       "↔",
     );
   }
+  // A flyover is a through avenue, not an unexplained elevated side street.
+  // Put the decision on the ground approach, before the climb starts.
+  for (const id of ["mere-city", "dunwich"]) {
+    const route = atlas.manifest.roads.filter(
+      (r) => r.parent === `${id}-crosstown-flyover`,
+    );
+    if (!route.length) continue;
+    for (const [road, reverse] of [
+      [route[0], false],
+      [route.at(-1), true],
+    ]) {
+      const index = reverse ? road.start + road.count - 1 : road.start,
+        a = index * 8,
+        direction = reverse ? -1 : 1,
+        tx = atlas.points[a + 4] * direction,
+        tz = atlas.points[a + 5] * direction,
+        p = atlas.nearest(
+          atlas.points[a] - tx * 130,
+          atlas.points[a + 2] - tz * 130,
+          { ground: true, radius: 75 },
+        );
+      if (!p) continue;
+      const look =
+          (reverse
+            ? Math.max(road.start, index - 12)
+            : Math.min(road.start + road.count - 1, index + 12)) * 8,
+        side =
+          (atlas.points[look] - atlas.points[a]) * tz -
+          (atlas.points[look + 2] - atlas.points[a + 2]) * tx,
+        arrow = side > 1 ? "↗" : side < -1 ? "↖" : "↑";
+      result.push({
+        id: `flyover-advance:${id}:${direction}`,
+        x: p.x + tz * (p.width / 2 + 3.2),
+        z: p.z - tx * (p.width / 2 + 3.2),
+        heading: Math.atan2(-tx, -tz),
+        routeZ: p.z,
+        title: road.name,
+        subtitle: `THROUGH ROUTE ${arrow} · LOCAL STREETS ↑`,
+        arrow,
+        road: p.edge,
+      });
+    }
+  }
   for (const e of atlas.manifest.graph) {
     for (const id of [e.from, e.to]) {
       if (!adjacency.has(id)) adjacency.set(id, []);

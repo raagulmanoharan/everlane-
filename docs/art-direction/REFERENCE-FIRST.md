@@ -1,5 +1,12 @@
 # Reference-first asset workflow
 
+The engineered flyover and turnoff pass follows the generated
+[road engineering concept](references/road-engineering-reference.png).
+[Engineering references](../research/ROAD-ENGINEERING.md) explain the highway
+slips, bridge structure and rounded rural entrances. Actual game captures and
+driving checks are recorded in [ROAD-ENGINEERING.md](../qa/ROAD-ENGINEERING.md).
+The concept is not a gameplay screenshot.
+
 The named county districts and roadwork diversions follow the generated
 [district reference](references/county-districts-reference.png), created and
 inspected before implementation. It covers deserted city streets, wooded

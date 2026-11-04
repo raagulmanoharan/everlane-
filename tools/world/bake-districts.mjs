@@ -1,5 +1,7 @@
 import Alea from "alea";
 import { coastDistance } from "../../src/county-coast.js";
+import { junctionApron } from "../../src/junction-apron.js";
+import { roadIntersection, roadPolygon } from "../../src/road-paving.js";
 import {
   COUNTY_DISTRICTS,
   districtWeight,
@@ -10,6 +12,8 @@ export function bakeDistricts(manifest, points) {
   const lots = [],
     occupied = new Map(),
     roadGrid = new Map(),
+    apronGrid = new Map(),
+    junctions = new Map(manifest.junctions.map((j) => [j.id, j])),
     random = Alea("mere-district-parcels-v1"),
     key = (x, z) => `${Math.floor(x / 64)},${Math.floor(z / 64)}`;
   for (const road of manifest.roads)
@@ -22,6 +26,37 @@ export function bakeDistricts(manifest, points) {
         end: points[Math.min(i + 1, road.start + road.count - 1)],
         width: road.width,
       });
+      if (p.flags & 32 && i + 1 < road.start + road.count) {
+        const end = points[i + 1],
+          j = junctions.get(road.junction),
+          edge = (a, side) => [
+            a.x + ((a.tz * road.width) / 2) * side,
+            a.y + 0.055,
+            a.z - ((a.tx * road.width) / 2) * side,
+          ],
+          polygon = roadPolygon({
+            points: junctionApron(
+              [edge(p, 1), edge(p, -1), edge(end, 1), edge(end, -1)],
+              j,
+            ),
+          });
+        const xs = polygon.map((p) => p[0]),
+          zs = polygon.map((p) => p[2]);
+        for (
+          let x = Math.floor(Math.min(...xs) / 64);
+          x <= Math.floor(Math.max(...xs) / 64);
+          x++
+        )
+          for (
+            let z = Math.floor(Math.min(...zs) / 64);
+            z <= Math.floor(Math.max(...zs) / 64);
+            z++
+          ) {
+            const key = `${x},${z}`;
+            if (!apronGrid.has(key)) apronGrid.set(key, []);
+            apronGrid.get(key).push(polygon);
+          }
+      }
     }
   const around = (grid, x, z) => {
     const out = [],
@@ -42,7 +77,7 @@ export function bakeDistricts(manifest, points) {
     ["city", "village"].includes(d.kind),
   )) {
     const city = d.kind === "city",
-      spacing = city ? 44 : 28;
+      spacing = city ? 44 : 24;
     for (const r of manifest.roads) {
       if (["fork", "bend", "ramp"].includes(r.kind) || r.surface === "dirt")
         continue;
@@ -65,7 +100,7 @@ export function bakeDistricts(manifest, points) {
           continue;
         for (const side of [-1, 1])
           for (let row = 0; row < (city && !r.urban ? 2 : 1); row++) {
-            if (random() < (city ? 0.09 : 0.24)) continue;
+            if (random() < (city ? 0.09 : 0.12)) continue;
             const width = city ? 17 + random() * 9 : 7 + random() * 6,
               depth = city ? 15 + random() * 9 : 7 + random() * 3;
             const offset =
@@ -120,6 +155,24 @@ export function bakeDistricts(manifest, points) {
             if (
               around(occupied, x, z).some(
                 (l) => Math.hypot(l.x - x, l.z - z) < radius + l.radius,
+              )
+            )
+              continue;
+            const c = Math.cos(angle),
+              s = Math.sin(angle),
+              parcel = [
+                [-1, -1],
+                [1, -1],
+                [1, 1],
+                [-1, 1],
+              ].map(([u, v]) => {
+                const a = u * (width / 2 + 2),
+                  b = v * (depth / 2 + 2);
+                return [x + c * a + s * b, p.y, z - s * a + c * b];
+              });
+            if (
+              around(apronGrid, x, z).some(
+                (poly) => roadIntersection(parcel, poly).length,
               )
             )
               continue;

@@ -1,0 +1,439 @@
+{
+  "verifiedAt": "2026-11-04T12:47:44.477Z",
+  "roadHash": "c5f8f1c664bfb1938aff3e5d06248f8fcc27ed6479474322a034c758a0ebfe22",
+  "county": {
+    "id": "mere-county",
+    "version": 2,
+    "roadKilometres": 3836.285240799789,
+    "maxGrade": 0.06500448748262967,
+    "minimumRadius": 12.028127454131853,
+    "countyAreaKm2": 6144,
+    "roads": 25767,
+    "roadCache": 4096,
+    "uniqueDestinations": 12
+  },
+  "checks": {
+    "quick": 70,
+    "countyChecksRepeatedAfterFinalGeometry": 6,
+    "finalJunctionAndStreamingChecks": 2,
+    "productionBuild": true
+  },
+  "engineering": {
+    "passed": true,
+    "parallelRampApproaches": 16,
+    "flyoverMaxGrade": 0.05546746965657571,
+    "surfaceTransitions": 38,
+    "openMarkingCells": 1262,
+    "filledCorners": 100
+  },
+  "driving": {
+    "count": 28,
+    "kilometres": 33.20264103345611,
+    "recoveries": 0,
+    "emergencyColliderBuilds": 0,
+    "entries": [
+      {
+        "name": "mere-city avenue into east flyover ramp",
+        "length": 260.01876194719495,
+        "completed": true,
+        "maxError": 0.10648502927472586,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 10,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 66.6427520000002
+        }
+      },
+      {
+        "name": "mere-city avenue into west flyover ramp",
+        "length": 260.2363184623227,
+        "completed": true,
+        "maxError": 0.1163597031121492,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 10,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 130.68718099999933
+        }
+      },
+      {
+        "name": "dunwich avenue into east flyover ramp",
+        "length": 270.0328390305327,
+        "completed": true,
+        "maxError": 0.2094994946768359,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 11,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 58.08382299999903
+        }
+      },
+      {
+        "name": "dunwich avenue into west flyover ramp",
+        "length": 270.0672077927632,
+        "completed": true,
+        "maxError": 0.1447000411462247,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 11,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 89.2646020000011
+        }
+      },
+      {
+        "name": "Blackwater Forest Track: valley--24-3 entry",
+        "length": 358.45358393049617,
+        "completed": true,
+        "maxError": 0.22453880919663777,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 38.546871999998984
+        }
+      },
+      {
+        "name": "Blackwater Forest Track: valley--24-3 return",
+        "length": 358.4535839304962,
+        "completed": true,
+        "maxError": 0.21854097385479362,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 14,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 5.621085999999195
+        }
+      },
+      {
+        "name": "Forest Circuit: j3:-24:access:31 entry",
+        "length": 363.8756104515976,
+        "completed": true,
+        "maxError": 0.18253532049073476,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 14,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 43.36522600000171
+        }
+      },
+      {
+        "name": "Forest Circuit: j3:-24:access:31 return",
+        "length": 363.8756104515975,
+        "completed": true,
+        "maxError": 0.1791850329111933,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 14,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 6.823402999998507
+        }
+      },
+      {
+        "name": "Ash Basin Scrub Track: valley-8-5 entry",
+        "length": 354.38460678977725,
+        "completed": true,
+        "maxError": 0.21425773409774704,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 14,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 13.044953000000532
+        }
+      },
+      {
+        "name": "Ash Basin Scrub Track: valley-8-5 return",
+        "length": 354.38460678977725,
+        "completed": true,
+        "maxError": 0.2292217964988278,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 7.478551999996853
+        }
+      },
+      {
+        "name": "Ash Basin Scrub Track: valley-24-5 entry",
+        "length": 356.899420600403,
+        "completed": true,
+        "maxError": 0.2155625351946373,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 9.267490000001999
+        }
+      },
+      {
+        "name": "Ash Basin Scrub Track: valley-24-5 return",
+        "length": 356.899420600403,
+        "completed": true,
+        "maxError": 0.23991578160259144,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 6.943572000000131
+        }
+      }
+    ],
+    "bridges": [
+      {
+        "name": "mere-city flyover: ramp, deck and descent",
+        "length": 3437.8945744132866,
+        "completed": true,
+        "maxError": 0.150554777511205,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 121,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 145.6684580000001
+        }
+      },
+      {
+        "name": "mere-city flyover return",
+        "length": 3437.894574413274,
+        "completed": true,
+        "maxError": 0.10926511751317401,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 121,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 11.982279999996535
+        }
+      },
+      {
+        "name": "dunwich flyover: ramp, deck and descent",
+        "length": 3025.016814826594,
+        "completed": true,
+        "maxError": 0.21807119045275092,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 114,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 97.35007100000075
+        }
+      },
+      {
+        "name": "dunwich flyover return",
+        "length": 3025.016814826586,
+        "completed": true,
+        "maxError": 0.21965444728011999,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 113,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 13.558277000003727
+        }
+      },
+      {
+        "name": "mere-city lower street beneath flyover",
+        "length": 160.98815708178037,
+        "completed": true,
+        "maxError": 0.026879218031809208,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 6,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 21.358462999996846
+        }
+      },
+      {
+        "name": "dunwich lower street beneath flyover",
+        "length": 170.0371146247037,
+        "completed": true,
+        "maxError": 0.04761548717923533,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 7,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 14.37471099999675
+        }
+      },
+      {
+        "name": "Greywater estuary bridge",
+        "length": 1512.546083496999,
+        "completed": true,
+        "maxError": 0.14650338873169078,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 54,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 33.030924999999115
+        }
+      }
+    ],
+    "regional": [
+      {
+        "name": "curved interchange: entrance, bridge, exit at 40 km/h",
+        "length": 1696.9218686007416,
+        "completed": true,
+        "maxError": 0.17192548122368226,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 64,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 67.47787900000003
+        }
+      },
+      {
+        "name": "curved interchange: return journey at 40 km/h",
+        "length": 1696.92186860074,
+        "completed": true,
+        "maxError": 0.18740410290229526,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 65,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 21.03259000000071
+        }
+      },
+      {
+        "name": "regional bends outside the city at 72 km/h",
+        "length": 2996.5726775577064,
+        "completed": true,
+        "maxError": 0.037882679288716914,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 96,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 50.866368000000875
+        }
+      },
+      {
+        "name": "north terminal sweeping fork",
+        "length": 959.094326580195,
+        "completed": true,
+        "maxError": 0.06682224495752724,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 35,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 26.763034000001426
+        }
+      },
+      {
+        "name": "south terminal sweeping fork",
+        "length": 1015.0997072732376,
+        "completed": true,
+        "maxError": 0.4614692548943202,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 36,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 16.88710500000161
+        }
+      },
+      {
+        "name": "Bracken inlet bridge",
+        "length": 2489.5614208789275,
+        "completed": true,
+        "maxError": 0.10971223726607864,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 86,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 33.313225999998394
+        }
+      },
+      {
+        "name": "Black Fell viaduct",
+        "length": 664.1071493572158,
+        "completed": true,
+        "maxError": 1.5318091792296669,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 24,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 42.488789999999426
+        }
+      },
+      {
+        "name": "reservoir shore route",
+        "length": 2344.140104320206,
+        "completed": true,
+        "maxError": 0.22588509727303935,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 96,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 23.131937999998627
+        }
+      },
+      {
+        "name": "countryside Y fork through the turn",
+        "length": 643.246205826548,
+        "completed": true,
+        "maxError": 0.28567028572995956,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 24,
+          "emergencyBuilds": 0,
+          "maxSliceMs": 123.10473300000012
+        }
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "mere-city-crosstown-flyover/part-7-1",
+      "station": 0,
+      "d": 0.2007811123551497,
+      "name": "engineered-flyover",
+      "overview": {
+        "x": 38,
+        "y": 14,
+        "z": 45,
+        "targetX": 0,
+        "targetY": -4,
+        "targetZ": -20
+      }
+    },
+    {
+      "id": "mere-city-crosstown-flyover/part-8-1",
+      "station": 0.2,
+      "name": "flyover-entrance",
+      "overview": {
+        "x": -24.51641982793808,
+        "y": 9,
+        "z": -10.906199097633362,
+        "targetX": 99.89839792251587,
+        "targetY": 2,
+        "targetZ": -4.506702721118927
+      }
+    },
+    {
+      "id": "valley--24-3/turn-0-2",
+      "station": 0.12,
+      "name": "forest-turnoff",
+      "overview": {
+        "x": -9.160735070705414,
+        "y": 8,
+        "z": 24.84111425280571,
+        "targetX": 13.819901496171951,
+        "targetY": 2,
+        "targetZ": -83.86900842189789
+      }
+    },
+    {
+      "id": "ramp-1-1-1/part-1-1",
+      "station": 0.85,
+      "name": "highway-slip-lane",
+      "overview": {
+        "x": -10.682560503482819,
+        "y": 8,
+        "z": 33.32991003990173,
+        "targetX": 28.995521366596222,
+        "targetY": 2,
+        "targetZ": -90.46689867973328
+      }
+    }
+  ],
+  "browserErrors": [],
+  "data": {
+    "compressedCountyBytes": 48471447,
+    "pavementBufferBytes": 72575488,
+    "priorPavementBufferBytes": 77443396
+  },
+  "hardwareFpsMeasured": false
+}

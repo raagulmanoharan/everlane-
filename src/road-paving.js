@@ -1,7 +1,13 @@
 // Deterministic pavement ownership. Level junctions share one surface instead
 // of stacking ribbons; the same triangles are used by rendering and collision.
 const cross=(a,b,p)=>(b[0]-a[0])*(p[2]-a[2])-(b[2]-a[2])*(p[0]-a[0]);
-export const roadPolygon=c=>[c.points[0],c.points[1],c.points[3],c.points[2]];
+export const roadPolygon=c=>{
+ const ordered=[c.points[0],c.points[1],c.points[3],c.points[2]];
+ // Junction fans are triangles encoded in the shared four-point cell format.
+ // A zero-length clipping edge duplicates the remaining polygon on both sides
+ // of the half plane, causing exponential fragments at overlapping turn lanes.
+ return ordered.filter((p,i)=>{const previous=ordered[(i+3)%4];return Math.hypot(p[0]-previous[0],p[2]-previous[2])>1e-7;});
+};
 export const polygonArea=p=>{if(p.length<3)return 0;const o=p[0];return p.reduce((sum,v,i)=>{const q=p[(i+1)%p.length];return sum+(v[0]-o[0])*(q[2]-o[2])-(q[0]-o[0])*(v[2]-o[2]);},0)/2;};
 const bounds=p=>({minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),minZ:Math.min(...p.map(q=>q[2])),maxZ:Math.max(...p.map(q=>q[2]))});
 const overlaps=(a,b)=>a.minX<b.maxX-1e-6&&a.maxX>b.minX+1e-6&&a.minZ<b.maxZ-1e-6&&a.maxZ>b.minZ+1e-6;

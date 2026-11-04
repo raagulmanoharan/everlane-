@@ -8,6 +8,7 @@ import {
 import { curves, point, planarizeCounty } from "./curve-network.mjs";
 import { plannedCenter } from "./county-masterplan.mjs";
 import { createRiverField } from "../../src/county-rivers.js";
+import { staggerAccess } from "./stagger-access.mjs";
 
 // An offline, fixed road hierarchy. The browser receives no Delaunay solver.
 export function expandCounty(layout) {
@@ -516,20 +517,56 @@ export function expandCounty(layout) {
       );
     }
     route.push(slots.get(`${last},${row}`));
-    add(
+    const flyover = add(
       `${id}-crosstown-flyover`,
       `${id === "mere-city" ? "Mere" : "Dunwich"} Crosstown Flyover`,
       route,
       {
         kind: "highway",
-        width: 12.8,
+        width: 15.4,
         speed: 14,
         urban: true,
         settlement: id,
         overpass: true,
         elevatedDistrict: id,
+        engineeredProfile: true,
+        laneLayout: "four-lane",
+        flyoverProfile: {
+          start: { x: route[0].x, z: route[0].z },
+          end: { x: route.at(-1).x, z: route.at(-1).z },
+          rampLength: Math.min(
+            Math.hypot(route[1].x - route[0].x, route[1].z - route[0].z),
+            Math.hypot(
+              route.at(-1).x - route.at(-2).x,
+              route.at(-1).z - route.at(-2).z,
+            ),
+          ),
+          flat: 85,
+          ease: 20,
+        },
       },
     );
+    // Continue the receiving avenue's tangent, not a diagonal from the corner
+    // of a crossroads. Drivers peel away in the direction they are travelling.
+    // The first and last 260 m blocks are vertical-curve approaches; all the
+    // private intermediate nodes stay on one designed deck datum.
+    for (const [index, col] of [
+      [0, first],
+      [route.length - 1, last],
+    ]) {
+      const a = slots.get(`${col - 1},${row}`),
+        b = slots.get(`${col + 1},${row}`),
+        p = flyover.points[index],
+        magnitude = Math.hypot(p.dx, p.dz),
+        run = Math.hypot(b.x - a.x, b.z - a.z);
+      p.dx = ((b.x - a.x) / run) * magnitude;
+      p.dz = ((b.z - a.z) / run) * magnitude;
+    }
+    const avenue = roads.find((r) => r.id === `${id}:east:${row}`);
+    avenue.width = 15.4;
+    avenue.kind = "avenue";
+    avenue.laneLayout = "four-lane";
+    avenue.name = `${id === "mere-city" ? "Mere" : "Dunwich"} Crosstown Avenue`;
   }
 
   // A named port-to-city corridor exists before supplemental rural adjacency.
@@ -805,5 +842,5 @@ export function expandCounty(layout) {
       expandedRoads: roads.filter((r) => r.expanded).length,
     }),
   );
-  return planarizeCounty(layout);
+  return planarizeCounty(staggerAccess(layout));
 }

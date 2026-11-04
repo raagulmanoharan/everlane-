@@ -175,23 +175,41 @@ for (let row = 0; row < stations.length; row++) {
           rx = world.roadCenter(rz),
           n = node(`slip-${row}-${side}-${direction}`, rx, rz, 0),
           to = `j${row}:r${side}`;
+        const apronZ = rz - direction * 220,
+          apron = node(
+            `ramp-apron-${row}-${side}-${direction}`,
+            world.roadCenter(apronZ) +
+              side * (world.roadHalfWidth(apronZ) + 3.2),
+            apronZ,
+            0,
+          );
+        nodes[apron].highwayApron = true;
         edge(
           `ramp-${row}-${side}-${direction}`,
           "Greywater slip road",
           [
             {
               node: n,
-              dx: world.route.derivative(rz) * -direction * 300,
-              dz: -direction * 300,
+              dx: world.route.derivative(rz) * -direction * 74,
+              dz: -direction * 74,
+            },
+            {
+              node: apron,
+              dx: world.route.derivative(apronZ) * -direction * 110,
+              dz: -direction * 110,
+              inDx: world.route.derivative(apronZ) * -direction * 74,
+              inDz: -direction * 74,
             },
             { node: to, dx: 0, dz: -direction * 300 },
           ],
           {
-            width: 7.8,
+            width: 6,
             speed: 11,
             kind: "ramp",
             crossing: { x, z },
             trunkJoin: rz,
+            engineeredProfile: true,
+            laneLayout: "slip",
           },
         );
       }

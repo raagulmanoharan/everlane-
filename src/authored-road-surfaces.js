@@ -84,6 +84,18 @@ export function authoredRoadObstructs(world,point,margin=.3){
 
 export function deckRailQuads(cell){
  const rails=cell.rails??[cell.structure==='deck',cell.structure==='deck'];
+ if(cell.county&&cell.structure==='deck')return [[0,2],[1,3]].flatMap(([a,b],side)=>{
+  if(!rails[side])return [];
+  const p=cell.points[a],q=cell.points[b],sign=side===0?1:-1,
+    dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,nx=dz/run*sign,nz=-dx/run*sign;
+  // Continuous concrete parapet: sloped traffic face, narrow cap and outer face.
+  // The collision triangles are the very same profile used by the renderer.
+  const profile=[[ -.44,0 ],[-.2,.56],[-.2,1.04],[.08,1.04],[.08,0]];
+  return profile.slice(1).map((v,i)=>{
+   const u=profile[i],point=(r,k)=>[r[0]+nx*k[0],r[1]+k[1],r[2]+nz*k[0]];
+   return [point(p,u),point(p,v),point(q,u),point(q,v)];
+  });
+ });
  return [[0,2],[1,3]].filter((_,i)=>rails[i]).map(([a,b])=>{
   const p=cell.points[a],q=cell.points[b];
   return [[p[0],p[1]+.55,p[2]],[p[0],p[1]+1.05,p[2]],[q[0],q[1]+.55,q[2]],[q[0],q[1]+1.05,q[2]]];
