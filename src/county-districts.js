@@ -1,3 +1,4 @@
+import { coastX } from "./county-coast.js";
 // Fixed land-use districts. Soft borders are shared by maps, ecology and terrain.
 export const COUNTY_DISTRICTS = [
   {
@@ -5,10 +6,10 @@ export const COUNTY_DISTRICTS = [
     name: "Greyhaven Port",
     kind: "city",
     style: "port",
-    x: -26380.129437709587,
+    x: coastX(-35500) + 2100,
     z: -35500,
-    rx: 2200,
-    rz: 2600,
+    rx: 6500,
+    rz: 6500,
   },
   {
     id: "mere-city",
@@ -16,8 +17,8 @@ export const COUNTY_DISTRICTS = [
     kind: "city",
     x: -8000,
     z: -21000,
-    rx: 3600,
-    rz: 3400,
+    rx: 10000,
+    rz: 9800,
   },
   {
     id: "dunwich",
@@ -25,8 +26,8 @@ export const COUNTY_DISTRICTS = [
     kind: "city",
     x: 8000,
     z: -54872,
-    rx: 3200,
-    rz: 3100,
+    rx: 6600,
+    rz: 6800,
   },
   {
     id: "bracken-village",

@@ -6,9 +6,12 @@ import {
   districtWeight,
 } from "../../src/county-districts.js";
 import { curves, point, planarizeCounty } from "./curve-network.mjs";
+import { plannedCenter } from "./county-masterplan.mjs";
+import { createRiverField } from "../../src/county-rivers.js";
 
 // An offline, fixed road hierarchy. The browser receives no Delaunay solver.
 export function expandCounty(layout) {
+  const riverField = createRiverField(layout.rivers);
   const random = Alea("mere-coastal-network-2"),
     nodes = new Map(layout.nodes.map((n) => [n.id, n])),
     roads = layout.roads;
@@ -80,14 +83,28 @@ export function expandCounty(layout) {
   };
   const dry = (x, z, margin = 100) =>
     coastDistance(x, z) > margin &&
+    !riverField.at(x, z, margin) &&
     !layout.lakes.some(
       (l) =>
         Math.hypot((x - l.x) / (l.rx + margin), (z - l.z) / (l.rz + margin)) <
         1,
     );
-  const settlements = [],
+  const streetGrids = new Map(),
+    settlements = [],
     urbanAnchors = [];
-  function grid(id, name, x, z, cols, rows, sx, sz, angle = 0, style = "city") {
+  function grid(
+    id,
+    name,
+    x,
+    z,
+    cols,
+    rows,
+    sx,
+    sz,
+    angle = 0,
+    style = "city",
+    settlementId = id,
+  ) {
     const c = Math.cos(angle),
       s = Math.sin(angle),
       slots = new Map(),
@@ -103,7 +120,7 @@ export function expandCounty(layout) {
         if (!dry(p.x, p.z, 150) || nearBase(p.x, p.z, 70)) continue;
         const n = node(`${id}:block:${i}:${j}`, p.x, p.z, {
           urban: true,
-          settlement: id,
+          settlement: settlementId,
         });
         slots.set(`${i},${j}`, n);
       }
@@ -116,7 +133,7 @@ export function expandCounty(layout) {
         points,
         {
           urban: true,
-          settlement: id,
+          settlement: settlementId,
           kind: avenue ? "avenue" : "street",
           width: avenue ? 10.2 : 7.2,
           speed: avenue ? 11 : 8.3,
@@ -157,17 +174,174 @@ export function expandCounty(layout) {
         )[0];
       if (n && !urbanAnchors.includes(n)) urbanAnchors.push(n);
     }
-    settlements.push({
-      id,
-      style,
-      x,
-      z,
-      streets: rows + cols,
-      blocks: slots.size,
-    });
+    const existing = settlements.find((s) => s.id === settlementId);
+    if (existing) {
+      existing.streets += rows + cols;
+      existing.blocks += slots.size;
+      const core = [...streetGrids.get(settlementId).slots.values()];
+      const links = [];
+      for (const p of values)
+        for (const q of core)
+          links.push({ p, q, d: Math.hypot(p.x - q.x, p.z - q.z) });
+      links.sort((a, b) => a.d - b.d);
+      const first = links[0],
+        second = links.find(
+          (l) =>
+            Math.hypot(l.p.x - first.p.x, l.p.z - first.p.z) > 500 &&
+            Math.hypot(l.q.x - first.q.x, l.q.z - first.q.z) > 400,
+        );
+      for (const [i, l] of [first, second].entries())
+        if (l)
+          add(`${id}:link:${i}`, `${name} Approach`, [l.p, l.q], {
+            urban: true,
+            settlement: settlementId,
+            kind: "avenue",
+            width: 10.2,
+            speed: 10,
+          });
+    } else
+      settlements.push({
+        id: settlementId,
+        style,
+        x,
+        z,
+        streets: rows + cols,
+        blocks: slots.size,
+      });
+    streetGrids.set(id, { slots, cols, rows });
   }
   grid("mere-city", "Mere", -8000, -21000, 22, 20, 260, 250, 0.08);
   grid("dunwich", "Dunwich", 8000, -54872, 18, 16, 270, 260, -0.22);
+  grid(
+    "mere-north",
+    "North Mere",
+    -8000,
+    -17600,
+    12,
+    6,
+    230,
+    230,
+    -0.23,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "mere-works",
+    "Mere Works",
+    -11300,
+    -22200,
+    6,
+    9,
+    240,
+    240,
+    0.32,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "dunwich-south",
+    "South Dunwich",
+    10100,
+    -57600,
+    7,
+    7,
+    235,
+    235,
+    0.18,
+    "city",
+    "dunwich",
+  );
+  grid(
+    "mere-westgate",
+    "Westgate",
+    -12500,
+    -19200,
+    15,
+    13,
+    240,
+    240,
+    0.4,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "mere-university",
+    "University",
+    -11100,
+    -16500,
+    14,
+    12,
+    230,
+    230,
+    0.2,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "mere-riverside",
+    "Riverside",
+    -12000,
+    -25000,
+    14,
+    12,
+    250,
+    250,
+    -0.18,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "mere-south",
+    "South Mere",
+    -8000,
+    -25000,
+    16,
+    12,
+    230,
+    230,
+    -0.34,
+    "city",
+    "mere-city",
+  );
+  grid(
+    "dunwich-north",
+    "North Dunwich",
+    9000,
+    -51500,
+    13,
+    9,
+    250,
+    250,
+    -0.1,
+    "city",
+    "dunwich",
+  );
+  grid(
+    "dunwich-east",
+    "East Dunwich",
+    11800,
+    -55000,
+    12,
+    14,
+    240,
+    240,
+    0.1,
+    "city",
+    "dunwich",
+  );
+  grid(
+    "dunwich-southwest",
+    "Old Dunwich",
+    5800,
+    -57900,
+    10,
+    10,
+    250,
+    250,
+    -0.35,
+    "city",
+    "dunwich",
+  );
   grid(
     "bracken-village",
     "Bracken",
@@ -264,7 +438,114 @@ export function expandCounty(layout) {
     streets: 16,
     blocks: 96,
   });
+  streetGrids.set("greyhaven", {
+    slots: new Map(rings.flat().map((n) => [n.id, n])),
+    cols: 24,
+    rows: 4,
+  });
+  grid(
+    "greyhaven-east",
+    "East Docks",
+    port.x + 3300,
+    port.z,
+    13,
+    15,
+    230,
+    230,
+    0.08,
+    "port",
+    "greyhaven",
+  );
+  grid(
+    "greyhaven-north",
+    "North Harbour",
+    port.x + 1800,
+    port.z + 3000,
+    12,
+    11,
+    230,
+    230,
+    -0.14,
+    "port",
+    "greyhaven",
+  );
+  grid(
+    "greyhaven-south",
+    "South Foundry",
+    port.x + 2600,
+    port.z - 3000,
+    12,
+    11,
+    230,
+    230,
+    0.24,
+    "port",
+    "greyhaven",
+  );
   layout.settlements = settlements;
+
+  // Planned crosstown flyovers run between two rows of streets. Their ground
+  // entries share real street nodes; intermediate crossings have no graph join.
+  for (const id of ["mere-city", "dunwich"]) {
+    const { slots, cols, rows } = streetGrids.get(id);
+    const first = Math.floor(cols * 0.2),
+      last = Math.floor(cols * 0.8);
+    let row = Math.floor(rows / 2) - 2;
+    for (; row < rows - 2; row++)
+      if (
+        Array.from(
+          { length: last - first + 1 },
+          (_, i) =>
+            slots.has(`${first + i},${row}`) &&
+            slots.has(`${first + i},${row + 1}`),
+        ).every(Boolean)
+      )
+        break;
+    if (row >= rows - 2) throw Error(`No clear flyover corridor in ${id}`);
+    const route = [slots.get(`${first},${row}`)];
+    for (let i = first + 1; i < last; i++) {
+      const a = slots.get(`${i},${row}`),
+        b = slots.get(`${i},${row + 1}`);
+      route.push(
+        node(
+          `${id}:flyover:${i}`,
+          a.x + (b.x - a.x) * 0.46,
+          a.z + (b.z - a.z) * 0.46,
+          { urban: true, urbanDeck: id },
+        ),
+      );
+    }
+    route.push(slots.get(`${last},${row}`));
+    add(
+      `${id}-crosstown-flyover`,
+      `${id === "mere-city" ? "Mere" : "Dunwich"} Crosstown Flyover`,
+      route,
+      {
+        kind: "highway",
+        width: 12.8,
+        speed: 14,
+        urban: true,
+        settlement: id,
+        overpass: true,
+        elevatedDistrict: id,
+      },
+    );
+  }
+
+  // A named port-to-city corridor exists before supplemental rural adjacency.
+  const portRoute = [
+    rings[3][0],
+    node("port-highway:forest", -20200, -32600),
+    node("port-highway:valley", -16200, -27400),
+    node("port-highway:mere", -13100, -23200),
+    nodes.get("j2:-8"),
+  ];
+  add("greyhaven-mere-highway", "A1 · Greyhaven–Mere Highway", portRoute, {
+    kind: "highway",
+    width: 15.4,
+    speed: 20,
+    scenic: "forest",
+  });
 
   // A long sea-facing route tracks headlands and bays. Multiple inland feeders
   // make it a journey with choices, not one cul-de-sac along the water.
@@ -326,7 +607,7 @@ export function expandCounty(layout) {
     const x = -27000 + random() * 56500,
       z = -68000 + random() * 67000;
     if (
-      Math.abs(x) < 3300 ||
+      Math.abs(x - plannedCenter(z)) < 3300 ||
       !dry(x, z, 650) ||
       nearBase(x, z, 650) ||
       points.some((p) => Math.hypot(p.x - x, p.z - z) < 3100) ||
@@ -353,7 +634,12 @@ export function expandCounty(layout) {
     const p = points[a],
       q = points[b],
       length = Math.hypot(q.x - p.x, q.z - p.z);
-    if (length < 800 || length > 12500 || p.x * q.x < 0) continue;
+    if (
+      length < 800 ||
+      length > 12500 ||
+      (p.x - plannedCenter(p.z)) * (q.x - plannedCenter(q.z)) < 0
+    )
+      continue;
     if (p.settlement && p.settlement === q.settlement) continue;
     // Regional links leave the outside of a town instead of cutting back across
     // its blocks to reach a nearby historical anchor.
@@ -376,7 +662,7 @@ export function expandCounty(layout) {
       const t = j / 24,
         x = p.x + (q.x - p.x) * t,
         z = p.z + (q.z - p.z) * t;
-      if (!dry(x, z, 230) || Math.abs(x) < 2800) {
+      if (!dry(x, z, 230) || Math.abs(x - plannedCenter(z)) < 1600) {
         valid = false;
         break;
       }
@@ -482,7 +768,9 @@ export function expandCounty(layout) {
   }
   // Outlying village perimeter nodes must connect on two sides, even when a
   // Delaunay candidate was rejected beside a lake or another town.
-  for (const p of urbanAnchors.filter((p) => p.settlement === "greyhaven")) {
+  for (const p of urbanAnchors.filter((p) =>
+    ["greyhaven", "millstead"].includes(p.settlement),
+  )) {
     if (
       roads.some(
         (r) => r.kind === "county" && r.points.some((q) => q.node === p.id),

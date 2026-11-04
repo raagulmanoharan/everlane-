@@ -3,11 +3,11 @@
 The OpenDRIVE file is the interchange artifact. The sampled plan below is read
 back from its XML (not a second unrelated road generator).
 """
-import json, math, pathlib, xml.etree.ElementTree as ET
+import gzip, json, math, pathlib, xml.etree.ElementTree as ET
 from scenariogeneration import xodr
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-layout = json.loads((ROOT / 'tools/world/county-layout.json').read_text())
+layout = json.loads(gzip.decompress((ROOT / 'tools/world/county-layout.json.gz').read_bytes()))
 nodes = {n['id']: n for n in layout['nodes']}
 odr = xodr.OpenDrive('Mere County', revMajor='1', revMinor='7')
 road_ids = {}
@@ -71,4 +71,7 @@ for road in ET.parse(path).getroot().findall('road'):
             u,v=poly('U'),poly('V'); points.append([x+u*math.cos(h)-v*math.sin(h),z+u*math.sin(h)+v*math.cos(h)])
     sampled[road_ids[road.get('id')]]=points
 (ROOT/'tools/world/plan-view.json').write_text(json.dumps(sampled, separators=(',',':')))
-print(json.dumps({'generator':'scenariogeneration 0.16.3','roads':len(sampled),'stations':sum(map(len,sampled.values())),'opendrive':str(path)}))
+compressed=path.with_suffix('.xodr.gz')
+compressed.write_bytes(gzip.compress(path.read_bytes(),compresslevel=9,mtime=0))
+path.unlink()
+print(json.dumps({'generator':'scenariogeneration 0.16.3','roads':len(sampled),'stations':sum(map(len,sampled.values())),'opendrive':str(compressed)}))

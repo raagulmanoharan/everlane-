@@ -31,7 +31,7 @@ export const ROUTE_LIMITS = Object.freeze({
  * Terrain and water guide deterministic local choices within that corridor;
  * rejected trials repel later trials, rather than recording a global path history.
  */
-export function createRoute(seed = 'everwild') {
+export function createRoute(seed = 'everwild', {centerline=null}={}) {
   const seedKey = String(seed);
   const cache = new Map(),landscape=createLandscape(seedKey),decisions=new Map(),bridgeCache=new Map(),bridgeCells=new Map(),sampleCaches=[];
   // Terrain samples often have distinct z values within the same spline span.
@@ -124,10 +124,11 @@ export function createRoute(seed = 'everwild') {
     );
   }
 
-  const center = memoizeSample(z => spline(BENDS, z) + spline(WANDER, z));
+  const centreDetail=centerline ? .12 : 1;
+  const center = memoizeSample(z => (centerline?centerline(z):0)+centreDetail*(spline(BENDS, z) + spline(WANDER, z)));
   const height = memoizeSample(z => BASE_HEIGHT + landscape.uplift(z) + spline(HILLS, z) + spline(ROLLS, z));
-  const derivative = z => spline(BENDS, z, 1) + spline(WANDER, z, 1);
-  const secondDerivative = z => spline(BENDS, z, 2) + spline(WANDER, z, 2);
+  const derivative = z => (centerline?centerline(z,1):0)+centreDetail*(spline(BENDS, z, 1) + spline(WANDER, z, 1));
+  const secondDerivative = z => (centerline?centerline(z,2):0)+centreDetail*(spline(BENDS, z, 2) + spline(WANDER, z, 2));
   const heightDerivative = z => landscape.uplift(z,1) + spline(HILLS, z, 1) + spline(ROLLS, z, 1);
   const heightSecondDerivative = z => landscape.uplift(z,2) + spline(HILLS, z, 2) + spline(ROLLS, z, 2);
   // True longitudinal grade divides elevation change by horizontal arc length.
@@ -158,7 +159,7 @@ export function createRoute(seed = 'everwild') {
   }
   function bridgesNear(z){
     const cell=Math.floor(z/256);if(bridgeCells.has(cell))return bridgeCells.get(cell);
-    const middle=cell*256+128,plans=landscape.lakesNear(0,middle,420).map(bridgeFor).filter(Boolean);
+    const middle=cell*256+128,plans=landscape.lakesNear(centerline?center(middle):0,middle,420).map(bridgeFor).filter(Boolean);
     if(bridgeCells.size>=32)bridgeCells.delete(bridgeCells.keys().next().value);bridgeCells.set(cell,plans);return plans;
   }
   function bridgeAt(z){if(!Number.isFinite(z))throw new RangeError('Bridge coordinate must be finite');return bridgesNear(z).find(p=>z>=p.start&&z<=p.end)||null;}

@@ -147,8 +147,13 @@ export function planarizeCounty(layout) {
         if (ae && be && ae.id === be.id) continue;
         // A grade-separated road stays out of the lower street's graph. Its deck
         // profile and physical supports are baked from these exact crossing points.
-        if (a.s.road.overpass || b.s.road.overpass) {
-          const over = a.s.road.overpass ? a : b,
+        const elevated = (line) =>
+          line.s.road.overpass ||
+          (line.s.road.viaduct &&
+            Math.abs(pa.x - line.s.road.viaduct.x) < line.s.road.viaduct.rx &&
+            Math.abs(pa.z - line.s.road.viaduct.z) < line.s.road.viaduct.rz);
+        if (elevated(a) || elevated(b)) {
+          const over = elevated(a) ? a : b,
             under = over === a ? b : a;
           if (!ae && !be)
             bridges.push({

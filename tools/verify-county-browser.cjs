@@ -86,7 +86,7 @@ const fs = require("node:fs");
       "sad_hill",
     ]);
     const plan = JSON.parse(
-      fs.readFileSync("public/world/mere-v1/sites.json"),
+      fs.readFileSync("public/world/mere-v2/sites.json"),
     ).find((p) => p.id === "keeper_pier");
     assert(
       Math.abs(state.position[2] - plan.routeZ) < 1200,

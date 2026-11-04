@@ -66,7 +66,9 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
   if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
    for(const side of [-1,1])strip(cell,side*(cell.width/2-.22),.10,world.paintMaterial||materials.concrete);
-   if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
+   if(cell.county&&cell.role==='highway'&&cell.width>=14){
+    for(const side of [-1,1]){strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);if(Math.floor(cell.station/7)%2===0)strip(cell,side*cell.width/4,.10,world.paintMaterial||materials.concrete,.025);}
+   }else if(cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
  }
  for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){const [hx,,hz]=pier.halfExtents,cap=Math.min(1.2,.5+pier.height*.016);box(pier.x,pier.y,pier.z,hx*2,pier.height,hz*2,materials.concrete,pier.rotationY);box(pier.x,pier.y+pier.height/2-cap/2,pier.z,Math.max(3.5,pier.width*.8),cap,hz*2,materials.concrete,pier.rotationY);}

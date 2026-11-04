@@ -135,7 +135,13 @@ export function refineRoads(layout) {
     // Very acute same-direction branches are not a legal U-turn. Keep their
     // forward merge but do not create a looping strip of asphalt between them.
     if (radius < 12) {
-      if (kind === "bend") throw Error("Tight bend " + id);
+      if (kind === "bend")
+        throw Error(
+          "Tight bend " +
+            id +
+            " " +
+            JSON.stringify({ a, b, da, db, run, radius }),
+        );
       return;
     }
     connectors.push({
@@ -298,12 +304,71 @@ export function refineRoads(layout) {
     }
   }
   roads.push(...connectors);
-  const used = new Set(roads.flatMap((r) => r.points.map((p) => p.node)));
+  // Some acute urban branches have no safe turning arc after refinement.
+  // Remove the resulting unused approach back to its next junction; do not
+  // publish a paved stub whose final point only looks connected on the map.
+  let retained = roads,
+    pruned = 0;
+  const turns = new Set(connectors.map((r) => r.id));
+  for (let pass = 0; pass < 64; pass++) {
+    const links = new Map(),
+      directions = new Map();
+    for (const r of retained) {
+      const a = r.points[0].node,
+        b = r.points.at(-1).node;
+      for (const [p, sign] of [
+        [r.points[0], 1],
+        [r.points.at(-1), -1],
+      ]) {
+        if (!directions.has(p.node)) directions.set(p.node, []);
+        const v = unit({ x: p.dx * sign, z: p.dz * sign });
+        directions.get(p.node).push({ id: r.id, ...v });
+      }
+      for (const [from, to] of [
+        [a, b],
+        [b, a],
+      ]) {
+        if (!links.has(from)) links.set(from, new Set());
+        links.get(from).add(to);
+      }
+    }
+    const leaves = new Set(
+      [...links]
+        .filter(
+          ([id, near]) =>
+            near.size === 1 &&
+            !id.startsWith("slip-") &&
+            !id.startsWith("terminal-"),
+        )
+        .map(([id]) => id),
+    );
+    const orphanTurns = new Set();
+    for (const r of retained)
+      if (turns.has(r.id))
+        for (const p of [r.points[0], r.points.at(-1)]) {
+          const list = directions.get(p.node),
+            v = list.find((q) => q.id === r.id);
+          if (!list.some((q) => q.id !== r.id && q.x * v.x + q.z * v.z < -0.99))
+            orphanTurns.add(r.id);
+        }
+    if (!leaves.size && !orphanTurns.size) break;
+    const keep = retained.filter(
+      (r) =>
+        !orphanTurns.has(r.id) &&
+        !leaves.has(r.points[0].node) &&
+        !leaves.has(r.points.at(-1).node),
+    );
+    pruned += retained.length - keep.length;
+    retained = keep;
+  }
+  console.log(JSON.stringify({ unusedApproachesRemoved: pruned }));
+  const keptIds = new Set(retained.map((r) => r.id));
+  const used = new Set(retained.flatMap((r) => r.points.map((p) => p.node)));
   return {
     ...layout,
-    roads,
+    roads: retained,
     nodes: [...nodes.values()].filter((n) => used.has(n.id)),
-    movements,
+    movements: movements.filter((m) => keptIds.has(m.id)),
     junctions,
   };
 }

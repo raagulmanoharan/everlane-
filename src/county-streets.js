@@ -23,7 +23,7 @@ export function* buildCountyStreets(world, group, ox, oz) {
     g.translate(x - ox, y, z - oz);
     add(g, m);
   };
-  for (const l of district.near(oz, 45)) {
+  for (const l of district.within(ox, oz, 45)) {
     if (!owns(l.x, l.z)) continue;
     yield;
     const c = Math.cos(l.angle),

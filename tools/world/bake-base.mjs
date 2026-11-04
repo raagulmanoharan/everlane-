@@ -1,16 +1,55 @@
 // Offline only: freeze the previously generated corridor and destination plans.
 import fs from "node:fs";
+import { gzipSync } from "node:zlib";
 import { consolidateJunctions } from "./consolidate-junctions.mjs";
 import { refineRoads } from "./refine-roads.mjs";
 import { expandCounty } from "./expand-county.mjs";
 import { World } from "../../src/world.js";
 import { COUNTY } from "../../src/county-config.js";
-const out = "public/world/mere-v1";
+import { createRoute } from "../../src/route.js";
+import { MASTERPLAN, plannedCenter } from "./county-masterplan.mjs";
+import { planMereRiver } from "./plan-river.mjs";
+import { createRiverField } from "../../src/county-rivers.js";
+const out = `public${COUNTY.assetRoot}`;
 fs.mkdirSync(out, { recursive: true });
 let seed = 2166136261;
 for (const c of COUNTY.seed) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
 seed |= 0;
-const world = Object.assign(Object.create(World.prototype), { seed, size: 64 });
+const world = Object.assign(Object.create(World.prototype), {
+  seed,
+  size: 64,
+  route: createRoute(seed, { centerline: plannedCenter }),
+});
+const rivers = planMereRiver(world.landscape().uplift(-47700) - 12),
+  riverField = createRiverField(rivers),
+  riverBridges = [];
+let riverStart = null,
+  riverLevel = 0;
+for (let z = COUNTY.trunk.minZ; z <= COUNTY.trunk.maxZ; z += 4) {
+  const q = riverField.at(world.roadCenter(z), z, 30);
+  if (q) {
+    riverStart ??= z - 24;
+    riverLevel = Math.max(riverLevel, q.level);
+  } else if (riverStart !== null) {
+    riverBridges.push({
+      id: `bridge:mere-river:${riverBridges.length}`,
+      lakeId: "mere-river",
+      start: riverStart,
+      end: z + 24,
+      span: z + 24 - riverStart,
+      waterLevel: riverLevel,
+      kind: "bridge",
+    });
+    riverStart = null;
+  }
+}
+const baseRoute = world.route;
+world.route = {
+  ...baseRoute,
+  bridgeAt: (z) =>
+    riverBridges.find((b) => z >= b.start && z <= b.end) ||
+    baseRoute.bridgeAt(z),
+};
 console.log("Freezing destination addresses…");
 const sites = process.argv.includes("--reuse-sites")
   ? JSON.parse(fs.readFileSync(`${out}/sites.json`))
@@ -95,7 +134,12 @@ for (let row = 0; row < stations.length; row++) {
     x = world.roadCenter(z),
     bridge = row > 0 && row < stations.length - 1;
   for (const col of [-24, -8, 0, 8, 24])
-    node(`j${row}:${col}`, col ? col * 1000 : x, z, 0);
+    node(
+      `j${row}:${col}`,
+      col ? MASTERPLAN.regionalColumns[col][row] : x,
+      z + (col ? MASTERPLAN.regionalZ[col][row] : 0),
+      0,
+    );
   if (bridge)
     for (const side of [-1, 1]) node(`j${row}:r${side}`, x + side * 350, z, 0);
   const xs = bridge ? [-24, -8, "r-1", "r1", 8, 24] : [-24, -8, 0, 8, 24];
@@ -118,8 +162,8 @@ for (let row = 0; row < stations.length; row++) {
         { node: b.id, dx: handle, dz: 0 },
       ],
       {
-        width: row % 2 ? 12 : 9,
-        kind: bridge ? "arterial" : "county",
+        width: row === 3 ? 15.4 : row % 2 ? 12 : 9,
+        kind: row === 3 ? "highway" : bridge ? "arterial" : "county",
         crossing: bridge ? { x, z } : null,
       },
     );
@@ -135,7 +179,11 @@ for (let row = 0; row < stations.length; row++) {
           `ramp-${row}-${side}-${direction}`,
           "Greywater slip road",
           [
-            { node: n, dx: 0, dz: -direction * 300 },
+            {
+              node: n,
+              dx: world.route.derivative(rz) * -direction * 300,
+              dz: -direction * 300,
+            },
             { node: to, dx: 0, dz: -direction * 300 },
           ],
           {
@@ -158,7 +206,7 @@ for (const col of [-24, -8, 8, 24])
       offset = col < 0 ? -1 : 1;
     const bend = node(
         `valley-${col}-${row}`,
-        col * 1000 + offset * (row % 2 ? 1500 : -1200),
+        (a.x + b.x) / 2 + offset * (row % 2 ? 1500 : -1200),
         midZ,
         0,
       ),
@@ -168,17 +216,17 @@ for (const col of [-24, -8, 8, 24])
       col < 0
         ? Math.abs(col) === 24
           ? "West Coast Road"
-          : "Bracken Valley Road"
+          : "A2 · Mere Regional Highway"
         : col === 24
           ? "Eastern Ridge Road"
-          : "Mere Forest Road",
+          : "A3 · Pine Reach–Dunwich Highway",
       [
         { node: a.id, dx: 0, dz: -run },
         { node: bend, dx: 0, dz: -run },
         { node: b.id, dx: 0, dz: -run },
       ],
       {
-        width: Math.abs(col) === 24 ? 8.6 : 12,
+        width: Math.abs(col) === 24 ? 8.6 : 15.4,
         speed: Math.abs(col) === 24 ? 14 : 20,
         kind: Math.abs(col) === 24 ? "coast" : "highway",
       },
@@ -330,6 +378,13 @@ const viaduct = {
   rz: 570,
 };
 const ridge = roads.find((r) => r.id === viaduct.road);
+// The bridge control is private to the ridge route. The detour junction stays
+// beyond the abutment instead of sharing a graph node forty metres below it.
+ridge.points.splice(1, 0, {
+  node: node("black-fell:bridge-control", viaduct.x, viaduct.z, 0),
+  dx: 0,
+  dz: -650,
+});
 ridge.viaduct = viaduct;
 ridge.name = "Black Fell Ridge Road";
 ridge.scenic = "ridge";
@@ -371,7 +426,11 @@ for (const [row, end, travel] of [
       `terminal-fork-${row}-${side}`,
       row === 0 ? "Northshore Road" : "Southern Shore Road",
       [
-        { node: anchor, dx: 0, dz: travel * 155 },
+        {
+          node: anchor,
+          dx: world.route.derivative(end) * travel * 155,
+          dz: travel * 155,
+        },
         { node: target, dx: side * 190, dz: 0 },
       ],
       { width: 9, speed: 13, kind: "fork", trunkJoin: end },
@@ -387,6 +446,8 @@ const unrefined = {
   roads,
   siteIds: sites.map((p) => p.id),
   liminal,
+  masterplan: MASTERPLAN,
+  rivers,
   lakes: [lake, inlet, eastLake],
   viaducts: [viaduct],
 };
@@ -409,8 +470,8 @@ for (const r of roads) {
 const expanded = expandCounty(unrefined);
 const manifest = refineRoads(consolidateJunctions(expanded));
 fs.writeFileSync(
-  "tools/world/county-layout.json",
-  JSON.stringify(manifest, null, 2),
+  "tools/world/county-layout.json.gz",
+  gzipSync(Buffer.from(JSON.stringify(manifest)), { level: 9 }),
 );
 console.log(
   JSON.stringify({

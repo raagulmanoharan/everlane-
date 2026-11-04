@@ -123,10 +123,18 @@ export function bakeDistricts(manifest, points) {
               )
             )
               continue;
-            const floors = city
+            const core = Math.max(
+                0,
+                1 -
+                  Math.hypot(
+                    (x - d.x) / (d.rx * 0.7),
+                    (z - d.z) / (d.rz * 0.7),
+                  ),
+              ),
+              floors = city
                 ? d.style === "port"
                   ? 2 + Math.floor(random() * 4)
-                  : 3 + Math.floor(random() * 9)
+                  : 3 + Math.floor(random() * 8 + core * (8 + random() * 10))
                 : 1 + (random() > 0.65 ? 1 : 0),
               height = city ? floors * 2.9 + 0.5 : floors * 2.8,
               variant = Math.floor(random() * 3),

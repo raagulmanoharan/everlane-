@@ -1,5 +1,6 @@
 import { COUNTY } from "./county-config.js";
 import { coastlinePoints } from "./county-coast.js";
+import { createMapRelief } from "./county-map-relief.js";
 import "./county-map.css";
 
 export function createCountyMap({ world, host, position, discovered }) {
@@ -24,7 +25,8 @@ export function createCountyMap({ world, host, position, discovered }) {
   ];
   let paths = null,
     land = null,
-    trunk = null;
+    trunk = null,
+    relief = null;
   function prepareGeometry() {
     if (paths) return;
     paths = atlas.manifest.roads.map((r) => {
@@ -43,6 +45,7 @@ export function createCountyMap({ world, host, position, discovered }) {
       return { r, path, bounds };
     });
     land = landShape();
+    relief = createMapRelief(atlas, b);
     trunk = new Path2D();
     for (let z = COUNTY.trunk.minZ; z <= COUNTY.trunk.maxZ; z += 64)
       z === COUNTY.trunk.minZ
@@ -80,31 +83,7 @@ export function createCountyMap({ world, host, position, discovered }) {
     c.save();
     c.translate(460 - centerX * scale, 500 + centerZ * scale);
     c.scale(scale, scale);
-    c.fillStyle = "#29352f";
-    c.fill(land);
-    c.save();
-    c.clip(land);
-    for (const [index, d] of (atlas.manifest.districts || []).entries()) {
-      c.fillStyle = {
-        city: "#41433e",
-        village: "#394438",
-        forest: "#20362c",
-        countryside: "#35402f",
-        desert: "#514b3d",
-        lakeside: "#293b38",
-      }[d.kind];
-      c.beginPath();
-      for (let i = 0; i <= 64; i++) {
-        const t = (i / 64) * Math.PI * 2,
-          r =
-            1 + 0.08 * Math.sin(t * 3 + index) + 0.05 * Math.cos(t * 7 - index),
-          x = d.x + Math.cos(t) * d.rx * r,
-          z = d.z + Math.sin(t) * d.rz * r;
-        i ? c.lineTo(x, -z) : c.moveTo(x, -z);
-      }
-      c.fill();
-    }
-    c.restore();
+    c.drawImage(relief, b.minX, -b.maxZ, b.maxX - b.minX, b.maxZ - b.minZ);
     for (const l of atlas.manifest.lakes) {
       c.fillStyle = "#193442";
       c.beginPath();
@@ -114,6 +93,18 @@ export function createCountyMap({ world, host, position, discovered }) {
     c.strokeStyle = "#6a7770";
     c.lineWidth = 1 / scale;
     c.stroke(land);
+    c.strokeStyle = "#193442";
+    c.lineCap = "round";
+    for (const river of atlas.manifest.rivers || [])
+      for (let i = 1; i < river.points.length; i++) {
+        const a = river.points[i - 1],
+          b = river.points[i];
+        c.lineWidth = (a.width + b.width) / 2;
+        c.beginPath();
+        c.moveTo(a.x, -a.z);
+        c.lineTo(b.x, -b.z);
+        c.stroke();
+      }
     c.lineJoin = "round";
     c.lineCap = "round";
     for (const { r, path, bounds: q } of paths) {
@@ -127,13 +118,15 @@ export function createCountyMap({ world, host, position, discovered }) {
       const dirt = r.surface && r.surface !== "asphalt",
         local = r.urban;
       c.strokeStyle =
-        r.kind === "coast"
-          ? "#b9c9be"
-          : local
-            ? "#c3c5b7"
-            : dirt
-              ? "#88957b"
-              : "#a1ada2";
+        r.kind === "highway"
+          ? "#d0ae6d"
+          : r.kind === "coast"
+            ? "#b9c9be"
+            : local
+              ? "#c3c5b7"
+              : dirt
+                ? "#88957b"
+                : "#a1ada2";
       c.lineWidth =
         (local
           ? Math.min(1.7, 0.48 + zoom * 0.15)
@@ -146,8 +139,8 @@ export function createCountyMap({ world, host, position, discovered }) {
       c.stroke(path);
     }
     c.setLineDash([]);
-    c.strokeStyle = "#d0ae6d";
-    c.lineWidth = 2.7 / scale;
+    c.strokeStyle = "#b9c9be";
+    c.lineWidth = 1.8 / scale;
     c.stroke(trunk);
     c.restore();
     label("GREYWATER SEA", -37500, -31000, "#809da9", 18);

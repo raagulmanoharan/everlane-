@@ -1,9 +1,9 @@
 # World architecture and extension guide
 
-The production game loads one versioned finite atlas: **Mere County**, 64 × 80 km.
+The production game loads one versioned finite atlas: **Mere County**, 76.8 × 80 km.
 `src/county-config.js` names the release and its bounds. The mandatory atlas loader
 reads checked-in roads, terrain, regional descriptors and twelve landmark plans
-from `public/world/mere-v1/`. A URL seed cannot generate a different world.
+from `public/world/mere-v2/`. A URL seed cannot generate a different world.
 
 See [the fixed-world workflow](FIXED-WORLD.md) before editing geography. The old
 route and destination-siting functions are retained as offline authoring tools

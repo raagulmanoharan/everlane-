@@ -102,6 +102,17 @@ export function createWorldBackdrop(world){
     const mesh=new THREE.Mesh(g,waterMaterial);mesh.name=id;root.add(mesh);waterMeshes.set(id,mesh);
    }
   }
+  for(const river of world.county?.manifest.rivers||[]){
+   wanted.add(river.id);if(waterMeshes.has(river.id))continue;
+   const vertices=[],indices=[],ps=river.points;
+   for(let i=0;i<ps.length;i++){
+    const p=ps[i],a=ps[Math.max(0,i-1)],b=ps[Math.min(ps.length-1,i+1)],length=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=(b.z-a.z)/length,nz=-(b.x-a.x)/length;
+    for(const side of [-1,1])vertices.push(p.x+nx*p.width*.5*side,p.y,p.z+nz*p.width*.5*side);
+    if(i){const a=(i-1)*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
+   }
+   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+   const mesh=new THREE.Mesh(geometry,waterMaterial);mesh.name=river.id;root.add(mesh);waterMeshes.set(river.id,mesh);
+  }
   for(const p of world.boundary().lakesNear(z,34000)){
    wanted.add(p.id);if(waterMeshes.has(p.id))continue;
    const geometry=world.county?new THREE.CircleGeometry(1,96):new THREE.PlaneGeometry(35400,p.radius*2);geometry.rotateX(-Math.PI/2);

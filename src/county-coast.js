@@ -4,16 +4,42 @@ export const COUNTY_COAST = Object.freeze({
   name: "Greywater Sea",
   level: 0,
 });
+const COAST_POINTS = [
+  [-114000, -33000],
+  [-74000, -33200],
+  [-65000, -29300],
+  [-57000, -26500],
+  [-50000, -27400],
+  [-43000, -30800],
+  [-35000, -34100],
+  [-26000, -30900],
+  [-18000, -26700],
+  [-12000, -28800],
+  [-6000, -33100],
+  [1000, -35900],
+  [6000, -35000],
+  [46000, -36000],
+];
 export function coastX(z) {
-  // Broad bays, secondary headlands and eroded shoreline detail. Remain west
-  // of all existing destinations and the historical western regional spine.
-  return (
-    -29100 +
-    Math.sin((z + 1400) / 6300) * 1100 +
-    Math.sin(z / 2200 + 0.7) * 620 +
-    Math.sin(z / 720 - 1.3) * 180 +
-    Math.sin(z / 195) * 32
+  let i = COAST_POINTS.findIndex(
+    (p, i) => i < COAST_POINTS.length - 1 && z <= COAST_POINTS[i + 1][0],
   );
+  if (i < 0) i = COAST_POINTS.length - 2;
+  const a = COAST_POINTS[i],
+    b = COAST_POINTS[i + 1],
+    h = b[0] - a[0],
+    t = Math.max(0, Math.min(1, (z - a[0]) / h));
+  const slope = (i) => {
+    const a = COAST_POINTS[Math.max(0, i - 1)],
+      b = COAST_POINTS[Math.min(COAST_POINTS.length - 1, i + 1)];
+    return (b[1] - a[1]) / (b[0] - a[0]);
+  };
+  const broad =
+    (2 * t * t * t - 3 * t * t + 1) * a[1] +
+    (t * t * t - 2 * t * t + t) * h * slope(i) +
+    (-2 * t * t * t + 3 * t * t) * b[1] +
+    (t * t * t - t * t) * h * slope(i + 1);
+  return broad + Math.sin(z / 720 - 1.3) * 150 + Math.sin(z / 195) * 28;
 }
 export function coastDistance(x, z) {
   return x - coastX(z);

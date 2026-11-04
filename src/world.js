@@ -269,7 +269,7 @@ export class World {
     return entry&&entry.distance<1&&this.heightAt(x,z,true)<entry.lake.level-.1?entry.lake.level:null;
   }
   bridgeAt(z) { this.route ||= createRoute(this.seed);return this.route.bridgeAt(z); }
-  waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
+  waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(this.county||Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   driveSurfaceAt(x,z,y) {
     const candidates=authoredSurfaceCandidates(this,x,z);

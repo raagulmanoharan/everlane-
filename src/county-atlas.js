@@ -3,6 +3,7 @@ import { coastDistance, coastHeight } from "./county-coast.js";
 import { COUNTY, insideCounty } from "./county-config.js";
 import { createDistrictIndex } from "./county-districts.js";
 import { createCountyStreamingIndex } from "./county-streaming-index.js";
+import { createRiverField } from "./county-rivers.js";
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -26,20 +27,34 @@ export async function loadCountyAtlas(fetcher = fetch) {
                 .pipeThrough(new DecompressionStream("gzip")),
             ).arrayBuffer()
           : bytes.buffer;
-      return new Float32Array(data);
+      return binary
+        ? new Float32Array(data)
+        : JSON.parse(new TextDecoder().decode(data));
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [manifest, points, trunk, terrain, sites, regions, pavement] =
-    await Promise.all([
-      read("manifest.json"),
-      read("roads.bin.gz", true),
-      read("trunk.bin", true),
-      read("terrain.bin", true),
-      read("sites.json"),
-      read("regions.json"),
-      read("pavement.bin.gz", true),
-    ]);
+  const [manifest, trunk, terrain, sites, regions] = await Promise.all([
+    read("manifest.json.gz"),
+    read("trunk.bin", true),
+    read("terrain.bin", true),
+    read("sites.json"),
+    read("regions.json"),
+  ]);
+  const readParts = async (names) => {
+    const parts = await Promise.all(names.map((name) => read(name, true)));
+    if (parts.length === 1) return parts[0];
+    const data = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+    let offset = 0;
+    for (const part of parts) {
+      data.set(part, offset);
+      offset += part.length;
+    }
+    return data;
+  };
+  const [points, pavement] = await Promise.all([
+    readParts(manifest.buffers.roads),
+    readParts(manifest.buffers.pavement),
+  ]);
   return createCountyAtlas({
     manifest,
     points,
@@ -72,6 +87,7 @@ export function createCountyAtlas({
   )
     throw Error("County atlas version or buffer mismatch");
   const districts = createDistrictIndex(manifest),
+    riverField = createRiverField(manifest.rivers),
     streaming = createCountyStreamingIndex(manifest);
   const stride = 8,
     grid = new Map(),
@@ -80,7 +96,9 @@ export function createCountyAtlas({
     sampleCache = new Map(),
     b = COUNTY.bounds;
   const key = (x, z) => `${x},${z}`,
-    roadIndex = new Uint16Array(points.length / stride);
+    roadIndex = new (manifest.roads.length > 65535 ? Uint32Array : Uint16Array)(
+      points.length / stride,
+    );
   const degree = new Map();
   for (const e of manifest.graph)
     for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) || 0) + 1);
@@ -358,6 +376,7 @@ export function createCountyAtlas({
         1 - smooth(1.1, 1.35, r),
       );
     }
+    base = riverField.height(x, z, base);
     const q = nearest(x, z, { ground: true, radius: 100 });
     let h = base;
     if (q) {
@@ -365,13 +384,6 @@ export function createCountyAtlas({
         feather = Math.min(95, Math.max(24, Math.abs(base - q.y) * 2));
       h = mix(base, q.y, 1 - smooth(0, feather, distance));
     }
-    const deck = nearest(x, z, { radius: 24 });
-    if (deck?.structure === "deck" && deck.distance < deck.width / 2 + 8)
-      h = mix(
-        h,
-        Math.min(h, deck.underY - 0.8),
-        1 - smooth(deck.width / 2 + 2, deck.width / 2 + 8, deck.distance),
-      );
     const trunk = trunkAt(z),
       offset = Math.abs(x - trunk.x);
     if (
@@ -393,6 +405,15 @@ export function createCountyAtlas({
         lot.weight *
           (q ? smooth(q.width / 2 + 1, q.width / 2 + 4, q.distance) : 1),
       );
+    // Bridge clearance is applied last: nearby building foundation feathering
+    // must never raise the earth back through a deck or its underside.
+    const deck = nearest(x, z, { radius: 24 });
+    if (deck?.structure === "deck" && deck.distance < deck.width / 2 + 8)
+      h = mix(
+        h,
+        Math.min(h, deck.underY - 0.8),
+        1 - smooth(deck.width / 2 + 2, deck.width / 2 + 8, deck.distance),
+      );
     return h;
   }
   function access(side, z) {
@@ -409,6 +430,8 @@ export function createCountyAtlas({
     if (!insideCounty(x, z)) return 0;
     for (const l of manifest.lakes)
       if (Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) < 1) return l.level;
+    const river = riverField.at(x, z);
+    if (river) return river.level;
     return null;
   }
   function regionAt(z) {
@@ -449,6 +472,10 @@ export function createCountyAtlas({
       const c = cell(i),
         p = c.center;
       if (Math.abs(p.x - trunkAt(p.z).x) < trunkAt(p.z).halfWidth + 4) continue;
+      // The lower street must stay driveable as well as the bridge deck.
+      // Leave the crossing span clear; adjacent regularly spaced piers carry it.
+      const lower = nearest(p.x, p.z, { ground: true, radius: 18 });
+      if (lower && lower.distance < lower.width / 2 + 4) continue;
       const ground = groundAt(p.x, p.z),
         top = p.y - 1.2,
         h = top - ground;
@@ -476,6 +503,7 @@ export function createCountyAtlas({
     roads,
     districts,
     streaming,
+    riverField,
     junctionNodes,
     points,
     trunkAt,

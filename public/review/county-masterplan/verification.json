@@ -1,0 +1,236 @@
+{
+  "geographyRevision": 2,
+  "roadSha256": "f6937b16aa1bb2dcf5123ba3fead6f696473da0e7c9880953d102f3ea94dba24",
+  "countyKm2": 6144,
+  "roadKm": 4042.452449673493,
+  "roads": 25584,
+  "uniqueDestinations": 12,
+  "districtLots": 30099,
+  "gradeSeparatedCrossings": 24,
+  "quickChecksPassed": 69,
+  "physicsDrives": 31,
+  "drivenKm": 41.45033678032495,
+  "recoveries": 0,
+  "maxTrackingError": 1.534517499906577,
+  "hardwareFpsMeasured": false,
+  "atlasDownloadBytes": 47743385,
+  "drives": [
+    {
+      "name": "curved interchange: entrance, bridge, exit at 40 km/h",
+      "length": 2102.289203492374,
+      "completed": true,
+      "maxError": 0.15203271681112962,
+      "recoveries": 0
+    },
+    {
+      "name": "curved interchange: return journey at 40 km/h",
+      "length": 2102.2892034923734,
+      "completed": true,
+      "maxError": 0.1527178924839233,
+      "recoveries": 0
+    },
+    {
+      "name": "regional bends outside the city at 72 km/h",
+      "length": 2997.257902507114,
+      "completed": true,
+      "maxError": 0.039144783840464624,
+      "recoveries": 0
+    },
+    {
+      "name": "north terminal sweeping fork",
+      "length": 959.094326580195,
+      "completed": true,
+      "maxError": 0.06721737242235475,
+      "recoveries": 0
+    },
+    {
+      "name": "south terminal sweeping fork",
+      "length": 1015.0997072732376,
+      "completed": true,
+      "maxError": 0.4614692548943202,
+      "recoveries": 0
+    },
+    {
+      "name": "Bracken inlet bridge",
+      "length": 2489.5614208789275,
+      "completed": true,
+      "maxError": 0.11093746943366858,
+      "recoveries": 0
+    },
+    {
+      "name": "Black Fell viaduct",
+      "length": 639.0018554522462,
+      "completed": true,
+      "maxError": 1.534517499906577,
+      "recoveries": 0
+    },
+    {
+      "name": "reservoir shore route",
+      "length": 2344.140104320206,
+      "completed": true,
+      "maxError": 0.22588509727303935,
+      "recoveries": 0
+    },
+    {
+      "name": "countryside Y fork through the turn",
+      "length": 643.246205826548,
+      "completed": true,
+      "maxError": 0.2865151240611602,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-0 outbound lane",
+      "length": 620.0814501718158,
+      "completed": true,
+      "maxError": 0.06003525721131065,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-0 return lane",
+      "length": 620.081362422455,
+      "completed": true,
+      "maxError": 0.059819092099555,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-1 outbound lane",
+      "length": 620.0569636221643,
+      "completed": true,
+      "maxError": 0.2511160756506036,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-1 return lane",
+      "length": 620.0813137329109,
+      "completed": true,
+      "maxError": 0.2226530541426964,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-2 outbound lane",
+      "length": 620.082723083897,
+      "completed": true,
+      "maxError": 0.18225112831444762,
+      "recoveries": 0
+    },
+    {
+      "name": "roadworks-2 return lane",
+      "length": 620.0822854933795,
+      "completed": true,
+      "maxError": 0.14015061010642324,
+      "recoveries": 0
+    },
+    {
+      "name": "Mere City street",
+      "length": 1031.5600756456558,
+      "completed": true,
+      "maxError": 0.11857102952805243,
+      "recoveries": 0
+    },
+    {
+      "name": "Bracken village street",
+      "length": 90.43028230847496,
+      "completed": true,
+      "maxError": 0.1037006036881056,
+      "recoveries": 0
+    },
+    {
+      "name": "Blackwater dirt track",
+      "length": 1062.7546417723472,
+      "completed": true,
+      "maxError": 0.11552591610586477,
+      "recoveries": 0
+    },
+    {
+      "name": "Ash Basin gravel track",
+      "length": 1035.7877544565624,
+      "completed": true,
+      "maxError": 0.2197997437300388,
+      "recoveries": 0
+    },
+    {
+      "name": "Greywater cliff road and coastal junctions",
+      "length": 1730.0688033358617,
+      "completed": true,
+      "maxError": 0.15336681772334249,
+      "recoveries": 0
+    },
+    {
+      "name": "mere-city street junction",
+      "length": 727.3359600878841,
+      "completed": true,
+      "maxError": 0.32654364788377765,
+      "recoveries": 0
+    },
+    {
+      "name": "dunwich street junction",
+      "length": 518.8737843699306,
+      "completed": true,
+      "maxError": 0.3130187389726044,
+      "recoveries": 0
+    },
+    {
+      "name": "greyhaven street junction",
+      "length": 453.46974973560623,
+      "completed": true,
+      "maxError": 0.27394710103691544,
+      "recoveries": 0
+    },
+    {
+      "name": "Remote forest track",
+      "length": 1036.728761216968,
+      "completed": true,
+      "maxError": 0.18732831095902658,
+      "recoveries": 0
+    },
+    {
+      "name": "mere-city flyover: ramp, deck and descent",
+      "length": 3433.3548464518612,
+      "completed": true,
+      "maxError": 0.11174888624766773,
+      "recoveries": 0
+    },
+    {
+      "name": "mere-city flyover return",
+      "length": 3433.3548464518467,
+      "completed": true,
+      "maxError": 0.10972849880651045,
+      "recoveries": 0
+    },
+    {
+      "name": "dunwich flyover: ramp, deck and descent",
+      "length": 3020.299945469319,
+      "completed": true,
+      "maxError": 0.21012539092244972,
+      "recoveries": 0
+    },
+    {
+      "name": "dunwich flyover return",
+      "length": 3020.299945469309,
+      "completed": true,
+      "maxError": 0.2179720924195529,
+      "recoveries": 0
+    },
+    {
+      "name": "mere-city lower street beneath flyover",
+      "length": 160.98815708178037,
+      "completed": true,
+      "maxError": 0.02461987966707678,
+      "recoveries": 0
+    },
+    {
+      "name": "dunwich lower street beneath flyover",
+      "length": 170.0371146247037,
+      "completed": true,
+      "maxError": 0.04857747439938234,
+      "recoveries": 0
+    },
+    {
+      "name": "Greywater estuary bridge",
+      "length": 1512.546083496999,
+      "completed": true,
+      "maxError": 0.1413346854845962,
+      "recoveries": 0
+    }
+  ]
+}

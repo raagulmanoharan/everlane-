@@ -38,10 +38,10 @@ export function connectedDrive(
   world,
   from,
   to,
-  { allowTrunk = true } = {},
+  { allowTrunk = true, allowedRoads = null } = {},
 ) {
   const edges = atlas.manifest.graph.filter(
-      (e) => allowTrunk || e.road !== "trunk",
+      (e) => (allowTrunk || e.road !== "trunk") && (!allowedRoads || allowedRoads.has(e.road)),
     ),
     adj = new Map(),
     points = new Map();

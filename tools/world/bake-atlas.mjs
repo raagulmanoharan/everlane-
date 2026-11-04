@@ -1,19 +1,30 @@
 import fs from "node:fs";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { reserveDiscoveries } from "./reserve-discoveries.mjs";
 import { packPavement } from "../../src/county-pavement.js";
 import { createHash } from "node:crypto";
 import { COUNTY } from "../../src/county-config.js";
-import { badlandRelief } from "../../src/county-districts.js";
+import { createRiverField } from "../../src/county-rivers.js";
+import {
+  badlandRelief,
+  COUNTY_DISTRICTS,
+  districtWeight,
+} from "../../src/county-districts.js";
 import { coastDistance, coastHeight } from "../../src/county-coast.js";
 import { bakeDistricts } from "./bake-districts.mjs";
+import {
+  createMountainField,
+  mountainNoise,
+} from "../../src/mountain-field.js";
 import { createLandscape } from "../../src/landscape.js";
 import { createWorldBoundary } from "../../src/world-boundary.js";
 import { prepareRoadPaving } from "../../src/road-paving.js";
 import { roadCurvature } from "../../src/road-guardrails.js";
 import { highwayCrossSection } from "../../src/road-profile.js";
-const root = "public/world/mere-v1",
-  layout = JSON.parse(fs.readFileSync("tools/world/county-layout.json")),
+const root = `public${COUNTY.assetRoot}`,
+  layout = JSON.parse(
+    gunzipSync(fs.readFileSync("tools/world/county-layout.json.gz")),
+  ),
   plan = JSON.parse(fs.readFileSync("tools/world/plan-view.json"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t,
@@ -46,12 +57,34 @@ const landscape = createLandscape(String(layout.seedNumber)),
     uplift: landscape.uplift,
   });
 const lakes = layout.lakes;
+const borderMountains = createMountainField(layout.seedNumber + 97),
+  reliefNoise = new Float64Array(3);
+const riverField = createRiverField(layout.rivers);
+const cityDatums = new Map(
+  COUNTY_DISTRICTS.filter((d) => ["city", "village"].includes(d.kind)).map(
+    (d) => [d.id, coastHeight(d.x, d.z, landscape.rawHeight(d.x, d.z))],
+  ),
+);
+function cityGround(x, z, h) {
+  for (const d of COUNTY_DISTRICTS)
+    if (cityDatums.has(d.id))
+      h = mix(
+        h,
+        cityDatums.get(d.id),
+        districtWeight(d, x, z) * smooth(120, 650, coastDistance(x, z)),
+      );
+  return h;
+}
 const junctions = (layout.junctions || []).map((n) => ({
   ...n,
   y:
     (n.raised || Math.abs(n.x - trunkAt(n.z).x) < 700
       ? trunkAt(n.z).y
-      : coastHeight(n.x, n.z, landscape.rawHeight(n.x, n.z))) + n.raised,
+      : cityGround(
+          n.x,
+          n.z,
+          coastHeight(n.x, n.z, landscape.rawHeight(n.x, n.z)),
+        )) + n.raised,
 }));
 for (const [z, travel] of [
   [COUNTY.trunk.maxZ, 1],
@@ -85,22 +118,33 @@ function naturalHeight(x, z) {
   const d = Math.abs(x - trunkAt(z).x),
     base = landscape.rawHeight(x, z),
     b = COUNTY.bounds;
-  const hill =
-    (Math.sin(x / 2100 + Math.sin(z / 6100)) * 0.5 + 0.5) *
-    (Math.sin(z / 3300 + x / 5200) * 0.5 + 0.5);
-  const ridges =
-    Math.pow(1 - Math.abs(Math.sin(x / 3800 + Math.sin(z / 7300) * 0.6)), 2) *
-    (0.5 + 0.5 * Math.sin(z / 8900 + 1)) *
-    210;
+  mountainNoise(
+    x / 6800 + 13.2,
+    z / 7100 - 7.1,
+    layout.seedNumber + 113,
+    reliefNoise,
+  );
+  const broad = reliefNoise[0];
+  mountainNoise(
+    x / 2400 + broad * 0.7,
+    z / 3100 + 19.4,
+    layout.seedNumber + 127,
+    reliefNoise,
+  );
+  const ridges = (1 - Math.abs(reliefNoise[0])) ** 3 * 180;
   let h =
-    base + hill * 65 + ridges * smooth(2000, 5000, d) + badlandRelief(x, z);
+    base +
+    (broad + 0.7) * 45 +
+    ridges * smooth(2000, 5000, d) +
+    badlandRelief(x, z);
   // Preserve the approved mountain foreground around the historic spine.
   if (d < 2600) h = mix(oldBoundary.heightAt(x, z), h, smooth(900, 2600, d));
   const border = Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z);
   h +=
     (1 - smooth(800, 4200, border)) *
-    (900 + 450 * Math.sin(x / 900 + z / 2100) ** 2);
+    (750 + borderMountains.height(x, z, 5500) * 0.7);
   h = coastHeight(x, z, h);
+  h = cityGround(x, z, h);
   // Interchanges occupy broad engineered valley floors, not narrow trenches.
   for (const station of layout.stations.slice(1, -1)) {
     const weight =
@@ -129,12 +173,17 @@ function naturalHeight(x, z) {
       1 - smooth(1.25, 1.85, r),
     );
   }
-  return coastDistance(x, z) < 0 ? coastHeight(x, z, h) : h;
+  return coastDistance(x, z) < 0
+    ? coastHeight(x, z, h)
+    : riverField.height(x, z, h);
 }
 const nodes = new Map(
   layout.nodes.map((n) => [n.id, { ...n, y: naturalHeight(n.x, n.z) }]),
 );
 for (const n of nodes.values()) {
+  if (n.urbanDeck) n.y = cityDatums.get(n.urbanDeck) + 9.6;
+  const river = riverField.at(n.x, n.z, 80);
+  if (river) n.y = Math.max(n.y, river.level + 9);
   if (n.id.startsWith("slip-") || n.trunkJoin) n.y = trunkAt(n.z).y;
   if (n.id.startsWith("terminal-") || n.id === "j0:0" || n.id === "j5:0")
     n.y = trunkAt(
@@ -157,6 +206,7 @@ for (const n of nodes.values()) {
     j = junctions.find((j) => j.id === id);
   if (!groups.has(id)) groups.set(id, { id, y: j?.y ?? n.y, fixed: false });
   if (
+    n.urbanDeck ||
     n.trunkJoin ||
     n.id.startsWith("terminal-") ||
     n.id === "j0:0" ||
@@ -281,6 +331,11 @@ for (const spec of layout.roads) {
       const r = Math.hypot((p.x - lake.x) / lake.rx, (p.z - lake.z) / lake.rz);
       p.y += Math.max(0, lake.level + 6 - p.y) * (1 - smooth(1.12, 1.7, r));
     }
+    const river = riverField.at(p.x, p.z, 350);
+    if (river)
+      p.y +=
+        Math.max(0, river.level + 9 - p.y) *
+        (1 - smooth(60, 350, river.distance - river.halfWidth));
   }
   // Smooth the interior grade without moving authored junction elevations.
   const fixed = new Set(anchors.map((n) => n.index));
@@ -312,6 +367,7 @@ for (const spec of layout.roads) {
     scenic: spec.scenic || null,
     junction: spec.junction || null,
     shore: spec.shore || null,
+    elevatedDistrict: spec.elevatedDistrict || null,
     start: samples.length,
     count: list.length,
     length: s,
@@ -338,7 +394,12 @@ for (const spec of layout.roads) {
     );
     const v = spec.viaduct,
       viaduct = v && Math.abs(p.x - v.x) < v.rx && Math.abs(p.z - v.z) < v.rz;
-    p.deck = bridge || water || viaduct;
+    p.deck =
+      bridge ||
+      water ||
+      viaduct ||
+      !!riverField.at(p.x, p.z, 55) ||
+      !!(spec.overpass && p.y > cityDatums.get(spec.elevatedDistrict) + 1.5);
     p.flags = 0;
     for (const k of ["x", "y", "z", "tx", "tz"]) p[k] = Math.fround(p[k]);
     samples.push(p);
@@ -531,7 +592,22 @@ function pv(c) {
 const flat = [];
 for (const p of samples) flat.push(p.x, p.y, p.z, p.s, p.tx, p.tz, p.flags, 0);
 const bytes = Buffer.from(new Float32Array(flat).buffer);
-fs.writeFileSync(`${root}/roads.bin.gz`, gzipSync(bytes, { level: 9 }));
+function writeParts(name, bytes) {
+  const names = [],
+    size = 8 * 1024 * 1024;
+  for (let i = 0; i < bytes.length; i += size) {
+    const file = `${name}-${names.length}.bin.gz`;
+    names.push(file);
+    fs.writeFileSync(
+      `${root}/${file}`,
+      gzipSync(bytes.subarray(i, Math.min(i + size, bytes.length)), {
+        level: 9,
+      }),
+    );
+  }
+  return names;
+}
+const roadFiles = writeParts("roads", bytes);
 const clues = JSON.parse(fs.readFileSync("tools/world/county-clues.json"));
 const sites = JSON.parse(fs.readFileSync(`${root}/sites.json`));
 // Distant references point back to the one real place; never instantiate a
@@ -604,13 +680,14 @@ for (const e of graphEdges) {
 for (const r of roads)
   for (const join of r.connections) join.node = aliases[join.node] || join.node;
 const packedPavement = packPavement(pavement);
-fs.writeFileSync(
-  `${root}/pavement.bin.gz`,
-  gzipSync(Buffer.from(packedPavement.data.buffer), { level: 9 }),
+const pavementFiles = writeParts(
+  "pavement",
+  Buffer.from(packedPavement.data.buffer),
 );
 const manifest = {
   ...COUNTY,
   seedNumber: layout.seedNumber,
+  buffers: { roads: roadFiles, pavement: pavementFiles },
   roads,
   interchanges: layout.stations.slice(1, -1),
   nodes: [...nodes.values()].filter((n) => !aliases[n.id]),
@@ -619,11 +696,13 @@ const manifest = {
   pavementOffsets: packedPavement.offsets,
   pavementFloats: packedPavement.data.length,
   lakes,
+  rivers: layout.rivers,
   junctions,
   viaducts: layout.viaducts,
   coast: layout.coast,
   settlements: layout.settlements,
   overpasses: layout.overpasses,
+  masterplan: layout.masterplan,
   movements: layout.movements,
   clues,
   liminal: layout.liminal,
@@ -649,7 +728,18 @@ manifest.discoveryReserves = reserveDiscoveries(
   samples,
   naturalHeight,
 );
-fs.writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest));
+fs.writeFileSync(
+  `${root}/manifest.json.gz`,
+  gzipSync(Buffer.from(JSON.stringify(manifest)), { level: 9 }),
+);
+for (const name of fs.readdirSync(root))
+  if (
+    ["manifest.json", "roads.bin.gz", "pavement.bin.gz"].includes(name) ||
+    (/^(roads|pavement)-\d+\.bin\.gz$/.test(name) &&
+      !roadFiles.includes(name) &&
+      !pavementFiles.includes(name))
+  )
+    fs.unlinkSync(`${root}/${name}`);
 console.log(
   JSON.stringify({
     baked: true,
