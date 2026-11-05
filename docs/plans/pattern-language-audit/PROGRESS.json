@@ -38,34 +38,49 @@
     },
     {
       "id": "A05",
-      "status": "in_progress",
+      "status": "complete",
       "evidence": [
-        "artifacts/pattern-language-pilots-2026-11-05/native-baseline/capture.json"
+        "artifacts/pattern-language-pilots-2026-11-05/native-baseline-r2/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/mere-baseline/capture.json",
+        "docs/plans/pattern-language-audit/FRESH-OBSERVATIONS.md"
       ]
     },
     {
       "id": "A06",
-      "status": "pending",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/lighthouse-review/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/keeper_pier-photo-drive.json",
+        "artifacts/pattern-language-pilots-2026-11-05/keeper_pier-photo-drive--1.json",
+        "artifacts/pattern-language-pilots-2026-11-05/drives-baseline/connected-campus-driving-keeper_pier--379914100.json"
+      ]
     },
     {
       "id": "A07",
-      "status": "pending",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "docs/plans/pattern-language-audit/PILOT-LAYOUTS.md",
+        "artifacts/pattern-language-pilots-2026-11-05/mere-baseline/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/native-baseline-r2/capture.json"
+      ]
     },
     {
       "id": "A08",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": []
     },
     {
       "id": "A09",
-      "status": "pending",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "docs/plans/pattern-language-audit/PILOT-LAYOUTS.md",
+        "artifacts/pattern-language-pilots-2026-11-05/mere-baseline/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/native-baseline-r2/capture.json"
+      ]
     },
     {
       "id": "A10",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": []
     },
     {

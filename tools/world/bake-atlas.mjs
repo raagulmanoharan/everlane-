@@ -892,6 +892,7 @@ const manifest = {
 const registry=workspace?JSON.parse(fs.readFileSync(`${workspace.inputs}/parcel-registry.json`)):migrateParcels(JSON.parse(gunzipSync(fs.readFileSync(`${sourceRoot}/manifest.json.gz`))));
 const edits=workspace?JSON.parse(fs.readFileSync(`${workspace.inputs}/parcel-edits.json`)):{};
 Object.assign(manifest, bakeDistricts(manifest, samples,{parcels:applyParcelEdits(registry,edits)}));
+if(workspace&&fs.existsSync(`${workspace.inputs}/civic-spaces.json`))manifest.civicSpaces=JSON.parse(fs.readFileSync(`${workspace.inputs}/civic-spaces.json`));
 manifest.discoveryReserves = reserveDiscoveries(
   manifest,
   samples,

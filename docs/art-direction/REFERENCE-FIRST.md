@@ -232,3 +232,13 @@ Inspected real restoration photography and previous engine captures, then genera
   The four concepts guide sweeping Y forks, a supported highway overpass, a low
   lake inlet bridge and a ridge viaduct. Actual game captures are published
   separately at `/review/scenic-routes.html`; the concept is not gameplay.
+
+The pattern-language pilots use [the civic/research court study](references/pilot-courts-reference.png),
+ImageGen original `exec-3d31bf11-678d-4954-ac6d-261aa40bd6a1.png`, generated and
+inspected on 5 November 2026 before new pilot compositions. **Concept art, not
+actual gameplay.** Reuse the existing masonry, cafe signage, benches, shelter
+structure, paving, plants and observatory kit. The reference's compact parking
+is not a clearance specification; continuous production-car drives determine
+usable widths. Preserve blue night, warm practicals and restrained soil-rooted
+growth. See `docs/plans/pattern-language-audit/PILOT-LAYOUTS.md` for frozen IDs,
+spatial roles and the acceptance gates.

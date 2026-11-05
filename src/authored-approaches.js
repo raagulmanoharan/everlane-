@@ -1,3 +1,4 @@
+import {buildCivicSpaces} from './civic-space-renderer.js';
 import {countySigns} from './county-wayfinding.js';
 import {buildCountyJunctionGuidance} from './county-junction-guidance.js';
 import {countyInterchangePaintForTile,COUNTY_GUIDE_PRINT,countyGuideTitle} from './county-interchanges.js';
@@ -26,6 +27,7 @@ import {clipSadHillRoadVisual} from './sad-hill-arena.js';
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
  yield* buildCountyStreets(world,group,ox,oz);
+ yield* buildCivicSpaces(world,group,ox,oz);
  let work=0;
  const batches=new Map(),owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};

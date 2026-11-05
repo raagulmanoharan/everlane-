@@ -108,3 +108,53 @@ collider builds during travel. This does not accept the later visitor redesign.
 
 The current existing quick suite passed all **107** checks. Historical audit
 counts of 70 checks are not the current suite size.
+
+## A05–A07/A09 — fresh evidence and scoped designs
+
+The recovered proposal is now checked against 24 actual native-camera destination
+frames, three Mere City street frames and the real map UI. Full observations and
+capture limitations are in FRESH-OBSERVATIONS.md. Lighthouse now additionally has
+matched entry/photo/exit views in nonwinter day/dusk/night, all inspected, and
+ordinary-control photo-stop/reverse-out/return drives in both travel directions.
+No speculative lighthouse road rebuilding was justified. Preserve its inland
+working-basin story and all frozen coordinates.
+
+PILOT-LAYOUTS.md records the selected two Mere parcel IDs and the North Meridian
+visitor/service hierarchy. The ImageGen concept is in the art-direction reference
+folder, explicitly distinguished from gameplay. No expansion locations are edited.
+
+## Greyboxes in progress (A08/A10)
+
+Candidate: `artifacts/pattern-language-pilots-2026-11-05/pilot-design-r1/atlas`.
+The active asset pointer remains `/world/mere-v2`. Neither merge nor deployment
+has occurred. Build civic candidate data with `tools/world/build-civic-pilot.mjs
+--workspace <candidate>`; `inputs/site-revisions.json` opts North Meridian into
+`north-reception-v1`, then the selective rebuild updates its roads/foundations/clues.
+A full county rebake is unnecessary for these local changes.
+
+North now has a ~2.080 km visitor itinerary and a ~2.613 km optional instrumentation
+itinerary including receiving-road leads, each physically driven in both directions.
+The visitor photo stop and ordinary reverse-out also pass in both directions.
+They use the real Jolt car, terrain, colliders and pedal/steering inputs; no teleports
+between stages and no recovery. Startup collider construction remains separately
+reported. These do not yet satisfy native UI, final lighting or first-player gates.
+
+Mere's first approximate orientation caused the route to hit the avenue pavement;
+that failure is retained in `mere-greybox-forward.log` / `mere-greybox-reverse.log`.
+The orientation was corrected to the baked tangent. Both revised stop/reverse/exit
+journeys pass. The first native views exposed a weak cafe/court relationship and
+an unconnected grass strip, so the second greybox brings the cafe forward, moves
+the stopping bay to frame both fronts, and joins it to the court with paving.
+Current physical evidence: `mere-greybox-*-r3.log`.
+
+`tests/pilot-layouts.mjs` verifies all 12 frozen addresses, 11 untouched sites,
+33,375 untouched complete parcel records, unchanged county geometry, and a 1.3 m
+swept corridor against actual building colliders. It is a targeted structural check,
+not a substitute for driving or visual acceptance.
+
+The court originally clipped overlapping paving at streaming time. An isolated
+construction probe measured 178.48 ms total / 22.21 ms maximum generator slice.
+Those values are from the development tool transcript, not a hardware frame-rate
+benchmark. Clipping is now baked into the isolated manifest; the same construction
+probe measured 14.87 ms total / 7.76 ms maximum slice (`civic-baked-cost.json`).
+Native resource/revisit acceptance remains A17, and is not claimed from this probe.

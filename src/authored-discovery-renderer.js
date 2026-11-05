@@ -123,7 +123,8 @@ export function createAuthoredDiscoveryRenderer(world){
  }
 
  function assemble(plan,{billboardOnly=false}={}){
-  const spec=AUTHORED_DISCOVERY_BY_ID[plan.siteId||plan.kind||plan.id];
+  const baseSpec=AUTHORED_DISCOVERY_BY_ID[plan.siteId||plan.kind||plan.id];
+  const spec=plan.pilotRevision?{...baseSpec,...plan}:baseSpec;
   if(!spec)throw new Error(`Unknown authored discovery: ${plan.kind||plan.id}`);
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;

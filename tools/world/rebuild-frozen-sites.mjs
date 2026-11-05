@@ -9,6 +9,7 @@ import {readAtlas} from './read-atlas.mjs';
 import {World} from '../../src/world.js';
 import {createCountyRoute} from '../../src/county-route.js';
 import {AUTHORED_DISCOVERY_BY_ID} from '../../src/authored-discovery-plans.js';
+import {applyPilotSiteLayout} from '../../src/pilot-site-layouts.js';
 import {createJourney} from '../../src/authored-journeys.js';
 import {indexRoadNetwork} from '../../src/destination-road-network.js';
 import {createClueRoadQuery,clearBillboardRoads} from '../../src/clue-road-clearance.js';
@@ -21,9 +22,11 @@ export function rebuildFrozenSites(workspace,ids){
  const county=readAtlas(paths.atlas),before=plain(county.sites),selected=new Set(ids);
  for(const id of ids)if(!before.some(p=>p.id===id)||!AUTHORED_DISCOVERY_BY_ID[id])throw Error('Unknown frozen destination: '+id);
  const world=Object.assign(Object.create(World.prototype),{county,seed:county.manifest.seedNumber,route:createCountyRoute(county),size:64});
+ const overrideFile=path.join(paths.inputs,'site-revisions.json'),revisions=fs.existsSync(overrideFile)?JSON.parse(fs.readFileSync(overrideFile)):{};
  const sites=before.map(old=>{
   if(!selected.has(old.id))return old;
-  const spec=AUTHORED_DISCOVERY_BY_ID[old.id],p={...old,...structuredClone(spec)};
+  const spec=AUTHORED_DISCOVERY_BY_ID[old.id];let p={...old,...structuredClone(spec)};
+  if(revisions[old.id])p=applyPilotSiteLayout(p,revisions[old.id]);
   for(const k of frozenKeys)if(k in old)p[k]=old[k];
   // Retain the receiving road and original entrance offset. Layout extents may
   // change, but their road connection may never silently search for a new site.

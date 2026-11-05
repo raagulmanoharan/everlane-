@@ -1,3 +1,4 @@
+import {civicSurface,civicAt,civicLanePolygons} from './civic-spaces.js';
 import {countyBuildingMassing} from './county-building-massing.js';
 import {roadPolygon,polygonArea,subtractRoadPolygon} from './road-paving.js';
 
@@ -88,12 +89,17 @@ export function countyStreetPlan(world,ox,oz){
     const road=county.roads.get(lot.countyRoad);if(!road)continue;
     paths.push(...countyEntrancePaths(lot,road.width));
   }
-  const result={walks,paths};if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+  // Vehicle mouths cross the pavement with dropped curbs; no lamp or shrub
+  // should occupy the same opening. Only candidate civic records add cuts.
+  const place=civicAt(county,ox,oz,80);
+  if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths)walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}
+  const result={walks,paths:paths.filter(p=>!county.districts.within(ox,oz,70).find(l=>l.id===p.lot)?.pilotCentre)};if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
 }
 
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */
 export function countyStreetExcludes(world,x,z,margin=.15){
   if(!world.county)return false;
+  if(civicSurface(world.county,x,z,margin))return true;
   const ox=Math.floor((x+32)/64)*64,oz=Math.floor((z+32)/64)*64,plan=countyStreetPlan(world,ox,oz);
   return plan.walks.some(w=>w.polygons.some(p=>polygonNear(p,x,z,margin)))||plan.paths.some(p=>nearSegment(x,z,p.a,p.b)<p.width/2+margin);
 }

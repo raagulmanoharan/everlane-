@@ -1,3 +1,4 @@
+import {civicGrade,civicSurface} from './civic-spaces.js';
 import {meadowRelief} from './meadow-relief.js';
 import {createWaterUniforms,createWaterMaterial,updateWaterWeather,createBasinWaterGeometry} from './water-material.js';
 import {highwayStripOwner} from './highway-strip-owner.js';
@@ -284,7 +285,8 @@ export class World {
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   highwaySurfaceAt(x,z) { return highwaySurfaceAt(this,x,z); }
   driveSurfaceAt(x,z,y) {
-    const candidates=authoredSurfaceCandidates(this,x,z);
+    const candidates=authoredSurfaceCandidates(this,x,z),civic=civicSurface(this.county,x,z);
+    if(civic){const {p,q}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
     if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
     usable.sort((a,b)=>Number.isFinite(y)?Math.abs(y-a.surfaceY-1.15)-Math.abs(y-b.surfaceY-1.15)||a.distance-b.distance:(a.structure==='deck')-(b.structure==='deck')||a.distance-b.distance);
@@ -337,7 +339,7 @@ export class World {
     // County cut/fill may pass close to an authored driveway. Preserve the
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
-    return THREE.MathUtils.lerp(this.county.grade(x,z,h),h,this.authored().groundRoadWeight(x,z));
+    return civicGrade(this.county,x,z,THREE.MathUtils.lerp(this.county.grade(x,z,h),h,this.authored().groundRoadWeight(x,z)));
   }
   legacyHeightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);

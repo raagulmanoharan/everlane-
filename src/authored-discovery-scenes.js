@@ -70,7 +70,9 @@ export function buildAuthoredScene(spec,t){
   bed(-82,-90,10,20,16);bed(82,-90,10,20,16);bench(-30,-33);bench(30,-33);rubble(-51,-30,20);break;
  }
  case 'north_observatory':{
-  footprint(28,12,0,-30,concrete);const z=25;
+  footprint(28,12,0,-30,concrete);
+  if(spec.pilotRevision){footprint(36,21,0,-46.5,concrete);footprint(12,4,23,-43,concrete);footprint(4,10,28,-44,concrete);}
+  const z=25;
   cylinder(0,.6,z,33,33,1.2,concrete,48,true);cylinder(0,11.8,z,28,28,22.4,pale,48,true);cylinder(0,23.1,z,30,30,1.1,metal,48);
   for(let i=0;i<32;i++){const a=i*TAU/32,x=Math.sin(a)*28.12,q=z+Math.cos(a)*28.12;box(x,11.5,q,.40,22,.40,concrete);for(const y of [4.0,10.8,17.6]){const g=new THREE.BoxGeometry(1.6,2.6,.23);g.rotateY(a);g.translate(x,y,q);add(g,(i+y)%9<1.1?amber:glass);}}
   for(const y of [1.8,7.1,14,21.5])ring(0,y,z,28.2,concrete,.28,48);

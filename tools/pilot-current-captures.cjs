@@ -31,14 +31,14 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
  const {createServer}=await import(pathToFileURL(path.resolve(project,'node_modules/vite/dist/node/index.js')).href);
  const helper=`
  if(params.has('qa'))window.__connectedCapture={frame:async opts=>{
-   console.log('FRAME_STAGE',opts.name,'planning');const p=opts.roadId?null:world.authored().plan(opts.id);if(!p&&!opts.roadId)throw new Error('Missing site '+opts.id);
+   console.log('FRAME_STAGE',opts.name,'planning');const civic=opts.civicId?county.manifest.civicSpaces?.find(p=>p.id===opts.civicId):null;const p=civic?{...civic,c:Math.cos(civic.angle),s:Math.sin(civic.angle),width:120,depth:120}:opts.roadId?null:world.authored().plan(opts.id);if(!p&&!opts.roadId)throw new Error('Missing site '+opts.id);
    let q,heading,y,route;
    if(opts.roadId){const r=county.roads.get(opts.roadId);if(!r)throw Error('Missing county road '+opts.roadId);const a=(r.start+Math.min(r.count-2,Math.round((r.count-1)*(opts.fraction??.5))))*8;q={x:county.points[a],z:county.points[a+2]};y=county.points[a+1]+.055;heading=Math.atan2(-county.points[a+4],-county.points[a+5])+(opts.reverse?Math.PI:0);}
    else if(opts.anchor==='entry'){
      const j=p.journey.junctions[0],z=j.routeZ+(opts.advance||70),x=world.roadCenter(z)-1.8;
      q={x,z};y=world.roadSurfaceAt(x,z);heading=Math.atan((world.roadCenter(z+1)-world.roadCenter(z-1))/2);
    }else{
-     const fly=p.journey.flyover,edge=p.journey.edges.find(e=>e.id===(opts.edge||'main'));
+     const fly=p.journey?.flyover,edge=p.journey?.edges.find(e=>e.id===(opts.edge||'main'));
      const fraction=opts.anchor==='flyover'&&fly?(fly.crossStart+fly.crossEnd)/(2*edge.length):(opts.fraction??.5);
      route=opts.anchor==='journey'||opts.anchor==='flyover'?sampleJourney(p,opts.edge||'main',fraction):opts.anchor==='arrival'?{...p.forecourt,tx:0,tz:1}:{x:opts.x,z:opts.z,tx:opts.tx||0,tz:opts.tz||1};
      q=sitePoint(p,route.x,route.z);y=Number.isFinite(route.y)?route.y:world.groundHeightAt(q.x,q.z);heading=p.angle+Math.atan2(-route.tx,-route.tz);
@@ -49,7 +49,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    // Keep the distance-dependent season overcast at every reviewed address;
    // solar time is independently fixed, so distant sites do not turn snowy.
    const reviewElapsed=Math.max(0,1800*7*(8.4-Math.abs(q.z-180)/4000));
-   environment.setState({elapsed:reviewElapsed,solarElapsed:1800*(opts.night?7.83:7.55),mist:opts.night?.80:.58,weatherAmount:.20,wetness:.78,cloudCover:.90,mood:.72,wind:.12,snowBlend:0});environment._applyFogImmediately=true;
+   environment.setState({elapsed:reviewElapsed,solarElapsed:1800*(opts.night?7.83:opts.dusk?7.75:7.55),mist:opts.night?.80:.58,weatherAmount:.20,wetness:.78,cloudCover:.90,mood:.72,wind:.12,snowBlend:0});environment._applyFogImmediately=true;
    // The current cloud cache must reflect a QA teleport/time change immediately.
    // This is the same hook as __everwild.climate; older checkouts lack it.
    if(typeof forceCloudUpdate!=='undefined')forceCloudUpdate=true;
@@ -81,12 +81,13 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    console.log('WAIT_GAME',project,label);save();
    await page.goto(`http://127.0.0.1:${port}/?qa=1&seed=evergreen&destination=north_observatory`,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__everwild?.snapshot);await page.evaluate(()=>__everwild.stop());await page.waitForSelector('#loading',{state:'detached'});console.log('GAME_READY');
-   await page.addStyleTag({content:'#game-hud,.game-ui,#game-ui,.recovery-curtain,#camera-prompt,.discovery-notice{visibility:hidden!important}'});
+   const hiddenUI=await page.addStyleTag({content:'#game-hud,.game-ui,#game-ui,.recovery-curtain,#camera-prompt,.discovery-notice{visibility:hidden!important}'});
    const chosen=selected?selected.map(name=>{const f=frames.find(f=>f.name===name);if(!f)throw new Error('Unknown frame name '+name);return f;}):frames.filter(f=>!f.optional);
    for(const frame of chosen.map(f=>{const o={...f,...frameOverrides[f.name]};o.night=night||!!o.night;if(o.anchor==='journey'||o.anchor==='flyover')for(const key of ['x','z','tx','tz'])delete o[key];return o;})){
      console.log('CAPTURE_BEGIN',frame.name);const start=Date.now();let timeout;const state=await Promise.race([page.evaluate(f=>__connectedCapture.frame(f),frame),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Frame exceeded six-minute capture bound: '+frame.name)),360000)})]).finally(()=>clearTimeout(timeout));
      const file=(frame.fileName||frame.name)+'.jpg',folder=frame.separateNightOutput?nightOutput:output;fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,file),type:'jpeg',quality:93});(frame.separateNightOutput?report.nightShots:report.shots).push({file,...state,sourceContentSha256:report.sourceContentSha256,elapsedMs:Date.now()-start});save();console.log('CAPTURED',frame.name,Date.now()-start);if(state.recovery.pending)throw new Error('QA camera placement triggered vehicle recovery: '+frame.name);
    }
+   if(process.env.CAPTURE_NATIVE_UI==='1'){await hiddenUI.evaluate(e=>e.remove());report.nativeUI=await require('./pilot-native-checks.cjs')(page,output);save();}
    if(process.env.CAPTURE_MAP==='1'){
      await page.keyboard.press('Escape');
      await page.locator('[data-menu-action="field-guide"]').click();

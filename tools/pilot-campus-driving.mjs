@@ -25,12 +25,12 @@ const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 function itineraryPoints(p){
   const path=[];
   const append=q=>{if(!path.length||Math.hypot(q.x-path.at(-1).x,q.z-path.at(-1).z)>.01)path.push(q);};
-  for(const part of p.journey.primaryItinerary){
+  for(const part of (process.env.PILOT_ITINERARY?p.journey.optionalItineraries.find(v=>v.id===process.env.PILOT_ITINERARY).parts:p.journey.primaryItinerary)){
     const edge=p.journey.edges.find(e=>e.id===part.edge);
     assert(edge,'through-campus itinerary references a missing road');
-    const count=Math.ceil(edge.length/2);
+    const startS=part.startS||0,run=edge.length-startS,count=Math.ceil(run/2);
     for(let i=0;i<=count;i++){
-      const q=sampleJourney(p,edge.id,part.direction<0?1-i/count:i/count),v=sitePoint(p,q.x,q.z);
+      const q=sampleJourney(p,edge.id,(startS+(part.direction<0?1-i/count:i/count)*run)/edge.length),v=sitePoint(p,q.x,q.z);
       append({...v,y:q.y+.055,width:edge.width,edge:edge.id,targetSpeed:edge.id==='campus'?4.7:5.8});
     }
   }
@@ -84,14 +84,14 @@ async function hallRecovery(plan,hall){
     for(let i=0;i<120;i++)car.step(1/60,{gas:.3,brake:0,reverse:0,handbrake:0,steering:0});
     assert(!car.recovery.pending&&car.recovery.count===0,'hall recovery setup must drive without recovery');
     const safe={...car.recovery.lastSafe};
-    assert.equal(safe.siteId,plan.id);assert.equal(safe.edge,'campus');assert.equal(safe.structure,'ground');
+    assert.equal(safe.siteId,plan.id);assert.equal(safe.edge,plan.pilotRevision?'service':'campus');assert.equal(safe.structure,'ground');
     assert(Number.isFinite(safe.s),'interior recovery must retain road arc length');
     car.requestRecovery('acceptance-manual');assert(car.recovery.pending);car.completeRecovery();
     const returned=car.body.translation();
     assert(Math.hypot(returned.x-safe.x,returned.z-safe.z)<.01&&Math.abs(returned.y-safe.y)<.01,'hall reset must restore its saved interior road pose');
     for(let i=0;i<120;i++)car.step(1/60,new Set());
     const position=car.body.translation(),surface=world.driveSurfaceAt(position.x,position.z,position.y),local=localPoint(plan,position.x,position.z);
-    assert.equal(surface?.siteId,plan.id);assert.equal(surface?.edge,'campus');assert.equal(surface?.structure,'ground');
+    assert.equal(surface?.siteId,plan.id);assert.equal(surface?.edge,plan.pilotRevision?'service':'campus');assert.equal(surface?.structure,'ground');
     assert(Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front&&local.z<hall.back,'manual recovery must remain inside the hall');
     assert.equal(car.recovery.count,1,'only the deliberate manual hall recovery is allowed');
     return{siteId:surface.siteId,edge:surface.edge,structure:surface.structure,insideHall:true,manualResetCount:car.recovery.count};
@@ -99,7 +99,7 @@ async function hallRecovery(plan,hall){
 }
 
 try{
-  const plan=world.authored().plan(siteId),hall=CAMPUS_LAYOUTS[siteId].hall;
+  const plan=world.authored().plan(siteId),hall=(!plan.pilotRevision||process.env.PILOT_ITINERARY)?CAMPUS_LAYOUTS[siteId].hall:null;
   if(CAMPUS_LAYOUTS[siteId].through.length>1)assert(plan.journey.primaryItinerary.some(p=>p.edge==='campus'),'through route must pass through the campus');
   const base=itineraryPoints(plan),directions=process.env.DESTINATION_TRAVEL?.split(',').map(Number)||[1,-1];
   for(const direction of directions){
@@ -125,7 +125,7 @@ try{
         assert(clearance>.25&&clearance<2.1,`travel ${direction} lost designed road level at ${progress.toFixed(1)}m: chassis ${clearance.toFixed(2)}m above ${near.edge}`);
         assert(step-lastAdvance<1200,`travel ${direction} stalled at ${progress.toFixed(1)}m on ${near.edge}`);
         const local=localPoint(plan,position.x,position.z);
-        if(hall&&near.edge==='campus'&&Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front+8&&local.z<hall.back-8)result.insideHall=true;
+        if(hall&&['campus','service'].includes(near.edge)&&Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front+8&&local.z<hall.back-8)result.insideHall=true;
         if(progress>total-3){result.passed=true;break;}
         const speed=Math.abs(car.speed()),look=5.5+speed*.4,aim=atStation(points,progress+look),r=car.body.rotation();quat.set(r.x,r.y,r.z,r.w);forward.set(0,0,-1).applyQuaternion(quat);
         const actual=Math.atan2(-forward.x,-forward.z),desired=Math.atan2(-(aim.x-position.x),-(aim.z-position.z)),turn=Math.atan2(Math.sin(desired-actual),Math.cos(desired-actual));
@@ -138,7 +138,7 @@ try{
       result.visitedEdges=[...visited];result.collision={...car.collisionStreaming};
       assert(result.passed,`travel ${direction} did not complete the uninterrupted itinerary`);
       if(hall)assert(result.insideHall,`travel ${direction} never physically drove inside the research hall`);
-      for(const edge of ['highway',...plan.journey.primaryItinerary.map(p=>p.edge)])assert(visited.has(edge),`travel ${direction} skipped ${edge}`);
+      for(const edge of ['highway',...(process.env.PILOT_ITINERARY?plan.journey.optionalItineraries.find(v=>v.id===process.env.PILOT_ITINERARY).parts:plan.journey.primaryItinerary).map(p=>p.edge)])assert(visited.has(edge),`travel ${direction} skipped ${edge}`);
       console.log(JSON.stringify({...result,trace:undefined}));
     }finally{car.dispose();}
   }
@@ -148,7 +148,8 @@ try{
   report.failure=error.message;
   throw error;
 }finally{
+  const suffix=process.env.PILOT_ITINERARY?'-'+process.env.PILOT_ITINERARY:'';
   const name=siteId==='north_observatory'?'connected-campus-driving':`connected-campus-driving-${siteId}-${seed}`;
-  const output=process.env.PILOT_DRIVE_OUTPUT||'artifacts/pattern-language-pilots-2026-11-05/drives-baseline';mkdirSync(output,{recursive:true});writeFileSync(`${output}/${name}.json`,JSON.stringify(report,null,2));
+  const output=process.env.PILOT_DRIVE_OUTPUT||'artifacts/pattern-language-pilots-2026-11-05/drives-baseline';mkdirSync(output,{recursive:true});writeFileSync(`${output}/${name}${suffix}.json`,JSON.stringify(report,null,2));
   renderer.dispose();texture.dispose();
 }

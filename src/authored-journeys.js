@@ -88,7 +88,7 @@ export function createJourney(p,world,{coarse=false}={}){
  const spec=Object.hasOwn(JOURNEY_STYLES,p.id)?JOURNEY_STYLES[p.id]:null;
  const layout=Object.hasOwn(JOURNEY_LAYOUTS,p.id)?JOURNEY_LAYOUTS[p.id]:null;
  if(!spec||!layout)throw new Error(`No journey style or layout for authored discovery: ${p.id}`);
- const E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,baseCampus=CAMPUS_LAYOUTS[p.id],edges=[],stops=[],structures=[],junctions=[];
+ const E=p.entryZ,B=-p.depth/2,R=p.approachRun,C=p.forecourt,baseCampus=p.pilotRevision?p.campus:CAMPUS_LAYOUTS[p.id],edges=[],stops=[],structures=[],junctions=[];
  // The harbour has land only in front of its quay. Mirror its roads when the
  // highway travel direction changes instead of crossing the approach to exit.
  const harbourMirror=p.id==='keeper_pier'&&p.side<0;
@@ -230,6 +230,11 @@ export function createJourney(p,world,{coarse=false}={}){
  }
  const principal=edges.find(e=>e.id==='main'),internal=edges.find(e=>e.id==='campus'),outbound=edges.find(e=>e.id==='exit');
  if(internal){filletRoadSeam(principal,internal,coarse?12:3);filletRoadSeam(internal,outbound,coarse?12:3);}else filletRoadSeam(principal,outbound,coarse?12:3);
+ if(campus.serviceThrough){
+  const service=add('service',campus.serviceThrough.map(([x,z])=>[x,z,p.y]),{role:'campus',targetSpeed:4.7,trimLimit:28});
+  network.serviceReturn=service.points.at(-1);
+  network.instructions=p.approach.arrival;
+ }
  // Photo stops attach to the real campus street, without placing obstacles in
  // the through lane. Their spur is a small paved parking pocket, not the entry.
  if(campus.photo&&campus.through.length>1){
@@ -247,6 +252,11 @@ export function createJourney(p,world,{coarse=false}={}){
  network.worldBounds={minX:Math.min(...worldPoints.map(q=>q.x))-40,maxX:Math.max(...worldPoints.map(q=>q.x))+40,minZ:Math.min(...worldPoints.map(q=>q.z))-40,maxZ:Math.max(...worldPoints.map(q=>q.z))+40};
  network.maxGrade=Math.max(...edges.flatMap(e=>e.points.slice(1).map((q,i)=>Math.abs(q.y-e.points[i].y)/(q.s-e.points[i].s||1))));
  connectRoadNetwork(p,network,{intersections:!coarse});
+ if(campus.serviceThrough){
+  const end=network.serviceReturn;let station=0,distance=Infinity;
+  for(const q of outbound.points){const d=Math.hypot(q.x-end.x,q.z-end.z);if(d<distance){distance=d;station=q.s;}}
+  network.optionalItineraries=[{id:'instrumentation',parts:[{edge:'main',direction:1},{edge:'service',direction:1},{edge:'exit',direction:1,startS:station}]}];
+ }
  markRoadEndings(network);
  // Index segments once. Terrain queries touch a handful of nearby cells instead
  // of scanning every point of every destination for every grass/ground vertex.
