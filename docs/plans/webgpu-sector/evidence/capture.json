@@ -1,0 +1,846 @@
+{
+  "kind": "Actual WebGPU canvas captures, software adapter; not generated art",
+  "viewport": [
+    1280,
+    720
+  ],
+  "shots": [
+    {
+      "file": "matched-cockpit.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 2,
+      "camera": {
+        "position": [
+          12.438102592800533,
+          1.086125924551233,
+          -9.289163529407233
+        ],
+        "quaternion": [
+          -0.01808047185342388,
+          0.6889721602966433,
+          -0.017919640163216097,
+          -0.7243406607959282
+        ],
+        "fov": 72
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 146,
+        "frameCalls": 31,
+        "drawCalls": 424,
+        "triangles": 5806449,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 767,
+        "attributesSize": 20954036,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 29,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 90,
+        "texturesSize": 452203426,
+        "uniformBuffers": 538,
+        "uniformBuffersSize": 120880,
+        "total": 476693628
+      },
+      "errors": []
+    },
+    {
+      "file": "matched-dusk.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 3,
+      "camera": {
+        "position": [
+          12.438102592800533,
+          1.086125924551233,
+          -9.289163529407233
+        ],
+        "quaternion": [
+          -0.01808047185342388,
+          0.6889721602966433,
+          -0.017919640163216097,
+          -0.7243406607959282
+        ],
+        "fov": 72
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": true,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 177,
+        "frameCalls": 31,
+        "drawCalls": 424,
+        "triangles": 5806449,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 767,
+        "attributesSize": 20954036,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 29,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 90,
+        "texturesSize": 452203426,
+        "uniformBuffers": 538,
+        "uniformBuffersSize": 120880,
+        "total": 476693628
+      },
+      "errors": []
+    },
+    {
+      "file": "shelter-night.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 4,
+      "camera": {
+        "position": [
+          -10,
+          1.65,
+          -8
+        ],
+        "quaternion": [
+          0.006831011322629791,
+          -0.2036245400371011,
+          0.0014207631968460878,
+          0.9790241904115177
+        ],
+        "fov": 58
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": true,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 208,
+        "frameCalls": 31,
+        "drawCalls": 362,
+        "triangles": 5731111,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 767,
+        "attributesSize": 20954036,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 29,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 90,
+        "texturesSize": 452203426,
+        "uniformBuffers": 538,
+        "uniformBuffersSize": 120880,
+        "total": 476693628
+      },
+      "errors": []
+    },
+    {
+      "file": "wet-court.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 5,
+      "camera": {
+        "position": [
+          -2,
+          0.85,
+          -12
+        ],
+        "quaternion": [
+          0.004095866888868569,
+          0.08247983495114072,
+          -0.00033898430748745983,
+          0.9965842592528242
+        ],
+        "fov": 58
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 239,
+        "frameCalls": 31,
+        "drawCalls": 323,
+        "triangles": 5687003,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 767,
+        "attributesSize": 20954036,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 29,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 90,
+        "texturesSize": 452203426,
+        "uniformBuffers": 538,
+        "uniformBuffersSize": 120880,
+        "total": 476693628
+      },
+      "errors": []
+    },
+    {
+      "file": "court-enhanced.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 6,
+      "camera": {
+        "position": [
+          20,
+          2.5,
+          24
+        ],
+        "quaternion": [
+          0.00414408754152137,
+          0.18910583710804546,
+          -0.0007980783393392898,
+          0.9819476421790918
+        ],
+        "fov": 58
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 270,
+        "frameCalls": 31,
+        "drawCalls": 380,
+        "triangles": 5747547,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 769,
+        "attributesSize": 20961768,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 29,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 90,
+        "texturesSize": 452203426,
+        "uniformBuffers": 540,
+        "uniformBuffersSize": 121808,
+        "total": 476702288
+      },
+      "errors": []
+    },
+    {
+      "file": "court-effects-off.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 7,
+      "camera": {
+        "position": [
+          20,
+          2.5,
+          24
+        ],
+        "quaternion": [
+          0.00414408754152137,
+          0.18910583710804546,
+          -0.0007980783393392898,
+          0.9819476421790918
+        ],
+        "fov": 58
+      },
+      "effects": {
+        "volume": false,
+        "gi": false,
+        "ssr": false,
+        "bloom": false
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 5,
+          "y": 0.9701120257377625,
+          "z": 18
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "D1"
+      },
+      "render": {
+        "calls": 278,
+        "frameCalls": 8,
+        "drawCalls": 357,
+        "triangles": 5747513,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 769,
+        "attributesSize": 20961768,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028900,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 32,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 95,
+        "texturesSize": 474688938,
+        "uniformBuffers": 904,
+        "uniformBuffersSize": 196192,
+        "total": 499262184
+      },
+      "errors": []
+    },
+    {
+      "file": "native-chase.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 8,
+      "camera": {
+        "position": [
+          4.991470007668021,
+          4.096800458431243,
+          14.709854668904917
+        ],
+        "quaternion": [
+          -0.13221528981374164,
+          -0.00004668110833502866,
+          -0.000006226619622556968,
+          0.991221022235491
+        ],
+        "fov": 58
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 4.992091655731201,
+          "y": 0.8968004584312439,
+          "z": 8.109854698181152
+        },
+        "velocity": {
+          "x": -0.0014846761478111148,
+          "y": 0.007068451959639788,
+          "z": 6.778235912322998
+        },
+        "camera": "third-person",
+        "colliders": 57,
+        "gear": "R"
+      },
+      "render": {
+        "calls": 309,
+        "frameCalls": 31,
+        "drawCalls": 372,
+        "triangles": 5728253,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 769,
+        "attributesSize": 20961768,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028903,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 47,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 113,
+        "texturesSize": 514986930,
+        "uniformBuffers": 915,
+        "uniformBuffersSize": 197120,
+        "total": 539561107
+      },
+      "errors": []
+    },
+    {
+      "file": "native-cockpit.png",
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "frames": 9,
+      "camera": {
+        "position": [
+          5.393266394176509,
+          1.1078088649562063,
+          12.149179920918936
+        ],
+        "quaternion": [
+          -0.040073172973484915,
+          0.00007967598563382878,
+          -0.0002143960605781705,
+          0.9991967976887446
+        ],
+        "fov": 72
+      },
+      "effects": {
+        "volume": true,
+        "gi": true,
+        "ssr": true,
+        "bloom": true
+      },
+      "night": false,
+      "inventory": {
+        "meshes": 324,
+        "triangles": 2476217
+      },
+      "foliage": {
+        "tufts": 7427,
+        "drawCalls": 1,
+        "triangles": 712992
+      },
+      "driving": {
+        "backend": "Jolt 1.1.1",
+        "position": {
+          "x": 4.993171215057373,
+          "y": 0.9001483917236328,
+          "z": 12.115108489990234
+        },
+        "velocity": {
+          "x": 0.00031089430558495224,
+          "y": 0.0011393502354621887,
+          "z": 1.0303144454956055
+        },
+        "camera": "cockpit",
+        "colliders": 57,
+        "gear": "N"
+      },
+      "render": {
+        "calls": 340,
+        "frameCalls": 31,
+        "drawCalls": 392,
+        "triangles": 5755055,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 769,
+        "attributesSize": 20961768,
+        "geometries": 298,
+        "indexAttributes": 297,
+        "indexAttributesSize": 2386386,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 92,
+        "programsSize": 1028913,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 47,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 113,
+        "texturesSize": 514986930,
+        "uniformBuffers": 915,
+        "uniformBuffersSize": 197120,
+        "total": 539561117
+      },
+      "errors": []
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "http": [],
+  "driving": {
+    "start": {
+      "backend": "Jolt 1.1.1",
+      "position": {
+        "x": 5.0030059814453125,
+        "y": 0.9068761467933655,
+        "z": 18.00032615661621
+      },
+      "velocity": {
+        "x": 0.0060800486244261265,
+        "y": 0.000010669989023881499,
+        "z": -0.000006627902166655986
+      },
+      "camera": "third-person",
+      "colliders": 57,
+      "gear": "N"
+    },
+    "forward": {
+      "backend": "Jolt 1.1.1",
+      "position": {
+        "x": 4.998779773712158,
+        "y": 0.8845075368881226,
+        "z": -3.5937836170196533
+      },
+      "velocity": {
+        "x": -0.0021252722945064306,
+        "y": -0.010336245410144329,
+        "z": -10.315041542053223
+      },
+      "camera": "third-person",
+      "colliders": 57,
+      "gear": "D1"
+    },
+    "reverse": {
+      "backend": "Jolt 1.1.1",
+      "position": {
+        "x": 4.992091655731201,
+        "y": 0.8968004584312439,
+        "z": 8.109854698181152
+      },
+      "velocity": {
+        "x": -0.0014846761478111148,
+        "y": 0.007068451959639788,
+        "z": 6.778235912322998
+      },
+      "camera": "third-person",
+      "colliders": 57,
+      "gear": "R"
+    },
+    "method": "Browser key events W, handbrake, S; ordinary production Jolt controls, no mid-test resets"
+  },
+  "resources": [
+    {
+      "attributes": 769,
+      "attributesSize": 20961768,
+      "geometries": 298,
+      "indexAttributes": 297,
+      "indexAttributesSize": 2386386,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 92,
+      "programsSize": 1028913,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 47,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 113,
+      "texturesSize": 514986930,
+      "uniformBuffers": 915,
+      "uniformBuffersSize": 197120,
+      "total": 539561117
+    },
+    {
+      "attributes": 769,
+      "attributesSize": 20961768,
+      "geometries": 298,
+      "indexAttributes": 297,
+      "indexAttributesSize": 2386386,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 92,
+      "programsSize": 1028913,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 47,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 113,
+      "texturesSize": 514986930,
+      "uniformBuffers": 915,
+      "uniformBuffersSize": 197120,
+      "total": 539561117
+    },
+    {
+      "attributes": 769,
+      "attributesSize": 20961768,
+      "geometries": 298,
+      "indexAttributes": 297,
+      "indexAttributesSize": 2386386,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 92,
+      "programsSize": 1028913,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 47,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 113,
+      "texturesSize": 514986930,
+      "uniformBuffers": 915,
+      "uniformBuffersSize": 197120,
+      "total": 539561117
+    },
+    {
+      "attributes": 769,
+      "attributesSize": 20961768,
+      "geometries": 298,
+      "indexAttributes": 297,
+      "indexAttributesSize": 2386386,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 92,
+      "programsSize": 1028913,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 47,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 113,
+      "texturesSize": 514986930,
+      "uniformBuffers": 915,
+      "uniformBuffersSize": 197120,
+      "total": 539561117
+    }
+  ]
+}

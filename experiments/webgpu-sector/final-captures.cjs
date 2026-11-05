@@ -1,0 +1,19 @@
+const fs=require('node:fs');const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const dir='docs/plans/webgpu-sector/evidence';
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',env:{...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'},args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=swiftshader','--disable-vulkan-surface']});try{
+const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],http=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('ERROR',m.text().slice(0,500));}});page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))http.push({url:r.url(),status:r.status()})});await page.goto('http://127.0.0.1:5263/?capture=1');await page.waitForFunction(()=>window.study?.ready,{},{timeout:300000});console.log('READY');
+const report={kind:'Actual WebGPU canvas captures, software adapter; not generated art',viewport:[1280,720],shots:[],errors,http};
+async function capture(name,setup){await page.evaluate(setup);const data=await page.evaluate(async()=>{await study.render();return study.renderer.domElement.toDataURL('image/png').split(',')[1];});fs.writeFileSync(dir+'/'+name+'.png',Buffer.from(data,'base64'));const stats=await page.evaluate(()=>study.stats());if(stats.errors.length)throw Error(stats.errors.join('\n'));report.shots.push({file:name+'.png',...stats});console.log('CAPTURE',name);}
+await capture('matched-cockpit',()=>{study.matched();study.setNight(false);});
+await capture('matched-dusk',()=>{study.setNight(true);});
+await capture('shelter-night',()=>{study.pose('shelter');study.setNight(true);});
+await capture('wet-court',()=>{study.pose('detail');study.setNight(false);});
+await capture('court-enhanced',()=>{study.pose('court');study.setNight(false);});
+await capture('court-effects-off',()=>{study.effects.gi=study.effects.ssr=study.effects.volume=study.effects.bloom=false;study.configure();});
+await page.evaluate(()=>{study.driving.reset();study.driving.active=true;for(let i=0;i<120;i++)study.driving.step(1/60,new Set(['handbrake']));});
+const start=await page.evaluate(()=>study.driving.stats());await page.keyboard.down('w');await page.evaluate(()=>{for(let i=0;i<240;i++)study.driving.step();});await page.keyboard.up('w');const forward=await page.evaluate(()=>study.driving.stats());await page.keyboard.down('Space');await page.evaluate(()=>{for(let i=0;i<180;i++)study.driving.step();});await page.keyboard.up('Space');await page.keyboard.down('s');await page.evaluate(()=>{for(let i=0;i<300;i++)study.driving.step();});await page.keyboard.up('s');const reverse=await page.evaluate(()=>study.driving.stats());report.driving={start,forward,reverse,method:'Browser key events W, handbrake, S; ordinary production Jolt controls, no mid-test resets'};
+await capture('native-chase',()=>{study.effects.gi=study.effects.ssr=study.effects.volume=study.effects.bloom=true;study.configure();study.driving.active=true;});
+await page.keyboard.press('c');await page.evaluate(()=>{for(let i=0;i<60;i++)study.driving.step(1/60,new Set(['handbrake']));});await capture('native-cockpit',()=>{});
+report.resources=[];for(let i=0;i<4;i++){await page.evaluate(async i=>{study.driving.active=false;study.pose(i%2?'court':'shelter');await study.render();},i);report.resources.push(await page.evaluate(()=>study.stats().memory));}
+fs.writeFileSync(dir+'/capture.json',JSON.stringify(report,null,2));if(errors.filter(e=>!e.includes('404')).length||http.length)throw Error('Browser errors, see capture report');console.log('COMPLETE',JSON.stringify(report.driving));
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

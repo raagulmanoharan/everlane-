@@ -1,0 +1,40 @@
+{
+  "available": true,
+  "computeValue": 42,
+  "error": null,
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true
+  },
+  "features": [
+    "depth32float-stencil8",
+    "rg11b10ufloat-renderable",
+    "bgra8unorm-storage",
+    "texture-compression-bc",
+    "chromium-experimental-sampling-resource-table",
+    "core-features-and-limits",
+    "chromium-experimental-timestamp-query-inside-passes",
+    "float32-filterable",
+    "indirect-first-instance",
+    "texture-compression-astc-sliced-3d",
+    "float32-blendable",
+    "subgroup-size-control",
+    "texture-compression-unaligned",
+    "texture-compression-astc",
+    "texture-compression-etc2",
+    "depth-clip-control",
+    "texture-compression-bc-sliced-3d",
+    "clip-distances",
+    "timestamp-query",
+    "texture-component-swizzle",
+    "subgroups"
+  ],
+  "limits": {
+    "maxTextureDimension2D": 8192,
+    "maxColorAttachments": 8,
+    "maxStorageBufferBindingSize": 1073741824
+  }
+}

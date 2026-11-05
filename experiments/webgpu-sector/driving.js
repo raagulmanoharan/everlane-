@@ -1,0 +1,18 @@
+import * as T from 'three/webgpu';
+import {createJoltVehicle,ColliderDesc} from '../../src/vehicle-jolt.js';
+import {createDrivingCameras} from '../../src/cameras.js';
+import {countyBuildingMassing} from '../../src/county-building-massing.js';
+export async function createSectorDriving({scene,camera,car,meta,sector,origin,height,groundGeometry,roadMeshes}){
+ const spawn={x:5,y:height(origin.x+5,origin.z+18)-origin.y+1,z:18};
+ const physics=await createJoltVehicle(meta.vehicleConfig,spawn.x,spawn.y,spawn.z,{surfaceAt:()=> 'asphalt'});
+ const addMesh=(g)=>physics.sim.createCollider(ColliderDesc.trimesh(g.attributes.position.array,g.index.array));addMesh(groundGeometry);for(const m of roadMeshes)addMesh(m.geometry);
+ const boxes=[];for(const lot of sector.lots){for(const b of countyBuildingMassing(lot).masses.map(m=>({center:[m.x,m.y,m.z],halfExtents:[m.w/2,m.h/2,m.d/2]}))){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),p=b.center;const x=lot.x+c*p[0]+s*p[2]-origin.x,y=lot.y+p[1]-origin.y,z=lot.z-s*p[0]+c*p[2]-origin.z,angle=lot.angle+(b.rotationY||0);const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle);physics.sim.createCollider(ColliderDesc.cuboid(...b.halfExtents).setTranslation(x,y,z).setRotation(q));boxes.push({x,y,z,halfExtents:b.halfExtents,rotationY:angle});}}
+ for(const b of sector.civic.solids){const c=Math.cos(sector.civic.angle),s=Math.sin(sector.civic.angle),x=sector.civic.x+c*b.x+s*b.z-origin.x,z=sector.civic.z-s*b.x+c*b.z-origin.z,y=height(x+origin.x,z+origin.z)-origin.y+b.y;physics.sim.createCollider(ColliderDesc.cuboid(b.w/2,b.h/2,b.d/2).setTranslation(x,y,z).setRotation(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),sector.civic.angle)));boxes.push({x,y,z,halfExtents:[b.w/2,b.h/2,b.d/2],rotationY:sector.civic.angle});}
+ const eye=new T.Vector3().fromArray(meta.driverEye);eye.y+=meta.bodyToModelY;
+ const rig=createDrivingCameras(camera,{heightAt:(x,z)=>height(x+origin.x,z+origin.z)-origin.y,cameraCollidersNear:()=>boxes},{driverEye:eye});rig.setMode('third-person',{immediate:true});const keys=new Set(),map={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'handbrake'};let active=false,yaw=0,pitch=-.1;
+ function sync(dt=0){car.position.copy(physics.body.translation());car.quaternion.copy(physics.body.rotation());if(active)rig.update(dt,car,car.position,yaw,pitch);}
+ function step(dt=1/60,input=keys){const v=physics.body.linvel(),forward=new T.Vector3(0,0,-1).applyQuaternion(car.quaternion);physics.input(dt,v.x*forward.x+v.z*forward.z,input);physics.sim.timestep=dt;physics.sim.step();sync(dt);}
+ function reset(){physics.body.setTranslation(spawn);physics.body.setLinvel({x:0,y:0,z:0});physics.body.setAngvel({x:0,y:0,z:0});physics.body.setRotation({x:0,y:0,z:0,w:1});physics.drivetrain.reset();rig.reset();sync();}
+ addEventListener('keydown',e=>{if(map[e.code]){keys.add(map[e.code]);e.preventDefault();active=true;}if(e.code==='KeyC'){active=true;rig.setMode(rig.mode==='cockpit'?'third-person':'cockpit');}if(e.code==='Escape'){active=false;keys.clear();}if(e.code==='Backspace')reset();});addEventListener('keyup',e=>keys.delete(map[e.code]));addEventListener('blur',()=>keys.clear());addEventListener('mousemove',e=>{if(active&&document.pointerLockElement){yaw-=e.movementX*.002;pitch=T.MathUtils.clamp(pitch-e.movementY*.002,-1,1);}});
+ sync();return{step,reset,rig,physics,keys,get active(){return active;},set active(v){active=v;sync();},stats:()=>({backend:'Jolt 1.1.1',position:physics.body.translation(),velocity:physics.body.linvel(),camera:rig.mode,colliders:boxes.length,gear:physics.drivetrain.state.displayGear})};
+}

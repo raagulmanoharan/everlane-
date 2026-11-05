@@ -1,0 +1,20 @@
+
+> build
+> node ../../node_modules/vite/bin/vite.js build --config vite.config.mjs && node package-assets.mjs
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 103 modules transformed.
+rendering chunks...
+computing gzip size...
+../../artifacts/webgpu-sector/dist/index.html                                                 0.67 kB │ gzip:     0.49 kB
+../../artifacts/webgpu-sector/dist/assets/concrete_floor_worn_001_diff_2k-BBLiOlyM.jpg      482.91 kB
+../../artifacts/webgpu-sector/dist/assets/concrete_floor_worn_001_rough_2k-BmRcCLnO.jpg     735.25 kB
+../../artifacts/webgpu-sector/dist/assets/concrete_floor_worn_001_nor_gl_2k-CvOA-LrZ.jpg    870.61 kB
+../../artifacts/webgpu-sector/dist/assets/brick_wall_003_rough_2k-D7o2YKxA.jpg            1,359.00 kB
+../../artifacts/webgpu-sector/dist/assets/brick_wall_003_diff_2k-DV2iIw_5.jpg             2,524.76 kB
+../../artifacts/webgpu-sector/dist/assets/brick_wall_003_nor_gl_2k-D6mIIyTs.jpg           4,326.64 kB
+../../artifacts/webgpu-sector/dist/assets/index-COoPezF4.js                                   2.24 kB │ gzip:     1.15 kB
+../../artifacts/webgpu-sector/dist/assets/main-Bs4y6i7y.js                                5,584.01 kB │ gzip: 1,505.76 kB
+✓ built in 5.01s
+Packaged 19 existing admitted asset files; entire county excluded.

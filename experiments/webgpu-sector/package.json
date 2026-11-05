@@ -1,0 +1,13 @@
+{
+  "name": "everwild-webgpu-sector",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "scripts": {
+    "dev": "node ../../node_modules/vite/bin/vite.js --config vite.config.mjs",
+    "build": "node ../../node_modules/vite/bin/vite.js build --config vite.config.mjs && node package-assets.mjs",
+    "validate": "node validate.mjs"
+  }
+}

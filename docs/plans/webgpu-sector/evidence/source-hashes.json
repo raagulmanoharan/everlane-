@@ -1,0 +1,18 @@
+{
+  "experiments/webgpu-sector/atmosphere.js": "6bf4b22b5756877c71ccd7c954676d774ec6bee2e607e621715a7b86b87e3acf",
+  "experiments/webgpu-sector/bootstrap.js": "5c54032814fb1885cf18d894c1b5097a3965d0207d6697b91d677680ebaab370",
+  "experiments/webgpu-sector/build-review.mjs": "8f159d8b927402f1432db8b5835847316d8741319d11e27f3ebbbc4fb866b2b7",
+  "experiments/webgpu-sector/driving.js": "365bd3965307dd51721bf4bb64fb61b20b58ef44ea1649706e958230d624780e",
+  "experiments/webgpu-sector/extract.mjs": "11073595747940197935c5c13a3f9ba0861c231707250c68ee9fe50a1ba999d2",
+  "experiments/webgpu-sector/final-captures.cjs": "7ee5a205adfbe1b811e6b5a326840a3fd629969e8bdc8a0806487cce407a1284",
+  "experiments/webgpu-sector/index.html": "fd0e1d3ed23acced3fd5bd915cbe3cafb80e27fb0476dafc301637262699fa70",
+  "experiments/webgpu-sector/main.js": "cc2280693bd79985655e2be198daa48f53a01ce1d9ec9873d6fadf8fc000ec03",
+  "experiments/webgpu-sector/package-assets.mjs": "faf7a4346e774b4aae7084ae3d0fdedd0a93359446a2164094d491d28f820faf",
+  "experiments/webgpu-sector/package-lock.json": "3d5e891af6b8ab8762bf6577951e21636e28a57f99c2b72ca0cffb1fb3b5f4f0",
+  "experiments/webgpu-sector/package.json": "4d9446a6dd84ed3f17f4430f1431607525de15f060b2f2f9966c621a0d7346d7",
+  "experiments/webgpu-sector/probe.cjs": "e78f30e3e11449a6f9b93e2725e3cce92a98245476176e173cc4972a53b7efe7",
+  "experiments/webgpu-sector/sector.json": "e057b8cb742c13cb360f11c8ec4bd13693c70d1b62fba3c6d111c7996337976d",
+  "experiments/webgpu-sector/validate.mjs": "6ab9cda254853f899bf9fd86e2e41453b2f69ee1b8e354ca0c1335025d3c33ed",
+  "experiments/webgpu-sector/vegetation.js": "f100f8a10ee550935379c1c1bbfcfddd1e527d64b613e2841f5fa73b49741ad8",
+  "experiments/webgpu-sector/vite.config.mjs": "d13f2f3b8b312f55e9130e0b7d829825ea5980eb3c0651c1115c3d99d74cd3d2"
+}
