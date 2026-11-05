@@ -111,7 +111,15 @@ assert.equal(housingKinds.size,4,'detached, row houses, apartments and courtyard
 const unsupported=buildingReclamationGeometry({...lots[0],housing:{bodies:[],entrances:[]}});assert.equal(unsupported.index.count,0,'housing without a support body never falls back to a fictional full-width wall');unsupported.dispose();
 
 const snow={value:0},wet={value:1},material=createReclaimedLeafMaterial(snow,wet),shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
-material.onBeforeCompile(shader);assert.equal(shader.uniforms.settledSnow,snow);assert.equal(shader.uniforms.reclaimWet,wet);assert(shader.fragmentShader.includes('normalize(vSettledNormal).y'),'snow only on upward faces');assert(!material.transparent);assert(material.depthWrite);assert.equal(material.alphaTest,0);assert.equal(material.map,null,'material construction does not allocate another texture');
+material.onBeforeCompile(shader);
+assert(shader.fragmentShader.includes('getHemisphereLightIrradiance(hemisphereLights[i],-geometryNormal)'),'thin-leaf transmission samples actual opposite-face hemisphere light');
+assert(shader.fragmentShader.includes('iblIrradiance*1.94'),'leaf IBL response matches native foliage while soil retains its own response');
+assert(shader.fragmentShader.includes('diffuseColor.rgb*reclaimLeaf*(1.-settled)*RECIPROCAL_PI'),'transmission is foliage-only and snow attenuated');
+assert(!shader.fragmentShader.includes('totalEmissiveRadiance='),'no emissive night floor added');
+assert(shader.fragmentShader.includes('reclaimNoise(vReclaimLocal.xz*21.')&&!shader.fragmentShader.includes('sin(vReclaimLocal.x*17.'),'soil has nonperiodic value-noise breakup, not sine bands');
+assert(material.customProgramCacheKey().includes('v6'),'new lighting shader gets a unique cache key');
+assert.equal(material.defines.MATERIAL_RELIEF,1,'generic hard-surface patina does not override leaf microstructure');
+assert.equal(shader.uniforms.settledSnow,snow);assert.equal(shader.uniforms.reclaimWet,wet);assert(shader.fragmentShader.includes('normalize(vSettledNormal).y'),'snow only on upward faces');assert(!material.transparent);assert(material.depthWrite);assert.equal(material.alphaTest,0);assert.equal(material.map,null,'material construction does not allocate another texture');
 const borrowed=new THREE.Texture(),mockKit={reclaimedLeaves:material,textures:[]};let borrowedDisposals=0;borrowed.addEventListener('dispose',()=>borrowedDisposals++);
 BuildingKit.prototype.bindReclaimedLeafTexture.call(mockKit,borrowed);assert.equal(material.map,null,'physical individual leaves never carry a whole branch photograph');assert.equal(mockKit.textures.length,0,'borrowed texture ownership stays with Vegetation');
 const sample=atlas.manifest.districtLots.find(l=>l.id==='mere-city:lot:10383'),ox=Math.floor((sample.x+32)/64)*64-128,oz=Math.floor((sample.z+32)/64)*64;

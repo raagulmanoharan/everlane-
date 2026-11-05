@@ -34,13 +34,16 @@ export function countyPavementGrowthClearance(world,ox,oz){
  return world.county?createPavementGrowthClearance(countyStreetPlan(world,ox,oz)):null;
 }
 
-/** Preserve roots, reducing only the overhanging clump near hard paving.
- * Full scale (including height) contracts so wind cannot undo the clearance.
+/** Preserve roots and upright volume beside hard paving. Reserve height/wind
+ * first, squeezing only lateral spread when possible. At the tightest edge,
+ * seeded height budgets keep an irregular fringe instead of a mown flat band.
  * The near mesh uses the same instance; its tallest accent is included here. */
-export function fitGrassClumpToPavement(scale,normal,distance,baseRadius=.82){
+export function fitGrassClumpToPavement(scale,normal,distance,baseRadius=.82,accent=.5){
  const slope=Math.sqrt(Math.max(0,1-normal.y*normal.y));
- const rest=baseRadius*Math.max(scale.x,scale.z)+1.40*scale.y*slope;
- const envelope=rest+.73*scale.y;
- const factor=Math.min(1,Math.max(.001,(distance-.035)/Math.max(.001,envelope)));
- scale.multiplyScalar(factor);return factor;
+ const width=baseRadius*Math.max(scale.x,scale.z),heightCoefficient=1.40*slope+.73,available=Math.max(0,distance-.035);
+ if(width+heightCoefficient*scale.y<=available)return 1;
+ const heightBudget=.52+.20*Math.max(0,Math.min(1,accent));
+ scale.y=Math.min(scale.y,available*heightBudget/heightCoefficient);
+ const factor=Math.min(1,Math.max(0,(available-heightCoefficient*scale.y)/Math.max(.001,width)));
+ scale.x*=factor;scale.z*=factor;return factor;
 }

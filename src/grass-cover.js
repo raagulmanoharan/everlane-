@@ -77,7 +77,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth);
     // Roots remain dense on soil. Only the broad clump contracts at a paved
     // edge; formerly its 2m cards projected from a root merely .15m away.
-    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavement.at(wx,wz));
+    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavement.at(wx,wz),.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
     grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
   }
