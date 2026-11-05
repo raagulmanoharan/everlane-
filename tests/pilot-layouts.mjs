@@ -6,6 +6,9 @@ import {countyEntrancePaths} from '../src/county-street-plan.js';
 const atlas=readAtlas(),baseline=readAtlas('public/world/mere-v2');
 assert(process.env.COUNTY_ATLAS_ROOT,'Use a candidate; do not mistake baseline for pilot acceptance');
 const centre=atlas.manifest.civicSpaces.find(p=>p.id==='mere-council-court');assert(centre);
+for(const [name,x,z] of [['municipal entrance',0,66.8],['cafe entrance',-22.8,54],['rear service door',3,87.2]]){
+ const q=civicWorld(centre,x,z);assert(civicSurface(atlas,q.x,q.z),name+' needs a paved connection at its threshold');
+}
 assert.deepEqual(atlas.points,baseline.points,'No county road changed');
 assert.deepEqual(atlas.terrain,baseline.terrain,'No county terrain buffer changed');
 const changed=new Set(['mere-city:lot:10503','mere-city:lot:10505']);

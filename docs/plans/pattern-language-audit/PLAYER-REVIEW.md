@@ -12,7 +12,7 @@ node tools/world/prepare-pattern-pilots.mjs --workspace artifacts/pattern-pilot-
 node tools/pilot-preview.mjs --workspace artifacts/pattern-pilot-review
 ```
 
-This starts a normal local game at `http://127.0.0.1:5255`, using the isolated candidate without QA control or camera overrides. It does not change the production atlas pointer. Use the candidate already tested in this workspace when possible: `artifacts/pattern-language-pilots-2026-11-05/pilot-design-r1`.
+This starts a normal local game at `http://127.0.0.1:5255`, using the isolated candidate without QA control or camera overrides. It does not change the production atlas pointer. Use the candidate already tested in this workspace when possible: `artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2`.
 
 Reviewer setup: prepare the car on the receiving road before each pilot; preparing the start is not counted as a journey. Give the unfamiliar player only the place name. Do not tell them where to turn, park, find service access or exit. Use normal controls and native cameras, in nonwinter weather. Repeat from the other road direction. Record any reset or lost route as a failed attempt, not a completed trip.
 

@@ -93,7 +93,7 @@ export function buildAuthoredScene(spec,t){
    // Roof runoff meets a drain along the downhill edge, away from thresholds.
    beam([-64,.12,-34],[-64,3.3,-34],.07,metal,8);footprint(28,.22,-52,-34.2,dark);
    for(let x=-65;x<-39;x+=.85)box(x,.06,-34.2,.055,.03,.25,metal);
-   rubble(-65,-36.4,5);rubble(-38,-34.5,4);bench(-24,-32);
+   rubble(-65,-36.4,5);rubble(-38,-34.5,4);bench(-45,-33.3);
   }
   cylinder(-45,10.9,58,2.6,2.6,21.8,pale,20,true);cylinder(-45,22,58,4,4,.35,metal,20);dome(-45,22.2,58,4,4,silver,12);pipes(46,43,12);break;
  }

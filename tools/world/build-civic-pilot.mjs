@@ -10,7 +10,7 @@ import {civicWorld,civicHeight,civicRect,civicLanePolygons} from '../../src/civi
 const paths=candidatePaths(),county=readAtlas(paths.atlas),registry=JSON.parse(fs.readFileSync(path.join(paths.inputs,'parcel-registry.json')));
 const p={id:'mere-council-court',revision:1,x:-7990,z:-20896,y:35.72208786010742,angle:Math.PI+.05,
  roles:['public court','closed cafe','civic frontage','sheltered waiting','visitor bay','rear service'],
- receivingRoad:'mere-city:east:10/part-10-2',paving:[{x:0,z:52,w:44,d:24},{x:0,z:65,w:38,d:4},{x:-21,z:53,w:4,d:24},{x:23,z:25,w:3,d:40},{x:-23,z:18,w:3,d:32},{x:-7,z:38,w:3,d:10},{x:-7,z:32,w:17,d:9,surface:'asphalt'},{x:0,z:95,w:44,d:12,surface:'asphalt'}],lanes:[]};
+ receivingRoad:'mere-city:east:10/part-10-2',paving:[{x:0,z:52,w:44,d:24},{x:0,z:65,w:38,d:4},{x:-21,z:53,w:4,d:24},{x:23,z:25,w:3,d:40},{x:-23,z:18,w:3,d:32},{x:-7,z:38,w:3,d:10},{x:-7,z:32,w:17,d:9,surface:'asphalt'},{x:0,z:95,w:44,d:12,surface:'asphalt'},{x:3,z:88,w:2.4,d:4}],lanes:[]};
 const bez=(a,b,c,d,n=32)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return{x:u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],z:u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]};});
 p.lanes.push({id:'visitor',width:7,points:[...bez([48,1.8],[25,1.8],[39,25],[15,25]),...bez([15,25],[-28,25],[-23,1.8],[-48,1.8]).slice(1)]});
 p.lanes.push({id:'service',width:6,points:[...bez([32,10],[36,20],[35,40],[35,58]),...bez([35,58],[35,90],[35,95],[0,95]).slice(1)]});
