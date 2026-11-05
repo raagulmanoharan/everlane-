@@ -1,4 +1,5 @@
 import {countySigns} from './county-wayfinding.js';
+import {buildCountyJunctionGuidance} from './county-junction-guidance.js';
 import {countyInterchangePaintForTile,COUNTY_GUIDE_PRINT,countyGuideTitle} from './county-interchanges.js';
 import {countyRoadSurfaceAt} from './county-road-profile.js';
 import {roadSurfaceCoordinates,junctionMaterialParameters,prepareJunctionMaterialChart} from './surfaces.js';
@@ -145,6 +146,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   });
   quad(points,world.paintMaterial||materials.concrete);
  }
+ yield* buildCountyJunctionGuidance(world,ox,oz,add);
  for(const pier of world.county?.supportsNear(ox,oz,80,(x,z)=>world.groundHeightAt(x,z))||[])if(owns(pier)){
   const [hx,,hz]=pier.halfExtents,top=pier.y+pier.height/2;
   box(pier.x,pier.y,pier.z,hx*2,pier.height,hz*2,materials.concrete,pier.rotationY);

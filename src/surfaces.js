@@ -4,6 +4,7 @@ import {getPavementCells,pavementQuads} from './paving.js';
 import {rockWeatheringGLSL} from './rock-weathering.js';
 import {wetSurfaceGLSL} from './wet-surface.js';
 import {asphaltSamplingGLSL} from './road-material.js';
+import {COUNTY_LANDFORMS} from './county-landforms.js';
 
 const field = `
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -224,6 +225,9 @@ export function configureGround(world,material){
   const far=material===world.farMaterial;
   material.onBeforeCompile=shader=>{
     const cemetery=world.authored?.().plan?.('sad_hill');
+    const snowRegion=COUNTY_LANDFORMS.regions.find(r=>r.id==='black-fell-foothills');
+    shader.uniforms.scouredSnowRegion={value:new THREE.Vector4(snowRegion.x,snowRegion.z,snowRegion.rx,snowRegion.rz)};
+    shader.uniforms.scouredSnowFrame={value:new THREE.Vector2(Math.cos(snowRegion.angle),Math.sin(snowRegion.angle))};
     shader.uniforms.cemeteryCenter={value:new THREE.Vector2(cemetery?.x??1e8,cemetery?.z??1e8)};
     Object.assign(shader.uniforms,uniforms(world),{ecologySeed:ecologyUniform(world),uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange},uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},uNearChunks:{value:world.nearCoverage},uNearOrigin:{value:world.nearCoverageOrigin},uCoverageSize:{value:world.gridSize||11}});
     worldPosition(shader);
@@ -234,6 +238,7 @@ export function configureGround(world,material){
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uGroundGrass,uGroundRock,uGroundSoil,uGroundGravel,uRoadCenters,uNearChunks;
 uniform vec2 uRoadRange,uNearOrigin,cemeteryCenter;uniform float uCoverageSize;varying float vTreeCover;varying float vFieldMask;varying float vAridity;
+uniform vec4 scouredSnowRegion;uniform vec2 scouredSnowFrame;
 ${ecologyGLSL}`)
       .replace('#include <map_fragment>',`
 ${far?'vec2 cover=(floor((vSurfaceWorld.xz+32.)/64.)-uNearOrigin+.5)/uCoverageSize;if(all(greaterThanEqual(cover,vec2(0.)))&&all(lessThan(cover,vec2(1.)))&&texture2D(uNearChunks,cover).r>.5)discard;':''}
@@ -302,23 +307,38 @@ ground=mix(ground,cemeterySoil,cemeteryTurf);
 // own leaf response. Avoid a luminous green substrate between the blades.
 ground*=1.-surfaceWetness*(.28+patchSoil*.12+undergrowth*.10);
 float snowMask=surfaceSnow*smoothstep(.32,.83,abs(vSurfaceNormal.y))*(.87+.13*fine)*smoothstep(8.25,9.65,dist);
+// The named Black Fell slopes share the terrain envelope. Wind strips raised,
+// windward ribs while snow collects on sheltered flatter ground. This cannot
+// lower snow globally or alter a village/road simply because it is in winter.
+vec2 snowDelta=p-scouredSnowRegion.xy;
+vec2 snowLocal=vec2(dot(snowDelta,scouredSnowFrame),dot(snowDelta,vec2(-scouredSnowFrame.y,scouredSnowFrame.x)));
+float snowRegionWeight=${world.county?'1.':'0.'}*(1.-smoothstep(.75,1.,length(snowLocal/scouredSnowRegion.zw)))*(1.-smoothstep(450.,650.,vSurfaceWorld.y))*smoothstep(2.,20.,vSurfaceWorld.y);
+float snowTreatment=snowRegionWeight*smoothstep(.025,.20,slope)*smoothstep(12.,45.,dist);
+float windwardSnow=smoothstep(-.12,.55,dot(normalize(vSurfaceNormal).xz,vec2(.92,.39)));
+float snowScour=snowTreatment*(.30+.55*windwardSnow)*smoothstep(.25,.72,mappedRockHeight);
+snowMask*=1.-snowScour;
+vec3 exposedGround=diffuseColor.rgb*ground;
 ground=mix(ground,vec3(.85,.88,.87)*(.96+.04*fine),snowMask);
 diffuseColor.rgb*=ground;
 // Snow covers the colored grass material too; otherwise its green base tint
 // turns the entire winter landscape pale green instead of snow.
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.82)*(.92+.08*fine),snowMask*.82);
+// On the exposed ribs use one neutral snow layer. Double mixing would cover
+// the newly exposed rock again and recreate the smooth white shelf.
+diffuseColor.rgb=mix(diffuseColor.rgb,mix(exposedGround,vec3(.78,.82,.82)*(.92+.08*fine),snowMask),snowTreatment);
 // Fresnel reflection belongs to the PBR specular lobe, not diffuse albedo.
 // Adding a grey grazing-angle wash here made the entire verge look milky.
 `)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 float groundRelief=(surfaceNoise(vSurfaceWorld.xz*3.1)*.34+surfaceNoise(vSurfaceWorld.xz*.73)*.66)*(.018+.085*slope);
 normal=terrainRelief(normal,-vViewPosition,groundRelief*(1.-snowMask*.7));
-normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,rockCoverage*(1.-snowMask)*.85));
-normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCoverage*(1.-snowMask));`)
+float snowRockRelief=1.-snowMask*(1.-snowTreatment*.38);
+normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,rockCoverage*snowRockRelief*.85));
+normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.2*rockCoverage*snowRockRelief);`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
 roughnessFactor=clamp(mix(.88+surfaceNoise(vSurfaceWorld.xz*.61)*.12,mappedRockRoughness,rockCoverage)-surfaceWetness*patchSoil*.16,.55,1.);`);
   };
-  material.customProgramCacheKey=()=>`everwild-surface-ground-v15-${far}-${!!world.county}`;
+  material.customProgramCacheKey=()=>`everwild-surface-ground-v16-${far}-${!!world.county}`;
 }
 
 export function configureRoad(world,material=world.roadMaterial){
@@ -366,7 +386,9 @@ float gritLuma=dot(grit,vec3(.2126,.7152,.0722));
 grit=mix(grit,vec3(gritLuma)*vec3(.94,.99,1.03),.84)*(1.1+wetNoise(p*.83+17.)*.12);
 float irregular=wetNoise(p*1.7),age=wetNoise(p*.045);
 float repair=roadRepair(p),repairEdge=4.*repair*(1.-repair);
-road*=mix(.78,1.04,age);
+// Dark bitumen stays dark under a bright overcast environment. Local repairs
+// and exposed aggregate remain differentiated; no global exposure adjustment.
+road*=mix(.55,.77,age);
 road*=1.-repair*.24-repairEdge*.13;
 road=mix(road,grit,worn);
 float laneWidth=rw>0.?rw/(rw>6.5?2.:1.):3.7;
@@ -385,10 +407,16 @@ roadWater*=1.-smoothstep(.67,.86,roadData.r);
 road*=1.-surfaceWetness*mix(.60,.28,worn)-roadWater*.08;
 road*=mix(mix(.78,1.,smoothstep(.24,.72,roadData.r)),1.,worn);
 float drift=wetNoise(p*vec2(.23,.065))*.65+wetNoise(p*vec2(.75,.28))*.35;
+float brokenSurface=smoothstep(.52,.79,wetNoise(p*.61+23.)*.65+wetNoise(p*2.8+9.)*.35);
 float vergeSnow=smoothstep(3.8+drift*1.1,7.75,edgeAcross)*(.68+.32*drift);
 float blown=smoothstep(.60,.78,drift)*smoothstep(2.5,7.6,edgeAcross)*.42;
 float slush=surfaceSnow*clamp(vergeSnow+blown,0.,.92)*(1.-clamp(tyre,0.,1.)*.76);
-road=mix(road,vec3(.84,.87,.85)*(.85+.15*irregular),slush);
+// Uneven dirty ice follows broken aggregate and depressions rather than
+// becoming an immaculate parallel white band over the worn road.
+slush*=mix(.48,1.,smoothstep(.18,.76,irregular*.55+roadData.r*.45));
+vec3 dirtySlush=mix(vec3(.31,.33,.33),vec3(.72,.75,.74),smoothstep(.24,.82,drift));
+road=mix(road,dirtySlush*(.78+.22*irregular),slush);
+road*=1.-brokenSurface*.12*(1.-slush);
 diffuseColor.rgb*=road;`)
       .replace('#include <roughnessmap_fragment>',`
 float roughnessFactor=clamp(roadData.g*.98,.48,.98);
@@ -396,19 +424,20 @@ roughnessFactor=mix(roughnessFactor,.20+roadData.g*.25,surfaceWetness);
 roughnessFactor=mix(roughnessFactor,roughnessFactor*.86,repair);
 roughnessFactor=max(.14,mix(roughnessFactor,.14+roadData.g*.08,roadWater));
 roughnessFactor=mix(roughnessFactor,.92,worn);
+roughnessFactor=mix(roughnessFactor,min(.88,roughnessFactor+.21),brokenSurface*(1.-roadWater));
 roughnessFactor=mix(roughnessFactor,.95,slush);`)
       .replace('#include <normal_fragment_maps>',`
 #ifdef USE_NORMALMAP_TANGENTSPACE
 vec3 stoneNormal=asphaltRead(roadNormal,roadA,roadB,roadBlend,roadDx,roadDy)*2.-1.;
-stoneNormal.xy*=normalScale*mix(1.,.32,roadWater)*(1.-slush*.85);
+stoneNormal.xy*=normalScale*mix(1.,.32,roadWater)*(1.-slush*.52);
 normal=normalize(tbn*normalize(stoneNormal));
 #endif
 float rippleHeight=rainRipple(p,surfaceTime)*roadWater*surfaceRain;
 // Scanned aggregate is millimetres across and correctly disappears into mips
 // farther ahead. Centimetre-scale weathering gives the middle ground relief
 // without enlarging the stones or adding displacement to the driving surface.
-float weatheredRelief=(wetNoise(p*1.3)*.025+wetNoise(p*3.9+41.)*.012-repairEdge*.003)
- *(1.-roadWater*.88)*(1.-slush)*(1.-smoothstep(45.,120.,length(vViewPosition)));
+float weatheredRelief=(wetNoise(p*1.3)*.035+wetNoise(p*3.9+41.)*.016-repairEdge*.012-brokenSurface*.018)
+ *(1.-roadWater*.88)*(1.-slush*.52)*(1.-smoothstep(45.,120.,length(vViewPosition)));
 normal=terrainRelief(normal,-vViewPosition,weatheredRelief+rippleHeight+(wetNoise(p*18.)-.5)*.009*worn*(1.-smoothstep(10.,35.,length(vViewPosition))));`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
 #ifdef USE_CLEARCOAT
@@ -421,7 +450,7 @@ material.clearcoat=surfaceWetness*mix(.20,.56,roadWater)*(1.-surfaceSnow)*(1.-wo
 material.clearcoatRoughness=clamp(mix(.12+roadData.g*.10,.10+roadData.g*.06,roadWater),.10,.50);
 #endif`);
   };
-  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v5:${mainRoad}`;
+  material.customProgramCacheKey=()=> `everwild-scanned-asphalt-v6:${mainRoad}`;
 }
 
 export function configureAuxiliarySurfaces(world){

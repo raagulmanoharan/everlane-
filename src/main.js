@@ -300,6 +300,9 @@ try {
     });
   }
   if(params.has('qa'))Object.assign(window.__everwild,{
+    materialReview:async()=>{const {renderMaterialReview}=await import('./material-review.js');return renderMaterialReview({renderer,sourceScene:scene,world,cockpit});},
+    pixelHits:async(pixels,width=1200,height=750)=>{const {pickScenePixels}=await import('./qa-scene-picking.js');return pickScenePixels(scene,camera,pixels,width,height);},
+    groundcoverLayers:async options=>{const {reviewGroundcoverLayers}=await import('./qa-groundcover-layers.js');return reviewGroundcoverLayers(scene,post,options);},
     countyFrame:(id,station=.5,overview=false)=>{
       const r=county.roads.get(id),a=(r.start+Math.round((r.count-1)*station))*8,x=county.points[a],y=county.points[a+1],z=county.points[a+2];
       if(overview){const v=typeof overview==='object'?overview:{x:95,y:76,z:95};camera.position.set(x+v.x,y+v.y,z+v.z);camera.lookAt(x+(v.targetX||0),y+(v.targetY||0),z+(v.targetZ||0));camera.updateMatrixWorld(true);}

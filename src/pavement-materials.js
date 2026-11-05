@@ -69,10 +69,19 @@ export function createPavementMaterials(uniforms){
      vec3 changed=abs(det)*n-sign(det)*(slope.x*r1+slope.y*r2);
      return dot(changed,changed)>1.e-12?normalize(changed):n;
     }`)
+   // Concrete is broken, damp and wind-scoured. A full uniform white snow
+   // replacement erased every dirt/crack intervention on village approaches.
+   // Reuse the existing material fields; keep smooth shared weather uniforms.
+   .replace('float settled=settledSnow*snowUp*snowPatch;',kind==='concrete'?`float pavingSnowHold=clamp(.48+.62*pavingAge-pavingDeposits*.42-pavingMoss*.14,.38,1.);
+    float settled=settledSnow*snowUp*snowPatch*pavingSnowHold;`:'float settled=settledSnow*snowUp*snowPatch;')
+   .replace('diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.86),settled);',kind==='concrete'?`vec3 pavingSnowColor=vec3(.72,.75,.74)*mix(.82,1.,pavingAge);
+    diffuseColor.rgb=mix(diffuseColor.rgb,pavingSnowColor,settled);`:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.86),settled);')
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
     #ifdef USE_CLEARCOAT
     material.clearcoat*=pavementWet*mix(.18,.70,pavingWater)${m.userData.seasonalSnow?'*(1.-settled)':''};
     material.clearcoatRoughness=clamp(mix(.34+(pavingMeso-.5)*.16*pavingMesoAA,.15+pavingMeso*.07,pavingWater),.13,.52);
+    ${kind==='concrete'?`material.clearcoat*=1.-pavingOrganic*.98;
+    material.clearcoatRoughness=mix(material.clearcoatRoughness,.68,pavingOrganic);`:''}
     #endif`)
    .replace('#include <map_fragment>',`#include <map_fragment>
     vec2 pavingP=vPavingWorld.xz;float pavingAge=pavingNoise(pavingP*.24),pavingDamp=smoothstep(.4,.8,pavingNoise(pavingP*.53+41.));
@@ -80,10 +89,26 @@ export function createPavementMaterials(uniforms){
     float pavingGrainAA=1.-smoothstep(.015,.085,pavingFootprint),pavingMesoAA=1.-smoothstep(.04,.18,pavingFootprint);
     float pavingGrain=pavingNoise(pavingP*41.3),pavingMeso=pavingNoise(pavingP*23.4);
     float pavingWater=smoothstep(.66,.86,pavingNoise(pavingP*.42+vec2(pavingMeso*.3,13.7)))*smoothstep(.4,.95,pavementWet);
-    float pavingJoint=0.;
-    ${kind==='concrete'?`vec2 slab=fract(pavingP/vec2(1.25,1.7));vec2 seam=min(slab,1.-slab)*vec2(1.25,1.7);pavingJoint=1.-smoothstep(.004,.018,min(seam.x,seam.y));`:''}
+    float pavingJoint=0.,pavingRift=0.,pavingMoss=0.,pavingDeposits=0.,pavingOrganic=0.;
+    ${kind==='concrete'?`// Irregular eroded joints retain metre scale, without a pristine grid.
+    vec2 wornP=pavingP+vec2(pavingNoise(pavingP*.91),pavingNoise(pavingP*.83+16.))*.035;
+    vec2 slab=fract(wornP/vec2(1.25,1.7));vec2 seam=min(slab,1.-slab)*vec2(1.25,1.7);
+    float jointDistance=min(seam.x,seam.y),chipWidth=.018+.052*smoothstep(.48,.78,pavingNoise(pavingP*5.2));
+    pavingJoint=1.-smoothstep(.004,chipWidth,jointDistance);
+    float fracture=abs(fract(dot(pavingP,vec2(.63,.21))+pavingNoise(pavingP*.74)*.19)-.5);
+    pavingRift=(1.-smoothstep(.002,.020,fracture))*smoothstep(.40,.62,pavingNoise(pavingP*.31+74.));
+    pavingMoss=(1.-smoothstep(.015,.11+pavingAge*.14,jointDistance))*smoothstep(.44,.70,pavingNoise(pavingP*.77+21.));
+    pavingMoss=max(pavingMoss,smoothstep(.42,.66,pavingNoise(pavingP*.37))*smoothstep(.30,.60,pavingAge)*.78);
+    pavingDeposits=smoothstep(.39,.67,pavingNoise(pavingP*.53+vec2(61.,17.)))*(.35+.65*pavingAge);
+    // Saturated soil and moss absorb the wet film rather than inheriting a
+    // polished slab's specular lobe. Reuse the same existing material fields.
+    pavingOrganic=smoothstep(.12,.62,max(pavingMoss,pavingDeposits*.9));
+    pavingWater*=1.-pavingOrganic*.94;`:''}
     diffuseColor.rgb*=mix(.74,1.12,pavingAge)*(1.-pavingJoint*.38);
     diffuseColor.rgb*=1.+(pavingMeso-.5)*.14*pavingMesoAA+(pavingGrain-.5)*.18*pavingGrainAA;
+    diffuseColor.rgb*=1.-pavingRift*.66;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.31,.40,.21),pavingMoss*.74);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.28,.235,.175),pavingDeposits*.78);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.09,.052),pavingJoint*smoothstep(.5,.85,pavingAge)*.33);
     float pavingEdge=vPavingSpan.y>.01?1.-smoothstep(.015,.20+pavingNoise(pavingP*3.1)*.16,min(vPavingSpan.x,vPavingSpan.y-vPavingSpan.x)):0.;
     float pavingDirt=pavingEdge*(.22+.42*pavingNoise(pavingP*1.1));
@@ -91,7 +116,7 @@ export function createPavementMaterials(uniforms){
     diffuseColor.rgb*=1.-pavementWet*(.10+pavingDamp*.19);`)
    // Three selects normal OR bump by default. Explicitly layer crack relief over aggregate normals.
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    float pavingRelief=-pavingJoint*.003+(pavingMeso-.5)*.0009*pavingMesoAA+(pavingGrain-.5)*.0012*pavingGrainAA;
+    float pavingRelief=-pavingJoint*.005-pavingRift*.006+pavingMoss*.002+pavingDeposits*.003+(pavingMeso-.5)*.0009*pavingMesoAA+(pavingGrain-.5)*.0012*pavingGrainAA;
     vec2 pavingSlope=vec2(dFdx(pavingRelief),dFdy(pavingRelief));
     #if defined(USE_BUMPMAP) && defined(USE_NORMALMAP)
     pavingSlope+=dHdxy_fwd();
@@ -105,9 +130,10 @@ export function createPavementMaterials(uniforms){
     roughnessFactor=clamp(roughnessFactor+(pavingMeso-.5)*.16*pavingMesoAA+(pavingGrain-.5)*.12*pavingGrainAA,.48,1.);
     roughnessFactor=mix(roughnessFactor,.15+pavingMeso*.08,pavingWater);
     // A worn asphalt boundary stays gritty even when the centre is wet.
-    roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge);`);
+    roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge);
+    ${kind==='concrete'?`roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.90+pavingMeso*.06),pavingOrganic);`:''}`);
   };
-  m.customProgramCacheKey=()=>`weathered-pavement-grit-v4:${kind}:snow${m.userData.seasonalSnow?1:0}`;materials.push(m);return m;
+  m.customProgramCacheKey=()=>`weathered-pavement-grit-v8:${kind}:snow${m.userData.seasonalSnow?1:0}`;materials.push(m);return m;
  };
  return {concrete:make('concrete'),asphalt:make('asphalt'),dispose(){materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
 }

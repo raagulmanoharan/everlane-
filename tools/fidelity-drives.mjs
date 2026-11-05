@@ -3,7 +3,8 @@ import {readAtlas} from './world/read-atlas.mjs';
 import {World} from '../src/world.js';import {createCountyRoute} from '../src/county-route.js';
 import {routePoints} from './world/drive-path.mjs';import {createCountyDriver} from './world/drive-vehicle.mjs';
 import {sitePoint} from '../src/authored-sites.js';import {sampleJourney} from '../src/authored-journeys.js';
-const root='artifacts/fidelity-execution-2026-11-04/',plan=JSON.parse(fs.readFileSync('artifacts/reality-audit-2026-11-04/plan.json')),replays=JSON.parse(fs.readFileSync(root+'replay-inputs.json')).inputs,a=readAtlas(),m=a.manifest,world=Object.assign(Object.create(World.prototype),{county:a,seed:m.seedNumber,route:createCountyRoute(a),size:64}),driver=createCountyDriver(world),cache=new Map(),adj=new Map();
+const root=(process.env.FIDELITY_DIR||'artifacts/fidelity-execution-2026-11-04').replace(/\/$/,'')+'/',plan=JSON.parse(fs.readFileSync('artifacts/reality-audit-2026-11-04/plan.json')),replays=JSON.parse(fs.readFileSync(process.env.FIDELITY_INPUTS||root+'replay-inputs.json')).inputs,a=readAtlas(),m=a.manifest,world=Object.assign(Object.create(World.prototype),{county:a,seed:m.seedNumber,route:createCountyRoute(a),size:64}),driver=createCountyDriver(world),cache=new Map(),adj=new Map();
+fs.mkdirSync(root,{recursive:true});
 const pts=(e,rev=false)=>{let p=cache.get(e.id);if(!p){p=routePoints(a,world,e.road==='trunk'?e.id:e.road);cache.set(e.id,p);}return rev?[...p].reverse():p;};
 for(const e of m.graph)for(const [node,reverse] of [[e.from,false],[e.to,true]]){if(!adj.has(node))adj.set(node,[]);adj.get(node).push({e,reverse});}
 const tangent=p=>{const d={x:p[1].x-p[0].x,z:p[1].z-p[0].z},l=Math.hypot(d.x,d.z);return{x:d.x/l,z:d.z/l};};

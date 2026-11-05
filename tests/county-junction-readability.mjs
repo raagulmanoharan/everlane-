@@ -144,6 +144,7 @@ for(const a of approaches){
 }
 Object.values(materials).forEach(m=>m.dispose());assert(crownedMaterialVertices>1000);
 const result={passed:true,physicalMouths:approaches.length,exitMouths:8,entryMouths:8,signs:signs.length,decisionGuideBoards:8,additionalGuideTextures:0,minimumPanelClearance,minimumFacing,minimumGuideCapPixels,minimumDecisionCapPixels,paintPolygons:allPaint.length,paintVertices,paintTags:tags,paintOwnerTiles:ownedTiles.size,meshes,vertices,crownedMaterialVertices,buildMs:Number(buildMs.toFixed(2)),note:'Build timing is local Node geometry work, not browser FPS or normal-cadence streaming proof. Letter-size projections are geometry checks, not human legibility/contrast proof.'};
-fs.mkdirSync('artifacts/fidelity-execution-2026-11-04',{recursive:true});
-fs.writeFileSync('artifacts/fidelity-execution-2026-11-04/agent-04-tests.json',JSON.stringify(result,null,2));
+const artifactDirectory=process.env.FIDELITY_ARTIFACT_DIR||'artifacts/fidelity-execution-2026-11-04';
+fs.mkdirSync(artifactDirectory,{recursive:true});
+fs.writeFileSync(`${artifactDirectory}/agent-04-tests.json`,JSON.stringify(result,null,2));
 console.log(JSON.stringify(result,null,2));

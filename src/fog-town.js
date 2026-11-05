@@ -1,6 +1,7 @@
 import Alea from 'alea';
 import * as THREE from 'three';
 import {countyBuildingMassing,countyRoofTriangles,countyElevationColumns} from './county-building-massing.js';
+import {addBuildingReclamation} from './reclaimed-settlements.js';
 const unitBox=new THREE.BoxGeometry(1,1,1);
 
 /** Shared architecture, occupied masses and metre-scaled facade detail. */
@@ -139,6 +140,7 @@ export function createFogTownBuilding(kit,lot){
   }
   group.userData.ownedGeometries=[];
   for(const [m,data]of parts){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(data.normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));geometry.setIndex(data.indices);const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+  addBuildingReclamation(kit,lot,group);
   group.userData.colliderBoxes=lot.colliders;
   return group;
 }

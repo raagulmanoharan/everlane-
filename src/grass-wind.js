@@ -2,9 +2,9 @@
 // changing weather changes amplitude, NEVER elapsedTime * changingFrequency.
 // See docs/art-direction/GRASS-WIND.md for research and motion evidence.
 export const GRASS_WIND_GLSL = /* glsl */`
-void grassWindDeform(vec3 root, mat3 frame, vec3 p, vec3 n,
+void grassWindFrame(vec3 root, mat3 frame, vec3 p,
     vec2 direction, float seconds, float strength,
-    out vec3 offset, out vec3 bentNormal) {
+    out vec3 offset, out mat3 normalFrame) {
   vec2 dir=direction/max(length(direction),.001);
   vec2 crosswind=vec2(-dir.y,dir.x);
   float along=dot(root.xz,dir),across=dot(root.xz,crosswind);
@@ -37,17 +37,26 @@ void grassWindDeform(vec3 root, mat3 frame, vec3 p, vec3 n,
   derivative+=localSide*flutter*3.*h2;
   // Inverse transpose of the bend Jacobian, before Three applies instance scale.
   // Moving the silhouette without its normal made the old cards shimmer.
-  bentNormal=normalize(vec3(n.x,(n.y-dot(derivative.xz,n.xz))/max(.5,derivative.y),n.z));
+  float vertical=max(.5,derivative.y);
+  normalFrame=mat3(vec3(1.,-derivative.x/vertical,0.),vec3(0.,1./vertical,0.),vec3(0.,-derivative.z/vertical,1.));
+}
+void grassWindDeform(vec3 root, mat3 frame, vec3 p, vec3 n,
+    vec2 direction, float seconds, float strength,
+    out vec3 offset, out vec3 bentNormal) {
+  mat3 normalFrame;
+  grassWindFrame(root,frame,p,direction,seconds,strength,offset,normalFrame);
+  bentNormal=normalize(normalFrame*n);
 }
 `;
 
-export function applyGrassWind(shader,uniforms){
+export function applyGrassWind(shader,uniforms,{snowNormal=false}={}){
   shader.uniforms.grassTime=uniforms.time;
   shader.uniforms.grassWindDirection=uniforms.windDirection;
   shader.uniforms.grassWindStrength=uniforms.windStrength;
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
     uniform float grassTime,grassWindStrength;
     uniform vec2 grassWindDirection;
+    ${snowNormal?'attribute vec3 grassSnowNormal;':''}
     ${GRASS_WIND_GLSL}
   `).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
     mat4 grassTransform=modelMatrix;
@@ -56,8 +65,12 @@ export function applyGrassWind(shader,uniforms){
     #endif
     vec3 grassRoot=grassTransform[3].xyz;
     vec3 grassWindOffset,grassBentNormal;
-    grassWindDeform(grassRoot,mat3(grassTransform),position,objectNormal,
-      grassWindDirection,grassTime,grassWindStrength,grassWindOffset,grassBentNormal);
+    ${snowNormal?`mat3 grassNormalFrame;
+    grassWindFrame(grassRoot,mat3(grassTransform),position,
+      grassWindDirection,grassTime,grassWindStrength,grassWindOffset,grassNormalFrame);
+    grassBentNormal=normalize(grassNormalFrame*objectNormal);
+    vec3 grassBentSnowNormal=normalize(grassNormalFrame*grassSnowNormal);`:`grassWindDeform(grassRoot,mat3(grassTransform),position,objectNormal,
+      grassWindDirection,grassTime,grassWindStrength,grassWindOffset,grassBentNormal);`}
     objectNormal=grassBentNormal;
   `).replace('#include <begin_vertex>',`#include <begin_vertex>
     transformed+=grassWindOffset;

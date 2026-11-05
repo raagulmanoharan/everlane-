@@ -34,7 +34,14 @@ const fragmentShader=/* glsl */`
   vec3 n=normalize(cross(dx,dy));if(dot(n,-p)<0.)n=-n;
   if((cameraWorld*vec4(n,0.)).y<.86)return;
   float water=pooledWater(world.xz,wetness,snow);
-  if(water<.025)return;
+  // A continuous thin film on wet bitumen reflects weakly even outside deep
+  // puddles. Previously only pooledWater was eligible, silently discarding
+  // almost the whole wet road before tracing any local wall or bridge context.
+  // The unpooled film contributes at most 7.8% at grazing incidence, before
+  // confidence/fog/distance attenuation; standing water keeps its old response.
+  float film=.10*smoothstep(.30,.95,wetness)*(1.-snow);
+  float reflectionWater=film+(1.-film)*water;
+  if(reflectionWater<.025)return;
   // Water follows the road grade. Reconstructed normals avoid another geometry
   // pass, while a tiny world-locked ripple breaks perfect glass reflections.
   vec3 wn=normalize((cameraWorld*vec4(n,0.)).xyz);
@@ -43,6 +50,9 @@ const fragmentShader=/* glsl */`
   vec3 incident=normalize(p),ray=reflect(incident,n),origin=p+n*.09;
   float fresnel=.02+.98*pow(1.-clamp(dot(-incident,n),0.,1.),5.);
   float span=mix(26.,48.,smoothstep(8.,40.,z)),lastT=.12;
+  // Permit one rejected hit before trying a second, but keep binary depth
+  // refinement bounded independently of the outer ray-march step count.
+  int refinedHits=0;
   for(int stepIndex=0;stepIndex<32;stepIndex++){
    if(float(stepIndex)>=steps)break;
    float f=(float(stepIndex)+1.)/steps,t=.14+span*f*f;
@@ -50,7 +60,10 @@ const fragmentShader=/* glsl */`
    vec2 uv=projectAt(sampleP);
    if(any(lessThan(uv,vec2(.002)))||any(greaterThan(uv,vec2(.998))))break;
    vec3 hit=positionAt(uv);float delta=hit.z-sampleP.z;
-   if(delta>0.&&delta<.18+t*.07&&-hit.z<600.){
+   // Near-origin intersections can be the very same road pixel. They used to
+   // return zero confidence immediately, preventing the ray reaching a wall.
+   if(t>.8&&delta>0.&&delta<.18+t*.07&&-hit.z<600.){
+    refinedHits++;
     float lo=lastT,hi=t;
     for(int refine=0;refine<4;refine++){float mid=(lo+hi)*.5;vec3 probe=origin+ray*mid;vec3 surface=positionAt(projectAt(probe));if(surface.z-probe.z>0.)hi=mid;else lo=mid;}
     vec3 q=origin+ray*hi;uv=projectAt(q);vec3 surface=positionAt(uv);
@@ -58,11 +71,12 @@ const fragmentShader=/* glsl */`
     float confidence=(1.-smoothstep(.10,.55,error))*(1.-smoothstep(span*.65,span,hi));
     confidence*=smoothstep(.0,.07,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
     confidence*=smoothstep(.18,.8,hi)*(1.-smoothstep(70.,100.,z));
+    if(confidence<.025){if(refinedHits>=2)return;lastT=t;continue;}
     // Reflection roughness gets a small spatial footprint, no temporal trails.
-    vec2 blur=pixel*(.8+(1.-water)*1.8);
+    vec2 blur=pixel*(.8+(1.-water)*2.6);
     vec3 reflected=(texture2D(tColor,uv+vec2(blur.x,0.)).rgb+texture2D(tColor,uv-vec2(blur.x,0.)).rgb+texture2D(tColor,uv+vec2(0.,blur.y)).rgb+texture2D(tColor,uv-vec2(0.,blur.y)).rgb)*.25;
     confidence*=exp(-airDensity*hi*.55);
-    gl_FragColor=vec4(reflected,clamp(confidence*water*fresnel*.78,0.,.65));return;
+    gl_FragColor=vec4(reflected,clamp(confidence*reflectionWater*fresnel*.78,0.,.65));return;
    }
    lastT=t;
   }

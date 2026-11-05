@@ -1,6 +1,7 @@
 import Alea from 'alea';
 import {mountainWoodland} from './mountain-ecology.js';
 import {botanicalAppearance} from './botanical-plan.js';
+import {buildSadHillWoodlandWeight} from './sad-hill-woodland.js';
 
 export const GROVES=Object.freeze({
  near:Object.freeze({step:32,radius:14,minTrees:16,maxTrees:24,spacing:3.8,link:9}),
@@ -41,7 +42,7 @@ export function connectedTrees(trees,link=9,minimum=3,x='wx',z='wz'){
 export function* buildNaturalGrove(world,gx,gz,tier='near'){
  const cache=tier==='near'?(world.groveCache ||= new Map()):(world.farGroveCache ||= new Map()),key=`${gx},${gz}`;
  if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
- const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),forest=world.forestAt(grove.x,grove.z),far=tier==='far',trees=[];
+ const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),woodedHill=yield* buildSadHillWoodlandWeight(world,gx,gz,tier,GROVES[tier].step),forest=Math.max(world.forestAt(grove.x,grove.z),woodedHill*.90),far=tier==='far',trees=[];
  const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0))**3;
  if(grove.probability<density&&(world.county?world.county.inside(grove.x,grove.z):Math.abs(world.boundary().offset(grove.x,grove.z))<2220)){
   for(const t of grove.trees){
@@ -57,7 +58,7 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    // Use the complete root-to-crown envelope. A bridge footprint alone does
    // not remove a fitting tree, but a canopy cannot intersect a low deck.
    if(world.county&&world.roadClearance(x,z,height)<(far?14:5.4))continue;
-   if(upland){const habitat=mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed);
+   if(upland){const habitat=Math.max(mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed),woodedHill*.72*(1-smooth(.42,.78,slope)));
     // One ecological threshold per stand keeps treeline patches coherent.
     if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
    }

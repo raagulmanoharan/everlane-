@@ -71,7 +71,13 @@ const gradeShader = {
       float highlights=smoothstep(.55,2.,luminance);
       // A slight cool shadow bias and amber highlights, without flattening the scene.
       color*=mix(vec3(1.),vec3(.97,.995,1.025),shadows*mood);
-      color=pow(max(color,vec3(.00001)),vec3(contrast))*pow(.18,1.-contrast);
+      // Contrast acts on luminance, preserving neutral fog and material hues.
+      // Protect the dark toe and HDR highlights: raising the curve must not
+      // erase night foliage, clip lamp colour, or turn haze into a hard band.
+      float curveLuma=dot(color,vec3(.2126,.7152,.0722));
+      float curveWeight=smoothstep(.003,.035,curveLuma)*(1.-smoothstep(1.5,8.,curveLuma));
+      float curveGain=pow(max(curveLuma,.00001)/.18,(contrast-1.)*curveWeight);
+      color*=clamp(curveGain,.72,1.22);
       color*=mix(vec3(1.),vec3(1.035,1.01,.975),highlights*warmth*.25);
       gl_FragColor=vec4(max(color*exposure,vec3(0.)),sampleColor.a);
     }`,

@@ -36,14 +36,20 @@ const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).dig
       if(digest(original.baselineImage)!==original.baselineSha256)throw Error('Baseline image changed: '+s.id);
       console.log('PREPARING',s.id,suffix);
       await page.setViewportSize({width:320,height:200});
+      await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
       // Settled comparisons prepare at a small viewport. An explicit cold
       // fallback control must not visit the destination twice: that would
       // finish its workers before the supposedly unsettled recorded frame.
       if(s.settle)await page.evaluate(s=>__everwild.replayCapture(s),s);
       await page.setViewportSize({width:source.width,height:source.height});
+      // Playwright can resolve setViewportSize before the app receives its
+      // resize event. A frozen replay must not render at the old target size.
+      await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
       await page.waitForFunction(w=>document.querySelector('#game canvas').width>=w,source.width);
       // Resize callbacks can update projection; restoring it here is explicit.
       const state=await page.evaluate(s=>__everwild.replayCapture(s),s);
+      const targets=state.snapshot?.post;
+      if(targets?.softOcclusion?.resolution?.[0]!==Math.round(source.width*.5)||targets?.volumetricFog?.resolution?.[0]!==Math.round(source.width*.25))throw Error('Capture render targets did not resize: '+s.id);
       const file=path.join(out,s.id+'.png');await page.screenshot({path:file});
       const shot={id:s.id,file,sha256:digest(file),width:source.width,height:source.height,
         baselineSha256:s.baselineSha256,baselineSettled:original.settle!==false,candidateSettled:s.settle,

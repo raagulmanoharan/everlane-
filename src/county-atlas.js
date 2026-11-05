@@ -7,11 +7,12 @@ import { createRiverField } from "./county-rivers.js";
 import { junctionApron, containsRoadPolygon } from "./junction-apron.js";
 import { roadHeightOn } from "./road-paving.js";
 import {countyProfileWeight, countyCrossSectionRise, profileCountyPavement} from './county-road-profile.js';
-import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS} from './county-terrain-detail.js';
+import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS,COUNTY_ROAD_SUPPORT_MARGIN} from './county-terrain-detail.js';
 import {countyRailSideRequired,COUNTY_RAIL_PROBES,COUNTY_RAIL_RUNOUT} from './county-rail-safety.js';
 import {roadCurvature} from './road-guardrails.js';
 import {createCountyHighlands,extendCountyEdgeSlope} from './county-highlands.js';
 import {createCountyBadlandRelief,COUNTY_BADLANDS} from './county-badlands.js';
+import {createCountyLandforms,regionalCuttingWeight} from './county-landforms.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -100,7 +101,8 @@ export function createCountyAtlas({
     streaming = createCountyStreamingIndex(manifest),
     terrainDetail=createCountyTerrainDetail(manifest.seedNumber),
     highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
-    badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance);
+    badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance),
+    landforms=createCountyLandforms(manifest.seedNumber,badlandRoadClearance);
   const stride = 8,
     grid = new Map(),
     apronGrid = new Map(),
@@ -483,6 +485,20 @@ export function createCountyAtlas({
           clearance=Math.min(clearance,Math.hypot(x-j.x,z-j.z)-j.radius);
     return clearance;
   }
+  function regionalCuttingRoad(x,z){
+    const road=roads.get('regional-80');if(!road)return null;
+    let best=-1,distance=320*320;
+    for(let ix=Math.floor((x-320)/128);ix<=Math.floor((x+320)/128);ix++)
+      for(let iz=Math.floor((z-320)/128);iz<=Math.floor((z+320)/128);iz++)
+        for(const i of grid.get(key(ix,iz))||[]){
+          if(i<road.start||i>=road.start+road.count-1||points[i*stride+6]&4)continue;
+          const a=i*stride,c=a+stride,dx=points[c]-points[a],dz=points[c+2]-points[a+2],
+            t=clamp(((x-points[a])*dx+(z-points[a+2])*dz)/(dx*dx+dz*dz||1)),
+            qx=x-points[a]-dx*t,qz=z-points[a+2]-dz*t,d=qx*qx+qz*qz;
+          if(d<distance){distance=d;best=i;}
+        }
+    return best<0?null:project(best,x,z);
+  }
   function terrainAt(x, z) {
     if(x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ){
       // Continue the complete rendered edge (including its erosion and massif
@@ -513,7 +529,7 @@ export function createCountyAtlas({
       dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
       dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
     const slope=Math.hypot(dx,dz);
-    return highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope));
+    return highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)
@@ -549,6 +565,21 @@ export function createCountyAtlas({
     let h = base;
     if (q) {
       h=gradedRoadBank(base,q.y,q.distance,q.width,{surface:q.road.surface,x,z,seed:manifest.seedNumber});
+    }
+    let cutting=regionalCuttingWeight(x,z);
+    if(cutting>0){
+      // Reuse the ordinary nearest result in the inner corridor. Only the
+      // diagnosed outer cutting needs another bounded raw-grid lookup.
+      const cut=q?.road.id==='regional-80'?q:regionalCuttingRoad(x,z);
+      if(cut&&base-cut.y>12){
+        cutting*=smooth(12,30,base-cut.y);
+        // An intersecting road always keeps its complete support bed. This
+        // protection reaches unity at the existing query boundary, so no
+        // discontinuity appears when the other road leaves the result set.
+        if(q&&q.road.id!=='regional-80')cutting*=smooth(q.width*.5+COUNTY_ROAD_SUPPORT_MARGIN,COUNTY_GRADING_RADIUS,q.distance);
+        const wider=gradedRoadBank(base,cut.y,cut.distance,cut.width,{surface:cut.road.surface,x,z,seed:manifest.seedNumber,maxRadius:320,cutRatio:cut.lateral<0?3.2:2.5});
+        h=mix(h,Math.min(h,wider),cutting);
+      }
     }
     const trunk = trunkAt(z),
       offset = Math.abs(x - trunk.x);

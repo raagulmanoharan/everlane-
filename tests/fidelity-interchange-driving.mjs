@@ -66,8 +66,9 @@ for (const a of approaches) {
     const trace = JSON.parse(fs.readFileSync('artifacts/county/drive-trace.json', 'utf8'));
     results.push({...trace, name, completed: false, error: error.stack, classification: a.exit ? 'exit' : 'entry'});
   }
-  fs.mkdirSync('artifacts/fidelity-execution-2026-11-04', {recursive: true});
-  fs.writeFileSync('artifacts/fidelity-execution-2026-11-04/terrain-interchange-physics.json', JSON.stringify({
+  const artifactDirectory=process.env.FIDELITY_ARTIFACT_DIR||'artifacts/fidelity-execution-2026-11-04';
+  fs.mkdirSync(artifactDirectory, {recursive: true});
+  fs.writeFileSync(`${artifactDirectory}/terrain-interchange-physics.json`, JSON.stringify({
     atlas: m.sha256,
     kind: 'Production vehicle/Jolt physics; permitted lane directions, not rendered frames or hardware FPS evidence',
     interpretation: 'One southbound departure and one opposing northbound entry at the northern shot 03 split',

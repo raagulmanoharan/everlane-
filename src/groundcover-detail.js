@@ -3,31 +3,46 @@ import {configureGrassCover} from './grass-cover.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
 export {GROUND_DETAIL} from './groundcover-profile.js';
 
-// ~280k triangles maximum, three materials/draws, shared across every tile.
+// ~265k triangles maximum, three materials/draws, shared across every tile.
 // No per-frame terrain query and no full-detail grass beyond driving distance.
 const random=(seed,i)=>{const x=Math.sin(seed*91.7+i*127.1)*43758.5453;return x-Math.floor(x);};
 
-/** Curved individual blades: three paired stations and a pointed tip.
- * The broad sedge and narrow grass use the same low triangle budget. */
+/** Fine low growth, bowed sedges and small basal leaves. Actual scene isolation
+ * showed the previous broad, magnified blades as metre-high pickets in snow. */
 export function createGroundcoverBlades(variant=0){
- const positions=[],uv=[],colors=[],indices=[],count=variant===1?8:10;
+ const positions=[],uv=[],colors=[],indices=[],count=variant===1?6:variant===2?9:14;
  for(let blade=0;blade<count;blade++){
   const seed=variant*37+blade*19,angle=random(seed,1)*Math.PI*2,rootAngle=random(seed,2)*Math.PI*2;
   const r=Math.sqrt(random(seed,3))*.35,rx=Math.cos(rootAngle)*r,rz=Math.sin(rootAngle)*r;
-  const height=variant===1?.72+random(seed,4)*.27:variant===2?.42+random(seed,4)*.30:.62+random(seed,4)*.35;
-  const lean=variant===1?.035+random(seed,5)*.075:variant===2?.20+random(seed,5)*.20:.08+random(seed,5)*.16;
-  // Centimetre-wide meadow blades, broader sedges, and folded low leaves must
-  // retain a silhouette at the normal 3m-high driving camera, including snow.
-  const width=variant===1?.045+random(seed,6)*.030:variant===2?.080+random(seed,6)*.050:.022+random(seed,6)*.016;
+  const height=variant===1?.62+random(seed,4)*.25:variant===2?.40+random(seed,4)*.22:.48+random(seed,4)*.20;
+  const lean=variant===1?.16+random(seed,5)*.22:variant===2?.18+random(seed,5)*.16:.12+random(seed,5)*.16;
+  // These widths remain centimetres after the anisotropic root transform.
+  // More fine blades share the budget previously used by broad flat paddles.
+  const width=variant===1?.016+random(seed,6)*.014:variant===2?.025+random(seed,6)*.025:.012+random(seed,6)*.012;
   const base=positions.length/3;
-  for(const [t,side]of [[0,-1],[0,1],[.32,-1],[.32,1],[.72,-1],[.72,1],[1,0]]){
+  // Allocate the same form budget to smooth, broader arching blades. The old
+  // long straight segments made pale inverted-V crowns under winter light.
+  const segments=variant===1?4:variant===2?3:2,stations=[];
+  for(let station=0;station<segments;station++)stations.push([station/segments,-1],[station/segments,1]);
+  stations.push([1,0]);
+  for(const [t,side]of stations){
    const bend=lean*t*t,twist=angle+(random(seed,7)-.5)*t*.9,half=width*.5*(1-t*.78);
-   positions.push(rx+Math.cos(angle)*bend-Math.sin(twist)*half*side,height*(t-(variant===2?.16:.07)*t*t*t)+half*side*.12,rz+Math.sin(angle)*bend+Math.cos(twist)*half*side);
+   // Sedge fans rise then droop, instead of the former identical vertical
+   // spear silhouettes. Meadow blades keep a softer ascending bend.
+   const archEnd=variant===1?.59+random(seed,8)*.20:variant===2?.58+random(seed,8)*.15:.51+random(seed,8)*.13;
+   const rise=Math.sin(t*Math.PI*archEnd);
+   positions.push(rx+Math.cos(angle)*bend-Math.sin(twist)*half*side,height*rise+half*side*.12,rz+Math.sin(angle)*bend+Math.cos(twist)*half*side);
    uv.push((side+1)/2,t);colors.push(1,1,1);
   }
-  for(const tri of [[0,1,3],[0,3,2],[2,3,5],[2,5,4],[4,5,6]])indices.push(...tri.map(i=>base+i));
+  for(let station=0;station<segments-1;station++){
+   const a=base+station*2;indices.push(a,a+1,a+3,a,a+3,a+2);
+  }
+  indices.push(base+(segments-1)*2,base+(segments-1)*2+1,base+segments*2);
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+ // Real leaf orientation controls snowfall. The softened lighting normal below
+ // deliberately faces the sky and must not turn every vertical stem white.
+ geometry.setAttribute('grassSnowNormal',geometry.attributes.normal.clone());
  // Thin blades transmit the overcast sky. Rounded sky-facing normals preserve
  // their folded form without alternating nearly black front/back paper faces.
  const normals=geometry.attributes.normal,n=new THREE.Vector3();for(let i=0;i<normals.count;i++){n.set(normals.getX(i)*.55,Math.abs(normals.getY(i))*.45+.62,normals.getZ(i)*.55).normalize();normals.setXYZ(i,n.x,n.y,n.z);}
@@ -70,7 +85,13 @@ export function createGroundcoverDetail(scene){
     // Atlas clumps are wide relative to their height. Reusing that anisotropy
     // for individual blades turned them into a horizontal wire mat. Keep the
     // same roots, with compact upright mesh clumps and a distinct sedge tier.
-    const widthScale=variant===1?.5:variant===2?.6:.55,heightScale=variant===1?1.55:variant===2?.9:1.08;
+    const widthScale=variant===1?.5:variant===2?.6:.55;
+    // Keep the broad root fan, but return ordinary meadow tips to roughly
+    // 30–50cm. A deterministic 1/64 accent provides occasional taller grass;
+    // the old 1.55x sedge stretch made whole colonies resemble fence stakes.
+    const seed=(Math.imul(Math.floor(x*8),374761393)^Math.imul(Math.floor(z*8),668265263))>>>0;
+    const heightVariation=(.82+((seed>>>4)&255)/255*.25)*((seed&63)===0?1.45:1);
+    const heightScale=(variant===1?.55:variant===2?.43:.50)*heightVariation*1.8;
     for(let k=0;k<3;k++){target[targetAt+k]*=widthScale;target[targetAt+8+k]*=widthScale;target[targetAt+4+k]*=heightScale;}
     const targetColor=pool.stageColors,ci=s.count*3;
     for(let k=0;k<3;k++)targetColor[ci+k]=colors?colors[i*3+k]:0;
@@ -112,7 +133,7 @@ export function createGroundcoverDetail(scene){
  return{
   add(world,group){if(!group.userData.grass)return;prepare(world);records.add({group,grass:group.userData.grass,attached:false});dirty=true;revision++;},
   update,release(group){for(const r of records)if(r.group===group)records.delete(r);job?.task.return();job=null;dirty=true;revision++;},
-  get state(){return{forms:pools.length,capacityPerForm:GROUND_DETAIL.capacity,detailRange:[GROUND_DETAIL.full,GROUND_DETAIL.end],instances:pools.reduce((n,p)=>n+p.count,0),triangles:pools.reduce((n,p)=>n+p.count*p.triangles,0),maximumTriangles:GROUND_DETAIL.capacity*140,scannedRoots:scanned,dropped,maximumUpdateMs,cooperativeBudgetMs:1,pending:!!job,published,anchor:published?last.toArray():null};},
+  get state(){return{forms:pools.length,capacityPerForm:GROUND_DETAIL.capacity,detailRange:[GROUND_DETAIL.full,GROUND_DETAIL.end],instances:pools.reduce((n,p)=>n+p.count,0),triangles:pools.reduce((n,p)=>n+p.count*p.triangles,0),maximumTriangles:pools.reduce((n,p)=>n+p.triangles*GROUND_DETAIL.capacity,0),scannedRoots:scanned,dropped,maximumUpdateMs,cooperativeBudgetMs:1,pending:!!job,published,anchor:published?last.toArray():null};},
   dispose(){job?.task.return();job=null;for(const {mesh}of pools){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose();}pools.length=0;records.clear();}
  };
 }

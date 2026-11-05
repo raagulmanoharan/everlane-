@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {countyStreetPlan,countyWalkPolygon,countyStreetLights} from "./county-street-plan.js";
 import {polygonArea} from "./road-paving.js";
+import {ReclaimedGeometry,appendPathWeeds,RECLAIM_LIMITS,reclaimedWalkStations,reclaimedEntranceStations} from './reclaimed-settlements.js';
 
 // Only resident street furniture is built. Materials and light pools are shared.
 export function* buildCountyStreets(world, group, ox, oz) {
@@ -39,12 +40,20 @@ export function* buildCountyStreets(world, group, ox, oz) {
   };
   const ribbon=(a,b,width,material,raise=.07,depth=0)=>paving(countyWalkPolygon(a,b,width),material,raise,depth);
   const plan=countyStreetPlan(world,ox,oz);
+  const weeds=new ReclaimedGeometry();let weedCount=0;
+  const inside=(polygon,x,z)=>{let yes=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+    const a=polygon[i],b=polygon[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])yes=!yes;
+  }return yes;};
+  const plant=(x,z,id,raise,direction)=>{if(!world.buildingKit?.reclaimedLeaves||weedCount>=RECLAIM_LIMITS.pathClumps)return;
+    appendPathWeeds(weeds,x-ox,world.groundHeightAt(x,z)+raise,z-oz,id,direction);weedCount++;};
+  const connectedWalk=(x,z,direction)=>[-.65,.65].every(distance=>plan.walks.some(w=>w.polygons.some(p=>inside(p,x+direction[0]*distance,z+direction[1]*distance))));
   for(const walk of plan.walks){
     if(!owns((walk.a.x+walk.b.x)/2,(walk.a.z+walk.b.z)/2))continue;
     yield;
     for(const polygon of walk.polygons)paving(polygon,world.pavements.concrete,.085,.30);
     for(const polygon of walk.curbs)paving(polygon,world.pavements.concrete,.15,.34);
     for(const polygon of walk.gutters)paving(polygon,world.pavements.concrete,.04);
+    for(const station of reclaimedWalkStations(walk))if(walk.polygons.some(p=>inside(p,station.x,station.z))&&connectedWalk(station.x,station.z,station.direction))plant(station.x,station.z,station.id,.085,station.direction);
   }
   const nearbyLots=new Map(district.within(ox,oz,70).map(l=>[l.id,l]));
   for(const path of plan.paths){
@@ -59,6 +68,7 @@ export function* buildCountyStreets(world, group, ox, oz) {
       // a narrow front-door path or drainage gutter.
       ribbon(point(i/count),point((i+1)/count),path.width,world.pavements.concrete,.035,.11);
     }
+    for(const station of reclaimedEntranceStations(path))plant(station.x,station.z,station.id,.025,station.direction);
   }
   const lamps=countyStreetLights(plan).filter(l=>owns(l.x,l.z));
   for (const l of district.within(ox, oz, 45)) {
@@ -160,6 +170,7 @@ export function* buildCountyStreets(world, group, ox, oz) {
         add(g, world.centerPaintMaterial);
       }
     }
+  if(weedCount){add(weeds.geometry(),world.buildingKit.reclaimedLeaves);group.userData.reclaimedStreetRoots=weeds.roots;}
   for (const [m, geometries] of batches) {
     yield;
     const g = mergeGeometries(geometries, false);

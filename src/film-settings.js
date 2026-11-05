@@ -11,7 +11,7 @@ export function deriveFilmSettings(weather = {}) {
   return {
     // Separate wet foreground materials from the mist without lifting fog or
     // crushing night detail. Both refinements fade continuously with daylight.
-    mood, mist, warmth, contrast:1.045+mood*.03+(1-night)*.035,
+    mood, mist, warmth, contrast:1.085+mood*.025+(1-night)*.045,
     occlusionStrength:.55+(1-night)*.10,
     halation:.012+night*.008, chromatic:.08,
     saturation: .96 - mood * .06,

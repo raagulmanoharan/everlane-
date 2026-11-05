@@ -11,7 +11,7 @@ for (const mood of [0, .25, .5, .75, 1]) for (const mist of [0, .5, 1]) {
   assert(settings.exposure >= 1 && settings.exposure <= 1.05,'keep shadow detail');
   assert(settings.grain >= 0 && settings.grain < .004,'grain must not obscure asphalt detail');
   assert(settings.bloomThreshold > 1,'ordinary cloud colours must not bloom');
-  assert(settings.contrast >= 1 && settings.contrast <= 1.11,'keep daytime contrast restrained');
+  assert(settings.contrast >= 1 && settings.contrast <= 1.16,'stronger daytime curve remains bounded');
   assert(settings.occlusionStrength>=.55&&settings.occlusionStrength<=.65,'retain soft contact shading');
   assert(settings.chromatic <= .1,'keep subpixel optical fringe');
   assert(settings.bloomStrength < .25 && settings.vignette <= .061);
@@ -24,7 +24,7 @@ const night=deriveFilmSettings({daylight:0,mood:1,mist:1});
 assert(night.halation<=.021);
 assert(night.bloomStrength<.23);
 assert(night.bloomRadius<.5);
-assert(night.contrast<=1.08,'retain the existing readable night grade');
+assert(night.contrast<=1.12,'night curve remains below the daytime setting; shader protects the dark toe');
 assert.equal(night.occlusionStrength,.55,'do not deepen night contact shadows');
 const day=deriveFilmSettings({daylight:1,mood:1,mist:1});
 const dusk=deriveFilmSettings({daylight:.5,mood:1,mist:1});

@@ -21,6 +21,7 @@ import {practicalLightLevel,registerPracticalLights} from './night-lighting.js';
 import {createAuthoredSites,sitePoint} from './authored-sites.js';
 import {createDiscoverySilhouettes} from './discovery-silhouettes.js';
 import {journeyFixtureColliders} from './journey-fixtures.js';
+import {countyJunctionGuidance,countyJunctionGuidanceColliders} from './county-junction-guidance.js';
 import {buildAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
 import {authoredSurfaceCandidates,authoredRoadSupportColliders,authoredRoadObstructs} from './authored-road-surfaces.js';
 import {createAuthoredDiscoveryRenderer} from './authored-discovery-renderer.js';
@@ -48,6 +49,7 @@ import {buildGrassCover,configureGrassCover} from './grass-cover.js';
 import {configureSnowMaterial} from './snow.js';
 import {flyoverCells,flyoverSupports,flyoverApproaches} from './flyover.js';
 import * as THREE from 'three';
+import {countyLandformDamp} from './county-landforms.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Vegetation } from './vegetation.js';
@@ -79,6 +81,9 @@ export class World {
   constructor(scene,seed,{county=null}={}) {
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
+    // Safety-tested split plans are finite; prepare them during loading rather
+    // than charging the first streamed junction with their footprint queries.
+    if(county)countyJunctionGuidance(county);
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
@@ -150,7 +155,7 @@ export class World {
     this.countySilhouettes=createCountySilhouettes(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();this.authoredRenderer.prepareKeeper();return this.discoverySilhouettes.prepare();});
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.buildingKit.bindReclaimedLeafTexture(this.vegetation.textures['oak:leaf']);this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();this.authoredRenderer.prepareKeeper();return this.discoverySilhouettes.prepare();});
   }
 
 
@@ -498,6 +503,7 @@ export class World {
   buildingAccess(side,z) { return this.authored().cluesNear(z,16).some(c=>c.kind==='map'&&c.side===side&&Math.abs(z-c.z)<13)||this.authored().junctionsNear(z,12).some(j=>j.side===side)||this.neighborhoodLaneAt(this.roadCenter(z)+side*10,z)>.5 || this.branchAccess(side,z) || this.nearbyLotsAt(z).some(lot=>!lot.residentialRow&&lot.side===side&&Math.abs(z-lot.routeZ)<(lot.accessHalfWidth??6)) || this.placesNear(z,32).some(place=>place.elements.some(e=>(e.kind==='bus_shelter'||e.kind==='pull_off')&&e.side===side&&Math.abs(z-e.z)<(e.kind==='pull_off'?(e.length||35)/2:7))); }
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
+    result.push(...countyJunctionGuidanceColliders(this,z,radius));
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));
     for(const p of this.roadSigns().near(z,radius)){result.push({id:p.id+':post',x:p.x,y:p.y+.7,z:p.z,halfExtents:[.07,.7,.07]},{id:p.id+':panel',x:p.x,y:p.y+1.4+p.height/2,z:p.z,halfExtents:[p.width/2,p.height/2,.05],rotationY:p.heading});}
     for(const place of this.placesNear(z,radius))for(const e of place.elements){
@@ -785,7 +791,7 @@ export class World {
     const stride=segments+1,step=size/segments;
     for(let iz=1;iz<segments;iz++)for(let ix=1;ix<segments;ix++){
       const i=iz*stride+ix,around=(p.getY(i-1)+p.getY(i+1)+p.getY(i-stride)+p.getY(i+stride))*.25;
-      const damp=1-Math.min(.10,Math.max(0,around-p.getY(i))/step*.38);
+      const damp=countyLandformDamp(ox+p.getX(i),oz+p.getZ(i),p.getY(i),around,step);
       for(let c=0;c<3;c++)colors[i*3+c]*=damp;
     }
     g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.Float32BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.Float32BufferAttribute(fieldMask,1));g.setAttribute('aridity',new THREE.Float32BufferAttribute(aridity,1));g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(surfaceRoad,2));g.computeVertexNormals();return g;

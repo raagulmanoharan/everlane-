@@ -49,7 +49,7 @@ export function createCountyTerrainDetail(seed){
 
 // The road-to-ground transition follows an engineered bench, then an irregular
 // eroded cutting or a shallower fill slope, instead of a smooth symmetric bowl.
-export function gradedRoadBank(base,roadY,distance,width,{surface='asphalt',x=0,z=0,seed=0}={}){
+export function gradedRoadBank(base,roadY,distance,width,{surface='asphalt',x=0,z=0,seed=0,maxRadius=COUNTY_GRADING_RADIUS,cutRatio=1.65}={}){
  const shoulder=surface==='gravel'||surface==='dirt'?1.05:1.55;
  const beyond=distance-width*.5;
  if(beyond<=shoulder)return roadY;
@@ -61,13 +61,19 @@ export function gradedRoadBank(base,roadY,distance,width,{surface='asphalt',x=0,
   return roadY-.13*Math.sin(t*Math.PI)**2;
  }
  const cut=base-roadY,d=beyond-COUNTY_ROAD_SUPPORT_MARGIN;
- const irregular=.85+.15*Math.sin(x*.025+Math.sin(z*.031)*1.7)+.08*Math.sin(z*.087+x*.039+seed*.001);
- const reach=Math.min(COUNTY_GRADING_RADIUS-width*.5-COUNTY_ROAD_SUPPORT_MARGIN-1,Math.max(13,Math.abs(cut)*(cut>0?1.05:1.8))*irregular);
+ const irregular=1.02+.25*Math.sin(x*.008+Math.sin(z*.011)*1.7)+.12*Math.sin(z*.019+x*.007+seed*.001);
+ const reach=Math.min(maxRadius-width*.5-COUNTY_ROAD_SUPPORT_MARGIN-1,Math.max(13,Math.abs(cut)*(cut>0?cutRatio:1.8))*irregular);
  if(d>=reach)return base;
  const t=clamp(d/reach);
  // A cut has a narrow talus toe and a steeper exposed face; an embankment
 // uses a gentler fill slope. Both end with zero slope against natural terrain.
- const bank=cut>1?1-Math.pow(1-t,1.7):smooth(0,1,t);
+ // Two differently placed weathered benches replace the steep identical
+ // wall rising immediately from each verge. C1 kernels keep wheel-adjacent
+ // soil and the natural upper slope continuous; spatial phase makes opposite
+ // banks and successive stations differ without editing the road alignment.
+ const split=.38+.13*Math.sin(x*.006-z*.009+seed*.0001),ledge=.1+.035*Math.sin(z*.013+x*.004),
+   ordinary=smooth(0,1,t),benched=.44*smooth(0,split-ledge,t)+.56*smooth(split+ledge,1,t),
+   bank=ordinary+(benched-ordinary)*smooth(12,30,cut);
  const weathering=Math.sin(x*.19+Math.sin(z*.09))*Math.sin(z*.13+x*.037)*Math.min(1.5,Math.abs(cut)*.07)*Math.sin(t*Math.PI)**2;
  const strata=Math.sin((roadY+cut*bank)*.86+Math.sin(x*.011+z*.007)*.7)*.22*smooth(12,28,cut)*Math.sin(t*Math.PI)**2;
  return roadY+cut*bank+weathering+strata;

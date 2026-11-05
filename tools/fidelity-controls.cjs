@@ -104,6 +104,34 @@ async function capture(){
         if(report.errors.length)throw Error('Shader/page error recorded; aborting controls');
       }
     }
+    if(process.env.FIDELITY_BRIDGE_DIAGNOSTIC==='1'){
+      const original=selected.find(v=>v.id==='02-flyover-under');if(!original)throw Error('Bridge diagnostic requires view02');
+      const THREE=await import('three'),rotation=new THREE.Quaternion().fromArray(original.camera.quaternion);
+      const eye=new THREE.Vector3().fromArray(original.camera.position),target=eye.clone().add(new THREE.Vector3(0,0,-55).applyQuaternion(rotation));
+      const probe=new THREE.PerspectiveCamera();probe.position.copy(eye).add(new THREE.Vector3(6,0,0).applyQuaternion(rotation));probe.position.y+=1.5;probe.lookAt(target);
+      const input={...original,id:'02-flyover-under-nearby',weatherMode:'matched',settle:true,camera:{...original.camera,position:probe.position.toArray(),quaternion:probe.quaternion.toArray()}};
+      const preparation=await page.evaluate(input=>__everwild.replayCapture(input),input);
+      const pixels=[15,42,68,122].flatMap(y=>[[698,y],[695,y],[701,y],[698,y-3],[698,y+3]]);
+      const hits=await page.evaluate(({pixels,width,height})=>__everwild.pixelHits(pixels,width,height),{pixels,width:config.width,height:config.height});
+      const frames=[];
+      for(const enabled of [true,false]){
+        await page.evaluate(value=>__everwild.effects(value),enabled);
+        const file=path.join(out,enabled?'02-bridge-nearby-post.png':'02-bridge-nearby-raw.png');await page.screenshot({path:file});
+        frames.push({file,sha256:digest(file),effects:enabled,camera:await page.evaluate(()=>__everwild.captureState())});
+      }
+      await page.evaluate(()=>__everwild.effects(true));
+      report.bridgeDiagnostic={preparation,pixels,hits,frames,limitations:'Geometric scene rays only: shader alpha, foliage wind and proxy visibility can change the final visible pixel. Raw/post frames and actual inspection remain authoritative.'};save();
+      console.log('CONTROL BRIDGE DIAGNOSTIC');
+      if(report.errors.length)throw Error('Bridge diagnostic shader/page error recorded');
+    }
+    if(process.env.FIDELITY_MATERIAL_STAGE==='1'){
+      console.log('CONTROL MATERIAL STAGE');
+      const metadata=await page.evaluate(()=>__everwild.materialReview());
+      const file=path.join(out,'seven-materials-shared-light.png');await page.screenshot({path:file});
+      report.materialStage={...metadata,file,sha256:digest(file),capturedAt:new Date().toISOString()};save();
+      await page.evaluate(()=>document.getElementById('material-review-labels')?.remove());
+      if(report.errors.length)throw Error('Material-stage shader/page error recorded');
+    }
   }catch(e){report.errors.push({kind:'harness',message:e.stack||e.message});throw e;}
   finally{report.completedAt=new Date().toISOString();save();await browser.close();console.log('CONTROL BROWSER CLOSED');}
   await classify(report);

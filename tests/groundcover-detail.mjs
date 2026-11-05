@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {shapeEZGrass} from '../src/ez-grass.js';
 import {createGroundcoverBlades,createGroundcoverDetail,GROUND_DETAIL} from '../src/groundcover-detail.js';
@@ -8,8 +8,9 @@ import {groundDetailVariant} from '../src/groundcover-profile.js';
 import {lotVegetationExcludes} from '../src/overgrowth.js';
 
 const source=new THREE.PlaneGeometry(),standin=shapeEZGrass(source),forms=[0,1,2].map(createGroundcoverBlades);
-assert.equal(standin.index.count/3,18);
-assert(GRASS_CAPACITY*18<9216*12*1.05,'background grass triangle budget may not increase by more than5%');
+const standinTriangles=standin.index.count/3;
+assert(standinTriangles<=18,'stand-in geometry must stay within the accepted per-root budget');
+assert(GRASS_CAPACITY*standinTriangles<9216*12*1.05,'background grass triangle budget may not increase by more than5%');
 for(const [i,g]of forms.entries()){
  const again=createGroundcoverBlades(i);assert.deepEqual(g.attributes.position.array,again.attributes.position.array);
  assert(g.index.count/3<=50);assert([...g.attributes.normal.array].every(Number.isFinite));
@@ -44,5 +45,6 @@ assert(!lotVegetationExcludes(lot,8,-8.2),'legacy isolated frontage slab may not
 assert(lotVegetationExcludes(lot,0,0),'solid building footprint remains clear');
 detail.dispose();assert.equal(scene.children.filter(m=>m.isInstancedMesh).length,0);
 source.dispose();forms.forEach(g=>g.dispose());standin.dispose();material.dispose();grass.dispose();
-const report={passed:true,baselineCover:{capacity:9216,trianglesPerRoot:12,maxTrianglesPerTile:110592},candidateCover:{capacity:GRASS_CAPACITY,trianglesPerRoot:18,maxTrianglesPerTile:GRASS_CAPACITY*18},detail:first,motionState,hardwareFpsMeasured:false};
-writeFileSync('artifacts/fidelity-execution-2026-11-04/agent-06-geometry.json',JSON.stringify(report,null,2));console.log(report);
+const report={passed:true,baselineCover:{capacity:9216,trianglesPerRoot:12,maxTrianglesPerTile:110592},candidateCover:{capacity:GRASS_CAPACITY,trianglesPerRoot:standinTriangles,maxTrianglesPerTile:GRASS_CAPACITY*standinTriangles},detail:first,motionState,hardwareFpsMeasured:false};
+const output=process.env.FIDELITY_DIR||'artifacts';mkdirSync(output,{recursive:true});
+writeFileSync(`${output}/groundcover-detail.json`,JSON.stringify(report,null,2));console.log(report);

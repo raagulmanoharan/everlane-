@@ -3,6 +3,7 @@ import {createNeonSigns} from './neon-signs.js';
 import {createLandmarkKit} from './landmarks.js';
 import {createHousing} from './housing-renderer.js';
 import {createFogTownBuilding} from './fog-town.js';
+import {createReclaimedLeafMaterial,addBuildingReclamation} from './reclaimed-settlements.js';
 import {configureSnowMaterial} from './snow.js';
 import {buildingHeight} from './building-height.js';
 import * as THREE from 'three';
@@ -47,6 +48,7 @@ function canvasTexture(width,height,paint){const canvas=document.createElement('
 export class BuildingKit{
   constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform}){
     this.materials=[];this.textures=[];
+    this.reclaimedLeaves=createReclaimedLeafMaterial(snowUniform,wetnessUniform);this.materials.push(this.reclaimedLeaves);
     const material=(options)=>{const m=new THREE.MeshStandardMaterial(options);this.materials.push(m);return m;};
     const texture=(w,h,paint)=>{const t=canvasTexture(w,h,paint);this.textures.push(t);return t;};
     const plaster=texture(256,256,(c,w,h)=>{
@@ -131,7 +133,7 @@ export class BuildingKit{
 
   create(lot){
     if(lot.landmark)return this.landmarks.create(lot);
-    if(lot.housing)return createHousing(this,lot);
+    if(lot.housing){const group=createHousing(this,lot);addBuildingReclamation(this,lot,group);return group;}
     if(lot.fogTown)return createFogTownBuilding(this,lot);
     if(lot.settlement)return this.createVillageBuilding(lot);
     const group=new THREE.Group();group.name=`${lot.type} ${lot.index}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
@@ -296,6 +298,7 @@ export class BuildingKit{
     box(w/2-.8,.60,d/2+.30,.85,1.0,.45,this.trim);
     group.userData.ownedGeometries=[];
     for(const [m,list] of batches){const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+    addBuildingReclamation(this,lot,group);
     group.userData.colliderBoxes=lot.colliders;
     return group;
   }
@@ -394,7 +397,14 @@ export class BuildingKit{
     if(lot.litWindows){box(0,2.45,front-.2,.20,.08,.18,this.trim);box(0,2.40,front-.23,.15,.015,.13,this.fixture);}
     group.userData.ownedGeometries=[];
     for(const [material,list] of batches){const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+    addBuildingReclamation(this,lot,group);
     group.userData.colliderBoxes=lot.colliders;return group;
+  }
+
+  bindReclaimedLeafTexture(texture){
+    if(!texture?.isTexture)throw new TypeError('Reclaimed vegetation requires the loaded shared botanical leaf texture');
+    // Borrowed from Vegetation: never add it to this.textures or dispose twice.
+    this.reclaimedLeaves.map=texture;this.reclaimedLeaves.needsUpdate=true;
   }
 
   updateWeather(state){this.neonSigns.update(state);this.landmarks.update(state);const wet=clamp(state?.wetness??0,0,1),time=state?.timeOfDay??.36,day=Math.max(0,Math.sin(time*Math.PI*2-Math.PI/2));if(!this.asphalt.userData.pavementKind){this.asphalt.roughness=.91-wet*.43;this.asphalt.color.setHex(0xc6ccc1).multiplyScalar(1-wet*.15);}this.roof.roughness=.75-wet*.24;const dim=clamp((1-day)*.7+(state?.cloudCover??0)*.38+(state?.mist??0)*.20,0,1);this.warm.emissiveIntensity=.16+dim*.70;this.fixture.emissiveIntensity=.75+dim*3.1;const glow=1.8+dim*1.8+(state?.mist??0)*.5;this.neonRed.emissiveIntensity=glow;this.neonBlue.emissiveIntensity=glow;this.neonHalo.opacity=.035+dim*.055+(state?.mist??0)*.10;this.neonBlueHalo.opacity=this.neonHalo.opacity;this.warmHalo.opacity=.025+dim*.10+(state?.mist??0)*.08;}

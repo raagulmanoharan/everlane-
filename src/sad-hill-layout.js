@@ -1,3 +1,5 @@
+import {mountainNoise} from './mountain-field.js';
+const outerHillSample=new Float64Array(3);
 // Authored proportions inferred from photographs, not a surveyed reconstruction.
 // The historical/restored grave count is documented by the Sad Hill Association.
 export const SAD_HILL={graves:5000,rings:33,innerRadius:22,ringSpacing:3.8,radius:145.5,arenaRadius:15,laneHalfWidth:6.1};
@@ -69,7 +71,22 @@ export function sadHillRelief(x,z){
  const along=.0019*z+.9*Math.sin(z*.008);
  const drainage=-.62*Math.exp(-(((cross-28)/29)**2))*smooth(40,150,r);
  const undulation=.18*Math.sin(x*.14)*Math.sin(z*.11)+.11*Math.cos(x*.31+z*.19);
- return field*(shoulders+along+drainage+.52*Math.sin(x*.023)*Math.cos(z*.031)+undulation);
+ const original=field*(shoulders+along+drainage+.52*Math.sin(x*.023)*Math.cos(z*.031)+undulation);
+ // Preserve every grave, the arena and the entire 170 m interior exactly.
+ // Only perimeter terrain pays for the three coherent noise evaluations.
+ if(r<=170)return original;
+ mountainNoise(x/310+13.7,z/370-29.1,14993,outerHillSample);const warpX=outerHillSample[0]*55;
+ mountainNoise(x/520-17.3,z/290+41.9,15013,outerHillSample);const warpZ=outerHillSample[0]*75;
+ // Warped unequal spurs avoid the former smooth elliptical silhouette and
+ // straight slope. Long cross-valley rills branch at a 110–150 m scale the
+ // existing 16 m terrain grid can resolve; the entrance axis remains open.
+ const hill=(cx,cz,rx,rz,h)=>h*(1-smooth(.05,1,Math.hypot((x+warpX-cx)/rx,(z+warpZ-cz)/rz))),
+   mass=hill(-430,-80,360,620,105)+hill(420,230,350,530,76)+hill(-160,710,480,390,112)+hill(390,-540,400,380,69);
+ mountainNoise((x+warpX)/470+7.1,(z+warpZ)/135-19.3,15031,outerHillSample);
+ const rill=1-smooth(.035,.38,Math.abs(outerHillSample[0])),
+   eroded=mass-Math.min(mass*.35,(15+mass*.13)*rill*smooth(0,35,mass)),
+   protection=smooth(170,310,r)*smooth(70,180,Math.abs(cross));
+ return original+eroded*protection;
 }
 export const SAD_HILL_LANDSCAPE_RADIUS=1250;
 export function sadHillFieldWeight(x,z){

@@ -43,6 +43,20 @@ try{
   for(const key of ['map','normalMap','bumpMap','roughnessMap']){owned.add(m[key]);assert.equal(m[key].image.width,512);assert.equal(m[key].image.height,512);}
   assert.equal(m.clearcoatNormalMap,null);assert.equal(m.clearcoatRoughnessMap,null);
   assert.equal(shader.uniforms.pavementWet,surfaceWetness);assert.equal(shader.uniforms.settledSnow,surfaceSnow);
+  if(kind==='concrete'){
+   assert(fragment.indexOf('pavingDeposits=smoothstep')<fragment.indexOf('float pavingSnowHold='),'concrete snow uses already computed physical dirt fields');
+   assert.match(fragment,/settledSnow\*snowUp\*snowPatch\*pavingSnowHold/,'winter coverage retains irregular dirty concrete exposure');
+   assert.match(fragment,/vec3 pavingSnowColor=vec3\(\.72,\.75,\.74\)/,'aged concrete snow uses a neutral dirty palette');
+   assert.match(fragment,/pavingOrganic=smoothstep\(\.12,\.62,max\(pavingMoss,pavingDeposits\*\.9\)\)/,'matte patches reuse existing dirt/moss fields');
+   assert.match(fragment,/material\.clearcoat\*=1\.-pavingOrganic\*\.98/,'organic deposits suppress the polished wet coat');
+   assert(fragment.indexOf('roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.90+pavingMeso*.06),pavingOrganic)')>fragment.indexOf('roughnessFactor=mix(roughnessFactor,.15+pavingMeso*.08,pavingWater)'),'organic roughness is restored after puddle roughness');
+   const organicRoughness=(base,organic,meso)=>base*(1-organic)+Math.max(base,.90+meso*.06)*organic;
+   assert(organicRoughness(.15,1,0)>=.90,'fully organic wet patches remain rough');
+   assert.equal(organicRoughness(.15,0,.5),.15,'uncolonized puddles retain their response');
+   const hold=(age,dirt,moss)=>Math.max(.38,Math.min(1,.48+.62*age-dirt*.42-moss*.14));
+   assert(hold(.5,.9,.5)<hold(.5,0,0),'accumulated damp dirt breaks the uniform white covering');
+   for(const age of [0,.5,1])for(const dirt of [0,.5,1])for(const moss of [0,.5,1])assert(hold(age,dirt,moss)>=.38&&hold(age,dirt,moss)<=1,'snow retained; no categorical disappearance');
+  }else {assert(!fragment.includes('pavingSnowHold'),'asphalt snow/tyre behaviour is unchanged by concrete correction');assert(!fragment.includes('material.clearcoat*=1.-pavingOrganic'),'organic coat correction stays on concrete');}
   assert(fragment.indexOf('clearcoatNormal=normalize(mix(normal,nonPerturbedNormal')>fragment.indexOf('#include <clearcoat_normal_fragment_maps>'));
   assert(fragment.indexOf('roughnessFactor=mix(roughnessFactor,.96,settled)')>fragment.indexOf('roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge)'),'snow covers final pavement roughness');
   assert.match(fragment,/material\.clearcoat\*=pavementWet.*\(1\.-settled\)/,'snow removes the wet coat');
