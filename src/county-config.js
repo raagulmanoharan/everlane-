@@ -1,4 +1,5 @@
 // Geography is a release asset. A URL seed may no longer change the map.
+import {COUNTY_ASSET_ROOT} from './county-release.js';
 export const COUNTY = Object.freeze({
   id: "mere-county",
   version: 2,
@@ -13,7 +14,7 @@ export const COUNTY = Object.freeze({
   trunk: Object.freeze({ minZ: -69760, maxZ: 1760, step: 4 }),
   terrainStep: 64,
   roadStep: 8,
-  assetRoot: "/world/mere-v2",
+  assetRoot: COUNTY_ASSET_ROOT,
 });
 export function insideCounty(x, z, margin = 0) {
   const b = COUNTY.bounds;

@@ -10,8 +10,8 @@ import {
 } from "../../src/county-districts.js";
 
 // Offline parcels use the actual baked road stations, not an axis-aligned grid.
-export function bakeDistricts(manifest, points) {
-  const lots = [],
+export function bakeDistricts(manifest, points, options={}) {
+  const lots = options.parcels?structuredClone(options.parcels):[],
     occupied = new Map(),
     roadGrid = new Map(),
     apronGrid = new Map(),
@@ -75,9 +75,9 @@ export function bakeDistricts(manifest, points) {
     if (!nodeGrid.has(k)) nodeGrid.set(k, []);
     nodeGrid.get(k).push(n);
   }
-  for (const d of COUNTY_DISTRICTS.filter((d) =>
+  for (const d of (options.parcels?[]:COUNTY_DISTRICTS.filter((d) =>
     ["city", "village"].includes(d.kind),
-  )) {
+  ))) {
     const city = d.kind === "city",
       spacing = city ? 40 : 24;
     for (const r of manifest.roads) {

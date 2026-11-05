@@ -76,11 +76,14 @@ geometry; it is not a complete ASAM traffic-simulation lane-link model.
 python3 -m venv /tmp/everwild-roads-venv
 /tmp/everwild-roads-venv/bin/pip install -r tools/world/requirements.txt
 source /tmp/everwild-roads-venv/bin/activate
-npm run world:bake
-npm run test:county
+npm run world:prepare -- --workspace artifacts/county-candidate
+npm run world:bake -- --workspace artifacts/county-candidate
+COUNTY_ATLAS_ROOT=artifacts/county-candidate/atlas npm run test:county
 npm test
 npm run build
 ```
+
+Candidate outputs stay separate from the active atlas. See [candidate selection and rollback](plans/pattern-language-audit/CANDIDATE-WORKFLOW.md). No bake command selects or deploys a release.
 
 `bake-base.mjs` writes deterministic `county-layout.json.gz`, frozen sites and
 clues. Use `--reuse-sites` while changing roads away from the destination corridor.

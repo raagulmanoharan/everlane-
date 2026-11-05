@@ -15,13 +15,19 @@
     },
     {
       "id": "A02",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/candidate-stable-r1/validated.json",
+        "artifacts/pattern-language-pilots-2026-11-05/candidate-stable-r1/selection-safety.json"
+      ],
+      "remaining": "Full independent bake verification; cloned atlas validation and safe publication/rollback passed."
     },
     {
       "id": "A03",
-      "status": "pending",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/parcel-identity.json"
+      ]
     },
     {
       "id": "A04",
@@ -30,8 +36,10 @@
     },
     {
       "id": "A05",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/native-baseline/capture.json"
+      ]
     },
     {
       "id": "A06",

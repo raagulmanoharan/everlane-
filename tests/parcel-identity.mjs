@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {migrateParcels,applyParcelEdits,createAuthoredParcel} from '../tools/world/parcel-registry.mjs';
+import {countyBuildingMassing} from '../src/county-building-massing.js';
+const manifest=JSON.parse(gunzipSync(fs.readFileSync('public/world/mere-v2/manifest.json.gz'))),registry=migrateParcels(manifest),original=manifest.districtLots;
+assert.deepEqual(applyParcelEdits(registry),original,'migration preserves every legacy field exactly');
+const template=original[0],placement={countyRoad:'pilot-test-road',station:40,side:1,x:1,z:2},added=createAuthoredParcel(template,placement);
+assert.deepEqual(createAuthoredParcel(template,placement),added,'new appearance is address-local');
+createAuthoredParcel(template,{...placement,station:80});
+assert.deepEqual(createAuthoredParcel(template,placement),added,'another parcel cannot consume its random stream');
+const removed=original[Math.floor(original.length/2)].id,result=applyParcelEdits(registry,{remove:[removed],add:[added]}),map=new Map(result.map(l=>[l.id,l]));
+let checked=0;
+for(const lot of original)if(lot.id!==removed){assert.deepEqual(map.get(lot.id),lot);if(checked++%137===0)assert.deepEqual(countyBuildingMassing(map.get(lot.id)),countyBuildingMassing(lot));}
+assert.deepEqual(applyParcelEdits(registry,{add:[added]}).slice(0,original.length),original);
+assert.throws(()=>applyParcelEdits(registry,{remove:['unknown']}),/Unknown/);
+assert.throws(()=>applyParcelEdits(registry,{add:[template]}),/Duplicate/);
+assert.throws(()=>applyParcelEdits(registry,{replace:[{...template,index:99}]}),/numeric seed/);
+assert.deepEqual(registry,migrateParcels(manifest),'editing does not mutate the recoverable baseline');
+fs.mkdirSync('artifacts/pattern-language-pilots-2026-11-05',{recursive:true});
+const report={passed:true,parcels:original.length,unchangedAfterInsertionAndRemoval:checked,checks:['exact full-record migration','address-local random channels','insertion/removal independence','massing equality','duplicate rejection','numeric appearance seed preservation','baseline immutable']};
+fs.writeFileSync('artifacts/pattern-language-pilots-2026-11-05/parcel-identity.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

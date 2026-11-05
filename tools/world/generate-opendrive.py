@@ -3,11 +3,19 @@
 The OpenDRIVE file is the interchange artifact. The sampled plan below is read
 back from its XML (not a second unrelated road generator).
 """
-import gzip, json, math, pathlib, xml.etree.ElementTree as ET
+import gzip, json, math, pathlib, argparse, xml.etree.ElementTree as ET
 from scenariogeneration import xodr
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-layout = json.loads(gzip.decompress((ROOT / 'tools/world/county-layout.json.gz').read_bytes()))
+parser = argparse.ArgumentParser()
+parser.add_argument('--workspace', required=True)
+args = parser.parse_args()
+workspace = pathlib.Path(args.workspace).resolve()
+public = (ROOT / 'public').resolve()
+if workspace == public or public in workspace.parents or workspace in public.parents:
+    raise ValueError('Candidate workspace must be separate from public')
+inputs = workspace / 'inputs'
+layout = json.loads(gzip.decompress((inputs / 'county-layout.json.gz').read_bytes()))
 nodes = {n['id']: n for n in layout['nodes']}
 odr = xodr.OpenDrive('Mere County', revMajor='1', revMinor='7')
 road_ids = {}
@@ -34,7 +42,7 @@ for i, spec in enumerate(layout['roads'], 1):
     road.name = spec['name']
     odr.add_road(road)
     road_ids[str(i)] = spec['id']
-path = ROOT / 'tools/world/mere-county.xodr'
+path = inputs / 'mere-county.xodr'
 odr.write_xml(str(path))
 # Reproducible interchange asset; a rebuild must not change only its timestamp.
 tree=ET.parse(path)
@@ -70,7 +78,7 @@ for road in ET.parse(path).getroot().findall('road'):
             def poly(k): return sum(float(p.get(a+k))*t**n for n,a in enumerate(['a','b','c','d']))
             u,v=poly('U'),poly('V'); points.append([x+u*math.cos(h)-v*math.sin(h),z+u*math.sin(h)+v*math.cos(h)])
     sampled[road_ids[road.get('id')]]=points
-(ROOT/'tools/world/plan-view.json').write_text(json.dumps(sampled, separators=(',',':')))
+(inputs/'plan-view.json').write_text(json.dumps(sampled, separators=(',',':')))
 compressed=path.with_suffix('.xodr.gz')
 compressed.write_bytes(gzip.compress(path.read_bytes(),compresslevel=9,mtime=0))
 path.unlink()

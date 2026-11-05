@@ -10,7 +10,10 @@ import { createRoute } from "../../src/route.js";
 import { MASTERPLAN, plannedCenter } from "./county-masterplan.mjs";
 import { planMereRiver } from "./plan-river.mjs";
 import { createRiverField } from "../../src/county-rivers.js";
-const out = `public${COUNTY.assetRoot}`;
+import {candidatePaths} from './candidate-paths.mjs';
+const workspace=candidatePaths(),out=workspace.atlas;
+fs.mkdirSync(workspace.inputs,{recursive:true});
+if(!process.argv.includes('--reuse-sites'))throw Error('Frozen site preservation is required; use --reuse-sites until selective rebuilding is specified');
 fs.mkdirSync(out, { recursive: true });
 let seed = 2166136261;
 for (const c of COUNTY.seed) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
@@ -59,7 +62,7 @@ const siteData = JSON.parse(
     key === "world" || key === "grid" ? undefined : value,
   ),
 );
-const clueFile = "tools/world/county-clues.json";
+const clueFile = `${workspace.inputs}/county-clues.json`;
 const clues =
   process.argv.includes("--reuse-sites") && fs.existsSync(clueFile)
     ? JSON.parse(fs.readFileSync(clueFile))
@@ -488,7 +491,7 @@ for (const r of roads) {
 const expanded = expandCounty(unrefined);
 const manifest = refineRoads(consolidateJunctions(expanded));
 fs.writeFileSync(
-  "tools/world/county-layout.json.gz",
+  `${workspace.inputs}/county-layout.json.gz`,
   gzipSync(Buffer.from(JSON.stringify(manifest)), { level: 9 }),
 );
 console.log(

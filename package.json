@@ -11,9 +11,11 @@
     "test": "node tools/run-checks.mjs",
     "test:world": "node tools/run-checks.mjs world",
     "test:county": "node tests/county-atlas.mjs && node tests/county-districts.mjs && node tests/county-driving.mjs && node tests/county-district-driving.mjs && node tests/coastal-county.mjs && node tests/coastal-driving.mjs && node tests/county-masterplan.mjs && node tests/county-masterplan-driving.mjs && node tests/road-engineering.mjs && node tests/road-engineering-driving.mjs",
-    "world:bake": "node tools/world/bake-base.mjs && python tools/world/generate-opendrive.py && node --max-old-space-size=6144 tools/world/bake-atlas.mjs && node tests/county-atlas.mjs",
+    "world:bake": "node tools/world/candidate-atlas.mjs bake",
     "assets:trees": "node tools/generate-trees.cjs",
-    "audit:routes": "node tools/audit-routes.mjs"
+    "audit:routes": "node tools/audit-routes.mjs",
+    "world:prepare": "node tools/world/candidate-atlas.mjs init",
+    "world:validate": "node tools/world/candidate-atlas.mjs validate"
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
