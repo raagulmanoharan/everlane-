@@ -1,4 +1,5 @@
 import {ecologyUniform,meadowPatchAt} from './ground-ecology.js';
+import {sampleBadlandsEcology} from './badlands-ecology.js';
 
 // Construction-time planning only. Geometry, wind and distance LODs stay shared.
 export const UNDERGROWTH_LIMIT=192;
@@ -53,10 +54,23 @@ export function undergrowthAllowed(world,x,z,kind='grass'){
 
 /** World-space colonies cross chunk borders without a grid of isolated bushes.
  * Each tile owns its roots, with a fixed instance cap and cooperative yields. */
-export function* planUndergrowth(world,ox,oz,trees=[]){
- const points=[],random=plantRandom,seed=world.seed,offset=ecologyUniform(world).value;let shrubs=0;
+export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
+ const points=[],random=plantRandom,seed=world.seed,offset=ecologyUniform(world).value,habitat=[0,0];let shrubs=0;
  const add=(x,z,size,kind)=>{
-  const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){if(random(x,z+seed)<district.weight*.28)return;kind=kind==='shrub'?'shrub':'grass';size*=.54;}
+  const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){
+   if(random(x,z+seed)<district.weight*.28)return;
+   kind=kind==='shrub'?'shrub':'grass';size*=.54;
+   if(badlandsEcology){
+    const [runoff,shelter]=sampleBadlandsEcology(badlandsEcology,x,z,habitat);
+    // Keep the same candidate roots, shrub count and clearance radii. Wet
+    // channels hold taller grass/occasional ferns; lee shrubs stay compact.
+    if(kind==='shrub')size*=.66+.52*shelter+.22*runoff;
+    else{
+     size*=.82+.34*runoff+.12*shelter;
+     if(runoff>.28&&random(x+41,z+seed+97)<(runoff-.18)*(.36+.35*shelter))kind='fern';
+    }
+   }
+  }
   if(kind==='shrub'&&shrubs>=6){if(district?.kind==='desert')return;kind='fern';}
   if(points.length>=UNDERGROWTH_LIMIT||x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||!undergrowthAllowed(world,x,z,kind))return;
   points.push({x,z,size,kind});if(kind==='shrub')shrubs++;

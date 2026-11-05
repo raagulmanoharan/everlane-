@@ -12,24 +12,31 @@ assert.equal(approaches.length,16,'cover physical mouths throughout the four int
 assert.equal(approaches.filter(a=>a.exit).length,8);
 assert.equal(approaches.filter(a=>!a.exit).length,8);
 assert.equal(new Set(approaches.map(a=>a.number)).size,4);
-assert.equal(signs.length,24,'each exit has advance and confirmation boards; opposing entry has no-entry');
+assert.equal(signs.length,32,'each exit has early, pre-decision and confirmation boards; opposing entry has no-entry');
 assert.equal(new Set(signs.map(s=>s.id)).size,signs.length);
 assert.deepEqual(signs,interchangeSigns(atlas),'sign placement is independent of streaming order');
 const finite=p=>p.every(Number.isFinite),allPaint=[],tags={},ownedTiles=new Set();
-let minimumPanelClearance=Infinity,minimumFacing=1,paintVertices=0,minimumGuideCapPixels=Infinity;
+let minimumPanelClearance=Infinity,minimumFacing=1,paintVertices=0,minimumGuideCapPixels=Infinity,minimumDecisionCapPixels=Infinity;
+const printKey=s=>JSON.stringify([!!s.highway,s.title,s.subtitle,s.footer,s.arrow,!!s.restricted]);
+const existingPrints=new Set(signs.filter(s=>!s.id.startsWith('interchange-decision:')).map(printKey));
+assert(signs.filter(s=>s.id.startsWith('interchange-decision:')).every(s=>existingPrints.has(printKey(s))),'intermediate boards reuse existing guide prints rather than increasing texture cardinality');
 for(const a of approaches){
   assert(Math.hypot(a.node.x-a.fork.x,a.node.z-a.fork.z)>200,'graph fork is not the physical departure');
   assert.equal(a.exit,a.flow===a.departureTravel);
   const local=signs.filter(s=>s.id.endsWith(a.id));
-  assert.equal(local.length,a.exit?2:1);
+  assert.equal(local.length,a.exit?3:1);
   if(!a.exit){assert(local[0].restricted);assert.equal(local[0].arrow,'','opposing entry cannot display an exit invitation');}
-  else assert.equal(local[0].arrow,local[1].arrow,'advance and confirmation agree on the departure direction');
+  else assert(local.every(s=>s.arrow===local[0].arrow),'all advance and confirmation boards agree on the departure direction');
   for(const s of local){
     let eye;
     if(s.id.startsWith('interchange-advance:')){
       const z=s.routeZ-a.flow*45,t=atlas.trunkAt(z);eye={x:t.x,z};
       assert((a.fork.z-s.routeZ)*a.flow>65,'advance board precedes the lane-selection taper');
       assert(s.width>=5&&s.height>=2,'highway destination is readable at driving distance');
+    }else if(s.id.startsWith('interchange-decision:')){
+      const z=a.node.z-a.flow*80,t=atlas.trunkAt(z);eye={x:t.x,z};
+      const fromSplit=(a.node.z-s.routeZ)*a.flow;
+      assert(fromSplit>30&&fromSplit<41,'intermediate cue sits on the final40m of the actual taper');
     }else{
       const z=a.node.z-(a.exit?a.flow*45:a.departureTravel*35),t=atlas.trunkAt(z);eye={x:t.x,z};
     }
@@ -44,14 +51,15 @@ for(const a of approaches){
       minimumPanelClearance=Math.min(minimumPanelClearance,clearance);
       assert(clearance>.85,`full sign panel stays outside the drivable envelope: ${s.id}`);
     }
-    if(s.id.startsWith('interchange-exit:')){
-      const z=a.node.z-a.flow*45,t=atlas.trunkAt(z),ahead=atlas.trunkAt(z+2),behind=atlas.trunkAt(z-2),camera=new THREE.PerspectiveCamera(58,1200/750,.045,48000);
+    if(s.id.startsWith('interchange-exit:')||s.id.startsWith('interchange-decision:')){
+      const decision=s.id.startsWith('interchange-decision:'),z=a.node.z-a.flow*(decision?80:45),t=atlas.trunkAt(z),ahead=atlas.trunkAt(z+2),behind=atlas.trunkAt(z-2),camera=new THREE.PerspectiveCamera(58,1200/750,.045,48000);
       camera.position.set(t.x+a.side*t.halfWidth*.3,t.y+3.2,z);
       camera.lookAt(camera.position.x+(ahead.x-behind.x)*a.flow*10,camera.position.y,camera.position.z+4*a.flow*10);camera.updateMatrixWorld(true);
       const y=atlas.grade(s.x,s.z,atlas.terrainAt(s.x,s.z))+s.center,cap=s.height*COUNTY_GUIDE_PRINT.titleFont*.73/COUNTY_GUIDE_PRINT.height;
       const lower=new THREE.Vector3(s.x,y,s.z).project(camera),upper=new THREE.Vector3(s.x,y+cap,s.z).project(camera),pixels=Math.abs(upper.y-lower.y)*375;
-      minimumGuideCapPixels=Math.min(minimumGuideCapPixels,pixels);
-      assert(pixels>8,'physical destination letters exceed eight pixels before the split at 1200×750');
+      if(decision)minimumDecisionCapPixels=Math.min(minimumDecisionCapPixels,pixels);
+      else minimumGuideCapPixels=Math.min(minimumGuideCapPixels,pixels);
+      assert(pixels>(decision?7:8),'physical destination letters stay readable in the80m decision and close split views at1200×750');
       assert(Math.abs(lower.x)<.9&&Math.abs(lower.y)<.8,'confirmation cue lies in the normal forward view');
       assert(countyGuideTitle(s.title).length<=12,'primary destination stays short enough to read as one line');
       const start=a.bend.connections[0].node===a.node.id,downstream=sampleCountyRoad(atlas,a.bend,start?90:a.bend.length-90),trunk=atlas.trunkAt(downstream.z);
@@ -59,7 +67,9 @@ for(const a of approaches){
       assert.equal(s.arrow,branchScreen.x<throughScreen.x?'↖':'↗','sign follows the actual branch side in the driver view, not a hardcoded turn');
     }
   }
-  for(const m of interchangePaint(atlas,a)){
+  const plannedPaint=interchangePaint(atlas,a);
+  assert.equal(plannedPaint.filter(m=>m.tag==='auxiliary-turn').length,a.exit?3:0,'only legal widening exit lanes receive a bend arrow');
+  for(const m of plannedPaint){
     assert(m.points.every(finite));tags[m.tag]=(tags[m.tag]||0)+1;allPaint.push(m);
     const polygon=m.points.length===4?[m.points[0],m.points[1],m.points[3],m.points[2]]:m.points;
     assert(Math.abs(polygonArea(polygon))>.001,'paint never collapses to a zero-area ribbon');
@@ -71,6 +81,11 @@ for(const a of approaches){
         assert(q&&q.distance<=q.width/2+.07,`gore/arrows stay on existing pavement, not a fake triangle over grass: ${a.id} ${m.tag}`);
       }
       paintVertices++;
+    }
+    if(m.tag==='auxiliary-turn')for(const [x,,z]of [...polygon,centroid]){
+      const t=atlas.trunkAt(z),q=atlas.nearest(x,z,{ground:true,radius:12});
+      assert(Math.abs(x-t.x)>t.halfWidth+.3,'exit arrow never instructs a through lane to leave');
+      assert(q.edge===a.taper.id&&q.distance<q.width/2-.25,'turn arrow stays inside real auxiliary asphalt with an edge margin');
     }
     const tx=Math.floor((centroid[0]+32)/64),tz=Math.floor((centroid[2]+32)/64);ownedTiles.add(`${tx},${tz}`);
     if(m.tag.endsWith('-arrow')&&m.points.length===3){
@@ -88,7 +103,7 @@ const streamed=[];
 for(const key of ownedTiles){const [x,z]=key.split(',').map(Number);streamed.push(...countyInterchangePaintForTile(atlas,x*64,z*64));}
 assert.equal(streamed.length,allPaint.length,'each paint polygon has exactly one streaming owner');
 assert.equal(new Set(streamed).size,streamed.length);
-for(const tag of ['auxiliary-guide','gore-outline','gore-hatch','entry-arrow','exit-arrow','through-arrow'])assert(tags[tag]>0);
+for(const tag of ['auxiliary-guide','gore-outline','gore-hatch','entry-arrow','exit-arrow','through-arrow','auxiliary-turn'])assert(tags[tag]>0);
 assert(allPaint.length<1000,'static lane guidance remains bounded for the finite county');
 
 // The external gravel band is removed at a same-grade crossing, including
@@ -128,7 +143,7 @@ for(const a of approaches){
   for(const g of group.userData.ownedGeometries)g.dispose();
 }
 Object.values(materials).forEach(m=>m.dispose());assert(crownedMaterialVertices>1000);
-const result={passed:true,physicalMouths:approaches.length,exitMouths:8,entryMouths:8,signs:signs.length,minimumPanelClearance,minimumFacing,minimumGuideCapPixels,paintPolygons:allPaint.length,paintVertices,paintTags:tags,paintOwnerTiles:ownedTiles.size,meshes,vertices,crownedMaterialVertices,buildMs:Number(buildMs.toFixed(2)),note:'Build timing is local Node geometry work, not browser FPS or normal-cadence streaming proof. Letter-size projections are geometry checks, not human legibility/contrast proof.'};
+const result={passed:true,physicalMouths:approaches.length,exitMouths:8,entryMouths:8,signs:signs.length,decisionGuideBoards:8,additionalGuideTextures:0,minimumPanelClearance,minimumFacing,minimumGuideCapPixels,minimumDecisionCapPixels,paintPolygons:allPaint.length,paintVertices,paintTags:tags,paintOwnerTiles:ownedTiles.size,meshes,vertices,crownedMaterialVertices,buildMs:Number(buildMs.toFixed(2)),note:'Build timing is local Node geometry work, not browser FPS or normal-cadence streaming proof. Letter-size projections are geometry checks, not human legibility/contrast proof.'};
 fs.mkdirSync('artifacts/fidelity-execution-2026-11-04',{recursive:true});
 fs.writeFileSync('artifacts/fidelity-execution-2026-11-04/agent-04-tests.json',JSON.stringify(result,null,2));
 console.log(JSON.stringify(result,null,2));

@@ -24,32 +24,36 @@ export function configureValleyTrack(material,wetness,{dirt=false,soilMap=null,e
  float trackEdge=abs(vTrackDistance.x),halfTrack=vTrackDistance.y;
  float trackPatch=trackNoise(vTrackWorld*.16),marginNoise=trackNoise(vTrackWorld*.43+vec2(19.,7.));
  float marginPatch=smoothstep(.23,.77,trackPatch*.65+marginNoise*.35);
- float ragged=.05+marginPatch*.34+trackNoise(vTrackWorld*1.1)*.08;
+ float laneCentre=halfTrack>2.8?halfTrack*.5:0.;
+ float rutWander=(trackNoise(vTrackWorld*.095)-.5)*.13;
+ // Erosion stops outside the outer wheel rut, even on a narrow single track.
+ // The shared route/physics width is unchanged; only loose edge grains recede.
+ float erosionLimit=min(.58,max(.02,halfTrack-laneCentre-.82-rutWander-.34-.06));
+ float ragged=min(erosionLimit,.04+marginPatch*erosionLimit*.82+trackNoise(vTrackWorld*1.1)*.12);
  if(trackEdge>vTrackDistance.y-ragged)discard;
  float trackLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(trackLuma)*vec3(1.07,1.03,.96),${dirt?'.25':'.58'});
  // Two wheel paths per usable lane, with small persistent lateral wander.
  // A wide two-way gravel route needs four tracks, not a dark central stripe.
- float laneCentre=halfTrack>2.8?halfTrack*.5:0.;
- float rutWander=(trackNoise(vTrackWorld*.095)-.5)*.13;
  float rutDistance=abs(abs(trackEdge-laneCentre)-.82-rutWander);
  float wheelRuts=(1.-smoothstep(.13,.34,rutDistance))*(.56+.44*trackNoise(vTrackWorld*.31));
  float oldCenter=(1.-smoothstep(.22,.85,trackEdge))*smoothstep(.42,.72,trackNoise(vTrackWorld*.23));
  diffuseColor.rgb*=.90-wheelRuts*.27-trackWetness*.13+trackPatch*.24;
  // Remap the averaged noise before selecting margin width: averaging it
  // directly left an almost constant-width brown ribbon on a straight road.
- // Keep the existing two filtered edge reads. They sample the same gravel,
- // scale and neutral tint as configureGround, not a conflicting brown soil
- // strip immediately beside that gravel shoulder.
+ // Keep the existing two filtered reads, now for actual loose soil. Regional
+ // ground finishes can replace the nominal gravel shoulder with earth/rock.
+ // Raw neutral gravel also bypassed the material diffuse tint here, creating
+ // a pale painted rim even though the surrounding surface was damp brown soil.
  float marginWidth=.40+marginPatch*1.25;
  float dampMargin=smoothstep(halfTrack-marginWidth,halfTrack-ragged,trackEdge);
- vec3 edgeGravel=trackSoilSample(vTrackWorld*.64)*vec3(.79,.83,.77);
- edgeGravel=mix(edgeGravel,vec3(dot(edgeGravel,vec3(.2126,.7152,.0722)))*vec3(.94,.99,1.03),.72);
- edgeGravel*=1.-trackWetness*.28;
- vec3 marginEarth=edgeGravel*vec3(.90,.82,.68)*(1.-marginNoise*.12);
- diffuseColor.rgb=mix(diffuseColor.rgb,marginEarth,dampMargin*.78*(1.-wheelRuts*.72));
- float looseRim=smoothstep(halfTrack-ragged-.38,halfTrack-ragged+.02,trackEdge);
- diffuseColor.rgb=mix(diffuseColor.rgb,edgeGravel,looseRim);
+ vec3 marginEarth=trackSoilSample(vTrackWorld*.5)*diffuse;
+ float earthLuma=dot(marginEarth,vec3(.2126,.7152,.0722));
+ marginEarth=mix(marginEarth,vec3(earthLuma)*vec3(1.03,1.,.94),.30);
+ marginEarth*=(1.-trackWetness*.28)*(.90+marginNoise*.10);
+ // No constant-width replacement stripe: soil and compacted grains interleave
+ // through the existing metre-scale margin field, preserving both wheel paths.
+ diffuseColor.rgb=mix(diffuseColor.rgb,marginEarth,dampMargin*(.72+.28*marginPatch)*(1.-wheelRuts*.72));
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.73,.77,.59),oldCenter*.52);`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  roughnessFactor=clamp(.94-trackWetness*(wheelRuts*(.32+.22*trackNoise(vTrackWorld*.37))+dampMargin*.16),.36,.97);`)
@@ -61,5 +65,5 @@ export function configureValleyTrack(material,wetness,{dirt=false,soilMap=null,e
  vec3 trackR1=cross(trackDy,normal),trackR2=cross(normal,trackDx);float trackDet=dot(trackDx,trackR1);
  vec3 trackN=abs(trackDet)*normal-sign(trackDet)*(dFdx(trackRelief)*trackR1+dFdy(trackRelief)*trackR2);
  if(dot(trackN,trackN)>1.e-12)normal=normalize(trackN);`);
- };material.customProgramCacheKey=()=> dirt?'county-dirt-track-v4':'sad-hill-gravel-track-v5';
+ };material.customProgramCacheKey=()=> dirt?'county-dirt-track-v5':'sad-hill-gravel-track-v6';
 }

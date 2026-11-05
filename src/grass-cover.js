@@ -3,6 +3,7 @@ import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
 import {applyGrassWind} from './grass-wind.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
+import {buildBadlandsEcology} from './badlands-ecology.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=80;
@@ -32,8 +33,10 @@ export function* buildGrassCover(world,geometry,cx,cz){
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
   grass.userData.detailVariants ||= new Uint8Array(GRASS_CAPACITY);
+  grass.userData.badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
+  if(cemeteries[0])world.grassCemetery?.value.set(cemeteries[0].x,cemeteries[0].z,156);
   for(let i=0;i<GRASS_CAPACITY;i++){
     if(i%8===0)yield;
     // Jittered cells preserve organic placement without random large empty holes.
@@ -71,6 +74,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
 
 export function configureGrassCover(world,{material=world.grass.material,detail=false,detailVariant=0}={}){
   world.grassViewer ||= {value:new THREE.Vector3()};const compile=material.onBeforeCompile;
+  world.grassCemetery ||= {value:new THREE.Vector3()};
+  if(!detail)material.defaultAttributeValues={...material.defaultAttributeValues,grassRibbonOffset:[0,0]};
   material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
   // This shader owns colour, leaf relief and roughness. The generic patina
   // chunk declares its variables in color_fragment, which we replace below;
@@ -79,6 +84,19 @@ export function configureGrassCover(world,{material=world.grass.material,detail=
   material.onBeforeCompile=shader=>{
     compile(shader);
     applyGrassWind(shader,material.userData.grassUniforms);
+    if(!detail){
+      shader.uniforms.grassCemetery=world.grassCemetery;
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassCemetery;attribute vec2 grassRibbonOffset;');
+      shader.vertexShader=shader.vertexShader.replace('grassWindDeform(grassRoot,mat3(grassTransform),position,objectNormal,',`
+        // Apply the authored grass aspect before wind so roots and travelling
+        // bend remain coherent. The outer 28 m blend has zero endpoint slope.
+        float cemeteryAspect=grassCemetery.z>0.?1.-smoothstep(grassCemetery.z-28.,grassCemetery.z,distance(grassRoot.xz,grassCemetery.xy)):0.;
+        vec3 grassProfilePosition=position;
+        grassProfilePosition.xz-=grassRibbonOffset*(.42*cemeteryAspect);
+        grassProfilePosition.y*=1.+.18*cemeteryAspect;
+        grassWindDeform(grassRoot,mat3(grassTransform),grassProfilePosition,objectNormal,`);
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',THREE.ShaderChunk.begin_vertex.replace('vec3( position )','vec3( grassProfilePosition )'));
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));
     shader.uniforms.grassViewer=world.grassViewer;Object.assign(shader.uniforms,world.surfaceUniforms);
     // A per-material value keeps all three near forms on one shader program.
@@ -129,5 +147,5 @@ export function configureGrassCover(world,{material=world.grass.material,detail=
         if(grassDistance>${(detail?GROUND_DETAIL.end:GRASS_FADE[1]).toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
       `);
   };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v8:'+detail;
+  material.customProgramCacheKey=()=> 'everwild-connected-grass-v9:'+detail;
 }

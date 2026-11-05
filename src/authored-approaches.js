@@ -166,8 +166,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
- world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness,{soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.gravelTexture});materials.push(world.journeyGravel);
- world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true,soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.gravelTexture});materials.push(world.journeyDirt);
+ world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness,{soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyGravel);
+ world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true,soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyDirt);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.

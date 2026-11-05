@@ -65,7 +65,7 @@ export function createUndergrowth(vegetation){
   for(let variant=0;variant<3;variant++){const kind='grass';
    const stages=[];for(const high of [true,false]){
     const geometry=high?createMeadowGrassGeometry({seed:variant*71,bladeCount:24,rootSpread:.42}):nativeGrass.geometry.clone();ownedGeometries.push(geometry);
-    if(!high){const uv=geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(uv.getX(i)+variant)*.25);}
+    if(!high){geometry.deleteAttribute('grassRibbonOffset');const uv=geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(uv.getX(i)+variant)*.25);}
     const m=plantMaterial({high,map:high?null:nativeGrass.map,variant});stages.push({high,parts:[{geometry,material:m}]});
    }prototypes.push({kind,variant,stages});
   }
@@ -86,7 +86,7 @@ export function createUndergrowth(vegetation){
  }
  function* build(world,group,ox,oz){
   groundDetail.add(world,group);
-  const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[]);
+  const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[],group.userData.grass?.userData.badlandsEcology);
   yield* buildPlants(world,group,points,ox,oz);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
  }
  return {ready,build,buildGarden:buildPlants,populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position){viewer.copy(position);batches.update(viewer);groundDetail.update(viewer);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {roadSurfaceCoordinates,junctionMaterialParameters,prepareJunctionMaterialChart,roadMaterialChartState,ROAD_MATERIAL_CHART_LIMITS} from '../src/surfaces.js';
 import {createHash} from 'node:crypto';
-import {buildAuthoredApproaches} from '../src/authored-approaches.js';
+import {buildAuthoredApproaches,createAuthoredWayfinding} from '../src/authored-approaches.js';
 import {configureValleyTrack} from '../src/sad-hill-materials.js';
 
 // This is the actual turn visible in rejected matched-snow capture 07. Its
@@ -165,19 +165,47 @@ for(const mesh of group.children)if(mesh.material===materials.gravel){
  }
 }
 assert(actualGravelVertices>100);
+// These are actual pale-rim pixels in the rejected final5 frame, not ideal
+// centreline probes. Confirm the merged production mesh binds an ordinary
+// 6.4 m gravel chart there; no fan/terminal/snow coordinate fix is involved.
+group.position.set(ox,0,oz);group.updateMatrixWorld(true);
+camera.position.fromArray([20641.714302216318,132.24380373483288,-60742.96213261131]);
+camera.quaternion.fromArray([-.07673442874539688,-.792592012224227,-.10200398768193591,.5962423300139398]);camera.updateMatrixWorld();
+const actualRimPixels=[];
+for(const [x,y] of [[340,500],[220,620],[130,700]]){
+ ray.setFromCamera(new THREE.Vector2((x+.5)/1200*2-1,1-(y+.5)/750*2),camera);
+ const hit=ray.intersectObjects(group.children.filter(m=>m.material===materials.gravel))[0];assert(hit,'the actual pale rim belongs to the gravel mesh');
+ const g=hit.object.geometry,p=g.attributes.position,t=g.attributes.trackDistance;
+ hit.object.worldToLocal(local.copy(hit.point));THREE.Triangle.getBarycoord(local,a.fromBufferAttribute(p,hit.face.a),b.fromBufferAttribute(p,hit.face.b),c.fromBufferAttribute(p,hit.face.c),bary);
+ const lateral=t.getX(hit.face.a)*bary.x+t.getX(hit.face.b)*bary.y+t.getX(hit.face.c)*bary.z;
+ const half=t.getY(hit.face.a)*bary.x+t.getY(hit.face.b)*bary.y+t.getY(hit.face.c)*bary.z;
+ assert(lateral>2.6&&lateral<3.2&&Math.abs(half-3.2)<1e-5,'actual margin keeps a valid lane-space width');
+ actualRimPixels.push({pixel:[x,y],world:hit.point.toArray(),lateral,halfWidth:half});
+}
 const gravelMap=new THREE.Texture(),soilMap=new THREE.Texture(),wetness={value:.8};
 for(const dirt of [false,true]){
  const m=dirt?materials.dirt:materials.gravel;m.map=dirt?soilMap:gravelMap;
- configureValleyTrack(m,wetness,{dirt,soilMap,edgeMap:gravelMap});
+ configureValleyTrack(m,wetness,{dirt,soilMap,edgeMap:soilMap});
  const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
  m.onBeforeCompile(shader);
- assert.equal(shader.uniforms.trackSoil.value,gravelMap,'both unpaved materials meet the existing ground gravel, not an unrelated warm soil strip');
+ assert.equal(shader.uniforms.trackSoil.value,soilMap,'both unpaved materials reuse existing loose-soil texture at the damp margin');
+ assert(shader.fragmentShader.includes('trackSoilSample(vTrackWorld*.5)*diffuse'),'edge soil respects the actual linear material tint');
+ assert(!shader.fragmentShader.includes('float looseRim='),'no uniform pale replacement rim remains');
+ assert(shader.fragmentShader.includes('min(.58,max(.02,halfTrack-laneCentre-.82-rutWander-.34-.06))'),'edge erosion is capped outside the existing wheel ruts');
  assert.equal(shader.uniforms.trackWetness,wetness,'wetness remains a live shared uniform');
  assert.equal((shader.fragmentShader.match(/textureGrad\(/g)||[]).length,2,'edge correction retains exactly two existing filtered reads');
 }
+Object.assign(world,{gravelTexture:gravelMap,forestTexture:soilMap,botanicalSoilTexture:soilMap,surfaceUniforms:{surfaceWetness:wetness}});
+const productionWayfinding=createAuthoredWayfinding(world);
+for(const material of [world.journeyGravel,world.journeyDirt]){
+ const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
+ assert.equal(shader.uniforms.trackSoil.value,soilMap,'the actual production factory binds existing soil, not just the test helper');
+ assert.equal(material.userData.seasonalSnow,undefined,'the diagnosed rim is not a generic snow overlay');
+}
+productionWayfinding.dispose();
 for(const g of group.userData.ownedGeometries)g.dispose();Object.values(materials).forEach(m=>m.dispose());gravelMap.dispose();soilMap.dispose();
 console.log(JSON.stringify({actualFanCells:ids.map(n=>`county:${n}`),checkedVertices,maxJoinError,
  ordinaryJoin:['county:653579','county:87825'],maxOrdinaryJoinError,
- actualBadlandsTile:[ox,oz],actualGravelVertices,existingEdgeTextureReads:2,
+ actualBadlandsTile:[ox,oz],actualGravelVertices,actualRimPixels,existingEdgeTextureReads:2,
  clippedBorders,maxOppositeOwnershipError,localChartStats,boundedStats,chartPreparation:{steps:chartStepWall.length,totalWallMs:chartStepWall.reduce((a,b)=>a+b,0),maxStepWallMs:Math.max(...chartStepWall),totalProcessCpuMs:chartStepCpu.reduce((a,b)=>a+b,0),maxStepProcessCpuMs:Math.max(...chartStepCpu)},
  status:'geometry/material-coordinate regression passed; matched-snow visual acceptance still requires capture'},null,2));

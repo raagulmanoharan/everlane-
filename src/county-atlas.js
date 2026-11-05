@@ -11,6 +11,7 @@ import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS} from '
 import {countyRailSideRequired,COUNTY_RAIL_PROBES,COUNTY_RAIL_RUNOUT} from './county-rail-safety.js';
 import {roadCurvature} from './road-guardrails.js';
 import {createCountyHighlands,extendCountyEdgeSlope} from './county-highlands.js';
+import {createCountyBadlandRelief,COUNTY_BADLANDS} from './county-badlands.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -98,7 +99,8 @@ export function createCountyAtlas({
     riverField = createRiverField(manifest.rivers),
     streaming = createCountyStreamingIndex(manifest),
     terrainDetail=createCountyTerrainDetail(manifest.seedNumber),
-    highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds);
+    highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
+    badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance);
   const stride = 8,
     grid = new Map(),
     apronGrid = new Map(),
@@ -460,6 +462,27 @@ export function createCountyAtlas({
       halfWidth: mix(trunk[i * 3 + 2], trunk[(i + 1) * 3 + 2], t),
     };
   }
+  function badlandRoadClearance(x,z,radius){
+    let clearance=radius;
+    // Raw spatial segments avoid cell decoding (which also classifies rail
+    // hazards via terrainAt). No recursion, allocation or growing cache.
+    for(let ix=Math.floor((x-radius)/128);ix<=Math.floor((x+radius)/128);ix++)
+      for(let iz=Math.floor((z-radius)/128);iz<=Math.floor((z+radius)/128);iz++)
+        for(const i of grid.get(key(ix,iz))||[]){
+          const a=i*stride,c=a+stride,dx=points[c]-points[a],dz=points[c+2]-points[a+2],
+            t=clamp(((x-points[a])*dx+(z-points[a+2])*dz)/(dx*dx+dz*dz||1)),
+            distance=Math.hypot(x-points[a]-dx*t,z-points[a+2]-dz*t)-manifest.roads[roadIndex[i]].width*.5;
+          clearance=Math.min(clearance,distance);
+          if(clearance<=COUNTY_BADLANDS.roadMargin)return clearance;
+        }
+    // Conservatively retain the complete engineered junction pad, including
+    // fan corners beyond either individual road ribbon and their soil bed.
+    for(let ix=Math.floor((x-radius)/1024);ix<=Math.floor((x+radius)/1024);ix++)
+      for(let iz=Math.floor((z-radius)/1024);iz<=Math.floor((z+radius)/1024);iz++)
+        for(const j of gradingGrid.get(key(ix,iz))||[])
+          clearance=Math.min(clearance,Math.hypot(x-j.x,z-j.z)-j.radius);
+    return clearance;
+  }
   function terrainAt(x, z) {
     if(x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ){
       // Continue the complete rendered edge (including its erosion and massif
@@ -489,7 +512,8 @@ export function createCountyAtlas({
       // at the atlas lattice and would make slope-driven erosion jump with it.
       dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
       dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
-    return highlands(x,z,height+terrainDetail(x,z,height,Math.hypot(dx,dz)));
+    const slope=Math.hypot(dx,dz);
+    return highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)

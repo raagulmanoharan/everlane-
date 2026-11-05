@@ -82,6 +82,22 @@ function arrow(center,tx,tz,tag,road=null) {
   ];
 }
 
+function auxiliaryTurn(atlas,a){
+  const start=a.taper.connections[0].node===a.fork.id,forward=start?1:-1;
+  const q=sampleCountyRoad(atlas,a.taper,start?a.taper.length-55:55),tx=q.tx*forward,tz=q.tz*forward;
+  const turn=interchangeDepartureArrow(atlas,a)==='↖'?-1:1,nx=-tz*turn,nz=tx*turn;
+  const point=(l,s)=>({x:q.x+nx*(l+.35)+tx*s,y:q.y,z:q.z+nz*(l+.35)+tz*s});
+  const head=[point(.675,1.525),point(1.525,.675),point(1.95,1.95)];
+  const marks=[stripe(point(0,-3),point(0,.05),.30,'auxiliary-turn',a.taper.id),stripe(point(0,0),point(1.1,1.1),.30,'auxiliary-turn',a.taper.id),{tag:'auxiliary-turn',road:a.taper.id,points:head.map(p=>[p.x,p.y,p.z])}];
+  // A directional arrow may use only the real widening exit lane. Keep both
+  // main through lanes continuous and never paint a turn into opposing entry.
+  const fits=marks.every(mark=>mark.points.every(([x,,z])=>{
+    const trunk=atlas.trunkAt(z),road=atlas.nearest(x,z,{ground:true,radius:12});
+    return Math.abs(x-trunk.x)>trunk.halfWidth+.3&&road?.edge===a.taper.id&&road.distance<road.width/2-.25;
+  }));
+  return fits?marks:[];
+}
+
 export function interchangePaint(atlas, a) {
   const result=[], taper=a.taper, start=taper.connections[0].node===a.fork.id;
   // A broken edge guides the auxiliary lane through the long parallel taper.
@@ -121,6 +137,7 @@ export function interchangePaint(atlas, a) {
     const offsets=t.halfWidth>=6.5?[.25,.70]:[.5];
     for(const fraction of offsets)result.push(...arrow({x:t.x+a.side*t.halfWidth*fraction,z,y:t.y},tx,tz,'through-arrow'));
   }
+  if(a.exit)result.push(...auxiliaryTurn(atlas,a));
   return result;
 }
 
@@ -156,6 +173,12 @@ export function interchangeSigns(atlas) {
       // that stays in view once the early graph junction is behind the driver.
       const z=a.fork.z-a.flow*75,t=atlas.trunkAt(z),ahead=atlas.trunkAt(z+2),behind=atlas.trunkAt(z-2),l=Math.hypot(ahead.x-behind.x,4),tx=(ahead.x-behind.x)/l*a.flow,tz=4/l*a.flow,arrow=interchangeDepartureArrow(atlas,a);
       result.push({id:`interchange-advance:${a.id}`,x:t.x+tz*(t.halfWidth+4.3),z:z-tx*(t.halfWidth+4.3),heading:Math.atan2(-tx,-tz),routeZ:z,road:'trunk',title:a.destination,subtitle:`EXIT ${a.number} · 300 M`,footer:'MERE HIGHWAY',arrow,highway:true,advance:true,width:6.4,height:2.9,center:4.3});
+      // The early board has passed behind the driver by the 80 m commitment
+      // point. Repeat the same shared print outside the taper 40 m before its
+      // physical split, with a fixed heading toward that incoming road view.
+      const taperStart=a.taper.connections[0].node===a.fork.id,decision=sampleCountyRoad(atlas,a.taper,taperStart?a.taper.length-40:40);
+      const decisionEyeZ=a.node.z-a.flow*80,decisionEye=atlas.trunkAt(decisionEyeZ),decisionPose=besideRamp(decision,a,6.4,{x:decisionEye.x,z:decisionEyeZ});
+      result.push({id:`interchange-decision:${a.id}`,...decisionPose,routeZ:decision.z,road:a.taper.id,title:a.destination,subtitle:`EXIT ${a.number}`,footer:'COUNTY ROAD',arrow,highway:true,width:6.4,height:2.9,center:4.3});
       const q=sampleCountyRoad(atlas,a.bend,bendStart?12:a.bend.length-12);
       const eyeZ=a.node.z-a.flow*45,eye=atlas.trunkAt(eyeZ);
       const sign=besideRamp(q,a,6.4,{x:eye.x,z:eyeZ});
