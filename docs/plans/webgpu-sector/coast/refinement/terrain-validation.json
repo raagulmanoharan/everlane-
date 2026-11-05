@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "sourceSHA256": "86085a329ff42caa150a696d7970d9040791c6be0f7de12c8f7fc54614e5238c",
+  "roadSamples": 2845,
+  "maxRoadDelta": 0,
+  "changedSamples": 74611,
+  "maxVisualOffsetMetres": 16.27174509804594,
+  "deterministic": true,
+  "sourcePreserved": true,
+  "protected": "roads + 8m, foundation/quay/pier/island rectangles, underwater beds",
+  "physics": "visual prototype only; no new collision or driving validation"
+}

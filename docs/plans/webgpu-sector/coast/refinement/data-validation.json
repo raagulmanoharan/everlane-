@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "snapshotSHA256": "86085a329ff42caa150a696d7970d9040791c6be0f7de12c8f7fc54614e5238c",
+  "site": "keeper_pier",
+  "roads": 579,
+  "originalTrees": 663,
+  "nearGroundSamples": 50625,
+  "farGroundSamples": 10201
+}

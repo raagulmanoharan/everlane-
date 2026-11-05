@@ -1,0 +1,68 @@
+{
+  "pass": true,
+  "matchedPairs": 7,
+  "resolution": [
+    1600,
+    900
+  ],
+  "errors": [],
+  "beforeMemoryMiB": 370.96,
+  "afterMemoryMiB": 383.56,
+  "repeatedRenderMemoryGrowthBytes": 0,
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "isFallbackAdapter": true
+  },
+  "views": [
+    {
+      "name": "pier",
+      "drawCallsBefore": 148,
+      "drawCallsAfter": 162,
+      "trianglesBefore": 7520618,
+      "trianglesAfter": 11379478
+    },
+    {
+      "name": "keeper",
+      "drawCallsBefore": 138,
+      "drawCallsAfter": 148,
+      "trianglesBefore": 7503554,
+      "trianglesAfter": 10941812
+    },
+    {
+      "name": "waterline",
+      "drawCallsBefore": 151,
+      "drawCallsAfter": 165,
+      "trianglesBefore": 10650238,
+      "trianglesAfter": 13841738
+    },
+    {
+      "name": "forest",
+      "drawCallsBefore": 166,
+      "drawCallsAfter": 180,
+      "trianglesBefore": 14290142,
+      "trianglesAfter": 16814282
+    },
+    {
+      "name": "coastal-rise",
+      "drawCallsBefore": 168,
+      "drawCallsAfter": 182,
+      "trianglesBefore": 14290162,
+      "trianglesAfter": 16814302
+    },
+    {
+      "name": "water",
+      "drawCallsBefore": 148,
+      "drawCallsAfter": 162,
+      "trianglesBefore": 7520618,
+      "trianglesAfter": 11379478
+    },
+    {
+      "name": "keeper-dusk",
+      "drawCallsBefore": 138,
+      "drawCallsAfter": 148,
+      "trianglesBefore": 7503554,
+      "trianglesAfter": 10941812
+    }
+  ]
+}

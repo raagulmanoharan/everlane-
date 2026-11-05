@@ -1,0 +1,756 @@
+{
+  "kind": "Actual native WebGPU diagnostic captures, fixed camera positions, not driving evidence",
+  "viewport": [
+    1600,
+    900
+  ],
+  "shots": [
+    {
+      "view": {
+        "name": "pier",
+        "position": [
+          -40,
+          2.00013,
+          -31
+        ],
+        "target": [
+          14,
+          24,
+          79
+        ],
+        "fov": 64
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "pier",
+      "night": false,
+      "frames": 2,
+      "camera": {
+        "position": [
+          -40,
+          2.00013,
+          -31
+        ],
+        "quaternion": [
+          -0.02006463391504192,
+          0.970241270445562,
+          -0.08640418048374163,
+          -0.22530780098560765
+        ],
+        "fov": 64
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 132,
+        "frameCalls": 25,
+        "drawCalls": 162,
+        "triangles": 11379478,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 196,
+        "attributesSize": 11453538,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 119,
+        "programsSize": 2486611,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 175,
+        "uniformBuffersSize": 41584,
+        "total": 402150416
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "keeper",
+        "position": [
+          -6,
+          2.05,
+          56
+        ],
+        "target": [
+          3,
+          6.8,
+          73
+        ],
+        "fov": 65
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "keeper",
+      "night": false,
+      "frames": 3,
+      "camera": {
+        "position": [
+          -6,
+          2.05,
+          56
+        ],
+        "quaternion": [
+          -0.02910780557081499,
+          0.963410543720254,
+          -0.11719250156121531,
+          -0.2392880638087089
+        ],
+        "fov": 65
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 157,
+        "frameCalls": 25,
+        "drawCalls": 148,
+        "triangles": 10941812,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 196,
+        "attributesSize": 11453538,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 119,
+        "programsSize": 2486611,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 175,
+        "uniformBuffersSize": 41584,
+        "total": 402150416
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "waterline",
+        "position": [
+          -41,
+          1.8,
+          -26
+        ],
+        "target": [
+          -27,
+          -0.2,
+          -17
+        ],
+        "fov": 63
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "waterline",
+      "night": false,
+      "frames": 4,
+      "camera": {
+        "position": [
+          -41,
+          1.8,
+          -26
+        ],
+        "quaternion": [
+          0.028637147688060013,
+          0.876143485734297,
+          0.05245367539176827,
+          -0.4783315984916142
+        ],
+        "fov": 63
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 182,
+        "frameCalls": 25,
+        "drawCalls": 165,
+        "triangles": 13841738,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 198,
+        "attributesSize": 11454138,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 119,
+        "programsSize": 2486611,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 178,
+        "uniformBuffersSize": 42384,
+        "total": 402151816
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "forest",
+        "position": [
+          -120,
+          6.4,
+          -78
+        ],
+        "target": [
+          -107,
+          4.6,
+          -48
+        ],
+        "fov": 67
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "forest",
+      "night": false,
+      "frames": 5,
+      "camera": {
+        "position": [
+          -120,
+          6.4,
+          -78
+        ],
+        "quaternion": [
+          0.005582468083715009,
+          0.9788018068947664,
+          0.02692276870053541,
+          -0.20295571781827737
+        ],
+        "fov": 67
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 207,
+        "frameCalls": 25,
+        "drawCalls": 180,
+        "triangles": 16814282,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 198,
+        "attributesSize": 11454138,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 120,
+        "programsSize": 2519460,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 190,
+        "uniformBuffersSize": 46512,
+        "total": 402188793
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "coastal-rise",
+        "position": [
+          112,
+          14,
+          -88
+        ],
+        "target": [
+          15,
+          12,
+          70
+        ],
+        "fov": 62
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "coastal-rise",
+      "night": false,
+      "frames": 6,
+      "camera": {
+        "position": [
+          112,
+          14,
+          -88
+        ],
+        "quaternion": [
+          -0.0014661379462662832,
+          0.9623303843203916,
+          0.0051904241042203345,
+          0.2718292503593169
+        ],
+        "fov": 62
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 232,
+        "frameCalls": 25,
+        "drawCalls": 182,
+        "triangles": 16814302,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 198,
+        "attributesSize": 11454138,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 120,
+        "programsSize": 2519460,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 190,
+        "uniformBuffersSize": 46512,
+        "total": 402188793
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "water",
+        "position": [
+          66,
+          0.3771,
+          -20
+        ],
+        "target": [
+          14,
+          19,
+          79
+        ],
+        "fov": 58
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "water",
+      "night": false,
+      "frames": 7,
+      "camera": {
+        "position": [
+          66,
+          0.3771,
+          -20
+        ],
+        "quaternion": [
+          0.019736526449507213,
+          0.9676001026164626,
+          -0.0800186179916667,
+          0.23865777111802308
+        ],
+        "fov": 58
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 257,
+        "frameCalls": 25,
+        "drawCalls": 162,
+        "triangles": 11379478,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 198,
+        "attributesSize": 11454138,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 120,
+        "programsSize": 2519460,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 190,
+        "uniformBuffersSize": 46512,
+        "total": 402188793
+      },
+      "errors": []
+    },
+    {
+      "view": {
+        "name": "keeper-dusk",
+        "position": [
+          -6,
+          2.05,
+          56
+        ],
+        "target": [
+          3,
+          6.8,
+          73
+        ],
+        "fov": 65,
+        "night": true
+      },
+      "backend": "WebGPU",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "isFallbackAdapter": true
+      },
+      "pose": "keeper-dusk",
+      "night": true,
+      "frames": 8,
+      "camera": {
+        "position": [
+          -6,
+          2.05,
+          56
+        ],
+        "quaternion": [
+          -0.02910780557081499,
+          0.963410543720254,
+          -0.11719250156121531,
+          -0.2392880638087089
+        ],
+        "fov": 65
+      },
+      "frozenSite": {
+        "id": "keeper_pier",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "terrain": {
+        "candidate": true,
+        "roadProtectedMetres": 8
+      },
+      "foliage": {
+        "trees": 402,
+        "prototypes": 12,
+        "grass": 43335,
+        "ferns": 3505,
+        "shrubs": 668
+      },
+      "water": {
+        "library": "Three.js r187 WaterMesh",
+        "level": -2.4,
+        "reflectionScale": 0.5
+      },
+      "effects": {
+        "gi": true,
+        "mist": true
+      },
+      "render": {
+        "calls": 282,
+        "frameCalls": 25,
+        "drawCalls": 148,
+        "triangles": 10941812,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0
+      },
+      "memory": {
+        "attributes": 198,
+        "attributesSize": 11454138,
+        "geometries": 56,
+        "indexAttributes": 53,
+        "indexAttributesSize": 1906440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 120,
+        "programsSize": 2519460,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 69,
+        "texturesSize": 386262243,
+        "uniformBuffers": 190,
+        "uniformBuffersSize": 46512,
+        "total": 402188793
+      },
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "http": [],
+  "resources": [
+    {
+      "attributes": 198,
+      "attributesSize": 11454138,
+      "geometries": 56,
+      "indexAttributes": 53,
+      "indexAttributesSize": 1906440,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 120,
+      "programsSize": 2519460,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 27,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 69,
+      "texturesSize": 386262243,
+      "uniformBuffers": 190,
+      "uniformBuffersSize": 46512,
+      "total": 402188793
+    },
+    {
+      "attributes": 198,
+      "attributesSize": 11454138,
+      "geometries": 56,
+      "indexAttributes": 53,
+      "indexAttributesSize": 1906440,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 120,
+      "programsSize": 2519460,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 27,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 69,
+      "texturesSize": 386262243,
+      "uniformBuffers": 190,
+      "uniformBuffersSize": 46512,
+      "total": 402188793
+    },
+    {
+      "attributes": 198,
+      "attributesSize": 11454138,
+      "geometries": 56,
+      "indexAttributes": 53,
+      "indexAttributesSize": 1906440,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 120,
+      "programsSize": 2519460,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 27,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 69,
+      "texturesSize": 386262243,
+      "uniformBuffers": 190,
+      "uniformBuffersSize": 46512,
+      "total": 402188793
+    }
+  ]
+}

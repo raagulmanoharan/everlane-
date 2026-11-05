@@ -1,0 +1,8 @@
+{
+  "experiments/webgpu-sector/coastal.js": "9bd1bf8f6355e4a9cef99ccf6bdcb4e1618fa34e85c35eff46b261d66fd66ded",
+  "experiments/webgpu-sector/coastal-materials.js": "a67593d1f909bcfdaeaaa66fd1c94a1f3c4f0083e2e6c9059c0a3462da79b67b",
+  "experiments/webgpu-sector/coastal-terrain.js": "988c81431684f293d637996aca7458bee92c159f68ba6ec1b7622855c9f03a14",
+  "experiments/webgpu-sector/coast.json": "86085a329ff42caa150a696d7970d9040791c6be0f7de12c8f7fc54614e5238c",
+  "experiments/webgpu-sector/detail-views.json": "7f64dd379a0190863c8aedd04f9e00a7ef5b64985f930cf4c8d5f46f93ed19c1",
+  "experiments/webgpu-sector/capture-details.cjs": "dc7527b9f9f8a2cab04ceec960d61e995383276016fba11e22b5f42f2c7af546"
+}
