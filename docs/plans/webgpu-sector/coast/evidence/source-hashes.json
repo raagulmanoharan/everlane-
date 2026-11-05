@@ -1,0 +1,8 @@
+{
+  "experiments/webgpu-sector/coastal.js": "c6d55eb1b895e68e91dd4095c495d62a2328201876e9a33dec25bb739027eb5e",
+  "experiments/webgpu-sector/coast.json": "86085a329ff42caa150a696d7970d9040791c6be0f7de12c8f7fc54614e5238c",
+  "experiments/webgpu-sector/atmosphere.js": "6bf4b22b5756877c71ccd7c954676d774ec6bee2e607e621715a7b86b87e3acf",
+  "experiments/webgpu-sector/bootstrap.js": "cb47f7bdfa20f96f3e18f7a0384fccd38ff99b994c6257d2f0d4d39b6cde01b4",
+  "experiments/webgpu-sector/package-assets.mjs": "025b4eb06c1386d4b886b674a34ada2436184891242aed579853987e2cc185bd",
+  "experiments/webgpu-sector/node_modules/three/examples/jsm/objects/WaterMesh.js": "e2f5d0a50ac00b1c1817ea68ea43697cfb168ce30bbb9e4cc4a2b44fca23c92b"
+}

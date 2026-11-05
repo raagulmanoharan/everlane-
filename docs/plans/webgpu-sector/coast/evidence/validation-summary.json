@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "actualCaptures": 5,
+  "pageErrors": 0,
+  "gpuErrors": 0,
+  "assetHttpErrors": 0,
+  "drawCallsRange": [
+    148,
+    160
+  ],
+  "trianglesAllPassesRange": [
+    7520618,
+    14204158
+  ],
+  "reportedMemoryMiB": 329.89,
+  "repeatedRenderMemoryGrowthBytes": 0,
+  "foliage": {
+    "trees": 185,
+    "prototypes": 12,
+    "grass": 39622,
+    "ferns": 3421,
+    "shrubs": 665
+  },
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "isFallbackAdapter": true
+  }
+}
