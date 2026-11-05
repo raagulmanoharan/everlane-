@@ -40,7 +40,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    }else{
      const fly=p.journey?.flyover,edge=p.journey?.edges.find(e=>e.id===(opts.edge||'main'));
      const fraction=opts.anchor==='flyover'&&fly?(fly.crossStart+fly.crossEnd)/(2*edge.length):(opts.fraction??.5);
-     route=opts.anchor==='journey'||opts.anchor==='flyover'?sampleJourney(p,opts.edge||'main',fraction):opts.anchor==='arrival'?{...p.forecourt,tx:0,tz:1}:{x:opts.x,z:opts.z,tx:opts.tx||0,tz:opts.tz||1};
+     route=opts.anchor==='journey'||opts.anchor==='flyover'?sampleJourney(p,opts.edge||'main',fraction):opts.anchor==='arrival'?{...p.forecourt,tx:0,tz:1}:{x:opts.x,z:opts.z,tx:opts.tx??0,tz:opts.tz??1};
      q=sitePoint(p,route.x,route.z);y=Number.isFinite(route.y)?route.y:world.groundHeightAt(q.x,q.z);heading=p.angle+Math.atan2(-route.tx,-route.tz);
    }
    console.log('FRAME_STAGE',opts.name,'physics');physics.body.setTranslation({x:q.x,y:y+1.2,z:q.z},true);physics.body.setRotation({x:0,y:Math.sin(heading/2),z:0,w:Math.cos(heading/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();
@@ -87,6 +87,13 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    for(const frame of chosen.map(f=>{const o={...f,...frameOverrides[f.name]};o.night=night||!!o.night;if(o.anchor==='journey'||o.anchor==='flyover')for(const key of ['x','z','tx','tz'])delete o[key];return o;})){
      console.log('CAPTURE_BEGIN',frame.name);const start=Date.now();let timeout;const state=await Promise.race([page.evaluate(f=>__connectedCapture.frame(f),frame),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Frame exceeded six-minute capture bound: '+frame.name)),360000)})]).finally(()=>clearTimeout(timeout));
      const file=(frame.fileName||frame.name)+'.jpg',folder=frame.separateNightOutput?nightOutput:output;fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,file),type:'jpeg',quality:93});(frame.separateNightOutput?report.nightShots:report.shots).push({file,...state,sourceContentSha256:report.sourceContentSha256,elapsedMs:Date.now()-start});save();console.log('CAPTURED',frame.name,Date.now()-start);if(state.recovery.pending)throw new Error('QA camera placement triggered vehicle recovery: '+frame.name);
+   }
+   if(process.env.CAPTURE_PHOTO_FRAME==='1'){
+     await hiddenUI.evaluate(e=>e.remove());await page.locator('#game canvas').focus();await page.keyboard.press('p');await page.locator('#photography').waitFor({state:'visible'});
+     await page.evaluate(()=>__everwild.tick(0));const before=await page.evaluate(()=>__everwild.snapshot().look);
+     await page.mouse.move(480,270);await page.mouse.down();await page.mouse.move(590,170,{steps:5});await page.mouse.up();await page.evaluate(()=>__everwild.tick(0));
+     const after=await page.evaluate(()=>({look:__everwild.snapshot().look,photo:__everwild.snapshot().photography.active}));if(!after.photo||JSON.stringify(before)===JSON.stringify(after.look))throw Error('Native photo framing did not respond');
+     await page.screenshot({path:path.join(output,'native-photo-framing.png')});report.photoFraming={passed:true,before,...after,controls:'P then actual pointer drag; no QA look override',file:'native-photo-framing.png'};save();await page.keyboard.press('p');
    }
    if(process.env.CAPTURE_NATIVE_UI==='1'){await hiddenUI.evaluate(e=>e.remove());report.nativeUI=await require('./pilot-native-checks.cjs')(page,output);save();}
    if(process.env.CAPTURE_MAP==='1'){

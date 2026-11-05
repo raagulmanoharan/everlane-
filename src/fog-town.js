@@ -135,9 +135,13 @@ export function createFogTownBuilding(kit,lot){
     if(door&&lot.pilotRole){
       plane(m.x,1.7,front-.18,.56,.28,kit.notice);
       // A modest service threshold and rain pipe belong at the back, not in
-      // the public court. These stay inside the existing wall/trim envelope.
+      // the public court. Keep the closed leaf just beyond the rear pilasters
+      // so a facade strip cannot hide the door or its handle.
       const back=m.z+m.d/2;
-      plane(m.x+3,1.22,back+.15,1.35,2.4,kit.metal,0);
+      plane(m.x+3,1.22,back+.31,1.35,2.4,kit.metal,0);
+      for(const dx of [-.72,.72])box(m.x+3+dx,1.24,back+.32,.055,2.48,.065,kit.townTrim);
+      box(m.x+3,2.48,back+.32,1.50,.055,.065,kit.townTrim);
+      box(m.x+3.43,1.15,back+.38,.045,.22,.07,kit.metal);
       box(m.x+3,2.52,back+.18,1.7,.10,.28,kit.roof);
       box(m.x+m.w/2-.35,m.h/2,back+.18,.09,m.h,.09,kit.metal);
       plane(m.x+m.w/2-.35,.7,back+.24,.8,1.4,kit.townDamp,0);
