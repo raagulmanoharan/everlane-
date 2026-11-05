@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "scope": "Actual geometry construction with stub shared materials; not renderer FPS",
+  "rows": [
+    {
+      "id": "mere-city:lot:10503",
+      "before": {
+        "draws": 12,
+        "triangles": 5696
+      },
+      "after": {
+        "draws": 12,
+        "triangles": 5744
+      },
+      "sameMaterialGroups": true,
+      "leaf": {
+        "previous": "pier hides left leaf",
+        "current": "metal door visible before pier",
+        "beforeDistance": 2.7100000381469727,
+        "afterDistance": 2.689999580383301
+      }
+    },
+    {
+      "id": "mere-city:lot:10505",
+      "before": {
+        "draws": 12,
+        "triangles": 3392
+      },
+      "after": {
+        "draws": 12,
+        "triangles": 3440
+      },
+      "sameMaterialGroups": true,
+      "leaf": null
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "Human-style visual critique by implementing assistant, not unfamiliar-player A18",
+  "reviewed": [
+    {
+      "file": "pilot-greybox-r2/mere-greybox-photo.jpg",
+      "finding": "Civic frontage and cafe enclose one court from native chase; stopping bay and pedestrian connection visible. Thin shelter roof and lack of former-use detail were carried into A12."
+    },
+    {
+      "file": "pilot-greybox-r2/mere-greybox-court.jpg",
+      "finding": "Native cockpit sees the same enclosure; the car remains outside pedestrian court. No raised curb at bay connection."
+    },
+    {
+      "file": "pilot-greybox-r2/north-greybox-photo.jpg",
+      "finding": "Photo bay is paved and reception link now connects; dome cropped by native chase, to test native look/photo rather than alter camera."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-photo-day.jpg",
+      "finding": "Warm light falls under actual shelter, public front and cafe flank remain coherent; no new bright plant stickers. Open paved court is intentionally quiet."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-court-day.jpg",
+      "finding": "Door and court readable from cockpit; existing low grass obscures portions of paving edge but not pedestrian bay connection."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-arrival-day.jpg",
+      "finding": "Dome and hall visible together; main lane open, reception ahead and staff shelter at hall side. Guide board near camera edge needs player recognition review."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-photo-day.jpg",
+      "finding": "Visitor bay, bench and reception door lit naturally; parking label now describes use rather than dead end. Dome framing requires native look."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-service-day.jpg",
+      "finding": "Portal supports clear physical through lane; apparatus and catwalks define service use without new lane clutter."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-street-dusk.jpg",
+      "finding": "Existing avenue retains lit frontage and open curb interruptions at pilot approach; adjacent blocks unchanged."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-photo-dusk.jpg",
+      "finding": "Warm shelter pools identify public front and cafe edge, blue ambience retained; inherited laundry text requires correction."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-court-dusk.jpg",
+      "finding": "Headlights reveal court and pedestrian connection from native cockpit; low growth avoids car stopping bay."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-arrival-dusk.jpg",
+      "finding": "Reception and dome remain the arrival focus; hall is visually secondary and optional."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-photo-dusk.jpg",
+      "finding": "Bay boundaries, bench and path visible under localized lighting; no broad ambient wash."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-service-dusk.jpg",
+      "finding": "Existing red work light contained within service hall; lane and apparatus clear."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-street-day.jpg",
+      "finding": "Open avenue and curb gaps remain supported and usable; surrounding facade rhythm unchanged."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-street-night.jpg",
+      "finding": "Street lighting reads on walls and road, with blue ambient background preserved."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-photo-night.jpg",
+      "finding": "Public shelter and cafe door have contained warm pools; bay lines and pedestrian link visible."
+    },
+    {
+      "file": "pilot-detail-r2/mere-detail-court-night.jpg",
+      "finding": "Native cockpit keeps court entrance and front readable without raising ambient light."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-arrival-night.jpg",
+      "finding": "Dome silhouette separates from blue night; arrival lane remains open and warm reception is visible."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-photo-night.jpg",
+      "finding": "Localized bench and reception lighting; car stays off public walking connection."
+    },
+    {
+      "file": "pilot-detail-r2/north-detail-service-night.jpg",
+      "finding": "Red service lighting stays within hall; portal and road clear."
+    }
+  ],
+  "completedCaptureRun": "pilot-detail-r2/capture.json",
+  "sourceNote": "All 18 source-stable lighting frames inspected. Later cafe label, bench clearance, rear landing and door-trim corrections are covered in final-visual-review.json and threshold-review."
+}

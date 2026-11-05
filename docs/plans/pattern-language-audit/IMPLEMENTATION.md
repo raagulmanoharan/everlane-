@@ -1,5 +1,8 @@
 # Pilot implementation evidence
 
+This is a chronological work log. Early pending states describe those stages;
+[RESULTS.md](RESULTS.md) and [PROGRESS.json](PROGRESS.json) contain the final status.
+
 The proposal was recovered from `docs/pattern-language-world-plan` at
 `caf086c8f8742957e17d3fbfbfca346d84c99136`. Its original three files are retained
 unchanged. The earlier missing-files prerequisite is resolved.

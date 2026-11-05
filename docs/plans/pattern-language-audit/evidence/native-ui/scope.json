@@ -1,0 +1,12 @@
+{
+  "uiSuitePassed": true,
+  "captureWrapperPassed": false,
+  "reason": "A bench-placement source correction occurred while the UI run was in progress. The wrapper rejected the mixed-source visual run. The separate native UI suite passed, including full-resolution capture and identical image hash, metadata and discoveries after reload.",
+  "candidate": "pilot-design-r1",
+  "laterSpatialChanges": [
+    "Mere City rear-door landing in pilot-design-r2",
+    "Move North Meridian bench to sheltered walk edge"
+  ],
+  "photographyRadioCameraModulesChanged": false,
+  "finalSpatialEvidence": "resource-after/capture.json (source-stable, including native photo framing); later rear-door trim checked separately in threshold-review"
+}

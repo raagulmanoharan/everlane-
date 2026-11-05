@@ -25,4 +25,6 @@ Tasks for the player:
 
 Record date, candidate hashes, device/browser, familiarity with the layout, approach direction, chosen route, missed turns, hesitation, misunderstood signs, collisions/recoveries, stopping place, exit, and former-use description. Preserve mistakes and screenshots. A clean automated run or the implementing assistant’s understanding is not a substitute.
 
+Use [the blank review record](PLAYER-REVIEW-RECORD.json) to capture the result. Empty fields are unverified, not passes.
+
 Outcome: **pending**. No player evidence has been supplied yet.

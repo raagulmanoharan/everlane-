@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "e13aaf1",
+  "proposalBaseline": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "preservedCheckout": "d3911b66827fcc56893a43a5b660c936f849cf30",
+  "quickChecks": {
+    "passed": 107,
+    "log": "artifacts/pattern-language-pilots-2026-11-05/quick-detail-r2.log",
+    "note": "Full suite before final isolated facade/threshold corrections; targeted settlement/threshold/driving checks and build rerun after changes."
+  },
+  "build": {
+    "passed": true,
+    "log": "artifacts/pattern-language-pilots-2026-11-05/build-service-door.log",
+    "warning": "Existing Vite large-chunk warning retained; no unrelated bundle work."
+  },
+  "roadDrives": {
+    "passed": 12,
+    "km": 3.9275815707773614,
+    "maxTrackingError": 1.373046875,
+    "recoveries": 0
+  },
+  "surfaces": "Sampled routes only, not a claim that every county surface or road is verified",
+  "externalServices": "Radio streams and phone infrastructure not tested; HTTPS stubbed in browser captures",
+  "hardwareFpsMeasured": false,
+  "activeAtlas": "/world/mere-v2",
+  "merged": false,
+  "deployed": false,
+  "mainRechecked": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "candidateValidation": {
+    "passed": true,
+    "receipt": "validated-candidate.json"
+  },
+  "selectionSafety": {
+    "passed": true,
+    "receipt": "selection-safety.json",
+    "scope": "Copied candidate and temporary publication/pointer only"
+  },
+  "cafeLabelReview": "Accepted straight native cockpit view in threshold-review/mere-label-clear.jpg",
+  "candidate": "pilot-design-r2",
+  "thresholds": {
+    "passed": true,
+    "names": [
+      "municipal entrance",
+      "cafe entrance",
+      "rear service door"
+    ],
+    "evidence": "artifacts/pattern-language-pilots-2026-11-05/layout-final-r2.log"
+  },
+  "resourceComparison": {
+    "passed": true,
+    "sourceCommit": "26b2419",
+    "receipt": "resource-comparison.json",
+    "scope": "Paired visits precede final rear-door frame/handle correction only; same materials and merged batches."
+  },
+  "finalVisualReview": "final-visual-review.json"
+}

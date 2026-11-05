@@ -1,0 +1,32 @@
+[
+  {
+    "name": "mere-label-clear",
+    "civicId": "mere-council-court",
+    "x": -15,
+    "z": 54,
+    "tx": -1,
+    "tz": 0,
+    "mode": "cockpit",
+    "pitch": 0.05
+  },
+  {
+    "name": "mere-service-threshold",
+    "civicId": "mere-council-court",
+    "x": 3,
+    "z": 100,
+    "tx": 0,
+    "tz": -1,
+    "mode": "cockpit",
+    "pitch": 0
+  },
+  {
+    "name": "north-staff-walk",
+    "id": "north_observatory",
+    "x": -52,
+    "z": -32,
+    "tx": -1,
+    "tz": 0,
+    "mode": "cockpit",
+    "pitch": 0
+  }
+]

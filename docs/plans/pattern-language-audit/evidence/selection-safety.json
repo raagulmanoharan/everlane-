@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "workspace": "artifacts/pattern-language-pilots-2026-11-05/safety-r2",
+  "temporaryPublicationRoot": "/workspace/infinite-world/artifacts/candidate-selection-PYJ4Jy",
+  "release": "/world/releases/cd819e2693b698c6631925d11e7b69bdb2c8f521b8ba452f3bafd388a8b15f03",
+  "checks": [
+    "reject live/ancestor paths",
+    "reject missing validation",
+    "reject altered atlas",
+    "publish complete immutable release",
+    "idempotent selection",
+    "rollback exact pointer",
+    "retain release assets",
+    "real game selection untouched"
+  ]
+}

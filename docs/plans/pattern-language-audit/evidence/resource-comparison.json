@@ -1,0 +1,1264 @@
+{
+  "passed": true,
+  "allocation": {
+    "baselinePeak": 449464832,
+    "candidatePeak": 449759744,
+    "standardPageBytes": 29360128,
+    "explanation": "Worker completion order changes fixed page capacity; stable page count and complete departure release checked separately."
+  },
+  "beforeSource": "b9cde546530cc0d03837f2c2b3580afdd8c77e40",
+  "afterSource": "26b24191ad14d0d7917ca697a39c384a4bb9983f",
+  "rows": [
+    {
+      "pose": "mere-visit-0",
+      "before": {
+        "memory": {
+          "geometries": 465,
+          "textures": 257
+        },
+        "trees": 749,
+        "geometryBytes": 446532096
+      },
+      "after": {
+        "memory": {
+          "geometries": 476,
+          "textures": 262
+        },
+        "trees": 750,
+        "geometryBytes": 449759744
+      },
+      "delta": {
+        "geometries": 11,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 750,
+          "wholeTreeSprites": 5208,
+          "membershipVersion": 2,
+          "poolVersion": 2337,
+          "nearInstances": 184,
+          "middleInstances": 256,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {
+            "Pine": 662,
+            "Oak": 30,
+            "Ash": 28,
+            "Aspen": 30
+          },
+          "presets": {
+            "Pine Medium": 225,
+            "Pine Small": 223,
+            "Oak Medium": 6,
+            "Pine Large": 214,
+            "Ash Small": 13,
+            "Aspen Small": 10,
+            "Oak Small": 14,
+            "Ash Medium": 7,
+            "Oak Large": 10,
+            "Ash Large": 8,
+            "Aspen Medium": 12,
+            "Aspen Large": 8
+          },
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 750,
+          "wind": 0.22,
+          "time": 39463.200000000004,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 662,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 4625080,
+          "geometryBytes": 449759744,
+          "uploads": {
+            "completed": 2337,
+            "discarded": 0,
+            "maxSliceMs": 0,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 2
+          },
+          "drawBatches": 48,
+          "sample": [
+            {
+              "id": "near-grove:-252:-654:0",
+              "preset": "Pine Medium",
+              "seed": 1777197999,
+              "x": -8050.091966577023,
+              "y": 35.663038291478486,
+              "z": -20912.68415547952,
+              "height": 13.786691529826347,
+              "width": 0.928540173873771,
+              "leafSprays": 2370,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:1",
+              "preset": "Pine Medium",
+              "seed": 468308533,
+              "x": -8053.216743492343,
+              "y": 35.66266128023423,
+              "z": -20905.17607336053,
+              "height": 16.302679018896736,
+              "width": 0.9796131236501969,
+              "leafSprays": 2430,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:2",
+              "preset": "Pine Small",
+              "seed": 1249185035,
+              "x": -8044.386171655149,
+              "y": 35.67342136783518,
+              "z": -20905.909358155364,
+              "height": 12.449869493569897,
+              "width": 0.8786580668669194,
+              "leafSprays": 2058,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:3",
+              "preset": "Oak Medium",
+              "seed": 1241668923,
+              "x": -8056.868985171603,
+              "y": 35.66208807427203,
+              "z": -20906.69560407599,
+              "height": 18.50822301564722,
+              "width": 0.9247902639466338,
+              "leafSprays": 2660,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:4",
+              "preset": "Pine Large",
+              "seed": 1184398782,
+              "x": -8059.616210811043,
+              "y": 35.66208835939008,
+              "z": -20910.922672546672,
+              "height": 21.436602045886268,
+              "width": 0.9498514025029726,
+              "leafSprays": 1746,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:5",
+              "preset": "Pine Medium",
+              "seed": 865896251,
+              "x": -8059.6059704323625,
+              "y": 35.66208854740529,
+              "z": -20916.608080468686,
+              "height": 12.834061268512617,
+              "width": 0.9973783082235604,
+              "leafSprays": 2280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:6",
+              "preset": "Pine Small",
+              "seed": 1545664852,
+              "x": -8055.3898717178945,
+              "y": 35.661327003170854,
+              "z": -20919.316079500142,
+              "height": 10.287298507722236,
+              "width": 1.087597210323438,
+              "leafSprays": 2016,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:7",
+              "preset": "Ash Small",
+              "seed": 404727831,
+              "x": -8049.328718890645,
+              "y": 35.66654830854586,
+              "z": -20907.21842160226,
+              "height": 13.96735980704646,
+              "width": 1.0330542784789576,
+              "leafSprays": 1364,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:8",
+              "preset": "Pine Small",
+              "seed": 1205433409,
+              "x": -8040.056355572716,
+              "y": 35.6678410217651,
+              "z": -20912.325418434473,
+              "height": 16.226919968966403,
+              "width": 0.9450153598585166,
+              "leafSprays": 1827,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:9",
+              "preset": "Aspen Small",
+              "seed": 31309506,
+              "x": -8050.6855749648375,
+              "y": 35.65631790539096,
+              "z": -20919.06662271828,
+              "height": 14.255821078151676,
+              "width": 1.0501035162154584,
+              "leafSprays": 280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:10",
+              "preset": "Pine Small",
+              "seed": 1503459041,
+              "x": -8045.937690906085,
+              "y": 35.649621998030845,
+              "z": -20922.999456860474,
+              "height": 11.267518936019252,
+              "width": 1.0654159080726093,
+              "leafSprays": 1869,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:11",
+              "preset": "Pine Small",
+              "seed": 1276598941,
+              "x": -8040.235690456235,
+              "y": 35.658978050425915,
+              "z": -20920.915353317847,
+              "height": 7.868244343442975,
+              "width": 0.9048884986108169,
+              "leafSprays": 1869,
+              "detail": true
+            }
+          ]
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 645,
+          "activeInstances": 2368,
+          "fullInstances": 74,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 1386,
+            "triangles": 59562,
+            "maximumTriangles": 264192,
+            "scannedRoots": 13089,
+            "dropped": 0,
+            "maximumUpdateMs": 1.2000000029802322,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 2,
+            "anchor": [
+              -7990.00201046725,
+              35.67807838177176,
+              -20891.418255727505
+            ]
+          },
+          "planted": 26996
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    },
+    {
+      "pose": "north-visit-0",
+      "before": {
+        "memory": {
+          "geometries": 201,
+          "textures": 121
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "after": {
+        "memory": {
+          "geometries": 218,
+          "textures": 126
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "delta": {
+        "geometries": 17,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 0,
+          "wholeTreeSprites": 1364,
+          "membershipVersion": 3,
+          "poolVersion": 2337,
+          "nearInstances": 0,
+          "middleInstances": 0,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {},
+          "presets": {},
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 0,
+          "wind": 0.22,
+          "time": 86505.30000000002,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 0,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 0,
+          "geometryBytes": 0,
+          "uploads": {
+            "completed": 2337,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 2
+          },
+          "drawBatches": 0,
+          "sample": []
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 643,
+          "activeInstances": 2239,
+          "fullInstances": 182,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 4756,
+            "triangles": 204633,
+            "maximumTriangles": 264192,
+            "scannedRoots": 19602,
+            "dropped": 0,
+            "maximumUpdateMs": 4.800000004470348,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 3,
+            "anchor": [
+              1872.8070232419552,
+              55.10249698743234,
+              -5957.9999949816665
+            ]
+          },
+          "planted": 40260
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    },
+    {
+      "pose": "mere-visit-1",
+      "before": {
+        "memory": {
+          "geometries": 487,
+          "textures": 265
+        },
+        "trees": 749,
+        "geometryBytes": 443681280
+      },
+      "after": {
+        "memory": {
+          "geometries": 498,
+          "textures": 270
+        },
+        "trees": 750,
+        "geometryBytes": 443599360
+      },
+      "delta": {
+        "geometries": 11,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 750,
+          "wholeTreeSprites": 5208,
+          "membershipVersion": 4,
+          "poolVersion": 3013,
+          "nearInstances": 184,
+          "middleInstances": 256,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {
+            "Pine": 662,
+            "Oak": 30,
+            "Ash": 28,
+            "Aspen": 30
+          },
+          "presets": {
+            "Pine Medium": 225,
+            "Pine Small": 223,
+            "Oak Medium": 6,
+            "Pine Large": 214,
+            "Ash Small": 13,
+            "Aspen Small": 10,
+            "Oak Small": 14,
+            "Ash Medium": 7,
+            "Oak Large": 10,
+            "Ash Large": 8,
+            "Aspen Medium": 12,
+            "Aspen Large": 8
+          },
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 750,
+          "wind": 0.22,
+          "time": 39463.200000000004,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 662,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 4625080,
+          "geometryBytes": 443599360,
+          "uploads": {
+            "completed": 3013,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 4
+          },
+          "drawBatches": 48,
+          "sample": [
+            {
+              "id": "near-grove:-252:-654:0",
+              "preset": "Pine Medium",
+              "seed": 1777197999,
+              "x": -8050.091966577023,
+              "y": 35.663038291478486,
+              "z": -20912.68415547952,
+              "height": 13.786691529826347,
+              "width": 0.928540173873771,
+              "leafSprays": 2370,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:1",
+              "preset": "Pine Medium",
+              "seed": 468308533,
+              "x": -8053.216743492343,
+              "y": 35.66266128023423,
+              "z": -20905.17607336053,
+              "height": 16.302679018896736,
+              "width": 0.9796131236501969,
+              "leafSprays": 2430,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:2",
+              "preset": "Pine Small",
+              "seed": 1249185035,
+              "x": -8044.386171655149,
+              "y": 35.67342136783518,
+              "z": -20905.909358155364,
+              "height": 12.449869493569897,
+              "width": 0.8786580668669194,
+              "leafSprays": 2058,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:3",
+              "preset": "Oak Medium",
+              "seed": 1241668923,
+              "x": -8056.868985171603,
+              "y": 35.66208807427203,
+              "z": -20906.69560407599,
+              "height": 18.50822301564722,
+              "width": 0.9247902639466338,
+              "leafSprays": 2660,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:4",
+              "preset": "Pine Large",
+              "seed": 1184398782,
+              "x": -8059.616210811043,
+              "y": 35.66208835939008,
+              "z": -20910.922672546672,
+              "height": 21.436602045886268,
+              "width": 0.9498514025029726,
+              "leafSprays": 1746,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:5",
+              "preset": "Pine Medium",
+              "seed": 865896251,
+              "x": -8059.6059704323625,
+              "y": 35.66208854740529,
+              "z": -20916.608080468686,
+              "height": 12.834061268512617,
+              "width": 0.9973783082235604,
+              "leafSprays": 2280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:6",
+              "preset": "Pine Small",
+              "seed": 1545664852,
+              "x": -8055.3898717178945,
+              "y": 35.661327003170854,
+              "z": -20919.316079500142,
+              "height": 10.287298507722236,
+              "width": 1.087597210323438,
+              "leafSprays": 2016,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:7",
+              "preset": "Ash Small",
+              "seed": 404727831,
+              "x": -8049.328718890645,
+              "y": 35.66654830854586,
+              "z": -20907.21842160226,
+              "height": 13.96735980704646,
+              "width": 1.0330542784789576,
+              "leafSprays": 1364,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:8",
+              "preset": "Pine Small",
+              "seed": 1205433409,
+              "x": -8040.056355572716,
+              "y": 35.6678410217651,
+              "z": -20912.325418434473,
+              "height": 16.226919968966403,
+              "width": 0.9450153598585166,
+              "leafSprays": 1827,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:9",
+              "preset": "Aspen Small",
+              "seed": 31309506,
+              "x": -8050.6855749648375,
+              "y": 35.65631790539096,
+              "z": -20919.06662271828,
+              "height": 14.255821078151676,
+              "width": 1.0501035162154584,
+              "leafSprays": 280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:10",
+              "preset": "Pine Small",
+              "seed": 1503459041,
+              "x": -8045.937690906085,
+              "y": 35.649621998030845,
+              "z": -20922.999456860474,
+              "height": 11.267518936019252,
+              "width": 1.0654159080726093,
+              "leafSprays": 1869,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:11",
+              "preset": "Pine Small",
+              "seed": 1276598941,
+              "x": -8040.235690456235,
+              "y": 35.658978050425915,
+              "z": -20920.915353317847,
+              "height": 7.868244343442975,
+              "width": 0.9048884986108169,
+              "leafSprays": 1869,
+              "detail": true
+            }
+          ]
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 645,
+          "activeInstances": 2368,
+          "fullInstances": 74,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 1386,
+            "triangles": 59562,
+            "maximumTriangles": 264192,
+            "scannedRoots": 13089,
+            "dropped": 0,
+            "maximumUpdateMs": 4.800000004470348,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 4,
+            "anchor": [
+              -7990.00201046725,
+              35.67807838177176,
+              -20891.418255727505
+            ]
+          },
+          "planted": 52357
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    },
+    {
+      "pose": "north-visit-1",
+      "before": {
+        "memory": {
+          "geometries": 201,
+          "textures": 121
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "after": {
+        "memory": {
+          "geometries": 218,
+          "textures": 126
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "delta": {
+        "geometries": 17,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 0,
+          "wholeTreeSprites": 1364,
+          "membershipVersion": 5,
+          "poolVersion": 3013,
+          "nearInstances": 0,
+          "middleInstances": 0,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {},
+          "presets": {},
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 0,
+          "wind": 0.22,
+          "time": 86505.30000000002,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 0,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 0,
+          "geometryBytes": 0,
+          "uploads": {
+            "completed": 3013,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 4
+          },
+          "drawBatches": 0,
+          "sample": []
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 643,
+          "activeInstances": 2239,
+          "fullInstances": 182,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 4756,
+            "triangles": 204633,
+            "maximumTriangles": 264192,
+            "scannedRoots": 19602,
+            "dropped": 0,
+            "maximumUpdateMs": 4.800000004470348,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 5,
+            "anchor": [
+              1872.8070232419552,
+              55.10249698743234,
+              -5957.9999949816665
+            ]
+          },
+          "planted": 65621
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    },
+    {
+      "pose": "mere-visit-2",
+      "before": {
+        "memory": {
+          "geometries": 487,
+          "textures": 265
+        },
+        "trees": 749,
+        "geometryBytes": 449464832
+      },
+      "after": {
+        "memory": {
+          "geometries": 498,
+          "textures": 270
+        },
+        "trees": 750,
+        "geometryBytes": 449399296
+      },
+      "delta": {
+        "geometries": 11,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 750,
+          "wholeTreeSprites": 5208,
+          "membershipVersion": 6,
+          "poolVersion": 3689,
+          "nearInstances": 184,
+          "middleInstances": 256,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {
+            "Pine": 662,
+            "Oak": 30,
+            "Ash": 28,
+            "Aspen": 30
+          },
+          "presets": {
+            "Pine Medium": 225,
+            "Pine Small": 223,
+            "Oak Medium": 6,
+            "Pine Large": 214,
+            "Ash Small": 13,
+            "Aspen Small": 10,
+            "Oak Small": 14,
+            "Ash Medium": 7,
+            "Oak Large": 10,
+            "Ash Large": 8,
+            "Aspen Medium": 12,
+            "Aspen Large": 8
+          },
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 750,
+          "wind": 0.22,
+          "time": 39463.200000000004,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 662,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 4625080,
+          "geometryBytes": 449399296,
+          "uploads": {
+            "completed": 3689,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 6
+          },
+          "drawBatches": 48,
+          "sample": [
+            {
+              "id": "near-grove:-252:-654:0",
+              "preset": "Pine Medium",
+              "seed": 1777197999,
+              "x": -8050.091966577023,
+              "y": 35.663038291478486,
+              "z": -20912.68415547952,
+              "height": 13.786691529826347,
+              "width": 0.928540173873771,
+              "leafSprays": 2370,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:1",
+              "preset": "Pine Medium",
+              "seed": 468308533,
+              "x": -8053.216743492343,
+              "y": 35.66266128023423,
+              "z": -20905.17607336053,
+              "height": 16.302679018896736,
+              "width": 0.9796131236501969,
+              "leafSprays": 2430,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:2",
+              "preset": "Pine Small",
+              "seed": 1249185035,
+              "x": -8044.386171655149,
+              "y": 35.67342136783518,
+              "z": -20905.909358155364,
+              "height": 12.449869493569897,
+              "width": 0.8786580668669194,
+              "leafSprays": 2058,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:3",
+              "preset": "Oak Medium",
+              "seed": 1241668923,
+              "x": -8056.868985171603,
+              "y": 35.66208807427203,
+              "z": -20906.69560407599,
+              "height": 18.50822301564722,
+              "width": 0.9247902639466338,
+              "leafSprays": 2660,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:4",
+              "preset": "Pine Large",
+              "seed": 1184398782,
+              "x": -8059.616210811043,
+              "y": 35.66208835939008,
+              "z": -20910.922672546672,
+              "height": 21.436602045886268,
+              "width": 0.9498514025029726,
+              "leafSprays": 1746,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:5",
+              "preset": "Pine Medium",
+              "seed": 865896251,
+              "x": -8059.6059704323625,
+              "y": 35.66208854740529,
+              "z": -20916.608080468686,
+              "height": 12.834061268512617,
+              "width": 0.9973783082235604,
+              "leafSprays": 2280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:6",
+              "preset": "Pine Small",
+              "seed": 1545664852,
+              "x": -8055.3898717178945,
+              "y": 35.661327003170854,
+              "z": -20919.316079500142,
+              "height": 10.287298507722236,
+              "width": 1.087597210323438,
+              "leafSprays": 2016,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:7",
+              "preset": "Ash Small",
+              "seed": 404727831,
+              "x": -8049.328718890645,
+              "y": 35.66654830854586,
+              "z": -20907.21842160226,
+              "height": 13.96735980704646,
+              "width": 1.0330542784789576,
+              "leafSprays": 1364,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:8",
+              "preset": "Pine Small",
+              "seed": 1205433409,
+              "x": -8040.056355572716,
+              "y": 35.6678410217651,
+              "z": -20912.325418434473,
+              "height": 16.226919968966403,
+              "width": 0.9450153598585166,
+              "leafSprays": 1827,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:9",
+              "preset": "Aspen Small",
+              "seed": 31309506,
+              "x": -8050.6855749648375,
+              "y": 35.65631790539096,
+              "z": -20919.06662271828,
+              "height": 14.255821078151676,
+              "width": 1.0501035162154584,
+              "leafSprays": 280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:10",
+              "preset": "Pine Small",
+              "seed": 1503459041,
+              "x": -8045.937690906085,
+              "y": 35.649621998030845,
+              "z": -20922.999456860474,
+              "height": 11.267518936019252,
+              "width": 1.0654159080726093,
+              "leafSprays": 1869,
+              "detail": true
+            },
+            {
+              "id": "near-grove:-252:-654:11",
+              "preset": "Pine Small",
+              "seed": 1276598941,
+              "x": -8040.235690456235,
+              "y": 35.658978050425915,
+              "z": -20920.915353317847,
+              "height": 7.868244343442975,
+              "width": 0.9048884986108169,
+              "leafSprays": 1869,
+              "detail": true
+            }
+          ]
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 645,
+          "activeInstances": 2368,
+          "fullInstances": 74,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 1737,
+            "triangles": 74724,
+            "maximumTriangles": 264192,
+            "scannedRoots": 13089,
+            "dropped": 0,
+            "maximumUpdateMs": 4.800000004470348,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 7,
+            "anchor": [
+              -7989.670743919615,
+              38.47807838177176,
+              -20884.826574418883
+            ]
+          },
+          "planted": 77718
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    },
+    {
+      "pose": "north-visit-2",
+      "before": {
+        "memory": {
+          "geometries": 201,
+          "textures": 121
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "after": {
+        "memory": {
+          "geometries": 218,
+          "textures": 126
+        },
+        "trees": 0,
+        "geometryBytes": 0
+      },
+      "delta": {
+        "geometries": 17,
+        "textures": 5
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 0,
+          "wholeTreeSprites": 1364,
+          "membershipVersion": 7,
+          "poolVersion": 3689,
+          "nearInstances": 0,
+          "middleInstances": 0,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {},
+          "presets": {},
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 0,
+          "wind": 0.22,
+          "time": 86505.30000000002,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 0,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 0,
+          "geometryBytes": 0,
+          "uploads": {
+            "completed": 3689,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 6
+          },
+          "drawBatches": 0,
+          "sample": []
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 643,
+          "activeInstances": 2239,
+          "fullInstances": 182,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 4756,
+            "triangles": 204633,
+            "maximumTriangles": 264192,
+            "scannedRoots": 19602,
+            "dropped": 0,
+            "maximumUpdateMs": 4.800000004470348,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 8,
+            "anchor": [
+              1872.8070232419552,
+              55.10249698743234,
+              -5957.9999949816665
+            ]
+          },
+          "planted": 90982
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      }
+    }
+  ],
+  "limitations": [
+    "Same software-WebGL device and native cameras; no hardware FPS claim.",
+    "Repeated QA relocations exercise actual unload/re-entry, not continuous driving. Full uninterrupted control-driven journeys are recorded separately.",
+    "Three visits per place bound this observation; they cannot prove absence of every long-session leak.",
+    "Ground-detail refinement may still report its one cooperative pending job in frozen capture mode. Instance/triangle caps and zero dropped instances are checked; this is not a claim that every refinement job has finished."
+  ]
+}

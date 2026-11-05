@@ -1,0 +1,70 @@
+{
+  "kind": "Native UI interaction in actual game; software WebGL; external HTTPS deliberately offline",
+  "checks": [
+    {
+      "name": "native camera switching",
+      "passed": true,
+      "before": "cockpit",
+      "after": "third-person"
+    },
+    {
+      "name": "existing native drag and trackpad look",
+      "passed": true,
+      "dragLook": [
+        -0.28800000000000003,
+        -0.21250000000000005
+      ],
+      "wheelLook": [
+        -0.378,
+        -0.16250000000000003
+      ]
+    },
+    {
+      "name": "Escape pause, notebook and actual map",
+      "passed": true
+    },
+    {
+      "name": "native radio power and previous/next",
+      "passed": true,
+      "station": "Drone Zone",
+      "next": "NTS Slow Focus",
+      "streamAvailability": "Not tested: external HTTP intentionally 503, not an application defect"
+    },
+    {
+      "name": "native full-resolution shutter and local save",
+      "passed": true,
+      "capture": {
+        "width": 4186,
+        "height": 3514,
+        "sensorWidth": 3840,
+        "sensorHeight": 2880,
+        "bytes": 1963472,
+        "filename": "everwild-instant-evergreen-1793887715684.jpg",
+        "focusDistance": 35,
+        "focalLength": 35,
+        "fStop": 5.6,
+        "position": [
+          1930.3414997707648,
+          56.344398569779244,
+          -5987.599986264053
+        ],
+        "rotation": [
+          0.009394820162823373,
+          -0.7070457662804444,
+          0.009347129987670103,
+          0.7070436798896624
+        ],
+        "seed": "evergreen",
+        "saved": true
+      }
+    },
+    {
+      "name": "reload persistence through actual gallery",
+      "passed": true,
+      "photoId": "d69a2877-905e-4bf2-8673-346c6f26033b",
+      "sha256": "74c82c512f0b22abce9fdbe0228e93caed811601434811382a8e31be3cbb519d",
+      "discoveriesUnchanged": true
+    }
+  ],
+  "passed": true
+}

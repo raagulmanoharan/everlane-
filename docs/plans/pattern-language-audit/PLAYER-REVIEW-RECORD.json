@@ -1,0 +1,76 @@
+{
+  "task": "A18",
+  "status": "awaiting_unfamiliar_player",
+  "candidate": "pilot-design-r2",
+  "sourceCommit": "e13aaf1",
+  "reviewer": {
+    "date": null,
+    "device": null,
+    "browser": null,
+    "priorFamiliarity": null
+  },
+  "runs": [
+    {
+      "place": "Mere City council court",
+      "approachDirection": "forward",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null
+    },
+    {
+      "place": "Mere City council court",
+      "approachDirection": "reverse",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null
+    },
+    {
+      "place": "North Meridian Observatory",
+      "approachDirection": "forward",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null
+    },
+    {
+      "place": "North Meridian Observatory",
+      "approachDirection": "reverse",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null
+    }
+  ],
+  "pilotGatePassed": false,
+  "note": "Empty fields are unverified, not passes. Give the player only the place name; retain mistakes and verbatim descriptions."
+}

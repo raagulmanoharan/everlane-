@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "images": 10,
+  "sliders": 2,
+  "offline": true,
+  "keyboard": true,
+  "errors": [],
+  "method": "Render exact standalone HTML bytes with page.setContent; file URL navigation is disabled by managed browser policy."
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "Implementing assistant review of actual native-camera captures; not A18 unfamiliar-player review",
+  "sourceCommit": "e13aaf1",
+  "passedThresholdAndFramingChecks": true,
+  "findings": [
+    {
+      "file": "threshold-review/mere-label-clear.jpg",
+      "finding": "Corrected sideways native view shows COURT CAFE over a closed door, serving ledges and shelter posts outside the door line. Door step meets the court. Sign is deliberately small, not a street wayfinding billboard."
+    },
+    {
+      "file": "threshold-review/mere-service-threshold.jpg",
+      "finding": "Door leaf/frame now visible beyond the rear pilaster. The continuous landing reaches the service yard; growth stays beside it. Headlamps and the local fixture produce a bright metal-door hotspot; global ambient light was not raised."
+    },
+    {
+      "file": "threshold-review/north-staff-walk.jpg",
+      "finding": "Normal-scale staff door meets the sheltered walk. Bench and posts no longer occupy the walking centre. Low grass beside this path still reads too uniform; remaining material/planting fidelity limitation, not evidence of blocked access."
+    },
+    {
+      "file": "resource-after/native-photo-framing.png",
+      "finding": "Native P key and pointer movement frame the full observatory dome from the photo bay. Window/roof edges remain visible as expected from the driver seat."
+    },
+    {
+      "file": "resource-after/mere-visit-2.jpg",
+      "finding": "Matched street pose shows two retained parcels pulled back into one court. This distant angle proves placement change, not close material quality."
+    },
+    {
+      "file": "resource-after/north-visit-2.jpg",
+      "finding": "Reception / Visitor parking right is visible before the internal split; dome/hall retained. Actual player comprehension remains A18."
+    }
+  ],
+  "excludedTargetViews": [
+    "resource-after/mere-label-clear.jpg and north-staff-threshold.jpg used an erroneous zero-heading fallback in the QA helper. They are oblique views, not acceptance evidence for the requested straight sightline. Corrected threshold-review supersedes them. World-pose resource measurements and the native photo-framing interaction are unaffected."
+  ],
+  "remaining": [
+    "Unfamiliar-player discovery/readability review A18",
+    "Uniform grass appearance beside staff walk",
+    "Default chase view crops dome; native photo look can frame it",
+    "No hardware FPS or exhaustive county-wide drivability claim"
+  ]
+}
