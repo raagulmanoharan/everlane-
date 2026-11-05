@@ -1,0 +1,109 @@
+{
+  "checkedAt": "2026-11-05T09:29:52.319809+00:00",
+  "scope": "Report packaging and user-interface verification only. Does not upgrade independent game acceptance, hardware performance or native streaming.",
+  "sourceCommit": "34ceb887bb26e8a6bbb143865f1d43ce7b507868",
+  "branch": "fidelity/audit-acceptance-2026-11-04",
+  "mainChanged": false,
+  "productionDeployed": false,
+  "releaseAccepted": false,
+  "archive": {
+    "path": "docs/qa/reclaimed-county-closeout-2026-11-05.zip",
+    "bytes": 48065868,
+    "sha256": "60e5b719e39acd8c31cef20ca9d6a925e87ba0d7ac1ed609d7a86b42243d4614",
+    "files": 150,
+    "unchangedPngFiles": 50
+  },
+  "reviewer": {
+    "source": "artifacts/fidelity-closeout-2026-11-05/reviewer/final-acceptance-complete.json",
+    "sha256": "a619d2893b4ff6b7b16f3e6ffbe917ff49591985f4b5fe8fafa7a78463b3026d",
+    "originalCriteria": {
+      "PASS": 32,
+      "PARTIAL": 7,
+      "UNVERIFIED": 1
+    },
+    "newCriteria": {
+      "PASS": 6,
+      "PARTIAL": 4
+    },
+    "systemGates": {
+      "PASS": 1,
+      "PARTIAL": 5,
+      "BLOCKED": 1
+    }
+  },
+  "reportInput": {
+    "source": "artifacts/fidelity-closeout-2026-11-05/report/report-input.final.json",
+    "sha256": "682b0660f10b30947c74c5154c99800c0d1ad23f5958d7182f9050dcd0e7c3e0"
+  },
+  "productionBuild": {
+    "source": "artifacts/fidelity-closeout-2026-11-05/production-build-r8.json",
+    "sha256": "dc29be2abc12becf70cb8b8ae953a7a7b2b34ce2d538168bfebfe51ea246ad1b"
+  },
+  "integrityTests": {
+    "command": "python tests/closeout-report.py --input artifacts/fidelity-closeout-2026-11-05/report/report-input.final.json",
+    "exitCode": 0,
+    "passed": 13,
+    "failed": 0,
+    "tests": [
+      "test_finalized_explicit_input_validates",
+      "test_draft_input_cannot_publish",
+      "test_unfinished_review_rejected",
+      "test_missing_original_criterion_rejected",
+      "test_weakened_acceptance_rejected",
+      "test_new_request_cannot_disappear",
+      "test_unjustified_release_acceptance_rejected",
+      "test_changed_reviewer_hash_rejected",
+      "test_stopped_batch_with_completion_timestamp_rejected",
+      "test_image_must_be_cited_by_independent_review",
+      "test_html_has_exact_all_criteria_and_no_external_resources",
+      "test_every_packaged_raw_file_is_exact",
+      "test_standalone_displays_the_exact_same_image_bytes"
+    ]
+  },
+  "browser": {
+    "startedAt": "2026-11-05T09:27:18.815Z",
+    "checks": [
+      {
+        "entry": "report/index.html",
+        "sliders": 10,
+        "criteria": 40,
+        "newCriteria": 10,
+        "systemGates": 7,
+        "decodedPrimaryImages": 20,
+        "mobileNoOverflow": true,
+        "offlineInteraction": false,
+        "portableEvidenceDownload": false
+      },
+      {
+        "entry": "closeout-review.html",
+        "sliders": 10,
+        "criteria": 40,
+        "newCriteria": 10,
+        "systemGates": 7,
+        "decodedPrimaryImages": 20,
+        "mobileNoOverflow": true,
+        "offlineInteraction": true,
+        "portableEvidenceDownload": true
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "passed": true,
+    "completedAt": "2026-11-05T09:27:24.700Z"
+  },
+  "staticReportOverview": {
+    "source": "artifacts/fidelity-closeout-2026-11-05/report/desktop-overview.png",
+    "meaning": "Actual static report UI screenshot; not an additional game-render capture.",
+    "sha256": "bbca4c4337fdb56ea8beb55546a69602669cbf17db8b993a7aabfaa55e85530c",
+    "bytes": 1090077,
+    "width": 1440,
+    "height": 1600
+  },
+  "extractedArchiveFileProtocol": {
+    "checkedAt": "2026-11-05T09:34:47.061059+00:00",
+    "entry": "everwild-closeout-review/index.html",
+    "status": "BLOCKED_BY_ENVIRONMENT",
+    "error": "net::ERR_BLOCKED_BY_ADMINISTRATOR",
+    "meaning": "This managed Chromium forbids file: navigation before executing the document. The report folder was verified over loopback HTTP; the self-contained version was verified with network disabled. This is not a detected report failure."
+  }
+}
