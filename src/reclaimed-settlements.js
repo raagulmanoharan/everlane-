@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import Alea from 'alea';
 import {configureSnowMaterial} from './snow.js';
 import {countyBuildingMassing} from './county-building-massing.js';
@@ -42,7 +43,7 @@ export function reclaimedEntranceStations(path){
 }
 
 export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}){
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.76,envMapIntensity:.22,forceSinglePass:true});
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.76,envMapIntensity:.34,forceSinglePass:true,defines:{MATERIAL_RELIEF:1}});
   configureSnowMaterial(m,snowUniform);const before=m.onBeforeCompile;
   m.onBeforeCompile=shader=>{
     before.call(m,shader);shader.uniforms.reclaimWet=wetnessUniform;
@@ -55,11 +56,12 @@ export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}
         float reclaimGrain=sin(dot(vReclaimLocal,vec3(113.,97.,151.)))*sin(dot(vReclaimLocal,vec3(83.,149.,109.)));
         float reclaimVein=(1.-smoothstep(.015,.048,abs(vReclaimUV.x-.5)))*.13;
         reclaimVein+=pow(max(0.,sin(vReclaimUV.y*51.+abs(vReclaimUV.x-.5)*31.)),14.)*.055;
+        diffuseColor.rgb*=mix(1.,.88+.24*(.5+.5*sin(vReclaimLocal.x*17.+vReclaimLocal.z*29.)*sin(vReclaimLocal.z*13.-vReclaimLocal.x*31.)),reclaimSoil);
         diffuseColor.rgb*=1.+reclaimAA*(reclaimGrain*mix(.12,.22,reclaimSoil)-reclaimVein*reclaimLeaf);`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
         roughnessFactor=clamp(mix(.79,.67,reclaimLeaf)-reclaimWet*mix(.06,.17,reclaimLeaf)+reclaimGrain*.06*reclaimAA,.43,.94);`);
   };
-  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v3:snow${snowUniform?1:0}`;
+  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v4:snow${snowUniform?1:0}`;
   return m;
 }
 
@@ -76,7 +78,7 @@ export class ReclaimedGeometry {
     const point=(x,y,cup)=>center.map((c,i)=>c+right[i]*x*size+up[i]*y*size+normal[i]*cup*size);
     const rim=outline.map(([x,y])=>point(x,y,.035+Math.sin(y*Math.PI)*.055-Math.abs(x)*.10)),mid=point(0,.46,.15),back=point(0,.46,.11);
     if(this.obstructs([...rim,mid,back]))return;
-    for(let i=0;i<rim.length;i++){const j=(i+1)%rim.length,uv=p=>[p[0]+.5,p[1]];this.tri(mid,rim[i],rim[j],color,[[.5,.46],uv(outline[i]),uv(outline[j])]);this.tri(back,rim[j],rim[i],color.map(v=>v*.70),[[.5,.46],uv(outline[j]),uv(outline[i])]);}
+    for(let i=0;i<rim.length;i++){const j=(i+1)%rim.length,uv=p=>[p[0]+.5,p[1]];this.tri(mid,rim[j],rim[i],color,[[.5,.46],uv(outline[j]),uv(outline[i])]);this.tri(back,rim[i],rim[j],color.map(v=>v*.70),[[.5,.46],uv(outline[i]),uv(outline[j])]);}
   }
   stem(a,b,right,width){
     const axis=normalized(b.map((v,i)=>v-a[i]));if(Math.hypot(...b.map((v,i)=>v-a[i]))<1e-7)return;
@@ -91,27 +93,35 @@ export class ReclaimedGeometry {
     for(let i=0;i<points.length;i+=3)this.tri(points[i],points[i+1],points[i+2],color,undefined,3);
   }
   geometry(){
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.colors,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uvs,2));g.setAttribute('reclaimSurface',new THREE.Float32BufferAttribute(this.surfaces,1));g.setIndex(this.indices);g.computeVertexNormals();g.userData.reclaimedRoots=this.roots;g.userData.reclaimedSoils=this.soils;return g;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.colors,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uvs,2));g.setAttribute('reclaimSurface',new THREE.Float32BufferAttribute(this.surfaces,1));g.setIndex(this.indices);
+    // Shared front-face vertices smooth the cup instead of producing black
+    // faceted arrows. Distinct underside albedo/UV preserves the thin-leaf seam.
+    const smooth=mergeVertices(g,1e-6);g.dispose();smooth.computeVertexNormals();smooth.userData.reclaimedRoots=this.roots;smooth.userData.reclaimedSoils=this.soils;return smooth;
   }
 }
 
 /** Convex outline shared by the actual pavement cut and its earth infill. */
 export function getReclaimedSoilOutline(x,y,z,seed,{radiusX=.48,radiusZ=.21,direction=[1,0]}={}){
   const r=Alea(seed,'root-pocket-outline'),a=r()*Math.PI*2,tx=direction[0]/(Math.hypot(...direction)||1),tz=direction[1]/(Math.hypot(...direction)||1),nx=-tz,nz=tx;
-  // Affine ellipse with jittered angles remains convex for robust clipping.
-  return Array.from({length:12},(_,i)=>{const theta=i*Math.PI/6+a+(r()-.5)*.14,u=Math.cos(theta)*radiusX,v=Math.sin(theta)*radiusZ;return[x+tx*u+nx*v,y,z+tz*u+nz*v];});
+  // A convex hull of irregular radial samples retains robust pavement cuts
+  // while removing the repeated perfect ellipse. All points stay in the budget.
+  const points=Array.from({length:18},(_,i)=>{const theta=i*Math.PI/9+a+(r()-.5)*.15,radial=.70+r()*.30;return[Math.cos(theta)*radiusX*radial,Math.sin(theta)*radiusZ*radial];}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const turn=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lower=[],upper=[];
+  for(const p of points){while(lower.length>=2&&turn(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p);}
+  for(const p of points.slice().reverse()){while(upper.length>=2&&turn(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p);}
+  return lower.slice(0,-1).concat(upper.slice(0,-1)).map(([u,v])=>[x+tx*u+nx*v,y,z+tz*u+nz*v]);
 }
 
 export function appendReclaimedSoil(out,x,y,z,seed,{radiusX=.48,radiusZ=.21,direction=[1,0],stones=true,heightAt=null}={}){
   const surface=(x,z)=>heightAt?.(x,z)??y;
   const r=Alea(seed,'root-pocket-soil'),outline=getReclaimedSoilOutline(x,y,z,seed,{radiusX,radiusZ,direction}).map(p=>[p[0],surface(p[0],p[2]),p[2]]),middle=[x,surface(x,z)+.014,z],inner=outline.map(p=>{const xx=x+(p[0]-x)*.53,zz=z+(p[2]-z)*.53;return[xx,surface(xx,zz)+.016+r()*.012,zz];}),edge=outline.map(p=>[p[0],p[1]-.012,p[2]]);
   // Below-slab earth and small uplifted aggregate form an actual opening, not a decal.
-  for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length,color=[.030+r()*.012,.025+r()*.010,.018+r()*.008];if(out.obstructs([middle,inner[i],inner[j],edge[i],edge[j]]))continue;
+  for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length,color=[.055+r()*.025,.046+r()*.022,.032+r()*.018];if(out.obstructs([middle,inner[i],inner[j],edge[i],edge[j]]))continue;
     out.tri(middle,inner[j],inner[i],color,undefined,2);out.tri(inner[i],inner[j],edge[i],color,undefined,2);out.tri(edge[i],inner[j],edge[j],color,undefined,2);
   }
-  if(stones)for(let i=0,count=1+Math.floor(r()*2);i<count;i++){
+  if(stones)for(let i=0,count=2+Math.floor(r()*2);i<count;i++){
     const t=(r()-.5)*radiusX*.95,n=(r()-.5)*radiusZ*.60,tx=direction[0]/(Math.hypot(...direction)||1),tz=direction[1]/(Math.hypot(...direction)||1),size=Math.min(radiusZ*.24,.035+r()*.035);
-    const sx=x+tx*t-tz*n,sz=z+tz*t+tx*n;out.stone([sx,surface(sx,sz)+.015,sz],[size*(1+r()*.5),size*.68,size],r()*Math.PI*2,Math.floor(r()*4),[.075,.071,.063]);
+    const rim=outline[Math.floor(r()*outline.length)],sx=i===0?x+(rim[0]-x)*.72:x+tx*t-tz*n,sz=i===0?z+(rim[2]-z)*.72:z+tz*t+tx*n,scale=i===0?size*.64:size,shade=.8+r()*.45;out.stone([sx,surface(sx,sz)+.015,sz],[scale*(1+r()*.5),scale*.68,scale],r()*Math.PI*2,Math.floor(r()*4),[.12*shade,.112*shade,.094*shade]);
   }
   out.soils.push({center:[x,y,z],radiusX,radiusZ,direction:[...direction],outline});return outline;
 }
@@ -150,7 +160,7 @@ export function buildingReclamationGeometry(lot,surfaceAt=null){
     const t=(i+1)/count,spine=[base[0]+Math.sin(t*3.4+phase)*.16*t,base[1]+t*height,base[2]-.035*Math.sin(t*4)],outward=(i%2?1:-1)*(.06+random()*.16)*Math.sin(t*Math.PI),tip=[spine[0]+outward,spine[1]+.015+random()*.06,spine[2]-.03-random()*.08];
     out.stem(previous,spine,[1,0,0],.010*(1-t*.7));out.stem(spine,tip,[1,0,0],.003);previous=spine;
     const yaw=(random()-.5)*.9,up=normalized([outward*.8,.40+random()*.30,-.28-random()*.35]),right=normalized([Math.cos(yaw),0,Math.sin(yaw)]),normal=normalized(cross(right,up)),shade=.77+random()*.33;
-    out.leaf(tip,right,up,normal,.065+random()*.045,[.044*shade,.064*shade,.027*shade],form);
+    out.leaf(tip,right,up,normal,.065+random()*.045,[.10*shade,.13*shade,.055*shade],form);
   }
   return out.geometry();
 }
@@ -174,7 +184,7 @@ export function appendPathWeeds(out,x,y,z,seed,direction=[1,0]){
       const t=(i+1)/leaves,spine=[root[0]+tx*lean*t*t,y+.018+height*t*(.82+r()*.16),root[2]+tz*lean*t*t];
       out.stem(previous,spine,[nx,0,nz],.005*(1-t*.65));previous=spine;
       const side=i%2?1:-1,angle=(r()-.5)*.6,up=normalized([nx*side*.62+tx*angle,.25+r()*.35,nz*side*.62+tz*angle]),right=[tx,0,tz],normal=normalized(cross(right,up)),tip=[spine[0]+nx*side*.023,spine[1],spine[2]+nz*side*.023],shade=.76+r()*.38;
-      out.stem(spine,tip,right,.002);out.leaf(tip,right,up,normal,.055+r()*.035,[.043*shade,.061*shade,.025*shade],form);
+      out.stem(spine,tip,right,.002);out.leaf(tip,right,up,normal,.055+r()*.035,[.10*shade,.13*shade,.055*shade],form);
     }
   }
 }

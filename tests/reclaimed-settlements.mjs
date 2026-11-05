@@ -10,6 +10,15 @@ import {createCountyRoute} from '../src/county-route.js';
 import {BuildingKit} from '../src/buildings.js';
 import {createSettlementLots} from '../src/settlements.js';
 
+// A closed cupped leaf needs outward winding on both surfaces. DoubleSide can
+// hide an inverted mesh visually, but its shadow caster then self-occludes.
+for(let form=0;form<3;form++){
+ const out=new ReclaimedGeometry();out.leaf([0,0,0],[1,0,0],[0,1,0],[0,0,1],.1,[1,.8,.5],form);
+ const g=out.geometry(),n=g.attributes.normal,c=g.attributes.color;
+ for(let i=0;i<n.count;i++)assert(c.getX(i)>.9?n.getZ(i)>.55:n.getZ(i)<-.55,'front and underside leaf normals face away from the closed volume');
+ assert(g.attributes.position.count<out.positions.length/3,'leaf vertices are truly indexed/shared for smooth cups');g.dispose();
+}
+
 const atlas=readAtlas(),lots=atlas.manifest.districtLots.filter((_,i)=>i%231===0),counts=[];
 let seamMaxCross=0,seamMaxAlong=0;
 for(let i=0;i<120;i++){
@@ -54,7 +63,7 @@ for(const lot of lots){
   assert([...g.attributes.uv.array].every(v=>v>=0&&v<=1),'branch photograph uses bounded full UV coordinates');
   assert(g.userData.reclaimedRoots.length<=RECLAIM_LIMITS.colonies);
   if(g.index.count)colonizedLots++;
-  assert(g.index.count/3<=1350,'bounded physical colony geometry per building');
+  assert(g.index.count/3<=1450,'bounded physical colony geometry per building');
   for(let i=0;i<n.count;i++)assert(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<1e-5,'no degenerate leaf or stem triangles');
   for(const entry of countyBuildingMassing(lot).frontages.filter(f=>f.baseY<.05)){
     for(let i=0;i<p.count;i++)if(p.getY(i)<2.4&&p.getZ(i)<entry.z-.01&&p.getZ(i)>entry.z-1.2){
@@ -72,7 +81,7 @@ assert(colonizedLots/lots.length>.15&&colonizedLots/lots.length<.40,'most facade
 const housingKinds=new Set();let housingLots=0,housingDoorTests=0,maxRootWallOffset=0;
 for(let seed=0;seed<12;seed++)for(const lot of createSettlementLots({id:'review-village',z:-3000},seed,()=>0,()=>10).filter(l=>l.housing)){
  const g=buildingReclamationGeometry(lot),p=g.attributes.position;housingLots++;housingKinds.add(lot.housing.kind);
- assert(g.index.count/3<=1350,'housing uses the same bounded sparse physical colony');
+ assert(g.index.count/3<=1450,'housing uses the same bounded sparse physical colony');
  for(const root of g.userData.reclaimedRoots){
   const [x,,z]=root.position,offset=Math.min(...lot.housing.bodies.filter(b=>b.role==='residence'&&b.base===0).map(b=>{
    const dx=Math.abs(x-b.x),dz=Math.abs(z-b.z);
@@ -144,7 +153,7 @@ assert(pockets.length>0,'at least one actual pavement soil opening checked');
 let pocketSamples=0;
 const contains=(poly,x,z)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])hit=!hit;}return hit;};
 for(const pocket of pockets){
- const center=pocket.outline.reduce((c,p)=>[c[0]+p[0]/12,c[1]+p[2]/12],[0,0]);
+ const center=pocket.outline.reduce((c,p)=>[c[0]+p[0]/pocket.outline.length,c[1]+p[2]/pocket.outline.length],[0,0]);
  for(const edge of pocket.outline){const x=center[0]+(edge[0]-center[0])*.72,z=center[1]+(edge[2]-center[1])*.72;
   if(!plan.walks.some(w=>w.polygons.some(poly=>contains(poly,x,z))))continue;
   const ray=new THREE.Raycaster(new THREE.Vector3(x-ox,world.groundHeightAt(x,z)+1,z-oz),new THREE.Vector3(0,-1,0),0,2);
