@@ -36,7 +36,7 @@ for(const a of approaches){
     }else if(s.id.startsWith('interchange-decision:')){
       const z=a.node.z-a.flow*80,t=atlas.trunkAt(z);eye={x:t.x,z};
       const fromSplit=(a.node.z-s.routeZ)*a.flow;
-      assert(fromSplit>30&&fromSplit<41,'intermediate cue sits on the final40m of the actual taper');
+      assert(fromSplit>45&&fromSplit<56,'intermediate cue sits before the final50m of the actual taper');
     }else{
       const z=a.node.z-(a.exit?a.flow*45:a.departureTravel*35),t=atlas.trunkAt(z);eye={x:t.x,z};
     }

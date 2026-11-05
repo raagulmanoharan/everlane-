@@ -10,7 +10,7 @@ const report={passed:false,kind:'Differential shared-height and actual surface c
 const save=()=>fs.writeFileSync(`${dir}/terrain-badland-gates.json`,JSON.stringify(report,null,2)),check=(ok,kind,detail)=>{if(!ok&&report.failures.length<100)report.failures.push({kind,...detail});};
 assert.equal(report.roadHash,manifest.sha256,'road buffers unchanged');
 const active=(x,z)=>Math.abs(x-d.x)<=d.rx*1.1&&Math.abs(z-d.z)<=d.rz*1.1&&districtWeight(d,x,z)>0;
-const scalar={samples:0,changed:0,min:Infinity,max:-Infinity,maximumLocalSlope:0};
+const scalar={samples:0,changed:0,min:Infinity,max:-Infinity};
 for(let z=Math.ceil((d.z-d.rz*1.1)/64)*64;z<=d.z+d.rz*1.1;z+=64)for(let x=Math.ceil((d.x-d.rx*1.1)/64)*64;x<=d.x+d.rx*1.1;x+=64){if(!active(x,z))continue;const a=before.terrainAt(x,z),b=after.terrainAt(x,z),delta=b-a;scalar.samples++;if(delta!==0)scalar.changed++;scalar.min=Math.min(scalar.min,delta);scalar.max=Math.max(scalar.max,delta);check(delta>=-3-1e-8&&delta<=10+1e-8,'field-range',{x,z,delta});}
 report.field=scalar;save();console.log('field',JSON.stringify(scalar));
 const road={roads:0,stations:0,bedSamples:0,maxDelta:0,laneSamples:0,maxPenetration:0,apronCells:0,apronSamples:0};
@@ -25,6 +25,10 @@ for(const r of manifest.roads){let affected=false;for(let i=r.start;i<r.start+r.
  if((data.points[k+6]&32)&&i<r.start+r.count-1){for(const c of after.cellsNear(x,z,1,false,{profiled:false})){if(c.id!==`county:${i}`)continue;road.apronCells++;for(const p of c.points){const delta=after.terrainAt(p[0],p[2])-before.terrainAt(p[0],p[2]);road.apronSamples++;check(delta===0,'apron-changed',{id:c.id,point:p,delta});}}}
  }if(affected)road.roads++;}
 report.roads=road;save();console.log('roads',JSON.stringify(road));
+const lots={count:0,points:0,maxHeightDelta:0,contactTolerance:.05};
+for(const l of manifest.districtLots){if(!active(l.x,l.z))continue;lots.count++;const c=Math.cos(l.angle),s=Math.sin(l.angle);for(const u of [-l.width*.5,0,l.width*.5])for(const v of [-l.depth*.5,0,l.depth*.5]){const x=l.x+c*u+s*v,z=l.z-s*u+c*v,a=wb.groundHeightAt(x,z),b=wa.groundHeightAt(x,z),delta=b-a;lots.points++;lots.maxHeightDelta=Math.max(lots.maxHeightDelta,Math.abs(delta));check(Math.abs(delta)<=lots.contactTolerance,'parcel-contact-tolerance',{id:l.id,x,z,delta});}}
+report.parcels=lots;save();console.log('parcels',JSON.stringify(lots));
+
 // Compare real terrain lattice locations from all other camera domains. All
 // vertices that could touch Ash Basin are checked; the rest are sampled on
 // every fourth row/column. Frustum and existing inner cutouts are respected.

@@ -174,9 +174,11 @@ export function interchangeSigns(atlas) {
       const z=a.fork.z-a.flow*75,t=atlas.trunkAt(z),ahead=atlas.trunkAt(z+2),behind=atlas.trunkAt(z-2),l=Math.hypot(ahead.x-behind.x,4),tx=(ahead.x-behind.x)/l*a.flow,tz=4/l*a.flow,arrow=interchangeDepartureArrow(atlas,a);
       result.push({id:`interchange-advance:${a.id}`,x:t.x+tz*(t.halfWidth+4.3),z:z-tx*(t.halfWidth+4.3),heading:Math.atan2(-tx,-tz),routeZ:z,road:'trunk',title:a.destination,subtitle:`EXIT ${a.number} · 300 M`,footer:'MERE HIGHWAY',arrow,highway:true,advance:true,width:6.4,height:2.9,center:4.3});
       // The early board has passed behind the driver by the 80 m commitment
-      // point. Repeat the same shared print outside the taper 40 m before its
+      // point. Repeat the same shared print outside the taper 55 m before its
       // physical split, with a fixed heading toward that incoming road view.
-      const taperStart=a.taper.connections[0].node===a.fork.id,decision=sampleCountyRoad(atlas,a.taper,taperStart?a.taper.length-40:40);
+      // This station precedes the seeded verge crowns instead of hiding the
+      // first destination letters behind them or clearing away the forest.
+      const taperStart=a.taper.connections[0].node===a.fork.id,decision=sampleCountyRoad(atlas,a.taper,taperStart?a.taper.length-55:55);
       const decisionEyeZ=a.node.z-a.flow*80,decisionEye=atlas.trunkAt(decisionEyeZ),decisionPose=besideRamp(decision,a,6.4,{x:decisionEye.x,z:decisionEyeZ});
       result.push({id:`interchange-decision:${a.id}`,...decisionPose,routeZ:decision.z,road:a.taper.id,title:a.destination,subtitle:`EXIT ${a.number}`,footer:'COUNTY ROAD',arrow,highway:true,width:6.4,height:2.9,center:4.3});
       const q=sampleCountyRoad(atlas,a.bend,bendStart?12:a.bend.length-12);
