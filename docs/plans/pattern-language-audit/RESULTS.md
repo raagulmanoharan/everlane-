@@ -6,7 +6,7 @@ The proposal came from `caf086c8f8742957e17d3fbfbfca346d84c99136`; its stated ba
 
 A01–A17 are implemented and have passed their recorded, bounded technical checks. **A18 remains open** for an unfamiliar player. This is pilot engineering completion, not a claim of perfect visual fidelity or exhaustive county drivability.
 
-[Open the before/after viewer](evidence/review.html). A portable single-file HTML viewer and ZIP archive are also available under `artifacts/pattern-language-pilots-2026-11-05/pilot-review.*`. All ten embedded images and both keyboard-operable comparison sliders passed the browser report check.
+[Open the phone-friendly review](https://everwild-pilot-review.vercel.app) or [the local before/after viewer](evidence/review.html). A portable single-file HTML viewer and ZIP archive are also available under `artifacts/pattern-language-pilots-2026-11-05/pilot-review.*`. All ten embedded images and both keyboard-operable comparison sliders passed the browser report check.
 
 ## What changed
 

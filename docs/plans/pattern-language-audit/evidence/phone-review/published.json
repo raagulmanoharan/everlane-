@@ -1,0 +1,25 @@
+{
+  "url": "https://everwild-pilot-review.vercel.app",
+  "deployment": "dpl_9CSobuhh6EWLrYHvpU6qmDbH1oiK",
+  "scope": "Static review only; game remains undeployed",
+  "checks": [
+    {
+      "url": "https://everwild-pilot-review.vercel.app",
+      "status": 200,
+      "bytes": 1449110,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://everwild-pilot-review.vercel.app/results.txt",
+      "status": 200,
+      "bytes": 12269,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "url": "https://everwild-pilot-review.vercel.app/player-review.txt",
+      "status": 200,
+      "bytes": 2305,
+      "contentType": "text/plain; charset=utf-8"
+    }
+  ]
+}
