@@ -1,0 +1,27 @@
+{
+  "startedAt": "2026-11-05T05:55:49.526Z",
+  "checks": [
+    {
+      "entry": "report/index.html",
+      "sliders": 10,
+      "criteria": 40,
+      "systemGates": 7,
+      "decodedPrimaryImages": 20,
+      "mobileNoOverflow": true,
+      "offlineInteraction": false
+    },
+    {
+      "entry": "fidelity-review.html",
+      "sliders": 10,
+      "criteria": 40,
+      "systemGates": 7,
+      "decodedPrimaryImages": 20,
+      "mobileNoOverflow": true,
+      "offlineInteraction": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "passed": true,
+  "completedAt": "2026-11-05T05:55:54.866Z"
+}
