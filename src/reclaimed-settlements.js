@@ -67,7 +67,16 @@ export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}
         #if defined(RE_IndirectDiffuse)
         // A thin lamina receives skylight through its opposite face. Unlike an
         // emissive floor this contribution vanishes with scene illumination.
+        if(reclaimLeaf>.5){
         vec3 reclaimBackSky=getAmbientLightIrradiance(ambientLightColor);
+        vec3 reclaimTransmittedEnvironment=vec3(0.);
+        #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+          // The visible underside faces the dark ground probe. The opposite
+          // face sees the sky: transmit only that irradiance difference so
+          // already-lit upper faces retain their current restrained response.
+          vec3 reclaimOppositeEnvironment=getIBLIrradiance(-geometryNormal);
+          reclaimTransmittedEnvironment=max(vec3(0.),reclaimOppositeEnvironment-iblIrradiance);
+        #endif
         #if NUM_HEMI_LIGHTS > 0
         #pragma unroll_loop_start
         for(int i=0;i<NUM_HEMI_LIGHTS;i++){
@@ -78,10 +87,11 @@ export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}
         // Bring only leaf diffuse IBL from this material's .34 response to the
         // native foliage's 1.0 response; soil/stone/wood remain unchanged.
         reflectedLight.indirectDiffuse+=diffuseColor.rgb*reclaimLeaf*${snowUniform?'(1.-settled)':'1.'}*RECIPROCAL_PI
-          *(reclaimBackSky*.65+iblIrradiance*1.94);
+          *(reclaimBackSky*.65+iblIrradiance*1.94+reclaimTransmittedEnvironment*1.45);
+        }
         #endif`);
   };
-  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v6:snow${snowUniform?1:0}`;
+  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v7:snow${snowUniform?1:0}`;
   return m;
 }
 

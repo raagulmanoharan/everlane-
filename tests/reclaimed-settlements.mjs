@@ -114,10 +114,13 @@ const snow={value:0},wet={value:1},material=createReclaimedLeafMaterial(snow,wet
 material.onBeforeCompile(shader);
 assert(shader.fragmentShader.includes('getHemisphereLightIrradiance(hemisphereLights[i],-geometryNormal)'),'thin-leaf transmission samples actual opposite-face hemisphere light');
 assert(shader.fragmentShader.includes('iblIrradiance*1.94'),'leaf IBL response matches native foliage while soil retains its own response');
+assert(shader.fragmentShader.includes('getIBLIrradiance(-geometryNormal)'),'leaf undersides sample actual opposite-normal PMREM skylight');
+assert(shader.fragmentShader.includes('max(vec3(0.),reclaimOppositeEnvironment-iblIrradiance)'),'transmission fills only the darker-face irradiance difference, preserving already-lit upper faces');
+assert(shader.fragmentShader.includes('if(reclaimLeaf>.5)'),'extra environment sampling runs only for leaf fragments');
 assert(shader.fragmentShader.includes('diffuseColor.rgb*reclaimLeaf*(1.-settled)*RECIPROCAL_PI'),'transmission is foliage-only and snow attenuated');
 assert(!shader.fragmentShader.includes('totalEmissiveRadiance='),'no emissive night floor added');
 assert(shader.fragmentShader.includes('reclaimNoise(vReclaimLocal.xz*21.')&&!shader.fragmentShader.includes('sin(vReclaimLocal.x*17.'),'soil has nonperiodic value-noise breakup, not sine bands');
-assert(material.customProgramCacheKey().includes('v6'),'new lighting shader gets a unique cache key');
+assert(material.customProgramCacheKey().includes('v7'),'new lighting shader gets a unique cache key');
 assert.equal(material.defines.MATERIAL_RELIEF,1,'generic hard-surface patina does not override leaf microstructure');
 assert.equal(shader.uniforms.settledSnow,snow);assert.equal(shader.uniforms.reclaimWet,wet);assert(shader.fragmentShader.includes('normalize(vSettledNormal).y'),'snow only on upward faces');assert(!material.transparent);assert(material.depthWrite);assert.equal(material.alphaTest,0);assert.equal(material.map,null,'material construction does not allocate another texture');
 const borrowed=new THREE.Texture(),mockKit={reclaimedLeaves:material,textures:[]};let borrowedDisposals=0;borrowed.addEventListener('dispose',()=>borrowedDisposals++);
