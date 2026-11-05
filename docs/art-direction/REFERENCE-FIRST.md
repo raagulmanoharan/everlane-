@@ -1,5 +1,13 @@
 # Reference-first asset workflow
 
+The sparse dimensional plant and structural material revision follows
+[the plant and material study](references/sparse-plants-materials-reference.png) (ImageGen original
+`exec-36d38372-d169-4df7-93e0-7782ee71499b.png`), generated and inspected before
+asset edits. It guides dark individual leaves and stems, sparse dirt-rooted
+growth, irregular stones and non-repeating structural weathering. The image is
+concept art; actual same-camera game evidence and acceptance are recorded in
+[SPARSE-PLANTS-MATERIALS-2026-11-05.md](../qa/SPARSE-PLANTS-MATERIALS-2026-11-05.md).
+
 The engineered flyover and turnoff pass follows the generated
 [road engineering concept](references/road-engineering-reference.png).
 [Engineering references](../research/ROAD-ENGINEERING.md) explain the highway

@@ -1,0 +1,87 @@
+{
+  "checkedAt": "2026-11-05T11:23:21.378819+00:00",
+  "scope": "Focused report packaging and UI verification; independent game acceptance and its limits are preserved.",
+  "sourceCommit": "181f85ec627d6cd1d0d8a9a4cdcc5ac72206b0f0",
+  "branch": "fidelity/audit-acceptance-2026-11-04",
+  "mainChanged": false,
+  "productionDeployed": false,
+  "sourceProof": {
+    "file": "artifacts/sparse-plants-materials-2026-11-05/source-commit-r7.json",
+    "sha256": "4709a9031e21e636a2f8b1e3d0dd0c1e123127fcf7581b95e826aa2bf143ff4f"
+  },
+  "productionBuild": {
+    "file": "artifacts/sparse-plants-materials-2026-11-05/production-build-r7.json",
+    "sha256": "6c8eecea7937f1c34afcef62e6a8849d4303e4c66e9a10974e20f458b688c094"
+  },
+  "reportInput": {
+    "path": "artifacts/sparse-plants-materials-2026-11-05/report-input.final.json",
+    "sha256": "dc89447a33474ed8dabc00dcef4240ffdd6a93323af879c5ca17f916b17bbb83",
+    "bytes": 12239
+  },
+  "independentReview": {
+    "file": "artifacts/sparse-plants-materials-2026-11-05/independent-review.json",
+    "sha256": "8ec76d9de3b48b87fe74595f568bc3ac8b711be5ad9cefdf7b6f7a58ac965419"
+  },
+  "independentCriteria": {
+    "PASS": 8
+  },
+  "presentedMatchedPairs": 4,
+  "presentedAfterOnlyControls": 4,
+  "rejectedCameraControls": 1,
+  "archive": {
+    "path": "docs/qa/sparse-plants-materials-review-2026-11-05.zip",
+    "sha256": "afda71514192d5408e436a80928e56b5d5d09510fb6997fed92475e6da1fa5ad",
+    "bytes": 14210717,
+    "files": 15
+  },
+  "html": {
+    "path": "artifacts/sparse-plants-materials-2026-11-05/report/index.html",
+    "sha256": "5d582b39df5b76e6156868ad8a9f70c718e5453b9af8370aeea95a1ed63e4cbf",
+    "bytes": 17096704
+  },
+  "integrity": {
+    "passed": true,
+    "checks": [
+      "final explicit manifest validates",
+      "unfinished draft rejected",
+      "changed reviewer hash rejected",
+      "incomplete capture despite completion timestamp rejected",
+      "changed gameplay image rejected",
+      "wrong source identity rejected",
+      "all twelve embedded gameplay PNGs preserve exact original bytes",
+      "every independent remaining limitation is preserved verbatim",
+      "ZIP includes unchanged HTML and exact rejected diagnostic PNG"
+    ],
+    "checkCount": 9,
+    "originalEmbeddedPngs": 12,
+    "rejectedPngDownloads": 1,
+    "archiveFiles": 15
+  },
+  "browser": {
+    "startedAt": "2026-11-05T11:21:07.632Z",
+    "scope": "Static report delivery and UI; does not validate game performance.",
+    "errors": [],
+    "externalRequests": [],
+    "decodedPrimaryImages": 8,
+    "decodedDetailImages": 4,
+    "criteria": 8,
+    "sliders": 4,
+    "offlineControls": true,
+    "keyboardControls": true,
+    "exactOriginalImageDownload": true,
+    "mobileNoOverflow": true,
+    "overview": {
+      "file": "artifacts/sparse-plants-materials-2026-11-05/report-overview.png",
+      "meaning": "Static report UI screenshot; not additional game evidence."
+    },
+    "passed": true,
+    "completedAt": "2026-11-05T11:21:10.197Z"
+  },
+  "staticReportOverview": {
+    "path": "artifacts/sparse-plants-materials-2026-11-05/report-overview.png",
+    "sha256": "40840438a97dc0cb7f56d305093eaa4f444b02d8b75565e41593425e7576295a",
+    "bytes": 825343,
+    "meaning": "Static report UI screenshot, not additional gameplay evidence."
+  },
+  "delivery": "The self-contained HTML was tested over loopback and with browser network disabled. Managed Chromium blocks file-protocol navigation, so direct file:// opening was not re-tested."
+}
