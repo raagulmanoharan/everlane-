@@ -93,7 +93,8 @@ export function countyStreetPlan(world,ox,oz){
   // should occupy the same opening. Only candidate civic records add cuts.
   const place=civicAt(county,ox,oz,80);
   if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths)walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}
-  const result={walks,paths:paths.filter(p=>!county.districts.within(ox,oz,70).find(l=>l.id===p.lot)?.pilotCentre)};if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+  const pilotLots=new Set(county.districts.within(ox,oz,70).filter(l=>l.pilotCentre).map(l=>l.id));
+  const result={walks,paths:paths.filter(p=>!pilotLots.has(p.lot))};if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
 }
 
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */

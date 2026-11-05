@@ -3,8 +3,10 @@ module.exports=async function nativeChecks(page,output){
  const report={kind:'Native UI interaction in actual game; software WebGL; external HTTPS deliberately offline',checks:[],passed:false};
  const save=()=>fs.writeFileSync(path.join(output,'native-ui.json'),JSON.stringify(report,null,2));
  const state=()=>page.evaluate(()=>{const s=__everwild.snapshot();return{paused:s.paused,camera:s.camera,look:s.look,radio:s.cockpit.radio,photo:s.photography,journal:s.journal};});
- const check=(name,data)=>{report.checks.push({name,passed:true,...data});save();};
+ const check=(name,data)=>{report.checks.push({name,passed:true,...data});save();console.log('NATIVE_UI_CHECK',name);};
+ save();
  try{
+  console.log('NATIVE_UI_BEGIN');
   if((await state()).paused)await page.locator('[data-menu-action="drive"]').click();
   await page.locator('#game canvas').focus();
   const first=await state();await page.keyboard.press('c');await page.evaluate(()=>__everwild.tick(0));const second=await state();assert.notEqual(second.camera.mode,first.camera.mode);await page.keyboard.press('c');check('native camera switching',{before:first.camera.mode,after:second.camera.mode});

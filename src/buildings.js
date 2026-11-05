@@ -123,6 +123,13 @@ export class BuildingKit{
     const businesses=['PHARMACY','LAUNDRY','HARDWARE','RECORDS','REPAIRS','GROCERY'],owners=['MERCER','NORTH END','MORROW'];
     this.townSigns=Array.from({length:18},(_,i)=>{const map=texture(512,96,(c,w,h)=>{c.fillStyle=['#858976','#8b8977','#818b86'][i%3];c.fillRect(0,0,w,h);c.fillStyle='#b6b5a0';c.textAlign='center';c.font='25px Georgia';c.fillText(owners[Math.floor(i/6)]+' '+businesses[i%6],w/2,54,480);for(let j=0;j<80;j++){c.fillStyle='#4a51493d';c.fillRect(hash(j,i)*w,hash(j,43+i)*h,3+hash(j,72)*18,1+hash(j,21)*3);}});return material({map,roughness:1});});
     const civicMap=texture(512,96,(c,w,h)=>{c.fillStyle='#687069';c.fillRect(0,0,w,h);c.fillStyle='#c0c0aa';c.textAlign='center';c.font='25px Georgia';c.fillText('MUNICIPAL RECORDS',w/2,55);});this.townCivic=material({map:civicMap,roughness:1});
+    // One lazy, kit-owned print for the authored pilot. Never reseed or replace
+    // the existing town signs; returns/re-streaming reuse this same material.
+    this.pilotCafeSign=()=>{
+      if(this._pilotCafeSign)return this._pilotCafeSign;
+      const map=texture(512,96,(c,w,h)=>{c.fillStyle='#555d58';c.fillRect(0,0,w,h);c.fillStyle='#b3b2a5';c.textAlign='center';c.font='29px Georgia';c.fillText('COURT CAFE',w/2,57);for(let i=0;i<60;i++){c.fillStyle='#303c3638';c.fillRect(hash(i,73)*w,hash(i,91)*h,2+hash(i,15)*13,1+hash(i,11)*3);}});
+      this._pilotCafeSign=material({map,roughness:1});configureMaterialRelief(this._pilotCafeSign,'print',wetnessUniform);return this._pilotCafeSign;
+    };
     for(const m of this.townWalls)configureSnowMaterial(m,snowUniform);
 
     const hallSign=texture(1024,192,(c,w,h)=>{c.fillStyle='#41453a';c.fillRect(0,0,w,h);c.strokeStyle='#a29e83';c.lineWidth=4;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#d7d0ae';c.textAlign='center';c.font='57px Georgia';c.fillText('COMMUNITY HALL',w/2,90);c.font='20px Arial';c.fillStyle='#a8ad98';c.fillText('MEETINGS   ·   LOCAL NOTICES',w/2,145);});

@@ -6,7 +6,8 @@ export const civicHeight=(p,x,z)=>p.y+.0005*x-.001*z;
 export function civicRect(p,r){return [[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>{const q=civicWorld(p,r.x+a*r.w/2,r.z+b*r.d/2);return[q.x,0,q.z];});}
 const near=(x,z,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));return {distance:Math.hypot(x-a.x-dx*t,z-a.z-dz*t),tx:dx/(Math.hypot(dx,dz)||1),tz:dz/(Math.hypot(dx,dz)||1)};};
 export function civicAt(county,x,z,margin=0){
- for(const p of county?.manifest.civicSpaces||[]){if(Math.abs(x-p.x)>150+margin||Math.abs(z-p.z)>150+margin)continue;const q=civicLocal(p,x,z);if(Math.abs(q.x)<60+margin&&q.z> -8-margin&&q.z<110+margin)return {p,q};}return null;
+ const spaces=county?.manifest?.civicSpaces;if(!spaces)return null;
+ for(const p of spaces){if(Math.abs(x-p.x)>150+margin||Math.abs(z-p.z)>150+margin)continue;const q=civicLocal(p,x,z);if(Math.abs(q.x)<60+margin&&q.z> -8-margin&&q.z<110+margin)return {p,q};}return null;
 }
 export function civicGrade(county,x,z,base){const hit=civicAt(county,x,z,12);if(!hit)return base;const {p,q}=hit,edge=Math.max(Math.abs(q.x)-51,7-q.z,q.z-101,0),t=Math.max(0,1-edge/12),blend=t*t*(3-2*t);return base+(civicHeight(p,q.x,q.z)-base)*blend;}
 export function civicSurface(county,x,z,margin=0){const hit=civicAt(county,x,z,margin);if(!hit)return null;const {p,q}=hit;for(const r of p.paving)if(Math.abs(q.x-r.x)<r.w/2+margin&&Math.abs(q.z-r.z)<r.d/2+margin)return {p,q,surface:r.surface||'concrete',distance:0};

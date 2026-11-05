@@ -131,7 +131,21 @@ export function createFogTownBuilding(kit,lot){
     }
     if(elevation)for(let b=0;b<=bays;b++)box(m.x-m.w/2+b*bay,m.y,m.z+m.d/2+.20,treatment==='civic'?.30:.22,m.h,.18,treatment==='warehouse'?kit.brick:kit.townTrim);
     for(const x of [m.x-m.w/2+.18,m.x+m.w/2-.18])box(x,m.y,front-.22,.08,m.h,.09,kit.metal);
-    if(door){const sign=kit.townSigns[(lot.signVariant||0)%kit.townSigns.length];plane(m.x,treatment==='civic'?3.12:2.72,front-.17,treatment==='civic'?2.1:Math.min(7,m.w-.65),treatment==='civic'?.32:.46,sign);box(m.x+m.w*.39,.88,front-.18,.48,.72,.19,kit.metal);}
+    if(door){const sign=lot.pilotRole==='civic-front'?kit.townCivic:lot.pilotRole==='closed-cafe'?kit.pilotCafeSign():kit.townSigns[(lot.signVariant||0)%kit.townSigns.length];plane(m.x,treatment==='civic'?3.12:2.72,front-.17,lot.pilotRole==='civic-front'?5.4:treatment==='civic'?2.1:Math.min(7,m.w-.65),treatment==='civic'?.32:.46,sign);box(m.x+m.w*.39,.88,front-.18,.48,.72,.19,kit.metal);}
+    if(door&&lot.pilotRole){
+      plane(m.x,1.7,front-.18,.56,.28,kit.notice);
+      // A modest service threshold and rain pipe belong at the back, not in
+      // the public court. These stay inside the existing wall/trim envelope.
+      const back=m.z+m.d/2;
+      plane(m.x+3,1.22,back+.15,1.35,2.4,kit.metal,0);
+      box(m.x+3,2.52,back+.18,1.7,.10,.28,kit.roof);
+      box(m.x+m.w/2-.35,m.h/2,back+.18,.09,m.h,.09,kit.metal);
+      plane(m.x+m.w/2-.35,.7,back+.24,.8,1.4,kit.townDamp,0);
+      if(lot.pilotRole==='closed-cafe'){
+        // Lower serving windows and a small ledge identify the closed café.
+        for(const x of [-4,4]){box(m.x+x,.92,front-.22,2.4,.14,.38,kit.wood);box(m.x+x,2.38,front-.15,2.6,.10,.38,kit.roof);}
+      }
+    }
   }
   for(const r of plan.roofs){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(countyRoofTriangles(r).flat(),3));g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));g.computeVertexNormals();

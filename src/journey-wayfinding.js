@@ -44,6 +44,11 @@ export function journeyWayfinding(world,p){
   }
  }
  const exit=edges.find(e=>e.id==='exit');
+ if(p.pilotRevision==='north-reception-v1'){
+  const main=edges.find(e=>e.id==='main'),service=edges.find(e=>e.id==='service');
+  local(main,main.length-16,'visitor-arrival',face('RECEPTION','VISITOR PARKING RIGHT',p.mapCode+' · PUBLIC COURT','→'),face('COUNTY ROAD','RETURN VIA APPROACH',p.mapCode,'↓'),main.length);
+  local(service,Math.min(44,service.length*.1),'hall-access',face('INSTRUMENTATION','OPTIONAL HALL DRIVE',p.mapCode+' · SERVICE CIRCUIT','←'),face('RECEPTION','PUBLIC COURT',p.mapCode,'→'),service.length);
+ }
  if(p.id==='sad_hill'){
   const main=edges.find(e=>e.id==='main');
   // The shallow merge starts beside the highway; mark the actual point where
@@ -66,7 +71,7 @@ export function journeyWayfinding(world,p){
     continue;
    }
    const end=e.points.at(-1),stop=p.journey.stops.find(s=>Math.hypot(s.x-end.x,s.z-end.z)<1),title=stop?.name||'VIEWPOINT';
-   local(e,Math.min(14,e.length*.8),'optional',face(title.toUpperCase(),'OPTIONAL · DEAD END',p.mapCode),face('ACCESS ROAD','RETURN TO THROUGH ROAD',p.mapCode),e.length);
+   local(e,Math.min(14,e.length*.8),'optional',face(title.toUpperCase(),p.pilotRevision&&e.id==='photo'?'VISITOR PARKING · PHOTO STOP':'OPTIONAL · DEAD END',p.mapCode),face('ACCESS ROAD','RETURN TO THROUGH ROAD',p.mapCode),e.length);
   }
   if(!['main','campus','exit'].includes(e.role))continue;
   const junctions=e.connections.filter(c=>{

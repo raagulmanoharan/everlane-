@@ -81,7 +81,20 @@ export function buildAuthoredScene(spec,t){
   for(let j=0;j<24;j++){const a=j/24*Math.PI/2,b=(j+1)/24*Math.PI/2,p=[-2.5,23.72+29.15*Math.sin(a),z-28.15*Math.cos(a)],q=[2.5,p[1],p[2]],r=[-2.5,23.72+29.15*Math.sin(b),z-28.15*Math.cos(b)],s=[2.5,r[1],r[2]],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p,...r,...q,...q,...r,...s],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,0,1,1,0,1,0,0,1,1,1],2));g.computeVertexNormals();add(g,dark);beam(p,r,.18,silver);beam(q,s,.18,silver);}
   box(0,4.9,-13,24,9.8,22,concrete,true);gable(0,9.8,-13,25,23,3);for(const x of [-8,0,8])door(x,-24.1);wallPanels(0,-24.2,23,9,2);
   annex('records',-45,80);annex('records',57,25,Math.PI);
-  for(const s of [-1,1]){box(s*36,3.5,25,17,7,11,concrete,true);wallPanels(s*36,19.4,16,7,2);bed(s*60,-38,18,29,22);for(const zz of [-57,-42,-27])bollard(s*6,zz);}
+  for(const s of [-1,1]){box(s*36,3.5,25,17,7,11,concrete,true);wallPanels(s*36,19.4,16,7,2);if(spec.pilotRevision&&s===-1){bed(-60,-46,18,10,8);bed(-60,-19,18,9,8);}else bed(s*60,-38,18,29,22);for(const zz of [-57,-42,-27])bollard(s*6,zz);}
+  if(spec.pilotRevision){
+   // Staff can cross the same court and walk to the hall without entering its
+   // vehicle portal. Split the old planting bed at this real pedestrian route.
+   footprint(56,5,-42,-32,concrete);box(-52,3.3,-32,28,.20,4,metal,true);
+   for(const x of [-64,-52,-40]){box(x,1.6,-34,.16,3.2,.16,metal,true);box(x,.05,-34,.32,.1,.32,concrete);}
+   box(-67.82,1.3,-32,.14,2.6,1.35,blue);box(-67.70,1.2,-31.54,.10,.32,.07,silver);
+   box(-67.5,2.75,-32,.7,.14,1.8,metal);box(-67.2,2.65,-32,.22,.05,.4,amber);
+   root.userData.practicalLights.push({kind:'porch',position:[-67.1,2.6,-32],target:[-64,.06,-32],power:280,range:13,angle:1.0,color:0xffc28b});
+   // Roof runoff meets a drain along the downhill edge, away from thresholds.
+   beam([-64,.12,-34],[-64,3.3,-34],.07,metal,8);footprint(28,.22,-52,-34.2,dark);
+   for(let x=-65;x<-39;x+=.85)box(x,.06,-34.2,.055,.03,.25,metal);
+   rubble(-65,-36.4,5);rubble(-38,-34.5,4);bench(-24,-32);
+  }
   cylinder(-45,10.9,58,2.6,2.6,21.8,pale,20,true);cylinder(-45,22,58,4,4,.35,metal,20);dome(-45,22.2,58,4,4,silver,12);pipes(46,43,12);break;
  }
  case 'last_mile_overlook':{

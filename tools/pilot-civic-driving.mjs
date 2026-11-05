@@ -20,6 +20,7 @@ const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const seed=atlas.manifest.seedNumber,siteId='mere-council-court',config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const world=Object.assign(Object.create(World.prototype),{county:atlas,route:createCountyRoute(atlas),seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
+const service=process.env.PILOT_CIVIC_ROUTE==='service';
 const direction=Number(process.env.DRIVE_DIRECTION||1);assert(direction===1||direction===-1);
 const results=[],report={passed:false,direction,seed,siteId,atlasRoot:process.env.COUNTY_ATLAS_ROOT||'public/world/mere-v2',evidenceKind:'Continuous production physics and ordinary analogue controls; not native browser visual acceptance',results};
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
@@ -81,12 +82,14 @@ try {
  const xy=[{x:65,z:1.8},{x:58,z:1.8},...lane.points,{x:-58,z:1.8},{x:-72,z:1.8}];
  const raw=xy.map(q=>{const w=civicWorld(plan,q.x,q.z);return {...w,y:world.groundHeightAt(w.x,w.z)+.035,width:7,edge:q.z<0?'avenue':'visitor',targetSpeed:q.z<0?3.5:2.5};});
  const base=direction>0?raw:raw.reverse();
- const start=civicWorld(plan,-7,25),end=civicWorld(plan,-7,32);
+ const serviceLane=plan.lanes.find(l=>l.id==='service'),join=serviceLane.points[24];
+ const start=civicWorld(plan,service?join.x:-7,service?join.z:25),end=civicWorld(plan,service?join.x:-7,service?join.z:32);
  let pivot=0,best=Infinity;for(let i=0;i<base.length;i++){const d=Math.hypot(base[i].x-start.x,base[i].z-start.z);if(d<best){best=d;pivot=i;}}
  const a=base[Math.max(1,pivot-8)],back=Math.max(1,pivot-24),b=base[Math.max(2,pivot-7)],l=Math.hypot(b.x-a.x,b.z-a.z),dx=(b.x-a.x)/l,dz=(b.z-a.z)/l;
- const pl=Math.hypot(end.x-start.x,end.z-start.z),ex=(end.x-start.x)/pl,ez=(end.z-start.z)/pl;
+ const pl=Math.hypot(end.x-start.x,end.z-start.z)||1,ex=service?0:(end.x-start.x)/pl,ez=service?Math.cos(plan.angle):(end.z-start.z)/pl;
  const curve=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t;curve.push({x:u*u*u*a.x+3*u*u*t*(a.x+dx*9)+3*u*t*t*(end.x-ex*5)+t*t*t*end.x,z:u*u*u*a.z+3*u*u*t*(a.z+dz*9)+3*u*t*t*(end.z-ez*5)+t*t*t*end.z,y:world.groundHeightAt(end.x,end.z)+.035,width:7,edge:'photo-manoeuvre',targetSpeed:2});}
- const inbound=[...base.slice(0,pivot-8),...curve],phases=[{name:'receiving-road-to-photo',reverse:false,points:inbound},{name:'reverse-out-of-photo',reverse:true,points:inbound.slice(back).reverse()},{name:'continue-to-receiving-road',reverse:false,points:base.slice(back)}];
+ const onward=service?serviceLane.points.slice(25).map(q=>{const w=civicWorld(plan,q.x,q.z);return {...w,y:world.groundHeightAt(w.x,w.z)+.035,width:6,edge:'service',targetSpeed:2};}):[];
+ const inbound=[...base.slice(0,pivot-8),...curve,...onward],phases=[{name:'receiving-road-to-photo',reverse:false,points:inbound},{name:'reverse-out-of-photo',reverse:true,points:inbound.slice(back).reverse()},{name:'continue-to-receiving-road',reverse:false,points:base.slice(back)}];
  for(const phase of phases)phase.points=stationPath(phase.points);
  const first=base[0],next=base[1],yaw=Math.atan2(-(next.x-first.x),-(next.z-first.z)),car=await createPhysics(world,first.x,first.z,config,{deferRecovery:true});
  try{
@@ -113,4 +116,4 @@ try {
   }
   report.collision={...car.collisionStreaming};report.passed=true;
  }finally{car.dispose();}
-}catch(e){report.failure=e.message;throw e;}finally{mkdirSync('artifacts/pattern-language-pilots-2026-11-05',{recursive:true});writeFileSync(`artifacts/pattern-language-pilots-2026-11-05/${siteId}-photo-drive-${direction}.json`,JSON.stringify(report,null,2));renderer.dispose();texture.dispose();}
+}catch(e){report.failure=e.message;throw e;}finally{mkdirSync('artifacts/pattern-language-pilots-2026-11-05',{recursive:true});writeFileSync(`artifacts/pattern-language-pilots-2026-11-05/${siteId}-${service?'service':'photo'}-drive-${direction}.json`,JSON.stringify(report,null,2));renderer.dispose();texture.dispose();}

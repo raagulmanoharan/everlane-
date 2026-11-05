@@ -66,8 +66,13 @@
     },
     {
       "id": "A08",
-      "status": "in_progress",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/pilot-greybox-r2/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/mere-greybox-forward-r3.log",
+        "artifacts/pattern-language-pilots-2026-11-05/mere-greybox-reverse-r3.log",
+        "artifacts/pattern-language-pilots-2026-11-05/pilot-layout-check-r2.log"
+      ]
     },
     {
       "id": "A09",
@@ -80,32 +85,41 @@
     },
     {
       "id": "A10",
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/pilot-greybox-r2/capture.json",
+        "artifacts/pattern-language-pilots-2026-11-05/north-greybox-drives/connected-campus-driving.json",
+        "artifacts/pattern-language-pilots-2026-11-05/north-greybox-drives/connected-campus-driving-instrumentation.json",
+        "artifacts/pattern-language-pilots-2026-11-05/north_observatory-photo-drive-1.json",
+        "artifacts/pattern-language-pilots-2026-11-05/north_observatory-photo-drive--1.json"
+      ]
+    },
+    {
+      "id": "A11",
+      "status": "complete",
+      "evidence": [
+        "docs/art-direction/references/pilot-courts-reference.png",
+        "docs/art-direction/REFERENCE-FIRST.md"
+      ]
+    },
+    {
+      "id": "A12",
       "status": "in_progress",
       "evidence": []
     },
     {
-      "id": "A11",
-      "status": "pending",
-      "evidence": []
-    },
-    {
-      "id": "A12",
-      "status": "pending",
-      "evidence": []
-    },
-    {
       "id": "A13",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": []
     },
     {
       "id": "A14",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": []
     },
     {
       "id": "A15",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": []
     },
     {
