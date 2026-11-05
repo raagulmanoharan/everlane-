@@ -15,12 +15,11 @@
     },
     {
       "id": "A02",
-      "status": "in_progress",
+      "status": "complete",
       "evidence": [
-        "artifacts/pattern-language-pilots-2026-11-05/candidate-stable-r1/validated.json",
-        "artifacts/pattern-language-pilots-2026-11-05/candidate-stable-r1/selection-safety.json"
-      ],
-      "remaining": "Full independent bake verification; cloned atlas validation and safe publication/rollback passed."
+        "artifacts/pattern-language-pilots-2026-11-05/full-bake-r1/validated.json",
+        "artifacts/pattern-language-pilots-2026-11-05/full-bake-r1/selection-safety.json"
+      ]
     },
     {
       "id": "A03",
@@ -31,8 +30,11 @@
     },
     {
       "id": "A04",
-      "status": "pending",
-      "evidence": []
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/selective-rebuild-r2.log",
+        "artifacts/pattern-language-pilots-2026-11-05/drives-rebuilt-baseline/connected-campus-driving.json"
+      ]
     },
     {
       "id": "A05",

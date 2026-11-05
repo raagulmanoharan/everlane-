@@ -36,9 +36,9 @@ export function journeyWayfinding(world,p){
   for(const offset of offsets){
    const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+6.5),advance=Math.abs(offset)>20;
    const faces=[-1,1].map(travel=>{
-    if(!incoming){const ahead=(entry.routeZ-z)*travel>0;return face('RETURN ACCESS',`MAIN ENTRANCE ${distanceLabel(routeDistance(world,z,entry.routeZ))}`,p.mapCode+' · '+(ahead?'CONTINUE AHEAD':'RETURN ALONG COUNTY ROAD'),ahead?'↑':'↶');}
+    if(!incoming){const ahead=(entry.routeZ-z)*travel>0;return face('RETURN ACCESS',`MAIN ENTRANCE ${distanceLabel(routeDistance(world,z,entry.routeZ))}`,p.mapCode+' · '+(ahead?'CONTINUE AHEAD':'RETURN ALONG COUNTY ROAD'),ahead?'↑':'↓');}
     const turn=j.side*travel<0?'→':'←',ahead=(entry.routeZ-z)*travel>0;
-    return face(p.name.toUpperCase(),advance?`MAIN ENTRANCE ${distanceLabel(Math.abs(offset))}`:'MAIN ENTRANCE',advance?(ahead?'JUNCTION AHEAD':'JUNCTION BEHIND'):p.mapCode+' · '+distanceLabel(p.approachLength),advance?(ahead?'↑':'↶'):turn);
+    return face(p.name.toUpperCase(),advance?`MAIN ENTRANCE ${distanceLabel(Math.abs(offset))}`:'MAIN ENTRANCE',advance?(ahead?'JUNCTION AHEAD':'JUNCTION BEHIND'):p.mapCode+' · '+distanceLabel(p.approachLength),advance?(ahead?'↑':'↓'):turn);
    });
    signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:roadApproachHeading(world,x,z),faces,target:{edge:'main',s:0}});
   }

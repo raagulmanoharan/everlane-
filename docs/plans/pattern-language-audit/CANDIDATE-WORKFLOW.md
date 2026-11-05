@@ -37,3 +37,19 @@ Do not remove immutable release directories while old clients or recorded builds
 may still refer to them. Commit a selected complete release and its pointer
 together only after the relevant gates pass; no selection has yet been made for
 the pilot implementation.
+
+Site-only changes use the cloned atlas without a global road rebake:
+
+```sh
+node tools/world/candidate-atlas.mjs rebuild-sites --workspace artifacts/county-candidate --sites north_observatory
+npm run world:validate -- --workspace artifacts/county-candidate
+```
+
+This reads the current authored specification, retains the destination's exact
+address/orientation/receiving road, and rebuilds its journey, graded foundations
+and affected clue clearance together. It records per-site dependency hashes and
+invalidates any old validation seal. Unselected site objects remain identical.
+It does not run the legacy placement search. Site roads and foundation grading live in `sites.json`; affected persisted clues
+are updated in the manifest at the same time. Unrelated road/terrain buffers stay
+byte-identical. Full candidate validation is mandatory before selection; native
+journey and visual gates remain separate requirements. Save/discovery IDs are never replaced.

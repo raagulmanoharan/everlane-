@@ -7,7 +7,8 @@ import {COUNTY} from '../../src/county-config.js';
 import {candidatePaths} from './candidate-paths.mjs';
 import {readAtlas} from './read-atlas.mjs';
 import {gunzipSync} from 'node:zlib';
-import {migrateParcels} from './parcel-registry.mjs';
+import {migrateParcels,applyParcelEdits} from './parcel-registry.mjs';
+import {rebuildFrozenSites} from './rebuild-frozen-sites.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 export function fileHashes(root){
@@ -53,6 +54,8 @@ export async function validateCandidate(workspace){
  if(!same(atlas.sites.map(s=>s.id),atlas.manifest.siteIds))throw Error('Site registry mismatch');
  const baseline=JSON.parse(fs.readFileSync('public'+COUNTY.assetRoot+'/sites.json'));
  for(const old of baseline){const site=atlas.sites.find(s=>s.id===old.id);if(!site||['x','y','z','angle'].some(k=>site[k]!==old[k]))throw Error('Frozen destination address changed: '+old.id);}
+ const registry=JSON.parse(fs.readFileSync(path.join(p.inputs,'parcel-registry.json'))),edits=JSON.parse(fs.readFileSync(path.join(p.inputs,'parcel-edits.json')));
+ if(!same(atlas.manifest.districtLots,applyParcelEdits(registry,edits)))throw Error('Parcel manifest does not match the preserved registry and explicit edits');
  const checks=[];
  for(const name of ['county-atlas','county-districts','road-engineering','road-engineering-driving']){
   await run(process.execPath,['tests/'+name+'.mjs'],{...process.env,COUNTY_ATLAS_ROOT:p.atlas});checks.push({name,passed:true});
@@ -88,6 +91,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const command=process.argv[2],p=candidatePaths();
  if(command==='init')initialiseCandidate(p.root);
  else if(command==='validate')await validateCandidate(p.root);
+ else if(command==='rebuild-sites'){const i=process.argv.indexOf('--sites');if(i<0||!process.argv[i+1])throw Error('Specify --sites ID[,ID]');console.log(rebuildFrozenSites(p.root,process.argv[i+1].split(',')));}
  else if(command==='select')console.log(selectCandidate(p.root));
  else if(command==='rollback')rollbackCandidate(p.root);
  else if(command==='bake'){
@@ -96,5 +100,5 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
   await run(process.env.COUNTY_PYTHON||'python3',['tools/world/generate-opendrive.py','--workspace',p.root]);
   await run(process.execPath,['--max-old-space-size=6144','tools/world/bake-atlas.mjs','--workspace',p.root]);
   await validateCandidate(p.root);
- }else throw Error('Usage: candidate-atlas.mjs init|bake|validate|select|rollback --workspace DIRECTORY');
+ }else throw Error('Usage: candidate-atlas.mjs init|rebuild-sites|bake|validate|select|rollback --workspace DIRECTORY');
 }
