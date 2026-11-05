@@ -1,0 +1,122 @@
+{
+  "proposalCommit": "caf086c8f8742957e17d3fbfbfca346d84c99136",
+  "preservedSource": "d3911b66827fcc56893a43a5b660c936f849cf30",
+  "branch": "feature/pattern-language-pilots-2026-11-05",
+  "merged": false,
+  "deployed": false,
+  "tasks": [
+    {
+      "id": "A01",
+      "status": "complete",
+      "evidence": [
+        "artifacts/pattern-language-pilots-2026-11-05/baseline/baseline.json",
+        "artifacts/pattern-language-pilots-2026-11-05/save-baseline.json"
+      ]
+    },
+    {
+      "id": "A02",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A03",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A04",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A05",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A06",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A07",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A08",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A09",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A10",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A11",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A12",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A13",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A14",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A15",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A16",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A17",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A18",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A19",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A20",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A21",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "A22",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}

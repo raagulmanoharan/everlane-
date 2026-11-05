@@ -1,0 +1,235 @@
+{
+  "baseline": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "scope": "Proposal only; implementation is not authorized by this audit document.",
+  "tasks": [
+    {
+      "id": "A01",
+      "task": "Record baseline addresses, parcel appearance, manifest hashes and save fixtures",
+      "depends_on": [],
+      "effort": "S",
+      "acceptance": "Baseline is recoverable; representative photos/discoveries survive an unchanged reload.",
+      "status": "proposed"
+    },
+    {
+      "id": "A02",
+      "task": "Add safe candidate bake output and full validation before activation",
+      "depends_on": [
+        "A01"
+      ],
+      "effort": "L",
+      "acceptance": "Bake into a separate directory; failed/partial output cannot replace the active atlas; a complete candidate can be selected coherently and rolled back.",
+      "status": "proposed"
+    },
+    {
+      "id": "A03",
+      "task": "Stabilise parcel identity and random streams",
+      "depends_on": [
+        "A01"
+      ],
+      "effort": "M",
+      "acceptance": "Inserting/removing one parcel leaves untouched parcel IDs, numeric appearance inputs, dimensions, facade and dressing identical. Preserve current appearance via migration rather than reseeding everything.",
+      "status": "proposed"
+    },
+    {
+      "id": "A04",
+      "task": "Rebuild selected site layouts at frozen addresses",
+      "depends_on": [
+        "A02"
+      ],
+      "effort": "L",
+      "acceptance": "Selected journey/foundation/clue dependencies rebuild together; untouched sites and discovery IDs remain unchanged. `--reuse-sites` alone is insufficient because it also freezes the old layout.",
+      "status": "proposed"
+    },
+    {
+      "id": "A05",
+      "task": "Capture current map, cockpit approaches and all twelve sites",
+      "depends_on": [
+        "A01"
+      ],
+      "effort": "M",
+      "acceptance": "Each finding has a current pose/route/weather record; historical evidence is labelled.",
+      "status": "proposed"
+    },
+    {
+      "id": "A06",
+      "task": "Lighthouse two-way continuous access audit; repair proven issues",
+      "depends_on": [
+        "A02",
+        "A04",
+        "A05"
+      ],
+      "effort": "M",
+      "acceptance": "Entry, quay, turnout and exit complete without teleport/recovery; rails open at mouths; car stays on supported dry surfaces.",
+      "status": "proposed"
+    },
+    {
+      "id": "A07",
+      "task": "Define Mere City pilot boundary and former-use/route plan",
+      "depends_on": [
+        "A03",
+        "A05"
+      ],
+      "effort": "M",
+      "acceptance": "Actual parcel/road IDs chosen; shared court, public fronts, service backs and stopping bay drawn together.",
+      "status": "proposed"
+    },
+    {
+      "id": "A08",
+      "task": "Greybox Mere City pilot using existing geometry",
+      "depends_on": [
+        "A07"
+      ],
+      "effort": "M",
+      "acceptance": "Both directions, parking and exit work; no road/foundation overlap; clear public-space enclosure from normal camera.",
+      "status": "proposed"
+    },
+    {
+      "id": "A09",
+      "task": "Define North Meridian pilot and visitor/service hierarchy",
+      "depends_on": [
+        "A04",
+        "A05"
+      ],
+      "effort": "M",
+      "acceptance": "Current dome/hall preserved; entrances, court, routes, parking and exit specified in one plan.",
+      "status": "proposed"
+    },
+    {
+      "id": "A10",
+      "task": "Greybox North Meridian and physically drive the complete routes",
+      "depends_on": [
+        "A09"
+      ],
+      "effort": "M",
+      "acceptance": "Visitor arrival, optional hall drive, photo bay and exit pass continuously in both directions.",
+      "status": "proposed"
+    },
+    {
+      "id": "A11",
+      "task": "Review new visual references before any new visual assets",
+      "depends_on": [
+        "A08",
+        "A10"
+      ],
+      "effort": "S",
+      "acceptance": "Required ImageGen references are clearly separated from gameplay evidence, per AGENTS.md. Reuse existing kit where sufficient.",
+      "status": "proposed"
+    },
+    {
+      "id": "A12",
+      "task": "Complete fronts, thresholds, sheltered edges and service backs",
+      "depends_on": [
+        "A11"
+      ],
+      "effort": "M",
+      "acceptance": "Doors and paths meet real ground; scale and surface changes support former use.",
+      "status": "proposed"
+    },
+    {
+      "id": "A13",
+      "task": "Add limited causal wear, drainage and former-use traces",
+      "depends_on": [
+        "A12"
+      ],
+      "effort": "M",
+      "acceptance": "Every placed detail has a role/location reason; colliders, swept paths and photo sightlines remain clear.",
+      "status": "proposed"
+    },
+    {
+      "id": "A14",
+      "task": "Shape vegetation around spaces and preserve sightlines",
+      "depends_on": [
+        "A12"
+      ],
+      "effort": "M",
+      "acceptance": "Trees/growth form places, do not block signs, roads, doors or turnouts; streaming remains deterministic.",
+      "status": "proposed"
+    },
+    {
+      "id": "A15",
+      "task": "Align day/night lighting with arrival and access",
+      "depends_on": [
+        "A13",
+        "A14"
+      ],
+      "effort": "M",
+      "acceptance": "Nonwinter day/dusk/night comparisons pass without increasing light pools or washing out blue night ambience.",
+      "status": "proposed"
+    },
+    {
+      "id": "A16",
+      "task": "Native gameplay and persistence acceptance",
+      "depends_on": [
+        "A15"
+      ],
+      "effort": "M",
+      "acceptance": "Camera switching/look, radio controls, photo capture/gallery persistence, notebook/map and continuous driving pass; external radio availability reported separately.",
+      "status": "proposed"
+    },
+    {
+      "id": "A17",
+      "task": "Streaming/resource comparison against baseline",
+      "depends_on": [
+        "A16"
+      ],
+      "effort": "M",
+      "acceptance": "Same route/poses/device, no unbounded queues/caches or resource leak across repeated travel; current limits retained. Hardware FPS claims require hardware measurement.",
+      "status": "proposed"
+    },
+    {
+      "id": "A18",
+      "task": "Pilot player review",
+      "depends_on": [
+        "A16",
+        "A17"
+      ],
+      "effort": "S",
+      "acceptance": "An unfamiliar player finds entrance, stopping place and exit without developer guidance; can describe former use from space, not just signs. Record mistakes rather than merely a pass label.",
+      "status": "proposed"
+    },
+    {
+      "id": "A19",
+      "task": "Apply place-specific briefs to remaining ten survey locations",
+      "depends_on": [
+        "A18",
+        "A06"
+      ],
+      "effort": "L",
+      "acceptance": "Small batches; each includes full trip, return, photo and streaming checks. No generic campus template copied everywhere.",
+      "status": "proposed"
+    },
+    {
+      "id": "A20",
+      "task": "Add small village centres and Greyhaven/Dunwich-specific pilots",
+      "depends_on": [
+        "A18"
+      ],
+      "effort": "L",
+      "acceptance": "Town identities survive; fronts/common space/access connected before detailed dressing.",
+      "status": "proposed"
+    },
+    {
+      "id": "A21",
+      "task": "Author limited western/southern stops on verified reserved parcels",
+      "depends_on": [
+        "A19",
+        "A20"
+      ],
+      "effort": "M",
+      "acceptance": "New IDs, safe access and meaningful regional purpose; existing survey/save addresses unchanged.",
+      "status": "proposed"
+    },
+    {
+      "id": "A22",
+      "task": "Review county map hierarchy and route pacing",
+      "depends_on": [
+        "A19",
+        "A20",
+        "A21"
+      ],
+      "effort": "M",
+      "acceptance": "Road classes and discovered locations read at useful zooms; no undiscovered survey pins leaked; quiet journeys retained.",
+      "status": "proposed"
+    }
+  ]
+}
