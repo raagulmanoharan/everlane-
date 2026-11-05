@@ -56,6 +56,7 @@ const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).dig
         comparisonKind:s.comparisonKind||'Original pose with documented road-height correction',
         weatherMode:shotMode,weatherMeaning:shotMode==='native'?'Native district snow; other baseline weather/time inputs restored':'Recorded weather/time/snow inputs restored',
         replay:state.replay,snapshot:state.snapshot,capturedAt:new Date().toISOString()};
+      if(process.env.FIDELITY_PLANTED_DETAILS==='1')shot.plantedDetails=await page.evaluate(()=>__everwild.reclaimedDetails(96));
       const delta=state.replay.deltaY;
       const quaternionAngle=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((n,v,i)=>n+v*b[i],0))));
       shot.poseError={camera:Math.max(...state.replay.camera.position.map((v,i)=>Math.abs(v-original.camera.position[i]-(i===1?delta:0)))),
@@ -67,6 +68,26 @@ const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).dig
       if(Object.entries(shot.poseError).some(([key,v])=>v>(key==='projection'?1e-8:1e-6)))throw Error('Capture pose drift: '+s.id);
       report.shots.push(shot);save();console.log('CAPTURED',s.id,suffix,'deltaY',delta.toFixed(3));
       if(report.errors.length)throw Error('Shader/page failure; see capture evidence. Remaining frames were not captured.');
+      if(process.env.FIDELITY_PLANT_CONTROLS==='1'&&s.id==='01-city-wall-path-detail'){
+        const roots=[...(shot.plantedDetails?.roots||[])].sort((a,b)=>a.distance-b.distance),pathRoot=roots.find(r=>r.kind==='path'),wallRoot=roots.find(r=>r.kind==='wall');
+        shot.plantControls=[];
+        for(const [label,root,orbit] of [['soil-low',pathRoot,0],['soil-side',pathRoot,.85],['wall-oblique',wallRoot,0]]){
+          if(!root)continue;
+          const target=new THREE.Vector3().fromArray(root.position),originalEye=new THREE.Vector3().fromArray(original.camera.position);
+          const direction=root.kind==='wall'&&root.normal?new THREE.Vector3().fromArray(root.normal):originalEye.sub(target);
+          direction.y=0;direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),root.kind==='wall'?.32:orbit);
+          const probe=new THREE.PerspectiveCamera(),distance=root.kind==='wall'?2.5:1.65;
+          probe.position.copy(target).addScaledVector(direction,distance);probe.position.y+=root.kind==='wall'?.85:.55;
+          target.y+=root.kind==='wall'?Math.min(.85,(root.height||1)*.5):.10;probe.lookAt(target);
+          const input={...s,id:s.id+'-'+label,camera:{...s.camera,position:probe.position.toArray(),quaternion:probe.quaternion.toArray()}};
+          const captured=await page.evaluate(s=>__everwild.replayCapture(s),input),controlFile=path.join(out,input.id+'.png');
+          await page.screenshot({path:controlFile});
+          shot.plantControls.push({label,file:controlFile,sha256:digest(controlFile),root,replay:captured.replay,snapshot:captured.snapshot,input,
+            comparisonKind:'Candidate-only actual gameplay close view selected from existing rendered root geometry; no placement or lighting overrides'});
+          save();console.log('PLANT CONTROL',label,suffix);
+          if(report.errors.length)throw Error('Shader/page failure in plant control');
+        }
+      }
       if(process.env.FIDELITY_NEARBY==='1'&&original.captureNearby!==false){
         // A second, untuned view exposes nearby contacts/occlusion. This is an
         // AFTER-only diagnostic, never presented as a matched baseline pair.

@@ -2,137 +2,179 @@ import * as THREE from 'three';
 import Alea from 'alea';
 import {configureSnowMaterial} from './snow.js';
 import {countyBuildingMassing} from './county-building-massing.js';
+import {createRockShape} from './rock-shapes.js';
+import {countyStreetExcludes} from './county-street-plan.js';
 
-// Shared folded branch cards reuse the already-loaded EZ oak photograph.
-// Alpha testing writes depth; no blended sorting or per-frame placement.
-export const RECLAIM_LIMITS=Object.freeze({colonies:3,leavesPerColony:50,pathClumps:64,pathLeaves:6});
+// Rare physical plants, never photographs of entire branches on a rectangle.
+// Leaves, stems, soil and existing closed stones share one opaque material draw.
+export const RECLAIM_LIMITS=Object.freeze({colonies:1,leavesPerColony:28,pathClumps:20,pathLeaves:12});
+export const RECLAIM_FOOTPRINT=Object.freeze({cross:.23,along:.65});
+const stoneShapes=Array.from({length:4},(_,i)=>createRockShape(i));
+const normalized=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 
-/** World-anchored patch stations survive road-cell and chunk subdivision.
- * Adjacent two-metre pavement cells must not each restart a decorative row. */
+/** Stable sparse soil-edge stations, independent of road-cell subdivision. */
 export function reclaimedWalkStations(walk){
   const dx=walk.b.x-walk.a.x,dz=walk.b.z-walk.a.z,length=Math.hypot(dx,dz);
   if(length<1e-6)return[];
-  const axis=Math.abs(dx)>=Math.abs(dz)?'x':'z',start=walk.a[axis],delta=walk.b[axis]-start,lo=Math.min(start,start+delta),hi=Math.max(start,start+delta),period=14,result=[];
+  const axis=Math.abs(dx)>=Math.abs(dz)?'x':'z',start=walk.a[axis],delta=walk.b[axis]-start,lo=Math.min(start,start+delta),hi=Math.max(start,start+delta),period=24,result=[];
   for(let bin=Math.floor(lo/period)-1;bin<=Math.floor(hi/period)+1;bin++){
-    const r=Alea('reclaimed-edge-patch-v1',walk.road,walk.side,axis,bin);
-    if(r()<.20)continue;
-    const center=bin*period+3+r()*8,count=r()<.55?2:3,curb=r()<.66,patch=`${walk.road}:${walk.side}:${axis}:${bin}`,
-      offsets=count===2?[-.32-r()*.18,.25+r()*.25]:[-.66-r()*.18,-.08+r()*.16,.54+r()*.20];
+    const r=Alea('reclaimed-soil-edge-v2',walk.road,walk.side,axis,bin);
+    if(r()<.46)continue;
+    const center=bin*period+4+r()*16,count=r()<.76?1:2,patch=`${walk.road}:${walk.side}:${axis}:${bin}`;
     for(let i=0;i<count;i++){
-      const station=center+offsets[i],t=(station-start)/delta;
+      const station=center+(count===1?0:(i?1:-1)*(.46+r()*.20)),t=(station-start)/delta;
       if(t<0||t>=1)continue;
-      const offset=walk.side*(curb?-walk.width/2+.38:walk.width/2-.20);
-      result.push({x:walk.a.x+dx*t+walk.nx*offset,z:walk.a.z+dz*t+walk.nz*offset,direction:[dx/length,dz/length],id:patch+':'+i,patch,curb});
+      // Only the outer soil-facing pavement edge. The curb/asphalt side stays clear.
+      const offset=walk.side*(walk.width/2-.10);
+      result.push({x:walk.a.x+dx*t+walk.nx*offset,z:walk.a.z+dz*t+walk.nz*offset,direction:[dx/length,dz/length],id:patch+':'+i,patch,curb:false});
     }
   }
   return result;
 }
 
 export function reclaimedEntranceStations(path){
-  const dx=path.b.x-path.a.x,dz=path.b.z-path.a.z,length=Math.hypot(dx,dz),capacity=Math.max(0,Math.ceil((length-2.3)/1.35));
-  if(!capacity)return[];
-  const r=Alea(path.lot,path.a.x,path.a.z,'entry-root-patch'),center=1.5+r()*Math.max(0,length-3),side=r()<.5?-1:1,count=Math.min(capacity,length>7?3:2),result=[];
-  for(let i=0;i<count;i++){
-    const distance=Math.max(1.1,Math.min(length-.75,center+(i-(count-1)/2)*(.44+r()*.16))),t=distance/length,offset=side*(path.width/2+.10);
-    result.push({x:path.a.x+dx*t+dz/length*offset,z:path.a.z+dz*t-dx/length*offset,direction:[dx/length,dz/length],id:path.lot+':entry-cluster:'+i});
-  }
-  return result;
+  const dx=path.b.x-path.a.x,dz=path.b.z-path.a.z,length=Math.hypot(dx,dz);
+  const r=Alea(path.lot,path.a.x,path.a.z,'entry-soil-edge-v2');
+  if(length<4.2||r()<.66)return[];
+  const distance=1.6+r()*(length-3.2),t=distance/length,side=r()<.5?-1:1,offset=side*(path.width/2+.36);
+  return[{x:path.a.x+dx*t+dz/length*offset,z:path.a.z+dz*t-dx/length*offset,direction:[dx/length,dz/length],id:path.lot+':entry-soil'}];
 }
 
 export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}){
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.68,alphaTest:.38,forceSinglePass:true});
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.76,envMapIntensity:.22,forceSinglePass:true});
   configureSnowMaterial(m,snowUniform);const before=m.onBeforeCompile;
   m.onBeforeCompile=shader=>{
     before.call(m,shader);shader.uniforms.reclaimWet=wetnessUniform;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vReclaimLocal;').replace('#include <begin_vertex>','#include <begin_vertex>\nvReclaimLocal=position;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vReclaimLocal;uniform float reclaimWet;')
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float reclaimSurface;varying float vReclaimSurface;varying vec3 vReclaimLocal;varying vec2 vReclaimUV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvReclaimLocal=position;vReclaimUV=uv;vReclaimSurface=reclaimSurface;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vReclaimLocal;varying vec2 vReclaimUV;varying float vReclaimSurface;uniform float reclaimWet;')
       .replace('#include <map_fragment>',`#include <map_fragment>
-        float reclaimVein=.5+.5*sin(vReclaimLocal.y*91.+sin(vReclaimLocal.x*37.+vReclaimLocal.z*43.)*2.);
-        float reclaimAA=1.-smoothstep(.025,.12,max(length(dFdx(vReclaimLocal)),length(dFdy(vReclaimLocal))));
-        diffuseColor.rgb*=1.+(reclaimVein-.5)*.22*reclaimAA;`)
+        float reclaimLeaf=1.-step(.5,vReclaimSurface);
+        float reclaimSoil=step(1.5,vReclaimSurface)*(1.-step(2.5,vReclaimSurface));
+        float reclaimAA=1.-smoothstep(.008,.05,max(length(dFdx(vReclaimLocal)),length(dFdy(vReclaimLocal))));
+        float reclaimGrain=sin(dot(vReclaimLocal,vec3(113.,97.,151.)))*sin(dot(vReclaimLocal,vec3(83.,149.,109.)));
+        float reclaimVein=(1.-smoothstep(.015,.048,abs(vReclaimUV.x-.5)))*.13;
+        reclaimVein+=pow(max(0.,sin(vReclaimUV.y*51.+abs(vReclaimUV.x-.5)*31.)),14.)*.055;
+        diffuseColor.rgb*=1.+reclaimAA*(reclaimGrain*mix(.12,.22,reclaimSoil)-reclaimVein*reclaimLeaf);`)
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=clamp(roughnessFactor-reclaimWet*.13+(reclaimVein-.5)*.12*reclaimAA,.42,.90);`);
+        roughnessFactor=clamp(mix(.79,.67,reclaimLeaf)-reclaimWet*mix(.06,.17,reclaimLeaf)+reclaimGrain*.06*reclaimAA,.43,.94);`);
   };
-  m.customProgramCacheKey=()=>`reclaimed-photographic-branch-v2:snow${snowUniform?1:0}`;
+  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v3:snow${snowUniform?1:0}`;
   return m;
 }
 
 export class ReclaimedGeometry {
-  constructor(protectedVolumes=[]){this.positions=[];this.colors=[];this.uvs=[];this.indices=[];this.roots=[];this.protectedVolumes=protectedVolumes;}
+  constructor(protectedVolumes=[]){this.positions=[];this.colors=[];this.uvs=[];this.surfaces=[];this.indices=[];this.roots=[];this.soils=[];this.protectedVolumes=protectedVolumes;}
   obstructs(points){return this.protectedVolumes.some(box=>[0,1,2].every(axis=>Math.max(...points.map(p=>p[axis]))>=box.min[axis]&&Math.min(...points.map(p=>p[axis]))<=box.max[axis]));}
-  tri(a,b,c,color,uvs=[[.5,.5],[.5,.5],[.5,.5]]){const i=this.positions.length/3;this.positions.push(...a,...b,...c);this.colors.push(...color,...color,...color);this.uvs.push(...uvs.flat());this.indices.push(i,i+1,i+2);}
-  leaf(center,right,up,normal,size,color){
-    const point=(x,y,fold)=>center.map((c,i)=>c+right[i]*x*size+up[i]*y*size+normal[i]*fold*size);
-    // Two hinged halves retain a non-planar silhouette. The photograph contains
-    // an entire twig, so a 0.48–0.78 m card has 4–10 cm individual leaves.
-    const a=point(-.5,0,0),b=point(0,0,.08),c=point(.5,0,0),d=point(-.5,1,.03),e=point(0,1,.12),f=point(.5,1,.03);
-    if(this.obstructs([a,b,c,d,e,f]))return;
-    this.tri(a,b,d,color,[[0,0],[.5,0],[0,1]]);this.tri(d,b,e,color,[[0,1],[.5,0],[.5,1]]);
-    this.tri(b,c,e,color,[[.5,0],[1,0],[.5,1]]);this.tri(e,c,f,color,[[.5,1],[1,0],[1,1]]);
+  tri(a,b,c,color,uvs=[[.5,.5],[.5,.5],[.5,.5]],surface=0){const i=this.positions.length/3;this.positions.push(...a,...b,...c);this.colors.push(...color,...color,...color);this.uvs.push(...uvs.flat());this.surfaces.push(surface,surface,surface);this.indices.push(i,i+1,i+2);}
+  leaf(center,right,up,normal,size,color,form=0){
+    // Each silhouette is one small leaf with a raised midrib and curled rim.
+    // Lobed ivy, broad oval and narrow lanceolate forms all have real thickness.
+    const outline=form===0?[[0,0],[-.23,.14],[-.49,.32],[-.28,.43],[-.40,.66],[-.14,.69],[0,1],[.14,.69],[.40,.66],[.28,.43],[.49,.32],[.23,.14]]:
+      form===1?[[0,0],[-.24,.16],[-.38,.40],[-.31,.66],[-.13,.85],[0,1],[.13,.85],[.31,.66],[.38,.40],[.24,.16]]:
+      [[0,0],[-.15,.20],[-.20,.45],[-.14,.72],[0,1],[.14,.72],[.20,.45],[.15,.20]];
+    const point=(x,y,cup)=>center.map((c,i)=>c+right[i]*x*size+up[i]*y*size+normal[i]*cup*size);
+    const rim=outline.map(([x,y])=>point(x,y,.035+Math.sin(y*Math.PI)*.055-Math.abs(x)*.10)),mid=point(0,.46,.15),back=point(0,.46,.11);
+    if(this.obstructs([...rim,mid,back]))return;
+    for(let i=0;i<rim.length;i++){const j=(i+1)%rim.length,uv=p=>[p[0]+.5,p[1]];this.tri(mid,rim[i],rim[j],color,[[.5,.46],uv(outline[i]),uv(outline[j])]);this.tri(back,rim[j],rim[i],color.map(v=>v*.70),[[.5,.46],uv(outline[j]),uv(outline[i])]);}
   }
-  stem(a,b,right,width){const p=(v,s)=>v.map((n,i)=>n+right[i]*s*width),points=[p(a,-1),p(a,1),p(b,-1),p(b,1)];if(this.obstructs(points))return;this.tri(points[0],points[1],points[2],[.055,.045,.028]);this.tri(points[2],points[1],points[3],[.055,.045,.028]);}
+  stem(a,b,right,width){
+    const axis=normalized(b.map((v,i)=>v-a[i]));if(Math.hypot(...b.map((v,i)=>v-a[i]))<1e-7)return;
+    const side=normalized(cross(axis,Math.abs(axis[1])>.90?[1,0,0]:[0,1,0])),normal=cross(axis,side),ring=(p,r)=>Array.from({length:4},(_,i)=>p.map((v,k)=>v+(side[k]*Math.cos(i*Math.PI/2)+normal[k]*Math.sin(i*Math.PI/2))*r));
+    const lower=ring(a,width),upper=ring(b,width*.69);if(this.obstructs([...lower,...upper]))return;
+    for(let i=0;i<4;i++){const j=(i+1)%4;this.tri(lower[i],lower[j],upper[i],[.048,.035,.023],undefined,1);this.tri(upper[i],lower[j],upper[j],[.048,.035,.023],undefined,1);}
+  }
+  stone(center,scale,angle,variant,color){
+    const shape=stoneShapes[variant%4],p=shape.attributes.position,c=Math.cos(angle),s=Math.sin(angle),points=[];
+    for(let i=0;i<p.count;i++)points.push([center[0]+(p.getX(i)*c+p.getZ(i)*s)*scale[0],center[1]+p.getY(i)*scale[1],center[2]+(-p.getX(i)*s+p.getZ(i)*c)*scale[2]]);
+    if(this.obstructs(points))return;
+    for(let i=0;i<points.length;i+=3)this.tri(points[i],points[i+1],points[i+2],color,undefined,3);
+  }
   geometry(){
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.colors,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uvs,2));g.setIndex(this.indices);g.computeVertexNormals();g.userData.reclaimedRoots=this.roots;return g;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.colors,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uvs,2));g.setAttribute('reclaimSurface',new THREE.Float32BufferAttribute(this.surfaces,1));g.setIndex(this.indices);g.computeVertexNormals();g.userData.reclaimedRoots=this.roots;g.userData.reclaimedSoils=this.soils;return g;
   }
 }
 
-/** Each rooted climbing colony sits on an exposed wall corner. The facade's
- * centre door corridor stays completely outside the added geometry. */
-export function buildingReclamationGeometry(lot){
-  const random=Alea(lot.id??lot.index,lot.x,lot.z,'reclaimed-v1');
-  // Housing is a separate real construction plan: detached bodies can be
-  // offset/narrower than the lot and rows have several usable front/rear doors.
-  // Never fall back to the county envelope for that renderer.
-  const masses=lot.housing?(lot.housing.bodies||[]).filter(b=>b.role==='residence'&&b.base<.05).map(b=>({x:b.x,y:b.base+b.h/2,z:b.z,w:b.w,h:b.h,d:b.d})):countyBuildingMassing(lot).masses;
-  const protectedVolumes=[];
-  if(lot.housing){
-    const protect=(x,z,front)=>protectedVolumes.push({min:[x-.9,-.25,z-(front?1.3:.35)],max:[x+.9,2.55,z+(front ? .35 : 1.3)]});
-    for(const x of lot.housing.entrances||[]){protect(x,-lot.depth/2,true);protect(x,lot.depth/2,false);}
-    for(const body of lot.housing.bodies||[])if(body.role==='residence'&&body.base===0&&body.z!==0)protect(body.x,body.z+body.d/2,false);
+/** Convex outline shared by the actual pavement cut and its earth infill. */
+export function getReclaimedSoilOutline(x,y,z,seed,{radiusX=.48,radiusZ=.21,direction=[1,0]}={}){
+  const r=Alea(seed,'root-pocket-outline'),a=r()*Math.PI*2,tx=direction[0]/(Math.hypot(...direction)||1),tz=direction[1]/(Math.hypot(...direction)||1),nx=-tz,nz=tx;
+  // Affine ellipse with jittered angles remains convex for robust clipping.
+  return Array.from({length:12},(_,i)=>{const theta=i*Math.PI/6+a+(r()-.5)*.14,u=Math.cos(theta)*radiusX,v=Math.sin(theta)*radiusZ;return[x+tx*u+nx*v,y,z+tz*u+nz*v];});
+}
+
+export function appendReclaimedSoil(out,x,y,z,seed,{radiusX=.48,radiusZ=.21,direction=[1,0],stones=true,heightAt=null}={}){
+  const surface=(x,z)=>heightAt?.(x,z)??y;
+  const r=Alea(seed,'root-pocket-soil'),outline=getReclaimedSoilOutline(x,y,z,seed,{radiusX,radiusZ,direction}).map(p=>[p[0],surface(p[0],p[2]),p[2]]),middle=[x,surface(x,z)+.014,z],inner=outline.map(p=>{const xx=x+(p[0]-x)*.53,zz=z+(p[2]-z)*.53;return[xx,surface(xx,zz)+.016+r()*.012,zz];}),edge=outline.map(p=>[p[0],p[1]-.012,p[2]]);
+  // Below-slab earth and small uplifted aggregate form an actual opening, not a decal.
+  for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length,color=[.030+r()*.012,.025+r()*.010,.018+r()*.008];if(out.obstructs([middle,inner[i],inner[j],edge[i],edge[j]]))continue;
+    out.tri(middle,inner[j],inner[i],color,undefined,2);out.tri(inner[i],inner[j],edge[i],color,undefined,2);out.tri(edge[i],inner[j],edge[j],color,undefined,2);
   }
-  const out=new ReclaimedGeometry(protectedVolumes),mass=masses.filter(m=>m.y-m.h/2<.05).sort((a,b)=>b.w*b.d-a.w*a.d)[0];
-  if(!mass)return out.geometry();
-  const front=mass.z-mass.d/2,side=random()<.5?-1:1;
-  const colonies=[
-    {base:[mass.x-(mass.w/2-.12),-.14,front-.15],right:[1,0,0],normal:[0,0,-1],width:Math.min(1.8+random()*1.2,mass.w/2-1.65),count:50},
-    {base:[mass.x+(mass.w/2-.12),-.14,front-.15],right:[-1,0,0],normal:[0,0,-1],width:Math.min(1.2+random()*1.5,mass.w/2-1.65),count:50},
-    {base:[mass.x+side*(mass.w/2+(lot.housing ? .10 : .36)),-.14,mass.z-mass.d*.32],right:[0,0,1],normal:[side,0,0],width:Math.min(1.3+random(),mass.d*.22),count:28},
-  ];
-  for(const [ci,c] of colonies.entries()){
-    const height=Math.min(mass.h-.4,2.8+random()*4.4),count=c.count;
-    out.roots.push({position:c.base.slice(),kind:'wall',height});let previous=c.base.slice();
-    for(let i=0;i<count;i++){
-      const t=(i+.3)/count,y=t*height,spine=(.20+.37*t+Math.sin(t*8+ci)*.12)*c.width,
-        u=Math.max(.02,Math.min(c.width,spine+(i%2?1:-1)*(.13+random()*.27)*c.width*(.55+Math.sin(t*Math.PI)*.45))),
-        center=c.base.map((p,k)=>p+c.right[k]*u+(k===1?y:0)+c.normal[k]*(.015+random()*.09)),
-        branch=c.base.map((p,k)=>p+c.right[k]*spine+(k===1?y:0)+c.normal[k]*.015);
-      if(i%3===0){out.stem(previous,branch,c.right,.012*(1-t*.6));previous=branch;}
-      if(i%8===0)out.stem(branch,center,c.right,.005);
-      const angle=(random()-.5)*1.1,up=c.right.map((r,k)=>r*Math.sin(angle)+(k===1?Math.cos(angle):0)),right=c.right.map((r,k)=>r*Math.cos(angle)-(k===1?Math.sin(angle):0)),shade=.65+random()*.6;
-      out.leaf(center,right,up,c.normal,.48+random()*.30,[.58*shade,.64*shade,.50*shade]);
-      if(i<4){const p=c.base.map((v,k)=>v+c.right[k]*random()*.9+(k===1?.10+random()*.25:0)+c.normal[k]*(.12+random()*.24));out.leaf(p,c.right,[0,.72,0],c.normal,.48,[.55*shade,.60*shade,.46*shade]);}
-    }
+  if(stones)for(let i=0,count=1+Math.floor(r()*2);i<count;i++){
+    const t=(r()-.5)*radiusX*.95,n=(r()-.5)*radiusZ*.60,tx=direction[0]/(Math.hypot(...direction)||1),tz=direction[1]/(Math.hypot(...direction)||1),size=Math.min(radiusZ*.24,.035+r()*.035);
+    const sx=x+tx*t-tz*n,sz=z+tz*t+tx*n;out.stone([sx,surface(sx,sz)+.015,sz],[size*(1+r()*.5),size*.68,size],r()*Math.PI*2,Math.floor(r()*4),[.075,.071,.063]);
+  }
+  out.soils.push({center:[x,y,z],radiusX,radiusZ,direction:[...direction],outline});return outline;
+}
+
+/** Production root contact samples the same visible terrain triangles as the
+ * car and rejects paved footprints before emitting any plant or earth. */
+export function createReclaimedSurfaceSampler(world){
+  return(lot,x,z)=>{
+    const c=Math.cos(lot.angle||0),s=Math.sin(lot.angle||0),wx=lot.x+x*c+z*s,wz=lot.z-x*s+z*c;
+    if(countyStreetExcludes(world,wx,wz,.035)||world.surfaceContext?.()?.excludes(wx,wz,{height:.40,margin:.035}))return null;
+    if(world.county?.candidates(wx,wz).some(q=>q.structure!=='deck'&&q.distance<q.width/2+.035))return null;
+    return world.groundHeightAt(wx,wz)-(lot.y||0);
+  };
+}
+
+/** A minority of buildings have one young rooted colony, not three facade ribbons. */
+export function buildingReclamationGeometry(lot,surfaceAt=null){
+  const random=Alea(lot.id??lot.index,lot.x,lot.z,'reclaimed-solid-v3');
+  const out=new ReclaimedGeometry();if(random()>.32)return out.geometry();
+  const masses=lot.housing?(lot.housing.bodies||[]).filter(b=>b.role==='residence'&&b.base<.05).map(b=>({x:b.x,y:b.base+b.h/2,z:b.z,w:b.w,h:b.h,d:b.d})):countyBuildingMassing(lot).masses;
+  if(lot.housing){
+    const protect=(x,z,front)=>out.protectedVolumes.push({min:[x-.9,-.25,z-(front?1.3:.35)],max:[x+.9,2.55,z+(front?.35:1.3)]});
+    for(const x of lot.housing.entrances||[]){protect(x,-lot.depth/2,true);protect(x,lot.depth/2,false);}
+    for(const b of lot.housing.bodies||[])if(b.role==='residence'&&b.base===0&&b.z!==0)protect(b.x,b.z+b.d/2,false);
+  }else for(const f of countyBuildingMassing(lot).frontages.filter(f=>f.baseY<.05))out.protectedVolumes.push({min:[f.x-.95,-.25,f.z-1.4],max:[f.x+.95,2.6,f.z+.3]});
+  const mass=masses.filter(m=>m.y-m.h/2<.05).sort((a,b)=>b.w*b.d-a.w*a.d)[0];if(!mass||mass.w<3.7)return out.geometry();
+  const side=random()<.5?-1:1,front=mass.z-mass.d/2,base=[mass.x+side*(mass.w/2-.35-random()*.45),-.12,front-.28],height=Math.min(mass.h-.5,.65+random()*1.50),form=Math.floor(random()*3);
+  const soil=getReclaimedSoilOutline(...base,lot.id,{radiusX:.48,radiusZ:.15});if(out.obstructs(soil.map(p=>[p[0],.3,p[2]])))return out.geometry();
+  const heights=new Map(),sample=(x,z)=>{const key=x+','+z;if(!heights.has(key))heights.set(key,surfaceAt?surfaceAt(lot,x,z):-.12);return heights.get(key);};
+  // All boundary and interior support samples must be soil, not merely the root.
+  for(const point of [[base[0],base[2]],...soil.flatMap(p=>[[p[0],p[2]],[base[0]+(p[0]-base[0])*.5,base[2]+(p[2]-base[2])*.5]])])if(!Number.isFinite(sample(...point)))return out.geometry();
+  const soilY=sample(base[0],base[2]);base[1]=soilY+.014;
+  appendReclaimedSoil(out,base[0],soilY,base[2],lot.id,{radiusX:.48,radiusZ:.15,heightAt:sample});out.roots.push({position:base,normal:[0,0,-1],kind:'wall',height,form,soil:out.soils.at(-1)});
+  let previous=base;const count=18+Math.floor(random()*11),phase=random()*6.28;
+  for(let i=0;i<count;i++){
+    const t=(i+1)/count,spine=[base[0]+Math.sin(t*3.4+phase)*.16*t,base[1]+t*height,base[2]-.035*Math.sin(t*4)],outward=(i%2?1:-1)*(.06+random()*.16)*Math.sin(t*Math.PI),tip=[spine[0]+outward,spine[1]+.015+random()*.06,spine[2]-.03-random()*.08];
+    out.stem(previous,spine,[1,0,0],.010*(1-t*.7));out.stem(spine,tip,[1,0,0],.003);previous=spine;
+    const yaw=(random()-.5)*.9,up=normalized([outward*.8,.40+random()*.30,-.28-random()*.35]),right=normalized([Math.cos(yaw),0,Math.sin(yaw)]),normal=normalized(cross(right,up)),shade=.77+random()*.33;
+    out.leaf(tip,right,up,normal,.065+random()*.045,[.044*shade,.064*shade,.027*shade],form);
   }
   return out.geometry();
 }
 
 export function addBuildingReclamation(kit,lot,group){
   if(!kit.reclaimedLeaves||!Number.isFinite(lot.width)||!Number.isFinite(lot.depth)||!Number.isFinite(lot.height))return;
-  const g=buildingReclamationGeometry(lot);if(!g.index.count){g.dispose();return;}
-  const mesh=new THREE.Mesh(g,kit.reclaimedLeaves);mesh.name='Rooted climbing vegetation';mesh.castShadow=true;mesh.receiveShadow=true;
+  const g=buildingReclamationGeometry(lot,kit.reclaimedSurfaceAt);if(!g.index.count){g.dispose();return;}
+  const mesh=new THREE.Mesh(g,kit.reclaimedLeaves);mesh.name='Sparse rooted dimensional climbing plant';mesh.castShadow=true;mesh.receiveShadow=true;
   group.add(mesh);(group.userData.ownedGeometries||=[]).push(g);group.userData.reclaimedVegetation={triangles:g.index.count/3,colonies:g.userData.reclaimedRoots};
 }
 
-/** Cluster footprint is <=.25 m. Centres are kept outside the clear centre of
- * pedestrian paths; root heights come from the paving's own terrain query. */
+/** Actual small leaves on branching woody stems. All roots emerge from one
+ * geometric earth pocket; width stays inside the reserved outer-edge margin. */
 export function appendPathWeeds(out,x,y,z,seed,direction=[1,0]){
-  const r=Alea(seed,'seam-roots');out.roots.push({position:[x,y,z],kind:'path'});
-  const length=Math.hypot(...direction)||1,tx=direction[0]/length,tz=direction[1]/length,nx=-tz,nz=tx;
-  for(let i=0;i<RECLAIM_LIMITS.pathLeaves;i++){
-    // An elongated seam community, not six isolated upright toothpicks. Real
-    // photographed twigs vary in stature; growth spreads along the path edge
-    // while its cross-path footprint remains below 0.23 m from the root.
-    const lean=(i%2?1:-1)*(.28+r()*.30),up=[tx*lean+nx*.08,.64+r()*.30,tz*lean+nz*.08],right=[nx*.48,0,nz*.48],normal=[-tx*.65,.50,-tz*.65],shade=.7+r()*.5,along=(r()-.5)*.65;
-    out.leaf([x+tx*along,y-.015,z+tz*along],right,up,normal,.32+r()*.20,[.57*shade,.62*shade,.48*shade]);
+  const r=Alea(seed,'solid-seam-plant'),length=Math.hypot(...direction)||1,tx=direction[0]/length,tz=direction[1]/length,nx=-tz,nz=tx,form=Math.floor(r()*3),height=.16+r()*.23;
+  appendReclaimedSoil(out,x,y,z,seed,{direction});out.roots.push({position:[x,y+.014,z],kind:'path',form,height,soil:out.soils.at(-1)});
+  const stems=form===2?3:2;
+  for(let k=0;k<stems;k++){
+    const along=(k-(stems-1)/2)*.13,root=[x+tx*along,y+.018,z+tz*along],lean=(r()-.5)*.26,leaves=form===2?4:5;let previous=root;
+    for(let i=0;i<leaves;i++){
+      const t=(i+1)/leaves,spine=[root[0]+tx*lean*t*t,y+.018+height*t*(.82+r()*.16),root[2]+tz*lean*t*t];
+      out.stem(previous,spine,[nx,0,nz],.005*(1-t*.65));previous=spine;
+      const side=i%2?1:-1,angle=(r()-.5)*.6,up=normalized([nx*side*.62+tx*angle,.25+r()*.35,nz*side*.62+tz*angle]),right=[tx,0,tz],normal=normalized(cross(right,up)),tip=[spine[0]+nx*side*.023,spine[1],spine[2]+nz*side*.023],shade=.76+r()*.38;
+      out.stem(spine,tip,right,.002);out.leaf(tip,right,up,normal,.055+r()*.035,[.043*shade,.061*shade,.025*shade],form);
+    }
   }
 }

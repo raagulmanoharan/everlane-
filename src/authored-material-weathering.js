@@ -33,11 +33,17 @@ export function configureAuthoredWeathering(material,kind,wetnessUniform){
   previous.call(material,shader);
   shader.uniforms.authoredWetness=sharedWetness;
   shader.vertexShader=shader.vertexShader
-   .replace('#include <common>','#include <common>\nvarying vec3 vAuthoredSurface;')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\nvAuthoredSurface=position;');
+   .replace('#include <common>','#include <common>\nvarying vec3 vAuthoredSurface;varying vec3 vAuthoredWorld;')
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+    vAuthoredSurface=position;
+    vec4 authoredPosition=vec4(position,1.);
+    #ifdef USE_INSTANCING
+    authoredPosition=instanceMatrix*authoredPosition;
+    #endif
+    vAuthoredWorld=(modelMatrix*authoredPosition).xyz;`);
   shader.fragmentShader=shader.fragmentShader
    .replace('#include <common>',`#include <common>
-varying vec3 vAuthoredSurface;
+varying vec3 vAuthoredSurface;varying vec3 vAuthoredWorld;
 uniform float authoredWetness;
 float authoredHash(vec2 p){
  vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);
@@ -60,10 +66,11 @@ float authoredNoise(vec2 p){
  float authoredChipAA=1.-smoothstep(.08,.38,authoredFootprint);
  float authoredGrainAA=1.-smoothstep(.014,.065,authoredFootprint);
  float authoredBlotch=authoredNoise(authoredP*.23+vec2(13.7,41.1));
+ float authoredExposure=authoredNoise((vAuthoredWorld.xz+vAuthoredWorld.y*vec2(.71,.49))*.052+vec2(61.,17.));
  float authoredChips=authoredNoise(authoredP*4.1+vec2(23.9,7.4));
  float authoredGrain=authoredNoise(authoredP*28.3+vec2(7.2,53.6));
  float authoredRunoff=authoredNoise(vec2(authoredU*3.2,vAuthoredSurface.y*.075)+vec2(51.8,9.3));
- float authoredDrip=smoothstep(.46,.73,authoredRunoff)*authoredWall;
+ float authoredDrip=smoothstep(.43,.78,authoredRunoff)*authoredWall*(.3+.7*authoredExposure);
  float authoredDamp=(1.-smoothstep(.20,2.4,vAuthoredSurface.y))*authoredWall*(.5+.5*authoredBlotch);
  float authoredPit=smoothstep(.63,.86,authoredChips)*authoredChipAA;
  // Oxidation grows in small patches and long fastener/runoff tracks. Its
@@ -71,7 +78,7 @@ float authoredNoise(vec2 p){
  float authoredRust=smoothstep(.57,.81,authoredRunoff*.80+authoredBlotch*.20)*${number(profile.metal)};
  float authoredPaintLoss=smoothstep(.73,.89,authoredChips)*smoothstep(.42,.72,authoredBlotch)*authoredChipAA*${number(profile.paint)};
  float authoredSpall=smoothstep(.59,.80,authoredBlotch*.5+authoredChips*.5)*authoredChipAA*${number(profile.stone)};
- float authoredAge=.93+(authoredBlotch-.5)*.15-authoredDrip*.29-authoredDamp*.15-authoredSpall*.16;
+ float authoredAge=.93+(authoredBlotch-.5)*.15+(authoredExposure-.5)*.23-authoredDrip*.29-authoredDamp*.15-authoredSpall*.16;
  diffuseColor.rgb*=authoredAge+(authoredGrain-.5)*.12*authoredGrainAA;
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.67,.76,.61),authoredDamp*.32*${number(profile.stone)});
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.057,.026),min(.86,authoredRust*.72+authoredPaintLoss*.46));
@@ -100,6 +107,6 @@ float authoredNoise(vec2 p){
  #endif
 `);
  };
- material.customProgramCacheKey=()=>`${cache()}:authored-weathering-v2:${kind}`;
+ material.customProgramCacheKey=()=>`${cache()}:authored-weathering-v3:${kind}`;
  material.needsUpdate=true;
 }

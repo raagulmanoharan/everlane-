@@ -61,7 +61,7 @@ try{
   assert(fragment.indexOf('roughnessFactor=mix(roughnessFactor,.96,settled)')>fragment.indexOf('roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge)'),'snow covers final pavement roughness');
   assert.match(fragment,/material\.clearcoat\*=pavementWet.*\(1\.-settled\)/,'snow removes the wet coat');
   assert.equal(calls(fragment,'texture2D'),0,'new treatment adds no direct map fetch');
-  assert.equal(calls(fragment,'dHdxy_fwd'),1,'existing crack-bump sampling is reused once');
+  assert.equal(calls(fragment,'dHdxy_fwd'),kind==='concrete'?3:1,'concrete expands the stock declaration and exclusive bump branch; the active normal-map branch still layers bump once');
   const key=m.customProgramCacheKey();surfaceWetness.value=1;surfaceSnow.value=.8;
   assert.equal(compile(m).uniforms.pavementWet.value,1);assert.equal(m.customProgramCacheKey(),key,'weather changes must not compile another program');
  }

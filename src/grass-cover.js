@@ -4,6 +4,7 @@ import {buildingVegetationExcludes} from './overgrowth.js';
 import {applyGrassWind} from './grass-wind.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
 import {buildBadlandsEcology} from './badlands-ecology.js';
+import {countyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=80;
@@ -38,6 +39,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
+  const pavement=countyPavementGrowthClearance(world,ox,oz);
   grass.userData.detailVariants ||= new Uint8Array(GRASS_CAPACITY);
   grass.userData.badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
@@ -72,7 +74,11 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // Grave fields need connected low growth. The old compounded footprint
     // shrink left repeated isolated leaf prints even with a dense root lattice.
     const turfWidth=cemetery?.82+patch*.22:1,turfHeight=cemetery?.66+patch*patch*.70+(accent>.9?.26:0):1;
-    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth));
+    scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth);
+    // Roots remain dense on soil. Only the broad clump contracts at a paved
+    // edge; formerly its 2m cards projected from a root merely .15m away.
+    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavement.at(wx,wz));
+    world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
     grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
   }
   grass.count=used;

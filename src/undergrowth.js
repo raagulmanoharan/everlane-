@@ -10,7 +10,7 @@ import {createFernGeometry,createFernAtlas} from './fern-geometry.js';
 import shrubAtlas from './shrub-standin-atlas.json' with {type:'json'};
 import {createShrubStandin} from './shrub-standins.js';
 import {createGroundcoverDetail} from './groundcover-detail.js';
-const random=(n,s)=>{const v=Math.sin(n*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
+import {nativePlantVariant,nativePlantMatrix,nativePlantFootprint} from './native-plant-footprint.js';
 
 /** The admitted greyscale atlas averages .309 linear over visible texels.
  * Multiplying the native grass colour by it uncalibrated darkened the far LOD
@@ -69,17 +69,19 @@ export function createUndergrowth(vegetation){
     const m=plantMaterial({high,map:high?null:nativeGrass.map,variant});stages.push({high,parts:[{geometry,material:m}]});
    }prototypes.push({kind,variant,stages});
   }
+  // Bounds scan happens during the existing loading promise, never when a
+  // first shrub streams into view. Later placement only transforms eight corners.
+  for(const prototype of prototypes)nativePlantFootprint(prototype,{x:0,z:0,size:1},new THREE.Vector3(0,1,0));
  });
  function* buildPlants(world,group,points,ox,oz){
   if(!points.length)return;const buckets=new Map();let accepted=0;
   // Two shrub forms per tile, rotating through all six across the world. This
   // bounds material batches while preserving regional botanical variation.
-  const shrubBase=Math.floor(random(ox,oz+world.seed)*6);
   let processed=0;
-  for(const p of points){if(processed++%16===0)yield;const kind=p.kind||'shrub',count=kind==='shrub'?6:3,variant=kind==='shrub'?(shrubBase+Math.floor(random(p.x*11+p.z*7,world.seed)*2))%6:Math.floor(random(p.x*11+p.z*7,world.seed)*count),key=kind+':'+variant;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(p);}
+  for(const p of points){if(processed++%16===0)yield;const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed),key=kind+':'+variant;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(p);}
   for(const [key,points]of buckets){const [kind,variant]=key.split(':'),prototype=prototypes.find(p=>p.kind===kind&&p.variant===+variant);if(!prototype)throw new Error('Understory not prepared');
-   const matrices=[],placed=[],up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),rotation=new THREE.Quaternion(),m=new THREE.Matrix4(),position=new THREE.Vector3(),scaling=new THREE.Vector3();
-   for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68)continue;placed.push(p);q.setFromUnitVectors(up,normal);q.multiply(rotation.setFromAxisAngle(up,random(p.x,p.z)*Math.PI*2));const scale=kind==='shrub'?p.size*.075:kind==='fern'?THREE.MathUtils.clamp(p.size*.68,.36,1.25):THREE.MathUtils.clamp(p.size*.85,.55,1.9),width=.80+random(p.z,p.x+19)*.45;m.compose(position.set(p.x,world.groundHeightAt(p.x,p.z)-.035,p.z),q,scaling.set(scale*width,scale*(.88+random(p.x+17,p.z)*.24),scale/width));matrices.push(m.clone());}
+   const matrices=[],placed=[];
+   for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68)continue;placed.push(p);matrices.push(nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z)));}
    if(!placed.length)continue;accepted+=placed.length;
    yield;batches.add(group,prototype,placed,matrices);
   }planted+=accepted;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+accepted;
@@ -89,5 +91,5 @@ export function createUndergrowth(vegetation){
   const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[],group.userData.grass?.userData.badlandsEcology);
   yield* buildPlants(world,group,points,ox,oz);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
  }
- return {ready,build,buildGarden:buildPlants,populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position){viewer.copy(position);batches.update(viewer);groundDetail.update(viewer);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
+ return {ready,build,buildGarden:buildPlants,footprintFor(world,p,ox,oz){const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed);return nativePlantFootprint(prototypes.find(q=>q.kind===kind&&q.variant===variant),p,world.groundNormalAt(p.x,p.z));},populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position){viewer.copy(position);batches.update(viewer);groundDetail.update(viewer);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
 }

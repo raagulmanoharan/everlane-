@@ -300,6 +300,7 @@ try {
     });
   }
   if(params.has('qa'))Object.assign(window.__everwild,{
+    reclaimedDetails:async limit=>{const {surveyPlantedDetails}=await import('./qa-planted-details.js');return surveyPlantedDetails(scene,camera,limit);},
     materialReview:async()=>{const {renderMaterialReview}=await import('./material-review.js');return renderMaterialReview({renderer,sourceScene:scene,world,cockpit});},
     pixelHits:async(pixels,width=1200,height=750)=>{const {pickScenePixels}=await import('./qa-scene-picking.js');return pickScenePixels(scene,camera,pixels,width,height);},
     groundcoverLayers:async options=>{const {reviewGroundcoverLayers}=await import('./qa-groundcover-layers.js');return reviewGroundcoverLayers(scene,post,options);},

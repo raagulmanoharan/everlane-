@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import Alea from 'alea';
 import {configureSnowMaterial} from './snow.js';
+import {configureStructuralSampling} from './structural-material-sampling.js';
 
 /** Two reusable material sets; never regenerate maps per parcel or streamed chunk. */
 export function createPavementMaterials(uniforms){
@@ -43,11 +44,16 @@ export function createPavementMaterials(uniforms){
   m.onBeforeCompile=shader=>{
    before.call(m,shader);
    shader.uniforms.pavementWet=uniforms.surfaceWetness;
-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPavingWorld;attribute vec2 pavingSpan;varying vec2 vPavingSpan;').replace('#include <uv_vertex>',`#include <uv_vertex>
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPavingWorld;varying vec3 vPavingNormal;attribute vec2 pavingSpan;varying vec2 vPavingSpan;').replace('#include <uv_vertex>',`#include <uv_vertex>
     vPavingSpan=pavingSpan;
-    vPavingWorld=(modelMatrix*vec4(position,1.)).xyz;
-    vec3 pavingN=abs(mat3(modelMatrix)*normal);
-    vec2 pavingUv=(pavingN.y>.5?vPavingWorld.xz:pavingN.x>.5?vPavingWorld.zy:vPavingWorld.xy)/4.;
+    vec4 pavingPosition=vec4(position,1.);vec3 pavingLocalNormal=normal;
+    #ifdef USE_INSTANCING
+    pavingPosition=instanceMatrix*pavingPosition;pavingLocalNormal=mat3(instanceMatrix)*pavingLocalNormal;
+    #endif
+    vPavingWorld=(modelMatrix*pavingPosition).xyz;
+    vPavingNormal=normalize(mat3(modelMatrix)*pavingLocalNormal);
+    vec3 pavingN=abs(vPavingNormal);
+    vec2 pavingUv=(pavingN.y>max(pavingN.x,pavingN.z)?vPavingWorld.xz:pavingN.x>pavingN.z?vPavingWorld.zy:vPavingWorld.xy)/4.;
     #ifdef USE_MAP
     vMapUv=pavingUv;
     #endif
@@ -61,7 +67,7 @@ export function createPavementMaterials(uniforms){
     vRoughnessMapUv=pavingUv;
     #endif`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-    varying vec3 vPavingWorld;varying vec2 vPavingSpan;uniform float pavementWet;
+    varying vec3 vPavingWorld;varying vec3 vPavingNormal;varying vec2 vPavingSpan;uniform float pavementWet;
     float pavingHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
     float pavingNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pavingHash(i),pavingHash(i+vec2(1.,0.)),f.x),mix(pavingHash(i+vec2(0.,1.)),pavingHash(i+1.),f.x),f.y);}
     vec3 pavingReliefNormal(vec3 n,vec3 eye,vec2 slope,float facing){
@@ -84,7 +90,12 @@ export function createPavementMaterials(uniforms){
     material.clearcoatRoughness=mix(material.clearcoatRoughness,.68,pavingOrganic);`:''}
     #endif`)
    .replace('#include <map_fragment>',`#include <map_fragment>
-    vec2 pavingP=vPavingWorld.xz;float pavingAge=pavingNoise(pavingP*.24),pavingDamp=smoothstep(.4,.8,pavingNoise(pavingP*.53+41.));
+    vec3 pavingFace=abs(normalize(vPavingNormal));
+    // Concrete is shared with bridge beams/supports. A pavement XZ field on
+    // a wall became constant in height: a repeated curtain of black stripes.
+    vec2 pavingP=${kind==='concrete'?'(pavingFace.y>max(pavingFace.x,pavingFace.z)?vPavingWorld.xz:pavingFace.x>pavingFace.z?vPavingWorld.zy:vPavingWorld.xy)':'vPavingWorld.xz'};
+    float pavingUp=smoothstep(.65,.93,vPavingNormal.y);
+    float pavingAge=pavingNoise(pavingP*.24),pavingDamp=smoothstep(.4,.8,pavingNoise(pavingP*.53+41.));
     float pavingFootprint=max(length(dFdx(pavingP)),length(dFdy(pavingP)));
     float pavingGrainAA=1.-smoothstep(.015,.085,pavingFootprint),pavingMesoAA=1.-smoothstep(.04,.18,pavingFootprint);
     float pavingGrain=pavingNoise(pavingP*41.3),pavingMeso=pavingNoise(pavingP*23.4);
@@ -94,12 +105,12 @@ export function createPavementMaterials(uniforms){
     vec2 wornP=pavingP+vec2(pavingNoise(pavingP*.91),pavingNoise(pavingP*.83+16.))*.035;
     vec2 slab=fract(wornP/vec2(1.25,1.7));vec2 seam=min(slab,1.-slab)*vec2(1.25,1.7);
     float jointDistance=min(seam.x,seam.y),chipWidth=.018+.052*smoothstep(.48,.78,pavingNoise(pavingP*5.2));
-    pavingJoint=1.-smoothstep(.004,chipWidth,jointDistance);
+    pavingJoint=(1.-smoothstep(.004,chipWidth,jointDistance))*pavingUp;
     float fracture=abs(fract(dot(pavingP,vec2(.63,.21))+pavingNoise(pavingP*.74)*.19)-.5);
-    pavingRift=(1.-smoothstep(.002,.020,fracture))*smoothstep(.40,.62,pavingNoise(pavingP*.31+74.));
-    pavingMoss=(1.-smoothstep(.015,.11+pavingAge*.14,jointDistance))*smoothstep(.44,.70,pavingNoise(pavingP*.77+21.));
-    pavingMoss=max(pavingMoss,smoothstep(.42,.66,pavingNoise(pavingP*.37))*smoothstep(.30,.60,pavingAge)*.78);
-    pavingDeposits=smoothstep(.39,.67,pavingNoise(pavingP*.53+vec2(61.,17.)))*(.35+.65*pavingAge);
+    pavingRift=(1.-smoothstep(.002,.020,fracture))*smoothstep(.40,.62,pavingNoise(pavingP*.31+74.))*pavingUp;
+    pavingMoss=(1.-smoothstep(.015,.11+pavingAge*.14,jointDistance))*smoothstep(.44,.70,pavingNoise(pavingP*.77+21.))*pavingUp;
+    pavingMoss=max(pavingMoss,smoothstep(.42,.66,pavingNoise(pavingP*.37))*smoothstep(.30,.60,pavingAge)*.78*pavingUp);
+    pavingDeposits=smoothstep(.39,.67,pavingNoise(pavingP*.53+vec2(61.,17.)))*(.35+.65*pavingAge)*pavingUp;
     // Saturated soil and moss absorb the wet film rather than inheriting a
     // polished slab's specular lobe. Reuse the same existing material fields.
     pavingOrganic=smoothstep(.12,.62,max(pavingMoss,pavingDeposits*.9));
@@ -133,7 +144,9 @@ export function createPavementMaterials(uniforms){
     roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.84),pavingEdge);
     ${kind==='concrete'?`roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.90+pavingMeso*.06),pavingOrganic);`:''}`);
   };
-  m.customProgramCacheKey=()=>`weathered-pavement-grit-v8:${kind}:snow${m.userData.seasonalSnow?1:0}`;materials.push(m);return m;
+  m.customProgramCacheKey=()=>`weathered-pavement-grit-v9:${kind}:snow${m.userData.seasonalSnow?1:0}`;
+  if(kind==='concrete')configureStructuralSampling(m,{metresPerTile:4});
+  materials.push(m);return m;
  };
  return {concrete:make('concrete'),asphalt:make('asphalt'),dispose(){materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}};
 }

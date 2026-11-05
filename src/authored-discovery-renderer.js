@@ -7,6 +7,7 @@ import {wornSignFace,weatherSignPrint} from './sign-wear.js';
 import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
+import {configureStructuralSampling} from './structural-material-sampling.js';
 import {buildAuthoredScene} from './authored-discovery-scenes.js';
 import {createWaterMaterial} from './water-material.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
@@ -85,14 +86,18 @@ export function createAuthoredDiscoveryRenderer(world){
  const ownedMaterials=[],textures=[],colliderCache=new Map(),templates=new Map();
  const mat=opts=>{const m=new THREE.MeshStandardMaterial(opts);ownedMaterials.push(m);return m;};
  const stone=world.stoneTexture,asphalt=world.asphaltTexture;
- const concrete=mat({map:stone,bumpMap:stone,bumpScale:.06,color:0x92988e,roughness:.94});
- const pale=mat({map:stone,bumpMap:stone,bumpScale:.035,color:0xbac0af,roughness:.92});
- const metal=mat({map:stone,color:0x48574f,metalness:.48,roughness:.68});
- const silver=mat({map:stone,color:0x95a19a,metalness:.42,roughness:.69});
- const copper=mat({map:stone,bumpMap:stone,bumpScale:.025,color:0x70918a,metalness:.38,roughness:.82});
- const dark=mat({map:stone,color:0x26302e,roughness:.85});
- const red=mat({map:stone,bumpMap:stone,bumpScale:.014,color:0x704139,roughness:.82});
- const blue=mat({map:stone,color:0x52625d,metalness:.20,roughness:.81});
+ // Cast concrete and coated metal must not inherit the old stone wall's
+ // repeated mortar blocks. Reuse the registered, seamless aggregate set.
+ const aggregate=world.pavements?.concrete;
+ const mineral={map:aggregate?.map||stone,normalMap:aggregate?.normalMap||null,normalScale:new THREE.Vector2(.38,.38),roughnessMap:aggregate?.roughnessMap||null};
+ const concrete=mat({...mineral,color:0x92988e,roughness:.94});
+ const pale=mat({...mineral,color:0xbac0af,roughness:.92});
+ const metal=mat({...mineral,normalScale:new THREE.Vector2(.11,.11),color:0x48574f,metalness:.48,roughness:.68});
+ const silver=mat({...mineral,normalScale:new THREE.Vector2(.08,.08),color:0x95a19a,metalness:.42,roughness:.69});
+ const copper=mat({...mineral,normalScale:new THREE.Vector2(.10,.10),color:0x70918a,metalness:.38,roughness:.82});
+ const dark=mat({...mineral,color:0x26302e,roughness:.85});
+ const red=mat({...mineral,normalScale:new THREE.Vector2(.13,.13),color:0x704139,metalness:.18,roughness:.82});
+ const blue=mat({...mineral,normalScale:new THREE.Vector2(.13,.13),color:0x52625d,metalness:.20,roughness:.81});
  const wood=world.buildingKit?.wood||mat({map:stone,color:0x746d56,roughness:.91});
  const pavement=world.pavements?.asphalt||mat({map:asphalt,bumpMap:asphalt,bumpScale:.025,color:0x73786b,roughness:.88});
  const gravel=mat({map:world.gravelTexture||stone,bumpMap:world.gravelTexture||stone,bumpScale:.04,color:0x8c8975,roughness:1});
@@ -111,8 +116,10 @@ export function createAuthoredDiscoveryRenderer(world){
  configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
  for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
+  if(aggregate&&kind!=='gravel')m.color.multiplyScalar(.86);
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
   configureAuthoredWeathering(m,kind,world.surfaceUniforms?.surfaceWetness);
+  if(kind!=='gravel')configureStructuralSampling(m,{metresPerTile:4});
  }
 
  function assemble(plan,{billboardOnly=false}={}){

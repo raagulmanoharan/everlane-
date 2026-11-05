@@ -1,4 +1,5 @@
 import {configureMaterialRelief} from './material-relief.js';
+import {configureStructuralSampling} from './structural-material-sampling.js';
 import {createNeonSigns} from './neon-signs.js';
 import {createLandmarkKit} from './landmarks.js';
 import {createHousing} from './housing-renderer.js';
@@ -54,7 +55,9 @@ export class BuildingKit{
     const plaster=texture(256,256,(c,w,h)=>{
       c.fillStyle='#b1b3a5';c.fillRect(0,0,w,h);
       for(let i=0;i<12500;i++){const n=hash(i,1981),v=140+Math.floor(n*65);c.fillStyle=`rgba(${v},${v+1},${v-4},.20)`;c.fillRect(hash(i,9721)*w,hash(i,8411)*h,1+hash(i,309)*2,1);}
-      for(let i=0;i<45;i++){const x=hash(i,293)*w,y=hash(i,641)*h,r=10+hash(i,713)*36,g=c.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,'#555f4810');g.addColorStop(1,'#555f4800');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
+      // Wrap stains through every edge: the existing detail tile is genuinely
+      // seamless before the shader varies its phase across an entire facade.
+      for(let i=0;i<45;i++){const x=hash(i,293)*w,y=hash(i,641)*h,r=10+hash(i,713)*36;for(const dx of [-w,0,w])for(const dy of [-h,0,h]){const px=x+dx,py=y+dy;if(px+r<0||px-r>w||py+r<0||py-r>h)continue;const g=c.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,'#555f4810');g.addColorStop(1,'#555f4800');c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2);}}
     });plaster.wrapS=plaster.wrapT=THREE.RepeatWrapping;
     const roof=texture(256,256,(c,w,h)=>{
       c.fillStyle='#505c5b';c.fillRect(0,0,w,h);
@@ -97,8 +100,11 @@ export class BuildingKit{
     this.villageSign=material({map:shopSign,roughness:.9});
     const townBrick=texture(256,256,(c,w,h)=>{
       c.fillStyle='#494842';c.fillRect(0,0,w,h);
-      for(let y=0;y<16;y++)for(let x=-1;x<6;x++){const n=hash(y*9+x,776),v=75+n*45;c.fillStyle=`rgb(${v+12},${v+6},${v})`;c.fillRect(x*51+(y%2?25:0),y*16,49,14);}
-      for(let i=0;i<130;i++){c.fillStyle='#252c2433';c.fillRect(hash(i,12)*w,hash(i,24)*h,1+hash(i,51)*7,10+hash(i,85)*70);}
+      // Four exact courses fit the tile width; matching the wrapped brick's
+      // colour removes the old one-pixel seam in the 51px/256px layout.
+      for(let y=0;y<16;y++)for(let x=-1;x<4;x++){const n=hash(y*9+(x+4)%4,776),v=75+n*45;c.fillStyle=`rgb(${v+12},${v+6},${v})`;c.fillRect(x*64+(y%2?32:0),y*16,62,14);}
+      // Large stains live in world metres in the relief shader, not stamped
+      // into this small repeating brick tile. Preserve readable brick courses.
     });townBrick.wrapS=townBrick.wrapT=THREE.RepeatWrapping;
     this.townWalls=[0xb9b2a4,0x969f99,0xc2c0b3].map((color,i)=>material({map:i===2?plaster:townBrick,bumpMap:i===2?plaster:townBrick,bumpScale:.025,color,roughness:.98}));
     this.townWalls.forEach((m,i)=>{m.userData.metresPerTile=i===2?3:1.25;});
@@ -127,6 +133,7 @@ export class BuildingKit{
     for(const m of [this.brick,this.roof,this.houseStone,...this.houseColors,...this.townWalls])configureMaterialRelief(m,'masonry',wetnessUniform);
     for(const m of [this.trim,this.metal,this.townTrim,this.fadedRed,this.fadedTeal])configureMaterialRelief(m,'metal',wetnessUniform);
     for(const m of [this.notice,this.villageSign,this.hallSign,this.townCivic,...this.townSigns])configureMaterialRelief(m,'print',wetnessUniform);
+    for(const m of [this.limewash,...Object.values(this.commercialWalls),this.townWalls[2],this.townTrim])configureStructuralSampling(m,{metresPerTile:3});
     this.neonSigns=createNeonSigns(this);
     this.landmarks=createLandmarkKit(this,snowUniform);
   }
@@ -403,8 +410,10 @@ export class BuildingKit{
 
   bindReclaimedLeafTexture(texture){
     if(!texture?.isTexture)throw new TypeError('Reclaimed vegetation requires the loaded shared botanical leaf texture');
-    // Borrowed from Vegetation: never add it to this.textures or dispose twice.
-    this.reclaimedLeaves.map=texture;this.reclaimedLeaves.needsUpdate=true;
+    // Compatibility for existing callers. Reclamation now has physical leaves,
+    // stems and earth; a whole branch photograph must never stamp those meshes.
+    // The borrowed botanical texture remains entirely owned by Vegetation.
+    this.reclaimedLeaves.map=null;
   }
 
   updateWeather(state){this.neonSigns.update(state);this.landmarks.update(state);const wet=clamp(state?.wetness??0,0,1),time=state?.timeOfDay??.36,day=Math.max(0,Math.sin(time*Math.PI*2-Math.PI/2));if(!this.asphalt.userData.pavementKind){this.asphalt.roughness=.91-wet*.43;this.asphalt.color.setHex(0xc6ccc1).multiplyScalar(1-wet*.15);}this.roof.roughness=.75-wet*.24;const dim=clamp((1-day)*.7+(state?.cloudCover??0)*.38+(state?.mist??0)*.20,0,1);this.warm.emissiveIntensity=.16+dim*.70;this.fixture.emissiveIntensity=.75+dim*3.1;const glow=1.8+dim*1.8+(state?.mist??0)*.5;this.neonRed.emissiveIntensity=glow;this.neonBlue.emissiveIntensity=glow;this.neonHalo.opacity=.035+dim*.055+(state?.mist??0)*.10;this.neonBlueHalo.opacity=this.neonHalo.opacity;this.warmHalo.opacity=.025+dim*.10+(state?.mist??0)*.08;}

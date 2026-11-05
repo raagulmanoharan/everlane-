@@ -35,6 +35,8 @@ import {buildSadHillPlacements} from './sad-hill-trees.js';
 import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
+import {sparseFoundationCandidate,nativeGardenFits} from './settlement-gardens.js';
+import {ReclaimedGeometry,appendReclaimedSoil,createReclaimedSurfaceSampler} from './reclaimed-settlements.js';
 import {residentialLampsNear,addResidentialLamps} from './street-lamps.js';
 import {createDiscoveryPlanner,districtCampaign} from './discovery-plan.js';
 import {createDiscoveryArt,posterGeometry} from './discovery-atlas.js';
@@ -126,6 +128,7 @@ export class World {
     // paving and forecourts on their shared weathered-pavement shader.
     this.residentialLaneMaterial=this.pavements.asphalt.clone();
     this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements});
+    this.buildingKit.reclaimedSurfaceAt=createReclaimedSurfaceSampler(this);
     this.liminalKit=createLiminalKit(this);
 
     this.capGeometry=new THREE.BoxGeometry(.56,.18,.53);
@@ -155,7 +158,7 @@ export class World {
     this.countySilhouettes=createCountySilhouettes(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.buildingKit.bindReclaimedLeafTexture(this.vegetation.textures['oak:leaf']);this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();this.authoredRenderer.prepareKeeper();return this.discoverySilhouettes.prepare();});
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();this.authoredRenderer.prepareKeeper();return this.discoverySilhouettes.prepare();});
   }
 
 
@@ -568,12 +571,12 @@ export class World {
       if(lot.landmark){
         // Preserve LOD levels; flattening these through batchBuildings would render both levels.
         const detail=building.getObjectByName('landmark-detail'),anchor=new THREE.Group();building.remove(detail);anchor.position.copy(building.position);anchor.rotation.copy(building.rotation);anchor.add(detail);group.add(anchor);
-        const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...lot.landmark.plantings.map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c})));
+        const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...lot.landmark.plantings.map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,sourceLot:lot})));
         group.userData.trees ||= [];for(const [i,t]of lot.landmark.trees.entries()){const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;if(this.signTreeExcludes(wx,wz))continue;group.userData.trees.push({...t,id:lot.id+':avenue:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04});}
         group.userData.streetLamps ||= [];for(const [i,t]of lot.landmark.grounds.lamps.entries()){const x=lot.x+t.x*c+t.z*s,z=lot.z-t.x*s+t.z*c;group.userData.streetLamps.push({id:lot.id+':lamp:'+i,x,z,y:lot.y-.12,height:t.height,headX:x,headY:lot.y+t.height});}
       }
-      if(!lot.housing&&!lot.landmark){const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...foundationPlantings(lot,this.seed).map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c})));}
-      if(lot.housing){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),points=lot.housing.plantings.map(p=>({x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,size:p.size,kind:p.kind}));gardenPoints.push(...points.filter(p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)));
+      if(!lot.housing&&!lot.landmark){const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...foundationPlantings(lot,this.seed).map(p=>sparseFoundationCandidate(p,lot,this.seed)).filter(Boolean).map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c})));}
+      if(lot.housing){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),points=lot.housing.plantings.map(p=>({x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,size:p.size,kind:p.kind,sourceLot:lot}));gardenPoints.push(...points.filter(p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)));
         group.userData.trees ||= [];
         const gardenTrees=lot.housing.trees.map((t,i)=>{const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;return {...t,id:lot.id+':garden:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04,forest:.4};}).filter(t=>!this.discoveryExcludes(t.wx,t.wz,2.8)&&!this.signTreeExcludes(t.wx,t.wz));
         group.userData.trees.push(...connectedTrees(gardenTrees,5,2));
@@ -585,8 +588,28 @@ export class World {
     gardenPoints.push(...filler.plants.filter(valid));group.userData.trees ||= [];
     for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
     yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
-    group.userData.neighborhoodPlantings={plants:gardenPoints.length,trees:filler.trees.length};
-    yield* this.undergrowth.buildGarden(this,group,gardenPoints,ox,oz);
+    const planted=[],soil=new ReclaimedGeometry(),review={candidates:gardenPoints.length,accepted:0,pavedOrObstructed:0,soilPockets:0,rootSamples:[]};
+    let processedGardens=0;
+    for(const p of gardenPoints){
+      if(processedGardens++%8===0)yield;
+      const footprint=this.undergrowth.footprintFor(this,p,ox,oz);
+      if(!nativeGardenFits(this,p,footprint)){review.pavedOrObstructed++;continue;}
+      const {sourceLot,...point}=p;planted.push(point);
+      if(p.zone==='sparse-foundation'){
+        const radius=Math.min(.60,Math.max(.24,footprint.radius*.42)),direction=[Math.cos(p.x*.7+p.z*.3),Math.sin(p.x*.7+p.z*.3)],start=soil.positions.length,normal=this.groundNormalAt(p.x,p.z);
+        appendReclaimedSoil(soil,p.x-ox,this.groundHeightAt(p.x,p.z)+.004,p.z-oz,`${this.seed}:${p.x}:${p.z}`,{radiusX:radius,radiusZ:radius*.75,direction,stones:true});
+        // Fit the small soil pocket to the local terrain plane; a horizontal
+        // dirt disc would float above the downhill side of a sloping verge.
+        for(let i=start;i<soil.positions.length;i+=3)soil.positions[i+1]-=(normal.x*(soil.positions[i]-(p.x-ox))+normal.z*(soil.positions[i+2]-(p.z-oz)))/normal.y;
+        review.soilPockets++;if(review.rootSamples.length<24)review.rootSamples.push({x:p.x,z:p.z,kind:p.kind,radius:footprint.radius,soilRadius:radius});
+      }
+    }
+    if(soil.positions.length){
+      const geometry=soil.geometry(),mesh=new THREE.Mesh(geometry,this.buildingKit.reclaimedLeaves);mesh.name='Sparse native shrub soil pockets';mesh.receiveShadow=true;mesh.userData.ownedGeometries=[geometry];group.add(mesh);
+    }
+    review.accepted=planted.length;group.userData.nativeGardenReview=review;
+    group.userData.neighborhoodPlantings={plants:planted.length,trees:filler.trees.length};
+    yield* this.undergrowth.buildGarden(this,group,planted,ox,oz);
   }
   fogTownAt(z){
     const region=this.regionAt(z);if(region.weights.village<.01)return 0;

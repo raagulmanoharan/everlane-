@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {sitePoint} from './authored-sites.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
+import {configureStructuralSampling} from './structural-material-sampling.js';
 
 const hash=n=>{const v=Math.sin(n*127.1+41.7)*43758.5453;return v-Math.floor(v);};
 
@@ -10,7 +11,9 @@ export function buildKeeperPierDetails(t){
  const {world,plan,root,box,cylinder,beam,add,instanced,ownGeometry,material,rail,light,metal,amber}=t;
  const placement=plan.journey?plan:world.authored().plan('keeper_pier');
  const water=plan.waterLayout;
- const concrete=material({map:world.stoneTexture,normalMap:world.sadStoneNormal||null,normalScale:new THREE.Vector2(.45,.45),roughnessMap:world.sadStoneRoughness||null,color:0xa2aaa4,roughness:.87});
+ const aggregate=world.pavements?.concrete;
+ const concrete=material({map:aggregate?.map||world.stoneTexture,normalMap:aggregate?.normalMap||world.sadStoneNormal||null,normalScale:new THREE.Vector2(.38,.38),roughnessMap:aggregate?.roughnessMap||world.sadStoneRoughness||null,color:0xa2aaa4,roughness:.87});
+ if(aggregate)concrete.color.multiplyScalar(.86);
  configureAuthoredWeathering(concrete,'concrete',world.surfaceUniforms?.surfaceWetness);
  const previous=concrete.onBeforeCompile,previousKey=concrete.customProgramCacheKey();
  concrete.onBeforeCompile=shader=>{
@@ -31,6 +34,7 @@ export function buildKeeperPierDetails(t){
    roughnessFactor=mix(roughnessFactor,.38,quayTide*.65);`);
  };
  concrete.customProgramCacheKey=()=>previousKey+'-keeper-tide-v1';
+ configureStructuralSampling(concrete,{metresPerTile:4});
 
  let piles=0;
  for(const p of water.piers){
