@@ -1,5 +1,5 @@
 import {Fn, If, Discard, vec2, vec3, vec4, float, attribute, positionGeometry, uv, cameraPosition, screenCoordinate, normalize, length, distance, sin, cos, atan, pow, fract, floor, mix, smoothstep, dot, max, texture, select} from 'three/tsl';
-import {live} from './surface-nodes.js';
+import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
 export function configureForestCards(material,u){
@@ -40,6 +40,7 @@ export function configureForestCards(material,u){
     const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
+    color.assign(mix(color,foliageReflectance(color),traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));

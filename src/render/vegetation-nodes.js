@@ -1,6 +1,6 @@
 import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
 import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
-import {live,surfaceLayer} from './surface-nodes.js';
+import {live,surfaceLayer,foliageReflectance} from './surface-nodes.js';
 
 /** Isolate the two existing transform representations from all wind graphs.
  * Native instance attributes bind per object; batch textures publish per object.
@@ -68,9 +68,9 @@ class BotanicalLightingModel extends PhysicalLightingModel{
     super.indirect(builder);const {reflectedLight,irradiance,iblIrradiance}=builder.context,m=this.model;if(!m)return;
     if(m.baseOcclusion)reflectedLight.indirectDiffuse.mulAssign(m.baseOcclusion);
     if(m.canopy){
-      reflectedLight.indirectDiffuse.mulAssign(mix(.30,1,m.canopy));reflectedLight.indirectSpecular.mulAssign(mix(.65,1,m.canopy));
+      reflectedLight.indirectDiffuse.mulAssign(mix(.20,1,pow(m.canopy,1.3)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
-      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.72,.88,.45)).mul(through).mul(m.evergreen?.012:.035).mul(float(1).sub(m.snow)));
+      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.72,.88,.45)).mul(through).mul(m.evergreen?.012:.026).mul(float(1).sub(m.snow)));
     }
   }
 }
@@ -131,12 +131,13 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(evergreen?.96:.62):.80);
   surfaceLayer(material,'botanical-weather',50,s=>{
     let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
+    if(leaves)color=foliageReflectance(color);
     color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
     if(leaves)color=color.mul(mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),seed));
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });
-  material.botanicalLighting={canopy,snow:snowCover,evergreen,baseOcclusion:plant?mix(.48,1,smoothstep(.03,.65,local.y)):null};
+  material.botanicalLighting={canopy,snow:snowCover,evergreen,baseOcclusion:plant?mix(.36,1,smoothstep(.03,.65,local.y)):null};
   material.userData.surfaceFamily=plant?'understory':'ez-tree';
   return material;
 }

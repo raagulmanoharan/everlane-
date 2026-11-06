@@ -16,6 +16,16 @@ import {createLensDustTexture} from './light-dust.js';
 import {deriveFilmSettings} from './film-settings.js';
 export {deriveFilmSettings} from './film-settings.js';
 
+// Retain coloured emitters and their relative energy without allowing a single
+// HDR firefly to flood the highlight pyramid. Ordinary SDR fog stays below it.
+export const BLOOM_RADIANCE_LIMIT=6;
+export const bloomHighlights=Fn(([raw,threshold,knee])=>{
+  const clean=vec3(raw.r.greaterThanEqual(0).select(min(raw.r,64),0),raw.g.greaterThanEqual(0).select(min(raw.g,64),0),raw.b.greaterThanEqual(0).select(min(raw.b,64),0));
+  const peak=max(clean.r,max(clean.g,clean.b)),brightness=max(dot(clean,vec3(.2126,.7152,.0722)),peak.mul(.72));
+  const bright=smoothstep(threshold,threshold.add(knee),brightness);
+  return vec4(clean.div(peak.div(BLOOM_RADIANCE_LIMIT).add(1)).mul(bright),1);
+});
+
 /** Native HDR targets retain the existing depth-only effect budgets and order. */
 export function createPostProcessing(renderer,scene,camera,{width=1,height=1,densityMap=null,sun=null}={}){
   const target=new THREE.RenderTarget(1,1,{type:THREE.HalfFloatType,depthBuffer:true,stencilBuffer:false});
@@ -31,12 +41,8 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     u.tDiffuse.value=target.texture;u.tDepth.value=target.depthTexture;u.tAO.value=ao.filtered.texture;u.tReflection.value=reflections.target.texture;u.tVolume.value=volume.filtered.texture;
   }
   const drivingOptics=focusStage(focus.uniforms),cameraOptics=photoStage(photo.uniforms),optics=new TextureStage('Motion and optical composition',drivingOptics);
-  const color=texture(optics.target.texture),bloom=bloomNode(color,.16,.42,1.15);bloom.smoothWidth.value=.16;
-  bloom.highPassFn=({input,threshold,smoothWidth})=>Fn(()=>{
-    const raw=input.rgb,clean=vec3(raw.r.greaterThanEqual(0).select(min(raw.r,64),0),raw.g.greaterThanEqual(0).select(min(raw.g,64),0),raw.b.greaterThanEqual(0).select(min(raw.b,64),0));
-    const bright=smoothstep(threshold,threshold.add(smoothWidth),dot(clean,vec3(.2126,.7152,.0722))),peak=max(clean.r,max(clean.g,clean.b));
-    return vec4(clean.div(peak.mul(.85).add(1)).mul(bright),1);
-  })();
+  const color=texture(optics.target.texture),bloom=bloomNode(color,.16,.46,1.15);bloom.smoothWidth.value=.35;
+  bloom.highPassFn=({input,threshold,smoothWidth})=>bloomHighlights(input.rgb,threshold,smoothWidth);
   // Grade bloom and optics in one HDR evaluation: no intermediate lit image.
   // Fullscreen outputs need no depth/stencil attachments. Keep half float to
   // avoid quantizing dark fog before the final film/dither treatment.
@@ -115,7 +121,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
     setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.beamStrength.value=strength;},
-    get state(){return {backend:'WebGPU',enabled,fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:1/.85,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    get state(){return {backend:'WebGPU',enabled,fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
     dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,presentation,lensDust])resource.dispose();},
   };
 }

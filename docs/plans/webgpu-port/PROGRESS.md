@@ -2,7 +2,15 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — visual-target material and foliage implementation
+## Latest checkpoint — foliage colour and light bloom
+
+- [Focused follow-up, matched captures and limitations](FOLIAGE-BLOOM-REVIEW.md), against approved `f026c60`, preserved in a detached worktree. Main remains `9c3e639`; no merge or deployment.
+- A shared leaf response restores muted olive colour across near leaves, grass, turf and distant stand-ins. Existing canopy/root shading gains depth. Bloom now retains saturated practical lights and brighter emitter energy with a bounded, hue-preserving shoulder; the existing blur pyramid softens the glow.
+- No new assets, textures, targets, lights, geometry, instance caps or dependencies. Fourteen targeted checks and both builds pass; actual GPU channel probes pass. The standalone night test's obsolete hemisphere-fill expectation also failed on unchanged baseline, and was corrected for the existing HDR lighting model.
+- The review combines one fresh baseline front-headlamp frame with three previously approved captures whose full runtime, tool and atlas hashes match. All four final native pairs pass with identical cameras, weather and near-grass populations; a coast frame with different incremental publication was retaken and the original retained. GPU grass states and phone/desktop gallery checks also pass. These stationary software-GPU captures do not establish completed journeys or hardware performance.
+- V05/V12 remain partial. WG28 remains open; WG29 and A19–A22 expansion remain gated.
+
+## Previous checkpoint — visual-target material and foliage implementation
 
 - [Implementation, actual before/after, critique and limitations](VISUAL-TARGET-REVIEW.md). Baseline `3cd9800` is preserved in a detached worktree; main remains `9c3e639`, with no incoming commits or overwritten work. No merge/deploy.
 - Road normal scale, water-film placement and reflection-mask consistency are refined using the existing scanned asphalt. Darker grass/leaves, broader low meadow forms, world-space soil normals and restrained car patina reuse existing assets. No new render target, light pool, grass cap or runtime dependency. The first road finish was too matte and was iterated.

@@ -1,0 +1,27 @@
+CHECK postprocessing
+{
+  "passed": true,
+  "checks": [
+    "bounded, finite effect targets including invalid inputs and extreme climates",
+    "native target ownership, shared depth, bounded effects, DPR, smooth transitions, retained toggles, highlight-only lens dust and disposal"
+  ]
+}
+CHECK night-scene
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: overcast fill must leave room for PMREM illumination
+    at file:///workspace/infinite-world/tests/night-scene.mjs:20:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.19.0

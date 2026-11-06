@@ -1,6 +1,6 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn, vec2, vec3, float, mat2, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, select, add, sub, mul, clamp, property, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
-import {live, reliefNormal, projectedNormal} from './surface-nodes.js';
+import {live, reliefNormal, projectedNormal, foliageReflectance} from './surface-nodes.js';
 import {geometryAttribute, surfaceNoise, terrainSample, weatheredRock, ecologyFields} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
@@ -38,6 +38,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const p = (vSurfaceWorld.xz).toVar(), rotated = (mat2( .764, - .645, .645, .764 ).mul( p )).toVar();
 		const broad = (surfaceNoise( p.mul( .027 ) )).toVar(), fine = (surfaceNoise( p.mul( .61 ) )).toVar();
 		const grass = (terrainSample( uGroundGrass, p.mul( .38 ) )).toVar();
+		grass.assign(foliageReflectance(grass));
 		grass.mulAssign( mix( vec3( .82, .96, .72 ), vec3( 1.04, 1.08, .87 ), smoothstep( .24, .76, broad ) ) );
 		const meadow = (ecologyWeights( p )).toVar();
 		grass.assign( mix( grass, grass.mul( vec3( 1.22, 1.02, .70 ) ), meadow.x.mul( .56 ) ) );

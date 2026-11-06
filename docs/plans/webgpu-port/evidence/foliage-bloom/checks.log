@@ -1,0 +1,69 @@
+CHECK postprocessing
+{
+  "passed": true,
+  "checks": [
+    "bounded, finite effect targets including invalid inputs and extreme climates",
+    "native target ownership, shared depth, bounded effects, DPR, smooth transitions, retained toggles, highlight-only lens dust and disposal"
+  ]
+}
+CHECK grass-cover
+{
+  passed: true,
+  samples: [
+    {
+      z: 180,
+      tufts: 6388,
+      tuftsPerSquareMetre: 1.5595703125,
+      buildAndRevisitMs: 101.21840000000066
+    },
+    {
+      z: -5814,
+      tufts: 6390,
+      tuftsPerSquareMetre: 1.56005859375,
+      buildAndRevisitMs: 177.36104000000068
+    },
+    {
+      z: -8752,
+      tufts: 6381,
+      tuftsPerSquareMetre: 1.557861328125,
+      buildAndRevisitMs: 116.05745999999999
+    }
+  ],
+  maxRootError: 0.0000070879080311669895,
+  maxNormalError: 2.0026866484558838e-8,
+  meadowCoverage: 0.9920661157024794,
+  maxMeadowGap: 0.7915368389600024,
+  capacityPerChunk: 6400
+}
+CHECK grass-blade-profile
+{"passed":true,"nearTriangleCap":264192,"scope":"Resting arcs, normals, root anchoring and geometry budget; GPU wind and realism checked separately"}
+CHECK foliage-realism
+Foliage: deterministic canopy exposure, native LODs, byte-sized attributes, distinct folded ferns and bounded curved blades passed.
+CHECK botanical-paired
+Paired tree generation passed: identical buffers, bounded handoff and complete release.
+CHECK webgpu-meshlet-foliage
+Meshlet foliage geometry ownership, back normals, coverage attributes and conservative wind envelope passed. GPU image/culling gates remain separate.
+CHECK county-material-lighting
+County material/light checks passed: local multilevel masks, actual slopes, unpaved/air/soil exclusions, cached uploads, county ground attributes, city bounce and fixed light pool.
+CHECK local-lighting
+Local lighting passed: source alignment, street illumination, neon flicker, rotating fog beacon, daylight, streaming and disposal.
+CHECK practical-lighting
+PASS: rotated world targets, overcast photocells, real illumination, fixed twelve-light pool, eviction and disposal.
+CHECK material-relief
+Material relief: shared maps, live weather bindings, native channels, idempotence and stable program keys passed.
+CHECK photography
+Photography: matching optical framing, hardware-bounded 11 MP export, repeated entry/exit and target reuse passed.
+CHECK headlamps
+{
+  passed: true,
+  centers: [
+    [ -0.7211349699697163, 0.704, -2.2857476853532277 ],
+    [ 0.7220369372567799, 0.704, -2.2858419994469514 ]
+  ],
+  lensTriangles: 16,
+  lights: 2,
+  extraShadowMaps: 0
+}
+CHECK xz-fog
+{"passed":true,"profile":{"share":0.16,"range":310,"densityScale":1.1,"hazeFloor":0.000038,"hazeWeather":0.0018},"scope":"XZ height/translation invariance, continuity, extinction split, shared-material ownership and unchanged pass budgets"}
+13 targeted checks passed.

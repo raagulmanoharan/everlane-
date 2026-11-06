@@ -21,6 +21,13 @@ export const noise2 = Fn(([p]) => {
 });
 export function footprint(p) { return max(length(dFdx(p)),length(dFdy(p))); }
 export function detailFade(p, near=.012, far=.07) { return float(1).sub(smoothstep(near,far,footprint(p))); }
+// Shared leaf reflectance for geometry, photographed stand-ins and turf. Keep
+// the texture's variation, restoring muted olive greens before wetness/snow.
+// Do not recolour the atmosphere or compensate by lifting global saturation.
+export const foliageReflectance=Fn(([color])=>{
+  const luma=dot(color,vec3(.2126,.7152,.0722));
+  return max(mix(vec3(luma),color,1.20),vec3(0)).mul(vec3(.78,.94,.76));
+});
 export function projectedUV(p=positionWorld,n=normalWorldGeometry) {
   const a=abs(n);
   return select(a.y.greaterThan(max(a.x,a.z)),p.xz,select(a.x.greaterThan(a.z),p.zy,p.xy));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createPostProcessing, deriveFilmSettings } from '../src/postprocessing.js';
+import { createPostProcessing, deriveFilmSettings, BLOOM_RADIANCE_LIMIT } from '../src/postprocessing.js';
 
 const checks = [];
 for (const mood of [0, .25, .5, .75, 1]) for (const mist of [0, .5, 1]) {
@@ -36,7 +36,7 @@ checks.push('bounded, finite effect targets including invalid inputs and extreme
 let ratio=1.5;
 const renderer={getPixelRatio:()=>ratio,getSize:t=>t.set(844,390)},scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,844/390,.05,1900);
 const post=createPostProcessing(renderer,scene,camera,{width:844,height:390});
-const targets={...post.targets};assert.equal(post.state.bloomRadianceLimit,1/.85);
+const targets={...post.targets};assert.equal(post.state.bloomRadianceLimit,BLOOM_RADIANCE_LIMIT);assert(BLOOM_RADIANCE_LIMIT<=6,'firefly energy remains bounded');
 assert(post.targets.scene.depthTexture,'scene depth is retained for optical/depth effects');
 assert.equal(post.state.depthOfField.enabled,false);assert.equal(post.ao.enabled,true);
 assert.deepEqual(post.state.order,['scene','soft-contact-occlusion','wet-reflections','volumetric-air','focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']);

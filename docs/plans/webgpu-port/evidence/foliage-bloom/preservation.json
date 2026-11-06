@@ -1,0 +1,68 @@
+{
+  "baseline": "f026c609669e0b0ae09d15fed3aab46223c63129",
+  "unchangedAssetAndWorldFiles": 153,
+  "changedAssetAndWorldFiles": [],
+  "selectedUnchangedRuntimeFiles": [
+    {
+      "file": "package.json",
+      "sha256": "fbd60ad42b1218abe99108d85e7e49f47ea62d7b8298d8ad3e38affcce9a2a55",
+      "identicalToApproved": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "431a188b6c253f40616220e9a319efbb85932a4ffcae0fa3f7405e422984ecfe",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/physics.js",
+      "sha256": "be1b111bcd2b9626692e9caf55a37ea38f226e7f8e0d1fe4d95c6f7ce10da061",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/cameras.js",
+      "sha256": "f0dd507b229edae18539fe969030634ed77d3893793d49c2a32f03dd52a91e9e",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/photography.js",
+      "sha256": "da9b689ecc83237d9a7773a962de6dfe6077743d861102b27879d9078cb3504d",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/photo-library.js",
+      "sha256": "1c791b23bd5d021cb96ca1bb2a68223397c3a8b28573877f57d82b28d98fb084",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/discovery-journal.js",
+      "sha256": "df27e167b6c7e7e0cc6e03646ac596e28761b148b340e3f8194046bf12b3ffa1",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/world-radio.js",
+      "sha256": "f5c7c5ca3a6a3f8a3c3020005a0240d10047374a6e24b8e227ff3bdeec9ca339",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/radio-controls.js",
+      "sha256": "bc5489b8b66b99687c6a2fcdb2edbb30c836d79d96c5491e57435d8884c599e4",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/vehicle-input.js",
+      "sha256": "9fbcd2dd07e10119fa9bdc4cde635956ea8f89f289dc7dc5789117b4bcf41bed",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/remote-input.js",
+      "sha256": "7bc3475edcda5aada4c35f2845fc5ff3be15c3d2af8970acb1be52849cf8c5f1",
+      "identicalToApproved": true
+    },
+    {
+      "file": "src/county-atlas.js",
+      "sha256": "769b224df7aedcc2fd734f489d7c896b9ed1619b0b91305c9a20e323918643c3",
+      "identicalToApproved": true
+    }
+  ],
+  "scope": "Byte comparison, not a fresh interactive behavior or save migration test"
+}

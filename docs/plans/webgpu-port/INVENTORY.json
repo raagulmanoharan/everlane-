@@ -15,7 +15,7 @@
     "sourceFiles": 316,
     "sourceJavaScript": 290,
     "assetFiles": 153,
-    "supportFiles": 569,
+    "supportFiles": 570,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -1351,8 +1351,8 @@
       "path": "src/film-settings.js",
       "task": "WG23",
       "disposition": "port",
-      "sha256": "e0c0b5da492b1a6f3e974a29a842fa458472cea5bd0ff9558325759db76d162d",
-      "bytes": 1142,
+      "sha256": "326bf2095cb94c057327c3a03f0aeaa9828e6e3286f8d580d8fa7655a59134fa",
+      "bytes": 1143,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2511,8 +2511,8 @@
       "path": "src/postprocessing.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "b958276cc325a5d6664b1d98ea16b872bfd81142283838fc7143bcfc49bbaa72",
-      "bytes": 12198,
+      "sha256": "532ba1933615210c906b365aacb3f157f1ab6b3817314c071053de3fc699e9c3",
+      "bytes": 12546,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2893,8 +2893,8 @@
       "path": "src/render/forest-nodes.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "86446e29cbeeb45766c6ac394fa8d3ad9170006723076f3b9502272ffe667116",
-      "bytes": 4505,
+      "sha256": "b0ab6a22524639b8988b9aa9e48be1e859c2bb6c9da94ffda9c16446fe97f695",
+      "bytes": 4589,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2971,8 +2971,8 @@
       "path": "src/render/grass-nodes.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "7069779bc634a6bf997a81b6ab4992ea39d2d3b2a4c93a5bcde1458e9864fa64",
-      "bytes": 5282,
+      "sha256": "45ed74ae4ad9a660d211c0167ce95629d777721db294fac59eb9b6220eb25dd0",
+      "bytes": 5338,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2989,8 +2989,8 @@
       "path": "src/render/ground-surface.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "7c430620f079f8228da2da3dc9dbfd1bf58746a4e249ca9da37679a4059300f4",
-      "bytes": 13053,
+      "sha256": "204e451881bfc3858f570e48f6ee188718caba3601a98ad68bddadce15abe7bd",
+      "bytes": 13116,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3238,8 +3238,8 @@
       "path": "src/render/surface-nodes.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "3fc2c91da6999ab5f5e8a278a0b4b98f24bd17f8208a9e18533452dc87a9b2c1",
-      "bytes": 13788,
+      "sha256": "d79f378173325fdd68688725ef62bcf8a660d86f7d925e8e3b9632859cb495b0",
+      "bytes": 14197,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3282,8 +3282,8 @@
       "path": "src/render/vegetation-nodes.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "99675cd18a2424d0f48889cc1b08a603c0452e896793606739e54cae47400b57",
-      "bytes": 12102,
+      "sha256": "2d1f0207c3272786cd89d9db435a36dfc80fa6b86d1adb3aad8f70b48ef0e32a",
+      "bytes": 12177,
       "signals": {
         "batching": [
           7
@@ -7493,7 +7493,7 @@
     {
       "path": "tests/night-scene.mjs",
       "task": "WG33",
-      "sha256": "7279e796c3275014bca4b2317ed8fb65ee34cd7aa34fc81feaab94f5909f74fe",
+      "sha256": "312c5527d5299c38b030d0527e30b331e9396e0d19432285a7b66bbbd0e49d42",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7631,7 +7631,7 @@
     {
       "path": "tests/postprocessing.mjs",
       "task": "WG33",
-      "sha256": "758e2ac4f9609bac1d952b39d06e28f0690c489ccccca977ab64b0e77b19d0f6",
+      "sha256": "98714faf11986bca08dd73b416ec985b50604064dc3aea019b7aca579485609f",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9351,6 +9351,12 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tools/webgpu/foliage-bloom-fixture.js",
+      "task": "WG34",
+      "sha256": "17a0f4871c11b2385a5c4572c41ca85479a85a3381bcedce34316b7f67ccd25c",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/webgpu/grass-arc-fixture.js",
       "task": "WG34",
       "sha256": "27c0a4d6f397a559f8945a88898181bb8809fa42f5f25ca8c40c8691c9e94ed2",
@@ -9431,7 +9437,7 @@
     {
       "path": "tools/webgpu/visual-target-report.py",
       "task": "WG34",
-      "sha256": "c7198defae7364faf3c7daaf885277761246cb9a147dd2bb255814204dbf0ed1",
+      "sha256": "a94119e04314c1b1a652ea36312640bdec25501decb1d4fb60dcb95711c35d74",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

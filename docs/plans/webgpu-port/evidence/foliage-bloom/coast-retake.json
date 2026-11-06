@@ -1,0 +1,7 @@
+{
+  "reason": "Initial coast comparison carried 70 additional near-grass instances from the preceding front-facing camera. Retake from fresh scene to match the historical approved population. No production code changed.",
+  "initialImageSha256": "606833615b55fbc1b9636649dfb4e604b90e6113428e598ef33b366242972ffe",
+  "beforeInstances": 4676,
+  "initialAfterInstances": 4746,
+  "sourceHash": "970f18078df2f24a76bf001011e8567e463a83d9376f2fe5d63179e26a2f371b"
+}

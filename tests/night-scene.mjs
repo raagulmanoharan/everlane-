@@ -17,7 +17,9 @@ assert.equal(night.sun.intensity,0,'night readability must not depend on an unde
 const nightFog=scene.fog.density,nightBloom=deriveFilmSettings(night.state).bloomStrength;
 night.setState({elapsed:1800*7.5});
 assert.equal(night.state.daylight,1);assert(scene.fog.density<nightFog);assert(deriveFilmSettings(night.state).bloomStrength<nightBloom);
-assert(night.ambient.intensity>.4&&night.ambient.intensity<.6,'overcast fill must leave room for PMREM illumination');
+// Native overcast illumination includes the HDR probe. The old .4–.6
+// hemisphere-only expectation would lift the foliage into a pale grey wash.
+assert(night.ambient.intensity>.08&&night.ambient.intensity<.18&&night.ambient.intensity<nightAmbient*.5,'overcast fill must leave room for PMREM illumination');
 const dayColor=new THREE.Color('#bfccce').lerp(new THREE.Color('#a8b8bd'),night.state.mood*.6);
 assert(colorDistance(night.ambient.color,dayColor)<1e-12,'daytime sky illumination retains its original color');
 let maxJump=0,maxAmbientJump=0,maxColorJump=0,last=night.state.daylight;

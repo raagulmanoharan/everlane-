@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Everwild — native visual review</title>
+<style>body{margin:0;background:#111519;color:#e6e9eb;font:16px/1.55 system-ui}main{max-width:1280px;margin:auto;padding:24px}h1{font-size:26px}h2{font-size:20px}p{color:#aebbc3}a{color:#c4d8e7}section{margin:36px 0}.compare{position:relative;--split:50%;overflow:hidden;border-radius:5px}.compare img{display:block;width:100%;height:auto}.before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}.line{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#fff8}.left,.right{position:absolute;top:12px;padding:4px 9px;background:#101418c9;font-size:13px}.left{left:12px}.right{right:12px}label{display:block;margin-top:14px}input{display:block;width:100%;margin-top:8px;accent-color:#b9c9d3}</style>
+<main><h1>Everwild · actual gameplay comparison</h1><p>Matched native cameras, weather and resolution. No retouching. Software WebGPU captures; these stills do not establish driving performance or completion of the visual target.</p><section><h2>Headlamps · native orbit camera at night</h2><div class="compare">
+      <img src="headlamps-night-after.png" alt="Actual candidate gameplay">
+      <img class="before" src="headlamps-night-before.png" alt="Actual baseline gameplay">
+      <span class="left">Before</span><span class="right">After</span><div class="line"></div></div>
+      <label>Compare before and after <input type="range" min="0" max="100" value="50" aria-label="Headlamps · native orbit camera at night comparison"></label>
+      <p><a href="headlamps-night-before.png">Full before</a> · <a href="headlamps-night-after.png">Full after</a></p></section><section><h2>Coastal arrival · chase camera</h2><div class="compare">
+      <img src="coast-chase-after.png" alt="Actual candidate gameplay">
+      <img class="before" src="coast-chase-before.png" alt="Actual baseline gameplay">
+      <span class="left">Before</span><span class="right">After</span><div class="line"></div></div>
+      <label>Compare before and after <input type="range" min="0" max="100" value="50" aria-label="Coastal arrival · chase camera comparison"></label>
+      <p><a href="coast-chase-before.png">Full before</a> · <a href="coast-chase-after.png">Full after</a></p></section><section><h2>Woodland · cockpit camera</h2><div class="compare">
+      <img src="grove-cockpit-after.png" alt="Actual candidate gameplay">
+      <img class="before" src="grove-cockpit-before.png" alt="Actual baseline gameplay">
+      <span class="left">Before</span><span class="right">After</span><div class="line"></div></div>
+      <label>Compare before and after <input type="range" min="0" max="100" value="50" aria-label="Woodland · cockpit camera comparison"></label>
+      <p><a href="grove-cockpit-before.png">Full before</a> · <a href="grove-cockpit-after.png">Full after</a></p></section><section><h2>Coastal arrival · night</h2><div class="compare">
+      <img src="coast-night-after.png" alt="Actual candidate gameplay">
+      <img class="before" src="coast-night-before.png" alt="Actual baseline gameplay">
+      <span class="left">Before</span><span class="right">After</span><div class="line"></div></div>
+      <label>Compare before and after <input type="range" min="0" max="100" value="50" aria-label="Coastal arrival · night comparison"></label>
+      <p><a href="coast-night-before.png">Full before</a> · <a href="coast-night-after.png">Full after</a></p></section><p><a href="comparison.json">Capture metadata</a></p></main><script>document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>i.closest('section').querySelector('.compare').style.setProperty('--split',i.value+'%')))</script></html>

@@ -1,0 +1,264 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "contracts.png",
+      "pixels": {
+        "mean": 46.20299639917547,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "kind": "GPU numeric material/optical diagnostic; not gameplay or performance",
+        "highlights": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.05539373680949211,
+            0.05539373680949211,
+            0.05539373680949211
+          ],
+          [
+            1.5,
+            1.5,
+            1.5
+          ],
+          [
+            3.4285712242126465,
+            3.4285712242126465,
+            3.4285712242126465
+          ],
+          [
+            5.485713958740234,
+            5.485713958740234,
+            5.485713958740234
+          ],
+          [
+            5.485713958740234,
+            5.485713958740234,
+            5.485713958740234
+          ],
+          [
+            2.3999998569488525,
+            0,
+            0
+          ],
+          [
+            4,
+            2,
+            0.6666666865348816
+          ],
+          [
+            0,
+            0,
+            5.485713958740234
+          ]
+        ],
+        "greens": [
+          [
+            0.08607158809900284,
+            0.18268731236457825,
+            0.06106462702155113
+          ],
+          [
+            0.21281206607818604,
+            0.4820658266544342,
+            0.11615535616874695
+          ],
+          [
+            0.02684978023171425,
+            0.07747743278741837,
+            0.017041325569152832
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "bloomLimit": 6,
+        "post": {
+          "backend": "WebGPU",
+          "enabled": true,
+          "fullResolutionTargets": {
+            "color": 4,
+            "depth": 1,
+            "bytesPerPixel": 36,
+            "estimatedBytes": 12960000,
+            "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+          },
+          "mood": 0.72,
+          "mist": 0.8,
+          "warmth": 0.2,
+          "contrast": 1.103,
+          "occlusionStrength": 0.55,
+          "halation": 0.02,
+          "chromatic": 0.08,
+          "saturation": 0.9168,
+          "exposure": 1,
+          "bloomStrength": 0.21300000000000002,
+          "bloomRadius": 0.476,
+          "bloomThreshold": 1.15,
+          "grain": 0.0032199999999999998,
+          "vignette": 0.054400000000000004,
+          "gpuTiming": {
+            "enabled": false,
+            "available": true,
+            "error": null,
+            "scope": "sampled full game render callback: cached clouds, mirrors, shadows, scene, post and finder; excludes GPU idle/CPU work",
+            "samples": 0,
+            "pending": 0,
+            "p50Ms": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "last": null
+          },
+          "grainFrame": 0,
+          "bloomResolution": [
+            280,
+            157
+          ],
+          "bloomRadianceLimit": 6,
+          "volumetricFog": {
+            "enabled": false,
+            "technique": "Three.js native WebGPU volume lighting",
+            "horizontalVisibility": {
+              "metric": "player-centred XZ",
+              "anchor": [
+                0,
+                0
+              ],
+              "share": 0.16,
+              "profile": "continuous exponential; no near/far cutoff"
+            },
+            "resolution": [
+              200,
+              113
+            ],
+            "steps": 24,
+            "lightCapacity": 6,
+            "activeLights": 0,
+            "range": 900,
+            "nearClearRadius": 0,
+            "noiseBytes": 2,
+            "sharedNoise": false,
+            "bytes": 361600,
+            "geometryPasses": 0,
+            "extraShadowMaps": 0,
+            "depthClipped": true,
+            "denoise": "bilateral 3x3",
+            "draws": 0
+          },
+          "wetReflections": {
+            "enabled": false,
+            "resolution": [
+              400,
+              225
+            ],
+            "steps": 32,
+            "geometryPasses": 0,
+            "draws": 0,
+            "historyFrames": 0,
+            "scope": "wet highway only",
+            "fallback": "overcast PMREM",
+            "bytes": 722064,
+            "profileUpdates": 0,
+            "mask": null
+          },
+          "lightDust": {
+            "enabled": false,
+            "lensAmount": 0
+          },
+          "motionBlur": {
+            "enabled": true,
+            "amount": 0,
+            "maxPixels": 4.2
+          },
+          "ao": false,
+          "softOcclusion": {
+            "enabled": false,
+            "resolution": [
+              400,
+              225
+            ],
+            "samples": 12,
+            "contactSamples": 8,
+            "worldSamples": 4,
+            "radius": 1.6,
+            "worldRadius": 4.8,
+            "strength": 0.55,
+            "maxAttenuation": 0.24,
+            "fade": [
+              65,
+              180
+            ],
+            "fogDensity": 0,
+            "scope": "all depth-writing scenery",
+            "draws": 0,
+            "geometryPasses": 0,
+            "targets": 2,
+            "bytes": 1440000
+          },
+          "pixelRatio": 1,
+          "depthOfField": {
+            "enabled": false,
+            "photo": false,
+            "focusDistance": 35
+          },
+          "order": [
+            "scene",
+            "soft-contact-occlusion",
+            "wet-reflections",
+            "volumetric-air",
+            "focus-motion",
+            "hdr-bloom",
+            "linear-grade",
+            "agx-srgb",
+            "fxaa",
+            "halation-fringe-grain"
+          ]
+        },
+        "passed": true
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

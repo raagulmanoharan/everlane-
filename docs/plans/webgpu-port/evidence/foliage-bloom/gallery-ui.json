@@ -1,0 +1,37 @@
+{
+  "kind": "Static screenshot gallery interaction; not game or performance",
+  "views": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "images": 8,
+      "allImagesLoaded": true,
+      "noHorizontalOverflow": true,
+      "splits": [
+        "26%",
+        "26%",
+        "26%",
+        "26%"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "images": 8,
+      "allImagesLoaded": true,
+      "noHorizontalOverflow": true,
+      "splits": [
+        "26%",
+        "26%",
+        "26%",
+        "26%"
+      ]
+    }
+  ],
+  "errors": [],
+  "passed": true
+}
