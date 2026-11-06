@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {JOURNEY_LAYOUTS} from './authored-journey-layouts.js';
 import {CAMPUS_LAYOUTS} from './authored-campus-layouts.js';
 import {connectRoadNetwork,indexRoadNetwork,ROAD_DECK_THICKNESS} from './destination-road-network.js';
@@ -85,6 +86,7 @@ export function sampleJourney(p,id='main',fraction=0){
  return {...interpolate(a,b,t),s,tx:(b.x-a.x)/d,tz:(b.z-a.z)/d,width:e.width,edge:e.id,structure:a.structure==='deck'||b.structure==='deck'?'deck':'ground',surface:e.surface,targetSpeed:e.targetSpeed};
 }
 export function createJourney(p,world,{coarse=false}={}){
+ world=siteReceivingRoad(world,p);
  const spec=Object.hasOwn(JOURNEY_STYLES,p.id)?JOURNEY_STYLES[p.id]:null;
  const layout=Object.hasOwn(JOURNEY_LAYOUTS,p.id)?JOURNEY_LAYOUTS[p.id]:null;
  if(!spec||!layout)throw new Error(`No journey style or layout for authored discovery: ${p.id}`);
@@ -97,8 +99,9 @@ export function createJourney(p,world,{coarse=false}={}){
  // Non-serialized context for the shared final pavement/guardrail builder.
  Object.defineProperty(network,'world',{value:world});
  const roadLocal=lx=>p.side*(world.roadCenter(p.z-lx*p.side)-p.x);
+ const roadYAtLocal=q=>{const v=point(p,q.x,q.z);return world.receivingHeightAt?.(v.x,v.z)??world.roadHeight(v.z);};
  const junction=(lx,side=p.side)=>{
-  const z=p.z-lx*p.side,x=world.roadCenter(z)+side*world.roadHalfWidth(z),y=world.roadHeight(z),q={x,y,z,side,routeZ:z};junctions.push(q);return[lx,p.side*(x-p.x),y];
+  const z=p.z-lx*p.side,x=world.roadCenter(z)+side*world.roadHalfWidth(z),y=world.receivingHeightAt?.(x,z)??world.roadHeight(z),q={x,y,z,side,routeZ:z};junctions.push(q);return[lx,p.side*(x-p.x),y];
  };
  const add=(id,coords,{width=spec.width,surface=spec.surface,role=id==='main'?'main':id==='exit'?'exit':id==='campus'?'campus':'view',fromY=p.roadY,toY=p.y,crest=0,preset=null,targetSpeed=role==='campus'?5:role==='view'?4:8,trimLimit=85,levelPrefix=0}={})=>{
   let total=0;const ds=[0];for(let i=1;i<coords.length;i++){total+=Math.hypot(coords[i][0]-coords[i-1][0],coords[i][1]-coords[i-1][1]);ds.push(total);}
@@ -109,12 +112,12 @@ export function createJourney(p,world,{coarse=false}={}){
    const level=points.find(q=>q.s>end*.40&&(p.id==='keeper_pier'?q.z>-180:Math.abs(q.x)<p.width/2+80&&q.z>B-60)&&q.z<p.depth/2+3)?.s??end;
    const separated=q=>{const w=point(p,q.x,q.z);return Math.abs(w.x-world.roadCenter(w.z))>world.roadHalfWidth(w.z)+width/2+12;};
    if(role==='main'){
-    const departure=points.find(q=>q.s>30&&separated(q))||points[0],departureY=world.roadHeight(point(p,departure.x,departure.z).z);
-    for(const q of points){const t=clamp((q.s-departure.s)/(Math.max(departure.s+1,level)-departure.s));q.y=q.s<=departure.s?world.roadHeight(point(p,q.x,q.z).z):mix(departureY,toY,gradeEase(t))+crest*Math.sin(Math.PI*t)**2;}
+    const departure=points.find(q=>q.s>30&&separated(q))||points[0],departureY=roadYAtLocal(departure);
+    for(const q of points){const t=clamp((q.s-departure.s)/(Math.max(departure.s+1,level)-departure.s));q.y=q.s<=departure.s?roadYAtLocal(q):mix(departureY,toY,gradeEase(t))+crest*Math.sin(Math.PI*t)**2;}
    }else if(role==='exit'){
-    const merge=[...points].reverse().find(q=>separated(q))||points.at(-1),mergeY=world.roadHeight(point(p,merge.x,merge.z).z);
+    const merge=[...points].reverse().find(q=>separated(q))||points.at(-1),mergeY=roadYAtLocal(merge);
     const flatTarget=coords[Math.min(levelPrefix,coords.length-1)],flat=levelPrefix?points.reduce((best,q)=>Math.hypot(q.x-flatTarget[0],q.z-flatTarget[1])<Math.hypot(best.x-flatTarget[0],best.z-flatTarget[1])?q:best,points[0]).s:0;
-    for(const q of points){const t=clamp((q.s-flat)/(merge.s-flat||1));q.y=q.s>=merge.s?world.roadHeight(point(p,q.x,q.z).z):mix(fromY,mergeY,gradeEase(t));}
+    for(const q of points){const t=clamp((q.s-flat)/(merge.s-flat||1));q.y=q.s>=merge.s?roadYAtLocal(q):mix(fromY,mergeY,gradeEase(t));}
    }else for(const q of points){const t=clamp(q.s/end);q.y=mix(fromY,toY,smooth(t));}
   }
   for(const q of points)q.structure||='ground';
@@ -151,7 +154,7 @@ export function createJourney(p,world,{coarse=false}={}){
   const riseStart=80,plateauStart=Math.max(riseStart+140,crossStart-24),plateauEnd=crossEnd+24,landEnd=s-70;
   const initial=xy.find(q=>q.s>=riseStart)||xy[0],initialY=world.roadHeight(point(p,initial.x,initial.z).z);
   for(const q of xy){
-   if(q.s<=riseStart)q.y=world.roadHeight(point(p,q.x,q.z).z);
+   if(q.s<=riseStart)q.y=roadYAtLocal(q);
    else if(q.s<plateauStart)q.y=mix(initialY,crestY,gradeEase((q.s-riseStart)/(plateauStart-riseStart)));
    else if(q.s<plateauEnd)q.y=crestY;
    else q.y=mix(crestY,p.y,gradeEase((q.s-plateauEnd)/(landEnd-plateauEnd)));

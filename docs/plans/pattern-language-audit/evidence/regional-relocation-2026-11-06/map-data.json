@@ -1,0 +1,173 @@
+{
+  "kind": "Measured atlas diagram; not gameplay",
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "old": {
+        "x": 82.74539621877682,
+        "z": -1944
+      },
+      "new": {
+        "x": -24786.422112409353,
+        "z": -58687.6796875
+      },
+      "region": "Greywater Coast",
+      "receivingRoad": "belt--24-5"
+    },
+    {
+      "id": "north_observatory",
+      "name": "North Meridian Observatory",
+      "old": {
+        "x": 1987.807377338845,
+        "z": -5958
+      },
+      "new": {
+        "x": 12336.173128878314,
+        "z": -2867.51513671875
+      },
+      "region": "Northern Uplands",
+      "receivingRoad": "regional-148"
+    },
+    {
+      "id": "last_mile_overlook",
+      "name": "Last Mile Survey Terrace",
+      "old": {
+        "x": 1004.7722668137824,
+        "z": -8338
+      },
+      "new": {
+        "x": 24424.98253469719,
+        "z": -24346.125
+      },
+      "region": "Pine Reach Escarpment",
+      "receivingRoad": "regional-161/part-1-1"
+    },
+    {
+      "id": "reservoir_steps",
+      "name": "Stillwater Gauge House",
+      "old": {
+        "x": 295.1938112392153,
+        "z": -9798
+      },
+      "new": {
+        "x": 18169.445902521533,
+        "z": -48572.046875
+      },
+      "region": "Mere Reservoir",
+      "receivingRoad": "detour-4-1/part-4-1"
+    },
+    {
+      "id": "orchard_screen",
+      "name": "Orchard Picture Field",
+      "old": {
+        "x": -645.3802949096744,
+        "z": -11910
+      },
+      "new": {
+        "x": -10735.652696980815,
+        "z": -6803
+      },
+      "region": "North Fell Countryside",
+      "receivingRoad": "belt--8-2"
+    },
+    {
+      "id": "departure_court",
+      "name": "Mere Departure Court",
+      "old": {
+        "x": -564.8355055322618,
+        "z": -13252
+      },
+      "new": {
+        "x": 13921.87899062559,
+        "z": -55305.1875
+      },
+      "region": "Dunwich Outskirts",
+      "receivingRoad": "belt-8-5/part-2-2"
+    },
+    {
+      "id": "relay_garden",
+      "name": "Hollow Relay Station",
+      "old": {
+        "x": -1792.067988512169,
+        "z": -16582
+      },
+      "new": {
+        "x": -5518.909077484917,
+        "z": -67472.75
+      },
+      "region": "Southern Uplands",
+      "receivingRoad": "regional-168/part-2-1"
+    },
+    {
+      "id": "blue_hour_lido",
+      "name": "Blue Hour Baths",
+      "old": {
+        "x": -2722.855746228029,
+        "z": -17860
+      },
+      "new": {
+        "x": -23821.762944966067,
+        "z": -6382.9755859375
+      },
+      "region": "Bracken Lakes",
+      "receivingRoad": "belt--24-2"
+    },
+    {
+      "id": "echo_underpass",
+      "name": "Return Crossing",
+      "old": {
+        "x": -3462.2468420010355,
+        "z": -21342
+      },
+      "new": {
+        "x": -3462.2468420010355,
+        "z": -21342
+      },
+      "region": "Mere City Eastern Approach",
+      "receivingRoad": "legacy trunk"
+    },
+    {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "old": {
+        "x": -3187.5106757776857,
+        "z": -25214
+      },
+      "new": {
+        "x": -19313.702218930342,
+        "z": -49071.87890625
+      },
+      "region": "Mere Downs",
+      "receivingRoad": "regional-149"
+    },
+    {
+      "id": "hollow_grove",
+      "name": "The Old-Growth Grove",
+      "old": {
+        "x": -1605.8550165051388,
+        "z": -26413.073626510715
+      },
+      "new": {
+        "x": -21643.91075880384,
+        "z": -28454.42578125
+      },
+      "region": "Blackwater Forest",
+      "receivingRoad": "regional-92"
+    },
+    {
+      "id": "sad_hill",
+      "name": "Sad Hill Cemetery",
+      "old": {
+        "x": -2524.5277952534184,
+        "z": -29862
+      },
+      "new": {
+        "x": 19323.139369448174,
+        "z": -63613.515625
+      },
+      "region": "Ash Basin",
+      "receivingRoad": "regional-162"
+    }
+  ]
+}

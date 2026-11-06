@@ -1,0 +1,102 @@
+[
+  {
+    "name": "keeper-coast-arrival",
+    "id": "keeper_pier",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.35,
+    "mode": "third-person",
+    "dusk": true
+  },
+  {
+    "name": "northern-observatory-cockpit",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.88,
+    "mode": "cockpit"
+  },
+  {
+    "name": "blackwater-grove-cockpit",
+    "id": "hollow_grove",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.86,
+    "mode": "cockpit"
+  },
+  {
+    "name": "ash-basin-cemetery-arrival",
+    "id": "sad_hill",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.4,
+    "mode": "third-person"
+  },
+  {
+    "name": "reservoir-waterworks-arrival",
+    "id": "reservoir_steps",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.15,
+    "mode": "third-person"
+  },
+  {
+    "name": "dunwich-bus-court-night",
+    "id": "departure_court",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.35,
+    "mode": "third-person",
+    "night": true
+  },
+  {
+    "name": "southern-relay-night",
+    "id": "relay_garden",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.9,
+    "mode": "cockpit",
+    "night": true
+  },
+  {
+    "name": "downs-conservatory-arrival",
+    "id": "winter_conservatory",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.35,
+    "mode": "third-person",
+    "dusk": true
+  },
+  {
+    "name": "north-fell-orchard-cockpit",
+    "id": "orchard_screen",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.9,
+    "mode": "cockpit"
+  },
+  {
+    "name": "bracken-lido-arrival",
+    "id": "blue_hour_lido",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.35,
+    "mode": "third-person"
+  },
+  {
+    "name": "pine-reach-overlook-cockpit",
+    "id": "last_mile_overlook",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.95,
+    "mode": "cockpit"
+  },
+  {
+    "name": "mere-underpass-retained",
+    "id": "echo_underpass",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.76,
+    "mode": "third-person"
+  }
+]

@@ -51,7 +51,7 @@ for(const clue of clues){
  if(clue.kind==='billboard')assert.equal(billboardRoadObstruction(clue,world.authored().plan(clue.siteId).billboard.width,roadAt),null,clue.id);
  if(clue!==old)changes.push({id:clue.id,before:[old.x,old.y,old.z],after:[clue.x,clue.y,clue.z],distance:Math.hypot(clue.x-old.x,clue.z-old.z),oldObstruction:billboardRoadObstruction(old,world.authored().plan(clue.siteId).billboard.width,roadAt)});
 }
-assert.deepEqual(changes.map(c=>c.id),['county-reference:departure_court','county-reference:echo_underpass']);
+assert.deepEqual(changes.map(c=>c.id),county.manifest.discoveryMigration?[]:['county-reference:departure_court','county-reference:echo_underpass']);
 // An admitted future manifest is stable on the next load, rather than walking
 // signs farther away every session. Exhaustion is an explicit error, not a
 // missing sign or a collider-only disappearance.

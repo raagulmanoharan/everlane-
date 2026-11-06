@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {sitePoint} from './authored-sites.js';
 // Fixture layouts are cached once with the route, never reconstructed by physics.
@@ -56,6 +57,7 @@ export function journeyFixtures(p){
  const result={boxes:clearBoxes,buildings,trees,lights,wires};Object.defineProperty(p.journey,'fixtures',{value:result});return result;
 }
 export function journeyFixtureColliders(world,p){
+ world=siteReceivingRoad(world,p);
  if(p.journey.fixtureColliders)return p.journey.fixtureColliders;
  const output=[];
  for(const [i,b]of journeyFixtures(p).boxes.entries())if(b.solid){const q=sitePoint(p,b.x,b.z);output.push({id:p.id+':journey:'+i,x:q.x,z:q.z,y:world.groundHeightAt(q.x,q.z)+b.y,halfExtents:[b.w/2,b.h/2,b.d/2],rotationY:p.angle+b.angle});}

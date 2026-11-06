@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {surveyDirections,atSurveyArrival,surveyEntrance} from './survey-wayfinding.js';
 import {discoveryDirections} from './authored-sites.js';
 import {usageEvent} from './usage-analytics.js';
@@ -57,11 +58,11 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
    const travel=previousZ===null?-1:Math.sign(position.z-previousZ)||-1;previousZ=position.z;
    for(const plan of world.authored().near(position.z,250)){
     if(found.has(plan.id))continue;
-    const entry=surveyEntrance(plan);
+    const entry=surveyEntrance(plan),receiving=siteReceivingRoad(world,plan);
     if(atSurveyArrival(plan,position)){
      found.add(plan.id);lastId=plan.id;persist();render();announce(plan,'recorded','Added to field guide.',7500);
      usageEvent('place_discovered');
-    }else if(notice.hidden&&!hinted.has(plan.id)&&Math.abs(entry.routeZ-position.z)<220&&Math.abs(entry.routeZ-position.z)>25&&Math.sign(entry.routeZ-position.z)===travel&&Math.abs(position.x-world.roadCenter(position.z))<world.roadHalfWidth(position.z)+6){
+    }else if(notice.hidden&&!hinted.has(plan.id)&&Math.abs(entry.routeZ-position.z)<220&&Math.abs(entry.routeZ-position.z)>25&&Math.sign(entry.routeZ-position.z)===travel&&Math.abs(position.x-receiving.roadCenter(position.z))<receiving.roadHalfWidth(position.z)+6){
      const directions=surveyDirections(world,plan,position.z,travel);hinted.add(plan.id);announce(plan,'wayfinding',`${directions.headline.toLowerCase()} · turn ${directions.turn.toLowerCase()}`,6500);
     }
    }

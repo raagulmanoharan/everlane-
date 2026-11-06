@@ -1,0 +1,1 @@
+{"passed":true,"stations":22,"countries":13,"peak":0.056664008647203445,"rms":0.011251752167191917,"maxMediaElements":2,"preview":"artifacts/radio-static-preview.wav"}

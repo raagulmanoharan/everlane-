@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "assetRoot": "/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912",
+  "sourceChangesAfterNativeCaptures": [
+    "src/county-release.js"
+  ],
+  "explanation": "Captures used a test-only path override to the exact validated candidate. Local source selection changes only the immutable atlas URL; all candidate asset hashes and other game source are unchanged.",
+  "pointer": "// Complete immutable county release.\nexport const COUNTY_ASSET_ROOT = \"/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912\";\n"
+}

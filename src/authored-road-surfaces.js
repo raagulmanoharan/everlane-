@@ -1,8 +1,36 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {roadCells,roadSurfaceCandidates,nearestRoadSurface} from './destination-road-network.js';
 
 // The visible road and the collision mesh consume identical globally sampled
 // stations. Index once per immutable journey, never by chunk generation order.
 const indices=new WeakMap(),supportCache=new WeakMap(),supportColliderCache=new WeakMap();
+const connectionCells=new WeakMap();
+export function receivingCell(world,cell){
+ if(!cell.county||!cell.rails?.some(Boolean))return cell;
+ let cache=connectionCells.get(world);if(!cache)connectionCells.set(world,cache=new Map());
+ if(cache.has(cell.id))return cache.get(cell.id);
+ let rails=cell.rails;
+ for(const plan of world.authored().near(cell.center.z,80)){
+  if(plan.receivingRoad?.id!==cell.edge)continue;
+  rails=rails.map((on,side)=>{
+   if(!on)return false;
+   const a=cell.points[side],b=cell.points[side+2];
+   for(const t of [0,.25,.5,.75,1]){
+    const x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t,y=a[1]+(b[1]-a[1])*t;
+    const road=siteReceivingRoad(world,plan);
+    // A car finishes merging inside the receiving lane after the graph port
+    // at the road edge. Give that physical taper a guarded runout, shared by
+    // the visible rail and collision mesh, on the connected side only.
+    if(plan.journey.junctions.some(j=>Math.abs(z-j.z)<70&&(x-road.roadCenter(z))*j.side>0&&Math.abs(y-road.roadHeight(z))<.5))return false;
+    if(roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(q=>q.distance<q.width/2+1.5&&Math.abs(q.surfaceY-y)<.4))return false;
+   }
+   return true;
+  });
+ }
+ const result=rails===cell.rails?cell:{...cell,rails};
+ if(cache.size>=2048)cache.delete(cache.keys().next().value);
+ cache.set(cell.id,result);return result;
+}
 const tile=v=>Math.floor((v+32)/64),key=(x,z)=>`${x},${z}`;
 function indexed(plan){
  let index=indices.get(plan.journey);if(index)return index;
@@ -28,11 +56,11 @@ export async function warmAuthoredRoads(world){
 }
 
 export function authoredRoadCellsForTile(world,ox,oz){
- return [...(world.county?.cellsNear(ox,oz,48,true)||[]),...world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[])];
+ return [...(world.county?.cellsNear(ox,oz,48,true)||[]).map(c=>receivingCell(world,c)),...world.authored().near(oz,90).flatMap(p=>indexed(p).owned.get(key(Math.round(ox/64),Math.round(oz/64)))||[])];
 }
 
 export function authoredRoadCellsNear(world,x,z,radius=80,{includeCounty=true}={}){
- const cells=includeCounty?[...(world.county?.cellsNear(x,z,radius)||[])]:[],seen=new Set();
+ const cells=includeCounty?(world.county?.cellsNear(x,z,radius)||[]).map(c=>receivingCell(world,c)):[],seen=new Set();
  for(const p of world.authored().near(z,radius+24)){
   const index=indexed(p);
   for(let cx=tile(x-radius);cx<=tile(x+radius);cx++)for(let cz=tile(z-radius);cz<=tile(z+radius);cz++)for(const cell of index.overlapping.get(key(cx,cz))||[]){
@@ -53,6 +81,7 @@ export function authoredSurfaceCandidates(world,x,z){
 }
 
 export function authoredRoadSupports(world,plan){
+ world=siteReceivingRoad(world,plan);
  let supports=supportCache.get(plan.journey);if(supports)return supports;
  supports=[];
  for(const cell of roadCells(plan,{deckOnly:true})){

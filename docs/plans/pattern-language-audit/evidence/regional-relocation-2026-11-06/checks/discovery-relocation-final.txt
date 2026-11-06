@@ -1,0 +1,1 @@
+{"passed":true,"moved":11,"retained":"echo_underpass","identities":12,"junctions":24,"roadSamples":615,"signs":103,"unchangedParcels":33370,"removedObstructingParcels":7,"spanKm":[49.21140464710654,64.60523486328125]}

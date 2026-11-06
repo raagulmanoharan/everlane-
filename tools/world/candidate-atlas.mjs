@@ -9,6 +9,7 @@ import {readAtlas} from './read-atlas.mjs';
 import {gunzipSync} from 'node:zlib';
 import {migrateParcels,applyParcelEdits} from './parcel-registry.mjs';
 import {rebuildFrozenSites} from './rebuild-frozen-sites.mjs';
+import {validateDiscoveryMigration} from './discovery-migration.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 export function fileHashes(root){
@@ -53,7 +54,11 @@ export async function validateCandidate(workspace){
  if(hash(new Uint8Array(atlas.points.buffer))!==atlas.manifest.sha256)throw Error('Road checksum mismatch');
  if(!same(atlas.sites.map(s=>s.id),atlas.manifest.siteIds))throw Error('Site registry mismatch');
  const baseline=JSON.parse(fs.readFileSync('public'+COUNTY.assetRoot+'/sites.json'));
- for(const old of baseline){const site=atlas.sites.find(s=>s.id===old.id);if(!site||['x','y','z','angle'].some(k=>site[k]!==old[k]))throw Error('Frozen destination address changed: '+old.id);}
+ const moved=baseline.some(old=>{const site=atlas.sites.find(s=>s.id===old.id);return !site||['x','y','z','angle'].some(k=>site[k]!==old[k]);});
+ if(moved&&atlas.manifest.discoveryMigration){
+  const receipt=JSON.parse(fs.readFileSync(path.join(p.inputs,'discovery-relocation.json')));
+  validateDiscoveryMigration(baseline,atlas.sites,atlas.manifest.discoveryMigration,receipt);
+ }else for(const old of baseline){const site=atlas.sites.find(s=>s.id===old.id);if(!site||['x','y','z','angle'].some(k=>site[k]!==old[k]))throw Error('Frozen destination address changed: '+old.id);}
  const registry=JSON.parse(fs.readFileSync(path.join(p.inputs,'parcel-registry.json'))),edits=JSON.parse(fs.readFileSync(path.join(p.inputs,'parcel-edits.json')));
  if(!same(atlas.manifest.districtLots,applyParcelEdits(registry,edits)))throw Error('Parcel manifest does not match the preserved registry and explicit edits');
  const checks=[];

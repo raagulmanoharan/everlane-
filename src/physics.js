@@ -5,7 +5,7 @@ import {lakeBridgeCells} from './lake-bridges.js';
 import {flyoverCells,flyoverSupports} from './flyover.js';
 import { getBarrierCells } from './roadside.js';
 import {getPavementCells,pavementQuads} from './paving.js';
-import {authoredRoadCellsNear,deckRailQuads} from './authored-road-surfaces.js';
+import {authoredRoadCellsNear,deckRailQuads,receivingCell} from './authored-road-surfaces.js';
 
 function intersectsPatch(item,x,z,radius=96){
   const h=item.halfExtents,angle=item.rotationY||0,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
@@ -50,7 +50,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     // Preserve county-first ordering while yielding through its decoder. The
     // eager array call could profile an entire district before the first yield.
     function* roadCells(){
-      yield* terrain.county?.cellItemsNear?.(centerX,centerZ,80)||terrain.county?.cellsNear(centerX,centerZ,80)||[];
+      for(const cell of terrain.county?.cellItemsNear?.(centerX,centerZ,80)||terrain.county?.cellsNear(centerX,centerZ,80)||[])yield receivingCell(terrain,cell);
       yield* authoredRoadCellsNear(terrain,centerX,centerZ,80,{includeCounty:false});
     }
     if(terrain.authored)for(const cell of roadCells()){

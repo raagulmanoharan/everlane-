@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {meadowRelief,meadowRise} from './meadow-relief.js';
 import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt,sadHillArenaEdge,sadHillArenaCell,sadHillFootpath,sadHillExposedEarth,SAD_HILL_LANDSCAPE_RADIUS} from './sad-hill-layout.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
@@ -17,7 +18,7 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 export function createAuthoredSites(world){
  const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  if(world.county)for(const stored of world.county.sites){
-  const p=structuredClone(stored);p.journey.world=world;indexRoadNetwork(p.journey);cache.set(p.id,p);
+  const p=structuredClone(stored);p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
  function plan(id){
   if(cache.has(id))return cache.get(id);
@@ -148,7 +149,13 @@ export function createAuthoredSites(world){
   let weight=0;
   for(const p of near(z,40)){
    const l=localPoint(p,x,z),lane=nearestRoadSurface(p,l.x,l.z,{structure:'ground'});
-   if(lane)weight=Math.max(weight,1-smooth(6,18,lane.distance-lane.width/2));
+   if(lane){
+    // Regional terrain is graded to its baked roads after site grading. Keep
+    // that receiving-road support through the merge: suppressing it with the
+    // broad driveway mask resurrected raw hills/lake beds under the pavement.
+    const road=siteReceivingRoad(world,p),receiving=p.receivingRoad?smooth(road.roadHalfWidth(z)+2,road.roadHalfWidth(z)+12,Math.abs(x-road.roadCenter(z))):1;
+    weight=Math.max(weight,(1-smooth(6,18,lane.distance-lane.width/2))*receiving);
+   }
   }
   return weight;
  }
@@ -171,15 +178,16 @@ export function createAuthoredSites(world){
    }
   }
   for(const p of near(z,280))for(const j of p.journey.junctions)for(const advance of j.edge==='main'?[0,-120,120]:[0]){
-   const signZ=j.z+(advance||8),sign={x:world.roadCenter(signZ)+j.side*(world.roadHalfWidth(signZ)+6.5),z:signZ};
-   for(const offset of [-65,65])if(sightlineContains(x,z,sign,{x:world.roadCenter(signZ+offset),z:signZ+offset},2.4,margin+5))return true;
+   const receiving=siteReceivingRoad(world,p),signZ=j.z+(advance||8),sign={x:receiving.roadCenter(signZ)+j.side*(receiving.roadHalfWidth(signZ)+6.5),z:signZ};
+   for(const offset of [-65,65])if(sightlineContains(x,z,sign,{x:receiving.roadCenter(signZ+offset),z:signZ+offset},2.4,margin+5))return true;
   }
   return false;
  }
  function height(x,z,natural){
   let height=natural,bestLane=null;
   for(const p of near(z,65)){
-   const l=localPoint(p,x,z),roadDistance=Math.abs(x-world.roadCenter(z)),roadBlend=smooth(world.roadHalfWidth(z)+5,world.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(world.roadHalfWidth(z)+.25,world.roadHalfWidth(z)+1.5,roadDistance);
+   const receiving=siteReceivingRoad(world,p);
+   const l=localPoint(p,x,z),roadDistance=Math.abs(x-receiving.roadCenter(z)),roadBlend=smooth(receiving.roadHalfWidth(z)+5,receiving.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(receiving.roadHalfWidth(z)+.25,receiving.roadHalfWidth(z)+1.5,roadDistance);
    if(!laneRoadBlend&&!p.journey.underpass)continue;
    if(p.id==='sad_hill'){const blend=sadHillFieldWeight(l.x,l.z)*roadBlend;height+=(p.y+sadHillRelief(l.x,l.z)-height)*blend;}
    else if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+meadowRise(x,z,world.seed)+meadowRelief(x,z,world.seed);height+=(field-height)*blend;}
@@ -312,6 +320,7 @@ export function createAuthoredSites(world){
 
 export function discoveryDirections(plan,seed,origin){
  const url=new URL(origin);url.search='';url.hash='';if(plan.journey.world?.county){url.searchParams.set('world',COUNTY.id);url.searchParams.set('map',COUNTY.version);}else url.searchParams.set('seed',seed);url.searchParams.set('destination',plan.id);url.searchParams.set('survey',JOURNEY_VERSION);
+ if(plan.receivingRoad)return {url:url.href,text:`${plan.name} · ${plan.mapCode}\n${plan.receivingRoad.regionName}, ${plan.receivingRoad.name}. Follow the signed ${plan.mapCode} entrance. ${plan.journey.instructions}\n${url.href}`};
  const entrance=surveyEntrance(plan),km=((180-entrance.routeZ)/1000).toFixed(2);
  return {url:url.href,text:`${plan.name} · ${plan.mapCode}\nMere County route ${km} km. ${entrance.side>0?'Right':'Left'} turn when travelling away from the start; ${plan.journey.instructions} ${Math.round(plan.approachLength)} m to the arrival along the ${plan.journey.label.toLowerCase()}.\n${url.href}`};
 }

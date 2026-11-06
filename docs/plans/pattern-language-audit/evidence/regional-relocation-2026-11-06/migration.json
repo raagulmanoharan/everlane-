@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "authorization": "User explicitly requested spreading the existing locations across the county on 2026-11-06.",
+  "baselineSitesHash": "74e1318b3a96d67f606d985d49ed79116334ec1acdd6d23c326b81a58288af56",
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "region": "Greywater Coast",
+      "before": {
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": -24786.422112409353,
+        "y": 146.08866684933406,
+        "z": -58687.6796875,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "belt--24-5",
+      "earthwork": 36.217495501376064
+    },
+    {
+      "id": "north_observatory",
+      "region": "Northern Uplands",
+      "before": {
+        "x": 1987.807377338845,
+        "y": 55.14223482624645,
+        "z": -5958,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": 12336.173128878314,
+        "y": 81.4765129360229,
+        "z": -2867.51513671875,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "regional-148",
+      "earthwork": 9.63723061388788
+    },
+    {
+      "id": "last_mile_overlook",
+      "region": "Pine Reach Escarpment",
+      "before": {
+        "x": 1004.7722668137824,
+        "y": 66.50921899596767,
+        "z": -8338,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": 24424.98253469719,
+        "y": 89.02590977082706,
+        "z": -24346.125,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "regional-161/part-1-1",
+      "earthwork": 3.773676259982082
+    },
+    {
+      "id": "reservoir_steps",
+      "region": "Mere Reservoir",
+      "before": {
+        "x": 295.1938112392153,
+        "y": 55.3574363920886,
+        "z": -9798,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": 18169.445902521533,
+        "y": 26.928666076660157,
+        "z": -48572.046875,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "detour-4-1/part-4-1",
+      "earthwork": 8.325660219218928
+    },
+    {
+      "id": "orchard_screen",
+      "region": "North Fell Countryside",
+      "before": {
+        "x": -645.3802949096744,
+        "y": 70.51838289740127,
+        "z": -11910,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": -10735.652696980815,
+        "y": 143.75458919950995,
+        "z": -6803,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "belt--8-2",
+      "earthwork": 6.487711782367313
+    },
+    {
+      "id": "departure_court",
+      "region": "Dunwich Outskirts",
+      "before": {
+        "x": -564.8355055322618,
+        "y": 78.95096224846303,
+        "z": -13252,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": 13921.87899062559,
+        "y": 91.34230591279224,
+        "z": -55305.1875,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "belt-8-5/part-2-2",
+      "earthwork": 7.709824321510538
+    },
+    {
+      "id": "relay_garden",
+      "region": "Southern Uplands",
+      "before": {
+        "x": -1792.067988512169,
+        "y": 68.13516981701778,
+        "z": -16582,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": -5518.909077484917,
+        "y": 116.14824922181391,
+        "z": -67472.75,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "regional-168/part-2-1",
+      "earthwork": 5.158765669872764
+    },
+    {
+      "id": "blue_hour_lido",
+      "region": "Bracken Lakes",
+      "before": {
+        "x": -2722.855746228029,
+        "y": 49.549548346614806,
+        "z": -17860,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": -23821.762944966067,
+        "y": 115.06452575021301,
+        "z": -6382.9755859375,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "belt--24-2",
+      "earthwork": 5.369725138665885
+    },
+    {
+      "id": "echo_underpass",
+      "retained": true,
+      "region": "Mere City Eastern Approach",
+      "before": {
+        "x": -3462.2468420010355,
+        "y": 58.04646303783239,
+        "z": -21342,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": -3462.2468420010355,
+        "y": 58.04646303783239,
+        "z": -21342,
+        "angle": 1.5707963267948966
+      }
+    },
+    {
+      "id": "winter_conservatory",
+      "region": "Mere Downs",
+      "before": {
+        "x": -3187.5106757776857,
+        "y": 37.73711160610239,
+        "z": -25214,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": -19313.702218930342,
+        "y": 114.91875694432413,
+        "z": -49071.87890625,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "regional-149",
+      "earthwork": 6.7139235342322365
+    },
+    {
+      "id": "hollow_grove",
+      "region": "Blackwater Forest",
+      "before": {
+        "x": -1605.8550165051388,
+        "y": 62.260905275980804,
+        "z": -26413.073626510715,
+        "angle": 1.5707963267948966
+      },
+      "after": {
+        "x": -21643.91075880384,
+        "y": 124.3107468942219,
+        "z": -28454.42578125,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "regional-92",
+      "earthwork": 4.355253645443753
+    },
+    {
+      "id": "sad_hill",
+      "region": "Ash Basin",
+      "before": {
+        "x": -2524.5277952534184,
+        "y": 70.29616382740991,
+        "z": -29862,
+        "angle": -1.5707963267948966
+      },
+      "after": {
+        "x": 19323.139369448174,
+        "y": 144.18807511588892,
+        "z": -63613.515625,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "regional-162",
+      "earthwork": 15.34908279389495
+    }
+  ],
+  "removedObstructingParcels": [
+    "dunwich:lot:24404",
+    "dunwich:lot:24406",
+    "dunwich:lot:24407",
+    "dunwich:lot:24409",
+    "dunwich:lot:24425",
+    "dunwich:lot:24427",
+    "dunwich:lot:24429"
+  ]
+}

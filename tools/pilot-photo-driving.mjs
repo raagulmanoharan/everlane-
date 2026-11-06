@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from '../src/site-receiving-road.js';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
@@ -24,6 +25,7 @@ const results=[],report={passed:false,direction,seed,siteId,atlasRoot:process.en
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
 function itineraryPoints(p){
+  const receiving=siteReceivingRoad(world,p);
   const path=[];
   const append=q=>{if(!path.length||Math.hypot(q.x-path.at(-1).x,q.z-path.at(-1).z)>.01)path.push(q);};
   for(const part of p.journey.primaryItinerary){
@@ -39,10 +41,10 @@ function itineraryPoints(p){
   // This catches guardrails, pavement discontinuities and bad merge tangents that
   // spawning directly on each separate road cannot reveal.
   const lead=(end,other,before)=>{
-    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-world.roadCenter(end.z))||1,offset=end.x-world.roadCenter(end.z),points=[];
+    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-receiving.roadCenter(end.z))||1,offset=end.x-receiving.roadCenter(end.z),points=[];
     for(let i=0;i<=30;i++){
       const t=i/30,z=before?end.z-dz*60*(1-t):end.z+dz*60*t,u=before?t:1-t,ease=u*u*(3-2*u),lane=side*1.8+(offset-side*1.8)*ease;
-      points.push({x:world.roadCenter(z)+lane,z,y:world.roadHeight(z)+.055,width:world.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
+      points.push({x:receiving.roadCenter(z)+lane,z,y:receiving.roadHeight(z)+.055,width:receiving.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
     }
     return points;
   };

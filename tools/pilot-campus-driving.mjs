@@ -1,3 +1,5 @@
+import {siteReceivingRoad} from '../src/site-receiving-road.js';
+import {atSurveyArrival} from '../src/survey-wayfinding.js';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
@@ -23,6 +25,7 @@ const results=[],report={passed:false,seed,siteId,atlasRoot:process.env.COUNTY_A
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
 function itineraryPoints(p){
+  const receiving=siteReceivingRoad(world,p);
   const path=[];
   const append=q=>{if(!path.length||Math.hypot(q.x-path.at(-1).x,q.z-path.at(-1).z)>.01)path.push(q);};
   for(const part of (process.env.PILOT_ITINERARY?p.journey.optionalItineraries.find(v=>v.id===process.env.PILOT_ITINERARY).parts:p.journey.primaryItinerary)){
@@ -38,10 +41,10 @@ function itineraryPoints(p){
   // This catches guardrails, pavement discontinuities and bad merge tangents that
   // spawning directly on each separate road cannot reveal.
   const lead=(end,other,before)=>{
-    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-world.roadCenter(end.z))||1,offset=end.x-world.roadCenter(end.z),points=[];
+    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-receiving.roadCenter(end.z))||1,offset=end.x-receiving.roadCenter(end.z),points=[];
     for(let i=0;i<=30;i++){
       const t=i/30,z=before?end.z-dz*60*(1-t):end.z+dz*60*t,u=before?t:1-t,ease=u*u*(3-2*u),lane=side*1.8+(offset-side*1.8)*ease;
-      points.push({x:world.roadCenter(z)+lane,z,y:world.roadHeight(z)+.055,width:world.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
+      points.push({x:receiving.roadCenter(z)+lane,z,y:receiving.roadHeight(z)+.055,width:receiving.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
     }
     return points;
   };
@@ -124,6 +127,15 @@ try{
         assert(near.distance<near.width/2-1,`travel ${direction} left pavement at ${progress.toFixed(1)}m: ${near.distance.toFixed(2)}m from ${near.edge}`);
         assert(clearance>.25&&clearance<2.1,`travel ${direction} lost designed road level at ${progress.toFixed(1)}m: chassis ${clearance.toFixed(2)}m above ${near.edge}`);
         assert(step-lastAdvance<1200,`travel ${direction} stalled at ${progress.toFixed(1)}m on ${near.edge}`);
+        if(process.env.DESTINATION_STOP==='arrival'&&!result.arrivalStop&&atSurveyArrival(plan,position)){
+          let braking=0;
+          while(Math.abs(car.speed())>.15&&braking++<600)car.step(1/60,{gas:0,reverse:0,brake:1,handbrake:0,steering:0});
+          for(let hold=0;hold<90;hold++)car.step(1/60,{gas:0,reverse:0,brake:1,handbrake:0,steering:0});
+          const stopped=car.body.translation();
+          assert(Math.abs(car.speed())<.15&&atSurveyArrival(plan,stopped),'stop must remain inside the real arrival/photo area');
+          result.arrivalStop={position:{...stopped},speed:Math.abs(car.speed()),heldSeconds:1.5};
+          continue;
+        }
         const local=localPoint(plan,position.x,position.z);
         if(hall&&['campus','service'].includes(near.edge)&&Math.abs(local.x-hall.laneX)<hall.laneWidth/2-1&&local.z>hall.front+8&&local.z<hall.back-8)result.insideHall=true;
         if(progress>total-3){result.passed=true;break;}
@@ -137,10 +149,11 @@ try{
       }
       result.visitedEdges=[...visited];result.collision={...car.collisionStreaming};
       assert(result.passed,`travel ${direction} did not complete the uninterrupted itinerary`);
+      if(process.env.DESTINATION_STOP==='arrival')assert(result.arrivalStop,'trip must include a real arrival/photo stop');
       if(hall)assert(result.insideHall,`travel ${direction} never physically drove inside the research hall`);
       for(const edge of ['highway',...(process.env.PILOT_ITINERARY?plan.journey.optionalItineraries.find(v=>v.id===process.env.PILOT_ITINERARY).parts:plan.journey.primaryItinerary).map(p=>p.edge)])assert(visited.has(edge),`travel ${direction} skipped ${edge}`);
       console.log(JSON.stringify({...result,trace:undefined}));
-    }finally{car.dispose();}
+    }finally{result.lastPosition={...car.body.translation()};result.lastRotation={...car.body.rotation()};result.lastSpeed=car.speed();car.dispose();}
   }
   if(hall)report.manualHallRecovery=await hallRecovery(plan,hall);
   report.passed=true;

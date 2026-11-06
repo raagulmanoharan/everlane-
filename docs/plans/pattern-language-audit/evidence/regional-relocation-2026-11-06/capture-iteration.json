@@ -1,0 +1,7 @@
+{
+  "kind": "Capture configuration failure, not production gameplay failure",
+  "completedFrames": 11,
+  "failure": "page.evaluate: TypeError: Cannot read properties of null (reading 'x')\n    at Object.frame (http://127.0.0.1:5413/src/main.js:505:26)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:23)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at /workspace/infinite-world/tools/pilot-current-captures.cjs:108:118",
+  "sourceContentSha256": "43a0bc941c3e5dd4abbc80560ab14ee5cec30c7d05760c26781f69cfebea42e3",
+  "correction": "Echo Underpass has main and exit edges, not campus. Recapture main at fraction 0.76 with the same frozen source and tooling."
+}

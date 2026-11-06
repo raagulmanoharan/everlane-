@@ -1,3 +1,4 @@
+import {siteReceivingRoad} from './site-receiving-road.js';
 import {sampleJourney} from './authored-journeys.js';
 import {sitePoint} from './authored-sites.js';
 import {surveyEntrance,routeDistance,distanceLabel} from './survey-wayfinding.js';
@@ -10,6 +11,7 @@ const face=(title,subtitle,footer,arrow='↑')=>({title,subtitle,footer,arrow});
 // One bounded sign plan for the actual road graph. Highway return mouths must
 // never advertise themselves as the primary entrance to the same destination.
 export function journeyWayfinding(world,p){
+ world=siteReceivingRoad(world,p);
  if(cache.has(p.journey))return cache.get(p.journey);
  const signs=[],entry=surveyEntrance(p),edges=p.journey.edges;
  const local=(edge,s,role,front,back,targetS=s)=>{

@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "mode": "Isolated selection and rollback; shipping pointer unchanged",
+  "candidate": "/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912",
+  "checks": [
+    {
+      "name": "county-atlas",
+      "passed": true
+    },
+    {
+      "name": "county-districts",
+      "passed": true
+    },
+    {
+      "name": "road-engineering",
+      "passed": true
+    },
+    {
+      "name": "road-engineering-driving",
+      "passed": true
+    }
+  ]
+}

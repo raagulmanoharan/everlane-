@@ -1,0 +1,89 @@
+{
+  "scope": "Move existing discoveries across the county, preserving identities, saves and original model specifications",
+  "baselineCommit": "ce0d80af7ce03b33957be125e52ba7f878132863",
+  "verifiedMain": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "branch": "feature/regional-discovery-relocation",
+  "selectedAtlas": "/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912",
+  "merged": false,
+  "deployed": false,
+  "completed": [
+    "explicit-address-migration",
+    "regional-road-adapter",
+    "dependent-access-and-terrain-joins",
+    "shared-rail-openings",
+    "regional-clues-and-notebook-directions",
+    "destination-link-spawns",
+    "parcel-preservation",
+    "save-and-photo-compatibility",
+    "candidate-seal",
+    "rollback-check",
+    "24-arrival-stop-exit-journeys",
+    "12-native-camera-captures-and-review"
+  ],
+  "legacyPlanGates": {
+    "A18": "open: not certified by relocation; unfamiliar-player and full rendered-journey acceptance still required",
+    "A19-A20": "not certified or expanded by this migration",
+    "A21": "add-new-sites proposal superseded by explicit instruction to move existing sites",
+    "A22": "regional clues and addresses implemented; human pacing/navigation review remains open"
+  },
+  "candidateChecks": [
+    {
+      "name": "county-atlas",
+      "passed": true
+    },
+    {
+      "name": "county-districts",
+      "passed": true
+    },
+    {
+      "name": "road-engineering",
+      "passed": true
+    },
+    {
+      "name": "road-engineering-driving",
+      "passed": true
+    }
+  ],
+  "driving": {
+    "passed": true,
+    "evidenceKind": "Continuous production Jolt physics and ordinary analogue controls; not continuously rendered browser journeys",
+    "sites": 12,
+    "trips": 24,
+    "distanceMetres": 58350.44807894752,
+    "arrivalStops": 24,
+    "minimumStopSeconds": 1.5,
+    "additionalEmergencyColliderBuilds": 0,
+    "maxTrackingErrorMetres": 5.2746386111597605
+  },
+  "native": {
+    "frames": 12,
+    "passed": true,
+    "sourceUnchanged": true,
+    "toolingUnchanged": true,
+    "backend": "WebGPU",
+    "softwareRenderer": true,
+    "maxChunks": 81,
+    "maxTrackedResourceBytes": 1005537378,
+    "pendingTerrainChunks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "remaining": [
+    "continuous rendered full journeys on identified hardware",
+    "unfamiliar-player navigation and long-distance pacing",
+    "sea-connected lighthouse pier reconstruction",
+    "surface/vegetation/forecourt visual weaknesses described per frame"
+  ],
+  "externalServices": "Live radio stations were not exercised; capture runs intentionally block external audio. No new application defect attributed to that untested service."
+}

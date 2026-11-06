@@ -1,0 +1,13 @@
+{
+  "remove": [
+    "dunwich:lot:24404",
+    "dunwich:lot:24406",
+    "dunwich:lot:24407",
+    "dunwich:lot:24409",
+    "dunwich:lot:24425",
+    "dunwich:lot:24427",
+    "dunwich:lot:24429"
+  ],
+  "replace": [],
+  "add": []
+}

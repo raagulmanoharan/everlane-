@@ -1,0 +1,18 @@
+{
+  "kind": "Human/model visual inspection of actual native-camera gameplay stills",
+  "captures": {
+    "keeper-coast-arrival": "Supported quay approach and distant mountain silhouette. Review view does not establish a sea-connected pier; broad basin edge and smooth shoulder remain visually artificial.",
+    "northern-observatory-cockpit": "Dome is visible from the approaching cockpit. Road and barriers remain continuous. Dome surface and nearby shoulder still read too uniform.",
+    "blackwater-grove-cockpit": "Enclosing canopy and irregular vegetated edge survive relocation. Some foliage clusters and track material remain coarse; no entrance blockage is visible.",
+    "ash-basin-cemetery-arrival": "Open hill and winding dirt approach fit Ash Basin. This view faces along the arrival loop, not across the complete grave field; it is not a full grave-material audit.",
+    "reservoir-waterworks-arrival": "Wet curved arrival road reaches the reservoir landscape. Broad far shore and flat foreground transitions need stronger terrain articulation; waterworks building is not fully inspected in this view.",
+    "dunwich-bus-court-night": "Night road marking and headlamp pools keep the loop readable. Court surroundings are very dark; this is not sufficient evidence to accept the entire bus-building facade.",
+    "southern-relay-night": "Red-lit threshold, antenna, dome and service block give the approach a distinct silhouette. Canopy aperture is visible; distant ground and structures still have coarse edges.",
+    "downs-conservatory-arrival": "Supported wet circuit passes the side of the conservatory and warm practical light. Shoulder strips remain too straight and uniform; approach geometry is intact.",
+    "north-fell-orchard-cockpit": "Winding lane and field boundaries suit the countryside. Pale side pads and sparse foreground detail remain weaknesses; cinema screen is not fully shown by this approach-facing view.",
+    "bracken-lido-arrival": "Existing building sits beside its supported circuit. Dense ground cover softens the edge, but the pool and its water surface are not fully visible in this frame.",
+    "pine-reach-overlook-cockpit": "Large pylons, elevated road and mountain backdrop remain readable from the cockpit. Road under the structures is open. Broad flat paved areas still need visual refinement.",
+    "mere-underpass-retained": "Retained underpass structure, clearance and lighting are visible. Large paved forecourt and straight grass panels remain too regular; unchanged address is intentional."
+  },
+  "acceptance": "Relocation integrity review, not final realism approval or continuous rendered-journey acceptance"
+}

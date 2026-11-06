@@ -1,3 +1,4 @@
+import {siteReceivingRoad,destinationStart} from './site-receiving-road.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
 import {createGameRenderer,rendererDiagnostics,renderCounters} from './render/runtime.js';
@@ -114,14 +115,15 @@ try {
   // Keep a normal new drive ahead of any flyover entry that spans the spawn.
   const openingBranch=world.branchAt(180),openingZ=openingBranch?openingBranch.end+160:180;
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
+  const destinationPose=destination?destinationStart(world,destination):null;
   let paused=true;
-  const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(world.roadCenter(startZ)-1.8,0,startZ);
+  const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=world.roadSurfaceAt(position.x,startZ);
   const physics=await createPhysics(world,position.x,position.z,cockpit.vehicleConfig,{deferRecovery:true});
   const poses=createVehiclePose(physics);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
-  const initialYaw=Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
+  const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Preload the initial ring so the first view has a complete landscape.
   ui.progress('Loading',72);
   world.preload(position);await world.vegetation.settled();ui.progress('Loading',90);

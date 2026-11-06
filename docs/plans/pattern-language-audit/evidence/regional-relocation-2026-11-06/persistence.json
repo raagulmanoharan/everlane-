@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "kind": "Browser DOM and actual photo-library fixture; no private player data or rendered-world claim",
+  "discoveries": 12,
+  "reloads": 2,
+  "photoSha256": "023a30ed4d56f3f77d99a37c18467ffdcedce66c24ddf72daa5a377738d508f8",
+  "historicalPhotoMetadataUnchanged": true,
+  "updatedSharedDirections": true
+}
