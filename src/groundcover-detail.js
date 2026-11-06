@@ -2,37 +2,38 @@ import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import * as THREE from 'three';
 import {configureGrassCover} from './grass-cover.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
+import {sampleGrassArc} from './grass-blade-profile.js';
 export {GROUND_DETAIL} from './groundcover-profile.js';
 
 // ~265k triangles maximum, three materials/draws, shared across every tile.
 // No per-frame terrain query and no full-detail grass beyond driving distance.
 const random=(seed,i)=>{const x=Math.sin(seed*91.7+i*127.1)*43758.5453;return x-Math.floor(x);};
 
-/** Fine low growth, bowed sedges and small basal leaves. Actual scene isolation
- * showed the previous broad, magnified blades as metre-high pickets in snow. */
+/** Resting circular arcs, tapered tips and matching surface normals. Adapt the
+ * useful blade model from GrassSystemThreeJS without its WebGL injection,
+ * unseeded placement, emissive backlight or uncullable whole-field draw. */
 export function createGroundcoverBlades(variant=0){
- const positions=[],uv=[],colors=[],indices=[],count=variant===1?6:variant===2?9:14;
+ const positions=[],normals=[],uv=[],colors=[],indices=[],count=variant===1?6:variant===2?9:10;
  for(let blade=0;blade<count;blade++){
   const seed=variant*37+blade*19,angle=random(seed,1)*Math.PI*2,rootAngle=random(seed,2)*Math.PI*2;
   const r=Math.sqrt(random(seed,3))*.35,rx=Math.cos(rootAngle)*r,rz=Math.sin(rootAngle)*r;
-  const height=variant===1?.62+random(seed,4)*.25:variant===2?.40+random(seed,4)*.22:.48+random(seed,4)*.20;
-  const lean=variant===1?.16+random(seed,5)*.22:variant===2?.18+random(seed,5)*.16:.12+random(seed,5)*.16;
-  // These widths remain centimetres after the anisotropic root transform.
-  // More fine blades share the budget previously used by broad flat paddles.
-  const width=variant===1?.016+random(seed,6)*.014:variant===2?.025+random(seed,6)*.025:.012+random(seed,6)*.012;
+  const basal=variant===0&&blade>=8;
+  const length=variant===1?1.12+random(seed,4)*.22:variant===2?.58+random(seed,4)*.21:basal?.30+random(seed,4)*.12:.70+random(seed,4)*.22;
+  const curl=variant===1?1.80+random(seed,5)*.25:variant===2?1.10+random(seed,5)*.50:basal?1.20+random(seed,5)*.40:.45+random(seed,5)*.50;
+  const width=variant===1?.024+random(seed,6)*.017:variant===2?.036+random(seed,6)*.019:basal?.035+random(seed,6)*.018:.026+random(seed,6)*.016;
   const base=positions.length/3;
-  // Allocate the same form budget to smooth, broader arching blades. The old
-  // long straight segments made pale inverted-V crowns under winter light.
-  const segments=variant===1?4:variant===2?3:2,stations=[];
+  // Eight curved meadow blades plus two low basal leaves keep the original
+  // 42 + 42 + 45 triangle budget (264,192 maximum), with no extra pool/draw.
+  const segments=variant===1?4:basal?1:3,stations=[];
   for(let station=0;station<segments;station++)stations.push([station/segments,-1],[station/segments,1]);
   stations.push([1,0]);
+  const cy=Math.cos(angle),sy=Math.sin(angle);
   for(const [t,side]of stations){
-   const bend=lean*t*t,twist=angle+(random(seed,7)-.5)*t*.9,half=width*.5*(1-t*.78);
-   // Sedge fans rise then droop, instead of the former identical vertical
-   // spear silhouettes. Meadow blades keep a softer ascending bend.
-   const archEnd=variant===1?.59+random(seed,8)*.20:variant===2?.58+random(seed,8)*.15:.51+random(seed,8)*.13;
-   const rise=Math.sin(t*Math.PI*archEnd);
-   positions.push(rx+Math.cos(angle)*bend-Math.sin(twist)*half*side,height*rise+half*side*.12,rz+Math.sin(angle)*bend+Math.cos(twist)*half*side);
+   const arc=sampleGrassArc(length,curl,t),half=width*.5*(1-t*.68);
+   positions.push(rx+side*half*cy+arc.z*sy,arc.y,rz-side*half*sy+arc.z*cy);
+   // A single basal triangle is the arc's chord; use that plane's normal.
+   const surface=basal?sampleGrassArc(length,curl,.5):arc;
+   normals.push(surface.nz*sy,surface.ny,surface.nz*cy);
    uv.push((side+1)/2,t);colors.push(1,1,1);
   }
   for(let station=0;station<segments-1;station++){
@@ -40,13 +41,11 @@ export function createGroundcoverBlades(variant=0){
   }
   indices.push(base+(segments-1)*2,base+(segments-1)*2+1,base+segments*2);
  }
- const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.setIndex(indices);geometry.computeVertexNormals();
- // Real leaf orientation controls snowfall. The softened lighting normal below
- // deliberately faces the sky and must not turn every vertical stem white.
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.setIndex(indices);
+ // Preserve the existing thin-leaf lighting approximation while the physical
+ // arc normals control snowfall. No emissive fake sunlight is introduced.
  geometry.setAttribute('grassSnowNormal',geometry.attributes.normal.clone());
- // Thin blades transmit the overcast sky. Rounded sky-facing normals preserve
- // their folded form without alternating nearly black front/back paper faces.
- const normals=geometry.attributes.normal,n=new THREE.Vector3();for(let i=0;i<normals.count;i++){n.set(normals.getX(i)*.55,Math.abs(normals.getY(i))*.45+.62,normals.getZ(i)*.55).normalize();normals.setXYZ(i,n.x,n.y,n.z);}
+ const lighting=geometry.attributes.normal,n=new THREE.Vector3();for(let i=0;i<lighting.count;i++){n.set(lighting.getX(i)*.55,Math.abs(lighting.getY(i))*.45+.62,lighting.getZ(i)*.55).normalize();lighting.setXYZ(i,n.x,n.y,n.z);}
  geometry.computeBoundingSphere();geometry.boundingSphere.radius+=.5;return geometry;
 }
 

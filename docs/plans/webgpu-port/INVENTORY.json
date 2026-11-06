@@ -12,10 +12,10 @@
     "No file is approved for removal by this inventory."
   ],
   "summary": {
-    "sourceFiles": 313,
-    "sourceJavaScript": 287,
+    "sourceFiles": 314,
+    "sourceJavaScript": 288,
     "assetFiles": 153,
-    "supportFiles": 564,
+    "supportFiles": 566,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -1483,6 +1483,17 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
+      "path": "src/grass-blade-profile.js",
+      "task": "WG13",
+      "disposition": "port-rendering-preserve-ecology",
+      "sha256": "d5bb6bec6d2ac94a8c0752661b5a79f8e8f484203f85d813805ab0069f467ed0",
+      "bytes": 737,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
       "path": "src/grass-cover.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
@@ -1537,15 +1548,16 @@
       "path": "src/groundcover-detail.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "ba119cb9385db2abdedd2b8313046522f35533728ebd071479b7d676ef4c07ff",
-      "bytes": 10363,
+      "sha256": "f3a2bf40e7bad0f235d62e12c64030fcacd80e05a2a6292e5974cb23c59d32cb",
+      "bytes": 10214,
       "signals": {
         "batching": [
-          62
+          61
         ]
       },
       "materialTypes": [],
       "imports": [
+        "./grass-blade-profile.js",
         "./grass-cover.js",
         "./groundcover-profile.js",
         "./render/vegetation-nodes.js",
@@ -7120,6 +7132,12 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tests/grass-blade-profile.mjs",
+      "task": "WG33",
+      "sha256": "384d39a82e10572148a7112ac8f5908aae76cf6c351a7f7ca9db5f18688ade8e",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tests/grass-cover.mjs",
       "task": "WG33",
       "sha256": "6ad914fde3c401743e4f2a2328623770ca86996ad851ca47deadef78fe720b50",
@@ -7170,7 +7188,7 @@
     {
       "path": "tests/groundcover-colonies.mjs",
       "task": "WG33",
-      "sha256": "e8b7a6f40bf4496885f493f2002508b1eed9b7dab74c2168cace8311b81d5c22",
+      "sha256": "5c9d594c9ee56f4195b32651204c9dfb4fb9432f3edb1277b03a9e764facc9ff",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9102,7 +9120,7 @@
     {
       "path": "tools/run-checks.mjs",
       "task": "WG34",
-      "sha256": "dbdb42f194658d1a33f2621b6c63ade5ae77ef594af2e85fe0e7d4422d5cc02e",
+      "sha256": "7f3797758e4a6487518d0448ffe5003ea7d941ad469a27fb8765b157e84df8a6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9295,6 +9313,12 @@
       "path": "tools/webgpu/entry-smoke.cjs",
       "task": "WG34",
       "sha256": "851851ec82b5fe8d0b6d4c97c911fcfdcbdd985a35160b2cf612b0e5c778d243",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/grass-arc-fixture.js",
+      "task": "WG34",
+      "sha256": "27c0a4d6f397a559f8945a88898181bb8809fa42f5f25ca8c40c8691c9e94ed2",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

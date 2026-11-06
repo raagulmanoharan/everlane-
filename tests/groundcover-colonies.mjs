@@ -35,7 +35,12 @@ for(const g of forms){
  assert(g.attributes.grassSnowNormal,'physical snowfall normals must be retained separately');
  assert.notDeepEqual(g.attributes.grassSnowNormal.array,g.attributes.normal.array,'rounded sky lighting must not decide snow deposition');
  const actual=g.clone();actual.computeVertexNormals();
- assert.deepEqual(actual.attributes.normal.array,g.attributes.grassSnowNormal.array,'snow normals must follow the actual curved surface');actual.dispose();
+ const geometric=actual.attributes.normal,physical=g.attributes.grassSnowNormal;
+ for(let i=0;i<physical.count;i++){
+  const dot=geometric.getX(i)*physical.getX(i)+geometric.getY(i)*physical.getY(i)+geometric.getZ(i)*physical.getZ(i);
+  assert(dot>.965,'smooth arc normals must remain aligned to their faceted surface, including short basal leaves');
+ }
+ actual.dispose();
 }
 const terrain=new THREE.PlaneGeometry(64,64,16,16);terrain.rotateX(-Math.PI/2);
 const material=new THREE.MeshBasicMaterial(),matrix=new THREE.Matrix4();

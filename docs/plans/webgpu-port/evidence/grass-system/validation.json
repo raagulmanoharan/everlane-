@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-06",
+  "baseline": "aa966a2362b12a1173e479b540d6649ca9cc3476",
+  "upstream": "b236b2a38d9f35daa2ddc7b0152544b10e635d0c",
+  "sourceAndToolHashes": {
+    "src/grass-blade-profile.js": "d5bb6bec6d2ac94a8c0752661b5a79f8e8f484203f85d813805ab0069f467ed0",
+    "src/groundcover-detail.js": "f3a2bf40e7bad0f235d62e12c64030fcacd80e05a2a6292e5974cb23c59d32cb",
+    "src/render/grass-nodes.js": "5faf23492dac85d4f3019b23f7a9ce37c19c7aad0099da6a05000c673d74ef4e",
+    "src/render/vegetation-nodes.js": "b32aeea25d29eb3e4f02fb560370fa3a7d0a6abf49b0f676a39644df433cfb89",
+    "src/grass-cover.js": "ea44a30e1f8b1356b2447f431ae7e630e70fc471726ffd0ed0bd5571147eed07",
+    "src/groundcover-profile.js": "00ddc2a48c5a547030bc6e73dd0686fbafea26a0ff9ca71ca93107c70fec208d",
+    "tools/webgpu/grass-arc-fixture.js": "27c0a4d6f397a559f8945a88898181bb8809fa42f5f25ca8c40c8691c9e94ed2",
+    "tools/webgpu/material-smoke.cjs": "1b93df6a24886499866dd8427535a7eba4f078ee9a9e4e3585329e87416bd5a6",
+    "package.json": "fbd60ad42b1218abe99108d85e7e49f47ea62d7b8298d8ad3e38affcce9a2a55",
+    "package-lock.json": "431a188b6c253f40616220e9a319efbb85932a4ffcae0fa3f7405e422984ecfe"
+  },
+  "commands": [
+    {
+      "command": "node tests/grass-blade-profile.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    },
+    {
+      "command": "node tests/groundcover-colonies.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    },
+    {
+      "command": "node tests/groundcover-height.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    },
+    {
+      "command": "node tests/groundcover-detail.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    },
+    {
+      "command": "node tests/foliage-realism.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    },
+    {
+      "command": "node tests/meadow-grass.mjs",
+      "passed": true,
+      "scope": "CPU invariants; not a hardware benchmark"
+    }
+  ],
+  "unchangedPlacementCheck": {
+    "command": "node tests/grass-cover.mjs",
+    "passed": true,
+    "note": "Run before the final resting-geometry revisions; grass-cover.js and all placement code remained unchanged."
+  },
+  "nativeDiagnostic": {
+    "command": "GATE_FIXTURE=grass-arc-fixture.js GATE_ONLY=dusk,gust,night,winter CAPTURE_OUTPUT=artifacts/webgpu-port/grass-arc-r4 node tools/webgpu/material-smoke.cjs",
+    "passed": true,
+    "receipt": "candidate-diagnostic.json",
+    "hardwarePerformance": false
+  },
+  "builds": [
+    {
+      "command": "npm run build:game",
+      "passed": true,
+      "log": "build-game.log"
+    },
+    {
+      "command": "npm run build",
+      "passed": true,
+      "log": "build-entry.log"
+    }
+  ],
+  "reviewIterations": [
+    "r1 rejected: black/threadlike blades",
+    "r2 restored existing lighting and basal body",
+    "r3 corrected basal physical normals",
+    "r4 restored sedge height envelope; final candidate"
+  ],
+  "budgets": {
+    "beforeMaximumTriangles": 264192,
+    "afterMaximumTriangles": 264192,
+    "draws": 3,
+    "capacityPerForm": 2048,
+    "stagingBuffersPerForm": 2,
+    "perFrameCpuWorkAdded": false,
+    "nativeInstancing": true,
+    "meshletGrass": false
+  },
+  "heightSampleMetres": {
+    "roots": 5488,
+    "median": 0.3703229756711952,
+    "p95": 0.4627511060480387,
+    "maximum": 0.6855291044055569
+  },
+  "remaining": [
+    "Full rendered journeys",
+    "Smooth motion and near/far transition review",
+    "Hardware frame pacing and resource measurement",
+    "Whole-world vegetation realism"
+  ],
+  "merge": false,
+  "deployment": false,
+  "actualGame": {
+    "command": "CAPTURE_BACKEND=webgpu CAPTURE_INPUTS=/tmp/grass-arc-game-frames.json CAPTURE_OUTPUT=artifacts/webgpu-port/grass-arc-game-r4 PILOT_ATLAS_ROOT=artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2/atlas node tools/pilot-current-captures.cjs",
+    "inputs": [
+      {
+        "name": "keeper-grass-arcs",
+        "id": "keeper_pier",
+        "worldPose": {
+          "x": 110,
+          "z": -1580,
+          "heading": 3.141592653589793
+        },
+        "mode": "cockpit",
+        "pitch": 0.22,
+        "resourceProbe": true
+      }
+    ],
+    "receipt": "game-capture.json",
+    "passed": true,
+    "comparison": "game-comparison.json",
+    "completedJourney": false,
+    "hardwarePerformance": false
+  },
+  "gallery": {
+    "receipt": "gallery-check.json",
+    "passed": true,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "staticInventory": {
+    "command": "node docs/plans/webgpu-port/audit.mjs",
+    "passed": true
+  }
+}

@@ -249,3 +249,9 @@ spatial roles and the acceptance gates.
 [Wet coastal woodland concept](references/webgpu-wet-grove-concept-2026-11-06.jpg) was generated with ImageGen before creating the experimental paired leaf representation. It is a **concept image, not gameplay**. Original output: `/workspace/generated_images/exec-513c36c1-cdc6-459c-9d9a-319d97cdf322.png`; the linked JPEG is a review copy. Targets: dense but irregular mixed crowns, individual dark wet leaves, rough bark, layered undergrowth, a muddy/gravel road transition and softly separated tree/mountain layers. No inhabitants, animals or new landmark placement.
 
 The initial recreation reuses the existing EZ Tree genomes and maps. Paired reverse faces preserve rounded normals, snow normals, canopy exposure and alpha cutouts; this is a rendering-representation experiment, not a new painted leaf texture. The diagnostic grove and actual game captures are labelled separately in the native review. Meshlet eligibility and fidelity do not establish hardware performance or whole-world adoption.
+
+## Curved wet grass reference — 6 November 2026
+
+[Wet arc grass concept](references/wet-arc-grass-concept-2026-11-06.png) was generated and inspected before adapting the resting blade geometry from GrassSystemThreeJS. ImageGen original: `/workspace/generated_images/exec-53105211-e7de-49fa-95d7-882a3c2d767b.png`; the linked file is an unmodified copy. **Concept image, not gameplay.** Targets: narrow curved blades, low basal leaves, dark wet olive growth, damp soil and small warm headlamp highlights. Preserve the existing admitted grass atlases, placements, wet climate and native TSL wind.
+
+The [library review](../plans/webgpu-port/GRASS-SYSTEM-REVIEW.md) records the pinned MIT source, the bounded geometry adaptation, rejected first render, diagnostic captures and a separately labelled actual cockpit comparison. The generated reference is not used as an “after” image.

@@ -2,7 +2,15 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — review 04
+## Latest checkpoint — grass-library adaptation
+
+- [GrassSystemThreeJS source evaluation, native adaptation and actual captures](GRASS-SYSTEM-REVIEW.md). Pinned the MIT source at `b236b2a`, adapting only its circular resting-blade model. Existing native wind, seeded root placement, exclusions, terrain sampling and distant stand-ins remain; no new dependency or meshlet-grass claim.
+- WG13: three shared forms retain exactly 42 / 42 / 45 triangles and the 264,192 near-detail cap. Eight curved meadow blades plus two basal leaves, arching sedges and low broad leaves preserve the height envelope. Physical snowfall normals are separate from the retained thin-leaf lighting approximation. The first dark/threadlike revision was rejected and iterated.
+- Final dusk, wind-phase, night and winter diagnostics pass. The fresh actual cockpit capture matches the historical camera/weather/tree population and all 5,667 roots / 243,564 triangles, without GPU errors or recovery. It is a stationary QA inspection, not a drive. Pale headlit grass, atlas silhouettes and thin-tip aliasing remain visible; realism acceptance is still open.
+- Six final targeted CPU checks and both builds pass; the unchanged placement check also passed earlier in the turn. The new arc test is registered for the next full quick run (111), not claimed as a new full-suite run. Software timing/allocation samples are not hardware performance evidence.
+- Main is still `9c3e639`, no atlas/address/save/physics changes, no merge/deployment. WG13/WG28 remain in progress and WG29 expansion remains blocked on pilot acceptance.
+
+## Previous checkpoint — review 04
 
 - [Moving foliage, integrated views, controls evidence and remaining gates](REVIEW-04.md). This is a candidate checkpoint, not a release or Unreal-quality claim.
 - WG12/WG14: the paired meshlet representation retains full seeded tree geometry, real leaf maps, rounded normals, canopy response, alpha cutouts, wetness, snow and root-phased wind. A finite conservative compute-stage envelope avoids r187's missing object matrix during bound fitting. A standalone TSL identity-matrix defect was also corrected and verified against the ordinary BatchedMesh result.

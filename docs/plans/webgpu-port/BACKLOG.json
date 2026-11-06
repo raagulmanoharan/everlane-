@@ -457,7 +457,8 @@
         "Proposed: near/far moving native-camera comparisons and snow transitions"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "GRASS-SYSTEM-REVIEW.md: pinned MIT grass-library evaluation, bounded resting-arc adaptation, native diagnostic and cockpit comparison. Existing triangle/draw/root budgets retained; whole-world motion and hardware gates remain open."
       ]
     },
     {

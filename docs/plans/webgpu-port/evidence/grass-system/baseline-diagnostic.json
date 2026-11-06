@@ -1,0 +1,182 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "dusk.png",
+      "pixels": {
+        "mean": 40.44116512345718,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Dusk, wet grass and warm headlight",
+        "kind": "Diagnostic slope with production groundcover pools; not gameplay",
+        "grass": {
+          "forms": 3,
+          "capacityPerForm": 2048,
+          "detailRange": [
+            18,
+            30
+          ],
+          "instances": 625,
+          "triangles": 26865,
+          "maximumTriangles": 264192,
+          "scannedRoots": 625,
+          "dropped": 0,
+          "maximumUpdateMs": 0,
+          "cooperativeBudgetMs": 1,
+          "pending": false,
+          "published": 1,
+          "anchor": [
+            2.7,
+            1.05,
+            5.8
+          ]
+        },
+        "wind": 0.42,
+        "time": 12,
+        "snow": 0,
+        "drawCalls": 5,
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "night.png",
+      "pixels": {
+        "mean": 16.79546039094649,
+        "visibleFraction": 0.6934799382716049
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Blue night with the same warm headlamp",
+        "kind": "Diagnostic slope with production groundcover pools; not gameplay",
+        "grass": {
+          "forms": 3,
+          "capacityPerForm": 2048,
+          "detailRange": [
+            18,
+            30
+          ],
+          "instances": 625,
+          "triangles": 26865,
+          "maximumTriangles": 264192,
+          "scannedRoots": 625,
+          "dropped": 0,
+          "maximumUpdateMs": 0,
+          "cooperativeBudgetMs": 1,
+          "pending": false,
+          "published": 1,
+          "anchor": [
+            2.7,
+            1.05,
+            5.8
+          ]
+        },
+        "wind": 0.42,
+        "time": 12,
+        "snow": 0,
+        "drawCalls": 10,
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "winter.png",
+      "pixels": {
+        "mean": 43.0735596707821,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Snow only on geometrically upward-facing blade surfaces",
+        "kind": "Diagnostic slope with production groundcover pools; not gameplay",
+        "grass": {
+          "forms": 3,
+          "capacityPerForm": 2048,
+          "detailRange": [
+            18,
+            30
+          ],
+          "instances": 625,
+          "triangles": 26865,
+          "maximumTriangles": 264192,
+          "scannedRoots": 625,
+          "dropped": 0,
+          "maximumUpdateMs": 0,
+          "cooperativeBudgetMs": 1,
+          "pending": false,
+          "published": 1,
+          "anchor": [
+            2.7,
+            1.05,
+            5.8
+          ]
+        },
+        "wind": 0.42,
+        "time": 12,
+        "snow": 0.8,
+        "drawCalls": 15,
+        "hardwarePerformance": false
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

@@ -48,7 +48,7 @@
     {
       "task": "WG13",
       "mode": "port-rendering-preserve-ecology",
-      "files": "ez-grass.js grass-cover.js grass-wind.js meadow-grass.js meadow-atlas.js fern-geometry.js undergrowth.js understory-batches.js groundcover-detail.js groundcover-profile.js ground-ecology.js mountain-ecology.js badlands-ecology.js native-plant-footprint.js shrub-standins.js shrub-standin-atlas.json overgrowth.js pavement-growth-clearance.js render/grass-nodes.js"
+      "files": "ez-grass.js grass-cover.js grass-wind.js grass-blade-profile.js meadow-grass.js meadow-atlas.js fern-geometry.js undergrowth.js understory-batches.js groundcover-detail.js groundcover-profile.js ground-ecology.js mountain-ecology.js badlands-ecology.js native-plant-footprint.js shrub-standins.js shrub-standin-atlas.json overgrowth.js pavement-growth-clearance.js render/grass-nodes.js"
     },
     {
       "task": "WG16",

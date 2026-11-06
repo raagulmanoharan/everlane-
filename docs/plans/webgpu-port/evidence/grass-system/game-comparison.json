@@ -1,0 +1,71 @@
+{
+  "kind": "Historical native baseline compared with fresh candidate; stationary QA placement, not a completed journey",
+  "beforeSourceCommit": "f3e3f7c980babdef4ca41edc2036db0d87a15091",
+  "beforeSourceHash": "6f9a0c27247df2539d0394179a7aba210971c6d57fc60b61c5f91e4724c1e40c",
+  "afterSourceCommit": "aa966a2362b12a1173e479b540d6649ca9cc3476",
+  "afterSourceHash": "dd8d7e6987069ddbb53135f439044ef2d89c2aec7044bd8378cd0f2222301789",
+  "matchedChecks": {
+    "site": true,
+    "position": true,
+    "camera": true,
+    "weather": true,
+    "headlamps": true,
+    "post": false,
+    "chunks": true,
+    "atlasManifest": true,
+    "groundDetailInstances": true,
+    "groundDetailTriangles": true,
+    "treePopulation": true,
+    "postSettingsExcludingMeasuredSliceTime": true
+  },
+  "beforeGrass": {
+    "forms": 3,
+    "capacityPerForm": 2048,
+    "detailRange": [
+      18,
+      30
+    ],
+    "instances": 5667,
+    "triangles": 243564,
+    "maximumTriangles": 264192,
+    "scannedRoots": 24803,
+    "dropped": 0,
+    "maximumUpdateMs": 0,
+    "cooperativeBudgetMs": 1,
+    "pending": false,
+    "published": 2,
+    "anchor": [
+      109.99906292081505,
+      28.52920657297554,
+      -1580.008756586643
+    ]
+  },
+  "afterGrass": {
+    "forms": 3,
+    "capacityPerForm": 2048,
+    "detailRange": [
+      18,
+      30
+    ],
+    "instances": 5667,
+    "triangles": 243564,
+    "maximumTriangles": 264192,
+    "scannedRoots": 24803,
+    "dropped": 0,
+    "maximumUpdateMs": 0,
+    "cooperativeBudgetMs": 1,
+    "pending": false,
+    "published": 2,
+    "anchor": [
+      109.99906292081505,
+      28.52920657297554,
+      -1580.008756586643
+    ]
+  },
+  "beforeTrackedBytes": 642829366,
+  "afterTrackedBytes": 642909814,
+  "fpsOrResourcePlateauClaim": false,
+  "errors": [],
+  "sourceAndToolsUnchanged": true,
+  "postDifference": "Only measured wet-reflection worker maxSliceMs differs; mask pending in both. Not an SSR/streaming completion gate."
+}

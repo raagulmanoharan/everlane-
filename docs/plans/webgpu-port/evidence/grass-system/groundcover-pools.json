@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "baselineCover": {
+    "capacity": 9216,
+    "trianglesPerRoot": 12,
+    "maxTrianglesPerTile": 110592
+  },
+  "candidateCover": {
+    "capacity": 6400,
+    "trianglesPerRoot": 12,
+    "maxTrianglesPerTile": 76800
+  },
+  "detail": {
+    "forms": 3,
+    "capacityPerForm": 2048,
+    "detailRange": [
+      18,
+      30
+    ],
+    "instances": 5488,
+    "triangles": 236061,
+    "maximumTriangles": 264192,
+    "scannedRoots": 6400,
+    "dropped": 0,
+    "maximumUpdateMs": 0,
+    "cooperativeBudgetMs": 1,
+    "pending": false,
+    "published": 2,
+    "anchor": [
+      0,
+      0,
+      0
+    ]
+  },
+  "motionState": {
+    "forms": 3,
+    "capacityPerForm": 2048,
+    "detailRange": [
+      18,
+      30
+    ],
+    "instances": 5001,
+    "triangles": 215112,
+    "maximumTriangles": 264192,
+    "scannedRoots": 6400,
+    "dropped": 0,
+    "maximumUpdateMs": 5.005694000000005,
+    "cooperativeBudgetMs": 1,
+    "pending": false,
+    "published": 36,
+    "anchor": [
+      -3.660287150202571,
+      0,
+      -7.113529221002887
+    ]
+  },
+  "hardwareFpsMeasured": false
+}
