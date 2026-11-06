@@ -2,7 +2,13 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — player-centred horizontal fog
+## Latest checkpoint — visual-target strategy (planning only)
+
+- [Detailed strategy, material/library choices and visual/performance gates](VISUAL-TARGET-STRATEGY.md), with [16 dependency-ordered work items](VISUAL-TARGET-BACKLOG.json). Based on the user's wet-highway target, inspected saved gameplay, current native source and pinned r187 addons. No new runtime changes, assets, screenshots, drives or benchmarks in this checkpoint.
+- Fresh main fetch remains `9c3e639`; clean planning baseline `461c7a2` was 35 commits ahead / zero behind. Existing scans, EZ Tree, curved grass and XZ/height fog are retained as starting points. The plan targets art/material/lighting gaps before increasing effect cost; meshlet and temporal-rendering adoption stay measured experiments.
+- Historical stationary captures are explicitly distinguished from fresh source observations. Full rendered journeys, hardware frame pacing and WG28 acceptance remain open; WG29 and pattern-language expansion remain gated. No merge/deploy.
+
+## Previous checkpoint — player-centred horizontal fog
 
 - [XZFog source evaluation, native implementation and paired driving-camera views](XZFOG-REVIEW.md). The requested horizontal distance rule runs in TSL with one shared car-position uniform; no WebGL material patcher, cloning or new dependency. The linked CodePen source returned 403; the forum's documented idea was independently implemented and attributed.
 - WG17: a continuous horizontal veil takes 16% of the nominal local extinction; the existing moving, lit volume retains 84%. The split avoids two complete fog layers. No near-clear radius, alpha fade or hard distance cutoff. Fog render targets, 24 intervals, six lights and two volume draws remain unchanged.

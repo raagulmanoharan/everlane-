@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "created": "2026-11-06",
+  "scope": "Visual-target strategy; proposed work only, no runtime implementation in this checkpoint",
+  "baselineCommit": "461c7a2ab7fb748fcd8452dd6181e4f83f4750f5",
+  "mainCommit": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "strategy": "VISUAL-TARGET-STRATEGY.md",
+  "migrationBacklog": "BACKLOG.json",
+  "rules": [
+    "Preserve destination IDs, frozen addresses, building appearances, native controls, saves and deterministic streaming.",
+    "Generate and label ImageGen references before new visual asset creation; actual gameplay alone satisfies visual acceptance.",
+    "Dependencies identify delivery order. Hardware-unavailable performance subgates remain explicitly open while useful source and asset work continues.",
+    "No reference corridor or exact review poses have been selected yet. V01 must record real atlas coordinates without moving destinations.",
+    "No A19-A22 or WG29 expansion before their pilot acceptance gates; no automatic merge or deployment.",
+    "Do not mark a task complete from a still image, diagnostic fixture or software-only performance sample when its acceptance requires motion or hardware."
+  ],
+  "tasks": [
+    {
+      "id": "V01",
+      "title": "Freeze reference corridor, evidence and budget baseline",
+      "status": "proposed",
+      "dependsOn": [],
+      "migrationTasks": ["WG01", "WG02", "WG26", "WG27", "WG31"],
+      "touchpoints": ["docs/plans/webgpu-port/VALIDATION.md", "src/material-review.js", "src/render/frame-timing.js", "src/render/resource-audit.js"],
+      "deliverables": ["Frozen existing coastal corridor addresses and native poses", "Material/light/effect ablation captures", "Hardware and software evidence recorded separately", "Per-family resident and peak budget ledger, rollback hashes"],
+      "acceptance": ["Same native camera, car, lighting and internal resolution in each comparison", "Historical images labelled; fresh measurements identify adapter and scope", "Missing hardware remains an explicit performance blocker; no FPS claim"]
+    },
+    {
+      "id": "V02",
+      "title": "Normalize material channels and admit reference-led asset palette",
+      "status": "proposed",
+      "dependsOn": ["V01"],
+      "migrationTasks": ["WG07", "WG08", "WG32"],
+      "touchpoints": ["src/render/material-inputs.js", "src/render/terrain-sampling.js", "public/assets/road-pbr/manifest.json", "src/vendor/ez-tree/PROVENANCE.json", "docs/art-direction/REFERENCE-FIRST.md"],
+      "deliverables": ["Per-material scale, channel, color-space and normal contracts", "Verified reused assets and explicit missing-map list", "Versioned offline compression/LOD proposal with licenses and hashes"],
+      "acceptance": ["No generated concept passed off as a calibrated scan or gameplay", "Texture rotation/scaling preserves normal orientation and derivatives", "Compressed mip/alpha/normal detail and source fidelity compared before admission", "No unverified external asset imported"]
+    },
+    {
+      "id": "V03",
+      "title": "Calibrate overcast light, contact and practical fixtures",
+      "status": "proposed",
+      "dependsOn": ["V02"],
+      "migrationTasks": ["WG16", "WG17", "WG20"],
+      "touchpoints": ["src/night-lighting.js", "src/light-fixtures.js", "src/sky-radiance.js", "src/soft-occlusion.js", "src/render/practical-lights.js", "src/render/runtime.js"],
+      "deliverables": ["Single exposure and visible-sky/environment calibration", "Bounded headlamp/practical light reach and contact-shadow calibration", "Optional current AO versus native GTAO comparison"],
+      "acceptance": ["Emitter, illuminated surface, shadow and fog beam align", "Adjacent night surfaces retain blue ambient form", "No double AO, fog-darkening halos or black-crush workaround", "Source and auxiliary-view budgets remain bounded"]
+    },
+    {
+      "id": "V04",
+      "title": "Reach wet-road, worn-paint and shoulder visual gate",
+      "status": "proposed",
+      "dependsOn": ["V03"],
+      "migrationTasks": ["WG09", "WG19", "WG30"],
+      "touchpoints": ["src/road-profile.js", "src/county-road-profile.js", "src/road-material.js", "src/render/road-surface.js", "src/render/pavement-nodes.js", "src/render/verge-surface.js", "src/wet-road-mask.js"],
+      "deliverables": ["Drainage-informed stable wetness and independent aggregate relief", "Weathered paint and irregular rooted verges", "Verified geometry/collider agreement through road, shoulder and deck transitions"],
+      "acceptance": ["Aggregate, tar, water and paint read as distinct materials at native height", "No repeated grey puddle stamps, tiling or crawling specular", "Wet rain-paused and raining views both pass", "No speculative junction rebuild or new collision discontinuity"]
+    },
+    {
+      "id": "V05",
+      "title": "Create full, dark, stable trees and layered undergrowth",
+      "status": "proposed",
+      "dependsOn": ["V03", "V04"],
+      "migrationTasks": ["WG12", "WG13", "WG30"],
+      "touchpoints": ["src/botanical-geometry.js", "src/botanical-plan.js", "src/botanical-runtime.js", "src/render/vegetation-nodes.js", "src/grass-blade-profile.js", "src/meadow-grass.js", "src/grass-cover.js"],
+      "deliverables": ["Species-scale crowns, leaf cutouts and light-dependent shading", "Layered rooted grass/ferns/shrubs with coherent wind", "Coverage-matched full, middle and stand-in representations"],
+      "acceptance": ["Existing seeds and tree identities preserved; no thinner crown for a benchmark", "No pale headlit sticks, card rectangles, hovering roots or ridge-only tree crowns", "Forward/reverse LOD and frustum re-entry clips remain full", "Native cockpit/chase, mirror, shadow and photo appearances agree"]
+    },
+    {
+      "id": "V06",
+      "title": "Give terrain and mountains coherent form and material scale",
+      "status": "proposed",
+      "dependsOn": ["V04", "V05"],
+      "migrationTasks": ["WG09", "WG17", "WG30", "WG32"],
+      "touchpoints": ["src/mountain-field.js", "src/mountain-ecology.js", "src/county-terrain-detail.js", "src/world-backdrop.js", "src/rock-weathering.js", "src/render/ground-surface.js", "src/render/backdrop-nodes.js"],
+      "deliverables": ["Connected ridges, saddles, erosion and multiscale outcrops", "Slope/height-aware rock, soil and woodland", "Shared physical height source for any reachable terrain change"],
+      "acceptance": ["Foreground, forest and distant ridges read separately in neutral mist", "No smooth blob slopes, cliff texture stretch or vegetation crowns along every ridge", "Existing hills/valleys and frozen access remain intact", "No visual displacement inconsistent with drivable collision"]
+    },
+    {
+      "id": "V07",
+      "title": "Ground architecture, rails and signs with specific wear",
+      "status": "proposed",
+      "dependsOn": ["V06"],
+      "migrationTasks": ["WG09", "WG10", "WG26"],
+      "touchpoints": ["src/buildings.js", "src/authored-material-weathering.js", "src/material-patina.js", "src/structural-material-sampling.js", "src/road-guardrails.js", "src/strange-road-signs.js"],
+      "deliverables": ["Shared concrete/wood/metal material families with distinct large wear", "Selective bevels, thickness and contact geometry", "Sparse soil-rooted reclamation tied to drainage and shelter"],
+      "acceptance": ["No repeated stain tile, bright plant sticker or floating foundation", "Sign text and map content remain readable from ordinary approach", "No duplicate rails, blocked entrances or invalid service circulation", "Existing parcels and building appearances remain identifiable"]
+    },
+    {
+      "id": "V08",
+      "title": "Finish weathered vehicle, glass and cabin light response",
+      "status": "proposed",
+      "dependsOn": ["V04"],
+      "migrationTasks": ["WG11", "WG16", "WG21", "WG22"],
+      "touchpoints": ["src/vehicle-materials.js", "src/render/paint-surface.js", "src/render/glass-surface.js", "src/render/mirror-nodes.js", "src/render/photo-stage.js"],
+      "deliverables": ["Distinct paint/coat/glass/rubber/exposed-metal responses", "Panel/seal/lower-body weathering and wet traces", "Validated underbody and tyre contact"],
+      "acceptance": ["No uniformly glossy or flat toy-like car", "Glass reflects while maintaining appropriate cabin visibility", "Native camera, driver, mirrors and photo behavior preserved", "No driving blur contaminates stored photos"]
+    },
+    {
+      "id": "V09",
+      "title": "Qualify wet reflections, coastal water and shoreline",
+      "status": "proposed",
+      "dependsOn": ["V04", "V06"],
+      "migrationTasks": ["WG19", "WG20", "WG27"],
+      "touchpoints": ["src/wet-reflections.js", "src/render/reflection-stage.js", "src/water-material.js", "src/render/water-nodes.js", "src/wet-road-mask.js"],
+      "deliverables": ["Current selective SSR versus native SSR candidate comparison", "Surface normal/roughness-aware reflections and reliable sky fallback", "World-scale waves and coherent wet shoreline"],
+      "acceptance": ["No black screen edges, reflected objects through terrain or view-dependent flashing", "Dielectric road/water configured correctly in any native SSR candidate", "No doubled SSR or uncontrolled full-scene auxiliary renders", "Water recovery and drivable viewing/exit areas unchanged"]
+    },
+    {
+      "id": "V10",
+      "title": "Unify connected overcast sky and moving layered mist",
+      "status": "proposed",
+      "dependsOn": ["V03", "V06"],
+      "migrationTasks": ["WG17", "WG27"],
+      "touchpoints": ["src/cloud-field.js", "src/cloud-noise.js", "src/sky-radiance.js", "src/atmosphere.js", "src/xz-fog.js", "src/volumetric-fog.js", "src/render/sky-nodes.js", "src/render/volume-stage.js"],
+      "deliverables": ["Large connected stratus density structure", "World-anchored drifting valley mist and smooth near-car falloff", "Single extinction ownership across main, sky, reflection and mirror paths"],
+      "acceptance": ["No green cast, clear bubble, hard wall, equal cloud blobs or white mountain crowns", "Camera motion does not drag the weather field", "Headlights interact with bounded mist without excessive glow", "Existing sample/target budgets retained unless measurements justify reallocation"]
+    },
+    {
+      "id": "V11",
+      "title": "Connect rainfall, wind and persistent surface wetness",
+      "status": "proposed",
+      "dependsOn": ["V05", "V09", "V10"],
+      "migrationTasks": ["WG18", "WG19", "WG25"],
+      "touchpoints": ["src/rain-particles.js", "src/rain-splashes.js", "src/grass-wind.js", "src/render/weather-nodes.js", "src/wet-surface.js"],
+      "deliverables": ["GPU precipitation with varied density and soft range transition", "Bounded nearby splashes and puddle ripples", "Coherent plant/water/mist wind and gradual rain/snow change"],
+      "acceptance": ["Wet world remains wet between rain spells", "No abrupt particle sheet or weather pop", "No per-particle CPU collision/raycast loop", "Existing audio, radio and sparse thunder behavior preserved"]
+    },
+    {
+      "id": "V12",
+      "title": "Stabilize fine detail and finish restrained cinematic output",
+      "status": "proposed",
+      "dependsOn": ["V05", "V07", "V08", "V09", "V10", "V11"],
+      "migrationTasks": ["WG20", "WG21", "WG22", "WG23"],
+      "touchpoints": ["src/postprocessing.js", "src/film-settings.js", "src/render/grade-stage.js", "src/render/film-stage.js", "src/render/focus-stage.js"],
+      "deliverables": ["Normal/roughness/alpha mip stability review", "FXAA versus SMAA and separately qualified TRAA comparison", "Single AgX output with restrained bloom, grain, halation and blur"],
+      "acceptance": ["No leaf shimmer, wet-road crawl or temporal ghosting in 10-20 second native clips", "Correct velocity/history reset for camera cuts, wind, car motion, arrivals and photos", "No double tone mapping, overbloom, crushed night or dominant grain", "Record all added MRT/history/AA target memory and pass cost"]
+    },
+    {
+      "id": "V13",
+      "title": "Qualify meshlets for abundant foliage against accepted appearance",
+      "status": "proposed",
+      "dependsOn": ["V05", "V12"],
+      "migrationTasks": ["WG14", "WG15", "WG31"],
+      "touchpoints": ["src/render/meshlet-foliage.js", "src/render/vegetation-nodes.js", "src/botanical-worker.js", "docs/plans/webgpu-port/MESHLETS.md"],
+      "deliverables": ["Matched normal-WebGPU, opaque meshlet and leaf meshlet trials", "Preparation/cache/attribute/bounds audit", "Eligibility, cluster, overdraw, shadow, frame and memory measurements"],
+      "acceptance": ["Fullness/wind/reveal/shadow/mirror/photo pass before timing benefit is considered", "At least 10% limiting-cost improvement beyond run variance, no >5% total p95 regression or hitch regression", "No normal-streaming synchronous clusterization stall", "Retain efficient native instancing/batching where meshlets do not win; document rejected candidates"]
+    },
+    {
+      "id": "V14",
+      "title": "Qualify prefetch, bounded residency and complete-scene performance",
+      "status": "proposed",
+      "dependsOn": ["V12", "V13"],
+      "migrationTasks": ["WG06", "WG15", "WG24", "WG31", "WG33"],
+      "touchpoints": ["src/streaming.js", "src/world-streaming.js", "src/county-streaming-index.js", "src/render/frame-timing.js", "src/render/resource-audit.js"],
+      "deliverables": ["Speed/latency-derived forward, fork and reverse prefetch policy", "Bounded decode/generation/upload/compile admission", "Cold/warm repeated-route frame and memory reports on actual hardware"],
+      "acceptance": ["No repeated asset-induced main-thread tasks over 50 ms", "No visible asset appearance inside ready/visibility boundary", "Repeated trips reach resource plateau inside frozen caps", "1080p high-tier provisional budgets measured separately from any lower tier", "Far-coordinate texture, fog, wind and depth remain stable"]
+    },
+    {
+      "id": "V15",
+      "title": "Pass both complete rendered pilot journeys and preservation gates",
+      "status": "proposed",
+      "dependsOn": ["V07", "V14"],
+      "migrationTasks": ["WG21", "WG22", "WG25", "WG26", "WG27", "WG28", "WG33"],
+      "touchpoints": ["docs/plans/webgpu-port/VALIDATION.md", "docs/plans/webgpu-port/PROGRESS.md", "docs/plans/pattern-language-audit/VALIDATION.md"],
+      "deliverables": ["Both coastal and civic journeys, both directions, ordinary controls", "Native cockpit/chase nonwinter day/dusk/night evidence", "Save/photo/map/notebook/radio/control/streaming verification and remaining-issue record"],
+      "acceptance": ["Receiving road through arrival/photo/service where appropriate and exit back to receiving road without recovery or segment teleport", "No diagnostic-only or survey-camera substitution", "Stored photos survive restart/rollback with metadata and bytes preserved", "External service outages separate from application defects", "Hardware and visual subgates both recorded; no partial-pass release claim"]
+    },
+    {
+      "id": "V16",
+      "title": "Expand approved rules across regions and prepare reviewable closeout",
+      "status": "proposed",
+      "dependsOn": ["V15"],
+      "migrationTasks": ["WG29", "WG30", "WG32", "WG34", "WG35"],
+      "touchpoints": ["docs/plans/webgpu-port/WORKSTREAMS.json", "docs/plans/webgpu-port/BACKLOG.json", "docs/plans/pattern-language-audit/BACKLOG.json"],
+      "deliverables": ["Region/material/rare-variant coverage with actual native evidence", "Observatory and further site work coordinated with existing pattern-language gates", "Remove only proven obsolete paths, record rollback and unresolved limitations"],
+      "acceptance": ["WG28 and required A01-A18 pilot gates passed before expansion", "No new world identity, destination/address, save or native-behavior regression", "No generic campus template or blanket foliage clutter", "Complete changed-file/check/capture/performance report; merge/deploy remain separate actions"]
+    }
+  ]
+}
