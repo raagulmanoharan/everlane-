@@ -97,6 +97,12 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
      }
      (frame.separateNightOutput?report.nightShots:report.shots).push({file,...state,sourceContentSha256:report.sourceContentSha256,elapsedMs:Date.now()-start});save();console.log('CAPTURED',frame.name,Date.now()-start);if(state.recovery.pending)throw new Error('QA camera placement triggered vehicle recovery: '+frame.name);
    }
+   if(process.env.CAPTURE_RESOURCE_INVENTORY==='1'){
+     const inventory=await page.evaluate(()=>__everwild.renderResources());
+     const file='runtime-resources.json';fs.writeFileSync(path.join(output,file),JSON.stringify(inventory,null,2));
+     const types={};for(const m of inventory.materials)types[m.type]=(types[m.type]||0)+1;
+     report.resourceInventory={file,scope:inventory.scope,objects:inventory.objects,instances:inventory.instances,sourceBufferBytes:inventory.sourceBufferBytes,materials:inventory.materials.length,geometries:inventory.geometries.length,textures:inventory.textures.length,materialTypes:types,trackedDevice:inventory.trackedDevice};save();
+   }
    if(process.env.CAPTURE_PHOTO_FRAME==='1'){
      await hiddenUI.evaluate(e=>e.remove());await page.locator('#game canvas').focus();await page.keyboard.press('p');await page.locator('#photography').waitFor({state:'visible'});
      await page.evaluate(()=>__everwild.tick(0));const before=await page.evaluate(()=>__everwild.snapshot().look);

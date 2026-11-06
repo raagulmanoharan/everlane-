@@ -13,7 +13,7 @@ const maps=await Promise.all(['color','normal','surface'].map(name=>loader.loadA
 for(const t of maps){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;}maps[0].colorSpace=THREE.SRGBColorSpace;
 const shoulder=await loader.loadAsync('/assets/road-gravel.jpg');shoulder.colorSpace=THREE.SRGBColorSpace;shoulder.wrapS=shoulder.wrapT=THREE.RepeatWrapping;
 const lookup=new THREE.DataTexture(new Float32Array([0,0,0,8.1]),1,1,THREE.RGBAFormat,THREE.FloatType);lookup.needsUpdate=true;
-const pavements=createPavementMaterials(u),road=new MeshPhysicalNodeMaterial({color:0xbabcc0,roughness:.88,clearcoat:.55});
+const pavements=createPavementMaterials(u,{asphaltMaps:{color:maps[0],normal:maps[1],surface:maps[2]}}),road=new MeshPhysicalNodeMaterial({color:0xbabcc0,roughness:.88,clearcoat:.55});
 configureRoad({roadMaterial:road,roadPBR:{color:maps[0],normal:maps[1],surface:maps[2]},pavements,surfaceUniforms:u,gravelTexture:shoulder,roadLookup:lookup,roadRange:new THREE.Vector2(-1024,4)});
 const g=new THREE.PlaneGeometry(12,12,8,8);g.rotateX(-Math.PI/2);const p=g.attributes.position,lanes=new Float32Array(p.count*2);for(let i=0;i<p.count;i++)lanes.set([p.getX(i),8.1],i*2);g.setAttribute('surfaceRoad',new THREE.BufferAttribute(lanes,2));
 const mesh=new THREE.Mesh(g,road);scene.add(mesh);

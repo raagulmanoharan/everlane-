@@ -127,7 +127,7 @@ export class World {
     this.wetness=0;this.buildingCache=new Map();
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
     for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
-    this.pavements=createPavementMaterials(this.surfaceUniforms);this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
+    this.pavements=createPavementMaterials(this.surfaceUniforms,{asphaltMaps:this.roadPBR});this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
     // Traffic snow/tyre masks belong only to driving lanes. Keep pedestrian
     // paving and forecourts on their shared weathered-pavement shader.
     this.residentialLaneMaterial=this.pavements.asphalt.clone();

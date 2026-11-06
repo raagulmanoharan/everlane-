@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {renderCounters} from '../src/render/runtime.js';
+const native={calls:900,frameCalls:4,drawCalls:240,triangles:17000,lines:16};
+const renderer={info:{render:native}},first=renderCounters(renderer);
+assert.equal(first.calls,240,'old game/tool calls contract remains current-frame draws');
+assert.equal(first.rendererCalls,900,'native cumulative submissions stay separately inspectable');
+assert.equal(first.frameCalls,4);assert.equal(first.triangles,17000);
+native.calls++;native.drawCalls=0;native.triangles=0;
+assert.equal(renderCounters(renderer).calls,0,'a reset frame must not report a cumulative draw count');
+assert.equal(first.calls,240,'saved snapshots cannot mutate with the renderer');
+assert.equal(native.calls,901,'diagnostics cannot mutate Three counters');
+console.log('Native render counters: current-frame draws, cumulative submissions and detached snapshots passed.');

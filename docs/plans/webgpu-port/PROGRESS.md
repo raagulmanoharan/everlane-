@@ -93,3 +93,10 @@ No gameplay screenshots, new visual assets, runtime build or application test su
 5. WG31: real desktop GPU/browser qualification is necessary for performance claims. Unavailable hardware blocks that claim, not independent implementation work.
 
 No user decision blocks starting the baseline/foundation tasks. This turn stops at the comprehensive plan requested. Commit/push preserves the feature branch; no merge, deployment or production renderer switch.
+
+## First bounded fidelity iteration
+
+- The completed camera/time matrix exposes coarse procedural asphalt on parking/arrival areas. The shipping highway already owns an admitted scanned 2K albedo/normal/packed surface set. Production pavement asphalt now borrows that exact set at its metre scale, keeps existing crack height/weather/snow, and uses a dark neutral bitumen tint. No new asset, map download, geography, collision or parcel identity is introduced. The fallback/offline factory remains deterministic.
+- Production pavement now owns five 512 maps instead of eight; borrowed maps are disposed only by the road-material owner. The new ownership/clone test and actual native GPU wet/snow/normal channel checks pass (`surface-contract-r2`). Matched gameplay recapture is pending; visual improvement is not yet claimed.
+- Found a native diagnostic semantic mismatch: Three's `render.calls` counts cumulative renderer submissions, while legacy game tools expect current-frame draws. `renderCounters` now preserves the old snapshot contract from native `drawCalls`, exposing cumulative submissions separately. Prior native screenshots are valid, but their old `render.calls` values must not be used as per-frame draw counts. The dedicated counter test passes.
+- A second 108-check quick run passed; the newly added counter test and updated pavement-ownership test also pass independently. The quick suite now includes the counter regression (109 checks on the next complete run). No benchmark parity is claimed from these checks.

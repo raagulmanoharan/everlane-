@@ -38,5 +38,17 @@ try{
  assert.equal(first.asphalt.map.colorSpace,THREE.SRGBColorSpace);assert.equal(first.asphalt.normalMap.colorSpace,THREE.NoColorSpace);
  let disposed=0;for(const map of owned)map.addEventListener('dispose',()=>disposed++);
  first.dispose();first=null;assert.equal(disposed,8,'owned maps retire exactly once');
- console.log(JSON.stringify({passed:true,pavementTextures:8,mapSize:512,checks:['native coat and aggregate graph','retained normal and bump maps','live pavement weather','deterministic maps','shared maps and disposal'],pixelGate:'native material/gameplay capture still required'}));
+ const borrowed={color:new THREE.Texture(),normal:new THREE.Texture(),surface:new THREE.Texture()};
+ let borrowedDisposals=0;for(const map of Object.values(borrowed))map.addEventListener('dispose',()=>borrowedDisposals++);
+ const production=createPavementMaterials(uniforms,{asphaltMaps:borrowed}),a=production.asphalt;
+ assert.equal(a.map,borrowed.color);assert.equal(a.normalMap,borrowed.normal);assert.equal(a.roughnessMap,borrowed.surface);
+ assert(a.userData.scannedPavement);assert(!production.concrete.userData.scannedPavement);
+ assert(a.bumpMap&&!Object.values(borrowed).includes(a.bumpMap),'weathered crack height stays independently owned');
+ const own=new Set([production.concrete.map,production.concrete.normalMap,production.concrete.roughnessMap,production.concrete.bumpMap,a.bumpMap]);
+ assert.equal(own.size,5,'production drops three redundant 512 maps without allocating another scanned set');
+ let ownDisposals=0;for(const map of own)map.addEventListener('dispose',()=>ownDisposals++);
+ const clone=a.clone();assert.equal(clone.map,borrowed.color);clone.dispose();production.dispose();
+ assert.equal(ownDisposals,5);assert.equal(borrowedDisposals,0,'pavement retirement cannot destroy highway textures');
+ for(const map of Object.values(borrowed))map.dispose();assert.equal(borrowedDisposals,3);
+ console.log(JSON.stringify({passed:true,fallbackPavementTextures:8,productionOwnedTextures:5,productionBorrowedMaps:3,mapSize:512,checks:['native coat and aggregate graph','retained normal and bump maps','live pavement weather','deterministic maps','shared maps and disposal'],pixelGate:'native material/gameplay capture still required'}));
 }finally{first?.dispose();second?.dispose();world.roadMaterial.dispose();texture.dispose();}

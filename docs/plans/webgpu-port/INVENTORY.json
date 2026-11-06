@@ -15,7 +15,7 @@
     "sourceFiles": 312,
     "sourceJavaScript": 286,
     "assetFiles": 153,
-    "supportFiles": 554,
+    "supportFiles": 555,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -1924,8 +1924,8 @@
       "path": "src/main.js",
       "task": "WG05",
       "disposition": "adapt",
-      "sha256": "3138e3ec334fa51d635aa3f08376709e8a0a8fc4cd6c1e6ebd920cc79e4db57e",
-      "bytes": 63266,
+      "sha256": "b625be9730ec3e14ac2db15023d939d7f561d309f8a8dc38e492927906261841",
+      "bytes": 63288,
       "signals": {
         "textures": [
           28,
@@ -2255,14 +2255,14 @@
       "path": "src/pavement-materials.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "405fd671b82380ead359da231e90ccb2b59394f08e314918cd032018d5e5cc4a",
-      "bytes": 3664,
+      "sha256": "fb73985ca972d7d3e6a4c1e746024f8a097892b8592580c7c09259364e6f24e8",
+      "bytes": 4259,
       "signals": {
         "canvas2D": [
-          12
+          13
         ],
         "textures": [
-          38
+          43
         ]
       },
       "materialTypes": [
@@ -3061,8 +3061,8 @@
       "path": "src/render/pavement-nodes.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "c182d0fb16503764daa85224c79e126761215f38e071fea28ca1fd92f752ba24",
-      "bytes": 4419,
+      "sha256": "5f2eae8f9a9de09135e297f8c5ecc0fad60d1e5b27f7cf49a37158cd109afd14",
+      "bytes": 4481,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3163,8 +3163,8 @@
       "path": "src/render/runtime.js",
       "task": "WG04",
       "disposition": "adapt",
-      "sha256": "dcb8bab6cf59d5a61f4a7f4eda6052675fceb7635ae2873d4884a487aedcac78",
-      "bytes": 4061,
+      "sha256": "eef10f8e590a66d87e1e100205c27e42d28bf7b3d9e34b94b142fb80ec811844",
+      "bytes": 4370,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -4808,8 +4808,8 @@
       "path": "src/world.js",
       "task": "WG24",
       "disposition": "adapt-preserve-data-and-bounds",
-      "sha256": "dc47c749313aed6c9475ef8904db97ddb10ae802cd63c9c239ffa1c5000c2de4",
-      "bytes": 90689,
+      "sha256": "05eea0a283fbc32f6d72318eb92c57019b8fd375a352871e926dfc73d39ae42e",
+      "bytes": 90716,
       "signals": {
         "canvas2D": [
           121,
@@ -7734,7 +7734,7 @@
     {
       "path": "tests/road-grit-materials.mjs",
       "task": "WG33",
-      "sha256": "be14c62622b642a07ae32f1e2b24aa1b317da391be5fd1ec34b98d3556f9ad7b",
+      "sha256": "2a03d767cd277986ac5421c761b9bd7c8e9f277097ed3f34748a2bfe4f30576b",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8119,6 +8119,12 @@
       "path": "tests/webgpu-frame-timing.mjs",
       "task": "WG33",
       "sha256": "39b7b163a015357cdede7120a3797cac4ed286300b0e1d986dfd521564b772e6",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tests/webgpu-render-counters.mjs",
+      "task": "WG33",
+      "sha256": "ed9f2d0ac96c790282fabd55a3715023da3fadbea1b9ca53f82ba46b0debd17e",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8886,7 +8892,7 @@
     {
       "path": "tools/pilot-current-captures.cjs",
       "task": "WG34",
-      "sha256": "298daea26e7bb9e1d7bc46989610b029af52534fce779c580fad1aa6adb7ad47",
+      "sha256": "8d114f68fd4f153e310e3f8d731bb5d1d8f4189a298538c055d10c1b397f442a",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9072,7 +9078,7 @@
     {
       "path": "tools/run-checks.mjs",
       "task": "WG34",
-      "sha256": "536425ffee097db652c58e74c3c0847ce25897c0919a913237d265f88f70975d",
+      "sha256": "d83a63d0c1df885e52eaeb19f5340ff01d260ad4c68237e3d4267f3f52a651f6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9288,7 +9294,7 @@
     {
       "path": "tools/webgpu/surface-contract-fixture.js",
       "task": "WG34",
-      "sha256": "c87bd6b5e14bb9f50ca8f22f50e679504fd200e9863397c953ab39637d888ec9",
+      "sha256": "f2de04a9c204cf9692cb666cc7e5eb29769dec8d68284d34b90a2934df91da51",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

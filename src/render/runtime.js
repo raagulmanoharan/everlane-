@@ -86,3 +86,11 @@ export function captureLimits(renderer) {
   if (!Number.isFinite(limit)) throw new Error('Graphics capture limits are unavailable.');
   return {texture: limit, renderbuffer: limit};
 }
+
+/** Preserve the game's per-frame calls contract across Three's native Info API.
+ * Native render.calls is cumulative renderer submissions, not current draws.
+ */
+export function renderCounters(renderer){
+  const info=renderer.info.render;
+  return {...info,calls:info.drawCalls,rendererCalls:info.calls};
+}
