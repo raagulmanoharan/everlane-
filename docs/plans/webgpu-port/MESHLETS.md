@@ -2,7 +2,17 @@
 
 > Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the first native review](REVIEW-01.md) for fresh evidence and open gates.
 
-Verified 6 November 2026 against the installed **Three 0.187.0** addon in `experiments/webgpu-sector/node_modules/three`, the npm version query and the official release. No meshlet benchmark or production integration has been performed for this planning task.
+Verified 6 November 2026 against the installed **Three 0.187.0** addon in `experiments/webgpu-sector/node_modules/three`, the npm version query and the official release. That planning checkpoint performed no benchmark or production integration; the separately dated experiment below records newer evidence.
+
+## Moving foliage experiment — review 04
+
+The [new review](REVIEW-04.md) supersedes the initial static-only diagnostic. It keeps the production botanical material subclass and full root-phased wind with opposite-normal paired leaf surfaces. A finite compute-only bound envelope handles r187's unavailable object/world matrix in the deformation fitter. The regular batched path is still the production default.
+
+The same eight genomes render as ordinary BatchedMesh, ordinary standalone Mesh, paired ordinary Mesh and paired meshlets. The standalone comparison exposed and fixed `mat4(1)` versus `mat4()` in TSL. Paired-to-meshlet upper-crown overlap is 99.98% in the recorded fixed front view, with 3,211 clusters / 205,504 padded triangles. Wind, reverse-side and winter diagnostic views are retained. This fixture's source triangles increase from 141,982 to 205,118; it is not a performance win by itself.
+
+A separate QA-only integrated adapter converts at most 24 resident full trees / 64 MiB extra source geometry, retains normal rendering for every other surface/new arrival and restores its borrowed resources/visibility on disposal. The r187 `prepareAsync` call is still synchronous within each geometry. Its software timing is logged, never accepted as a streaming or hardware budget pass. Integrated draw admissions, explicit culling readbacks and actual native-camera images must be distinguished from the plain diagnostic.
+
+Moving shadows, occlusion, frustum re-entry, streaming/reveal, mirrors/photo, disposal plateau and hardware A/B remain mandatory. WG14 is experimental, and WG15 adoption remains gated. No private `node_modules` patch or automatic global meshlet switch is introduced.
 
 ## Primary sources
 

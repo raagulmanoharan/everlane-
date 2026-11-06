@@ -12,10 +12,10 @@
     "No file is approved for removal by this inventory."
   ],
   "summary": {
-    "sourceFiles": 312,
-    "sourceJavaScript": 286,
+    "sourceFiles": 313,
+    "sourceJavaScript": 287,
     "assetFiles": 153,
-    "supportFiles": 557,
+    "supportFiles": 564,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -26,7 +26,7 @@
       "legacyComposer": 0,
       "rendererContext": 0,
       "renderCallback": 1,
-      "batching": 9,
+      "batching": 10,
       "canvas2D": 17,
       "textures": 32,
       "workers": 2
@@ -3017,6 +3017,24 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
+      "path": "src/render/meshlet-foliage.js",
+      "task": "WG14",
+      "disposition": "bounded-experiment",
+      "sha256": "94ed053f2ea60cf522fd7e211a1380b109f28abee32a6b08684e56577446f85a",
+      "bytes": 2674,
+      "signals": {
+        "batching": [
+          27
+        ]
+      },
+      "materialTypes": [],
+      "imports": [
+        "./vegetation-nodes.js",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
       "path": "src/render/mirror-nodes.js",
       "task": "WG21",
       "disposition": "port",
@@ -3249,8 +3267,8 @@
       "path": "src/render/vegetation-nodes.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "b91f3b1e18452d4c5efed662e1e565ecbebea0c0c0ae570e9859e841e50d1fa3",
-      "bytes": 10282,
+      "sha256": "b32aeea25d29eb3e4f02fb560370fa3a7d0a6abf49b0f676a39644df433cfb89",
+      "bytes": 12102,
       "signals": {
         "batching": [
           7
@@ -8122,6 +8140,12 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tests/webgpu-meshlet-foliage.mjs",
+      "task": "WG33",
+      "sha256": "48bc84b87c6ce8f3a619d37f324ca664b3a1aa9e0ce21186c168221bd2ea17e4",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tests/webgpu-render-counters.mjs",
       "task": "WG33",
       "sha256": "ed9f2d0ac96c790282fabd55a3715023da3fadbea1b9ca53f82ba46b0debd17e",
@@ -8892,7 +8916,7 @@
     {
       "path": "tools/pilot-current-captures.cjs",
       "task": "WG34",
-      "sha256": "604c1061f40308906f37383b8327e8d35103e3c53d503e674a6678db25261b71",
+      "sha256": "7f9e21d71d1611a9af32d94bd9bd4433622cdc72df2ef123b6bcb98caf2650e5",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9078,7 +9102,7 @@
     {
       "path": "tools/run-checks.mjs",
       "task": "WG34",
-      "sha256": "d83a63d0c1df885e52eaeb19f5340ff01d260ad4c68237e3d4267f3f52a651f6",
+      "sha256": "dbdb42f194658d1a33f2621b6c63ade5ae77ef594af2e85fe0e7d4422d5cc02e",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9256,6 +9280,12 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tools/webgpu/compare-foliage.py",
+      "task": "WG34",
+      "sha256": "e10c042863f511f411d877aa09ef8477a11e0c28ada0b3b58c3c89369848cc9c",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/webgpu/component-fixture.js",
       "task": "WG34",
       "sha256": "23f823e525a5d9d09922747f55ca65381b00b991744a69aedd773cfc1fed1fdf",
@@ -9286,6 +9316,18 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tools/webgpu/meshlet-foliage-fixture.js",
+      "task": "WG34",
+      "sha256": "8e4946a8c95d3fcf402b4de601ffdee4c987654c2231d18e2bc350ce078e83ca",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/meshlet-pilot.js",
+      "task": "WG34",
+      "sha256": "419e298be2b1108ea839e53a8587e56245b31f8fa12685d34b712c56efe4111f",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/webgpu/mirror-fixture.js",
       "task": "WG34",
       "sha256": "e5a2d229cea8f85049495a5ef9778f6608c9cd8aa4535d00122849585e9ea43f",
@@ -9301,6 +9343,24 @@
       "path": "tools/webgpu/persistence-fixture.cjs",
       "task": "WG34",
       "sha256": "d2045e69475dc1162c9cc078e7b0ff104d0170ddb813734ee2e9d39122a43ecf",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/pilot-journey-physics.mjs",
+      "task": "WG34",
+      "sha256": "7beace8829258a75e02fedf1606c1105f3cbd6aea2f7d737d9c500866fffa4ba",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/pilot-journey.js",
+      "task": "WG34",
+      "sha256": "23122b28481b8df82abb558c440527ec9c3394299b527e5443143290c8d48409",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/rendered-journey-check.cjs",
+      "task": "WG34",
+      "sha256": "171eb684abd77400c16d7b02c08d52625af33119942401f63a32137b2dabba42",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

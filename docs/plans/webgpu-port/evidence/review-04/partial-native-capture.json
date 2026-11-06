@@ -1,0 +1,975 @@
+{
+  "label": "after",
+  "project": "/workspace/infinite-world",
+  "sourceCommit": "f3e3f7c980babdef4ca41edc2036db0d87a15091",
+  "kind": "Actual gameplay, deterministic QA camera placement; not physical-driving evidence",
+  "viewport": [
+    480,
+    270
+  ],
+  "softwareRenderer": true,
+  "renderOptimizations": "Production renderer, LODs, textures, lighting and passes; viewport recorded explicitly. Never infer matched quality or hardware performance from reduced-resolution controls checks.",
+  "frameOverrides": {},
+  "errors": [],
+  "consoleErrors": [],
+  "shots": [
+    {
+      "file": "keeper-continuous-start-canvas.png",
+      "meshletPilot": null,
+      "site": {
+        "id": "keeper_pier",
+        "name": "Mere Lantern Wharf",
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944,
+        "angle": -1.5707963267948966,
+        "width": 180,
+        "depth": 260
+      },
+      "requested": {
+        "name": "keeper-continuous-start",
+        "id": "keeper_pier",
+        "renderedJourney": {
+          "siteId": "keeper_pier",
+          "direction": 1
+        },
+        "mode": "third-person",
+        "resourceProbe": true,
+        "night": false
+      },
+      "cameraKind": "Production cockpit/chase camera",
+      "position": [
+        416.5271106539914,
+        29.415866900216788,
+        -1588.9988911694388
+      ],
+      "camera": {
+        "position": [
+          414.801118219947,
+          32.53586690021679,
+          -1582.6285732717495
+        ],
+        "quaternion": [
+          -0.12652859560421212,
+          -0.13083064898421562,
+          -0.01683747464216246,
+          0.9831532714833784
+        ],
+        "fov": 58
+      },
+      "weather": {
+        "elapsed": 100267.65000000001,
+        "solarElapsed": 13590,
+        "clockRate": 1,
+        "gloomy": true,
+        "weatherAmount": 0.2,
+        "wetness": 0.78,
+        "cloudCover": 0.9,
+        "mist": 0.66,
+        "mood": 0.72,
+        "warmth": 0,
+        "wind": 0.22,
+        "gustFront": {
+          "active": false,
+          "id": 0,
+          "age": 0,
+          "duration": 0,
+          "intensity": 0,
+          "dust": 0,
+          "mist": 0,
+          "rainGate": 1
+        },
+        "preRainDust": {
+          "capacity": 256,
+          "textureSize": 16,
+          "queries": 4,
+          "maxQueries": 4,
+          "totalQueries": 20,
+          "complete": false,
+          "drawCalls": 0,
+          "dust": 0,
+          "mist": 0
+        },
+        "sunStrength": 0.2127703638255518,
+        "daylight": 1,
+        "fogDensity": 0.010162,
+        "rainIntensity": 0,
+        "snowIntensity": 0,
+        "snowBlend": 0,
+        "snowTarget": 0,
+        "seasonSource": "county-altitude",
+        "snowOverride": 0,
+        "splashes": {
+          "capacity": 576,
+          "activeCells": 0,
+          "surfaceQueries": 0,
+          "maxQueriesPerUpdate": 0,
+          "drawCalls": 0
+        },
+        "townFog": 0,
+        "storm": {
+          "flash": 0,
+          "event": null
+        },
+        "climateTarget": {
+          "weatherAmount": 0.26601714032435386,
+          "wetness": 0.8890877926249633,
+          "cloudCover": 0.9349837595649505,
+          "mist": 0.8306652500832084,
+          "warmth": 0,
+          "mood": 0.9067282678750573,
+          "wind": 0.43548095542433957
+        },
+        "season": "Overcast",
+        "seasonIndex": 0,
+        "seasonPhase": 0.5,
+        "day": 8,
+        "timeOfDay": 0.5499999999999998,
+        "weather": "Overcast"
+      },
+      "clouds": {
+        "width": 1024,
+        "height": 512,
+        "strips": 64,
+        "steps": 64,
+        "technique": "Three.js volumetric lighting / cached cloud volume",
+        "sharedFogNoise": true,
+        "updates": 3,
+        "draws": 4,
+        "noiseBytes": 524288,
+        "cacheBytes": 12582912,
+        "precision": "rgba16f",
+        "integration": "stable midpoint",
+        "rayPixelsPerFrame": 8192,
+        "stepPixelsPerFrame": 524288
+      },
+      "render": {
+        "calls": 509,
+        "frameCalls": 23,
+        "drawCalls": 509,
+        "triangles": 2536901,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 120
+      },
+      "memory": {
+        "attributes": 1400,
+        "attributesSize": 360147076,
+        "geometries": 362,
+        "indexAttributes": 342,
+        "indexAttributesSize": 91346742,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 210,
+        "programsSize": 5197011,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 254,
+        "texturesSize": 378183349,
+        "uniformBuffers": 722,
+        "uniformBuffersSize": 289920,
+        "total": 835164098
+      },
+      "lighting": {
+        "dust": {
+          "enabled": true,
+          "capacity": 640,
+          "drawCalls": 0,
+          "amount": 0,
+          "sourceSlots": 8,
+          "sourcePowers": [
+            206.76251220703125,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "headOrigins": [
+            [
+              416.420417910311,
+              30.10638053697365,
+              -1591.405481871945
+            ],
+            [
+              417.81697087660626,
+              30.12552655954703,
+              -1591.0272494839612
+            ]
+          ],
+          "depthTest": true,
+          "wind": 0.22
+        },
+        "probeBakes": 1,
+        "runtimeProbeBakes": 0,
+        "environmentSource": "overcast-hdr",
+        "intensity": 0.28,
+        "night": {
+          "enabled": true,
+          "sources": [
+            {
+              "id": "town:-1600:lamp:8",
+              "kind": "street",
+              "position": [
+                425.60493783950807,
+                35.700423021469355,
+                -1592
+              ],
+              "target": [
+                424.10493783950807,
+                29.29042302146936,
+                -1592
+              ],
+              "intensity": 206.76250691877448
+            },
+            {
+              "id": "town:-1536:lamp:8",
+              "kind": "street",
+              "position": [
+                407.9935486793518,
+                35.940545581531225,
+                -1528
+              ],
+              "target": [
+                406.4935486793518,
+                29.530545581531225,
+                -1528
+              ],
+              "intensity": 206.7625069187747
+            },
+            {
+              "id": "town:-1664:lamp:8",
+              "kind": "street",
+              "position": [
+                443.3088562965393,
+                35.48008560484568,
+                -1656
+              ],
+              "target": [
+                441.8088562965393,
+                29.070085604845676,
+                -1656
+              ],
+              "intensity": 206.7625069187747
+            }
+          ],
+          "capacity": 2,
+          "active": 1,
+          "frontageSources": [
+            {
+              "role": "bounce",
+              "id": "bounce:town:-1536:lamp:8",
+              "intensity": 2.017221595727741,
+              "sourceId": "town:-1536:lamp:8",
+              "target": [
+                412.3324272188752,
+                32.30513503725037,
+                -1529.3423664809122
+              ],
+              "color": 14269846
+            }
+          ],
+          "areaFillActive": 0,
+          "streetCapacity": 4,
+          "streetActive": 3,
+          "streetTargets": [
+            "town:-1600:lamp:8",
+            "town:-1536:lamp:8",
+            "town:-1664:lamp:8"
+          ],
+          "spillCapacity": 4,
+          "spillActive": 0,
+          "spillTargets": [
+            "roadside:394.8171173915265:32.051846133877966:-1471.6615499341394"
+          ],
+          "beaconActive": 0,
+          "beaconScatter": 0,
+          "totalCapacity": 12,
+          "shadowMaps": 0
+        },
+        "headlightPreset": {
+          "range": 155,
+          "coneAngle": 0.6,
+          "penumbra": 0.94,
+          "spillAngle": 1.22,
+          "spillWeight": 0.045,
+          "peakIntensity": 1750,
+          "lensIntensity": 6,
+          "aimDrop": 0.025,
+          "extraShadowMaps": 0
+        },
+        "headlights": {
+          "level": 0.23800000000000002,
+          "profile": {
+            "range": 155,
+            "coneAngle": 0.6,
+            "penumbra": 0.94,
+            "spillAngle": 1.22,
+            "spillWeight": 0.045,
+            "peakIntensity": 1750,
+            "lensIntensity": 6,
+            "aimDrop": 0.025,
+            "extraShadowMaps": 0
+          },
+          "photometry": "core plus 4.5 percent smooth near-road skirt",
+          "physicalDistanceDecay": 2,
+          "lightNode": "FittedLowBeamNode",
+          "lensDrawCalls": 1,
+          "origins": [
+            [
+              416.420417910311,
+              30.10638053697365,
+              -1591.405481871945
+            ],
+            [
+              417.81697087660626,
+              30.12552655954703,
+              -1591.0272494839612
+            ]
+          ],
+          "directions": [
+            [
+              0.2617365903329877,
+              -0.027176999158346246,
+              -0.9647566366693775
+            ],
+            [
+              0.2617365903329877,
+              -0.027176999158346298,
+              -0.9647566366693775
+            ]
+          ],
+          "lensCenters": [
+            [
+              -0.7211349699697163,
+              0.704,
+              -2.2857476853532277
+            ],
+            [
+              0.7220369372567799,
+              0.704,
+              -2.2858419994469514
+            ]
+          ],
+          "emissiveIntensity": 1.4280000000000002,
+          "shadowMaps": 0
+        },
+        "skyFill": {
+          "hemisphereIntensity": 0.129,
+          "skyColor": 11977927,
+          "groundColor": 5199178,
+          "background": 6516607,
+          "fogColor": 6319228,
+          "sunIntensity": 1.0212977463626487
+        },
+        "physicalPracticalLights": [
+          {
+            "type": "SpotLight",
+            "color": 14269846,
+            "intensity": 2.017221595727741,
+            "position": [
+              407.9935486793518,
+              29.590545581531224,
+              -1528
+            ],
+            "decay": 0,
+            "distance": 42,
+            "angle": 1.35,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16764555,
+            "intensity": 0,
+            "position": [
+              0,
+              1,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": 1.22,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16761483,
+            "intensity": 206.76250691877448,
+            "position": [
+              425.60493783950807,
+              35.700423021469355,
+              -1592
+            ],
+            "decay": 2,
+            "distance": 38,
+            "angle": 1.2,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16761483,
+            "intensity": 206.7625069187747,
+            "position": [
+              407.9935486793518,
+              35.940545581531225,
+              -1528
+            ],
+            "decay": 2,
+            "distance": 38,
+            "angle": 1.2,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16761483,
+            "intensity": 206.7625069187747,
+            "position": [
+              443.3088562965393,
+              35.48008560484568,
+              -1656
+            ],
+            "decay": 2,
+            "distance": 38,
+            "angle": 1.2,
+            "castShadow": false
+          },
+          {
+            "type": "SpotLight",
+            "color": 16761483,
+            "intensity": 0,
+            "position": [
+              0,
+              1,
+              0
+            ],
+            "decay": 2,
+            "distance": 32,
+            "angle": 1.02,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16764555,
+            "intensity": 0,
+            "position": [
+              394.8171173915265,
+              31.971846133877968,
+              -1471.6615499341394
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16777215,
+            "intensity": 0,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16777215,
+            "intensity": 0,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          },
+          {
+            "type": "PointLight",
+            "color": 16777215,
+            "intensity": 0,
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "decay": 2,
+            "distance": 24,
+            "angle": null,
+            "castShadow": false
+          }
+        ]
+      },
+      "post": {
+        "backend": "WebGPU",
+        "enabled": true,
+        "fullResolutionTargets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 4665600,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "mood": 0.7200000157549246,
+        "mist": 0.660000013504221,
+        "warmth": 0,
+        "contrast": 1.148000000393873,
+        "occlusionStrength": 0.65,
+        "halation": 0.012,
+        "chromatic": 0.08,
+        "saturation": 0.9167999990547044,
+        "exposure": 1,
+        "bloomStrength": 0.15630000074273215,
+        "bloomRadius": 0.44600000135042206,
+        "bloomThreshold": 1.15,
+        "grain": 0.0032200000157549245,
+        "vignette": 0.05440000031509849,
+        "gpuTiming": {
+          "enabled": false,
+          "available": true,
+          "error": null,
+          "scope": "sampled full game render callback: cached clouds, mirrors, shadows, scene, post and finder; excludes GPU idle/CPU work",
+          "samples": 0,
+          "pending": 0,
+          "p50Ms": null,
+          "p95Ms": null,
+          "maxMs": null,
+          "last": null
+        },
+        "grainFrame": 960,
+        "bloomResolution": [
+          168,
+          94
+        ],
+        "bloomRadianceLimit": 1.1764705882352942,
+        "volumetricFog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "resolution": [
+            120,
+            68
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 5,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 524288,
+          "sharedNoise": true,
+          "bytes": 130560,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "wetReflections": {
+          "enabled": true,
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 32,
+          "geometryPasses": 0,
+          "draws": 1,
+          "historyFrames": 0,
+          "scope": "wet county asphalt/concrete, ground and deck layers",
+          "fallback": "overcast PMREM",
+          "bytes": 2358416,
+          "profileUpdates": 0,
+          "mask": {
+            "updates": 1,
+            "cancelled": 0,
+            "maxSliceMs": 1.2000000029802322,
+            "triangles": 2173,
+            "texels": 4329,
+            "overflow": 0,
+            "pending": true,
+            "resolution": [
+              256,
+              512
+            ],
+            "layers": 2,
+            "metres": 256,
+            "bytes": 2097152,
+            "stagingBytes": 2097152,
+            "origin": [
+              1184,
+              -5056
+            ],
+            "budgetMs": 0.8,
+            "cachedCells": 0,
+            "maximumCachedCells": 1536
+          }
+        },
+        "lightDust": {
+          "enabled": true,
+          "lensAmount": 0
+        },
+        "motionBlur": {
+          "enabled": true,
+          "amount": 0,
+          "maxPixels": 4.2
+        },
+        "ao": true,
+        "softOcclusion": {
+          "enabled": true,
+          "resolution": [
+            240,
+            135
+          ],
+          "samples": 12,
+          "contactSamples": 8,
+          "worldSamples": 4,
+          "radius": 1.6,
+          "worldRadius": 4.8,
+          "strength": 0.65,
+          "maxAttenuation": 0.24,
+          "fade": [
+            65,
+            180
+          ],
+          "fogDensity": 0.010162,
+          "scope": "all depth-writing scenery",
+          "draws": 2,
+          "geometryPasses": 0,
+          "targets": 2,
+          "bytes": 518400
+        },
+        "pixelRatio": 1,
+        "depthOfField": {
+          "enabled": false,
+          "photo": false,
+          "focusDistance": 35
+        },
+        "order": [
+          "scene",
+          "soft-contact-occlusion",
+          "wet-reflections",
+          "volumetric-air",
+          "focus-motion",
+          "hdr-bloom",
+          "linear-grade",
+          "agx-srgb",
+          "fxaa",
+          "halation-fringe-grain"
+        ]
+      },
+      "resources": {
+        "pendingChunks": 0,
+        "vegetation": {
+          "ready": true,
+          "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+          "trees": 765,
+          "wholeTreeSprites": 3266,
+          "membershipVersion": 2,
+          "poolVersion": 2354,
+          "nearInstances": 153,
+          "middleInstances": 279,
+          "pending": 0,
+          "workerCount": 2,
+          "error": null,
+          "species": {
+            "Oak": 180,
+            "Pine": 185,
+            "Aspen": 184,
+            "Ash": 216
+          },
+          "presets": {
+            "Oak Small": 64,
+            "Pine Large": 65,
+            "Aspen Small": 68,
+            "Oak Medium": 62,
+            "Ash Large": 84,
+            "Oak Large": 54,
+            "Pine Medium": 49,
+            "Aspen Medium": 55,
+            "Ash Small": 68,
+            "Aspen Large": 61,
+            "Ash Medium": 64,
+            "Pine Small": 71
+          },
+          "availablePresets": [
+            "Ash Small",
+            "Ash Medium",
+            "Ash Large",
+            "Aspen Small",
+            "Aspen Medium",
+            "Aspen Large",
+            "Oak Small",
+            "Oak Medium",
+            "Oak Large",
+            "Pine Small",
+            "Pine Medium",
+            "Pine Large"
+          ],
+          "uniqueGenomes": 765,
+          "wind": 0.22,
+          "time": 100267.65000000001,
+          "leafRetention": 1,
+          "autumnWeight": 0,
+          "snowWeight": 0,
+          "evergreenTrees": 185,
+          "lodRange": [
+            110,
+            150
+          ],
+          "fadeRange": [
+            170,
+            210
+          ],
+          "renderedTriangles": 3542610,
+          "geometryBytes": 403484032,
+          "uploads": {
+            "completed": 2354,
+            "discarded": 0,
+            "maxSliceMs": 0.10000000149011612,
+            "peakQueued": 2,
+            "queued": 0,
+            "reusedSlots": 18
+          },
+          "drawBatches": 46,
+          "sample": [
+            {
+              "id": "near-grove:15:-52:0",
+              "preset": "Oak Small",
+              "seed": 853543479,
+              "x": 498.0029327176511,
+              "y": 28.696960619705607,
+              "z": -1649.2670963416995,
+              "height": 16.429436481891862,
+              "width": 1.0177379584196022,
+              "leafSprays": 900,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:1",
+              "preset": "Pine Large",
+              "seed": 687597724,
+              "x": 496.94437498778785,
+              "y": 28.626069694851886,
+              "z": -1643.7809086307116,
+              "height": 13.281563255545198,
+              "width": 1.0789589255722238,
+              "leafSprays": 1764,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:2",
+              "preset": "Aspen Small",
+              "seed": 1799113997,
+              "x": 490.6616266524053,
+              "y": 28.257699470777354,
+              "z": -1642.7101354242498,
+              "height": 7.3442744576312275,
+              "width": 0.8956769146746956,
+              "leafSprays": 280,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:3",
+              "preset": "Oak Medium",
+              "seed": 551232756,
+              "x": 498.59535462727894,
+              "y": 28.69907329189469,
+              "z": -1653.307283196866,
+              "height": 14.618972502834355,
+              "width": 0.9800535257812589,
+              "leafSprays": 2660,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:4",
+              "preset": "Ash Large",
+              "seed": 596606457,
+              "x": 489.60336205273404,
+              "y": 28.349563148906515,
+              "z": -1653.5409898201121,
+              "height": 16.86145011948413,
+              "width": 1.082944799112156,
+              "leafSprays": 2640,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:5",
+              "preset": "Oak Large",
+              "seed": 1497114539,
+              "x": 492.2112739163589,
+              "y": 28.469182717895855,
+              "z": -1648.673625486393,
+              "height": 17.166359005120245,
+              "width": 0.887553073479794,
+              "leafSprays": 2640,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:6",
+              "preset": "Pine Medium",
+              "seed": 1533338936,
+              "x": 504.21050783091346,
+              "y": 28.997347218435237,
+              "z": -1653.5031993771925,
+              "height": 13.012671619989957,
+              "width": 1.0079489987832493,
+              "leafSprays": 2310,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:7",
+              "preset": "Aspen Medium",
+              "seed": 295267200,
+              "x": 493.2478029912461,
+              "y": 28.286121543814073,
+              "z": -1638.6944502651963,
+              "height": 19.832476217250605,
+              "width": 0.8883993220655247,
+              "leafSprays": 528,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:8",
+              "preset": "Pine Medium",
+              "seed": 232778937,
+              "x": 502.0617170232621,
+              "y": 29.005978337054398,
+              "z": -1645.2786553370227,
+              "height": 12.294528377821448,
+              "width": 1.0892241806862875,
+              "leafSprays": 2640,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:9",
+              "preset": "Ash Small",
+              "seed": 432176524,
+              "x": 493.7634845681183,
+              "y": 28.520669850254603,
+              "z": -1655.4876058462758,
+              "height": 10.102232114524101,
+              "width": 0.9237172379065305,
+              "leafSprays": 1364,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:10",
+              "preset": "Aspen Large",
+              "seed": 1906023242,
+              "x": 496.90857969294706,
+              "y": 28.593607592330127,
+              "z": -1657.7629573799925,
+              "height": 13.143802444399629,
+              "width": 1.0092338552488944,
+              "leafSprays": 1764,
+              "detail": true
+            },
+            {
+              "id": "near-grove:15:-52:11",
+              "preset": "Aspen Medium",
+              "seed": 1119209618,
+              "x": 497.82320376418846,
+              "y": 28.659812355213116,
+              "z": -1639.0035199268812,
+              "height": 20.812107294126573,
+              "width": 1.0371126955281942,
+              "leafSprays": 576,
+              "detail": true
+            }
+          ]
+        },
+        "understory": {
+          "bushPresets": [
+            "Bush 1",
+            "Bush 2",
+            "Bush 3"
+          ],
+          "seededBushForms": 6,
+          "standinForms": 6,
+          "standinTriangles": 12,
+          "groundcoverForms": 3,
+          "grassForms": 3,
+          "residentBatches": 30,
+          "residentGroups": 715,
+          "activeInstances": 3717,
+          "fullInstances": 272,
+          "capacityPerBatch": 2048,
+          "dropped": 0,
+          "groundDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3506,
+            "triangles": 150747,
+            "maximumTriangles": 264192,
+            "scannedRoots": 20495,
+            "dropped": 0,
+            "maximumUpdateMs": 2.1999999955296516,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 2,
+            "anchor": [
+              416.5271106539914,
+              29.415866900216788,
+              -1588.9988911694388
+            ]
+          },
+          "planted": 31448
+        },
+        "pooledGrassBuffers": 0,
+        "treeCache": 121,
+        "buildingCache": 24
+      },
+      "headlamps": 0.23800000000000002,
+      "chunks": 81,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -1589.004638671875,
+        "lastSafe": {
+          "x": 416.5145568847656,
+          "y": 30.71146054499403,
+          "z": -1589.004638671875,
+          "yaw": -0.26459023644862023,
+          "edge": "highway",
+          "siteId": null,
+          "s": null,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "route": null,
+      "capturePixels": {
+        "mean": 64.28105709876532,
+        "visibleFraction": 1
+      },
+      "sourceContentSha256": "9b8cf43c1561f946b94a696c7260b0108a2306d5cd8acc28f074f23cd170854b",
+      "elapsedMs": 94570
+    }
+  ],
+  "nightShots": [],
+  "modifiedSourceFiles": [
+    "src/render/vegetation-nodes.js"
+  ],
+  "sourceContentSha256": "9b8cf43c1561f946b94a696c7260b0108a2306d5cd8acc28f074f23cd170854b",
+  "backend": "WebGPU",
+  "failure": "Error: Rendered journey exceeded wall limit; incomplete, not an acceptance pass\n    at renderedJourney (/workspace/infinite-world/tools/webgpu/rendered-journey-check.cjs:30:36)\n    at async /workspace/infinite-world/tools/pilot-current-captures.cjs:129:113"
+}

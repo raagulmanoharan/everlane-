@@ -157,3 +157,31 @@ evidence/<commit>/<scenario>/
 WG28 reports two pilot gates independently. WG35 reports all world families and destinations, storage/camera/radio/controller behavior, qualified hardware, unsupported environments and uncompleted optional enhancements. Provide portable before/after sliders and direct image links, avoiding workstation-only links for the user's review. A missing hardware environment delays performance acceptance; an unavailable radio service is not automatically a rendering defect.
 
 Final candidate remains on the feature branch. No merge/deployment, no current-game renderer switch, and no deletion of the recoverable WebGL baseline until the later release decision.
+
+
+## Continuous native pilot runner (review 04)
+
+`tools/webgpu/pilot-journey.js` feeds ordinary analogue gas/reverse/brake/steering into the actual game's fixed-step loop. It has no pose setters or recovery API. Its course builders mirror the existing pilot physics checks. `tools/webgpu/pilot-journey-physics.mjs` independently runs that same controller through both lighthouse and civic photo journeys in both directions, including genuine stops and reverse-out.
+
+A capture input must contain **exactly one** starting placement, e.g.:
+
+```json
+[{"name":"keeper-forward-day","id":"keeper_pier","renderedJourney":{"siteId":"keeper_pier","direction":1},"mode":"third-person","resourceProbe":true}]
+```
+
+For Mere, use `"civicId":"mere-council-court"` instead of `id`, and the same `siteId` in `renderedJourney`. Set direction to `-1` for the opposite approach. `mode` accepts native `cockpit` or `third-person`; `dusk:true` or `night:true` selects the existing nonwinter review climate. Run each separately. Optional civic `service:true` selects the service itinerary. A complete photo itinerary is not proof of optional service or hall completion.
+
+```sh
+CAPTURE_BACKEND=webgpu CAPTURE_HARDWARE=1 \
+CAPTURE_RENDERED_JOURNEY=1 CAPTURE_INPUTS=/absolute/path/one-journey.json \
+CAPTURE_VIEWPORT=1280x720 CAPTURE_OUTPUT=artifacts/webgpu-port/keeper-forward-day \
+PILOT_ATLAS_ROOT=/absolute/path/to/pilot-design-r2/atlas \
+CHROMIUM=/absolute/path/to/desktop-chrome \
+node tools/pilot-current-captures.cjs
+```
+
+Hardware mode opens a visible desktop browser, removes the software-adapter flags and rejects an unidentified/software WebGPU adapter. This **prepares a hardware run; it has not been qualified on hardware here**. Default software mode can check compatibility but does not establish desktop frame pacing. The current software full-world run does not complete the journey within its wall bound.
+
+The runner records progress, stops, actual rendered frame numbers, recovery, streaming residency and renderer/device errors. It captures native frames periodically, pausing only for GPU readback. It never teleports between course segments, trims the scene, accelerates simulation or uses recovery to finish. A wall-limit expiry, skipped phase, missed stop, loss of road support, residency overflow or GPU error fails acceptance. The standard source/atlas/tool digests distinguish candidate versus shipping data and detect mutation during capture. A low-resolution controls run is not the full-resolution fidelity gate.
+
+The runner deliberately does not auto-approve photo persistence, radio service availability, every weather variant, resource plateaus, mirror correctness or hardware FPS from a completed drive. Those remain separate checks in this document.

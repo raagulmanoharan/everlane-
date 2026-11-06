@@ -1,0 +1,104 @@
+{
+  "kind": "Review 04 evidence receipt; renderer compatibility and controls tests, not full-world acceptance",
+  "branch": "feature/webgpu-full-port",
+  "parentCommit": "f3e3f7c980babdef4ca41edc2036db0d87a15091",
+  "main": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "capturedSourceSha256": "6f9a0c27247df2539d0394179a7aba210971c6d57fc60b61c5f91e4724c1e40c",
+  "adapter": "Google SwiftShader software WebGPU; no hardware parity claim",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": true,
+      "count": 109,
+      "log": "existing-checks.log",
+      "scope": "Broad suite ran before the final standalone identity correction and new test registration; later GPU/targeted/build checks cover that correction. Not a 110-check frozen-source run."
+    },
+    {
+      "command": "node tests/webgpu-meshlet-foliage.mjs",
+      "passed": true,
+      "log": "meshlet-unit.log"
+    },
+    {
+      "command": "npm run build:game",
+      "passed": true,
+      "log": "build-game.log"
+    },
+    {
+      "command": "npm run build",
+      "passed": true,
+      "log": "build-entry.log"
+    },
+    {
+      "command": "node tools/webgpu/pilot-journey-physics.mjs",
+      "passed": true,
+      "routes": 4,
+      "report": "pilot-controller-physics.json",
+      "log": "pilot-controller-physics.log",
+      "scope": "Continuous production Jolt and ordinary analogue controls. Civic avenue labels corrected; no rendered journey claim."
+    },
+    {
+      "command": "tools/webgpu/meshlet-foliage-fixture.js via native material GPU runner",
+      "passed": true,
+      "report": "grove-report.json",
+      "views": 7
+    },
+    {
+      "command": "python tools/webgpu/compare-foliage.py artifacts/webgpu-port/meshlet-faithful-r6",
+      "passed": true,
+      "report": "grove-comparison.json"
+    },
+    {
+      "command": "CAPTURE_BACKEND=webgpu node tools/pilot-current-captures.cjs with recorded close-grove-inputs.json and candidate atlas",
+      "passed": true,
+      "report": "close-grove-capture.json",
+      "matched": [
+        "native camera",
+        "weather and wind time",
+        "ground-detail roots and geometry",
+        "source hash",
+        "capture tool hashes"
+      ],
+      "scope": "Actual stationary native cockpit views. Same vegetation retained, twelve rich meshlet trees admitted. Scene and shadow submissions verified, all culling bounds finite. Not a moving-shadow, whole-world or performance pass."
+    },
+    {
+      "command": "Local HTTP gallery inspection in Chromium at 390 \u00d7 844",
+      "passed": true,
+      "report": "gallery-check.json",
+      "scope": "13 images load, comparison slider works, no horizontal overflow; static review page only"
+    }
+  ],
+  "renderedJourney": {
+    "passed": false,
+    "complete": false,
+    "report": "partial-native-journey.json",
+    "reason": "900-second wall bound exceeded on software WebGPU after approximately 27 m / 5.68 simulation seconds of the 1,865 m lighthouse course"
+  },
+  "sourcePreservation": "No changes to canonical public/assets, public/world, src/physics.js, src/photo-library.js, src/discovery-journal.js or src/world-radio.js from a341afa baseline.",
+  "integrationLimits": [
+    "12 resident full trees only; normal batched rendering remains the default",
+    "Paired geometry adds about 44 percent source triangles in diagnostic grove",
+    "r187 preparation remains synchronous within each geometry; no streaming budget pass",
+    "Moving shadows, masks/reveal, occlusion, mirrors/photo quality, repeated streaming, large coordinates and hardware comparisons remain open"
+  ],
+  "warnings": [
+    "Existing large game bundle",
+    "Existing Jolt node:module browser-externalization warning"
+  ],
+  "merged": false,
+  "deployed": false,
+  "sha256": {
+    "existing-checks.log": "844e8a0df1cab55502d8a41aff9d476e2985569fba698988d62bf12107064a08",
+    "meshlet-unit.log": "17e1d48ae4e7f02d7fe4e06b324bcb6a7f5f90422652b1165b12dc1a3210bbe7",
+    "build-game.log": "ea12812f31952ef384d5aee9589efa502cd30900629031cdd0c7abeffa2899cf",
+    "build-entry.log": "4c900f11d8d79f94cbbf64787f1a1ed6cdbf65b2fe72face5f5eb11486c1a797",
+    "pilot-controller-physics.json": "4df3bea04e07600e3c5cf94ffc85a8c7558eaa0c62c880eae44a4959c01604c5",
+    "pilot-controller-physics.log": "e7540360eabfec1a97c0646b3ddb3d402b2ffb6b99808496494fde60fed2645c",
+    "grove-report.json": "9da12dd76b98c0f9a4ffc6739a22a9238714054c4ce110438e9fe26d2349f200",
+    "grove-comparison.json": "658eb6cbaecc3cf33d0d2f9a0953fbffcb813dfdaf09a2a974ccb06b6cd6979f",
+    "close-grove-capture.json": "e52632d012b9cf46b49ffd9c272e33b9bf8bfc215c11da459c5ed54561e1c8df",
+    "close-grove-before.png": "bd4fe0a2d33dcf2a1a50061ec585775ce6e83add67c5ff25b26aa0280169b85c",
+    "close-grove-after.png": "6020faa52292d1dea91d33c92157ec67d26837a46e828ad70e155ccd4af6b34e",
+    "partial-native-journey.json": "3271e032d996674579ccb8ea0b7cdec33af8879fab06e0e27993b3c38b47d468",
+    "gallery-check.json": "7787187476aa794e8da24bfcfef71a613534050d1b750e488e95413463fbeb44"
+  }
+}

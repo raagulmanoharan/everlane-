@@ -2,7 +2,17 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — review 03
+## Latest checkpoint — review 04
+
+- [Moving foliage, integrated views, controls evidence and remaining gates](REVIEW-04.md). This is a candidate checkpoint, not a release or Unreal-quality claim.
+- WG12/WG14: the paired meshlet representation retains full seeded tree geometry, real leaf maps, rounded normals, canopy response, alpha cutouts, wetness, snow and root-phased wind. A finite conservative compute-stage envelope avoids r187's missing object matrix during bound fitting. A standalone TSL identity-matrix defect was also corrected and verified against the ordinary BatchedMesh result.
+- The eight-tree diagnostic records 99.98% paired-to-meshlet upper-crown silhouette overlap in one fixed front view. Reverse and winter renders succeed, and wind changes the crown. These are narrow diagnostic checks; they do not prove moving shadows, reveal/LOD transitions, all viewpoints or performance. Pairing adds roughly 44% source triangles in this fixture.
+- The integrated review adapter admits only 12 resident trees (hard cap 24 / 64 MiB extra source geometry), preserving the rest of the game. The first road-facing frame succeeds but faces away from the selected grove, so it does not qualify foliage fidelity. The subsequent close cockpit pair matches all 5,667 ground-detail roots and reports 4,646 scene and shadow clusters, with no GPU errors and finite bounds; both framing and source/tool provenance are recorded. New arrivals remain normally batched. r187 preprocessing is not yet safe to introduce into ordinary streaming.
+- The new ordinary-input browser driver's four physics routes pass: lighthouse both directions and civic visitor/photo/reverse-out both directions. The full native lighthouse attempt times out after 900 seconds, about 27 m / 5.68 simulated seconds; no recovery or GPU errors in that partial run. **No completed rendered journey is claimed.** Software WebGPU is the only available adapter.
+- 109 existing checks, new paired-geometry/ownership/wind-envelope tests, targeted vegetation checks and both final builds pass. The new test is now registered for future quick-suite runs (110); the recorded broad run contains 109, and the final identity fix has separate GPU/build evidence.
+- No atlas, gameplay physics, discovery/photo schema or radio behavior changed. WG28 remains open, WG29 expansion has not begun, and main/live remain unchanged.
+
+## Previous checkpoint — review 03
 
 - [Actual screenshots, material sliders, critique and gate status](REVIEW-03.md). Two native before/after views match camera positions and climate exactly. Reusing admitted scanned asphalt improves arrival paving; pale shore, smooth terrain, uneven vegetation and repetitive building detail remain visible. No Unreal-quality or release claim.
 - WG01/WG22/WG25/WG33: the isolated fixture creates two old-format instant prints using frozen WebGL storage/film code, plus two discoveries and saved preferences. The actual native gallery, notebook and settings display them. Full native restart and subsequent baseline API rollback preserve metadata and exact JPEG bytes. Seven checks pass. This is controlled test data, not exhaustive old-save coverage or a full rendered WebGL rollback drive.

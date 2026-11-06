@@ -104,6 +104,11 @@
       "task": "WG33",
       "mode": "adapt-qa-preserve-observability",
       "files": "qa-replay.js qa-scene-picking.js qa-groundcover-layers.js qa-planted-details.js route-diagnostics.js"
+    },
+    {
+      "task": "WG14",
+      "mode": "bounded-experiment",
+      "files": "render/meshlet-foliage.js"
     }
   ]
 }

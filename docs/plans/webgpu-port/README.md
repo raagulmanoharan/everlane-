@@ -2,7 +2,9 @@
 
 The complete game now boots on the native WebGPU candidate branch. **The migration has not passed its release gates.** Production is unchanged. Visual, journey, persistence, meshlet and hardware qualification remain tracked separately.
 
-- [Latest material iteration, screenshots, save compatibility and gates](REVIEW-03.md)
+- [Moving meshlet foliage, actual views and the incomplete rendered-journey gate](REVIEW-04.md)
+- [Foliage comparisons and fresh review gallery](evidence/review-04/index.html)
+- [Previous material iteration, save compatibility and gates](REVIEW-03.md)
 - [Latest local material before/after sliders](evidence/review-03/index.html)
 - [Matched WebGL/WebGPU coastal/city lighting review](REVIEW-02.md)
 - [Local WebGL/WebGPU comparison sliders](evidence/review-02/index.html)

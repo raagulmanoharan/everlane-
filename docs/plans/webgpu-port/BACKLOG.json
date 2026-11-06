@@ -421,7 +421,8 @@
         "Proposed: matching species gallery and handoff/wind/vehicle/shadow motion clips"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 04: original batched and standalone botanical materials now match after fixing TSL mat4 identity. All eight diagnostic tree genomes retain cutouts, wind, canopy and weather response. Integrated variant/motion/fullness gates remain open."
       ]
     },
     {
@@ -493,7 +494,8 @@
         "Proposed: overflow, disposal, rapid camera turn, near-occluder, wind and readback tests"
       ],
       "evidence": [
-        "artifacts/webgpu-port/meshlet-eligibility-r2/report.json: 5,849 clusters, 374,336 triangles, one actual pipeline record. Static frozen leaves only; production wind/shading and performance gate open."
+        "artifacts/webgpu-port/meshlet-eligibility-r2/report.json: 5,849 clusters, 374,336 triangles, one actual pipeline record. Static frozen leaves only; production wind/shading and performance gate open.",
+        "Review 04: full-wind paired leaf experiment, finite culling, canopy/wet/snow/cutout material retained. Fixed-view paired/meshlet crown IoU 0.99976; +44% source triangles. QA-only bounded resident-tree adapter; no default adoption, streaming-preparation or hardware-benefit pass."
       ]
     },
     {
@@ -527,7 +529,9 @@
         "Existing: tree-upload-queue, world-lifecycle, botanical-paired",
         "Proposed: repeated forest loop, rapid reversal, warm/cold startup and max-queue telemetry"
       ],
-      "evidence": []
+      "evidence": [
+        "Review 04 establishes a 24-tree / 64 MiB QA admission cap and eviction/disposal hooks only. New trees keep normal batching. Main-thread geometry preparation, full budget accounting and repeated-trip qualification remain prerequisites; this task is not complete."
+      ]
     },
     {
       "id": "WG16",
@@ -993,7 +997,8 @@
         "Proposed: evidence review against matrix and acceptance thresholds; rerun affected checks after corrections"
       ],
       "evidence": [
-        "Review 03: fresh Jolt lighthouse and civic visitor/service routes pass both directions; no browser journey acceptance inferred. Actual 960x540 RAF keyboard probe failed its software-renderer wall deadline, with no recovery/GPU validation errors. Full-resolution motion and hardware gates remain open."
+        "Review 03: fresh Jolt lighthouse and civic visitor/service routes pass both directions; no browser journey acceptance inferred. Actual 960x540 RAF keyboard probe failed its software-renderer wall deadline, with no recovery/GPU validation errors. Full-resolution motion and hardware gates remain open.",
+        "Review 04: new controls driver passes four full Jolt routes. Full native lighthouse loop is incomplete after 900 wall seconds, approximately 27 m / 5.68 simulation seconds, no recovery/GPU errors; software-only renderer cannot qualify complete journeys or hardware pacing."
       ]
     },
     {
@@ -1023,7 +1028,9 @@
         "Existing: npm test; npm run test:world; npm run test:county; node tools/run-checks.mjs roads",
         "Proposed: full regional/destination matrix and runtime material coverage reconciliation"
       ],
-      "evidence": []
+      "evidence": [
+        "Not started: WG28 pilot acceptance has not passed. No county expansion, merge or deployment."
+      ]
     },
     {
       "id": "WG30",

@@ -1,5 +1,5 @@
 import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
-import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
 import {live,surfaceLayer} from './surface-nodes.js';
 
 /** Isolate the two existing transform representations from all wind graphs.
@@ -12,7 +12,9 @@ export const botanicalFrame=Fn(([],builder)=>{
     return mat4(matrices.load(ivec2(x,y)),matrices.load(ivec2(x.add(1),y)),matrices.load(ivec2(x.add(2),y)),matrices.load(ivec2(x.add(3),y)));
   }
   if(builder.object.isInstancedMesh)return referenceAttribute('instanceMatrix','mat4');
-  return mat4(1);
+  // TSL forwards numeric matrix arguments to Matrix4's 16-component
+  // constructor. mat4(1) leaves 15 undefined values; mat4() is identity.
+  return mat4();
 });
 export const vegetationHash=Fn(([p])=>fract(fract(dot(p,vec2(.06711056,.00583715))).mul(52.9829189)));
 export const autumnHue=Fn(([seed])=>{
@@ -46,6 +48,20 @@ export function transformedNormal(matrix,n){
   return normalize(frame.mul(n.div(max(squares,vec3(.000001)))));
 }
 
+/** The tree displacement is deliberately position-only. Meshlet bound fitting
+ * must never read canopy, reveal or snow attributes, which disable culling. */
+export function botanicalTreeWind(local,frame,leaves,time,wind,p=local.toVar()){
+  const root=frame.element(3).xyz;
+      const phase=root.x.mul(.037).add(root.z.mul(.029)),gust=sin(time.mul(.43).sub(root.x.mul(.012)).sub(root.z.mul(.018))).mul(.36).add(.64);
+      const flex=local.y.div(10).clamp().pow(2.1),wave=sin(time.mul(.92).add(phase)).mul(.65).add(sin(time.mul(1.63).add(local.y.mul(.77)).add(phase)).mul(.20)).add(.45);
+      const windAxis=normalize(vec3(.92,0,.39)),across=vec3(windAxis.z,0,windAxis.x.negate()),x=frame.element(0).xyz,z=frame.element(2).xyz;
+      const localWind=vec2(dot(windAxis,x).div(dot(x,x)),dot(windAxis,z).div(dot(z,z))),localAcross=vec2(dot(across,x).div(dot(x,x)),dot(across,z).div(dot(z,z)));
+      const bend=flex.mul(wind).mul(gust).mul(.62);
+      p.xz.addAssign(localWind.mul(wave).mul(bend).add(localAcross.mul(sin(time.mul(.71).add(phase.mul(.83)))).mul(bend).mul(.30)));
+      if(leaves){const flutter=sin(time.mul(2.4).add(local.x.mul(2.1)).add(local.z.mul(1.3)).add(phase)).mul(sin(time.mul(1.6).add(local.y.mul(2.4))));p.xz.addAssign(localWind.mul(flutter).mul(wind).mul(flex).mul(.024));p.y.addAssign(flutter.mul(wind).mul(flex).mul(.008));}
+  return p;
+}
+
 class BotanicalLightingModel extends PhysicalLightingModel{
   constructor(model){super();this.model=model;}
   indirect(builder){
@@ -63,11 +79,24 @@ export class BotanicalMaterial extends MeshStandardNodeMaterial{
   copy(source){super.copy(source);this.botanicalLighting=source.botanicalLighting;return this;}
 }
 
-export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=false,plant=false,plantHeight=1,species=''}){
-  const distance=varyingProperty('float'),seed=varyingProperty('float'),born=varyingProperty('float'),snowNormal=varyingProperty('vec3');
-  const local=positionGeometry,worldNormal=varyingProperty('vec3');
-  const time=live(u.vegTime),wind=live(u.vegWind),anchor=live(u.vegAnchor,'vec3');
+export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=false,plant=false,plantHeight=1,species='',meshlet=false}){
+  if(meshlet&&plant)throw Error('Meshlet understory is not qualified');
+  const local=positionGeometry,time=live(u.vegTime),wind=live(u.vegWind),anchor=live(u.vegAnchor,'vec3');
+  const root=modelWorldMatrix.element(3).xyz;
+  const distance=meshlet?varying(length(root.xz.sub(anchor.xz))):varyingProperty('float');
+  const seed=meshlet?varying(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453))):varyingProperty('float');
+  const born=meshlet?attribute('botanicalBorn','float'):varyingProperty('float');
+  const snowNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute(leaves?'snowNormal':'normal','vec3'))):varyingProperty('vec3');
+  const worldNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute('normal','vec3'))):varyingProperty('vec3');
   material.positionNode=Fn(([],builder)=>{
+    // r187 fits deformation in a compute stage without an object/model matrix.
+    // Give that fitter a conservative sphere envelope, not render-only world
+    // references. Its tetrahedral normal probes turn this into a finite margin.
+    // At strength <=1 and the adapter's minimum axis scale .4, local displacement
+    // is bounded by (.62*(1.3+.3)+.024)/.4+.008 = 2.548, below this 2.6 margin.
+    // Rendering still evaluates the complete root-phased wind below.
+    if(meshlet&&builder.shaderStage==='compute')return local.add(normalLocal.mul(2.6));
+    if(meshlet)return botanicalTreeWind(local,modelWorldMatrix,leaves,time,wind);
     const instance=botanicalFrame(),frame=modelWorldMatrix.mul(instance),root=frame.element(3).xyz,p=local.toVar();
     const originalNormal=attribute('normal','vec3'),rawSnow=leaves&&!plant?attribute('snowNormal','vec3'):originalNormal;
     let bentNormal=originalNormal;
@@ -79,13 +108,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       const x=frame.element(0).xyz,z=frame.element(2).xyz;
       p.xz.addAssign(vec2(dot(push,x).div(dot(x,x)),dot(push,z).div(dot(z,z))));
     }else{
-      const phase=root.x.mul(.037).add(root.z.mul(.029)),gust=sin(time.mul(.43).sub(root.x.mul(.012)).sub(root.z.mul(.018))).mul(.36).add(.64);
-      const flex=local.y.div(10).clamp().pow(2.1),wave=sin(time.mul(.92).add(phase)).mul(.65).add(sin(time.mul(1.63).add(local.y.mul(.77)).add(phase)).mul(.20)).add(.45);
-      const windAxis=normalize(vec3(.92,0,.39)),across=vec3(windAxis.z,0,windAxis.x.negate()),x=frame.element(0).xyz,z=frame.element(2).xyz;
-      const localWind=vec2(dot(windAxis,x).div(dot(x,x)),dot(windAxis,z).div(dot(z,z))),localAcross=vec2(dot(across,x).div(dot(x,x)),dot(across,z).div(dot(z,z)));
-      const bend=flex.mul(wind).mul(gust).mul(.62);
-      p.xz.addAssign(localWind.mul(wave).mul(bend).add(localAcross.mul(sin(time.mul(.71).add(phase.mul(.83)))).mul(bend).mul(.30)));
-      if(leaves){const flutter=sin(time.mul(2.4).add(local.x.mul(2.1)).add(local.z.mul(1.3)).add(phase)).mul(sin(time.mul(1.6).add(local.y.mul(2.4))));p.xz.addAssign(localWind.mul(flutter).mul(wind).mul(flex).mul(.024));p.y.addAssign(flutter.mul(wind).mul(flex).mul(.008));}
+      botanicalTreeWind(local,frame,leaves,time,wind,p);
     }
     normalLocal.assign(transformedNormal(instance,bentNormal));worldNormal.assign(transformedNormal(frame,bentNormal));snowNormal.assign(transformedNormal(frame,rawSnow));
     distance.assign(length(root.xz.sub(anchor.xz)));seed.assign(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)));
@@ -98,7 +121,10 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   if(!plant){const reveal=live(u.vegRevealTime).sub(born).div(.65).clamp();mask=mask.and(vegetationHash(screenCoordinate.xy.add(vec2(11.7,53.3))).lessThan(reveal));}
   mask=mask.and(vegetationHash(screenCoordinate.yx.add(vec2(33,17))).lessThan(float(1).sub(smoothstep(plant?95:range.x,plant?140:range.y,distance))));
   if(leaves&&!evergreen)mask=mask.and(vegetationHash(floor(local.xz.mul(3)).add(floor(local.y.mul(5)).mul(vec2(13,7))).add(seed.mul(73))).lessThanEqual(live(u.vegRetention)));
-  material.maskNode=mask;material.maskShadowNode=mask;
+  material.maskNode=mask;
+  // r187 copies maskNode into its alpha-tested shadow/occlusion materials.
+  // Ordinary WebGPU shadow overrides still require the explicit shadow mask.
+  material.maskShadowNode=meshlet?null:mask;
   const canopy=leaves&&!plant?attribute('canopy','float'):null,wet=live(u.vegWetness),snow=live(u.vegSnow),autumn=live(u.vegAutumn);
   let snowCover=snow.mul(leaves?smoothstep(.12,.70,normalize(leaves&&!plant?snowNormal:worldNormal).y.mul(faceDirection)):smoothstep(.18,.82,normalize(worldNormal).y));
   if(canopy)snowCover=snowCover.mul(mix(.18,1,canopy));

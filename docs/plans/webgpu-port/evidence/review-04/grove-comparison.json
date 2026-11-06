@@ -1,0 +1,34 @@
+{
+  "scope": "Fixed diagnostic upper crowns above the ground horizon; not full-scene perceptual or performance acceptance",
+  "comparisons": {
+    "regular-single": {
+      "meanAbsoluteChannelDifference": 0.0010165895061728396,
+      "fractionPixelsDifferMoreThan8": 3.8580246913580246e-05,
+      "upperCrownSilhouetteIoU": 1.0,
+      "sourceCrownPixels": 41999,
+      "candidateCrownPixels": 41999
+    },
+    "regular-paired": {
+      "meanAbsoluteChannelDifference": 1.0621469907407408,
+      "fractionPixelsDifferMoreThan8": 0.03788001543209876,
+      "upperCrownSilhouetteIoU": 1.0,
+      "sourceCrownPixels": 41999,
+      "candidateCrownPixels": 41999
+    },
+    "paired-meshlets": {
+      "meanAbsoluteChannelDifference": 0.5395531121399177,
+      "fractionPixelsDifferMoreThan8": 0.029243827160493827,
+      "upperCrownSilhouetteIoU": 0.9997619387706518,
+      "sourceCrownPixels": 41999,
+      "candidateCrownPixels": 42003
+    },
+    "meshlets-gust": {
+      "meanAbsoluteChannelDifference": 1.2534124228395063,
+      "fractionPixelsDifferMoreThan8": 0.04122878086419753,
+      "upperCrownSilhouetteIoU": 0.8982062881191907,
+      "sourceCrownPixels": 42003,
+      "candidateCrownPixels": 42340
+    }
+  },
+  "passed": true
+}

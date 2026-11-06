@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "width": 390,
+  "images": 13,
+  "sliderValue": "73%",
+  "missingImages": [],
+  "horizontalOverflow": false,
+  "transport": "Local HTTP server; browser file URL protocol is administratively disabled",
+  "scope": "Static review gallery only; not gameplay or controller validation"
+}

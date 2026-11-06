@@ -1,0 +1,754 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "regular.png",
+      "pixels": {
+        "mean": 55.29462448559684,
+        "visibleFraction": 0.9791666666666666
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "name": "Production BatchedMesh botanical materials, double-sided ordinary WebGPU",
+        "pipeline": null,
+        "wind": 0.8,
+        "time": 12,
+        "snow": 0
+      }
+    },
+    {
+      "file": "single.png",
+      "pixels": {
+        "mean": 55.29462448559684,
+        "visibleFraction": 0.9791666666666666
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "name": "Ordinary standalone Mesh, original double-sided botanical graph",
+        "pipeline": null,
+        "wind": 0.8,
+        "time": 12,
+        "snow": 0
+      }
+    },
+    {
+      "file": "paired.png",
+      "pixels": {
+        "mean": 54.7561728395064,
+        "visibleFraction": 0.9737654320987654
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "name": "Paired geometry, normal WebGPU, same wind/material/weather",
+        "pipeline": null,
+        "wind": 0.8,
+        "time": 12,
+        "snow": 0
+      }
+    },
+    {
+      "file": "meshlets.png",
+      "pixels": {
+        "mean": 54.27141203703716,
+        "visibleFraction": 0.9658564814814815
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "preparationMs": 1119.6999999955297,
+        "name": "Full-detail moving foliage meshlets, alpha-tested shadows",
+        "pipeline": {
+          "clusters": 3211,
+          "triangles": 205504,
+          "lastPassEnabled": false,
+          "records": 2,
+          "recordKeys": [
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ],
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ]
+          ],
+          "unbounded": [
+            null,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "wind": 0.8,
+        "time": 12,
+        "snow": 0
+      }
+    },
+    {
+      "file": "gust.png",
+      "pixels": {
+        "mean": 54.23508230452684,
+        "visibleFraction": 0.9666280864197531
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "preparationMs": 1119.6999999955297,
+        "name": "Same meshlet grove three seconds later in gust",
+        "pipeline": {
+          "clusters": 3211,
+          "triangles": 205504,
+          "lastPassEnabled": false,
+          "records": 2,
+          "recordKeys": [
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ],
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ]
+          ],
+          "unbounded": [
+            null,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "wind": 0.8,
+        "time": 15,
+        "snow": 0
+      }
+    },
+    {
+      "file": "reverse.png",
+      "pixels": {
+        "mean": 48.01652520576092,
+        "visibleFraction": 0.9307484567901234
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "preparationMs": 1119.6999999955297,
+        "name": "Reverse side of paired leaf surfaces",
+        "pipeline": {
+          "clusters": 3211,
+          "triangles": 205504,
+          "lastPassEnabled": false,
+          "records": 2,
+          "recordKeys": [
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ],
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ]
+          ],
+          "unbounded": [
+            null,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "wind": 0.8,
+        "time": 15,
+        "snow": 0
+      }
+    },
+    {
+      "file": "winter.png",
+      "pixels": {
+        "mean": 52.19148662551451,
+        "visibleFraction": 0.9749228395061729
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "genomes": [
+          {
+            "seed": 1178338605,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 317963883,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 338177576,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 279080647,
+            "preset": "Pine Large"
+          },
+          {
+            "seed": 1566839227,
+            "preset": "Oak Large"
+          },
+          {
+            "seed": 1514899559,
+            "preset": "Ash Medium"
+          },
+          {
+            "seed": 1463755985,
+            "preset": "Aspen Medium"
+          },
+          {
+            "seed": 604223519,
+            "preset": "Pine Large"
+          }
+        ],
+        "treeInstances": 8,
+        "uniqueGenomes": 8,
+        "hardwarePerformance": false,
+        "productionDefault": false,
+        "sourceTriangles": 141982,
+        "pairedTriangles": 205118,
+        "preparationMs": 1119.6999999955297,
+        "name": "Snow response on paired surfaces",
+        "pipeline": {
+          "clusters": 3211,
+          "triangles": 205504,
+          "lastPassEnabled": false,
+          "records": 2,
+          "recordKeys": [
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ],
+            [
+              "entries",
+              "lookup",
+              "staticGroups",
+              "view",
+              "culling",
+              "projectionId",
+              "staticInstanceCount",
+              "poolVersion",
+              "clusterBudget",
+              "needsResize",
+              "readback",
+              "readbackProjections",
+              "occlusionSkipped",
+              "occlusionProjections",
+              "occlusionVisibility"
+            ]
+          ],
+          "unbounded": [
+            null,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "wind": 0.8,
+        "time": 15,
+        "snow": 0.7360000000000001
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

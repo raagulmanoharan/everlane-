@@ -1,0 +1,1 @@
+Meshlet foliage geometry ownership, back normals, coverage attributes and conservative wind envelope passed. GPU image/culling gates remain separate.
