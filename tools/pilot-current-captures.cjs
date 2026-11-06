@@ -34,7 +34,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
  const {execFileSync}=require('node:child_process');report.sourceCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8',stdio:['ignore','pipe','inherit']}).trim();
  report.modifiedSourceFiles=execFileSync('git',['diff','--name-only','HEAD','--','src'],{cwd:project,encoding:'utf8',stdio:['ignore','pipe','inherit']}).trim().split('\n').filter(Boolean);
  report.sourceContentSha256=sourceDigest();
- const toolingFiles=['tools/pilot-current-captures.cjs','tools/webgpu/meshlet-pilot.js','tools/webgpu/pilot-journey.js','tools/webgpu/rendered-journey-check.cjs'];
+ const toolingFiles=['tools/pilot-current-captures.cjs','tools/pilot-native-checks.cjs','tools/webgpu/meshlet-pilot.js','tools/webgpu/pilot-journey.js','tools/webgpu/rendered-journey-check.cjs'];
  const hashFile=f=>require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex');
  report.tooling=Object.fromEntries(toolingFiles.map(f=>[f,hashFile(path.resolve(__dirname,'..',f))]));
  report.atlas={root:process.env.PILOT_ATLAS_ROOT?path.resolve(process.env.PILOT_ATLAS_ROOT):path.join(project,'public/world/mere-v2'),candidate:!!process.env.PILOT_ATLAS_ROOT};
