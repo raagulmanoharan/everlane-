@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-06",
+  "baseline": "7e5a235775fc6d755ecd3d722a5bc8c7a7a2151c",
+  "main": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "sourceAndToolHashes": {
+    "src/atmosphere.js": "840005759a6228f47aa590dd10ff4e840cb0e38db146691f3441eed2451df305",
+    "src/xz-fog.js": "f286f394129c363f80b30dbe3b7119c5615d53747db9401b44b6ecfd2778638f",
+    "src/render/xz-fog-nodes.js": "4aa76523f81720317ceff981ad1335f869a2dfc7ba55fd3fe9315c2df41e3ac2",
+    "src/volumetric-fog.js": "5c5ecf337a2acf8e82bd2d7b9ee19563d9d38c331c1a8f4e9c002da22e8d9d83",
+    "src/main.js": "48d21590d88a112c32e44e0af75f0712b31584c5d737af6d292e2e412b6133f9",
+    "src/postprocessing.js": "b958276cc325a5d6664b1d98ea16b872bfd81142283838fc7143bcfc49bbaa72",
+    "tools/webgpu/xz-fog-fixture.js": "3cb13319dbd0c74d726f8a4c171417df7766c70e68b2813bff7cab90cf3d826c",
+    "package.json": "fbd60ad42b1218abe99108d85e7e49f47ea62d7b8298d8ad3e38affcce9a2a55",
+    "package-lock.json": "431a188b6c253f40616220e9a319efbb85932a4ffcae0fa3f7405e422984ecfe"
+  },
+  "tests": [
+    {
+      "command": "node tests/xz-fog.mjs",
+      "passed": true
+    },
+    {
+      "command": "node tests/volumetric-fog.mjs",
+      "passed": true
+    },
+    {
+      "command": "node tests/county-silhouettes.mjs",
+      "passed": true
+    },
+    {
+      "command": "node tests/postprocessing.mjs",
+      "passed": true
+    },
+    {
+      "command": "node tests/photography.mjs",
+      "passed": true
+    }
+  ],
+  "builds": [
+    {
+      "command": "npm run build:game",
+      "passed": true,
+      "log": "build-game.txt"
+    },
+    {
+      "command": "npm run build",
+      "passed": true,
+      "log": "build-entry.txt"
+    }
+  ],
+  "nativeDiagnostic": {
+    "command": "GATE_FIXTURE=xz-fog-fixture.js GATE_ONLY=horizontal,dusk,raised,night,moving,mirror,photo CAPTURE_OUTPUT=artifacts/webgpu-port/xzfog-diagnostic node tools/webgpu/material-smoke.cjs",
+    "passed": true,
+    "receipt": "diagnostic.json"
+  },
+  "baselineCapture": {
+    "command": "CAPTURE_BACKEND=webgpu CAPTURE_PROJECT=/workspace/everwild-xzfog-baseline CAPTURE_INPUTS=/tmp/xzfog-game-frames.json CAPTURE_OUTPUT=artifacts/webgpu-port/xzfog-before PILOT_ATLAS_ROOT=/workspace/infinite-world/artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2/atlas node tools/pilot-current-captures.cjs",
+    "inputs": "inputs.json",
+    "receipt": "before-capture.json",
+    "passed": true
+  },
+  "hardwarePerformance": false,
+  "completedDrive": false,
+  "merge": false,
+  "deployment": false,
+  "candidateCapture": {
+    "command": "CAPTURE_BACKEND=webgpu CAPTURE_INPUTS=/tmp/xzfog-game-frames.json CAPTURE_OUTPUT=artifacts/webgpu-port/xzfog-final PILOT_ATLAS_ROOT=/workspace/infinite-world/artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2/atlas node tools/pilot-current-captures.cjs",
+    "passed": true,
+    "receipt": "after-capture.json",
+    "comparison": "comparison.json"
+  },
+  "qaDensityControl": "QA density override now calls the same volume update as normal rendering; final gameplay recaptured after this correction.",
+  "inventory": {
+    "command": "node docs/plans/webgpu-port/audit.mjs",
+    "passed": true
+  },
+  "gallery": {
+    "passed": true,
+    "receipt": "gallery-check.json",
+    "viewport": [
+      390,
+      844
+    ]
+  }
+}

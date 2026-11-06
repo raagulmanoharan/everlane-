@@ -1,0 +1,479 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "horizontal.png",
+      "pixels": {
+        "mean": 41.182741769547256,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Horizontal fog numerical GPU gate",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      },
+      "checks": {
+        "maxError": 2.0096700514837806e-7,
+        "maxHeightDifference": 0,
+        "maxTranslationDifference": 0,
+        "samples": 1024,
+        "largeCoordinate": [
+          64000,
+          -49000
+        ]
+      }
+    },
+    {
+      "file": "dusk.png",
+      "pixels": {
+        "mean": 41.182741769547256,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Dusk; native volume plus XZ distance",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "raised.png",
+      "pixels": {
+        "mean": 56.81063528806657,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Elevated diagnostic camera; same XZ player anchor",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          24,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "night.png",
+      "pixels": {
+        "mean": 8.664737654320534,
+        "visibleFraction": 0.6371527777777778
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Blue night, warm spotlight and fog",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "moving.png",
+      "pixels": {
+        "mean": 8.655735596707348,
+        "visibleFraction": 0.6352237654320988
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Same night scene after twenty simulated mist seconds",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "mirror.png",
+      "pixels": {
+        "mean": 9.364647633744317,
+        "visibleFraction": 0.404320987654321
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Direct-render analytical fog path used by mirrors",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    },
+    {
+      "file": "photo.png",
+      "pixels": {
+        "mean": 6.9994855967082925,
+        "visibleFraction": 0.38059413580246915
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "name": "Photography composition with the same XZ anchor",
+        "kind": "Production fog on diagnostic primitives, not gameplay",
+        "camera": [
+          0,
+          2.4,
+          12
+        ],
+        "fog": {
+          "enabled": true,
+          "technique": "Three.js native WebGPU volume lighting",
+          "horizontalVisibility": {
+            "metric": "player-centred XZ",
+            "anchor": [
+              0,
+              0
+            ],
+            "share": 0.16,
+            "profile": "continuous exponential; no near/far cutoff"
+          },
+          "resolution": [
+            240,
+            135
+          ],
+          "steps": 24,
+          "lightCapacity": 6,
+          "activeLights": 1,
+          "range": 900,
+          "nearClearRadius": 0,
+          "noiseBytes": 8192,
+          "sharedNoise": true,
+          "bytes": 518400,
+          "geometryPasses": 0,
+          "extraShadowMaps": 0,
+          "depthClipped": true,
+          "denoise": "bilateral 3x3",
+          "draws": 2
+        },
+        "hardwarePerformance": false
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

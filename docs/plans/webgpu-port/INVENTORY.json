@@ -12,10 +12,10 @@
     "No file is approved for removal by this inventory."
   ],
   "summary": {
-    "sourceFiles": 314,
-    "sourceJavaScript": 288,
+    "sourceFiles": 316,
+    "sourceJavaScript": 290,
     "assetFiles": 153,
-    "supportFiles": 566,
+    "supportFiles": 568,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -37,12 +37,14 @@
       "path": "src/atmosphere.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "7c2cbd56f1d0b08e2a6f30b5e01d51be3a5869e0d3c72cbc9ef2b8b9286c3b35",
-      "bytes": 3042,
+      "sha256": "840005759a6228f47aa590dd10ff4e840cb0e38db146691f3441eed2451df305",
+      "bytes": 3741,
       "signals": {},
       "materialTypes": [],
       "imports": [
         "./render/surface-nodes.js",
+        "./render/xz-fog-nodes.js",
+        "./xz-fog.js",
         "three",
         "three/tsl"
       ],
@@ -1936,8 +1938,8 @@
       "path": "src/main.js",
       "task": "WG05",
       "disposition": "adapt",
-      "sha256": "b625be9730ec3e14ac2db15023d939d7f561d309f8a8dc38e492927906261841",
-      "bytes": 63288,
+      "sha256": "48d21590d88a112c32e44e0af75f0712b31584c5d737af6d292e2e412b6133f9",
+      "bytes": 63350,
       "signals": {
         "textures": [
           28,
@@ -3373,6 +3375,20 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
+      "path": "src/render/xz-fog-nodes.js",
+      "task": "WG17",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "4aa76523f81720317ceff981ad1335f869a2dfc7ba55fd3fe9315c2df41e3ac2",
+      "bytes": 651,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "../xz-fog.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
       "path": "src/residential-blocks.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
@@ -4592,11 +4608,11 @@
       "path": "src/volumetric-fog.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "2072624b36082cfc764e23ea7f57f976d8cc376c40fa9950d94e02f43e1ad377",
-      "bytes": 6846,
+      "sha256": "5c5ecf337a2acf8e82bd2d7b9ee19563d9d38c331c1a8f4e9c002da22e8d9d83",
+      "bytes": 7128,
       "signals": {
         "textures": [
-          14
+          15
         ]
       },
       "materialTypes": [],
@@ -4606,6 +4622,7 @@
         "./render/volume-stage.js",
         "./render/volumeBlur-stage.js",
         "./volume-medium.js",
+        "./xz-fog.js",
         "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -4941,6 +4958,17 @@
         "three/addons/loaders/GLTFLoader.js",
         "three/addons/utils/BufferGeometryUtils.js"
       ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/xz-fog.js",
+      "task": "WG17",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "f286f394129c363f80b30dbe3b7119c5615d53747db9401b44b6ecfd2778638f",
+      "bytes": 904,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     }
   ],
@@ -8212,6 +8240,12 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tests/xz-fog.mjs",
+      "task": "WG33",
+      "sha256": "61f4cdf643d77076c1653a0d2b08767ae38d776f7f4d84a5e8260412819f1239",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/assemble-fidelity-review.py",
       "task": "WG34",
       "sha256": "ec9213b60b3806b95d3737c13020d544dd617f65f8278d17f90e5faccdbb870e",
@@ -9120,7 +9154,7 @@
     {
       "path": "tools/run-checks.mjs",
       "task": "WG34",
-      "sha256": "7f3797758e4a6487518d0448ffe5003ea7d941ad469a27fb8765b157e84df8a6",
+      "sha256": "e334644c4151dbbf0429f773c870a7dc8de4ff90883b535383720e7d010946a4",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9391,6 +9425,12 @@
       "path": "tools/webgpu/surface-contract-fixture.js",
       "task": "WG34",
       "sha256": "f2de04a9c204cf9692cb666cc7e5eb29769dec8d68284d34b90a2934df91da51",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/xz-fog-fixture.js",
+      "task": "WG34",
+      "sha256": "3cb13319dbd0c74d726f8a4c171417df7766c70e68b2813bff7cab90cf3d826c",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

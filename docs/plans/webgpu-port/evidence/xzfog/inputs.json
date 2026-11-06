@@ -1,0 +1,1 @@
+[{"name": "keeper-cockpit", "id": "keeper_pier", "anchor": "journey", "edge": "main", "fraction": 0.9, "mode": "cockpit"}, {"name": "keeper-chase", "id": "keeper_pier", "anchor": "journey", "edge": "main", "fraction": 0.9, "mode": "third-person"}]

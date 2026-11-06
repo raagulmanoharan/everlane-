@@ -1,0 +1,109 @@
+{
+  "kind": "Matched stationary gameplay, native cockpit/chase; not a completed journey",
+  "sourceBefore": "dd8d7e6987069ddbb53135f439044ef2d89c2aec7044bd8378cd0f2222301789",
+  "sourceAfter": "2b035429f52ee44415d679effaf036d94ff6337c96c7f09853407fce27a33522",
+  "baselineUnchanged": true,
+  "candidateUnchanged": true,
+  "toolingUnchanged": true,
+  "atlasEqual": true,
+  "softwareAdapter": true,
+  "hardwareFPSClaim": false,
+  "views": [
+    {
+      "name": "cockpit",
+      "checks": {
+        "camera": true,
+        "weather": true,
+        "site": true,
+        "position": true,
+        "chunks": true,
+        "headlamps": true,
+        "grassPopulation": true,
+        "trees": true,
+        "volumePassBudgets": true
+      },
+      "horizontalFog": {
+        "metric": "player-centred XZ",
+        "anchor": [
+          141.123425686148,
+          -1781.583414871489
+        ],
+        "share": 0.16,
+        "profile": "continuous exponential; no near/far cutoff"
+      },
+      "beforeTrackedBytes": 566560525,
+      "afterTrackedBytes": 566661901,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -1781.58203125,
+        "lastSafe": {
+          "x": 141.1227264404297,
+          "y": 26.485565502937053,
+          "z": -1781.58203125,
+          "yaw": -0.4686979472107976,
+          "edge": "main",
+          "siteId": "keeper_pier",
+          "s": 886.2384448722522,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "limitations": "Stationary capture; visual changes are subtle. No motion or resource-plateau qualification."
+    },
+    {
+      "name": "third-person",
+      "checks": {
+        "camera": true,
+        "weather": true,
+        "site": true,
+        "position": true,
+        "chunks": true,
+        "headlamps": true,
+        "grassPopulation": true,
+        "trees": true,
+        "volumePassBudgets": true
+      },
+      "horizontalFog": {
+        "metric": "player-centred XZ",
+        "anchor": [
+          141.123425686148,
+          -1781.583414871489
+        ],
+        "share": 0.16,
+        "profile": "continuous exponential; no near/far cutoff"
+      },
+      "beforeTrackedBytes": 570437545,
+      "afterTrackedBytes": 570541535,
+      "recovery": {
+        "count": 0,
+        "reason": null,
+        "lastSafeZ": -1781.58203125,
+        "lastSafe": {
+          "x": 141.1227264404297,
+          "y": 26.485565502937053,
+          "z": -1781.58203125,
+          "yaw": -0.4686979472107976,
+          "edge": "main",
+          "siteId": "keeper_pier",
+          "s": 886.2384448722522,
+          "structure": "ground"
+        },
+        "pending": false,
+        "tiltSeconds": 0,
+        "transition": {
+          "phase": "idle",
+          "opacity": 0,
+          "reason": null
+        }
+      },
+      "limitations": "Stationary capture; visual changes are subtle. No motion or resource-plateau qualification."
+    }
+  ]
+}

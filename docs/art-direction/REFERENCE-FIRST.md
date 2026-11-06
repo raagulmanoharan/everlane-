@@ -255,3 +255,7 @@ The initial recreation reuses the existing EZ Tree genomes and maps. Paired reve
 [Wet arc grass concept](references/wet-arc-grass-concept-2026-11-06.png) was generated and inspected before adapting the resting blade geometry from GrassSystemThreeJS. ImageGen original: `/workspace/generated_images/exec-53105211-e7de-49fa-95d7-882a3c2d767b.png`; the linked file is an unmodified copy. **Concept image, not gameplay.** Targets: narrow curved blades, low basal leaves, dark wet olive growth, damp soil and small warm headlamp highlights. Preserve the existing admitted grass atlases, placements, wet climate and native TSL wind.
 
 The [library review](../plans/webgpu-port/GRASS-SYSTEM-REVIEW.md) records the pinned MIT source, the bounded geometry adaptation, rejected first render, diagnostic captures and a separately labelled actual cockpit comparison. The generated reference is not used as an “after” image.
+
+## Horizontal-distance fog — 6 November 2026
+
+Reuses the original [volumetric atmosphere concept](references/xz-fog-atmosphere-reference.png), ImageGen `exec-ad2f91d2-8ca5-4984-b5b7-c9fb2f9ca81b.png`, inspected again before changing the fog. This is an unmodified copy of `artifacts/volumetric-atmosphere/reference.png`, **not gameplay**. No new art assets are authored. Targets remain neutral blue-grey air, dark wooded ridges, soft valley separation and warm practical lights. The [native XZFog review](../plans/webgpu-port/XZFOG-REVIEW.md) separates actual cockpit/chase captures from numerical and primitive diagnostics.

@@ -2,7 +2,15 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — grass-library adaptation
+## Latest checkpoint — player-centred horizontal fog
+
+- [XZFog source evaluation, native implementation and paired driving-camera views](XZFOG-REVIEW.md). The requested horizontal distance rule runs in TSL with one shared car-position uniform; no WebGL material patcher, cloning or new dependency. The linked CodePen source returned 403; the forum's documented idea was independently implemented and attributed.
+- WG17: a continuous horizontal veil takes 16% of the nominal local extinction; the existing moving, lit volume retains 84%. The split avoids two complete fog layers. No near-clear radius, alpha fade or hard distance cutoff. Fog render targets, 24 intervals, six lights and two volume draws remain unchanged.
+- Five CPU checks and both builds pass. Seven native diagnostic states pass, with GPU/CPU transmission error at most 2.01e-7 and zero sampled height/translation differences. Main, mirror fallback and photography composition compile/render. This does not measure hardware frame pacing.
+- Fresh native cockpit/chase before-and-after views match camera, climate, scenery and 4,676 near-grass roots. No GPU errors or recovery; source/tool hashes remain frozen. Visual changes at driving height are subtle, with no new ring or green cast in these views. They are stationary QA placements, not completed journeys or whole-world acceptance.
+- `xz-fog` is registered for the next complete quick suite (112); only targeted checks were run this turn. WG17/WG28 remain open, WG29 expansion has not started, no merge/deploy.
+
+## Previous checkpoint — grass-library adaptation
 
 - [GrassSystemThreeJS source evaluation, native adaptation and actual captures](GRASS-SYSTEM-REVIEW.md). Pinned the MIT source at `b236b2a`, adapting only its circular resting-blade model. Existing native wind, seeded root placement, exclusions, terrain sampling and distant stand-ins remain; no new dependency or meshlet-grass claim.
 - WG13: three shared forms retain exactly 42 / 42 / 45 triangles and the 264,192 near-detail cap. Eight curved meadow blades plus two basal leaves, arching sedges and low broad leaves preserve the height envelope. Physical snowfall normals are separate from the retained thin-leaf lighting approximation. The first dark/threadlike revision was rejected and iterated.

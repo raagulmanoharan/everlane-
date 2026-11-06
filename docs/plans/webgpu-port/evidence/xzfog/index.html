@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Everwild — horizontal fog review</title>
+<style>
+body{margin:0;background:#10161b;color:#e4e8ea;font:16px/1.55 system-ui}main{max-width:1100px;margin:auto;padding:24px}p{max-width:84ch}a{color:#bcd9f0}figure{margin:28px 0}figcaption{display:flex;justify-content:space-between;gap:1em}.compare{position:relative;aspect-ratio:16/9;border:1px solid #36434b}.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.after{clip-path:inset(0 0 0 var(--split,50%))}input{width:100%;margin:12px 0}.still{display:block;max-width:100%;height:auto}details{padding:20px 0}summary{cursor:pointer}
+</style><main>
+<h1>Player-centred horizontal fog</h1>
+<p>XZFog's distance rule, implemented natively in WebGPU. Horizontal visibility follows the car; moving, lit, height-dependent mist remains. A continuous fade starts at zero distance. The existing fog budget is split rather than applying two complete fog layers.</p>
+<h2>Actual game — native cockpit</h2>
+<figure><figcaption><span>Before</span><span>Horizontal visibility plus moving mist</span></figcaption><div class="compare"><img src="before-cockpit.png" alt="Actual cockpit view with previous fog"><img class="after" src="after-cockpit.png" alt="Same actual cockpit with player-centred horizontal fog"></div><input type="range" min="0" max="100" value="50" aria-label="Cockpit fog comparison divider"></figure>
+<h2>Actual game — native chase camera</h2>
+<figure><figcaption><span>Before</span><span>Horizontal visibility plus moving mist</span></figcaption><div class="compare"><img src="before-chase.png" alt="Actual chase view with previous fog"><img class="after" src="after-chase.png" alt="Same actual chase view with player-centred horizontal fog"></div><input type="range" min="0" max="100" value="50" aria-label="Chase fog comparison divider"></figure>
+<p>Fresh paired captures at the same lighthouse approach. Camera pose, car, weather, atlas, trees, all 4,676 near-grass roots and fog-pass budgets match. These are stationary QA placements using native driving cameras, not completed drives. Native WebGPU on SwiftShader at 960 × 540.</p>
+<p>The change is intentionally subtle at normal driving height. Road contrast and the dark mountain silhouette remain. No new ring or colour cast is visible in these views; this does not qualify all roads or moving transitions. Broad smooth terrain, sparse distant detail and coarse cloud forms remain unrelated realism limits.</p>
+<p><a href="comparison.json">Comparison checks</a> · <a href="before-capture.json">Before receipt</a> · <a href="after-capture.json">After receipt</a> · <a href="inputs.json">Reproducible placements</a></p>
+<h2>Diagnostic checks — not gameplay</h2>
+<p>The production horizontal shader was read back at 1,024 samples. Maximum CPU/GPU transmission error: 2.01 × 10⁻⁷. Height and large-coordinate translation differences were zero in these sampled cases. Physical local mist still responds to the actual viewing ray.</p>
+<figure><img class="still" src="diagnostic-dusk.png" alt="Known diagnostic blocks and a spotlight with production fog"><figcaption>Known distances and heights, production fog/post nodes.</figcaption></figure>
+<details><summary>Elevated view, night, moving mist, mirror fallback and photo composition</summary>
+<img class="still" src="diagnostic-raised.png" alt="Elevated diagnostic camera with the same player XZ anchor">
+<figure><figcaption><span>Night mist at 13,320 seconds</span><span>Twenty simulated seconds later</span></figcaption><div class="compare"><img src="diagnostic-night.png" alt="Blue night diagnostic fog"><img class="after" src="diagnostic-moving.png" alt="Same diagnostic with moved mist"></div><input type="range" min="0" max="100" value="50" aria-label="Diagnostic mist motion comparison"></figure>
+<p>Two sampled times prove a changing field, not temporal smoothness or frame pacing.</p>
+<img class="still" src="diagnostic-mirror.png" alt="Direct renderer using the analytical mirror fog path"><img class="still" src="diagnostic-photo.png" alt="Photography composition using the same horizontal anchor"></details>
+<details><summary>Reused ImageGen reference — not gameplay</summary><img class="still" src="../../../../art-direction/references/xz-fog-atmosphere-reference.png" alt="Generated atmosphere concept, not a screenshot"><p>The existing volumetric atmosphere reference was inspected before this change. No new game art assets were created.</p></details>
+<p>Five targeted CPU checks, seven native diagnostics and both builds pass. No extra fog draw, texture or target; still 24 intervals, six lights and two volume draws. Added shader arithmetic is not a measured performance win. Full rendered journeys and hardware frame pacing remain open.</p>
+<p><a href="../../XZFOG-REVIEW.md">Implementation and source review</a> · <a href="diagnostic.json">GPU diagnostic</a> · <a href="validation.json">Checks and provenance</a></p><p>Feature branch only. No merge or deployment.</p>
+</main><script>for(const input of document.querySelectorAll('input[type="range"]'))input.addEventListener('input',()=>input.previousElementSibling.style.setProperty('--split',input.value+'%'));</script></html>

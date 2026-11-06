@@ -58,7 +58,7 @@
     {
       "task": "WG17",
       "mode": "port-rendering-preserve-weather",
-      "files": "sky.js sky-radiance.js atmosphere.js volumetric-fog.js volume-medium.js light-scattering.js cloud-field.js cloud-noise.js cloud-noise.worker.js environment.js render/sky-nodes.js render/volume-stage.js render/volumeBlur-stage.js"
+      "files": "sky.js sky-radiance.js atmosphere.js volumetric-fog.js volume-medium.js light-scattering.js cloud-field.js cloud-noise.js cloud-noise.worker.js environment.js render/sky-nodes.js render/volume-stage.js render/volumeBlur-stage.js xz-fog.js render/xz-fog-nodes.js"
     },
     {
       "task": "WG18",

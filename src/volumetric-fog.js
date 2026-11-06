@@ -4,6 +4,7 @@ import {atmosphereUniforms} from './atmosphere.js';
 import {gustUniforms} from './gust-medium.js';
 import {volumeStage} from './render/volume-stage.js';
 import {volumeBlurStage} from './render/volumeBlur-stage.js';
+import {XZ_FOG_PROFILE} from './xz-fog.js';
 function nativeMaterial({node,uniforms,...parameters}){const m=Object.assign(new THREE.NodeMaterial(),parameters);m.uniforms=uniforms;m.fragmentNode=node(uniforms);return m;}
 export function volumeCompositeUniforms(){return {tVolume:{value:null},volumeSize:{value:new THREE.Vector2(1,1)},volumeEnabled:{value:0},volumeDaylight:{value:1},volumeDensity:{value:0},volumeGround:{value:0},volumeFogColor:{value:new THREE.Color()},volumeSunColor:{value:new THREE.Color(0)},volumeSunDirection:{value:new THREE.Vector3(0,1,0)},volumeEye:{value:new THREE.Vector3()},volumeInverseProjection:{value:new THREE.Matrix4()},volumeCameraWorld:{value:new THREE.Matrix4()}};}
 export class VolumetricFogPass{
@@ -28,7 +29,7 @@ export class VolumetricFogPass{
  setSize(w,h){const size=volumeResolution(w,h);this.targetBuffer.setSize(...size);this.filtered.setSize(...size);this.denoise.uniforms.size.value.set(...size);}
  update(weather={},fog){
    const u=this.material.uniforms;
-   if(fog){u.fogColor.value.copy(fog.color);u.fogDensity.value=Math.max(0,fog.density)*1.1;}
+   if(fog){u.fogColor.value.copy(fog.color);u.fogDensity.value=Math.max(0,fog.density)*XZ_FOG_PROFILE.densityScale*(1-XZ_FOG_PROFILE.share);}
    u.flash.value=weather.storm?.flash||0;
  }
  render(renderer,writeBuffer,readBuffer){
@@ -63,6 +64,6 @@ export class VolumetricFogPass{
    this.denoise.uniforms.tDepth.value=readBuffer.depthTexture;this.denoise.uniforms.near.value=this.camera.near;this.denoise.uniforms.far.value=this.camera.far;
    this.quad.material=this.denoise;renderer.setRenderTarget(this.filtered);this.quad.render(renderer);
  }
- get state(){return {enabled:this.enabled,technique:'Three.js native WebGPU volume lighting',resolution:[this.targetBuffer.width,this.targetBuffer.height],steps:VOLUME_FOG_BUDGET.steps,lightCapacity:VOLUME_FOG_BUDGET.lights,activeLights:this.selected.length,range:VOLUME_FOG_BUDGET.range,nearClearRadius:0,noiseBytes:this.material.uniforms.densityMap.value.image.data.byteLength,sharedNoise:!this.fallback,bytes:this.targetBuffer.width*this.targetBuffer.height*16,geometryPasses:0,extraShadowMaps:0,depthClipped:true,denoise:'bilateral 3x3',draws:this.enabled?2:0};}
+ get state(){return {enabled:this.enabled,technique:'Three.js native WebGPU volume lighting',horizontalVisibility:{metric:'player-centred XZ',anchor:atmosphereUniforms.horizontalAnchor.value.toArray(),share:XZ_FOG_PROFILE.share,profile:'continuous exponential; no near/far cutoff'},resolution:[this.targetBuffer.width,this.targetBuffer.height],steps:VOLUME_FOG_BUDGET.steps,lightCapacity:VOLUME_FOG_BUDGET.lights,activeLights:this.selected.length,range:VOLUME_FOG_BUDGET.range,nearClearRadius:0,noiseBytes:this.material.uniforms.densityMap.value.image.data.byteLength,sharedNoise:!this.fallback,bytes:this.targetBuffer.width*this.targetBuffer.height*16,geometryPasses:0,extraShadowMaps:0,depthClipped:true,denoise:'bilateral 3x3',draws:this.enabled?2:0};}
  dispose(){this.targetBuffer.dispose();this.filtered.dispose();this.material.dispose();this.denoise.dispose();this.fallback?.dispose();}
 }

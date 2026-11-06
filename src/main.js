@@ -23,7 +23,7 @@ import { createVehiclePose } from './vehicle-pose.js';
 import {positionVehicleModel} from './vehicle-fit.js';
 import {createReplayController} from './qa-replay.js';
 import {HEADLAMP_PROFILE} from './headlamps.js';
-import { installHeightFog,setSurfaceFogEnabled,setFogGroundHeight,updateHeightFog } from './atmosphere.js';
+import { installHeightFog,setSurfaceFogEnabled,setFogGroundHeight,setFogPlayerPosition,updateHeightFog } from './atmosphere.js';
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import { World } from './world.js';
@@ -241,7 +241,7 @@ try {
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.surveyClarity=world.authored().clarityAt(position.x,position.z);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
-    setFogGroundHeight(world.groundHeightAt(position.x,position.z));
+    setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
@@ -360,7 +360,7 @@ try {
       post.render(0);
       return {...window.__everwild.snapshot(),reviewTone:{contrast:grade.uniforms.contrast.value,occlusion:post.ao.strength}};
     },
-    reviewIllumination:({environment:env,ambient,sun,fog,sky:skyGain,rotation,normalScale}={})=>{if(rotation!==undefined)scene.environmentRotation.y=rotation;if(normalScale!==undefined)world.roadMaterial.normalScale.setScalar(normalScale);if(env!==undefined)scene.environmentIntensity=env;if(ambient!==undefined)environment.ambient.intensity=ambient;if(sun!==undefined)environment.sun.intensity=sun;if(fog!==undefined){scene.fog.density=fog;post.volume.material.uniforms.fogDensity.value=fog;}if(skyGain!==undefined)sky.material.uniforms.fogColor.value.copy(scene.fog.color).multiplyScalar(skyGain);post.render(0);return window.__everwild.snapshot();},
+    reviewIllumination:({environment:env,ambient,sun,fog,sky:skyGain,rotation,normalScale}={})=>{if(rotation!==undefined)scene.environmentRotation.y=rotation;if(normalScale!==undefined)world.roadMaterial.normalScale.setScalar(normalScale);if(env!==undefined)scene.environmentIntensity=env;if(ambient!==undefined)environment.ambient.intensity=ambient;if(sun!==undefined)environment.sun.intensity=sun;if(fog!==undefined){scene.fog.density=fog;post.volume.update(environment.state,scene.fog);}if(skyGain!==undefined)sky.material.uniforms.fogColor.value.copy(scene.fog.color).multiplyScalar(skyGain);post.render(0);return window.__everwild.snapshot();},
     contactReview:()=>({...contactShadow.state,points:[0,1,2,3].map(i=>physics.vehicle.wheelIsInContact(i)?physics.vehicle.wheelContactPoint(i):null),roadY:world.roadHeight(position.z)+.06}),
     gpuTiming:(enabled)=>{post.setGpuTiming(enabled);return post.state.gpuTiming;},
     reviewExposure:(value)=>{renderer.toneMappingExposure=THREE.MathUtils.clamp(value,.3,1.5);post.render(0);return window.__everwild.snapshot();},

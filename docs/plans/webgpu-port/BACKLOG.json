@@ -603,7 +603,8 @@
         "Proposed: moving native-eye mountain road at day/dusk/night; volume/cloud/fog ablations"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "XZFOG-REVIEW.md: native player-centred horizontal visibility with bounded volumetric layering, GPU numerical checks and paired native-camera captures. Whole-world and hardware gates remain open."
       ]
     },
     {

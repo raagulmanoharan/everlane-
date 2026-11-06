@@ -1,5 +1,11 @@
 # Shared volumetric cloud and fog lighting
 
+**Historical WebGL2 implementation record.** The current `feature/webgpu-full-port`
+candidate has native TSL fog, clouds and post-processing. The subsequent
+[XZFog adaptation](../plans/webgpu-port/XZFOG-REVIEW.md) adds player-centred
+horizontal visibility while retaining the bounded moving volume. The tests and
+captures below describe the earlier renderer; they are not fresh native evidence.
+
 The user's chosen reference is Three.js' [volumetric lighting example](https://threejs.org/examples/webgpu_volume_lighting.html).
 The implementation adapts its advected, multiplicative 3D noise, Beer attenuation,
 ray-sampled lighting, scene-depth clipping and reduced-resolution rendering to
