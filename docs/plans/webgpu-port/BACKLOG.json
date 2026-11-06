@@ -1,0 +1,1153 @@
+{
+  "schemaVersion": 1,
+  "created": "2026-11-06",
+  "scope": "Full game WebGPU migration; this commit is planning only",
+  "baselineCommit": "75c9e704699eb09df1521a049850396ad37bf71b",
+  "mainCommit": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "targetThreeVersion": "0.187.0",
+  "implementationStatus": "not-started-by-this-plan",
+  "rules": [
+    "Do not expand beyond pilots before WG28 passes.",
+    "Do not merge or deploy.",
+    "Meshlet adoption is conditional on verified eligibility and benefit; regular WebGPU remains a valid rendering path.",
+    "All implementation tasks are planned, not completed by static audit."
+  ],
+  "tasks": [
+    {
+      "id": "WG01",
+      "title": "Freeze the recoverable game baseline",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [],
+      "referenceFiles": [
+        "AGENTS.md",
+        "docs/WORLD-ARCHITECTURE.md",
+        "docs/FIXED-WORLD.md",
+        "docs/plans/pattern-language-audit/CANDIDATE-WORKFLOW.md"
+      ],
+      "deliverables": [
+        "Baseline git ref and bundle, clean-checkout/build recipe and asset/atlas hashes",
+        "Read-only export of test saves/photos/discoveries plus restore fixture",
+        "Record latest main comparison, preserved branch commits and deployment-disabled migration branch",
+        "Rollback instructions for code, build selection and derived asset caches"
+      ],
+      "acceptance": [
+        "No source atlas, address, parcel identity or player-storage schema changes",
+        "Rollback loads the baseline game with existing discoveries/photos",
+        "No automatic merge/deployment"
+      ],
+      "validation": [
+        "Existing: git status, fetch and divergence comparison; npm ci; npm run build:game",
+        "Proposed: restore baseline build with storage fixtures; hash comparison"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG02",
+      "title": "Complete runtime inventory and measurements",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [
+        "WG01"
+      ],
+      "referenceFiles": [
+        "src/gpu-timing.js",
+        "src/material-review.js",
+        "src/world-state.js",
+        "tools/profile-streaming.cjs"
+      ],
+      "deliverables": [
+        "Reconcile INVENTORY.json with material/texture/geometry factories actually observed at runtime",
+        "Register each draw material and composed hook chain, depth/shadow override, custom attribute, texture usage, disposal owner and pass",
+        "Capture fresh native camera WebGL baseline and hardware CPU/GPU/streaming metrics",
+        "Record baseline numeric caps before any quality increase"
+      ],
+      "acceptance": [
+        "Every static signal assigned; dynamic factories and both entrypoints covered",
+        "Historical screenshots, fresh captures and unverified assumptions labelled separately",
+        "Hardware adapter, browser, viewport, DPR, weather, route and quality recorded; unavailable timing is null, not zero"
+      ],
+      "validation": [
+        "Existing: audit.mjs; tools/profile-laptop.cjs and docs/performance/MAC-PROFILING.md recipes",
+        "Proposed: native-route runtime registry, timestamp capability and per-pass telemetry"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG03",
+      "title": "Pin and audit the rendering dependency graph",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [
+        "WG01"
+      ],
+      "referenceFiles": [
+        "package.json",
+        "package-lock.json",
+        "vite.config.js",
+        "experiments/webgpu-sector/package.json",
+        "src/vendor/ez-tree/PROVENANCE.json"
+      ],
+      "deliverables": [
+        "Migration implementation target pinned to Three 0.187.0 with same-version addons/TSL; retain isolated baseline build",
+        "Review r180 through r187 breaking changes and record adaptations",
+        "Audit three.terrain.js GLSL grass hooks, vendored EZ Tree, GLTF/Meshopt decoders, Jolt/WASM workers and test loaders",
+        "Single Three instance in candidate bundle; remove experiment alias workaround from intended production design"
+      ],
+      "acceptance": [
+        "No blanket npm latest upgrades or modified node_modules",
+        "GLSL-dependent third-party helpers isolated or replaced with equivalent licensed node implementations",
+        "Node-only geometry and offline authoring tools still run; versions and provenance explicit"
+      ],
+      "validation": [
+        "Existing: npm dependency tree, lockfile diff, npm test, npm run build:game",
+        "Proposed: bundle duplicate-engine/import audit and loader/worker compatibility smoke"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG04",
+      "title": "Boot native WebGPU reliably",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [
+        "WG03"
+      ],
+      "referenceFiles": [
+        "src/entry.js",
+        "src/entry-device.js",
+        "src/main.js"
+      ],
+      "deliverables": [
+        "Secure-context/capability gate before heavyweight world load; await renderer.init",
+        "Assert actual WebGPU backend; distinguish native hardware, software adapter and unsupported device",
+        "Device-loss and initialization failure handling with recoverable UI and preserved storage",
+        "Preserve phone landing page and separate phone-controller entry; no game download on mobile"
+      ],
+      "acceptance": [
+        "WebGL fallback never reported as a WebGPU pass",
+        "Meshlet-off fallback is regular WebGPU rendering",
+        "Unsupported desktop gets an understandable compatibility message; no endless spinner",
+        "Device loss stops submission cleanly; restart recreates resources without deleting photos"
+      ],
+      "validation": [
+        "Existing: tests/entry-device.mjs; controller build entry",
+        "Proposed: no navigator.gpu, adapter request failure, limits, loss/reload and unsupported-feature probes"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG05",
+      "title": "Separate simulation from rendering lifecycle",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [
+        "WG02",
+        "WG04"
+      ],
+      "referenceFiles": [
+        "src/main.js",
+        "src/render-budget.js",
+        "src/cooperative.js",
+        "src/world-resources.js"
+      ],
+      "deliverables": [
+        "Explicit rendering interfaces for init, resize, prepare, frame, capture, diagnostics and dispose",
+        "Keep fixed physics/input/audio/world update order and native camera behaviour",
+        "One frame scheduler, bounded async compile/upload jobs and cancellation tokens",
+        "Resource ownership for shared assets, streamed instances and transient passes"
+      ],
+      "acceptance": [
+        "No parallel overlapping animation loops or awaited GPU completion on every driving frame",
+        "Pause/resume, tab change and recovery reset render histories without time jumps",
+        "Simulation data remains renderer-independent and deterministic"
+      ],
+      "validation": [
+        "Existing: vehicle-controls, camera-transitions, recovery-readiness and world-lifecycle checks",
+        "Proposed: frame-order trace; start/stop/resize/dispose cycles"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG06",
+      "title": "Resolve world precision and depth conventions",
+      "phase": "foundation",
+      "status": "planned",
+      "dependsOn": [
+        "WG05"
+      ],
+      "referenceFiles": [
+        "src/cameras.js",
+        "src/county-config.js",
+        "src/driving-surfaces.js",
+        "src/photo-optics.js"
+      ],
+      "deliverables": [
+        "Document world/local/render coordinate contract and WebGPU depth reconstruction",
+        "Test current 48000m far plane and 0.045m near plane against meshlet restrictions",
+        "Prototype camera-relative render translation only if measured precision defects require it; never change canonical addresses/Jolt coordinates",
+        "Shared depth/normal/velocity interface for fog, reflections, AO, mirrors and photos"
+      ],
+      "acceptance": [
+        "No reversed/log depth option silently disables meshlets",
+        "Road paint, bridge decks and cockpit remain stable without clipping/z-fighting across county extents",
+        "Fog/noise/wind/texture coordinates stay continuous if render origin changes",
+        "All cameras and shadow passes use validated transforms"
+      ],
+      "validation": [
+        "Existing: road-contact-physics, terrain-seams, driving-cameras",
+        "Proposed: far-county precision, depth unprojection, grazing-angle and origin-transition captures"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG07",
+      "title": "Normalize asset and texture contracts",
+      "phase": "materials",
+      "status": "planned",
+      "dependsOn": [
+        "WG02",
+        "WG03"
+      ],
+      "referenceFiles": [
+        "public/assets/road-pbr/manifest.json",
+        "public/assets/sad-hill/manifest.json",
+        "src/ez-grass.js",
+        "src/cockpit.js"
+      ],
+      "deliverables": [
+        "Per-asset manifest for color-space, alpha, mipmaps, UV channel, normal convention, packing, size and ownership",
+        "Validate image/GLB/HDR/data/3D/Canvas textures plus embedded GLTF textures",
+        "Decode packed vertex attributes to WebGPU-supported layouts with explicit normalization",
+        "Evaluate KTX2/Basis for large static textures where supported; retain licensed originals and compare quality"
+      ],
+      "acceptance": [
+        "Color maps are sRGB and normal/roughness/AO/noise are linear data",
+        "Cutout mip coverage, anisotropy and authored normal direction preserved",
+        "No new visual asset without ImageGen reference; concepts distinct from game captures",
+        "No runtime URL or save identity migration required by texture optimization"
+      ],
+      "validation": [
+        "Existing: asset manifests/hashes; botanical-paired checks",
+        "Proposed: texture/attribute swatch renders, alpha mip ladder, compressed/uncompressed A/B and load-failure checks"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG08",
+      "title": "Replace global GLSL mutations with shared TSL surfaces",
+      "phase": "materials",
+      "status": "planned",
+      "dependsOn": [
+        "WG05",
+        "WG06",
+        "WG07"
+      ],
+      "referenceFiles": [
+        "src/material-patina.js",
+        "src/material-relief.js",
+        "src/structural-material-sampling.js",
+        "src/authored-material-weathering.js",
+        "src/snow.js"
+      ],
+      "deliverables": [
+        "Composable node library for metre-scale projection, projection-correct normals, wetness, roughness, runoff, wear, snow and dirt",
+        "Stable semantic material registry; preserve named surface intent and alpha rather than infer from RGB",
+        "Explicit per-material inputs replace chained onBeforeCompile and global ShaderChunk edits",
+        "Shared weather uniforms and deterministic world-space variation without per-frame material creation"
+      ],
+      "acceptance": [
+        "Each existing hook has a parity mapping or documented approved retirement",
+        "Wet/gloomy default and material-specific relief survive on all render paths",
+        "No duplicate snow/wetness/fog or double tone mapping",
+        "Cache variants depend on structural features, not clock/seed/light count"
+      ],
+      "validation": [
+        "Existing: material-relief, authored-material-weathering, road-grit-materials, persistent-wet-weather",
+        "Proposed: material gallery in day/dusk/night and shadow/depth parity"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG09",
+      "title": "Port terrain, roads and civil structures",
+      "phase": "world rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG08"
+      ],
+      "referenceFiles": [
+        "src/surfaces.js",
+        "src/road-finish-material.js",
+        "src/world-backdrop.js",
+        "src/county-landforms.js",
+        "src/flyover.js"
+      ],
+      "deliverables": [
+        "TSL asphalt aggregate, puddle mask, broken edges, weathered markings, soil/verge, concrete and mountain strata",
+        "Preserve actual road crown/taper, seams, barriers, culverts, bridge/underpass geometry and shared collision heights",
+        "Port terrain blending, rock weathering, distant slope materials and coverage masks",
+        "Test all receiving-road, intersection and multi-level surface variants"
+      ],
+      "acceptance": [
+        "No height displacement under tyres without identical collision sampling",
+        "No road holes, overlapping duplicate asphalt, floating shoulders or blocked slip roads introduced",
+        "Close grit does not become repeated distant grids or shimmering normal noise",
+        "Shader port does not rebake geography"
+      ],
+      "validation": [
+        "Existing: npm run test:county; node tools/run-checks.mjs roads; terrain-seams",
+        "Proposed: native cockpit/chase highway, flyover, dirt and wet badland loops"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG10",
+      "title": "Port buildings, destinations, signs and props",
+      "phase": "world rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG08",
+        "WG09"
+      ],
+      "referenceFiles": [
+        "src/buildings.js",
+        "src/authored-discovery-renderer.js",
+        "src/discovery-atlas.js",
+        "src/sad-hill-materials.js",
+        "src/billboards.js"
+      ],
+      "deliverables": [
+        "Material bindings for every building/roof/window/foundation/shelter/metal/sign/decal/stone/wood family",
+        "Preserve canvas text, maps, tribute marker, emissive signs and UV orientation",
+        "Reuse appearance seeds, parcel IDs, foundations, clues and site layouts; carry snow/ground feathers and distant silhouettes",
+        "Port obscure custom hooks in keeper-pier, reclaimed settlements, landmarks and Sad Hill"
+      ],
+      "acceptance": [
+        "Stable addresses and building appearances except explicitly reviewed surface improvements",
+        "Entrances remain readable, service fronts/backs coherent and foliage in soil",
+        "No white placeholder meshes, lost lettering, stretched normals or glowing walls"
+      ],
+      "validation": [
+        "Existing: landmark-fidelity, authored-discovery-renderer, sign-orientation, wayfinding-arrow, sad-hill checks",
+        "Proposed: material registry coverage across twelve destinations and city/village kits"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG11",
+      "title": "Port the complete vehicle and native camera integration",
+      "phase": "gameplay rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG08",
+        "WG09"
+      ],
+      "referenceFiles": [
+        "src/cockpit.js",
+        "src/vehicle-materials.js",
+        "src/driver.js",
+        "src/vehicle-jolt.js",
+        "src/glass.js"
+      ],
+      "deliverables": [
+        "Preserve uploaded sedan, cabin, wheels, driver, glass, dashboard, radio and camera prop bindings",
+        "TSL paint, clearcoat, dust, dampness, normals, glass opacity/reflections and interior occlusion",
+        "Retain Jolt suspension/input/reverse/handbrake/horn/camera/recovery behaviour",
+        "Respect animated/skinned objects as regular WebGPU draws when meshlet-ineligible"
+      ],
+      "acceptance": [
+        "No bonnet/mirror blackouts, missing hands/body, wheel animation loss or dashboard clipping",
+        "S/down reverse and handbrake semantics unchanged",
+        "Visual pose follows existing physics interpolation without frame-coupled changes"
+      ],
+      "validation": [
+        "Existing: vehicle-fit, driver-asset, vehicle-controls, driving-cameras, camera-transitions",
+        "Proposed: ordinary-control cockpit/chase drive with headlights, steering and recovery"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG12",
+      "title": "Create a faithful WebGPU tree baseline",
+      "phase": "vegetation",
+      "status": "planned",
+      "dependsOn": [
+        "WG07",
+        "WG08"
+      ],
+      "referenceFiles": [
+        "src/vegetation.js",
+        "src/botanical-runtime.js",
+        "src/vendor/ez-tree/tree.js",
+        "src/forest-impostors.js"
+      ],
+      "deliverables": [
+        "Node leaf/bark materials preserving canopy exposure, rounded normals, wetness, snow, species and deterministic genome",
+        "Preserve wind, vehicle response, reveal timestamps, leaf alpha and matching depth/shadow deformation",
+        "Regular WebGPU rendering baseline for existing BatchedMesh data; adapt if its custom color timestamp path differs",
+        "Preserve whole-tree stand-ins, full/far matching and viewer-driven detail in photo/cockpit views"
+      ],
+      "acceptance": [
+        "No lost leaf cutouts, white foliage, thin crowns, shaking wind or mismatched shadows",
+        "All presets and special woodland variants present with stable seeds",
+        "Geometry membership and appearance hashes explained, not silently regenerated"
+      ],
+      "validation": [
+        "Existing: tree-fidelity, tree-detail-policy, tree-groves, botanical-paired, forest-reserve, foliage-realism",
+        "Proposed: matching species gallery and handoff/wind/vehicle/shadow motion clips"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG13",
+      "title": "Port grass, shrubs and undergrowth",
+      "phase": "vegetation",
+      "status": "planned",
+      "dependsOn": [
+        "WG08",
+        "WG12"
+      ],
+      "referenceFiles": [
+        "src/grass-cover.js",
+        "src/grass-wind.js",
+        "src/undergrowth.js",
+        "src/groundcover-detail.js",
+        "src/shrub-standins.js"
+      ],
+      "deliverables": [
+        "Node wind for grass blades, ferns, shrubs, seed heads and native plant meshes",
+        "Replace three.terrain.js shader hooks without losing CPU geometry helpers",
+        "Preserve meadow mats, relief, impostor alpha, winter density and terrain anchoring",
+        "World-space coherent bend, per-plant phase, root pinning and car disturbance in render/shadow passes"
+      ],
+      "acceptance": [
+        "Dense layered silhouettes at native eye height without carpet-flat stamped plants",
+        "Sparse pavement growth stays rooted in dirt/cracks; no plants on driving line",
+        "Winter foliage remains filled; wind is swaying, not independent high-frequency shaking"
+      ],
+      "validation": [
+        "Existing: grass-cover, meadow-grass, groundcover-height, groundcover-colonies, overgrowth, understory-batches",
+        "Proposed: near/far moving native-camera comparisons and snow transitions"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG14",
+      "title": "Prove meshlets on representative foliage and opaque geometry",
+      "phase": "vegetation",
+      "status": "planned",
+      "dependsOn": [
+        "WG06",
+        "WG12",
+        "WG13",
+        "WG16",
+        "WG20"
+      ],
+      "referenceFiles": [
+        "src/botanical-runtime.js",
+        "src/vegetation.js",
+        "experiments/webgpu-sector/package.json"
+      ],
+      "deliverables": [
+        "Follow MESHLETS.md with regular WebGPU baseline, eligible bark/rocks and separate experimental leaf representation",
+        "Measure actual eligibility, fallback draws, preprocessing, clusters, alpha overdraw, shadows and full-pass cost",
+        "Test built-in projected-error LOD against thin twigs/leaf silhouette preservation",
+        "Document keep/reject decision by material family; isolate experimental addon behind a small adapter"
+      ],
+      "acceptance": [
+        "Do not force DoubleSide/alphaToCoverage/BatchedMesh into an unsupported path",
+        "Only adopt measured wins with no silhouette, wind, shadow, reflection or photo regression",
+        "Culling bounds contain deformed leaves; frustum exit/re-entry produces no missing crowns",
+        "No synchronous clustering stall during ordinary streaming"
+      ],
+      "validation": [
+        "Proposed: hardware A/B at matched quality/resolution with meshlets/occlusion/prepass off/on separately",
+        "Proposed: overflow, disposal, rapid camera turn, near-occluder, wind and readback tests"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG15",
+      "title": "Integrate bounded foliage generation, uploads and culling",
+      "phase": "vegetation",
+      "status": "planned",
+      "dependsOn": [
+        "WG14",
+        "WG24"
+      ],
+      "referenceFiles": [
+        "src/botanical-runtime.js",
+        "src/botanical-worker.js",
+        "src/vegetation.js",
+        "src/understory-batches.js"
+      ],
+      "deliverables": [
+        "Keep two-worker deterministic generation/backpressure and one-job upload pacing unless evidence warrants a bounded replacement",
+        "Version/cache derived meshlet/LOD data by source geometry, attributes, generator and Three/meshoptimizer version where a supported adapter is proven",
+        "Use static BundleGroup or instancing per stable tile only where lifetime changes invalidate it correctly",
+        "Cancel stale uploads, reclaim pools on eviction and prewarm full/far/shadow variants ahead of visibility"
+      ],
+      "acceptance": [
+        "No all-world vegetation upload or per-frame tree rebuilding",
+        "No stale worker result resurrects an evicted tree",
+        "Maximum instance/cluster/storage limits explicitly enforced with regular WebGPU rendering fallback",
+        "Wind and weather do not rebuild static geometry or material variants"
+      ],
+      "validation": [
+        "Existing: tree-upload-queue, world-lifecycle, botanical-paired",
+        "Proposed: repeated forest loop, rapid reversal, warm/cold startup and max-queue telemetry"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG16",
+      "title": "Port lighting and shadows with bounded cost",
+      "phase": "lighting",
+      "status": "planned",
+      "dependsOn": [
+        "WG05",
+        "WG08"
+      ],
+      "referenceFiles": [
+        "src/night-lighting.js",
+        "src/headlamps.js",
+        "src/light-fixtures.js",
+        "src/campus-lighting-details.js"
+      ],
+      "deliverables": [
+        "Preserve headlamp lens emission plus real beams, practical spill, beacons and warm/red fixtures",
+        "Replace headlamp ShaderChunk shaping with supported node/light modelling; use r187 PCF shadow filtering",
+        "Retain bounded pools and scheduling; evaluate official ClusteredLighting only with evidence",
+        "Shared shadow settings with alpha/wind support; stable daylight-to-blue-night exposure and probes"
+      ],
+      "acceptance": [
+        "Lights illuminate road, railings and relevant building fronts rather than isolated bright dots",
+        "No major shadow leaks, peter-panning, bright foliage or nightclub bloom",
+        "No unlimited local shadow maps or extra lighting in unseen regions"
+      ],
+      "validation": [
+        "Existing: headlamps, practical-lighting, local-lighting, county-material-lighting, campus-red-fill",
+        "Proposed: native night circuit, on/off ablations and per-light/shadow frame timings"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG17",
+      "title": "Port coherent sky, clouds and moving fog",
+      "phase": "atmosphere",
+      "status": "planned",
+      "dependsOn": [
+        "WG06",
+        "WG08",
+        "WG16",
+        "WG20"
+      ],
+      "referenceFiles": [
+        "src/atmosphere.js",
+        "src/volume-medium.js",
+        "src/volumetric-fog.js",
+        "src/cloud-field.js",
+        "src/sky.js"
+      ],
+      "deliverables": [
+        "Native TSL/VolumeNodeMaterial path using the official volume-lighting approach and shared seeded 3D noise",
+        "Preserve smooth analytical distance/height attenuation and depth-clipped local scattering without double fog",
+        "Port cloud-cache refresh, sky radiance, weather evolution and lightning illumination",
+        "Smooth advected mist, large mountain layers and analytic fog for auxiliary views where low-cost volume is unsuitable"
+      ],
+      "acceptance": [
+        "No clean bubble, hard volume box, pale tree crown, green fog or double sky contribution",
+        "Fog covers streaming handoff naturally without hiding near texture/contrast",
+        "Clouds are continuous and varied rather than tiled/patchy; temporal histories invalidate on cuts/recovery",
+        "Volume cost remains independently scalable"
+      ],
+      "validation": [
+        "Existing: volumetric-fog, cloud-volume, cloud-cache, mountain-detail",
+        "Proposed: moving native-eye mountain road at day/dusk/night; volume/cloud/fog ablations"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG18",
+      "title": "Port precipitation and wind events",
+      "phase": "atmosphere",
+      "status": "planned",
+      "dependsOn": [
+        "WG12",
+        "WG13",
+        "WG17"
+      ],
+      "referenceFiles": [
+        "src/rain-particles.js",
+        "src/rain-splashes.js",
+        "src/pre-rain-dust.js",
+        "src/light-dust.js",
+        "src/lightning.js"
+      ],
+      "deliverables": [
+        "GPU-oriented camera-relative rain, splashes, snow, dust and gust-front shaders preserving current timing",
+        "Shared wind/wetness/weather state drives plants, water, rain and surface normals",
+        "Preserve seeded sparse lightning geometry, event fades and audio timing",
+        "Interior/underpass shelter and visibility rules; finite particle allocations"
+      ],
+      "acceptance": [
+        "No abrupt rain/snow appearance, windshield clipping or rain-through-roof regression",
+        "Persistent wet surfaces remain after rain stops",
+        "Dust stays restrained and muted; no per-frame CPU rebuild for shader-only motion"
+      ],
+      "validation": [
+        "Existing: precipitation-transitions, persistent-wet-weather, gust-front, pre-rain-dust, light-dust",
+        "Proposed: ordinary approach through shelter/bridge and scripted weather transition clips"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG19",
+      "title": "Port water, shoreline and wet reflections",
+      "phase": "world rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG09",
+        "WG16",
+        "WG20"
+      ],
+      "referenceFiles": [
+        "src/water-material.js",
+        "src/wet-reflections.js",
+        "src/wet-road-mask.js",
+        "src/county-rivers.js"
+      ],
+      "deliverables": [
+        "Water TSL absorption/depth, animated normals, reflection, sky and shore transitions",
+        "Preserve bounded water ownership, bed/deck height sampling, river flow and water recovery geometry",
+        "Selective road/water SSR with roughness/depth rejection and environment fallback",
+        "Avoid recursion between water, mirrors, shadow and scene passes; schedule reflection work"
+      ],
+      "acceptance": [
+        "No duplicate water planes, wrong vertical levels, hard shore seams or reflections through land",
+        "No reflective puddle layer on snow/soil that should not reflect",
+        "Reflection failures fade gracefully at screen edge and do not black out the scene"
+      ],
+      "validation": [
+        "Existing: water-material, county-water-ownership, wet-reflections, lake-bridge-driving",
+        "Proposed: coast/reservoir/river native-camera comparisons with reflections disabled/enabled"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG20",
+      "title": "Build the native HDR render pipeline",
+      "phase": "render graph",
+      "status": "planned",
+      "dependsOn": [
+        "WG05",
+        "WG06",
+        "WG07"
+      ],
+      "referenceFiles": [
+        "src/postprocessing.js",
+        "src/soft-occlusion.js",
+        "src/contact-shadow.js"
+      ],
+      "deliverables": [
+        "Use r187 RenderPipeline and TSL passes with explicit color/depth/normal/velocity/transmittance contracts",
+        "Replace EffectComposer, WebGL targets and depth-dependent GLSL consumers",
+        "Budget render-target formats/resolution/sample counts; single output transform",
+        "Soft contact occlusion baseline; evaluate SSGI separately rather than stacking redundant AO"
+      ],
+      "acceptance": [
+        "Every auxiliary view declares layers, viewport/scissor, exposure, fog and output encoding and restores state",
+        "Resize/DPR/photo target changes recreate only necessary resources",
+        "No default full-resolution chain of heavy effects; no duplicate full scene draw just for one buffer without measurement"
+      ],
+      "validation": [
+        "Existing: postprocessing, render-motion, wet-reflections",
+        "Proposed: pass-order/state guard, depth/normal debug views, effects-off comparison and disposal ledger"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG21",
+      "title": "Restore all mirrors",
+      "phase": "gameplay rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG11",
+        "WG16",
+        "WG17",
+        "WG20"
+      ],
+      "referenceFiles": [
+        "src/mirrors.js",
+        "src/mirror-apertures.js"
+      ],
+      "deliverables": [
+        "Port shaped reflective materials, render targets, cameras, clipping/layers, cabin visibility and wear",
+        "Bound mirror resolution/update scheduling without breaking orientation",
+        "Use valid fog/lighting and regular rendering when meshlet clipping rules require it",
+        "Prevent nested reflection recursion and camera/renderer state leakage"
+      ],
+      "acceptance": [
+        "Rear and side mirrors work in cockpit and after camera/resize/recovery changes",
+        "No inverted, stale, black or recursively reflected mirrors",
+        "Headlamps/vegetation/sky look coherent in reflection"
+      ],
+      "validation": [
+        "Existing: mirrors, mirror-clearing",
+        "Proposed: moving night/day cockpit mirror clips and memory/cost comparison"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG22",
+      "title": "Restore photography and preserve the album",
+      "phase": "gameplay rendering",
+      "status": "planned",
+      "dependsOn": [
+        "WG11",
+        "WG17",
+        "WG19",
+        "WG20",
+        "WG21"
+      ],
+      "referenceFiles": [
+        "src/photography.js",
+        "src/photo-library.js",
+        "src/photo-optics.js",
+        "src/finder-glass.js",
+        "src/instant-film.js"
+      ],
+      "deliverables": [
+        "Port finder glass, depth of field, seated framing, autofocus, zoom and instant-film capture",
+        "Replace GL capability/readback code with GPU-limit-aware async capture; await completion only at explicit capture boundary",
+        "Warm relevant detail/shadows/effects for photo resolution then restore all driving state",
+        "Keep IndexedDB database and localStorage keys/metadata/IDs unchanged"
+      ],
+      "acceptance": [
+        "Existing photographs open/download/delete after upgrade and new photo persists through reload",
+        "No blank image, altered gamma, finder overlay baked incorrectly or temporary target memory leak",
+        "Photo mode retains detailed foliage without unlimited residency",
+        "Failed/quota-limited saves are recoverable"
+      ],
+      "validation": [
+        "Existing: photography, photo persistence/UI recipes",
+        "Proposed: old/new album fixture, 4K-or-safe-limit captures at day/dusk/night and return-to-drive check"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG23",
+      "title": "Port restrained cinematic effects",
+      "phase": "render graph",
+      "status": "planned",
+      "dependsOn": [
+        "WG16",
+        "WG17",
+        "WG19",
+        "WG20",
+        "WG22"
+      ],
+      "referenceFiles": [
+        "src/postprocessing-shaders.js",
+        "src/film-settings.js"
+      ],
+      "deliverables": [
+        "TSL contrast/grade, bloom, halation, chromatic fringe, grain, vignette, lens dust and subtle motion blur",
+        "One AgX/display conversion; retain black detail and wet highlights",
+        "Evaluate SMAA baseline then TRAA only with correct moving foliage/vehicle velocities and disocclusion",
+        "Reset temporal histories on pause, cut, photo, recovery, resize and device reset"
+      ],
+      "acceptance": [
+        "No double grade, washed-out fog, crushed cabin, oversharpening or neon foliage",
+        "Photographs disable driving blur; HUD/text are not smeared",
+        "Motion clip inspection finds no foliage ghosts or trails at disocclusion"
+      ],
+      "validation": [
+        "Existing: postprocessing, render-motion, interface-settings",
+        "Proposed: individual effect ablations at identical exposure, weather and camera"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG24",
+      "title": "Integrate world streaming and resource ownership",
+      "phase": "streaming",
+      "status": "planned",
+      "dependsOn": [
+        "WG05",
+        "WG06",
+        "WG07"
+      ],
+      "referenceFiles": [
+        "src/world.js",
+        "src/world-streaming.js",
+        "src/world-resources.js",
+        "src/county-atlas.js",
+        "src/county-release.js"
+      ],
+      "deliverables": [
+        "Preserve fixed atlas, spatial queries, stable IDs and existing bounded resident windows",
+        "Stage geometry, textures, material compilation and uploads using a common queue with priority and cancellation",
+        "Retain both-branch lookahead, site extent residency and collision readiness; readiness now includes render upload/compile status",
+        "Version derived GPU data independently from canonical world/save identity; device-loss rehydration uses retained CPU data"
+      ],
+      "acceptance": [
+        "No change to main atlas bytes, destination coordinates or saved discoveries",
+        "Tile/light/worker/cache caps do not silently grow",
+        "Uploads compile before visibility where feasible; fog is not used as a substitute for readiness",
+        "Repeated trips return resource counts to warmed plateau"
+      ],
+      "validation": [
+        "Existing: county-streaming, scenery-streaming, world-lifecycle, recovery-readiness",
+        "Proposed: both-direction city/coast/forest loops with queue/compile/resource counters"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG25",
+      "title": "Preserve native controls, UI, audio and integrations",
+      "phase": "gameplay",
+      "status": "planned",
+      "dependsOn": [
+        "WG04",
+        "WG05",
+        "WG11"
+      ],
+      "referenceFiles": [
+        "src/game-ui.js",
+        "src/county-map.js",
+        "src/phone-host.js",
+        "src/phone-controller.js",
+        "src/world-radio.js",
+        "src/world-audio.js"
+      ],
+      "deliverables": [
+        "Retain pointer look, keyboard/reverse/handbrake, pause, photo/radio focus and phone pairing menus",
+        "Retain controller/mobile code split, map/notebook discoveries and shared destination links",
+        "Preserve WebAudio terrain/impact/weather/radio behaviour and analytics semantics",
+        "Test tab background/foreground policy without renderer-driven audio resets"
+      ],
+      "acceptance": [
+        "No required external service blocks local game startup or camera controls",
+        "Radio/PeerJS/analytics outage reported separately from application failure",
+        "Storage keys and destination IDs unchanged; native interface text stays simple"
+      ],
+      "validation": [
+        "Existing: phone-controller, vehicle-controls, interface-settings, usage-analytics",
+        "Proposed: keyboard/mouse/paired-phone UI smoke plus live and mocked external service runs"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG26",
+      "title": "Integrate the Mere City pilot",
+      "phase": "pilot",
+      "status": "planned",
+      "dependsOn": [
+        "WG09",
+        "WG10",
+        "WG11",
+        "WG15",
+        "WG16",
+        "WG17",
+        "WG18",
+        "WG19",
+        "WG21",
+        "WG22",
+        "WG23",
+        "WG24",
+        "WG25"
+      ],
+      "referenceFiles": [
+        "src/pilot-site-layouts.js",
+        "src/civic-space-renderer.js",
+        "docs/plans/webgpu-sector/RESULTS.md"
+      ],
+      "deliverables": [
+        "Production-world WebGPU route through receiving road, civic entrance, court, service loop, photo stop and return",
+        "Native cockpit and chase captures at matched baseline poses in nonwinter day/dusk/night",
+        "Record complete controls/telemetry without transplanting the finite experiment as a new world"
+      ],
+      "acceptance": [
+        "Complete both-direction ordinary drives without teleport/recovery",
+        "All surfaced material families and civic relationships present; no road/collision regression",
+        "UI, radio, photos, mirrors and repeat visit work in the integrated game"
+      ],
+      "validation": [
+        "Existing: journey registry and connected-campus-driving helpers",
+        "Proposed: saved route manifest, input trace, native captures and resource trace"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG27",
+      "title": "Integrate the coastal forest/lighthouse pilot",
+      "phase": "pilot",
+      "status": "planned",
+      "dependsOn": [
+        "WG26"
+      ],
+      "referenceFiles": [
+        "src/keeper-pier-details.js",
+        "src/water-material.js",
+        "src/old-growth-grove.js",
+        "docs/plans/webgpu-sector/coast/refinement/RESULTS.md"
+      ],
+      "deliverables": [
+        "Native production-world coastal approach through forest to keeper/pier viewing area and back",
+        "Include high-density tree handoffs, moving fog, water, shoreline, slope material and beacon",
+        "Use actual atlas/collision terrain; prototype hill displacement remains excluded unless separately collision-validated"
+      ],
+      "acceptance": [
+        "Both receiving-road directions complete by ordinary controls with no recovery",
+        "No forest thinning, coast level mismatch, water leaks, pier access blockage or lighthouse duplication",
+        "Matched captions distinguish gameplay views from diagnostic shots/concepts"
+      ],
+      "validation": [
+        "Existing: connected destination/highway/road safety and water ownership checks",
+        "Proposed: day/dusk/night native captures, full input journey and repeated forest/coast profile"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG28",
+      "title": "Pass the two pilot acceptance gates",
+      "phase": "pilot gate",
+      "status": "planned",
+      "dependsOn": [
+        "WG26",
+        "WG27"
+      ],
+      "referenceFiles": [
+        "docs/plans/webgpu-port/VALIDATION.md"
+      ],
+      "deliverables": [
+        "Pilot report with verified statuses, same-pose comparisons, motion clips, ordinary-drive evidence and resource deltas",
+        "Hardware regular-WebGPU versus meshlet comparison plus original WebGL baseline at equivalent quality",
+        "Resolve severe visual/gameplay defects before broader location rollout"
+      ],
+      "acceptance": [
+        "Every mandatory pilot criterion in VALIDATION.md passes",
+        "No unassigned/dropped material hook or unexplained fallback at tested sites",
+        "Unavailable hardware remains an explicit gate failure, not a software-renderer performance pass"
+      ],
+      "validation": [
+        "Proposed: evidence review against matrix and acceptance thresholds; rerun affected checks after corrections"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG29",
+      "title": "Expand coverage to the entire county",
+      "phase": "world coverage",
+      "status": "planned",
+      "dependsOn": [
+        "WG28"
+      ],
+      "referenceFiles": [
+        "tests/journey-registry.mjs",
+        "src/landmark-catalog.js",
+        "src/county-districts.js"
+      ],
+      "deliverables": [
+        "Audit every registered destination, all city/village/harbour/forest/lakeside/mountain/badlands/snow/roadworks variants",
+        "Port/test rare material branches, distant silhouettes, posters/maps, architectural specials and seasonal combinations",
+        "Preserve reservations and single unique site instances rather than generate duplicate landmarks"
+      ],
+      "acceptance": [
+        "All twelve current destinations and current registry extensions have native visual/drive evidence",
+        "No site accepted from only overhead/teleport views",
+        "Both-direction arrival/photo/exit loops passed, including distinct service/hall routes where drivable"
+      ],
+      "validation": [
+        "Existing: npm test; npm run test:world; npm run test:county; node tools/run-checks.mjs roads",
+        "Proposed: full regional/destination matrix and runtime material coverage reconciliation"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG30",
+      "title": "Iterate realism after parity",
+      "phase": "fidelity",
+      "status": "planned",
+      "dependsOn": [
+        "WG29"
+      ],
+      "referenceFiles": [
+        "docs/art-direction/REFERENCE-FIRST.md",
+        "docs/plans/webgpu-sector/coast/refinement/RESULTS.md"
+      ],
+      "deliverables": [
+        "Reference-first iterations on material scale, wetness, road shoulders, worn markings, believable canopy/undergrowth, rock strata, sky/fog layering and practical illumination",
+        "Same-camera before/after and ablations per improvement with measured cost",
+        "Retain gritty deserted art direction and avoid filler clutter, regular stains or synthetic repeated hills"
+      ],
+      "acceptance": [
+        "Improvement visible at native player height in motion, not only macro shots",
+        "No hidden fidelity cut or unreviewed geometry/collision change to buy a performance number",
+        "Reject effects that merely blur, wash out or darken defects"
+      ],
+      "validation": [
+        "Proposed: matched day/dusk/night gallery and motion review; resource/per-pass comparison after each retained iteration"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG31",
+      "title": "Optimize and qualify hardware/browser tiers",
+      "phase": "performance",
+      "status": "planned",
+      "dependsOn": [
+        "WG28",
+        "WG30"
+      ],
+      "referenceFiles": [
+        "docs/performance/MAC-PROFILING.md",
+        "src/render-budget.js"
+      ],
+      "deliverables": [
+        "Measure supported desktop Chromium and Safari/WebKit hardware paths; probe Firefox where available without assuming support",
+        "Per-pass/streaming CPU/GPU/VRAM estimates, p50/p95/p99, cold/warm startups and hitch causes",
+        "Tune bounded meshlet eligibility, LOD, shadow/mirror/reflection/volume costs and resolution independently",
+        "Persist explicit quality settings and diagnostics without collecting sensitive device details unnecessarily"
+      ],
+      "acceptance": [
+        "Meet frozen VALIDATION.md budgets on declared representative hardware",
+        "No claiming hardware parity from SwiftShader or lower resolution/density",
+        "Fallback WebGPU tier remains visually coherent and feature complete; no mid-drive settings thrash"
+      ],
+      "validation": [
+        "Proposed: at least three reproducible hardware runs per workload, thermal/refresh metadata and stress soak",
+        "Existing CPU tests remain useful but are not GPU benchmarks"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG32",
+      "title": "Preserve authoring/build and package derived assets",
+      "phase": "tooling",
+      "status": "planned",
+      "dependsOn": [
+        "WG03",
+        "WG07",
+        "WG24"
+      ],
+      "referenceFiles": [
+        "tools/world/candidate-atlas.mjs",
+        "tools/run-checks.mjs",
+        "vite.config.js",
+        "package.json"
+      ],
+      "deliverables": [
+        "Keep safe candidate-bake, rollback selection, fixture generation and provenance tooling working with upgraded imports",
+        "Audit WASM/worker/decoder URLs, CSP/MIME, cache invalidation and static hosting paths",
+        "Verify game-only and review builds plus controller entry; separate runtime assets from evidence bundles",
+        "Any meshlet preprocessing cache adapter is explicit, tested and versioned; upstream has no assumed serialized format contract"
+      ],
+      "acceptance": [
+        "No removal of offline route generation simply because runtime fixed world does not call it",
+        "No package-size explosion or duplicate Three bundle in production target",
+        "Atlas remains unchanged unless separately authorized; derived files are safely rebuildable"
+      ],
+      "validation": [
+        "Existing: candidate workflow checks; npm run build; npm run build:game",
+        "Proposed: built-output asset requests, compressed transport and worker/CSP tests"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG33",
+      "title": "Run full functional, persistence and soak validation",
+      "phase": "acceptance",
+      "status": "planned",
+      "dependsOn": [
+        "WG29",
+        "WG31",
+        "WG32"
+      ],
+      "referenceFiles": [
+        "tools/run-checks.mjs",
+        "tests/journey-registry.mjs",
+        "src/qa-replay.js",
+        "src/photo-library.js"
+      ],
+      "deliverables": [
+        "Port renderer-specific tests to behaviour assertions, retaining physics/identity tests",
+        "Continuous ordinary vehicle journeys, native camera matrix, saved-photo and discovery regression",
+        "Repeated streaming trips, long soak, resize/pause/recovery/device-loss and resource ownership checks",
+        "Catalog failures as application, external-service, harness or unavailable hardware evidence"
+      ],
+      "acceptance": [
+        "All mandatory release gates pass without weakened assertions or hidden exclusions",
+        "Same-origin old storage fixtures survive and new captures persist",
+        "No sustained resource growth, recurring compile stalls or unhandled GPU errors"
+      ],
+      "validation": [
+        "Existing: all relevant quick/world/roads/county suites and build outputs",
+        "Proposed: full acceptance matrix with machine-readable checks/captures/remaining-issues report"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG34",
+      "title": "Remove proven obsolete rendering code",
+      "phase": "cleanup",
+      "status": "planned",
+      "dependsOn": [
+        "WG33"
+      ],
+      "referenceFiles": [
+        "src/postprocessing.js",
+        "src/atmosphere.js",
+        "src/material-patina.js",
+        "experiments/webgpu-sector/vite.config.mjs",
+        "docs/plans/webgpu-port/CLEANUP.md"
+      ],
+      "deliverables": [
+        "Remove legacy GLSL/render targets/global shader patches and temporary dual-render glue only after replacement acceptance",
+        "Consolidate shared material/environment/texture/resource ownership and tested prototype pieces",
+        "Delete proven unreachable code/dependencies after production+controller+workers+tools+tests+docs caller audit",
+        "Retain historical evidence, licenses and a recoverable baseline; simplify docs and imports"
+      ],
+      "acceptance": [
+        "No production WebGLRenderer, EffectComposer, ShaderChunk mutation, raw GL query or implicit fallback remains",
+        "No duplicate experimental renderer shipped in game bundle",
+        "No useful offline generator, QA camera, compatibility fixture or licensed asset removed on a grep heuristic"
+      ],
+      "validation": [
+        "Proposed: import/build/runtime coverage audit and INVENTORY regeneration",
+        "Existing: all affected suites and both builds rerun after deletion"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "WG35",
+      "title": "Prepare a reviewable migration closeout",
+      "phase": "closeout",
+      "status": "planned",
+      "dependsOn": [
+        "WG34"
+      ],
+      "referenceFiles": [
+        "docs/plans/webgpu-port/PLAN.md",
+        "docs/plans/webgpu-port/VALIDATION.md",
+        "docs/plans/webgpu-port/BACKLOG.json"
+      ],
+      "deliverables": [
+        "Final coverage report with all task IDs, changed files, before/after sliders, motion clips, benchmark data and remaining limitations",
+        "Lock target dependencies and document meshlet eligibility/quality tiers/unsupported-browser behaviour",
+        "Commit and push migration feature branch with rollback instructions; retain deployment suppression"
+      ],
+      "acceptance": [
+        "No claim of full port unless every required family and journey gate is passed",
+        "All deferred optional improvements explicitly distinguished from missing parity",
+        "No merge or deployment under this plan; production switch is a separate later action"
+      ],
+      "validation": [
+        "Proposed: final clean checkout reproduction, plan coverage check and git status/hash review"
+      ],
+      "evidence": []
+    }
+  ]
+}
