@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+import {MeshBasicNodeMaterial} from 'three/webgpu';
 import {radioReadout} from './radio-readout.js';
 import * as THREE from 'three';
 import {createWorldRadio} from './world-radio.js';
@@ -59,11 +61,11 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
   const driver=await createDriver({cabin,camera,steering:metadata.steering});
   // Small emissive lenses sit on the original rear lamp cluster; they add no shadow maps.
-  const rearLampMaterial=new THREE.MeshStandardMaterial({color:0x7b1711,emissive:0xd81808,emissiveIntensity:.16,roughness:.48});
+  const rearLampMaterial=new MeshStandardNodeMaterial({color:0x7b1711,emissive:0xd81808,emissiveIntensity:.16,roughness:.48});
   for(const x of [-.64,.64]){const lens=new THREE.Mesh(new THREE.PlaneGeometry(.34,.07),rearLampMaterial);lens.position.set(x,.73,2.47);cabin.add(lens);}
   const fill=new THREE.PointLight(0xd8d1bc,.42,2.4,1);fill.position.set(.1,1.35,.04);cabin.add(fill);
-  const charcoal=new THREE.MeshStandardMaterial({color:0x242925,roughness:.8});
-  const reverseLampMaterial=new THREE.MeshStandardMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.4});
+  const charcoal=new MeshStandardNodeMaterial({color:0x242925,roughness:.8});
+  const reverseLampMaterial=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.4});
   for(const x of [-.40,.40]){const lens=new THREE.Mesh(new THREE.PlaneGeometry(.085,.065),reverseLampMaterial);lens.position.set(x,.73,2.474);cabin.add(lens);}
   let displayGear='D1',engineRpm=850,shiftPulse=0;
 
@@ -74,7 +76,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   const front=new THREE.Vector3(0,0,1);
   function surface(def,geometry,material,offset=.002){const group=new THREE.Group();group.position.fromArray(def.center);const n=new THREE.Vector3().fromArray(def.normal);group.position.addScaledVector(n,offset);group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().fromArray(def.u),new THREE.Vector3().fromArray(def.v),n));cabin.add(group);const mesh=new THREE.Mesh(geometry,material);group.add(mesh);return {group,mesh};}
   function surfaceGeometry(def){const shape=new THREE.Shape(def.outline.map(p=>new THREE.Vector2(...p)));const geometry=new THREE.ShapeGeometry(shape);const pos=geometry.attributes.position;for(let i=0;i<pos.count;i++)geometry.attributes.uv.setXY(i,pos.getX(i)/def.width+.5,pos.getY(i)/def.height+.5);return geometry;}
-  function display(def,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;const result=surface(def,surfaceGeometry(def),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));return{...result,canvas:c,ctx:c.getContext('2d'),texture};}
+  function display(def,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;const result=surface(def,surfaceGeometry(def),new MeshBasicNodeMaterial({map:texture,toneMapped:false}));return{...result,canvas:c,ctx:c.getContext('2d'),texture};}
   const speedScreen=display(surfaces.odometer,512,96),radioScreen=display(surfaces.radio,768,144);
   // Reproject the uploaded gauge artwork; remove only its baked red needle so
   // the new physical needle is the single moving indicator on the original dial.
@@ -83,8 +85,8 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
     const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d'),pixels=ctx.createImageData(256,256),radius=def.radius;
     function sample(x,y){const u=def.uvCenter[0]+def.uvU[0]*x+def.uvV[0]*y,v=def.uvCenter[1]+def.uvU[1]*x+def.uvV[1]*y;const px=Math.max(0,Math.min(atlas.width-1,Math.round(u*atlas.width))),py=Math.max(0,Math.min(atlas.height-1,Math.round(v*atlas.height))),i=(py*atlas.width+px)*4;return[atlasData[i],atlasData[i+1],atlasData[i+2]];}
     for(let y=0;y<256;y++)for(let x=0;x<256;x++){const dx=(x/255-.5)*radius*2,dy=(.5-y/255)*radius*2,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);let rgb=sample(dx,dy);if(r<radius*.82&&rgb[0]>rgb[1]*1.28+3&&rgb[0]>rgb[2]*1.18+3){const left=sample(Math.cos(a-.22)*r,Math.sin(a-.22)*r),right=sample(Math.cos(a+.22)*r,Math.sin(a+.22)*r);rgb=left.map((v,i)=>(v+right[i])*.5);}const i=(y*256+x)*4;pixels.data.set([...rgb,255],i);}ctx.putImageData(pixels,0,0);
-    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const face=surface(def,new THREE.CircleGeometry(radius,64),new THREE.MeshStandardMaterial({map:tex,roughness:.78,metalness:.03,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.14}),.0012);
-    const needle=new THREE.Group();needle.position.z=.0015;face.group.add(needle);const shape=new THREE.Shape();shape.moveTo(-radius*.022,-radius*.12);shape.lineTo(-radius*.010,radius*.73);shape.lineTo(radius*.010,radius*.73);shape.lineTo(radius*.022,-radius*.12);shape.closePath();needle.add(new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:0xa36b51})));const hub=new THREE.Mesh(new THREE.CircleGeometry(radius*.085,16),charcoal);hub.position.z=.001;needle.add(hub);return needle;
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const face=surface(def,new THREE.CircleGeometry(radius,64),new MeshStandardNodeMaterial({map:tex,roughness:.78,metalness:.03,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.14}),.0012);
+    const needle=new THREE.Group();needle.position.z=.0015;face.group.add(needle);const shape=new THREE.Shape();shape.moveTo(-radius*.022,-radius*.12);shape.lineTo(-radius*.010,radius*.73);shape.lineTo(radius*.010,radius*.73);shape.lineTo(radius*.022,-radius*.12);shape.closePath();needle.add(new THREE.Mesh(new THREE.ShapeGeometry(shape),new MeshBasicNodeMaterial({color:0xa36b51})));const hub=new THREE.Mesh(new THREE.CircleGeometry(radius*.085,16),charcoal);hub.position.z=.001;needle.add(hub);return needle;
   }
   const speedNeedle=analogGauge(surfaces.speedometer),needle=analogGauge(surfaces.tachometer),fuelNeedle=analogGauge(surfaces.fuel);fuelNeedle.rotation.z=-.7;
   const mirrors=createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,surface});

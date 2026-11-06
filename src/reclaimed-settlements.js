@@ -1,3 +1,5 @@
+import {ReclaimedMaterial,configureReclaimed} from './render/reclaimed-nodes.js';
+
 import * as THREE from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import Alea from 'alea';
@@ -43,55 +45,9 @@ export function reclaimedEntranceStations(path){
 }
 
 export function createReclaimedLeafMaterial(snowUniform,wetnessUniform={value:1}){
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.76,envMapIntensity:.34,forceSinglePass:true,defines:{MATERIAL_RELIEF:1}});
-  configureSnowMaterial(m,snowUniform);const before=m.onBeforeCompile;
-  m.onBeforeCompile=shader=>{
-    before.call(m,shader);shader.uniforms.reclaimWet=wetnessUniform;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float reclaimSurface;varying float vReclaimSurface;varying vec3 vReclaimLocal;varying vec2 vReclaimUV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvReclaimLocal=position;vReclaimUV=uv;vReclaimSurface=reclaimSurface;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-        varying vec3 vReclaimLocal;varying vec2 vReclaimUV;varying float vReclaimSurface;uniform float reclaimWet;
-        float reclaimHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-        float reclaimNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(reclaimHash(i),reclaimHash(i+vec2(1.,0.)),f.x),mix(reclaimHash(i+vec2(0.,1.)),reclaimHash(i+1.),f.x),f.y);}`)
-      .replace('#include <map_fragment>',`#include <map_fragment>
-        float reclaimLeaf=1.-step(.5,vReclaimSurface);
-        float reclaimSoil=step(1.5,vReclaimSurface)*(1.-step(2.5,vReclaimSurface));
-        float reclaimAA=1.-smoothstep(.008,.05,max(length(dFdx(vReclaimLocal)),length(dFdy(vReclaimLocal))));
-        float reclaimGrain=(reclaimNoise((vReclaimLocal.xz+vReclaimLocal.y*.37)*113.)-.5)*2.;
-        float reclaimVein=(1.-smoothstep(.015,.048,abs(vReclaimUV.x-.5)))*.13;
-        reclaimVein+=pow(max(0.,sin(vReclaimUV.y*51.+abs(vReclaimUV.x-.5)*31.)),14.)*.055;
-        diffuseColor.rgb*=mix(1.,.85+.30*reclaimNoise(vReclaimLocal.xz*21.+vec2(13.,47.)),reclaimSoil);
-        diffuseColor.rgb*=1.+reclaimAA*(reclaimGrain*mix(.12,.22,reclaimSoil)-reclaimVein*reclaimLeaf);`)
-      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=clamp(mix(.79,.67,reclaimLeaf)-reclaimWet*mix(.06,.17,reclaimLeaf)+reclaimGrain*.06*reclaimAA,.43,.94);`)
-      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-        #if defined(RE_IndirectDiffuse)
-        // A thin lamina receives skylight through its opposite face. Unlike an
-        // emissive floor this contribution vanishes with scene illumination.
-        if(reclaimLeaf>.5){
-        vec3 reclaimBackSky=getAmbientLightIrradiance(ambientLightColor);
-        vec3 reclaimTransmittedEnvironment=vec3(0.);
-        #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
-          // The visible underside faces the dark ground probe. The opposite
-          // face sees the sky: transmit only that irradiance difference so
-          // already-lit upper faces retain their current restrained response.
-          vec3 reclaimOppositeEnvironment=getIBLIrradiance(-geometryNormal);
-          reclaimTransmittedEnvironment=max(vec3(0.),reclaimOppositeEnvironment-iblIrradiance);
-        #endif
-        #if NUM_HEMI_LIGHTS > 0
-        #pragma unroll_loop_start
-        for(int i=0;i<NUM_HEMI_LIGHTS;i++){
-          reclaimBackSky+=getHemisphereLightIrradiance(hemisphereLights[i],-geometryNormal);
-        }
-        #pragma unroll_loop_end
-        #endif
-        // Bring only leaf diffuse IBL from this material's .34 response to the
-        // native foliage's 1.0 response; soil/stone/wood remain unchanged.
-        reflectedLight.indirectDiffuse+=diffuseColor.rgb*reclaimLeaf*${snowUniform?'(1.-settled)':'1.'}*RECIPROCAL_PI
-          *(reclaimBackSky*.65+iblIrradiance*1.94+reclaimTransmittedEnvironment*1.45);
-        }
-        #endif`);
-  };
-  m.customProgramCacheKey=()=>`reclaimed-solid-botany-v7:snow${snowUniform?1:0}`;
+  const m=new ReclaimedMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.76,envMapIntensity:.34,forceSinglePass:true,defines:{MATERIAL_RELIEF:1}});
+  configureReclaimed(m,snowUniform,wetnessUniform);
+  configureSnowMaterial(m,snowUniform);
   return m;
 }
 

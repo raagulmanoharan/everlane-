@@ -1,3 +1,4 @@
+import {quayTide} from './render/detail-nodes.js';
 import * as THREE from 'three';
 import {sitePoint} from './authored-sites.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
@@ -15,25 +16,7 @@ export function buildKeeperPierDetails(t){
  const concrete=material({map:aggregate?.map||world.stoneTexture,normalMap:aggregate?.normalMap||world.sadStoneNormal||null,normalScale:new THREE.Vector2(.38,.38),roughnessMap:aggregate?.roughnessMap||world.sadStoneRoughness||null,color:0xa2aaa4,roughness:.87});
  if(aggregate)concrete.color.multiplyScalar(.86);
  configureAuthoredWeathering(concrete,'concrete',world.surfaceUniforms?.surfaceWetness);
- const previous=concrete.onBeforeCompile,previousKey=concrete.customProgramCacheKey();
- concrete.onBeforeCompile=shader=>{
-  previous(shader);
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQuayPosition;')
-   .replace('#include <begin_vertex>',`#include <begin_vertex>
-   vec4 quayVertex=vec4(transformed,1.);
-   #ifdef USE_INSTANCING
-   quayVertex=instanceMatrix*quayVertex;
-   #endif
-   vQuayPosition=quayVertex.xyz;`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQuayPosition;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   float quayStain=sin(vQuayPosition.x*.71+sin(vQuayPosition.z*.43))*.17+sin(vQuayPosition.z*2.7)*.055;
-   float quayTide=1.-smoothstep(${(water.level-.15).toFixed(3)},${(water.level+1.15).toFixed(3)},vQuayPosition.y+quayStain);
-   diffuseColor.rgb*=mix(vec3(1.),vec3(.48,.53,.47),quayTide);`)
-   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   roughnessFactor=mix(roughnessFactor,.38,quayTide*.65);`);
- };
- concrete.customProgramCacheKey=()=>previousKey+'-keeper-tide-v1';
+ quayTide(concrete,water.level);
  configureStructuralSampling(concrete,{metresPerTile:4});
 
  let piles=0;

@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
+
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -11,19 +13,19 @@ function cameraMaterials() {
   ctx.putImageData(pixels,0,0);
   const grain=new THREE.CanvasTexture(canvas);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(2,2);
   return {
-    leather:new THREE.MeshStandardMaterial({color:0x232523,roughness:.88,bumpMap:grain,bumpScale:.0007}),
-    rubber:new THREE.MeshStandardMaterial({color:0x131715,roughness:.76,bumpMap:grain,bumpScale:.00035}),
-    chrome:new THREE.MeshStandardMaterial({color:0xc3c3b2,metalness:.93,roughness:.26,bumpMap:grain,bumpScale:.000025}),
-    darkMetal:new THREE.MeshStandardMaterial({color:0x313736,metalness:.8,roughness:.38}),
-    red:new THREE.MeshStandardMaterial({color:0x9f261b,roughness:.3,metalness:.22}),
-    strap:new THREE.MeshStandardMaterial({color:0x382b22,roughness:.86,bumpMap:grain,bumpScale:.0006}),
-    glass:new THREE.MeshPhysicalMaterial({color:0x142c34,metalness:.65,roughness:.09,clearcoat:1,clearcoatRoughness:.04,iridescence:.65,iridescenceIOR:1.3,iridescenceThicknessRange:[180,360]}),
+    leather:new MeshStandardNodeMaterial({color:0x232523,roughness:.88,bumpMap:grain,bumpScale:.0007}),
+    rubber:new MeshStandardNodeMaterial({color:0x131715,roughness:.76,bumpMap:grain,bumpScale:.00035}),
+    chrome:new MeshStandardNodeMaterial({color:0xc3c3b2,metalness:.93,roughness:.26,bumpMap:grain,bumpScale:.000025}),
+    darkMetal:new MeshStandardNodeMaterial({color:0x313736,metalness:.8,roughness:.38}),
+    red:new MeshStandardNodeMaterial({color:0x9f261b,roughness:.3,metalness:.22}),
+    strap:new MeshStandardNodeMaterial({color:0x382b22,roughness:.86,bumpMap:grain,bumpScale:.0006}),
+    glass:new MeshPhysicalNodeMaterial({color:0x142c34,metalness:.65,roughness:.09,clearcoat:1,clearcoatRoughness:.04,iridescence:.65,iridescenceIOR:1.3,iridescenceThicknessRange:[180,360]}),
   };
 }
 function label(text,width,height,{size=38,color='#bbb7a5',background='#222724'}={}){
   const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*height/width);const x=c.getContext('2d');x.fillStyle=background;x.fillRect(0,0,c.width,c.height);x.fillStyle=color;x.textAlign='center';x.textBaseline='middle';x.font=`${size}px monospace`;x.fillText(text,c.width/2,c.height/2);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
-  return new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.25}));
+  return new THREE.Mesh(new THREE.PlaneGeometry(width,height),new MeshStandardNodeMaterial({map:t,roughness:.55,metalness:.25}));
 }
 function roundedPath(w,h,r){const s=new THREE.Shape(),x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s;}
 function ring(w,h,iw,ih,depth,material){const shape=roundedPath(w,h,.016);shape.holes.push(new THREE.Path(roundedPath(iw,ih,.008).getPoints(12)));const g=new THREE.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.002,bevelThickness:.002,curveSegments:8});return new THREE.Mesh(g,material);}

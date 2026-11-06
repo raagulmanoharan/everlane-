@@ -1,5 +1,7 @@
 # Meshlet adoption: verified constraints and experiment
 
+> Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the first native review](REVIEW-01.md) for fresh evidence and open gates.
+
 Verified 6 November 2026 against the installed **Three 0.187.0** addon in `experiments/webgpu-sector/node_modules/three`, the npm version query and the official release. No meshlet benchmark or production integration has been performed for this planning task.
 
 ## Primary sources

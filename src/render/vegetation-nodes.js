@@ -1,0 +1,116 @@
+import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
+import {Fn,vec2,vec3,vec4,mat3,mat4,float,int,ivec2,attribute,referenceAttribute,texture,textureSize,modelWorldMatrix,normalLocal,normalGeometry,normalView,normalViewGeometry,normalWorldGeometry,positionGeometry,positionLocal,positionViewDirection,screenCoordinate,uv,batchColor,batchIndirectIndex,varyingProperty,faceDirection,diffuseColor,normalize,dot,length,max,min,abs,sin,pow,fract,floor,mix,smoothstep,select} from 'three/tsl';
+import {live,surfaceLayer} from './surface-nodes.js';
+
+/** Isolate the two existing transform representations from all wind graphs.
+ * Native instance attributes bind per object; batch textures publish per object.
+ * BatchedMesh remains the parity path until the meshlet pilot passes. */
+export const botanicalFrame=Fn(([],builder)=>{
+  if(builder.object.isBatchedMesh){
+    const matrices=texture(builder.object._matricesTexture).onObjectUpdate(function(frame){this.value=frame.object._matricesTexture;});
+    const size=int(textureSize(matrices).x),j=int(batchIndirectIndex).mul(4),x=j.mod(size),y=j.div(size);
+    return mat4(matrices.load(ivec2(x,y)),matrices.load(ivec2(x.add(1),y)),matrices.load(ivec2(x.add(2),y)),matrices.load(ivec2(x.add(3),y)));
+  }
+  if(builder.object.isInstancedMesh)return referenceAttribute('instanceMatrix','mat4');
+  return mat4(1);
+});
+export const vegetationHash=Fn(([p])=>fract(fract(dot(p,vec2(.06711056,.00583715))).mul(52.9829189)));
+export const autumnHue=Fn(([seed])=>{
+  const hue=mix(vec3(.62,.33,.045),vec3(.42,.105,.018),seed);
+  return hue.div(dot(hue,vec3(.2126,.7152,.0722)));
+});
+
+/** Root-anchored arc with an inverse-transpose normal, copied from the
+ * validated grass wind model. Changing strength never changes time's phase. */
+export function grassWind(root,frame,p,n,direction,seconds,strength){
+  const dir=direction.div(max(length(direction),.001)),acrossDir=vec2(dir.y.negate(),dir.x);
+  const along=dot(root.xz,dir),across=dot(root.xz,acrossDir);
+  const phase=along.mul(.12).sub(seconds.mul(.65)).add(sin(across.mul(.043).sub(seconds.mul(.17))).mul(.28));
+  const gust=sin(phase).mul(.30).add(sin(along.mul(.23).add(across.mul(.04)).sub(seconds.mul(.37)).add(1.7)).mul(.18)).add(.52);
+  const bend=strength.clamp(0,.85).mul(gust),axes=[frame.element(0).xyz,frame.element(1).xyz,frame.element(2).xyz];
+  const scale=max(vec3(length(axes[0]),length(axes[1]),length(axes[2])),vec3(.001)),axisX=axes[0].div(scale.x),axisY=axes[1].div(scale.y),axisZ=axes[2].div(scale.z);
+  const wind=vec3(dir.x,0,dir.y),local=vec3(dot(axisX,wind).div(scale.x),0,dot(axisZ,wind).div(scale.z)).mul(scale.y);
+  const angle=bend.mul(length(vec2(dot(axisX,wind),dot(axisZ,wind)))),h=p.y.clamp(),h2=h.mul(h),a2=angle.mul(angle);
+  const offset=local.mul(bend).mul(h2).mul(float(.5).sub(a2.mul(h2).div(24))).toVar();
+  offset.y.assign(a2.mul(h).mul(h2).div(-6).add(a2.mul(a2).mul(h).mul(h2).mul(h2).div(120)));
+  const derivative=local.mul(bend).mul(h).mul(float(1).sub(a2.mul(h2).div(6))).toVar();
+  derivative.y.assign(float(1).sub(a2.mul(h2).div(2)).add(a2.mul(a2).mul(h2).mul(h2).div(24)));
+  const flutter=sin(along.mul(.79).add(across.mul(.61)).sub(seconds.mul(1.7))).mul(strength).mul(.018);
+  const side=vec3(acrossDir.x,0,acrossDir.y),localSide=vec3(dot(axisX,side).div(scale.x),0,dot(axisZ,side).div(scale.z)).mul(scale.y);
+  offset.addAssign(localSide.mul(flutter).mul(h).mul(h2));derivative.addAssign(localSide.mul(flutter).mul(3).mul(h2));
+  const vertical=max(.5,derivative.y),normalFrame=mat3(vec3(1,derivative.x.negate().div(vertical),0),vec3(0,float(1).div(vertical),0),vec3(0,derivative.z.negate().div(vertical),1));
+  return {offset,normal:normalize(normalFrame.mul(n)),normalFrame};
+}
+export function transformedNormal(matrix,n){
+  const frame=mat3(matrix),squares=vec3(dot(frame.element(0),frame.element(0)),dot(frame.element(1),frame.element(1)),dot(frame.element(2),frame.element(2)));
+  return normalize(frame.mul(n.div(max(squares,vec3(.000001)))));
+}
+
+class BotanicalLightingModel extends PhysicalLightingModel{
+  constructor(model){super();this.model=model;}
+  indirect(builder){
+    super.indirect(builder);const {reflectedLight,irradiance,iblIrradiance}=builder.context,m=this.model;if(!m)return;
+    if(m.baseOcclusion)reflectedLight.indirectDiffuse.mulAssign(m.baseOcclusion);
+    if(m.canopy){
+      reflectedLight.indirectDiffuse.mulAssign(mix(.30,1,m.canopy));reflectedLight.indirectSpecular.mulAssign(mix(.65,1,m.canopy));
+      const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
+      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.72,.88,.45)).mul(through).mul(m.evergreen?.012:.035).mul(float(1).sub(m.snow)));
+    }
+  }
+}
+export class BotanicalMaterial extends MeshStandardNodeMaterial{
+  setupLightingModel(){return new BotanicalLightingModel(this.botanicalLighting);}
+  copy(source){super.copy(source);this.botanicalLighting=source.botanicalLighting;return this;}
+}
+
+export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=false,plant=false,plantHeight=1,species=''}){
+  const distance=varyingProperty('float'),seed=varyingProperty('float'),born=varyingProperty('float'),snowNormal=varyingProperty('vec3');
+  const local=positionGeometry,worldNormal=varyingProperty('vec3');
+  const time=live(u.vegTime),wind=live(u.vegWind),anchor=live(u.vegAnchor,'vec3');
+  material.positionNode=Fn(([],builder)=>{
+    const instance=botanicalFrame(),frame=modelWorldMatrix.mul(instance),root=frame.element(3).xyz,p=local.toVar();
+    const originalNormal=attribute('normal','vec3'),rawSnow=leaves&&!plant?attribute('snowNormal','vec3'):originalNormal;
+    let bentNormal=originalNormal;
+    if(plant){
+      const bent=grassWind(root,frame,local.div(plantHeight),originalNormal,vec2(.92,.39),time,wind.mul(.55));bentNormal=bent.normal;
+      p.addAssign(bent.offset.mul(plantHeight));
+      const flex=local.y.div(plantHeight).clamp().pow(2),wp=frame.mul(vec4(local,1)).xyz,away=wp.xz.sub(live(u.vegVehicle,'vec3').xz);
+      const brush=float(1).sub(smoothstep(.7,3.2,length(away))).mul(flex),push=vec3(normalize(away.add(.001)).x,0,normalize(away.add(.001)).y).mul(brush).mul(.12);
+      const x=frame.element(0).xyz,z=frame.element(2).xyz;
+      p.xz.addAssign(vec2(dot(push,x).div(dot(x,x)),dot(push,z).div(dot(z,z))));
+    }else{
+      const phase=root.x.mul(.037).add(root.z.mul(.029)),gust=sin(time.mul(.43).sub(root.x.mul(.012)).sub(root.z.mul(.018))).mul(.36).add(.64);
+      const flex=local.y.div(10).clamp().pow(2.1),wave=sin(time.mul(.92).add(phase)).mul(.65).add(sin(time.mul(1.63).add(local.y.mul(.77)).add(phase)).mul(.20)).add(.45);
+      const windAxis=normalize(vec3(.92,0,.39)),across=vec3(windAxis.z,0,windAxis.x.negate()),x=frame.element(0).xyz,z=frame.element(2).xyz;
+      const localWind=vec2(dot(windAxis,x).div(dot(x,x)),dot(windAxis,z).div(dot(z,z))),localAcross=vec2(dot(across,x).div(dot(x,x)),dot(across,z).div(dot(z,z)));
+      const bend=flex.mul(wind).mul(gust).mul(.62);
+      p.xz.addAssign(localWind.mul(wave).mul(bend).add(localAcross.mul(sin(time.mul(.71).add(phase.mul(.83)))).mul(bend).mul(.30)));
+      if(leaves){const flutter=sin(time.mul(2.4).add(local.x.mul(2.1)).add(local.z.mul(1.3)).add(phase)).mul(sin(time.mul(1.6).add(local.y.mul(2.4))));p.xz.addAssign(localWind.mul(flutter).mul(wind).mul(flex).mul(.024));p.y.addAssign(flutter.mul(wind).mul(flex).mul(.008));}
+    }
+    normalLocal.assign(transformedNormal(instance,bentNormal));worldNormal.assign(transformedNormal(frame,bentNormal));snowNormal.assign(transformedNormal(frame,rawSnow));
+    distance.assign(length(root.xz.sub(anchor.xz)));seed.assign(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)));
+    if(!plant&&builder.object.isBatchedMesh&&builder.object._colorsTexture){born.assign(batchColor.r);batchColor.assign(vec4(1));}else born.assign(-1000000);
+    return instance.mul(vec4(p,1)).xyz;
+  })();
+  if(leaves)material.normalNode=normalViewGeometry;
+  const lod=live(u.vegLodRange,'vec2'),range=live(u.vegFadeRange,'vec2'),nearWeight=float(1).sub(smoothstep(plant?22:lod.x,plant?38:lod.y,distance)),pixel=vegetationHash(screenCoordinate.xy);
+  let mask=high===null?float(1).greaterThan(0):high?pixel.lessThan(nearWeight):pixel.greaterThanEqual(nearWeight);
+  if(!plant){const reveal=live(u.vegRevealTime).sub(born).div(.65).clamp();mask=mask.and(vegetationHash(screenCoordinate.xy.add(vec2(11.7,53.3))).lessThan(reveal));}
+  mask=mask.and(vegetationHash(screenCoordinate.yx.add(vec2(33,17))).lessThan(float(1).sub(smoothstep(plant?95:range.x,plant?140:range.y,distance))));
+  if(leaves&&!evergreen)mask=mask.and(vegetationHash(floor(local.xz.mul(3)).add(floor(local.y.mul(5)).mul(vec2(13,7))).add(seed.mul(73))).lessThanEqual(live(u.vegRetention)));
+  material.maskNode=mask;material.maskShadowNode=mask;
+  const canopy=leaves&&!plant?attribute('canopy','float'):null,wet=live(u.vegWetness),snow=live(u.vegSnow),autumn=live(u.vegAutumn);
+  let snowCover=snow.mul(leaves?smoothstep(.12,.70,normalize(leaves&&!plant?snowNormal:worldNormal).y.mul(faceDirection)):smoothstep(.18,.82,normalize(worldNormal).y));
+  if(canopy)snowCover=snowCover.mul(mix(.18,1,canopy));
+  snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(evergreen?.96:.62):.80);
+  surfaceLayer(material,'botanical-weather',50,s=>{
+    let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
+    color=color.mul(float(1).sub(wet.mul(leaves?.26:.16).mul(float(1).sub(snow))));
+    if(leaves)color=color.mul(mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),seed));
+    if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
+    return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(.40,s.roughness.mul(leaves?.64:.86)),wet.mul(float(1).sub(snow)))};
+  });
+  material.botanicalLighting={canopy,snow:snowCover,evergreen,baseOcclusion:plant?mix(.48,1,smoothstep(.03,.65,local.y)):null};
+  material.userData.surfaceFamily=plant?'understory':'ez-tree';
+  return material;
+}

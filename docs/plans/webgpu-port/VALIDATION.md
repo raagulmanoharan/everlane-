@@ -1,5 +1,7 @@
 # WebGPU migration acceptance
 
+> Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the first native review](REVIEW-01.md) for fresh evidence and open gates.
+
 This file defines future gates. No new gameplay, GPU benchmark or whole-world compatibility pass is claimed by the planning commit. [BACKLOG.json](BACKLOG.json) remains `planned` throughout.
 
 ## 1. Evidence discipline

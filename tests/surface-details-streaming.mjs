@@ -10,7 +10,7 @@ import {sadHillTrees,buildSadHillTrees} from '../src/sad-hill-trees.js';
 
 export function detailFixture(seed=731){
  const metrics={active:0,cancelled:0,completed:0,steps:0};
- return{seed,size:64,metrics,surfaceUniforms:{},rockTexture:null,
+ return{seed,size:64,metrics,surfaceUniforms:{surfaceWetness:{value:.78},surfaceSnow:{value:0}},rockTexture:null,
   roadCenter:()=>0,roadHalfWidth:()=>8.1,regionAt:()=>({grassland:0}),ruralFieldAt:()=>({type:'barren'}),
   authored:()=>({near:()=>[],detailAllowed:()=>true}),county:{districts:{at:()=>({kind:'desert',weight:.7})}},
   waterAt:()=>false,groundcoverExcludes:(x,z)=>Math.abs(x)<8||z>120&&z<125,authoredExcludes:()=>false,

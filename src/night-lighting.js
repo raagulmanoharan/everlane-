@@ -1,45 +1,8 @@
+import {PracticalSpotLight,PracticalPointLight} from './render/practical-lights.js';
 import {collectLightFixtures} from './light-fixtures.js';
 import {neonPower} from './neon-state.js';
 import {transformRedFillZone,redFillReceivers,redFillWeight} from './campus-red-fill.js';
 import * as THREE from 'three';
-
-// Constant-falloff practicals represent diffuse reflected light, not a second
-// luminous bulb. Remove their direct specular lobe so wet pavement cannot show
-// a fictitious point-source reflection. The two existing spotlights are reused.
-function installDiffuseBounceLighting(){
- const chunk=THREE.ShaderChunk.lights_fragment_begin;
- if(chunk.includes('practicalBounceSpecular'))return;
- const pointStart=chunk.indexOf('#if ( NUM_POINT_LIGHTS > 0 )');
- const start=chunk.indexOf('#if ( NUM_SPOT_LIGHTS > 0 )'),end=chunk.indexOf('#if ( NUM_DIR_LIGHTS > 0 )',start);
- const call='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
- const points=chunk.slice(pointStart,start),section=chunk.slice(start,end);
- if(pointStart<0||start<0||end<0||!points.includes(call)||!section.includes(call))throw new Error('Unsupported Three.js local-light shader layout');
- const diffuseOnly=`{
-  vec3 practicalBounceSpecular=reflectedLight.directSpecular;
-  #ifdef USE_CLEARCOAT
-   vec3 practicalBounceClearcoat=clearcoatSpecularDirect;
-  #endif
-  #ifdef USE_SHEEN
-   vec3 practicalBounceSheen=sheenSpecularDirect;
-  #endif
-  ${call}
-  if(spotLight.decay==0.){
-   reflectedLight.directSpecular=practicalBounceSpecular;
-   #ifdef USE_CLEARCOAT
-    clearcoatSpecularDirect=practicalBounceClearcoat;
-   #endif
-   #ifdef USE_SHEEN
-    sheenSpecularDirect=practicalBounceSheen;
-   #endif
-  }
- }`;
- // Local lights have finite range/cones. The stock shader still evaluates its
- // expensive BRDF when attenuation or intensity is zero; skip that work while
- // retaining the same light pool, illumination and diffuse-only bounce.
- const guardedPoints=points.replace(call,`if(directLight.visible){${call}}`);
- const guardedSpots=section.replace(call,`if(directLight.visible)${diffuseOnly}`);
- THREE.ShaderChunk.lights_fragment_begin=chunk.slice(0,pointStart)+guardedPoints+guardedSpots+chunk.slice(end);
-}
 
 // Photocell response shared by visible lenses and their actual surface lights.
 export function practicalLightLevel(state={}){
@@ -89,11 +52,10 @@ const fade=(distance,near,far)=>1-THREE.MathUtils.smoothstep(distance,near,far);
 
 /** Fixed source pools: streaming never adds lights or recompiles material light counts. */
 export function createNightLighting(scene,world){
-  installDiffuseBounceLighting();
-  function spot(color,range,angle){const l=new THREE.SpotLight(color,0,range,angle,.75,2);l.castShadow=false;scene.add(l,l.target);return l;}
+  function spot(color,range,angle){const l=new PracticalSpotLight(color,0,range,angle,.75,2);l.castShadow=false;scene.add(l,l.target);return l;}
   const lights=Array.from({length:2},()=>spot(0xffce8b,24,1.22));
   const streets=Array.from({length:4},()=>spot(0xffc28b,32,1.02));
-  const spill=Array.from({length:4},()=>{const l=new THREE.PointLight(0xffffff,0,24,2);scene.add(l);return l;});
+  const spill=Array.from({length:4},()=>{const l=new PracticalPointLight(0xffffff,0,24,2);scene.add(l);return l;});
   const beacons=Array.from({length:2},()=>spot(0xffe4b6,400,.095));
   const dustSources=[...lights,...streets,...spill];
   let fixtures=null,fixtureRevision;

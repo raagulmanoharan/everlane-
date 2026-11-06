@@ -1,14 +1,15 @@
+import {neonEmission} from './render/detail-nodes.js';
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import * as THREE from 'three';
-import {neonPlan,neonPowerGLSL} from './neon-state.js';
+import {neonPlan} from './neon-state.js';
 const palettes=[['#ff5030','#ffd18b','#7ee9de'],['#f45b48','#91e5dc','#ffe1a0'],['#ed7a43','#ffce76','#65d3bf']];
 const words={diner:['Red Cedar','Blue Hour','Last Mile'],cafe:['Mile End','Low Fell','North Star'],lodge:['Desert Moon','Larch Hollow','Stillwater'],service:['WAYPOINT','NORTH FUEL','MERE OIL'],fast_food:['Late Stop','Pines Grill','Waypoint'],arcade:['Silver Token','Twilight','North Star'],bowling:['Hollow Lanes','Silver Lanes','North Bowl'],small_mall:['Fell Square','North Market','Pines Market'],roadside_tower:['North Plaza','Stillwater','Valley Centre']};
 const categories={diner:'DINER',cafe:'COFFEE',lodge:'MOTEL',service:'FUEL',fast_food:'GRILL',arcade:'ARCADE',bowling:'BOWL',small_mall:'MARKET',roadside_tower:'PLAZA'};
 export function createNeonSigns(kit){
  const clock={value:0},strength={value:1},cache=new Map(),owned=[];
- function animate(m){m.onBeforeCompile=shader=>{shader.uniforms.neonClock=clock;shader.uniforms.neonStrength=strength;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float neonSeed;varying float vNeonSeed;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNeonSeed=neonSeed;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float neonClock,neonStrength;varying float vNeonSeed;\n'+neonPowerGLSL).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=neonStrength*neonPower(vNeonSeed,neonClock);');};m.customProgramCacheKey=()=> 'county-neon-v1';owned.push(m);return m;}
- const tubes=['#ff3914','#ff8c17','#25d9c5'].map(color=>animate(new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2.5,roughness:.28,metalness:.12})));
+ function animate(m){neonEmission(m,clock,strength);owned.push(m);return m;}
+ const tubes=['#ff3914','#ff8c17','#25d9c5'].map(color=>animate(new MeshStandardNodeMaterial({color,emissive:color,emissiveIntensity:2.5,roughness:.28,metalness:.12})));
  function print(style,variant,small=false){const key=style+variant+small;if(cache.has(key))return cache.get(key);
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=small?256:640;const c=canvas.getContext('2d'),p=palettes[variant],h=canvas.height;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   function neon(text,y,font,color,max=920){c.font=font;c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=12;c.lineWidth=4;c.strokeText(text,512,y,max);c.shadowBlur=0;c.strokeStyle='#fff1d5';c.lineWidth=1.1;c.strokeText(text,512,y,max);}
@@ -16,7 +17,7 @@ export function createNeonSigns(kit){
   else if(small){neon(style==='lodge'?'VACANCY':style==='service'?'SELF SERVICE':'COFFEE • 24 HRS',h/2,'64px Arial',p[2]);}
   else {neon((words[style]||words.cafe)[variant],145,'italic bold 118px Georgia',p[1]);neon(categories[style]||'CAFE',350,'bold 155px Arial',p[0]);c.fillStyle='#dfd2ac';c.font='25px Georgia';c.fillText(style==='lodge'?'ROOMS  ·  WEEKLY RATES':style==='service'?'FUEL  ·  REPAIRS  ·  OPEN ALL NIGHT':'HOT COFFEE  ·  PIE  ·  OPEN ALL NIGHT',512,490,900);neon(style==='lodge'?'VACANCY':style==='service'?'24 HOUR':'STOP A WHILE',570,'42px Arial',p[2]);}
   const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
-  const m=animate(new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:1.35,roughness:.48,transparent:true,alphaTest:.035,depthWrite:false,side:THREE.DoubleSide}));cache.set(key,m);return m;
+  const m=animate(new MeshStandardNodeMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:1.35,roughness:.48,transparent:true,alphaTest:.035,depthWrite:false,side:THREE.DoubleSide}));cache.set(key,m);return m;
  }
  return {
   add(lot,add,box,label){const plan=neonPlan(lot);if(!plan)return;const {seed,style,variant,localX:x,localZ:z}=plan;

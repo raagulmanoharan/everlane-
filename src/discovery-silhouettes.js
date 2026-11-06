@@ -1,3 +1,5 @@
+import {silhouetteFade} from './render/detail-nodes.js';
+import {MeshBasicNodeMaterial} from 'three/webgpu';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {AUTHORED_DISCOVERIES} from './authored-discovery-plans.js';
@@ -41,16 +43,10 @@ function silhouetteGeometry(p){
  const g=mergeGeometries(parts,false);parts.forEach(part=>part.dispose());g.computeBoundingSphere();return g;
 }
 export function createDiscoverySilhouettes(world){
- const material=new THREE.MeshBasicMaterial({color:0x20272d,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:true});
+ const material=new MeshBasicNodeMaterial({color:0x20272d,fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:true});
  material.forceSinglePass=true;
  material.defines={PERSISTENT_SCENERY:1};
- material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
-   #ifdef USE_FOG
-   float rangeToSurvey=length(vAtmosphereWorld-cameraPosition);
-   if(rangeToSurvey>=1100.)discard;
-   gl_FragColor.a*=1.-smoothstep(800.,1100.,rangeToSurvey);
-   #endif
- `);};material.customProgramCacheKey=()=> 'survey-solid-residency-v2';
+ silhouetteFade(material,800,1100);
  const entries=[];let disposed=false;
  return{
   async prepare(){for(const {id}of AUTHORED_DISCOVERIES){

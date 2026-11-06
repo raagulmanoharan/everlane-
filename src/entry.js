@@ -4,7 +4,7 @@ import {initializeUsageAnalytics,usageEvent} from './usage-analytics.js';
 
 initializeUsageAnalytics();
 
-// Keep the WebGL world and its styles behind this import boundary. A phone
+// Keep the WebGPU world and its styles behind this import boundary. A phone
 // opening a shared destination must not fetch the engine just to see a notice.
 if (isMobileDevice(navigator)) {
   document.getElementById('app').remove();

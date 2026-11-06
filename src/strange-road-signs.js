@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {weatherSignPrint,wornSignFace} from './sign-wear.js';
@@ -61,13 +63,13 @@ export function drawRoadSign(c,d){
 
 export function createRoadSignRenderer(world){
  const templates=new Map(),geometries=[],materials=[],textures=[];
- const metal=new THREE.MeshStandardMaterial({color:0x53605a,metalness:.55,roughness:.8});materials.push(metal);
+ const metal=new MeshStandardNodeMaterial({color:0x53605a,metalness:.55,roughness:.8});materials.push(metal);
  function template(index){
   if(templates.has(index))return templates.get(index);
   const d=ROAD_SIGN_DESIGNS[index],w=d.diamond?2.3:1.8,h=d.diamond?2.3:2.35,root=new THREE.Group();
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=640;drawRoadSign(canvas.getContext('2d'),d);
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
-  const print=new THREE.MeshStandardMaterial({map:texture,alphaTest:.5,roughness:.88,metalness:.04});materials.push(print);configureMaterialRelief(print,'print',world.surfaceUniforms?.surfaceWetness);
+  const print=new MeshStandardNodeMaterial({map:texture,alphaTest:.5,roughness:.88,metalness:.04});materials.push(print);configureMaterialRelief(print,'print',world.surfaceUniforms?.surfaceWetness);
   const center=1.4+h/2,shape=new THREE.Shape();
   if(d.diamond){shape.moveTo(0,-h/2);shape.lineTo(w/2,0);shape.lineTo(0,h/2);shape.lineTo(-w/2,0);}
   else{shape.moveTo(-w/2,-h/2);shape.lineTo(w/2,-h/2);shape.lineTo(w/2,h/2);shape.lineTo(-w/2,h/2);}shape.closePath();

@@ -1,0 +1,53 @@
+import {sourceReference as materialReference} from './material-inputs.js';
+import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalGeometry,normalViewGeometry,positionGeometry,uv,instanceColor,varyingProperty,faceDirection,texture,fract,sin,dot,floor,length,mix,smoothstep,abs,max,min,pow,select,normalize} from 'three/tsl';
+import {botanicalFrame,grassWind,transformedNormal} from './vegetation-nodes.js';
+import {geometryAttribute} from './terrain-sampling.js';
+import {live,surfaceLayer} from './surface-nodes.js';
+import {GROUND_DETAIL} from '../groundcover-profile.js';
+
+export function configureGrassNodes(world,material,{detail=false,detailVariant=0,fade=[78,132]}={}){
+  const u=material.userData.grassUniforms,weather=world.surfaceUniforms;
+  const baseNear=material.userData.grassBaseNear||={value:.75};
+  const height=varyingProperty('float'),up=varyingProperty('float'),distance=varyingProperty('float'),bladeUv=varyingProperty('vec2'),ecology=varyingProperty('vec3'),mapUv=varyingProperty('vec2');
+  const snow=live(weather.surfaceSnow),wet=live(weather.surfaceWetness),autumn=live(weather.surfaceAutumn),summer=live(weather.surfaceSummer);
+  const viewer=live(world.grassViewer,'vec3'),cemetery=live(world.grassCemetery,'vec3'),compression=detail?(detailVariant===1?.20:detailVariant===2?.40:.30):.30;
+  material.positionNode=Fn(([],builder)=>{
+    const instance=botanicalFrame(),frame=modelWorldMatrix.mul(instance),root=frame.element(3).xyz,p=positionGeometry.toVar();
+    const ribbonId=geometryAttribute('grassRibbonId','float',float(0)),offset=geometryAttribute('grassRibbonOffset','vec2',vec2(0));
+    const ribbonHash=fract(vec3(root.xz,ribbonId.add(1)).mul(.1031)).toVar();ribbonHash.addAssign(dot(ribbonHash,ribbonHash.yzx.add(33.33)));
+    const variation=fract(ribbonHash.xx.add(ribbonHash.yz).mul(ribbonHash.zy));
+    if(!detail){
+      const aspect=select(cemetery.z.greaterThan(0),float(1).sub(smoothstep(cemetery.z.sub(28),cemetery.z,length(root.xz.sub(cemetery.xy)))),0);
+      p.xz.subAssign(offset.mul(aspect.mul(.42).add(variation.x.sub(.5).mul(.18))));
+      p.y.mulAssign(aspect.mul(.18).add(1).mul(mix(.80,1.20,variation.y)));
+    }
+    const bent=grassWind(root,frame,p,attribute('normal','vec3'),live(u.windDirection,'vec2'),live(u.time),live(u.windStrength));
+    p.addAssign(bent.offset);normalLocal.assign(transformedNormal(instance,bent.normal));
+    height.assign(positionGeometry.y.clamp());bladeUv.assign(uv());distance.assign(length(root.xz.sub(viewer.xz)));
+    const surfaceNormal=detail?normalize(bent.normalFrame.mul(attribute('grassSnowNormal','vec3'))):bent.normal;
+    up.assign(transformedNormal(frame,surfaceNormal).y);
+    const variant=detail?floor(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)).mul(4)):floor(variation.x.mul(4));
+    mapUv.assign(vec2(uv().x.add(variant).mul(.25),uv().y));
+    if(detail)p.y.mulAssign(float(1).sub(smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)));
+    else p.y.mulAssign(mix(live(baseNear),1,smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)).mul(float(1).sub(smoothstep(fade[0],fade[1],distance))));
+    p.y.mulAssign(float(1).sub(snow.mul(compression)));
+    if(builder.object.instanceColor){ecology.assign(instanceColor);instanceColor.assign(vec3(1));}else ecology.assign(vec3(0));
+    return instance.mul(vec4(p,1)).xyz;
+  })();
+  material.normalNode=normalViewGeometry;material.maskNode=distance.lessThanEqual(detail?GROUND_DETAIL.end:fade[1]);material.maskShadowNode=material.maskNode;
+  // Map may arrive after configureGrassCover; defer its node creation until
+  // build so the admitted atlas and alpha mask remain the authoritative asset.
+  const texel=Fn(([],builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
+  surfaceLayer(material,'groundcover',50,s=>{
+    let grass=mix(vec3(.20,.29,.13),vec3(.48,.60,.29),height),straw=mix(vec3(.31,.27,.15),vec3(.68,.59,.36),height),heath=mix(vec3(.22,.26,.17),vec3(.48,.49,.32),height);
+    grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));
+    let color=materialReference('color','color').mul(texel.rgb).mul(grass).mul(detail?.48:1).mul(float(1).sub(wet.mul(.23).mul(float(1).sub(snow))));
+    if(detail){const rib=max(0,float(1).sub(abs(bladeUv.x.mul(2).sub(1)))).pow(5),vein=sin(bladeUv.x.mul(36).add(bladeUv.y.mul(2))).mul(.11).add(.89);color=color.mul(mix(.74,1.12,bladeUv.y)).mul(vein).mul(rib.mul(.09).add(.91));}
+    const dormant=snow.mul(.82).add(autumn.mul(.28)).add(summer.mul(.12));color=mix(color,vec3(.25,.245,.19),min(.9,dormant));
+    const ripple=sin(bladeUv.x.mul(9).add(bladeUv.y.mul(5))),crest=smoothstep(detail?.62:.40,detail?.92:.88,detail?bladeUv.y:height).mul(ripple.mul(ripple).mul(.35).add(.65));
+    color=mix(color,vec3(.74,.79,.80),snow.mul(crest).mul(smoothstep(.12,.74,detail?up.mul(faceDirection):up)).mul(detail?.55:.68));
+    return {color,alpha:texel.a,roughness:mix(.90,.72,wet.mul(float(1).sub(snow))).mul(float(1).sub(height.mul(.04)))};
+  });
+  material.botanicalLighting={baseOcclusion:mix(.48,1,smoothstep(.02,.70,height))};
+  material.userData.surfaceFamily=detail?'grass-blades':'grass-standin';
+}

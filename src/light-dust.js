@@ -1,3 +1,4 @@
+import {particleSprite,lightDustMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three';
 import {HEADLAMP_PROFILE} from './headlamps.js';
 
@@ -9,31 +10,8 @@ export function createLightDust(scene){
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('dustSeed',new THREE.BufferAttribute(seeds,1));
   const slots=8;
   const uniforms={eye:{value:new THREE.Vector3()},dustTime:{value:0},windStrength:{value:0},windOffset:{value:new THREE.Vector3()},dustAmount:{value:0},fogDensity:{value:.02},headOrigin:{value:[new THREE.Vector3(),new THREE.Vector3()]},headDirection:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},headCosines:{value:new THREE.Vector2(Math.cos(HEADLAMP_PROFILE.coneAngle),Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)))},headRange:{value:HEADLAMP_PROFILE.range},headStrength:{value:0},sourcePosition:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourceColor:{value:Array.from({length:slots},()=>new THREE.Color(0))},sourceDirection:{value:Array.from({length:slots},()=>new THREE.Vector3())},sourcePower:{value:new Float32Array(slots)},sourceCone:{value:new Float32Array(slots)}};
-  const material=new THREE.ShaderMaterial({uniforms,transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
-    vertexShader:`attribute float dustSeed;uniform vec3 eye,headOrigin[2],headDirection[2];uniform vec2 headCosines;uniform vec3 windOffset;uniform float windStrength;uniform float dustTime,dustAmount,headStrength,headRange,fogDensity;
-      uniform vec3 sourcePosition[8],sourceColor[8],sourceDirection[8];uniform float sourcePower[8],sourceCone[8];varying vec3 dustColor;varying float dustOpacity;
-      void main(){
-        vec3 drift=windOffset+vec3(sin(dustTime*.4+dustSeed*61.)*(.25+windStrength*.4),-dustTime*.025,sin(dustTime*.21+dustSeed*13.)*.25);
-        vec3 p=mod(position+drift-eye+vec3(20.,8.,20.),vec3(40.,16.,40.))-vec3(20.,8.,20.)+eye;
-        float distance=length(p-eye),edge=(1.-smoothstep(14.,20.,distance))*(1.-smoothstep(6.,8.,abs(p.y-eye.y)));vec3 light=vec3(0.);
-        for(int i=0;i<8;i++){
-          // Empty slots cannot contribute; avoid their cone and distance work.
-          if(sourcePower[i]<=0.)continue;
-          vec3 q=p-sourcePosition[i];float d2=max(dot(q,q),.7);float lightDistance=sqrt(d2);if(lightDistance>=26.)continue;float cone=1.;
-          if(sourceCone[i]>0.)cone=smoothstep(sourceCone[i],min(.999,sourceCone[i]+.2),dot(normalize(q),sourceDirection[i]));
-          light+=sourceColor[i]*min(2.,sourcePower[i]/d2*.035)*cone*(1.-smoothstep(18.,26.,lightDistance));
-        }
-        if(headStrength>0.)for(int i=0;i<2;i++){
-          vec3 q=p-headOrigin[i];float d=max(length(q),.001),axial=dot(q,headDirection[i]);
-          float cone=smoothstep(headCosines.x,headCosines.y,axial/d)*smoothstep(.015,.18,axial);
-          float attenuation=pow(1.-pow(clamp(d/headRange,0.,1.),4.),2.)/(1.+d*d*.012);
-          light+=vec3(1.,.78,.48)*headStrength*.5*cone*attenuation;
-        }
-        dustColor=min(light,vec3(1.8));dustOpacity=dustAmount*edge*smoothstep(1.8,3.8,distance)*exp(-pow(distance*fogDensity,2.))*(.35+dustSeed*.45);
-        vec4 view=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;gl_PointSize=clamp((18.+dustSeed*12.)/max(1.,-view.z),.7,2.6);
-      }`,
-    fragmentShader:`varying vec3 dustColor;varying float dustOpacity;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float soft=exp(-r*r*4.)*(1.-smoothstep(.65,1.,r));gl_FragColor=vec4(dustColor,dustOpacity*soft);}`});
-  const points=new THREE.Points(geometry,material);points.name='Light-caught airborne dust';points.frustumCulled=false;points.renderOrder=2;scene.add(points);
+  const material=lightDustMaterial(geometry,uniforms);material.blending=THREE.AdditiveBlending;
+  const points=particleSprite(geometry,material);points.name='Light-caught airborne dust';points.frustumCulled=false;points.renderOrder=2;scene.add(points);
   let enabled=true,lastTime=null;
   const ordered=[],cameraPosition=new THREE.Vector3();
   const nearestFirst=(a,b)=>a.position.distanceToSquared(cameraPosition)-b.position.distanceToSquared(cameraPosition);
@@ -56,7 +34,7 @@ export function createLightDust(scene){
       points.visible=enabled&&uniforms.dustAmount.value>0&&(ordered.length>0||headStrength>0);
     },
     get state(){return{enabled,capacity:count,drawCalls:points.visible?1:0,amount:uniforms.dustAmount.value,sourceSlots:slots,headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
-    dispose(){scene.remove(points);geometry.dispose();material.dispose();}};
+    dispose(){scene.remove(points);points.geometry.dispose();geometry.dispose();material.dispose();}};
 }
 
 /** Static lens imperfections; a shared mask, never a time-random screen overlay. */

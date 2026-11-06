@@ -11,7 +11,9 @@ export class BotanicalGenerator{
 
 export function botanicalGeometry(data){
  const g=new THREE.BufferGeometry();for(const name of ['position','normal','uv'])g.setAttribute(name,new THREE.BufferAttribute(data[name],name==='uv'?2:3,name==='normal'&&data[name] instanceof Int16Array));g.setIndex(new THREE.BufferAttribute(data.index,1));
- if(data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(data.canopy,1,true));
+ // WebGPU has no scalar unorm8 vertex format. Decode only this scalar;
+ // r187 pads packed normal vec3 buffers to supported x4 GPU layouts itself.
+ if(data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(Float32Array.from(data.canopy,v=>v/255),1));
  if(data.snowNormal)g.setAttribute('snowNormal',new THREE.BufferAttribute(data.snowNormal,3,true));
  if(data.bounds){g.boundingBox=new THREE.Box3(new THREE.Vector3(...data.bounds.min),new THREE.Vector3(...data.bounds.max));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...data.bounds.center),data.bounds.radius);}
  else{g.computeBoundingBox();g.computeBoundingSphere();g.boundingSphere.radius+=.8;}
@@ -37,7 +39,7 @@ export class BotanicalBatches{
    const vertices=Math.max(reservedV,Math.min(524288,Math.max(80000,reservedV*32)));
    const indices=Math.max(reservedI,Math.min(1048576,Math.max(160000,reservedI*32)));
    const mesh=new THREE.BatchedMesh(128,vertices,indices,material);
-   mesh.sortObjects=false;mesh.frustumCulled=false;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.customDepthMaterial=material.userData.windDepth;mesh.name='Unique EZ Tree multi-draw';
+   mesh.sortObjects=false;mesh.frustumCulled=false;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.name='Unique EZ Tree multi-draw';
    pool={id:++this.serial,mesh,vertices,indices,free:[],live:0};pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);
   }
   const m=pool.mesh;

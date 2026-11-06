@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
-import {applyGrassWind} from './grass-wind.js';
+import {configureGrassNodes} from './render/grass-nodes.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
 import {buildBadlandsEcology} from './badlands-ecology.js';
 import {countyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
@@ -87,87 +87,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
 }
 
 export function configureGrassCover(world,{material=world.grass.material,detail=false,detailVariant=0}={}){
-  world.grassViewer ||= {value:new THREE.Vector3()};const compile=material.onBeforeCompile;
-  world.grassCemetery ||= {value:new THREE.Vector3()};
-  if(!detail)material.defaultAttributeValues={...material.defaultAttributeValues,grassRibbonOffset:[0,0],grassRibbonId:[0]};
-  material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
-  // This shader owns colour, leaf relief and roughness. The generic patina
-  // chunk declares its variables in color_fragment, which we replace below;
-  // applying only its later roughness/normal chunks would fail compilation.
-  material.defines={...material.defines,SURFACE_FOG_PLANT:1,MATERIAL_RELIEF:1};
-  material.onBeforeCompile=shader=>{
-    compile(shader);
-    applyGrassWind(shader,material.userData.grassUniforms,{snowNormal:detail});
-    if(!detail){
-      shader.uniforms.grassCemetery=world.grassCemetery;
-      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassCemetery;attribute vec2 grassRibbonOffset;attribute float grassRibbonId;');
-      shader.vertexShader=shader.vertexShader.replace('grassWindDeform(grassRoot,mat3(grassTransform),position,objectNormal,',`
-        // Apply the authored grass aspect before wind so roots and travelling
-        // bend remain coherent. The outer 28 m blend has zero endpoint slope.
-        float cemeteryAspect=grassCemetery.z>0.?1.-smoothstep(grassCemetery.z-28.,grassCemetery.z,distance(grassRoot.xz,grassCemetery.xy)):0.;
-        // Break up identical six-frond stamps independently inside each root.
-        // Arithmetic hash adds no texture reads or trigonometric evaluations.
-        vec3 ribbonHash=fract(vec3(grassRoot.xz,grassRibbonId+1.)*.1031);
-        ribbonHash+=dot(ribbonHash,ribbonHash.yzx+33.33);
-        vec2 ribbonVariation=fract((ribbonHash.xx+ribbonHash.yz)*ribbonHash.zy);
-        vec3 grassProfilePosition=position;
-        grassProfilePosition.xz-=grassRibbonOffset*(.42*cemeteryAspect+.18*(ribbonVariation.x-.5));
-        grassProfilePosition.y*=(1.+.18*cemeteryAspect)*mix(.80,1.20,ribbonVariation.y);
-        grassWindDeform(grassRoot,mat3(grassTransform),grassProfilePosition,objectNormal,`);
-      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',THREE.ShaderChunk.begin_vertex.replace('vec3( position )','vec3( grassProfilePosition )'));
-    }
-    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass normals remain upward */'));
-    shader.uniforms.grassViewer=world.grassViewer;Object.assign(shader.uniforms,world.surfaceUniforms);
-    // A per-material value keeps all three near forms on one shader program.
-    shader.uniforms.grassSnowCompression={value:detail?(detailVariant===1?.20:detailVariant===2?.40:.30):.30};
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 grassViewer;uniform float surfaceSnow,grassSnowCompression;varying float vGrassBladeHeight,vGrassUp;varying vec2 vGrassBladeUv;'+(detail?'':GRASS_STANDIN_HANDOFF_GLSL));
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceSnow,surfaceAutumn,surfaceSummer,surfaceWetness;varying float vGrassBladeHeight,vGrassUp;varying vec2 vGrassBladeUv;').replace('#include <color_fragment>',`
-      // The fine-blade atlas is greyscale: tint it once, preserving strand detail.
-      vec3 grassColor=mix(vec3(.20,.29,.13),vec3(.48,.60,.29),vGrassBladeHeight);
-      vec3 strawColor=mix(vec3(.31,.27,.15),vec3(.68,.59,.36),vGrassBladeHeight);
-      vec3 heathColor=mix(vec3(.22,.26,.17),vec3(.48,.49,.32),vGrassBladeHeight);
-      grassColor=mix(grassColor,strawColor,vColor.r*.72);
-      grassColor=mix(grassColor,heathColor,vColor.g*.58);
-      grassColor=mix(grassColor,grassColor*vec3(.84,.98,.84),vColor.b*.40);
-      diffuseColor.rgb*=grassColor*${detail?'.48':'1.'}*(1.-surfaceWetness*.23*(1.-surfaceSnow));
-      ${detail?`float rib=pow(max(0.,1.-abs(vGrassBladeUv.x*2.-1.)),5.);
-      float vein=.89+.11*sin(vGrassBladeUv.x*36.+vGrassBladeUv.y*2.);
-      diffuseColor.rgb*=mix(.74,1.12,vGrassBladeUv.y)*vein*(.91+.09*rib);`:''}
-      float dormant=surfaceSnow*.82+surfaceAutumn*.28+surfaceSummer*.12;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.245,.19),min(.9,dormant));
-      // Snow rests on upper folds, leaving the dense basal mass dark. Whitening
-      // every rounded card normal turned winter colonies into disconnected poles.
-      float grassSnowCrest=smoothstep(${detail?'.62,.92,vGrassBladeUv.y':'.40,.88,vGrassBladeHeight'})*(.65+.35*sin(vGrassBladeUv.x*9.+vGrassBladeUv.y*5.)*sin(vGrassBladeUv.x*9.+vGrassBladeUv.y*5.));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.80),surfaceSnow*grassSnowCrest*smoothstep(.12,.74,vGrassUp${detail?'*(gl_FrontFacing?1.:-1.)':''})*${detail?'.55':'.68'});
-    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      // Fine ground-cover cards need a broad wet lobe; glossy shared normals
-      // reveal their crossed planes instead of the individual blade cutouts.
-      roughnessFactor=mix(.90,.72,surfaceWetness*(1.-surfaceSnow))*(1.-vGrassBladeHeight*.04);
-    `).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-      reflectedLight.indirectDiffuse*=mix(.48,1.,smoothstep(.02,.70,vGrassBladeHeight));
-    `);
-    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
-        vGrassBladeHeight=clamp(position.y,0.,1.);
-        vGrassBladeUv=uv;
-        float grassDistance=distance(grassRoot.xz,grassViewer.xz);
-        vec3 grassScale2=vec3(dot(grassTransform[0].xyz,grassTransform[0].xyz),dot(grassTransform[1].xyz,grassTransform[1].xyz),dot(grassTransform[2].xyz,grassTransform[2].xyz));
-        vGrassUp=normalize(mat3(grassTransform)*(${detail?'grassBentSnowNormal':'grassBentNormal'}/max(grassScale2,vec3(.001)))).y;
-        #ifdef USE_MAP
-          float bladeVariant=${detail?'floor(fract(sin(dot(grassRoot.xz,vec2(12.9898,78.233)))*43758.5453)*4.)':'floor(ribbonVariation.x*4.)'};
-          vMapUv.x=(vMapUv.x+bladeVariant)*.25;
-        #endif
-        // Keep the footprint: width shrinking exposed concentric rings of soil.
-        ${detail?`transformed.y*=1.-smoothstep(${GROUND_DETAIL.full.toFixed(1)},${GROUND_DETAIL.end.toFixed(1)},grassDistance);`:`
-        // Mats remain beneath true blades. Stand-in blades grow gradually as
-        // the mesh blades lower into them; neither layer exposes a bare ring.
-        transformed.y*=grassStandinHandoff(grassDistance);
-        transformed.y*=1.-smoothstep(${GRASS_FADE[0].toFixed(1)},${GRASS_FADE[1].toFixed(1)},grassDistance);`}
-        // Snow presses soft mats down; upright sedge stems hold more height.
-        // Compressing every species like ground litter erased the near field.
-        transformed.y*=1.-surfaceSnow*grassSnowCompression;
-        #include <project_vertex>
-        if(grassDistance>${(detail?GROUND_DETAIL.end:GRASS_FADE[1]).toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
-      `);
-  };
-  material.customProgramCacheKey=()=> 'everwild-connected-grass-v14:'+detail;
+ world.grassViewer ||= {value:new THREE.Vector3()};world.grassCemetery ||= {value:new THREE.Vector3()};
+ material.name ||= detail?'Ground cover detail '+detailVariant:'Ground cover stand-in';
+ material.defines={...material.defines,SURFACE_FOG_PLANT:1,MATERIAL_RELIEF:1};
+ configureGrassNodes(world,material,{detail,detailVariant,fade:GRASS_FADE});
 }

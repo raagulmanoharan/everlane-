@@ -20,7 +20,7 @@ for(const size of [[1,1],[800,500],[1920,1080],[3840,2880],[7680,4320]]){
 }
 assert.deepEqual(volumeResolution(1920,1080),[480,270]);
 const noise=new THREE.Data3DTexture(new Uint8Array(128),4,4,4);
-const camera=new THREE.PerspectiveCamera(70,1.6,.045,48000),pass=new VolumetricFogPass(camera,{densityMap:noise});
+const camera=new THREE.PerspectiveCamera(70,1.6,.045,48000),pass=new VolumetricFogPass(camera,{densityMap:noise,depthTexture:new THREE.DepthTexture(1,1,THREE.FloatType)});
 assert.equal(pass.needsSwap,false,'preserve scene depth for AO, motion and photo optics');
 pass.setSize(3840,2880);assert.deepEqual(pass.state.resolution,[360,270]);
 assert.equal(pass.state.sharedNoise,true);assert.equal(pass.state.steps,VOLUME_FOG_BUDGET.steps);

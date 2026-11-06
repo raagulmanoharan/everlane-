@@ -1,13 +1,12 @@
+import {configureBackdrop} from './render/backdrop-nodes.js';
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import * as THREE from 'three';
 import {coastX} from './county-coast.js';
 import {COUNTY} from './county-config.js';
 import {createWaterMaterial,createWaterUniforms,disposeWaterUniforms,updateWaterWeather,setWaterDepth,createBasinWaterGeometry,WATER_BUDGET} from './water-material.js';
-import {createRockWeatheringTexture,rockWeatheringGLSL} from './rock-weathering.js';
+import {createRockWeatheringTexture} from './rock-weathering.js';
 
-const field=`
-float ridgeHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float ridgeNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ridgeHash(i),ridgeHash(i+vec2(1.,0.)),f.x),mix(ridgeHash(i+vec2(0.,1.)),ridgeHash(i+vec2(1.)),f.x),f.y);}
-`;
 
 /** Three bounded terrain LODs with stitched edges and eroded rock shading. */
 export function createWorldBackdrop(world){
@@ -23,61 +22,8 @@ export function createWorldBackdrop(world){
  const geometryPools=levels.map(s=>Array.from({length:2},()=>{const g=new THREE.PlaneGeometry(s.size,s.size,s.segments,s.segments);g.rotateX(-Math.PI/2);g.setAttribute('mountainConcavity',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count),1));return g;}));
  const tiles=levels.map(()=>null),requests=levels.map(()=>null),keys=levels.map(()=>''),waterMeshes=new Map();let job=null,rebuilds=0,maxSliceMs=0;
  function material(index){
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1}});
-  m.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{boundaryCutout:{value:cutouts[index]},boundaryRock:{value:world.rockTexture},boundaryGrass:{value:world.grassTexture},boundarySnow:snow,rockWeathering:{value:weathering}});
-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float mountainConcavity;varying float vMountainConcavity;varying vec3 vBoundaryWorld;varying vec3 vBoundaryNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMountainConcavity=mountainConcavity;vBoundaryWorld=(modelMatrix*vec4(position,1.)).xyz;vBoundaryNormal=normalize(mat3(modelMatrix)*normal);');
-   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vMountainConcavity;varying vec3 vBoundaryWorld;varying vec3 vBoundaryNormal;uniform vec4 boundaryCutout;uniform sampler2D boundaryRock,boundaryGrass;uniform float boundarySnow;${field}${rockWeatheringGLSL}`)
-   .replace('#include <color_fragment>',`#include <color_fragment>
-    vec2 p=vBoundaryWorld.xz;
-    if(p.x>boundaryCutout.x&&p.y>boundaryCutout.y&&p.x<boundaryCutout.z&&p.y<boundaryCutout.w)discard;
-    vec3 n=abs(normalize(vBoundaryNormal));float slope=1.-n.y;
-    vec3 weights=pow(n,vec3(4.));weights/=max(dot(weights,vec3(1.)),.0001);
-    vec3 q=vBoundaryWorld;
-    vec2 warp=vec2(ridgeNoise(p*.0017),ridgeNoise(p*.0023+17.))-.5;
-    vec3 a=q*.019+vec3(warp.x,warp.y,warp.x-warp.y)*1.8;
-    vec3 b=q*.043+vec3(19.3,8.7,31.1);
-    mat2 rotate=mat2(.8,-.6,.6,.8);
-    vec3 rockA=texture2D(boundaryRock,a.yz).rgb*weights.x+texture2D(boundaryRock,a.xz).rgb*weights.y+texture2D(boundaryRock,a.xy).rgb*weights.z;
-    vec3 rockB=texture2D(boundaryRock,rotate*b.yz).rgb*weights.x+texture2D(boundaryRock,rotate*b.xz).rgb*weights.y+texture2D(boundaryRock,rotate*b.xy).rgb*weights.z;
-    float macro=ridgeNoise(p*.0013+q.y*.0007),mineralPatch=ridgeNoise(p*.0061+warp*1.3);
-    vec3 rock=mix(rockA,rockB,.25+mineralPatch*.35)*mix(vec3(.62,.67,.70),vec3(.86,.79,.68),macro*.65);
-    vec3 mappedRockNormal;float mappedRockHeight,mappedRockRoughness;
-    weatheredRock(q,vBoundaryNormal,mappedRockNormal,mappedRockHeight,mappedRockRoughness);
-    rock*=.70+mappedRockHeight*.58;
-    // Broken strata and mineral patches, not a repeated horizontal stripe.
-    float strata=ridgeNoise(vec2(q.x*.004+q.z*.002,q.y*.016)+warp*2.);
-    rock*=.72+.22*strata+.16*mineralPatch;
-    float cavity=clamp(vMountainConcavity,0.,1.);
-    vec3 grass=texture2D(boundaryGrass,p*.035).rgb*vec3(.36,.43,.31);
-    float exposed=max(smoothstep(.06,.25,slope),smoothstep(350.,1050.,q.y));
-    vec3 land=mix(grass,rock,exposed);
-    // Continuous, warped canopy texture: no repeated circular crown lattice.
-    vec2 canopyWarp=vec2(ridgeNoise(p*.009),ridgeNoise(p*.011+39.))*9.;
-    float crown=ridgeNoise((p+canopyWarp)*.095);
-    float canopy=(.57+.30*crown)*(.72+.28*ridgeNoise(p*.018));
-    float treeline=1.-smoothstep(1050.+ridgeNoise(p*.001)*350.,1700.,q.y);
-    float grove=smoothstep(.32,.68,ridgeNoise(p*.0041+warp*2.));
-    float sheltered=1.-smoothstep(.035,.25,-vMountainConcavity);
-    float cover=treeline*(1.-smoothstep(.12,.32,slope))*smoothstep(500.,750.,abs(p.x))*sheltered*(.12+.68*grove);
-    land=mix(land,vec3(.052,.085,.059)*canopy,cover*.75);
-    // Concave gullies keep darker sheltered rock and collect scree/snow.
-    float scree=cavity*(1.-smoothstep(.15,.48,slope))*(1.-treeline);
-    land=mix(land,rock*vec3(.80,.79,.75),scree*.45);
-    land*=1.-cavity*.24;
-    float snowline=3000.+ridgeNoise(p*.0006)*600.-boundarySnow*1600.;
-    float retention=smoothstep(.35,.85,n.y+cavity*.22+(mineralPatch-.5)*.16);
-    float ice=smoothstep(snowline,snowline+450.,q.y)*retention;
-    diffuseColor.rgb*=mix(land,vec3(.57,.63,.67),ice*.92);
-   `)
-   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    // The mipmapped normal/height data retains real fractured surface relief.
-    normal=normalize(mix(normal,mat3(viewMatrix)*mappedRockNormal,exposed*(1.-cover)*(1.-ice)*.85));
-    normal=weatheredReliefNormal(normal,-vViewPosition,mappedRockHeight*1.6*exposed*(1.-cover)*(1.-ice));
-   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=mix(1.,mappedRockRoughness,exposed*(1.-cover)*(1.-ice));
-   `);
-  };m.customProgramCacheKey=()=> 'world-boundary-eroded-rock-v5';return m;
+  const m=new MeshStandardNodeMaterial({color:0xffffff,roughness:1,defines:{PERSISTENT_SCENERY:1,SURFACE_FOG_GROUND:1}});
+  configureBackdrop(m,{cutout:{value:cutouts[index]},rock:world.rockTexture,grass:world.grassTexture,snow,weathering});return m;
  }
  const materials=levels.map((_,i)=>material(i));
  const ownsWaterUniforms=!world.waterUniforms,waterUniforms=world.waterUniforms||createWaterUniforms();

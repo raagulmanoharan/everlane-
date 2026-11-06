@@ -18,7 +18,7 @@ export function createUnderstoryBatches(scene){
     if(!pool){
      const mesh=new THREE.InstancedMesh(part.geometry,part.material,UNDERSTORY_POOL_CAPACITY);
      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.count=0;mesh.visible=false;
-     mesh.receiveShadow=true;mesh.castShadow=stage.high;mesh.customDepthMaterial=part.material.userData.windDepth;
+     mesh.receiveShadow=true;mesh.castShadow=stage.high;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      pool={mesh,count:0,high:stage.high};pools.set(key,pool);

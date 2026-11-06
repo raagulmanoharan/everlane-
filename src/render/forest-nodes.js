@@ -1,0 +1,52 @@
+import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,length,distance,sin,cos,atan,pow,fract,floor,mix,smoothstep,dot,max,min,texture,select} from 'three/tsl';
+import {live} from './surface-nodes.js';
+import {vegetationHash as grain} from './vegetation-nodes.js';
+
+export function configureForestCards(material,u){
+  const root=attribute('treeRoot','vec3'),shape=attribute('treeShape','vec4'),ready=attribute('treeReady','float'),born=attribute('treeBorn','vec2'),tint=attribute('treeTint','float'),tier=attribute('treeTier','float'),transition=attribute('treeTransition','float');
+  const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=angle.div(Math.PI*2).mul(4).add(8).mod(4);
+  const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
+  material.positionNode=Fn(()=>{
+    const right=vec3(facing.y,0,facing.x.negate()),stretch=length(vec2(cos(angle).mul(shape.y),sin(angle).div(shape.y))),scale=shape.x.div(10);
+    const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch)).toVar();
+    p.y.addAssign(positionGeometry.y.mul(12).add(5).mul(scale));
+    const flex=max(0,positionGeometry.y.add(.5)).pow(2),wave=sin(live(u.vegTime).mul(.92).add(root.x.mul(.037)).add(root.z.mul(.029)));
+    p.xz.addAssign(vec2(.92,.39).mul(wave).mul(flex).mul(live(u.vegWind)).mul(.4));
+    return p;
+  })();
+  material.maskNode=transition.lessThan(-1.5).or(transition.greaterThanEqual(-.5));
+  const treeUv=view=>{
+    const base=floor(shape.z.add(.5)),row=floor(base.div(2)),variant=base.mod(2);
+    return vec2(variant.mul(4).add(view.mod(4)),float(11).sub(row)).add(uv().clamp(.006,.994)).div(vec2(8,12));
+  };
+  material.colorNode=Fn(()=>{
+    const blend=live(u.forestBlend),pixel=grain(screenCoordinate.xy),rangePixel=grain(screenCoordinate.yx.add(vec2(33,17)));
+    If(blend.lessThan(1),()=>{
+      const transitionPixel=grain(screenCoordinate.xy.add(vec2(79,23)));
+      If(transition.greaterThan(.5).and(transitionPixel.greaterThanEqual(blend)).or(transition.lessThan(-1.5).and(transitionPixel.lessThan(blend))),()=>Discard());
+    });
+    const lod=live(u.vegLodRange,'vec2'),fade=live(u.vegFadeRange,'vec2'),nearWeight=float(1).sub(smoothstep(lod.x,lod.y,dist));
+    const full=ready.mod(2).greaterThan(.5),medium=ready.greaterThan(1.5),clock=live(u.vegRevealTime);
+    const fullReveal=clock.sub(born.x).div(.65).clamp(),farReveal=clock.sub(born.y).div(.65).clamp();
+    const revealPixel=select(fullReveal.greaterThanEqual(1).and(farReveal.greaterThanEqual(1)),0,grain(screenCoordinate.xy.add(vec2(11.7,53.3))));
+    const geometryVisible=full.and(pixel.lessThan(nearWeight)).and(revealPixel.lessThan(fullReveal))
+      .or(medium.and(pixel.greaterThanEqual(nearWeight)).and(revealPixel.lessThan(farReveal)))
+      .and(rangePixel.lessThan(float(1).sub(smoothstep(fade.x,fade.y,dist))));
+    const band=smoothstep(560,650,dist),coverage=select(tier.greaterThan(.5),band.mul(float(1).sub(smoothstep(1550,1750,dist))),float(1).sub(band));
+    If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
+    const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));
+    const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=fract(viewAngle),alpha=mix(a.a,b.a,viewBlend);
+    If(alpha.lessThan(.34),()=>Discard());
+    const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
+    const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
+    const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
+    If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
+    const luma=dot(color,vec3(.2126,.7152,.0722));
+    If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));
+    const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.16,.26,traits.g)).mul(float(1).sub(snow))));
+    color.assign(mix(color,vec3(.96,1,1.04).mul(traits.b),snow.mul(traits.r)));
+    color.mulAssign(tint.mul(live(u.vegDaylight).mul(.965).add(.035)));
+    return vec4(color,1);
+  })();
+  material.userData.surfaceFamily='ez-tree-impostor';
+}

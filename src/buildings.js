@@ -1,3 +1,6 @@
+import {yardFeather} from './render/detail-nodes.js';
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import {configureStructuralSampling} from './structural-material-sampling.js';
 import {createNeonSigns} from './neon-signs.js';
@@ -50,7 +53,7 @@ export class BuildingKit{
   constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform}){
     this.materials=[];this.textures=[];
     this.reclaimedLeaves=createReclaimedLeafMaterial(snowUniform,wetnessUniform);this.materials.push(this.reclaimedLeaves);
-    const material=(options)=>{const m=new THREE.MeshStandardMaterial(options);this.materials.push(m);return m;};
+    const material=(options)=>{const m=new MeshStandardNodeMaterial(options);this.materials.push(m);return m;};
     const texture=(w,h,paint)=>{const t=canvasTexture(w,h,paint);this.textures.push(t);return t;};
     const plaster=texture(256,256,(c,w,h)=>{
       c.fillStyle='#b1b3a5';c.fillRect(0,0,w,h);
@@ -116,8 +119,7 @@ export class BuildingKit{
     this.townDamp=material({map:damp,roughness:1,transparent:true,depthWrite:false,alphaTest:.025,polygonOffset:true,polygonOffsetFactor:-1});
     this.yardGround=material({map:stoneTexture,bumpMap:stoneTexture,bumpScale:.012,vertexColors:true,roughness:1});configureSnowMaterial(this.yardGround,snowUniform);
     this.yardPatch=material({map:stoneTexture,vertexColors:true,roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});configureSnowMaterial(this.yardPatch,snowUniform);
-    const patchSnow=this.yardPatch.onBeforeCompile;
-    this.yardPatch.onBeforeCompile=shader=>{patchSnow(shader);shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float patchOpacity;varying float vPatchOpacity;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPatchOpacity=patchOpacity;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPatchOpacity;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=smoothstep(0.,.65,vPatchOpacity)*.85;');};this.yardPatch.customProgramCacheKey=()=> 'yard-ground-feather-v1';
+    yardFeather(this.yardPatch);
     this.poolWater=material({color:0x446c65,roughness:.22,metalness:.15});configureSnowMaterial(this.poolWater,snowUniform);
     this.townStain=material({color:0x42483e,roughness:1});
     const businesses=['PHARMACY','LAUNDRY','HARDWARE','RECORDS','REPAIRS','GROCERY'],owners=['MERCER','NORTH END','MORROW'];

@@ -1,5 +1,6 @@
-import * as THREE from 'three';
-import {gustMediumGLSL,gustUniforms} from './gust-medium.js';
+import {particleSprite,preRainMaterial} from './render/weather-nodes.js';
+import * as THREE from 'three/webgpu';
+import {gustUniforms} from './gust-medium.js';
 
 export const GUST_DUST_BUDGET=Object.freeze({side:16,cell:6,queries:4,particles:256});
 const clamp=THREE.MathUtils.clamp;
@@ -28,37 +29,14 @@ export function createPreRainDust(scene,world){
   const positions=new Float32Array(particles*3),seeds=new Float32Array(particles);
   for(let i=0;i<particles;i++)seeds[i]=hash(i,117,world.seed||0);
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));geometry.setAttribute('gustSeed',new THREE.BufferAttribute(seeds,1));
-  const material=new THREE.ShaderMaterial({name:'PreRainGritAndLeaves',uniforms,transparent:true,depthWrite:false,depthTest:true,toneMapped:true,
-    vertexShader:`${gustMediumGLSL}
-      uniform float gustTime,gustEnergy,gustDaylight;attribute float gustSeed;varying float opacity,leaf,angle;varying vec3 tint;
-      void main(){
-        float s=gustSeed,phase=fract(gustTime*.11+s*17.);leaf=step(.84,s);angle=gustTime*(.9+s)+s*31.;
-        vec3 p=position;vec4 source=gustSurface(p.xz);
-        p.xz+=vec2(.916,.401)*phase*(6.+s*7.)+vec2(-.401,.916)*sin(phase*6.28+s*31.)*.55;
-        vec4 floorSample=gustSurface(p.xz);p.y=floorSample.r+.055+sin(phase*3.14159)*(.10+leaf*.45);
-        float distance=length(p-cameraPosition),edge=1.-smoothstep(19.,32.,length(p.xz-(gustRegion.xy+gustRegion.z*.5)));
-        opacity=source.g*floorSample.b*floorSample.a*edge*smoothstep(2.5,5.,distance);
-        opacity*=smoothstep(0.,.15,phase)*(1.-smoothstep(.70,1.,phase));
-        opacity*=mix(gustAmounts.x*.5,gustEnergy*.7,leaf);
-        tint=mix(vec3(.24,.23,.20),vec3(.24,.18,.11),leaf)*(.18+gustDaylight*.75);
-        vec4 view=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*view;
-        gl_PointSize=clamp((leaf>.5?48.:12.)/max(1.,-view.z),.8,6.);
-        if(opacity<.005)gl_Position=vec4(2.,2.,2.,1.);
-      }`,
-    fragmentShader:`varying float opacity,leaf,angle;varying vec3 tint;
-      void main(){vec2 q=gl_PointCoord-.5;float c=cos(angle),s=sin(angle);q=mat2(c,-s,s,c)*q;
-        float shape=mix(length(q)*2.,abs(q.x)*3.4+abs(q.y)*1.4,leaf);
-        float a=opacity*(1.-smoothstep(.4,1.,shape));if(a<.005)discard;gl_FragColor=vec4(tint,a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`});
-  const mesh=new THREE.Points(geometry,material);mesh.name='Pre-rain loose grit and dead leaves';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
+  const material=preRainMaterial(geometry,uniforms);
+  const mesh=particleSprite(geometry,material);mesh.name='Pre-rain loose grit and dead leaves';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   let lastX=Infinity,lastZ=Infinity,lastTime=null,dirty=true,complete=false,queries=0,maxQueries=0,totalQueries=0;
   const ring=(x,z)=>((z%side+side)%side)*side+(x%side+side)%side;
   return {uniforms,mesh,texture,geometry,material,
     async prewarm(renderer,camera){
       renderer.initTexture(texture);
-      const warm=new THREE.Scene(),copy=mesh.clone(),target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:false});
+      const warm=new THREE.Scene(),copy=mesh.clone(),target=new THREE.RenderTarget(1,1,{depthBuffer:false});
       const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
       copy.visible=true;warm.add(copy);
       try{
@@ -95,6 +73,6 @@ export function createPreRainDust(scene,world){
       if(dirty){texture.needsUpdate=true;geometry.attributes.position.needsUpdate=true;dirty=false;}
     },
     get state(){return {capacity:particles,textureSize:side,queries,maxQueries,totalQueries,complete,drawCalls:mesh.visible?1:0,dust:uniforms.gustAmounts.value.x,mist:uniforms.gustAmounts.value.y};},
-    dispose(){scene.remove(mesh);geometry.dispose();material.dispose();texture.dispose();},
+    dispose(){scene.remove(mesh);mesh.geometry.dispose();geometry.dispose();material.dispose();texture.dispose();},
   };
 }

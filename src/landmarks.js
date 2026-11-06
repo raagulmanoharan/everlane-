@@ -1,3 +1,6 @@
+import {landmarkRunoff} from './render/detail-nodes.js';
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -10,18 +13,14 @@ import {configureSnowMaterial} from './snow.js';
 /** Four offline-authored Building Tools landmarks. Shared meshes, no runtime generation. */
 export function createLandmarkKit(kit,snowUniform){
  const assets=new Map(),geometries=new Set(),materials=[],textures=[],signs=new Map();
- const material=opts=>{const m=new THREE.MeshStandardMaterial(opts);materials.push(m);return m;};
+ const material=opts=>{const m=new MeshStandardNodeMaterial(opts);materials.push(m);return m;};
  const concrete=kit.limewash.clone();concrete.color.setHex(0xa8aaa0);concrete.userData={};materials.push(concrete);
  const glass=material({color:0x253d3c,roughness:.27,metalness:.45});
  const warm=material({color:0xcdb981,emissive:0xffc684,emissiveIntensity:.9,roughness:.4});
  const palette={brick:kit.townWalls[0],stone:kit.houseStone,concrete,roof:kit.roof,trim:kit.townTrim,glass,wood:kit.wood,warm};
  configureSnowMaterial(concrete,snowUniform);
  // Low-frequency vertical runoff breaks repeated wall maps without unique textures or an AO pass.
- const previous=concrete.onBeforeCompile;
- concrete.onBeforeCompile=s=>{previous(s);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lmPosition;').replace('#include <begin_vertex>','#include <begin_vertex>\nlmPosition=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lmPosition;').replace('#include <color_fragment>',`#include <color_fragment>
- float runoff=pow(.5+.5*sin(lmPosition.x*2.31+lmPosition.z*1.63),7.0)*(.5+.5*sin(lmPosition.y*.35));
- float baseWear=1.0-smoothstep(0.,2.,mod(lmPosition.y,3.1));
- diffuseColor.rgb*=1.0-runoff*.19-baseWear*.035;`);};concrete.customProgramCacheKey=()=> 'landmark-concrete-weather-v1';
+ landmarkRunoff(concrete);
  configureMaterialRelief(concrete,'plaster');
  const loader=new GLTFLoader();
  async function load(kind,stage){

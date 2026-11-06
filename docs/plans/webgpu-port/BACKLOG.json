@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "created": "2026-11-06",
-  "scope": "Full game WebGPU migration; this commit is planning only",
+  "scope": "Full game native WebGPU migration; implementation active on feature/webgpu-full-port",
   "baselineCommit": "75c9e704699eb09df1521a049850396ad37bf71b",
   "mainCommit": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
   "targetThreeVersion": "0.187.0",
-  "implementationStatus": "not-started-by-this-plan",
+  "implementationStatus": "pilot-integration-and-validation",
   "rules": [
     "Do not expand beyond pilots before WG28 passes.",
     "Do not merge or deploy.",
     "Meshlet adoption is conditional on verified eligibility and benefit; regular WebGPU remains a valid rendering path.",
-    "All implementation tasks are planned, not completed by static audit."
+    "Source ports are not acceptance. Pending visual, journey, persistence and hardware gates remain explicit."
   ],
   "tasks": [
     {
       "id": "WG01",
       "title": "Freeze the recoverable game baseline",
       "phase": "foundation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [],
       "referenceFiles": [
         "AGENTS.md",
@@ -40,13 +40,15 @@
         "Existing: git status, fetch and divergence comparison; npm ci; npm run build:game",
         "Proposed: restore baseline build with storage fixtures; hash comparison"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG02",
       "title": "Complete runtime inventory and measurements",
       "phase": "foundation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG01"
       ],
@@ -71,13 +73,15 @@
         "Existing: audit.mjs; tools/profile-laptop.cjs and docs/performance/MAC-PROFILING.md recipes",
         "Proposed: native-route runtime registry, timestamp capability and per-pass telemetry"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG03",
       "title": "Pin and audit the rendering dependency graph",
       "phase": "foundation",
-      "status": "planned",
+      "status": "completed",
       "dependsOn": [
         "WG01"
       ],
@@ -103,13 +107,15 @@
         "Existing: npm dependency tree, lockfile diff, npm test, npm run build:game",
         "Proposed: bundle duplicate-engine/import audit and loader/worker compatibility smoke"
       ],
-      "evidence": []
+      "evidence": [
+        "package.json and package-lock.json pin one Three 0.187.0; npm deduplication verified; native game build passes."
+      ]
     },
     {
       "id": "WG04",
       "title": "Boot native WebGPU reliably",
       "phase": "foundation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG03"
       ],
@@ -134,13 +140,15 @@
         "Existing: tests/entry-device.mjs; controller build entry",
         "Proposed: no navigator.gpu, adapter request failure, limits, loss/reload and unsupported-feature probes"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG05",
       "title": "Separate simulation from rendering lifecycle",
       "phase": "foundation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG02",
         "WG04"
@@ -166,7 +174,9 @@
         "Existing: vehicle-controls, camera-transitions, recovery-readiness and world-lifecycle checks",
         "Proposed: frame-order trace; start/stop/resize/dispose cycles"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG06",
@@ -204,7 +214,7 @@
       "id": "WG07",
       "title": "Normalize asset and texture contracts",
       "phase": "materials",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG02",
         "WG03"
@@ -231,13 +241,15 @@
         "Existing: asset manifests/hashes; botanical-paired checks",
         "Proposed: texture/attribute swatch renders, alpha mip ladder, compressed/uncompressed A/B and load-failure checks"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG08",
       "title": "Replace global GLSL mutations with shared TSL surfaces",
       "phase": "materials",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG05",
         "WG06",
@@ -266,13 +278,15 @@
         "Existing: material-relief, authored-material-weathering, road-grit-materials, persistent-wet-weather",
         "Proposed: material gallery in day/dusk/night and shadow/depth parity"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG09",
       "title": "Port terrain, roads and civil structures",
       "phase": "world rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG08"
       ],
@@ -299,13 +313,15 @@
         "Existing: npm run test:county; node tools/run-checks.mjs roads; terrain-seams",
         "Proposed: native cockpit/chase highway, flyover, dirt and wet badland loops"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG10",
       "title": "Port buildings, destinations, signs and props",
       "phase": "world rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG08",
         "WG09"
@@ -332,13 +348,15 @@
         "Existing: landmark-fidelity, authored-discovery-renderer, sign-orientation, wayfinding-arrow, sad-hill checks",
         "Proposed: material registry coverage across twelve destinations and city/village kits"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG11",
       "title": "Port the complete vehicle and native camera integration",
       "phase": "gameplay rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG08",
         "WG09"
@@ -365,13 +383,15 @@
         "Existing: vehicle-fit, driver-asset, vehicle-controls, driving-cameras, camera-transitions",
         "Proposed: ordinary-control cockpit/chase drive with headlights, steering and recovery"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG12",
       "title": "Create a faithful WebGPU tree baseline",
       "phase": "vegetation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG07",
         "WG08"
@@ -397,13 +417,15 @@
         "Existing: tree-fidelity, tree-detail-policy, tree-groves, botanical-paired, forest-reserve, foliage-realism",
         "Proposed: matching species gallery and handoff/wind/vehicle/shadow motion clips"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG13",
       "title": "Port grass, shrubs and undergrowth",
       "phase": "vegetation",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG08",
         "WG12"
@@ -430,13 +452,15 @@
         "Existing: grass-cover, meadow-grass, groundcover-height, groundcover-colonies, overgrowth, understory-batches",
         "Proposed: near/far moving native-camera comparisons and snow transitions"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG14",
       "title": "Prove meshlets on representative foliage and opaque geometry",
       "phase": "vegetation",
-      "status": "planned",
+      "status": "experiment-only",
       "dependsOn": [
         "WG06",
         "WG12",
@@ -465,7 +489,9 @@
         "Proposed: hardware A/B at matched quality/resolution with meshlets/occlusion/prepass off/on separately",
         "Proposed: overflow, disposal, rapid camera turn, near-occluder, wind and readback tests"
       ],
-      "evidence": []
+      "evidence": [
+        "artifacts/webgpu-port/meshlet-eligibility-r2/report.json: 5,849 clusters, 374,336 triangles, one actual pipeline record. Static frozen leaves only; production wind/shading and performance gate open."
+      ]
     },
     {
       "id": "WG15",
@@ -504,7 +530,7 @@
       "id": "WG16",
       "title": "Port lighting and shadows with bounded cost",
       "phase": "lighting",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG05",
         "WG08"
@@ -530,13 +556,15 @@
         "Existing: headlamps, practical-lighting, local-lighting, county-material-lighting, campus-red-fill",
         "Proposed: native night circuit, on/off ablations and per-light/shadow frame timings"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG17",
       "title": "Port coherent sky, clouds and moving fog",
       "phase": "atmosphere",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG06",
         "WG08",
@@ -566,13 +594,15 @@
         "Existing: volumetric-fog, cloud-volume, cloud-cache, mountain-detail",
         "Proposed: moving native-eye mountain road at day/dusk/night; volume/cloud/fog ablations"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG18",
       "title": "Port precipitation and wind events",
       "phase": "atmosphere",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG12",
         "WG13",
@@ -600,13 +630,15 @@
         "Existing: precipitation-transitions, persistent-wet-weather, gust-front, pre-rain-dust, light-dust",
         "Proposed: ordinary approach through shelter/bridge and scripted weather transition clips"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG19",
       "title": "Port water, shoreline and wet reflections",
       "phase": "world rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG09",
         "WG16",
@@ -633,13 +665,15 @@
         "Existing: water-material, county-water-ownership, wet-reflections, lake-bridge-driving",
         "Proposed: coast/reservoir/river native-camera comparisons with reflections disabled/enabled"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG20",
       "title": "Build the native HDR render pipeline",
       "phase": "render graph",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG05",
         "WG06",
@@ -665,13 +699,15 @@
         "Existing: postprocessing, render-motion, wet-reflections",
         "Proposed: pass-order/state guard, depth/normal debug views, effects-off comparison and disposal ledger"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG21",
       "title": "Restore all mirrors",
       "phase": "gameplay rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG11",
         "WG16",
@@ -697,13 +733,15 @@
         "Existing: mirrors, mirror-clearing",
         "Proposed: moving night/day cockpit mirror clips and memory/cost comparison"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG22",
       "title": "Restore photography and preserve the album",
       "phase": "gameplay rendering",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG11",
         "WG17",
@@ -734,13 +772,15 @@
         "Existing: photography, photo persistence/UI recipes",
         "Proposed: old/new album fixture, 4K-or-safe-limit captures at day/dusk/night and return-to-drive check"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG23",
       "title": "Port restrained cinematic effects",
       "phase": "render graph",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG16",
         "WG17",
@@ -767,13 +807,15 @@
         "Existing: postprocessing, render-motion, interface-settings",
         "Proposed: individual effect ablations at identical exposure, weather and camera"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG24",
       "title": "Integrate world streaming and resource ownership",
       "phase": "streaming",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG05",
         "WG06",
@@ -802,13 +844,15 @@
         "Existing: county-streaming, scenery-streaming, world-lifecycle, recovery-readiness",
         "Proposed: both-direction city/coast/forest loops with queue/compile/resource counters"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG25",
       "title": "Preserve native controls, UI, audio and integrations",
       "phase": "gameplay",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG04",
         "WG05",
@@ -837,13 +881,15 @@
         "Existing: phone-controller, vehicle-controls, interface-settings, usage-analytics",
         "Proposed: keyboard/mouse/paired-phone UI smoke plus live and mocked external service runs"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG26",
       "title": "Integrate the Mere City pilot",
       "phase": "pilot",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG09",
         "WG10",
@@ -878,13 +924,15 @@
         "Existing: journey registry and connected-campus-driving helpers",
         "Proposed: saved route manifest, input trace, native captures and resource trace"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG27",
       "title": "Integrate the coastal forest/lighthouse pilot",
       "phase": "pilot",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG26"
       ],
@@ -908,13 +956,15 @@
         "Existing: connected destination/highway/road safety and water ownership checks",
         "Proposed: day/dusk/night native captures, full input journey and repeated forest/coast profile"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG28",
       "title": "Pass the two pilot acceptance gates",
       "phase": "pilot gate",
-      "status": "planned",
+      "status": "blocked-on-acceptance",
       "dependsOn": [
         "WG26",
         "WG27"
@@ -997,7 +1047,7 @@
       "id": "WG31",
       "title": "Optimize and qualify hardware/browser tiers",
       "phase": "performance",
-      "status": "planned",
+      "status": "hardware-unavailable",
       "dependsOn": [
         "WG28",
         "WG30"
@@ -1027,7 +1077,7 @@
       "id": "WG32",
       "title": "Preserve authoring/build and package derived assets",
       "phase": "tooling",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG03",
         "WG07",
@@ -1054,13 +1104,15 @@
         "Existing: candidate workflow checks; npm run build; npm run build:game",
         "Proposed: built-output asset requests, compressed transport and worker/CSP tests"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG33",
       "title": "Run full functional, persistence and soak validation",
       "phase": "acceptance",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG29",
         "WG31",
@@ -1087,13 +1139,15 @@
         "Existing: all relevant quick/world/roads/county suites and build outputs",
         "Proposed: full acceptance matrix with machine-readable checks/captures/remaining-issues report"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG34",
       "title": "Remove proven obsolete rendering code",
       "phase": "cleanup",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WG33"
       ],
@@ -1119,7 +1173,9 @@
         "Proposed: import/build/runtime coverage audit and INVENTORY regeneration",
         "Existing: all affected suites and both builds rerun after deletion"
       ],
-      "evidence": []
+      "evidence": [
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+      ]
     },
     {
       "id": "WG35",
@@ -1149,5 +1205,6 @@
       ],
       "evidence": []
     }
-  ]
+  ],
+  "implementationStartCommit": "a341afaaceb6fed6ad8f4db5d96efed99eee59a3"
 }

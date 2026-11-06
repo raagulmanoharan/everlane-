@@ -1,5 +1,7 @@
 # Complete WebGPU migration plan
 
+> Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the first native review](REVIEW-01.md) for fresh evidence and open gates.
+
 Prepared **6 November 2026**. Status: **planning complete; full-game implementation not started by this change**.
 
 The goal is a complete native WebGPU rendering path for the existing game, preserving its world, controls and saves while improving material response, foliage and atmosphere within measured resource limits. This is a rendering migration, not a new world generator or a replacement of the driving simulation. WebGPU alone does not make the game photorealistic or guarantee a higher frame rate.

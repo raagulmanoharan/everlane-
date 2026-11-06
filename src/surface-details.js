@@ -1,3 +1,6 @@
+import {smallStone,puddleEdge} from './render/detail-nodes.js';
+import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
+
 import {createRockShape} from './rock-shapes.js';
 import {finishBuild} from './cooperative.js';
 import * as THREE from 'three';
@@ -55,10 +58,10 @@ export function* buildRocksNear(world,z,radius=96,x=world.roadCenter(z)){
 export function createSurfaceDetails(world){
  const geometries=Array.from({length:4},(_,i)=>createRockShape(i));
  const viewer={value:new THREE.Vector3()};
- const rock=new THREE.MeshStandardMaterial({map:world.rockTexture,bumpMap:world.rockTexture,bumpScale:.025,color:0x8b9083,roughness:.94});
- rock.onBeforeCompile=shader=>{Object.assign(shader.uniforms,{detailViewer:viewer},world.surfaceUniforms);shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 detailLocal;varying vec3 detailWorld;').replace('#include <begin_vertex>','#include <begin_vertex>\ndetailLocal=position;detailWorld=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 detailLocal;varying vec3 detailWorld;uniform vec3 detailViewer;uniform float surfaceWetness,surfaceSnow;').replace('#include <map_fragment>',`vec3 stone=texture2D(map,detailWorld.xz*.45+detailWorld.yy*.3).rgb;float moss=smoothstep(.10,.5,detailLocal.y)*(.4+.3*sin(detailLocal.x*4.+detailLocal.z*5.));stone=mix(stone,stone*vec3(.58,.76,.39),moss);diffuseColor.rgb*=stone*(.70+.30*smoothstep(-.4,.35,detailLocal.y))*(1.-surfaceWetness*.20);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.69),surfaceSnow*smoothstep(.1,.5,detailLocal.y));`);};
- const water=new THREE.MeshPhysicalMaterial({color:0x343e3a,metalness:.35,roughness:.09,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
- water.onBeforeCompile=shader=>{Object.assign(shader.uniforms,world.surfaceUniforms);shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float surfaceWetness,surfaceSnow;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nfloat edge=length(vUv-.5)*2.;diffuseColor.a*=1.-smoothstep(.63,1.,edge);diffuseColor.a*=surfaceWetness*(1.-surfaceSnow);');shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPuddleUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPuddleUv=uv;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPuddleUv;').replace('length(vUv-.5)','length(vPuddleUv-.5)');};
+ const rock=new MeshStandardNodeMaterial({map:world.rockTexture,bumpMap:world.rockTexture,bumpScale:.025,color:0x8b9083,roughness:.94});
+ smallStone(rock,world.surfaceUniforms);
+ const water=new MeshPhysicalNodeMaterial({color:0x343e3a,metalness:.35,roughness:.09,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+ puddleEdge(water,world.surfaceUniforms);
  const matrix=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
  return{populate(group,cx,cz){return finishBuild(this.build(group,cx,cz));},*build(group,cx,cz){const {rocks,puddles}=yield* buildSurfaceDetails(world,cx,cz),ox=cx*64,oz=cz*64;
  if(rocks.length){const mesh=new THREE.InstancedMesh(geometries[Math.floor(random(cx*197+cz,world.seed+503)*4)],rock,rocks.length);rocks.forEach((r,i)=>{q.setFromAxisAngle(up,r.rotation);matrix.compose(new THREE.Vector3(r.x-ox,r.y+r.radius*.14,r.z-oz),q,new THREE.Vector3(r.radius,r.radius,r.radius*.85));mesh.setMatrixAt(i,matrix);const tone=.78+random(Math.floor(r.x*7),Math.floor(r.z*11)+world.seed)*.28;mesh.setColorAt(i,new THREE.Color().setRGB(tone,tone*(.94+.06*random(i,cx)),tone*.91));});mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh);}

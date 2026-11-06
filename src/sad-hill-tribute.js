@@ -1,13 +1,11 @@
+import {sadHillTones} from './render/detail-nodes.js';
 import * as THREE from 'three';
 import {hillHash as hash} from './sad-hill-layout.js';
 
 export function buildSadHillTribute(t,grave,wood,ground){
  const {add,material,ownTexture,root}=t;
  const timber=material({map:wood.map,normalMap:wood.normalMap,normalScale:wood.normalScale.clone(),roughnessMap:wood.roughnessMap,color:0xe8e6dd,roughness:.95,defines:{PERSISTENT_SCENERY:1}});timber.userData.preserveUv=true;
- timber.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- float bareWood=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
- diffuseColor.rgb=clamp(mix(diffuseColor.rgb,vec3(bareWood),.65)*2.45+vec3(.016),vec3(0.),vec3(.72));`);};
- timber.customProgramCacheKey=()=> 'sad-hill-tribute-bare-wood-v1';
+ sadHillTones(timber,'tribute');
  const x=grave.x+Math.sin(grave.angle)*.84,z=grave.z+Math.cos(grave.angle)*.84,y=ground(x,z)-.035;
  const angle=grave.angle+Math.PI,q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.018,angle,-.045));
  const pose=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1));

@@ -1,22 +1,25 @@
 import * as THREE from 'three';
+import {MeshBasicNodeMaterial} from 'three/webgpu';
+import {Fn,vec2,vec4,float,uv,abs,length,max,min,smoothstep,exp,dot,reference} from 'three/tsl';
+import {live} from './render/surface-nodes.js';
 
 /** One soft contact draw fitted to actual tyre contacts, including bridge decks. */
 export function createContactShadow(scene,world){
   const geometry=new THREE.PlaneGeometry(2.4,5.2,4,8);geometry.rotateX(-Math.PI/2);
   const original=geometry.attributes.position.array.slice();
-  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
-    uniforms:{strength:{value:.28},tyres:{value:Array.from({length:4},()=>new THREE.Vector3(0,0,0))}},
-    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 vUv;uniform float strength;uniform vec3 tyres[4];void main(){
-      vec2 local=(vUv-.5)*vec2(2.4,-5.2);
-      // Chassis occlusion follows a softly rounded rectangle. An ellipse
-      // vanished beneath both rear corners and made the bumper appear afloat.
-      vec2 edge=abs(local)-vec2(.82,1.95);
-      float bodyDistance=length(max(edge,0.))+min(max(edge.x,edge.y),0.);
-      float a=(1.-smoothstep(-.08,.40,bodyDistance))*strength*.82;
-      for(int i=0;i<4;i++){vec2 d=(local-tyres[i].xy)/vec2(.27,.40);a+=exp(-dot(d,d)*2.)*.38*tyres[i].z;}
-      gl_FragColor=vec4(0.,0.,0.,min(.52,a));}`
-  });
+  const uniforms={strength:{value:.28},tyres:{value:Array.from({length:4},()=>new THREE.Vector3(0,0,0))}};
+  const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  material.uniforms=uniforms;
+  material.colorNode=Fn(()=>{
+    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.82,1.95));
+    const bodyDistance=length(max(edge,0)).add(min(max(edge.x,edge.y),0));
+    const alpha=float(1).sub(smoothstep(-.08,.40,bodyDistance)).mul(live(uniforms.strength)).mul(.82).toVar();
+    for(let i=0;i<4;i++){
+      const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.27,.40));
+      alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.38).mul(tyre.z));
+    }
+    return vec4(0,0,0,min(.52,alpha));
+  })();
   const mesh=new THREE.Mesh(geometry,material);mesh.name='Vehicle ground contact';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   const forward=new THREE.Vector3(),contacts=Array.from({length:4},()=>new THREE.Vector3());let contactCount=0;
   return {mesh,get state(){return {contactCount,drawCalls:mesh.visible?1:0};},update(position,rotation,visible,vehicle){

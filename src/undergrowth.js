@@ -1,3 +1,6 @@
+import {BotanicalMaterial} from './render/vegetation-nodes.js';
+import {vec3,min,max,texture,uv,normalViewGeometry} from 'three/tsl';
+import {surfaceLayer} from './render/surface-nodes.js';
 import * as THREE from 'three';
 import {loadEZGrass} from './ez-grass.js';
 import {variation,BUSH_PRESETS} from './botanical-plan.js';
@@ -16,19 +19,8 @@ import {nativePlantVariant,nativePlantMatrix,nativePlantFootprint} from './nativ
  * Multiplying the native grass colour by it uncalibrated darkened the far LOD
  * by over threefold; flipped rounded normals made back cards nearly black. */
 export function configureGrassStandinLighting(material){
- const compile=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
- material.onBeforeCompile=shader=>{
-  compile(shader);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','/* rounded grass stand-in normals remain upward */'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   #ifdef USE_MAP
-    // Retain photographic self-shading, with average albedo close to the
-    // native blades and highlights capped at 1.2 times their material colour.
-    diffuseColor.rgb*=min(vec3(2.6),vec3(1.2)/max(sampledDiffuseColor.rgb,vec3(.0001)));
-   #endif
-  `);
- };
- material.customProgramCacheKey=()=>key()+':rounded-grass-atlas-v1';
+ material.normalNode=normalViewGeometry;
+ surfaceLayer(material,'standin-lighting',10,s=>({color:s.color.mul(min(vec3(2.6),vec3(1.2).div(max(texture(material.map,uv()).rgb,vec3(.0001)))))}));
  material.userData.grassStandinLighting={opaqueAtlasLinearMean:.309,gain:2.6,maximumAlbedoRatio:1.2};
  return material;
 }
@@ -37,9 +29,9 @@ export function createUndergrowth(vegetation){
  const prototypes=[],batches=createUnderstoryBatches(vegetation.scene),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
  const ready=vegetation.ready.then(async()=>{
   const standinMap=await new THREE.TextureLoader().loadAsync('/assets/shrub-standins.png');standinMap.colorSpace=THREE.SRGBColorSpace;standinMap.anisotropy=4;ownedTextures.push(standinMap);
-  const standinMaterial=new THREE.MeshStandardMaterial({map:standinMap,alphaTest:.38,forceSinglePass:true,side:THREE.DoubleSide,roughness:.9});
+  const standinMaterial=new BotanicalMaterial({map:standinMap,alphaTest:.38,forceSinglePass:true,side:THREE.DoubleSide,roughness:.9});
   vegetation.shader(standinMaterial,{leaves:true,high:false,plant:true,plantHeight:10});
-  const standinDepth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:standinMap,alphaTest:.38,side:THREE.DoubleSide});vegetation.shader(standinDepth,{leaves:true,high:false,plant:true,plantHeight:10});standinMaterial.userData.windDepth=standinDepth;ownedMaterials.push(standinMaterial,standinDepth);
+  ownedMaterials.push(standinMaterial);
   for(let variant=0;variant<6;variant++){
    const options=variation(BUSH_PRESETS[Math.floor(variant/2)],5713+variant*137),stages=[],pair=await vegetation.generator.generate(options,'understory',-20);
    const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(pair.full[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(pair.full,leaves,true,true)});}stages.push({high:true,parts});
@@ -47,14 +39,10 @@ export function createUndergrowth(vegetation){
    prototypes.push({kind:'shrub',variant,stages});
   }
   function plantMaterial({high,fern=false,map=null,variant=0}){
-   const m=new THREE.MeshStandardMaterial({map,alphaTest:map?.35:0,forceSinglePass:true,color:fern?0xffffff:[0x647d39,0x82904a,0x5b7436][variant],vertexColors:fern,roughness:fern?.81:.88,envMapIntensity:.12,side:THREE.DoubleSide});
-   vegetation.shader(m,{leaves:false,high,plant:true});const prior=m.onBeforeCompile;
-   m.onBeforeCompile=s=>{prior(s);
-    s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-      reflectedLight.indirectDiffuse*=mix(.48,1.,smoothstep(.03,.65,vVegLocal.y));`);
-   };m.customProgramCacheKey=()=>`forest-floor-v5:${fern}:${!!map}:${high}`;
+   const m=new BotanicalMaterial({map,alphaTest:map?.35:0,forceSinglePass:true,color:fern?0xffffff:[0x647d39,0x82904a,0x5b7436][variant],vertexColors:fern,roughness:fern?.81:.88,envMapIntensity:.12,side:THREE.DoubleSide});
+   vegetation.shader(m,{leaves:false,high,plant:true});
    if(!fern&&!high)configureGrassStandinLighting(m);
-   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map,alphaTest:map?.35:0,side:THREE.DoubleSide});vegetation.shader(depth,{leaves:false,high,plant:true});m.userData.windDepth=depth;ownedMaterials.push(m,depth);return m;
+   ownedMaterials.push(m);return m;
   }
   const fernMap=createFernAtlas();ownedTextures.push(fernMap);
   for(let variant=0;variant<3;variant++){

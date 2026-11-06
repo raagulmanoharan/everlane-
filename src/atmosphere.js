@@ -1,107 +1,30 @@
-import * as THREE from 'three';
-
-// A plain vector-shaped object deliberately retains its shared identity when
-// Three clones material uniforms. Every material sees the same drifting air.
-const drift={value:{x:0,y:0}};
-const surfaceMist={value:{x:1,y:4.5,z:0}};
-const volumeFogState={value:{x:0,y:1}};
+import {MathUtils,Vector2,Vector3} from 'three';
+import {Fn,fog,vec3,vec4,float,positionWorld,cameraPosition,reference,mix,exp,max,abs,smoothstep} from 'three/tsl';
+import {live,noise2} from './render/surface-nodes.js';
+const drift={value:new Vector2()},surfaceMist={value:new Vector3(1,4.5,0)},volumeFogState={value:new Vector2(0,1)};
 export const atmosphereUniforms={clock:{value:0},daylight:{value:1},surfaceMist};
-export function setAtmosphereDaylight(value){atmosphereUniforms.daylight.value=THREE.MathUtils.clamp(value,0,1);volumeFogState.value.y=atmosphereUniforms.daylight.value;}
+export function setAtmosphereDaylight(value){atmosphereUniforms.daylight.value=MathUtils.clamp(value,0,1);volumeFogState.value.y=atmosphereUniforms.daylight.value;}
 export function setVolumetricFogActive(enabled){volumeFogState.value.x=enabled?1:0;}
 export function setSurfaceFogEnabled(enabled){surfaceMist.value.x=enabled?1:0;}
 export function setFogGroundHeight(height){if(Number.isFinite(height))surfaceMist.value.z=height;}
-export function updateHeightFog(seconds){
-  if(!Number.isFinite(seconds))return;
-  atmosphereUniforms.clock.value=seconds;
-  // Metres per second, with continuous gusts rather than a changing speed
-  // multiplied by elapsed time (which would jump the entire fog field).
-  drift.value.x=seconds*2.1+4*Math.sin(seconds*.065);
-  drift.value.y=seconds*.65+2*Math.sin(seconds*.043);
-}
-
-/** One continuous height-fog field for terrain, native trees and impostors.
- * Residency and LOD belong to the object renderer, not to the air shader.
- * In particular a solid bridge must never acquire holes as distance grows. */
-export function installHeightFog(){
-  if(THREE.ShaderChunk.fog_pars_vertex.includes('varying vec3 vAtmosphereWorld;'))return;
-  THREE.UniformsLib.fog.atmosphereDrift=drift;THREE.UniformsLib.fog.surfaceMist=surfaceMist;THREE.UniformsLib.fog.volumeFogState=volumeFogState;
-  for(const shader of Object.values(THREE.ShaderLib))if(shader.uniforms.fogColor){shader.uniforms.atmosphereDrift=drift;shader.uniforms.surfaceMist=surfaceMist;shader.uniforms.volumeFogState=volumeFogState;}
-  THREE.ShaderChunk.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vAtmosphereWorld;\n#endif\n';
-  THREE.ShaderChunk.fog_vertex+=`
-#ifdef USE_FOG
-  // Also valid for sprites and instances: undo the rigid view rotation.
-  vAtmosphereWorld=cameraPosition+vec3(dot(viewMatrix[0].xyz,mvPosition.xyz),dot(viewMatrix[1].xyz,mvPosition.xyz),dot(viewMatrix[2].xyz,mvPosition.xyz));
-
-#endif
-`;
-  THREE.ShaderChunk.fog_pars_fragment+=`
-#ifdef USE_FOG
-varying vec3 vAtmosphereWorld;
-uniform vec2 atmosphereDrift;
-uniform vec3 surfaceMist;
-uniform vec2 volumeFogState;
-float mistHash(vec2 p){
-  vec3 q=fract(vec3(p.xyx)*.1031);
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
-float mistNoise(vec2 p){
-  vec2 cell=floor(p),f=fract(p);
-  // Quintic interpolation keeps both density and its slope continuous as
-  // wind carries a bank across cell boundaries.
-  f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(mistHash(cell),mistHash(cell+vec2(1.,0.)),f.x),
-             mix(mistHash(cell+vec2(0.,1.)),mistHash(cell+vec2(1.)),f.x),f.y);
-}
-#endif
-`;
-  THREE.ShaderChunk.fog_fragment=`
-#ifdef USE_FOG
-  float airRange=length(vAtmosphereWorld-cameraPosition);
-  #ifdef FOG_EXP2
-    float opticalDepth=airRange*(.000038+fogDensity*.0018);
-    float localDepth=0.,localSkyAccess=0.;
-    // Skip the analytical local integral entirely during volume rendering.
-    if(volumeFogState.x<.5){
-    // Cheap continuous fallback for mirrors/direct renders. The main view
-    // integrates local air in VolumetricFogPass instead, never twice.
-    float localRange=310.*(1.-exp(-airRange/310.));
-    float endY=mix(cameraPosition.y,vAtmosphereWorld.y,localRange/max(airRange,.001));
-    float h0=max(cameraPosition.y-surfaceMist.z,0.)/52.;
-    float h1=max(endY-surfaceMist.z,0.)/52.;
-    float delta=h1-h0;
-    float integral=abs(delta)<.001?exp(-.5*(h0+h1)):(exp(-h0)-exp(-h1))/delta;
-    vec2 mid=mix(cameraPosition.xz,vAtmosphereWorld.xz,.5*localRange/max(airRange,.001))-atmosphereDrift;
-    float bank=.85+.3*mistNoise(mid*.005);
-    float low=exp(-abs((cameraPosition.y+endY)*.5-surfaceMist.z-2.)/13.)*surfaceMist.x;
-    localDepth=localRange*fogDensity*1.1*bank*(.78*integral+.22*low);
-    localSkyAccess=smoothstep(2.,65.,(cameraPosition.y+endY)*.5-surfaceMist.z);
-    }
-    float fogFactor=1.-exp(-opticalDepth);
-  #else
-    float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);
-  #endif
-  float distanceHaze=1.-exp(-airRange/8000.);
-  // Shadowed valley air scatters less light than the far sky. Let its neutral
-  // grey approach the sky colour over distance, rather than whitening all
-  // silhouettes to a single colour as soon as they enter fog.
-  vec3 atmosphericFog=fogColor*mix(vec3(.78),vec3(.98,1.02,1.06),distanceHaze);
-  // High slopes sit in shadowed overcast, not sunlit horizon air. Terrain and
-  // its trees share this smooth response, keeping distant peaks from becoming
-  // pale cut-outs against the clouds without reducing valley extinction.
-  float cloudShadow=1.-exp(-max(vAtmosphereWorld.y-cameraPosition.y-350.,0.)/1500.);
-  atmosphericFog*=mix(1.,.56,cloudShadow);
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,atmosphericFog,clamp(fogFactor,0.,1.));
-  #ifdef FOG_EXP2
-    // Mirrors use the same shadowed valley radiance as the main volume.
-    // Keep kilometre-scale haze separate instead of brightening nearby air.
-    vec3 localFog=fogColor*mix(mix(.68,.38,volumeFogState.y),.78,localSkyAccess);
-    gl_FragColor.rgb=mix(gl_FragColor.rgb,localFog,1.-exp(-localDepth));
-  #endif
-  // Solid-object residency is represented by bounded recognition geometry.
-  // Do not apply a screen-door visibility mask here: this chunk also shades
-  // buildings, decks and columns, which must retain complete silhouettes.
-  // Native vegetation owns its separate, complementary mesh/impostor LOD.
-#endif
-`;
+export function updateHeightFog(seconds){if(!Number.isFinite(seconds))return;atmosphereUniforms.clock.value=seconds;drift.value.set(seconds*2.1+4*Math.sin(seconds*.065),seconds*.65+2*Math.sin(seconds*.043));}
+/** Continuous native air. Mirrors retain local mist; the main volume owns it once. */
+export function installHeightFog(scene){
+  if(!scene?.fog)throw new Error('Install atmosphere after creating world weather.');
+  const color=reference('color','color',scene.fog),density=reference('density','float',scene.fog),mist=live(surfaceMist,'vec3'),state=live(volumeFogState,'vec2');
+  const field=Fn(()=>{
+    const delta=positionWorld.sub(cameraPosition),range=delta.length(),farT=exp(range.mul(density.mul(.0018).add(.000038)).negate());
+    const span=float(1).sub(exp(range.negate().div(310))).mul(310),endY=cameraPosition.y.add(delta.y.mul(span.div(max(range,.001))));
+    const h0=max(cameraPosition.y.sub(mist.z),0).div(52),h1=max(endY.sub(mist.z),0).div(52),d=h1.sub(h0);
+    // Guard both sides of select: WGSL may evaluate even the unselected value.
+    const integral=abs(d).lessThan(.001).select(exp(h0.add(h1).mul(-.5)),exp(h0.negate()).sub(exp(h1.negate())).div(abs(d).max(.001).mul(d.lessThan(0).select(-1,1))));
+    const midpoint=cameraPosition.xz.add(delta.xz.mul(span.div(max(range,.001)).mul(.5))).sub(live(drift,'vec2'));
+    const bank=noise2(midpoint.mul(.005)).mul(.3).add(.85),height=cameraPosition.y.add(endY).mul(.5).sub(mist.z),low=exp(abs(height.sub(2)).negate().div(13)).mul(mist.x);
+    const localT=exp(span.mul(density).mul(1.1).mul(bank).mul(integral.mul(.78).add(low.mul(.22))).mul(float(1).sub(state.x)).negate());
+    const distant=float(1).sub(exp(range.negate().div(8000))),shadow=float(1).sub(exp(max(delta.y.sub(350),0).negate().div(1500)));
+    const farColor=color.mul(mix(vec3(.78),vec3(.98,1.02,1.06),distant)).mul(mix(1,.56,shadow)),localColor=color.mul(mix(mix(.68,.38,state.y),.78,smoothstep(2,65,height)));
+    const factor=float(1).sub(farT.mul(localT));
+    return vec4(farColor.mul(float(1).sub(farT)).mul(localT).add(localColor.mul(float(1).sub(localT))).div(max(factor,.000001)),factor);
+  })();
+  scene.fogNode=fog(field.rgb,field.a);
 }

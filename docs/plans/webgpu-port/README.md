@@ -1,6 +1,9 @@
 # Full-game WebGPU port
 
-This is the implementation plan, **not a completed migration**. Production is still WebGL; the existing WebGPU sector is an isolated prototype.
+The complete game now boots on the native WebGPU candidate branch. **The migration has not passed its release gates.** Production is unchanged. Visual, journey, persistence, meshlet and hardware qualification remain tracked separately.
+
+- [First native cockpit/chase comparison and critique](REVIEW-01.md)
+- [Open the before/after sliders](evidence/review-01/index.html)
 
 - [Plan, architecture, scope and rollout gates](PLAN.md)
 - [35 dependency-ordered tasks](BACKLOG.json)
@@ -9,6 +12,6 @@ This is the implementation plan, **not a completed migration**. Production is st
 - [Cleanup and rollback](CLEANUP.md)
 - [Every source file's accountable workstream](WORKSTREAMS.json)
 - [Hashed static source, asset and supporting-file inventory](INVENTORY.json)
-- [Planning evidence and remaining prerequisites](PROGRESS.md)
+- [Current implementation evidence and remaining gates](PROGRESS.md)
 
 Validate static coverage with `node docs/plans/webgpu-port/audit.mjs` from the repository root. No merge or deployment is part of this work.

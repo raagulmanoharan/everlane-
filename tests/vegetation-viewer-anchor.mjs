@@ -46,6 +46,7 @@ assert.equal(world.chunks.size,81);equal('vehicleInteraction',moved);equal('tree
 // Use the real bounded near-blade repacker to verify settled remote captures.
 // A normal cooperative update is deliberately stopped mid-scan; explicit
 // preload must finish it at the supplied eye without changing resident tiles.
+world.surfaceUniforms=Object.fromEntries(['surfaceSnow','surfaceWetness','surfaceSummer','surfaceAutumn'].map(k=>[k,{value:0}]));
 const detail=createGroundcoverDetail(world.scene),group=world.chunks.get('2,-1').group;
 const geometry=new THREE.PlaneGeometry(),material=new THREE.MeshBasicMaterial(),grass=new THREE.InstancedMesh(geometry,material,GRASS_CAPACITY),matrix=new THREE.Matrix4();
 for(let i=0;i<GRASS_CAPACITY;i++){matrix.makeTranslation(i%80*.8-32,0,Math.floor(i/80)*.8-32);grass.setMatrixAt(i,matrix);}

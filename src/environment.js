@@ -1,3 +1,4 @@
+import {particleSprite,snowMaterial} from './render/weather-nodes.js';
 import {createRainParticles} from './rain-particles.js';
 import {createRainSplashes} from './rain-splashes.js';
 import {createStorm} from './storm.js';
@@ -79,12 +80,8 @@ export class Environment {
     this.rainGeometry.setDrawRange(0,count);
     // Snow retains its slow CPU field; rain uses a separate static GPU field,
     // so seasonal crossfades never turn fast drops into frozen flakes.
-    this.rainMaterial = new THREE.PointsMaterial({ color: 0xc9dbe2, size: .12, transparent: true, opacity: 0, depthWrite: false });
-    // Soft circular snowflakes avoid square point sprites at phone resolution.
-    this.rainMaterial.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_particle_fragment>',`#include <map_particle_fragment>
-      float flakeRadius=length(gl_PointCoord-vec2(.5));diffuseColor.a*=1.-smoothstep(.15,.50,flakeRadius);`);};
-    this.rainMaterial.customProgramCacheKey=()=> 'everwild-soft-snow-v1';
-    this.rain = new THREE.Points(this.rainGeometry, this.rainMaterial);
+    this.rainMaterial=snowMaterial(this.rainGeometry);
+    this.rain=particleSprite(this.rainGeometry,this.rainMaterial);
     this.rain.frustumCulled = false;
     this.rain.visible = false;
     this.velocities = velocities;
@@ -246,7 +243,7 @@ export class Environment {
     this.lightning.dispose();
     this.preRainDust?.dispose();
     this.scene.remove(this.ambient, this.sun, this.sun.target, this.rain, this.streaks);
-    this.rainGeometry.dispose();
+    this.rain.geometry.dispose();this.rainGeometry.dispose();
     this.rainMaterial.dispose();
     this.gpuRain.dispose();
     if(this.splashes){this.scene.remove(this.splashes.mesh);this.splashes.dispose();}

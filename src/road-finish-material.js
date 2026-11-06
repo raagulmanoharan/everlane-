@@ -3,25 +3,8 @@ import * as THREE from 'three';
 /** Reuse the scanned asphalt/soil maps and weather uniforms. One extra shared
  * material only for worn road tails and muddy pull-offs, no texture generation. */
 export function createRoadFinishMaterial(world){
- const source=world.branchMaterial||world.roadMaterial||world.pavements.asphalt,material=source.clone(),compile=source.onBeforeCompile;
- material.onBeforeCompile=shader=>{
-  compile.call(source,shader);
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 roadFinish;varying vec2 vRoadFinish;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRoadFinish=roadFinish;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vRoadFinish;')
-   .replace('diffuseColor.rgb*=road;',`
-    float finishMud=clamp(vRoadFinish.x,0.,1.);
-    finishMud=smoothstep(0.,1.,finishMud+(wetNoise(p*2.4)-.5)*.6*finishMud*(1.-finishMud));
-    float finishCoverage=clamp(vRoadFinish.y,0.,1.);
-    finishCoverage=smoothstep(0.,1.,finishCoverage+(wetNoise(p*3.1+71.)-.5)*1.4*finishCoverage*(1.-finishCoverage));
-    float finishPixel=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    if(finishCoverage<=finishPixel)discard;
-    vec3 mud=grit*vec3(.55,.52,.46)*(.72+wetNoise(p*.72)*.28)*(1.-surfaceWetness*.32);
-    mud=mix(mud,vec3(.76,.80,.80),slush*.75);
-    diffuseColor.rgb*=mix(road,mud,finishMud);`)
-   .replace('roughnessFactor=mix(roughnessFactor,.95,slush);',`roughnessFactor=mix(roughnessFactor,.95,slush);
-    roughnessFactor=mix(roughnessFactor,.87-surfaceWetness*.42+wetNoise(p*4.3)*.08,finishMud*(1.-slush));`);
- };
- material.customProgramCacheKey=()=>source.customProgramCacheKey()+':mud-terminal-v1';
+ const source=world.branchMaterial||world.roadMaterial||world.pavements.asphalt,material=source.clone();
+ material.userData.roadFinish=true;
  return material;
 }
 

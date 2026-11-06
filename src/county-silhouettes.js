@@ -1,3 +1,6 @@
+import {attribute,vec2,float,texture} from 'three/tsl';
+import {live} from './render/surface-nodes.js';
+import {silhouetteFade} from './render/detail-nodes.js';
 import * as THREE from 'three';
 import {countyBuildingMassing,countyRoofTriangles} from './county-building-massing.js';
 import {deckRailQuads} from './authored-road-surfaces.js';
@@ -31,7 +34,7 @@ export function countyProxyTiles(x,z){
 }
 
 function proxyMaterial(source,world){
-  const material=source.clone(),compile=source.onBeforeCompile,cache=source.customProgramCacheKey.bind(source);
+  const material=source.clone();
   material.name=`County recognition / ${source.name||source.type}`;
   material.defines={...source.defines,PERSISTENT_SCENERY:1};
   // Only the final, already deeply fogged outer reserve dissolves continuously.
@@ -40,31 +43,11 @@ function proxyMaterial(source,world){
   material.transparent=true;material.opacity=1;material.depthWrite=true;material.forceSinglePass=true;
   if(source===world.pavements.concrete)material.side=THREE.DoubleSide;
   if(source.defaultAttributeValues)material.defaultAttributeValues={...source.defaultAttributeValues};
-  material.onBeforeCompile=(shader,renderer)=>{
-    compile.call(source,shader,renderer);
-    Object.assign(shader.uniforms,{
-      countyProxyCoverage:{value:world.nearCoverage},
-      countyProxyOrigin:{value:world.nearCoverageOrigin},
-      countyProxyGrid:{value:world.gridSize||11},
-    });
-    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-      attribute vec2 proxyOwner;varying vec2 vProxyOwner;
-    `).replace('#include <begin_vertex>',`#include <begin_vertex>
-      vProxyOwner=proxyOwner;
-    `);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-      uniform sampler2D countyProxyCoverage;uniform vec2 countyProxyOrigin;uniform float countyProxyGrid;
-      varying vec2 vProxyOwner;
-    `).replace(/void\s+main\s*\(\s*\)\s*\{/,match=>`${match}
-      vec2 ownerUV=(vProxyOwner-countyProxyOrigin+.5)/countyProxyGrid;
-      if(all(greaterThanEqual(ownerUV,vec2(0.)))&&all(lessThan(ownerUV,vec2(1.)))&&texture2D(countyProxyCoverage,ownerUV).r>.5)discard;
-      float proxyRange=length(vViewPosition);
-      if(proxyRange>=${COUNTY_SILHOUETTES.fadeEnd.toFixed(1)})discard;
-    `).replace('#include <fog_fragment>',`#include <fog_fragment>
-      gl_FragColor.a*=1.-smoothstep(${COUNTY_SILHOUETTES.fadeStart.toFixed(1)},${COUNTY_SILHOUETTES.fadeEnd.toFixed(1)},proxyRange);
-    `);
-  };
-  material.customProgramCacheKey=()=>cache()+':county-solid-recognition-v1';
+  const owner=attribute('proxyOwner','vec2'),origin=live({value:world.nearCoverageOrigin},'vec2'),grid=float(world.gridSize||11),uv=owner.sub(origin).add(.5).div(grid);
+  const outside=uv.x.lessThan(0).or(uv.y.lessThan(0)).or(uv.x.greaterThanEqual(1)).or(uv.y.greaterThanEqual(1));
+  const unowned=outside.or(texture(world.nearCoverage,uv).r.lessThanEqual(.5));
+  material.maskNode=material.maskNode?material.maskNode.and(unowned):unowned;
+  silhouetteFade(material,COUNTY_SILHOUETTES.fadeStart,COUNTY_SILHOUETTES.fadeEnd);
   return material;
 }
 

@@ -1,3 +1,5 @@
+import {captureLimits} from './render/runtime.js';
+import {MeshBasicNodeMaterial} from 'three/webgpu';
 import * as THREE from 'three';
 import { createInstantCamera,createPhotoFinder } from './photo-camera.js';
 import { photoFov,finderFov,captureSize } from './photo-optics.js';
@@ -15,7 +17,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
   const seat=seatRay.intersectObjects(cockpit.cabin.children,true).find(h=>h.object.name==='Vehicle_Body');
   if(seat)root.position.y=seat.point.y-.003;
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const ctx=shadowCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,5,32,32,31);gradient.addColorStop(0,'rgba(0,0,0,.55)');gradient.addColorStop(.55,'rgba(0,0,0,.30)');gradient.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
-  const contact=new THREE.Mesh(new THREE.PlaneGeometry(.34,.28),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));contact.rotation.x=-Math.PI/2;contact.position.set(0,.005,.025);contact.userData.photoIgnoreFocus=true;root.add(contact);cockpit.cabin.add(root);
+  const contact=new THREE.Mesh(new THREE.PlaneGeometry(.34,.28),new MeshBasicNodeMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));contact.rotation.x=-Math.PI/2;contact.position.set(0,.005,.025);contact.userData.photoIgnoreFocus=true;root.add(contact);cockpit.cabin.add(root);
   const finder=createPhotoFinder(materials,scene.environment),ray=new THREE.Raycaster();
   let active=false,capturing=false,focusDistance=35,focalLength=35,fStop=5.6,lastCapture=null,shots=0,hover=false;
   const ui=document.createElement('section');ui.id='photography';ui.hidden=true;ui.setAttribute('aria-label','Instant camera');
@@ -54,7 +56,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
     if(!gallery.canCapture){inform("Save or delete the unsaved photo first.",0,true);return null;}
     capturing=true;ui.classList.add('photo-busy');$('.photo-gallery-button').disabled=true;$('.photo-put-down').disabled=true;$('.photo-shutter').disabled=true;ui.setAttribute('aria-busy','true');inform('Capturing…',0);shutterSound();
     const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),fov=camera.fov,aspect=camera.aspect;
-    const gl=renderer.getContext(),dimensions=captureSize(renderer.capabilities.maxTextureSize,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+    const limits=captureLimits(renderer),dimensions=captureSize(limits.texture,limits.renderbuffer);
     let pending;
     try{
       // Let the busy state paint before the one expensive still render.
@@ -64,6 +66,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
       renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height);
       camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
       post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
+      await renderer.backend.device.queue.onSubmittedWorkDone();
       pending=new Promise((resolve,reject)=>renderer.domElement.toBlob(blob=>blob?resolve(blob):reject(Error('Unable to encode photograph')),'image/jpeg',.97));
     }catch(error){inform('Capture failed. Try again.',0,true);console.error(error);}
     finally{

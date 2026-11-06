@@ -1,3 +1,4 @@
+import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import * as THREE from 'three';
 import {configureGrassCover} from './grass-cover.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
@@ -55,7 +56,7 @@ export function createGroundcoverDetail(scene){
  function prepare(world){
   if(pools.length)return;
   for(let variant=0;variant<GROUND_DETAIL.forms;variant++){
-   const material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:.84,envMapIntensity:.12});
+   const material=new BotanicalMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:.84,envMapIntensity:.12});
    material.userData.grassUniforms=world.grass.material.userData.grassUniforms;
    configureGrassCover(world,{material,detail:true,detailVariant:variant});
    const geometry=createGroundcoverBlades(variant),mesh=new THREE.InstancedMesh(geometry,material,GROUND_DETAIL.capacity);

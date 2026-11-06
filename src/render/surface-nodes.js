@@ -1,0 +1,181 @@
+import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, cos, abs, max, min, length, exp, pow, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
+import {sourceColor as materialColor,sourceOpacity as materialOpacity,sourceRoughness as materialRoughness,sourceMetalness as materialMetalness,sourceNormal as materialNormal,sourceClearcoat as materialClearcoat,sourceClearcoatRoughness as materialClearcoatRoughness,sourceClearcoatNormal as materialClearcoatNormal,sourceReference as materialReference} from './material-inputs.js';
+
+export const live=(shared,type='float')=>{
+  if(Array.isArray(shared.value)||ArrayBuffer.isView(shared.value))return uniformArray(shared.value,shared.value[0]?.isColor?'color':type);
+  return reference('value',shared.value?.isColor?'color':type,shared);
+};
+export function sampleLive(shared,coords){
+  // Cache publication changes the texture object, not just a scalar uniform.
+  // TextureNode must own that reference; ReferenceNode has no sampler API.
+  return texture(shared.value,coords).onRenderUpdate(function(){this.value=shared.value;});
+}
+export const noiseHash = Fn(([p]) => {
+  const q = fract(vec3(p.xyx).mul(.1031)).toVar();
+  q.addAssign(dot(q, q.yzx.add(33.33)));
+  return fract(q.x.add(q.y).mul(q.z));
+});
+export const noise2 = Fn(([p]) => {
+  const i=floor(p),f=fract(p),s=f.mul(f).mul(float(3).sub(f.mul(2)));
+  return mix(mix(noiseHash(i),noiseHash(i.add(vec2(1,0))),s.x),mix(noiseHash(i.add(vec2(0,1))),noiseHash(i.add(1)),s.x),s.y);
+});
+export function footprint(p) { return max(length(dFdx(p)),length(dFdy(p))); }
+export function detailFade(p, near=.012, far=.07) { return float(1).sub(smoothstep(near,far,footprint(p))); }
+export function projectedUV(p=positionWorld,n=normalWorldGeometry) {
+  const a=abs(n);
+  return select(a.y.greaterThan(max(a.x,a.z)),p.xz,select(a.x.greaterThan(a.z),p.zy,p.xy));
+}
+export const reliefNormal=Fn(([n,height])=>{
+  const dx=dFdx(positionView),dy=dFdy(positionView),r1=cross(dy,n),r2=cross(n,dx),det=dot(dx,r1);
+  const changed=abs(det).mul(n).sub(sign(det).mul(dFdx(height).mul(r1).add(dFdy(height).mul(r2))));
+  return select(dot(changed,changed).greaterThan(1e-12),normalize(changed),n);
+});
+
+/** Coherent two-phase sampling. Colour, normal, height and roughness use one field. */
+export function surfaceSampler(p=positionWorld,scale=3.2) {
+  const coords=projectedUV(p).div(scale),phase=noise2(p.xz.add(p.y.mul(vec2(.61,.37))).mul(.061)).mul(8),cell=floor(phase);
+  const a=sin(vec2(3,7).mul(cell).add(vec2(1,2))).mul(13.7),b=sin(vec2(3,7).mul(cell.add(1)).add(vec2(1,2))).mul(13.7),blend=smoothstep(.15,.85,fract(phase));
+  const dx=dFdx(coords),dy=dFdy(coords);
+  return source=>mix(texture(source,coords.add(a)).grad(dx,dy),texture(source,coords.add(b)).grad(dx,dy),blend);
+}
+
+/** Reconstruct a normal in the projected plane, rather than using mesh UV tangents. */
+export const projectedNormal=Fn(([encoded,p,n,strength])=>{
+  const map=encoded.mul(2).sub(1).mul(vec3(strength,strength,1));
+  const coords=projectedUV(p,n),dx=dFdx(positionView),dy=dFdy(positionView),du=dFdx(coords),dv=dFdy(coords);
+  const tangent=dy.cross(normalViewGeometry).mul(du.x).add(normalViewGeometry.cross(dx).mul(dv.x));
+  const bitangent=dy.cross(normalViewGeometry).mul(du.y).add(normalViewGeometry.cross(dx).mul(dv.y));
+  const inv=max(dot(tangent,tangent),dot(bitangent,bitangent)).max(1e-12).sqrt().reciprocal();
+  return normalize(tangent.mul(map.x).add(bitangent.mul(map.y)).mul(inv).add(normalViewGeometry.mul(map.z)));
+});
+
+const stacks=new WeakMap();
+function cloneLayeredMaterial(){
+  const clone=new this.constructor().copy(this),state=stacks.get(this);
+  if(state){stacks.set(clone,{base:{...state.base},layers:new Map(state.layers)});clone.clone=cloneLayeredMaterial;}
+  return clone;
+}
+/** Explicit, ordered material composition; no global shader mutation or per-frame allocation. */
+export function surfaceLayer(material,id,order,apply){
+  let state=stacks.get(material);
+  if(!state){
+    const color=material.colorNode?vec4(material.colorNode):vec4(materialColor);
+    state={base:{color:color.rgb,alpha:color.a,opacity:material.opacityNode||materialOpacity,
+      roughness:material.roughnessNode||materialRoughness,metalness:material.metalnessNode||materialMetalness,
+      normal:material.normalNode||materialNormal,
+      clearcoat:material.clearcoatNode||materialClearcoat,clearcoatRoughness:material.clearcoatRoughnessNode||materialClearcoatRoughness,
+      clearcoatNormal:material.clearcoatNormalNode||materialClearcoatNormal},layers:new Map()};
+    stacks.set(material,state);
+    // NodeMaterial.copy retains the graph; retain its composition recipe too.
+    // Otherwise configuring snow on a clone wraps the already-snowy graph.
+    material.clone=cloneLayeredMaterial;
+  }
+  state.layers.set(id,{order,apply});
+  let channels={...state.base};
+  for(const layer of [...state.layers.values()].sort((a,b)=>a.order-b.order))channels={...channels,...layer.apply(channels)};
+  material.colorNode=vec4(channels.color,channels.alpha);
+  material.opacityNode=channels.opacity;material.normalNode=channels.normal;
+  material.roughnessNode=channels.roughness;material.metalnessNode=channels.metalness;
+  if(material.isMeshPhysicalNodeMaterial){material.clearcoatNode=channels.clearcoat;material.clearcoatRoughnessNode=channels.clearcoatRoughness;material.clearcoatNormalNode=channels.clearcoatNormal;}
+  material.userData.surfaceLayers=[...state.layers.keys()];
+  material.needsUpdate=true;return material;
+}
+
+export function markSurface(material,family){material.userData.surfaceFamily=family;return material;}
+
+export function applySnow(material,shared,{hold=float(1),color=vec3(.82,.86,.86)}={}){
+  const p=positionWorld,n=normalWorldGeometry;
+  const patch=sin(p.x.mul(2.4).add(sin(p.z.mul(2.1)))).mul(sin(p.z.mul(3.7))).mul(.12).add(.88);
+  const amount=live(shared).mul(smoothstep(.34,.82,n.y)).mul(patch).mul(hold);
+  return surfaceLayer(material,'snow',100,s=>({color:mix(s.color,color,amount),roughness:mix(s.roughness,.96,amount),clearcoat:s.clearcoat.mul(float(1).sub(amount))}));
+}
+
+export function applyStructuralSampling(material,{metresPerTile=3.2}={}){
+  const read=surfaceSampler(positionWorld,metresPerTile);
+  return surfaceLayer(material,'structural-mapping',0,s=>({
+    color:material.map?read(material.map).rgb.mul(materialReference('color','color')):s.color,
+    alpha:material.map?read(material.map).a:s.alpha,
+    roughness:material.roughnessMap?read(material.roughnessMap).g.mul(materialReference('roughness','float')):s.roughness,
+    normal:material.normalMap?projectedNormal(read(material.normalMap).rgb,positionWorld,normalWorldGeometry,material.normalScale?.x??1):material.bumpMap?reliefNormal(s.normal,read(material.bumpMap).r.mul(material.bumpScale??1)):s.normal,
+  }));
+}
+
+export const reliefProfiles=Object.freeze({
+  plaster:{grain:.0020,pit:.0035,stain:.16},masonry:{grain:.0038,pit:.009,stain:.19},
+  wood:{grain:.0020,pit:.003,stain:.14,wood:true},metal:{grain:.0003,pit:.0007,stain:.07,metal:true},
+  print:{grain:.00045,pit:.0007,stain:.06,print:true},
+});
+export function applyRelief(material,kind,wetness){
+  const profile=reliefProfiles[kind];if(!profile)throw Error('Unknown relief profile: '+kind);
+  const p=projectedUV(),wall=float(1).sub(abs(normalWorldGeometry.y)),fineAA=detailFade(p),mesoAA=detailFade(p,.05,.26);
+  const grain=noise2(p.mul(37.3).add(17.2)),pits=noise2(p.mul(8.7).add(5.4)),blotch=noise2(p.mul(.43).add(31.6));
+  const exposure=noise2(p.mul(.057).add(vec2(7.1,49.3))),runoff=noise2(vec2(p.x.mul(1.27).add(exposure.mul(.6)),p.y.mul(.071)).add(vec2(23,61)));
+  const stain=smoothstep(.43,.79,runoff).mul(wall).mul(exposure.mul(.7).add(.3));
+  const damp=float(1).sub(smoothstep(.12,exposure.mul(1.75).add(.55),max(0,positionLocal.y))).mul(wall).mul(smoothstep(.27,.72,exposure));
+  const loss=smoothstep(.56,.78,blotch).mul(smoothstep(.58,.82,pits)).mul(mesoAA);
+  const fibres=profile.wood?noise2(vec2(p.x.mul(58).add(sin(p.y.mul(2.1)).mul(.6)),p.y.mul(2.3))):float(0);
+  const height=grain.sub(.5).mul(profile.grain).mul(fineAA).sub(smoothstep(.55,.83,pits).mul(profile.pit).mul(mesoAA)).add(profile.wood?fibres.sub(.5).mul(.004).mul(fineAA):0).mul(blotch.mul(.55).add(.45));
+  const wet=live(wetness);
+  return surfaceLayer(material,'relief',30,s=>{
+    let color=s.color.mul(grain.sub(.5).mul(profile.print?.04:.12).mul(fineAA).add(1).add(blotch.sub(.5).mul(.08)).sub(stain.mul(profile.stain)));
+    if(!profile.print)color=color.mul(exposure.sub(.5).mul(.26).add(.98).sub(stain.mul(.10)).sub(damp.mul(.19)));
+    if(profile.print)color=mix(color,vec3(.34,.32,.27),loss.mul(.14));
+    if(profile.metal)color=mix(color,vec3(.10,.06,.035),loss.mul(.24));
+    if(profile.wood)color=color.mul(fibres.sub(.5).mul(.18).mul(fineAA).add(.96));
+    return {color:color.mul(float(1).sub(wet.mul(profile.metal||profile.print?.035:.10).mul(blotch.mul(.5).add(.5)))),
+      roughness:s.roughness.add(pits.sub(.5).mul(.17).mul(mesoAA)).add(loss.mul(.12)).sub(wet.mul(.07)).add(exposure.sub(.5).mul(.08)).clamp(.22,1),normal:reliefNormal(s.normal,height)};
+  });
+}
+
+export const pooledWater=Fn(([p,wetness,snow])=>{
+  const q=p.add(vec2(noise2(p.mul(.19)),noise2(p.mul(.17).add(19))).mul(1.3));
+  const depression=noise2(q.mul(vec2(.92,.64))).mul(.52).add(noise2(q.mul(.31).add(31)).mul(.28)).add(noise2(q.mul(2.9).add(7)).mul(.2));
+  const fill=smoothstep(.30,.95,wetness);
+  return smoothstep(float(.79).sub(fill.mul(.18)),float(.90).sub(fill.mul(.14)),depression).mul(fill).mul(float(1).sub(snow));
+});
+export const roadRepair=Fn(([p])=>{
+  const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));
+  const f=fract(q).sub(.5).sub(vec2(noiseHash(cell.add(13)),noiseHash(cell.add(29))).mul(.20).sub(.10));
+  const extent=vec2(seed.mul(.16).add(.13),noiseHash(cell.add(57)).mul(.20).add(.10)),d=abs(f).sub(extent);
+  const edge=length(max(d,0)).add(min(max(d.x,d.y),0)),jagged=noise2(p.mul(5.3)).sub(.5).mul(.027);
+  return float(1).sub(smoothstep(-.018,.018,edge.add(jagged))).mul(select(seed.greaterThanEqual(.77),1,0));
+});
+export const rainRipple=Fn(([p,seconds])=>{
+  const q=p.mul(1.8),cell=floor(q),seed=noiseHash(cell),age=fract(seconds.mul(seed.mul(.3).add(.7)).add(seed.mul(17)));
+  const f=fract(q).sub(.5).sub(vec2(noiseHash(cell.add(9)),noiseHash(cell.add(37))).mul(.32).sub(.16));
+  const r=length(f),ring=r.sub(age.mul(.43)),fade=float(1).sub(smoothstep(.65,1,age)).mul(float(1).sub(smoothstep(.32,.48,r)));
+  return sin(ring.mul(85)).mul(exp(abs(ring).mul(-32))).mul(fade).mul(.00016);
+});
+
+export const authoredProfiles=Object.freeze({
+  concrete:{stone:1,metal:0,paint:0,grain:.0021},plaster:{stone:1,metal:0,paint:0,grain:.0014},
+  steel:{stone:0,metal:1,paint:0,grain:.0011},galvanized:{stone:0,metal:1,paint:0,grain:.0008},
+  copper:{stone:0,metal:1,paint:0,grain:.0009},dark:{stone:0,metal:.45,paint:0,grain:.0008},
+  paint:{stone:0,metal:1,paint:1,grain:.0011},gravel:{stone:.7,metal:0,paint:0,grain:.0015},
+});
+export function applyAuthoredWeathering(material,kind,wetness={value:0}){
+  const profile=authoredProfiles[kind];if(!profile)throw Error('Unknown authored weathering profile: '+kind);
+  const face=abs(cross(dFdx(positionLocal),dFdy(positionLocal))),wall=float(1).sub(face.y.div(max(length(face),1e-8)));
+  const u=dot(positionLocal.xz,vec2(.8137,.5812)),p=mix(positionLocal.xz,vec2(u,positionLocal.y),wall);
+  const chipAA=detailFade(p,.08,.38),grainAA=detailFade(p,.014,.065);
+  const blotch=noise2(p.mul(.23).add(vec2(13.7,41.1))),exposure=noise2(positionWorld.xz.add(positionWorld.y.mul(vec2(.71,.49))).mul(.052).add(vec2(61,17)));
+  const chips=noise2(p.mul(4.1).add(vec2(23.9,7.4))),grain=noise2(p.mul(28.3).add(vec2(7.2,53.6)));
+  const runoff=noise2(vec2(u.mul(3.2),positionLocal.y.mul(.075)).add(vec2(51.8,9.3)));
+  const drip=smoothstep(.43,.78,runoff).mul(wall).mul(exposure.mul(.7).add(.3));
+  const damp=float(1).sub(smoothstep(.20,2.4,positionLocal.y)).mul(wall).mul(blotch.mul(.5).add(.5));
+  const pit=smoothstep(.63,.86,chips).mul(chipAA),rust=smoothstep(.57,.81,runoff.mul(.8).add(blotch.mul(.2))).mul(profile.metal);
+  const paintLoss=smoothstep(.73,.89,chips).mul(smoothstep(.42,.72,blotch)).mul(chipAA).mul(profile.paint);
+  const spall=smoothstep(.59,.80,blotch.mul(.5).add(chips.mul(.5))).mul(chipAA).mul(profile.stone);
+  const age=blotch.sub(.5).mul(.15).add(exposure.sub(.5).mul(.23)).add(.93).sub(drip.mul(.29)).sub(damp.mul(.15)).sub(spall.mul(.16));
+  const chalk=smoothstep(.67,.88,blotch).mul(float(1).sub(drip)).mul(profile.stone);
+  const height=grain.sub(.5).mul(profile.grain).mul(grainAA).sub(pit.mul(.0012)).sub(spall.mul(.0022)).add(paintLoss.mul(.0015));
+  return surfaceLayer(material,'authored-weathering',20,s=>{
+    let color=mix(s.color,materialReference('color','color'),.48).mul(age.add(grain.sub(.5).mul(.12).mul(grainAA)));
+    color=mix(color,color.mul(vec3(.67,.76,.61)),damp.mul(.32*profile.stone));
+    color=mix(color,vec3(.12,.057,.026),min(.86,rust.mul(.72).add(paintLoss.mul(.46))));
+    color=mix(color,vec3(.42,.41,.35),chalk.mul(.14));
+    color=mix(color,color.mul(vec3(.89,.91,.87)),live(wetness).mul(.14).mul(damp.add(.35)));
+    return {color,roughness:s.roughness.add(blotch.sub(.5).mul(.16)).add(pit.mul(.13)).add(rust.mul(.25)).add(paintLoss.mul(.14)).add(spall.mul(.12)).clamp(.48,1),
+      metalness:s.metalness.mul(float(1).sub(min(.88,rust.mul(.78).add(paintLoss.mul(.62))))),normal:reliefNormal(s.normal,height)};
+  });
+}

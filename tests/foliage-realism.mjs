@@ -13,7 +13,7 @@ for(const level of ['full','far']){
  const d=a[level].foliage;
  assert.equal(d.canopy.length,d.position.length/3,'one byte per native vertex');
  assert.equal(d.canopy.byteLength,d.canopy.length);
- const g=botanicalGeometry(d);assert.equal(g.attributes.canopy.normalized,true);g.dispose();
+ const g=botanicalGeometry(d);const canopy=g.attributes.canopy;assert.equal(canopy.normalized,false);assert(canopy.array instanceof Float32Array,'native scalar vertex inputs are decoded to a supported layout');for(let i=0;i<d.canopy.length;i++)assert(Math.abs(canopy.getX(i)-d.canopy[i]/255)<1e-7,'decoding must preserve every canonical exposure value');g.dispose();
  assert(Math.min(...d.canopy)<80&&Math.max(...d.canopy)>200,'crown interior and exposed tips retain different lighting');
 }
 assert(a.far.foliage.index.length<a.full.foliage.index.length,'native LOD reduction remains');

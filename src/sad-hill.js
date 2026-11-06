@@ -1,3 +1,4 @@
+import {sadHillTones} from './render/detail-nodes.js';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {sadHillLayout,SAD_HILL,sadHillGrowth,sadHillArenaWear,sadHillArenaCell,sadHillFootpath,hillHash as hash} from './sad-hill-layout.js';
@@ -13,12 +14,9 @@ export function buildSadHill(t){
  const p=plan.journey?plan:world.authored().plan('sad_hill');
  const kit=opts=>{const m=material({...Object.fromEntries(Object.entries(opts).filter(([,v])=>v!==undefined)),defines:{PERSISTENT_SCENERY:1}});m.userData.preserveUv=true;return m;};
  const rock=kit({map:world.rockTexture||world.stoneTexture,normalMap:world.sadStoneNormal,normalScale:new THREE.Vector2(.8,.8),roughnessMap:world.sadStoneRoughness,color:0xbbb6a5,roughness:.84});
- rock.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- float limestoneLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(limestoneLuma)*vec3(1.07,1.06,1.02),.82)*1.28;`);};rock.customProgramCacheKey=()=> 'sad-hill-limestone-v1';
+ sadHillTones(rock,'limestone');
  const wood=kit({map:world.sadWoodColor||world.stoneTexture,normalMap:world.sadWoodNormal,normalScale:new THREE.Vector2(.65,.65),roughnessMap:world.sadWoodRoughness,color:0xe0ded8,roughness:.9});
- wood.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.50);`);};wood.customProgramCacheKey=()=> 'sad-hill-weathered-timber-v1';
+ sadHillTones(wood,'wood');
  const soil=world.botanicalSoilTexture||world.forestTexture||world.gravelTexture;
  const earth=kit({map:soil,normalMap:world.botanicalSoilNormal,normalScale:new THREE.Vector2(.32,.32),bumpMap:soil,bumpScale:.035,color:0x9d9685,roughness:.91});
  // This is one intentional ground insert over the supported route/terrain.
@@ -27,41 +25,9 @@ export function buildSadHill(t){
  const paving=kit({map:rock.map,normalMap:rock.normalMap,normalScale:new THREE.Vector2(.65,.65),roughnessMap:rock.roughnessMap,vertexColors:true,color:0xffffff,roughness:.88,...arenaDepth});
  const arenaWetness=world.surfaceUniforms?.surfaceWetness||{value:.86};
  paving.userData.sadHillArenaMaterial={albedoEncoding:'linear',stoneAlbedoBeforeWeather:[.20,.52],wetMultiplier:[.80,1],mossMultiplierMinimum:.681,outerSoilMultiplierMinimum:.61,vertexTone:[.76,1.01],textureReadsAdded:0};
- paving.onBeforeCompile=shader=>{
-  shader.uniforms.sadHillArenaWetness=arenaWetness;
-  shader.vertexShader='varying vec2 vArenaLocal;\n'+shader.vertexShader;
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArenaLocal=position.xz;');
-  shader.fragmentShader='varying vec2 vArenaLocal; uniform float sadHillArenaWetness;\n'+shader.fragmentShader;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- // Rock Face 03 supplies photographed grain, not another dark paint layer.
- // Keep a bounded limestone reflectance before dampening, moss and each
- // stone's vertex tint. No emission, scene-light or exposure compensation.
- float stoneLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
- float stoneReflectance=clamp(.18+stoneLuma*.90,.20,.52);
- diffuseColor.rgb=vec3(stoneReflectance)*vec3(1.02,1.01,.98);
- diffuseColor.rgb*=mix(1.,.80,clamp(sadHillArenaWetness,0.,1.));
- vec2 mossP=vArenaLocal;
- float mossPatch=sin(mossP.x*.65+sin(mossP.y*.37))*cos(mossP.y*.47-mossP.x*.15)*.5+.5;
- float moss=smoothstep(.53,.84,mossPatch)*(.25+.75*smoothstep(7.,15.,length(mossP)));
- diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.52,.62,.42),moss*.55);
- // Damp earth reaches different distances over the surviving edge stones.
- // Reuse the moss field; the centre retains its limestone response and the
- // already-broken physical boundary stays in place instead of a clean ring.
- float groundReclaim=smoothstep(11.8,15.4,length(mossP)+(mossPatch-.5)*1.6);
- diffuseColor.rgb*=mix(vec3(1.),vec3(.55,.58,.50),groundReclaim*.78);`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=mix(1.,.79,clamp(sadHillArenaWetness,0.,1.));');
- };paving.customProgramCacheKey=()=> 'sad-hill-weathered-limestone-v5';
+ sadHillTones(paving,'paving',arenaWetness);
  const arenaSoil=kit({map:soil,bumpMap:soil,bumpScale:.025,color:0xb9bdaf,roughness:.98,...arenaDepth});
- arenaSoil.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec2 vArenaSoil;\n'+shader.vertexShader;
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvArenaSoil=position.xz;');
-  shader.fragmentShader='varying vec2 vArenaSoil;\n'+shader.fragmentShader;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
- float soilLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(soilLuma)*vec3(1.,1.04,.96),.80)*1.55+vec3(.016,.018,.013);
- float soilRim=smoothstep(13.5,15.5,length(vArenaSoil));
- diffuseColor.rgb*=1.-soilRim*.27;`);
- };arenaSoil.customProgramCacheKey=()=> 'sad-hill-disjoint-soil-infill-v2';
+ sadHillTones(arenaSoil,'soil');
  const matrix=new THREE.Matrix4(),position=new THREE.Vector3(),scale=new THREE.Vector3(),rotation=new THREE.Quaternion(),euler=new THREE.Euler(),tint=new THREE.Color();
  const heightCache=new Map();
  const ground=(x,z)=>{const key=x.toFixed(3)+','+z.toFixed(3);if(heightCache.has(key))return heightCache.get(key);const q=sitePoint(p,x,z),y=world.groundHeightAt(q.x,q.z)-p.y;heightCache.set(key,y);return y;};

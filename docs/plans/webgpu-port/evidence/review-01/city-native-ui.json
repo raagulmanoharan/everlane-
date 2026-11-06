@@ -1,0 +1,72 @@
+{
+  "kind": "Native UI interaction in actual game; external HTTPS deliberately offline",
+  "backend": "WebGL2",
+  "softwareAdapter": true,
+  "checks": [
+    {
+      "name": "native camera switching",
+      "passed": true,
+      "before": "cockpit",
+      "after": "third-person"
+    },
+    {
+      "name": "existing native drag and trackpad look",
+      "passed": true,
+      "dragLook": [
+        -0.28800000000000003,
+        -0.21250000000000005
+      ],
+      "wheelLook": [
+        -0.378,
+        -0.16250000000000003
+      ]
+    },
+    {
+      "name": "Escape pause, notebook and actual map",
+      "passed": true
+    },
+    {
+      "name": "native radio power and previous/next",
+      "passed": true,
+      "station": "NTS Slow Focus",
+      "next": "Deep Field Transmissions",
+      "streamAvailability": "Not tested: external HTTP intentionally 503, not an application defect"
+    },
+    {
+      "name": "native full-resolution shutter and local save",
+      "passed": true,
+      "capture": {
+        "width": 4186,
+        "height": 3514,
+        "sensorWidth": 3840,
+        "sensorHeight": 2880,
+        "bytes": 1968757,
+        "filename": "everwild-instant-evergreen-1793963859783.jpg",
+        "focusDistance": 35,
+        "focalLength": 35,
+        "fStop": 5.6,
+        "position": [
+          -7984.215120450053,
+          36.833536536005106,
+          -20928.466520144517
+        ],
+        "rotation": [
+          0.012730655763708541,
+          0.024989084643683837,
+          -0.0005421781822201543,
+          0.9996065136318967
+        ],
+        "seed": "evergreen",
+        "saved": true
+      }
+    },
+    {
+      "name": "reload persistence through actual gallery",
+      "passed": true,
+      "photoId": "73d8fafe-bda1-484a-bf84-277162fe92c4",
+      "sha256": "2de5970b2da0ed4eb79c3e7686cd4bb2f90c82e24d9114138073966ce8563f32",
+      "discoveriesUnchanged": true
+    }
+  ],
+  "passed": true
+}

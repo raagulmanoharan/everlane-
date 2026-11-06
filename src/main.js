@@ -1,3 +1,6 @@
+import {PMREMGenerator} from 'three/webgpu';
+import {inspectRenderResources} from './render/resource-audit.js';
+import {createGameRenderer,rendererDiagnostics} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
 import {COUNTY} from './county-config.js';
 import {loadCountyAtlas} from './county-atlas.js';
@@ -10,7 +13,6 @@ import {warmAuthoredRoads} from './authored-road-surfaces.js';
 import {createDiscoveryJournal} from './discovery-journal.js';
 import {sitePoint} from './authored-sites.js';
 import {surveyEntrance} from './survey-wayfinding.js';
-import {installMaterialPatina} from './material-patina.js';
 import {bindRadioControls} from './radio-controls.js';
 import {createRecoveryTransition} from './recovery-transition.js';
 import {neonPlan,neonPower} from './neon-state.js';
@@ -50,16 +52,13 @@ try {
   const mobile=false; // Desktop rendering is the product target on every device.
   const scene=new THREE.Scene(),v=viewport();
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
-  const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(v.width,v.height);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=.62;
-  renderer.info.autoReset=false;
-  renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const renderer=await createGameRenderer({width:v.width,height:v.height,pixelRatio:Math.min(devicePixelRatio,1.5),onLost(){ui.fail();const detail=document.querySelector('#error p');if(detail)detail.textContent='The graphics device disconnected. Reload to continue; saved photographs are kept.';}});
   $('game').appendChild(renderer.domElement);
-    installHeightFog();installMaterialPatina();
+
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     const county=await loadCountyAtlas();
     const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
   function syncSky(state, origin=null){
@@ -73,7 +72,7 @@ try {
   // Keep the single reflection bake neutral so dawn can follow a night launch.
   sky.material.uniforms.sun.value.set(180,250,80);sky.material.uniforms.fogColor.value.set(0x9ea9a7);
   sky.userData.updateClouds(true);
-  const pmrem=new THREE.PMREMGenerator(renderer),environmentSize=mobile?128:256;
+  const pmrem=new PMREMGenerator(renderer),environmentSize=mobile?128:256;
   // Real overcast radiance gives wet surfaces broad, structured highlights.
   // The procedural sky remains visible; this probe is convolved only once.
   let envTarget,environmentSource='overcast-hdr';
@@ -249,6 +248,8 @@ try {
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
+    renderer.userData.runtime.timing.begin();
+    try{
     nightLighting.update(dt,position,state);post.setBeacon(nightLighting.atmosphere);
     headlampLevel=THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     headlamps.setLevel(headlampLevel);
@@ -256,7 +257,9 @@ try {
     camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,physics.drivetrain,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact:physics.audioState(),canopy:Math.min(1,(environment.region?.woodland??.3)*.8),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
-    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake); post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt);photography.render();journal.update(dt,position);frames++;
+    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake); post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt);photography.render();
+    }finally{renderer.userData.runtime.timing.end();}
+    journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=world.regionAt(position.z,position.x).name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.state.radioOn);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
@@ -289,12 +292,13 @@ try {
     Object.assign(window.__everwild,{
       replayCapture:async input=>{forceCloudUpdate=true;const replay=await qaReplayController.prepare(input);return {replay,snapshot:window.__everwild.snapshot()};},
       replayState:()=>qaReplayController.state,
-      rendererInfo:()=>{const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');return {version:gl.getParameter(gl.VERSION),renderer:gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER),vendor:gl.getParameter(debug?debug.UNMASKED_VENDOR_WEBGL:gl.VENDOR),maximumTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE)};},
+      rendererInfo:()=>rendererDiagnostics(renderer),
+      renderResources:()=>({...inspectRenderResources(scene),trackedDevice:structuredClone(renderer.info.memory),post:post.state.fullResolutionTargets}),
       startNativeLoop:(controls=[])=>{qaReplayController.clear();qaNativeFrames.length=0;qaNativeTracing=true;if(paused)setPaused(false);keys.clear();for(const control of controls)keys.add(control);previous=performance.now();qaNativeStart=qaSystemSnapshot();renderer.setAnimationLoop(animateGame);return window.__everwild.snapshot();},
       setNativeControls:(controls=[])=>{keys.clear();for(const control of controls)keys.add(control);},
       motionSnapshot:()=>({frame:frames,position:position.toArray(),quaternion:car.quaternion.toArray(),bodyQuaternion:physics.body.rotation(),speed:physics.speed(),recovery:{count:physics.recovery.count,pending:physics.recovery.pending},streaming:{revision:world.streamRevision,loaded:world.chunks.size,pending:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),maximum:world.maxResidentChunks},forest:world.forestImpostors?.state,proxies:world.countySilhouettes?.state,vegetation:{poolVersion:world.vegetation.poolVersion,membershipVersion:world.vegetation.membershipVersion,pending:world.vegetation.pending.size,uploads:{...world.vegetation.uploadStats,queued:world.vegetation.uploads.length},error:world.vegetation.error?.message??null},coverage:{origin:world.nearCoverageOrigin.toArray(),size:world.gridSize,chunkKeys:[...world.chunks.keys()],data:Array.from(world.nearCoverageData)},render:{...renderer.info.render},memory:{...renderer.info.memory}}),
       stopNativeLoop:()=>{renderer.setAnimationLoop(null);qaNativeTracing=false;keys.clear();return window.__everwild.snapshot();},
-      nativeTrace:()=>({renderer:renderer.capabilities.isWebGL2?'WebGL2':'WebGL',hardwareTiming:false,snowOverride:environment.state.snowOverride,start:qaNativeStart,end:qaSystemSnapshot(),frames:structuredClone(qaNativeFrames)}),
+      nativeTrace:()=>({renderer:rendererDiagnostics(renderer).backend,hardwareTiming:false,snowOverride:environment.state.snowOverride,start:qaNativeStart,end:qaSystemSnapshot(),frames:structuredClone(qaNativeFrames)}),
       leaveReplay:()=>{qaReplayController.clear();render(0);return window.__everwild.snapshot();},
       driveFrames:(count=1,controls=[])=>{qaReplayController.clear();const input=new Set(controls),frames=Math.min(60,Math.max(1,Math.floor(count)));renderControls=input;for(let i=0;i<frames;i++){poses.step(1/60,input);render(1/60,1);}renderControls=keys;return window.__everwild.snapshot();}
     });
@@ -484,4 +488,4 @@ try {
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
   ui.ready({autoStart:params.has('qa')&&!params.has('menu')});
   usageEvent('game_loaded');
-}catch(error){console.error(error);ui.fail();}
+}catch(error){console.error(error);ui.fail();if(error.code==='WEBGPU_UNAVAILABLE'){const detail=document.querySelector('#error p');if(detail)detail.textContent=error.message;}}

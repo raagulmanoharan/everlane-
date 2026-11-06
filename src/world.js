@@ -1,3 +1,6 @@
+import {BotanicalMaterial} from './render/vegetation-nodes.js';
+import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
+
 import {civicGrade,civicSurface} from './civic-spaces.js';
 import {meadowRelief} from './meadow-relief.js';
 import {createWaterUniforms,createWaterMaterial,updateWaterWeather,createBasinWaterGeometry} from './water-material.js';
@@ -95,23 +98,23 @@ export class World {
     }
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
-    this.terrainMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
-    this.farMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
-    this.roadMaterial=new THREE.MeshPhysicalMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
-    this.residentialLaneMaterial=new THREE.MeshStandardMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
+    this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
+    this.farMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
+    this.roadMaterial=new MeshPhysicalNodeMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
+    this.residentialLaneMaterial=new MeshStandardNodeMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
     this.waterUniforms=createWaterUniforms();this.lakeMaterial=createWaterMaterial(this.waterUniforms);
-    this.vergeMaterial=new THREE.MeshStandardMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
-    this.paintMaterial=new THREE.MeshStandardMaterial({color:0xd3d0b8,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});
-    this.wallMaterial=new THREE.MeshStandardMaterial({map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
-    this.capMaterial=new THREE.MeshStandardMaterial({map:this.stoneTexture,color:0xa5a999,roughness:1});
-    this.guardrailMaterial=new THREE.MeshStandardMaterial({color:0x9fa8a5,metalness:.76,roughness:.43,side:THREE.DoubleSide});
-    this.guardrailPostMaterial=new THREE.MeshStandardMaterial({color:0x727f7c,metalness:.72,roughness:.56});
-    this.concreteMaterial=new THREE.MeshStandardMaterial({map:this.stoneTexture,color:0x8b9188,roughness:.92});
-    this.roadsideMetal=new THREE.MeshStandardMaterial({color:0x45544f,metalness:.65,roughness:.43});
-    this.roadsideRoof=new THREE.MeshStandardMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
-    this.roadsideDark=new THREE.MeshStandardMaterial({color:0x353e36,roughness:.88});
-    this.roadsideGlass=new THREE.MeshStandardMaterial({color:0x89b0a8,transparent:true,opacity:.20,roughness:.17,metalness:.12,depthWrite:false});
-    this.roadsideLamp=new THREE.MeshStandardMaterial({color:0xf2dfb1,emissive:0xffd7a0,emissiveIntensity:1.6,roughness:.35});
+    this.vergeMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
+    this.paintMaterial=new MeshStandardNodeMaterial({color:0xd3d0b8,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});
+    this.wallMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
+    this.capMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0xa5a999,roughness:1});
+    this.guardrailMaterial=new MeshStandardNodeMaterial({color:0x9fa8a5,metalness:.76,roughness:.43,side:THREE.DoubleSide});
+    this.guardrailPostMaterial=new MeshStandardNodeMaterial({color:0x727f7c,metalness:.72,roughness:.56});
+    this.concreteMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0x8b9188,roughness:.92});
+    this.roadsideMetal=new MeshStandardNodeMaterial({color:0x45544f,metalness:.65,roughness:.43});
+    this.roadsideRoof=new MeshStandardNodeMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
+    this.roadsideDark=new MeshStandardNodeMaterial({color:0x353e36,roughness:.88});
+    this.roadsideGlass=new MeshStandardNodeMaterial({color:0x89b0a8,transparent:true,opacity:.20,roughness:.17,metalness:.12,depthWrite:false});
+    this.roadsideLamp=new MeshStandardNodeMaterial({color:0xf2dfb1,emissive:0xffd7a0,emissiveIntensity:1.6,roughness:.35});
     // A single shared radial sprite gives practical lamps visible scatter on
     // mobile without adding dynamic lights or another post-processing pass.
     const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
@@ -119,8 +122,8 @@ export class World {
     gradient.addColorStop(0,'rgba(255,244,218,.85)');gradient.addColorStop(.18,'rgba(255,218,170,.35)');gradient.addColorStop(1,'rgba(255,200,145,0)');glowContext.fillStyle=gradient;glowContext.fillRect(0,0,64,64);
     this.roadsideGlowTexture=new THREE.CanvasTexture(glowCanvas);this.roadsideGlowTexture.colorSpace=THREE.SRGBColorSpace;
     this.roadsideGlow=new THREE.SpriteMaterial({map:this.roadsideGlowTexture,color:0xffdaa2,transparent:true,opacity:.09,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
-    this.roadsideReflector=new THREE.MeshStandardMaterial({color:0xd7d4ba,emissive:0xa6a78b,emissiveIntensity:.14,roughness:.45});
-    this.streetLens=new THREE.MeshStandardMaterial({color:0xffd6a0,emissive:0xffb65e,emissiveIntensity:0,roughness:.35});this.streetGlow=this.roadsideGlow.clone();this.streetGlow.fog=true;
+    this.roadsideReflector=new MeshStandardNodeMaterial({color:0xd7d4ba,emissive:0xa6a78b,emissiveIntensity:.14,roughness:.45});
+    this.streetLens=new MeshStandardNodeMaterial({color:0xffd6a0,emissive:0xffb65e,emissiveIntensity:0,roughness:.35});this.streetGlow=this.roadsideGlow.clone();this.streetGlow.fog=true;
     this.wetness=0;this.buildingCache=new Map();
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
     for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
@@ -138,7 +141,7 @@ export class World {
     // Retain the shared wind interface, but use physical lighting: the former
     // Lambert sward could not respond to the overcast environment or wetness.
     const grassLambert=this.grass.material;
-    this.grass.material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.88,envMapIntensity:.12,side:THREE.DoubleSide});
+    this.grass.material=new BotanicalMaterial({color:0xffffff,vertexColors:true,roughness:.88,envMapIntensity:.12,side:THREE.DoubleSide});
     this.grass.material.userData.grassUniforms=grassLambert.userData.grassUniforms;
     this.grass.userData.grassMaterial=this.grass.material;grassLambert.dispose();
     const grassReady=loadEZGrass().then(({geometry,map})=>{this.grass.geometry.dispose();this.grass.geometry=geometry.clone();Object.assign(this.grass.material,{map,alphaTest:.38,side:THREE.DoubleSide,forceSinglePass:true});this.grass.material.needsUpdate=true;});
@@ -149,7 +152,7 @@ export class World {
     this.nearCoverage.minFilter=THREE.NearestFilter;this.nearCoverage.magFilter=THREE.NearestFilter;
     this.nearCoverageOrigin=new THREE.Vector2();this.coverageKey='';
     this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureRoad(this,this.residentialLaneMaterial);configureAuxiliarySurfaces(this);
-    this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xbda15b);this.centerPaintMaterial.onBeforeCompile=this.paintMaterial.onBeforeCompile;this.centerPaintMaterial.customProgramCacheKey=this.paintMaterial.customProgramCacheKey;
+    this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xbda15b);
     for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);
     for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])configureMaterialRelief(m,'metal',this.surfaceUniforms.surfaceWetness);
     this.configureGrass();
@@ -688,7 +691,7 @@ export class World {
         q.font='25px sans-serif';q.fillText(decision?'TAKE THE RAMP':'EXIT AHEAD · 100 m',230,138);
         q.lineWidth=12;q.lineCap='round';q.beginPath();q.moveTo(420,136);q.lineTo(420+direction*36,82);q.moveTo(420+direction*36,82);q.lineTo(420+direction*9,88);q.moveTo(420+direction*36,82);q.lineTo(420+direction*35,112);q.stroke();
         const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-        this.flyoverSigns.set(key,new THREE.MeshStandardMaterial({map,roughness:.86,side:THREE.DoubleSide}));
+        this.flyoverSigns.set(key,new MeshStandardNodeMaterial({map,roughness:.86,side:THREE.DoubleSide}));
       }
       const heading=roadApproachHeading(this,x,z,45,travel);
       post(x,y,z,.085,3.3,this.roadsideMetal);box(x,y+2.85,z,3.75,1.4,.10,this.roadsideRoof,heading);
@@ -750,7 +753,7 @@ export class World {
     for(const place of this.placesNear(oz,96))for(const element of place.elements){
       const z=element.z;if(z<oz-32||z>=oz+32)continue;
       const x=this.roadCenter(z)+element.side*element.offset,y=this.heightAt(x,z),side=element.side;
-      this.placePalette ||= Object.fromEntries(Object.entries({cedar:0x665145,faded_sage:0x68776a,weathered_stone:0x686c65,ochre:0x776a50}).map(([name,color])=>[name,new THREE.MeshStandardMaterial({color,metalness:.28,roughness:.72})]));
+      this.placePalette ||= Object.fromEntries(Object.entries({cedar:0x665145,faded_sage:0x68776a,weathered_stone:0x686c65,ochre:0x776a50}).map(([name,color])=>[name,new MeshStandardNodeMaterial({color,metalness:.28,roughness:.72})]));
       const accent=this.placePalette[element.style?.palette]||this.roadsideMetal;
       if(element.kind==='notice_board'){
         const angle=roadApproachHeading(this,x,z,20)+side*Math.PI/2,c=Math.cos(angle),sn=Math.sin(angle);
@@ -783,7 +786,7 @@ export class World {
         box(x,y+1.35,z,1.70,.72,.10,this.roadsideDark);
         const displayName=element.kind==='vacancy_sign'?place.name+' ROOMS':place.name,cacheKey=displayName+'|'+(element.style?.palette||'');this.placeSigns ||= new Map();
         if(!this.placeSigns.has(cacheKey)){
-          const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle={cedar:'#51483e',faded_sage:'#536359',weathered_stone:'#555b52',ochre:'#665b45'}[element.style?.palette]||'#3e4a3e';ctx.fillRect(0,0,512,192);ctx.strokeStyle='#bdc0a8';ctx.lineWidth=5;ctx.strokeRect(9,9,494,174);ctx.textAlign='center';ctx.fillStyle='#ddd8bc';ctx.font='48px Georgia';ctx.fillText(displayName,256,101,460);ctx.font='20px sans-serif';ctx.fillText('PLEASE DRIVE SLOWLY',256,150);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;this.placeSigns.set(cacheKey,new THREE.MeshStandardMaterial({map:tex,roughness:.95,side:THREE.DoubleSide}));
+          const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle={cedar:'#51483e',faded_sage:'#536359',weathered_stone:'#555b52',ochre:'#665b45'}[element.style?.palette]||'#3e4a3e';ctx.fillRect(0,0,512,192);ctx.strokeStyle='#bdc0a8';ctx.lineWidth=5;ctx.strokeRect(9,9,494,174);ctx.textAlign='center';ctx.fillStyle='#ddd8bc';ctx.font='48px Georgia';ctx.fillText(displayName,256,101,460);ctx.font='20px sans-serif';ctx.fillText('PLEASE DRIVE SLOWLY',256,150);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;this.placeSigns.set(cacheKey,new MeshStandardNodeMaterial({map:tex,roughness:.95,side:THREE.DoubleSide}));
         }
         const sign=new THREE.PlaneGeometry(1.6,.62);sign.translate(x-ox,y+1.35,z+.065-oz);add(sign,this.placeSigns.get(cacheKey));
       }else if(element.kind==='bus_shelter'){

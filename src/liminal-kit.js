@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import {registerPracticalLights} from './night-lighting.js';
 import {posterGeometry} from './discovery-atlas.js';
@@ -16,7 +18,7 @@ const noOp=()=>{};
 
 export function createLiminalKit(world){
   const materials=[],textures=[];
-  function mat(opts){const m=new THREE.MeshStandardMaterial(opts);materials.push(m);return m;}
+  function mat(opts){const m=new MeshStandardNodeMaterial(opts);materials.push(m);return m;}
   const concrete=mat({map:world.stoneTexture,color:0xa7aca2,roughness:.95}),dark=mat({color:0x3b413b,roughness:.95}),trim=mat({color:0x67756f,metalness:.45,roughness:.62});
   const metal=mat({color:0x626d67,metalness:.64,roughness:.48}),rust=mat({color:0x70564a,metalness:.25,roughness:.86});
   const painted=mat({color:0x66786e,metalness:.30,roughness:.72}),rubber=mat({color:0x262c29,roughness:1});

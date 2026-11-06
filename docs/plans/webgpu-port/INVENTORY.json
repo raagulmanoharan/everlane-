@@ -12,23 +12,23 @@
     "No file is approved for removal by this inventory."
   ],
   "summary": {
-    "sourceFiles": 276,
-    "sourceJavaScript": 250,
+    "sourceFiles": 314,
+    "sourceJavaScript": 288,
     "assetFiles": 153,
-    "supportFiles": 545,
+    "supportFiles": 550,
     "entryFiles": 7,
     "signalFiles": {
-      "shaderHook": 35,
-      "globalShaderChunk": 9,
-      "customShaderMaterial": 11,
-      "glslSource": 54,
-      "webglTarget": 7,
-      "legacyComposer": 1,
-      "rendererContext": 3,
-      "renderCallback": 3,
-      "batching": 8,
+      "shaderHook": 1,
+      "globalShaderChunk": 1,
+      "customShaderMaterial": 0,
+      "glslSource": 10,
+      "webglTarget": 0,
+      "legacyComposer": 0,
+      "rendererContext": 0,
+      "renderCallback": 1,
+      "batching": 9,
       "canvas2D": 17,
-      "textures": 31,
+      "textures": 32,
       "workers": 2
     }
   },
@@ -37,20 +37,14 @@
       "path": "src/atmosphere.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "f3deb98df22932761c8644f8d950adcc82da01777a878c07d8e5f0861f784cd5",
-      "bytes": 5719,
-      "signals": {
-        "globalShaderChunk": [
-          26,
-          29,
-          30,
-          37,
-          58
-        ]
-      },
+      "sha256": "7c2cbd56f1d0b08e2a6f30b5e01d51be3a5869e0d3c72cbc9ef2b8b9286c3b35",
+      "bytes": 3042,
+      "signals": {},
       "materialTypes": [],
       "imports": [
-        "three"
+        "./render/surface-nodes.js",
+        "three",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -58,18 +52,18 @@
       "path": "src/authored-approaches.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "ba1b52a642e02ecdc02cb2e2b6e45261cee13f667e2b61b772f1cb659e04dd7b",
-      "bytes": 25068,
+      "sha256": "e8d50f9f19481cc1c15ba609e90dc1ef84fbdece77c480ae77a2cdcab6517dfd",
+      "bytes": 25127,
       "signals": {
         "canvas2D": [
-          179
+          181
         ],
         "textures": [
-          203
+          205
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./authored-road-surfaces.js",
@@ -85,6 +79,7 @@
         "./journey-wayfinding.js",
         "./material-relief.js",
         "./night-lighting.js",
+        "./render/materials.js",
         "./road-finish-material.js",
         "./road-paving.js",
         "./road-profile.js",
@@ -143,25 +138,25 @@
       "path": "src/authored-discovery-renderer.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "c8f5411020ea242ae81fe367a075dabe57caa34524676ca6330c0642c650f922",
-      "bytes": 25337,
+      "sha256": "f626211109c67f985aafcef446493766169f7d48aae14db0408eb13658aab1c6",
+      "bytes": 25400,
       "signals": {
         "batching": [
-          134
+          136
         ],
         "canvas2D": [
-          23,
-          81,
-          203
+          25,
+          83,
+          205
         ],
         "textures": [
-          75,
-          82,
-          204
+          77,
+          84,
+          206
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./authored-discovery-plans.js",
@@ -169,6 +164,7 @@
         "./authored-material-weathering.js",
         "./destination-road-network.js",
         "./material-relief.js",
+        "./render/materials.js",
         "./road-paving.js",
         "./sign-wear.js",
         "./snow.js",
@@ -229,20 +225,13 @@
       "path": "src/authored-material-weathering.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "3aa68b1eda362f1e3bbf63a12a7cd0b0dc2ba5635abc427b672a497b68122377",
-      "bytes": 6867,
-      "signals": {
-        "shaderHook": [
-          30,
-          32
-        ],
-        "glslSource": [
-          35,
-          44
-        ]
-      },
+      "sha256": "354edc1fe10871879e4cecd68cfd571424fecdfa60bafd235566d02fd7cf7bd4",
+      "bytes": 473,
+      "signals": {},
       "materialTypes": [],
-      "imports": [],
+      "imports": [
+        "./render/surface-nodes.js"
+      ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
@@ -336,17 +325,14 @@
       "path": "src/botanical-runtime.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "95cc7c3ac763e413d7a3f93e5c1805eaa0e28fa719ae6fd5a50bd4baa6d88c7f",
-      "bytes": 6455,
+      "sha256": "8cf183b5d8aee105d7cc384293be246de6b650fa63368a728bbcda2dbb509bd5",
+      "bytes": 6574,
       "signals": {
-        "renderCallback": [
-          40
-        ],
         "batching": [
-          39
+          41
         ],
         "textures": [
-          67
+          69
         ],
         "workers": [
           5
@@ -401,25 +387,18 @@
       "path": "src/buildings.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "d15834b3782e2cba4a4fe44ed58277c76741f74d1a7016515f5d1597e31b631c",
-      "bytes": 37458,
+      "sha256": "ae69259b532d290ff20d02e55d2a7d8bae58bb87b25f6ea348764f93c93ea1fe",
+      "bytes": 36943,
       "signals": {
-        "shaderHook": [
-          119,
-          120
-        ],
-        "glslSource": [
-          120
-        ],
         "canvas2D": [
-          46
+          49
         ],
         "textures": [
-          46
+          49
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial",
+        "MeshStandardNodeMaterial",
         "SpriteMaterial"
       ],
       "imports": [
@@ -430,6 +409,8 @@
         "./material-relief.js",
         "./neon-signs.js",
         "./reclaimed-settlements.js",
+        "./render/detail-nodes.js",
+        "./render/materials.js",
         "./snow.js",
         "./structural-material-sampling.js",
         "three",
@@ -546,19 +527,9 @@
       "path": "src/cloud-field.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "e27bd8d07dea38d48c4eaefd09eb487e370329cec2842aaf599bc761c4697df4",
-      "bytes": 8609,
+      "sha256": "b66b8114622be0e12d70146a93464188a5881b8c6b143935c29a15669abe7722",
+      "bytes": 4876,
       "signals": {
-        "customShaderMaterial": [
-          28
-        ],
-        "glslSource": [
-          29,
-          30
-        ],
-        "webglTarget": [
-          26
-        ],
         "textures": [
           21
         ],
@@ -567,11 +538,11 @@
         ]
       },
       "materialTypes": [
-        "ShaderMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
-        "./volume-medium.js",
-        "three"
+        "./render/sky-nodes.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -617,24 +588,24 @@
       "path": "src/cockpit.js",
       "task": "WG11",
       "disposition": "adapt-rendering-preserve-driving",
-      "sha256": "3ebe8ae13bfe8b5a167eabc05b288ad37ca7b4b507c57a3b58bb9775e25f80d5",
-      "bytes": 16638,
+      "sha256": "3fd29d97b738960d2c4f8031c1abd4856f73d978b358ec32d138bd1900ba5cf5",
+      "bytes": 16742,
       "signals": {
         "canvas2D": [
-          77,
-          81,
-          83
+          79,
+          83,
+          85
         ],
         "textures": [
-          4,
-          16,
-          77,
-          86
+          6,
+          18,
+          79,
+          88
         ]
       },
       "materialTypes": [
-        "MeshBasicMaterial",
-        "MeshStandardMaterial"
+        "MeshBasicNodeMaterial",
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./driver.js",
@@ -642,12 +613,14 @@
         "./headlamps.js",
         "./mirrors.js",
         "./radio-readout.js",
+        "./render/materials.js",
         "./vehicle-fit.js",
         "./vehicle-materials.js",
         "./world-radio.js",
         "three",
         "three/addons/libs/meshopt_decoder.module.js",
-        "three/addons/loaders/GLTFLoader.js"
+        "three/addons/loaders/GLTFLoader.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -655,22 +628,17 @@
       "path": "src/contact-shadow.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "f483044589f94c787002dd0854070853afb2548a488996660c04e4dad287fbe6",
-      "bytes": 3555,
-      "signals": {
-        "customShaderMaterial": [
-          7
-        ],
-        "glslSource": [
-          9,
-          10
-        ]
-      },
+      "sha256": "e64e16726f15c4c40708b670a489664289a6f84136223ec80f82e142db3b205d",
+      "bytes": 3584,
+      "signals": {},
       "materialTypes": [
-        "ShaderMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
-        "three"
+        "./render/surface-nodes.js",
+        "three",
+        "three/tsl",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1001,23 +969,17 @@
       "path": "src/county-silhouettes.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "27d8c434f7ec94f6d68aa1b87e89c763411a400bb7f5fd8b303e083909fb3bdb",
-      "bytes": 15642,
-      "signals": {
-        "shaderHook": [
-          34,
-          43
-        ],
-        "glslSource": [
-          50,
-          55
-        ]
-      },
+      "sha256": "d8310f984fe11e213ce8dd82f36b172446ad50b9ab68af8fe8f8661c5e279831",
+      "bytes": 14792,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./authored-road-surfaces.js",
         "./county-building-massing.js",
-        "three"
+        "./render/detail-nodes.js",
+        "./render/surface-nodes.js",
+        "three",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1123,22 +1085,16 @@
       "path": "src/discovery-atlas.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "1ba9a5e1b983e99e22ce66f2ce60aedee010eaef0fe25965251ec04e860add1b",
-      "bytes": 2308,
-      "signals": {
-        "shaderHook": [
-          15
-        ],
-        "glslSource": [
-          16,
-          19
-        ]
-      },
+      "sha256": "5ced352d5601be89adf33a95ce7ee8542bc7a47bacb7853671abdc6729f8ee40",
+      "bytes": 1246,
+      "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./material-relief.js",
+        "./render/detail-nodes.js",
+        "./render/materials.js",
         "./sign-wear.js",
         "three"
       ],
@@ -1177,15 +1133,16 @@
       "path": "src/discovery-renderer.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "3e1ae9e8e70ba5ba09877737e38aa189165d5863ab3d71f36fd12bb1fb7f54ab",
-      "bytes": 7194,
+      "sha256": "abb0b17fad0a995af920b8a8c632ddc2f601aed7c60c8ba8b2f19d8930ed9ba8",
+      "bytes": 7257,
       "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./discovery-atlas.js",
         "./material-relief.js",
+        "./render/materials.js",
         "./snow.js",
         "three",
         "three/addons/utils/BufferGeometryUtils.js"
@@ -1196,23 +1153,18 @@
       "path": "src/discovery-silhouettes.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "0644ed03e6b9e2844ed2ccf5dc7d647a0d34ec78a0dcb43048277f14169ceb8f",
-      "bytes": 6372,
-      "signals": {
-        "shaderHook": [
-          47
-        ],
-        "glslSource": [
-          47
-        ]
-      },
+      "sha256": "a17332c44fcd20444e9324e6fce961b9d160ca9e810c9eedebd08c1e31c3afd4",
+      "bytes": 6118,
+      "signals": {},
       "materialTypes": [
-        "MeshBasicMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
         "./authored-discovery-plans.js",
+        "./render/detail-nodes.js",
         "three",
-        "three/addons/utils/BufferGeometryUtils.js"
+        "three/addons/utils/BufferGeometryUtils.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1317,8 +1269,8 @@
       "path": "src/entry.js",
       "task": "WG04",
       "disposition": "adapt",
-      "sha256": "cca6e43a422b98423fc54445974a9acb037918812190636a1c19790c1434f5c4",
-      "bytes": 1806,
+      "sha256": "472083be132cc7d177d4215c9cf854f53fecc8aa8c46378046158a074864e743",
+      "bytes": 1807,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -1333,19 +1285,10 @@
       "path": "src/environment.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "1e476b2b16931bc7f0fec4ded746c0b843f1856b8a181e6c2b83ea1abe3bfec1",
-      "bytes": 15256,
-      "signals": {
-        "shaderHook": [
-          84
-        ],
-        "glslSource": [
-          84
-        ]
-      },
-      "materialTypes": [
-        "PointsMaterial"
-      ],
+      "sha256": "8ecf6a001c0b7612b9676919915dad0a330b7cfada32f306f65f1c6af68039f5",
+      "bytes": 14840,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
         "./atmosphere.js",
         "./climate.js",
@@ -1355,6 +1298,7 @@
         "./pre-rain-dust.js",
         "./rain-particles.js",
         "./rain-splashes.js",
+        "./render/weather-nodes.js",
         "./storm.js",
         "alea",
         "three"
@@ -1418,25 +1362,13 @@
       "path": "src/finder-glass.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "c3add39fa85486bed1b52ed15db39757bb9664c1a0ad607b179f4702018f6417",
-      "bytes": 4361,
-      "signals": {
-        "customShaderMaterial": [
-          7
-        ],
-        "glslSource": [
-          8,
-          9
-        ],
-        "webglTarget": [
-          5
-        ]
-      },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "sha256": "a2d9573f5f57b13ca56358c8850633f61e37e133c5fcaeddb2c580fb7187f2b9",
+      "bytes": 1967,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
-        "three"
+        "./render/finder-stage.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1496,31 +1428,26 @@
       "path": "src/forest-impostors.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "cac9bc06ded072fdc170133c7f0f7bc26fcc36097cd4f5096a542dd336f45984",
-      "bytes": 11748,
+      "sha256": "25f5f9d893309b0fb4fec0178e6bb6938a6c9a6b0d060ef62fcde348a79e596b",
+      "bytes": 7935,
       "signals": {
-        "customShaderMaterial": [
-          11
-        ],
-        "glslSource": [
-          11,
-          29
-        ],
         "batching": [
-          73
+          17
         ],
         "textures": [
-          78
+          27
         ]
       },
       "materialTypes": [
-        "ShaderMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
         "./botanical-plan.js",
         "./forest-atlas.js",
+        "./render/forest-nodes.js",
         "./tree-groves.js",
-        "three"
+        "three",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1541,24 +1468,16 @@
       "path": "src/glass.js",
       "task": "WG11",
       "disposition": "adapt-rendering-preserve-driving",
-      "sha256": "40f1a51608a22d0bf70639ab3865da6bfdd4bc9c7729473d9601a8bd413bc193",
-      "bytes": 15059,
+      "sha256": "cff803982712ceecd46eeba49cf936d2a3ee0d5a8625acad8b6a44f18fb1f7e5",
+      "bytes": 6765,
       "signals": {
-        "shaderHook": [
-          25
-        ],
-        "glslSource": [
-          27,
-          36
-        ],
         "renderCallback": [
-          179
+          57
         ]
       },
-      "materialTypes": [
-        "MeshPhysicalMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
+        "./render/glass-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -1578,36 +1497,21 @@
       "path": "src/grass-cover.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "4b27a5bfb47af86290c1dcb1d65cfbdc19b4b3b7af0174aad620db13758995de",
-      "bytes": 14145,
+      "sha256": "ea44a30e1f8b1356b2447f431ae7e630e70fc471726ffd0ed0bd5571147eed07",
+      "bytes": 7262,
       "signals": {
-        "shaderHook": [
-          90,
-          98
-        ],
-        "globalShaderChunk": [
-          117,
-          119
-        ],
         "glslSource": [
-          16,
-          103,
-          104,
-          117,
-          119,
-          123,
-          124,
-          149
+          16
         ]
       },
       "materialTypes": [],
       "imports": [
         "./badlands-ecology.js",
-        "./grass-wind.js",
         "./ground-ecology.js",
         "./groundcover-profile.js",
         "./overgrowth.js",
         "./pavement-growth-clearance.js",
+        "./render/grass-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -1644,19 +1548,18 @@
       "path": "src/groundcover-detail.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "d778e1765f37506c85d48b5372a81da18007228467f48f3bbe5c24d1c83dfd9e",
-      "bytes": 10308,
+      "sha256": "ba119cb9385db2abdedd2b8313046522f35533728ebd071479b7d676ef4c07ff",
+      "bytes": 10363,
       "signals": {
         "batching": [
-          61
+          62
         ]
       },
-      "materialTypes": [
-        "MeshStandardMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
         "./grass-cover.js",
         "./groundcover-profile.js",
+        "./render/vegetation-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -1706,25 +1609,17 @@
       "path": "src/headlamps.js",
       "task": "WG16",
       "disposition": "port",
-      "sha256": "277f2b03fff6178533049b6db8c3d38f719864ed48bcbca00204075befb7d3bc",
-      "bytes": 8449,
-      "signals": {
-        "shaderHook": [
-          83
-        ],
-        "globalShaderChunk": [
-          16,
-          21
-        ],
-        "glslSource": [
-          84
-        ]
-      },
+      "sha256": "b86d7392c82f6a3319e4528b9fe8fcb50e83a8b9b104b6585f49fa4ebcdaf8c4",
+      "bytes": 7413,
+      "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
-        "three"
+        "./render/materials.js",
+        "three",
+        "three/tsl",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -1832,23 +1727,14 @@
       "path": "src/keeper-pier-details.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "ac56113abfeec4fc9c22d113f98e33633de58b17faec67dbb1c090aaa5123817",
-      "bytes": 5827,
-      "signals": {
-        "shaderHook": [
-          18,
-          19
-        ],
-        "glslSource": [
-          21,
-          28,
-          29
-        ]
-      },
+      "sha256": "29c93bbb16a469954696fc1d7956ca923109d876466279754db42d6c01c60256",
+      "bytes": 4695,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./authored-material-weathering.js",
         "./authored-sites.js",
+        "./render/detail-nodes.js",
         "./structural-material-sampling.js",
         "three"
       ],
@@ -1923,33 +1809,28 @@
       "path": "src/landmarks.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "cedc73959fffdbd4a73cdee3a3d58892493dfa9483337c8c0496a184802130e4",
-      "bytes": 7366,
+      "sha256": "529f134bff8dd943f94f571a9e1cd388fda6b7ea0abf8c16e990322662380f19",
+      "bytes": 6759,
       "signals": {
-        "shaderHook": [
-          20,
-          21
-        ],
-        "glslSource": [
-          21
-        ],
         "canvas2D": [
-          38
+          37
         ],
         "textures": [
-          3,
-          26,
-          39
+          6,
+          25,
+          38
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./landmark-catalog.js",
         "./landmark-plan.js",
         "./landmark-site-renderer.js",
         "./material-relief.js",
+        "./render/detail-nodes.js",
+        "./render/materials.js",
         "./snow.js",
         "three",
         "three/addons/loaders/GLTFLoader.js",
@@ -1972,25 +1853,17 @@
       "path": "src/light-dust.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "3efce07d5aae63d23666b787f819a589671cdd27c7dae61d362145c3cb7a787f",
-      "bytes": 7506,
+      "sha256": "bf419e044e6d188fb26c24ad8703ce4a4376ac4a5a7e131805619852498a2751",
+      "bytes": 5293,
       "signals": {
-        "customShaderMaterial": [
-          12
-        ],
-        "glslSource": [
-          13,
-          35
-        ],
         "textures": [
-          73
+          51
         ]
       },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
         "./headlamps.js",
+        "./render/weather-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -2039,17 +1912,18 @@
       "path": "src/liminal-kit.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "198b9431efed62768ec122bb96aabcae9b0cee919b1cd2f3e52eb1d57569db27",
-      "bytes": 14258,
+      "sha256": "4e6aa99c673d462c823a4e20c47c77b333593c3c2860ddd4284e6dbc5ddc7b38",
+      "bytes": 14321,
       "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./discovery-atlas.js",
         "./discovery-plan.js",
         "./material-relief.js",
         "./night-lighting.js",
+        "./render/materials.js",
         "./sign-orientation.js",
         "./snow.js",
         "three",
@@ -2061,15 +1935,12 @@
       "path": "src/main.js",
       "task": "WG05",
       "disposition": "adapt",
-      "sha256": "bca4483d49e39b41e067ca14b4a9726eaa3918b6c53c9cd6dc8ca762ec8b8347",
-      "bytes": 63204,
+      "sha256": "3138e3ec334fa51d635aa3f08376709e8a0a8fc4cd6c1e6ebd920cc79e4db57e",
+      "bytes": 63266,
       "signals": {
-        "rendererContext": [
-          292
-        ],
         "textures": [
-          26,
-          80
+          28,
+          79
         ]
       },
       "materialTypes": [],
@@ -2091,7 +1962,6 @@
         "./game-ui.js",
         "./headlamps.js",
         "./light-dust.js",
-        "./material-patina.js",
         "./material-review.js",
         "./neon-state.js",
         "./night-lighting.js",
@@ -2107,6 +1977,8 @@
         "./recovery-transition.js",
         "./remote-input.js",
         "./render-budget.js",
+        "./render/resource-audit.js",
+        "./render/runtime.js",
         "./sad-hill-layout.js",
         "./sky.js",
         "./survey-wayfinding.js",
@@ -2117,7 +1989,8 @@
         "./water-material.js",
         "./world.js",
         "three",
-        "three/addons/loaders/HDRLoader.js"
+        "three/addons/loaders/HDRLoader.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2125,20 +1998,15 @@
       "path": "src/material-patina.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "b44832a6697010362ba49a8b9d730558f31af343dc717407d5f0a027ea134693",
-      "bytes": 2938,
-      "signals": {
-        "globalShaderChunk": [
-          6,
-          7,
-          16,
-          31,
-          36
-        ]
-      },
+      "sha256": "e87f52bf4e8021da4f4f10675f388b7b7d80c964c02314f37ff88e53f1f855da",
+      "bytes": 1692,
+      "signals": {},
       "materialTypes": [],
       "imports": [
-        "three"
+        "./render/material-inputs.js",
+        "./render/surface-nodes.js",
+        "./render/terrain-sampling.js",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2146,34 +2014,22 @@
       "path": "src/material-relief.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "0d8996b0678f170c1de794c786fa74d057d2200e05eb8488dddf8f74e56aeae0",
-      "bytes": 5198,
-      "signals": {
-        "shaderHook": [
-          15,
-          16
-        ],
-        "glslSource": [
-          18,
-          25
-        ]
-      },
+      "sha256": "501afe07d3bcdb9a30f0e1be7c96630866fbdf6f54b286aa90b0cfa250dd3b2f",
+      "bytes": 368,
+      "signals": {},
       "materialTypes": [],
-      "imports": [],
+      "imports": [
+        "./render/surface-nodes.js"
+      ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
       "path": "src/material-review.js",
       "task": "WG02",
       "disposition": "adapt",
-      "sha256": "ec6debbbfcde895be89ecc41a389872fdd30b2586c5bdd4432f37e00d00e984e",
-      "bytes": 6219,
-      "signals": {
-        "shaderHook": [
-          22,
-          23
-        ]
-      },
+      "sha256": "0cd20ed0db4fe9057a827b2771432c4096cf471d63220f06e11087b45c7b8ebd",
+      "bytes": 5616,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "three"
@@ -2239,27 +2095,20 @@
       "path": "src/mirrors.js",
       "task": "WG21",
       "disposition": "port",
-      "sha256": "9d7715b4c2c871e4ca3c4392756d2213c829b6b22e0c8544e893afab93b1a8bc",
-      "bytes": 6154,
-      "signals": {
-        "customShaderMaterial": [
-          36
-        ],
-        "glslSource": [
-          36
-        ],
-        "webglTarget": [
-          35
-        ]
-      },
+      "sha256": "7518735ba98076e3b381875a3a5e4214d66f1fbe2c5091a2e0875ddc28368edc",
+      "bytes": 5926,
+      "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial",
-        "ShaderMaterial"
+        "MeshBasicNodeMaterial",
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./mirror-apertures.js",
+        "./render/materials.js",
+        "./render/mirror-nodes.js",
         "three",
-        "three/addons/utils/CameraUtils.js"
+        "three/addons/utils/CameraUtils.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2321,28 +2170,23 @@
       "path": "src/neon-signs.js",
       "task": "WG16",
       "disposition": "port",
-      "sha256": "b440500b47ed1af08243a021f418c07ef51c189b3b1d7602b643c545bfb2d597",
-      "bytes": 7414,
+      "sha256": "bfa634d30bc195677ebf5414a8839ad0278c5c444b8e37adb50f754ea43d40ee",
+      "bytes": 6856,
       "signals": {
-        "shaderHook": [
-          8
-        ],
-        "glslSource": [
-          9,
-          10
-        ],
         "canvas2D": [
-          13
+          14
         ],
         "textures": [
-          18
+          19
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./neon-state.js",
+        "./render/detail-nodes.js",
+        "./render/materials.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -2362,19 +2206,15 @@
       "path": "src/night-lighting.js",
       "task": "WG16",
       "disposition": "port",
-      "sha256": "fc4bdb41572f9d14c01738be6d1abc4b20fed77305c864cfc5fd61181a2fbef0",
-      "bytes": 15203,
-      "signals": {
-        "globalShaderChunk": [
-          10,
-          41
-        ]
-      },
+      "sha256": "4efa8798e06fc07f23021ac6adc533a5eb3d0147e29e565d2816d0d139e3c4ab",
+      "bytes": 13298,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./campus-red-fill.js",
         "./light-fixtures.js",
         "./neon-state.js",
+        "./render/practical-lights.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -2426,30 +2266,22 @@
       "path": "src/pavement-materials.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "7bd823a63598d9a203e92d8ff0b400064580bbe126d7c2cc97f99e265cb14a74",
-      "bytes": 11781,
+      "sha256": "405fd671b82380ead359da231e90ccb2b59394f08e314918cd032018d5e5cc4a",
+      "bytes": 3664,
       "signals": {
-        "shaderHook": [
-          43,
-          44
-        ],
-        "glslSource": [
-          47,
-          69
-        ],
         "canvas2D": [
-          11
+          12
         ],
         "textures": [
-          37
+          38
         ]
       },
       "materialTypes": [
-        "MeshPhysicalMaterial"
+        "MeshPhysicalNodeMaterial"
       ],
       "imports": [
-        "./snow.js",
-        "./structural-material-sampling.js",
+        "./render/materials.js",
+        "./render/pavement-nodes.js",
         "alea",
         "three"
       ],
@@ -2535,24 +2367,25 @@
       "path": "src/photo-camera.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "f3295a4295d92485ae888bed58707ce49912a43c70fc95962d8edee1ef582dcb",
-      "bytes": 7887,
+      "sha256": "2ac1778c4660dab3e496b5961e308cfb401ebd54e4b29df3b30f414494d8993e",
+      "bytes": 7961,
       "signals": {
         "canvas2D": [
-          9,
-          24
+          11,
+          26
         ],
         "textures": [
-          12,
-          25
+          14,
+          27
         ]
       },
       "materialTypes": [
-        "MeshPhysicalMaterial",
-        "MeshStandardMaterial"
+        "MeshPhysicalNodeMaterial",
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./finder-glass.js",
+        "./render/materials.js",
         "three",
         "three/addons/geometries/RoundedBoxGeometry.js",
         "three/addons/utils/BufferGeometryUtils.js"
@@ -2587,19 +2420,11 @@
       "path": "src/photo-optics.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "2d25641fc9309a69bc4937b3e00a3c37b5092861566e92a4c92bfd12e20d02d4",
-      "bytes": 3623,
-      "signals": {
-        "glslSource": [
-          11,
-          12
-        ]
-      },
+      "sha256": "fa30e1ab89d13c7381827ed678714b869f43e2dfbe914b20e3b68c894e2ecfc1",
+      "bytes": 453,
+      "signals": {},
       "materialTypes": [],
       "imports": [
-        "./soft-occlusion.js",
-        "./volumetric-fog.js",
-        "./wet-reflections.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -2608,29 +2433,28 @@
       "path": "src/photography.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "b3d47143d09bfc18ccfb2903b40b9f74c5b49fefee53ee2b17e17364ffc825a7",
-      "bytes": 11050,
+      "sha256": "da9b689ecc83237d9a7773a962de6dfe6077743d861102b27879d9078cb3504d",
+      "bytes": 11178,
       "signals": {
-        "rendererContext": [
-          57
-        ],
         "canvas2D": [
-          17
+          19
         ],
         "textures": [
-          18
+          20
         ]
       },
       "materialTypes": [
-        "MeshBasicMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
         "./instant-film.js",
         "./photo-camera.js",
         "./photo-gallery.js",
         "./photo-optics.js",
+        "./render/runtime.js",
         "./usage-analytics.js",
-        "three"
+        "three",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2712,49 +2536,27 @@
       "path": "src/postprocessing.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "3485889c3b654e43b1a0471f342de0a8ef6fe6e806440655d2c9924f2d7e234c",
-      "bytes": 13429,
-      "signals": {
-        "glslSource": [
-          68,
-          81
-        ],
-        "legacyComposer": [
-          4,
-          6,
-          7,
-          8,
-          25,
-          31,
-          64,
-          65,
-          76,
-          77,
-          78,
-          83
-        ],
-        "rendererContext": [
-          137
-        ]
-      },
+      "sha256": "b958276cc325a5d6664b1d98ea16b872bfd81142283838fc7143bcfc49bbaa72",
+      "bytes": 12198,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./atmosphere.js",
         "./film-settings.js",
-        "./gpu-timing.js",
         "./light-dust.js",
-        "./photo-optics.js",
-        "./postprocessing-shaders.js",
+        "./render/film-stage.js",
+        "./render/focus-stage.js",
+        "./render/grade-stage.js",
+        "./render/optics-uniforms.js",
+        "./render/photo-stage.js",
+        "./render/stage.js",
         "./soft-occlusion.js",
         "./volumetric-fog.js",
         "./wet-reflections.js",
-        "three",
-        "three/addons/postprocessing/EffectComposer.js",
-        "three/addons/postprocessing/OutputPass.js",
-        "three/addons/postprocessing/RenderPass.js",
-        "three/addons/postprocessing/ShaderPass.js",
-        "three/addons/postprocessing/UnrealBloomPass.js",
-        "three/addons/shaders/FXAAShader.js"
+        "three/addons/tsl/display/BloomNode.js",
+        "three/addons/tsl/display/FXAANode.js",
+        "three/tsl",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2762,29 +2564,18 @@
       "path": "src/pre-rain-dust.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "5926e6d2de7782d4e6bdf5dcdec72edd515bcf9f6dd1285e57f2bc2c84285ac8",
-      "bytes": 7281,
+      "sha256": "6be794db2781d900f350578b4d55e2fc01b49c7e616c24fda18cc08ac201a7a6",
+      "bytes": 5674,
       "signals": {
-        "customShaderMaterial": [
-          31
-        ],
-        "glslSource": [
-          32,
-          48
-        ],
-        "webglTarget": [
-          61
-        ],
         "textures": [
-          25
+          26
         ]
       },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
         "./gust-medium.js",
-        "three"
+        "./render/weather-nodes.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -2805,21 +2596,9 @@
       "path": "src/qa-groundcover-layers.js",
       "task": "WG33",
       "disposition": "adapt-qa-preserve-observability",
-      "sha256": "b20c424e481ab970da194be121efaa1a1c089e965b5c61a4bb8f315ee362f946",
-      "bytes": 5777,
-      "signals": {
-        "shaderHook": [
-          20,
-          27,
-          28
-        ],
-        "glslSource": [
-          30,
-          31,
-          32,
-          33
-        ]
-      },
+      "sha256": "93b86596c7ccd81daadf00a78501b863ca0f789fd9206f1e0e54e42b7cb80b85",
+      "bytes": 5234,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./qa-groundcover-layers.js"
@@ -2929,21 +2708,12 @@
       "path": "src/rain-particles.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "12c1e91a8ab4b6294fa4e3dc2b5c45a5ae1dec7cad0d2f3cfbca63285cfc6810",
-      "bytes": 3102,
-      "signals": {
-        "shaderHook": [
-          16
-        ],
-        "glslSource": [
-          18,
-          33
-        ]
-      },
-      "materialTypes": [
-        "LineBasicMaterial"
-      ],
+      "sha256": "40a287534fed396771d742aa12e7419af9ce45f7b569dfd88f647d739d3812e2",
+      "bytes": 1769,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
+        "./render/weather-nodes.js",
         "alea",
         "three"
       ],
@@ -2953,21 +2723,12 @@
       "path": "src/rain-splashes.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "e6f06eb18b32c573e184fa06595989dff491c01cfd8a05c5a4f7ba54838a1cac",
-      "bytes": 5683,
-      "signals": {
-        "shaderHook": [
-          39
-        ],
-        "glslSource": [
-          41,
-          53
-        ]
-      },
-      "materialTypes": [
-        "PointsMaterial"
-      ],
+      "sha256": "a2d10e8722c0030e3e876c736790b15d6bf1c16aceb3cb880da300acdc08312b",
+      "bytes": 4408,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
+        "./render/weather-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -2976,24 +2737,14 @@
       "path": "src/reclaimed-settlements.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "e1553e7265e698f9a141da651401aed8d14bbdab4c45817d920d5f305a1e0b12",
-      "bytes": 18302,
-      "signals": {
-        "shaderHook": [
-          47,
-          48
-        ],
-        "glslSource": [
-          50,
-          51
-        ]
-      },
-      "materialTypes": [
-        "MeshStandardMaterial"
-      ],
+      "sha256": "d6f71b8c8c06095faf38023d9c125551cdacc5442025dfaf7afc6ac8293ca09f",
+      "bytes": 14772,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
         "./county-building-massing.js",
         "./county-street-plan.js",
+        "./render/reclaimed-nodes.js",
         "./rock-shapes.js",
         "./snow.js",
         "alea",
@@ -3063,6 +2814,574 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
+      "path": "src/render/ao-stage.js",
+      "task": "WG20",
+      "disposition": "port",
+      "sha256": "fd6336393a9657a541a686559bc8e98fa11eefb98c0202cd57928a72daf373b5",
+      "bytes": 4829,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/aoBlur-stage.js",
+      "task": "WG20",
+      "disposition": "port",
+      "sha256": "0bfeed3bcd588f6deb7cb82a78b84841aab88a522e21e13b134d89bd8af67a06",
+      "bytes": 1810,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/backdrop-nodes.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "e8cf6c28766d39019a8bc44b68f0d2bd176bb4c5521b5b01666eb3a8d3dc47a2",
+      "bytes": 3186,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/detail-nodes.js",
+      "task": "WG10",
+      "disposition": "review-and-port-rendering",
+      "sha256": "80fa2251e68f274344a2ecfa85ffc0963494ae2d511ca11f03daaaf34de94da5",
+      "bytes": 6919,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./material-inputs.js",
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/film-stage.js",
+      "task": "WG23",
+      "disposition": "port",
+      "sha256": "544bd909c25fa48d4b0355625b1e6920a72df734283d5176bf9bb3e0bb8e12cb",
+      "bytes": 3968,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/finder-stage.js",
+      "task": "WG22",
+      "disposition": "adapt-preserve-storage",
+      "sha256": "9cad604e7bd7e9230423e56f99bd580ade96edc313e9a09eb6636f574aeda46d",
+      "bytes": 4367,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/focus-stage.js",
+      "task": "WG23",
+      "disposition": "port",
+      "sha256": "b68537cc4bd9d1472016de0f7d9ee1ce942d0e585e7a6fa987aace6c6bd7c10f",
+      "bytes": 18860,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/forest-nodes.js",
+      "task": "WG12",
+      "disposition": "port-rendering-preserve-genomes",
+      "sha256": "6d5d93586dec7b0ecd67e53abb8b9b13314e44af558812f3fbd7f89cc074f8bd",
+      "bytes": 4483,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./vegetation-nodes.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/frame-timing.js",
+      "task": "WG02",
+      "disposition": "adapt",
+      "sha256": "fd0ebc4614e1f5bebe45d07a7ebac8f84633d727832e76fcd9ad1118dd77847d",
+      "bytes": 2561,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/glass-nodes.js",
+      "task": "WG11",
+      "disposition": "adapt-rendering-preserve-driving",
+      "sha256": "115ebe62abf1965df35111d75e29f8e6e93226659e16f512ae853cccb8a4056b",
+      "bytes": 3199,
+      "signals": {
+        "textures": [
+          1,
+          28
+        ]
+      },
+      "materialTypes": [
+        "MeshPhysicalNodeMaterial"
+      ],
+      "imports": [
+        "./glass-surface.js",
+        "./material-inputs.js",
+        "./surface-nodes.js",
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/glass-surface.js",
+      "task": "WG11",
+      "disposition": "adapt-rendering-preserve-driving",
+      "sha256": "a2e5a02b0f2c1ea68e063ce01d9cab10d971c7c37447fb1b32616bd63059cda2",
+      "bytes": 9426,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/grade-stage.js",
+      "task": "WG23",
+      "disposition": "port",
+      "sha256": "975f79e13bcc39bcd82243e04e34dc2902c6c9a2bac30ff71710eebf4e818eae",
+      "bytes": 2071,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/grass-nodes.js",
+      "task": "WG13",
+      "disposition": "port-rendering-preserve-ecology",
+      "sha256": "df00a89f0eb030bf9b9b7eee6466711f8635d364001200f267069766551e67c3",
+      "bytes": 5269,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "../groundcover-profile.js",
+        "./material-inputs.js",
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "./vegetation-nodes.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/ground-surface.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "3255e2b4f2455ed2e3674145a7d4bf50ed5ddb8208a7404f47ce4c09301638be",
+      "bytes": 12729,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/material-inputs.js",
+      "task": "WG08",
+      "disposition": "port",
+      "sha256": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3",
+      "bytes": 2479,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/materials.js",
+      "task": "WG08",
+      "disposition": "port",
+      "sha256": "eed170a7baf2a634b784f2b112fea3cfe915c24b589b6ec3785af817ca0d2db3",
+      "bytes": 594,
+      "signals": {},
+      "materialTypes": [
+        "MeshPhysicalNodeMaterial",
+        "MeshStandardNodeMaterial"
+      ],
+      "imports": [
+        "../material-patina.js",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/mirror-nodes.js",
+      "task": "WG21",
+      "disposition": "port",
+      "sha256": "c35ea1d0eabed7e8c6f6e6c1a2d19b924d8909f79caa62b8ea684ed529336f6b",
+      "bytes": 854,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/optics-uniforms.js",
+      "task": "WG20",
+      "disposition": "port",
+      "sha256": "7f079c781aca86c88e30f9644421bcdbfb6217bba60aedc3866a26708c63cae3",
+      "bytes": 2786,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "three"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/paint-surface.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "7c46a586eb1296f6a0f2b9392e65afe537e1d0ceca49c3e0b5c0886cf06b32ce",
+      "bytes": 3432,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/pavement-nodes.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "9c2f21664633abca43c0da8828fe5cafa1c45b382f2444e40431dc3344da1ab5",
+      "bytes": 4420,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/photo-stage.js",
+      "task": "WG22",
+      "disposition": "adapt-preserve-storage",
+      "sha256": "46289cd78578a4065a28f04275fdd41556151fb071673f8c006bd22a19158fd1",
+      "bytes": 10861,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/practical-lights.js",
+      "task": "WG16",
+      "disposition": "port",
+      "sha256": "4921423a629597946a90ae45ba8469771f5219ce3c2f489a49b0ee25a80466f4",
+      "bytes": 1399,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/reclaimed-nodes.js",
+      "task": "WG10",
+      "disposition": "review-and-port-rendering",
+      "sha256": "8f99d9d798ad10cf35c47035677afd483975ff2832f5c55ed3fb52f848edc519",
+      "bytes": 1933,
+      "signals": {},
+      "materialTypes": [
+        "MeshStandardNodeMaterial"
+      ],
+      "imports": [
+        "./detail-nodes.js",
+        "./materials.js",
+        "./surface-nodes.js",
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/reflection-stage.js",
+      "task": "WG19",
+      "disposition": "port",
+      "sha256": "2d5f065f5dce0e453da6a99a3202f0c7fa7158da380cdfd476d00f829779f625",
+      "bytes": 13038,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/resource-audit.js",
+      "task": "WG02",
+      "disposition": "adapt",
+      "sha256": "d0c8057f7796f7f3a8c7bfb295b1ffeba616fe1e923f9e5f9ad118b30da331c5",
+      "bytes": 3626,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/road-surface.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "dcdf9ea1271bc4672f6a65363f2e0e13df126ca2c8440e4ea2f59d6ad9e5952b",
+      "bytes": 10963,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/runtime.js",
+      "task": "WG04",
+      "disposition": "adapt",
+      "sha256": "75dae7b34a9c225cf2f71971dafd49e50abcd6f1bb4fd36370b4367056dd73b9",
+      "bytes": 3751,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./frame-timing.js",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/sky-nodes.js",
+      "task": "WG17",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "1272fdfb00fac7dcd8e11d1b4ab62c9128c14fdd7930586d64cb8b6d3506672d",
+      "bytes": 5226,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/stage.js",
+      "task": "WG20",
+      "disposition": "port",
+      "sha256": "5ea93ebc8705d2fb5d0ff0cfc7a08e9ab83677b650ae3bb7bc502d27c15d4591",
+      "bytes": 1764,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/surface-nodes.js",
+      "task": "WG08",
+      "disposition": "port",
+      "sha256": "712a859f2c7f62aea57b73f7a8e86110441f2224d01a2b1a7e240aaee0d52d29",
+      "bytes": 13643,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./material-inputs.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/terrain-sampling.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "597080e66192eb38633fc50cecc01c29b0bd620779a673a8e518b0b85dbffa3b",
+      "bytes": 3608,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/track-nodes.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "3ca30c7aae94e72ce253952144e954bfe023ecca700c5ebb171fe65295ac058f",
+      "bytes": 2435,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./material-inputs.js",
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/vegetation-nodes.js",
+      "task": "WG12",
+      "disposition": "port-rendering-preserve-genomes",
+      "sha256": "91904c15c036f681ad2c44c9211d14b87341a5a49ec95da60fbf3fe14e7b86ca",
+      "bytes": 10310,
+      "signals": {
+        "batching": [
+          7
+        ]
+      },
+      "materialTypes": [
+        "MeshStandardNodeMaterial"
+      ],
+      "imports": [
+        "./surface-nodes.js",
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/verge-surface.js",
+      "task": "WG09",
+      "disposition": "review-and-port-rendering",
+      "sha256": "c410a22149deef5e9788cc5c196b8929ed0177ebc9c8da8dfed958874782e946",
+      "bytes": 4159,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./surface-nodes.js",
+        "./terrain-sampling.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/volume-stage.js",
+      "task": "WG17",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "f255ce5b7aa3d65eccfc76e35b654422530ea30c3be58f20227a181b86e4ca29",
+      "bytes": 9767,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/volumeBlur-stage.js",
+      "task": "WG17",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "1793156aae45e7e76cbca732920bbe76a2357864c2bf52c5e728400218c26cdd",
+      "bytes": 2123,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./stage.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/water-nodes.js",
+      "task": "WG19",
+      "disposition": "port",
+      "sha256": "6be8d2ed4bf61a33c9b315a8de54aad334601a05bfc676b47add0cec885ebb38",
+      "bytes": 3289,
+      "signals": {},
+      "materialTypes": [],
+      "imports": [
+        "./material-inputs.js",
+        "./sky-nodes.js",
+        "./surface-nodes.js",
+        "three/tsl"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
+      "path": "src/render/weather-nodes.js",
+      "task": "WG18",
+      "disposition": "port-rendering-preserve-weather",
+      "sha256": "e68747a634d62f4ae1922b42f2b23e48a20c1bec554b81cbad09db660625a46b",
+      "bytes": 7634,
+      "signals": {},
+      "materialTypes": [
+        "LineBasicNodeMaterial"
+      ],
+      "imports": [
+        "./surface-nodes.js",
+        "three/tsl",
+        "three/webgpu"
+      ],
+      "runtimeStatus": "not-audited-in-this-planning-pass"
+    },
+    {
       "path": "src/residential-blocks.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
@@ -3119,18 +3438,9 @@
       "path": "src/road-finish-material.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "5d1e1391f5cfb366429c93343392a9dee242c00971e6b5c3e3053a5cff59ee77",
-      "bytes": 3175,
-      "signals": {
-        "shaderHook": [
-          6,
-          7
-        ],
-        "glslSource": [
-          9,
-          10
-        ]
-      },
+      "sha256": "41cc24aa6d8466a261a16c739d1e529ae944be93d8cab064ea6512e699be63ca",
+      "bytes": 1778,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "three"
@@ -3209,28 +3519,17 @@
       "path": "src/roadside.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "8fd6cbec45f63ae0c9aeb29dc5e585c386f4d66840102b8ef90c9e279c770284",
-      "bytes": 17721,
+      "sha256": "b8f282cc3bfaea1c638bf4a678c95d3884eb84a91a02fd9ec484511588813fec",
+      "bytes": 14178,
       "signals": {
-        "shaderHook": [
-          117,
-          118,
-          138,
-          139
-        ],
-        "glslSource": [
-          91,
-          104,
-          120,
-          141
-        ],
         "batching": [
-          252
+          203
         ]
       },
       "materialTypes": [],
       "imports": [
         "./flyover.js",
+        "./render/detail-nodes.js",
         "./road-guardrails.js",
         "alea",
         "three",
@@ -3326,19 +3625,13 @@
       "path": "src/sad-hill-materials.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "b8ff1321a746e4dfd39fef00dd390ea6dee50568201a55be6079d3782d8c71ba",
-      "bytes": 5358,
-      "signals": {
-        "shaderHook": [
-          6
-        ],
-        "glslSource": [
-          9,
-          13
-        ]
-      },
+      "sha256": "41bc095dc23308cb450adec4fe205b987fa282c5bb111ef81c78b050601f353b",
+      "bytes": 323,
+      "signals": {},
       "materialTypes": [],
-      "imports": [],
+      "imports": [
+        "./render/track-nodes.js"
+      ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
@@ -3361,24 +3654,19 @@
       "path": "src/sad-hill-tribute.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "f04a23b853ac61deb7be6e84356d6f007c066d8c2658af33bae07b5a08554629",
-      "bytes": 3421,
+      "sha256": "dfdc2cb09e5bc8f572acae3ee8aa8497a75f7693229303a33699c2b88044bec8",
+      "bytes": 3135,
       "signals": {
-        "shaderHook": [
-          7
-        ],
-        "glslSource": [
-          7
-        ],
         "canvas2D": [
-          25
+          23
         ],
         "textures": [
-          36
+          34
         ]
       },
       "materialTypes": [],
       "imports": [
+        "./render/detail-nodes.js",
         "./sad-hill-layout.js",
         "three"
       ],
@@ -3399,33 +3687,14 @@
       "path": "src/sad-hill.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "f26c0df70217e1f5e61010923e4e9e7ebf857f8d6241dff55db5140fb2258fe6",
-      "bytes": 18004,
-      "signals": {
-        "shaderHook": [
-          16,
-          20,
-          30,
-          55
-        ],
-        "glslSource": [
-          16,
-          20,
-          32,
-          33,
-          34,
-          35,
-          52,
-          56,
-          57,
-          58,
-          59
-        ]
-      },
+      "sha256": "6503e3efe48b123437612d857c51110395533bef86e0af670ec0d883e84c55e7",
+      "bytes": 14885,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./authored-journeys.js",
         "./authored-sites.js",
+        "./render/detail-nodes.js",
         "./sad-hill-arena.js",
         "./sad-hill-layout.js",
         "./sad-hill-tribute.js",
@@ -3545,26 +3814,18 @@
       "path": "src/sky.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "9d04acda093025eda4499a7cb1cb38d0a44a16384c1e82f78685de57baba84dd",
-      "bytes": 2680,
-      "signals": {
-        "customShaderMaterial": [
-          8
-        ],
-        "glslSource": [
-          3,
-          16,
-          17,
-          22
-        ]
-      },
+      "sha256": "27d2cb419d1805e44fd618d0f858bc3b9157de3c365b86a15d9a657998cf52f9",
+      "bytes": 2071,
+      "signals": {},
       "materialTypes": [
-        "ShaderMaterial"
+        "MeshBasicNodeMaterial"
       ],
       "imports": [
         "./cloud-field.js",
-        "./sky-radiance.js",
-        "three"
+        "./render/sky-nodes.js",
+        "./render/surface-nodes.js",
+        "three/tsl",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -3572,46 +3833,27 @@
       "path": "src/snow.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "28ced27ceb8144883c930bb781b9d453aa4250bac1f2109967c27ac50bd8cea1",
-      "bytes": 2017,
-      "signals": {
-        "shaderHook": [
-          5,
-          6
-        ],
-        "glslSource": [
-          8,
-          20
-        ]
-      },
+      "sha256": "a3041bc79fd49b5bd9a73e676a679f1cf19fcc464965b8d02e5240b51df19ea4",
+      "bytes": 334,
+      "signals": {},
       "materialTypes": [],
-      "imports": [],
+      "imports": [
+        "./render/surface-nodes.js"
+      ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
       "path": "src/soft-occlusion.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "b96799f7a26a6782d21e3419412e4ecf1c64b89fa323cc9e71e8cd8e971f7f41",
-      "bytes": 6546,
-      "signals": {
-        "customShaderMaterial": [
-          93
-        ],
-        "glslSource": [
-          4,
-          93
-        ],
-        "webglTarget": [
-          92
-        ]
-      },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "sha256": "729d758849dec62b9d7201c163f6ce4a5b8e152c1e1acfb8302720d39a07f61d",
+      "bytes": 2737,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
-        "three",
-        "three/addons/postprocessing/Pass.js"
+        "./render/ao-stage.js",
+        "./render/aoBlur-stage.js",
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -3632,21 +3874,22 @@
       "path": "src/strange-road-signs.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "b1627df79cb6d645407e04466b8cb83d4622c79e8a54169b7d4a1dcf87a55b54",
-      "bytes": 7770,
+      "sha256": "9511cab0b8af610b1be1c083d1283b4e0f67228edb387e56da63c9a7ecd6b0a6",
+      "bytes": 7831,
       "signals": {
         "canvas2D": [
-          68
+          70
         ],
         "textures": [
-          69
+          71
         ]
       },
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./material-relief.js",
+        "./render/materials.js",
         "./sign-orientation.js",
         "./sign-wear.js",
         "./survey-wayfinding.js",
@@ -3683,26 +3926,12 @@
       "path": "src/structural-material-sampling.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "a3873ad36acad95bb2490ff6bdc6461e70ab3bbc85229a9c394a69bb188dba8e",
-      "bytes": 3480,
-      "signals": {
-        "shaderHook": [
-          10,
-          11
-        ],
-        "globalShaderChunk": [
-          1,
-          54
-        ],
-        "glslSource": [
-          13,
-          36,
-          54
-        ]
-      },
+      "sha256": "6997208bc0c411862ff5d442d0413b8170bff7af238997d48db30f400668b834",
+      "bytes": 408,
+      "signals": {},
       "materialTypes": [],
       "imports": [
-        "three"
+        "./render/surface-nodes.js"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -3710,27 +3939,21 @@
       "path": "src/surface-details.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "01eeca47c7f27267697771d3498bdf8f79b4692e24ee0021532cf2a8439d73ad",
-      "bytes": 9625,
+      "sha256": "ebe2e390a5cd8b4ac79612ab3c8df855ad5ff8418d77dd3bc4d65e614ad43bd5",
+      "bytes": 8038,
       "signals": {
-        "shaderHook": [
-          59,
-          61
-        ],
-        "glslSource": [
-          59,
-          61
-        ],
         "batching": [
-          64
+          67
         ]
       },
       "materialTypes": [
-        "MeshPhysicalMaterial",
-        "MeshStandardMaterial"
+        "MeshPhysicalNodeMaterial",
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./cooperative.js",
+        "./render/detail-nodes.js",
+        "./render/materials.js",
         "./rock-shapes.js",
         "three"
       ],
@@ -3740,41 +3963,21 @@
       "path": "src/surfaces.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "f935667bc51bc84b9b18f90f2e8b1b3f2fbb3cc51a2b20469af9399ade8fdd7a",
-      "bytes": 35855,
-      "signals": {
-        "shaderHook": [
-          226,
-          353,
-          459,
-          491
-        ],
-        "glslSource": [
-          35,
-          37,
-          219,
-          220,
-          236,
-          237,
-          238,
-          356,
-          360,
-          462,
-          466,
-          493,
-          494,
-          495
-        ]
-      },
+      "sha256": "c56d8c74792409c2ec8f079df5e09c64045e3c78fcdd688338b7140407ab8c51",
+      "bytes": 15680,
+      "signals": {},
       "materialTypes": [],
       "imports": [
         "./county-landforms.js",
         "./ground-ecology.js",
         "./paving.js",
-        "./road-material.js",
-        "./rock-weathering.js",
-        "./wet-surface.js",
-        "three"
+        "./render/ground-surface.js",
+        "./render/paint-surface.js",
+        "./render/road-surface.js",
+        "./render/surface-nodes.js",
+        "./render/verge-surface.js",
+        "three",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -3844,31 +4047,14 @@
       "path": "src/undergrowth.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "cae4df53548eefc5f899cfb7dfca3974602de8c7fa5c3930beef46864bc3eb6e",
-      "bytes": 8414,
+      "sha256": "bef4e5d0a96d9aafe007b5826cea673b2b3f74441cfd4e8eabcc9a6d1f1302ce",
+      "bytes": 7124,
       "signals": {
-        "shaderHook": [
-          19,
-          20,
-          51,
-          52
-        ],
-        "globalShaderChunk": [
-          22
-        ],
-        "glslSource": [
-          22,
-          23,
-          53
-        ],
         "textures": [
-          39
+          31
         ]
       },
-      "materialTypes": [
-        "MeshDepthMaterial",
-        "MeshStandardMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
         "./botanical-plan.js",
         "./botanical-runtime.js",
@@ -3879,10 +4065,13 @@
         "./meadow-grass.js",
         "./native-plant-footprint.js",
         "./overgrowth.js",
+        "./render/surface-nodes.js",
+        "./render/vegetation-nodes.js",
         "./shrub-standin-atlas.json",
         "./shrub-standins.js",
         "./understory-batches.js",
-        "three"
+        "three",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -3890,12 +4079,9 @@
       "path": "src/understory-batches.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "7b39ea5ea7e661498bba1e1f028ac59cbb90cce339200fdb4bb0f4817c69f5d1",
-      "bytes": 2927,
+      "sha256": "788e154c620c111f4676d5a412a2a538ff9d0ed8ac2a55ac4f23eadb9d5d22cf",
+      "bytes": 2869,
       "signals": {
-        "renderCallback": [
-          21
-        ],
         "batching": [
           19
         ]
@@ -3937,39 +4123,14 @@
       "path": "src/vegetation.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "55b960d0097ad3f55d5091b91a0d0a22ed154201c9ee9efdb1dedd980de0e560",
-      "bytes": 22400,
-      "signals": {
-        "shaderHook": [
-          89
-        ],
-        "globalShaderChunk": [
-          98
-        ],
-        "glslSource": [
-          4,
-          91,
-          93,
-          98,
-          99,
-          100,
-          140,
-          155,
-          162,
-          179,
-          191,
-          196,
-          197
-        ]
-      },
-      "materialTypes": [
-        "MeshDepthMaterial",
-        "MeshStandardMaterial"
-      ],
+      "sha256": "78e8ec686f862339efe82b985107dc5c7253daa6b0fd4bdd43cd11af0435caa0",
+      "bytes": 11577,
+      "signals": {},
+      "materialTypes": [],
       "imports": [
         "./botanical-plan.js",
         "./botanical-runtime.js",
-        "./grass-wind.js",
+        "./render/vegetation-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -4017,23 +4178,18 @@
       "path": "src/vehicle-materials.js",
       "task": "WG11",
       "disposition": "adapt-rendering-preserve-driving",
-      "sha256": "b8b6dfcad405756be5744c1c12b2d8bea5d45c7345b27fecaf7697a4abadec2a",
-      "bytes": 3803,
-      "signals": {
-        "shaderHook": [
-          12
-        ],
-        "glslSource": [
-          15,
-          16
-        ]
-      },
+      "sha256": "fc451b9b89fd910184b80bf79702569402e01b97b5c84e0b62a049527daef620",
+      "bytes": 2818,
+      "signals": {},
       "materialTypes": [
-        "MeshPhysicalMaterial",
+        "MeshPhysicalNodeMaterial",
         "MeshStandardMaterial"
       ],
       "imports": [
-        "three"
+        "./render/materials.js",
+        "./render/surface-nodes.js",
+        "three",
+        "three/tsl"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -4445,37 +4601,21 @@
       "path": "src/volumetric-fog.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "e6ca25c2b684abde241842dbe81227f1738f56bda0d821fa744913c356062ee8",
-      "bytes": 13499,
+      "sha256": "2072624b36082cfc764e23ea7f57f976d8cc376c40fa9950d94e02f43e1ad377",
+      "bytes": 6846,
       "signals": {
-        "customShaderMaterial": [
-          155,
-          156
-        ],
-        "glslSource": [
-          7,
-          8,
-          81,
-          101,
-          155,
-          156
-        ],
-        "webglTarget": [
-          153
-        ],
         "textures": [
-          152
+          14
         ]
       },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
         "./atmosphere.js",
         "./gust-medium.js",
+        "./render/volume-stage.js",
+        "./render/volumeBlur-stage.js",
         "./volume-medium.js",
-        "three",
-        "three/addons/postprocessing/Pass.js"
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -4483,27 +4623,19 @@
       "path": "src/water-material.js",
       "task": "WG19",
       "disposition": "port",
-      "sha256": "afa98b6613386a3e0476115a7642eeb417590bbd5670f2337387bf63d0cc326f",
-      "bytes": 10334,
+      "sha256": "4c26b6a48d2485da769e5a6e745c4cb4d8b2ad6747414252706e3aa427fa066a",
+      "bytes": 7012,
       "signals": {
-        "shaderHook": [
-          63
-        ],
-        "glslSource": [
-          2,
-          65,
-          68,
-          74
-        ],
         "textures": [
-          30
+          32
         ]
       },
       "materialTypes": [
-        "MeshPhysicalMaterial"
+        "MeshPhysicalNodeMaterial"
       ],
       "imports": [
-        "./sky-radiance.js",
+        "./render/materials.js",
+        "./render/water-nodes.js",
         "three"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
@@ -4547,33 +4679,18 @@
       "path": "src/wet-reflections.js",
       "task": "WG19",
       "disposition": "port",
-      "sha256": "908538684242ba89ca33cc15435cf1dac17d028081dd7caa19e2dcc5ea11bbe9",
-      "bytes": 9910,
+      "sha256": "3c169d6014a11be1f98deac0380bbc23ae6f17b868675d453d776ade294cd115",
+      "bytes": 4460,
       "signals": {
-        "customShaderMaterial": [
-          111
-        ],
-        "glslSource": [
-          6,
-          7,
-          86,
-          111
-        ],
-        "webglTarget": [
-          110
-        ],
         "textures": [
-          109
+          9
         ]
       },
-      "materialTypes": [
-        "ShaderMaterial"
-      ],
+      "materialTypes": [],
       "imports": [
+        "./render/reflection-stage.js",
         "./wet-road-mask.js",
-        "./wet-surface.js",
-        "three",
-        "three/addons/postprocessing/Pass.js"
+        "three/webgpu"
       ],
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
@@ -4632,23 +4749,17 @@
       "path": "src/world-backdrop.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "0d12f4b26dd0ac92659c718d501abbc707a6f3f371f0c641142138edede1ed5b",
-      "bytes": 14585,
-      "signals": {
-        "shaderHook": [
-          27
-        ],
-        "glslSource": [
-          29,
-          30
-        ]
-      },
+      "sha256": "03752c78ab25d43d9eff2da0ea74088f83e0d007b5bf9e4d7f21eb1e2d9f53af",
+      "bytes": 10119,
+      "signals": {},
       "materialTypes": [
-        "MeshStandardMaterial"
+        "MeshStandardNodeMaterial"
       ],
       "imports": [
         "./county-coast.js",
         "./county-config.js",
+        "./render/backdrop-nodes.js",
+        "./render/materials.js",
         "./rock-weathering.js",
         "./water-material.js",
         "three"
@@ -4736,31 +4847,28 @@
       "path": "src/world.js",
       "task": "WG24",
       "disposition": "adapt-preserve-data-and-bounds",
-      "sha256": "c2ffee19b46931a27f5e930bc2d591da52543adb681372bd9a9e77f6b6e52793",
-      "bytes": 90750,
+      "sha256": "dc47c749313aed6c9475ef8904db97ddb10ae802cd63c9c239ffa1c5000c2de4",
+      "bytes": 90689,
       "signals": {
-        "shaderHook": [
-          152
-        ],
         "canvas2D": [
-          118,
-          685,
-          786
+          121,
+          688,
+          789
         ],
         "textures": [
-          56,
-          90,
-          120,
-          146,
-          148,
-          162,
-          690,
-          786
+          59,
+          93,
+          123,
+          149,
+          151,
+          165,
+          693,
+          789
         ]
       },
       "materialTypes": [
-        "MeshPhysicalMaterial",
-        "MeshStandardMaterial",
+        "MeshPhysicalNodeMaterial",
+        "MeshStandardNodeMaterial",
         "SpriteMaterial"
       ],
       "imports": [
@@ -4804,6 +4912,8 @@
         "./place-modules.js",
         "./reclaimed-settlements.js",
         "./regions.js",
+        "./render/materials.js",
+        "./render/vegetation-nodes.js",
         "./residential-blocks.js",
         "./residential-renderer.js",
         "./road-material.js",
@@ -6535,7 +6645,7 @@
     {
       "path": "tests/cloud-cache.mjs",
       "task": "WG33",
-      "sha256": "553813efc70654b905d324abe1fdd9ffe848ac39a564a3e5114b41fe600e1232",
+      "sha256": "68540965283fa0a866bc66964976a02e12070bbeaae4434251f3808ae58d30f0",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -6973,7 +7083,7 @@
     {
       "path": "tests/foliage-realism.mjs",
       "task": "WG33",
-      "sha256": "15d2c7c54c5542a7b58713d775dbca32e9400064e9b2e6499c48a6ccca3494a0",
+      "sha256": "d174f2a1759fbeee3cd91837444f0d41fee388b6a511291d7385e31f459fbc74",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -6997,7 +7107,7 @@
     {
       "path": "tests/forest-reserve.mjs",
       "task": "WG33",
-      "sha256": "50f9737519de991fe1570416270f745ea2c7b44aa36407b02e621d41a13f0a0d",
+      "sha256": "b0fca6c8b59bcadbd252f84b52a1b023fb640465626ba934ccc1d45ce8d6bd3f",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7273,7 +7383,7 @@
     {
       "path": "tests/mirrors.mjs",
       "task": "WG33",
-      "sha256": "3c8dc2614df7308f92c0d8ddde34bd27aef0af4eff46cbd7b684f2dc6ad97ceb",
+      "sha256": "cc86ea2beb317be9649ed16a2727255784276d7276d6e54775c4de765b084fd8",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7423,7 +7533,7 @@
     {
       "path": "tests/photography.mjs",
       "task": "WG33",
-      "sha256": "09b6310e48e0c09c2be439c49fd801bf5e4f0bd4a5514b4c0326f1560f6f8f71",
+      "sha256": "5e1c65e4422a5afa93edb7a8609858b5542b35ac61eff0923cd296f1f2c63928",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7531,7 +7641,7 @@
     {
       "path": "tests/qa-groundcover-layers.mjs",
       "task": "WG33",
-      "sha256": "260a684a770084cf2fced6c1053bb0f39656f81c9844dd601f257d48c215ebf3",
+      "sha256": "8303edcc7b15fd419e2eb14674f6daf607bc31356fe5d77765f177b697caff0c",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7855,7 +7965,7 @@
     {
       "path": "tests/surface-details-streaming.mjs",
       "task": "WG33",
-      "sha256": "9be4780fc57bccb10f2677c9c14f946feaa0752a3a407a0b4b35cfa47b531c36",
+      "sha256": "883ddc03f06b3b47043a5e297496baec577d3b79637a69108090ba190b330516",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7969,7 +8079,7 @@
     {
       "path": "tests/vegetation-viewer-anchor.mjs",
       "task": "WG33",
-      "sha256": "54f2056c76736f4ca63ddd388db6cdb90c7217df59119b06a202cfa3ff81cd7c",
+      "sha256": "0e03e9f06eea666a017b9c7c07c6c4d745d2cf6bab876dd1178148cead205f78",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7993,7 +8103,7 @@
     {
       "path": "tests/volumetric-fog.mjs",
       "task": "WG33",
-      "sha256": "178ac3ce9c60c7768449f9c7810d17d2e2c79706d7ec54c6f6deef05e88f26c0",
+      "sha256": "05cf13958fd1036ff0d7036d67683d662b04a162f2c45952469be10ec588567b",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8036,6 +8146,12 @@
       "path": "tests/weather-synthesis.mjs",
       "task": "WG33",
       "sha256": "2ee42e8d1960082afb37eea4252689a0f4d44a26fb33ebc95b217452c0d015c0",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tests/webgpu-frame-timing.mjs",
+      "task": "WG33",
+      "sha256": "ca529f7ec40e63b1dbb8a5cc1daddf13f564dd61820b1b8040ab65b164cb953f",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8803,13 +8919,13 @@
     {
       "path": "tools/pilot-current-captures.cjs",
       "task": "WG34",
-      "sha256": "241c3a75838a39ee7e4813d475d9be99fad83619121e30f539834f2dde814a7e",
+      "sha256": "298daea26e7bb9e1d7bc46989610b029af52534fce779c580fad1aa6adb7ad47",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
       "path": "tools/pilot-native-checks.cjs",
       "task": "WG34",
-      "sha256": "4f642615b8c751149ffc1c73a939bf909caabd59926f2a2c723a015abcdb414f",
+      "sha256": "89d8791554f33a14768432329e9b686fb6b7eb2e2da49761fdfddd483b8e8d18",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9167,6 +9283,30 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tools/webgpu/material-fixture.js",
+      "task": "WG34",
+      "sha256": "e9d2f386df90a2d5247e818f6eb9091ea03fea4f8ebed60d28ed52bc6ff321e3",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/material-smoke.cjs",
+      "task": "WG34",
+      "sha256": "538da1ebf5b804f5f87c3b52c131cd58b1a5833dbf1ad4b5d7d5473dcb8a15da",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/meshlet-fixture.js",
+      "task": "WG34",
+      "sha256": "cffaa74ef9e67a346b43924e3f3b556a0ae4992d4411d152005f2759c5601b61",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/mirror-fixture.js",
+      "task": "WG34",
+      "sha256": "e5a2d229cea8f85049495a5ef9778f6608c9cd8aa4535d00122849585e9ea43f",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/wet-mask-benchmark.mjs",
       "task": "WG34",
       "sha256": "067082e6887cf2789473e95d584e2e733375ee8da4d3d74f23180a53d9c28478",
@@ -9354,12 +9494,12 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "89ce2404935fd6e005abb77de9f2f30f02df1bf60a2cad381154230c78ae3c41",
+      "sha256": "431a188b6c253f40616220e9a319efbb85932a4ffcae0fa3f7405e422984ecfe",
       "task": "WG03"
     },
     {
       "path": "package.json",
-      "sha256": "e83be23ae3f889ed90c817c488f8dc72286d237342a2157c8712c7d79e6fd88f",
+      "sha256": "fbd60ad42b1218abe99108d85e7e49f47ea62d7b8298d8ad3e38affcce9a2a55",
       "task": "WG03"
     },
     {
@@ -9369,7 +9509,7 @@
     },
     {
       "path": "vercel.json",
-      "sha256": "abfdc46741a6c3ad69d0b104100a6b1f9eedd8a79733c5c9815b108f204f4e40",
+      "sha256": "bafc1af206ebcb62924a18bcb0c5e323f83585b46c09b5e32015f16177a3a474",
       "task": "WG32"
     },
     {

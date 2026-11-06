@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {buildCivicSpaces} from './civic-space-renderer.js';
 import {countySigns} from './county-wayfinding.js';
 import {buildCountyJunctionGuidance} from './county-junction-guidance.js';
@@ -170,8 +172,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
 export function createAuthoredWayfinding(world){
  const textures=[],materials=[],cache=new Map();
  world.terminalRoadMaterial=createRoadFinishMaterial(world);materials.push(world.terminalRoadMaterial);
- world.journeyGravel=new THREE.MeshStandardMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness,{soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyGravel);
- world.journeyDirt=new THREE.MeshStandardMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true,soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyDirt);
+ world.journeyGravel=new MeshStandardNodeMaterial({map:world.gravelTexture,bumpMap:world.gravelTexture,bumpScale:.045,color:0xb8b6a9,roughness:.92});configureValleyTrack(world.journeyGravel,world.surfaceUniforms?.surfaceWetness,{soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyGravel);
+ world.journeyDirt=new MeshStandardNodeMaterial({map:world.forestTexture,bumpMap:world.forestTexture,bumpScale:.065,color:0x9b8b72,roughness:.94});configureValleyTrack(world.journeyDirt,world.surfaceUniforms?.surfaceWetness,{dirt:true,soilMap:world.botanicalSoilTexture||world.forestTexture,edgeMap:world.botanicalSoilTexture||world.forestTexture});materials.push(world.journeyDirt);
 
  function signMaterial(plan,map=false,trail=false,origin=null,reverse=false,side=plan.side,label=plan.journey.label,content=null){
   // Repeated way-out plates share a print even on opposite board faces.
@@ -201,7 +203,7 @@ export function createAuthoredWayfinding(world){
    drawWayfindingArrow(c,trail?'↑':side*(reverse?-1:1)>0?'→':'←',449,60,67);weatherSignPrint(c,w,h,Math.round(plan.routeZ));
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
-  const material=new THREE.MeshStandardMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);configureMaterialRelief(material,'print',world.surfaceUniforms?.surfaceWetness);cache.set(key,material);return material;
+  const material=new MeshStandardNodeMaterial({map:texture,roughness:.8,metalness:.04});materials.push(material);configureMaterialRelief(material,'print',world.surfaceUniforms?.surfaceWetness);cache.set(key,material);return material;
  }
  function populate(group,ox,oz){
   const owns=(x,z)=>Math.floor((x+32)/64)===Math.round(ox/64)&&Math.floor((z+32)/64)===Math.round(oz/64);

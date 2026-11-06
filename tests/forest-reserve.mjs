@@ -8,7 +8,8 @@ import {botanicalAppearance,botanicalPlan} from '../src/botanical-plan.js';
 const load=THREE.TextureLoader.prototype.loadAsync;
 THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
 let seed=2166136261;for(const c of 'evergreen')seed=Math.imul(seed^c.charCodeAt(0),16777619);
-const world=Object.assign(Object.create(World.prototype),{seed:seed|0,size:64,scene:new THREE.Scene(),vegetation:{uniforms:{}},treeCache:new Map()});
+const world=Object.assign(Object.create(World.prototype),{seed:seed|0,size:64,scene:new THREE.Scene(),vegetation:{uniforms:Object.fromEntries(['vegTime','vegRevealTime','vegWind','vegRetention','vegWetness','vegSnow'].map(k=>[k,{value:0}]))},treeCache:new Map()});
+Object.assign(world.vegetation.uniforms,{vegAnchor:{value:new THREE.Vector3()},vegLodRange:{value:new THREE.Vector2(90,130)},vegFadeRange:{value:new THREE.Vector2(150,210)},vegAutumn:{value:0},vegDaylight:{value:1}});
 const forest=createForestImpostors(world);await forest.ready;
 try{
  const position=new THREE.Vector3(world.roadCenter(180),50,180);forest.update(position,true);

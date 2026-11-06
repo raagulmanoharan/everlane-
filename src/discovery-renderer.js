@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,7 +19,7 @@ export function discoverySolids(entry,sampleGround){
 
 export function createDiscoveryRenderer(world){
  const owned=[];
- const material=options=>{const m=new THREE.MeshStandardMaterial(options);owned.push(m);return m;};
+ const material=options=>{const m=new MeshStandardNodeMaterial(options);owned.push(m);return m;};
  const wood=material({map:world.stoneTexture,color:0x6b6251,roughness:.96});
  const blue=material({color:0x38565b,metalness:.27,roughness:.46});
  const cream=material({color:0xd6d0bd,metalness:.12,roughness:.54});

@@ -17,23 +17,18 @@ function restore(session,{finish=false}={}){
   if(record.matrices){record.node.instanceMatrix.array.set(record.matrices);record.node.instanceMatrix.needsUpdate=true;record.node.boundingSphere=record.boundsObject;if(record.bounds)record.node.boundingSphere.copy(record.bounds);}
  }
  if(session.baseUniform)session.baseUniform.value=.75;
- if(finish)for(const saved of session.materials||[]){saved.material.onBeforeCompile=saved.compile;saved.material.customProgramCacheKey=saved.key;saved.material.needsUpdate=true;}
+ if(finish)for(const saved of session.materials||[])saved.uniform.value=saved.value;
 }
 function installBaseTuning(session){
  if(session.baseUniform)return;
- session.baseUniform={value:.75};session.materials=[];
+ session.materials=[];
  const materials=new Set(session.records.filter(r=>r.layer==='base').flatMap(r=>[].concat(r.node.material||[])));
  for(const material of materials){
-  const compile=material.onBeforeCompile,key=material.customProgramCacheKey;session.materials.push({material,compile,key});
-  material.onBeforeCompile=function(shader,renderer){
-   compile.call(this,shader,renderer);
-   const before=shader.vertexShader;
-   shader.vertexShader=shader.vertexShader.replace('return mix(.75,1.,smoothstep(','return mix(qaGrassBaseNear,1.,smoothstep(');
-   if(shader.vertexShader===before)throw Error('QA base handoff hook does not match the frozen production function');
-   shader.vertexShader='uniform float qaGrassBaseNear;\n'+shader.vertexShader;shader.uniforms.qaGrassBaseNear=session.baseUniform;
-  };
-  material.customProgramCacheKey=function(){return key.call(this)+':qa-grass-height';};material.needsUpdate=true;
+  const uniform=material.userData.grassBaseNear;if(!uniform)throw Error('Native grass height control is unavailable');
+  session.materials.push({uniform,value:uniform.value});
  }
+ session.baseUniform={get value(){return session.materials[0]?.uniform.value??.75;},set value(v){for(const {uniform}of session.materials)uniform.value=v;}};
+
 }
 
 /** Lazy main hook:

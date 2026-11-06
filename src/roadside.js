@@ -1,3 +1,4 @@
+import {boundaryWeather} from './render/detail-nodes.js';
 import {flyoverCells} from './flyover.js';
 import {BEND_RAIL_CURVATURE} from './road-guardrails.js';
 import * as THREE from 'three';
@@ -85,67 +86,17 @@ export function getBarrierCells(terrain,zStart,zEnd) {
 }
 
 /** World-space surface normal includes each stone instance's scale and rotation. */
-function boundarySurface(shader,world) {
-  shader.uniforms.surfaceSnow=world.surfaceUniforms?.surfaceSnow||{value:0};
-  shader.uniforms.surfaceWetness=world.surfaceUniforms?.surfaceWetness||{value:0};
-  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-    varying vec3 vBoundaryWorld;varying vec3 vBoundaryNormal;
-  `).replace('#include <begin_vertex>',`#include <begin_vertex>
-    vec4 boundaryPosition=vec4(position,1.);vec3 boundaryNormal=normal;
-    #ifdef USE_INSTANCING
-      boundaryPosition=instanceMatrix*boundaryPosition;
-      mat3 boundaryInstance=mat3(instanceMatrix);
-      boundaryNormal/=vec3(dot(boundaryInstance[0],boundaryInstance[0]),dot(boundaryInstance[1],boundaryInstance[1]),dot(boundaryInstance[2],boundaryInstance[2]));
-      boundaryNormal=boundaryInstance*boundaryNormal;
-    #endif
-    vBoundaryWorld=(modelMatrix*boundaryPosition).xyz;
-    vBoundaryNormal=normalize(mat3(modelMatrix)*boundaryNormal);
-  `);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-    varying vec3 vBoundaryWorld;varying vec3 vBoundaryNormal;
-    uniform float surfaceSnow,surfaceWetness;
-    float boundaryHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-    float boundaryNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(boundaryHash(i),boundaryHash(i+vec3(1,0,0)),f.x),mix(boundaryHash(i+vec3(0,1,0)),boundaryHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(boundaryHash(i+vec3(0,0,1)),boundaryHash(i+vec3(1,0,1)),f.x),mix(boundaryHash(i+vec3(0,1,1)),boundaryHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  `);
-}
 
 /** Shared material wear stays fixed in world space, never swimming with the camera. */
 function prepareBoundaryMaterials(world) {
   const rail=world.guardrailMaterial||world.roadsideRoof;
   if(rail&&!rail.userData.boundaryWear){
     rail.userData.boundaryWear=true;
-    const previous=rail.onBeforeCompile;
-    rail.onBeforeCompile=shader=>{
-      previous.call(rail,shader);boundarySurface(shader,world);
-      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        float zinc=boundaryNoise(vBoundaryWorld*37.);
-        float patina=boundaryNoise(vBoundaryWorld*vec3(1.1,8.,.7));
-        diffuseColor.rgb*=.84+zinc*.12+patina*.14;
-        // Quiet oxidized patches, rather than a uniform blue-grey strip.
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.82,.75,.63),smoothstep(.72,.92,patina)*.22);
-        float boundarySnow=surfaceSnow*smoothstep(.40,.86,normalize(vBoundaryNormal).y)*(.77+.23*zinc);
-        diffuseColor.rgb*=1.-surfaceWetness*.10;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.81),boundarySnow);
-      `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=mix(clamp(roughnessFactor+(1.-zinc)*.15-surfaceWetness*.10,.27,.76),.91,boundarySnow);
-      `).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-        metalnessFactor*=1.-boundarySnow;`);
-    };
-    rail.customProgramCacheKey=()=> 'everwild-galvanized-rail-v2';rail.needsUpdate=true;
+    boundaryWeather(rail,world.surfaceUniforms,true);
   }
   for(const material of [world.wallMaterial,world.capMaterial])if(material&&!material.userData.boundarySeason){
     material.userData.boundarySeason=true;
-    const previous=material.onBeforeCompile;
-    material.onBeforeCompile=shader=>{
-      previous.call(material,shader);boundarySurface(shader,world);
-      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        float boundarySnow=surfaceSnow*smoothstep(.34,.83,normalize(vBoundaryNormal).y)*(.77+.23*boundaryNoise(vBoundaryWorld*9.));
-        diffuseColor.rgb*=1.-surfaceWetness*.24;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.81),boundarySnow);
-      `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        roughnessFactor=mix(max(.58,roughnessFactor-surfaceWetness*.17),.96,boundarySnow);`);
-    };
-    material.customProgramCacheKey=()=> 'everwild-seasonal-stone-v1';material.needsUpdate=true;
+    boundaryWeather(material,world.surfaceUniforms,false);
   }
   if(world.wallMaterial)world.wallMaterial.vertexColors=true;
   if(!world.boundaryCapGeometry){

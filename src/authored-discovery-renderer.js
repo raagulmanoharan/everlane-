@@ -1,3 +1,5 @@
+import {MeshStandardNodeMaterial} from './render/materials.js';
+
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {roadCells} from './destination-road-network.js';
@@ -84,7 +86,7 @@ function makeMap(world){
 
 export function createAuthoredDiscoveryRenderer(world){
  const ownedMaterials=[],textures=[],colliderCache=new Map(),templates=new Map();
- const mat=opts=>{const m=new THREE.MeshStandardMaterial(opts);ownedMaterials.push(m);return m;};
+ const mat=opts=>{const m=new MeshStandardNodeMaterial(opts);ownedMaterials.push(m);return m;};
  const stone=world.stoneTexture,asphalt=world.asphaltTexture;
  // Cast concrete and coated metal must not inherit the old stone wall's
  // repeated mortar blocks. Reuse the registered, seamless aggregate set.
