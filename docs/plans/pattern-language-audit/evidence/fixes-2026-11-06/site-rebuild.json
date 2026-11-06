@@ -1,0 +1,132 @@
+{
+  "selected": [
+    "north_observatory"
+  ],
+  "createdAt": "2026-11-06T18:43:44.047Z",
+  "addressFields": [
+    "id",
+    "x",
+    "y",
+    "z",
+    "angle",
+    "c",
+    "s",
+    "side",
+    "routeZ",
+    "roadX",
+    "roadY",
+    "addressShift"
+  ],
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "selected": false,
+      "before": "43ec7c56b57953db175011eff3b6526246513d0297f1c96b757931236aad8424",
+      "after": "43ec7c56b57953db175011eff3b6526246513d0297f1c96b757931236aad8424",
+      "journey": "36b13283f79706dd54840eb53f15479235d6bb518b7fb0bf631ecc00836b9d6f",
+      "foundations": "2db523c9303f434bb6b67dac490417e1feb4858a8fda32bb934a5060cdf295e1",
+      "clues": "5e0ae74e2a40d7d5f98a2b5556c281b1dff26509359aa986d3c8e04b15a95564"
+    },
+    {
+      "id": "north_observatory",
+      "selected": true,
+      "before": "905ae34a977d64eeebf093688361b835d3cbf1d2002f8836d3ba4928db1906c2",
+      "after": "6aa012bc06d3124127c18768542b4e2637bc87366c22d91668da8dc9fc7beddd",
+      "journey": "9942aa269fd6f95debec4f0e085fcb74d5170af0125a9719ad76d2a3daa52b62",
+      "foundations": "60035b7f9b7e5bbf21b41491358c3e7db3b666826d8a4d252f31fa27292bfbcd",
+      "clues": "f7f29170f51d4e66bff0c32ed20738b736dd7c4cea5a2abf6333319d81dccbd7"
+    },
+    {
+      "id": "last_mile_overlook",
+      "selected": false,
+      "before": "8d3cc1fa2cc7f037acffcfac0d1953f9483f2a1ded4c908a993b0866193c4dba",
+      "after": "8d3cc1fa2cc7f037acffcfac0d1953f9483f2a1ded4c908a993b0866193c4dba",
+      "journey": "ea40446a0206c153d8a44137f91471904757878ec79b9d13e1149d2102d2269e",
+      "foundations": "9c26323f99d27226cbb82efcf594f6d611523ab10136afaa5bdb3f93c07e0d5f",
+      "clues": "83d2a65a80954b17c7297b2f0581c0f2b2af7345b86f54db5ba753d347fb0bc0"
+    },
+    {
+      "id": "reservoir_steps",
+      "selected": false,
+      "before": "769e46dc9767c1056bda0dc653cb27ae2e416e9a3700c7099f5a57ca428d2ef5",
+      "after": "769e46dc9767c1056bda0dc653cb27ae2e416e9a3700c7099f5a57ca428d2ef5",
+      "journey": "8046bf4796bc1dcbbeb85257c7c9462d66a26fc02fa1d6916d31ecb488e0aacc",
+      "foundations": "43126d1724eb0b9f262698dce9e48cce982305c2ebaf8ceaaaed73a670eb670c",
+      "clues": "fb472e76af23b94efaec64233b62006ff75e31d4cf951a66d55fe7751d4c303a"
+    },
+    {
+      "id": "orchard_screen",
+      "selected": false,
+      "before": "8bc0ce78286f84851a87dbfa6927fcac6ab9adcf212ca167c31bbf4f83685197",
+      "after": "8bc0ce78286f84851a87dbfa6927fcac6ab9adcf212ca167c31bbf4f83685197",
+      "journey": "1b5297c615aadf424526b373178afaa034f78f0ee0050e0feb61ff695a3b73e5",
+      "foundations": "40046ffb0ef633428b339589f83346f552fbddf30a14c4a3de7d993ae8b7a411",
+      "clues": "faae58700b24ca491cc1056dbf5b3668e20ba0b53193b0417c66564f15820c75"
+    },
+    {
+      "id": "departure_court",
+      "selected": false,
+      "before": "57739d61fbdec8fb7aa25836f0b3f2e251c168bd37651fbda1093d4cb7165343",
+      "after": "57739d61fbdec8fb7aa25836f0b3f2e251c168bd37651fbda1093d4cb7165343",
+      "journey": "f798d1350a54ccd4371ed4de99fa891927c26e54e35b3155a9b2c9bcce24c2c0",
+      "foundations": "19ff7df9e3bc11d18e3ab23617fa97ff7f0006fb90c8ed6230c69b64a8cc92f5",
+      "clues": "3f1ceeb14591ba364083315fcb04e1ea8ff4c56941d80f3475220f140ba1f57e"
+    },
+    {
+      "id": "relay_garden",
+      "selected": false,
+      "before": "45e41f8da87ece0b3a2da4db7e940e76a5adaf55e08f5b9b4ccedb45cc336c9a",
+      "after": "45e41f8da87ece0b3a2da4db7e940e76a5adaf55e08f5b9b4ccedb45cc336c9a",
+      "journey": "dc002ca613b2b2127ac45135c32110c4b853721f0cdcdf1441b8b5296c6ac821",
+      "foundations": "b3871135c1b59865ace83d6d718952bb2fc6205ef02a4838274e63c6846cb288",
+      "clues": "e660b14483bee5d300f2cd9511354501615398c83e6643c86f2571574e193455"
+    },
+    {
+      "id": "blue_hour_lido",
+      "selected": false,
+      "before": "f281f6ee853c9eb493a5a53d24316169bf5b93265e2f203f663805b45dd6a61d",
+      "after": "f281f6ee853c9eb493a5a53d24316169bf5b93265e2f203f663805b45dd6a61d",
+      "journey": "612b475eda4975dbd50ec55ef211ec4284ed8ee3a5a8d0312884899290ef08da",
+      "foundations": "b68fd6de16f04c4a7f25e0774bfea0270c5c680d9d655e5f8557b1e815fb9619",
+      "clues": "ba8858808e9a7a62ca2dd08b65387d23071dfb552215a2f18d3f08a64e8ffb3c"
+    },
+    {
+      "id": "echo_underpass",
+      "selected": false,
+      "before": "4a0b7072cdcfd65ccddd1cdbef67a275b6b73c4f0a51c92325cde3b6ccbf2050",
+      "after": "4a0b7072cdcfd65ccddd1cdbef67a275b6b73c4f0a51c92325cde3b6ccbf2050",
+      "journey": "c4304ac1e7a53d1dce3329135a955358b8c2566f0f5a552d55595a9a2ec6b383",
+      "foundations": "3f8d73beb9b8299d5bc9e536e29b3205a477658a52412d00079d7584bb81f70d",
+      "clues": "b42b81dd315cf20bb038d8a9999dcac6e9441ba3e66e71fda7a336a6fb230a80"
+    },
+    {
+      "id": "winter_conservatory",
+      "selected": false,
+      "before": "7f578cc31b9f27e83f4e2148fa709964fbf4f3556258c4872dc0464f69f8163d",
+      "after": "7f578cc31b9f27e83f4e2148fa709964fbf4f3556258c4872dc0464f69f8163d",
+      "journey": "1b7bb94662c3855403464e1ac44dcad796df500eecedaeea6772a3d35227c187",
+      "foundations": "5d78444f30a2e2f76230d8e1e3669745269c3ee7045febd6fb3fbd8b8b2871d2",
+      "clues": "7b84f754a9a1ca1599d144d93eb73ef08925ba83bd81526d38840519ad7fc37a"
+    },
+    {
+      "id": "hollow_grove",
+      "selected": false,
+      "before": "5009a0ac47086220acc97e618d84421f176e6d33f17396dad9215921fe7d3d11",
+      "after": "5009a0ac47086220acc97e618d84421f176e6d33f17396dad9215921fe7d3d11",
+      "journey": "0f79b8d572eafee041ce3d9200f3013da82007ea83758e52aa5973204335bf3f",
+      "foundations": "04c46c6f607761d8fc3bd4df7f12d44f13d04238ecf287d1abfb6937a4087b6d",
+      "clues": "c24fec7a2c3a53b751c520b3cb38fc0c4c11f8d358cf6cef75ddce1eb8fa883b"
+    },
+    {
+      "id": "sad_hill",
+      "selected": false,
+      "before": "581950beb9d1498319f48a748b478f5183801138468aeb4703917eb0fa1cad4d",
+      "after": "581950beb9d1498319f48a748b478f5183801138468aeb4703917eb0fa1cad4d",
+      "journey": "778c1375900b5b47ec81e9fdea0cfaa331eaceae0ef36d5aecf91eb3ea766bb0",
+      "foundations": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "clues": "66f36d9e8a66ee0f77028825c84f8a0aca5065d7467a6d82e9826b5e9d0a3ad0"
+    }
+  ],
+  "requiresValidation": true,
+  "countyRoadBuffersUnchanged": true
+}

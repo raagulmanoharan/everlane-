@@ -1,0 +1,7 @@
+6:53:44 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+  ➜  Local:   http://127.0.0.1:5255/
+Local candidate preview; active atlas unchanged. Ctrl+C to stop.
+Receiving-road start: http://127.0.0.1:5255/?review=mere-a
+Receiving-road start: http://127.0.0.1:5255/?review=mere-b
+Receiving-road start: http://127.0.0.1:5255/?review=north-a
+Receiving-road start: http://127.0.0.1:5255/?review=north-b

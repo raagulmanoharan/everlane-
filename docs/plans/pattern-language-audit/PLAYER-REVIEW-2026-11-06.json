@@ -1,0 +1,81 @@
+{
+  "task": "A18",
+  "status": "awaiting_unfamiliar_player",
+  "candidate": "pattern-fixes-2026-11-06/pilots",
+  "sourceCommit": "4c77c44db7badbec263d45d35c41d9d77dc54106",
+  "reviewer": {
+    "date": null,
+    "device": null,
+    "browser": null,
+    "priorFamiliarity": null
+  },
+  "runs": [
+    {
+      "place": "Mere City council court",
+      "approachDirection": "forward",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null,
+      "localReviewUrl": "http://127.0.0.1:5255/?review=mere-a"
+    },
+    {
+      "place": "Mere City council court",
+      "approachDirection": "reverse",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null,
+      "localReviewUrl": "http://127.0.0.1:5255/?review=mere-b"
+    },
+    {
+      "place": "North Meridian Observatory",
+      "approachDirection": "forward",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null,
+      "localReviewUrl": "http://127.0.0.1:5255/?review=north-a"
+    },
+    {
+      "place": "North Meridian Observatory",
+      "approachDirection": "reverse",
+      "entranceFoundWithoutGuidance": null,
+      "stoppingPlaceFoundWithoutGuidance": null,
+      "exitFoundWithoutGuidance": null,
+      "formerUseInPlayersWords": null,
+      "publicAndServiceInPlayersWords": null,
+      "mistakes": [],
+      "collisions": null,
+      "recoveries": null,
+      "photoAndReloadPassed": null,
+      "evidence": [],
+      "verdict": null,
+      "localReviewUrl": "http://127.0.0.1:5255/?review=north-b"
+    }
+  ],
+  "pilotGatePassed": false,
+  "note": "Empty fields are unverified, not passes. Give the player only the place name; retain mistakes and verbatim descriptions.",
+  "manifestSha256": "2207f74dbb224561c4c6dee1600ccbd76f4702f04ec4bce79244eaa4c2326059"
+}

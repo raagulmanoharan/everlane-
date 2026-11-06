@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "evidenceKind": "Continuous production physics using scripted ordinary analogue controls; not continuous browser rendering or unfamiliar-player evidence",
+  "completeStopAndReverseTrips": 8,
+  "optionalHallTrips": 2,
+  "distanceMetres": 14920.548367542533,
+  "maximumTrackingErrorMetres": 1.1465538774750113,
+  "maximumStoppedSpeedMetresPerSecond": 0,
+  "startupEmergencyBuilds": 10,
+  "travelEmergencyBuilds": 0,
+  "travelRecoveries": 0,
+  "manualHallRecovery": "Separate deliberate recovery check; excluded from complete drive count"
+}

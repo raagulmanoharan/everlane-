@@ -1,0 +1,28 @@
+WAIT_GAME /workspace/infinite-world pattern-repairs-ui
+GAME_READY
+CAPTURE_BEGIN distant-lighthouse-reference-chase
+FRAME_STAGE distant-lighthouse-reference-chase planning
+FRAME_STAGE distant-lighthouse-reference-chase physics
+FRAME_STAGE distant-lighthouse-reference-chase preload
+FRAME_STAGE distant-lighthouse-reference-chase vegetation
+FRAME_STAGE distant-lighthouse-reference-chase render
+FRAME_STAGE distant-lighthouse-reference-chase done
+CAPTURED distant-lighthouse-reference-chase 155321
+NATIVE_UI_BEGIN
+NATIVE_UI_CHECK native camera switching
+NATIVE_UI_CHECK existing native drag and trackpad look
+NATIVE_UI_CHECK Escape pause, notebook and actual map
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+NATIVE_UI_CHECK native radio power
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+NATIVE_UI_CHECK native radio next
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+NATIVE_UI_CHECK native radio previous
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+CONSOLE_ERROR Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+NATIVE_UI_CHECK native full-resolution shutter and local save
+NATIVE_UI_CHECK reload persistence through actual gallery
+CAPTURE_COMPLETE /workspace/infinite-world/artifacts/pattern-fixes-2026-11-06/native-followup

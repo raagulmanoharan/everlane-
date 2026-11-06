@@ -1,0 +1,85 @@
+[
+  {
+    "name": "mere-detail-street-day",
+    "roadId": "mere-city:east:10/part-10-2",
+    "fraction": 0.1,
+    "mode": "cockpit",
+    "night": false
+  },
+  {
+    "name": "north-detail-arrival-day",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.99,
+    "mode": "cockpit",
+    "night": false
+  },
+  {
+    "name": "mere-detail-photo-dusk",
+    "civicId": "mere-council-court",
+    "x": -7,
+    "z": 32,
+    "tx": 0,
+    "tz": 1,
+    "mode": "third-person",
+    "pitch": 0,
+    "dusk": true,
+    "night": false
+  },
+  {
+    "name": "north-detail-photo-dusk",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "photo",
+    "fraction": 0.8,
+    "mode": "third-person",
+    "pitch": 0.08,
+    "dusk": true,
+    "night": false
+  },
+  {
+    "name": "mere-detail-court-night",
+    "civicId": "mere-council-court",
+    "x": -7,
+    "z": 32,
+    "tx": 0,
+    "tz": 1,
+    "mode": "cockpit",
+    "pitch": 0,
+    "night": true
+  },
+  {
+    "name": "north-detail-service-night",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "service",
+    "fraction": 0.18,
+    "mode": "cockpit",
+    "night": true
+  },
+  {
+    "name": "local-lighthouse-board",
+    "roadId": "trunk",
+    "worldPose": {
+      "x": 206.1247131347656,
+      "z": -791,
+      "heading": -0.2425088105161362
+    },
+    "mode": "cockpit",
+    "yaw": -0.5375432277293345,
+    "pitch": 0.05
+  },
+  {
+    "name": "distant-lighthouse-reference",
+    "roadId": "trunk",
+    "worldPose": {
+      "x": -21527.437528550625,
+      "z": -35401.06662505865,
+      "heading": -1.8889232969774836
+    },
+    "mode": "cockpit",
+    "yaw": -0.7348205137175845,
+    "pitch": 0.05
+  }
+]

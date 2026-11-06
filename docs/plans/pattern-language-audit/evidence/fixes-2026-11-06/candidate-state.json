@@ -1,0 +1,9 @@
+{
+  "activeAtlasManifestSha256": "0042f1150a4dacb064e23aa9f812fe46b77ea27bd89646502dc7b5c472cc4c6a",
+  "candidateManifestSha256": "2207f74dbb224561c4c6dee1600ccbd76f4702f04ec4bce79244eaa4c2326059",
+  "selectedRelease": "// Selected as a complete immutable release; earlier asset directories are retained.\nexport const COUNTY_ASSET_ROOT = '/world/mere-v2';\n",
+  "rebuildCommand": "node tools/world/prepare-pattern-pilots.mjs --workspace artifacts/pattern-fixes-2026-11-06/pilots",
+  "candidateSelected": false,
+  "merged": false,
+  "deployed": false
+}

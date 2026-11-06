@@ -1,0 +1,10 @@
+{
+  "kind": "Verification of completed capture frames, not a UI-suite pass",
+  "frames": 8,
+  "renderErrors": [],
+  "toolingMatches": true,
+  "atlasMatches": true,
+  "allFramesVisible": true,
+  "sourceMatches": true,
+  "sourceContentSha256": "9329b632e59d97d2153cc40d2672698f0dc9eb56a5af312f3026953285d8f8d3"
+}

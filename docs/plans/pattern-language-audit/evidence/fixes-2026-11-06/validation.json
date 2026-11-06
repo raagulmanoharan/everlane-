@@ -1,0 +1,212 @@
+{
+  "implementationCommit": "4c77c44",
+  "harnessCommit": "fe368bf",
+  "sourceContentSha256": "9329b632e59d97d2153cc40d2672698f0dc9eb56a5af312f3026953285d8f8d3",
+  "candidateManifestSha256": "2207f74dbb224561c4c6dee1600ccbd76f4702f04ec4bce79244eaa4c2326059",
+  "targetedChecks": [
+    {
+      "check": "billboard-navigation",
+      "exitCode": 0,
+      "seconds": 2.57
+    },
+    {
+      "check": "survey-wayfinding",
+      "exitCode": 0,
+      "seconds": 13.24
+    },
+    {
+      "check": "authored-discovery-renderer",
+      "exitCode": 0,
+      "seconds": 6.24
+    },
+    {
+      "check": "billboard-road-clearance",
+      "exitCode": 0,
+      "seconds": 12.48
+    },
+    {
+      "check": "campus-navigation",
+      "exitCode": 0,
+      "seconds": 0.16
+    },
+    {
+      "check": "parcel-identity",
+      "exitCode": 0,
+      "seconds": 3.47
+    },
+    {
+      "check": "photography",
+      "exitCode": 0,
+      "seconds": 0.14
+    },
+    {
+      "check": "vehicle-controls",
+      "exitCode": 0,
+      "seconds": 0.39
+    },
+    {
+      "check": "driving-cameras",
+      "exitCode": 0,
+      "seconds": 0.07
+    }
+  ],
+  "additionalExistingChecksPassed": [
+    "pilot-layouts",
+    "pilot-resource-lifecycle",
+    "world-radio"
+  ],
+  "candidateChecks": [
+    {
+      "name": "county-atlas",
+      "passed": true
+    },
+    {
+      "name": "county-districts",
+      "passed": true
+    },
+    {
+      "name": "road-engineering",
+      "passed": true
+    },
+    {
+      "name": "road-engineering-driving",
+      "passed": true
+    }
+  ],
+  "productionBuildPassed": true,
+  "productionBuildWarning": "Existing large-chunk warning",
+  "physics": {
+    "passed": true,
+    "evidenceKind": "Continuous production physics using scripted ordinary analogue controls; not continuous browser rendering or unfamiliar-player evidence",
+    "completeStopAndReverseTrips": 8,
+    "optionalHallTrips": 2,
+    "distanceMetres": 14920.548367542533,
+    "maximumTrackingErrorMetres": 1.1465538774750113,
+    "maximumStoppedSpeedMetresPerSecond": 0,
+    "startupEmergencyBuilds": 10,
+    "travelEmergencyBuilds": 0,
+    "travelRecoveries": 0,
+    "manualHallRecovery": "Separate deliberate recovery check; excluded from complete drive count"
+  },
+  "native": {
+    "actualSceneFrames": 9,
+    "cameraModes": [
+      "cockpit",
+      "third-person"
+    ],
+    "conditions": [
+      "nonwinter overcast day",
+      "dusk",
+      "night"
+    ],
+    "initialRun": "Eight valid scene frames; UI run failed on offline radio round-trip expectation. Raw failure retained.",
+    "followupPassed": true,
+    "nativeUIChecks": [
+      {
+        "name": "native camera switching",
+        "passed": true,
+        "before": "third-person",
+        "after": "cockpit"
+      },
+      {
+        "name": "existing native drag and trackpad look",
+        "passed": true,
+        "dragLook": [
+          -0.384,
+          0.009999999999999995
+        ],
+        "wheelLook": [
+          -0.474,
+          0.06
+        ]
+      },
+      {
+        "name": "Escape pause, notebook and actual map",
+        "passed": true
+      },
+      {
+        "name": "native radio power",
+        "passed": true,
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "native radio next",
+        "passed": true,
+        "before": "NTS Slow Focus",
+        "after": "Systrum Sistum SSR1",
+        "status": "scanning",
+        "streamPlaybackVerified": false
+      },
+      {
+        "name": "native radio previous",
+        "passed": true,
+        "before": "Secret Agent",
+        "after": "Deep Field Transmissions",
+        "status": "scanning",
+        "streamPlaybackVerified": false
+      },
+      {
+        "name": "native full-resolution shutter and local save",
+        "passed": true,
+        "capture": {
+          "width": 4186,
+          "height": 3514,
+          "sensorWidth": 3840,
+          "sensorHeight": 2880,
+          "bytes": 1744493,
+          "filename": "everwild-instant-evergreen-1793993076538.jpg",
+          "focusDistance": 35,
+          "focalLength": 35,
+          "fStop": 5.6,
+          "position": [
+            -21526.19754271093,
+            146.72190151870308,
+            -35400.269389903086
+          ],
+          "rotation": [
+            -0.009820380460368029,
+            -0.8101685556515554,
+            -0.012355989570910615,
+            0.5859844717079197
+          ],
+          "seed": "evergreen",
+          "saved": true
+        }
+      },
+      {
+        "name": "reload persistence through actual gallery",
+        "passed": true,
+        "photoId": "4b753e7b-e1a7-44c3-a31c-24fe925bf0b2",
+        "sha256": "7b402ed138b3bbe32bfbc8f4097f93adc535050a570bd193685596da67a8fea6",
+        "discoveriesUnchanged": true
+      }
+    ],
+    "photoSensorPixels": [
+      3840,
+      2880
+    ],
+    "instantPrintPixels": [
+      4186,
+      3514
+    ],
+    "photoBytes": 1744493,
+    "photoReloadSha256": "7b402ed138b3bbe32bfbc8f4097f93adc535050a570bd193685596da67a8fea6",
+    "discoveriesUnchangedOnReload": true,
+    "legacySaveFixtureImportCheckedThisTurn": false,
+    "photoCheckLocation": "Distant lighthouse reference board receiving road; not a continuous pilot journey",
+    "continuousRenderedJourneyAcceptance": false,
+    "unfamiliarPlayerAcceptance": false,
+    "hardwareFPSMeasured": false
+  },
+  "externalServices": [
+    {
+      "service": "Radio directory and streams",
+      "status": "unavailable_by_test_design",
+      "reason": "External HTTPS intentionally returns 503; this does not establish live service availability."
+    }
+  ],
+  "candidateSelected": false,
+  "merged": false,
+  "deployed": false
+}

@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-06",
+  "implementationCommit": "4c77c44",
+  "activeAtlasChanged": false,
+  "candidateSelected": false,
+  "merged": false,
+  "deployed": false,
+  "fixed": [
+    "Location-dependent billboard prints no longer inherit another clue position",
+    "Remote county references use fixed addresses without fabricated distance/turn instructions",
+    "Pilot local review starts from four receiving-road positions"
+  ],
+  "freshEvidence": {
+    "A01_A04": "Current baseline/parcel/address checks and candidate seal passed; prior save formats untouched. No claim of fresh legacy-save fixture import.",
+    "A05": "Prior current-world audit covered the county/map and all twelve through-routes. This follow-up captures two pilots and signs; all-site fresh day/dusk/night coverage is still incomplete.",
+    "A06": "Lighthouse full stop/reverse-out/exit trips passed both directions; geometry preserved.",
+    "A07_A15": "Existing referenced pilot designs rebuilt against current parcels; fresh layout/resource checks and current WebGPU inspections. This is retention/revalidation, not a newly invented design.",
+    "A16": "Ten continuous physics trips passed; nine current WebGPU native frames inspected. Native camera/look/pause/map/radio-input checks and full-resolution photo save/reload passed. Full continuously rendered player journeys and unfamiliar-player acceptance remain open.",
+    "A17": "Bounded template/print revisits and civic resource lifecycle passed. No hardware FPS comparison or all-world repeated native journey claim.",
+    "A18": "Awaiting unfamiliar player; blank current review record included."
+  },
+  "expansion": {
+    "A19": "not_started_awaiting_pilot_acceptance",
+    "A20": "not_started_awaiting_pilot_acceptance",
+    "A21": "not_started_awaiting_pilot_acceptance",
+    "A22": "not_started_awaiting_pilot_acceptance"
+  },
+  "reports": {
+    "fixes": "FIXES-2026-11-06.md",
+    "playerRecord": "PLAYER-REVIEW-2026-11-06.json",
+    "candidateSeal": "evidence/fixes-2026-11-06/candidate-validation.json",
+    "drives": "evidence/fixes-2026-11-06/drive-summary.json",
+    "validation": "evidence/fixes-2026-11-06/validation.json"
+  },
+  "harnessCorrectionCommit": "fe368bf"
+}

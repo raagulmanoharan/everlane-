@@ -2,6 +2,8 @@
 
 Status: **not performed**. Assistant inspection and scripted physics drives cannot fulfil this gate.
 
+Current review package: [6 November repairs and receiving-road start links](FIXES-2026-11-06.md#first-time-player-review), with [a new blank record](PLAYER-REVIEW-2026-11-06.json). The older candidate and record below are retained as historical context; they are not a fresh acceptance result.
+
 The local candidate is separate from the active world. Do not merge, select or deploy it to arrange this review. A19–A22 remain gated until A16, A17 and this review pass.
 
 For a fresh checkout of the feature branch:

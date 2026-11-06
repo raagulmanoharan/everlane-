@@ -1,0 +1,14 @@
+[
+  {
+    "name": "distant-lighthouse-reference-chase",
+    "roadId": "trunk",
+    "worldPose": {
+      "x": -21527.437528550625,
+      "z": -35401.06662505865,
+      "heading": -1.8889232969774836
+    },
+    "mode": "third-person",
+    "yaw": -0.7348205137175845,
+    "pitch": 0.05
+  }
+]

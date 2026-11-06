@@ -1,0 +1,31 @@
+{
+  "kind": "Native UI interaction in actual game; external HTTPS deliberately offline",
+  "backend": "WebGPU",
+  "softwareAdapter": true,
+  "checks": [
+    {
+      "name": "native camera switching",
+      "passed": true,
+      "before": "cockpit",
+      "after": "third-person"
+    },
+    {
+      "name": "existing native drag and trackpad look",
+      "passed": true,
+      "dragLook": [
+        -0.384,
+        -0.19000000000000003
+      ],
+      "wheelLook": [
+        -0.474,
+        -0.14
+      ]
+    },
+    {
+      "name": "Escape pause, notebook and actual map",
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "failure": "page.waitForFunction: Timeout 300000ms exceeded.\n    at nativeChecks (/workspace/infinite-world/tools/pilot-native-checks.cjs:15:441)\n    at async /workspace/infinite-world/tools/pilot-current-captures.cjs:132:99"
+}

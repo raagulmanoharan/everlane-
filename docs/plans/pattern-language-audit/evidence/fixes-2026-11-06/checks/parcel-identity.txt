@@ -1,0 +1,1 @@
+{"passed":true,"parcels":33377,"unchangedAfterInsertionAndRemoval":33376,"checks":["exact full-record migration","address-local random channels","insertion/removal independence","massing equality","duplicate rejection","numeric appearance seed preservation","baseline immutable"]}

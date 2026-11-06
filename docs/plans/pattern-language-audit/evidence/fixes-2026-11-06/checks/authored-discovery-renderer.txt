@@ -1,0 +1,235 @@
+{
+  "passed": true,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "mapCode": "NS-01",
+      "triangles": 25750,
+      "drawCalls": 16,
+      "role": "destination",
+      "colliders": 32,
+      "plants": 32,
+      "billboard": {
+        "id": "keeper_pier",
+        "name": "Mere Lantern Wharf",
+        "mapCode": "NS-01",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "north_observatory",
+      "name": "North Meridian Observatory",
+      "mapCode": "NS-02",
+      "triangles": 73522,
+      "drawCalls": 15,
+      "role": "destination",
+      "colliders": 62,
+      "plants": 44,
+      "billboard": {
+        "id": "north_observatory",
+        "name": "North Meridian Observatory",
+        "mapCode": "NS-02",
+        "triangles": 1786,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "last_mile_overlook",
+      "name": "Last Mile Survey Terrace",
+      "mapCode": "NS-03",
+      "triangles": 18242,
+      "drawCalls": 14,
+      "role": "destination",
+      "colliders": 45,
+      "plants": 28,
+      "billboard": {
+        "id": "last_mile_overlook",
+        "name": "Last Mile Survey Terrace",
+        "mapCode": "NS-03",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "reservoir_steps",
+      "name": "Stillwater Gauge House",
+      "mapCode": "NS-04",
+      "triangles": 34360,
+      "drawCalls": 14,
+      "role": "destination",
+      "colliders": 53,
+      "plants": 36,
+      "billboard": {
+        "id": "reservoir_steps",
+        "name": "Stillwater Gauge House",
+        "mapCode": "NS-04",
+        "triangles": 1786,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "orchard_screen",
+      "name": "Orchard Picture Field",
+      "mapCode": "NS-05",
+      "triangles": 22496,
+      "drawCalls": 14,
+      "role": "destination",
+      "colliders": 26,
+      "plants": 46,
+      "billboard": {
+        "id": "orchard_screen",
+        "name": "Orchard Picture Field",
+        "mapCode": "NS-05",
+        "triangles": 1834,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "departure_court",
+      "name": "Mere Departure Court",
+      "mapCode": "NS-06",
+      "triangles": 26876,
+      "drawCalls": 14,
+      "role": "destination",
+      "colliders": 32,
+      "plants": 44,
+      "billboard": {
+        "id": "departure_court",
+        "name": "Mere Departure Court",
+        "mapCode": "NS-06",
+        "triangles": 1786,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "relay_garden",
+      "name": "Hollow Relay Station",
+      "mapCode": "NS-07",
+      "triangles": 56970,
+      "drawCalls": 14,
+      "role": "destination",
+      "colliders": 57,
+      "plants": 36,
+      "billboard": {
+        "id": "relay_garden",
+        "name": "Hollow Relay Station",
+        "mapCode": "NS-07",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "blue_hour_lido",
+      "name": "Blue Hour Baths",
+      "mapCode": "NS-08",
+      "triangles": 17978,
+      "drawCalls": 16,
+      "role": "destination",
+      "colliders": 34,
+      "plants": 34,
+      "billboard": {
+        "id": "blue_hour_lido",
+        "name": "Blue Hour Baths",
+        "mapCode": "NS-08",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "echo_underpass",
+      "name": "Return Crossing",
+      "mapCode": "NS-09",
+      "triangles": 21384,
+      "drawCalls": 13,
+      "role": "destination",
+      "colliders": 37,
+      "plants": 32,
+      "billboard": {
+        "id": "echo_underpass",
+        "name": "Return Crossing",
+        "mapCode": "NS-09",
+        "triangles": 1834,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "mapCode": "NS-10",
+      "triangles": 41904,
+      "drawCalls": 16,
+      "role": "destination",
+      "colliders": 32,
+      "plants": 88,
+      "billboard": {
+        "id": "winter_conservatory",
+        "name": "Morrow Winter Garden",
+        "mapCode": "NS-10",
+        "triangles": 1786,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "hollow_grove",
+      "name": "The Old-Growth Grove",
+      "mapCode": "NS-11",
+      "triangles": 292,
+      "drawCalls": 5,
+      "role": "destination",
+      "colliders": 0,
+      "plants": 563,
+      "billboard": {
+        "id": "hollow_grove",
+        "name": "The Old-Growth Grove",
+        "mapCode": "NS-11",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    },
+    {
+      "id": "sad_hill",
+      "name": "Sad Hill Cemetery",
+      "mapCode": "NS-12",
+      "triangles": 506483,
+      "drawCalls": 28,
+      "role": "destination",
+      "colliders": 6,
+      "plants": 424,
+      "billboard": {
+        "id": "sad_hill",
+        "name": "Sad Hill Cemetery",
+        "mapCode": "NS-12",
+        "triangles": 1738,
+        "drawCalls": 7,
+        "role": "billboard"
+      }
+    }
+  ],
+  "shared": {
+    "builds": 24,
+    "triangles": 867497,
+    "maxTriangles": 506483,
+    "maxDrawCalls": 28,
+    "sharedMaterials": 54,
+    "sharedTextures": 28,
+    "localBillboardPrints": 12,
+    "referenceFaces": 0,
+    "cachedColliderPlans": 24,
+    "cachedTemplates": 24,
+    "geometryBytes": 24356830,
+    "instanceBytes": 1968020
+  }
+}

@@ -1,0 +1,7 @@
+{"passed":true,"seeds":3,"maps":36,"backward":31,"returnVariants":["through","circuit","return"],"checks":["measured routes","both travel directions","complete route graphs","origin and arrival markers","second highway junctions","return variants","tree sightlines","readable faces","support clearance"]}
+THREE.Material: parameter 'map' has value of undefined.
+THREE.Material: parameter 'bumpMap' has value of undefined.
+THREE.Material: parameter 'map' has value of undefined.
+THREE.Material: parameter 'bumpMap' has value of undefined.
+THREE.Material: parameter 'map' has value of undefined.
+THREE.Material: parameter 'bumpMap' has value of undefined.

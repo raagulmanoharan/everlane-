@@ -1,0 +1,47 @@
+[
+  {
+    "check": "billboard-navigation",
+    "exitCode": 0,
+    "seconds": 2.57
+  },
+  {
+    "check": "survey-wayfinding",
+    "exitCode": 0,
+    "seconds": 13.24
+  },
+  {
+    "check": "authored-discovery-renderer",
+    "exitCode": 0,
+    "seconds": 6.24
+  },
+  {
+    "check": "billboard-road-clearance",
+    "exitCode": 0,
+    "seconds": 12.48
+  },
+  {
+    "check": "campus-navigation",
+    "exitCode": 0,
+    "seconds": 0.16
+  },
+  {
+    "check": "parcel-identity",
+    "exitCode": 0,
+    "seconds": 3.47
+  },
+  {
+    "check": "photography",
+    "exitCode": 0,
+    "seconds": 0.14
+  },
+  {
+    "check": "vehicle-controls",
+    "exitCode": 0,
+    "seconds": 0.39
+  },
+  {
+    "check": "driving-cameras",
+    "exitCode": 0,
+    "seconds": 0.07
+  }
+]

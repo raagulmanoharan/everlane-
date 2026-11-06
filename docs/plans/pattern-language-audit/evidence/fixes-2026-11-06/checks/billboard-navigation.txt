@@ -1,0 +1,1 @@
+{"passed":true,"results":[{"reverseOrder":false,"boards":24,"localPrintPairs":12,"referenceFaces":24,"extraTextureCount":24,"revisitTrips":4},{"reverseOrder":true,"boards":24,"localPrintPairs":12,"referenceFaces":24,"extraTextureCount":24,"revisitTrips":4}]}

@@ -1,0 +1,23 @@
+{"passed":true,"sites":12,"roads":25767,"connectedNodes":14146,"merges":48,"roadKm":3833.6691991367125,"samples":29940,"deck":481,"maxRoadGrade":0.06505860495123703,"maxTerrainError":0.0349006928736344,"cache":4096}
+{"passed":true,"districts":13,"lots":33377,"roadworks":3}
+{
+  passed: true,
+  parallelRampApproaches: 16,
+  flyoverMaxGrade: 0.05546746965657571,
+  surfaceTransitions: 38,
+  openMarkingCells: 1262,
+  filledCorners: 100
+}
+{"name":"mere-city avenue into east flyover ramp","length":260.01876194719495,"completed":true,"maxError":0.1042954828998353,"recoveries":0,"collision":{"rebuilds":10,"emergencyBuilds":0,"maxSliceMs":26.97990100000061}}
+{"name":"mere-city avenue into west flyover ramp","length":260.2363184623227,"completed":true,"maxError":0.10813421373959556,"recoveries":0,"collision":{"rebuilds":9,"emergencyBuilds":0,"maxSliceMs":28.43749299999945}}
+{"name":"dunwich avenue into east flyover ramp","length":270.0328390305327,"completed":true,"maxError":0.1950420814929776,"recoveries":0,"collision":{"rebuilds":11,"emergencyBuilds":0,"maxSliceMs":26.490351000000373}}
+{"name":"dunwich avenue into west flyover ramp","length":270.0672077927632,"completed":true,"maxError":0.19416001792462123,"recoveries":0,"collision":{"rebuilds":11,"emergencyBuilds":0,"maxSliceMs":41.355692000001}}
+{"name":"Blackwater Forest Track: valley--24-3 entry","length":358.45358393049617,"completed":true,"maxError":1.158203125,"recoveries":0,"collision":{"rebuilds":15,"emergencyBuilds":0,"maxSliceMs":26.098501000000397}}
+{"name":"Blackwater Forest Track: valley--24-3 return","length":358.4535839304962,"completed":true,"maxError":1.373046875,"recoveries":0,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":21.195443000000523}}
+{"name":"Forest Circuit: j3:-24:access:31 entry","length":363.8756104515976,"completed":true,"maxError":1.343210511252448,"recoveries":0,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":26.81285399999979}}
+{"name":"Forest Circuit: j3:-24:access:31 return","length":363.8756104515975,"completed":true,"maxError":0.1833825044055964,"recoveries":0,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":27.524563999999373}}
+{"name":"Ash Basin Scrub Track: valley-8-5 entry","length":354.38460678977725,"completed":true,"maxError":0.21961630386731548,"recoveries":0,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":27.486003999998502}}
+{"name":"Ash Basin Scrub Track: valley-8-5 return","length":354.38460678977725,"completed":true,"maxError":1.294921875,"recoveries":0,"collision":{"rebuilds":13,"emergencyBuilds":0,"maxSliceMs":25.93401100000483}}
+{"name":"Ash Basin Scrub Track: valley-24-5 entry","length":356.899420600403,"completed":true,"maxError":0.21902286375725646,"recoveries":0,"collision":{"rebuilds":13,"emergencyBuilds":0,"maxSliceMs":21.123854999998002}}
+{"name":"Ash Basin Scrub Track: valley-24-5 return","length":356.899420600403,"completed":true,"maxError":0.990234375,"recoveries":0,"collision":{"rebuilds":13,"emergencyBuilds":0,"maxSliceMs":24.75818099999742}}
+{"passed":true,"drives":12,"km":3.9275815707773614,"maxError":1.373046875,"recoveries":0}

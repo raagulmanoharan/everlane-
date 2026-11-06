@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "mode switches and field of view",
+    "stable damped follow",
+    "terrain clearance",
+    "building occlusion avoidance",
+    "cockpit eye restored"
+  ]
+}
