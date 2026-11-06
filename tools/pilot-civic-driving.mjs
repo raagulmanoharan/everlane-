@@ -116,4 +116,4 @@ try {
   }
   report.collision={...car.collisionStreaming};report.passed=true;
  }finally{car.dispose();}
-}catch(e){report.failure=e.message;throw e;}finally{mkdirSync('artifacts/pattern-language-pilots-2026-11-05',{recursive:true});writeFileSync(`artifacts/pattern-language-pilots-2026-11-05/${siteId}-${service?'service':'photo'}-drive-${direction}.json`,JSON.stringify(report,null,2));renderer.dispose();texture.dispose();}
+}catch(e){report.failure=e.message;throw e;}finally{const output=process.env.PILOT_DRIVE_OUTPUT||'artifacts/pattern-language-pilots-2026-11-05';mkdirSync(output,{recursive:true});writeFileSync(`${output}/${siteId}-${service?'service':'photo'}-drive-${direction}.json`,JSON.stringify(report,null,2));renderer.dispose();texture.dispose();}

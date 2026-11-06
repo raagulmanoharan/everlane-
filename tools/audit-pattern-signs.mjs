@@ -1,5 +1,6 @@
 // Read-only reproduction of navigation content at two different clue addresses.
-// This records a defect; it is not a rendering or human-readable-at-speed test.
+// Records the historical defect or its repair; never overwrites dated evidence.
+// This is not a rendering or human-readable-at-speed test.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -7,7 +8,7 @@ import {World} from '../src/world.js';
 import {readAtlas} from './world/read-atlas.mjs';
 import {createCountyRoute} from '../src/county-route.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
-import {surveyDirections} from '../src/survey-wayfinding.js';
+import {surveyDirections,surveyAddress} from '../src/survey-wayfinding.js';
 
 globalThis.document={createElement(){
   const canvas={width:0,height:0,printed:[]};
@@ -28,7 +29,7 @@ const remote=atlas.manifest.clues.find(c=>c.id==='county-reference:keeper_pier')
 const plan=world.authored().plan('keeper_pier');
 function printedFaces(group){
   const faces=[];
-  group.traverse(o=>{if(o.material?.userData?.surveyPrint)faces.push(o.material.map);});
+  group.traverse(o=>{if(o.material?.userData?.surveyPrint||o.material?.userData?.surveyReference)faces.push(o.material.map);});
   return faces;
 }
 const results=[];
@@ -54,9 +55,12 @@ const report={
   distanceAlgorithm:'surveyDirections -> routeDistance(world, fromZ, entrance.routeZ); integrates the trunk, not the host highway graph',
   templateKey:'billboard:' + plan.id,
   reproducedSharedPrintDefect:results.every(r=>r.samePrintedTextureObjects&&Math.abs(r.distanceForFirstLocation-r.distanceForSecondLocation)>1000),
+  referenceAddress:surveyAddress(plan),
+  fixed:results.every(r=>!r.samePrintedTextureObjects&&
+    (r.first===remote.id?r.firstPrint:r.secondPrint).every(print=>print.includes(surveyAddress(plan))&&!print.some(s=>/AHEAD|TURN LEFT|TURN RIGHT|RETURN TOWARD/.test(s)))),
   results,
 };
 texture.dispose();
-const out='docs/plans/pattern-language-audit/evidence/current-review-2026-11-06';
+const out=process.env.SIGN_AUDIT_OUTPUT||'artifacts/pattern-sign-review';
 fs.mkdirSync(out,{recursive:true});fs.writeFileSync(`${out}/billboard-reproduction.json`,JSON.stringify(report,null,2)+'\n');
-console.log(JSON.stringify({reproduced:report.reproducedSharedPrintDefect,separationMetres:report.clueSeparationMetres,results:results.map(({first,second,samePrintedTextureObjects,distanceForFirstLocation,distanceForSecondLocation})=>({first,second,samePrintedTextureObjects,distanceForFirstLocation,distanceForSecondLocation}))},null,2));
+console.log(JSON.stringify({reproduced:report.reproducedSharedPrintDefect,fixed:report.fixed,separationMetres:report.clueSeparationMetres,results:results.map(({first,second,samePrintedTextureObjects,distanceForFirstLocation,distanceForSecondLocation})=>({first,second,samePrintedTextureObjects,distanceForFirstLocation,distanceForSecondLocation}))},null,2));

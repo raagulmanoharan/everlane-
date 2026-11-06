@@ -10,6 +10,11 @@ export function routeDistance(world,fromZ,toZ){
 }
 export const routeMarker=z=>((180-z)/1000).toFixed(2);
 export const distanceLabel=m=>m>=1000?`${(m/1000).toFixed(1).replace(/\.0$/,'')} KM`:`${Math.max(10,Math.round(m/10)*10)} M`;
+// County reference boards sit on other highways. A longitudinal trunk address
+// remains useful there, but a trunk-only distance or left/right instruction does
+// not describe the driver's current road. Keep these references non-directional.
+export const isSurveyReference=clue=>!!clue.roadEye||clue.id?.startsWith('county-reference:')===true;
+export const surveyAddress=plan=>`${plan.mapCode} · COUNTY ROUTE ${routeMarker(surveyEntrance(plan).routeZ)} KM`;
 // The entrance can be on the opposite side from the campus when a connector
 // crosses the highway. Read the real graph port, not the building's address.
 export function surveyEntrance(plan){

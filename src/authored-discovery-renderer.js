@@ -6,7 +6,7 @@ import {roadCells} from './destination-road-network.js';
 import {clipPavedArea} from './road-paving.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {wornSignFace,weatherSignPrint} from './sign-wear.js';
-import {drawCountyMap,drawSurveyBillboard} from './survey-wayfinding.js';
+import {drawCountyMap,drawSurveyBillboard,isSurveyReference,surveyAddress} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {configureStructuralSampling} from './structural-material-sampling.js';
@@ -20,7 +20,7 @@ import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discover
 const TWO_PI=Math.PI*2;
 const hash=n=>{let x=Math.imul(n+11,374761393);x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967295;};
 
-function makePrintAtlas(){
+function makePrintAtlas(world){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.ceil(Math.ceil(AUTHORED_DISCOVERIES.length/2)*204.8);
  const c=canvas.getContext('2d'),w=512,h=204.8;
  for(let i=0;i<AUTHORED_DISCOVERIES.length;i++){
@@ -69,7 +69,11 @@ function makePrintAtlas(){
   }
   c.restore();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';
   const size=site.billboard.title.length>24?20:24;c.font=`600 ${size}px Georgia`;
-  c.fillText(site.billboard.title,256,143,475);c.font='10px Arial';c.fillText(site.billboard.subtitle,256,174,470);
+  c.fillText(site.billboard.title,256,143,475);
+  // Existing artwork doubles as the distant clue print: a frozen destination
+  // address, never a fabricated distance/turn from an unrelated county road.
+  c.font='15px monospace';c.fillText(surveyAddress(world.authored().plan(site.id)),256,174,470);
+  c.font='10px Arial';c.fillText('FIND THE LOCAL SURVEY MAP AT THIS ROUTE ADDRESS',256,194,470);
   c.fillStyle=pale?'rgba(40,45,35,.10)':'rgba(208,205,175,.10)';
   for(let k=0;k<1100;k++)c.fillRect(hash(k+i*31)*w,hash(k+900+i*87)*h,.5+hash(k+33)*2,hash(k+71)*5+.5);weatherSignPrint(c,w,h,i+43,{paper:true});
   c.restore();
@@ -85,7 +89,7 @@ function makeMap(world){
 }
 
 export function createAuthoredDiscoveryRenderer(world){
- const ownedMaterials=[],textures=[],colliderCache=new Map(),templates=new Map();
+ const ownedMaterials=[],textures=[],colliderCache=new Map(),templates=new Map(),billboardPrints=new Map(),referenceFaces=new Map();
  const mat=opts=>{const m=new MeshStandardNodeMaterial(opts);ownedMaterials.push(m);return m;};
  const stone=world.stoneTexture,asphalt=world.asphaltTexture;
  // Cast concrete and coated metal must not inherit the old stone wall's
@@ -112,8 +116,12 @@ export function createAuthoredDiscoveryRenderer(world){
  const cyan=mat({color:0xe2c3a0,emissive:0xffb477,emissiveIntensity:1.5,roughness:.35});
  const warning=mat({color:0xff3524,emissive:0xff1e16,emissiveIntensity:1.25,roughness:.4});
  const ink=mat({color:0xb2af92,roughness:.9});
- const atlas=makePrintAtlas(),mapTexture=makeMap(world);textures.push(atlas,mapTexture);
+ const atlas=makePrintAtlas(world),mapTexture=makeMap(world);textures.push(atlas,mapTexture);
  const art=mat({map:atlas,color:0xc3c4b3,roughness:.92});
+ art.userData.surveyReference=true;
+ // Face placeholders belong to the shared frame template. Real print materials
+ // are attached only to a rendered instance, not while querying its colliders.
+ const printFaces=[0,1].map(face=>{const m=mat({roughness:.9});m.userData.surveyPrint=true;m.userData.surveyFace=face;return m;});
  const mapMaterial=mat({map:mapTexture,color:0xc4c7b8,roughness:.91});
  configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
@@ -130,7 +138,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(!spec)throw new Error(`Unknown authored discovery: ${plan.kind||plan.id}`);
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
-  const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(spec);
+  const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(baseSpec);
   const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
   const ownGeometry=g=>{if(!geometries.includes(g))geometries.push(g);return g;};
   const instanced=(g,m,count)=>{const mesh=new THREE.InstancedMesh(ownGeometry(g),m,count);mesh.receiveShadow=true;mesh.castShadow=false;root.add(mesh);return mesh;};
@@ -201,10 +209,7 @@ export function createAuthoredDiscoveryRenderer(world){
    }
    box(x,y,z+.2,w+.45,h+.45,.75,metal);
    for(const reverse of [false,true]){
-    const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;
-    drawSurveyBillboard(canvas.getContext('2d'),world,world.authored().plan(spec.id),plan.z,atlas.image,index,reverse?1:-1);
-    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
-    const directionMaterial=mat({map:texture,roughness:.9});directionMaterial.userData.surveyPrint=true;configureMaterialRelief(directionMaterial,'print',world.surfaceUniforms?.surfaceWetness);
+    const directionMaterial=printFaces[reverse?1:0];
     if(reverse){const g=wornSignFace(w,h,index+13);g.translate(x,y,z+.62);add(g,directionMaterial);}
     else panel(x,y,z-.23,w,h,directionMaterial);
    }
@@ -250,8 +255,41 @@ export function createAuthoredDiscoveryRenderer(world){
  }
  function instance(plan,billboardOnly=false){
   const root=templateFor(plan,billboardOnly).root.clone(true);
+  if(billboardOnly){
+   const siteId=plan.siteId||plan.kind||plan.id,index=AUTHORED_DISCOVERIES.findIndex(s=>s.id===siteId);
+   const reference=isSurveyReference(plan);
+   const prints=reference?null:localPrints(plan,index);
+   root.traverse(mesh=>{
+    const face=mesh.material?.userData.surveyFace;if(face===undefined)return;
+    if(reference){
+     // UV-only copies of the two small faces; frames, fittings and colliders
+     // stay shared. All distant boards use the existing single art atlas.
+     if(!referenceFaces.has(mesh.geometry)){
+      const g=mesh.geometry.clone(),uv=g.attributes.uv,pad=.006,row=Math.floor(index/2),col=index%2;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*(204.8/atlas.image.height)+pad+uv.getY(i)*(204.8/atlas.image.height-pad*2));
+      referenceFaces.set(mesh.geometry,g);
+     }
+     mesh.geometry=referenceFaces.get(mesh.geometry);mesh.material=art;
+    }else mesh.material=prints[face];
+   });
+   root.userData.surveyClue={id:plan.id,kind:reference?'reference':'local',siteId};
+  }
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   return root;
+ }
+ function localPrints(plan,index){
+  // Immutable authored clue addresses bound this cache. Position is part of the
+  // key so even two local boards for one destination cannot inherit each other's
+  // instructions. Repeated streaming visits reuse the same texture pair.
+  const key=JSON.stringify([plan.siteId||plan.kind||plan.id,plan.id,plan.x,plan.z]);
+  if(!billboardPrints.has(key))billboardPrints.set(key,[0,1].map(face=>{
+   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=480;
+   drawSurveyBillboard(canvas.getContext('2d'),world,world.authored().plan(plan.siteId||plan.kind||plan.id),plan.z,atlas.image,index,face?1:-1);
+   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;textures.push(texture);
+   const m=mat({map:texture,roughness:.9});m.userData.surveyPrint=true;m.userData.surveyFace=face;
+   configureMaterialRelief(m,'print',world.surfaceUniforms?.surfaceWetness);return m;
+  }));
+  return billboardPrints.get(key);
  }
  function build(plan){return instance(plan,false);}
  function buildBillboard(plan){return instance(plan,true);}
@@ -268,15 +306,16 @@ export function createAuthoredDiscoveryRenderer(world){
   const mesh=new THREE.Mesh(g,world.journeyGravel);mesh.receiveShadow=true;
   try{await renderer.compileAsync(mesh,camera,scene);}finally{g.dispose();}
  }
- // One scene and remote-board template per discovery; chunks own no template
- // buffers. Revisit and physics queries never reconstruct the authored meshes.
- function dispose(){for(const {owned,root}of templates.values()){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
+ // One scene and board frame per discovery; location-specific local prints and
+ // the shared reference atlas are owned here, never by streamed chunks.
+ function dispose(){for(const {owned,root}of templates.values()){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}for(const g of referenceFaces.values())g.dispose();referenceFaces.clear();billboardPrints.clear();templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
  // Build this final CPU template during World.ready, beside the existing
  // cemetery/grove preparation. The first streaming placement only clones it;
  // no scene attachment or distant detail residency is introduced here.
  function prepareKeeper(){return templateFor(world.authored().plan('keeper_pier'));}
  return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
   let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
-  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes,instanceBytes};
+  for(const g of referenceFaces.values()){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
+  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,localBillboardPrints:billboardPrints.size,referenceFaces:referenceFaces.size,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes,instanceBytes};
  }};
 }
