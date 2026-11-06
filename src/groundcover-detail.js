@@ -20,9 +20,10 @@ export function createGroundcoverBlades(variant=0){
   const basal=variant===0&&blade>=8;
   const length=variant===1?1.12+random(seed,4)*.22:variant===2?.58+random(seed,4)*.21:basal?.30+random(seed,4)*.12:.70+random(seed,4)*.22;
   const curl=variant===1?1.80+random(seed,5)*.25:variant===2?1.10+random(seed,5)*.50:basal?1.20+random(seed,5)*.40:.45+random(seed,5)*.50;
-  const width=variant===1?.024+random(seed,6)*.017:variant===2?.036+random(seed,6)*.019:basal?.035+random(seed,6)*.018:.026+random(seed,6)*.016;
+  const width=variant===1?.024+random(seed,6)*.017:variant===2?.070+random(seed,6)*.040:basal?.055+random(seed,6)*.030:.033+random(seed,6)*.022;
   const base=positions.length/3;
-  // Eight curved meadow blades plus two low basal leaves keep the original
+  // Wider basal/broadleaf forms supply actual leaf area without new
+  // instances or triangles. Eight curved meadow blades plus two low basal leaves keep the original
   // 42 + 42 + 45 triangle budget (264,192 maximum), with no extra pool/draw.
   const segments=variant===1?4:basal?1:3,stations=[];
   for(let station=0;station<segments;station++)stations.push([station/segments,-1],[station/segments,1]);

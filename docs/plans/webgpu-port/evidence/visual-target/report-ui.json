@@ -1,0 +1,29 @@
+{
+  "kind": "Served comparison document interaction check, not game UI or a GPU benchmark",
+  "results": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sections": 4,
+      "images": 8,
+      "overflow": false,
+      "split": "26%",
+      "errors": [],
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sections": 4,
+      "images": 8,
+      "overflow": false,
+      "split": "26%",
+      "errors": [],
+      "passed": true
+    }
+  ]
+}

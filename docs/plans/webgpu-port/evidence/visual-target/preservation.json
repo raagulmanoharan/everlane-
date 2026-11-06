@@ -1,0 +1,35 @@
+{
+  "scope": "Unchanged file hashes; complements tests, not a new full journey or old-save browser verification",
+  "files": [
+    {
+      "path": "src/physics.js",
+      "sha256": "be1b111bcd2b9626692e9caf55a37ea38f226e7f8e0d1fe4d95c6f7ce10da061",
+      "unchanged": true
+    },
+    {
+      "path": "src/vehicle-input.js",
+      "sha256": "9fbcd2dd07e10119fa9bdc4cde635956ea8f89f289dc7dc5789117b4bcf41bed",
+      "unchanged": true
+    },
+    {
+      "path": "src/vehicle-jolt.js",
+      "sha256": "304873fb25357f3cb6cb93729b3549ae8b617fce02beac7ca35f7b99d14b43e7",
+      "unchanged": true
+    },
+    {
+      "path": "src/photography.js",
+      "sha256": "da9b689ecc83237d9a7773a962de6dfe6077743d861102b27879d9078cb3504d",
+      "unchanged": true
+    },
+    {
+      "path": "public/world/mere-v2/manifest.json.gz",
+      "sha256": "0042f1150a4dacb064e23aa9f812fe46b77ea27bd89646502dc7b5c472cc4c6a",
+      "unchanged": true
+    },
+    {
+      "path": "public/world/mere-v2/sites.json",
+      "sha256": "74e1318b3a96d67f606d985d49ed79116334ec1acdd6d23c326b81a58288af56",
+      "unchanged": true
+    }
+  ]
+}

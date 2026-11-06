@@ -1,5 +1,13 @@
 # Reference-first asset workflow
 
+The native WebGPU visual-target material/foliage pass follows the user's wet-highway
+image and [this focused coastal concept](references/coastal-visual-target-concept-2026-11-06.png),
+ImageGen original `exec-577882a9-ccba-41fc-86fe-f90ecd3ab3f0.png`, generated and
+inspected before implementation. It guides dark layered leaves, irregular wet
+asphalt and restrained vehicle wear. The concept is **not gameplay**. Actual
+matched native cameras, rejected road iteration, tests and remaining gates are
+recorded in [the implementation review](../plans/webgpu-port/VISUAL-TARGET-REVIEW.md).
+
 The sparse dimensional plant and structural material revision follows
 [the plant and material study](references/sparse-plants-materials-reference.png) (ImageGen original
 `exec-36d38372-d169-4df7-93e0-7782ee71499b.png`), generated and inspected before

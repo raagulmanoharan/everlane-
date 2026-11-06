@@ -1,0 +1,44 @@
+[
+  {
+    "name": "coast-chase",
+    "id": "keeper_pier",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.9,
+    "mode": "third-person",
+    "night": false,
+    "resourceProbe": true
+  },
+  {
+    "name": "grove-cockpit",
+    "id": "keeper_pier",
+    "worldPose": {
+      "x": 110,
+      "z": -1580,
+      "heading": 3.141592653589793
+    },
+    "mode": "cockpit",
+    "pitch": 0.22,
+    "night": false,
+    "resourceProbe": true
+  },
+  {
+    "name": "forest-highway",
+    "id": "keeper_pier",
+    "anchor": "entry",
+    "advance": 140,
+    "mode": "third-person",
+    "night": false,
+    "resourceProbe": true
+  },
+  {
+    "name": "coast-night",
+    "id": "keeper_pier",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.9,
+    "mode": "third-person",
+    "night": true,
+    "resourceProbe": true
+  }
+]

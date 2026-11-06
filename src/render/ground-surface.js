@@ -145,6 +145,12 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		// Adding a grey grazing-angle wash here made the entire verge look milky.
 
 		roughnessFactor.assign( clamp( mix( add( .88, surfaceNoise( vSurfaceWorld.xz.mul( .61 ) ).mul( .12 ) ), mappedRockRoughness, rockCoverage ).sub( surfaceWetness.mul( patchSoil ).mul( .16 ) ), .55, 1. ) );
+        // Reuse the admitted soil normal in the same world scale as its colour.
+        // The old mesh-UV input stretched/changed phase between terrain tiles.
+        if(u.uGroundSoilNormal?.value){
+          const soilNormal=projectedNormal(terrainSample(u.uGroundSoilNormal.value,p.mul(.5)),vSurfaceWorld,vSurfaceNormal,.65);
+          normal.assign(normalize(mix(normal,soilNormal,sub(1.,rockCoverage).mul(sub(1.,snowMask)))));
+        }
 		const groundRelief = (surfaceNoise( vSurfaceWorld.xz.mul( 3.1 ) ).mul( .34 ).add( surfaceNoise( vSurfaceWorld.xz.mul( .73 ) ).mul( .66 ) ).mul( add( .018, mul( .085, slope ) ) )).toVar();
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), groundRelief.mul( sub( 1., snowMask.mul( .7 ) ) ) ) );
 		const snowRockRelief = (sub( 1., snowMask.mul( sub( 1., snowTreatment.mul( .38 ) ) ) )).toVar();

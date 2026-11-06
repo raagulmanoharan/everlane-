@@ -129,9 +129,11 @@ export function applyRelief(material,kind,wetness){
 
 export const pooledWater=Fn(([p,wetness,snow])=>{
   const q=p.add(vec2(noise2(p.mul(.19)),noise2(p.mul(.17).add(19))).mul(1.3));
-  const depression=noise2(q.mul(vec2(.92,.64))).mul(.52).add(noise2(q.mul(.31).add(31)).mul(.28)).add(noise2(q.mul(2.9).add(7)).mul(.2));
+  // Broad connected basins with smaller irregular rims, shared by asphalt,
+  // markings and SSR. No second independently tuned reflection puddle field.
+  const depression=noise2(q.mul(vec2(.16,.11))).mul(.46).add(noise2(q.mul(.61).add(31)).mul(.36)).add(noise2(q.mul(3.7).add(7)).mul(.18));
   const fill=smoothstep(.30,.95,wetness);
-  return smoothstep(float(.79).sub(fill.mul(.18)),float(.90).sub(fill.mul(.14)),depression).mul(fill).mul(float(1).sub(snow));
+  return smoothstep(float(.72).sub(fill.mul(.20)),float(.84).sub(fill.mul(.16)),depression).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));

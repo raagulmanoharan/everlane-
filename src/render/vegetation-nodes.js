@@ -131,10 +131,10 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(evergreen?.96:.62):.80);
   surfaceLayer(material,'botanical-weather',50,s=>{
     let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
-    color=color.mul(float(1).sub(wet.mul(leaves?.26:.16).mul(float(1).sub(snow))));
+    color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
     if(leaves)color=color.mul(mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),seed));
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
-    return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(.40,s.roughness.mul(leaves?.64:.86)),wet.mul(float(1).sub(snow)))};
+    return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });
   material.botanicalLighting={canopy,snow:snowCover,evergreen,baseOcclusion:plant?mix(.48,1,smoothstep(.03,.65,local.y)):null};
   material.userData.surfaceFamily=plant?'understory':'ez-tree';

@@ -1,0 +1,28 @@
+WAIT_GAME /workspace/everwild-visual-target-baseline visual-target-before
+GAME_READY
+CAPTURE_BEGIN coast-chase
+FRAME_STAGE coast-chase planning
+FRAME_STAGE coast-chase physics
+FRAME_STAGE coast-chase preload
+FRAME_STAGE coast-chase vegetation
+FRAME_STAGE coast-chase render
+FRAME_STAGE coast-chase done
+CAPTURED coast-chase 174171
+CAPTURE_BEGIN grove-cockpit
+FRAME_STAGE grove-cockpit planning
+FRAME_STAGE grove-cockpit physics
+FRAME_STAGE grove-cockpit preload
+FRAME_STAGE grove-cockpit vegetation
+FRAME_STAGE grove-cockpit render
+FRAME_STAGE grove-cockpit done
+CAPTURED grove-cockpit 217205
+CAPTURE_BEGIN civic-chase
+FRAME_STAGE civic-chase planning
+page.evaluate: Error: Missing site undefined
+    at Object.frame (http://127.0.0.1:5413/src/main.js:492:307)
+    at eval (eval at evaluate (:311:30), <anonymous>:1:23)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /workspace/infinite-world/tools/pilot-current-captures.cjs:108:118 {
+  log: []
+}

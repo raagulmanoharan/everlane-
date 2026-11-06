@@ -1,0 +1,54 @@
+CHECK road-grit-materials
+THREE.MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".
+{"passed":true,"fallbackPavementTextures":8,"productionOwnedTextures":5,"productionBorrowedMaps":3,"mapSize":512,"checks":["native coat and aggregate graph","retained normal and bump maps","live pavement weather","deterministic maps","shared maps and disposal"],"pixelGate":"native material/gameplay capture still required"}
+CHECK wet-reflections
+Wet reflections: bounded target, one pass, cached road profile, dry/snow exclusion, budget hysteresis and disposal passed.
+CHECK grass-blade-profile
+{"passed":true,"nearTriangleCap":264192,"scope":"Resting arcs, normals, root anchoring and geometry budget; GPU wind and realism checked separately"}
+CHECK grass-cover
+{
+  passed: true,
+  samples: [
+    {
+      z: 180,
+      tufts: 6388,
+      tuftsPerSquareMetre: 1.5595703125,
+      buildAndRevisitMs: 176.687594
+    },
+    {
+      z: -5814,
+      tufts: 6390,
+      tuftsPerSquareMetre: 1.56005859375,
+      buildAndRevisitMs: 237.9306349999997
+    },
+    {
+      z: -8752,
+      tufts: 6381,
+      tuftsPerSquareMetre: 1.557861328125,
+      buildAndRevisitMs: 135.344693
+    }
+  ],
+  maxRootError: 0.0000070879080311669895,
+  maxNormalError: 2.0026866484558838e-8,
+  meadowCoverage: 0.9920661157024794,
+  maxMeadowGap: 0.7915368389600024,
+  capacityPerChunk: 6400
+}
+CHECK county-material-lighting
+County material/light checks passed: local multilevel masks, actual slopes, unpaved/air/soil exclusions, cached uploads, county ground attributes, city bounce and fixed light pool.
+CHECK postprocessing
+{
+  "passed": true,
+  "checks": [
+    "bounded, finite effect targets including invalid inputs and extreme climates",
+    "native target ownership, shared depth, bounded effects, DPR, smooth transitions, retained toggles, highlight-only lens dust and disposal"
+  ]
+}
+CHECK material-relief
+Material relief: shared maps, live weather bindings, native channels, idempotence and stable program keys passed.
+CHECK authored-material-weathering
+{"passed":true,"profiles":8,"checks":["mapped material aging","snow binding preservation","shared live weather","explicit native graphs and existing maps","stable shader cache variants","no private texture allocation"]}
+CHECK structural-material-sampling
+THREE.MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".
+Structural sampling: native channels, shared PBR maps/weather, both setup orders, idempotence and clone ownership passed; GPU pixels validated separately.
+9 final targeted checks passed.

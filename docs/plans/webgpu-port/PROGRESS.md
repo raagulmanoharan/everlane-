@@ -2,7 +2,15 @@
 
 Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaaceb6fed6ad8f4db5d96efed99eee59a3`. Main comparison at start: `9c3e639d6a157f8b3a5051f06b19e5a581987283`, ahead 28 / behind 0. Existing work is preserved. **No merge or deployment.**
 
-## Latest checkpoint — visual-target strategy (planning only)
+## Latest checkpoint — visual-target material and foliage implementation
+
+- [Implementation, actual before/after, critique and limitations](VISUAL-TARGET-REVIEW.md). Baseline `3cd9800` is preserved in a detached worktree; main remains `9c3e639`, with no incoming commits or overwritten work. No merge/deploy.
+- Road normal scale, water-film placement and reflection-mask consistency are refined using the existing scanned asphalt. Darker grass/leaves, broader low meadow forms, world-space soil normals and restrained car patina reuse existing assets. No new render target, light pool, grass cap or runtime dependency. The first road finish was too matte and was iterated.
+- All 112 quick checks passed during the first candidate run; final affected targeted checks and both builds pass. Native surface-channel and four grass-state diagnostics also pass. A stale GLSL structural-material test was migrated to native channel/ownership contracts and passes. Runtime geometry, physics, atlas and save behavior are unchanged.
+- Four fresh paired native captures pass at 1280 × 720 on the shipping atlas, without reported GPU errors/recovery or source changes. They are stationary QA placements on SwiftShader, not full drives or a hardware performance/realism pass. The generated art-direction image is explicitly separate concept art.
+- The strategy is only partially implemented. Full channel/lighting, canopy, terrain, architecture, weather, temporal stability and complete journey/performance gates remain. WG28 remains open; WG29 and A19–A22 expansion have not begun.
+
+## Previous checkpoint — visual-target strategy (planning only)
 
 - [Detailed strategy, material/library choices and visual/performance gates](VISUAL-TARGET-STRATEGY.md), with [16 dependency-ordered work items](VISUAL-TARGET-BACKLOG.json). Based on the user's wet-highway target, inspected saved gameplay, current native source and pinned r187 addons. No new runtime changes, assets, screenshots, drives or benchmarks in this checkpoint.
 - Fresh main fetch remains `9c3e639`; clean planning baseline `461c7a2` was 35 commits ahead / zero behind. Existing scans, EZ Tree, curved grass and XZ/height fog are retained as starting points. The plan targets art/material/lighting gaps before increasing effect cost; meshlet and temporal-rendering adoption stay measured experiments.

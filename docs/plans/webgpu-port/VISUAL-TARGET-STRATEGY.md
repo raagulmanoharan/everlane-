@@ -1,6 +1,6 @@
 # Wet-highway visual target: production strategy
 
-**Planning checkpoint: 6 November 2026. No runtime changes or new visual assets in this checkpoint.**
+**Original planning checkpoint: 6 November 2026.** The subsequent [implementation review and actual before/after](VISUAL-TARGET-REVIEW.md) record partial material/foliage work. The plan below remains the target, not a completion claim.
 
 The target is the user's latest wet-highway image: granular black asphalt, irregular water films, worn markings, a grounded weathered car, dark full vegetation, layered mountain silhouettes and a continuous overcast sky. Its production method is unknown. It is an art-direction target, not evidence of an achieved browser frame or a promised frame rate.
 

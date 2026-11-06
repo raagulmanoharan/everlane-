@@ -1,0 +1,1504 @@
+
+> infinite-world@0.1.0 test
+> node tools/run-checks.mjs
+
+
+Checking county-landforms
+{
+  "passed": true,
+  "regions": [
+    {
+      "id": "blackwater-hills",
+      "min": 0,
+      "max": 204.99335417691432,
+      "changed": 5532,
+      "maxStep": 0.0026284414729218497
+    },
+    {
+      "id": "ash-valley",
+      "min": 0,
+      "max": 282.03820060585946,
+      "changed": 11203,
+      "maxStep": 0.0035582320454068395
+    },
+    {
+      "id": "black-fell-foothills",
+      "min": 0,
+      "max": 235.7609354266016,
+      "changed": 8139,
+      "maxStep": 0.0027399784447013076
+    }
+  ],
+  "roadSamples": 1008,
+  "maxRoadIntrusion": 0.0006613690191841215,
+  "cemetery": {
+    "maxGraveDelta": 0,
+    "hills": [
+      {
+        "x": -430,
+        "z": -80,
+        "relief": 127.0728489801908,
+        "weight": 0.7779011243734552
+      },
+      {
+        "x": 420,
+        "z": 230,
+        "relief": 79.65093101534188,
+        "weight": 0.5821220981179607
+      },
+      {
+        "x": -160,
+        "z": 710,
+        "relief": 116.75153368613101,
+        "weight": 0.5523908748982278
+      },
+      {
+        "x": 390,
+        "z": -540,
+        "relief": 58.55077598689727,
+        "weight": 0.2594578809596264
+      }
+    ]
+  }
+}
+
+Checking county-landform-shading
+{
+  "passed": true,
+  "outsideIdentitySamples": 19927,
+  "actualFarGrid": {
+    "rows": 129,
+    "step": 16,
+    "ox": 25344,
+    "oz": -27136,
+    "changed": 8843,
+    "minDamp": 0.6799999999999999,
+    "maxChange": 0.22000000000000008,
+    "meanChangeOnAffected": 0.02361722763746979
+  },
+  "additionalHeightQueries": 0,
+  "additionalVertexAttributes": 0,
+  "additionalTriangles": 0,
+  "additionalRenderPasses": 0,
+  "limitation": "Physical curvature readability still needs actual matched and native 04 screenshots."
+}
+
+Checking regional-cutting
+Scoped regional cutting envelope, soil bed and query-boundary checks passed.
+
+Checking county-junction-guidance
+{
+  "passed": true,
+  "props": 76,
+  "kinds": {
+    "cone": 20,
+    "nose": 8,
+    "divider": 40,
+    "chevron": 8
+  },
+  "ownerTiles": 12,
+  "minLaneGap": 0.6981270312826755,
+  "rigidColliders": 48,
+  "triangles": 4352,
+  "vertices": 6504,
+  "maxMaterialBatches": 6,
+  "yields": 76,
+  "buildPlanMs": 84.2113159999999,
+  "rootGap": 0,
+  "note": "20 static cones are deliberately non-colliding flexible guides; rigid divider/nose colliders share the rendered dimensions. Bounds and Node construction time are not a hardware GPU benchmark."
+}
+
+Checking groundcover-colonies
+{
+  passed: true,
+  baseTrianglesPerRoot: 12,
+  baseRoots: 6400,
+  nearFormTriangles: [ 42, 42, 45 ],
+  maxNearTriangles: 264192,
+  unchangedCemeteryRoots: 6388
+}
+
+Checking groundcover-height
+{
+  passed: true,
+  roots: 5488,
+  medianHeight: 0.3703229756711952,
+  p95Height: 0.4627511060480387,
+  maximumHeight: 0.6855291044055569,
+  maxTriangles: 264192
+}
+
+Checking grass-blade-profile
+{"passed":true,"nearTriangleCap":264192,"scope":"Resting arcs, normals, root anchoring and geometry budget; GPU wind and realism checked separately"}
+
+Checking sad-hill-woodland
+Sad Hill woodland: fixed stand caps, cooperative cached selection, untouched grave field and outside-site domain passed.
+
+Checking qa-groundcover-layers
+Ground-cover QA isolation preserves hidden nodes and original visibility, restores between controls, never changes unrelated scenery, and renders only dt=0.
+
+Checking reclaimed-settlements
+{"passed":true,"actualGroundVertices":1765,"acceptedWallRoots":31,"rejectedPavedRoots":9,"minSoilOffset":-0.012000040457685657,"maxSoilOffset":0.027927371561524694,"reportedContact":{"rootWorldY":35.735935577937425,"terrainWorldY":35.72193557793742,"previousFloatingRimGapMetres":0.19815228217},"lotSamples":145,"doorVertexTests":51115,"housingLots":132,"housingKinds":["row_houses","apartments","courtyard_condos","detached"],"housingDoorTests":54694,"maxRootWallOffset":0.28000000000000025,"maxBuildingTriangles":1350,"maxBuildingBufferBytes":70980,"streetClumps":6,"pocketSamples":53,"maxStreetClumps":20,"seamMaxCross":0.20978359711406108,"seamMaxAlong":0.47916867415967046,"patches":30,"patchClumps":38,"patchGapMetres":[14.036145349592005,118.62909098532975],"extraTextures":0,"sharedMap":"none: true individual leaf meshes","alphaTest":0,"plantForms":[0,1,2],"colonizedLots":39,"patchTriangleCounts":[550,682],"extraMaterial":1,"frameUpdates":0,"shader":"native graph/weather bindings validated; transmission pixels still require production capture"}
+
+Checking highway-strip-owner
+Highway strip ownership: meandering/negative/partial strips have one local owner.
+
+Checking county-surface-context
+{
+  "passed": true,
+  "checks": [
+    "ground/deck surface selection",
+    "plant-height clearance",
+    "pier footing preservation",
+    "material classes",
+    "bounded caches",
+    "smooth 2D climate",
+    "authored highland snow",
+    "QA climate replay",
+    "actual county bridge gaps"
+  ],
+  "maximumSpatialStep": 0.0011792321051560806,
+  "examples": [
+    {
+      "road": "cross-0-2",
+      "x": -7085.346923828125,
+      "z": 1234.1995849609375,
+      "ground": 140.40906045903043,
+      "deck": 146.47954528808594,
+      "grassClearance": 6.753365074978913
+    },
+    {
+      "road": "cross-0-2/part-1-1",
+      "x": -1142.8761596679688,
+      "z": 1957.6170043945312,
+      "ground": 93.06213019923395,
+      "deck": 102.43540924072266,
+      "grassClearance": 4.626603641302962
+    },
+    {
+      "road": "cross-0-3",
+      "x": 5369.722900390625,
+      "z": 1582.2489013671875,
+      "ground": 151.22058535168105,
+      "deck": 157.8227001953125,
+      "grassClearance": 6.859349495563635
+    }
+  ],
+  "contextBudget": {
+    "cellSize": 64,
+    "radius": 64,
+    "buckets": 192,
+    "supportBuckets": 96
+  }
+}
+
+Checking county-silhouettes
+{
+  "result": "PASS",
+  "checks": "owner handoff, exact masses, complete decks, partial cancellation, disposal, bounded cached work, forward/reverse atlas coverage",
+  "measurements": [
+    {
+      "name": "viaduct",
+      "totalElapsedMs": 160.47,
+      "processCpuMs": 296.56400000000014,
+      "updateP50Ms": 1.2362800000000789,
+      "updateP95Ms": 2.0838960000000952,
+      "outliers": [
+        {
+          "updateElapsedMs": 31.129914999999983,
+          "processCpuMs": 52.602
+        },
+        {
+          "updateElapsedMs": 6.84735099999989,
+          "processCpuMs": 17.143
+        }
+      ],
+      "slices": 94,
+      "enabled": true,
+      "builds": 1,
+      "cancelled": 0,
+      "maxSliceMs": 31.122734000000037,
+      "buildCpuMs": 158.3319500000016,
+      "buildSlices": 94,
+      "buildMaxSliceMs": 31.122734000000037,
+      "batches": 2,
+      "triangles": 54060,
+      "bytes": 6487200,
+      "roads": 1201,
+      "buildings": 0,
+      "supports": 154,
+      "reusedTiles": 0,
+      "builtTiles": 183,
+      "pending": false,
+      "materialCount": 2,
+      "cacheTiles": 183,
+      "cacheBytes": 6487200,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        25344,
+        -27008
+      ],
+      "detailOwnership": "complete owner chunk"
+    },
+    {
+      "name": "city-cold",
+      "totalElapsedMs": 184.43,
+      "processCpuMs": 291.3620000000001,
+      "updateP50Ms": 1.1422789999996894,
+      "updateP95Ms": 1.7773440000000846,
+      "outliers": [
+        {
+          "updateElapsedMs": 3.3179110000000946,
+          "processCpuMs": 10.612
+        }
+      ],
+      "slices": 146,
+      "enabled": true,
+      "builds": 2,
+      "cancelled": 0,
+      "maxSliceMs": 31.122734000000037,
+      "buildCpuMs": 181.71020799999997,
+      "buildSlices": 146,
+      "buildMaxSliceMs": 3.31230400000004,
+      "batches": 6,
+      "triangles": 110163,
+      "bytes": 13219560,
+      "roads": 1069,
+      "buildings": 2112,
+      "supports": 85,
+      "reusedTiles": 0,
+      "builtTiles": 185,
+      "pending": false,
+      "materialCount": 6,
+      "cacheTiles": 185,
+      "cacheBytes": 13219560,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        -8064,
+        -21120
+      ],
+      "detailOwnership": "complete owner chunk"
+    },
+    {
+      "name": "city-forward",
+      "totalElapsedMs": 13.07,
+      "processCpuMs": 13.136999999999999,
+      "updateP50Ms": 1.106394000000364,
+      "updateP95Ms": 1.276480999999876,
+      "outliers": [],
+      "slices": 12,
+      "enabled": true,
+      "builds": 3,
+      "cancelled": 0,
+      "maxSliceMs": 31.122734000000037,
+      "buildCpuMs": 12.726526999999805,
+      "buildSlices": 12,
+      "buildMaxSliceMs": 1.202338999999938,
+      "batches": 6,
+      "triangles": 109923,
+      "bytes": 13190760,
+      "roads": 1069,
+      "buildings": 2090,
+      "supports": 85,
+      "reusedTiles": 176,
+      "builtTiles": 7,
+      "pending": false,
+      "materialCount": 6,
+      "cacheTiles": 183,
+      "cacheBytes": 13190760,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        -7936,
+        -21120
+      ],
+      "detailOwnership": "complete owner chunk"
+    },
+    {
+      "name": "city-reverse",
+      "totalElapsedMs": 15.91,
+      "processCpuMs": 16.852999999999998,
+      "updateP50Ms": 1.1179720000000088,
+      "updateP95Ms": 1.4352490000001126,
+      "outliers": [],
+      "slices": 14,
+      "enabled": true,
+      "builds": 4,
+      "cancelled": 0,
+      "maxSliceMs": 31.122734000000037,
+      "buildCpuMs": 15.343464000000495,
+      "buildSlices": 14,
+      "buildMaxSliceMs": 1.1862439999999879,
+      "batches": 6,
+      "triangles": 110163,
+      "bytes": 13219560,
+      "roads": 1069,
+      "buildings": 2112,
+      "supports": 85,
+      "reusedTiles": 176,
+      "builtTiles": 9,
+      "pending": false,
+      "materialCount": 6,
+      "cacheTiles": 185,
+      "cacheBytes": 13219560,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        -8064,
+        -21120
+      ],
+      "detailOwnership": "complete owner chunk"
+    }
+  ]
+}
+
+Checking county-junction-readability
+{
+  "passed": true,
+  "physicalMouths": 16,
+  "exitMouths": 8,
+  "entryMouths": 8,
+  "signs": 32,
+  "decisionGuideBoards": 8,
+  "additionalGuideTextures": 0,
+  "minimumPanelClearance": 1.1207261819959653,
+  "minimumFacing": 0.967782221923705,
+  "minimumGuideCapPixels": 8.594593182086413,
+  "minimumDecisionCapPixels": 16.06715953062374,
+  "paintPolygons": 820,
+  "paintVertices": 4030,
+  "paintTags": {
+    "auxiliary-guide": 282,
+    "gore-outline": 262,
+    "gore-hatch": 128,
+    "entry-arrow": 32,
+    "exit-arrow": 32,
+    "through-arrow": 60,
+    "auxiliary-turn": 24
+  },
+  "paintOwnerTiles": 54,
+  "meshes": 92,
+  "vertices": 63859,
+  "crownedMaterialVertices": 34695,
+  "buildMs": 374.33,
+  "note": "Build timing is local Node geometry work, not browser FPS or normal-cadence streaming proof. Letter-size projections are geometry checks, not human legibility/contrast proof."
+}
+
+Checking county-settlements
+{"passed":true,"familyMeshes":[{"family":"masonry","height":9.2,"draws":11,"triangles":5354},{"family":"masonry","height":29.5,"draws":11,"triangles":12328},{"family":"masonry","height":58.5,"draws":11,"triangles":19924},{"family":"terrace","height":9.2,"draws":11,"triangles":5890},{"family":"terrace","height":29.5,"draws":11,"triangles":13916},{"family":"terrace","height":58.5,"draws":11,"triangles":24462},{"family":"loft","height":9.2,"draws":11,"triangles":5676},{"family":"loft","height":29.5,"draws":11,"triangles":11238},{"family":"loft","height":58.5,"draws":11,"triangles":18890},{"family":"stepped","height":9.2,"draws":11,"triangles":5514},{"family":"stepped","height":29.5,"draws":11,"triangles":13902},{"family":"stepped","height":58.5,"draws":11,"triangles":22596}],"subtypeCounts":[{"name":"warehouse","triangles":17320,"draws":11},{"name":"bay-front","triangles":19914,"draws":11},{"name":"civic","triangles":17218,"draws":11}],"streetSamples":51,"walks":1631,"paths":613,"planP95ms":21.374797999999828}
+
+Checking county-street-lighting
+{"passed":true,"fixtures":15,"nearestMetres":9.638131188723841,"intervalMetres":32,"newLightingPools":0}
+
+Checking county-material-lighting
+County material/light checks passed: local multilevel masks, actual slopes, unpaved/air/soil exclusions, cached uploads, county ground attributes, city bounce and fixed light pool.
+
+Checking county-summits
+{
+  "passed": true,
+  "atlas": "dbb743640a311c3e70c1e71f76234b279dc887c62d33d668bc678ea868817d9d",
+  "routeSamples": 953746,
+  "maxRoadHeight": 248.40284729003906,
+  "maxNaturalAtRoad": 270.25650457169945,
+  "summitSamples": 12000,
+  "range": [
+    -179.51966990508802,
+    82.96253345825079
+  ],
+  "maxGateStep": 6.049864369274884e-10,
+  "maxSpatialStep": 0.0008035677023094934,
+  "additionalTriangles": 0,
+  "note": "Geometric bounds and road exclusion; actual shot 06 capture is the visual gate"
+}
+
+Checking county-rail-safety
+{
+  "passed": true,
+  "atlas": "dbb743640a311c3e70c1e71f76234b279dc887c62d33d668bc678ea868817d9d",
+  "nearBadlandCells": 42,
+  "decks": 154,
+  "bends": 300,
+  "openings": 466,
+  "safety": {
+    "segments": 25456,
+    "terrainProbes": 11056,
+    "waterProbes": 11056,
+    "bytes": 953746
+  },
+  "decodeCost": {
+    "deckBendQueries": {
+      "queries": 550,
+      "medianCPUms": 0.084,
+      "p95CPUms": 2.629,
+      "maxCPUms": 57.558,
+      "medianThreadCPUms": 0.081,
+      "p95ThreadCPUms": 1.533,
+      "maxThreadCPUms": 30.234,
+      "maxWallMs": 31.414427999999816,
+      "worst": {
+        "road": "regional-80/part-1-1",
+        "cpuMs": 57.558,
+        "threadCPUms": 30.234,
+        "wallMs": 31.049467999999933
+      }
+    },
+    "straightGroundQueries": {
+      "queries": 250,
+      "medianCPUms": 0.115,
+      "p95CPUms": 2.547,
+      "maxCPUms": 47.066,
+      "medianThreadCPUms": 0.114,
+      "p95ThreadCPUms": 1.374,
+      "maxThreadCPUms": 17.767,
+      "maxWallMs": 31.4817979999998,
+      "worst": {
+        "road": "cross-2-2/block-2/part-6-3",
+        "cpuMs": 47.066,
+        "threadCPUms": 17.767,
+        "wallMs": 31.4817979999998
+      }
+    },
+    "iteratorSteps": {
+      "queries": 1064,
+      "medianCPUms": 0.003,
+      "p95CPUms": 0.01,
+      "maxCPUms": 6.042,
+      "medianThreadCPUms": 0.003,
+      "p95ThreadCPUms": 0.01,
+      "maxThreadCPUms": 0.066,
+      "maxWallMs": 0.06614900000022317,
+      "worst": {
+        "road": "regional:10:curve:1/turn-1-2",
+        "cpuMs": 6.042,
+        "threadCPUms": 0.035,
+        "wallMs": 0.03562400000009802,
+        "terrainProbes": 0
+      }
+    },
+    "iteratorTerrainSteps": {
+      "queries": 134,
+      "medianCPUms": 0.009,
+      "p95CPUms": 0.043,
+      "maxCPUms": 0.065,
+      "medianThreadCPUms": 0.009,
+      "p95ThreadCPUms": 0.043,
+      "maxThreadCPUms": 0.066,
+      "maxWallMs": 0.06614900000022317,
+      "worst": {
+        "road": "town-link:greyhaven-south:block:0:0/block-2/part-1-3",
+        "cpuMs": 0.065,
+        "threadCPUms": 0.066,
+        "wallMs": 0.06614900000022317,
+        "terrainProbes": 20
+      }
+    },
+    "maximumStepProbes": 20
+  },
+  "note": "Process CPU includes V8 background threads; thread CPU isolates this JS thread. Both timings include spatial query/raw pavement decode as well as rail classification. No browser frame-rate claim"
+}
+
+Checking county-water-ownership
+{"passed":true,"rogueLake":"lake:-26,-53","rejectedLevel":23.26843252938904,"countyLakeMeshesInChunk":0,"legacyModePreserved":true}
+
+Checking grass-cover
+{
+  passed: true,
+  samples: [
+    {
+      z: 180,
+      tufts: 6388,
+      tuftsPerSquareMetre: 1.5595703125,
+      buildAndRevisitMs: 133.28927199999998
+    },
+    {
+      z: -5814,
+      tufts: 6390,
+      tuftsPerSquareMetre: 1.56005859375,
+      buildAndRevisitMs: 164.51963400000022
+    },
+    {
+      z: -8752,
+      tufts: 6381,
+      tuftsPerSquareMetre: 1.557861328125,
+      buildAndRevisitMs: 103.44174600000042
+    }
+  ],
+  maxRootError: 0.0000070879080311669895,
+  maxNormalError: 2.0026866484558838e-8,
+  meadowCoverage: 0.9920661157024794,
+  maxMeadowGap: 0.7915368389600024,
+  capacityPerChunk: 6400
+}
+
+Checking groundcover-detail
+{
+  passed: true,
+  baselineCover: { capacity: 9216, trianglesPerRoot: 12, maxTrianglesPerTile: 110592 },
+  candidateCover: { capacity: 6400, trianglesPerRoot: 12, maxTrianglesPerTile: 76800 },
+  detail: {
+    forms: 3,
+    capacityPerForm: 2048,
+    detailRange: [ 18, 30 ],
+    instances: 5488,
+    triangles: 236061,
+    maximumTriangles: 264192,
+    scannedRoots: 6400,
+    dropped: 0,
+    maximumUpdateMs: 0,
+    cooperativeBudgetMs: 1,
+    pending: false,
+    published: 2,
+    anchor: [ 0, 0, 0 ]
+  },
+  motionState: {
+    forms: 3,
+    capacityPerForm: 2048,
+    detailRange: [ 18, 30 ],
+    instances: 5018,
+    triangles: 215865,
+    maximumTriangles: 264192,
+    scannedRoots: 6400,
+    dropped: 0,
+    maximumUpdateMs: 5.903202000000022,
+    cooperativeBudgetMs: 1,
+    pending: false,
+    published: 35,
+    anchor: [ -2.931833034015427, 0, -7.443410176838026 ]
+  },
+  hardwareFpsMeasured: false
+}
+
+Checking tree-fidelity
+{"passed":true,"presets":12,"atlasForms":24,"leafPlanes":30402,"maxNormalError":0.003936976105802792,"uppersides":8906,"undersides":15915,"extraBytesTested":364824,"treesFittingBelowDeck":547}
+
+Checking surface-details-streaming
+{"passed":true,"signature":"20a3e7a8a818c25bd2ab22ea73f2b8dfa1d52b07572291cad32045c9ce899be5","cancellation":true,"interleaving":true,"sharedVisibleCollisionArrays":true,"cacheLimit":161,"rockCount":338,"landmarks":[{"id":"hollow_grove","trees":251},{"id":"sad_hill","trees":330}]}
+
+Checking landmark-fidelity
+{"passed":true,"sites":[{"id":"keeper_pier","name":"Mere Lantern Wharf","mapCode":"NS-01","triangles":25652,"drawCalls":16,"role":"destination","constructionMs":1.978407000000061,"instances":90,"meshes":16,"roadProbes":163,"worstSupport":0.012667340383401893,"colliders":30,"practicalFixtures":21},{"id":"sad_hill","name":"Sad Hill Cemetery","mapCode":"NS-12","triangles":506483,"drawCalls":28,"role":"destination","constructionMs":1286.0686300000002,"instances":25805,"meshes":28,"roadProbes":339,"worstSupport":0.013023558160561777,"colliders":6,"practicalFixtures":0}],"terrain":{"probes":[{"x":0,"z":0,"before":0,"after":0},{"x":-100,"z":80,"before":3.1037198113742477,"after":2.6491397700470287},{"x":0,"z":200,"before":6.507077235659082,"after":0.8945619968591245},{"x":0,"z":350,"before":19.714180518583646,"after":0.4723842639340887},{"x":0,"z":500,"before":76.31697458795341,"after":-0.007809264905688451}]},"mounds":{"exposed":1805,"irregularSamples":1433},"preparation":{"keeper":{"preparationMs":401.23098600000003,"builds":1,"geometryBytes":1186328,"instanceBytes":6840,"firstPlacementMs":1.978407000000061}},"arenaMaterial":{"albedoEncoding":"linear","stoneAlbedoBeforeWeather":[0.2,0.52],"wetMultiplier":[0.8,1],"mossMultiplierMinimum":0.681,"outerSoilMultiplierMinimum":0.61,"vertexTone":[0.76,1.01],"textureReadsAdded":0,"rimTufts":17,"genericExclusion":"existing static placement predicate, shared worn boundary; no per-frame work"},"allApproaches":{"probes":1586,"sites":[{"id":"keeper_pier","probes":108,"worstSupport":0.012667340383401893},{"id":"north_observatory","probes":85,"worstSupport":0.012484870637656797},{"id":"last_mile_overlook","probes":123,"worstSupport":0.011750648866566848},{"id":"reservoir_steps","probes":118,"worstSupport":0.018609165462329713},{"id":"orchard_screen","probes":170,"worstSupport":0.01329833405851133},{"id":"departure_court","probes":83,"worstSupport":0.014981583375515584},{"id":"relay_garden","probes":152,"worstSupport":0.013335656603004509},{"id":"blue_hour_lido","probes":103,"worstSupport":0.015131899157609041},{"id":"echo_underpass","probes":130,"worstSupport":0.008053798857282857},{"id":"winter_conservatory","probes":192,"worstSupport":0.009197502889222164},{"id":"hollow_grove","probes":102,"worstSupport":0.014940231855106845},{"id":"sad_hill","probes":220,"worstSupport":0.01451353257233734}]},"textureBytesAdded":0,"additionalLightPools":0}
+
+Checking fidelity-terrain
+{
+  "passed": true,
+  "terrainStep": 64,
+  "atlas": "dbb743640a311c3e70c1e71f76234b279dc887c62d33d668bc678ea868817d9d",
+  "roads": 655,
+  "cells": 6208,
+  "laneProbes": 51886,
+  "maxSurfaceError": 0.035672518921479934,
+  "maxGroundIntrusion": 0,
+  "maxGrade": 0.06500761918312514,
+  "pavementAreaDifference": 2.3283064365386963e-10,
+  "failures": []
+}
+
+Checking cloud-cache
+Cloud cache: bounded native half-float storage, frozen strip inputs, atomic panorama publication and renderer state restoration passed.
+
+Checking water-material
+{"passed":true,"waveSamples":2400,"maxHeight":0.2133331562533561,"maxSlope":0.177991601204014,"maxFrameChange":0.0021348430327531153,"waves":5,"textures":1,"textureSize":128,"textureBytesWithMips":87380,"sharedSkyCacheReads":2,"additionalPasses":0,"maximumHeight":0.22018500000000002}
+
+Checking qa-replay-contract
+{
+  "passed": true,
+  "kind": "Production QA controller and real Environment, synthetic surface adapters, real Three.js transforms; CPU only, no visual/performance claim",
+  "results": [
+    {
+      "name": "Named upper layer beats a horizontally closer lower road; exact translated poses and wheel contacts survive",
+      "passed": true
+    },
+    {
+      "name": "Leaving matched replay releases its snow override into real native environment state",
+      "passed": true
+    },
+    {
+      "name": "Native replay explicitly discards captured snow but keeps recorded time and pose",
+      "passed": true
+    },
+    {
+      "name": "Absolute replay does not silently shift either camera or vehicle",
+      "passed": true
+    },
+    {
+      "name": "A parent road address retains its recorded deck child at a multi-level crossing",
+      "passed": true
+    },
+    {
+      "name": "Named authored site and edge remain distinct from other nearby surfaces",
+      "passed": true
+    },
+    {
+      "name": "Missing named county road rejects without activating a stale replay",
+      "passed": true
+    },
+    {
+      "name": "Missing named authored site rejects without activating a stale replay",
+      "passed": true
+    },
+    {
+      "name": "Inactive trunk rejects without activating a stale replay",
+      "passed": true
+    },
+    {
+      "name": "Nonfinite candidate grade rejects without activating a stale replay",
+      "passed": true
+    },
+    {
+      "name": "Missing recorded grade rejects without activating a stale replay",
+      "passed": true
+    },
+    {
+      "name": "All ten recorded audit camera/car transforms replay with equal Y correction",
+      "passed": true
+    }
+  ]
+}
+
+Checking county-atlas
+{"passed":true,"sites":12,"roads":25767,"connectedNodes":14146,"merges":48,"roadKm":3833.6691991367125,"samples":29940,"deck":481,"maxRoadGrade":0.06505860495123703,"maxTerrainError":0.0349006928736344,"cache":4096}
+
+Checking road-engineering
+{
+  passed: true,
+  parallelRampApproaches: 16,
+  flyoverMaxGrade: 0.05546746965657571,
+  surfaceTransitions: 38,
+  openMarkingCells: 1262,
+  filledCorners: 100
+}
+
+Checking county-masterplan
+{"countyKm2":6144,"roadKm":3833.6691991367125,"riverSamples":42,"riverDecks":36,"flyovers":24,"minClearance":8.268060883277052,"minimumCoastSetback":84.3531533465648}
+
+Checking county-districts
+{"passed":true,"districts":13,"lots":33377,"roadworks":3}
+
+Checking coastal-county
+{"coastalKm":78.29095621397792,"roadKm":3833.6691991367125,"settlements":6,"futureParcels":32}
+
+Checking county-streaming
+{
+  queries: 281,
+  branches: 5782,
+  fullScanMs: 1454.803190000001,
+  indexedMs: 6.617393999999649,
+  lotQueries: 33377,
+  stripLots: 9167891,
+  localLots: 347828,
+  residentChunks: 81,
+  retentionCap: 121
+}
+
+Checking entry-device
+Device entry: phones, tablets and iPadOS are gated; desktop and touchscreen laptops remain supported.
+
+Checking volumetric-fog
+Volumetric atmosphere: continuous extinction, bounded resolution, depth preservation and shared texture ownership passed.
+
+Checking xz-fog
+{"passed":true,"profile":{"share":0.16,"range":310,"densityScale":1.1,"hazeFloor":0.000038,"hazeWeather":0.0018},"scope":"XZ height/translation invariance, continuity, extinction split, shared-material ownership and unchanged pass budgets"}
+
+Checking cloud-volume
+{
+  passed: true,
+  bytes: 524288,
+  buildMs: 425.01462,
+  seams: [
+    1.3636363636363635,
+    1.1260330578512396,
+    1.1632231404958677,
+    14.159090909090908,
+    14.75413223140496,
+    14.311983471074381
+  ],
+  interior: [
+    4.117276662731208,
+    3.8640627049717957,
+    3.9839630066902796,
+    16.384264725173818,
+    16.414239800603436,
+    16.89587432769251
+  ]
+}
+
+Checking mountain-field
+{"passed":true,"samples":1302,"maxStep":0.0546005342321223,"averageCarving":77.89827265113804}
+
+Checking mountain-detail
+{"passed":true,"mapBytes":262144,"seam":12.42626953125,"interior":9.27798521752451,"normalPower":0.06680321270665456,"heightRange":[38,194],"groveRange":[0.08,0.76],"foothillRelief":[-54.26505419906009,44.773093660319276]}
+
+Checking realism-completion
+Realism completion: bounded ground impacts, dry/covered/water exclusions, repeatability, stationary GPU animation, tilted bridge contact and airborne/disposal checks passed.
+
+Checking usage-analytics
+Analytics passed: production gating, QA/local/opt-out exclusions, URL redaction, bounded events and non-blocking failure.
+
+Checking precipitation-transitions
+PASS: continuous seasonal precipitation, gradual onset, independent fall speeds, matching audio and bounded buffers.
+
+Checking persistent-wet-weather
+{"passed":true,"minimumWetness":0.7800004915369889,"maximumWetnessStep":0.00005331555950549571,"quietMinutesPerMood":30,"launchMoods":3,"climateSeeds":3}
+
+Checking gust-front
+{"passed":true,"firstWind":5.4,"firstRain":25.3,"maxRainStep":0.0008333333333333526}
+{"naturalRouteMinutes":15,"fronts":2,"rainEpisodes":3}
+
+Checking pre-rain-dust
+PASS: dry terrain exclusions, four-query cap, stationary zero-work cache, stable world roots, fixed buffers, inactive draw suppression and disposal.
+
+Checking driving-surfaces
+Driving surface classification, mixed wheel contacts, snow/wetness, impacts and reset guards passed.
+
+Checking road-contact-physics
+{"passed":true,"report":[{"material":"metal","hits":1,"strength":0.7216654236149515},{"material":"rock","hits":1,"strength":0.7171761129739753},{"material":"concrete","hits":1,"strength":0.7171761129739753}]}
+
+Checking road-synthesis
+{"passed":true,"report":[{"rate":24000,"surface":"asphalt","peak":0.044341735541820526,"rms":0.011595113754436026,"mean":0.0000015926504651086286,"cabinRms":0.0069247054608476645,"renderMs":30.093564999999998},{"rate":24000,"surface":"concrete","peak":0.046372149139642715,"rms":0.011848362221565755,"mean":0.0000016670608458209852,"cabinRms":0.006959768911543777,"renderMs":29.218570999999997},{"rate":24000,"surface":"gravel","peak":0.05589838698506355,"rms":0.014217849014350805,"mean":-0.0000011065752501539331,"cabinRms":0.008755129935939746,"renderMs":29.705506000000014},{"rate":24000,"surface":"dirt","peak":0.053998906165361404,"rms":0.015153197833183606,"mean":-0.000019934708003553682,"cabinRms":0.00976489593956071,"renderMs":31.09428600000001},{"rate":24000,"surface":"grass","peak":0.05403678119182587,"rms":0.013601330238473637,"mean":-0.0000033017231684411287,"cabinRms":0.0073801378311256225,"renderMs":37.523221000000035},{"rate":24000,"surface":"rock","peak":0.03372907638549805,"rms":0.008983889066448316,"mean":0.0000024473749669352193,"cabinRms":0.005583548465588981,"renderMs":31.883639000000016},{"rate":24000,"surface":"snow","peak":0.041829913854599,"rms":0.01081343345330123,"mean":-0.000009002625395572986,"cabinRms":0.006389772607265866,"renderMs":44.83026799999993},{"rate":48000,"surface":"asphalt","peak":0.047291502356529236,"rms":0.011047396765480314,"mean":0.000014474653281539778,"cabinRms":0.006802960536121873,"renderMs":63.724059000000125},{"rate":48000,"surface":"concrete","peak":0.04982924833893776,"rms":0.011304033501672165,"mean":0.000013887553732572518,"cabinRms":0.00684202927565915,"renderMs":63.79255199999989},{"rate":48000,"surface":"gravel","peak":0.05335232615470886,"rms":0.01376793130503488,"mean":0.0000032575813414916407,"cabinRms":0.008121412807654747,"renderMs":69.87786899999992},{"rate":48000,"surface":"dirt","peak":0.058506350964307785,"rms":0.01476011484330235,"mean":0.0000033031570374536894,"cabinRms":0.009275632930408333,"renderMs":63.62857500000018},{"rate":48000,"surface":"grass","peak":0.05697372928261757,"rms":0.013329771374351209,"mean":2.681198991082804e-7,"cabinRms":0.007153231803134844,"renderMs":63.26141400000006},{"rate":48000,"surface":"rock","peak":0.04011936113238335,"rms":0.008932237003079473,"mean":0.00001550316624948748,"cabinRms":0.005427674820980734,"renderMs":65.05051099999991},{"rate":48000,"surface":"snow","peak":0.0448337197303772,"rms":0.010548590460106711,"mean":0.000014501549029891055,"cabinRms":0.006108883532660154,"renderMs":65.33609400000023}]}
+
+Checking road-profile
+Road profiles: crown, tapered edge, shared chunk seams, bridge transitions, bounded batches and actual Jolt tyre contacts passed.
+
+Checking road-paving
+Pavement ownership: exact union area, no double surfaces, welded grades, separate bridge levels, bounded fragments and bend/access protection passed.
+
+Checking material-relief
+Material relief: shared maps, live weather bindings, native channels, idempotence and stable program keys passed.
+
+Checking old-growth-grove
+{"passed":true,"seeds":[{"seed":42,"plannedTrees":251,"groundedTrees":246,"tiles":58,"heightRange":[19.79578050598502,44.87238382268697]},{"seed":1,"plannedTrees":237,"groundedTrees":231,"tiles":56,"heightRange":[19.323127577081323,44.97739695664495]},{"seed":-379914100,"plannedTrees":234,"groundedTrees":229,"tiles":59,"heightRange":[19.226524002850056,44.93547516129911]}],"nativeGeometry":[{"preset":"Oak Large","triangles":22566,"lowBranchPointsChecked":205},{"preset":"Ash Large","triangles":19600,"lowBranchPointsChecked":41},{"preset":"Pine Large","triangles":19968,"lowBranchPointsChecked":14}],"props":{"triangles":292,"drawCalls":5,"plants":563}}
+
+Checking sad-hill
+{"passed":true,"seeds":[{"seed":42,"x":-699.5241445531883,"z":-32453,"grade":0.03862687773704659,"routeLength":853,"nativeTrees":330},{"seed":1,"x":686.1569154496592,"z":-32348.68088337913,"grade":0.041163666385435255,"routeLength":751,"nativeTrees":321},{"seed":-379914100,"x":685.6558955284188,"z":-29408,"grade":0.05296427496912011,"routeLength":721,"nativeTrees":317}],"render":{"id":"sad_hill","name":"Sad Hill Cemetery","mapCode":"NS-12","triangles":506483,"drawCalls":28,"role":"destination","instances":25805,"geometryBytes":3229946,"instanceBytes":1961180,"preparationMs":513.3076820000006},"maps":{"count":8,"bytes":5282482}}
+
+Checking sad-hill-arena
+{"passed":true,"area":{"stone":529.9071749444512,"soil":198.64012852901948},"probes":1217,"stoneSamples":979,"soilSamples":238,"overlaps":0,"maxSupportGap":0.048987507820129395,"rootProbes":2638,"minimumTerrainClearance":0.01801080399857713,"roadProbes":405,"clippedCells":19,"triangles":{"stone":29255,"soil":13528,"nearbyRoad":54},"ownership":{"stones":1047,"missing":325,"soilTriangles":13528,"surfaceOwnership":"disjoint stone/soil polygons","maximumRelief":0.049,"minimumRelief":0.018,"depthBiasUnits":-2}}
+
+Checking sign-orientation
+{"passed":true,"seeds":3,"signs":309,"billboards":36,"minFront":0.9824316367254043,"minReturn":0.5380668013444398,"checks":["both driving directions","curved approaches","rotated support clearances","matching panel collisions"]}
+
+Checking wayfinding-arrow
+{
+  passed: true,
+  directions: 9,
+  fontDependencies: 0,
+  highwayArrowBounds: [
+    405.15937956643404,
+    484.3553390593274,
+    121.64466094067262,
+    200.84062043356596
+  ]
+}
+
+Checking billboard-road-clearance
+{"passed":true,"legacy":[{"seed":1,"clues":24,"posts":24,"minClearance":24.832536324925087},{"seed":42,"clues":24,"posts":24,"minClearance":24.970946341480158},{"seed":-379914100,"clues":24,"posts":24,"minClearance":9.916660724762378}],"county":{"roadHash":"dbb743640a311c3e70c1e71f76234b279dc887c62d33d668bc678ea868817d9d","clues":36,"billboards":24,"changes":[{"id":"county-reference:departure_court","before":[-13199.249155756832,149.8585397291871,-34631.76228846908],"after":[-13188.146643621965,150.2848206024262,-34640.967407930286],"distance":14.422205101854171,"oldObstruction":{"clearance":0,"road":"j3:-8:access:38/turn-1-2","footprint":{"x":-13197.586992554476,"z":-34621.64029195215,"radius":1.691892431568863},"required":3.191892431568863},"captureDistances":[{"id":"10-sad-hill","metres":11776.410787923054},{"id":"02-flyover-under","metres":14340.577670037695},{"id":"01-city-night","metres":14443.97444837521},{"id":"07-forest-arrival","metres":14840.688197797908},{"id":"05-coastal-bridge","metres":23375.50389448338},{"id":"06-village-dusk","metres":28682.809338920233},{"id":"03-highway-exit","metres":34585.746867437105},{"id":"09-lighthouse-night","metres":35297.25536380068},{"id":"04-mountain-viaduct","metres":39282.5109519324},{"id":"08-wet-badlands","metres":42729.07230706081}]},{"id":"county-reference:echo_underpass","before":[-1414.2545166015625,41.690870666503905,-37958.3],"after":[-1414.2545166015625,39.86087236897964,-37950.3],"distance":8,"oldObstruction":{"clearance":0.16935779284746483,"road":"j3:r1/turn-0-3","footprint":{"x":-1413.5045166015625,"z":-37973.26,"radius":0.4},"required":1.9},"captureDistances":[{"id":"10-sad-hill","metres":8114.567751223626},{"id":"02-flyover-under","metres":17858.963286070913},{"id":"01-city-night","metres":18068.6118323288},{"id":"07-forest-arrival","metres":26768.452011697584},{"id":"04-mountain-viaduct","metres":28909.567560895135},{"id":"05-coastal-bridge","metres":29695.36600955265},{"id":"08-wet-badlands","metres":31717.049163313415},{"id":"03-highway-exit","metres":34997.53120179429},{"id":"09-lighthouse-night","metres":36024.247481447586},{"id":"06-village-dusk","metres":37348.24617132245}]}],"posts":48,"minClearance":9.243148626078936},"originalObstruction":{"clearance":-3.2455900420548005,"road":"reservoir_steps:exit","footprint":{"x":15.533914160145162,"z":-10297.874932898554,"radius":1.691892431568863},"required":3.191892431568863}}
+
+Checking road-material-junctions
+{
+  "actualFanCells": [
+    "county:653554",
+    "county:653555",
+    "county:653556",
+    "county:653557",
+    "county:653558",
+    "county:653559",
+    "county:653560",
+    "county:653561",
+    "county:653562"
+  ],
+  "checkedVertices": 135,
+  "maxJoinError": 2.6356694604601216e-13,
+  "ordinaryJoin": [
+    "county:653579",
+    "county:87825"
+  ],
+  "maxOrdinaryJoinError": 0.0011182528107163137,
+  "actualBadlandsTile": [
+    20672,
+    -60736
+  ],
+  "actualGravelVertices": 288,
+  "actualRimPixels": [
+    {
+      "pixel": [
+        340,
+        500
+      ],
+      "world": [
+        20648.765568150764,
+        129.1643507401468,
+        -60743.76917127276
+      ],
+      "lateral": 2.7488465882438726,
+      "halfWidth": 3.200000047683716
+    },
+    {
+      "pixel": [
+        220,
+        620
+      ],
+      "world": [
+        20646.57703494996,
+        129.29577818897715,
+        -60744.4075330328
+      ],
+      "lateral": 2.75378298048598,
+      "halfWidth": 3.2000000476837163
+    },
+    {
+      "pixel": [
+        130,
+        700
+      ],
+      "world": [
+        20645.769354744654,
+        129.3436137937958,
+        -60744.70704903944
+      ],
+      "lateral": 2.8169764376182025,
+      "halfWidth": 3.200000047683716
+    }
+  ],
+  "clippedBorders": [
+    {
+      "pixel": [
+        50,
+        566.2623231834732
+      ],
+      "cells": [
+        "county:653560",
+        "county:653559"
+      ],
+      "oldDelta": [
+        0.3368174053230284,
+        0,
+        0.09457652524245419
+      ],
+      "newDelta": [
+        1.5805407649338576e-8,
+        0,
+        1.5947470677346587e-8
+      ]
+    },
+    {
+      "pixel": [
+        180,
+        567.8929839865305
+      ],
+      "cells": [
+        "county:653560",
+        "county:653559"
+      ],
+      "oldDelta": [
+        0.2943046078113434,
+        0,
+        0.08361061140987991
+      ],
+      "newDelta": [
+        6.141880337651173e-8,
+        0,
+        1.4472575693424972e-8
+      ]
+    },
+    {
+      "pixel": [
+        300,
+        569.3982093506493
+      ],
+      "cells": [
+        "county:653560",
+        "county:653559"
+      ],
+      "oldDelta": [
+        0.25539272923398615,
+        4.440892098500626e-16,
+        0.07357353229136676
+      ],
+      "newDelta": [
+        1.0272758177443109e-7,
+        4.440892098500626e-16,
+        1.3129479614626405e-8
+      ]
+    },
+    {
+      "pixel": [
+        100,
+        721.5107105718926
+      ],
+      "cells": [
+        "county:653559",
+        "county:653558"
+      ],
+      "oldDelta": [
+        0.40595444663048275,
+        0,
+        0.09030830398949741
+      ],
+      "newDelta": [
+        0.0000018322516663893396,
+        0,
+        8.222913350230954e-8
+      ]
+    }
+  ],
+  "maxOppositeOwnershipError": 0,
+  "localChartStats": {
+    "charts": 1,
+    "bytes": 9120,
+    "values": 89,
+    "edges": 198,
+    "pending": 0,
+    "builds": 1,
+    "samples": 630,
+    "reduced": 0,
+    "welds": 6,
+    "depthLimits": 0,
+    "edgeLimits": 0,
+    "maximumCharts": 32,
+    "maximumPoints": 96,
+    "maximumEdgesPerChart": 2048,
+    "maximumValues": 8192,
+    "maximumTypedBytes": 2097152
+  },
+  "boundedStats": {
+    "charts": 32,
+    "bytes": 38400,
+    "values": 8192,
+    "edges": 0,
+    "pending": 0,
+    "builds": 37,
+    "samples": 9583,
+    "reduced": 0,
+    "welds": 0,
+    "depthLimits": 0,
+    "edgeLimits": 0,
+    "maximumCharts": 32,
+    "maximumPoints": 96,
+    "maximumEdgesPerChart": 2048,
+    "maximumValues": 8192,
+    "maximumTypedBytes": 2097152
+  },
+  "chartPreparation": {
+    "steps": 46,
+    "totalWallMs": 0.9762960000009571,
+    "maxStepWallMs": 0.40572300000008,
+    "totalProcessCpuMs": 2.649999999999998,
+    "maxStepProcessCpuMs": 1.903
+  },
+  "status": "geometry/material-coordinate regression passed; matched-snow visual acceptance still requires capture"
+}
+
+Checking county-highlands
+{"passed":true,"roadHash":"dbb743640a311c3e70c1e71f76234b279dc887c62d33d668bc678ea868817d9d","roadSamples":953746,"maxNatural":270.25650457169945,"joins":{"samples":1280,"maxJoinStep":0.019211937978070637,"maxSlopeMismatch":0.0018439408904669108,"outliers":[]},"columns":[{"x":-30000,"range":1823.3343438441066,"samples":[904.0632392777424,540.0156156055037,856.8639558680928,2363.34995944961,2122.413539811253,2234.1824944067785]},{"x":-26000,"range":1655.7596963244723,"samples":[992.4870582369772,832.1814333448906,821.1199324665863,346.9036632931096,1107.085682928038,2002.6633596175818]},{"x":-22000,"range":1510.0171720391218,"samples":[1875.498650674394,1156.5004634328166,723.6461314002663,800.0207129905125,2233.663303439388,1008.1710087359997]},{"x":-18000,"range":921.9883484401375,"samples":[1158.7647112715283,779.4428297038398,1393.224362140012,1591.146030911174,1188.8277684016527,1701.4311781439774]},{"x":-14000,"range":2365.425056199316,"samples":[2660.981813682994,2338.59900148216,995.8207328590426,295.55675748367844,1417.104516769561,1067.8565004836541]},{"x":-10000,"range":1548.5787085667394,"samples":[2069.4820447841603,2269.0999929012037,1865.2426699877062,755.222922464893,720.5212843344643,834.4392850283576]}],"maxFieldStep":0.010061057079383318,"geometry":{"before":{"vertices":37249,"triangles":73728,"indexType":"Uint16Array","bytes":1783332},"after":{"vertices":66049,"triangles":131072,"indexType":"Uint32Array","bytes":3950628},"addedTriangles":57344,"addedBytesForTwoBuffers":4334592},"cold16VertexPairs":{"samples":512,"aggregateCpuMs":87.954,"aggregateWallMs":87.92749400000002,"cpuMs":{"median":0,"p95":0,"max":4.005},"wallMs":{"median":0.15247099999987768,"p95":0.2808350000000246,"max":0.9794700000002194},"note":"Each sample includes 16 terrain evaluations plus 16 continuity neighbours; isolated JS CPU, not browser frame/GPU performance. Per-slice CPU clock is quantized; aggregate CPU is the more stable cost measurement."},"visualGate":"Actual 06 screenshot still required"}
+
+Checking county-badlands
+{
+  "passed": true,
+  "fieldSamples": 12000,
+  "min": -2.991542942269145,
+  "max": 9.998013644114842,
+  "maxStep": 0.004527015945079427,
+  "roadFeatherMetres": 72,
+  "laneSamples": 372,
+  "maxIntrusion": -0.057766401988828875
+}
+
+Checking badlands-ecology
+{"passed":true,"synthetic":{"crest":[0,0],"channel":[0.7014925479888916,1],"flat":[0,0],"upwind":[0.10447761416435242,1],"downwind":[0.4029850661754608,0]},"maxReadsPerYield":4,"maximumContactError":0.0000072814325449144235,"actualTiles":[{"ox":20672,"oz":-60736,"constructionMs":2.123595000000023,"planned":116,"accepted":116,"species":{"grass":105,"fern":11}},{"ox":20736,"oz":-60736,"constructionMs":1.1358990000001086,"planned":116,"accepted":116,"species":{"fern":13,"grass":100,"shrub":3}},{"ox":20800,"oz":-60736,"constructionMs":0.8797330000002148,"planned":138,"accepted":138,"species":{"grass":132,"fern":4,"shrub":2}},{"ox":20672,"oz":-60672,"constructionMs":2.9310290000000805,"planned":141,"accepted":141,"species":{"grass":126,"fern":9,"shrub":6}},{"ox":20736,"oz":-60672,"constructionMs":1.1991539999999077,"planned":150,"accepted":150,"species":{"grass":143,"fern":2,"shrub":5}},{"ox":20800,"oz":-60672,"constructionMs":1.1550680000000284,"planned":140,"accepted":140,"species":{"grass":135,"fern":2,"shrub":3}}],"contacts":63}
+
+Checking meadow-grass
+{"passed":true,"cores":6,"trianglesPerTuft":160,"maxBlendStep":0.006147976149409651}
+
+Checking vegetation-viewer-anchor
+{
+  passed: true,
+  remoteViews: [ [ 112, 16, -35 ], [ -117, 8, 24 ], [ 2500, 120, 2500 ] ],
+  residentChunks: 81,
+  cameraMotionAddsChunks: false,
+  carStillOwnsResidencyCullingInteractionAndRecovery: true,
+  defaultViewerPreserved: true,
+  settledDetail: {
+    forms: 3,
+    capacityPerForm: 2048,
+    detailRange: [ 18, 30 ],
+    instances: 2461,
+    triangles: 105837,
+    maximumTriangles: 264192,
+    scannedRoots: 6400,
+    dropped: 0,
+    maximumUpdateMs: 1.6,
+    cooperativeBudgetMs: 1,
+    pending: false,
+    published: 1,
+    anchor: [ 112, 16, -35 ]
+  }
+}
+
+Checking regions
+{
+  "passed": true,
+  "checks": [
+    "100 km normalized, bounded and continuous region fields with bounded caches",
+    "opening 3 km contains countryside, village and mountain across different seeds",
+    "transition endpoints, centres and anchor joins preserve continuous values and derivatives",
+    "seeded layout survives reordered visits and cache eviction",
+    "village lots fit inside pure cores and region lengths/order vary without a short fixed cycle"
+  ],
+  "testedDistanceKm": 100,
+  "maximumWeightStep": 0.006026107035252692,
+  "maxJoinValueJump": 0.00012052407907708895,
+  "maxJoinSlopeJump": 3.324007735727719e-11,
+  "villages": 18,
+  "cacheLimits": {
+    "anchorSpacing": 1450,
+    "anchorJitter": 220,
+    "minimumAnchorSeparation": 1010,
+    "maximumAnchorSeparation": 1890,
+    "minimumTransitionWidth": 300,
+    "maximumTransitionWidth": 750,
+    "anchorCacheLimit": 96,
+    "sampleCacheLimit": 512
+  }
+}
+
+Checking route-generation
+{
+  "passed": true,
+  "testedDistanceKm": 100,
+  "maxGrade": 0.03556379662469223,
+  "maxCurvature": 0.006097168865094563,
+  "minimumObservedRadius": 164.0105468826458,
+  "minHeight": 26.8447381885805,
+  "maxCenter": 46.62926881362902,
+  "limits": {
+    "corridorHalfWidth": 52,
+    "minimumElevation": 11,
+    "maximumElevation": 105,
+    "maximumGrade": 0.07555555555555556,
+    "maximumCurvature": 0.01137855831037649,
+    "minimumTurnRadius": 87.88459598507012,
+    "cacheLimit": 192,
+    "sampleCacheLimit": 2048
+  }
+}
+
+Checking journey-registry
+Journey registry passed: 12 destinations have valid styles and route layouts.
+
+Checking road-end-treatments
+{"passed":true,"sites":36,"muddyDeadEnds":39,"gentleBendProtection":true,"groundedPullOffs":true,"matchingContactSurface":true}
+
+Checking building-skyline
+{"passed":true,"towns":37,"villages":27,"anchors":37,"stepped":70,"anchorSlots":5,"floors":[1,2,3,4,5,6,7,8,9,10,11],"towerFloors":[6,7,8,9,10]}
+
+Checking terrain-seams
+{"passed":true,"checks":["shared chunk edge heights","different regions","seeded terrain reproducibility"]}
+
+Checking botanical-paired
+Paired tree generation passed: identical buffers, bounded handoff and complete release.
+
+Checking tree-detail-policy
+PASS: full detail is prefetched, retained without churn, and released beyond the bounded reserve.
+PASS: mist/frost preserves full crowns; genuine winter leaf loss remains gradual.
+
+Checking tree-groves
+{"passed":true,"trees":4367,"crossingGroves":122,"yardPairs":285,"residentialTrees":2451,"cacheLimit":4096}
+
+Checking tree-upload-queue
+PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.
+
+Checking foliage-realism
+Foliage: deterministic canopy exposure, native LODs, byte-sized attributes, distinct folded ferns and bounded curved blades passed.
+
+Checking overgrowth
+{
+  passed: true,
+  openCountryPlants: 538,
+  grassPerTile: { farmland: 6385, barren: 6385, pasture: 6385 },
+  cap: 192,
+  sites: [
+    { id: 'keeper_pier', planted: 297 },
+    { id: 'north_observatory', planted: 364 },
+    { id: 'last_mile_overlook', planted: 376 },
+    { id: 'reservoir_steps', planted: 317 },
+    { id: 'orchard_screen', planted: 369 },
+    { id: 'departure_court', planted: 277 },
+    { id: 'relay_garden', planted: 384 },
+    { id: 'blue_hour_lido', planted: 352 },
+    { id: 'echo_underpass', planted: 319 },
+    { id: 'winter_conservatory', planted: 283 },
+    { id: 'hollow_grove', planted: 335 },
+    { id: 'sad_hill', planted: 357 }
+  ]
+}
+
+Checking understory-batches
+Understory: shared bounded draws, staged publication, same-frame release, travel reuse and intact close leaves passed.
+
+Checking forest-reserve
+{"passed":true,"instances":4903,"buffers":2,"capacity":65536,"sharedRoots":true,"readyTransitions":true}
+
+Checking world-lifecycle
+World lifecycle passed: staged, resident, pooled and shared resources are released.
+
+Checking world-state
+World state passed: chunk, vegetation, streaming and place summaries.
+
+Checking light-fixture-cache
+Fixture cache passed: reuse, stable pool, replacement, eviction and disposal.
+
+Checking local-lighting
+Local lighting passed: source alignment, street illumination, neon flicker, rotating fog beacon, daylight, streaming and disposal.
+
+Checking practical-lighting
+PASS: rotated world targets, overcast photocells, real illumination, fixed twelve-light pool, eviction and disposal.
+
+Checking light-dust
+Dust passed: deterministic sparse lens mask, bounded buffer, real light input, daylight shutoff, depth testing and disposal.
+
+Checking road-grit-materials
+THREE.MeshPhysicalMaterial: The "iridescenceThicknessRange" property has been replaced by "iridescenceThicknessMinimum" and "iridescenceThicknessMaximum".
+{"passed":true,"fallbackPavementTextures":8,"productionOwnedTextures":5,"productionBorrowedMaps":3,"mapSize":512,"checks":["native coat and aggregate graph","retained normal and bump maps","live pavement weather","deterministic maps","shared maps and disposal"],"pixelGate":"native material/gameplay capture still required"}
+
+Checking campus-red-fill
+{"passed":true,"sectors":2,"sourcesPerSector":2,"physicalLightCount":12,"checks":["room rotation and elevation","bounded horizontal and vertical fade","deep red diffuse-only physical sources","independent authored-site collection","disable and eviction","stable source identity","no extra textures, shadows or light objects"]}
+
+Checking authored-material-weathering
+{"passed":true,"profiles":8,"checks":["mapped material aging","snow binding preservation","shared live weather","explicit native graphs and existing maps","stable shader cache variants","no private texture allocation"]}
+
+Checking campus-lighting-details
+{
+  "passed": true,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "fixtures": 14,
+      "poles": 8,
+      "zones": {
+        "warm": 11,
+        "red": 3
+      },
+      "triangles": 25750
+    },
+    {
+      "id": "north_observatory",
+      "fixtures": 53,
+      "poles": 17,
+      "zones": {
+        "warm": 34,
+        "red": 19
+      },
+      "triangles": 73522
+    },
+    {
+      "id": "last_mile_overlook",
+      "fixtures": 26,
+      "poles": 12,
+      "zones": {
+        "warm": 18,
+        "red": 8
+      },
+      "triangles": 18242
+    },
+    {
+      "id": "reservoir_steps",
+      "fixtures": 31,
+      "poles": 12,
+      "zones": {
+        "warm": 21,
+        "red": 10
+      },
+      "triangles": 34360
+    },
+    {
+      "id": "orchard_screen",
+      "fixtures": 19,
+      "poles": 13,
+      "zones": {
+        "warm": 16,
+        "red": 3
+      },
+      "triangles": 22496
+    },
+    {
+      "id": "departure_court",
+      "fixtures": 16,
+      "poles": 4,
+      "zones": {
+        "warm": 10,
+        "red": 6
+      },
+      "triangles": 26876
+    },
+    {
+      "id": "relay_garden",
+      "fixtures": 47,
+      "poles": 14,
+      "zones": {
+        "warm": 29,
+        "red": 18
+      },
+      "triangles": 56970
+    },
+    {
+      "id": "blue_hour_lido",
+      "fixtures": 24,
+      "poles": 14,
+      "zones": {
+        "warm": 20,
+        "red": 4
+      },
+      "triangles": 17978
+    },
+    {
+      "id": "echo_underpass",
+      "fixtures": 16,
+      "poles": 6,
+      "zones": {
+        "warm": 11,
+        "red": 5
+      },
+      "triangles": 21384
+    },
+    {
+      "id": "winter_conservatory",
+      "fixtures": 20,
+      "poles": 12,
+      "zones": {
+        "warm": 16,
+        "red": 4
+      },
+      "triangles": 41904
+    }
+  ],
+  "seeds": []
+}
+
+Checking campus-access-details
+{
+  "passed": true,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "newColliders": 8,
+      "fenceMetres": 183,
+      "triangles": 25750,
+      "colliders": 32
+    },
+    {
+      "id": "north_observatory",
+      "newColliders": 9,
+      "fenceMetres": 271.5,
+      "triangles": 84618,
+      "colliders": 62
+    },
+    {
+      "id": "last_mile_overlook",
+      "newColliders": 7,
+      "fenceMetres": 255.5,
+      "triangles": 23790,
+      "colliders": 45
+    },
+    {
+      "id": "reservoir_steps",
+      "newColliders": 9,
+      "fenceMetres": 265.45,
+      "triangles": 34360,
+      "colliders": 53
+    },
+    {
+      "id": "orchard_screen",
+      "newColliders": 7,
+      "fenceMetres": 242.13333333333333,
+      "triangles": 22496,
+      "colliders": 26
+    },
+    {
+      "id": "departure_court",
+      "newColliders": 7,
+      "fenceMetres": 255.5,
+      "triangles": 34842,
+      "colliders": 32
+    },
+    {
+      "id": "relay_garden",
+      "newColliders": 9,
+      "fenceMetres": 341.06666666666666,
+      "triangles": 62518,
+      "colliders": 57
+    },
+    {
+      "id": "blue_hour_lido",
+      "newColliders": 7,
+      "fenceMetres": 257.06666666666666,
+      "triangles": 25944,
+      "colliders": 34
+    },
+    {
+      "id": "echo_underpass",
+      "newColliders": 7,
+      "fenceMetres": 215.5,
+      "triangles": 26932,
+      "colliders": 37
+    },
+    {
+      "id": "winter_conservatory",
+      "newColliders": 7,
+      "fenceMetres": 251.06666666666666,
+      "triangles": 49426,
+      "colliders": 32
+    }
+  ],
+  "seeds": []
+}
+
+Checking mirrors
+{"passed":true,"reflectedEyeCases":18,"cornerProjection":"exact","nearPlane":"mirror surface","roundedAperture":true}
+All three mirror apertures match the measured model rims.
+
+Checking mirror-clearing
+Mirror clears passed: one default clear per render and safe custom-clear behavior.
+
+Checking webgpu-frame-timing
+Native timing: full-pass sum, opt-in sampling, bounded asynchronous reads and unavailable-feature handling passed.
+
+Checking webgpu-render-counters
+Native render counters: current-frame draws, cumulative submissions and detached snapshots passed.
+
+Checking webgpu-meshlet-foliage
+Meshlet foliage geometry ownership, back normals, coverage attributes and conservative wind envelope passed. GPU image/culling gates remain separate.
+
+Checking render-motion
+{
+  passed: true,
+  checks: [
+    'continuous vehicle and wheel motion between fixed steps',
+    'stable chase composition at 120 Hz',
+    'suspension chatter isolated from camera height',
+    'reset clears interpolation history',
+    'bounded resolution with hysteresis'
+  ],
+  maxMotionError: 9.46465128492946e-15
+}
+
+Checking vehicle-controls
+{"passed":true,"checks":["reverse","brake holds","forward acceleration","handbrake","Ackermann steering","wheel spin","suspension"]}
+
+Checking collision-staging
+Collision staging passed: cancellation, inactive preparation, publication and removal.
+
+Checking postprocessing
+{
+  "passed": true,
+  "checks": [
+    "bounded, finite effect targets including invalid inputs and extreme climates",
+    "native target ownership, shared depth, bounded effects, DPR, smooth transitions, retained toggles, highlight-only lens dust and disposal"
+  ]
+}
+
+Checking wet-reflections
+Wet reflections: bounded target, one pass, cached road profile, dry/snow exclusion, budget hysteresis and disposal passed.
+
+Checking camera-transitions
+{
+  passed: true,
+  maxRelativeStep: 0.30959846894816134,
+  checks: [
+    'smooth position, rotation and FOV',
+    'moving vehicle attachment',
+    'rapid reversal',
+    'same-mode stability',
+    'mirrors only at the eye',
+    'recovery and scripted snaps'
+  ]
+}
+
+Checking driving-cameras
+{
+  "passed": true,
+  "checks": [
+    "mode switches and field of view",
+    "stable damped follow",
+    "terrain clearance",
+    "building occlusion avoidance",
+    "cockpit eye restored"
+  ]
+}
+
+Checking campus-navigation
+{"passed":true,"arrivalVolumes":true,"graphLookahead":8,"headingPriority":true,"realStructureCamera":true}
+
+Checking authored-road-integration
+{"passed":true,"upwardPavement":true,"sharedRoadCells":true,"extentAwareResidency":true,"pooledCampusFixtures":true,"sharedTownFixtureExclusion":true,"compoundBoundsReservations":true}
+
+Checking recovery-transition
+{
+  passed: true,
+  checks: [
+    'terrain remains mandatory',
+    'stalled trees cannot trap reset',
+    'duplicate requests ignored',
+    'six resets relocate once and reveal',
+    'ready scenery reveals promptly'
+  ]
+}
+
+Checking recovery-readiness
+Recovery readiness: visible terrain reserve, full tree range and distant fallback passed.
+
+Checking vehicle-fit
+{
+  passed: true,
+  mirrorClearance: 0.012390783683470949,
+  evidence: [
+    { slope: [Array], clearances: [Array] },
+    { slope: [Array], clearances: [Array] },
+    { slope: [Array], clearances: [Array] }
+  ]
+}
+
+Checking driver-asset
+{
+  passed: true,
+  bytes: 1512332,
+  triangles: 5414,
+  bones: 52,
+  license: 'MIT',
+  sourceFaceRemoved: true
+}
+
+Checking headlamps
+{
+  passed: true,
+  centers: [
+    [ -0.7211349699697163, 0.704, -2.2857476853532277 ],
+    [ 0.7220369372567799, 0.704, -2.2858419994469514 ]
+  ],
+  lensTriangles: 16,
+  lights: 2,
+  extraShadowMaps: 0
+}
+
+Checking phone-controller
+Phone controller: packet validation, neutral arming, stale input, pause, takeover, disconnect, horn, heartbeat jitter, portrait/landscape tilt, analogue Jolt throttle/steering/reverse and braking passed.
+
+Checking interface-settings
+Interface settings passed: bounded persistence, lazy driving audio, station volume, receiver mute and station crossfades.
+
+Checking photography
+Photography: matching optical framing, hardware-bounded 11 MP export, repeated entry/exit and target reuse passed.
+
+112 quick checks passed.

@@ -1,0 +1,62 @@
+{
+  "kind": "Implementation verification; not full visual/motion or hardware acceptance",
+  "baseline": "3cd98008369a06756357308e47b90c6047fc6a34",
+  "quickChecks": {
+    "count": 112,
+    "passed": true,
+    "scope": "Earlier candidate run, not repeated against frozen final source"
+  },
+  "finalTargeted": {
+    "count": 9,
+    "passed": true
+  },
+  "builds": {
+    "game": true,
+    "entry": true
+  },
+  "nativeGame": {
+    "pairedFrames": 4,
+    "passed": true,
+    "cameraPlacement": "QA stationary; not complete drives",
+    "resolution": [
+      1280,
+      720
+    ],
+    "adapter": "SwiftShader; no hardware timing claim"
+  },
+  "nativeDiagnostics": {
+    "surfaceChannels": true,
+    "grassStates": [
+      "dusk",
+      "gust",
+      "night",
+      "winter"
+    ]
+  },
+  "comparisonUI": {
+    "passed": true,
+    "viewportWidths": [
+      390,
+      1440
+    ]
+  },
+  "changedSource": {
+    "src/groundcover-detail.js": "358eb34924d313a963de5029ddf3c3650b59a0fa5c18449b3037b38c50635d92",
+    "src/render/forest-nodes.js": "86446e29cbeeb45766c6ac394fa8d3ad9170006723076f3b9502272ffe667116",
+    "src/render/grass-nodes.js": "7069779bc634a6bf997a81b6ab4992ea39d2d3b2a4c93a5bcde1458e9864fa64",
+    "src/render/ground-surface.js": "7c430620f079f8228da2da3dc9dbfd1bf58746a4e249ca9da37679a4059300f4",
+    "src/render/reflection-stage.js": "e000226481e42807b310fe04fc433e37a5a1b1b010cb03a94c616b39562bf371",
+    "src/render/road-surface.js": "7c61c06058190c478ec0b5cf3dc48e8a89658a2e1aefa11d497d6832bb207357",
+    "src/render/surface-nodes.js": "3fc2c91da6999ab5f5e8a278a0b4b98f24bd17f8208a9e18533452dc87a9b2c1",
+    "src/render/vegetation-nodes.js": "99675cd18a2424d0f48889cc1b08a603c0452e896793606739e54cae47400b57",
+    "src/surfaces.js": "4dd8dc9448089750f4ea105e53e566960de3ceacd41a4f2b00da135608219244",
+    "src/vehicle-materials.js": "312ed9c05f1584af710dfd7963e581e109930b9feb234186245579e8a6e0d38c"
+  },
+  "remaining": [
+    "Lighting/canopy/terrain/architecture and remaining visual strategy",
+    "Native continuous journeys both directions",
+    "Hardware frame pacing and repeated-streaming resource qualification",
+    "No WG28 or expansion acceptance",
+    "Not merged or deployed"
+  ]
+}

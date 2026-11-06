@@ -39,14 +39,14 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   // build so the admitted atlas and alpha mask remain the authoritative asset.
   const texel=Fn(([],builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
   surfaceLayer(material,'groundcover',50,s=>{
-    let grass=mix(vec3(.20,.29,.13),vec3(.48,.60,.29),height),straw=mix(vec3(.31,.27,.15),vec3(.68,.59,.36),height),heath=mix(vec3(.22,.26,.17),vec3(.48,.49,.32),height);
+    let grass=mix(vec3(.12,.19,.095),vec3(.34,.46,.22),height),straw=mix(vec3(.20,.20,.12),vec3(.43,.43,.25),height),heath=mix(vec3(.15,.20,.13),vec3(.34,.39,.24),height);
     grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));
     let color=materialReference('color','color').mul(texel.rgb).mul(grass).mul(detail?.48:1).mul(float(1).sub(wet.mul(.23).mul(float(1).sub(snow))));
     if(detail){const rib=max(0,float(1).sub(abs(bladeUv.x.mul(2).sub(1)))).pow(5),vein=sin(bladeUv.x.mul(36).add(bladeUv.y.mul(2))).mul(.11).add(.89);color=color.mul(mix(.74,1.12,bladeUv.y)).mul(vein).mul(rib.mul(.09).add(.91));}
     const dormant=snow.mul(.82).add(autumn.mul(.28)).add(summer.mul(.12));color=mix(color,vec3(.25,.245,.19),min(.9,dormant));
     const ripple=sin(bladeUv.x.mul(9).add(bladeUv.y.mul(5))),crest=smoothstep(detail?.62:.40,detail?.92:.88,detail?bladeUv.y:height).mul(ripple.mul(ripple).mul(.35).add(.65));
     color=mix(color,vec3(.74,.79,.80),snow.mul(crest).mul(smoothstep(.12,.74,detail?up.mul(faceDirection):up)).mul(detail?.55:.68));
-    return {color,alpha:texel.a,roughness:mix(.90,.72,wet.mul(float(1).sub(snow))).mul(float(1).sub(height.mul(.04)))};
+    return {color,alpha:texel.a,roughness:mix(.94,.84,wet.mul(float(1).sub(snow))).mul(float(1).sub(height.mul(.04)))};
   });
   material.botanicalLighting={baseOcclusion:mix(.48,1,smoothstep(.02,.70,height))};
   material.userData.surfaceFamily=detail?'grass-blades':'grass-standin';

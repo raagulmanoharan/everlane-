@@ -200,7 +200,7 @@ export function configureGround(world,material){
   const shared={...uniforms(world),ecologySeed:ecologyUniform(world),
     scouredSnowRegion:{value:new THREE.Vector4(snowRegion.x,snowRegion.z,snowRegion.rx,snowRegion.rz)},scouredSnowFrame:{value:new THREE.Vector2(Math.cos(snowRegion.angle),Math.sin(snowRegion.angle))},
     cemeteryCenter:{value:new THREE.Vector2(cemetery?.x??1e8,cemetery?.z??1e8)},
-    uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundGravel:{value:world.gravelTexture},rockWeathering:{value:world.rockWeatheringTexture}};
+    uGroundGrass:{value:world.grassTexture},uGroundRock:{value:world.rockTexture},uGroundSoil:{value:world.botanicalSoilTexture||world.forestTexture},uGroundSoilNormal:{value:world.botanicalSoilNormal||null},uGroundGravel:{value:world.gravelTexture},rockWeathering:{value:world.rockWeatheringTexture}};
   bindSurface(material,groundSurface,shared);
   if(material===world.farMaterial){
     const cover=floor(positionWorld.xz.add(32).div(64)).sub(live({value:world.nearCoverageOrigin},'vec2')).add(.5).div(world.gridSize||11);
@@ -212,7 +212,7 @@ export function configureRoad(world,material=world.roadMaterial){
   const maps=world.roadPBR;
   if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
   else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
-  material.normalScale.set(3.1,3.1);material.userData.surfaceFamily='road';
+  material.normalScale.set(2.9,2.9);material.userData.surfaceFamily='road';
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   bindSurface(material,roadSurface,{...uniforms(world),roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});
 }

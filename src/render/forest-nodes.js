@@ -43,7 +43,7 @@ export function configureForestCards(material,u){
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));
-    const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.16,.26,traits.g)).mul(float(1).sub(snow))));
+    const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.20,.32,traits.g)).mul(float(1).sub(snow))));
     color.assign(mix(color,vec3(.96,1,1.04).mul(traits.b),snow.mul(traits.r)));
     color.mulAssign(tint.mul(live(u.vegDaylight).mul(.965).add(.035)));
     return vec4(color,1);

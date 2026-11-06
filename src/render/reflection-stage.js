@@ -1,5 +1,6 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
 import {sub, vec4, Fn, vec2, vec3, fract, dot, floor, mul, mix, smoothstep, add, abs, max, length, min, step, time, sin, exp, lessThan, any, greaterThan, If, uv, float, Loop, div, select, cross, normalize, reflect, clamp, pow, int, Break, Continue} from 'three/tsl';
+import {noise2 as wetNoise,pooledWater} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
  const {vUv,gl_FragCoord,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
@@ -15,64 +16,6 @@ export function reflectionStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-	const wetHash = /*@__PURE__*/ Fn( ( [ p ] ) => {
-
-		const q = (fract( vec3( p.xyx ).mul( .1031 ) )).toVar();
-		q.addAssign( dot( q, q.yzx.add( 33.33 ) ) );
-
-		return fract( q.x.add( q.y ).mul( q.z ) );
-
-	}, { p: 'vec2', return: 'float' } );
-
-	const wetNoise = /*@__PURE__*/ Fn( ( [ p ] ) => {
-
-		const i = (floor( p )).toVar(), f = (fract( p )).toVar();
-		f.assign( f.mul( f ).mul( sub( 3., mul( 2., f ) ) ) );
-
-		return mix( mix( wetHash( i ), wetHash( i.add( vec2( 1., 0. ) ) ), f.x ), mix( wetHash( i.add( vec2( 0., 1. ) ) ), wetHash( i.add( 1. ) ), f.x ), f.y );
-
-	}, { p: 'vec2', return: 'float' } );
-
-	const pooledWater = /*@__PURE__*/ Fn( ( [ p, wetness, snow ] ) => {
-
-		const warp = (vec2( wetNoise( p.mul( .19 ) ), wetNoise( p.mul( .17 ).add( 19. ) ) ).mul( 1.3 )).toVar();
-		const q = (p.add( warp )).toVar();
-		const depression = (wetNoise( q.mul( vec2( .92, .64 ) ) ).mul( .52 ).add( wetNoise( q.mul( .31 ).add( 31. ) ).mul( .28 ) ).add( wetNoise( q.mul( 2.9 ).add( 7. ) ).mul( .20 ) )).toVar();
-		const fill = (smoothstep( .30, .95, wetness )).toVar();
-
-		return smoothstep( sub( .79, fill.mul( .18 ) ), sub( .90, fill.mul( .14 ) ), depression ).mul( fill ).mul( sub( 1., snow ) );
-
-	}, { p: 'vec2', wetness: 'float', snow: 'float', return: 'float' } );
-
-	// Sparse resurfacing, anchored in metres. Jittered rounded rectangles have
-	// irregular edges; only a minority of cells contain a repair.
-
-	const roadRepair = /*@__PURE__*/ Fn( ( [ p ] ) => {
-
-		const q = (p.div( vec2( 5.7, 8.3 ) )).toVar(), cell = (floor( q )).toVar(), f = (fract( q ).sub( .5 )).toVar();
-		const seed = (wetHash( cell.add( 71. ) )).toVar();
-		f.subAssign( vec2( wetHash( cell.add( 13. ) ), wetHash( cell.add( 29. ) ) ).mul( .20 ).sub( .10 ) );
-		const extent = (vec2( add( .13, seed.mul( .16 ) ), add( .10, wetHash( cell.add( 57. ) ).mul( .20 ) ) )).toVar();
-		const d = (abs( f ).sub( extent )).toVar();
-		const edge = (length( max( d, 0. ) ).add( min( max( d.x, d.y ), 0. ) )).toVar();
-		const jagged = (wetNoise( p.mul( 5.3 ) ).sub( .5 ).mul( .027 )).toVar();
-
-		return sub( 1., smoothstep( - .018, .018, edge.add( jagged ) ) ).mul( step( .77, seed ) );
-
-	}, { p: 'vec2', return: 'float' } );
-
-	const rainRipple = /*@__PURE__*/ Fn( ( [ p, time ] ) => {
-
-		const q = (p.mul( 1.8 )).toVar(), cell = (floor( q )).toVar(), f = (fract( q ).sub( .5 )).toVar();
-		const seed = (wetHash( cell )).toVar(), age = (fract( time.mul( add( .7, seed.mul( .3 ) ) ).add( seed.mul( 17. ) ) )).toVar();
-		f.subAssign( vec2( wetHash( cell.add( 9. ) ), wetHash( cell.add( 37. ) ) ).mul( .32 ).sub( .16 ) );
-		const r = (length( f )).toVar(), ring = (r.sub( age.mul( .43 ) )).toVar();
-		const fade = (sub( 1., smoothstep( .65, 1., age ) ).mul( sub( 1., smoothstep( .32, .48, r ) ) )).toVar();
-
-		return sin( ring.mul( 85. ) ).mul( exp( abs( ring ).negate().mul( 32. ) ) ).mul( fade ).mul( .00016 );
-
-	}, { p: 'vec2', time: 'float', return: 'float' } );
 
 	const roadMaskMatch = /*@__PURE__*/ Fn( ( [ world, cell, layer ] ) => {
 

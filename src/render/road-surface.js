@@ -1,6 +1,6 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn, vec2, vec3, float, fract, floor, exp, pow, dot, abs, max, min, length, normalize, mix, smoothstep, step, select, add, sub, mul, clamp, dFdx, dFdy, If, Discard, property, struct, texture, attribute, screenCoordinate, uv, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
-import {live,noise2 as wetNoise,pooledWater,roadRepair,rainRipple,reliefNormal,projectedNormal} from './surface-nodes.js';
+import {live,noise2 as wetNoise,pooledWater,roadRepair,rainRipple,reliefNormal,projectedNormal,footprint} from './surface-nodes.js';
 import {geometryAttribute, asphaltCoordinates, asphaltRead} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
@@ -120,27 +120,30 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
 		roughnessFactor.assign( mix( roughnessFactor, add( .20, roadData.g.mul( .25 ) ), surfaceWetness ) );
 		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .86 ), repair ) );
-		roughnessFactor.assign( max( .14, mix( roughnessFactor, add( .14, roadData.g.mul( .08 ) ), roadWater ) ) );
+		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .92, worn ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .95, slush ) );
         if(finishMud)roughnessFactor.assign(mix(roughnessFactor,float(.87).sub(surfaceWetness.mul(.42)).add(wetNoise(p.mul(4.3)).mul(.08)),finishMud.mul(float(1).sub(slush))));
+		const unresolved = smoothstep(.025, .16, footprint(p));
+		roughnessFactor.assign(max(roughnessFactor, mix(.12, .36, unresolved).mul(sub(1., roadWater.mul(.30)))));
 		const stoneNormal = (asphaltRead( roadNormal, roadA, roadB, roadBlend, roadDx, roadDy ).mul( 2. ).sub( 1. )).toVar();
-		stoneNormal.xy.mulAssign( normalScale.mul( mix( 1., .32, roadWater ) ).mul( sub( 1., slush.mul( .52 ) ) ) );
+		stoneNormal.xy.mulAssign( normalScale.mul( mix( 1., .22, roadWater ) ).mul( sub( 1., slush.mul( .52 ) ) ) );
 		normal.assign( nativeRoadNormal( stoneNormal ) );
 		const rippleHeight = (rainRipple( p, surfaceTime ).mul( roadWater ).mul( surfaceRain )).toVar();
 
-		// Scanned aggregate is millimetres across and correctly disappears into mips
-		// farther ahead. Centimetre-scale weathering gives the middle ground relief
+		// Broad wear stays around a centimetre: the former 35 mm noise bent the
+		// reflected sky into soft grey waves. Scanned aggregate disappears into mips
+		// farther ahead. Restrained weathering gives the middle ground relief
 		// without enlarging the stones or adding displacement to the driving surface.
 
-		const weatheredRelief = (wetNoise( p.mul( 1.3 ) ).mul( .035 ).add( wetNoise( p.mul( 3.9 ).add( 41. ) ).mul( .016 ) ).sub( repairEdge.mul( .012 ) ).sub( brokenSurface.mul( .018 ) ).mul( sub( 1., roadWater.mul( .88 ) ) ).mul( sub( 1., slush.mul( .52 ) ) ).mul( sub( 1., smoothstep( 45., 120., length( vViewPosition ) ) ) )).toVar();
+		const weatheredRelief = (wetNoise( p.mul( 1.3 ) ).mul( .010 ).add( wetNoise( p.mul( 3.9 ).add( 41. ) ).mul( .0045 ) ).sub( repairEdge.mul( .004 ) ).sub( brokenSurface.mul( .006 ) ).mul( sub( 1., roadWater.mul( .88 ) ) ).mul( sub( 1., slush.mul( .52 ) ) ).mul( sub( 1., smoothstep( 45., 120., length( vViewPosition ) ) ) )).toVar();
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), weatheredRelief.add( rippleHeight ).add( wetNoise( p.mul( 18. ) ).sub( .5 ).mul( .009 ).mul( worn ).mul( sub( 1., smoothstep( 10., 35., length( vViewPosition ) ) ) ) ) ) );
 
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
-		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .28 ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .20, .56, roadWater ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
+		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .70 ) ) ) );
+		material.get('clearcoat').assign( surfaceWetness.mul( mix( .24, .68, roadWater ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
 		material.get('clearcoatRoughness').assign( clamp( mix( add( .12, roadData.g.mul( .10 ) ), add( .10, roadData.g.mul( .06 ) ), roadWater ), .10, .50 ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
