@@ -41,7 +41,8 @@
         "Proposed: restore baseline build with storage fixtures; hash comparison"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: baseline-generated synthetic photo/discovery/settings fixtures survive actual native UI and game restart, then frozen baseline API rollback. Full rendered baseline restore and exhaustive old-save cases remain open."
       ]
     },
     {
@@ -74,7 +75,8 @@
         "Proposed: native-route runtime registry, timestamp capability and per-pass telemetry"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: actual coast-to-city resident material/texture/source-buffer inventory retained. Per-frame draw counter corrected. Hardware baseline, deferred resource coverage and repeated-trip plateau remain open."
       ]
     },
     {
@@ -314,7 +316,8 @@
         "Proposed: native cockpit/chase highway, flyover, dirt and wet badland loops"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: two same-pose native captures verify scanned arrival asphalt iteration using existing road maps; ownership and native GPU surface tests pass. Road geometry/physics unchanged; full route visual gates remain open."
       ]
     },
     {
@@ -773,7 +776,8 @@
         "Proposed: old/new album fixture, 4K-or-safe-limit captures at day/dusk/night and return-to-drive check"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: old fixture JPEGs open in actual native gallery and survive game restart byte-identically; baseline API can still read them. Review 01 records actual high-resolution new shutter/gallery/reload. Remaining optics/motion/failure cases open."
       ]
     },
     {
@@ -882,7 +886,8 @@
         "Proposed: keyboard/mouse/paired-phone UI smoke plus live and mocked external service runs"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: native notebook and settings display nonempty baseline fixtures. Earlier native radio/camera/map UI checks retained; external streams and controller pairing not qualified."
       ]
     },
     {
@@ -925,7 +930,8 @@
         "Proposed: saved route manifest, input trace, native captures and resource trace"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Reviews 02\u201303: actual civic court day/dusk/night camera coverage at identified checkpoints and improved arrival asphalt. Native complete journeys and current-version moving effects remain open."
       ]
     },
     {
@@ -957,7 +963,8 @@
         "Proposed: day/dusk/night native captures, full input journey and repeated forest/coast profile"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Reviews 02\u201303: actual coast/lighthouse day/dusk/night views and same-pose asphalt iteration. Pale shoreline, simple hills and sparse vegetation remain fidelity defects; no full journey claimed."
       ]
     },
     {
@@ -985,7 +992,9 @@
       "validation": [
         "Proposed: evidence review against matrix and acceptance thresholds; rerun affected checks after corrections"
       ],
-      "evidence": []
+      "evidence": [
+        "Review 03: fresh Jolt lighthouse and civic visitor/service routes pass both directions; no browser journey acceptance inferred. Actual 960x540 RAF keyboard probe failed its software-renderer wall deadline, with no recovery/GPU validation errors. Full-resolution motion and hardware gates remain open."
+      ]
     },
     {
       "id": "WG29",
@@ -1140,7 +1149,8 @@
         "Proposed: full acceptance matrix with machine-readable checks/captures/remaining-issues report"
       ],
       "evidence": [
-        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete."
+        "See PROGRESS.md and REVIEW-01.md; partial source/runtime evidence only. Acceptance is not yet complete.",
+        "Review 03: frozen f50cfa6 production source passes all 109 quick checks and both builds; controlled old-save native UI/restart/baseline API rollback passes. Full routes, repeated streaming, soak and hardware remain open."
       ]
     },
     {

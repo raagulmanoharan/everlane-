@@ -1,0 +1,92 @@
+{
+  "kind": "Synthetic existing-save fixture created by frozen WebGL storage/film code; native full-game UI reload and baseline API rollback",
+  "baselineCommit": "a341afaaceb6fed6ad8f4db5d96efed99eee59a3",
+  "privatePlayerData": false,
+  "baselineFrameSha256": "ac0a1965d5a5ccbd654ce7974e802fa7bb2028d244a6211db1dd22053442df3c",
+  "sourceHashes": {
+    "photo-library.js": {
+      "baseline": "1c791b23bd5d021cb96ca1bb2a68223397c3a8b28573877f57d82b28d98fb084",
+      "candidate": "1c791b23bd5d021cb96ca1bb2a68223397c3a8b28573877f57d82b28d98fb084"
+    },
+    "instant-film.js": {
+      "baseline": "d312b444fb9010228ca7b60473e5a3759979b08882a98dafecc10f737e4bb2f9",
+      "candidate": "d312b444fb9010228ca7b60473e5a3759979b08882a98dafecc10f737e4bb2f9"
+    },
+    "game-ui.js": {
+      "baseline": "cf543f6817f73b92c127ca52bdc015f1ae2d7590876b9ebb4959a02b0a92a3df",
+      "candidate": "cf543f6817f73b92c127ca52bdc015f1ae2d7590876b9ebb4959a02b0a92a3df"
+    },
+    "ui-icons.js": {
+      "baseline": "97fdb06342529088a96d79ffcadc8d3cb8611cbeb917adcbe75169f17235fe1f",
+      "candidate": "97fdb06342529088a96d79ffcadc8d3cb8611cbeb917adcbe75169f17235fe1f"
+    }
+  },
+  "checks": [
+    {
+      "name": "Baseline API creates valid JPEG prints and nonempty notebook/settings",
+      "passed": true
+    },
+    {
+      "name": "Native API reads unchanged baseline records and exact JPEG bytes",
+      "passed": true
+    },
+    {
+      "name": "Native notebook displays both preserved discoveries",
+      "passed": true,
+      "names": [
+        "Mere Lantern Wharf",
+        "North Meridian Observatory"
+      ]
+    },
+    {
+      "name": "Native settings UI retains saved values",
+      "passed": true
+    },
+    {
+      "name": "Actual native gallery opens the old print",
+      "passed": true,
+      "width": 1046,
+      "height": 698
+    },
+    {
+      "name": "Native game restart retains photos, notebook and settings",
+      "passed": true
+    },
+    {
+      "name": "Frozen baseline API reads unchanged saves after native restart",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "fixture": {
+    "ids": [
+      "webgl-legacy-fixture-1",
+      "webgl-legacy-fixture-0"
+    ],
+    "prints": [
+      {
+        "id": "webgl-legacy-fixture-1",
+        "size": 138297,
+        "type": "image/jpeg",
+        "sha256": "866e33156942800b122b70da0a7cab948951bf00fbda5f636b61a781ac407b24"
+      },
+      {
+        "id": "webgl-legacy-fixture-0",
+        "size": 138297,
+        "type": "image/jpeg",
+        "sha256": "866e33156942800b122b70da0a7cab948951bf00fbda5f636b61a781ac407b24"
+      }
+    ],
+    "settings": {
+      "sensitivity": 1.2,
+      "sound": 23,
+      "radio": 17,
+      "minimal": false,
+      "motion": true
+    },
+    "discoveryIds": [
+      "keeper_pier",
+      "north_observatory"
+    ]
+  }
+}

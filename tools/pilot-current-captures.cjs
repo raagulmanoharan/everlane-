@@ -11,6 +11,8 @@ let playwright;for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright'
 if(!playwright)throw new Error('Playwright is required; install it locally or set PLAYWRIGHT_MODULE to its module path.');
 const {chromium}=playwright;
 const project=path.resolve(process.env.CAPTURE_PROJECT||'.'),label=process.env.CAPTURE_LABEL||'after',port=Number(process.env.CAPTURE_PORT||5413);
+const viewport=(process.env.CAPTURE_VIEWPORT||'960x540').split('x').map(Number);
+if(viewport.length!==2||viewport.some(n=>!Number.isInteger(n)||n<100||n>4096))throw Error('CAPTURE_VIEWPORT must be WIDTHxHEIGHT, each 100–4096 pixels');
 const output=path.resolve(process.env.CAPTURE_OUTPUT||`artifacts/connected-destinations/${label}`);
 const selected=process.env.CAPTURE_FRAMES?.split(','),night=process.env.CAPTURE_NIGHT==='1',frameOverrides=JSON.parse(process.env.CAPTURE_FRAME_OVERRIDES||'{}');
 const sites=JSON.parse(fs.readFileSync(path.join(project,'public/world/mere-v2/sites.json')));
@@ -19,7 +21,7 @@ const frames=process.env.CAPTURE_INPUTS?JSON.parse(fs.readFileSync(process.env.C
  {name:p.id+'-arrival',id:p.id,anchor:'journey',edge:p.journey.edges.some(e=>e.id==='campus')?'campus':'main',fraction:.35,mode:'third-person'}
 ]);
 const nightOutput=path.resolve(process.env.CAPTURE_NIGHT_OUTPUT||'artifacts/connected-destinations/after-night');
-const report={label,project,sourceCommit:null,kind:'Actual gameplay, deterministic QA camera placement; not physical-driving evidence',viewport:[960,540],softwareRenderer:true,renderOptimizations:'None. Production renderer, LODs, textures, lighting and passes.',frameOverrides,errors:[],consoleErrors:[],shots:[],nightShots:[]};
+const report={label,project,sourceCommit:null,kind:'Actual gameplay, deterministic QA camera placement; not physical-driving evidence',viewport,softwareRenderer:true,renderOptimizations:'Production renderer, LODs, textures, lighting and passes; viewport recorded explicitly. Never infer matched quality or hardware performance from reduced-resolution controls checks.',frameOverrides,errors:[],consoleErrors:[],shots:[],nightShots:[]};
 fs.mkdirSync(output,{recursive:true});
 function save(){fs.writeFileSync(path.join(output,'capture.json'),JSON.stringify(report,null,2));}
 function sourceDigest(){const hash=require('node:crypto').createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
@@ -29,6 +31,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
  report.sourceContentSha256=sourceDigest();
  if(selected&&fs.existsSync(path.join(output,'capture.json'))){const previous=JSON.parse(fs.readFileSync(path.join(output,'capture.json'),'utf8'));if(previous.sourceCommit===report.sourceCommit&&previous.sourceContentSha256===report.sourceContentSha256)report.shots=previous.shots.filter(s=>!selected.includes(s.requested.name));}
  const {createServer}=await import(pathToFileURL(path.resolve(project,'node_modules/vite/dist/node/index.js')).href);
+ const persistence=process.env.CAPTURE_LEGACY_SAVE?require('./webgpu/persistence-fixture.cjs')({root:project,baseline:path.resolve(process.env.CAPTURE_LEGACY_SAVE),output}):null;
  const helper=`
  if(params.has('qa'))window.__connectedCapture={submitted:()=>renderer.backend?.device?.queue?.onSubmittedWorkDone?.(),nativeCapture:async()=>{render(0);return renderer.userData.runtime.capture();},debug:()=>post.debugCaptures(),frame:async opts=>{
    console.log('FRAME_STAGE',opts.name,'planning');const civic=opts.civicId?county.manifest.civicSpaces?.find(p=>p.id===opts.civicId):null;const p=civic?{...civic,c:Math.cos(civic.angle),s:Math.sin(civic.angle),width:120,depth:120}:opts.roadId?null:world.authored().plan(opts.id);if(!p&&!opts.roadId)throw new Error('Missing site '+opts.id);
@@ -69,17 +72,18 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    const s=window.__everwild.snapshot();return{site:p?{id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,angle:p.angle,width:p.width,depth:p.depth}:null,requested:opts,cameraKind:opts.roadDetail?'QA road-surface inspection at 1.1 m, production renderer and chase FOV':opts.overview?'Raised QA inspection view of the actual streamed game':opts.mode==='cockpit'&&opts.pitch>0?'Production cockpit camera with upward head tilt':'Production cockpit/chase camera',position:s.position,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov},weather:s.weather,clouds:s.clouds,render:s.render,memory:s.memory,lighting:{...s.lighting,skyFill:{hemisphereIntensity:environment.ambient.intensity,skyColor:environment.ambient.color.getHex(),groundColor:environment.ambient.groundColor.getHex(),background:scene.background.getHex(),fogColor:scene.fog.color.getHex(),sunIntensity:environment.sun.intensity},physicalPracticalLights:nightLighting.dustSources.map(l=>({type:l.type,color:l.color.getHex(),intensity:l.intensity,position:l.position.toArray(),decay:l.decay,distance:l.distance,angle:l.angle??null,castShadow:l.castShadow}))},post:s.post,resources:{pendingChunks:s.scenery.pendingChunks,vegetation:s.scenery.vegetation,understory:s.scenery.understory,pooledGrassBuffers:s.scenery.pooledGrassBuffers,treeCache:world.treeCache.size,buildingCache:world.buildingCache.size},headlamps:s.headlamps,chunks:s.chunks,recovery:s.recovery,route:route?{x:route.x,z:route.z,y:route.y,tx:route.tx,tz:route.tz}:null};
  }};
  `;
- const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null,fs:{allow:[project,...(process.env.PILOT_ATLAS_ROOT?[path.resolve(process.env.PILOT_ATLAS_ROOT)]:[])]}},plugins:[{name:'connected-gameplay-capture',enforce:'pre',transform(code,id){if(process.env.PILOT_ATLAS_ROOT&&id.endsWith('/src/county-release.js'))return 'export const COUNTY_ASSET_ROOT = '+JSON.stringify('/@fs/'+path.resolve(process.env.PILOT_ATLAS_ROOT))+';';if(!id.endsWith('/src/main.js'))return;const anchor='  ui.ready({autoStart:';if(!code.includes(anchor))throw new Error('Capture helper anchor missing');return code.replace(anchor,helper+anchor);}}]});
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null,fs:{allow:[project,...(process.env.PILOT_ATLAS_ROOT?[path.resolve(process.env.PILOT_ATLAS_ROOT)]:[])]}},plugins:[...(persistence?[persistence.plugin]:[]),{name:'connected-gameplay-capture',enforce:'pre',transform(code,id){if(process.env.PILOT_ATLAS_ROOT&&id.endsWith('/src/county-release.js'))return 'export const COUNTY_ASSET_ROOT = '+JSON.stringify('/@fs/'+path.resolve(process.env.PILOT_ATLAS_ROOT))+';';if(!id.endsWith('/src/main.js'))return;const anchor='  ui.ready({autoStart:';if(!code.includes(anchor))throw new Error('Capture helper anchor missing');return code.replace(anchor,helper+anchor);}}]});
  await server.listen();
  const native=process.env.CAPTURE_BACKEND==='webgpu';report.backend=native?'WebGPU':'WebGL2';
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',...(native?{env:{...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'}}:{}),args:native?['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=swiftshader','--disable-vulkan-surface']:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
-   const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});page.setDefaultTimeout(300000);
+   const page=await browser.newPage({viewport:{width:viewport[0],height:viewport[1]},deviceScaleFactor:1});page.setDefaultTimeout(300000);
    page.on('pageerror',e=>{report.errors.push(e.message);console.log('PAGE_ERROR',e.message);save()});
    page.on('console',m=>{if(m.text().startsWith('FRAME_STAGE'))console.log(m.text());if(m.type()==='error'){report.consoleErrors.push(m.text());console.log('CONSOLE_ERROR',m.text().slice(0,2000));if(m.text().includes('Unsupported wayfinding'))report.errors.push(m.text());if(/THREE.WebGL|THREE.WebGPU|THREE.TSL|Shader Error|VALIDATE_STATUS|GL_INVALID|Framebuffer|WebGPU validation/.test(m.text())){report.errors.push(m.text());console.log('RENDER_ERROR',m.text().slice(0,300));}save();}});
    page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(`http://127.0.0.1:${port}/assets/`)){report.errors.push(`Local game asset HTTP ${r.status()}: ${r.url()}`);save();}});
    await page.addInitScript(()=>{let api;Object.defineProperty(window,'__everwild',{configurable:true,get:()=>api,set:v=>{api=v;queueMicrotask(()=>api.stop?.());}});});
    await page.route('https://**/*',r=>r.fulfill({status:503,body:'Offline gameplay review; external audio disabled'}));
+   if(persistence)await persistence.seed(page,`http://127.0.0.1:${port}`);
    console.log('WAIT_GAME',project,label);save();
    await page.goto(`http://127.0.0.1:${port}/?qa=1&seed=evergreen&destination=north_observatory`,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__everwild?.snapshot||document.body.dataset.uiState==='error');if(await page.evaluate(()=>document.body.dataset.uiState==='error'))throw Error('Game boot failed: '+report.consoleErrors.slice(-2).join(' | '));await page.evaluate(()=>__everwild.stop());await page.waitForSelector('#loading',{state:'detached'});console.log('GAME_READY');
@@ -119,6 +123,8 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
      await page.locator('.county-map canvas').screenshot({path:path.join(output,'native-county-map.png')});
      report.map={file:'native-county-map.png',interaction:'Escape → Places → County map; actual game component',visible:true};save();
    }
+   if(process.env.CAPTURE_NATIVE_MOTION==='1'){await hiddenUI.evaluate(e=>e.remove());report.nativeMotion=await require('./webgpu/native-motion-check.cjs')(page,output);save();}
+   if(persistence){await hiddenUI.evaluate(e=>e.remove());report.persistenceFixture=await persistence.verify(page,page.url());save();}
    report.sourceUnchanged=report.sourceContentSha256===sourceDigest();if(!report.sourceUnchanged)report.errors.push('Game source changed during capture; repeat against frozen source.');report.passed=report.errors.length===0;save();if(report.nightShots.length){const {nightShots,...metadata}=report;fs.writeFileSync(path.join(nightOutput,'capture.json'),JSON.stringify({...metadata,label:'after-night',shots:nightShots,derivedFrom:path.join(output,'capture.json')},null,2));}if(!report.passed)throw new Error(report.errors.join('\n'));console.log('CAPTURE_COMPLETE',output);
  }finally{await browser.close();await server.close();}
 })().catch(e=>{report.failure=e.stack;save();console.error(e);process.exitCode=1;});

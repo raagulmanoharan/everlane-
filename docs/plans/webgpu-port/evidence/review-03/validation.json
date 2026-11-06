@@ -1,0 +1,51 @@
+{
+  "gameSourceCommit": "f50cfa6e6c825e849116ac036b631b5ae9d127c9",
+  "gameSourceDigest": "619c6ab1181e4e0e90ece49066c460421a1efb1b7e278cc70b278cff5fc4a6df",
+  "checks": [
+    {
+      "command": "npm test",
+      "passed": true,
+      "quickChecks": 109,
+      "log": "quick-checks.log"
+    },
+    {
+      "command": "npm run build:game",
+      "passed": true,
+      "log": "build-game.log"
+    },
+    {
+      "command": "npm run build",
+      "passed": true,
+      "log": "build-entry.log"
+    }
+  ],
+  "logSha256": {
+    "quick-checks.log": "f2828b6f4f21932c7e219838cc689d9ca11c763070e74aabf8f64dc188505f19",
+    "build-game.log": "e3ff0af4fa7bf36a66b7af4500997f02c35d6c7d8080596749f597b911f66b9f",
+    "build-entry.log": "7907158452b94dcf3e5d961d6b63994604649e5add20b9e16a61df0606dd3da2"
+  },
+  "warnings": [
+    "Large 5.32 MB minified game main chunk (1.534 MB gzip).",
+    "Jolt node:module import externalized for browser compatibility."
+  ],
+  "scope": "Tests and builds against frozen production source f50cfa6. Additional evidence tooling has no production imports. No full-world, full-route or hardware performance claim.",
+  "supportingToolChecks": [
+    {
+      "name": "Capture, persistence, native motion and profiler JavaScript syntax",
+      "passed": true
+    },
+    {
+      "name": "Actual native WebGPU hardware-only preflight",
+      "passed": true,
+      "result": "Software adapter identified; world not loaded",
+      "evidence": "hardware-preflight.json"
+    },
+    {
+      "name": "Legacy WebGL hardware-only preflight",
+      "passed": true,
+      "result": "Software renderer identified; world not loaded",
+      "evidence": "hardware-preflight-webgl.json"
+    }
+  ],
+  "toolScope": "Hardware-only preflight and syntax are checked; full hardware profiling path remains unqualified. Actual game motion attempts are retained as failed, separately from the 109 regression checks."
+}

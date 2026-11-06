@@ -1,0 +1,99 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "components.png",
+      "pixels": {
+        "mean": 66.44084362139868,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "normal": {
+          "visible": 7230,
+          "red": 7230,
+          "alpha": 262.79215455055237,
+          "max": 0.3603515625,
+          "resolution": [
+            400,
+            250
+          ],
+          "steps": 32
+        },
+        "first-rejected": {
+          "visible": 7230,
+          "red": 7230,
+          "alpha": 262.79215455055237,
+          "max": 0.3603515625,
+          "resolution": [
+            400,
+            250
+          ],
+          "steps": 32
+        },
+        "all-rejected": {
+          "visible": 0,
+          "red": 0,
+          "alpha": 0,
+          "max": 0,
+          "resolution": [
+            400,
+            250
+          ],
+          "steps": 32
+        },
+        "grade": {
+          "monotonic": true,
+          "neutral": true,
+          "black": 0,
+          "toe": 0.003915896639227867,
+          "inputToe": 0.00392156862745098,
+          "middle": 0.11866623163223267,
+          "inputMiddle": 0.12549019607843137
+        },
+        "timing": {
+          "enabled": true,
+          "available": true,
+          "error": null,
+          "scope": "sampled full game render callback: cached clouds, mirrors, shadows, scene, post and finder; excludes GPU idle/CPU work",
+          "samples": 1,
+          "pending": 0,
+          "p50Ms": 613.8826079999999,
+          "p95Ms": 613.8826079999999,
+          "maxMs": 613.8826079999999,
+          "last": {
+            "render": 613.8826079999999,
+            "compute": 0,
+            "total": 613.8826079999999
+          }
+        }
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

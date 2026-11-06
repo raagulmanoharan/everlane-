@@ -2,8 +2,8 @@
 
 The cloud environment uses software-rendered Chromium, so it cannot establish
 Mac GPU frame rates. Run this workload locally on the laptop. It records frame
-intervals while accelerating in the cockpit, the browser's reported WebGL
-renderer, pixel dimensions, scene draw calls and triangles, recovery count,
+intervals while accelerating in the cockpit, the game's actual native WebGPU
+backend and adapter, pixel dimensions, scene draw calls and triangles, recovery count,
 startup time, light state, browser long tasks and the seed. It writes only local files under `artifacts/`.
 
 Use Node.js 24, then install dependencies and the optional profiling tool:
@@ -29,6 +29,22 @@ node tools/profile-laptop.cjs
 PROFILE_URL='http://127.0.0.1:5410/?mood=neighborhood' node tools/profile-laptop.cjs
 ```
 
+The default backend is now `webgpu`. The tool reads `__everwild.rendererInfo()`;
+it does not ask a WebGPU canvas for an incompatible WebGL context. To measure
+the recoverable WebGL baseline, run this same tool against that build's local
+URL with `PROFILE_BACKEND=webgl2`. A backend mismatch fails the run. Keep the
+same physical machine, browser, route, quality, dimensions and power mode for
+both, and collect at least three runs per workload.
+
+Set `PROFILE_HARDWARE_ONLY=1` to check an adapter on the game's secure origin
+before loading the world. Software or unclassified adapters are reported as
+unavailable for hardware qualification. This preflight was tested with native
+SwiftShader; the full real-hardware profiling path still needs hardware.
+
+Use `PROFILE_OUTPUT=artifacts/my-native-run-1.json` for a separate result and
+screenshot, preserving earlier baselines. The failed native software motion
+attempts are documented in [WebGPU review 03](../plans/webgpu-port/REVIEW-03.md).
+
 Results are written to `artifacts/laptop-profile.json` and a gameplay capture to
 `artifacts/laptop-profile.png`. The default is a 1280 × 720 CSS viewport with
 DPR 2 on macOS; the game's existing pixel-ratio cap still applies. Set
@@ -45,7 +61,14 @@ reflection behavior, travelled distance, recoveries and visual captures. If the
 car hits an obstacle, the tab becomes hidden, or the render resolution changes,
 those runs need additional interpretation. A reported renderer and
 `basicConditionsMet` are sanity checks, not proof of GPU timing accuracy or
-hardware equivalence.
+hardware equivalence. The check also requires actual game frames, no recovery,
+unchanged output pixel dimensions, and no reported native device loss/errors.
+External service failures are recorded separately from local application errors.
+
+Native `gpuTiming` samples bracket the complete game render callback, including
+cached cloud work, mirrors, shadows, post and the finder. Old WebGL timestamps
+cover only its main render. Those two GPU columns cannot be compared as equal
+work. Frame intervals are separate, and unavailable GPU timings remain null.
 
 Playwright's WebKit build can be profiled with `npx playwright install webkit`
 and `PROFILE_BROWSER=webkit node tools/profile-laptop.cjs`. It is a WebKit test

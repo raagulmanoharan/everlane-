@@ -1,0 +1,23 @@
+{
+  "status": "hardware-unavailable-or-unclassified",
+  "expectedBackend": "webgpu",
+  "softwareRequested": true,
+  "browserVersion": "154.0.8037.57",
+  "targetPixels": [
+    1280,
+    720
+  ],
+  "gpu": {
+    "backend": "WebGPU",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "timerAvailable": true
+  },
+  "hardware60FpsEstablished": false,
+  "note": "Stopped before loading the game: software or unclassified adapters cannot establish hardware parity."
+}

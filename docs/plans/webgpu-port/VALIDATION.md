@@ -1,6 +1,6 @@
 # WebGPU migration acceptance
 
-> Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the latest native review](REVIEW-02.md) for fresh evidence and open gates.
+> Implementation is now active on `feature/webgpu-full-port`. The planning baseline below is historical. See [current progress](PROGRESS.md) and [the latest native review](REVIEW-03.md) for fresh evidence and open gates.
 
 This file defines acceptance gates, not a completion claim. The planning commit supplied no new runtime evidence. Implementation status is now tracked in [BACKLOG.json](BACKLOG.json), [PROGRESS.md](PROGRESS.md) and the linked reviews; partial checks do not pass whole-world or release acceptance.
 

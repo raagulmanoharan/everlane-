@@ -15,7 +15,7 @@
     "sourceFiles": 312,
     "sourceJavaScript": 286,
     "assetFiles": 153,
-    "supportFiles": 555,
+    "supportFiles": 557,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
@@ -8892,7 +8892,7 @@
     {
       "path": "tools/pilot-current-captures.cjs",
       "task": "WG34",
-      "sha256": "8d114f68fd4f153e310e3f8d731bb5d1d8f4189a298538c055d10c1b397f442a",
+      "sha256": "604c1061f40308906f37383b8327e8d35103e3c53d503e674a6678db25261b71",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8994,7 +8994,7 @@
     {
       "path": "tools/profile-laptop.cjs",
       "task": "WG34",
-      "sha256": "935a7668fa2faefd5b31cdb6c6ce7fa11dd76fbbb51557991a7f504dd7365253",
+      "sha256": "ceb7f1e164be7462fba01c583d2d8f72213a994d7397202edf0151eb58371f34",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9289,6 +9289,18 @@
       "path": "tools/webgpu/mirror-fixture.js",
       "task": "WG34",
       "sha256": "e5a2d229cea8f85049495a5ef9778f6608c9cd8aa4535d00122849585e9ea43f",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/native-motion-check.cjs",
+      "task": "WG34",
+      "sha256": "1e2e89f1d12aa19537351cd591428354fe07937633a481bcf2e364db30edc47c",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/persistence-fixture.cjs",
+      "task": "WG34",
+      "sha256": "d2045e69475dc1162c9cc078e7b0ff104d0170ddb813734ee2e9d39122a43ecf",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
