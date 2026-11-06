@@ -1,0 +1,497 @@
+{
+  "date": "2026-11-06",
+  "sourceCommit": "b48cef5a13b4857b93d4a539f50c6925b16500b8",
+  "sourceContentSha256": "970f18078df2f24a76bf001011e8567e463a83d9376f2fe5d63179e26a2f371b",
+  "atlas": {
+    "root": "/workspace/infinite-world/public/world/mere-v2",
+    "candidate": false,
+    "manifestSha256": "0042f1150a4dacb064e23aa9f812fe46b77ea27bd89646502dc7b5c472cc4c6a"
+  },
+  "checks": [
+    {
+      "check": "tests/campus-navigation.mjs",
+      "exitCode": 0,
+      "elapsedSeconds": 0.32
+    },
+    {
+      "check": "tests/wayfinding-arrow.mjs",
+      "exitCode": 0,
+      "elapsedSeconds": 0.05
+    },
+    {
+      "check": "tests/survey-wayfinding.mjs",
+      "exitCode": 0,
+      "elapsedSeconds": 18.3
+    },
+    {
+      "check": "tests/county-junction-readability.mjs",
+      "exitCode": 0,
+      "elapsedSeconds": 6.08
+    },
+    {
+      "check": "tests/journey-registry.mjs",
+      "exitCode": 0,
+      "elapsedSeconds": 0.13
+    },
+    {
+      "check": "tests/county-atlas.mjs",
+      "exitCode": 0,
+      "log": "checks/county-atlas.log"
+    }
+  ],
+  "drives": {
+    "kind": "Continuous production physics with an informed automated analogue driver; not native browser or unfamiliar-player acceptance",
+    "routes": 24,
+    "sites": 12,
+    "totalKilometres": 58.52090385486304,
+    "maximumTrackingErrorMetres": 0.7670225157188468,
+    "recoveriesDuringTravel": 0,
+    "additionalEmergencyBuildsDuringTravel": 0,
+    "startupEmergencyBuilds": 24,
+    "excluded": "Optional photo spurs/stops; gallery persistence; unfamiliar wayfinding; separate deliberate hall recovery tests",
+    "rows": [
+      {
+        "siteId": "blue_hour_lido",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 1868.7219317752126,
+        "maximumTrackingErrorMetres": 0.5041870779894095,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 20978
+      },
+      {
+        "siteId": "blue_hour_lido",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 1868.721931775215,
+        "maximumTrackingErrorMetres": 0.5050888302819125,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 20983
+      },
+      {
+        "siteId": "departure_court",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 1522.6580113738369,
+        "maximumTrackingErrorMetres": 0.44221294445001785,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 16282
+      },
+      {
+        "siteId": "departure_court",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 1522.6580113738355,
+        "maximumTrackingErrorMetres": 0.4461097098188393,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 16336
+      },
+      {
+        "siteId": "echo_underpass",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 2327.2307054379257,
+        "maximumTrackingErrorMetres": 0.3600755448862689,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 24405
+      },
+      {
+        "siteId": "echo_underpass",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 2327.230705437924,
+        "maximumTrackingErrorMetres": 0.35749377964102014,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 24393
+      },
+      {
+        "siteId": "hollow_grove",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 1837.4426559661197,
+        "maximumTrackingErrorMetres": 0.5921613859517372,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 20326
+      },
+      {
+        "siteId": "hollow_grove",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 1837.4426559661213,
+        "maximumTrackingErrorMetres": 0.589798106454751,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 20279
+      },
+      {
+        "siteId": "keeper_pier",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 1865.0008583064032,
+        "maximumTrackingErrorMetres": 0.6216857394804002,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 19925
+      },
+      {
+        "siteId": "keeper_pier",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 1865.0008583064014,
+        "maximumTrackingErrorMetres": 0.6298584307207097,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 19920
+      },
+      {
+        "siteId": "last_mile_overlook",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 2208.4457129208677,
+        "maximumTrackingErrorMetres": 0.5054112439807331,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 23830
+      },
+      {
+        "siteId": "last_mile_overlook",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 2208.4457129208686,
+        "maximumTrackingErrorMetres": 0.5050641077277895,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 23834
+      },
+      {
+        "siteId": "orchard_screen",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 3002.832542222925,
+        "maximumTrackingErrorMetres": 0.49962614561393487,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 32862
+      },
+      {
+        "siteId": "orchard_screen",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 3002.8325422229473,
+        "maximumTrackingErrorMetres": 0.5010157132929886,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 32762
+      },
+      {
+        "siteId": "relay_garden",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 2708.1604930108306,
+        "maximumTrackingErrorMetres": 0.6714948848910091,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 29747
+      },
+      {
+        "siteId": "relay_garden",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 2708.1604930108265,
+        "maximumTrackingErrorMetres": 0.6570668263374465,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 29767
+      },
+      {
+        "siteId": "reservoir_steps",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 2047.204971419888,
+        "maximumTrackingErrorMetres": 0.7499784334868824,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 22401
+      },
+      {
+        "siteId": "reservoir_steps",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 2047.2049714198977,
+        "maximumTrackingErrorMetres": 0.7670225157188468,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 22514
+      },
+      {
+        "siteId": "sad_hill",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 3867.892897653511,
+        "maximumTrackingErrorMetres": 0.501258590209643,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 42593
+      },
+      {
+        "siteId": "sad_hill",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 3867.8928976534935,
+        "maximumTrackingErrorMetres": 0.5019727220989826,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 42457
+      },
+      {
+        "siteId": "winter_conservatory",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 3401.1437942317034,
+        "maximumTrackingErrorMetres": 0.5049188687293711,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 37161
+      },
+      {
+        "siteId": "winter_conservatory",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 3401.143794231698,
+        "maximumTrackingErrorMetres": 0.5070981580355675,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 37155
+      },
+      {
+        "siteId": "north_observatory",
+        "direction": 1,
+        "passed": true,
+        "lengthMetres": 2603.7173531123008,
+        "maximumTrackingErrorMetres": 0.5642204625553344,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 28788
+      },
+      {
+        "siteId": "north_observatory",
+        "direction": -1,
+        "passed": true,
+        "lengthMetres": 2603.7173531122908,
+        "maximumTrackingErrorMetres": 0.5664006265432969,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "startupEmergencyBuilds": 1,
+        "totalEmergencyBuilds": 1,
+        "recoveryDuringTravel": 0,
+        "steps": 28660
+      }
+    ],
+    "archive": "continuous-physics-drives.json.gz"
+  },
+  "nativeCaptures": {
+    "count": 3,
+    "backend": "WebGPU",
+    "softwareRenderer": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": [],
+    "consoleErrors": [],
+    "kind": "Actual gameplay, deterministic QA camera placement; not physical-driving evidence",
+    "externalServices": "HTTPS deliberately stubbed by capture tool; no service-availability verdict"
+  },
+  "humanWayfindingGatePassed": false,
+  "runtimeSourceChanged": false,
+  "merged": false,
+  "deployed": false,
+  "map": {
+    "kind": "Actual production county-map component; no 3D renderer started",
+    "checks": [
+      "closed setup is lazy",
+      "first open covers all path records",
+      "zoom changes view",
+      "home restores county",
+      "find-car changes view",
+      "navigation reuses prepared paths"
+    ],
+    "metrics": {
+      "closedSetupMs": 1.2999999970197678,
+      "firstOpenMs": 909.6000000014901,
+      "paths": 25769,
+      "closedPaths": 0
+    },
+    "performanceLimit": "One container observation, not hardware FPS or mobile-device parity"
+  }
+}

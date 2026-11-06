@@ -1,0 +1,614 @@
+{
+  "kind": "Fresh read-only atlas/code measurements; not a human wayfinding or rendered-drive pass",
+  "date": "2026-11-06",
+  "commit": "b48cef5a13b4857b93d4a539f50c6925b16500b8",
+  "mainCommit": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "activeRoot": "public/world/mere-v2",
+  "activeManifestSha256": "0042f1150a4dacb064e23aa9f812fe46b77ea27bd89646502dc7b5c472cc4c6a",
+  "activeSitesSha256": "74e1318b3a96d67f606d985d49ed79116334ec1acdd6d23c326b81a58288af56",
+  "candidateRoot": "artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2/atlas",
+  "candidateManifestSha256": "2207f74dbb224561c4c6dee1600ccbd76f4702f04ec4bce79244eaa4c2326059",
+  "candidateSelectedByGame": false,
+  "activeCivicSpaces": 0,
+  "candidateCivicSpaces": [
+    "mere-council-court"
+  ],
+  "candidateSiteRevisions": {
+    "north_observatory": "north-reception-v1"
+  },
+  "countyBoundingRectangleKm2": 6144,
+  "countyAreaNote": "Bounding rectangle includes sea; not measured dry land area.",
+  "roads": 25767,
+  "nodes": 14146,
+  "districtParcels": 33377,
+  "districts": 13,
+  "roadKinds": {
+    "county": 1282,
+    "arterial": 290,
+    "ramp": 48,
+    "highway": 348,
+    "coast": 421,
+    "detour": 71,
+    "fork": 9944,
+    "avenue": 3297,
+    "street": 9950,
+    "track": 32,
+    "bend": 84
+  },
+  "sampledPathKm": 3833.6691991367125,
+  "mileageNote": "Includes junction movements/overlapping representations; not unique road mileage.",
+  "secretSiteBounds": {
+    "minX": -3462.2468420010355,
+    "maxX": 1987.807377338845,
+    "minZ": -29862,
+    "maxZ": -1944
+  },
+  "secretSiteBoundingRectangleKm2": 152.15461369553077,
+  "siteRectangleFractionOfCountyRectangle": 0.024764748322840296,
+  "clueBounds": {
+    "minX": -21490.742832666634,
+    "maxX": 8355.964391750098,
+    "minZ": -39172.52550990581,
+    "maxZ": -609
+  },
+  "clueKinds": {
+    "billboard": 24,
+    "map": 12
+  },
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "address": {
+        "x": 82.74539621877682,
+        "y": 25.230565502937054,
+        "z": -1944
+      },
+      "approachMetres": 984.7105707740762,
+      "primaryRouteMetres": 1739.58668063004,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "keeper_pier:billboard",
+        "keeper_pier:map",
+        "county-reference:keeper_pier"
+      ]
+    },
+    {
+      "id": "north_observatory",
+      "name": "North Meridian Observatory",
+      "address": {
+        "x": 1987.807377338845,
+        "y": 55.14223482624645,
+        "z": -5958
+      },
+      "approachMetres": 1191.4443563198336,
+      "primaryRouteMetres": 2483.374844120208,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 1.4210854715202004e-14,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": true,
+      "junctionCount": 2,
+      "clues": [
+        "north_observatory:billboard",
+        "north_observatory:map",
+        "county-reference:north_observatory"
+      ]
+    },
+    {
+      "id": "last_mile_overlook",
+      "name": "Last Mile Survey Terrace",
+      "address": {
+        "x": 1004.7722668137824,
+        "y": 66.50921899596767,
+        "z": -8338
+      },
+      "approachMetres": 562.9033621134536,
+      "primaryRouteMetres": 2084.1100464942897,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "last_mile_overlook:billboard",
+        "last_mile_overlook:map",
+        "county-reference:last_mile_overlook"
+      ]
+    },
+    {
+      "id": "reservoir_steps",
+      "name": "Stillwater Gauge House",
+      "address": {
+        "x": 295.1938112392153,
+        "y": 55.3574363920886,
+        "z": -9798
+      },
+      "approachMetres": 764.1117238444855,
+      "primaryRouteMetres": 1914.1314072418193,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": true,
+      "junctionCount": 2,
+      "clues": [
+        "reservoir_steps:billboard",
+        "reservoir_steps:map",
+        "county-reference:reservoir_steps"
+      ]
+    },
+    {
+      "id": "orchard_screen",
+      "name": "Orchard Picture Field",
+      "address": {
+        "x": -645.3802949096744,
+        "y": 70.51838289740127,
+        "z": -11910
+      },
+      "approachMetres": 1076.3264033200721,
+      "primaryRouteMetres": 2866.337040249072,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "orchard_screen:billboard",
+        "orchard_screen:map",
+        "county-reference:orchard_screen"
+      ]
+    },
+    {
+      "id": "departure_court",
+      "name": "Mere Departure Court",
+      "address": {
+        "x": -564.8355055322618,
+        "y": 78.95096224846303,
+        "z": -13252
+      },
+      "approachMetres": 579.7453268510891,
+      "primaryRouteMetres": 1390.5071079169052,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "departure_court:billboard",
+        "departure_court:map",
+        "county-reference:departure_court"
+      ]
+    },
+    {
+      "id": "relay_garden",
+      "name": "Hollow Relay Station",
+      "address": {
+        "x": -1792.067988512169,
+        "y": 68.13516981701778,
+        "z": -16582
+      },
+      "approachMetres": 990.8394606139993,
+      "primaryRouteMetres": 2577.500806094785,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": true,
+      "junctionCount": 2,
+      "clues": [
+        "relay_garden:billboard",
+        "relay_garden:map",
+        "county-reference:relay_garden"
+      ]
+    },
+    {
+      "id": "blue_hour_lido",
+      "name": "Blue Hour Baths",
+      "address": {
+        "x": -2722.855746228029,
+        "y": 49.549548346614806,
+        "z": -17860
+      },
+      "approachMetres": 531.9268885545843,
+      "primaryRouteMetres": 1738.051657539755,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "blue_hour_lido:billboard",
+        "blue_hour_lido:map",
+        "county-reference:blue_hour_lido"
+      ]
+    },
+    {
+      "id": "echo_underpass",
+      "name": "Return Crossing",
+      "address": {
+        "x": -3462.2468420010355,
+        "y": 58.04646303783239,
+        "z": -21342
+      },
+      "approachMetres": 679.6354384093016,
+      "primaryRouteMetres": 2203.412146743139,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": false,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "echo_underpass:billboard",
+        "echo_underpass:map",
+        "county-reference:echo_underpass"
+      ]
+    },
+    {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "address": {
+        "x": -3187.5106757776857,
+        "y": 37.73711160610239,
+        "z": -25214
+      },
+      "approachMetres": 910.8627016268077,
+      "primaryRouteMetres": 3271.820196359181,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "winter_conservatory:billboard",
+        "winter_conservatory:map",
+        "county-reference:winter_conservatory"
+      ]
+    },
+    {
+      "id": "hollow_grove",
+      "name": "The Old-Growth Grove",
+      "address": {
+        "x": -1605.8550165051388,
+        "y": 62.260905275980804,
+        "z": -26413.073626510715
+      },
+      "approachMetres": 724.421541880281,
+      "primaryRouteMetres": 1710.5369026660712,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "hollow_grove:billboard",
+        "hollow_grove:map",
+        "county-reference:hollow_grove"
+      ]
+    },
+    {
+      "id": "sad_hill",
+      "name": "Sad Hill Cemetery",
+      "address": {
+        "x": -2524.5277952534184,
+        "y": 70.29616382740991,
+        "z": -29862
+      },
+      "approachMetres": 854.1647796828024,
+      "primaryRouteMetres": 3746.2660593677497,
+      "primaryItinerary": [
+        {
+          "edge": "main",
+          "direction": 1
+        },
+        {
+          "edge": "campus",
+          "direction": 1
+        },
+        {
+          "edge": "exit",
+          "direction": 1
+        }
+      ],
+      "joins": [
+        {
+          "from": "main",
+          "to": "campus",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        },
+        {
+          "from": "campus",
+          "to": "exit",
+          "horizontalGapMetres": 0.0,
+          "verticalGapMetres": 0.0
+        }
+      ],
+      "photoEdge": true,
+      "hallOnCampusRoute": false,
+      "junctionCount": 2,
+      "clues": [
+        "sad_hill:billboard",
+        "sad_hill:map",
+        "county-reference:sad_hill"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  passed: true,
+  directions: 9,
+  fontDependencies: 0,
+  highwayArrowBounds: [
+    405.15937956643404,
+    484.3553390593274,
+    121.64466094067262,
+    200.84062043356596
+  ]
+}

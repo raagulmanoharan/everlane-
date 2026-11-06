@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "physicalMouths": 16,
+  "exitMouths": 8,
+  "entryMouths": 8,
+  "signs": 32,
+  "decisionGuideBoards": 8,
+  "additionalGuideTextures": 0,
+  "minimumPanelClearance": 1.1207261819959653,
+  "minimumFacing": 0.967782221923705,
+  "minimumGuideCapPixels": 8.594593182086413,
+  "minimumDecisionCapPixels": 16.06715953062374,
+  "paintPolygons": 820,
+  "paintVertices": 4030,
+  "paintTags": {
+    "auxiliary-guide": 282,
+    "gore-outline": 262,
+    "gore-hatch": 128,
+    "entry-arrow": 32,
+    "exit-arrow": 32,
+    "through-arrow": 60,
+    "auxiliary-turn": 24
+  },
+  "paintOwnerTiles": 54,
+  "meshes": 92,
+  "vertices": 63859,
+  "crownedMaterialVertices": 34695,
+  "buildMs": 878.19,
+  "note": "Build timing is local Node geometry work, not browser FPS or normal-cadence streaming proof. Letter-size projections are geometry checks, not human legibility/contrast proof."
+}

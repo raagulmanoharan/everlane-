@@ -1,0 +1,24 @@
+[
+  {
+    "name": "mere-active-cockpit",
+    "roadId": "mere-city:east:10/part-10-2",
+    "fraction": 0.1,
+    "mode": "cockpit"
+  },
+  {
+    "name": "north-active-arrival",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.35,
+    "mode": "third-person"
+  },
+  {
+    "name": "keeper-active-photo",
+    "id": "keeper_pier",
+    "anchor": "journey",
+    "edge": "photo",
+    "fraction": 0.8,
+    "mode": "third-person"
+  }
+]
