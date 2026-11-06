@@ -15,7 +15,7 @@
     {
       "task": "WG02",
       "mode": "adapt",
-      "files": "gpu-timing.js material-review.js render/frame-timing.js render/resource-audit.js"
+      "files": "material-review.js render/frame-timing.js render/resource-audit.js"
     },
     {
       "task": "WG08",
@@ -88,7 +88,7 @@
     {
       "task": "WG23",
       "mode": "port",
-      "files": "postprocessing-shaders.js film-settings.js render/film-stage.js render/focus-stage.js render/grade-stage.js"
+      "files": "film-settings.js render/film-stage.js render/focus-stage.js render/grade-stage.js"
     },
     {
       "task": "WG24",

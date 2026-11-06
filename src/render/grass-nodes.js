@@ -1,5 +1,5 @@
 import {sourceReference as materialReference} from './material-inputs.js';
-import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalGeometry,normalViewGeometry,positionGeometry,uv,instanceColor,varyingProperty,faceDirection,texture,fract,sin,dot,floor,length,mix,smoothstep,abs,max,min,pow,select,normalize} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, float, attribute, modelWorldMatrix, normalLocal, normalViewGeometry, positionGeometry, uv, instanceColor, varyingProperty, faceDirection, texture, fract, sin, dot, floor, length, mix, smoothstep, abs, max, min, pow, select, normalize} from 'three/tsl';
 import {botanicalFrame,grassWind,transformedNormal} from './vegetation-nodes.js';
 import {geometryAttribute} from './terrain-sampling.js';
 import {live,surfaceLayer} from './surface-nodes.js';

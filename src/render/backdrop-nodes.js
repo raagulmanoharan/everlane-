@@ -1,4 +1,4 @@
-import {vec2,vec3,mat2,mat3,float,positionWorld,normalWorldGeometry,cameraViewMatrix,attribute,texture,normalize,abs,max,min,dot,pow,mix,smoothstep} from 'three/tsl';
+import {vec2, vec3, mat2, mat3, float, positionWorld, normalWorldGeometry, cameraViewMatrix, attribute, texture, normalize, abs, max, dot, pow, mix, smoothstep} from 'three/tsl';
 import {surfaceLayer,live,reliefNormal} from './surface-nodes.js';
 import {surfaceNoise as noise,weatheredRock} from './terrain-sampling.js';
 export function configureBackdrop(m,{cutout,rock:map,grass:grassMap,snow,weathering}){

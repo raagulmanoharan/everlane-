@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {createHeadlamps,HEADLAMP_PROFILE,HEADLAMP_PHOTOMETRIC_TAG,headlampAngularResponse,installHeadlampPhotometry} from '../src/headlamps.js';
+import {createHeadlamps,HEADLAMP_PROFILE,headlampAngularResponse,installHeadlampPhotometry} from '../src/headlamps.js';
 import {createNightLighting} from '../src/night-lighting.js';
 import {readGLBGeometry} from './helpers/glb-geometry.mjs';
 
@@ -15,7 +15,7 @@ for(let i=0;i<2;i++){
   ray.set(light.position,center.clone().sub(light.position).normalize());const hit=ray.intersectObject(body)[0];
   assert(hit&&Math.abs(hit.distance-.008)<.00001,'emitter must sit only 8 mm outside the real lens');
   assert(hit.point.distanceTo(center)<.00001);
-  assert.equal(light.distance,HEADLAMP_PROFILE.range);assert.equal(light.angle,HEADLAMP_PROFILE.coneAngle,'shared volume collector keeps the concentrated core');assert.equal(light.decay,HEADLAMP_PHOTOMETRIC_TAG);
+  assert.equal(light.distance,HEADLAMP_PROFILE.range);assert.equal(light.angle,HEADLAMP_PROFILE.coneAngle,'shared volume collector keeps the concentrated core');assert.equal(light.decay,2);
 }
 const lens=cabin.getObjectByName('Fitted headlamp lenses'),lensCount=lens.geometry.attributes.position.count;
 assert(lensCount<100,'reuse a small fitted portion of the source geometry');
@@ -43,10 +43,9 @@ let previous=1;for(let degrees=0;degrees<90;degrees+=.1){const value=at(degrees)
 const edge=HEADLAMP_PROFILE.spillAngle;assert(headlampAngularResponse(Math.cos(edge-.001))<1e-6,'outer skirt reaches zero smoothly');
 const patched=THREE.ShaderChunk.lights_pars_begin;installHeadlampPhotometry();assert.equal(THREE.ShaderChunk.lights_pars_begin,patched,'installation is idempotent');
 const scene=new THREE.Scene(),practicals=createNightLighting(scene,{chunks:new Map()});
-assert(scene.children.filter(l=>l.isSpotLight).every(l=>l.decay!==HEADLAMP_PHOTOMETRIC_TAG),'street, bounce and beacon sources never receive the headlamp tag');
-assert(THREE.ShaderChunk.lights_fragment_begin.includes('practicalBounceSpecular'),'diffuse-only bounce patch coexists');
-assert(THREE.ShaderChunk.lights_fragment_begin.includes('directLight.visible'),'bounded local-light work guard coexists');
-assert(THREE.ShaderChunk.lights_pars_begin.includes('fittedHeadlampPhotometry ? 2.0 : spotLight.decay'),'distance attenuation decodes the tag and preserves ordinary lights');
+assert(scene.children.filter(l=>l.isSpotLight).every(l=>l.decay>=0),'no shader sentinel is used for a physical light');
+assert.equal(THREE.ShaderChunk.lights_pars_begin,patched,'native lighting must not mutate global WebGL chunks');
+assert.equal(new Set(rig.lights.map(l=>l.constructor)).size,1,'both lamps use one fitted native light family');
 practicals.dispose();
 rig.dispose();assert.equal(cabin.children.length,0);geometry.dispose();texture.dispose();body.material.dispose();
 console.log({passed:true,centers:centers.map(p=>p.toArray()),lensTriangles:lensCount/3,lights:2,extraShadowMaps:0});

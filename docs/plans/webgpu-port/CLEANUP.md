@@ -46,3 +46,14 @@ Once production equivalents pass, remove duplicate runtime implementations from 
 ## Clean implementation acceptance
 
 The candidate game bundle has one pinned Three dependency, one rendering owner, explicit resource ownership, reusable node surface logic, bounded optional effects and no production WebGL renderer/string-hook path. Ordinary WebGPU draws and meshlet draws share that renderer and its material contracts. Quality options reflect measured costs; abandoned variants, duplicate helpers and unreachable runtime code are removed only with the caller and validation record above.
+
+## Verified cleanup in the native compatibility checkpoint
+
+| Removed/replaced | Caller review and replacement | Evidence / limit |
+| --- | --- | --- |
+| `src/gpu-timing.js` | Only remaining caller was the old raw-GL timer section of `tests/realism-completion.mjs`. Main already uses `render/frame-timing.js`. Retained rain/contact checks; moved timing coverage to `webgpu-frame-timing.mjs` in the quick suite. | Bounded async unit checks and actual native query readback. New adapter also excludes stale inactive-pool timestamps. Hardware timing is unqualified. |
+| `src/postprocessing-shaders.js` | No game caller. Native pass modules replace it. `tools/material-closeout-probe.cjs` now runs the native wall/reflection/grade diagnostic; tone-manifest inspection supports both historical and current shader paths. | Actual native wall/grade and surface-channel tests, full game captures. Historical grade notes explicitly labelled; old screenshots retained. |
+| Unused named imports in `src/render` | AST identifier walk outside import declarations removed 137 unused bindings. All module side effects are retained. Collapsed transpiler blank-line runs. | Build passed; conservative pruning does not remove declarations with possible side effects. No runtime speed claim. |
+| Six one-off transpilers | Earlier checkpoint removed migration-only scripts with machine-specific paths. | Generated native TSL modules are maintained directly, not translated at runtime. |
+
+No canonical assets, atlas data, licenses, physics, photograph store or discovery implementation were removed or changed. Restore the original implementation from `a341afa`; `be5744d` retains the first native compatibility checkpoint. Vendor EZ Tree GLSL hooks remain generator/offline-only, with its original license, while shipping foliage uses owned native materials. Other legacy constants/offline fixtures remain until their callers are reviewed.

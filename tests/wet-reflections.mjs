@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {WetReflectionPass} from '../src/wet-reflections.js';
 
-const camera=new THREE.PerspectiveCamera(58,16/9,.045,48000),pass=new WetReflectionPass(camera);
+const camera=new THREE.PerspectiveCamera(58,16/9,.045,48000),depthTexture=new THREE.DepthTexture(1,1),colorTexture=new THREE.Texture(),pass=new WetReflectionPass(camera,{depthTexture,colorTexture});
 let samples=0,draws=0;const world={roadCenter:z=>z*.05,roadHeight:z=>{samples++;return 40+z*.01;},roadHalfWidth:()=>8.1};
-const renderer={setRenderTarget(){},render(){draws++;}},read={texture:new THREE.Texture(),depthTexture:new THREE.DepthTexture(1,1)};
+const renderer={setRenderTarget(){},render(){draws++;}},read={texture:colorTexture,depthTexture};
 pass.setSource(world);pass.setSize(1920,1080);pass.update({wetness:.9,snowBlend:0},{density:.012});
 assert.equal(pass.enabled,true);assert.deepEqual(pass.state.resolution,[640,360]);assert.equal(pass.state.bytes,1845264);assert.equal(pass.state.geometryPasses,0);
 const target=pass.target,profile=pass.profile;camera.updateMatrixWorld();pass.render(renderer,null,read);

@@ -1,0 +1,51 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "lifecycle.png",
+      "pixels": {
+        "mean": 66.44084362139868,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": {
+          "reason": "destroyed",
+          "message": "Device was destroyed."
+        },
+        "errors": [],
+        "disposed": false
+      },
+      "state": {
+        "kind": "Explicit device loss and capability gate; not gameplay",
+        "unavailable": {
+          "code": "WEBGPU_UNAVAILABLE",
+          "message": "This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser."
+        },
+        "lossNotifications": 1,
+        "callbacksAfterLoss": 0
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

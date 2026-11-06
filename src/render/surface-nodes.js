@@ -1,4 +1,4 @@
-import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, cos, abs, max, min, length, exp, pow, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
 import {sourceColor as materialColor,sourceOpacity as materialOpacity,sourceRoughness as materialRoughness,sourceMetalness as materialMetalness,sourceNormal as materialNormal,sourceClearcoat as materialClearcoat,sourceClearcoatRoughness as materialClearcoatRoughness,sourceClearcoatNormal as materialClearcoatNormal,sourceReference as materialReference} from './material-inputs.js';
 
 export const live=(shared,type='float')=>{

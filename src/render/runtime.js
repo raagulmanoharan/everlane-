@@ -13,7 +13,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
   let disposed = false, lost = null;
   const errors = [];
   renderer.onDeviceLost = info => {
-    if (disposed) return;
+    if (disposed || lost) return;
     lost = {reason: info.reason || 'unknown', message: info.message || 'Graphics device disconnected.'};
     renderer.setAnimationLoop(null);
     onLost({...lost});
@@ -31,6 +31,10 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     const device = renderer.backend.device;
+    // Three suppresses reason='destroyed'. Still stop if our live device is
+    // destroyed externally; intentional renderer disposal sets disposed first.
+    // The idempotent owner also handles Three forwarding unknown device losses.
+    void device.lost.then(info => renderer.onDeviceLost(info));
     const timing = createFrameTiming(renderer);
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);

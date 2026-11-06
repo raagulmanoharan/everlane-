@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded focus pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, reference, varying, If, float, floor, fract, select, abs, add, exp, Loop, max, color, smoothstep, min, clamp, mix, dot, mul, vec3, sqrt, length, distance, pow, normalize, div, fog, step} from 'three/tsl';
+import {sub, vec4, Fn, vec2, If, float, floor, fract, select, abs, add, exp, Loop, max, color, smoothstep, min, clamp, mix, dot, mul, vec3, sqrt, length, distance, pow, normalize, div, fog, step} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function focusStage(uniforms){
  const {vUv,gl_FragCoord,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamCosines,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamCosines":"vec2","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
@@ -15,15 +15,6 @@ export function focusStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
-
-
-
-
-
-
-
 
 	const applySoftOcclusion = /*@__PURE__*/ Fn( ( [ color, uv, z ] ) => {
 
@@ -61,9 +52,6 @@ export function focusStage(uniforms){
 		return color.mul( sub( 1., min( .24, occlusion.mul( aoStrength ) ).mul( highlight ) ) );
 
 	}, { color: 'vec3', uv: 'vec2', z: 'float', return: 'vec3' } );
-
-
-
 
 	const applyWetReflection = /*@__PURE__*/ Fn( ( [ color, uv, z ] ) => {
 
@@ -130,9 +118,6 @@ export function focusStage(uniforms){
 		return mix( 1., density, dustTextureAmount );
 
 	}, { world: 'vec3', return: 'float' } );
-
-
-
 
 	const headlampInterval = /*@__PURE__*/ Fn( ( [ offset, ray, axis, end ] ) => {
 
@@ -249,8 +234,6 @@ export function focusStage(uniforms){
 
 	}, { ray: 'vec3', end: 'float', origin: 'vec3', axis: 'vec3', return: 'float' } );
 
-
-
 	const beaconInterval = /*@__PURE__*/ Fn( ( [ ray, offset, axis, lo, hi ] ) => {
 
 		If( hi.lessThanEqual( lo ), () => {
@@ -355,11 +338,6 @@ export function focusStage(uniforms){
 		return beaconInterval( ray, offset, axis, lo, min( hi, entry ) ).add( beaconInterval( ray, offset, axis, max( lo, exit ), hi ) );
 
 	}, { ray: 'vec3', end: 'float', axis: 'vec3', return: 'float' } );
-
-
-
-
-
 
 	const thinSurfaceFog = /*@__PURE__*/ Fn( ( [ color, uv ] ) => {
 

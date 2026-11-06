@@ -9,7 +9,17 @@ const report={kind:'Diagnostic primitives using existing game material maps; not
 fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const {createServer}=await import('vite');
- const server=await createServer({root,server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url!=='/__materials')return next();res.setHeader('Content-Type','text/html');res.end('<html><head><link rel="icon" href="data:,"/><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><script type="module" src="/tools/webgpu/'+(process.env.GATE_FIXTURE||'material-fixture.js')+'"></script></body></html>');});}}]});
+ const server=await createServer({root,server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',enforce:'pre',transform(code,id){
+  // Only explicit diagnostic module variants force intersection rejection.
+  // The production module and algorithm are never changed by this test.
+  if(!id.includes('/src/render/reflection-stage.js?__gate='))return null;
+  const marker='If( confidence.lessThan( .025 ), () => {';
+  if(!code.includes(marker))throw Error('Reflection diagnostic insertion point changed');
+  const variant=id.split('__gate=')[1];
+  const injection=variant==='reject-first'?'If( refinedHits.equal( 1 ), () => { confidence.assign( 0. ); } );':variant==='reject-all'?'confidence.assign( 0. );':null;
+  if(!injection)throw Error('Unknown reflection diagnostic');
+  return code.replace(marker,injection+'\n'+marker);
+ },configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url!=='/__materials')return next();res.setHeader('Content-Type','text/html');res.end('<html><head><link rel="icon" href="data:,"/><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><script type="module" src="/tools/webgpu/'+(process.env.GATE_FIXTURE||'material-fixture.js')+'"></script></body></html>');});}}]});
  await server.listen();
  let browser;
  try{

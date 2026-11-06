@@ -1,6 +1,6 @@
-import {Fn,vec2,vec3,vec4,float,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,normalViewGeometry,uv,attribute,screenCoordinate,cameraPosition,materialEmissive,texture,normalize,abs,max,min,length,dot,fract,floor,sin,cos,pow,mix,smoothstep,select,step,Discard,If} from 'three/tsl';
-import {surfaceLayer,live,noise2,footprint,reliefNormal} from './surface-nodes.js';
-import {geometryAttribute,surfaceNoise,terrainSample} from './terrain-sampling.js';
+import {Fn, vec2, vec3, float, positionWorld, positionLocal, positionGeometry, normalWorldGeometry, uv, attribute, cameraPosition, materialEmissive, texture, normalize, abs, max, min, length, dot, fract, floor, sin, cos, pow, mix, smoothstep, select, step} from 'three/tsl';
+import {surfaceLayer, live, noise2, footprint} from './surface-nodes.js';
+import {surfaceNoise} from './terrain-sampling.js';
 import {sourceReference} from './material-inputs.js';
 
 // Existing small surface interventions, kept as explicit composable nodes.

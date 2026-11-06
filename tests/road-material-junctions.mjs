@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {nodeTextures,usesReference} from './helpers/node-graph.mjs';
 import * as THREE from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {roadSurfaceCoordinates,junctionMaterialParameters,prepareJunctionMaterialChart,roadMaterialChartState,ROAD_MATERIAL_CHART_LIMITS} from '../src/surfaces.js';
@@ -186,26 +187,22 @@ const gravelMap=new THREE.Texture(),soilMap=new THREE.Texture(),wetness={value:.
 for(const dirt of [false,true]){
  const m=dirt?materials.dirt:materials.gravel;m.map=dirt?soilMap:gravelMap;
  configureValleyTrack(m,wetness,{dirt,soilMap,edgeMap:soilMap});
- const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
- m.onBeforeCompile(shader);
- assert.equal(shader.uniforms.trackSoil.value,soilMap,'both unpaved materials reuse existing loose-soil texture at the damp margin');
- assert(shader.fragmentShader.includes('trackSoilSample(vTrackWorld*.5)*diffuse'),'edge soil respects the actual linear material tint');
- assert(!shader.fragmentShader.includes('float looseRim='),'no uniform pale replacement rim remains');
- assert(shader.fragmentShader.includes('min(.58,max(.02,halfTrack-laneCentre-.82-rutWander-.34-.06))'),'edge erosion is capped outside the existing wheel ruts');
- assert.equal(shader.uniforms.trackWetness,wetness,'wetness remains a live shared uniform');
- assert.equal((shader.fragmentShader.match(/textureGrad\(/g)||[]).length,2,'edge correction retains exactly two existing filtered reads');
+ assert(nodeTextures(m).has(soilMap),'both unpaved materials borrow the actual edge soil');
+ assert(usesReference(m,wetness),'wetness remains live');
+ assert(m.maskNode?.isNode&&m.normalNode?.isNode&&m.roughnessNode?.isNode);
+ const key=m.customProgramCacheKey();wetness.value=.9;assert.equal(m.customProgramCacheKey(),key,'weather does not change the pipeline');
 }
 Object.assign(world,{gravelTexture:gravelMap,forestTexture:soilMap,botanicalSoilTexture:soilMap,surfaceUniforms:{surfaceWetness:wetness}});
 const productionWayfinding=createAuthoredWayfinding(world);
 for(const material of [world.journeyGravel,world.journeyDirt]){
- const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
- assert.equal(shader.uniforms.trackSoil.value,soilMap,'the actual production factory binds existing soil, not just the test helper');
+ assert(nodeTextures(material).has(soilMap),'production factory also binds borrowed edge soil');
+ assert(usesReference(material,wetness));
  assert.equal(material.userData.seasonalSnow,undefined,'the diagnosed rim is not a generic snow overlay');
 }
 productionWayfinding.dispose();
 for(const g of group.userData.ownedGeometries)g.dispose();Object.values(materials).forEach(m=>m.dispose());gravelMap.dispose();soilMap.dispose();
 console.log(JSON.stringify({actualFanCells:ids.map(n=>`county:${n}`),checkedVertices,maxJoinError,
  ordinaryJoin:['county:653579','county:87825'],maxOrdinaryJoinError,
- actualBadlandsTile:[ox,oz],actualGravelVertices,actualRimPixels,existingEdgeTextureReads:2,
+ actualBadlandsTile:[ox,oz],actualGravelVertices,actualRimPixels,
  clippedBorders,maxOppositeOwnershipError,localChartStats,boundedStats,chartPreparation:{steps:chartStepWall.length,totalWallMs:chartStepWall.reduce((a,b)=>a+b,0),maxStepWallMs:Math.max(...chartStepWall),totalProcessCpuMs:chartStepCpu.reduce((a,b)=>a+b,0),maxStepProcessCpuMs:Math.max(...chartStepCpu)},
  status:'geometry/material-coordinate regression passed; matched-snow visual acceptance still requires capture'},null,2));

@@ -33,7 +33,7 @@ export function createLightDust(scene){
       // The additive particles cannot affect the image without dust or light.
       points.visible=enabled&&uniforms.dustAmount.value>0&&(ordered.length>0||headStrength>0);
     },
-    get state(){return{enabled,capacity:count,drawCalls:points.visible?1:0,amount:uniforms.dustAmount.value,sourceSlots:slots,headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
+    get state(){return{enabled,capacity:count,drawCalls:points.visible?1:0,amount:uniforms.dustAmount.value,sourceSlots:slots,sourcePowers:Array.from(uniforms.sourcePower.value),headOrigins:uniforms.headOrigin.value.map(p=>p.toArray()),depthTest:true,wind:uniforms.windStrength.value};},
     dispose(){scene.remove(points);points.geometry.dispose();geometry.dispose();material.dispose();}};
 }
 

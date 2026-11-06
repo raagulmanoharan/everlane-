@@ -1,4 +1,4 @@
-import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,length,distance,sin,cos,atan,pow,fract,floor,mix,smoothstep,dot,max,min,texture,select} from 'three/tsl';
+import {Fn, If, Discard, vec2, vec3, vec4, float, attribute, positionGeometry, uv, cameraPosition, screenCoordinate, normalize, length, distance, sin, cos, atan, pow, fract, floor, mix, smoothstep, dot, max, texture, select} from 'three/tsl';
 import {live} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 

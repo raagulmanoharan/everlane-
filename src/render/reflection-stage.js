@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, varying, reference, vec3, fract, dot, floor, mul, mix, smoothstep, add, abs, max, length, min, step, time, sin, exp, lessThan, any, greaterThan, If, uv, float, Loop, div, select, cross, normalize, reflect, clamp, pow, int, Break, Continue} from 'three/tsl';
+import {sub, vec4, Fn, vec2, vec3, fract, dot, floor, mul, mix, smoothstep, add, abs, max, length, min, step, time, sin, exp, lessThan, any, greaterThan, If, uv, float, Loop, div, select, cross, normalize, reflect, clamp, pow, int, Break, Continue} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
  const {vUv,gl_FragCoord,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
@@ -15,10 +15,6 @@ export function reflectionStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
-
-
 
 	const wetHash = /*@__PURE__*/ Fn( ( [ p ] ) => {
 
@@ -77,9 +73,6 @@ export function reflectionStage(uniforms){
 		return sin( ring.mul( 85. ) ).mul( exp( abs( ring ).negate().mul( 32. ) ) ).mul( fade ).mul( .00016 );
 
 	}, { p: 'vec2', time: 'float', return: 'float' } );
-
-
-
 
 	const roadMaskMatch = /*@__PURE__*/ Fn( ( [ world, cell, layer ] ) => {
 

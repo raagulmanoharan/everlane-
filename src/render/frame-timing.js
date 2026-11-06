@@ -11,9 +11,14 @@ export function createFrameTiming(renderer,{interval=12,capacity=120}={}){
   let enabled=false,active=false,pending=false,disposed=false,frame=0,error=null;
   const percentile=p=>{if(!samples.length)return null;const values=samples.map(s=>s.total).sort((a,b)=>a-b);return values[Math.min(values.length-1,Math.floor(values.length*p))];};
   async function resolve(type){
-    if(!backend.timestampQueryPool?.[type])return 0;
-    await renderer.resolveTimestampsAsync(type);
-    const values=backend.timestampQueryPool[type].timestamps?.values();
+    const pool=backend.timestampQueryPool?.[type];
+    if(!pool||pool.currentQueryIndex===0)return 0; // Never reuse a previous frame's resolved timestamps.
+    // The public backend resolver returns early after trackTimestamp is disabled.
+    // Resolve the captured pool directly so later unsampled frames stay untracked
+    // while this asynchronous map is pending. No global flag spans an await.
+    if(typeof pool.resolveQueriesAsync!=='function')throw new Error('Three timestamp resolver changed; frame timing unavailable.');
+    await pool.resolveQueriesAsync();
+    const values=pool.timestamps?.values();
     if(!values)throw new Error('Three timestamp adapter changed; frame timing unavailable.');
     let total=0;for(const value of values){if(!Number.isFinite(value)||value<0)throw new Error('Invalid GPU timestamp sample');total+=value;}
     return total;
@@ -27,7 +32,7 @@ export function createFrameTiming(renderer,{interval=12,capacity=120}={}){
       if(!active)return;
       active=false;backend.trackTimestamp=false;pending=true;
       void Promise.all([resolve('render'),resolve('compute')]).then(([render,compute])=>{
-        if(disposed||!enabled)return;
+        if(disposed||!enabled||render+compute===0)return;
         if(samples.length===capacity)samples.shift();samples.push({render,compute,total:render+compute});
       }).catch(cause=>{error=cause.message;enabled=false;}).finally(()=>{pending=false;});
     },

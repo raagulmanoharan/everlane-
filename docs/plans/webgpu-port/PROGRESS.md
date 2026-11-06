@@ -37,9 +37,20 @@ Branch: `feature/webgpu-full-port`. Recoverable implementation start: `a341afaac
 - Removed six one-off migration/transpilation scripts with machine-specific paths; no runtime shader translator is introduced. Generated TSL modules remain the maintained implementation.
 - Fetched `origin/main` again: unchanged `9c3e639d6a157f8b3a5051f06b19e5a581987283`; no incoming work overwritten. Source world/assets, physics, album storage and journal implementations remain unchanged.
 
+## Review 02 — additional native evidence
+
+- [Matched coast/city review](REVIEW-02.md) contains five fresh WebGL/WebGPU pairs and local sliders. Same candidate pilot atlas, equal FOV, camera position difference below one micrometre, nonwinter day/dusk/night views. Native visual source is frozen at `be5744d`; baseline at `a341afa`. Each frame is a QA placement, not a continuous journey. The pale shoreline, smooth hills and flat near-ground response are present in both renderers; fidelity acceptance remains open.
+- Native GPU channel probes pass for road/concrete/asphalt wet roughness, clearcoat/snow attenuation and non-flat normal/roughness fields. Known-wall SSR and neutral monotonic grade tests pass. These diagnostic panels do not pass game realism gates.
+- Actual timestamp readback found and fixed a skipped-resolve bug; inactive pools now cannot repeat stale timestamps, and empty brackets do not add zero samples. One bounded async sample, bounded history, no animation-loop wait. Actual software GPU query receipt is verified; full-game hardware profiling is still unavailable.
+- Actual device destruction found an upstream suppressed-loss case. Runtime now observes the loss promise directly, notifies once and stops the loop, while intentional disposal stays silent. Native lifecycle diagnostic passes.
+- Actual phone landing/controller entry loads no world renderer; unsupported desktop shows a WebGPU notice. External pairing is unverified.
+- **108 quick checks passed** after native test reconciliation. Updated tests retain geometry, ownership, budgets and lifecycle contracts; shader-string assertions were replaced with native bindings plus real GPU component gates where available. Added targeted stale-query checks also pass. A final frozen-code rerun and build are being sealed separately.
+- Retired the unused raw-GL timer and obsolete GLSL post shader module after updating their remaining tool/test consumers. Removed 137 unused native-module import bindings with a conservative AST pass while retaining module side effects. See [cleanup evidence](CLEANUP.md). Canonical assets/world, physics, photo storage and discovery code are unchanged from the recoverable baseline.
+- Additional native camera/time combinations are being captured against the same immutable visual checkpoint. No continuous-journey, all-material-variant or hardware acceptance is inferred from them.
+
 ## Open gates and next work
 
-1. Finish integrated city/coast materials, high-resolution photo persistence and native controls checks. Fix demonstrated regressions and update meaningful tests.
+1. Finish integrated city/coast visual coverage and existing-save verification. High-resolution new-photo persistence and selected native UI controls pass; they do not cover all existing saves or complete journeys.
 2. Inspect nonwinter day/dusk/night and weather transitions with cockpit/chase cameras; capture fog, lights, shadows, vegetation motion and water movement. No review gate passes based on an isolated material scene.
 3. Complete both pilot journeys in both directions with ordinary controls; repeat streaming loops and measure residency. No teleport/recovery inside a journey.
 4. Qualify precision, meshlet-compatible rich foliage, worker/offline preparation, bounds/culling and resource benefit. The static diagnostic alone is insufficient.

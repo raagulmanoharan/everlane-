@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {usesReference} from './helpers/node-graph.mjs';
 import * as THREE from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {buildingReclamationGeometry,createReclaimedLeafMaterial,RECLAIM_LIMITS,RECLAIM_FOOTPRINT,getReclaimedSoilOutline,appendReclaimedSoil,createReclaimedSurfaceSampler,ReclaimedGeometry,appendPathWeeds,reclaimedWalkStations,reclaimedEntranceStations} from '../src/reclaimed-settlements.js';
@@ -110,19 +111,17 @@ for(let seed=0;seed<12;seed++)for(const lot of createSettlementLots({id:'review-
 assert.equal(housingKinds.size,4,'detached, row houses, apartments and courtyard housing are exercised');
 const unsupported=buildingReclamationGeometry({...lots[0],housing:{bodies:[],entrances:[]}});assert.equal(unsupported.index.count,0,'housing without a support body never falls back to a fictional full-width wall');unsupported.dispose();
 
-const snow={value:0},wet={value:1},material=createReclaimedLeafMaterial(snow,wet),shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
-material.onBeforeCompile(shader);
-assert(shader.fragmentShader.includes('getHemisphereLightIrradiance(hemisphereLights[i],-geometryNormal)'),'thin-leaf transmission samples actual opposite-face hemisphere light');
-assert(shader.fragmentShader.includes('iblIrradiance*1.94'),'leaf IBL response matches native foliage while soil retains its own response');
-assert(shader.fragmentShader.includes('getIBLIrradiance(-geometryNormal)'),'leaf undersides sample actual opposite-normal PMREM skylight');
-assert(shader.fragmentShader.includes('max(vec3(0.),reclaimOppositeEnvironment-iblIrradiance)'),'transmission fills only the darker-face irradiance difference, preserving already-lit upper faces');
-assert(shader.fragmentShader.includes('if(reclaimLeaf>.5)'),'extra environment sampling runs only for leaf fragments');
-assert(shader.fragmentShader.includes('diffuseColor.rgb*reclaimLeaf*(1.-settled)*RECIPROCAL_PI'),'transmission is foliage-only and snow attenuated');
-assert(!shader.fragmentShader.includes('totalEmissiveRadiance='),'no emissive night floor added');
-assert(shader.fragmentShader.includes('reclaimNoise(vReclaimLocal.xz*21.')&&!shader.fragmentShader.includes('sin(vReclaimLocal.x*17.'),'soil has nonperiodic value-noise breakup, not sine bands');
-assert(material.customProgramCacheKey().includes('v7'),'new lighting shader gets a unique cache key');
-assert.equal(material.defines.MATERIAL_RELIEF,1,'generic hard-surface patina does not override leaf microstructure');
-assert.equal(shader.uniforms.settledSnow,snow);assert.equal(shader.uniforms.reclaimWet,wet);assert(shader.fragmentShader.includes('normalize(vSettledNormal).y'),'snow only on upward faces');assert(!material.transparent);assert(material.depthWrite);assert.equal(material.alphaTest,0);assert.equal(material.map,null,'material construction does not allocate another texture');
+const snow={value:0},wet={value:1},material=createReclaimedLeafMaterial(snow,wet);
+assert(material.isNodeMaterial&&material.leafMask?.isNode);
+const lighting=material.setupLightingModel();
+assert.equal(lighting.leaf,material.leafMask);assert.equal(lighting.snow,snow);
+assert(usesReference(material,wet)&&usesReference(material,snow),'shared live weather reaches the native surface graph');
+assert.equal(material.emissive.getHex(),0,'no emissive night floor');
+assert.equal(material.defines.MATERIAL_RELIEF,1,'hard-surface patina does not override leaf microstructure');
+assert(!material.transparent);assert(material.depthWrite);assert.equal(material.alphaTest,0);assert.equal(material.map,null,'no branch photograph allocated');
+const cloned=material.clone();assert.equal(cloned.setupLightingModel().leaf,material.leafMask);assert.equal(cloned.settledSnow,snow);cloned.dispose();
+// Opposite-face hemisphere/PMREM transmission is builder-dependent and must
+// also pass the native material capture gate; graph bindings alone cannot prove it.
 const borrowed=new THREE.Texture(),mockKit={reclaimedLeaves:material,textures:[]};let borrowedDisposals=0;borrowed.addEventListener('dispose',()=>borrowedDisposals++);
 BuildingKit.prototype.bindReclaimedLeafTexture.call(mockKit,borrowed);assert.equal(material.map,null,'physical individual leaves never carry a whole branch photograph');assert.equal(mockKit.textures.length,0,'borrowed texture ownership stays with Vegetation');
 const sample=atlas.manifest.districtLots.find(l=>l.id==='mere-city:lot:10383'),ox=Math.floor((sample.x+32)/64)*64-128,oz=Math.floor((sample.z+32)/64)*64;
@@ -177,4 +176,4 @@ assert.deepEqual(againStreet.userData.reclaimedStreetRoots,roots,'streamed tile 
 for(const mesh of againStreet.children)mesh.geometry.dispose();
 
 for(const mesh of group.children)mesh.geometry.dispose();material.dispose();assert.equal(borrowedDisposals,0,'material retirement never disposes borrowed botanical texture');borrowed.dispose();
-console.log(JSON.stringify({passed:true,actualGroundVertices,acceptedWallRoots,rejectedPavedRoots,minSoilOffset,maxSoilOffset,reportedContact,lotSamples:lots.length,doorVertexTests:doorTests,housingLots,housingKinds:[...housingKinds],housingDoorTests,maxRootWallOffset,maxBuildingTriangles:maxTriangles,maxBuildingBufferBytes:bytes,streetClumps:roots.length,pocketSamples,maxStreetClumps:RECLAIM_LIMITS.pathClumps,seamMaxCross,seamMaxAlong,patches:patches.size,patchClumps:whole.length,patchGapMetres:[Math.min(...gaps),Math.max(...gaps)],extraTextures:0,sharedMap:'none: true individual leaf meshes',alphaTest:0,plantForms:[...plantForms],colonizedLots,patchTriangleCounts:[Math.min(...patchTriangleCounts),Math.max(...patchTriangleCounts)],extraMaterial:1,frameUpdates:0,shader:'template validated; real production capture still required'}));
+console.log(JSON.stringify({passed:true,actualGroundVertices,acceptedWallRoots,rejectedPavedRoots,minSoilOffset,maxSoilOffset,reportedContact,lotSamples:lots.length,doorVertexTests:doorTests,housingLots,housingKinds:[...housingKinds],housingDoorTests,maxRootWallOffset,maxBuildingTriangles:maxTriangles,maxBuildingBufferBytes:bytes,streetClumps:roots.length,pocketSamples,maxStreetClumps:RECLAIM_LIMITS.pathClumps,seamMaxCross,seamMaxAlong,patches:patches.size,patchClumps:whole.length,patchGapMetres:[Math.min(...gaps),Math.max(...gaps)],extraTextures:0,sharedMap:'none: true individual leaf meshes',alphaTest:0,plantForms:[...plantForms],colonizedLots,patchTriangleCounts:[Math.min(...patchTriangleCounts),Math.max(...patchTriangleCounts)],extraMaterial:1,frameUpdates:0,shader:'native graph/weather bindings validated; transmission pixels still require production capture'}));

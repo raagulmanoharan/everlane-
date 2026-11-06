@@ -2,6 +2,8 @@
 
 The complete game now boots on the native WebGPU candidate branch. **The migration has not passed its release gates.** Production is unchanged. Visual, journey, persistence, meshlet and hardware qualification remain tracked separately.
 
+- [Latest matched coastal/city lighting review and gates](REVIEW-02.md)
+- [Latest local before/after sliders](evidence/review-02/index.html)
 - [First native cockpit/chase comparison and critique](REVIEW-01.md)
 - [Open the before/after sliders](evidence/review-01/index.html)
 

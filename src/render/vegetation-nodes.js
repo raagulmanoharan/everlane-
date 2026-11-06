@@ -1,5 +1,5 @@
 import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,mat3,mat4,float,int,ivec2,attribute,referenceAttribute,texture,textureSize,modelWorldMatrix,normalLocal,normalGeometry,normalView,normalViewGeometry,normalWorldGeometry,positionGeometry,positionLocal,positionViewDirection,screenCoordinate,uv,batchColor,batchIndirectIndex,varyingProperty,faceDirection,diffuseColor,normalize,dot,length,max,min,abs,sin,pow,fract,floor,mix,smoothstep,select} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
 import {live,surfaceLayer} from './surface-nodes.js';
 
 /** Isolate the two existing transform representations from all wind graphs.

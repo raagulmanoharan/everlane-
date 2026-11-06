@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createRainSplashes,rainSurfaceAt,SPLASH_BUDGET} from '../src/rain-splashes.js';
 import {createContactShadow} from '../src/contact-shadow.js';
-import {createGpuTiming} from '../src/gpu-timing.js';
 
 const surface={seed:17,groundHeightAt:(x,z)=>10+x*.03+z*.01};
 assert.equal(rainSurfaceAt({...surface,waterAt:()=>true},0,0,11),null);
@@ -47,15 +46,5 @@ try{
  shadow.update(new THREE.Vector3(),new THREE.Quaternion(),true,{wheelIsInContact:()=>false});assert.equal(shadow.mesh.visible,false);
 }finally{shadow.dispose();}
 assert.equal(scene.children.length,0);
-// A slow or unavailable GPU must not grow the asynchronous query queue. A
-// disjoint clock invalidates measurements; disabling releases every query.
-let available=false,disjoint=false,live=new Set(),open=null;
-const gl={QUERY_RESULT_AVAILABLE:1,QUERY_RESULT:2,getExtension:()=>({TIME_ELAPSED_EXT:3,GPU_DISJOINT_EXT:4}),getParameter:()=>disjoint,
- createQuery:()=>{const q={};live.add(q);return q;},deleteQuery:q=>live.delete(q),beginQuery:(target,q)=>{assert.equal(open,null);open=q;},endQuery:()=>{assert(open);open=null;},getQueryParameter:(q,p)=>p===1?available:4200000};
-const timer=createGpuTiming(gl,{interval:1,capacity:5,maxPending:3});
-for(let i=0;i<20;i++){timer.begin();timer.end();}assert.equal(live.size,3);
-available=true;for(let i=0;i<20;i++){timer.begin();timer.end();}assert.equal(timer.state.samples,5);assert.equal(timer.state.p95Ms,4.2);
-disjoint=true;timer.begin();timer.end();assert.equal(timer.state.samples,0);assert.equal(live.size,0);
-disjoint=false;timer.begin();timer.dispose();assert.equal(open,null);assert.equal(live.size,0);
-const unsupported=createGpuTiming({getExtension:()=>null});unsupported.begin();unsupported.end();assert.equal(unsupported.state.available,false);unsupported.dispose();
+// Native asynchronous timestamp lifecycle is covered by webgpu-frame-timing.mjs.
 console.log('Realism completion: bounded ground impacts, dry/covered/water exclusions, repeatability, stationary GPU animation, tilted bridge contact and airborne/disposal checks passed.');

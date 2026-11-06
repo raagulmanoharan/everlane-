@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {materialNodes,nodeTextures} from './helpers/node-graph.mjs';
 import * as THREE from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {COUNTY_SILHOUETTES,countyProxyOwner,countyProxyTiles,createCountySilhouettes} from '../src/county-silhouettes.js';
@@ -53,13 +54,13 @@ try{
   assert(concrete.geometry.boundingBox.min.y<=.0001,'piers meet the exact shared ground envelope');
   assert(concrete.geometry.boundingBox.max.y>21,'continuous real parapets survive detail range');
 
-  const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
-  wall.material.onBeforeCompile(shader,{});
-  assert.equal(shader.uniforms.countyProxyCoverage.value,w.nearCoverage);
-  assert.equal(shader.uniforms.countyProxyOrigin.value,w.nearCoverageOrigin);
-  assert(shader.fragmentShader.includes('vProxyOwner-countyProxyOrigin'),'handoff samples the primitive owner, never the fragment world position');
-  assert(!shader.fragmentShader.includes('gl_FragCoord'),'handoff is not a perforated screen-space dissolve');
-  installHeightFog();assert(!THREE.ShaderChunk.fog_fragment.includes('discard'),'atmosphere cannot cut holes in solid structures');
+  const nodes=materialNodes(wall.material);
+  assert(nodeTextures(wall.material).has(w.nearCoverage),'native mask borrows exact published coverage texture');
+  assert(nodes.some(n=>n.object?.value===w.nearCoverageOrigin),'coverage origin remains a live reference');
+  assert(nodes.some(n=>n.getAttributeName?.()==='proxyOwner'),'handoff uses primitive owner data');
+  assert(wall.material.maskNode?.isNode&&wall.material.opacityNode?.isNode);
+  const stockFog=THREE.ShaderChunk.fog_fragment;
+  const atmosphere=new THREE.Scene();atmosphere.fog=new THREE.FogExp2(0x5b6873,.008);installHeightFog(atmosphere);assert(atmosphere.fogNode?.isNode);assert.equal(THREE.ShaderChunk.fog_fragment,stockFog,'native atmosphere cannot mutate global GLSL');
 
   // Deterministic small work slices test the publication transaction rather
   // than an elapsed-time threshold that would flake under shared CI load.

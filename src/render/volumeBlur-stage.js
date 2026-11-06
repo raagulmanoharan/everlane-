@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded volumeBlur pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, varying, reference, max, float, int, div, clamp, select, abs, add, exp, Loop} from 'three/tsl';
+import {sub, vec4, Fn, vec2, max, float, int, div, clamp, select, abs, add, exp, Loop} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function volumeBlurStage(uniforms){
  const {vUv,gl_FragCoord,tFog,tDepth,size,near,far}=stageBindings(uniforms,{"tFog":"sampler2D","tDepth":"sampler2D","size":"vec2","near":"float","far":"float"});
@@ -15,9 +15,6 @@ export function volumeBlurStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
-
 
 	const viewDepth = /*@__PURE__*/ Fn( ( [ uv ] ) => {
 

@@ -1,3 +1,5 @@
+> Historical WebGL implementation notes. The native WebGPU port uses `src/render/grade-stage.js`, `film-stage.js` and `src/postprocessing.js`; see [the migration progress](plans/webgpu-port/PROGRESS.md). The retired GLSL pass file below describes the original implementation.
+
 # Ominous film and storm pass
 
 Concept: `artifacts/ominous-reference.png` (ImageGen original `exec-7ca3b566-13ca-4972-8b67-f0ec60feae96.png`). The reference establishes deserted psychological-horror roads, olive/blue shadows, isolated warm practicals, layered fog and restrained analog imperfections. Actual gameplay: `artifacts/ominous-neon.png`, matched `ominous-neon-ungraded.png`, and `ominous-storm-drive.png`.

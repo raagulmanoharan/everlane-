@@ -1,4 +1,4 @@
-import {Fn, Loop, If, Break, vec2, vec3, vec4, float, uv, sin, cos, sqrt, abs, max, min, dot, normalize, mix, smoothstep, exp, pow, texture3D} from 'three/tsl';
+import {Fn, Loop, If, Break, vec3, vec4, float, uv, sin, cos, sqrt, abs, max, min, dot, normalize, mix, smoothstep, exp, pow, texture3D} from 'three/tsl';
 import {live} from './surface-nodes.js';
 
 // The same linear radiance is used by the visible sky and water reflections.

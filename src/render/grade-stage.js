@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded grade pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, reference, varying, vec3, max, dot, mix, smoothstep, pow, clamp} from 'three/tsl';
+import {sub, vec4, Fn, vec3, max, dot, mix, smoothstep, pow, clamp} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function gradeStage(uniforms,inputColor=null){
  const {vUv,gl_FragCoord,tDiffuse,saturation,exposure,mood,warmth,contrast}=stageBindings(uniforms,{...(inputColor?{}:{tDiffuse:"sampler2D"}),"saturation":"float","exposure":"float","mood":"float","warmth":"float","contrast":"float"});

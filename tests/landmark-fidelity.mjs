@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {usesReference} from './helpers/node-graph.mjs';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import {World} from '../src/world.js';
@@ -59,10 +60,9 @@ try{
    const water=sitePoint(plan,35,20);assert(world.waterAt(water.x,water.z),'basin still contains physical reset water');
    const material=scene.children.find(o=>o.name==='Keeper quay storm-rock revetment').material;
    assert.equal(material.normalMap,texture);assert.equal(material.roughnessMap,texture);
-   const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
-   assert.equal(shader.uniforms.authoredWetness,world.surfaceUniforms.surfaceWetness);
-   assert(shader.vertexShader.includes('instanceMatrix*quayVertex'),'tide wetting follows actual instanced rock elevation');
-   assert(shader.fragmentShader.includes('vQuayPosition.y+quayStain'),'tide edge has irregular height, not a painted straight belt');
+   assert(material.isNodeMaterial&&material.colorNode?.isNode&&material.roughnessNode?.isNode);
+   assert(usesReference(material,world.surfaceUniforms.surfaceWetness),'quay keeps real live weather');
+   // Instanced tide elevation and irregular edge are additionally inspected in native coastal captures.
   }else{
    assert.equal(scene.userData.sadHill.graves,5000);assert.equal(scene.userData.sadHill.rings,33);
    assert.equal(scene.userData.sadHill.tribute.text,'ARCH STANTON');assert.equal(scene.userData.sadHill.tribute.date,'3 FEBRUARY 1862');
@@ -71,8 +71,8 @@ try{
    const paving=scene.children.find(o=>o.material?.userData.sadHillArenaMaterial)?.material;
    assert(paving?.normalMap&&paving?.roughnessMap,'limestone retains scanned PBR detail');
    assert.equal(paving.emissive.getHex(),0,'readability comes from a stone surface, not emission');
-   const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};paving.onBeforeCompile(shader);
-   assert.equal(shader.uniforms.sadHillArenaWetness,world.surfaceUniforms.surfaceWetness,'arena responds to the existing real wetness state');
+   assert(paving.isNodeMaterial&&paving.colorNode?.isNode);
+   assert(usesReference(paving,world.surfaceUniforms.surfaceWetness),'arena keeps real live wetness');
    const rimTufts=scene.userData.authoredPlants.filter(p=>Math.hypot(p.x,p.z)<17);
    assert(rimTufts.length>=2&&rimTufts.length<30,'a few small weeds retain broken rim encroachment');
    assert(rimTufts.every(p=>!sadHillArenaCell(p.x,p.z).stone),'authored rim weeds root only in actual missing limestone cells');

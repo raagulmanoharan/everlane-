@@ -12,16 +12,16 @@
     "No file is approved for removal by this inventory."
   ],
   "summary": {
-    "sourceFiles": 314,
-    "sourceJavaScript": 288,
+    "sourceFiles": 312,
+    "sourceJavaScript": 286,
     "assetFiles": 153,
-    "supportFiles": 550,
+    "supportFiles": 554,
     "entryFiles": 7,
     "signalFiles": {
       "shaderHook": 1,
       "globalShaderChunk": 1,
       "customShaderMaterial": 0,
-      "glslSource": 10,
+      "glslSource": 9,
       "webglTarget": 0,
       "legacyComposer": 0,
       "rendererContext": 0,
@@ -1483,17 +1483,6 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
-      "path": "src/gpu-timing.js",
-      "task": "WG02",
-      "disposition": "adapt",
-      "sha256": "a20c9bc02a007b8d6df4b3e455c62f081ef16b3fddb91b00793d7f8ea874c601",
-      "bytes": 1665,
-      "signals": {},
-      "materialTypes": [],
-      "imports": [],
-      "runtimeStatus": "not-audited-in-this-planning-pass"
-    },
-    {
       "path": "src/grass-cover.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
@@ -1853,8 +1842,8 @@
       "path": "src/light-dust.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "bf419e044e6d188fb26c24ad8703ce4a4376ac4a5a7e131805619852498a2751",
-      "bytes": 5293,
+      "sha256": "072a8085daab21e8edd64c40b3a4ae08b1a7db418f646d0d40e909217e668b4d",
+      "bytes": 5345,
       "signals": {
         "textures": [
           51
@@ -2505,34 +2494,6 @@
       "runtimeStatus": "not-audited-in-this-planning-pass"
     },
     {
-      "path": "src/postprocessing-shaders.js",
-      "task": "WG23",
-      "disposition": "port",
-      "sha256": "8298cf635a342b7c732b62a856b9b999cf8164e6bdd5a1e5c7e9b87c7359ed05",
-      "bytes": 8218,
-      "signals": {
-        "glslSource": [
-          7,
-          14,
-          15,
-          63,
-          64,
-          89,
-          90
-        ]
-      },
-      "materialTypes": [],
-      "imports": [
-        "./headlamps.js",
-        "./light-scattering.js",
-        "./soft-occlusion.js",
-        "./volumetric-fog.js",
-        "./wet-reflections.js",
-        "three"
-      ],
-      "runtimeStatus": "not-audited-in-this-planning-pass"
-    },
-    {
       "path": "src/postprocessing.js",
       "task": "WG20",
       "disposition": "port",
@@ -2817,8 +2778,8 @@
       "path": "src/render/ao-stage.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "fd6336393a9657a541a686559bc8e98fa11eefb98c0202cd57928a72daf373b5",
-      "bytes": 4829,
+      "sha256": "b69e13dd049df62f789fd575158bc624c1dba804d2ca74909ac2af5f4f790ad5",
+      "bytes": 4805,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2831,8 +2792,8 @@
       "path": "src/render/aoBlur-stage.js",
       "task": "WG20",
       "disposition": "port",
-      "sha256": "0bfeed3bcd588f6deb7cb82a78b84841aab88a522e21e13b134d89bd8af67a06",
-      "bytes": 1810,
+      "sha256": "bef2328ed3f66ab611245d558d3e9860a0bb5fd5659c1625c9617ca26c8527dd",
+      "bytes": 1788,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2845,8 +2806,8 @@
       "path": "src/render/backdrop-nodes.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "e8cf6c28766d39019a8bc44b68f0d2bd176bb4c5521b5b01666eb3a8d3dc47a2",
-      "bytes": 3186,
+      "sha256": "2a1f7f429d8002417950b7d99d653565d8d66657333f524eab600bd08d875a9c",
+      "bytes": 3198,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2860,8 +2821,8 @@
       "path": "src/render/detail-nodes.js",
       "task": "WG10",
       "disposition": "review-and-port-rendering",
-      "sha256": "80fa2251e68f274344a2ecfa85ffc0963494ae2d511ca11f03daaaf34de94da5",
-      "bytes": 6919,
+      "sha256": "a1c7223dc1c1083825c1fb9b7b2ed2ef29193e2e222ca760ba41d42f8221ae60",
+      "bytes": 6852,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2876,8 +2837,8 @@
       "path": "src/render/film-stage.js",
       "task": "WG23",
       "disposition": "port",
-      "sha256": "544bd909c25fa48d4b0355625b1e6920a72df734283d5176bf9bb3e0bb8e12cb",
-      "bytes": 3968,
+      "sha256": "d60ddecbd384976f38e07de8295a0cc1ce0cd8184432836de92714b9a3a0c399",
+      "bytes": 3925,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2890,8 +2851,8 @@
       "path": "src/render/finder-stage.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "9cad604e7bd7e9230423e56f99bd580ade96edc313e9a09eb6636f574aeda46d",
-      "bytes": 4367,
+      "sha256": "e4aec42c5b11573a75576a4a2c489096f911fb43343a6cd80d92080d03db8601",
+      "bytes": 4343,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2904,8 +2865,8 @@
       "path": "src/render/focus-stage.js",
       "task": "WG23",
       "disposition": "port",
-      "sha256": "b68537cc4bd9d1472016de0f7d9ee1ce942d0e585e7a6fa987aace6c6bd7c10f",
-      "bytes": 18860,
+      "sha256": "420e3f0f9e294f5f3a8f3e9f8370706c3b737abe91aa15c653044999431adeba",
+      "bytes": 18818,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2918,8 +2879,8 @@
       "path": "src/render/forest-nodes.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "6d5d93586dec7b0ecd67e53abb8b9b13314e44af558812f3fbd7f89cc074f8bd",
-      "bytes": 4483,
+      "sha256": "78d104a5e980c02c2695ff6e83caa6da852728a2ab328bb1dfb1584dd073b37e",
+      "bytes": 4505,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2933,8 +2894,8 @@
       "path": "src/render/frame-timing.js",
       "task": "WG02",
       "disposition": "adapt",
-      "sha256": "fd0ebc4614e1f5bebe45d07a7ebac8f84633d727832e76fcd9ad1118dd77847d",
-      "bytes": 2561,
+      "sha256": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+      "bytes": 3022,
       "signals": {},
       "materialTypes": [],
       "imports": [],
@@ -2944,8 +2905,8 @@
       "path": "src/render/glass-nodes.js",
       "task": "WG11",
       "disposition": "adapt-rendering-preserve-driving",
-      "sha256": "115ebe62abf1965df35111d75e29f8e6e93226659e16f512ae853cccb8a4056b",
-      "bytes": 3199,
+      "sha256": "083a747102a4e7cb6af4def3b89414b975b14cafd0b6ea81b791ba9654943b2c",
+      "bytes": 3179,
       "signals": {
         "textures": [
           1,
@@ -2968,8 +2929,8 @@
       "path": "src/render/glass-surface.js",
       "task": "WG11",
       "disposition": "adapt-rendering-preserve-driving",
-      "sha256": "a2e5a02b0f2c1ea68e063ce01d9cab10d971c7c37447fb1b32616bd63059cda2",
-      "bytes": 9426,
+      "sha256": "69bbbeb592c5da11cc807a082455196caf7c2986e93fc5a8737533d61d8dc996",
+      "bytes": 9407,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2982,8 +2943,8 @@
       "path": "src/render/grade-stage.js",
       "task": "WG23",
       "disposition": "port",
-      "sha256": "975f79e13bcc39bcd82243e04e34dc2902c6c9a2bac30ff71710eebf4e818eae",
-      "bytes": 2071,
+      "sha256": "1312fb5bb4271ca9470d2dbdcd9fae835d446374a48ec26d75827835134eadba",
+      "bytes": 2045,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -2996,8 +2957,8 @@
       "path": "src/render/grass-nodes.js",
       "task": "WG13",
       "disposition": "port-rendering-preserve-ecology",
-      "sha256": "df00a89f0eb030bf9b9b7eee6466711f8635d364001200f267069766551e67c3",
-      "bytes": 5269,
+      "sha256": "5faf23492dac85d4f3019b23f7a9ce37c19c7aad0099da6a05000c673d74ef4e",
+      "bytes": 5281,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3014,8 +2975,8 @@
       "path": "src/render/ground-surface.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "3255e2b4f2455ed2e3674145a7d4bf50ed5ddb8208a7404f47ce4c09301638be",
-      "bytes": 12729,
+      "sha256": "3820c332f178118dce893542301d82c3623bd94b66d91520d0f7e2cd3a52e35e",
+      "bytes": 12610,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3085,8 +3046,8 @@
       "path": "src/render/paint-surface.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "7c46a586eb1296f6a0f2b9392e65afe537e1d0ceca49c3e0b5c0886cf06b32ce",
-      "bytes": 3432,
+      "sha256": "a476d5fc632b02b4c62ffa05a37bbba82632b8ff1651592215aea1a48059b9db",
+      "bytes": 3231,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3100,8 +3061,8 @@
       "path": "src/render/pavement-nodes.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "9c2f21664633abca43c0da8828fe5cafa1c45b382f2444e40431dc3344da1ab5",
-      "bytes": 4420,
+      "sha256": "c182d0fb16503764daa85224c79e126761215f38e071fea28ca1fd92f752ba24",
+      "bytes": 4419,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3115,8 +3076,8 @@
       "path": "src/render/photo-stage.js",
       "task": "WG22",
       "disposition": "adapt-preserve-storage",
-      "sha256": "46289cd78578a4065a28f04275fdd41556151fb071673f8c006bd22a19158fd1",
-      "bytes": 10861,
+      "sha256": "01e2668d41c2f47bef648bdd2afe1cf67373ba9e61cddba7b6ee18a52324b358",
+      "bytes": 10827,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3162,8 +3123,8 @@
       "path": "src/render/reflection-stage.js",
       "task": "WG19",
       "disposition": "port",
-      "sha256": "2d5f065f5dce0e453da6a99a3202f0c7fa7158da380cdfd476d00f829779f625",
-      "bytes": 13038,
+      "sha256": "4fd262d25ab35eb6adbe7f7dfbc86522e5359c0a938fea38718a4460604f2b50",
+      "bytes": 13011,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3187,8 +3148,8 @@
       "path": "src/render/road-surface.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "dcdf9ea1271bc4672f6a65363f2e0e13df126ca2c8440e4ea2f59d6ad9e5952b",
-      "bytes": 10963,
+      "sha256": "987ab7859d4a3d1f3aedd7d2ac2d950e7959620ddea2e8aa74ada5fbbbdbc9ee",
+      "bytes": 10912,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3202,8 +3163,8 @@
       "path": "src/render/runtime.js",
       "task": "WG04",
       "disposition": "adapt",
-      "sha256": "75dae7b34a9c225cf2f71971dafd49e50abcd6f1bb4fd36370b4367056dd73b9",
-      "bytes": 3751,
+      "sha256": "dcb8bab6cf59d5a61f4a7f4eda6052675fceb7635ae2873d4884a487aedcac78",
+      "bytes": 4061,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3216,8 +3177,8 @@
       "path": "src/render/sky-nodes.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "1272fdfb00fac7dcd8e11d1b4ab62c9128c14fdd7930586d64cb8b6d3506672d",
-      "bytes": 5226,
+      "sha256": "96bdc6e9eb8a06a23d16135f9a1eaadd0be8e8dc1e5f241511f5f10c9d66af23",
+      "bytes": 5220,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3244,8 +3205,8 @@
       "path": "src/render/surface-nodes.js",
       "task": "WG08",
       "disposition": "port",
-      "sha256": "712a859f2c7f62aea57b73f7a8e86110441f2224d01a2b1a7e240aaee0d52d29",
-      "bytes": 13643,
+      "sha256": "89b716731effa31d9c82c768d729f3c0f0dfcb02324accba8148c91b193c758d",
+      "bytes": 13633,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3258,8 +3219,8 @@
       "path": "src/render/terrain-sampling.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "597080e66192eb38633fc50cecc01c29b0bd620779a673a8e518b0b85dbffa3b",
-      "bytes": 3608,
+      "sha256": "1687a11196565fb9dc9e3736d568684efd11c4b6b8ae54b63b15e6b24f794406",
+      "bytes": 3615,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3272,8 +3233,8 @@
       "path": "src/render/track-nodes.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "3ca30c7aae94e72ce253952144e954bfe023ecca700c5ebb171fe65295ac058f",
-      "bytes": 2435,
+      "sha256": "48d8850a1b5361f23a13b488c9944cc6fb7345ea67cbfacca4541840d2a935c7",
+      "bytes": 2438,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3288,8 +3249,8 @@
       "path": "src/render/vegetation-nodes.js",
       "task": "WG12",
       "disposition": "port-rendering-preserve-genomes",
-      "sha256": "91904c15c036f681ad2c44c9211d14b87341a5a49ec95da60fbf3fe14e7b86ca",
-      "bytes": 10310,
+      "sha256": "b91f3b1e18452d4c5efed662e1e565ecbebea0c0c0ae570e9859e841e50d1fa3",
+      "bytes": 10282,
       "signals": {
         "batching": [
           7
@@ -3309,8 +3270,8 @@
       "path": "src/render/verge-surface.js",
       "task": "WG09",
       "disposition": "review-and-port-rendering",
-      "sha256": "c410a22149deef5e9788cc5c196b8929ed0177ebc9c8da8dfed958874782e946",
-      "bytes": 4159,
+      "sha256": "afc3df6a53d4c62b0c30b4d1ac1747869df4dbf7b36c915e97d5197d0e16e535",
+      "bytes": 3979,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3324,8 +3285,8 @@
       "path": "src/render/volume-stage.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "f255ce5b7aa3d65eccfc76e35b654422530ea30c3be58f20227a181b86e4ca29",
-      "bytes": 9767,
+      "sha256": "bb03f2f0e18443740b3f329c614c8320df5cceb3e8bc80ece6b6249b8fda0369",
+      "bytes": 9718,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3338,8 +3299,8 @@
       "path": "src/render/volumeBlur-stage.js",
       "task": "WG17",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "1793156aae45e7e76cbca732920bbe76a2357864c2bf52c5e728400218c26cdd",
-      "bytes": 2123,
+      "sha256": "a1c8a8a26f13c69088b49f36ccf002d5cffca7fac25bb8c0d3ec56e37155f2bb",
+      "bytes": 2100,
       "signals": {},
       "materialTypes": [],
       "imports": [
@@ -3368,8 +3329,8 @@
       "path": "src/render/weather-nodes.js",
       "task": "WG18",
       "disposition": "port-rendering-preserve-weather",
-      "sha256": "e68747a634d62f4ae1922b42f2b23e48a20c1bec554b81cbad09db660625a46b",
-      "bytes": 7634,
+      "sha256": "506e5dbd14e766371424c6d1446d73e17541a97d165d75dce07d509b1b46d8ad",
+      "bytes": 7594,
       "signals": {},
       "materialTypes": [
         "LineBasicNodeMaterial"
@@ -6435,7 +6396,7 @@
     {
       "path": "tests/authored-material-weathering.mjs",
       "task": "WG33",
-      "sha256": "a02f7262786d1b4dbdd48005e7036f743dd9103789ca96f99451474fbf9f03d1",
+      "sha256": "01ec0eb61b789f17618c3fa4fb766e4ada040f616d65f73ad36c7447a0e048de",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -6573,7 +6534,7 @@
     {
       "path": "tests/campus-red-fill.mjs",
       "task": "WG33",
-      "sha256": "cec299b37aec670a47c870680012b483d9960df1aef95ca4681f2c4016537fd6",
+      "sha256": "85a5c60f4a058bb10461b1657c8b13635c49afa71ea4ba6be7efabf4b9d1a4fe",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -6819,7 +6780,7 @@
     {
       "path": "tests/county-silhouettes.mjs",
       "task": "WG33",
-      "sha256": "0e7e7984b4fe2b7f1d99475edb7f8defdd1d5584af32e8d2ada9fe1b1a450b7a",
+      "sha256": "7f0cfaa135f9395adf2d9ed235527a5fc7193f470874fea35c2446391d70fff6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7233,13 +7194,19 @@
     {
       "path": "tests/headlamps.mjs",
       "task": "WG33",
-      "sha256": "4a7c84e3dbf725b3bbb0be63e39c49c4f5518d08cc4fca8e4ff37ada760940a6",
+      "sha256": "d4aa8ad64e04ff79db355782eee9faf5384bedf06e93cb92f04e4df35587cc0f",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
       "path": "tests/helpers/glb-geometry.mjs",
       "task": "WG33",
       "sha256": "2fffe8885c383e70bf04a02288b40bd9935c5b6d9d54ffa1930f88aba5506396",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tests/helpers/node-graph.mjs",
+      "task": "WG33",
+      "sha256": "53f34d1d3c04528a820f07f1c77699773acebf3d444b4252425c150c693e1534",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7287,7 +7254,7 @@
     {
       "path": "tests/landmark-fidelity.mjs",
       "task": "WG33",
-      "sha256": "ff39d41462a8bdc8d64e0e5a033be1c9ab5940fc8d414f218e300362d8c9cdd0",
+      "sha256": "1ddb0853fc916500601a0233ca4e3a80f027d47732faff4952cc18c7e981867a",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7305,7 +7272,7 @@
     {
       "path": "tests/light-dust.mjs",
       "task": "WG33",
-      "sha256": "535df24b565006d8b716e34f9a020da787c1294d3da73bfb22104b361a4b32f4",
+      "sha256": "6f30d06620d70d5bc9984dd9a93b0f36f5ceb1aeafc67484639118d4ad9248b4",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7359,7 +7326,7 @@
     {
       "path": "tests/material-relief.mjs",
       "task": "WG33",
-      "sha256": "9ae8a782c61e3344bf2092a9d3e7dd40146e2b54a877d6a994256e6acef40393",
+      "sha256": "8617fda831b07ca023d7ad19f2286f8f9d119029d847a1bfa94807ba74c97fb0",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7599,7 +7566,7 @@
     {
       "path": "tests/postprocessing.mjs",
       "task": "WG33",
-      "sha256": "85c47814411479724737e7c0223613ee875654ca5ad31a7ed35c45f713d79682",
+      "sha256": "758e2ac4f9609bac1d952b39d06e28f0690c489ccccca977ab64b0e77b19d0f6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7665,7 +7632,7 @@
     {
       "path": "tests/realism-completion.mjs",
       "task": "WG33",
-      "sha256": "56fac2c04961a50bab1426afc686f68c60616e6ba2382744054fa70662f12076",
+      "sha256": "c41e21b09bb19a0b4970b2fabd92d9150719b01173282f1c3ca2cc8b1a471e63",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7677,7 +7644,7 @@
     {
       "path": "tests/reclaimed-settlements.mjs",
       "task": "WG33",
-      "sha256": "bd89c0afc8f9bb40fb9a925a829b20e59fa84dec88c239dcdadf93a44687678a",
+      "sha256": "615712625f6f418531ea535eff5d73eeb6b76b8b83c83f3d307e7980445e09d0",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7767,7 +7734,7 @@
     {
       "path": "tests/road-grit-materials.mjs",
       "task": "WG33",
-      "sha256": "3c80728493d8c81cb8a228de5f9e6fef14a547df770d48d27516eabb7a465f29",
+      "sha256": "be14c62622b642a07ae32f1e2b24aa1b317da391be5fd1ec34b98d3556f9ad7b",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -7779,7 +7746,7 @@
     {
       "path": "tests/road-material-junctions.mjs",
       "task": "WG33",
-      "sha256": "07abf176b90dcbd6832f55891db65c0b4dda71f0e16347622fac584346aeaad5",
+      "sha256": "e4fe82d764ec95bcfadee775cadd8a363a3fdc84a6d7276d082b1dc0efa75c4f",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8151,13 +8118,13 @@
     {
       "path": "tests/webgpu-frame-timing.mjs",
       "task": "WG33",
-      "sha256": "ca529f7ec40e63b1dbb8a5cc1daddf13f564dd61820b1b8040ab65b164cb953f",
+      "sha256": "39b7b163a015357cdede7120a3797cac4ed286300b0e1d986dfd521564b772e6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
       "path": "tests/wet-reflections.mjs",
       "task": "WG33",
-      "sha256": "9bad5c973caadca5bf7a82a661a85e7e59ab82557458a21aa24fe1a861e92d02",
+      "sha256": "34b264ee3ba628e183f4e86fc2bd4aa8f98dbe64a43f27e280e1e10cffcdaccd",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8805,7 +8772,7 @@
     {
       "path": "tools/fidelity-tone-controls.cjs",
       "task": "WG34",
-      "sha256": "d52c365374833c2924c98fa7623513b0157659039014d7f72759dfb089baf6d5",
+      "sha256": "95a1c575be2e3545b0f5fb30c98f29a7d84c026897df105730c58b39cd2aef83",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -8889,7 +8856,7 @@
     {
       "path": "tools/material-closeout-probe.cjs",
       "task": "WG34",
-      "sha256": "a158e4097aa9d5086311163e3e08ec2f9a0e915344d842f5c75a60722691088a",
+      "sha256": "739e8d3459c2acdecec754a9fde5fc86fa9a909926a47f3046a9b53d587b05e9",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9105,7 +9072,7 @@
     {
       "path": "tools/run-checks.mjs",
       "task": "WG34",
-      "sha256": "e1ad288a2457feb27af3356a542189d7dc96aee50a5709e7feb291093d70dde1",
+      "sha256": "536425ffee097db652c58e74c3c0847ce25897c0919a913237d265f88f70975d",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9283,6 +9250,18 @@
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
+      "path": "tools/webgpu/component-fixture.js",
+      "task": "WG34",
+      "sha256": "23f823e525a5d9d09922747f55ca65381b00b991744a69aedd773cfc1fed1fdf",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/entry-smoke.cjs",
+      "task": "WG34",
+      "sha256": "851851ec82b5fe8d0b6d4c97c911fcfdcbdd985a35160b2cf612b0e5c778d243",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
       "path": "tools/webgpu/material-fixture.js",
       "task": "WG34",
       "sha256": "e9d2f386df90a2d5247e818f6eb9091ea03fea4f8ebed60d28ed52bc6ff321e3",
@@ -9291,7 +9270,7 @@
     {
       "path": "tools/webgpu/material-smoke.cjs",
       "task": "WG34",
-      "sha256": "538da1ebf5b804f5f87c3b52c131cd58b1a5833dbf1ad4b5d7d5473dcb8a15da",
+      "sha256": "1b93df6a24886499866dd8427535a7eba4f078ee9a9e4e3585329e87416bd5a6",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {
@@ -9304,6 +9283,12 @@
       "path": "tools/webgpu/mirror-fixture.js",
       "task": "WG34",
       "sha256": "e5a2d229cea8f85049495a5ef9778f6608c9cd8aa4535d00122849585e9ea43f",
+      "disposition": "retain pending caller/build/runtime-evidence review"
+    },
+    {
+      "path": "tools/webgpu/surface-contract-fixture.js",
+      "task": "WG34",
+      "sha256": "c87bd6b5e14bb9f50ca8f22f50e679504fd200e9863397c953ab39637d888ec9",
       "disposition": "retain pending caller/build/runtime-evidence review"
     },
     {

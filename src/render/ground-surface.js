@@ -1,7 +1,7 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn,vec2,vec3,vec4,float,mat2,mat3,fract,floor,sin,cos,exp,pow,dot,abs,max,min,length,distance,normalize,mix,smoothstep,step,select,add,sub,mul,clamp,dFdx,dFdy,If,Discard,property,struct,texture,uv,positionWorld,positionView,normalWorldGeometry} from 'three/tsl';
-import {live,noise2 as wetNoise,pooledWater,roadRepair,rainRipple,reliefNormal,projectedNormal} from './surface-nodes.js';
-import {geometryAttribute,surfaceNoise,terrainSample,asphaltCoordinates,asphaltRead,weatheredRock,ecologyFields} from './terrain-sampling.js';
+import {Fn, vec2, vec3, float, mat2, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, select, add, sub, mul, clamp, property, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
+import {live, reliefNormal, projectedNormal} from './surface-nodes.js';
+import {geometryAttribute, surfaceNoise, terrainSample, weatheredRock, ecologyFields} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;

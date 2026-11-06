@@ -1,0 +1,26 @@
+{
+  "kind": "Actual entry routes and explicit unavailable-WebGPU notice; no gameplay or external-service validation",
+  "checks": [
+    {
+      "name": "mobile landing",
+      "passed": true,
+      "worldRendererRequests": 0,
+      "copyLink": "http://127.0.0.1:5450/?destination=keeper_pier"
+    },
+    {
+      "name": "controller entry independent of renderer",
+      "passed": true,
+      "externalPairing": "Not tested; no desktop peer supplied"
+    },
+    {
+      "name": "unsupported native WebGPU notice",
+      "passed": true,
+      "notice": "This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.",
+      "expectedErrors": [
+        "Error: This game needs a desktop browser with WebGPU enabled. Try a current Chrome, Edge or Safari browser.\n    at createGameRenderer (http://127.0.0.1:5450/src/render/runtime.js:8:19)\n    at http://127.0.0.1:5450/src/main.js:55:24"
+      ]
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

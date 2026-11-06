@@ -59,7 +59,7 @@ try{
  const fills=lighting.state.frontageSources.filter(source=>source.role==='area-fill');assert.equal(fills.length,2);
  assert(fills.every(fill=>fill.intensity>1&&fill.zoneId===zone.id),'red fill is strong throughout the authored interior sector');
  assert(physical.filter(light=>light.decay===0&&light.intensity>0).every(light=>light.color.r>light.color.g*8&&light.color.r>light.color.b*8),'the reused area sources are deep red, never blue or white');
- assert(THREE.ShaderChunk.lights_fragment_begin.includes('clearcoatSpecularDirect=practicalBounceClearcoat'),'area proxies retain the existing diffuse-only coat/specular protection');
+ assert(physical.filter(l=>l.isSpotLight).every(l=>l.constructor.name==='PracticalSpotLight'),'area proxies use the native diffuse-only practical light family');
 
  lighting.setEnabled(false);lighting.update(.21,car,{daylight:0});assert(physical.every(light=>light.intensity===0));
  lighting.setEnabled(true);lighting.update(.21,car,{daylight:0});assert.equal(lighting.state.areaFillActive,2);

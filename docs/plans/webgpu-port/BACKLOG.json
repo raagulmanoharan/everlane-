@@ -53,7 +53,7 @@
         "WG01"
       ],
       "referenceFiles": [
-        "src/gpu-timing.js",
+        "src/render/frame-timing.js",
         "src/material-review.js",
         "src/world-state.js",
         "tools/profile-streaming.cjs"
@@ -789,7 +789,7 @@
         "WG22"
       ],
       "referenceFiles": [
-        "src/postprocessing-shaders.js",
+        "src/render/grade-stage.js",
         "src/film-settings.js"
       ],
       "deliverables": [

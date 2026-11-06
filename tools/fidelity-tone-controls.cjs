@@ -35,7 +35,7 @@ async function capture(){
  assert.equal(path.resolve(build.outputDirectory),path.resolve(config.buildRoot),'Production manifest must match the served build');
  fs.mkdirSync(out,{recursive:true});
  const report={config,kind:'Actual unretouched production contrast-on/neutral/restored controls',startedAt:new Date().toISOString(),
-  inputsSha256:digest(inputsPath),buildManifestSha256:digest(config.buildManifest),sourceShaders:Object.fromEntries(['src/main.js','src/film-settings.js','src/postprocessing-shaders.js'].map(p=>[p,build.source[p]])),
+  inputsSha256:digest(inputsPath),buildManifestSha256:digest(config.buildManifest),sourceShaders:Object.fromEntries(['src/main.js','src/film-settings.js',...(build.source['src/postprocessing-shaders.js']?['src/postprocessing-shaders.js']:['src/render/grade-stage.js','src/render/film-stage.js'])].map(p=>[p,build.source[p]])),
   rendererToneMappingExposure:{value:.62,provenance:'Frozen production src/main.js constant; this harness never calls reviewExposure'},
   hardwareFpsMeasured:false,frames:[],errors:[],limitations:['contrast=1 disables only the existing contrast curve; other cinematic effects remain unchanged.','Counts describe final display pixels and cannot by themselves distinguish physically dark objects from lost detail.','No hardware performance claim.']};
  const save=()=>fs.writeFileSync(reportFile,JSON.stringify(report,null,2));save();

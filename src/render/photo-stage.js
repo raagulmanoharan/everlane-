@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded photo pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, reference, varying, If, float, floor, fract, select, abs, add, exp, Loop, max, color, smoothstep, min, clamp, mix, length, distance, mul, normalize, dot, pow, div, fog, sqrt, cos, sin, vec3} from 'three/tsl';
+import {sub, vec4, Fn, vec2, If, float, floor, fract, select, abs, add, exp, Loop, max, color, smoothstep, min, clamp, mix, length, distance, mul, normalize, dot, pow, div, fog, sqrt, cos, sin, vec3} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function photoStage(uniforms){
  const {vUv,gl_FragCoord,tDiffuse,tDepth,near,far,focusDistance,focalLength,fStop,finder,frame,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","focusDistance":"float","focalLength":"float","fStop":"float","finder":"float","frame":"vec4","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
@@ -15,12 +15,6 @@ export function photoStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
-
-
-
-
 
 	const applySoftOcclusion = /*@__PURE__*/ Fn( ( [ color, uv, z ] ) => {
 
@@ -59,9 +53,6 @@ export function photoStage(uniforms){
 
 	}, { color: 'vec3', uv: 'vec2', z: 'float', return: 'vec3' } );
 
-
-
-
 	const applyWetReflection = /*@__PURE__*/ Fn( ( [ color, uv, z ] ) => {
 
 		If( reflectionEnabled.lessThan( .5 ).or( z.lessThan( 1. ) ).or( z.greaterThan( 100. ) ), () => {
@@ -98,11 +89,6 @@ export function photoStage(uniforms){
 		return mix( color, reflected.rgb.div( reflected.a ), clamp( reflected.a.div( max( total, .0001 ) ), 0., .65 ) );
 
 	}, { color: 'vec3', uv: 'vec2', z: 'float', return: 'vec3' } );
-
-
-
-
-
 
 	const thinSurfaceFog = /*@__PURE__*/ Fn( ( [ color, uv ] ) => {
 

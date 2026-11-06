@@ -1,0 +1,78 @@
+{
+  "kind": "Fresh matched gameplay views with QA placement; not continuous journeys",
+  "baselineCommit": "a341afaaceb6fed6ad8f4db5d96efed99eee59a3",
+  "nativeCommit": "be5744d2107e6453c1d6aa1c4478cf0a2de92886",
+  "viewport": [
+    960,
+    540
+  ],
+  "softwareAdapter": true,
+  "candidateAtlas": "artifacts/pattern-language-pilots-2026-11-05/pilot-design-r2/atlas",
+  "candidateAtlasHashes": {
+    "manifest.json.gz": "2207f74dbb224561c4c6dee1600ccbd76f4702f04ec4bce79244eaa4c2326059",
+    "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+    "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+    "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+    "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+    "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+    "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+    "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+    "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+    "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+    "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+    "roads-0.bin.gz": "493939275302ba5274f438e34118fcdaae8a6806e9b12ccbbf342f4c3cba95d3",
+    "roads-1.bin.gz": "34883740fc272f3801692e2f4aa2afedbd0157f0c5ffebf11f09c92e510c6737",
+    "roads-2.bin.gz": "44dcc774929aaf4fe2d6d9f736beefc33f2dbf74e7d24d0ff2bf80bc650fc69c",
+    "roads-3.bin.gz": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c",
+    "sites.json": "bd46b355bddedb6a3e5cbc44c726f6bdcc8e04b1ec0cddc337414ba85a99fbe7",
+    "terrain.bin": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+    "trunk.bin": "51b889c3695ae4ea2b8c47d4ec26193b894cc8cd2662d037ec62215ab0f0d15d"
+  },
+  "pairs": [
+    {
+      "name": "keeper-view-day",
+      "before": "keeper-view-day-webgl.jpg",
+      "after": "keeper-view-day-webgpu.png",
+      "cameraPositionDeltaMetres": 1.6597329518734125e-07,
+      "cameraQuaternionDelta": 1.2573591869156597e-08,
+      "sameFov": true,
+      "nonwinter": true
+    },
+    {
+      "name": "keeper-view-dusk",
+      "before": "keeper-view-dusk-webgl.jpg",
+      "after": "keeper-view-dusk-webgpu.png",
+      "cameraPositionDeltaMetres": 1.4566013409022124e-08,
+      "cameraQuaternionDelta": 1.2608786550853911e-08,
+      "sameFov": true,
+      "nonwinter": true
+    },
+    {
+      "name": "keeper-view-night",
+      "before": "keeper-view-night-webgl.jpg",
+      "after": "keeper-view-night-webgpu.png",
+      "cameraPositionDeltaMetres": 1.4566013409022124e-08,
+      "cameraQuaternionDelta": 1.2608786550853911e-08,
+      "sameFov": true,
+      "nonwinter": true
+    },
+    {
+      "name": "mere-court-dusk",
+      "before": "mere-court-dusk-webgl.jpg",
+      "after": "mere-court-dusk-webgpu.png",
+      "cameraPositionDeltaMetres": 1.9834968087904408e-09,
+      "cameraQuaternionDelta": 1.5041767379795e-10,
+      "sameFov": true,
+      "nonwinter": true
+    },
+    {
+      "name": "mere-court-night",
+      "before": "mere-court-night-webgl.jpg",
+      "after": "mere-court-night-webgpu.png",
+      "cameraPositionDeltaMetres": 1.2743822917534658e-10,
+      "cameraQuaternionDelta": 3.0101766138894103e-09,
+      "sameFov": true,
+      "nonwinter": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {vec2,vec3,float,positionWorld,abs,max,min,length,dot,mix,smoothstep,select} from 'three/tsl';
+import {vec2, vec3, float, positionWorld, abs, max, min, dot, mix, smoothstep, select} from 'three/tsl';
 import {surfaceLayer,live,footprint,reliefNormal} from './surface-nodes.js';
 import {geometryAttribute,surfaceNoise as noise,terrainSample} from './terrain-sampling.js';
 import {sourceReference} from './material-inputs.js';

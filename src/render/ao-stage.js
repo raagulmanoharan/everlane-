@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded ao pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, varying, reference, min, If, floor, max, abs, select, cross, dot, inverseSqrt, sin, fract, float, cos, sqrt, lessThan, any, greaterThan, Continue, smoothstep, Loop, exp, clamp} from 'three/tsl';
+import {sub, vec4, Fn, vec2, min, If, floor, max, abs, select, cross, dot, inverseSqrt, sin, fract, float, cos, sqrt, lessThan, any, greaterThan, Continue, smoothstep, Loop, exp, clamp} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function aoStage(uniforms){
  const {vUv,gl_FragCoord,sourceSize,targetSize,projectionScale,radius,worldRadius,fogDensity,tDepth,inverseProjection}=stageBindings(uniforms,{"sourceSize":"vec2","targetSize":"vec2","projectionScale":"float","radius":"float","worldRadius":"float","fogDensity":"float","tDepth":"sampler2D","inverseProjection":"mat4"});
@@ -15,10 +15,6 @@ export function aoStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
-
-
 
 	const positionAt = /*@__PURE__*/ Fn( ( [ uv ] ) => {
 

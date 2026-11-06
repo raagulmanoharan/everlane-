@@ -1,4 +1,4 @@
-import {vec2,vec3,float,positionWorld,normalWorldGeometry,normalViewGeometry,abs,max,min,length,fract,dot,normalize,mix,smoothstep,select,texture} from 'three/tsl';
+import {vec2, vec3, float, positionWorld, normalWorldGeometry, normalViewGeometry, abs, max, min, fract, dot, normalize, mix, smoothstep, select} from 'three/tsl';
 import {surfaceLayer,applySnow,applyStructuralSampling,live,noise2,footprint,reliefNormal,projectedUV,surfaceSampler} from './surface-nodes.js';
 import {geometryAttribute} from './terrain-sampling.js';
 

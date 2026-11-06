@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded aoBlur pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, varying, reference, float, int, select, abs, add, exp, Loop, max} from 'three/tsl';
+import {sub, vec4, Fn, vec2, float, int, select, abs, add, exp, Loop, max} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function aoBlurStage(uniforms){
  const {vUv,gl_FragCoord,tAO,texel}=stageBindings(uniforms,{"tAO":"sampler2D","texel":"vec2"});
@@ -15,8 +15,6 @@ export function aoBlurStage(uniforms){
 		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
 
 	}, { clip: 'vec4', return: 'vec2' } );
-
-
 
 	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
 

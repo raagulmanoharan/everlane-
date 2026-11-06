@@ -1,4 +1,4 @@
-import {Fn,vec2,vec3,vec4,float,uint,ivec2,fract,floor,sin,dot,mix,smoothstep,abs,max,pow,normalize,texture,dFdx,dFdy,length,attribute} from 'three/tsl';
+import {Fn, vec2, vec3, float, uint, ivec2, fract, floor, sin, dot, mix, smoothstep, abs, max, pow, normalize, texture, dFdx, dFdy, attribute} from 'three/tsl';
 import {noise2,detailFade,reliefNormal,projectedNormal} from './surface-nodes.js';
 export {reliefNormal,projectedNormal};
 
