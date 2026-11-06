@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "researched": "2026-11-06",
+  "baselineCommit": "f3934a2c94589890401f392cd881ad53a6d4ce76",
+  "mainCommit": "9c3e639d6a157f8b3a5051f06b19e5a581987283",
+  "status": "research_only",
+  "review": "MEGASCANS-SHORTLIST.md",
+  "evidence": "Official public catalog text and local source review; not downloaded models, optimized package validation or gameplay",
+  "proposedPilotCaps": {
+    "prototypes": 6,
+    "residentPlacements": 64,
+    "additionalVisibleTriangles": 60000,
+    "additionalMainViewDraws": 12,
+    "runtimeTransferBytes": 8388608,
+    "incrementalTrackedTextureAndGeometryBytes": 50331648,
+    "defaultTextureEdge": 1024,
+    "maxTextureEdge": 2048,
+    "max2kTextureSets": 1,
+    "qualifier": "Proposals to qualify against baseline and actual compressed/fallback formats; not observed or enabled limits"
+  },
+  "sources": {
+    "pricingAnnouncement": "https://quixel.com/news/update-megascans-are-going-free-again",
+    "licenseSummary": "https://www.fab.com/eula",
+    "downloadDocumentation": "https://dev.epicgames.com/documentation/en-us/fab/purchasing-and-downloading-assets-in-fab",
+    "gltfLoader": "https://threejs.org/docs/pages/GLTFLoader.html",
+    "ktx2Loader": "https://threejs.org/docs/pages/KTX2Loader.html",
+    "meshoptimizer": "https://github.com/zeux/meshoptimizer"
+  },
+  "limitations": [
+    "Actual source packages not requested; dimensions/formats are publisher claims.",
+    "Public preview CDN returned HTTP 403; no visual asset approval.",
+    "game-dev executable absent; canonical verification/admission unavailable.",
+    "No paid acquisition, EULA acceptance, model import, game mutation or hardware performance test.",
+    "Megascans must remain separately licensed from open-source project code."
+  ],
+  "candidates": [
+    {
+      "id": "mossy-rock",
+      "name": "Mossy Rock",
+      "publisher": "Quixel Megascans",
+      "listingId": "c0f1969a-308f-425c-9f2b-d81e59b8178e",
+      "url": "https://www.fab.com/listings/c0f1969a-308f-425c-9f2b-d81e59b8178e",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          0.77,
+          0.71,
+          0.26
+        ],
+        "meshType": "open",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        500,
+        1500
+      ],
+      "placementIntent": "Buried forest/drainage-edge groups",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "coastal-shelf",
+      "name": "Coast English Rock Shelf Stone Medium 09",
+      "publisher": "Quixel Megascans",
+      "listingId": "2854ca12-58fc-4b5e-80c7-33c73823f8bd",
+      "url": "https://www.fab.com/listings/2854ca12-58fc-4b5e-80c7-33c73823f8bd",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          1.92,
+          4.06,
+          0.53
+        ],
+        "meshType": "open",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        3000,
+        6000
+      ],
+      "placementIntent": "Keeper Pier shore below existing route",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "pine-stump",
+      "name": "Mossy Pine Stump",
+      "publisher": "Quixel Megascans",
+      "listingId": "cfa4e752-52ee-4a93-9a41-2256b921b155",
+      "url": "https://www.fab.com/listings/cfa4e752-52ee-4a93-9a41-2256b921b155",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          1.4,
+          1.28,
+          0.36
+        ],
+        "meshType": "open",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        1500,
+        3000
+      ],
+      "placementIntent": "Sparse forest remnants",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "fallen-tree",
+      "name": "Fallen Tree",
+      "publisher": "Quixel Megascans",
+      "listingId": "823c168e-17da-4d93-91f6-59bf40b5d8d3",
+      "url": "https://www.fab.com/listings/823c168e-17da-4d93-91f6-59bf40b5d8d3",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          1.28,
+          2.6,
+          0.79
+        ],
+        "meshType": "open",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        2000,
+        4000
+      ],
+      "placementIntent": "Decaying shoulder logs outside road/entrance clearances",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "concrete-barrier",
+      "name": "Concrete Barrier",
+      "publisher": "Quixel Megascans",
+      "listingId": "0f0cef28-61e0-463c-add3-c93e11f5130e",
+      "url": "https://www.fab.com/listings/0f0cef28-61e0-463c-add3-c93e11f5130e",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          0.46,
+          3.04,
+          0.79
+        ],
+        "meshType": "closed",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        500,
+        1200
+      ],
+      "placementIntent": "Existing maintenance/service edge, no duplicate railing",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "rusty-barrel",
+      "name": "Rusty Metal Barrel",
+      "publisher": "Quixel Megascans",
+      "listingId": "5f4c0800-6c8d-4945-8fdf-6855ab6a566d",
+      "url": "https://www.fab.com/listings/5f4c0800-6c8d-4945-8fdf-6855ab6a566d",
+      "priority": "pilot",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          0.6,
+          0.58,
+          0.88
+        ],
+        "meshType": "closed",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        500,
+        1000
+      ],
+      "placementIntent": "One or two at a service back",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "wooden-pallet",
+      "name": "Wooden Pallet",
+      "publisher": "Quixel Megascans",
+      "listingId": "6622c5d8-691b-4f1b-a29c-80c0e9d54af8",
+      "url": "https://www.fab.com/listings/6622c5d8-691b-4f1b-a29c-80c0e9d54af8",
+      "priority": "reserve",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          1.18,
+          1.24,
+          0.14
+        ],
+        "meshType": "closed",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        500,
+        1200
+      ],
+      "placementIntent": "Abandoned loading area",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false
+    },
+    {
+      "id": "construction-rubble",
+      "name": "Construction Rubble",
+      "publisher": "Quixel Megascans",
+      "listingId": "ce35173e-902e-4a8e-a462-2f25803c5b9b",
+      "url": "https://www.fab.com/listings/ce35173e-902e-4a8e-a462-2f25803c5b9b",
+      "priority": "reserve",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf",
+          "converted glb"
+        ],
+        "dimensionsMetresInListingOrder": [
+          0.78,
+          1.02,
+          0.37
+        ],
+        "meshType": "open",
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        800,
+        2000
+      ],
+      "placementIntent": "Broken masonry corner joined to exposed dirt",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false,
+      "note": "Indexed full page is older; recheck exact download at acquisition."
+    },
+    {
+      "id": "forest-fern",
+      "name": "Fern",
+      "publisher": "Quixel Megascans",
+      "listingId": "bc67dbc4-912f-46ca-ab17-197211fa5d3f",
+      "url": "https://www.fab.com/listings/bc67dbc4-912f-46ca-ab17-197211fa5d3f",
+      "priority": "inspect_only",
+      "catalog": {
+        "formats": [
+          "fbx",
+          "gltf"
+        ],
+        "dimensionsMetresInListingOrder": null,
+        "meshType": null,
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": [
+        300,
+        1000
+      ],
+      "placementIntent": "Single clump comparison against current native ferns",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false,
+      "note": "Low listing user rating; inspect before choosing. Must exceed existing fern quality without excessive alpha overdraw."
+    },
+    {
+      "id": "black-alder",
+      "name": "European Black Alder",
+      "publisher": "Quixel Megascans",
+      "listingId": "9de7ce19-5813-42d2-a5f0-5e6447006f72",
+      "url": "https://www.fab.com/listings/9de7ce19-5813-42d2-a5f0-5e6447006f72",
+      "priority": "deferred_conversion",
+      "catalog": {
+        "formats": [
+          "Unreal Engine"
+        ],
+        "dimensionsMetresInListingOrder": null,
+        "meshType": null,
+        "category": "3D"
+      },
+      "proposedNearLodTriangleRange": null,
+      "placementIntent": "Potential future distinct tree variants; not a direct Three.js asset",
+      "sourceTriangleCount": null,
+      "sourceBytes": null,
+      "optimizedTriangles": null,
+      "optimizedBytes": null,
+      "sourceSha256": null,
+      "selectedLicense": null,
+      "acquisitionReceipt": null,
+      "previewVisuallyApproved": false,
+      "admitted": false,
+      "hardwareMeasured": false,
+      "note": "22 variants in Unreal-format pack; wind/materials are not portable unchanged."
+    }
+  ]
+}
