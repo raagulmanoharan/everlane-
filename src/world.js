@@ -32,6 +32,7 @@ import {journeyFixtureColliders} from './journey-fixtures.js';
 import {countyJunctionGuidance,countyJunctionGuidanceColliders} from './county-junction-guidance.js';
 import {buildAuthoredApproaches,createAuthoredWayfinding} from './authored-approaches.js';
 import {authoredSurfaceCandidates,authoredRoadSupportColliders,authoredRoadObstructs} from './authored-road-surfaces.js';
+import {conformRiverRoadBackdrop} from './river-road-recognition.js';
 import {createAuthoredDiscoveryRenderer} from './authored-discovery-renderer.js';
 import {createPavementMaterials} from './pavement-materials.js';
 import {createWorldBoundary} from './world-boundary.js';
@@ -824,6 +825,7 @@ export class World {
       const groundShade=Math.max(.69,canopy);
       colors.push((.94+verge*.03)*shade*groundShade,shade*groundShade,(.91-verge*.01)*shade*groundShade);const field=this.ruralFieldAt(z);treeCover.push(Math.max(1-canopy,this.forestAt(x,z,field)*THREE.MathUtils.smoothstep(d,5.5,12)*.72));fieldMask.push(field?.type==='farmland'?field.weight*THREE.MathUtils.smoothstep(d,12,30):field?.type==='barren'?-field.weight*THREE.MathUtils.smoothstep(d,12,30):0);
     }
+    if(far)yield* conformRiverRoadBackdrop(g,{atlas:this.county,ox,oz,size,segments});
     // A restrained soil-darkening term in concave ground. Read the finished
     // grid, never re-evaluate procedural heights per vertex or per frame.
     const stride=segments+1,step=size/segments;

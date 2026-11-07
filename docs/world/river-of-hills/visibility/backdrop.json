@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "fraction": 0.43,
+      "probes": 6649,
+      "oldIntrusions": 1232,
+      "remaining": 0,
+      "maxError": 0,
+      "changed": 289,
+      "maxLowering": 1.4911041259765625,
+      "buildMs": 3.6455470000000787,
+      "yields": 37
+    },
+    {
+      "fraction": 0.9,
+      "probes": 3654,
+      "oldIntrusions": 653,
+      "remaining": 0,
+      "maxError": 0,
+      "changed": 155,
+      "maxLowering": 1.4911041259765625,
+      "buildMs": 2.267095000000154,
+      "yields": 37
+    }
+  ]
+}

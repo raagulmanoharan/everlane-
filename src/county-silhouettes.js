@@ -4,6 +4,9 @@ import {silhouetteFade} from './render/detail-nodes.js';
 import * as THREE from 'three';
 import {countyBuildingMassing,countyRoofTriangles} from './county-building-massing.js';
 import {deckRailQuads} from './authored-road-surfaces.js';
+import {riverRoadRecognition} from './river-road-recognition.js';
+import {roadSurfaceCoordinates} from './surfaces.js';
+import {MAX_MARKING_RASTER_PAD} from './road-marking-geometry.js';
 
 // Low-detail solids extend beyond the 9×9 detailed terrain window. Work and
 // residency are bounded in metres, not by the size of the county manifest.
@@ -40,7 +43,7 @@ function proxyMaterial(source,world){
   // Only the final, already deeply fogged outer reserve dissolves continuously.
   // This is alpha blending, never pixel hashing. Complete near proxies remain
   // opaque until the exact detailed owner chunk has been published.
-  material.transparent=true;material.opacity=1;material.depthWrite=true;material.forceSinglePass=true;
+  material.transparent=true;material.opacity=1;material.depthWrite=source.depthWrite;material.forceSinglePass=true;
   if(source===world.pavements.concrete)material.side=THREE.DoubleSide;
   if(source.defaultAttributeValues)material.defaultAttributeValues={...source.defaultAttributeValues};
   const owner=attribute('proxyOwner','vec2'),origin=live({value:world.nearCoverageOrigin},'vec2'),grid=float(world.gridSize||11),uv=owner.sub(origin).add(.5).div(grid);
@@ -56,19 +59,25 @@ function disposeGroup(group){for(const mesh of group?.children||[])mesh.geometry
 export function createCountySilhouettes(world){
   const county=world.county,materials=new Map(),tiles=new Map();
   let current=null,job=null,lastKey='',disposed=false,cacheBytes=0;
-  const stats={builds:0,cancelled:0,maxSliceMs:0,buildCpuMs:0,buildSlices:0,buildMaxSliceMs:0,batches:0,triangles:0,bytes:0,roads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};
+  const stats={builds:0,cancelled:0,maxSliceMs:0,buildCpuMs:0,buildSlices:0,buildMaxSliceMs:0,batches:0,triangles:0,bytes:0,roads:0,groundRoads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};
   if(!county)return{update(){},dispose(){},get state(){return{enabled:false,...stats,pending:false};}};
+  const groundRoadId=county.manifest?.riverOfHills?.roadId||null;
   const getMaterial=source=>{
     if(!materials.has(source))materials.set(source,proxyMaterial(source,world));
     return materials.get(source);
   };
 
   function* build(request){
-    const groups=new Map(),root=new THREE.Group();root.name='Persistent county bridge and building silhouettes';
+    const groups=new Map(),root=new THREE.Group();root.name='Persistent county road and building silhouettes';
     root.position.set(request.x,0,request.z);
-    const counts={roads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};let published=false,steps=0,local,tile;
-    const bucket=source=>{let out=local.groups.get(source);if(!out){out={positions:[],normals:[],uv:[],owners:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};local.groups.set(source,out);}return out;};
-    const triangle=(a,b,c,material,owner,uvScale=3.8)=>{
+    const counts={roads:0,groundRoads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};let published=false,steps=0,local,tile;
+    const attributes=source=>[
+      ['position','positions',3],['normal','normals',3],['uv','uv',2],['proxyOwner','owners',2],
+      ...([world.branchMaterial,world.roadMaterial,world.vergeMaterial].includes(source)?[['surfaceRoad','surfaceRoad',2]]:[]),
+      ...([world.paintMaterial,world.centerPaintMaterial].includes(source)?[['stripeSpan','stripeSpan',2],['stripeAcross','stripeAcross',3]]:[])
+    ];
+    const bucket=source=>{let out=local.groups.get(source);if(!out){out={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};for(const [,field]of attributes(source))out[field]=[];local.groups.set(source,out);}return out;};
+    const triangle=(a,b,c,material,owner,uvScale=3.8,cell=null,frame=null)=>{
       if(!material)return;
       const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
       let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
@@ -80,14 +89,24 @@ export function createCountySilhouettes(world){
         for(let k=0;k<3;k++){out.min[k]=Math.min(out.min[k],localPoint[k]);out.max[k]=Math.max(out.max[k],localPoint[k]);}
         out.uv.push((Math.abs(ny)>.65?p[0]:Math.abs(nx)>.5?p[2]:p[0])/uvScale,(Math.abs(ny)>.65?p[2]:p[1])/uvScale);
         out.owners.push(...owner);
+        if(out.surfaceRoad)out.surfaceRoad.push(...(cell?roadSurfaceCoordinates(cell,p[0],p[2]):[0,0]));
+        if(out.stripeSpan){
+          if(!frame){out.stripeSpan.push(0,0);out.stripeAcross.push(0,0,0);}
+          else{
+            const a=frame[0].map((v,k)=>(v+frame[1][k])*.5),b=frame[2].map((v,k)=>(v+frame[3][k])*.5),dx=b[0]-a[0],dz=b[2]-a[2];
+            const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[2]-a[2])*dz)/(dx*dx+dz*dz||1)));
+            const left=frame[0].map((v,k)=>v+(frame[2][k]-v)*t),right=frame[1].map((v,k)=>v+(frame[3][k]-v)*t),cross=right.map((v,k)=>v-left[k]),width=Math.hypot(...cross),n=cross.map(v=>v/width);
+            out.stripeSpan.push(p.reduce((sum,v,k)=>sum+(v-left[k])*n[k],0),width);out.stripeAcross.push(...n);
+          }
+        }
       }
     };
-    const face=(points,material,owner,underside=false)=>{
+    const face=(points,material,owner,underside=false,cell=null,frame=null)=>{
       const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
       const reverse=(crossY<0)!==underside;
       const indices=points.length===3?[[0,1,2]]:[[0,1,2],[2,1,3]];
       for(const [a,b,c]of indices){
-        triangle(points[a],points[reverse?c:b],points[reverse?b:c],material,owner);
+        triangle(points[a],points[reverse?c:b],points[reverse?b:c],material,owner,3.8,cell,frame);
       }
     };
     const box=(x,y,z,w,h,d,angle,material,owner)=>{
@@ -100,7 +119,7 @@ export function createCountySilhouettes(world){
         local=tiles.get(key);
         if(local)counts.reusedTiles++;
         else{
-        local={groups:new Map(),roads:0,buildings:0,supports:0};
+        local={groups:new Map(),roads:0,groundRoads:0,buildings:0,supports:0};
         const owns=(x,z)=>Math.floor(x/COUNTY_SILHOUETTES.queryTile)===tile.ix&&Math.floor(z/COUNTY_SILHOUETTES.queryTile)===tile.iz;
         // Queries use the existing local indices. No per-frame manifest scan.
         // The large reserve is for silhouettes. Building every distant crowned
@@ -108,12 +127,17 @@ export function createCountySilhouettes(world){
         // Shared clipping and original edge elevations remain exact. The
         // sub-14 cm crown is near detail, so no distant crown subdivision is
         // allocated merely to keep a whole bridge visible through the mist.
-        const cells=county.cellsNear(tile.x,tile.z,COUNTY_SILHOUETTES.queryTile/2+16,false,{decksOnly:true,profiled:false});
+        const cells=county.cellsNear(tile.x,tile.z,COUNTY_SILHOUETTES.queryTile/2+16,false,{decksOnly:true,profiled:false,groundRoadId});
         yield;
         for(const cell of cells){
-          if(cell.structure!=='deck'||!owns(cell.center.x,cell.center.z))continue;
+          if(!owns(cell.center.x,cell.center.z))continue;
           if(++steps%12===0)yield;
           const owner=countyProxyOwner(cell.center.x,cell.center.z),points=cell.points;
+          if(cell.structure!=='deck'){
+            if(cell.edge!==groundRoadId)continue;
+            for(const patch of riverRoadRecognition(world,cell))face(patch.points,patch.material,owner,false,patch.cell,patch.frame);
+            local.roads++;local.groundRoads++;yield;continue;
+          }
           const road=world.branchMaterial||world.roadMaterial||world.pavements.asphalt;
           for(const p of cell.pavement||[points])face(p,road,owner);
           local.roads++;
@@ -157,10 +181,10 @@ export function createCountySilhouettes(world){
         // Immutable tile records survive small camera movements. Only newly
         // admitted tiles rebuild, while final draw geometry stays batched.
         local.bytes=0;
-        for(const data of local.groups.values())for(const key of ['positions','normals','uv','owners']){data[key]=Float32Array.from(data[key]);local.bytes+=data[key].byteLength;yield;}
+        for(const [source,data]of local.groups)for(const [,key]of attributes(source)){data[key]=Float32Array.from(data[key]);local.bytes+=data[key].byteLength;yield;}
         tiles.set(key,local);cacheBytes+=local.bytes;counts.builtTiles++;
         }
-        for(const key of ['roads','buildings','supports'])counts[key]+=local[key];
+        for(const key of ['roads','groundRoads','buildings','supports'])counts[key]+=local[key];
         for(const [source,data]of local.groups){
           if(!groups.has(source))groups.set(source,[]);
           groups.get(source).push({data,x:tile.x-request.x,z:tile.z-request.z});
@@ -173,7 +197,7 @@ export function createCountySilhouettes(world){
         const mesh=new THREE.Mesh(geometry,getMaterial(source));mesh.name='County recognition '+(source.name||source.type);root.add(mesh);
         // Attach owned geometry before yielding, so cancellation disposes even
         // a partially filled replacement rather than leaking its GPU buffers.
-        for(const [key,field,size]of [['position','positions',3],['normal','normals',3],['uv','uv',2],['proxyOwner','owners',2]]){
+        for(const [key,field,size]of attributes(source)){
           const values=new Float32Array(vertices*size);geometry.setAttribute(key,new THREE.BufferAttribute(values,size));bytes+=values.byteLength;let cursor=0;yield;
           for(const piece of pieces){
             const input=piece.data[field];
@@ -186,7 +210,7 @@ export function createCountySilhouettes(world){
         // large combined position buffer at the end of a streaming slice.
         const bounds=new THREE.Box3();
         for(const p of pieces){bounds.expandByPoint(new THREE.Vector3(p.data.min[0]+p.x,p.data.min[1],p.data.min[2]+p.z));bounds.expandByPoint(new THREE.Vector3(p.data.max[0]+p.x,p.data.max[1],p.data.max[2]+p.z));}
-        geometry.boundingBox=bounds;geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());triangles+=vertices/3;yield;
+        geometry.boundingBox=bounds;geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());if(geometry.hasAttribute('stripeSpan'))geometry.boundingSphere.radius+=MAX_MARKING_RASTER_PAD;triangles+=vertices/3;yield;
       }
       published=true;return{group:root,stats:{...counts,triangles,bytes,batches:root.children.length},request};
     }finally{if(!published)disposeGroup(root);}
@@ -217,6 +241,6 @@ export function createCountySilhouettes(world){
       if(!force)stats.maxSliceMs=Math.max(stats.maxSliceMs,elapsed);
     },
     get state(){return{enabled:!disposed,...stats,pending:!!job,materialCount:materials.size,cacheTiles:tiles.size,cacheBytes,range:[COUNTY_SILHOUETTES.fadeStart,COUNTY_SILHOUETTES.fadeEnd],radius:COUNTY_SILHOUETTES.radius,origin:current?[current.request.x,current.request.z]:null,detailOwnership:'complete owner chunk'};},
-    dispose(){if(disposed)return;disposed=true;cancel();disposeGroup(current?.group);current=null;for(const m of materials.values())m.dispose();materials.clear();tiles.clear();cacheBytes=0;Object.assign(stats,{batches:0,triangles:0,bytes:0,roads:0,buildings:0,supports:0});},
+    dispose(){if(disposed)return;disposed=true;cancel();disposeGroup(current?.group);current=null;for(const m of materials.values())m.dispose();materials.clear();tiles.clear();cacheBytes=0;Object.assign(stats,{batches:0,triangles:0,bytes:0,roads:0,groundRoads:0,buildings:0,supports:0});},
   };
 }

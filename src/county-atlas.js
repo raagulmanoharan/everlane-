@@ -434,13 +434,13 @@ export function createCountyAtlas({
     cellCache.set(cacheKey, v);
     return v;
   }
-  function* cellItemsNear(x, z, radius = 80, owned = false, {decksOnly=false,profiled=true}={}) {
+  function* cellItemsNear(x, z, radius = 80, owned = false, {decksOnly=false,profiled=true,groundRoadId=null}={}) {
     for (const i of segments(x, z, radius + 16)) {
       const a = i * stride,
         c = a + stride,
         mx = (points[a] + points[c]) / 2,
         mz = (points[a + 2] + points[c + 2]) / 2;
-      if(decksOnly&&!(points[a+6]&4))continue;
+      if(decksOnly&&!(points[a+6]&4)&&manifest.roads[roadIndex[i]].id!==groundRoadId)continue;
       if (
         owned
           ? Math.floor((mx + 32) / 64) !== Math.round(x / 64) ||

@@ -44,7 +44,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
  const {createServer}=await import(pathToFileURL(path.resolve(project,'node_modules/vite/dist/node/index.js')).href);
  const persistence=process.env.CAPTURE_LEGACY_SAVE?require('./webgpu/persistence-fixture.cjs')({root:project,baseline:path.resolve(process.env.CAPTURE_LEGACY_SAVE),output}):null;
  const helper=`
- if(params.has('qa'))window.__connectedCapture={submitted:()=>renderer.backend?.device?.queue?.onSubmittedWorkDone?.(),nativeCapture:async()=>{render(0);return renderer.userData.runtime.capture();},debug:()=>post.debugCaptures(),frame:async opts=>{
+ if(params.has('qa'))window.__connectedCapture={cameraPose:()=>({mode:cameras.mode,position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov,look:[lookYaw,lookPitch]}),submitted:()=>renderer.backend?.device?.queue?.onSubmittedWorkDone?.(),nativeCapture:async()=>{render(0);return renderer.userData.runtime.capture();},debug:()=>post.debugCaptures(),frame:async opts=>{
    if(window.__foliagePilot){window.__foliagePilot.dispose();window.__foliagePilot=null;}
    console.log('FRAME_STAGE',opts.name,'planning');const civic=opts.civicId?county.manifest.civicSpaces?.find(p=>p.id===opts.civicId):null;const p=civic?{...civic,c:Math.cos(civic.angle),s:Math.sin(civic.angle),width:120,depth:120}:opts.roadId?null:world.authored().plan(opts.id);if(!p&&!opts.roadId)throw new Error('Missing site '+opts.id);
    let q,heading,y,route;
@@ -61,7 +61,7 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    }
    await world.scannedProps?.prepare(q);
    console.log('FRAME_STAGE',opts.name,'physics');physics.body.setTranslation({x:q.x,y:y+1.2,z:q.z},true);physics.body.setRotation({x:0,y:Math.sin(heading/2),z:0,w:Math.cos(heading/2)},true);physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);physics.resetDrivetrain();
-   for(let i=0;i<120;i++)physics.step(1/60,new Set());poses.reset();accumulator=0;cameras.setMode(opts.mode||'third-person',{immediate:true});cameras.reset();lookYaw=Number.isFinite(opts.yaw)?opts.yaw:opts.lookTowardBranch?-p.journey.junctions[0].side*.14:0;lookPitch=Number.isFinite(opts.pitch)?opts.pitch:opts.mode==='cockpit'?-.12:-.08;syncPose(0);
+   const settleControls=new Set(opts.renderedJourney?['handbrake']:[]);for(let i=0;i<120;i++)physics.step(1/60,settleControls);poses.reset();accumulator=0;cameras.setMode(opts.mode||'third-person',{immediate:true});cameras.reset();lookYaw=Number.isFinite(opts.yaw)?opts.yaw:opts.lookTowardBranch?-p.journey.junctions[0].side*.14:0;lookPitch=Number.isFinite(opts.pitch)?opts.pitch:opts.mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;syncPose(0);
    console.log('FRAME_STAGE',opts.name,'preload');world.preload(position);console.log('FRAME_STAGE',opts.name,'vegetation');await world.vegetation.settled();
    // Keep the distance-dependent season overcast at every reviewed address;
    // solar time is independently fixed, so distant sites do not turn snowy.

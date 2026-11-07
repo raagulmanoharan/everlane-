@@ -1,0 +1,116 @@
+{
+  "passed": true,
+  "checkedVertices": 3520,
+  "maxSurfaceError": 0.00001944954973964741,
+  "measurements": [
+    {
+      "fraction": 0.43,
+      "elapsedMs": 272.835141,
+      "updateP95Ms": 4.008763999999928,
+      "updateMaxMs": 20.292573000000175,
+      "enabled": true,
+      "builds": 1,
+      "cancelled": 0,
+      "maxSliceMs": 20.28418099999999,
+      "buildCpuMs": 257.691078999997,
+      "buildSlices": 151,
+      "buildMaxSliceMs": 20.28418099999999,
+      "batches": 4,
+      "triangles": 28320,
+      "bytes": 4417056,
+      "roads": 1178,
+      "groundRoads": 1178,
+      "buildings": 0,
+      "supports": 0,
+      "reusedTiles": 0,
+      "builtTiles": 183,
+      "pending": false,
+      "materialCount": 4,
+      "cacheTiles": 183,
+      "cacheBytes": 4417056,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        18176,
+        -56704
+      ],
+      "detailOwnership": "complete owner chunk"
+    },
+    {
+      "fraction": 0.9,
+      "elapsedMs": 19.687103000000207,
+      "updateP95Ms": 1.475257000000056,
+      "updateMaxMs": 1.595897999999579,
+      "enabled": true,
+      "builds": 2,
+      "cancelled": 0,
+      "maxSliceMs": 20.28418099999999,
+      "buildCpuMs": 12.457610000001296,
+      "buildSlices": 10,
+      "buildMaxSliceMs": 1.5864040000001296,
+      "batches": 4,
+      "triangles": 27608,
+      "bytes": 4306320,
+      "roads": 1149,
+      "groundRoads": 1149,
+      "buildings": 0,
+      "supports": 0,
+      "reusedTiles": 119,
+      "builtTiles": 66,
+      "pending": false,
+      "materialCount": 4,
+      "cacheTiles": 185,
+      "cacheBytes": 4306320,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        17792,
+        -57728
+      ],
+      "detailOwnership": "complete owner chunk"
+    },
+    {
+      "fraction": 0.43,
+      "elapsedMs": 29.07376899999963,
+      "updateP95Ms": 1.5324729999997544,
+      "updateMaxMs": 1.5327729999999065,
+      "enabled": true,
+      "builds": 3,
+      "cancelled": 0,
+      "maxSliceMs": 20.28418099999999,
+      "buildCpuMs": 20.56297099999938,
+      "buildSlices": 17,
+      "buildMaxSliceMs": 1.528367000000344,
+      "batches": 4,
+      "triangles": 28320,
+      "bytes": 4417056,
+      "roads": 1178,
+      "groundRoads": 1178,
+      "buildings": 0,
+      "supports": 0,
+      "reusedTiles": 119,
+      "builtTiles": 64,
+      "pending": false,
+      "materialCount": 4,
+      "cacheTiles": 183,
+      "cacheBytes": 4417056,
+      "range": [
+        1180,
+        1500
+      ],
+      "radius": 1792,
+      "origin": [
+        18176,
+        -56704
+      ],
+      "detailOwnership": "complete owner chunk"
+    }
+  ],
+  "hardwareFPS": false
+}

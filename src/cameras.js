@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 
-// Keep the road and the driver's real grip in frame; scrolling down reveals
-// the seated body and pedal box without moving the camera out of the head.
-export const COCKPIT_VIEW=Object.freeze({fov:72,pitch:-.28});
+// Look through the windscreen toward the next crest, while keeping the wheel
+// in the lower frame. Mouse look still reveals the seated body and pedal box.
+export const COCKPIT_VIEW=Object.freeze({fov:72,pitch:-.12});
 
 /** First-person eye and stable, terrain-aware third-person chase camera. */
 export function createDrivingCameras(camera,world,cockpit){
   let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
-  const followOffset=new THREE.Vector3(),followHeading=new THREE.Vector3(0,0,-1);let mountY=0,boom=1;
+  const followOffset=new THREE.Vector3(),followHeading=new THREE.Vector3(0,0,-1);let mountY=0,boom=1,followGrade=0;
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
   const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
@@ -53,13 +53,20 @@ export function createDrivingCameras(camera,world,cockpit){
       offset.copy(eye).applyQuaternion(car.quaternion);camera.position.copy(position).add(offset);
       lookEuler.set(pitch,yaw,0);lookRotation.setFromEuler(lookEuler);camera.quaternion.copy(car.quaternion).multiply(lookRotation);
     }else{
-      heading.set(0,0,-1).applyQuaternion(car.quaternion);heading.y=0;heading.normalize();
-      if(snap||dt<=0){followHeading.copy(heading);mountY=position.y;}else{followHeading.lerp(heading,1-Math.exp(-dt*6)).normalize();mountY=THREE.MathUtils.damp(mountY,position.y,5,dt);}
+      heading.set(0,0,-1).applyQuaternion(car.quaternion);
+      const grade=THREE.MathUtils.clamp(Math.atan2(heading.y,Math.hypot(heading.x,heading.z)),-.16,.16);
+      heading.y=0;heading.normalize();
+      if(snap){followHeading.copy(heading);mountY=position.y;followGrade=grade;}
+      else if(dt>0){followHeading.lerp(heading,1-Math.exp(-dt*6)).normalize();mountY=THREE.MathUtils.damp(mountY,position.y,5,dt);followGrade=THREE.MathUtils.damp(followGrade,grade,2.5,dt);}
       const direction=Math.atan2(-followHeading.x,-followHeading.z)+yaw;
-      const distance=6.6, height=THREE.MathUtils.clamp(2.8-pitch*4,1.7,5.4);
-      offset.set(Math.sin(direction)*distance,height,Math.cos(direction)*distance);
+      const distance=6.6, height=THREE.MathUtils.clamp(2.18-pitch*4,1.7,5.4);
+      // Follow the road's vertical attitude, not suspension chatter. The
+      // bounded, damped chassis pitch also works on elevated roads and jumps;
+      // no expensive terrain probes or route-specific camera overrides.
+      const slope=Math.tan(followGrade)*Math.cos(yaw);
+      offset.set(Math.sin(direction)*distance,height-slope*distance,Math.cos(direction)*distance);
       desired.copy(position).add(offset);
-      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.0;
+      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.0+Math.tan(followGrade)*1.5;
       desired.y+=mountY-position.y;
       desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+1.1);
       const lots=world.nearbyLotsAt?.(position.z)||world.buildingLotsNear?.(position.z,32)||[];

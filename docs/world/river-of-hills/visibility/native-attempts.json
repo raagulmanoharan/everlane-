@@ -1,0 +1,119 @@
+[
+  {
+    "attempt": "drive-forward",
+    "passed": false,
+    "completeCourse": false,
+    "completeJourney": false,
+    "viewport": {
+      "width": 480,
+      "height": 270
+    },
+    "scope": "bounded road segment",
+    "simulationSeconds": 0.016666666666666666,
+    "course": {
+      "siteId": "river-of-hills",
+      "direction": 1,
+      "service": false,
+      "length": 370.043906284872,
+      "scope": "bounded road segment",
+      "riverRange": [
+        1770,
+        2140
+      ]
+    },
+    "results": [
+      {
+        "name": "measured-crest-and-dip",
+        "reverse": false,
+        "length": 370.043906284872,
+        "progress": 0,
+        "maxError": 1.311168269589556,
+        "visitedEdges": [
+          "regional-158/part-4-1"
+        ],
+        "stopped": false
+      }
+    ],
+    "failure": "Error: Left driving surface on measured-crest-and-dip at 0.00 m\n    at renderedJourney (/workspace/infinite-world/tools/webgpu/rendered-journey-check.cjs:19:34)\n    at async /workspace/infinite-world/tools/pilot-current-captures.cjs:156:113",
+    "interrupted": null,
+    "receiptSha256": "ace8300aee44e5406414112076da9db6187804df8cff5acd7db7fe864fc8b5e4"
+  },
+  {
+    "attempt": "drive-forward-final",
+    "passed": false,
+    "completeCourse": false,
+    "completeJourney": false,
+    "viewport": {
+      "width": 480,
+      "height": 270
+    },
+    "scope": "bounded road segment",
+    "simulationSeconds": 1.266666666666667,
+    "course": {
+      "siteId": "river-of-hills",
+      "direction": 1,
+      "service": false,
+      "length": 370.043906284872,
+      "scope": "bounded road segment",
+      "riverRange": [
+        1770,
+        2140
+      ]
+    },
+    "results": [
+      {
+        "name": "measured-crest-and-dip",
+        "reverse": false,
+        "length": 370.043906284872,
+        "progress": 1.844701600674714,
+        "maxError": 0.03799850807391383,
+        "visitedEdges": [
+          "regional-158/part-4-1"
+        ],
+        "stopped": false
+      }
+    ],
+    "failure": null,
+    "interrupted": "Software WebGPU progressed under 2 simulation seconds in several wall minutes at 480x270. Retrying at a smaller controls-only viewport; this is not a completed drive.",
+    "receiptSha256": "3804de27e630c0249adb02a4c15ef0b15f872f858f68d41c01f92b312412cc96"
+  },
+  {
+    "attempt": "drive-forward-small",
+    "passed": false,
+    "completeCourse": false,
+    "completeJourney": false,
+    "viewport": {
+      "width": 160,
+      "height": 100
+    },
+    "scope": "bounded road segment",
+    "simulationSeconds": 0.9000000000000011,
+    "course": {
+      "siteId": "river-of-hills",
+      "direction": 1,
+      "service": false,
+      "length": 370.043906284872,
+      "scope": "bounded road segment",
+      "riverRange": [
+        1770,
+        2140
+      ]
+    },
+    "results": [
+      {
+        "name": "measured-crest-and-dip",
+        "reverse": false,
+        "length": 370.043906284872,
+        "progress": 0.8655502964714357,
+        "maxError": 0.03799850807391383,
+        "visitedEdges": [
+          "regional-158/part-4-1"
+        ],
+        "stopped": false
+      }
+    ],
+    "failure": null,
+    "interrupted": "Controls-only 160x100 viewport did not resolve software WebGPU throughput. Incomplete native drive, not an acceptance pass. Full-length headless production-physics journeys were rerun separately.",
+    "receiptSha256": "a806812d29bbdd208da0f706774b10d1c659db5191dd4a1e3400078819e51cd1"
+  }
+]

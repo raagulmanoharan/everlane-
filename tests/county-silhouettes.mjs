@@ -23,7 +23,7 @@ let queries=0;
 const near=(x,z,r,p)=>Math.abs(p.x-x)<=r+12&&Math.abs(p.z-z)<=r+12;
 const county={
   // Reading the full manifest in a render update is not a local spatial query.
-  get manifest(){throw Error('proxy must not scan the whole county');},
+  manifest:{get roads(){throw Error('proxy must not scan the whole county');}},
   cellsNear(x,z,r,owned,options){queries++;assert(r<=152);assert.equal(options.decksOnly,true);assert.equal(options.profiled,false);return near(x,z,r,deck.center)?[deck]:[];},
   supportsNear(x,z,r){assert(r<=152);return near(x,z,r,pier)?[pier]:[];},
   districts:{within(x,z,r){assert(r<=128);return near(x,z,r,lot)?[lot]:[];}}

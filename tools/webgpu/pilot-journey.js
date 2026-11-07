@@ -70,10 +70,20 @@ function civicPhases(world,plan,direction,service=false){
  const inbound=[...base.slice(0,pivot-8),...curve,...onward],phases=[{name:'receiving-road-to-photo',reverse:false,points:inbound},{name:'reverse-out-of-photo',reverse:true,points:inbound.slice(back).reverse()},{name:'continue-to-receiving-road',reverse:false,points:base.slice(back)}];
  return phases;
 }
-export function pilotCourse(world,{siteId='keeper_pier',direction=1,service=false}={}){
+export function pilotCourse(world,{siteId='keeper_pier',direction=1,service=false,riverRange=null}={}){
  if(![1,-1].includes(direction))throw Error('Journey direction must be +1 or -1');
  let phases;
- if(siteId==='mere-council-court'){
+ if(siteId==='river-of-hills'){
+  const atlas=world.county,road=atlas.roads.get(atlas.manifest.riverOfHills.roadId),points=[];
+  if(!riverRange||riverRange.length!==2||riverRange[0]<0||riverRange[1]>road.length||riverRange[1]-riverRange[0]<100)throw Error('Specify a bounded River of Hills segment of at least 100 m');
+  for(let i=road.start;i<road.start+road.count;i++){
+   const k=i*8,s=atlas.points[k+3];if(s<riverRange[0]||s>riverRange[1])continue;
+   // Use the playable entrance's lane offset, not the road centreline.
+   const x=atlas.points[k]+atlas.points[k+5]*1.8*direction,z=atlas.points[k+2]-atlas.points[k+4]*1.8*direction;
+   points.push({x,z,y:atlas.points[k+1]+.055,width:road.width-3.6,edge:road.id,targetSpeed:22});
+  }
+  if(direction<0)points.reverse();phases=[{name:'measured-crest-and-dip',reverse:false,points}];
+ }else if(siteId==='mere-council-court'){
   const plan=world.county.manifest.civicSpaces.find(p=>p.id===siteId);
   if(!plan)throw Error('Missing civic pilot');phases=civicPhases(world,plan,direction,service);
  }else{
@@ -86,7 +96,7 @@ export function pilotCourse(world,{siteId='keeper_pier',direction=1,service=fals
           {name:'photo-to-exit-and-receiving-road',reverse:false,points:points.slice(stop)}];
  }
  for(const p of phases){p.points=stationPath(p.points);if(p.points.length<2)throw Error('Incomplete journey phase');}
- return {siteId,direction,service,phases,length:phases.reduce((n,p)=>n+p.points.at(-1).s,0)};
+ return {siteId,direction,service,riverRange,scope:riverRange?'bounded road segment':'complete location journey',phases,length:phases.reduce((n,p)=>n+p.points.at(-1).s,0)};
 }
 const pedals=(gas=0,reverse=0,brake=1,steering=0)=>({gas,reverse,brake,handbrake:0,steering,has(name){return name==='horn'?false:Number(this[name])>0;}});
 export function createPilotDriver(course,physics,config){
@@ -119,6 +129,6 @@ export function createPilotDriver(course,physics,config){
    const steeringLimit=Math.min(1,Math.atan(2.91*6.8/Math.max(1,speed*speed))/.58),target=Math.min(phase.reverse?2:aim.targetSpeed,Math.sqrt(Math.max(.1,remaining-.6)*1.5)),pedal=clamp((target-speed)*.8+.15,0,1);
    return pedals(phase.reverse?0:pedal,phase.reverse?pedal:0,clamp((speed-target-.1)*.5,0,1),clamp((phase.reverse?1:-1)*Math.atan(2*wheelbase*Math.sin(turn)/look)/(.58*steeringLimit),-1,1));
   },
-  get state(){return {started,finished,failed,phase:index,elapsed,course:{siteId:course.siteId,direction:course.direction,service:course.service,length:course.length},results:structuredClone(results),recoveryCount:physics.recovery.count};}
+  get state(){return {started,finished,failed,phase:index,elapsed,course:{siteId:course.siteId,direction:course.direction,service:course.service,length:course.length,scope:course.scope,riverRange:course.riverRange},results:structuredClone(results),recoveryCount:physics.recovery.count};}
  };
 }

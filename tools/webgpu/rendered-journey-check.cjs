@@ -3,16 +3,16 @@ const fs=require('node:fs'),path=require('node:path');
 // the same analogue controls as a phone controller. No replay, timestep speedup,
 // scene trimming, body writes or recovery may make a journey pass.
 module.exports=async function renderedJourney(page,output){
- const report={kind:'Continuous native game loop with ordinary analogue pedal/steering inputs',hardwarePerformance:false,completeJourney:false,passed:false,observations:[],captures:[]};
+ const report={kind:'Continuous native game loop with ordinary analogue pedal/steering inputs',hardwarePerformance:false,completeJourney:false,completeCourse:false,passed:false,observations:[],captures:[]};
  const file=path.join(output,'rendered-journey.json'),save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2));
  const wallLimit=Number(process.env.JOURNEY_WALL_MS||1200000),started=Date.now();let lastPhase=-1,lastCapture=0;
  save();
  try{
   await page.locator('#game canvas').focus();
-  report.start=await page.evaluate(()=>{if(!window.__pilotDriver)throw Error('Capture frame must specify renderedJourney course');__everwild.startNativeLoop();__pilotDriver.start();return {driver:__pilotDriver.state,motion:__everwild.motionSnapshot()};});save();
+  report.start=await page.evaluate(()=>{if(!window.__pilotDriver)throw Error('Capture frame must specify renderedJourney course');__everwild.startNativeLoop();__pilotDriver.start();return {driver:__pilotDriver.state,motion:__everwild.motionSnapshot()};});report.scope=report.start.driver.course.scope||'complete location journey';report.viewport=page.viewportSize();save();
   while(Date.now()-started<wallLimit){
    await page.waitForTimeout(1000);
-   const sample=await page.evaluate(()=>({driver:__pilotDriver.state,motion:__everwild.motionSnapshot(),renderer:__everwild.rendererInfo()}));
+   const sample=await page.evaluate(()=>({driver:__pilotDriver.state,motion:__everwild.motionSnapshot(),camera:__connectedCapture.cameraPose(),renderer:__everwild.rendererInfo()}));
    report.observations.push({...sample,wallMs:Date.now()-started});report.end=sample;
    if(report.observations.length>3600)report.observations.shift();save();
    if(Number.isFinite(sample.motion.streaming.maximum)&&sample.motion.streaming.loaded>sample.motion.streaming.maximum)throw Error('Resident chunk cap exceeded');
@@ -26,9 +26,9 @@ module.exports=async function renderedJourney(page,output){
     report.captures.push({file:name,frame:sample.motion.frame,phase:sample.driver.phase,simulationSeconds:sample.driver.elapsed,position:sample.motion.position});save();
     if(!sample.driver.finished)await page.evaluate(()=>__everwild.startNativeLoop());
    }
-   if(sample.driver.finished){report.completeJourney=true;report.passed=true;break;}
+   if(sample.driver.finished){report.completeCourse=true;report.completeJourney=report.scope==='complete location journey';report.passed=true;break;}
   }
-  if(!report.completeJourney)throw Error('Rendered journey exceeded wall limit; incomplete, not an acceptance pass');
+  if(!report.completeCourse)throw Error('Rendered course exceeded wall limit; incomplete, not an acceptance pass');
   return report;
  }catch(error){report.failure=error.stack;throw error;}
  finally{await page.evaluate(()=>__everwild.stopNativeLoop()).catch(()=>{});report.wallMs=Date.now()-started;save();}
