@@ -1,0 +1,9 @@
+Poly Haven textures — CC0 1.0 Universal
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+All source URLs, authors, map roles and original hashes are in manifest.json.
+Powered by Poly Haven. No runtime connection to Poly Haven is required.
+
+Wood and rock are borrowed from the existing Sad Hill / Rock Face packages;
+see ../sad-hill/manifest.json and ../ROCK-FACE-LICENSE.txt.

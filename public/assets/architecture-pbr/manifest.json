@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "provider": "Poly Haven",
+  "license": "https://polyhaven.com/license",
+  "downloaded": "2026-11-07",
+  "reference": "../../../docs/art-direction/references/architectural-materials-concept-2026-11-07.png",
+  "processing": "Original provider 1K JPEGs, byte-for-byte; no generated or baked lighting. ARM: red AO, green roughness, blue metalness. OpenGL +Y normals.",
+  "materials": [
+    {
+      "family": "concrete",
+      "id": "concrete_wall_005",
+      "url": "https://polyhaven.com/a/concrete_wall_005",
+      "authors": {
+        "Dario Barresi": "Processing",
+        "Dimitrios Savva": "Photography"
+      },
+      "metresPerTile": 1.149999976158142
+    },
+    {
+      "family": "plaster",
+      "id": "worn_plaster_wall",
+      "url": "https://polyhaven.com/a/worn_plaster_wall",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "metresPerTile": 1.8000000715255737
+    },
+    {
+      "family": "brick",
+      "id": "red_bricks_04",
+      "url": "https://polyhaven.com/a/red_bricks_04",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "metresPerTile": 2.5
+    },
+    {
+      "family": "metal",
+      "id": "rusty_metal_02",
+      "url": "https://polyhaven.com/a/rusty_metal_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "metresPerTile": 1.0
+    },
+    {
+      "family": "slate",
+      "id": "roof_slates_02",
+      "url": "https://polyhaven.com/a/roof_slates_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "metresPerTile": 3.0
+    }
+  ],
+  "files": [
+    {
+      "file": "plaster-color.jpg",
+      "family": "plaster",
+      "channel": "color",
+      "bytes": 750361,
+      "sha256": "f769bee35504ff713e89e89d2b64c1eb3c373dd184973ac8706310f19fd63efe",
+      "providerMD5": "31aab3a5bf3859361cd423e15b9735bc",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_plaster_wall/worn_plaster_wall_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "sRGB",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "plaster-normal.jpg",
+      "family": "plaster",
+      "channel": "normal",
+      "bytes": 680164,
+      "sha256": "5d1dc80a354fc7de3f0ada286176b56d50067c85c9f95140aadf7d5db15adee1",
+      "providerMD5": "2e1cb2651163105acda653e9c9b9b7b8",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_plaster_wall/worn_plaster_wall_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "plaster-surface.jpg",
+      "family": "plaster",
+      "channel": "surface",
+      "bytes": 404665,
+      "sha256": "e16208925a30c07d17d579c33132e4a8aae2881844cdd1736fc59a00b577b995",
+      "providerMD5": "c05a77f6150c8f25400ea124a5871179",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_plaster_wall/worn_plaster_wall_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "brick-color.jpg",
+      "family": "brick",
+      "channel": "color",
+      "bytes": 283965,
+      "sha256": "c3a51662fd3e859242d949843e88e8ca7ae50dd3bb57c4cad5b544d0a16111cd",
+      "providerMD5": "c372b17ae66518decc602b7f5c98da5f",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_bricks_04/red_bricks_04_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "sRGB",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "brick-normal.jpg",
+      "family": "brick",
+      "channel": "normal",
+      "bytes": 339216,
+      "sha256": "cb9d3da93ef192ddbe5f649b15bd940fe2631bb8715002ff31a0f19294b354da",
+      "providerMD5": "3a0013fd51c1188f69d6bf4b02486814",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_bricks_04/red_bricks_04_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "brick-surface.jpg",
+      "family": "brick",
+      "channel": "surface",
+      "bytes": 271822,
+      "sha256": "cd09ad1d86122a5eae9c18034025be95664ba031ac2739cc34371efe112fd69b",
+      "providerMD5": "e8e2c4607721fb47b61ad9d2c17a8a73",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_bricks_04/red_bricks_04_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "metal-color.jpg",
+      "family": "metal",
+      "channel": "color",
+      "bytes": 564932,
+      "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9",
+      "providerMD5": "476bff9959bc727bd4b83c0a9ac4aeaa",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "sRGB",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "metal-normal.jpg",
+      "family": "metal",
+      "channel": "normal",
+      "bytes": 403156,
+      "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b",
+      "providerMD5": "8d6dc7e26f2708ec59e2a739711c612b",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "metal-surface.jpg",
+      "family": "metal",
+      "channel": "surface",
+      "bytes": 153031,
+      "sha256": "2982943ffe3273a65bf788b77fc0c7a4fd8227824386d065d13a8c8c0e07db10",
+      "providerMD5": "888da78afd9bfc9fd3dafbbf2a5b8134",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "slate-color.jpg",
+      "family": "slate",
+      "channel": "color",
+      "bytes": 515626,
+      "sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867",
+      "providerMD5": "d7683ac63f6d46159790186f2e19919f",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "sRGB",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "slate-normal.jpg",
+      "family": "slate",
+      "channel": "normal",
+      "bytes": 763206,
+      "sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf",
+      "providerMD5": "e661093ac3305df7de9159ad07ef5f75",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "slate-surface.jpg",
+      "family": "slate",
+      "channel": "surface",
+      "bytes": 224234,
+      "sha256": "a43d670bb04a70d32502e8b976b0cb97dd975ccab04b8a612ac6543f2b89ad2a",
+      "providerMD5": "2727e9ad576a3d22c90a6936346161c0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "concrete-color.jpg",
+      "family": "concrete",
+      "channel": "color",
+      "bytes": 508624,
+      "sha256": "a06a7246e8d220badf4ab7225b6a69d6fe87238816f68efa0cd3523f6ba75cc9",
+      "providerMD5": "67c38b069f2d69d0affe75cdce587dc1",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_005/concrete_wall_005_diff_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "sRGB",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "concrete-normal.jpg",
+      "family": "concrete",
+      "channel": "normal",
+      "bytes": 758971,
+      "sha256": "89dc8af90cf2521932bae79838433ed6741e81409b0ef91e788a4c4c3f52fb6a",
+      "providerMD5": "40b05a1b9c041c9254e02ce4394a16be",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_005/concrete_wall_005_nor_gl_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "concrete-surface.jpg",
+      "family": "concrete",
+      "channel": "surface",
+      "bytes": 316035,
+      "sha256": "e6da28fbef8ccd75ffde2aa75a743bafe1db0b44c05323d75e9768d3070ae620",
+      "providerMD5": "9f7bbe949038ce0c77d8dccb51f2fd99",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_005/concrete_wall_005_arm_1k.jpg",
+      "license": "CC0-1.0",
+      "colorSpace": "linear",
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "transferBytes": 6938008,
+  "decodedRGBAWithMipsBytes": 83886080,
+  "admission": "Provider MD5 and local SHA-256 verified before copying. game-dev CLI unavailable; repository integrity gate verifies a closed file roster, dimensions and budgets. No game-dev receipt claimed."
+}

@@ -64,6 +64,7 @@ export function drawRoadSign(c,d){
 export function createRoadSignRenderer(world){
  const templates=new Map(),geometries=[],materials=[],textures=[];
  const metal=new MeshStandardNodeMaterial({color:0x53605a,metalness:.55,roughness:.8});materials.push(metal);
+ world.architecture?.apply(metal,'metal',{metalness:.65});
  function template(index){
   if(templates.has(index))return templates.get(index);
   const d=ROAD_SIGN_DESIGNS[index],w=d.diamond?2.3:1.8,h=d.diamond?2.3:2.35,root=new THREE.Group();

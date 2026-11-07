@@ -1,0 +1,72 @@
+[
+  {
+    "test": "architecture-materials",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "structural-material-sampling",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "authored-material-weathering",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "material-relief",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "road-grit-materials",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "county-material-lighting",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "world-lifecycle",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "photography",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "driving-cameras",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "camera-transitions",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "vehicle-controls",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "world-radio",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "pavement-physics",
+    "exitCode": 0,
+    "passed": true
+  },
+  {
+    "test": "pavement-growth-clearance",
+    "exitCode": 0,
+    "passed": true
+  }
+]

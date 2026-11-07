@@ -50,23 +50,24 @@ function canvasTexture(width,height,paint){const canvas=document.createElement('
 
 /** Shared materials; a site becomes one mesh per material, with no live DOM. */
 export class BuildingKit{
-  constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform}){
+  constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform,architecture}){
+    this.architecture=architecture;
     this.materials=[];this.textures=[];
     this.reclaimedLeaves=createReclaimedLeafMaterial(snowUniform,wetnessUniform);this.materials.push(this.reclaimedLeaves);
     const material=(options)=>{const m=new MeshStandardNodeMaterial(options);this.materials.push(m);return m;};
     const texture=(w,h,paint)=>{const t=canvasTexture(w,h,paint);this.textures.push(t);return t;};
-    const plaster=texture(256,256,(c,w,h)=>{
+    const plaster=architecture?.surfaces.plaster.color||texture(256,256,(c,w,h)=>{
       c.fillStyle='#b1b3a5';c.fillRect(0,0,w,h);
       for(let i=0;i<12500;i++){const n=hash(i,1981),v=140+Math.floor(n*65);c.fillStyle=`rgba(${v},${v+1},${v-4},.20)`;c.fillRect(hash(i,9721)*w,hash(i,8411)*h,1+hash(i,309)*2,1);}
       // Wrap stains through every edge: the existing detail tile is genuinely
       // seamless before the shader varies its phase across an entire facade.
       for(let i=0;i<45;i++){const x=hash(i,293)*w,y=hash(i,641)*h,r=10+hash(i,713)*36;for(const dx of [-w,0,w])for(const dy of [-h,0,h]){const px=x+dx,py=y+dy;if(px+r<0||px-r>w||py+r<0||py-r>h)continue;const g=c.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,'#555f4810');g.addColorStop(1,'#555f4800');c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2);}}
     });plaster.wrapS=plaster.wrapT=THREE.RepeatWrapping;
-    const roof=texture(256,256,(c,w,h)=>{
+    const roof=architecture?.surfaces.slate.color||texture(256,256,(c,w,h)=>{
       c.fillStyle='#505c5b';c.fillRect(0,0,w,h);
       for(let row=0;row<8;row++){const off=row%2?16:0;for(let col=-1;col<8;col++){const n=hash(row*9+col,813);c.fillStyle=`rgb(${65+n*18},${77+n*19},${77+n*19})`;c.fillRect(col*36+off,row*32+1,34,30);c.fillStyle='#18252245';c.fillRect(col*36+off,row*32+29,34,2);}}
     });roof.wrapS=roof.wrapT=THREE.RepeatWrapping;
-    const wood=texture(128,256,(c,w,h)=>{c.fillStyle='#655b49';c.fillRect(0,0,w,h);for(let i=0;i<300;i++){const x=hash(i,231)*w;c.strokeStyle=`rgba(35,41,27,${.05+hash(i,852)*.13})`;c.lineWidth=.3+hash(i,653);c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+2,70,x-2,180,x+1,h);c.stroke();}for(let x=0;x<w;x+=32){c.fillStyle='#272d2740';c.fillRect(x,0,2,h);}});wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
+    const wood=architecture?.surfaces.wood.color||texture(128,256,(c,w,h)=>{c.fillStyle='#655b49';c.fillRect(0,0,w,h);for(let i=0;i<300;i++){const x=hash(i,231)*w;c.strokeStyle=`rgba(35,41,27,${.05+hash(i,852)*.13})`;c.lineWidth=.3+hash(i,653);c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+2,70,x-2,180,x+1,h);c.stroke();}for(let x=0;x<w;x+=32){c.fillStyle='#272d2740';c.fillRect(x,0,2,h);}});wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
     this.plaster=material({map:wood,bumpMap:wood,bumpScale:.022,color:0x999182,roughness:.95});
     // Shared faded stucco palettes give each public destination a distinct
     // readable silhouette in overcast light without extra lights or textures.
@@ -101,7 +102,7 @@ export class BuildingKit{
     this.notice=material({map:notices,roughness:.7});
     const shopSign=texture(1024,192,(c,w,h)=>{c.fillStyle='#3b443a';c.fillRect(0,0,w,h);c.strokeStyle='#8e937e';c.lineWidth=3;c.strokeRect(11,11,w-22,h-22);c.textAlign='center';c.fillStyle='#bdbaa2';c.font='52px Georgia';c.fillText('GENERAL STORES',w/2,88);c.font='19px Arial';c.fillStyle='#8e9681';c.fillText('PROVISIONS  ·  POST OFFICE',w/2,137);for(let i=0;i<80;i++){c.fillStyle='#3b443a38';c.fillRect(hash(i,921)*w,hash(i,661)*h,3+hash(i,771)*40,2+hash(i,119)*4);}});
     this.villageSign=material({map:shopSign,roughness:.9});
-    const townBrick=texture(256,256,(c,w,h)=>{
+    const townBrick=architecture?.surfaces.brick.color||texture(256,256,(c,w,h)=>{
       c.fillStyle='#494842';c.fillRect(0,0,w,h);
       // Four exact courses fit the tile width; matching the wrapped brick's
       // colour removes the old one-pixel seam in the 51px/256px layout.
@@ -143,6 +144,14 @@ export class BuildingKit{
     for(const m of [this.trim,this.metal,this.townTrim,this.fadedRed,this.fadedTeal])configureMaterialRelief(m,'metal',wetnessUniform);
     for(const m of [this.notice,this.villageSign,this.hallSign,this.townCivic,...this.townSigns])configureMaterialRelief(m,'print',wetnessUniform);
     for(const m of [this.limewash,...Object.values(this.commercialWalls),this.townWalls[2],this.townTrim])configureStructuralSampling(m,{metresPerTile:3});
+    if(architecture){
+      for(const m of [this.plaster,this.wood])architecture.apply(m,'wood');
+      for(const m of [this.limewash,this.pale,...Object.values(this.commercialWalls),this.townWalls[2],...this.houseColors])architecture.apply(m,'plaster');
+      for(const m of [this.brick,this.townWalls[0],this.townWalls[1]])architecture.apply(m,'brick');
+      architecture.apply(this.houseStone,'stone');architecture.apply(this.roof,'slate');
+      for(const m of [this.trim,this.metal,this.dark,this.fadedRed,this.fadedTeal])architecture.apply(m,'metal',{metalness:m===this.metal?.85:.16});
+      architecture.apply(this.townTrim,'concrete');
+    }
     this.neonSigns=createNeonSigns(this);
     this.landmarks=createLandmarkKit(this,snowUniform);
   }

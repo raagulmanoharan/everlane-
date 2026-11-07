@@ -14,6 +14,7 @@ import {createCountyRoute} from './county-route.js';
 import {configureMaterialRelief} from './material-relief.js';
 import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
+import {loadArchitectureMaterials} from './architecture-materials.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
 import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
@@ -96,6 +97,7 @@ export class World {
     for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
       this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
     }
+    this.architecture=loadArchitectureMaterials({wood:{color:this.sadWoodColor,normal:this.sadWoodNormal,roughness:this.sadWoodRoughness},stone:{color:this.rockTexture,normal:this.sadStoneNormal,roughness:this.sadStoneRoughness}});textureLoads.push(this.architecture.ready);
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
     this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
@@ -127,11 +129,14 @@ export class World {
     this.wetness=0;this.buildingCache=new Map();
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
     for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
-    this.pavements=createPavementMaterials(this.surfaceUniforms,{asphaltMaps:this.roadPBR});this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
+    this.pavements=createPavementMaterials(this.surfaceUniforms,{asphaltMaps:this.roadPBR,concreteMaps:this.architecture.surfaces.concrete});this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
+    for(const m of [this.wallMaterial,this.capMaterial])this.architecture.apply(m,'stone');
+    for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])this.architecture.apply(m,'metal');
+    this.architecture.apply(this.roadsideDark,'metal',{metalness:.12});
     // Traffic snow/tyre masks belong only to driving lanes. Keep pedestrian
     // paving and forecourts on their shared weathered-pavement shader.
     this.residentialLaneMaterial=this.pavements.asphalt.clone();
-    this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements});
+    this.buildingKit=new BuildingKit({stoneTexture:this.stoneTexture,asphaltTexture:this.asphaltTexture,snowUniform:this.surfaceUniforms.surfaceSnow,wetnessUniform:this.surfaceUniforms.surfaceWetness,pavements:this.pavements,architecture:this.architecture});
     this.buildingKit.reclaimedSurfaceAt=createReclaimedSurfaceSampler(this);
     this.liminalKit=createLiminalKit(this);
 

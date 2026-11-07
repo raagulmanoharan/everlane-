@@ -24,6 +24,8 @@ export function createLiminalKit(world){
   const painted=mat({color:0x66786e,metalness:.30,roughness:.72}),rubber=mat({color:0x262c29,roughness:1});
   const glass=mat({color:0x465954,metalness:.24,roughness:.24,transparent:true,opacity:.64,depthWrite:false});
   const lamp=mat({color:0xe8cda1,emissive:0xffcf8a,emissiveIntensity:1.3,roughness:.35});
+  world.architecture?.apply(concrete,'concrete');
+  for(const m of [trim,metal,rust,painted])world.architecture?.apply(m,'metal',{metalness:m===metal?.85:.25});
   for(const m of [concrete,dark,trim,metal,rust,painted,rubber])configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
   configureMaterialRelief(concrete,'masonry',world.surfaceUniforms?.surfaceWetness);
   for(const m of [trim,metal,rust,painted])configureMaterialRelief(m,'metal',world.surfaceUniforms?.surfaceWetness);

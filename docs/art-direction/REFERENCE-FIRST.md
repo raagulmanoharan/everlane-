@@ -271,3 +271,6 @@ Reuses the original [volumetric atmosphere concept](references/xz-fog-atmosphere
 ## Foliage colour and light bloom — 6 November 2026
 
 Reuses the user's wet-highway reference and the previously inspected [coastal visual target](references/coastal-visual-target-concept-2026-11-06.png). No new visual asset is created: existing leaf/grass/turf material response, canopy shading and the existing bloom filter are tuned toward dark olive vegetation and soft coloured practical-light glow. The [follow-up review](../plans/webgpu-port/FOLIAGE-BLOOM-REVIEW.md) separates actual native gameplay pairs from the diagnostic two-light render and records historical versus fresh baseline evidence. The concept is not an after screenshot.
+# Architectural materials — 7 November 2026
+
+[Generated concept reference](references/architectural-materials-concept-2026-11-07.png): concrete, plaster, brick, timber and weathered metal in overcast/warm practical light. **Concept, not gameplay.** Generated and inspected before the new CC0 material package was admitted. Actual native gameplay comparisons and resource limits are documented in [the material pass report](../plans/pattern-language-audit/ARCHITECTURAL-MATERIALS-2026-11-07.md).

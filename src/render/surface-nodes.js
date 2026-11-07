@@ -39,8 +39,8 @@ export const reliefNormal=Fn(([n,height])=>{
 });
 
 /** Coherent two-phase sampling. Colour, normal, height and roughness use one field. */
-export function surfaceSampler(p=positionWorld,scale=3.2) {
-  const coords=projectedUV(p).div(scale),phase=noise2(p.xz.add(p.y.mul(vec2(.61,.37))).mul(.061)).mul(8),cell=floor(phase);
+export function surfaceSampler(p=positionWorld,scale=3.2,n=normalWorldGeometry) {
+  const coords=projectedUV(p,n).div(scale),phase=noise2(p.xz.add(p.y.mul(vec2(.61,.37))).mul(.061)).mul(8),cell=floor(phase);
   const a=sin(vec2(3,7).mul(cell).add(vec2(1,2))).mul(13.7),b=sin(vec2(3,7).mul(cell.add(1)).add(vec2(1,2))).mul(13.7),blend=smoothstep(.15,.85,fract(phase));
   const dx=dFdx(coords),dy=dFdy(coords);
   return source=>mix(texture(source,coords.add(a)).grad(dx,dy),texture(source,coords.add(b)).grad(dx,dy),blend);
@@ -104,6 +104,26 @@ export function applyStructuralSampling(material,{metresPerTile=3.2}={}){
     alpha:material.map?read(material.map).a:s.alpha,
     roughness:material.roughnessMap?read(material.roughnessMap).g.mul(materialReference('roughness','float')):s.roughness,
     normal:material.normalMap?projectedNormal(read(material.normalMap).rgb,positionWorld,normalWorldGeometry,material.normalScale?.x??1):material.bumpMap?reliefNormal(s.normal,read(material.bumpMap).r.mul(material.bumpScale??1)):s.normal,
+  }));
+}
+
+/** Architectural courses follow each building's local metre frame, including
+ * instance transforms. Derivatives select the actual face after batching;
+ * no arbitrary box UVs or random shifts through brick courses/timber grain. */
+export function applyArchitecturalSampling(material,{metresPerTile,normalStrength,stochastic,packedSurface,colorSaturation=1,albedoGain=1}){
+  const p=positionLocal,n=normalize(cross(dFdx(p),dFdy(p)));
+  const coords=projectedUV(p,n).div(metresPerTile);
+  const read=stochastic?surfaceSampler(p,metresPerTile,n):source=>texture(source,coords).grad(dFdx(coords),dFdy(coords));
+  const color=read(material.map),normal=read(material.normalMap),rough=read(material.roughnessMap);
+  const metal=material.metalnessMap?read(material.metalnessMap).b:float(0);
+  // Cavity occlusion affects indirect illumination only. Do not paint dark
+  // shadows into the albedo or reuse the AO channel as a roughness map.
+  material.aoNode=packedSurface?mix(1,rough.r,.45):null;
+  return surfaceLayer(material,'architectural-mapping',1,s=>({
+    color:mix(vec3(dot(color.rgb,vec3(.2126,.7152,.0722))),color.rgb,colorSaturation).mul(albedoGain).mul(materialReference('color','color')).min(.9),
+    roughness:rough.g.mul(materialReference('roughness','float')),
+    metalness:metal.mul(materialReference('metalness','float')),
+    normal:projectedNormal(normal.rgb,p,n,normalStrength),
   }));
 }
 
@@ -179,12 +199,12 @@ export function applyAuthoredWeathering(material,kind,wetness={value:0}){
   const chalk=smoothstep(.67,.88,blotch).mul(float(1).sub(drip)).mul(profile.stone);
   const height=grain.sub(.5).mul(profile.grain).mul(grainAA).sub(pit.mul(.0012)).sub(spall.mul(.0022)).add(paintLoss.mul(.0015));
   return surfaceLayer(material,'authored-weathering',20,s=>{
-    let color=mix(s.color,materialReference('color','color'),.48).mul(age.add(grain.sub(.5).mul(.12).mul(grainAA)));
+    let color=mix(s.color,materialReference('color','color'),material.userData.architecturalPBR?0:.48).mul(age.add(grain.sub(.5).mul(.12).mul(grainAA)));
     color=mix(color,color.mul(vec3(.67,.76,.61)),damp.mul(.32*profile.stone));
-    color=mix(color,vec3(.12,.057,.026),min(.86,rust.mul(.72).add(paintLoss.mul(.46))));
+    color=mix(color,vec3(.12,.057,.026),min(.86,rust.mul(material.userData.architecturalPBR?.family==='metal'?.22:.72).add(paintLoss.mul(.46))));
     color=mix(color,vec3(.42,.41,.35),chalk.mul(.14));
     color=mix(color,color.mul(vec3(.89,.91,.87)),live(wetness).mul(.14).mul(damp.add(.35)));
-    return {color,roughness:s.roughness.add(blotch.sub(.5).mul(.16)).add(pit.mul(.13)).add(rust.mul(.25)).add(paintLoss.mul(.14)).add(spall.mul(.12)).clamp(.48,1),
+    return {color,roughness:s.roughness.add(blotch.sub(.5).mul(.16)).add(pit.mul(.13)).add(rust.mul(.25)).add(paintLoss.mul(.14)).add(spall.mul(.12)).clamp(material.userData.architecturalPBR?.family==='metal'?.22:.48,1),
       metalness:s.metalness.mul(float(1).sub(min(.88,rust.mul(.78).add(paintLoss.mul(.62))))),normal:reliefNormal(s.normal,height)};
   });
 }

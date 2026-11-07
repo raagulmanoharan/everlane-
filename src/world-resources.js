@@ -59,6 +59,7 @@ export function disposeWorld(world){
   world.countySilhouettes?.dispose();
   world.countySurfaceContext?.clear();
   world.roadPBR?.dispose();
+  world.architecture?.dispose();
   world.forestImpostors?.dispose();
   world.backdrop?.dispose();
   // Complete staged resources while their shared kits are still alive.

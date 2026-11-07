@@ -1,0 +1,47 @@
+{
+  "matchedCamerasWeatherAndLighting": true,
+  "softwareAdapter": true,
+  "hardwareFPSMeasured": false,
+  "frames": [
+    {
+      "frame": "observatory-masonry-canvas.png",
+      "drawCallsBefore": 420,
+      "drawCallsAfter": 420,
+      "trianglesBefore": 4416845,
+      "trianglesAfter": 4416845,
+      "trackedTextureDeltaMiB": 53.82,
+      "trackedTotalBeforeMiB": 455.16,
+      "trackedTotalAfterMiB": 509.79
+    },
+    {
+      "frame": "lido-facade-canvas.png",
+      "drawCallsBefore": 267,
+      "drawCallsAfter": 267,
+      "trianglesBefore": 1325323,
+      "trianglesAfter": 1325323,
+      "trackedTextureDeltaMiB": 69.48,
+      "trackedTotalBeforeMiB": 583.36,
+      "trackedTotalAfterMiB": 653.92
+    },
+    {
+      "frame": "relay-metal-night-canvas.png",
+      "drawCallsBefore": 421,
+      "drawCallsAfter": 421,
+      "trianglesBefore": 3954554,
+      "trianglesAfter": 3954554,
+      "trackedTextureDeltaMiB": 69.48,
+      "trackedTotalBeforeMiB": 445.27,
+      "trackedTotalAfterMiB": 516.6
+    },
+    {
+      "frame": "conservatory-walls-canvas.png",
+      "drawCallsBefore": 297,
+      "drawCallsAfter": 297,
+      "trianglesBefore": 1649197,
+      "trianglesAfter": 1649197,
+      "trackedTextureDeltaMiB": 69.48,
+      "trackedTotalBeforeMiB": 603.94,
+      "trackedTotalAfterMiB": 676.22
+    }
+  ]
+}

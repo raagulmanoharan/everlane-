@@ -28,6 +28,8 @@ export function createDiscoveryRenderer(world){
  const dark=material({color:0x202b29,roughness:.9});
  const paper=material({color:0xbcb7a2,roughness:1,side:THREE.DoubleSide});
  const fabric=material({color:0x435c66,roughness:1,side:THREE.DoubleSide});
+ world.architecture?.apply(wood,'wood');
+ for(const m of [blue,cream,metal,red])world.architecture?.apply(m,'metal',{metalness:m===metal?.85:.12});
  for(const m of [wood,blue,cream,metal,red,fabric])configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
  configureMaterialRelief(wood,'wood',world.surfaceUniforms?.surfaceWetness);
  configureMaterialRelief(paper,'print',world.surfaceUniforms?.surfaceWetness);

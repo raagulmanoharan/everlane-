@@ -4,7 +4,7 @@ import {geometryAttribute} from './terrain-sampling.js';
 
 /** Preserve the existing metre-scaled slab joints, deposits and wet aggregate. */
 export function configurePavement(m,kind,u){
- const tileSize=m.userData.scannedPavement?3:4;
+ const tileSize=m.userData.metresPerTile??(m.userData.scannedPavement?3:4);
  const concrete=kind==='concrete',p=concrete?projectedUV():positionWorld.xz,up=smoothstep(.65,.93,normalWorldGeometry.y),span=geometryAttribute('pavingSpan','vec2',vec2(0)),wet=live(u.surfaceWetness);
  const age=noise2(p.mul(.24)),damp=smoothstep(.4,.8,noise2(p.mul(.53).add(41))),pixel=footprint(p),fineAA=float(1).sub(smoothstep(.015,.085,pixel)),mesoAA=float(1).sub(smoothstep(.04,.18,pixel)),grain=noise2(p.mul(41.3)),meso=noise2(p.mul(23.4));
  let water=smoothstep(.66,.86,noise2(p.mul(.42).add(vec2(meso.mul(.3),13.7)))).mul(smoothstep(.4,.95,wet)),joint=float(0),rift=float(0),moss=float(0),deposits=float(0),organic=float(0);

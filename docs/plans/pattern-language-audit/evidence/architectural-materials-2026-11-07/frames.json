@@ -1,0 +1,37 @@
+[
+  {
+    "name": "observatory-masonry",
+    "id": "north_observatory",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.92,
+    "mode": "cockpit"
+  },
+  {
+    "name": "lido-facade",
+    "id": "blue_hour_lido",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.22,
+    "mode": "third-person",
+    "yaw": 0.62
+  },
+  {
+    "name": "relay-metal-night",
+    "id": "relay_garden",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.94,
+    "mode": "cockpit",
+    "night": true
+  },
+  {
+    "name": "conservatory-walls",
+    "id": "winter_conservatory",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.24,
+    "mode": "third-person",
+    "yaw": 0.65
+  }
+]

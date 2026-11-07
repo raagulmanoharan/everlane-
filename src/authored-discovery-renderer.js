@@ -126,10 +126,11 @@ export function createAuthoredDiscoveryRenderer(world){
  configureMaterialRelief(art,'print',world.surfaceUniforms?.surfaceWetness);configureMaterialRelief(mapMaterial,'print',world.surfaceUniforms?.surfaceWetness);
  const count={builds:0,triangles:0,maxTriangles:0,maxDrawCalls:0};
  for(const [m,kind] of [[concrete,'concrete'],[pale,'plaster'],[metal,'steel'],[silver,'galvanized'],[copper,'copper'],[dark,'dark'],[red,'paint'],[blue,'paint'],[gravel,'gravel']]){
-  if(aggregate&&kind!=='gravel')m.color.multiplyScalar(.86);
+  if(world.architecture&&kind!=='gravel')world.architecture.apply(m,['concrete','plaster'].includes(kind)?kind:'metal',{metalness:['paint','dark'].includes(kind)?.16:.85});
+  else if(aggregate&&kind!=='gravel')m.color.multiplyScalar(.86);
   configureSnowMaterial(m,world.surfaceUniforms?.surfaceSnow);
   configureAuthoredWeathering(m,kind,world.surfaceUniforms?.surfaceWetness);
-  if(kind!=='gravel')configureStructuralSampling(m,{metresPerTile:4});
+  if(kind!=='gravel'&&!world.architecture)configureStructuralSampling(m,{metresPerTile:4});
  }
 
  function assemble(plan,{billboardOnly=false}={}){

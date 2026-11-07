@@ -1,0 +1,4574 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "dry.png",
+      "pixels": {
+        "mean": 45.3618184156348,
+        "visibleFraction": 0.9984567901234568
+      },
+      "state": "dry",
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 12,
+        "instances": 2,
+        "sourceBufferBytes": 7560,
+        "sourceBuffers": 36,
+        "nodeCount": 1844,
+        "geometries": [
+          {
+            "id": "559a264d-3ec9-44a7-a21b-dc1caecd7f14",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "c98b3584-e7ba-41b3-ae15-3cc516d49085",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "3ffaa1c9-3a49-485e-91b5-a5b4e0d45752",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "465a5812-d415-4fed-abb0-628c051d708c",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "7c4da9d0-3771-4e68-b88d-cbc886c06acb",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1fdb6f60-f4f5-479b-8518-feebc60eea4d",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "74ea2f9e-f564-48b1-b224-ccd8c505999b",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "195b6791-3684-498b-8077-f06b7eafaadc",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b109821e-0991-4c34-929c-e7ae28d196ce",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "078e4199-a82c-4e80-8a70-afe2c15324c7",
+            "name": "brick",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "db643c72-21c4-443c-a16b-46dce82a9b8e"
+              },
+              {
+                "key": "normalMap",
+                "id": "0a696e84-ee43-45a8-a187-a34d330973ac"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b60c692f-6102-46a5-bd13-a6cee05b17da"
+              }
+            ]
+          },
+          {
+            "id": "95e2c6ed-d9ef-47af-85c8-98147a266492",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43"
+              },
+              {
+                "key": "normalMap",
+                "id": "44ad433e-8897-452d-af2d-448f57748b9c"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "2f988de5-74ce-4406-b971-3138045c1968"
+              }
+            ]
+          },
+          {
+            "id": "b95cd695-4bf6-48d4-afdd-c29980821dab",
+            "name": "concrete",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "a08da030-a53c-46e1-88b2-996335abaeb5"
+              },
+              {
+                "key": "normalMap",
+                "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f"
+              }
+            ]
+          },
+          {
+            "id": "2a435095-4a44-4abe-8223-5793bf040185",
+            "name": "wood",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020"
+              },
+              {
+                "key": "normalMap",
+                "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1"
+              }
+            ]
+          },
+          {
+            "id": "94408fd4-3f83-4178-add6-1a784e8cb11f",
+            "name": "metal",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          },
+          {
+            "id": "4524bd4e-9da1-4edb-a897-0ca1dba1ba96",
+            "name": "slate",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de"
+              },
+              {
+                "key": "normalMap",
+                "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "1c6f311c-7844-47bb-bad5-a96e26b72272"
+              }
+            ]
+          },
+          {
+            "id": "5d006e37-1442-4982-a9d2-b67a926813e6",
+            "name": "stone",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8"
+              },
+              {
+                "key": "normalMap",
+                "id": "bbb60431-e45d-415a-a7f5-888b30035f15"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475"
+              }
+            ]
+          },
+          {
+            "id": "84435ffc-6342-42b4-98b4-a07ca7556796",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "db643c72-21c4-443c-a16b-46dce82a9b8e",
+            "name": "architecture/brick/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:map"
+            ]
+          },
+          {
+            "id": "0a696e84-ee43-45a8-a187-a34d330973ac",
+            "name": "architecture/brick/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:normalMap"
+            ]
+          },
+          {
+            "id": "b60c692f-6102-46a5-bd13-a6cee05b17da",
+            "name": "architecture/brick/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:roughnessMap",
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:node:aoNode"
+            ]
+          },
+          {
+            "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43",
+            "name": "architecture/plaster/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:map"
+            ]
+          },
+          {
+            "id": "44ad433e-8897-452d-af2d-448f57748b9c",
+            "name": "architecture/plaster/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:normalMap"
+            ]
+          },
+          {
+            "id": "2f988de5-74ce-4406-b971-3138045c1968",
+            "name": "architecture/plaster/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:roughnessMap",
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:node:aoNode"
+            ]
+          },
+          {
+            "id": "a08da030-a53c-46e1-88b2-996335abaeb5",
+            "name": "architecture/concrete/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:map"
+            ]
+          },
+          {
+            "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1",
+            "name": "architecture/concrete/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:normalMap"
+            ]
+          },
+          {
+            "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f",
+            "name": "architecture/concrete/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:roughnessMap",
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:node:aoNode"
+            ]
+          },
+          {
+            "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:map"
+            ]
+          },
+          {
+            "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:normalMap"
+            ]
+          },
+          {
+            "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:roughnessMap"
+            ]
+          },
+          {
+            "id": "fef457cc-ed40-4d03-af73-cbb71183b02b",
+            "name": "architecture/metal/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:map",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:map"
+            ]
+          },
+          {
+            "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8",
+            "name": "architecture/metal/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:normalMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:normalMap"
+            ]
+          },
+          {
+            "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234",
+            "name": "architecture/metal/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:roughnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:metalnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:aoNode",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:metalnessNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:roughnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:metalnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:aoNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:metalnessNode"
+            ]
+          },
+          {
+            "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de",
+            "name": "architecture/slate/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:map"
+            ]
+          },
+          {
+            "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6",
+            "name": "architecture/slate/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:normalMap"
+            ]
+          },
+          {
+            "id": "1c6f311c-7844-47bb-bad5-a96e26b72272",
+            "name": "architecture/slate/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:roughnessMap",
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:node:aoNode"
+            ]
+          },
+          {
+            "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:map"
+            ]
+          },
+          {
+            "id": "bbb60431-e45d-415a-a7f5-888b30035f15",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:normalMap"
+            ]
+          },
+          {
+            "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:roughnessMap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "wet.png",
+      "pixels": {
+        "mean": 44.92656893003814,
+        "visibleFraction": 0.9974922839506173
+      },
+      "state": "wet",
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 12,
+        "instances": 2,
+        "sourceBufferBytes": 7560,
+        "sourceBuffers": 36,
+        "nodeCount": 1844,
+        "geometries": [
+          {
+            "id": "559a264d-3ec9-44a7-a21b-dc1caecd7f14",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "c98b3584-e7ba-41b3-ae15-3cc516d49085",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "3ffaa1c9-3a49-485e-91b5-a5b4e0d45752",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "465a5812-d415-4fed-abb0-628c051d708c",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "7c4da9d0-3771-4e68-b88d-cbc886c06acb",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1fdb6f60-f4f5-479b-8518-feebc60eea4d",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "74ea2f9e-f564-48b1-b224-ccd8c505999b",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "195b6791-3684-498b-8077-f06b7eafaadc",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b109821e-0991-4c34-929c-e7ae28d196ce",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "078e4199-a82c-4e80-8a70-afe2c15324c7",
+            "name": "brick",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "db643c72-21c4-443c-a16b-46dce82a9b8e"
+              },
+              {
+                "key": "normalMap",
+                "id": "0a696e84-ee43-45a8-a187-a34d330973ac"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b60c692f-6102-46a5-bd13-a6cee05b17da"
+              }
+            ]
+          },
+          {
+            "id": "95e2c6ed-d9ef-47af-85c8-98147a266492",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43"
+              },
+              {
+                "key": "normalMap",
+                "id": "44ad433e-8897-452d-af2d-448f57748b9c"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "2f988de5-74ce-4406-b971-3138045c1968"
+              }
+            ]
+          },
+          {
+            "id": "b95cd695-4bf6-48d4-afdd-c29980821dab",
+            "name": "concrete",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "a08da030-a53c-46e1-88b2-996335abaeb5"
+              },
+              {
+                "key": "normalMap",
+                "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f"
+              }
+            ]
+          },
+          {
+            "id": "2a435095-4a44-4abe-8223-5793bf040185",
+            "name": "wood",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020"
+              },
+              {
+                "key": "normalMap",
+                "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1"
+              }
+            ]
+          },
+          {
+            "id": "94408fd4-3f83-4178-add6-1a784e8cb11f",
+            "name": "metal",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          },
+          {
+            "id": "4524bd4e-9da1-4edb-a897-0ca1dba1ba96",
+            "name": "slate",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de"
+              },
+              {
+                "key": "normalMap",
+                "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "1c6f311c-7844-47bb-bad5-a96e26b72272"
+              }
+            ]
+          },
+          {
+            "id": "5d006e37-1442-4982-a9d2-b67a926813e6",
+            "name": "stone",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8"
+              },
+              {
+                "key": "normalMap",
+                "id": "bbb60431-e45d-415a-a7f5-888b30035f15"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475"
+              }
+            ]
+          },
+          {
+            "id": "84435ffc-6342-42b4-98b4-a07ca7556796",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "db643c72-21c4-443c-a16b-46dce82a9b8e",
+            "name": "architecture/brick/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:map"
+            ]
+          },
+          {
+            "id": "0a696e84-ee43-45a8-a187-a34d330973ac",
+            "name": "architecture/brick/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:normalMap"
+            ]
+          },
+          {
+            "id": "b60c692f-6102-46a5-bd13-a6cee05b17da",
+            "name": "architecture/brick/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:roughnessMap",
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:node:aoNode"
+            ]
+          },
+          {
+            "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43",
+            "name": "architecture/plaster/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:map"
+            ]
+          },
+          {
+            "id": "44ad433e-8897-452d-af2d-448f57748b9c",
+            "name": "architecture/plaster/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:normalMap"
+            ]
+          },
+          {
+            "id": "2f988de5-74ce-4406-b971-3138045c1968",
+            "name": "architecture/plaster/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:roughnessMap",
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:node:aoNode"
+            ]
+          },
+          {
+            "id": "a08da030-a53c-46e1-88b2-996335abaeb5",
+            "name": "architecture/concrete/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:map"
+            ]
+          },
+          {
+            "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1",
+            "name": "architecture/concrete/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:normalMap"
+            ]
+          },
+          {
+            "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f",
+            "name": "architecture/concrete/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:roughnessMap",
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:node:aoNode"
+            ]
+          },
+          {
+            "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:map"
+            ]
+          },
+          {
+            "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:normalMap"
+            ]
+          },
+          {
+            "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:roughnessMap"
+            ]
+          },
+          {
+            "id": "fef457cc-ed40-4d03-af73-cbb71183b02b",
+            "name": "architecture/metal/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:map",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:map"
+            ]
+          },
+          {
+            "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8",
+            "name": "architecture/metal/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:normalMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:normalMap"
+            ]
+          },
+          {
+            "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234",
+            "name": "architecture/metal/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:roughnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:metalnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:aoNode",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:metalnessNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:roughnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:metalnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:aoNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:metalnessNode"
+            ]
+          },
+          {
+            "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de",
+            "name": "architecture/slate/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:map"
+            ]
+          },
+          {
+            "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6",
+            "name": "architecture/slate/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:normalMap"
+            ]
+          },
+          {
+            "id": "1c6f311c-7844-47bb-bad5-a96e26b72272",
+            "name": "architecture/slate/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:roughnessMap",
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:node:aoNode"
+            ]
+          },
+          {
+            "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:map"
+            ]
+          },
+          {
+            "id": "bbb60431-e45d-415a-a7f5-888b30035f15",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:normalMap"
+            ]
+          },
+          {
+            "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:roughnessMap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "snow.png",
+      "pixels": {
+        "mean": 47.27121913579919,
+        "visibleFraction": 0.9974922839506173
+      },
+      "state": "snow",
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 12,
+        "instances": 2,
+        "sourceBufferBytes": 7560,
+        "sourceBuffers": 36,
+        "nodeCount": 1844,
+        "geometries": [
+          {
+            "id": "559a264d-3ec9-44a7-a21b-dc1caecd7f14",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "c98b3584-e7ba-41b3-ae15-3cc516d49085",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "3ffaa1c9-3a49-485e-91b5-a5b4e0d45752",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "465a5812-d415-4fed-abb0-628c051d708c",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "7c4da9d0-3771-4e68-b88d-cbc886c06acb",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1fdb6f60-f4f5-479b-8518-feebc60eea4d",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "74ea2f9e-f564-48b1-b224-ccd8c505999b",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "195b6791-3684-498b-8077-f06b7eafaadc",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b109821e-0991-4c34-929c-e7ae28d196ce",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "078e4199-a82c-4e80-8a70-afe2c15324c7",
+            "name": "brick",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "db643c72-21c4-443c-a16b-46dce82a9b8e"
+              },
+              {
+                "key": "normalMap",
+                "id": "0a696e84-ee43-45a8-a187-a34d330973ac"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b60c692f-6102-46a5-bd13-a6cee05b17da"
+              }
+            ]
+          },
+          {
+            "id": "95e2c6ed-d9ef-47af-85c8-98147a266492",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43"
+              },
+              {
+                "key": "normalMap",
+                "id": "44ad433e-8897-452d-af2d-448f57748b9c"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "2f988de5-74ce-4406-b971-3138045c1968"
+              }
+            ]
+          },
+          {
+            "id": "b95cd695-4bf6-48d4-afdd-c29980821dab",
+            "name": "concrete",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "a08da030-a53c-46e1-88b2-996335abaeb5"
+              },
+              {
+                "key": "normalMap",
+                "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f"
+              }
+            ]
+          },
+          {
+            "id": "2a435095-4a44-4abe-8223-5793bf040185",
+            "name": "wood",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020"
+              },
+              {
+                "key": "normalMap",
+                "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1"
+              }
+            ]
+          },
+          {
+            "id": "94408fd4-3f83-4178-add6-1a784e8cb11f",
+            "name": "metal",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          },
+          {
+            "id": "4524bd4e-9da1-4edb-a897-0ca1dba1ba96",
+            "name": "slate",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de"
+              },
+              {
+                "key": "normalMap",
+                "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "1c6f311c-7844-47bb-bad5-a96e26b72272"
+              }
+            ]
+          },
+          {
+            "id": "5d006e37-1442-4982-a9d2-b67a926813e6",
+            "name": "stone",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8"
+              },
+              {
+                "key": "normalMap",
+                "id": "bbb60431-e45d-415a-a7f5-888b30035f15"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475"
+              }
+            ]
+          },
+          {
+            "id": "84435ffc-6342-42b4-98b4-a07ca7556796",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "db643c72-21c4-443c-a16b-46dce82a9b8e",
+            "name": "architecture/brick/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:map"
+            ]
+          },
+          {
+            "id": "0a696e84-ee43-45a8-a187-a34d330973ac",
+            "name": "architecture/brick/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:normalMap"
+            ]
+          },
+          {
+            "id": "b60c692f-6102-46a5-bd13-a6cee05b17da",
+            "name": "architecture/brick/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:roughnessMap",
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:node:aoNode"
+            ]
+          },
+          {
+            "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43",
+            "name": "architecture/plaster/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:map"
+            ]
+          },
+          {
+            "id": "44ad433e-8897-452d-af2d-448f57748b9c",
+            "name": "architecture/plaster/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:normalMap"
+            ]
+          },
+          {
+            "id": "2f988de5-74ce-4406-b971-3138045c1968",
+            "name": "architecture/plaster/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:roughnessMap",
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:node:aoNode"
+            ]
+          },
+          {
+            "id": "a08da030-a53c-46e1-88b2-996335abaeb5",
+            "name": "architecture/concrete/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:map"
+            ]
+          },
+          {
+            "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1",
+            "name": "architecture/concrete/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:normalMap"
+            ]
+          },
+          {
+            "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f",
+            "name": "architecture/concrete/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:roughnessMap",
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:node:aoNode"
+            ]
+          },
+          {
+            "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:map"
+            ]
+          },
+          {
+            "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:normalMap"
+            ]
+          },
+          {
+            "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:roughnessMap"
+            ]
+          },
+          {
+            "id": "fef457cc-ed40-4d03-af73-cbb71183b02b",
+            "name": "architecture/metal/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:map",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:map"
+            ]
+          },
+          {
+            "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8",
+            "name": "architecture/metal/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:normalMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:normalMap"
+            ]
+          },
+          {
+            "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234",
+            "name": "architecture/metal/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:roughnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:metalnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:aoNode",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:metalnessNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:roughnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:metalnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:aoNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:metalnessNode"
+            ]
+          },
+          {
+            "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de",
+            "name": "architecture/slate/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:map"
+            ]
+          },
+          {
+            "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6",
+            "name": "architecture/slate/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:normalMap"
+            ]
+          },
+          {
+            "id": "1c6f311c-7844-47bb-bad5-a96e26b72272",
+            "name": "architecture/slate/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:roughnessMap",
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:node:aoNode"
+            ]
+          },
+          {
+            "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:map"
+            ]
+          },
+          {
+            "id": "bbb60431-e45d-415a-a7f5-888b30035f15",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:normalMap"
+            ]
+          },
+          {
+            "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:roughnessMap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "seams.png",
+      "pixels": {
+        "mean": 49.19077932098406,
+        "visibleFraction": 1
+      },
+      "state": "10 metre repeated-surface diagnostic, not gameplay",
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 16,
+        "instances": 2,
+        "sourceBufferBytes": 10920,
+        "sourceBuffers": 52,
+        "nodeCount": 1844,
+        "geometries": [
+          {
+            "id": "559a264d-3ec9-44a7-a21b-dc1caecd7f14",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "c98b3584-e7ba-41b3-ae15-3cc516d49085",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "3ffaa1c9-3a49-485e-91b5-a5b4e0d45752",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "465a5812-d415-4fed-abb0-628c051d708c",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "7c4da9d0-3771-4e68-b88d-cbc886c06acb",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1fdb6f60-f4f5-479b-8518-feebc60eea4d",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "74ea2f9e-f564-48b1-b224-ccd8c505999b",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "195b6791-3684-498b-8077-f06b7eafaadc",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b109821e-0991-4c34-929c-e7ae28d196ce",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "0151cfc1-6279-4142-87d4-3ffbf1849510",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "443ca386-57d4-4250-8ee0-96e9ca3ce97b",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "ebaabaef-a8b2-4f08-83da-bbd295324516",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "ac594d61-0139-4b98-b01f-9f5046262637",
+            "name": "",
+            "index": 36,
+            "indexBuffer": {
+              "components": 1,
+              "count": 36,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 72,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 288,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 24,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 192,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "078e4199-a82c-4e80-8a70-afe2c15324c7",
+            "name": "brick",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "db643c72-21c4-443c-a16b-46dce82a9b8e"
+              },
+              {
+                "key": "normalMap",
+                "id": "0a696e84-ee43-45a8-a187-a34d330973ac"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b60c692f-6102-46a5-bd13-a6cee05b17da"
+              }
+            ]
+          },
+          {
+            "id": "95e2c6ed-d9ef-47af-85c8-98147a266492",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43"
+              },
+              {
+                "key": "normalMap",
+                "id": "44ad433e-8897-452d-af2d-448f57748b9c"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "2f988de5-74ce-4406-b971-3138045c1968"
+              }
+            ]
+          },
+          {
+            "id": "b95cd695-4bf6-48d4-afdd-c29980821dab",
+            "name": "concrete",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "a08da030-a53c-46e1-88b2-996335abaeb5"
+              },
+              {
+                "key": "normalMap",
+                "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f"
+              }
+            ]
+          },
+          {
+            "id": "2a435095-4a44-4abe-8223-5793bf040185",
+            "name": "wood",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020"
+              },
+              {
+                "key": "normalMap",
+                "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1"
+              }
+            ]
+          },
+          {
+            "id": "94408fd4-3f83-4178-add6-1a784e8cb11f",
+            "name": "metal",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              },
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          },
+          {
+            "id": "4524bd4e-9da1-4edb-a897-0ca1dba1ba96",
+            "name": "slate",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de"
+              },
+              {
+                "key": "normalMap",
+                "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "1c6f311c-7844-47bb-bad5-a96e26b72272"
+              }
+            ]
+          },
+          {
+            "id": "5d006e37-1442-4982-a9d2-b67a926813e6",
+            "name": "stone",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8"
+              },
+              {
+                "key": "normalMap",
+                "id": "bbb60431-e45d-415a-a7f5-888b30035f15"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475"
+              }
+            ]
+          },
+          {
+            "id": "84435ffc-6342-42b4-98b4-a07ca7556796",
+            "name": "plaster",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "fef457cc-ed40-4d03-af73-cbb71183b02b"
+              },
+              {
+                "key": "normalMap",
+                "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "db643c72-21c4-443c-a16b-46dce82a9b8e",
+            "name": "architecture/brick/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:map"
+            ]
+          },
+          {
+            "id": "0a696e84-ee43-45a8-a187-a34d330973ac",
+            "name": "architecture/brick/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:normalMap"
+            ]
+          },
+          {
+            "id": "b60c692f-6102-46a5-bd13-a6cee05b17da",
+            "name": "architecture/brick/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:roughnessMap",
+              "078e4199-a82c-4e80-8a70-afe2c15324c7:node:aoNode"
+            ]
+          },
+          {
+            "id": "c9daad6b-2ace-43e5-ad0f-3842360d3a43",
+            "name": "architecture/plaster/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:map"
+            ]
+          },
+          {
+            "id": "44ad433e-8897-452d-af2d-448f57748b9c",
+            "name": "architecture/plaster/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:normalMap"
+            ]
+          },
+          {
+            "id": "2f988de5-74ce-4406-b971-3138045c1968",
+            "name": "architecture/plaster/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:roughnessMap",
+              "95e2c6ed-d9ef-47af-85c8-98147a266492:node:aoNode"
+            ]
+          },
+          {
+            "id": "a08da030-a53c-46e1-88b2-996335abaeb5",
+            "name": "architecture/concrete/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:map"
+            ]
+          },
+          {
+            "id": "94beb059-e5dc-45c5-8ed3-0d2ed21ec8d1",
+            "name": "architecture/concrete/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:normalMap"
+            ]
+          },
+          {
+            "id": "b7e3f859-d53d-4f0d-8c8d-20b8e90e4d4f",
+            "name": "architecture/concrete/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:roughnessMap",
+              "b95cd695-4bf6-48d4-afdd-c29980821dab:node:aoNode"
+            ]
+          },
+          {
+            "id": "9bca3ae2-a401-4f6f-b966-cc5e11865020",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:map"
+            ]
+          },
+          {
+            "id": "ae3b11d1-9f19-4974-ba87-cfdec7f86e5a",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:normalMap"
+            ]
+          },
+          {
+            "id": "a65b43d5-86c7-489d-8423-55bc8fc1f0e1",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "2a435095-4a44-4abe-8223-5793bf040185:roughnessMap"
+            ]
+          },
+          {
+            "id": "fef457cc-ed40-4d03-af73-cbb71183b02b",
+            "name": "architecture/metal/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:map",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:map"
+            ]
+          },
+          {
+            "id": "16ef6d3e-e084-469d-b4f0-7dea285d15a8",
+            "name": "architecture/metal/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:normalMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:normalMap"
+            ]
+          },
+          {
+            "id": "571c4e47-90a2-467f-b08d-ee0b4dc84234",
+            "name": "architecture/metal/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:roughnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:metalnessMap",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:aoNode",
+              "94408fd4-3f83-4178-add6-1a784e8cb11f:node:metalnessNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:roughnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:metalnessMap",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:aoNode",
+              "84435ffc-6342-42b4-98b4-a07ca7556796:node:metalnessNode"
+            ]
+          },
+          {
+            "id": "2d2ec8bb-e987-4f61-aaa7-da4af76845de",
+            "name": "architecture/slate/color",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:map"
+            ]
+          },
+          {
+            "id": "dec5d3c9-a0ed-4586-8cdd-32cc8c1f27d6",
+            "name": "architecture/slate/normal",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:normalMap"
+            ]
+          },
+          {
+            "id": "1c6f311c-7844-47bb-bad5-a96e26b72272",
+            "name": "architecture/slate/surface",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:roughnessMap",
+              "4524bd4e-9da1-4edb-a897-0ca1dba1ba96:node:aoNode"
+            ]
+          },
+          {
+            "id": "2302ab4c-4819-4eb0-97be-c271e55e82d8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:map"
+            ]
+          },
+          {
+            "id": "bbb60431-e45d-415a-a7f5-888b30035f15",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:normalMap"
+            ]
+          },
+          {
+            "id": "dd9c17aa-6474-4090-9d52-ce57b36e8475",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "5d006e37-1442-4982-a9d2-b67a926813e6:roughnessMap"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

@@ -5,10 +5,11 @@ import * as THREE from 'three';
 import Alea from 'alea';
 
 /** Two reusable material sets; never regenerate maps per parcel or streamed chunk. */
-export function createPavementMaterials(uniforms,{asphaltMaps=null}={}){
+export function createPavementMaterials(uniforms,{asphaltMaps=null,concreteMaps=null}={}){
  const textures=[],materials=[];
  const make=(kind)=>{
-  const scanned=kind==='asphalt'&&asphaltMaps?.color&&asphaltMaps?.normal&&asphaltMaps?.surface?asphaltMaps:null;
+  const candidate=kind==='asphalt'?asphaltMaps:concreteMaps;
+  const scanned=candidate?.color&&candidate?.normal&&candidate?.surface?candidate:null;
   const n=512,r=Alea('weathered-pavement-v2',kind),canvas=document.createElement('canvas');canvas.width=canvas.height=n;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#a5a5a5';ctx.fillRect(0,0,n,n);
   // Shallow, irregular fractures. Keep ends inside the tile, so repeat seams cannot reveal them.
@@ -44,10 +45,12 @@ export function createPavementMaterials(uniforms,{asphaltMaps=null}={}){
   const m=new MeshPhysicalNodeMaterial({clearcoat:.48,clearcoatRoughness:.34,map:scanned?.color||texture(albedo,true),normalMap:scanned?.normal||texture(normal),normalScale:new THREE.Vector2(kind==='asphalt'?.85:.5,kind==='asphalt'?.85:.5),bumpMap:texture(bump),bumpScale:.024,roughnessMap:scanned?.surface||texture(rough),roughness:.98});
   m.userData.pavementKind=kind;
   m.userData.scannedPavement=!!scanned;
+  if(scanned?.metresPerTile)m.userData.metresPerTile=scanned.metresPerTile;
   // Borrow the admitted highway set; its original owner alone disposes it.
   // Keep a dark neutral bitumen base rather than magnifying the photograph's
   // pale aggregate. Existing crack height and weathering remain separate.
-  if(scanned)m.color.setRGB(.64,.65,.67);
+  if(scanned&&kind==='asphalt')m.color.setRGB(.64,.65,.67);
+  if(scanned&&kind==='concrete')m.color.setRGB(.70,.74,.76).multiplyScalar(scanned.albedoGain??1);
   m.defaultAttributeValues={pavingSpan:[0,0]};
   // Insert material weathering before snow's final covering, including its
   // roughness. Keep the original shared snow and wetness uniforms live.
