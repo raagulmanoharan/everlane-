@@ -128,9 +128,21 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    if(process.env.CAPTURE_PHOTO_FRAME==='1'){
      await hiddenUI.evaluate(e=>e.remove());await page.locator('#game canvas').focus();await page.keyboard.press('p');await page.locator('#photography').waitFor({state:'visible'});
      await page.evaluate(()=>__everwild.tick(0));const before=await page.evaluate(()=>__everwild.snapshot().look);
-     await page.mouse.move(480,270);await page.mouse.down();await page.mouse.move(590,170,{steps:5});await page.mouse.up();await page.evaluate(()=>__everwild.tick(0));
+     // Keep this road-framing check below the cabin roof; use viewport-relative input.
+     const pointer=page.viewportSize();await page.mouse.move(pointer.width*.5,pointer.height*.5);await page.mouse.down();await page.mouse.move(pointer.width*.5+32,pointer.height*.5+18,{steps:5});await page.mouse.up();await page.evaluate(()=>__everwild.tick(0));
      const after=await page.evaluate(()=>({look:__everwild.snapshot().look,photo:__everwild.snapshot().photography.active}));if(!after.photo||JSON.stringify(before)===JSON.stringify(after.look))throw Error('Native photo framing did not respond');
-     await page.screenshot({path:path.join(output,'native-photo-framing.png')});report.photoFraming={passed:true,before,...after,controls:'P then actual pointer drag; no QA look override',file:'native-photo-framing.png'};save();await page.keyboard.press('p');
+     let pixels=null;
+     if(native){
+       // The paused WebGPU swapchain is not persistent across browser paints.
+       // Read the freshly submitted native frame, as for ordinary game captures.
+       await page.evaluate(()=>__connectedCapture.nativeCapture()); // settle the newly selected optical graph
+       const data=await page.evaluate(()=>__connectedCapture.nativeCapture());
+       fs.writeFileSync(path.join(output,'native-photo-framing.png'),Buffer.from(data.split(',')[1],'base64'));
+       pixels=await page.evaluate(async data=>{const bitmap=await createImageBitmap(await(await fetch(data)).blob()),canvas=new OffscreenCanvas(96,54),ctx=canvas.getContext('2d');// Test the aperture itself; luminous hardware cannot make an empty scene pass.
+       ctx.drawImage(bitmap,bitmap.width*.3,bitmap.height*.3,bitmap.width*.4,bitmap.height*.4,0,0,96,54);bitmap.close();const a=ctx.getImageData(0,0,96,54).data;let sum=0,visible=0;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;sum+=l;if(l>3)visible++;}return{mean:sum/(a.length/4),visibleFraction:visible/(a.length/4)};},data);
+       if(pixels.mean<1||pixels.visibleFraction<.05)throw Error('Black/empty native photo framing capture');
+     }else await page.screenshot({path:path.join(output,'native-photo-framing.png')});
+     report.photoFraming={passed:true,before,...after,pixels,controls:'P then actual pointer drag; no QA look override',file:'native-photo-framing.png'};save();await page.keyboard.press('p');
    }
    if(process.env.CAPTURE_NATIVE_UI==='1'){await hiddenUI.evaluate(e=>e.remove());report.nativeUI=await require('./pilot-native-checks.cjs')(page,output);save();}
    if(process.env.CAPTURE_MAP==='1'){

@@ -1,3 +1,4 @@
+import {markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 
 import {buildCivicSpaces} from './civic-space-renderer.js';
@@ -34,9 +35,9 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  const batches=new Map(),owns=q=>Math.floor((q.x+32)/64)===Math.round(ox/64)&&Math.floor((q.z+32)/64)===Math.round(oz/64);
  const materials={asphalt:world.pavements.asphalt,concrete:world.pavements.concrete,gravel:world.journeyGravel||world.vergeMaterial,metal:world.roadsideMetal,lamp:world.roadsideLamp,wood:world.buildingKit?.wood||world.roadsideMetal,brick:world.buildingKit?.brick||world.pavements.concrete,glass:world.buildingKit?.dark||world.roadsideMetal,blue:world.buildingKit?.trim||world.roadsideMetal,dark:world.buildingKit?.dark||world.roadsideMetal};
  const roadMaterials=new Set([world.branchMaterial,world.roadMaterial,world.vergeMaterial,world.journeyDirt,world.journeyGravel,world.terminalRoadMaterial]);
- const add=(g,m)=>{if(roadMaterials.has(m)&&!g.hasAttribute('surfaceRoad'))g.setAttribute('surfaceRoad',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(m===world.journeyGravel&&!g.hasAttribute('trackDistance')){const values=new Float32Array(g.attributes.position.count*2);for(let i=1;i<values.length;i+=2)values[i]=1000;g.setAttribute('trackDistance',new THREE.BufferAttribute(values,2));}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
+ const add=(g,m)=>{if(m===world.paintMaterial||m===world.centerPaintMaterial)ensureMarkingAttributes(g);if(roadMaterials.has(m)&&!g.hasAttribute('surfaceRoad'))g.setAttribute('surfaceRoad',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(m===world.journeyGravel&&!g.hasAttribute('trackDistance')){const values=new Float32Array(g.attributes.position.count*2);for(let i=1;i<values.length;i+=2)values[i]=1000;g.setAttribute('trackDistance',new THREE.BufferAttribute(values,2));}if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);};
  const box=(x,y,z,w,h,d,m,angle=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(angle);g.translate(x-ox,y,z-oz);add(g,m);};
- const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null)=>{
+ const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null,markingFrame=null)=>{
   const materialParameters=surfaceCell?.markingPoints?points.map(([x,,z])=>junctionMaterialParameters(world.county,surfaceCell,x,z)):null;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[x-ox,y,z-oz]),3));
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
@@ -56,6 +57,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    g.setAttribute('trackDistance',new THREE.Float32BufferAttribute(points.flatMap(([x,,z],i)=>{const q=materialParameters?.[i]?.road||roadSurfaceCoordinates(trackCell,x,z);return[q[0],q[1]+mouth];}),2));
   }
   if(Math.abs(crossY)<1e-5)g.setIndex([...front,...front.slice().reverse()]);
+  if(markingFrame)markingCoordinates(g,markingFrame,ox,oz);
   add(g,material);
  };
  const exteriorCuts=new Map();
@@ -63,7 +65,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const points=[],lane=cell.markingPoints||cell.points;for(let i=0;i<2;i++){const a=lane[i*2],b=lane[i*2+1],half=cell.width/2;for(const d of [offset-width/2,offset+width/2]){const t=.5-d/(half*2),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;points.push([x,(cell.county?countyRoadSurfaceAt(cell,x,z):a[1]+(b[1]-a[1])*t)+raise,z]);}}
   let faces=cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points];
   if(exterior&&cell.county)faces=clipCountyExterior(world,cell,faces,exteriorCuts);
-  for(const face of faces)quad(face,material,false,null,null,cell);
+  for(const face of faces)quad(face,material,false,null,null,cell,material===world.paintMaterial||material===world.centerPaintMaterial?points:null);
  };
  const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.junctionNodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
@@ -176,7 +178,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   for(const l of fixtures.lights){const q=sitePoint(p,l.x,l.z);if(!owns(q))continue;registerPracticalLights(group,{position:new THREE.Vector3(),rotation:{y:0},userData:{practicalLights:[{kind:'porch',position:[q.x,world.groundHeightAt(q.x,q.z)+l.y,q.z],target:[q.x,.06+world.groundHeightAt(q.x,q.z),q.z],power:1400,range:25,angle:1.1,color:0xffd3a2}]}},{id:p.id+':street',x:0,y:0,z:0,angle:0});}
   const u=p.journey.underpass;if(u&&owns(u)){for(const b of journeyFixtureColliders(world,p).filter(b=>b.id.includes(':abutment:')||b.id.endsWith(':roof')))box(b.x,b.y,b.z,...b.halfExtents.map(v=>v*2),materials.concrete);}
  }
- for(const [material,gs]of batches){yield;const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+ for(const [material,gs]of batches){yield;const geometry=mergeGeometries(gs,false);if(material===world.paintMaterial||material===world.centerPaintMaterial)markingBounds(geometry);gs.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
 }
 
 export function createAuthoredWayfinding(world){

@@ -1,6 +1,7 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn, vec2, max, min, length, normalize, mix, smoothstep, add, sub, mul, dFdx, dFdy, If, Discard, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
 import {live, pooledWater, reliefNormal, projectedNormal} from './surface-nodes.js';
+import {markingCoverage} from './road-marking-nodes.js';
 import {geometryAttribute, surfaceNoise} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
@@ -21,8 +22,8 @@ export function paintSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNo
 		const material = (Coat( 0., .2 )).toVar();
 		const paintFootprint = (max( length( dFdx( vSurfaceWorld.xz ) ), length( dFdy( vSurfaceWorld.xz ) ) )).toVar();
 		const paintAA = (sub( 1., smoothstep( .02, .12, paintFootprint ) )).toVar();
-		const wear = (surfaceNoise( vSurfaceWorld.xz.mul( 38. ) )).toVar();
-		const paintPatch = (surfaceNoise( vSurfaceWorld.xz.mul( vec2( 1.2, .7 ) ).add( 27. ) )).toVar(), paintChips = (surfaceNoise( vSurfaceWorld.xz.mul( vec2( 17., 6. ) ) )).toVar();
+		const wear = (mix( .5, surfaceNoise( vSurfaceWorld.xz.mul( 38. ) ), paintAA )).toVar();
+		const paintPatch = (surfaceNoise( vSurfaceWorld.xz.mul( vec2( 1.2, .7 ) ).add( 27. ) )).toVar(), paintChips = (mix( .5, surfaceNoise( vSurfaceWorld.xz.mul( vec2( 17., 6. ) ) ), paintAA )).toVar();
 		const paintEdge = (min( vStripeSpan.x, vStripeSpan.y.sub( vStripeSpan.x ) )).toVar();
 		const paintMissing = (smoothstep( .50, .76, paintChips ).mul( smoothstep( .38, .68, paintPatch ) )).toVar();
 		const paintFray = (add( .004, paintPatch.mul( .018 ) ).add( paintChips.mul( .008 ) ).mul( sub( 1., smoothstep( .02, .14, paintFootprint ) ) )).toVar();
@@ -39,6 +40,7 @@ export function paintSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNo
 		roughnessFactor.assign( mix( .82, .16, paintWater ).mul( sub( 1., surfaceSnow ) ).add( surfaceSnow.mul( .95 ) ) );
 		normal.assign( terrainRelief( normal, vViewPosition.negate(), wear.mul( .0018 ).add( paintChips.mul( .0012 ) ).mul( paintAA ).mul( sub( 1., paintWater ) ) ) );
 
+		diffuseColor.a.mulAssign( markingCoverage() );
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 
  })();

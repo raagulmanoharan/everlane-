@@ -1,3 +1,4 @@
+import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
 
@@ -838,7 +839,7 @@ export class World {
     const positions=[],uv=[],indices=[],stripe=[],surfaceRoad=[];
     for(let j=0;j<=length/step;j++) {if(j%8===0)yield;const z=oz-length/2+j*step,c=this.roadCenter(z);const left=c+(typeof inner==='function'?inner(z):inner),right=c+(typeof outer==='function'?outer(z):outer);for(const x of [left,right]){stripe.push(x-left,right-left);surfaceRoad.push(x-c,this.roadHalfWidth(z));positions.push(x-ox,(roadSurface?highwaySurfaceAt(this,x,z)-.06:useGround?this.groundHeightAt(x,z):this.heightAt(x,z))+raise,z-oz);uv.push((x-c)/3.8,z/3.8);}}
     for(let j=0;j<length/step;j++){if(!this.highwayActive(oz-length/2+(j+.5)*step)||skip && skip(oz-length/2+j*step))continue;const a=j*2;indices.push(a,a+2,a+1,a+2,a+3,a+1);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('stripeSpan',new THREE.Float32BufferAttribute(stripe,2));g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(surfaceRoad,2));g.setIndex(indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);return mesh;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('stripeSpan',new THREE.Float32BufferAttribute(stripe,2));g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(surfaceRoad,2));g.setIndex(indices);g.computeVertexNormals();if(material===this.paintMaterial||material===this.centerPaintMaterial)markingBounds(ribbonMarkingCoordinates(g));const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);return mesh;
   }
   createRoad(ox,oz,group) {return finishBuild(this.buildRoad(ox,oz,group));}
   *buildHighwayProfile(ox,oz,group,options){return yield* buildHighwayProfile(this,ox,oz,group,options);}

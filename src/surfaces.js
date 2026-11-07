@@ -3,6 +3,7 @@ import {surfaceLayer,live} from './render/surface-nodes.js';
 import {groundSurface} from './render/ground-surface.js';
 import {roadSurface} from './render/road-surface.js';
 import {vergeSurface} from './render/verge-surface.js';
+import {markingPosition} from './render/road-marking-nodes.js';
 import {paintSurface} from './render/paint-surface.js';
 import {ecologyUniform} from './ground-ecology.js';
 import * as THREE from 'three';
@@ -222,6 +223,7 @@ export function configureAuxiliarySurfaces(world){
   verge.userData.surfaceFamily='verge';paint.userData.surfaceFamily='road-marking';
   paint.defines={...paint.defines,SURFACE_FOG_GROUND:1};
   bindSurface(verge,vergeSurface,{...uniforms(world),map:{value:verge.map},uVergeGrass:{value:world.grassTexture},uVergeSoil:{value:world.botanicalSoilTexture||world.forestTexture}});
+  paint.positionNode=markingPosition();paint.transparent=true;paint.depthWrite=false;
   bindSurface(paint,paintSurface,uniforms(world));
 }
 
