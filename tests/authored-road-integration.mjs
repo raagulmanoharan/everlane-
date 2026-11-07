@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {World} from '../src/world.js';
+import {advanceAuthoredSites} from '../src/authored-site-streaming.js';
 import {indexRoadNetwork} from '../src/destination-road-network.js';
 import {authoredRoadCellsForTile,authoredRoadCellsNear} from '../src/authored-road-surfaces.js';
 import {buildAuthoredApproaches} from '../src/authored-approaches.js';
@@ -39,7 +40,11 @@ const w=Object.assign(Object.create(World.prototype),{scene,streamRevision:0,chu
  authoredRenderer:{build(){const g=new THREE.Group();g.add(new THREE.Mesh(shared,material));g.userData.practicalLights=[{kind:'campus',position:[0,4,0],target:[0,0,0]}];return g;}},
  release(instance){scene.remove(instance.group);released++;},
 });
-w.updateAuthoredSites(new THREE.Vector3());const instance=w.authoredSiteInstances.get(campus.id);assert(instance);
+const arrival=new THREE.Vector3();w.updateAuthoredSites(arrival);
+// Residency and pooled-fixture assertions start after cooperative preparation,
+// as they do after the real world's initial preload.
+advanceAuthoredSites(w,arrival,Infinity);
+const instance=w.authoredSiteInstances.get(campus.id);assert(instance);
 w.updateAuthoredSites(new THREE.Vector3(600,0,0));assert.equal(w.authoredSiteInstances.get(campus.id),instance,'retain the same campus beyond its centre tile');
 assert.equal(collectLightFixtures(w).lamps.length,1,'independent site fixtures must remain illuminated');
 w.updateAuthoredSites(new THREE.Vector3(1400,0,0));assert.equal(w.authoredSiteInstances.size,0);assert.equal(released,1);

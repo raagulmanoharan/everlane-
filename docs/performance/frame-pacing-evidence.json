@@ -1,0 +1,357 @@
+{
+  "baselineCommit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+  "candidateSourceSha256": "5b2b0af8144dd4e61680b816423d590d592fe165a710cf27d2635bb2ee437c12",
+  "hardwareFpsEstablished": false,
+  "kind": "Single-run cloud CPU streaming stress tests, not gameplay FPS. Unpaced position updates; real World/assets/workers, no renderer or physics. Timed budgets may complete different work. Tail latency and coverage remain unresolved. See FRAME-PACING.md.",
+  "measurements": {
+    "town": {
+      "sameRouteAndAtlas": true,
+      "atlas": {
+        "id": "mere-county",
+        "version": 2,
+        "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+        "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+        "roads": 25767,
+        "seedNumber": -379914100
+      },
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-8-2",
+            "mere-south:north:13/part-8-3",
+            "mere-south:north:13/part-9-1",
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7030.617839182942,
+          "y": 36.922087860107425,
+          "z": -23958.793719399488,
+          "s": 1874.186805288808,
+          "id": "mere-south:north:13/part-8-2"
+        },
+        "end": {
+          "x": -7418.499637543011,
+          "y": 36.922087860107425,
+          "z": -23455.078870401972,
+          "s": 2574.186805288808,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 1401,
+        "zSweepMetres": 503.7148489975152,
+        "distanceMetres": 701.5232996184753,
+        "workerYieldEveryUpdates": 4
+      },
+      "baseline": {
+        "report": "artifacts/performance/county-town-baseline/report.json",
+        "reportSha256": "43d26ab5b436b4ccac687554715cb50c7f91c6b73279286ac7b656a5a8da3bf3",
+        "sourceCommit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+        "sourceSha256": "37b20014eee0daa853d4fdf2f3c61f6b097b185e149b5838a9614d7c361305a8",
+        "sourceUnchanged": true,
+        "startupMs": 171684.9,
+        "worldUpdateMs": {
+          "count": 1401,
+          "totalMs": 15002.8,
+          "p50Ms": 10.1,
+          "p95Ms": 21.3,
+          "p99Ms": 28.7,
+          "maxMs": 52.5,
+          "over16Ms": 168,
+          "over50Ms": 1
+        },
+        "sweepWallMs": 16528.7,
+        "publications": 5,
+        "latePublications": 5,
+        "end": {
+          "resident": 13,
+          "pendingChunks": 76,
+          "revision": 159,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 397,
+          "uploadsDiscarded": 0,
+          "treeRecords": 10,
+          "poolVersion": 397,
+          "authoredSites": 0
+        },
+        "coverage": {
+          "checkpoints": 25,
+          "missingTileSum": 263,
+          "finalMissingTiles": 19
+        },
+        "targetReadiness": null,
+        "errors": [],
+        "assetErrors": []
+      },
+      "candidate": {
+        "report": "artifacts/performance/county-town-grass-final/report.json",
+        "reportSha256": "29cebbd6576297e50fd0659de59c8b554ef7b316b77122c9c44f558e8f7e1a89",
+        "sourceCommit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+        "sourceSha256": "5b2b0af8144dd4e61680b816423d590d592fe165a710cf27d2635bb2ee437c12",
+        "sourceUnchanged": true,
+        "startupMs": 87630.5,
+        "worldUpdateMs": {
+          "count": 1401,
+          "totalMs": 14387.2,
+          "p50Ms": 9.2,
+          "p95Ms": 18.7,
+          "p99Ms": 29.4,
+          "maxMs": 523.2,
+          "over16Ms": 109,
+          "over50Ms": 5
+        },
+        "sweepWallMs": 15977,
+        "publications": 10,
+        "latePublications": 10,
+        "end": {
+          "resident": 18,
+          "pendingChunks": 72,
+          "revision": 164,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 397,
+          "uploadsDiscarded": 0,
+          "treeRecords": 10,
+          "poolVersion": 397,
+          "authoredSites": 0
+        },
+        "coverage": {
+          "checkpoints": 25,
+          "missingTileSum": 236,
+          "finalMissingTiles": 17
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": null,
+          "readyAtAdmission": null,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": null
+        },
+        "errors": [],
+        "assetErrors": []
+      }
+    },
+    "coldApproach": {
+      "sameRouteAndAtlas": true,
+      "atlas": {
+        "id": "mere-county",
+        "version": 2,
+        "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+        "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+        "roads": 25767,
+        "seedNumber": -379914100
+      },
+      "path": {
+        "kind": "cold-site",
+        "siteId": "north_observatory",
+        "start": {
+          "x": 11781.373223916915,
+          "z": -2339.51513671875,
+          "y": 95.96160718893904,
+          "s": 415.9736769761837
+        },
+        "end": {
+          "x": 12255.673128878314,
+          "z": -2859.01513671875,
+          "y": 82.6765129360229,
+          "s": 1188.9723172194713
+        },
+        "startDistanceToSiteBoundsM": 553.5440045358,
+        "updates": 1547,
+        "zSweepMetres": 519.5,
+        "distanceMetres": 772.993532163328,
+        "workerYieldEveryUpdates": 4
+      },
+      "baseline": {
+        "report": "artifacts/performance/county-streaming-baseline/report.json",
+        "reportSha256": "a571d0cc4e38423f26e705720910b5bbe863af0444a12d72636ef9282240081f",
+        "sourceCommit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+        "sourceSha256": "37b20014eee0daa853d4fdf2f3c61f6b097b185e149b5838a9614d7c361305a8",
+        "sourceUnchanged": true,
+        "startupMs": 37548.6,
+        "worldUpdateMs": {
+          "count": 1547,
+          "totalMs": 12671.5,
+          "p50Ms": 8,
+          "p95Ms": 12.7,
+          "p99Ms": 20.2,
+          "maxMs": 196.2,
+          "over16Ms": 29,
+          "over50Ms": 4
+        },
+        "sweepWallMs": 14498.8,
+        "publications": 39,
+        "latePublications": 36,
+        "end": {
+          "resident": 43,
+          "pendingChunks": 44,
+          "revision": 198,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 988,
+          "uploadsDiscarded": 0,
+          "treeRecords": 87,
+          "poolVersion": 988,
+          "authoredSites": 1
+        },
+        "coverage": {
+          "checkpoints": 28,
+          "missingTileSum": 136,
+          "finalMissingTiles": 0
+        },
+        "targetReadiness": null,
+        "errors": [],
+        "assetErrors": []
+      },
+      "candidate": {
+        "report": "artifacts/performance/county-cold-grass-final/report.json",
+        "reportSha256": "f997a98c92a80cb4f8a22d5711f26529538e75dfb2647a6aa9af5fd16928804e",
+        "sourceCommit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+        "sourceSha256": "5b2b0af8144dd4e61680b816423d590d592fe165a710cf27d2635bb2ee437c12",
+        "sourceUnchanged": true,
+        "startupMs": 48447.3,
+        "worldUpdateMs": {
+          "count": 1547,
+          "totalMs": 14942.6,
+          "p50Ms": 8.4,
+          "p95Ms": 16.6,
+          "p99Ms": 31,
+          "maxMs": 425.2,
+          "over16Ms": 77,
+          "over50Ms": 7
+        },
+        "sweepWallMs": 16937.4,
+        "publications": 39,
+        "latePublications": 36,
+        "end": {
+          "resident": 42,
+          "pendingChunks": 44,
+          "revision": 199,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 956,
+          "uploadsDiscarded": 0,
+          "treeRecords": 71,
+          "poolVersion": 956,
+          "authoredSites": 1
+        },
+        "coverage": {
+          "checkpoints": 28,
+          "missingTileSum": 139,
+          "finalMissingTiles": 0
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": {
+            "step": 608,
+            "id": "north_observatory",
+            "distanceToBoundsM": 249.8280278242314,
+            "resident": true,
+            "preparation": null
+          },
+          "readyAtAdmission": true,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": {
+            "id": "north_observatory",
+            "distanceToBoundsM": 0,
+            "resident": true,
+            "preparation": null
+          }
+        },
+        "errors": [],
+        "assetErrors": []
+      }
+    }
+  },
+  "nativeTown": {
+    "report": "artifacts/performance/native-town-grass-final/report.json",
+    "adapter": "SwiftShader",
+    "backend": "WebGPU",
+    "viewport": [
+      640,
+      360
+    ],
+    "residentChunks": 81,
+    "firstSubmittedDrawCalls": 1264,
+    "firstSubmittedTriangles": 4978284,
+    "errors": [],
+    "completedImageOrDrive": false,
+    "limitation": "Explicit GPU capture/readback exceeded 60 seconds; no screenshot, driving or hardware pass."
+  },
+  "nativeVisualOnlyAttempt": {
+    "report": "artifacts/performance/native-visual-concurrent-ci/report.json",
+    "viewport": [
+      320,
+      240
+    ],
+    "validationContext": "visual-only attempt while correctness suites were active",
+    "performanceComparisonEligible": false,
+    "completedImageOrDrive": false,
+    "limitation": "Bounded native boot timed out before capture/RAF phase. No JavaScript or local asset errors recorded; no full-town image was produced."
+  },
+  "implementationCommit": "cb7c699b4a9a3be9aeddefca83d27177e1f55470",
+  "measurementCommitNote": "Profiles were captured before the implementation commit; sourceSha256 identifies the exact measured tree. The implementation commit contains that same src/ tree.",
+  "validation": {
+    "productionBuild": "passed",
+    "quick": {
+      "total": 131,
+      "passed": 126,
+      "baselineReproducedFailures": [
+        "county-rail-safety",
+        "badlands-ecology",
+        "landmark-fidelity",
+        "road-profile"
+      ],
+      "incomplete": [
+        {
+          "check": "county-atlas",
+          "reason": "No result within ten-minute per-check bound; not compared to baseline or classified as pass."
+        }
+      ],
+      "integrationFixtureMigration": "authored-road-integration initially assumed synchronous admission; setup now drains cooperative preparation while keeping all original assertions. Updated check passed."
+    },
+    "world": {
+      "total": 11,
+      "passed": 10,
+      "baselineReproducedFailures": [
+        "road-safety"
+      ],
+      "discoveryDetours": {
+        "unfiltered": true,
+        "traversalsPassed": 96,
+        "traversalsTotal": 96,
+        "kilometres": 48.437,
+        "seed": -379914100,
+        "fpsEvidence": false
+      }
+    },
+    "logsRoot": "artifacts/performance/validation/",
+    "fullSummary": {
+      "report": "artifacts/performance/validation/validation-summary.json",
+      "sha256": "2ba109efa0cefa2c2db87d8859fe762abfe5887092200d61f2514b4dd556c102"
+    }
+  }
+}

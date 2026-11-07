@@ -1,7 +1,7 @@
-# Measuring on a Mac laptop
+# Measuring on a Mac
 
 The cloud environment uses software-rendered Chromium, so it cannot establish
-Mac GPU frame rates. Run this workload locally on the laptop. It records frame
+Mac GPU frame rates. Run this workload locally on the Mac. It records frame
 intervals while accelerating in the cockpit, the game's actual native WebGPU
 backend and adapter, pixel dimensions, scene draw calls and triangles, recovery count,
 startup time, light state, browser long tasks and the seed. It writes only local files under `artifacts/`.
@@ -77,3 +77,45 @@ its Web Inspector and the same seed and viewport.
 
 For a functionality-only cloud run, use `PROFILE_HEADLESS=1 PROFILE_SOFTWARE=1`.
 The resulting software-rendered timings must not be presented as Mac FPS.
+
+## Dense-town workload
+
+For the town regression reported on Mac Pro, use the fixed released Mere City
+street in the newer self-hosted tool. It changes only the initial QA spawn;
+the driving trace uses real keyboard input, physics, world streaming, rendering
+and animation frames. It does not move the car by writing poses during the run.
+
+```sh
+PROFILE_WIDTH=1280 PROFILE_HEIGHT=720 PROFILE_DPR=2 PROFILE_FRAMES=720 \
+  node tools/profile-native-drive.cjs mac-town-candidate-1
+```
+
+The tool starts its own Vite server, opens visible Chromium and records up to
+the requested frame count or a 60 s wall limit. The initial boot is also bounded;
+a timeout is an incomplete run, not a passing performance result. Set
+`CHROMIUM_PATH` to use the same installed Chrome as normal play. Artifacts are
+written to a separate directory under `artifacts/performance/native-town-*`.
+
+Repeat at least three times on both baseline `4f48ad3` and the candidate using
+the same physical Mac, browser version, dimensions, DPR, power mode and route.
+Run this same candidate harness with `PROFILE_PROJECT=/path/to/baseline` for
+a separate baseline checkout with its matching dependencies installed.
+Keep the window visible. Compare elapsed frame intervals and long frames,
+distance travelled, pending/resident scenery, recoveries, adapter and output
+dimensions. The same frame count can cover different distances when a game is
+slow, so compare the actual motion and streaming records too. The default
+640 by 360 diagnostic viewport is deliberately small; use normal play
+dimensions for the hardware comparison.
+The town tool defaults to DPR 2 on macOS and 1 elsewhere. Set `PROFILE_DPR`
+to match normal play on your display, and compare the reported actual output
+pixels as well as the requested CSS viewport.
+
+Set `PROFILE_CAPTURE=compositor` for optional before/after canvas screenshots;
+the default hardware run skips capture. `PROFILE_CAPTURE=runtime` explicitly
+requests the more expensive GPU fence/readback. Captures run outside the
+measured driving trace, and their success is reported independently. Inspect
+the images: a nonempty-pixel check alone does not verify the game scene.
+
+The complete CPU/component evidence and remaining cold-road regressions are
+documented in [FRAME-PACING.md](FRAME-PACING.md). No cloud result qualifies
+this branch as smooth on a Mac Pro.
