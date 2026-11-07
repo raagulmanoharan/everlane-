@@ -16,6 +16,7 @@ import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
 import {loadArchitectureMaterials} from './architecture-materials.js';
 import {createArchitecturalGlass} from './architectural-glass.js';
+import {createScannedProps} from './scanned-props.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
 import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
@@ -165,6 +166,7 @@ export class World {
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false});
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
+    this.scannedProps=createScannedProps(this);
     this.countySilhouettes=createCountySilhouettes(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
@@ -544,6 +546,7 @@ export class World {
       const c=Math.cos(clue.angle),s=Math.sin(clue.angle);
       for(const [i,b]of (this.authoredRenderer?.billboardCollidersFor?.(clue)||[]).entries()){const [x,y,q]=b.center;result.push({id:clue.id+':solid:'+i,x:clue.x+x*c+q*s,y:this.groundHeightAt(clue.x,clue.z)+y,z:clue.z-x*s+q*c,halfExtents:b.halfExtents,rotationY:clue.angle+(b.rotationY||0)});}
     }
+    result.push(...(this.scannedProps?.collidersNear(z,radius)||[]));
     return result;
   }
   loadedBuildings() {

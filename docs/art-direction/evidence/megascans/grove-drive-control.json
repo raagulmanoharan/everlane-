@@ -1,0 +1,6 @@
+{
+  "scope": "Production-physics connected-campus-driving harness, frozen atlas cc617d3b; no render.",
+  "scansEnabled": "travel 1 left pavement at 29.0m: 3.93m from highway",
+  "scansDisabled": "travel 1 left pavement at 29.0m: 3.93m from highway",
+  "conclusion": "Same existing receiving-highway/driver assertion in both configurations; complete grove journey remains unvalidated."
+}

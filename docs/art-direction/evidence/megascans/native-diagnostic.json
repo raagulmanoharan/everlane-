@@ -1,0 +1,5663 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "dry.png",
+      "pixels": {
+        "mean": 65.52314814814994,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "props": {
+        "enabled": true,
+        "loadedPrototypes": 5,
+        "pending": 0,
+        "errors": [],
+        "activeSite": "keeper_pier",
+        "placements": 23,
+        "triangles": 28558,
+        "draws": 5,
+        "residentSites": 1,
+        "estimatedTextureBytes": 32855390,
+        "caps": {
+          "placements": 64,
+          "visibleTriangles": 60000,
+          "mainDraws": 12,
+          "prefetch": 1100,
+          "publish": 160,
+          "visible": 340,
+          "textureAndGeometryBytes": 50331648
+        }
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 20,
+        "instances": 69,
+        "sourceBufferBytes": 481526,
+        "sourceBuffers": 79,
+        "nodeCount": 779,
+        "geometries": [
+          {
+            "id": "fab5d85d-0202-4d6a-9125-c20b3edb4ba3",
+            "name": "",
+            "index": 6,
+            "indexBuffer": {
+              "components": 1,
+              "count": 6,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 12,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 32,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "8e6e772a-9a53-4af6-9362-9c9321a25ce6",
+            "name": "",
+            "index": 5847,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5847,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 11694,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1328,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 15936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1328,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1e3d5795-f68d-4d3c-a3c5-b5170c69cee0",
+            "name": "",
+            "index": 2631,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2631,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5262,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 626,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 7512,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 626,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1a71c837-b163-4a8e-bca3-9ce6ee347a83",
+            "name": "",
+            "index": 933,
+            "indexBuffer": {
+              "components": 1,
+              "count": 933,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1866,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 301,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3612,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 301,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b177c93c-e8fd-4759-952b-4a83092d771c",
+            "name": "",
+            "index": 1524,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1524,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3048,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 406,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 4872,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 406,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b17bf7bf-dc28-4388-b25a-04df993e83ea",
+            "name": "",
+            "index": 684,
+            "indexBuffer": {
+              "components": 1,
+              "count": 684,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1368,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 231,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 2772,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 231,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1df3ea77-df74-4e12-b6d9-a90b11a70869",
+            "name": "",
+            "index": 270,
+            "indexBuffer": {
+              "components": 1,
+              "count": 270,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 540,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 119,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 1428,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 119,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "2477a5f1-3643-41c4-bf9a-ccb8b863a3da",
+            "name": "",
+            "index": 12000,
+            "indexBuffer": {
+              "components": 1,
+              "count": 12000,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 24000,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 3076,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 36912,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 3076,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "13fa1b63-0d27-4187-ae7f-af0ab4463a08",
+            "name": "",
+            "index": 5388,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5388,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 10776,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1671,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 20052,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1671,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "6c0decdc-3a25-44ee-a872-7a36ad22cda5",
+            "name": "",
+            "index": 1920,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1920,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3840,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 810,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 9720,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 810,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "9ce41571-d9cc-464e-bd6b-0db400cd1fd0",
+            "name": "",
+            "index": 3276,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3276,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6552,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2123,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 25476,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2123,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "a2d9d587-94a2-42bd-b79f-380803cdd3fe",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "95b479b2-3faf-4df7-8039-b30f7e75abb8",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "75df2fad-1604-4231-9eb8-cd46bd584409",
+            "name": "",
+            "index": 2514,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2514,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5028,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 744,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 8928,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 744,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "bb5ea21b-aaf7-4aa2-9f34-93643cdb7b98",
+            "name": "",
+            "index": 1128,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1128,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 2256,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 419,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 5028,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 419,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1b423daf-f0ca-4069-90d7-2a8c1a6d4d9a",
+            "name": "",
+            "index": 666,
+            "indexBuffer": {
+              "components": 1,
+              "count": 666,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1332,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 297,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3564,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 297,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "33709370-0070-482d-a0fe-f48632ea0359",
+            "name": "",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": []
+          },
+          {
+            "id": "a6439495-a417-4d90-aee4-dfc695510814",
+            "name": "Scanned coastal-shelf LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "f3614ecd-98b2-462d-a50a-36568e753b60",
+            "name": "Scanned coastal-shelf LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "ef485161-adb5-4468-a2dc-d0be3058bbfd",
+            "name": "Scanned coastal-shelf LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "50218669-46b3-4e1e-8294-f64bd9088eca",
+            "name": "Scanned mossy-rock LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "e60eb9fa-16bd-4d1e-a17b-3eb07d566026",
+            "name": "Scanned mossy-rock LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "54e21de3-90b1-4db0-bce0-01b93452dbb1",
+            "name": "Scanned mossy-rock LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8",
+            "name": "Scanned fallen-tree LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "6965f965-b718-42ec-9900-33b923b7f420",
+            "name": "Scanned fallen-tree LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "0388e2a6-5c1a-442c-a97d-a3879239112d",
+            "name": "Scanned fallen-tree LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "1179a0a6-9f45-4997-9e39-0a98b24c7670",
+            "name": "Scanned concrete-barrier LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "c98bb613-e623-4ace-a31b-19d8f35cb524",
+            "name": "Scanned concrete-barrier LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "3e89bd04-ce09-47eb-b949-0f86faaa57c2",
+            "name": "Scanned concrete-barrier LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "9a9018f2-92be-4e3c-9a3f-d18430631112",
+            "name": "Scanned rusty-barrel LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd",
+            "name": "Scanned rusty-barrel LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "9ad81d52-bb4d-410f-b6a3-159119f33ae3",
+            "name": "Scanned rusty-barrel LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "b9887748-43b2-42cc-8594-1cca804b039f",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:map",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:map",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:map"
+            ]
+          },
+          {
+            "id": "3c657132-308d-4c23-9572-6993e8100b18",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:aoMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:roughnessMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:metalnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:aoMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:roughnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:metalnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:aoMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:roughnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:metalnessMap"
+            ]
+          },
+          {
+            "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:normalMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:normalMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:normalMap"
+            ]
+          },
+          {
+            "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:map",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:map",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:map"
+            ]
+          },
+          {
+            "id": "89ded621-995d-44d2-a69e-38e8547999e8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:aoMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:roughnessMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:metalnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:aoMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:roughnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:metalnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:aoMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:roughnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:metalnessMap"
+            ]
+          },
+          {
+            "id": "f33c16fd-c268-42ed-8852-468aaeef593e",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:normalMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:normalMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:normalMap"
+            ]
+          },
+          {
+            "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:map",
+              "6965f965-b718-42ec-9900-33b923b7f420:map",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:map"
+            ]
+          },
+          {
+            "id": "27141f7f-f481-4b43-88d2-3428a18c0dda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:aoMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:roughnessMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:metalnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:aoMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:roughnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:metalnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:aoMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:roughnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:metalnessMap"
+            ]
+          },
+          {
+            "id": "68b8c438-4d57-4527-a003-32335b24d4ca",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:normalMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:normalMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:normalMap"
+            ]
+          },
+          {
+            "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:map",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:map",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:map"
+            ]
+          },
+          {
+            "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:aoMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:roughnessMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:metalnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:aoMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:roughnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:metalnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:aoMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:roughnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:metalnessMap"
+            ]
+          },
+          {
+            "id": "c06599d9-ce88-42b2-b816-cabb954c5e31",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:normalMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:normalMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:normalMap"
+            ]
+          },
+          {
+            "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:map",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:map",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:map"
+            ]
+          },
+          {
+            "id": "5d950f90-1e2e-45d6-863e-1b7715105371",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:aoMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:roughnessMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:metalnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:aoMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:roughnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:metalnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:aoMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:roughnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:metalnessMap"
+            ]
+          },
+          {
+            "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:normalMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:normalMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:normalMap"
+            ]
+          },
+          {
+            "id": "5fb8812e-5ecd-43d5-9cd3-31b7c80605b3",
+            "name": "PMREM",
+            "type": 1016,
+            "format": 1023,
+            "colorSpace": "srgb-linear",
+            "channel": 0,
+            "size": [
+              null,
+              null,
+              1
+            ],
+            "mipmaps": false,
+            "sources": [
+              "scene.environment"
+            ]
+          }
+        ]
+      },
+      "description": "coastal shelf with real PBR maps"
+    },
+    {
+      "file": "wet.png",
+      "pixels": {
+        "mean": 63.323881172841155,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "props": {
+        "enabled": true,
+        "loadedPrototypes": 5,
+        "pending": 0,
+        "errors": [],
+        "activeSite": "keeper_pier",
+        "placements": 23,
+        "triangles": 28558,
+        "draws": 5,
+        "residentSites": 1,
+        "estimatedTextureBytes": 32855390,
+        "caps": {
+          "placements": 64,
+          "visibleTriangles": 60000,
+          "mainDraws": 12,
+          "prefetch": 1100,
+          "publish": 160,
+          "visible": 340,
+          "textureAndGeometryBytes": 50331648
+        }
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 20,
+        "instances": 69,
+        "sourceBufferBytes": 481526,
+        "sourceBuffers": 79,
+        "nodeCount": 779,
+        "geometries": [
+          {
+            "id": "fab5d85d-0202-4d6a-9125-c20b3edb4ba3",
+            "name": "",
+            "index": 6,
+            "indexBuffer": {
+              "components": 1,
+              "count": 6,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 12,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 32,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "8e6e772a-9a53-4af6-9362-9c9321a25ce6",
+            "name": "",
+            "index": 5847,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5847,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 11694,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1328,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 15936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1328,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1e3d5795-f68d-4d3c-a3c5-b5170c69cee0",
+            "name": "",
+            "index": 2631,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2631,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5262,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 626,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 7512,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 626,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1a71c837-b163-4a8e-bca3-9ce6ee347a83",
+            "name": "",
+            "index": 933,
+            "indexBuffer": {
+              "components": 1,
+              "count": 933,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1866,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 301,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3612,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 301,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b177c93c-e8fd-4759-952b-4a83092d771c",
+            "name": "",
+            "index": 1524,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1524,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3048,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 406,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 4872,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 406,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b17bf7bf-dc28-4388-b25a-04df993e83ea",
+            "name": "",
+            "index": 684,
+            "indexBuffer": {
+              "components": 1,
+              "count": 684,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1368,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 231,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 2772,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 231,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1df3ea77-df74-4e12-b6d9-a90b11a70869",
+            "name": "",
+            "index": 270,
+            "indexBuffer": {
+              "components": 1,
+              "count": 270,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 540,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 119,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 1428,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 119,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "2477a5f1-3643-41c4-bf9a-ccb8b863a3da",
+            "name": "",
+            "index": 12000,
+            "indexBuffer": {
+              "components": 1,
+              "count": 12000,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 24000,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 3076,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 36912,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 3076,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "13fa1b63-0d27-4187-ae7f-af0ab4463a08",
+            "name": "",
+            "index": 5388,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5388,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 10776,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1671,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 20052,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1671,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "6c0decdc-3a25-44ee-a872-7a36ad22cda5",
+            "name": "",
+            "index": 1920,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1920,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3840,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 810,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 9720,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 810,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "9ce41571-d9cc-464e-bd6b-0db400cd1fd0",
+            "name": "",
+            "index": 3276,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3276,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6552,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2123,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 25476,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2123,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "a2d9d587-94a2-42bd-b79f-380803cdd3fe",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "95b479b2-3faf-4df7-8039-b30f7e75abb8",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "75df2fad-1604-4231-9eb8-cd46bd584409",
+            "name": "",
+            "index": 2514,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2514,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5028,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 744,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 8928,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 744,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "bb5ea21b-aaf7-4aa2-9f34-93643cdb7b98",
+            "name": "",
+            "index": 1128,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1128,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 2256,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 419,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 5028,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 419,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1b423daf-f0ca-4069-90d7-2a8c1a6d4d9a",
+            "name": "",
+            "index": 666,
+            "indexBuffer": {
+              "components": 1,
+              "count": 666,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1332,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 297,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3564,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 297,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "33709370-0070-482d-a0fe-f48632ea0359",
+            "name": "",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": []
+          },
+          {
+            "id": "a6439495-a417-4d90-aee4-dfc695510814",
+            "name": "Scanned coastal-shelf LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "f3614ecd-98b2-462d-a50a-36568e753b60",
+            "name": "Scanned coastal-shelf LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "ef485161-adb5-4468-a2dc-d0be3058bbfd",
+            "name": "Scanned coastal-shelf LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "50218669-46b3-4e1e-8294-f64bd9088eca",
+            "name": "Scanned mossy-rock LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "e60eb9fa-16bd-4d1e-a17b-3eb07d566026",
+            "name": "Scanned mossy-rock LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "54e21de3-90b1-4db0-bce0-01b93452dbb1",
+            "name": "Scanned mossy-rock LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8",
+            "name": "Scanned fallen-tree LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "6965f965-b718-42ec-9900-33b923b7f420",
+            "name": "Scanned fallen-tree LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "0388e2a6-5c1a-442c-a97d-a3879239112d",
+            "name": "Scanned fallen-tree LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "1179a0a6-9f45-4997-9e39-0a98b24c7670",
+            "name": "Scanned concrete-barrier LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "c98bb613-e623-4ace-a31b-19d8f35cb524",
+            "name": "Scanned concrete-barrier LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "3e89bd04-ce09-47eb-b949-0f86faaa57c2",
+            "name": "Scanned concrete-barrier LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "9a9018f2-92be-4e3c-9a3f-d18430631112",
+            "name": "Scanned rusty-barrel LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd",
+            "name": "Scanned rusty-barrel LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "9ad81d52-bb4d-410f-b6a3-159119f33ae3",
+            "name": "Scanned rusty-barrel LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "b9887748-43b2-42cc-8594-1cca804b039f",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:map",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:map",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:map"
+            ]
+          },
+          {
+            "id": "3c657132-308d-4c23-9572-6993e8100b18",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:aoMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:roughnessMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:metalnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:aoMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:roughnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:metalnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:aoMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:roughnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:metalnessMap"
+            ]
+          },
+          {
+            "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:normalMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:normalMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:normalMap"
+            ]
+          },
+          {
+            "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:map",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:map",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:map"
+            ]
+          },
+          {
+            "id": "89ded621-995d-44d2-a69e-38e8547999e8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:aoMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:roughnessMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:metalnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:aoMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:roughnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:metalnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:aoMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:roughnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:metalnessMap"
+            ]
+          },
+          {
+            "id": "f33c16fd-c268-42ed-8852-468aaeef593e",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:normalMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:normalMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:normalMap"
+            ]
+          },
+          {
+            "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:map",
+              "6965f965-b718-42ec-9900-33b923b7f420:map",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:map"
+            ]
+          },
+          {
+            "id": "27141f7f-f481-4b43-88d2-3428a18c0dda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:aoMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:roughnessMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:metalnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:aoMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:roughnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:metalnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:aoMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:roughnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:metalnessMap"
+            ]
+          },
+          {
+            "id": "68b8c438-4d57-4527-a003-32335b24d4ca",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:normalMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:normalMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:normalMap"
+            ]
+          },
+          {
+            "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:map",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:map",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:map"
+            ]
+          },
+          {
+            "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:aoMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:roughnessMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:metalnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:aoMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:roughnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:metalnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:aoMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:roughnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:metalnessMap"
+            ]
+          },
+          {
+            "id": "c06599d9-ce88-42b2-b816-cabb954c5e31",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:normalMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:normalMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:normalMap"
+            ]
+          },
+          {
+            "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:map",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:map",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:map"
+            ]
+          },
+          {
+            "id": "5d950f90-1e2e-45d6-863e-1b7715105371",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:aoMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:roughnessMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:metalnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:aoMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:roughnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:metalnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:aoMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:roughnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:metalnessMap"
+            ]
+          },
+          {
+            "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:normalMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:normalMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:normalMap"
+            ]
+          },
+          {
+            "id": "5fb8812e-5ecd-43d5-9cd3-31b7c80605b3",
+            "name": "PMREM",
+            "type": 1016,
+            "format": 1023,
+            "colorSpace": "srgb-linear",
+            "channel": 0,
+            "size": [
+              null,
+              null,
+              1
+            ],
+            "mipmaps": false,
+            "sources": [
+              "scene.environment"
+            ]
+          }
+        ]
+      },
+      "description": "fallen wood"
+    },
+    {
+      "file": "snow.png",
+      "pixels": {
+        "mean": 68.39358281893232,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false
+      },
+      "props": {
+        "enabled": true,
+        "loadedPrototypes": 5,
+        "pending": 0,
+        "errors": [],
+        "activeSite": "keeper_pier",
+        "placements": 23,
+        "triangles": 28558,
+        "draws": 5,
+        "residentSites": 1,
+        "estimatedTextureBytes": 32855390,
+        "caps": {
+          "placements": 64,
+          "visibleTriangles": 60000,
+          "mainDraws": 12,
+          "prefetch": 1100,
+          "publish": 160,
+          "visible": 340,
+          "textureAndGeometryBytes": 50331648
+        }
+      },
+      "resources": {
+        "scope": "resident scene including explicit node textures; deferred builder-only graph resources and GPU padding excluded. Not total device memory.",
+        "objects": 20,
+        "instances": 69,
+        "sourceBufferBytes": 481526,
+        "sourceBuffers": 79,
+        "nodeCount": 779,
+        "geometries": [
+          {
+            "id": "fab5d85d-0202-4d6a-9125-c20b3edb4ba3",
+            "name": "",
+            "index": 6,
+            "indexBuffer": {
+              "components": 1,
+              "count": 6,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 12,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "position": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "normal": {
+                "components": 3,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 48,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 4,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 32,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "8e6e772a-9a53-4af6-9362-9c9321a25ce6",
+            "name": "",
+            "index": 5847,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5847,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 11694,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1328,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1328,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 15936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1328,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 5312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1e3d5795-f68d-4d3c-a3c5-b5170c69cee0",
+            "name": "",
+            "index": 2631,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2631,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5262,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 626,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 626,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 7512,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 626,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2504,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1a71c837-b163-4a8e-bca3-9ce6ee347a83",
+            "name": "",
+            "index": 933,
+            "indexBuffer": {
+              "components": 1,
+              "count": 933,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1866,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 301,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 301,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3612,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 301,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1204,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b177c93c-e8fd-4759-952b-4a83092d771c",
+            "name": "",
+            "index": 1524,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1524,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3048,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 406,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 406,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 4872,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 406,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1624,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "b17bf7bf-dc28-4388-b25a-04df993e83ea",
+            "name": "",
+            "index": 684,
+            "indexBuffer": {
+              "components": 1,
+              "count": 684,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1368,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 231,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 231,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 2772,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 231,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 924,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1df3ea77-df74-4e12-b6d9-a90b11a70869",
+            "name": "",
+            "index": 270,
+            "indexBuffer": {
+              "components": 1,
+              "count": 270,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 540,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 119,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 119,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 1428,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 119,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 476,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "2477a5f1-3643-41c4-bf9a-ccb8b863a3da",
+            "name": "",
+            "index": 12000,
+            "indexBuffer": {
+              "components": 1,
+              "count": 12000,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 24000,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 3076,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 3076,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 36912,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 3076,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 12304,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "13fa1b63-0d27-4187-ae7f-af0ab4463a08",
+            "name": "",
+            "index": 5388,
+            "indexBuffer": {
+              "components": 1,
+              "count": 5388,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 10776,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 1671,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 1671,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 20052,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 1671,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 6684,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "6c0decdc-3a25-44ee-a872-7a36ad22cda5",
+            "name": "",
+            "index": 1920,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1920,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 3840,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 810,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 810,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 9720,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 810,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 3240,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "9ce41571-d9cc-464e-bd6b-0db400cd1fd0",
+            "name": "",
+            "index": 3276,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3276,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6552,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2123,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2123,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 25476,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2123,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8492,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "a2d9d587-94a2-42bd-b79f-380803cdd3fe",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "95b479b2-3faf-4df7-8039-b30f7e75abb8",
+            "name": "",
+            "index": 3114,
+            "indexBuffer": {
+              "components": 1,
+              "count": 3114,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 6228,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 2078,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 2078,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 24936,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 2078,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 8312,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "75df2fad-1604-4231-9eb8-cd46bd584409",
+            "name": "",
+            "index": 2514,
+            "indexBuffer": {
+              "components": 1,
+              "count": 2514,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 5028,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 744,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 744,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 8928,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 744,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 2976,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "bb5ea21b-aaf7-4aa2-9f34-93643cdb7b98",
+            "name": "",
+            "index": 1128,
+            "indexBuffer": {
+              "components": 1,
+              "count": 1128,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 2256,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 419,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 419,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 5028,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 419,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1676,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          },
+          {
+            "id": "1b423daf-f0ca-4069-90d7-2a8c1a6d4d9a",
+            "name": "",
+            "index": 666,
+            "indexBuffer": {
+              "components": 1,
+              "count": 666,
+              "normalized": false,
+              "array": "Uint16Array",
+              "bytes": 1332,
+              "interleaved": false,
+              "stride": 1
+            },
+            "attributes": {
+              "normal": {
+                "components": 3,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": true,
+                "stride": 4
+              },
+              "tangent": {
+                "components": 4,
+                "count": 297,
+                "normalized": true,
+                "array": "Int8Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 4
+              },
+              "position": {
+                "components": 3,
+                "count": 297,
+                "normalized": false,
+                "array": "Float32Array",
+                "bytes": 3564,
+                "interleaved": false,
+                "stride": 3
+              },
+              "uv": {
+                "components": 2,
+                "count": 297,
+                "normalized": true,
+                "array": "Uint16Array",
+                "bytes": 1188,
+                "interleaved": false,
+                "stride": 2
+              }
+            }
+          }
+        ],
+        "materials": [
+          {
+            "id": "33709370-0070-482d-a0fe-f48632ea0359",
+            "name": "",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": false
+              }
+            ],
+            "maps": []
+          },
+          {
+            "id": "a6439495-a417-4d90-aee4-dfc695510814",
+            "name": "Scanned coastal-shelf LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "f3614ecd-98b2-462d-a50a-36568e753b60",
+            "name": "Scanned coastal-shelf LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "ef485161-adb5-4468-a2dc-d0be3058bbfd",
+            "name": "Scanned coastal-shelf LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned coastal-shelf",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b9887748-43b2-42cc-8594-1cca804b039f"
+              },
+              {
+                "key": "aoMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "normalMap",
+                "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "3c657132-308d-4c23-9572-6993e8100b18"
+              }
+            ]
+          },
+          {
+            "id": "50218669-46b3-4e1e-8294-f64bd9088eca",
+            "name": "Scanned mossy-rock LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "e60eb9fa-16bd-4d1e-a17b-3eb07d566026",
+            "name": "Scanned mossy-rock LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "54e21de3-90b1-4db0-bce0-01b93452dbb1",
+            "name": "Scanned mossy-rock LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned mossy-rock",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7"
+              },
+              {
+                "key": "aoMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "normalMap",
+                "id": "f33c16fd-c268-42ed-8852-468aaeef593e"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "89ded621-995d-44d2-a69e-38e8547999e8"
+              }
+            ]
+          },
+          {
+            "id": "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8",
+            "name": "Scanned fallen-tree LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "6965f965-b718-42ec-9900-33b923b7f420",
+            "name": "Scanned fallen-tree LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "0388e2a6-5c1a-442c-a97d-a3879239112d",
+            "name": "Scanned fallen-tree LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned fallen-tree",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb"
+              },
+              {
+                "key": "aoMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "normalMap",
+                "id": "68b8c438-4d57-4527-a003-32335b24d4ca"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "27141f7f-f481-4b43-88d2-3428a18c0dda"
+              }
+            ]
+          },
+          {
+            "id": "1179a0a6-9f45-4997-9e39-0a98b24c7670",
+            "name": "Scanned concrete-barrier LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "c98bb613-e623-4ace-a31b-19d8f35cb524",
+            "name": "Scanned concrete-barrier LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "3e89bd04-ce09-47eb-b949-0f86faaa57c2",
+            "name": "Scanned concrete-barrier LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned concrete-barrier",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6"
+              },
+              {
+                "key": "aoMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "normalMap",
+                "id": "c06599d9-ce88-42b2-b816-cabb954c5e31"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13"
+              }
+            ]
+          },
+          {
+            "id": "9a9018f2-92be-4e3c-9a3f-d18430631112",
+            "name": "Scanned rusty-barrel LOD 0",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd",
+            "name": "Scanned rusty-barrel LOD 1",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          },
+          {
+            "id": "9ad81d52-bb4d-410f-b6a3-159119f33ae3",
+            "name": "Scanned rusty-barrel LOD 2",
+            "family": null,
+            "type": "MeshStandardNodeMaterial",
+            "nodeMaterial": true,
+            "side": 0,
+            "alphaTest": 0,
+            "alphaToCoverage": false,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "users": [
+              {
+                "name": "Scanned rusty-barrel",
+                "type": "Mesh",
+                "castShadow": false,
+                "receiveShadow": true
+              }
+            ],
+            "maps": [
+              {
+                "key": "map",
+                "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677"
+              },
+              {
+                "key": "aoMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "normalMap",
+                "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414"
+              },
+              {
+                "key": "roughnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              },
+              {
+                "key": "metalnessMap",
+                "id": "5d950f90-1e2e-45d6-863e-1b7715105371"
+              }
+            ]
+          }
+        ],
+        "textures": [
+          {
+            "id": "b9887748-43b2-42cc-8594-1cca804b039f",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:map",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:map",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:map"
+            ]
+          },
+          {
+            "id": "3c657132-308d-4c23-9572-6993e8100b18",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:aoMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:roughnessMap",
+              "a6439495-a417-4d90-aee4-dfc695510814:metalnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:aoMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:roughnessMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:metalnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:aoMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:roughnessMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:metalnessMap"
+            ]
+          },
+          {
+            "id": "b9e89e48-f6fa-4e6a-8d16-10c1d786ccda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "a6439495-a417-4d90-aee4-dfc695510814:normalMap",
+              "f3614ecd-98b2-462d-a50a-36568e753b60:normalMap",
+              "ef485161-adb5-4468-a2dc-d0be3058bbfd:normalMap"
+            ]
+          },
+          {
+            "id": "e6a45e80-d959-4455-b348-d438a8c7a7f7",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:map",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:map",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:map"
+            ]
+          },
+          {
+            "id": "89ded621-995d-44d2-a69e-38e8547999e8",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:aoMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:roughnessMap",
+              "50218669-46b3-4e1e-8294-f64bd9088eca:metalnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:aoMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:roughnessMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:metalnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:aoMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:roughnessMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:metalnessMap"
+            ]
+          },
+          {
+            "id": "f33c16fd-c268-42ed-8852-468aaeef593e",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "50218669-46b3-4e1e-8294-f64bd9088eca:normalMap",
+              "e60eb9fa-16bd-4d1e-a17b-3eb07d566026:normalMap",
+              "54e21de3-90b1-4db0-bce0-01b93452dbb1:normalMap"
+            ]
+          },
+          {
+            "id": "b4413fb3-a96b-4af7-93c6-255dbdbd57bb",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              1024,
+              1024,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:map",
+              "6965f965-b718-42ec-9900-33b923b7f420:map",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:map"
+            ]
+          },
+          {
+            "id": "27141f7f-f481-4b43-88d2-3428a18c0dda",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:aoMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:roughnessMap",
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:metalnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:aoMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:roughnessMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:metalnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:aoMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:roughnessMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:metalnessMap"
+            ]
+          },
+          {
+            "id": "68b8c438-4d57-4527-a003-32335b24d4ca",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              768,
+              768,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "d4cca2ef-88de-4bf3-a64b-9099e01bf0e8:normalMap",
+              "6965f965-b718-42ec-9900-33b923b7f420:normalMap",
+              "0388e2a6-5c1a-442c-a97d-a3879239112d:normalMap"
+            ]
+          },
+          {
+            "id": "279e87ce-d066-484a-b8ef-8c8fa0551ff6",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:map",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:map",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:map"
+            ]
+          },
+          {
+            "id": "bf726727-b553-479b-a39e-fdd1d2b1fa13",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:aoMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:roughnessMap",
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:metalnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:aoMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:roughnessMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:metalnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:aoMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:roughnessMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:metalnessMap"
+            ]
+          },
+          {
+            "id": "c06599d9-ce88-42b2-b816-cabb954c5e31",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "1179a0a6-9f45-4997-9e39-0a98b24c7670:normalMap",
+              "c98bb613-e623-4ace-a31b-19d8f35cb524:normalMap",
+              "3e89bd04-ce09-47eb-b949-0f86faaa57c2:normalMap"
+            ]
+          },
+          {
+            "id": "270da122-e6f8-48e5-83e3-c5f0b10f7677",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "srgb",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:map",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:map",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:map"
+            ]
+          },
+          {
+            "id": "5d950f90-1e2e-45d6-863e-1b7715105371",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:aoMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:roughnessMap",
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:metalnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:aoMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:roughnessMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:metalnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:aoMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:roughnessMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:metalnessMap"
+            ]
+          },
+          {
+            "id": "d38d8926-6e9d-4430-a5b5-7efb71e82414",
+            "name": "",
+            "type": 1009,
+            "format": 1023,
+            "colorSpace": "",
+            "channel": 0,
+            "size": [
+              512,
+              512,
+              1
+            ],
+            "mipmaps": true,
+            "sources": [
+              "9a9018f2-92be-4e3c-9a3f-d18430631112:normalMap",
+              "16a2bab5-c800-4543-82d0-0e7ab0f0b2cd:normalMap",
+              "9ad81d52-bb4d-410f-b6a3-159119f33ae3:normalMap"
+            ]
+          },
+          {
+            "id": "5fb8812e-5ecd-43d5-9cd3-31b7c80605b3",
+            "name": "PMREM",
+            "type": 1016,
+            "format": 1023,
+            "colorSpace": "srgb-linear",
+            "channel": 0,
+            "size": [
+              null,
+              null,
+              1
+            ],
+            "mipmaps": false,
+            "sources": [
+              "scene.environment"
+            ]
+          }
+        ]
+      },
+      "description": "service barrier and barrels"
+    }
+  ],
+  "browser": "154.0.8037.57",
+  "passed": true
+}

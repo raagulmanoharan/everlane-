@@ -120,6 +120,7 @@ export function prioritizeJourney(world,tiles,position){
 }
 export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
   if(world.boundary().outside(position.x,position.z))return;
+  world.scannedProps?.update(position,viewer);
   world.updateAuthoredSites?.(position);
   world.discoverySilhouettes?.update(position);
   world.lastPosition.copy(position);

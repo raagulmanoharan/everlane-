@@ -56,6 +56,7 @@ function disposeModel(model){
 }
 
 export function disposeWorld(world){
+  world.scannedProps?.dispose();
   world.countySilhouettes?.dispose();
   world.countySurfaceContext?.clear();
   world.roadPBR?.dispose();

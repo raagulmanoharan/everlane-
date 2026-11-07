@@ -1,0 +1,66 @@
+{
+  "scope": "Acquisition metadata only; licensed source and derived binaries are excluded from public Git.",
+  "assets": [
+    {
+      "id": "mossy-rock",
+      "filename": "mossy_rock_tjtsfbpfa_low.glb",
+      "price": 0,
+      "acquired": true,
+      "license": "Fab Standard License",
+      "acquiredAt": "2026-11-07T04:22:08.856Z",
+      "listingUrl": "https://www.fab.com/listings/c0f1969a-308f-425c-9f2b-d81e59b8178e",
+      "sha256": "d969baaa183127079fd912ff2a043f6d71ecb35d18fede5b0af65a16b7200ec3"
+    },
+    {
+      "id": "coastal-shelf",
+      "filename": "coast_english_rock_shelf_stone_medium_09_vhxndhds_low.glb",
+      "price": 0,
+      "acquired": true,
+      "license": "Fab Standard License",
+      "acquiredAt": "2026-11-07T04:22:13.199Z",
+      "listingUrl": "https://www.fab.com/listings/2854ca12-58fc-4b5e-80c7-33c73823f8bd",
+      "sha256": "c696b512ba3f56ed0408fc8d52ece23d773e844800d08183c46f1f6c905d6e70"
+    },
+    {
+      "id": "fallen-tree",
+      "filename": "fallen_tree_rgtah_low.glb",
+      "price": 0,
+      "acquired": true,
+      "license": "Fab Standard License",
+      "acquiredAt": "2026-11-07T04:22:18.639Z",
+      "listingUrl": "https://www.fab.com/listings/823c168e-17da-4d93-91f6-59bf40b5d8d3",
+      "sha256": "adf4c216f8f086629ba52dec39894a382fb04e4851ee9cbb46671531e42e1a1e"
+    },
+    {
+      "id": "concrete-barrier",
+      "filename": "concrete_barrier_sepsb_low.glb",
+      "price": 0,
+      "acquired": true,
+      "license": "Fab Standard License",
+      "acquiredAt": "2026-11-07T04:22:23.231Z",
+      "listingUrl": "https://www.fab.com/listings/0f0cef28-61e0-463c-add3-c93e11f5130e",
+      "sha256": "b9625856cad9fe5e7a46ccb5311f1919b3373926233f9dd2484547aa8e737472"
+    },
+    {
+      "id": "rusty-barrel",
+      "filename": "rusty_metal_barrel_ui1maewga_low.glb",
+      "price": 0,
+      "acquired": true,
+      "license": "Fab Standard License",
+      "acquiredAt": "2026-11-07T04:22:27.060Z",
+      "listingUrl": "https://www.fab.com/listings/5f4c0800-6c8d-4945-8fdf-6855ab6a566d",
+      "sha256": "26bb53f64afd01efe613e84f53db31454aace98a63363a6aa6a0a2672c73dc02"
+    }
+  ],
+  "held": [
+    {
+      "id": "mossy-pine-stump",
+      "listingUrl": "https://www.fab.com/listings/cfa4e752-52ee-4a93-9a41-2256b921b155",
+      "reason": "Paid listing at inspection; not purchased or downloaded",
+      "observedPricesINR": {
+        "personal": 280.98,
+        "professional": 2818.29
+      }
+    }
+  ]
+}

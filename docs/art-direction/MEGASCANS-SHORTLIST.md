@@ -4,6 +4,10 @@ Researched 6 November 2026 against `f3934a2` on `feature/webgpu-full-port`. Fres
 
 The best first use is a small library of believable foreground objects: wet stones, exposed rock strata, decomposing wood and a few abandoned maintenance props. Keep the existing forest system for broad coverage. Replacing every tree with a scan would not itself improve streaming, wind, silhouette quality or performance.
 
+## Acquisition follow-up — 7 November 2026
+
+Five free P1 models have now been acquired and prepared. The original research below is historical; see [the import report](MEGASCANS-IMPORT.md) for measured geometry, payloads, actual captures and current limitations. The paid pine stump remains unacquired.
+
 ## Verified catalog shortlist
 
 These are specific Quixel listings, checked for actual model formats and stated physical dimensions. Dimensions below preserve the listing's order; axis conventions must be verified after import. Triangle counts are **proposed optimized near-LOD targets**, not reported source counts. Source bytes, topology, material counts and achievable simplification remain unmeasured.

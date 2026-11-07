@@ -35,6 +35,7 @@ export function getWorldState(world){
     pooledGrassBuffers,treeCount:world.residentTreeCount||0,
     wholeTreeBillboards:forestImpostors?.instances||0,forestImpostors,prefetchDistance:256,
     countySilhouettes:world.countySilhouettes?.state,surfaceContext:world.countySurfaceContext?.state,
+    scannedProps:world.scannedProps?.state,
     billboards,branches,flyoverApproaches,grassFade:GRASS_FADE,grassInstances,visibleGrassInstances,
     places:world.placesNear(world.lastPosition.z,120).map(p=>({id:p.id,type:p.type,z:p.z,name:p.name})),
     vegetation:world.vegetation.state,understory:world.undergrowth?.state,

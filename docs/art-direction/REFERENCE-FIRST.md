@@ -278,3 +278,8 @@ Reuses the user's wet-highway reference and the previously inspected [coastal vi
 ## Architectural glazing — 7 November 2026
 
 [Glazing study](references/credible-glazing-concept-2026-11-07.png), ImageGen original `exec-44302bc8-127f-413c-852c-b4d77b086510.png`, was generated and inspected before implementing the new glass response. **Concept, not gameplay.** The linked PNG is unchanged. Targets: neutral dark recesses, grey sky reflections that strengthen at grazing angles, clear greenhouse panes, restrained seal grime, and readable vehicle glazing. Reuse the admitted overcast environment and existing geometry; do not add reflection probes or blanket transmission passes. See [the glazing review](../plans/pattern-language-audit/CREDIBLE-GLAZING-2026-11-07.md) for actual gameplay evidence and limitations.
+
+
+## Megascans placement — 7 November 2026
+
+[Coastal stone, woodland debris and service-prop concept](references/megascans-placement-concept-2026-11-07.png), ImageGen original `exec-f0e681f1-b506-4166-808c-501b3da84074.png`, was generated and inspected before placement/material authoring. **Concept, not gameplay.** The linked PNG is unchanged. Targets: partially buried low rock shelves, dark damp moss, decaying timber among established trees, and sparse maintenance objects beside an existing service back. Native game captures and import evidence are recorded in [the import report](MEGASCANS-IMPORT.md).

@@ -2,6 +2,9 @@ node_modules/
 dist/
 dist-game/
 artifacts/
+# Fab Standard-licensed game payloads are installed from private acquisition
+# packages. Never publish the scans or reusable derived GLBs with public code.
+public/assets/licensed/
 .vercel/
 .env
 .env.*

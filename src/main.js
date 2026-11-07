@@ -97,6 +97,7 @@ try {
   bindRadioControls(cockpit.radio);
   ui.progress('Loading',48);
   await world.ready;
+  world.scannedProps.bindRenderer(renderer,camera);
   await warmAuthoredRoads(world);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
@@ -120,6 +121,9 @@ try {
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=world.roadSurfaceAt(position.x,startZ);
+  // Only assets near the chosen start, while the loading curtain still covers
+  // the view. This is also before the initial physical collision patch.
+  await world.scannedProps.prepare(position);
   const physics=await createPhysics(world,position.x,position.z,cockpit.vehicleConfig,{deferRecovery:true});
   const poses=createVehiclePose(physics);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);

@@ -7,6 +7,8 @@ import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-rendere
 import {sitePoint,localPoint} from '../src/authored-sites.js';
 import {sampleJourney} from '../src/authored-journeys.js';
 import {CAMPUS_LAYOUTS} from '../src/authored-campus-layouts.js';
+import {readAtlas} from '../tools/world/read-atlas.mjs';
+import {createScannedProps} from '../src/scanned-props.js';
 
 // One continuous production-car drive through every transition. A new car is
 // spawned only at the highway start of each travel direction; no edge teleports.
@@ -16,6 +18,18 @@ const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const seed=Number(process.env.DESTINATION_SEED||42),siteId=process.env.DESTINATION_SITE||'north_observatory',config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
+if(process.env.COUNTY_ATLAS_ROOT)world.county=readAtlas();
+if(process.env.SCANNED_PROPS==='1'){
+ // Physics fixture uses the admitted metre dimensions and production placement/
+ // collider path. Actual maps, decode and appearance are checked by GPU captures.
+ world.scene=new THREE.Scene();world.surfaceUniforms.surfaceWetness={value:.8};
+ world.scannedProps=createScannedProps(world,{baseURL:'physics-fixture',load:async(id,spec)=>{
+  const group=new THREE.Group(),material=new THREE.MeshStandardMaterial();
+  for(let i=0;i<3;i++){const geometry=new THREE.BoxGeometry(...spec.dimensionsMetres);geometry.translate(0,spec.dimensionsMetres[1]/2,0);const mesh=new THREE.Mesh(geometry,material);mesh.name=id+'-lod'+i;group.add(mesh);}return group;
+ }});
+ await world.scannedProps.prepare(world.authored().plan(siteId));
+ assert.equal(world.scannedProps.state.errors.length,0);
+}
 const results=[],report={passed:false,seed,siteId,results};
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 
@@ -147,5 +161,5 @@ try{
 }finally{
   const name=siteId==='north_observatory'?'connected-campus-driving':`connected-campus-driving-${siteId}-${seed}`;
   mkdirSync('artifacts',{recursive:true});writeFileSync(`artifacts/${name}.json`,JSON.stringify(report,null,2));
-  renderer.dispose();texture.dispose();
+  world.scannedProps?.dispose();renderer.dispose();texture.dispose();
 }
