@@ -1,5 +1,9 @@
 # River of Hills — measured road adaptation
 
+**Terrain follow-up:** [Mapped surroundings and validation](terrain/README.md)
+adds USGS regional/local elevation grids. The text below records the original
+road-only implementation and its historical limits.
+
 Feature branch: `feature/river-of-hills`. Recoverable parent:
 `bacef8bf452e40c28353111119cdaf8c1c9b5630`. Main was checked at
 `9c3e639d6a157f8b3a5051f06b19e5a581987283`. No merge or deployment.

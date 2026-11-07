@@ -1,0 +1,352 @@
+{
+  "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples?f=json&geometry=%7B%22points%22%3A+%5B%5B699469.9778656068%2C+3674725.179259195%5D%2C+%5B699981.9778656068%2C+3674981.179259195%5D%2C+%5B700493.9778656068%2C+3675237.179259195%5D%2C+%5B698445.9778656068%2C+3675237.179259195%5D%2C+%5B702541.9778656068%2C+3675749.179259195%5D%2C+%5B701517.9778656068%2C+3672677.179259195%5D%2C+%5B696397.9778656068%2C+3672677.179259195%5D%5D%2C+%22spatialReference%22%3A+%7B%22wkid%22%3A+32611%7D%7D&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&interpolation=RSP_BilinearInterpolation&outFields=%2A",
+  "points": [
+    [
+      699469.9778656068,
+      3674725.179259195
+    ],
+    [
+      699981.9778656068,
+      3674981.179259195
+    ],
+    [
+      700493.9778656068,
+      3675237.179259195
+    ],
+    [
+      698445.9778656068,
+      3675237.179259195
+    ],
+    [
+      702541.9778656068,
+      3675749.179259195
+    ],
+    [
+      701517.9778656068,
+      3672677.179259195
+    ],
+    [
+      696397.9778656068,
+      3672677.179259195
+    ]
+  ],
+  "response": {
+    "samples": [
+      {
+        "location": {
+          "x": 700493.9778656068,
+          "y": 3675237.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 2,
+        "value": "294.502319336",
+        "rasterId": 54352,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12779578.205979506,
+          "CenterY": 3921146.942362365,
+          "ZOrder": null,
+          "Shape_Length": 47916.65236831059,
+          "Shape_Area": 143499552.64012653,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x70y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 702541.9778656068,
+          "y": 3675749.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 4,
+        "value": "369.291412354",
+        "rasterId": 54352,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12779578.205979506,
+          "CenterY": 3921146.942362365,
+          "ZOrder": null,
+          "Shape_Length": 47916.65236831059,
+          "Shape_Area": 143499552.64012653,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x70y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 701517.9778656068,
+          "y": 3672677.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 5,
+        "value": "350.574707031",
+        "rasterId": 54352,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12779578.205979506,
+          "CenterY": 3921146.942362365,
+          "ZOrder": null,
+          "Shape_Length": 47916.65236831059,
+          "Shape_Area": 143499552.64012653,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x70y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x70y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 699469.9778656068,
+          "y": 3674725.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 0,
+        "value": "281.261779785",
+        "rasterId": 62487,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12791512.750913972,
+          "CenterY": 3921392.8898481335,
+          "ZOrder": null,
+          "Shape_Length": 47920.0180572311,
+          "Shape_Area": 143519710.85881758,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x69y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 699981.9778656068,
+          "y": 3674981.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 1,
+        "value": "286.282379150",
+        "rasterId": 62487,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12791512.750913972,
+          "CenterY": 3921392.8898481335,
+          "ZOrder": null,
+          "Shape_Length": 47920.0180572311,
+          "Shape_Area": 143519710.85881758,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x69y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 698445.9778656068,
+          "y": 3675237.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 3,
+        "value": "275.359710693",
+        "rasterId": 62487,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12791512.750913972,
+          "CenterY": 3921392.8898481335,
+          "ZOrder": null,
+          "Shape_Length": 47920.0180572311,
+          "Shape_Area": 143519710.85881758,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x69y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      },
+      {
+        "location": {
+          "x": 696397.9778656068,
+          "y": 3672677.179259195,
+          "spatialReference": {
+            "wkid": 32611,
+            "latestWkid": 32611
+          }
+        },
+        "locationId": 6,
+        "value": "318.013732910",
+        "rasterId": 62487,
+        "resolution": 1,
+        "attributes": {
+          "Name": "CA_SaltonSea_EarthMRI_2021_D21",
+          "MinPS": 0,
+          "MaxPS": 10,
+          "LowPS": 1,
+          "HighPS": 16,
+          "Category": 1,
+          "Tag": "Dataset",
+          "GroupName": "",
+          "ProductName": "USGS_3DEP",
+          "CenterX": -12791512.750913972,
+          "CenterY": 3921392.8898481335,
+          "ZOrder": null,
+          "Shape_Length": 47920.0180572311,
+          "Shape_Area": 143519710.85881758,
+          "Dataset_ID": "usgs",
+          "Best": 19663,
+          "DEM_Type": 1,
+          "Source": "USGS",
+          "VerticalDatum": "North American Vertical Datum of 1988 (NAVD 88)",
+          "AcquisitionDate": 1680912000000,
+          "URL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/CA_SaltonSea_EarthMRI_2021_D21/TIFF/USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.tif",
+          "Metadata": "D:\\USGS_3DEP\\data\\1m\\CA_SaltonSea_EarthMRI_2021_D21\\USGS_1M_11_x69y368_CA_SaltonSea_EarthMRI_2021_D21.xml",
+          "pubdate": 20240321,
+          "title": "USGS 1 Meter 11 x69y368 CA_SaltonSea_EarthMRI_2021_D21",
+          "Resolution_X": null,
+          "Resolution_Y": null,
+          "Cdate": null,
+          "StartDate": 20211102,
+          "EndDate": "20230804"
+        }
+      }
+    ]
+  }
+}

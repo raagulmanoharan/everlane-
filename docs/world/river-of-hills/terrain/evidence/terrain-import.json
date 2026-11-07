@@ -1,0 +1,23 @@
+{
+  "worldAnchor": [
+    18156.1545,
+    -56868.848249999995
+  ],
+  "matrix": [
+    0.7687279144563487,
+    -0.6395759482153726,
+    -0.6395759482153726,
+    -0.7687279144563487
+  ],
+  "datum": -165.32489471845884,
+  "sourceExtentMetres": 12000,
+  "localExtentMetres": 4000,
+  "rawBytes": 2135012,
+  "gzipBytes": 1524612,
+  "maskSamples": {
+    "full": 40407,
+    "adapted": 66577,
+    "protected": 34392
+  },
+  "protectedRoadSamples": 14808
+}

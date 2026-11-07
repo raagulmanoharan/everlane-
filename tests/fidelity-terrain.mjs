@@ -91,7 +91,7 @@ function atlasFrom(directory){
  const floats=name=>{const b=data(name);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
  const manifest=json('manifest.json.gz');
  const parts=names=>{const p=names.map(floats),a=new Float32Array(p.reduce((n,q)=>n+q.length,0));let i=0;for(const q of p){a.set(q,i);i+=q.length;}return a;};
- return createCountyAtlas({manifest,points:parts(manifest.buffers.roads),pavement:parts(manifest.buffers.pavement),trunk:floats('trunk.bin'),terrain:floats('terrain.bin'),sites:json('sites.json'),regions:json('regions.json')});
+ return createCountyAtlas({manifest,measuredTerrain:(manifest.measuredTerrain?.layers||[]).map(layer=>floats(layer.file)),points:parts(manifest.buffers.roads),pavement:parts(manifest.buffers.pavement),trunk:floats('trunk.bin'),terrain:floats('terrain.bin'),sites:json('sites.json'),regions:json('regions.json')});
 }
 const atlas=process.argv[2]?atlasFrom(process.argv[2]):readAtlas(),m=atlas.manifest;
 assert.equal(createHash('sha256').update(new Uint8Array(atlas.points.buffer)).digest('hex'),m.sha256,'isolated road buffer and manifest agree');

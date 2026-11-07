@@ -31,6 +31,7 @@ export function readAtlas(directory=process.env.COUNTY_ATLAS_ROOT) {
   };
   return createCountyAtlas({
     manifest,
+    measuredTerrain:(manifest.measuredTerrain?.layers||[]).map(layer=>floats(layer.file)),
     points: parts(manifest.buffers.roads),
     pavement: parts(manifest.buffers.pavement),
     trunk: floats("trunk.bin"),

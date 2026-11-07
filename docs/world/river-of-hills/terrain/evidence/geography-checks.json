@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "independentCheckpoints": 7,
+  "maxCheckpointError": 3.8857803347226536,
+  "maxSeamStep": 0.0010683555072432682,
+  "protectedRoads": 2190,
+  "protectedProbes": 89385,
+  "rawBytes": 2135012,
+  "browserLoader": "pass including missing-file rejection",
+  "note": "Numeric geography/continuity checks; no rendered journey or hardware FPS claim"
+}

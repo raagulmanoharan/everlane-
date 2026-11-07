@@ -14,6 +14,7 @@ import {createCountyHighlands,extendCountyEdgeSlope} from './county-highlands.js
 import {createCountyBadlandRelief,COUNTY_BADLANDS} from './county-badlands.js';
 import {createCountyLandforms,regionalCuttingWeight} from './county-landforms.js';
 import {createRiverOfHillsTerrain} from './river-of-hills.js';
+import {createMeasuredTerrain} from './measured-terrain.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -62,9 +63,10 @@ export async function loadCountyAtlas(fetcher = fetch) {
     }
     return data;
   };
-  const [points, pavement] = await Promise.all([
+  const [points, pavement, measuredTerrain] = await Promise.all([
     readParts(manifest.buffers.roads),
     readParts(manifest.buffers.pavement),
+    Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
   ]);
   return createCountyAtlas({
     manifest,
@@ -74,6 +76,7 @@ export async function loadCountyAtlas(fetcher = fetch) {
     sites,
     regions,
     pavement,
+    measuredTerrain,
   });
 }
 
@@ -87,6 +90,7 @@ export function createCountyAtlas({
   sites,
   regions,
   pavement,
+  measuredTerrain,
 }) {
   if (
     manifest.id !== COUNTY.id ||
@@ -104,7 +108,8 @@ export function createCountyAtlas({
     highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
     badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance),
     landforms=createCountyLandforms(manifest.seedNumber,badlandRoadClearance),
-    riverHills=createRiverOfHillsTerrain(manifest.riverOfHills);
+    riverHills=createRiverOfHillsTerrain(manifest.riverOfHills),
+    measuredLand=createMeasuredTerrain(manifest.measuredTerrain,measuredTerrain);
   const stride = 8,
     grid = new Map(),
     apronGrid = new Map(),
@@ -535,7 +540,7 @@ export function createCountyAtlas({
       dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
       dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
     const slope=Math.hypot(dx,dz);
-    return riverHills(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height)));
+    return riverHills(x,z,measuredLand(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height))));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)

@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "terrainStep": 64,
+  "atlas": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+  "roads": 655,
+  "cells": 6208,
+  "laneProbes": 51886,
+  "maxSurfaceError": 0.035672518921479934,
+  "maxGroundIntrusion": 0,
+  "maxGrade": 0.06500761918312514,
+  "pavementAreaDifference": 2.3283064365386963e-10,
+  "failures": []
+}
