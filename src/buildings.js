@@ -1,5 +1,6 @@
 import {yardFeather} from './render/detail-nodes.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {createArchitecturalGlass} from './architectural-glass.js';
 
 import {configureMaterialRelief} from './material-relief.js';
 import {configureStructuralSampling} from './structural-material-sampling.js';
@@ -52,6 +53,7 @@ function canvasTexture(width,height,paint){const canvas=document.createElement('
 export class BuildingKit{
   constructor({stoneTexture,asphaltTexture,snowUniform,pavements,wetnessUniform,architecture}){
     this.architecture=architecture;
+    this.wetnessUniform=wetnessUniform;
     this.materials=[];this.textures=[];
     this.reclaimedLeaves=createReclaimedLeafMaterial(snowUniform,wetnessUniform);this.materials.push(this.reclaimedLeaves);
     const material=(options)=>{const m=new MeshStandardNodeMaterial(options);this.materials.push(m);return m;};
@@ -79,7 +81,7 @@ export class BuildingKit{
     this.pale=material({color:0xc1c6b7,roughness:.76});
     this.metal=material({color:0x636f6a,metalness:.68,roughness:.40});
     this.dark=material({color:0x202e2b,roughness:.95});
-    this.glass=material({color:0x5f7971,metalness:.26,roughness:.17,transparent:true,opacity:.43,depthWrite:false});
+    this.glass=createArchitecturalGlass({wetness:wetnessUniform});this.materials.push(this.glass);
     this.warm=material({color:0x7f8771,emissive:0xc1b28b,emissiveIntensity:.12,roughness:1});
     this.fixture=material({color:0xe6d9b7,emissive:0xffd6a0,emissiveIntensity:1.4,roughness:.4});
     this.fadedRed=material({color:0x9b6658,roughness:.84});this.fadedTeal=material({color:0x68857d,roughness:.82});
@@ -115,7 +117,7 @@ export class BuildingKit{
     this.townTrim=material({map:plaster,bumpMap:plaster,bumpScale:.009,color:0x8a8d85,roughness:.90});
     // Opaque dirty glass avoids transparent sorting through an entire tower;
     // a real dark recess behind each front opening supplies its depth.
-    this.townGlass=material({color:0x2c3539,metalness:.18,roughness:.29});
+    this.townGlass=createArchitecturalGlass({backed:true,wetness:wetnessUniform});this.materials.push(this.townGlass);
     const damp=texture(128,256,(c,w,h)=>{c.clearRect(0,0,w,h);for(let i=0;i<48;i++){const x=hash(i,928)*w,span=3+hash(i,117)*18,drop=.2+hash(i,732)*.8,g=c.createLinearGradient(0,0,0,h*drop);g.addColorStop(0,'rgba(30,39,33,.34)');g.addColorStop(.6,'rgba(30,39,33,.12)');g.addColorStop(1,'rgba(30,39,33,0)');c.fillStyle=g;c.fillRect(x,0,span,h*drop);}});
     this.townDamp=material({map:damp,roughness:1,transparent:true,depthWrite:false,alphaTest:.025,polygonOffset:true,polygonOffsetFactor:-1});
     this.yardGround=material({map:stoneTexture,bumpMap:stoneTexture,bumpScale:.012,vertexColors:true,roughness:1});configureSnowMaterial(this.yardGround,snowUniform);

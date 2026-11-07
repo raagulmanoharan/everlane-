@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
-    'architecture-materials',
+    'architecture-materials', 'architectural-glass',
     'county-landforms', 'county-landform-shading', 'regional-cutting', 'county-junction-guidance', 'groundcover-colonies', 'groundcover-height', 'grass-blade-profile', 'sad-hill-woodland', 'qa-groundcover-layers', 'reclaimed-settlements',
     'highway-strip-owner', 'county-surface-context', 'county-silhouettes', 'county-junction-readability', 'county-settlements', 'county-street-lighting', 'county-material-lighting', 'county-summits', 'county-rail-safety', 'county-water-ownership', 'grass-cover', 'groundcover-detail', 'tree-fidelity', 'surface-details-streaming', 'landmark-fidelity', 'fidelity-terrain', 'cloud-cache', 'water-material', 'qa-replay-contract',
     'county-atlas', 'road-engineering', 'county-masterplan', 'county-districts', 'coastal-county', 'county-streaming', 'entry-device', 'volumetric-fog', 'xz-fog', 'cloud-volume', 'mountain-field', 'mountain-detail', 'realism-completion', 'usage-analytics', 'precipitation-transitions', 'persistent-wet-weather', 'gust-front', 'pre-rain-dust', 'driving-surfaces', 'road-contact-physics', 'road-synthesis', 'road-profile', 'road-paving', 'material-relief',

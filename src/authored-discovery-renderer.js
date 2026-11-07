@@ -1,4 +1,5 @@
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {createArchitecturalGlass} from './architectural-glass.js';
 
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
@@ -107,10 +108,10 @@ export function createAuthoredDiscoveryRenderer(world){
  const wood=world.buildingKit?.wood||mat({map:stone,color:0x746d56,roughness:.91});
  const pavement=world.pavements?.asphalt||mat({map:asphalt,bumpMap:asphalt,bumpScale:.025,color:0x73786b,roughness:.88});
  const gravel=mat({map:world.gravelTexture||stone,bumpMap:world.gravelTexture||stone,bumpScale:.04,color:0x8c8975,roughness:1});
- const glass=mat({color:0x213d3b,metalness:.34,roughness:.38});
+ const glass=createArchitecturalGlass({backed:true,wetness:world.surfaceUniforms?.surfaceWetness});ownedMaterials.push(glass);
  const water=createWaterMaterial(world.waterUniforms);ownedMaterials.push(water);
  if(!world.waterUniforms)textures.push(water.userData.water.uniforms.waterRipple.value);
- const conservatoryGlass=mat({color:0x6d8580,transparent:true,opacity:.30,depthWrite:false,metalness:.25,roughness:.38});
+ const conservatoryGlass=createArchitecturalGlass({wetness:world.surfaceUniforms?.surfaceWetness});ownedMaterials.push(conservatoryGlass);
  const amber=mat({color:0xffcb83,emissive:0xff963e,emissiveIntensity:1.7,roughness:.32});
  // Keep the existing accent batch, but let only the night sky supply cool fill.
  const cyan=mat({color:0xe2c3a0,emissive:0xffb477,emissiveIntensity:1.5,roughness:.35});

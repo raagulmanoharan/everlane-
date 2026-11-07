@@ -195,20 +195,32 @@ export function buildAuthoredScene(spec,t){
   bed(-87,-70,10,32,16);bed(87,-70,10,32,16);annex('records',-60,68);break;
  }
  case 'winter_conservatory':{
+  // Only the walls are glazed. Closed glass boxes left reflective floor sheets
+  // at ground level and duplicated the separately modelled roofs. Preserve the
+  // original solid enclosure for vehicle collision.
+  function glazedEnclosure(x,y,z,w,h,d){
+   for(const [dx,dz,width,angle] of [[0,d/2,w,0],[0,-d/2,w,Math.PI],[w/2,0,d,Math.PI/2],[-w/2,0,d,-Math.PI/2]]){
+    const g=new THREE.PlaneGeometry(width,h);g.rotateY(angle);g.translate(x+dx,y,z+dz);add(g,conservatoryGlass);
+   }
+   solid(x,y,z,w,h,d);
+  }
   footprint(178,34,0,-36,concrete);cylinder(0,.75,24,28,28,1.5,concrete,48,true);
-  cylinder(0,9,24,24,24,16.5,conservatoryGlass,48,true);dome(0,17.3,24,24,22,conservatoryGlass,40);
+  const drum=new THREE.CylinderGeometry(24,24,16.5,48,1,true);drum.translate(0,9,24);add(drum,conservatoryGlass);solid(0,9,24,48,16.5,48);
+  dome(0,17.3,24,24,22,conservatoryGlass,40);
   for(let i=0;i<40;i++){const a=i*TAU/40,x=Math.sin(a)*24.12,z=24+Math.cos(a)*24.12;beam([x,.75,z],[x,17.3,z],.10,metal);}
   for(const y of [2.7,6.2,9.7,13.2,17])ring(0,y,24,24.18,metal,.085,48);
-  box(0,3.2,24,9,5.4,8,amber);box(0,6,24,10,.3,9,metal);for(const x of [-4.5,0,4.5])box(x,3.2,19.9,.12,5.7,.12,metal);
+  // Glazed service rooms are not solid light emitters. Existing practical
+  // fixtures provide illumination; keep the original geometry and clearances.
+  box(0,3.2,24,9,5.4,8,glass);box(0,6,24,10,.3,9,metal);for(const x of [-4.5,0,4.5])box(x,3.2,19.9,.12,5.7,.12,metal);
   cylinder(0,40.2,24,4.5,5.7,1.8,metal,32);const cap=new THREE.ConeGeometry(5.0,3.0,32);cap.translate(0,42.5,24);add(cap,metal);
   for(const side of [-1,1]){
-   const x=side*49;box(x,6.2,27,50,12.4,31,conservatoryGlass,true);gridRoof(x,12.6,27,52,33,glass);
+   const x=side*49;glazedEnclosure(x,6.2,27,50,12.4,31);gridRoof(x,12.6,27,52,33,glass);
    for(let i=0;i<=20;i++){const xx=side*(24+i*2.5);beam([xx,.2,11.35],[xx,12.5,11.35],.065,metal);beam([xx,12.5,11.35],[xx,12.5,42.7],.065,metal);}
    for(const y of [1.8,4.9,8,11.5])box(x,y,11.3,50,.08,.12,metal);
-   for(const q of [-12,0,12]){box(x+q,2.3,27,4,4.2,5,amber);box(x+q,4.6,27,4.4,.25,5.4,metal);}
+   for(const q of [-12,0,12]){box(x+q,2.3,27,4,4.2,5,glass);box(x+q,4.6,27,4.4,.25,5.4,metal);}
    for(const z of [-39,-17])bed(side*54,z,27,12,22);
   }
-  box(0,4.8,-5,17,9.6,17,conservatoryGlass,true);gable(0,9.6,-5,18,18,4.2);for(const x of [-5,0,5])door(x,-13.6);for(const s of [-1,1])arch(s*11,-10,6,9.5,1.1);
+  glazedEnclosure(0,4.8,-5,17,9.6,17);gable(0,9.6,-5,18,18,4.2);for(const x of [-5,0,5])door(x,-13.6);for(const s of [-1,1])arch(s*11,-10,6,9.5,1.1);
   annex('church',-78,65,Math.PI/2);for(const x of [-12,12])for(const z of [-58,-43,-28])bollard(x,z);break;
  }
  }

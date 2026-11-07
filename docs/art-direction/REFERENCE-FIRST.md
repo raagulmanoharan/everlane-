@@ -274,3 +274,7 @@ Reuses the user's wet-highway reference and the previously inspected [coastal vi
 # Architectural materials — 7 November 2026
 
 [Generated concept reference](references/architectural-materials-concept-2026-11-07.png): concrete, plaster, brick, timber and weathered metal in overcast/warm practical light. **Concept, not gameplay.** Generated and inspected before the new CC0 material package was admitted. Actual native gameplay comparisons and resource limits are documented in [the material pass report](../plans/pattern-language-audit/ARCHITECTURAL-MATERIALS-2026-11-07.md).
+
+## Architectural glazing — 7 November 2026
+
+[Glazing study](references/credible-glazing-concept-2026-11-07.png), ImageGen original `exec-44302bc8-127f-413c-852c-b4d77b086510.png`, was generated and inspected before implementing the new glass response. **Concept, not gameplay.** The linked PNG is unchanged. Targets: neutral dark recesses, grey sky reflections that strengthen at grazing angles, clear greenhouse panes, restrained seal grime, and readable vehicle glazing. Reuse the admitted overcast environment and existing geometry; do not add reflection probes or blanket transmission passes. See [the glazing review](../plans/pattern-language-audit/CREDIBLE-GLAZING-2026-11-07.md) for actual gameplay evidence and limitations.

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "architectural-glass",
+    "exit": 0
+  },
+  {
+    "name": "architecture-materials",
+    "exit": 0
+  },
+  {
+    "name": "material-relief",
+    "exit": 0
+  },
+  {
+    "name": "authored-material-weathering",
+    "exit": 0
+  },
+  {
+    "name": "county-material-lighting",
+    "exit": 0
+  },
+  {
+    "name": "postprocessing",
+    "exit": 0
+  },
+  {
+    "name": "wet-reflections",
+    "exit": 0
+  },
+  {
+    "name": "mirrors",
+    "exit": 0
+  },
+  {
+    "name": "mirror-clearing",
+    "exit": 0
+  },
+  {
+    "name": "camera-transitions",
+    "exit": 0
+  },
+  {
+    "name": "driving-cameras",
+    "exit": 0
+  },
+  {
+    "name": "vehicle-controls",
+    "exit": 0
+  },
+  {
+    "name": "headlamps",
+    "exit": 0
+  },
+  {
+    "name": "photography",
+    "exit": 0
+  },
+  {
+    "name": "world-lifecycle",
+    "exit": 0
+  },
+  {
+    "name": "world-state",
+    "exit": 0
+  }
+]

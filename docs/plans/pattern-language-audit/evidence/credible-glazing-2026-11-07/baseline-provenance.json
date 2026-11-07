@@ -1,0 +1,9 @@
+{
+  "baselineCommit": "aa7b63eadc25c71f869ce77727fbfb54855b6376",
+  "sourceContentSha256": "fd82cf9aada6b77cdf68de99040518a0d504246a7c9b30732c3c3ecf014faa8c",
+  "captureOrigin": "Earlier in this session, architectural material closeout; source identity verified before edits",
+  "reports": [
+    "artifacts/architectural-materials-2026-11-07/after/capture.json",
+    "artifacts/architectural-materials-2026-11-07/closeup/capture.json"
+  ]
+}

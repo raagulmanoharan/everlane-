@@ -1,0 +1,108 @@
+{
+  "node": "v24.19.0",
+  "build": {
+    "command": "npm run build",
+    "passed": true,
+    "warning": "Existing >500 kB minified bundle warning"
+  },
+  "targetedChecks": [
+    {
+      "name": "architectural-glass",
+      "exit": 0
+    },
+    {
+      "name": "architecture-materials",
+      "exit": 0
+    },
+    {
+      "name": "material-relief",
+      "exit": 0
+    },
+    {
+      "name": "authored-material-weathering",
+      "exit": 0
+    },
+    {
+      "name": "county-material-lighting",
+      "exit": 0
+    },
+    {
+      "name": "postprocessing",
+      "exit": 0
+    },
+    {
+      "name": "wet-reflections",
+      "exit": 0
+    },
+    {
+      "name": "mirrors",
+      "exit": 0
+    },
+    {
+      "name": "mirror-clearing",
+      "exit": 0
+    },
+    {
+      "name": "camera-transitions",
+      "exit": 0
+    },
+    {
+      "name": "driving-cameras",
+      "exit": 0
+    },
+    {
+      "name": "vehicle-controls",
+      "exit": 0
+    },
+    {
+      "name": "headlamps",
+      "exit": 0
+    },
+    {
+      "name": "photography",
+      "exit": 0
+    },
+    {
+      "name": "world-lifecycle",
+      "exit": 0
+    },
+    {
+      "name": "world-state",
+      "exit": 0
+    },
+    {
+      "name": "county-settlements",
+      "exit": 0
+    },
+    {
+      "name": "authored-discovery-renderer",
+      "exit": 0
+    },
+    {
+      "name": "campus-lighting-details",
+      "exit": 0
+    }
+  ],
+  "photoLibrary": {
+    "command": "node tests/photo-library.cjs",
+    "passed": true,
+    "output": "Photo storage passed: reload, original bytes, 6 MB print, full/corrupt localStorage, atomic duplicate rollback, deletion, unavailable storage, baked film border and colour."
+  },
+  "baselineFailure": {
+    "test": "procedural-buildings",
+    "baselineCommit": "aa7b63eadc25c71f869ce77727fbfb54855b6376",
+    "baselineExit": 1,
+    "candidateExit": 1,
+    "sameAssertion": "lot grading must not deform the driving lanes",
+    "location": "tests/procedural-buildings.mjs:48",
+    "baselineOutput": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: lot grading must not deform the driving lanes\n    at file:///tmp/credible-glass-baseline/tests/procedural-buildings.mjs:48:37\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n",
+    "candidateOutput": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: lot grading must not deform the driving lanes\n    at file:///workspace/infinite-world/tests/procedural-buildings.mjs:48:37\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+  },
+  "notClaimed": [
+    "hardware FPS parity",
+    "continuous driving journeys",
+    "dusk capture",
+    "live radio station availability",
+    "new vehicle glass or wiper-animation validation"
+  ]
+}

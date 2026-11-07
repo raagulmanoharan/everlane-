@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "stats": {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "mapCode": "NS-10",
+      "triangles": 41904,
+      "drawCalls": 16,
+      "role": "destination"
+    },
+    "downwardGlazingVertices": 109,
+    "colliderSha256": "087d11e97bb1d1581463058cec0693537eb5e215c255792191f4ce45afdad347",
+    "colliderCount": 32
+  },
+  "candidate": {
+    "stats": {
+      "id": "winter_conservatory",
+      "name": "Morrow Winter Garden",
+      "mapCode": "NS-10",
+      "triangles": 41796,
+      "drawCalls": 16,
+      "role": "destination"
+    },
+    "downwardGlazingVertices": 0,
+    "colliderSha256": "087d11e97bb1d1581463058cec0693537eb5e215c255792191f4ce45afdad347",
+    "colliderCount": 32
+  },
+  "passed": true
+}

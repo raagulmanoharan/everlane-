@@ -15,6 +15,7 @@ import {configureMaterialRelief} from './material-relief.js';
 import {getWorldState} from './world-state.js';
 import {loadRoadMaterial} from './road-material.js';
 import {loadArchitectureMaterials} from './architecture-materials.js';
+import {createArchitecturalGlass} from './architectural-glass.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
 import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
@@ -115,7 +116,6 @@ export class World {
     this.roadsideMetal=new MeshStandardNodeMaterial({color:0x45544f,metalness:.65,roughness:.43});
     this.roadsideRoof=new MeshStandardNodeMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
     this.roadsideDark=new MeshStandardNodeMaterial({color:0x353e36,roughness:.88});
-    this.roadsideGlass=new MeshStandardNodeMaterial({color:0x89b0a8,transparent:true,opacity:.20,roughness:.17,metalness:.12,depthWrite:false});
     this.roadsideLamp=new MeshStandardNodeMaterial({color:0xf2dfb1,emissive:0xffd7a0,emissiveIntensity:1.6,roughness:.35});
     // A single shared radial sprite gives practical lamps visible scatter on
     // mobile without adding dynamic lights or another post-processing pass.
@@ -128,6 +128,7 @@ export class World {
     this.streetLens=new MeshStandardNodeMaterial({color:0xffd6a0,emissive:0xffb65e,emissiveIntensity:0,roughness:.35});this.streetGlow=this.roadsideGlow.clone();this.streetGlow.fog=true;
     this.wetness=0;this.buildingCache=new Map();
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
+    this.roadsideGlass=createArchitecturalGlass({wetness:this.surfaceUniforms.surfaceWetness});
     for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
     this.pavements=createPavementMaterials(this.surfaceUniforms,{asphaltMaps:this.roadPBR,concreteMaps:this.architecture.surfaces.concrete});this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
     for(const m of [this.wallMaterial,this.capMaterial])this.architecture.apply(m,'stone');

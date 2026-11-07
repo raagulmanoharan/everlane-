@@ -6,7 +6,7 @@ export function createHousing(kit,lot){
   group.name=`${p.kind} ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
   const palette={wall:lot.fogTown?kit.townWalls[lot.facadeTone%3]:[kit.limewash,kit.plaster,kit.houseStone][lot.facadeTone%3],wood:kit.wood,metal:kit.trim,paving:kit.paving||kit.townTrim,gravel:kit.yardGround,earth:kit.yardGround,brick:kit.brick,pool:kit.poolWater,soil:kit.townStain};
   function add(g,m){if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);}
-  function box(x,y,z,w,h,d,m){const g=new THREE.BoxGeometry(w,h,d),pos=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<pos.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?pos.getZ(i):pos.getX(i))/3,(Math.abs(n.getY(i))>.5?pos.getZ(i):pos.getY(i))/3);g.translate(x,y,z);add(g,m);}
+  function box(x,y,z,w,h,d,m){const g=new THREE.BoxGeometry(w,h,d),pos=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;if(!m.userData.preserveUv)for(let i=0;i<pos.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?pos.getZ(i):pos.getX(i))/3,(Math.abs(n.getY(i))>.5?pos.getZ(i):pos.getY(i))/3);g.translate(x,y,z);add(g,m);}
   for(const v of p.parts){
     const m=palette[v.material];
     if(v.material==='paving'&&/path|walk/.test(v.role)){

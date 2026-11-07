@@ -1,4 +1,5 @@
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {createArchitecturalGlass} from './architectural-glass.js';
 
 import {configureMaterialRelief} from './material-relief.js';
 import {registerPracticalLights} from './night-lighting.js';
@@ -22,7 +23,7 @@ export function createLiminalKit(world){
   const concrete=mat({map:world.stoneTexture,color:0xa7aca2,roughness:.95}),dark=mat({color:0x3b413b,roughness:.95}),trim=mat({color:0x67756f,metalness:.45,roughness:.62});
   const metal=mat({color:0x626d67,metalness:.64,roughness:.48}),rust=mat({color:0x70564a,metalness:.25,roughness:.86});
   const painted=mat({color:0x66786e,metalness:.30,roughness:.72}),rubber=mat({color:0x262c29,roughness:1});
-  const glass=mat({color:0x465954,metalness:.24,roughness:.24,transparent:true,opacity:.64,depthWrite:false});
+  const glass=createArchitecturalGlass({wetness:world.surfaceUniforms?.surfaceWetness});materials.push(glass);
   const lamp=mat({color:0xe8cda1,emissive:0xffcf8a,emissiveIntensity:1.3,roughness:.35});
   world.architecture?.apply(concrete,'concrete');
   for(const m of [trim,metal,rust,painted])world.architecture?.apply(m,'metal',{metalness:m===metal?.85:.25});

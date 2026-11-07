@@ -1,0 +1,239 @@
+{
+  "kind": "Matched actual gameplay views; software Vulkan, not FPS evidence",
+  "baselineSourceSha256": "fd82cf9aada6b77cdf68de99040518a0d504246a7c9b30732c3c3ecf014faa8c",
+  "candidateSourceSha256": "f647234975d10329f295ee850aa675bfe20094ac64f8da4c4736bfe521fbe196",
+  "note": "Climate comparison omits preRainDust query telemetry; dust/mist are zero in both. Later scenes have different preceding streaming visits; do not treat their total resident-memory differences as isolated material cost. Post configuration matches within 1e-6; grain phase and wet-reflection mask-cache state differ in the conservatory because capture visit order differs. Raw telemetry is retained in capture reports.",
+  "views": [
+    {
+      "name": "lido-brick-closeup",
+      "sameCamera": true,
+      "sameClimate": true,
+      "sameSkyLighting": true,
+      "sameHeadlights": true,
+      "samePost": false,
+      "before": {
+        "render": {
+          "calls": 539,
+          "frameCalls": 28,
+          "drawCalls": 539,
+          "triangles": 4132782,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 101
+        },
+        "memory": {
+          "attributes": 1356,
+          "attributesSize": 181248380,
+          "geometries": 299,
+          "indexAttributes": 279,
+          "indexAttributesSize": 43859590,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 195,
+          "programsSize": 5385279,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 182,
+          "texturesSize": 471836482,
+          "uniformBuffers": 536,
+          "uniformBuffersSize": 228256,
+          "total": 702557987
+        }
+      },
+      "after": {
+        "render": {
+          "calls": 539,
+          "frameCalls": 28,
+          "drawCalls": 539,
+          "triangles": 4132782,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 101
+        },
+        "memory": {
+          "attributes": 1358,
+          "attributesSize": 183473756,
+          "geometries": 299,
+          "indexAttributes": 279,
+          "indexAttributesSize": 44252806,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 199,
+          "programsSize": 5470478,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 182,
+          "texturesSize": 471836482,
+          "uniformBuffers": 536,
+          "uniformBuffersSize": 228336,
+          "total": 705261858
+        }
+      },
+      "pendingChunks": 0,
+      "vegetationPending": 0,
+      "samePostConfiguration": true
+    },
+    {
+      "name": "conservatory-walls",
+      "sameCamera": true,
+      "sameClimate": true,
+      "sameSkyLighting": true,
+      "sameHeadlights": true,
+      "samePost": false,
+      "before": {
+        "render": {
+          "calls": 297,
+          "frameCalls": 24,
+          "drawCalls": 297,
+          "triangles": 1649197,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 254
+        },
+        "memory": {
+          "attributes": 1251,
+          "attributesSize": 176531592,
+          "geometries": 304,
+          "indexAttributes": 286,
+          "indexAttributesSize": 45866444,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 216,
+          "programsSize": 5927312,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 187,
+          "texturesSize": 480339580,
+          "uniformBuffers": 930,
+          "uniformBuffersSize": 403040,
+          "total": 709067968
+        }
+      },
+      "after": {
+        "render": {
+          "calls": 297,
+          "frameCalls": 24,
+          "drawCalls": 297,
+          "triangles": 1649089,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 152
+        },
+        "memory": {
+          "attributes": 1175,
+          "attributesSize": 170153804,
+          "geometries": 272,
+          "indexAttributes": 254,
+          "indexAttributesSize": 44610080,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 227,
+          "programsSize": 6135078,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 181,
+          "texturesSize": 476670484,
+          "uniformBuffers": 702,
+          "uniformBuffersSize": 305296,
+          "total": 697874742
+        }
+      },
+      "pendingChunks": 0,
+      "vegetationPending": 10,
+      "samePostConfiguration": true
+    },
+    {
+      "name": "relay-metal-night",
+      "sameCamera": true,
+      "sameClimate": true,
+      "sameSkyLighting": true,
+      "sameHeadlights": true,
+      "samePost": false,
+      "before": {
+        "render": {
+          "calls": 421,
+          "frameCalls": 28,
+          "drawCalls": 421,
+          "triangles": 3954554,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 203
+        },
+        "memory": {
+          "attributes": 1296,
+          "attributesSize": 48749684,
+          "geometries": 295,
+          "indexAttributes": 277,
+          "indexAttributesSize": 9479976,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 198,
+          "programsSize": 5464161,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 126,
+          "texturesSize": 477663692,
+          "uniformBuffers": 784,
+          "uniformBuffersSize": 339808,
+          "total": 541697321
+        }
+      },
+      "after": {
+        "render": {
+          "calls": 421,
+          "frameCalls": 28,
+          "drawCalls": 421,
+          "triangles": 3954554,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 203
+        },
+        "memory": {
+          "attributes": 1336,
+          "attributesSize": 48723100,
+          "geometries": 306,
+          "indexAttributes": 288,
+          "indexAttributesSize": 9106464,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 217,
+          "programsSize": 5882859,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 27,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 128,
+          "texturesSize": 478886724,
+          "uniformBuffers": 835,
+          "uniformBuffersSize": 359824,
+          "total": 542958971
+        }
+      },
+      "pendingChunks": 0,
+      "vegetationPending": 0,
+      "samePostConfiguration": true
+    }
+  ]
+}

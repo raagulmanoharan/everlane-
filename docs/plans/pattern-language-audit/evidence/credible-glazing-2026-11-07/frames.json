@@ -1,0 +1,30 @@
+[
+  {
+    "name": "lido-brick-closeup",
+    "id": "blue_hour_lido",
+    "x": -104,
+    "z": 70,
+    "tx": 1,
+    "tz": 0,
+    "mode": "cockpit",
+    "pitch": 0.1
+  },
+  {
+    "name": "conservatory-walls",
+    "id": "winter_conservatory",
+    "anchor": "journey",
+    "edge": "campus",
+    "fraction": 0.24,
+    "mode": "third-person",
+    "yaw": 0.65
+  },
+  {
+    "name": "relay-metal-night",
+    "id": "relay_garden",
+    "anchor": "journey",
+    "edge": "main",
+    "fraction": 0.94,
+    "mode": "cockpit",
+    "night": true
+  }
+]
