@@ -1,0 +1,167 @@
+{
+  "scope": "Sequential Node Jolt runs on a shared software container. Browser capture process closed before these runs. Not hardware FPS; no parity claim.",
+  "trials": [
+    {
+      "label": "before",
+      "trial": 0,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.05232899999998608,
+          "p95": 0.10801200000000222,
+          "p99": 0.19562299999998345
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.053710999999964315,
+          "p95": 0.1061790000000542,
+          "p99": 0.16409599999997226
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.04800199999999677,
+          "p95": 0.08801199999999199,
+          "p99": 0.21329900000000634
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "trial": 0,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.06083100000000741,
+          "p95": 0.11820700000001239,
+          "p99": 0.2672410000000127
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.0574460000000272,
+          "p95": 0.09723600000000943,
+          "p99": 0.13116600000000744
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.05551300000001902,
+          "p95": 0.08204299999999876,
+          "p99": 0.11410100000000511
+        }
+      ]
+    },
+    {
+      "label": "before",
+      "trial": 1,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.05101600000000417,
+          "p95": 0.08455699999998956,
+          "p99": 0.17569300000002386
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.04865300000000161,
+          "p95": 0.07775700000001962,
+          "p99": 0.1516770000000065
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.04736100000002352,
+          "p95": 0.07188700000000381,
+          "p99": 0.1481420000000071
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "trial": 1,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.06196299999999155,
+          "p95": 0.1444659999999942,
+          "p99": 0.4117770000000007
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.057215999999982614,
+          "p95": 0.1051270000000386,
+          "p99": 0.1401000000000181
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.05565400000000409,
+          "p95": 0.09457199999997101,
+          "p99": 0.1486929999999802
+        }
+      ]
+    },
+    {
+      "label": "before",
+      "trial": 2,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.052298000000007505,
+          "p95": 0.11186799999998698,
+          "p99": 0.30981400000001713
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.04844300000002022,
+          "p95": 0.0908059999999864,
+          "p99": 0.16266400000000658
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.04725100000001703,
+          "p95": 0.08244400000000951,
+          "p99": 0.13123699999999872
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "trial": 2,
+      "results": [
+        {
+          "name": "acceleration",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.06368599999998992,
+          "p95": 0.13313900000002832,
+          "p99": 0.24709100000001172
+        },
+        {
+          "name": "slide-1",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.058738000000005286,
+          "p95": 0.11808700000000272,
+          "p99": 0.18054100000000517
+        },
+        {
+          "name": "jump",
+          "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+          "p50": 0.05752599999999575,
+          "p95": 0.11377099999998563,
+          "p99": 0.2391279999999938
+        }
+      ]
+    }
+  ]
+}

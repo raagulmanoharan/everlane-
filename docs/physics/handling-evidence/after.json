@@ -1,0 +1,526 @@
+{
+  "source": "src/vehicle-jolt.js",
+  "scope": "Actual native Jolt simulation with ordinary analogue inputs on diagnostic colliders; not rendered gameplay or calibrated vehicle data",
+  "results": [
+    {
+      "name": "acceleration",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 24,
+      "timeTo50": 5.633333333333334,
+      "maxSlipDegrees": 0.301652209423656,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9993376967325378,
+      "maxY": 0.9660282731056213,
+      "suspension": {
+        "min": 0.3800109922885895,
+        "max": 0.48633551597595215
+      },
+      "end": {
+        "x": -5.505563735961914,
+        "y": 0.9651757478713989,
+        "z": -530.8431396484375
+      },
+      "speed": 33.39299943230634,
+      "finalSlipDegrees": 0.0022087511459019994,
+      "distance": 530.8798200394332,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": 2.7899262122962663e-05,
+        "surfaceQueries": 1848,
+        "steer": 0,
+        "handbrake": 0,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.061158999999975094,
+        "p95": 0.1429379999999867,
+        "p99": 0.2980839999999887
+      }
+    },
+    {
+      "name": "coast-brake",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 20,
+      "timeTo50": 5.633333333333334,
+      "maxSlipDegrees": 0.3833014914505433,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9993376967325378,
+      "maxY": 0.9720442891120911,
+      "suspension": {
+        "min": 0.3800109922885895,
+        "max": 0.48633551597595215
+      },
+      "end": {
+        "x": -1.051583170890808,
+        "y": 0.9660248756408691,
+        "z": -240.15599060058594
+      },
+      "speed": 8.767421507366373e-06,
+      "finalSlipDegrees": -0.09355053288288959,
+      "distance": 240.16642489870182,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.0005160068939623856,
+        "surfaceQueries": 1608,
+        "steer": 0,
+        "handbrake": 0,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05674199999998564,
+        "p95": 0.12173699999999599,
+        "p99": 0.23170699999997169
+      }
+    },
+    {
+      "name": "grip-asphalt",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": 5.683333333333334,
+      "maxSlipDegrees": 0.6508180493043733,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9995043201031579,
+      "maxY": 0.9664343595504761,
+      "suspension": {
+        "min": 0.3858429193496704,
+        "max": 0.48276618123054504
+      },
+      "end": {
+        "x": 37.30936050415039,
+        "y": 0.9662519693374634,
+        "z": -94.24525451660156
+      },
+      "speed": 15.360865557058656,
+      "finalSlipDegrees": -0.650974805055456,
+      "distance": 101.36910955951988,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.011358917791768104,
+        "surfaceQueries": 928,
+        "steer": 0.07169229587002662,
+        "handbrake": 0,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.056181999999978416,
+        "p95": 0.11562800000001516,
+        "p99": 0.22540800000001582
+      }
+    },
+    {
+      "name": "grip-gravel",
+      "surface": "gravel",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": 5.9,
+      "maxSlipDegrees": 1.1675028709262192,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9996188548712363,
+      "maxY": 0.9663869142532349,
+      "suspension": {
+        "min": 0.39283546805381775,
+        "max": 0.4753565192222595
+      },
+      "end": {
+        "x": 35.34649658203125,
+        "y": 0.9661616086959839,
+        "z": -89.86873626708984
+      },
+      "speed": 14.295766192873563,
+      "finalSlipDegrees": -1.1311759020163819,
+      "distance": 96.57846544025006,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.019745775405073395,
+        "surfaceQueries": 928,
+        "steer": 0.08253078819980679,
+        "handbrake": 0,
+        "surfaces": [
+          "gravel",
+          "gravel",
+          "gravel",
+          "gravel"
+        ],
+        "grip": [
+          0.6580000000000003,
+          0.6580000000000003,
+          0.6580000000000003,
+          0.6580000000000003
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05558000000002039,
+        "p95": 0.1443299999999681,
+        "p99": 0.33580899999998337
+      }
+    },
+    {
+      "name": "grip-grass",
+      "surface": "grass",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.0134224110322434,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9997785025091603,
+      "maxY": 0.9660881161689758,
+      "suspension": {
+        "min": 0.40111228823661804,
+        "max": 0.46789854764938354
+      },
+      "end": {
+        "x": 33.52231979370117,
+        "y": 0.9660756587982178,
+        "z": -51.469905853271484
+      },
+      "speed": 10.406225655428516,
+      "finalSlipDegrees": -0.7786320662770745,
+      "distance": 61.43017490286656,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.013602016300381927,
+        "surfaceQueries": 928,
+        "steer": 0.15369280730030044,
+        "handbrake": 0,
+        "surfaces": [
+          "grass",
+          "grass",
+          "grass",
+          "grass"
+        ],
+        "grip": [
+          0.4870000000000001,
+          0.4870000000000001,
+          0.4870000000000001,
+          0.4870000000000001
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05502000000001317,
+        "p95": 0.09026100000005499,
+        "p99": 0.12423000000001139
+      }
+    },
+    {
+      "name": "grip-dirt",
+      "surface": "dirt",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.0663292738355636,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9997392902232143,
+      "maxY": 0.9662266969680786,
+      "suspension": {
+        "min": 0.39915841817855835,
+        "max": 0.4695412218570709
+      },
+      "end": {
+        "x": 32.25710678100586,
+        "y": 0.9661902189254761,
+        "z": -66.87323760986328
+      },
+      "speed": 11.22681580621293,
+      "finalSlipDegrees": -0.8524212944324554,
+      "distance": 74.25247668196499,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.014893397061440718,
+        "surfaceQueries": 928,
+        "steer": 0.13252624817025216,
+        "handbrake": 0,
+        "surfaces": [
+          "dirt",
+          "dirt",
+          "dirt",
+          "dirt"
+        ],
+        "grip": [
+          0.5385000000000002,
+          0.5385000000000002,
+          0.5385000000000002,
+          0.5385000000000002
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05539099999998598,
+        "p95": 0.0909319999999525,
+        "p99": 0.17629599999997936
+      }
+    },
+    {
+      "name": "slide--1",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 15,
+      "timeTo50": 5.633333333333334,
+      "maxSlipDegrees": 25.74739713242736,
+      "slidingSeconds": 0.7500000000000007,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9995065776731584,
+      "maxY": 0.9705856442451477,
+      "suspension": {
+        "min": 0.3879505395889282,
+        "max": 0.47989150881767273
+      },
+      "end": {
+        "x": -16.08076286315918,
+        "y": 0.9660379886627197,
+        "z": -127.17829895019531
+      },
+      "speed": 1.6819127765396735e-05,
+      "finalSlipDegrees": 0.24041420460936005,
+      "distance": 128.19897131721376,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.0022573587703469573,
+        "surfaceQueries": 1308,
+        "steer": -3.6672563345214074e-23,
+        "handbrake": 5.315397746746931e-66,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05618200000003526,
+        "p95": 0.09601000000009208,
+        "p99": 0.18349699999998847
+      }
+    },
+    {
+      "name": "slide-1",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 15,
+      "timeTo50": 5.633333333333334,
+      "maxSlipDegrees": 25.74289289603009,
+      "slidingSeconds": 0.7500000000000007,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.999510206958548,
+      "maxY": 0.9705371856689453,
+      "suspension": {
+        "min": 0.3884033262729645,
+        "max": 0.47991377115249634
+      },
+      "end": {
+        "x": 16.10805892944336,
+        "y": 0.9660376906394958,
+        "z": -127.19683074951172
+      },
+      "speed": -9.277636997552605e-06,
+      "finalSlipDegrees": 0.3010888914367149,
+      "distance": 128.22080669710067,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": -0.0002818443386545529,
+        "surfaceQueries": 1308,
+        "steer": 1.2085966117403546e-23,
+        "handbrake": 5.315397746746931e-66,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05669199999999819,
+        "p95": 0.09744200000000092,
+        "p99": 0.13451499999996486
+      }
+    },
+    {
+      "name": "bump",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 12,
+      "timeTo50": null,
+      "maxSlipDegrees": 0.30166995298303895,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9950410513620103,
+      "maxY": 1.1087322235107422,
+      "suspension": {
+        "min": 0.29404765367507935,
+        "max": 0.550000011920929
+      },
+      "end": {
+        "x": -0.20065954327583313,
+        "y": 0.9657200574874878,
+        "z": -93.75457000732422
+      },
+      "speed": 11.961778716384734,
+      "finalSlipDegrees": 0.0022100766529499303,
+      "distance": 93.76291700850226,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": 3.199241589215692e-05,
+        "surfaceQueries": 1068,
+        "steer": 0,
+        "handbrake": 0,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05515000000002601,
+        "p95": 0.07438799999999901,
+        "p99": 0.11666999999999916
+      }
+    },
+    {
+      "name": "jump",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 14,
+      "timeTo50": 5.683333333333334,
+      "maxSlipDegrees": 0.6675222806605233,
+      "slidingSeconds": 0,
+      "airtime": 0.8166666666666675,
+      "maxFlight": 0.8166666666666675,
+      "minUp": 0.9193136897042358,
+      "maxY": 4.050625801086426,
+      "suspension": {
+        "min": 0.157108873128891,
+        "max": 0.550000011920929
+      },
+      "end": {
+        "x": 2.2527239322662354,
+        "y": 0.9659767746925354,
+        "z": -186.07278442382812
+      },
+      "speed": 17.967784296313596,
+      "finalSlipDegrees": 0.0019449031660010632,
+      "distance": 186.09455346364174,
+      "contacts": 4,
+      "handling": {
+        "groundedWheels": 4,
+        "airborneSeconds": 0,
+        "slipAngle": 3.9616662879778244e-05,
+        "surfaceQueries": 1172,
+        "steer": 0,
+        "handbrake": 0,
+        "surfaces": [
+          "asphalt",
+          "asphalt",
+          "asphalt",
+          "asphalt"
+        ],
+        "grip": [
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998,
+          0.9099999999999998
+        ]
+      },
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05495900000005349,
+        "p95": 0.07320599999991373,
+        "p99": 0.09430700000007164
+      }
+    }
+  ]
+}

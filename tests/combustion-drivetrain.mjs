@@ -9,8 +9,8 @@ try{
  const trace=[],gears=new Set();let disengaged=false;
  for(let i=0;i<1500;i++){p.step(1/60,new Set(['gas']));gears.add(p.drivetrain.gear);disengaged||=p.drivetrain.clutch<.5;if(i%30===0)trace.push({seconds:i/60,speed:-p.speed()*3.6,...p.drivetrain});}
  assert(gears.has(2)&&gears.has(3),'native automatic transmission must shift through forward gears');assert(disengaged,'native clutch must disengage during shifting');
- const cruise=-p.speed();assert(cruise>20&&cruise<24.2);tick(120);const coast=-p.speed();assert(coast<cruise-.5,'coasting must dissipate energy');
- tick(240,['brake']);assert.equal(p.speed(),0);assert(p.drivetrain.gear>=0,'service braking must not select reverse');
+ const cruise=-p.speed();assert(cruise>28&&cruise<36.2);tick(120);const coast=-p.speed();assert(coast<cruise-.5,'coasting must dissipate energy');
+ tick(300,['brake']);assert.equal(p.speed(),0);assert(p.drivetrain.gear>=0,'service braking must not select reverse');
  tick(180,['gas']);assert(p.speed()<-1);let interlock=false;
  for(let i=0;i<300;i++){p.step(1/60,new Set(['reverse']));interlock||=p.drivetrain.directionBrake;if(p.speed()<-.3)assert(p.drivetrain.gear>=0,'reverse must wait until forward motion stops');}
  assert(interlock);assert.equal(p.drivetrain.displayGear,'R');assert(p.speed()>1&&p.speed()<7.2);

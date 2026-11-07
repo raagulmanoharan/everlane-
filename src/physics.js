@@ -25,7 +25,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     return drivingSurfaceAt(terrain,point,normalY);
   }
-  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt});
+  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
   let ground,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
@@ -184,9 +184,9 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     dt=Math.min(Math.max(dt,0),1/30);if(!dt)return;
     if(recovery.pending)return;
     const pos=body.translation(),q=body.rotation(),upY=1-2*(q.x*q.x+q.z*q.z);
-    recovery.tiltSeconds=upY<.42?recovery.tiltSeconds+dt:0;
+    recovery.tiltSeconds=upY<.42&&vehicle.hasGroundContact()?recovery.tiltSeconds+dt:0;
     const invalid=![pos.x,pos.y,pos.z,q.x,q.y,q.z,q.w].every(Number.isFinite);
-    const reason=invalid?'invalid-pose':recoveryReason(terrain,pos)|| (recovery.tiltSeconds>.65?'rollover':null) || (pos.y<terrain.heightAt(pos.x,pos.z)-6?'fallen':null);
+    const reason=invalid?'invalid-pose':recoveryReason(terrain,pos)|| (recovery.tiltSeconds>1.2?'rollover':null) || (pos.y<terrain.heightAt(pos.x,pos.z)-6?'fallen':null);
     if(reason){requestRecovery(reason);return;}
     const surface=terrain.driveSurfaceAt?.(pos.x,pos.z,pos.y),d=Math.abs(pos.x-terrain.roadCenter(pos.z));
     if(upY>.85&&(surface?surface.distance<surface.width*.4:d<(terrain.roadHalfWidth?.(pos.z)||8.1)*.8)){

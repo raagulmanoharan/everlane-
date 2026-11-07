@@ -1,0 +1,27 @@
+{
+  "label": "handling-before",
+  "scenario": "keeper pier main approach, 400 m, fixed 60 Hz simulation, Node CPU",
+  "steps": 5171,
+  "progress": 400.0043195178627,
+  "maxError": 0.3228505920663898,
+  "ms": {
+    "p50": 0.1513970000005429,
+    "p95": 1.2124409999996715,
+    "p99": 1.5748460000004343,
+    "max": 8.16235400000005
+  },
+  "spikes": [
+    {
+      "step": 1391,
+      "progress": 104.64114522102547,
+      "duration": 8.16235400000005,
+      "rebuild": false,
+      "emergency": false
+    }
+  ],
+  "collisions": {
+    "rebuilds": 16,
+    "emergencyBuilds": 1,
+    "maxSliceMs": 7.93830700000035
+  }
+}

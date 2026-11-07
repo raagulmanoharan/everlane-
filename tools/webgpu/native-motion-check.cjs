@@ -3,7 +3,9 @@
 // wind-quality acceptance, a streaming soak, or a hardware timing benchmark.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 module.exports=async function nativeMotionCheck(page,output){
- const report={kind:'Short native RAF driving with actual keyboard input; stopped only at screenshot boundaries, no pose edits or recovery',hardwareTiming:false,completeJourney:false,phases:[],passed:false};
+ const wallLimit=Number(process.env.CAPTURE_NATIVE_WALL_MS||120000);
+ assert(Number.isFinite(wallLimit)&&wallLimit>=1000&&wallLimit<=300000,'Native smoke wall limit must be 1–300 seconds');
+ const report={kind:'Short native RAF driving with actual keyboard input; stopped only at screenshot boundaries, no pose edits or recovery',hardwareTiming:false,completeJourney:false,wallLimitMs:wallLimit,phases:[],passed:false};
  const save=()=>fs.writeFileSync(path.join(output,'native-motion.json'),JSON.stringify(report,null,2));
  const compact=()=>page.evaluate(()=>{const s=__everwild.snapshot();return{frames:s.frames,position:s.position,speed:s.speed,camera:s.camera,recovery:{count:s.recovery.count,pending:s.recovery.pending},weather:{elapsed:s.weather.elapsed,wind:s.weather.wind,snowBlend:s.weather.snowBlend,weatherAmount:s.weather.weatherAmount},renderer:__everwild.rendererInfo()};});
  save();
@@ -18,7 +20,7 @@ module.exports=async function nativeMotionCheck(page,output){
     const finish=reason=>{if(done)return;done=true;clearTimeout(timer);__everwild.stopNativeLoop();resolve({reason,wallMs:performance.now()-start,trace:__everwild.nativeTrace()});};
     const watch=()=>{if(done)return;const s=__everwild.snapshot();if(s.recovery.pending||s.recovery.count!==initialRecovery)return finish('recovery');if(s.frames-initial>=target)return finish('frame-target');requestAnimationFrame(watch);};
     timer=setTimeout(()=>finish('wall-limit'),wallLimit);requestAnimationFrame(watch);
-   }),{target:frames,wallLimit:120000,initial:begin.frames,initialRecovery:begin.recovery.count});
+   }),{target:frames,wallLimit,initial:begin.frames,initialRecovery:begin.recovery.count});
    console.log('NATIVE_MOTION_TRACE',name,trace.reason,trace.trace.frames.length);
    await page.keyboard.up(key);const state=await compact(),file='native-motion-'+name+'.png';
    const image=await page.evaluate(()=>__connectedCapture.nativeCapture());fs.writeFileSync(path.join(output,file),Buffer.from(image.split(',')[1],'base64'));

@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "seed": 42,
+  "siteId": "north_observatory",
+  "results": [
+    {
+      "direction": 1,
+      "passed": true,
+      "length": 2618.6590602140086,
+      "progress": 2615.6627775980123,
+      "maxTrackingError": 0.5066470074194998,
+      "minimumRoadClearance": 0.9374258562461648,
+      "maximumRoadClearance": 1.1314008704846756,
+      "visitedEdges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "insideHall": true,
+      "steps": 28780,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 606.7701440000001
+      },
+      "collision": {
+        "rebuilds": 97,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 34.3009490000004
+      }
+    },
+    {
+      "direction": -1,
+      "passed": true,
+      "length": 2618.659060213994,
+      "progress": 2615.6834748126234,
+      "maxTrackingError": 0.5210709638194535,
+      "minimumRoadClearance": 0.9392808332458245,
+      "maximumRoadClearance": 1.1314187896390493,
+      "visitedEdges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "insideHall": true,
+      "steps": 28840,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 71.60969299999852
+      },
+      "collision": {
+        "rebuilds": 97,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 33.736104999996314
+      }
+    }
+  ],
+  "manualHallRecovery": {
+    "siteId": "north_observatory",
+    "edge": "campus",
+    "structure": "ground",
+    "insideHall": true,
+    "manualResetCount": 1
+  }
+}

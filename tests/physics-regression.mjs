@@ -11,11 +11,14 @@ const world=Object.create(World.prototype);let seed=2166136261;for(const c of 'e
 const flat={heightAt:()=>0,roadCenter:()=>0};
 const straight=await physics(flat,-1.8,0);
 for(let i=0;i<600;i++)straight.step(1/60,new Set());assert.equal(straight.speed(),0,'idle speed must ignore suspension motion');
+const coldEmergencies=straight.collisionStreaming.emergencyBuilds;
 for(let i=0;i<3000;i++)straight.step(1/60,new Set(['gas']));
 assert(straight.body.translation().z<-1000,'accelerator must move the chassis through multiple collision tiles');
-assert(Math.abs(straight.speed())<24.2,'maximum speed must be bounded');
+assert(Math.abs(straight.speed())<36.2,'maximum speed must be bounded');
+assert.equal(straight.recovery.count,0,'higher highway speed must not rely on recovery between collision tiles');
+assert.equal(straight.collisionStreaming.emergencyBuilds,coldEmergencies,'collision streaming must stay ahead of the faster car after startup');
 for(let i=0;i<360;i++)straight.step(1/60,new Set(['brake']));assert.equal(straight.speed(),0,'brake must stop without selecting reverse');straight.dispose();
-const turns=[];for(const turn of ['left','right']){const p=await physics({heightAt:()=>0,roadCenter:()=>10000},0,0);for(let i=0;i<120;i++)p.step(1/60,new Set());for(let i=0;i<120;i++)p.step(1/60,new Set(['gas']));for(let i=0;i<60;i++)p.step(1/60,new Set(['gas',turn]));turns.push(p.body.translation().x);assert(Math.abs(p.body.rotation().z)<.1,'steering must stay upright');p.dispose();}
+const turns=[];for(const turn of ['left','right']){const p=await physics({heightAt:()=>0,roadCenter:()=>0,roadHalfWidth:()=>100},0,0);for(let i=0;i<120;i++)p.step(1/60,new Set());for(let i=0;i<120;i++)p.step(1/60,new Set(['gas']));for(let i=0;i<60;i++)p.step(1/60,new Set(['gas',turn]));turns.push(p.body.translation().x);assert(Math.abs(p.body.rotation().z)<.1,'steering must stay upright');p.dispose();}
 assert(turns[0]<-2&&turns[1]>2,'left and right controls must steer in the correct directions');assert(Math.abs(turns[0]+turns[1])<.05,'left and right must be symmetric');
 const p=await physics(world,world.roadCenter(0)-1.8,0);let maxLaneError=0,maxTilt=0,maxSpeed=0,minClearance=Infinity,steps=0;
 for(let i=0;i<120;i++)p.step(1/60,new Set());

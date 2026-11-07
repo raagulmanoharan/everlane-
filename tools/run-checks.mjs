@@ -13,7 +13,7 @@ const suites = {
     'old-growth-grove', 'sad-hill', 'sad-hill-arena', 'sign-orientation', 'wayfinding-arrow', 'billboard-navigation', 'billboard-road-clearance', 'road-material-junctions', 'county-highlands', 'county-badlands', 'badlands-ecology', 'meadow-grass', 'vegetation-viewer-anchor', 'regions', 'route-generation', 'journey-registry', 'road-end-treatments', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
-    'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'collision-staging', 'postprocessing', 'wet-reflections',
+    'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'collision-staging', 'postprocessing', 'wet-reflections',
     'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
   ],

@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "seed": 42,
+  "siteId": "keeper_pier",
+  "results": [
+    {
+      "direction": 1,
+      "passed": true,
+      "length": 1800.2682859841182,
+      "progress": 1797.286774332339,
+      "maxTrackingError": 0.5598742191002498,
+      "minimumRoadClearance": 0.938106283640451,
+      "maximumRoadClearance": 1.1254481783233956,
+      "visitedEdges": [
+        "highway",
+        "main",
+        "campus",
+        "exit"
+      ],
+      "insideHall": false,
+      "steps": 19153,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 668.3822219999984
+      },
+      "collision": {
+        "rebuilds": 68,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 30.320433000000776
+      }
+    },
+    {
+      "direction": -1,
+      "passed": true,
+      "length": 1800.2682859841198,
+      "progress": 1797.356912876922,
+      "maxTrackingError": 0.5712626604471625,
+      "minimumRoadClearance": 0.9432092297297459,
+      "maximumRoadClearance": 1.1245461930329412,
+      "visitedEdges": [
+        "highway",
+        "exit",
+        "campus",
+        "main"
+      ],
+      "insideHall": false,
+      "steps": 19267,
+      "startupCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 96.57794400000057
+      },
+      "collision": {
+        "rebuilds": 67,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 31.182486000001518
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {World} from '../src/world.js';
 import {createPhysics} from '../src/physics.js';
+import {HANDLING} from '../src/vehicle-handling.js';
 import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-renderer.js';
 import {sitePoint,localPoint} from '../src/authored-sites.js';
 import {sampleJourney} from '../src/authored-journeys.js';
@@ -51,7 +52,11 @@ function itineraryPoints(p){
   const lead=(end,other,before)=>{
     const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-world.roadCenter(end.z))||1,offset=end.x-world.roadCenter(end.z),points=[];
     for(let i=0;i<=30;i++){
-      const t=i/30,z=before?end.z-dz*60*(1-t):end.z+dz*60*t,u=before?t:1-t,ease=u*u*(3-2*u),lane=side*1.8+(offset-side*1.8)*ease;
+      // Join the traffic lane promptly within the existing junction opening.
+      // The former smoothstep hugged the shoulder beyond that opening and
+      // directed the lighthouse test through its resumed guardrail. This
+      // changes only the test driver's path, never roads, collision or poses.
+      const t=i/30,z=before?end.z-dz*60*(1-t):end.z+dz*60*t,u=before?t:1-t,ease=u*u*u,lane=side*1.8+(offset-side*1.8)*ease;
       points.push({x:world.roadCenter(z)+lane,z,y:world.roadHeight(z)+.055,width:world.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
     }
     return points;
@@ -143,8 +148,8 @@ try{
         // Analogue pure pursuit supplies ordinary pedal/steering inputs. It
         // compensates the production vehicle's speed-sensitive steering limit;
         // it never changes the body pose or forces the car onto the path.
-        const steeringLimit=Math.min(1,Math.atan(2.91*6.8/Math.max(1,speed*speed))/.58),wheelbase=Math.abs(config.wheels[0].z-config.wheels[2].z);
-        car.step(1/60,{gas:clamp((aim.targetSpeed-speed)*.8+.15,0,1),brake:clamp((speed-aim.targetSpeed-.2)*.4,0,1),reverse:0,handbrake:0,steering:clamp(-Math.atan(2*wheelbase*Math.sin(turn)/look)/(.58*steeringLimit),-1,1)});
+        const wheelbase=Math.abs(config.wheels[0].z-config.wheels[2].z),steeringAngle=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,speed*speed)));
+        car.step(1/60,{gas:clamp((aim.targetSpeed-speed)*.8+.15,0,1),brake:clamp((speed-aim.targetSpeed-.2)*.4,0,1),reverse:0,handbrake:0,steering:clamp(-Math.atan(2*wheelbase*Math.sin(turn)/look)/steeringAngle,-1,1)});
       }
       result.visitedEdges=[...visited];result.collision={...car.collisionStreaming};
       assert(result.passed,`travel ${direction} did not complete the uninterrupted itinerary`);

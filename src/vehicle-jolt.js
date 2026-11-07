@@ -1,11 +1,12 @@
 import initJolt from 'jolt-physics';
 import {readVehicleInput} from './vehicle-input.js';
+import {HANDLING,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
 import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
 let modulePromise;
 // Plain descriptors keep streamed collision planning independent of WASM lifetime.
 function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,material:'concrete',setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;},setMaterial(name){this.material=name;return this;}};}
 export const ColliderDesc={cuboid:(...v)=>descriptor('box',v),ball:r=>descriptor('sphere',r),trimesh:(v,i,tags)=>descriptor('mesh',{v,i,tags}).setMaterial('terrain')};
-export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
+export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,snow=()=>0}={}){
  const J=await(modulePromise??=initJolt()),owned=[];
  const own=o=>(owned.push(o),o),vec=(x=0,y=0,z=0)=>own(new J.Vec3(x,y,z));
  const settings=own(new J.JoltSettings()),pairs=new J.ObjectLayerPairFilterTable(2);pairs.EnableCollision(0,1);pairs.EnableCollision(1,1);
@@ -15,10 +16,12 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
  const p=own(new J.RVec3()),v=vec(),q=own(new J.Quat());
  const setP=a=>(p.Set(a.x,a.y,a.z),p),setV=a=>(v.Set(a.x,a.y,a.z),v),setQ=a=>(q.Set(a.x,a.y,a.z,a.w),q);
  const read=a=>({x:a.GetX(),y:a.GetY(),z:a.GetZ()}),readQ=a=>({...read(a),w:a.GetW()});
- const half=config.chassisHalfExtents||[.85,.35,1.7];
- const box=own(new J.BoxShapeSettings(vec(...half)));box.AddRef();const offset=own(new J.OffsetCenterOfMassShapeSettings(vec(0,-.24,0),box));
+ const mass=config.mass||1100,half=config.chassisHalfExtents||[.85,.35,1.7];
+ const curve=(target,points)=>{target.Clear();for(const [x,y]of points)target.AddPoint(x,y);};
+ let simulationTime=0,lastBodyGroundContact=-Infinity;
+ const box=own(new J.BoxShapeSettings(vec(...half)));box.AddRef();const offset=own(new J.OffsetCenterOfMassShapeSettings(vec(0,-HANDLING.centreOfMassDrop,0),box));
  const shapeResult=own(offset.Create()),creation=own(new J.BodyCreationSettings(shapeResult.Get(),setP({x,y,z}),setQ({x:0,y:0,z:0,w:1}),J.EMotionType_Dynamic,1));
- creation.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;creation.mMassPropertiesOverride.mMass=config.mass||700;creation.mAllowSleeping=false;creation.mMotionQuality=J.EMotionQuality_LinearCast;creation.mLinearDamping=.03;creation.mAngularDamping=.15;
+ creation.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;creation.mMassPropertiesOverride.mMass=mass;creation.mAllowSleeping=false;creation.mMotionQuality=J.EMotionQuality_LinearCast;creation.mLinearDamping=.005;creation.mAngularDamping=.10;
  const raw=bi.CreateBody(creation),id=raw.GetID();bi.AddBody(id,J.EActivation_Activate);
  const contacts=createVehicleContacts(),colliderMaterials=new Map();
  const contactListener=new J.ContactListenerJS();
@@ -30,6 +33,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
   const other=first?b2:b1,m=J.wrapPointer(pm,J.ContactManifold);
   const entry=colliderMaterials.get(other.GetID().GetIndexAndSequenceNumber());
   let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(first?m.mSubShapeID2:m.mSubShapeID1)]||'terrain':entry?.material||'concrete';
+  if(Math.abs(m.mWorldSpaceNormal.GetY())>.35)lastBodyGroundContact=simulationTime;
   const n=m.mWorldSpaceNormal,sign=first?1:-1,velocity=raw.GetLinearVelocity(),spin=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();
   const points=first?m.mRelativeContactPointsOn1:m.mRelativeContactPointsOn2,count=points.size();if(!count)return;
   let px=0,py=0,pz=0;for(let i=0;i<count;i++){const p=points.at(i);px+=p.GetX();py+=p.GetY();pz+=p.GetZ();}
@@ -44,27 +48,61 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
  const body={translation:()=>read(raw.GetPosition()),rotation:()=>readQ(raw.GetRotation()),linvel:()=>read(raw.GetLinearVelocity()),angvel:()=>read(raw.GetAngularVelocity()),setTranslation:a=>{contacts.reset();bi.SetPosition(id,setP(a),J.EActivation_Activate);},setRotation:a=>bi.SetRotation(id,setQ(a),J.EActivation_Activate),setLinvel:a=>bi.SetLinearVelocity(id,setV(a)),setAngvel:a=>bi.SetAngularVelocity(id,setV(a)),wakeUp:()=>bi.ActivateBody(id)};
  const wheelDefinitions=config.wheels||[-1.25,1.25].flatMap(z=>[-.85,.85].map(x=>({x,z,radius:.38})));
  const vs=own(new J.VehicleConstraintSettings());vs.mForward=vec(0,0,-1);vs.mMaxPitchRollAngle=Math.PI;
- for(let i=0;i<4;i++){const d=wheelDefinitions[i],w=new J.WheelSettingsWV();w.mPosition=vec(d.x,config.connectionY??-.2,d.z);w.mWheelForward=vec(0,0,-1);w.mWheelUp=vec(0,1,0);w.mRadius=d.radius;w.mWidth=.19;w.mSuspensionMinLength=.20;w.mSuspensionMaxLength=config.suspensionRest??.5;w.mSuspensionSpring.mFrequency=1.7;w.mSuspensionSpring.mDamping=.7;w.mMaxSteerAngle=i<2?.58:0;w.mMaxBrakeTorque=i<2?700:450;w.mMaxHandBrakeTorque=i<2?0:1100;vs.mWheels.push_back(w);}
- const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=140*(config.mass||700)/750;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5500;cs.mTransmission.mShiftUpRPM=4200;cs.mTransmission.mShiftDownRPM=1500;cs.mTransmission.mClutchStrength=5;cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
- cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=3.72;diff.mLimitedSlipRatio=1.4;cs.mDifferentials.push_back(diff);vs.mController=cs;
- for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=5000;vs.mAntiRollBars.push_back(bar);}
+ for(let i=0;i<4;i++){
+  const d=wheelDefinitions[i],front=i<2,w=new J.WheelSettingsWV();
+  w.mPosition=vec(d.x,config.connectionY??-.2,d.z);w.mWheelForward=vec(0,0,-1);w.mWheelUp=vec(0,1,0);w.mRadius=d.radius;w.mWidth=.205;
+  w.mSuspensionMinLength=.16;w.mSuspensionMaxLength=Math.max(.38,(config.suspensionRest??.5)+.05);
+  w.mSuspensionSpring.mFrequency=front?HANDLING.frontFrequency:HANDLING.rearFrequency;w.mSuspensionSpring.mDamping=front?HANDLING.frontDamping:HANDLING.rearDamping;
+  w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(front?1150:740)*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
+  curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
+ }
+ const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=HANDLING.torquePer1100kg*mass/1100;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
+ cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
+ cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
+ cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=3.72;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
+ for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?HANDLING.frontAntiRoll:HANDLING.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
- const state={backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false};let steer=0;
- function reset(){contacts.reset();controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);steer=0;state.throttle=0;state.directionBrake=false;for(let i=0;i<4;i++){vehicle.GetWheel(i).SetAngularVelocity(0);vehicle.GetWheel(i).SetRotationAngle(0);}updateState();}
+ const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
+ const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase),force=vec();
+ const surfaces=wheelDefinitions.map(()=>({material:'asphalt',body:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
+ const handling={groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9]};
+ const state={backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false,handling};
+ const tyreContacts=new J.VehicleConstraintCallbacksJS();
+ tyreContacts.OnPreStepCallback=tyreContacts.OnPostCollideCallback=tyreContacts.OnPostStepCallback=()=>{};
+ tyreContacts.GetCombinedFriction=(i,direction,tire,bodyPointer,subShapePointer)=>{
+  const cache=surfaces[i],other=J.wrapPointer(bodyPointer,J.Body),bodyID=other.GetID().GetIndexAndSequenceNumber();
+  if(cache.body!==bodyID||simulationTime>=cache.until){
+   const entry=colliderMaterials.get(bodyID),point=wheels[i].GetContactPosition();cache.point.x=point.GetX();cache.point.y=point.GetY();cache.point.z=point.GetZ();
+   let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(J.wrapPointer(subShapePointer,J.SubShapeID))]||'terrain':entry?.material||'terrain';
+   if(material==='terrain')material=surfaceAt?.(cache.point,wheels[i].GetContactNormal().GetY())||'dirt';
+   cache.material=material;cache.body=bodyID;cache.until=simulationTime+.05;handling.surfaceQueries++;handling.surfaces[i]=material;
+  }
+  // Native tyre curves/load still determine the available impulse. Only the
+  // contacted surface and rear lateral grip under handbraking scale friction.
+  return tire*cache.grip*(i>=2&&direction===J.ETireFrictionDirection_Lateral?1-.5*handling.handbrake:1);
+ };
+ tyreContacts.SetVehicleConstraint(vehicle);
+ function reset(){contacts.reset();controls.reset();lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction(),shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
- function input(dt,speed,keys){const axes=readVehicleInput(keys);let throttle=axes.gas||-axes.reverse;const hand=axes.handbrake,brake=axes.brake;state.directionBrake=throttle*speed<-.25;if(hand||brake||state.directionBrake)throttle=0;
- // Input shaping only: Jolt owns torque, shifting, tyre friction and forces.
- const limit=Math.min(1,Math.atan(2.91*6.8/Math.max(1,speed*speed))/.58);steer+=(axes.steering*limit-steer)*(1-Math.exp(-dt*8));
- throttle*=Math.max(0,Math.min(1,((throttle<0?7:24)-Math.abs(speed))/(throttle<0?1:2)));
- // Ackermann geometry supplies each native wheel's steering limit.
- const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),angle=Math.abs(steer)*.58;
- for(let i=0;i<2;i++){const settings=J.castObject(vehicle.GetWheel(i).GetSettings(),J.WheelSettingsWV);const inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):.58;}
- state.throttle=throttle;controller.SetDriverInput(throttle,steer,state.directionBrake?1:brake||(!throttle&&Math.abs(speed)<.15?.3:0),hand);body.wakeUp();}
+ function input(dt,speed,keys){
+  const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
+  const vx=velocity.GetX(),vy=velocity.GetY(),vz=velocity.GetZ(),lateral=vx*(1-2*(qy*qy+qz*qz))+vy*2*(qx*qy+qw*qz)+vz*2*(qx*qz-qw*qy);
+  handling.slipAngle=Math.atan2(lateral,Math.max(2,Math.abs(speed)));
+  const input=controls.update(dt,readVehicleInput(keys),speed,handling.slipAngle,handling.groundedWheels);
+  const steer=input.steering,angle=Math.abs(steer)*HANDLING.maxSteer;
+  for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
+  let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);
+  for(let i=0;i<4;i++){const cache=surfaces[i],surface=surfaceResponse(cache.material,wet,cover,cache.response);cache.grip+=(surface.grip-cache.grip)*blend;cache.rolling=surface.rolling;handling.grip[i]=cache.grip;if(wheels[i].HasContact())rolling+=surface.rolling*.25;}
+  const horizontal=Math.hypot(vx,vz),magnitude=Math.hypot(vx,vy,vz);
+  if(magnitude>.05){const air=HANDLING.airDrag*magnitude,ground=horizontal>.05?mass*9.81*rolling/horizontal:0;force.Set(-vx*(air+ground),-vy*air,-vz*(air+ground));raw.AddForce(force);}
+  state.throttle=input.throttle;state.directionBrake=input.directionBrake;handling.steer=steer;handling.handbrake=input.handbrake;
+  controller.SetDriverInput(input.throttle,steer,input.brake,input.handbrake);body.wakeUp();
+ }
  const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
  function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
  const soundWheels=wheelDefinitions.map(()=>({contact:false,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,material:'terrain'}));
- function wheelAudio(){for(let i=0;i<4;i++){const w=J.castObject(vehicle.GetWheel(i),J.WheelWV),s=soundWheels[i];s.contact=w.HasContact();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=colliderMaterials.get(w.GetContactBodyID().GetIndexAndSequenceNumber())?.material||'terrain';}return soundWheels;}
+ function wheelAudio(){for(let i=0;i<4;i++){const w=J.castObject(vehicle.GetWheel(i),J.WheelWV),s=soundWheels[i];s.contact=w.HasContact();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;}return soundWheels;}
  const statics=new Set(),staged=new Set();
  // Creating a collision mesh crosses the JS/WASM boundary thousands of
  // times. Prepare it incrementally without adding its body to the simulation.
@@ -102,6 +140,6 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt}={}){
    contacts.observe({material,kind:'tyre',normalSpeed:Math.min(change,Math.hypot(before.x,before.y,before.z)),tangentSpeed:0,normalY:1,pan:Math.sign(wheelDefinitions[i].x)*.6});
   }
  }
- const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){const before=read(raw.GetLinearVelocity());contacts.beginStep(this.timestep);world.Step(this.timestep,2);wheelImpacts(before);updateState();},free(){system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
- return {sim,body,contacts,wheelAudio,vehicle:{wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
+ const sim={createCollider,prepareCollider,activateCollider,discardCollider,removeCollider,timestep:1/60,step(){const before=read(raw.GetLinearVelocity());contacts.beginStep(this.timestep);simulationTime+=this.timestep;world.Step(this.timestep,2);handling.groundedWheels=0;for(const w of wheels)if(w.HasContact())handling.groundedWheels++;handling.airborneSeconds=handling.groundedWheels?0:handling.airborneSeconds+this.timestep;wheelImpacts(before);updateState();},free(){system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();J.destroy(tyreContacts);for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
+ return {sim,body,contacts,wheelAudio,vehicle:{hasGroundContact:()=>handling.groundedWheels>0||simulationTime-lastBodyGroundContact<.15,wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
 }

@@ -1,0 +1,336 @@
+{
+  "source": "/tmp/everwild-handling/vehicle-jolt-before.js",
+  "scope": "Actual native Jolt simulation with ordinary analogue inputs on diagnostic colliders; not rendered gameplay or calibrated vehicle data",
+  "results": [
+    {
+      "name": "acceleration",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 24,
+      "timeTo50": 6.083333333333333,
+      "maxSlipDegrees": 0.29751133868922397,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9998107476706267,
+      "maxY": 0.9367589354515076,
+      "suspension": {
+        "min": 0.3777313232421875,
+        "max": 0.43444496393203735
+      },
+      "end": {
+        "x": 0.07885420322418213,
+        "y": 0.9366298913955688,
+        "z": -427.9278869628906
+      },
+      "speed": 22.865951633264164,
+      "finalSlipDegrees": 0.014094007239100106,
+      "distance": 427.92923080826904,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.05125799999996161,
+        "p95": 0.10723400000000538,
+        "p99": 0.17411600000002636
+      }
+    },
+    {
+      "name": "coast-brake",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 20,
+      "timeTo50": 6.083333333333333,
+      "maxSlipDegrees": 0.3047163260690329,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9996758126446613,
+      "maxY": 0.9374729990959167,
+      "suspension": {
+        "min": 0.36683404445648193,
+        "max": 0.4411860704421997
+      },
+      "end": {
+        "x": 0.03683844208717346,
+        "y": 0.9366898536682129,
+        "z": -211.18048095703125
+      },
+      "speed": 4.739391312009719e-06,
+      "finalSlipDegrees": 0.20526297425174148,
+      "distance": 211.1818207308836,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.04778299999998126,
+        "p95": 0.07678800000002184,
+        "p99": 0.12486099999995304
+      }
+    },
+    {
+      "name": "grip-asphalt",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.4002302978397614,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9999152821751074,
+      "maxY": 0.9369391798973083,
+      "suspension": {
+        "min": 0.3868280351161957,
+        "max": 0.42478492856025696
+      },
+      "end": {
+        "x": 30.241344451904297,
+        "y": 0.9369065165519714,
+        "z": -81.14187622070312
+      },
+      "speed": 11.636654637907824,
+      "finalSlipDegrees": 1.4008673483432448,
+      "distance": 86.59652920839174,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.04694200000000137,
+        "p95": 0.07534599999996772,
+        "p99": 0.10777500000000373
+      }
+    },
+    {
+      "name": "grip-gravel",
+      "surface": "gravel",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.4002302978397614,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9999152821751074,
+      "maxY": 0.9369391798973083,
+      "suspension": {
+        "min": 0.3868280351161957,
+        "max": 0.42478492856025696
+      },
+      "end": {
+        "x": 30.241344451904297,
+        "y": 0.9369065165519714,
+        "z": -81.14187622070312
+      },
+      "speed": 11.636654637907824,
+      "finalSlipDegrees": 1.4008673483432448,
+      "distance": 86.59652920839174,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.04679100000004155,
+        "p95": 0.0757359999999494,
+        "p99": 0.11099999999999
+      }
+    },
+    {
+      "name": "grip-grass",
+      "surface": "grass",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.4002302978397614,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9999152821751074,
+      "maxY": 0.9369391798973083,
+      "suspension": {
+        "min": 0.3868280351161957,
+        "max": 0.42478492856025696
+      },
+      "end": {
+        "x": 30.241344451904297,
+        "y": 0.9369065165519714,
+        "z": -81.14187622070312
+      },
+      "speed": 11.636654637907824,
+      "finalSlipDegrees": 1.4008673483432448,
+      "distance": 86.59652920839174,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.04623000000003685,
+        "p95": 0.0721810000000005,
+        "p99": 0.11466500000005908
+      }
+    },
+    {
+      "name": "grip-dirt",
+      "surface": "dirt",
+      "wetness": 0.85,
+      "seconds": 10,
+      "timeTo50": null,
+      "maxSlipDegrees": 1.4002302978397614,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9999152821751074,
+      "maxY": 0.9369391798973083,
+      "suspension": {
+        "min": 0.3868280351161957,
+        "max": 0.42478492856025696
+      },
+      "end": {
+        "x": 30.241344451904297,
+        "y": 0.9369065165519714,
+        "z": -81.14187622070312
+      },
+      "speed": 11.636654637907824,
+      "finalSlipDegrees": 1.4008673483432448,
+      "distance": 86.59652920839174,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.04620100000011007,
+        "p95": 0.06472800000005918,
+        "p99": 0.12603300000000672
+      }
+    },
+    {
+      "name": "slide--1",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 15,
+      "timeTo50": null,
+      "maxSlipDegrees": 2.3887895644817996,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9998324790390832,
+      "maxY": 0.9376380443572998,
+      "suspension": {
+        "min": 0.378603994846344,
+        "max": 0.43330103158950806
+      },
+      "end": {
+        "x": -13.934207916259766,
+        "y": 0.9366847276687622,
+        "z": -100.28346252441406
+      },
+      "speed": -1.1135122481653408e-06,
+      "finalSlipDegrees": 0.03494802954282248,
+      "distance": 101.24777156500724,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.047222000000033404,
+        "p95": 0.07122900000001664,
+        "p99": 0.09929199999999128
+      }
+    },
+    {
+      "name": "slide-1",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 15,
+      "timeTo50": null,
+      "maxSlipDegrees": 2.388761688746483,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9998325780191742,
+      "maxY": 0.9376841187477112,
+      "suspension": {
+        "min": 0.3785542845726013,
+        "max": 0.43325817584991455
+      },
+      "end": {
+        "x": 13.953166007995605,
+        "y": 0.9367021322250366,
+        "z": -100.37992095947266
+      },
+      "speed": -5.657297994232863e-06,
+      "finalSlipDegrees": -0.05170870391125714,
+      "distance": 101.34682747717467,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.046701999999982036,
+        "p95": 0.07035699999994449,
+        "p99": 0.15114100000005237
+      }
+    },
+    {
+      "name": "bump",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 12,
+      "timeTo50": null,
+      "maxSlipDegrees": 0.2377996193542617,
+      "slidingSeconds": 0,
+      "airtime": 0,
+      "maxFlight": 0,
+      "minUp": 0.9971366807533195,
+      "maxY": 1.0367248058319092,
+      "suspension": {
+        "min": 0.26631075143814087,
+        "max": 0.5
+      },
+      "end": {
+        "x": -0.22999128699302673,
+        "y": 0.9366515278816223,
+        "z": -93.17256927490234
+      },
+      "speed": 12.012217818734,
+      "finalSlipDegrees": -0.014796311086384637,
+      "distance": 93.1741810258158,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.046451000000047316,
+        "p95": 0.08027200000003631,
+        "p99": 0.3102039999999988
+      }
+    },
+    {
+      "name": "jump",
+      "surface": "asphalt",
+      "wetness": 0.85,
+      "seconds": 14,
+      "timeTo50": 7.216666666666667,
+      "maxSlipDegrees": 0.4807560277008631,
+      "slidingSeconds": 0,
+      "airtime": 0.733333333333334,
+      "maxFlight": 0.733333333333334,
+      "minUp": 0.8817289232031464,
+      "maxY": 3.941222906112671,
+      "suspension": {
+        "min": 0.19067494571208954,
+        "max": 0.5
+      },
+      "end": {
+        "x": -1.1264629364013672,
+        "y": 0.9366310834884644,
+        "z": -175.83584594726562
+      },
+      "speed": 18.00981249952524,
+      "finalSlipDegrees": -0.0016782483909772532,
+      "distance": 175.84076903872392,
+      "contacts": 4,
+      "handling": null,
+      "timing": {
+        "scope": "Node/container raw Jolt input+step; no rendering or streamed collision construction",
+        "p50": 0.0468110000000479,
+        "p95": 0.06778299999996307,
+        "p99": 0.1512919999998985
+      }
+    }
+  ]
+}
