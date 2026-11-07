@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createPhysics } from "../../src/physics.js";
-export function createCountyDriver(world) {
-  const config = JSON.parse(
+import {HANDLING} from '../../src/vehicle-handling.js';
+export function createCountyDriver(world,vehicleConfig) {
+  const config = vehicleConfig||JSON.parse(
     fs.readFileSync("public/assets/uploaded-car-surfaces.json"),
   ).vehicleConfig;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  return async function drive(name, path, targetSpeed = 5) {
+  return async function drive(name, path, targetSpeed = 5, {allowFlight=false}={}) {
     let length = 0;
     path = path
       .filter(
@@ -29,6 +30,7 @@ export function createCountyDriver(world) {
       completed: false,
       maxError: 0,
       recoveries: 0,
+      maxSpeed:0,minUp:1,flights:[],maxFlight:0,finalContacts:0,
       trace: [],
     };
     try {
@@ -47,6 +49,7 @@ export function createCountyDriver(world) {
         lastAdvance = 0,
         farthest = 0,
         index = 1;
+      let flight=null;
       for (let step = 0; step < (length / 4) * 60 * 2 + 1200; step++) {
         const p = car.body.translation();
         while (index < path.length - 1 && path[index].s < progress - 10)
@@ -80,6 +83,10 @@ export function createCountyDriver(world) {
         assert(near, `${name} lost path`);
         progress = near.s;
         report.maxError = Math.max(report.maxError, near.d);
+        const contacts=car.wheelState().wheels.filter(w=>w.contact).length,qNow=car.body.rotation();
+        report.finalContacts=contacts;report.maxSpeed=Math.max(report.maxSpeed,Math.abs(car.speed()));report.minUp=Math.min(report.minUp,1-2*(qNow.x*qNow.x+qNow.z*qNow.z));
+        if(contacts===0){flight??={start:step/60,station:progress,duration:0};flight.duration+=1/60;report.maxFlight=Math.max(report.maxFlight,flight.duration);}
+        else if(flight){if(flight.duration>=.05)report.flights.push({...flight,landingStation:progress,landingContacts:contacts});flight=null;}
         if (step % 60 === 0)
           report.trace.push({
             step,
@@ -87,6 +94,7 @@ export function createCountyDriver(world) {
             progress,
             error: near.d,
             speed: car.speed(),
+            contacts,
             q: { ...car.body.rotation() },
           });
         if (progress > farthest + 0.25) {
@@ -102,7 +110,7 @@ export function createCountyDriver(world) {
           `${name} left road at ${progress}: ${near.d}`,
         );
         assert(
-          p.y - near.y > 0.25 && p.y - near.y < 2.2,
+          p.y - near.y > 0.25 && p.y - near.y < (allowFlight?5:2.2),
           `${name} wrong road height at ${progress}: ${p.y - near.y}`,
         );
         assert(step - lastAdvance < 1000, `${name} stalled at ${progress}`);
@@ -127,11 +135,8 @@ export function createCountyDriver(world) {
             Math.sin(desired - actual),
             Math.cos(desired - actual),
           ),
-          limit = Math.min(
-            1,
-            Math.atan((2.91 * 6.8) / Math.max(1, speed * speed)) / 0.58,
-          ),
           wheelbase = Math.abs(config.wheels[0].z - config.wheels[2].z);
+        const steerAngle=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,speed*speed)));
         car.step(1 / 60, {
           gas: clamp((targetSpeed - speed) * 0.8 + 0.15, 0, 1),
           brake: clamp((speed - targetSpeed - 0.2) * 0.4, 0, 1),
@@ -139,7 +144,7 @@ export function createCountyDriver(world) {
           handbrake: 0,
           steering: clamp(
             -Math.atan((2 * wheelbase * Math.sin(turn)) / look) /
-              (0.58 * limit),
+              steerAngle,
             -1,
             1,
           ),

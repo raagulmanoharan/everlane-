@@ -1,0 +1,2454 @@
+{
+  "kind": "Short native RAF driving with actual keyboard input; stopped only at screenshot boundaries, no pose edits or recovery",
+  "hardwareTiming": false,
+  "completeJourney": false,
+  "wallLimitMs": 240000,
+  "phases": [
+    {
+      "name": "forward",
+      "key": "w",
+      "requestedFrames": 8,
+      "reason": "frame-target",
+      "wallMs": 41896.20000000298,
+      "trace": {
+        "renderer": "WebGPU",
+        "hardwareTiming": false,
+        "snowOverride": 0,
+        "start": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 20
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3256,
+            "triangles": 140010,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 1,
+            "cooperativeBudgetMs": 1,
+            "pending": true,
+            "published": 2,
+            "anchor": [
+              18413.134294381405,
+              126.80225004219305,
+              -56212.009387913145
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 32,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 1,
+              "cancelled": 0,
+              "maxSliceMs": 4,
+              "triangles": 1052,
+              "texels": 2114,
+              "overflow": 0,
+              "pending": true,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18368,
+                -55904
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 90,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 0,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "end": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 47.875994882661466
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3264,
+            "triangles": 140382,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 1,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 3,
+            "anchor": [
+              18414.993996830388,
+              129.92225004219304,
+              -56205.6768128602
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 1,
+              "cancelled": 0,
+              "maxSliceMs": 7.5,
+              "triangles": 1052,
+              "texels": 2114,
+              "overflow": 0,
+              "pending": true,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18368,
+                -55904
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 172,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 0.6984999999970168,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "frames": [
+          {
+            "frame": 4,
+            "elapsedMs": 15.199999997013947,
+            "simulationDt": 0.015199999997013948,
+            "physicsSteps": 0,
+            "callbackMs": 68.20000000298023,
+            "position": [
+              18413.134294381405,
+              126.80225004219305,
+              -56212.009387913145
+            ],
+            "speed": 0,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 5,
+            "elapsedMs": 83.30000000000291,
+            "simulationDt": 0.08330000000000291,
+            "physicsSteps": 5,
+            "callbackMs": 102,
+            "position": [
+              18413.13388828603,
+              126.80217369316465,
+              -56212.01082264347
+            ],
+            "speed": 0.5126544301005076,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 6,
+            "elapsedMs": 100,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7282.4000000059605,
+            "position": [
+              18413.12239850232,
+              126.80135800230896,
+              -56212.05205312357
+            ],
+            "speed": 2.0836309548428513,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 7,
+            "elapsedMs": 7349.699999999997,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 6725.79999999702,
+            "position": [
+              18413.09707213777,
+              126.79977933128974,
+              -56212.13225412816
+            ],
+            "speed": 3.750316946798235,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 8,
+            "elapsedMs": 6833,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 6700.0999999940395,
+            "position": [
+              18413.061146394593,
+              126.79800419514231,
+              -56212.26022906682
+            ],
+            "speed": 5.412386380388056,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 9,
+            "elapsedMs": 6816.400000000009,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 6859.800000011921,
+            "position": [
+              18413.013839160554,
+              126.79630060093578,
+              -56212.42890090325
+            ],
+            "speed": 7.055333251869088,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 10,
+            "elapsedMs": 6933.099999999991,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 6757.100000008941,
+            "position": [
+              18412.949653050182,
+              126.79465871161473,
+              -56212.63939832722
+            ],
+            "speed": 8.67686975593941,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 11,
+            "elapsedMs": 6799.800000000003,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7064.9000000059605,
+            "position": [
+              18412.879425510317,
+              126.79295666352581,
+              -56212.8924961465
+            ],
+            "speed": 10.28401716422733,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          }
+        ]
+      },
+      "state": {
+        "frames": 11,
+        "position": [
+          18412.879425510317,
+          126.79295666352581,
+          -56212.8924961465
+        ],
+        "speed": 10.28401716422733,
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            18414.73896162165,
+            129.91538608938762,
+            -56206.55987224718
+          ],
+          "fov": 58
+        },
+        "recovery": {
+          "count": 0,
+          "pending": false
+        },
+        "weather": {
+          "elapsed": 0.6984999999970168,
+          "wind": 0.22,
+          "snowBlend": 0,
+          "weatherAmount": 0.19697717383582872
+        },
+        "renderer": {
+          "backend": "WebGPU",
+          "threeRevision": "187",
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "timestampQueries": true,
+          "maxTextureSize": 8192,
+          "maxStorageBufferBindingSize": 134217728,
+          "maxBufferSize": 268435456,
+          "lost": null,
+          "errors": [],
+          "disposed": false
+        }
+      },
+      "file": "native-motion-forward.png"
+    },
+    {
+      "name": "handbrake",
+      "key": "Space",
+      "requestedFrames": 10,
+      "reason": "frame-target",
+      "wallMs": 59391.09999999404,
+      "trace": {
+        "renderer": "WebGPU",
+        "hardwareTiming": false,
+        "snowOverride": 0,
+        "start": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 47.875994882661466
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3264,
+            "triangles": 140382,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 1,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 3,
+            "anchor": [
+              18414.993996830388,
+              129.92225004219304,
+              -56205.6768128602
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 1,
+              "cancelled": 0,
+              "maxSliceMs": 7.5,
+              "triangles": 1052,
+              "texels": 2114,
+              "overflow": 0,
+              "pending": true,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18368,
+                -55904
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 190,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 0.6984999999970168,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "end": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 70.57480678145802
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3252,
+            "triangles": 139926,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 1,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 4,
+            "anchor": [
+              18414.399598469634,
+              129.90861920221283,
+              -56207.71417991589
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 2,
+              "cancelled": 0,
+              "maxSliceMs": 10.299999997019768,
+              "triangles": 1632,
+              "texels": 2179,
+              "overflow": 0,
+              "pending": true,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18272,
+                -56320
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 239,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 1.5654000000029777,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "frames": [
+          {
+            "frame": 13,
+            "elapsedMs": 0.3000000059546437,
+            "simulationDt": 0.0003000000059546437,
+            "physicsSteps": 0,
+            "callbackMs": 57.099999994039536,
+            "position": [
+              18412.879214741697,
+              126.79295129580372,
+              -56212.89333938171
+            ],
+            "speed": 10.28401716422733,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352484,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 14,
+            "elapsedMs": 66.70000000001164,
+            "simulationDt": 0.06670000000001164,
+            "physicsSteps": 4,
+            "callbackMs": 89,
+            "position": [
+              18412.818925583673,
+              126.79169588691542,
+              -56213.08068727165
+            ],
+            "speed": 11.303952353182558,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 211,
+            "triangles": 1351972,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 15,
+            "elapsedMs": 99.89999999999418,
+            "simulationDt": 0.09989999999999417,
+            "physicsSteps": 6,
+            "callbackMs": 7401.4000000059605,
+            "position": [
+              18412.72577473536,
+              126.78965187931078,
+              -56213.40287312615
+            ],
+            "speed": 12.65558025894817,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 211,
+            "triangles": 1351972,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 16,
+            "elapsedMs": 7466.399999999994,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7789.0999999940395,
+            "position": [
+              18412.631492323777,
+              126.78765017002902,
+              -56213.7254064825
+            ],
+            "speed": 12.667213214253698,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 211,
+            "triangles": 1351972,
+            "geometries": 192,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 17,
+            "elapsedMs": 7833,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7286.79999999702,
+            "position": [
+              18412.54078106007,
+              126.78658016045205,
+              -56214.04701480291
+            ],
+            "speed": 11.74291380321566,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1353030,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 18,
+            "elapsedMs": 7299.700000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7406.5,
+            "position": [
+              18412.4518380379,
+              126.78630801793861,
+              -56214.32665303305
+            ],
+            "speed": 10.487111061945717,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1352574,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 19,
+            "elapsedMs": 7466.399999999994,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7270.5,
+            "position": [
+              18412.38195569372,
+              126.78568599087451,
+              -56214.60549793774
+            ],
+            "speed": 9.827538970386055,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1352574,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 20,
+            "elapsedMs": 7299.700000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7005.29999999702,
+            "position": [
+              18412.311435386062,
+              126.78435025174167,
+              -56214.844384311335
+            ],
+            "speed": 9.029642745945324,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1352574,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 21,
+            "elapsedMs": 7033,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7870.399999991059,
+            "position": [
+              18412.24117469547,
+              126.78272362223953,
+              -56215.079127004814
+            ],
+            "speed": 8.210401470983337,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1352574,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 22,
+            "elapsedMs": 7883.099999999977,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 7059.5999999940395,
+            "position": [
+              18412.180849674914,
+              126.78126432411099,
+              -56215.277952386896
+            ],
+            "speed": 7.157218598047847,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352062,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          }
+        ]
+      },
+      "state": {
+        "frames": 22,
+        "position": [
+          18412.180849674914,
+          126.78126432411099,
+          -56215.277952386896
+        ],
+        "speed": 7.157218598047847,
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            18414.049958729192,
+            129.90331977617336,
+            -56208.94814801153
+          ],
+          "fov": 58
+        },
+        "recovery": {
+          "count": 0,
+          "pending": false
+        },
+        "weather": {
+          "elapsed": 1.5654000000029777,
+          "wind": 0.22,
+          "snowBlend": 0,
+          "weatherAmount": 0.19331618965815237
+        },
+        "renderer": {
+          "backend": "WebGPU",
+          "threeRevision": "187",
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "timestampQueries": true,
+          "maxTextureSize": 8192,
+          "maxStorageBufferBindingSize": 134217728,
+          "maxBufferSize": 268435456,
+          "lost": null,
+          "errors": [],
+          "disposed": false
+        }
+      },
+      "file": "native-motion-handbrake.png"
+    },
+    {
+      "name": "reverse",
+      "key": "s",
+      "requestedFrames": 12,
+      "reason": "frame-target",
+      "wallMs": 90962.40000000596,
+      "trace": {
+        "renderer": "WebGPU",
+        "hardwareTiming": false,
+        "snowOverride": 0,
+        "start": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 70.57480678145802
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3252,
+            "triangles": 139926,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 1,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 4,
+            "anchor": [
+              18414.399598469634,
+              129.90861920221283,
+              -56207.71417991589
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 2,
+              "cancelled": 0,
+              "maxSliceMs": 10.299999997019768,
+              "triangles": 1632,
+              "texels": 2179,
+              "overflow": 0,
+              "pending": true,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18272,
+                -56320
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 239,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 1.5654000000029777,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "end": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 84.70602515485886
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3248,
+            "triangles": 139710,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 5.9000000059604645,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 6,
+            "anchor": [
+              18412.50750000645,
+              128.12566491620325,
+              -56215.52342638222
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 3,
+              "cancelled": 0,
+              "maxSliceMs": 10.299999997019768,
+              "triangles": 1644,
+              "texels": 2188,
+              "overflow": 0,
+              "pending": false,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18272,
+                -56352
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 239,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 2.537400000005947,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "frames": [
+          {
+            "frame": 24,
+            "elapsedMs": 5.300000002986053,
+            "simulationDt": 0.005300000002986053,
+            "physicsSteps": 1,
+            "callbackMs": 33.79999999701977,
+            "position": [
+              18412.178376927244,
+              126.7811957332603,
+              -56215.28783427369
+            ],
+            "speed": 6.995559934860196,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 211,
+            "triangles": 1351998,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 25,
+            "elapsedMs": 33.29999999998836,
+            "simulationDt": 0.03329999999998836,
+            "physicsSteps": 2,
+            "callbackMs": 31.899999991059303,
+            "position": [
+              18412.16272624735,
+              126.78077260106751,
+              -56215.3500451563
+            ],
+            "speed": 6.745130129133441,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352510,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 26,
+            "elapsedMs": 33.39999999999418,
+            "simulationDt": 0.03339999999999418,
+            "physicsSteps": 2,
+            "callbackMs": 6456.300000011921,
+            "position": [
+              18412.14681476639,
+              126.78037318583888,
+              -56215.412582848076
+            ],
+            "speed": 6.191167971567548,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1352510,
+            "geometries": 194,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 27,
+            "elapsedMs": 6466.400000000023,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 5596.9000000059605,
+            "position": [
+              18412.10655466249,
+              126.77989577903371,
+              -56215.546833051594
+            ],
+            "speed": 3.607945752255866,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 213,
+            "triangles": 1355378,
+            "geometries": 195,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 28,
+            "elapsedMs": 5616.5,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 5970.399999991059,
+            "position": [
+              18412.08462381453,
+              126.78056763483715,
+              -56215.60805934537
+            ],
+            "speed": 1.0407280703843285,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 212,
+            "triangles": 1357002,
+            "geometries": 195,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 29,
+            "elapsedMs": 5999.799999999988,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 5809.70000000298,
+            "position": [
+              18412.084367843345,
+              126.781223054585,
+              -56215.61474865889
+            ],
+            "speed": 0.10750295946055828,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 208,
+            "triangles": 1350660,
+            "geometries": 195,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 30,
+            "elapsedMs": 5833,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 6027.70000000298,
+            "position": [
+              18412.084555853256,
+              126.780934927762,
+              -56215.61820545473
+            ],
+            "speed": 0.97472046597686,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 198,
+            "triangles": 1342925,
+            "geometries": 196,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 31,
+            "elapsedMs": 6049.700000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 16281.39999999106,
+            "position": [
+              18412.09269521827,
+              126.78049072066753,
+              -56215.574393196504
+            ],
+            "speed": 2.052682457518051,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3398647,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 32,
+            "elapsedMs": 16299.399999999967,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 14291.20000000298,
+            "position": [
+              18412.11575229269,
+              126.78041603147936,
+              -56215.5112372605
+            ],
+            "speed": 3.1213899118859327,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3398647,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 33,
+            "elapsedMs": 14316.200000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11716.40000000596,
+            "position": [
+              18412.13885376484,
+              126.78081065782003,
+              -56215.41786066418
+            ],
+            "speed": 4.181525745093399,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 34,
+            "elapsedMs": 11749.400000000023,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11668.70000000298,
+            "position": [
+              18412.177078457593,
+              126.78156791911698,
+              -56215.29113704669
+            ],
+            "speed": 5.236044044825454,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 35,
+            "elapsedMs": 11682.899999999965,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 13364.09999999404,
+            "position": [
+              18412.223886810265,
+              126.78259924340153,
+              -56215.148615603015
+            ],
+            "speed": 6.287807044092087,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          }
+        ]
+      },
+      "state": {
+        "frames": 35,
+        "position": [
+          18412.223886810265,
+          126.78259924340153,
+          -56215.148615603015
+        ],
+        "speed": 6.287807044092087,
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            18412.564909908313,
+            128.02257639422365,
+            -56215.40685788681
+          ],
+          "fov": 72
+        },
+        "recovery": {
+          "count": 0,
+          "pending": false
+        },
+        "weather": {
+          "elapsed": 2.537400000005947,
+          "wind": 0.22,
+          "snowBlend": 0,
+          "weatherAmount": 0.18932759386126657
+        },
+        "renderer": {
+          "backend": "WebGPU",
+          "threeRevision": "187",
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "timestampQueries": true,
+          "maxTextureSize": 8192,
+          "maxStorageBufferBindingSize": 134217728,
+          "maxBufferSize": 268435456,
+          "lost": null,
+          "errors": [],
+          "disposed": false
+        }
+      },
+      "file": "native-motion-reverse.png"
+    },
+    {
+      "name": "stop",
+      "key": "Space",
+      "requestedFrames": 10,
+      "reason": "frame-target",
+      "wallMs": 94638.59999999404,
+      "trace": {
+        "renderer": "WebGPU",
+        "hardwareTiming": false,
+        "snowOverride": 0,
+        "start": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 84.70602515485886
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3248,
+            "triangles": 139710,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 5.9000000059604645,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 6,
+            "anchor": [
+              18412.50750000645,
+              128.12566491620325,
+              -56215.52342638222
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 3,
+              "cancelled": 0,
+              "maxSliceMs": 10.299999997019768,
+              "triangles": 1644,
+              "texels": 2188,
+              "overflow": 0,
+              "pending": false,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18272,
+                -56352
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 239,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 2.537400000005947,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "end": {
+          "quality": {
+            "ratio": 1,
+            "baseRatio": 1,
+            "averageMs": 93.71242164590133
+          },
+          "proxies": {
+            "enabled": true,
+            "builds": 2,
+            "cancelled": 0,
+            "maxSliceMs": 0.10000000894069672,
+            "buildCpuMs": 0.7000000029802322,
+            "buildSlices": 1,
+            "buildMaxSliceMs": 0.7000000029802322,
+            "batches": 0,
+            "triangles": 0,
+            "bytes": 0,
+            "roads": 0,
+            "buildings": 0,
+            "supports": 0,
+            "reusedTiles": 159,
+            "builtTiles": 24,
+            "pending": false,
+            "materialCount": 0,
+            "cacheTiles": 183,
+            "cacheBytes": 0,
+            "range": [
+              1180,
+              1500
+            ],
+            "radius": 1792,
+            "origin": [
+              18432,
+              -56192
+            ],
+            "detailOwnership": "complete owner chunk"
+          },
+          "grassDetail": {
+            "forms": 3,
+            "capacityPerForm": 2048,
+            "detailRange": [
+              18,
+              30
+            ],
+            "instances": 3248,
+            "triangles": 139710,
+            "maximumTriangles": 264192,
+            "scannedRoots": 15909,
+            "dropped": 0,
+            "maximumUpdateMs": 5.9000000059604645,
+            "cooperativeBudgetMs": 1,
+            "pending": false,
+            "published": 6,
+            "anchor": [
+              18412.50750000645,
+              128.12566491620325,
+              -56215.52342638222
+            ]
+          },
+          "reflections": {
+            "enabled": true,
+            "resolution": [
+              240,
+              135
+            ],
+            "steps": 20,
+            "geometryPasses": 0,
+            "draws": 1,
+            "historyFrames": 0,
+            "scope": "wet county asphalt/concrete, ground and deck layers",
+            "fallback": "overcast PMREM",
+            "bytes": 2358416,
+            "profileUpdates": 0,
+            "mask": {
+              "updates": 3,
+              "cancelled": 0,
+              "maxSliceMs": 10.299999997019768,
+              "triangles": 1644,
+              "texels": 2188,
+              "overflow": 0,
+              "pending": false,
+              "resolution": [
+                256,
+                512
+              ],
+              "layers": 2,
+              "metres": 256,
+              "bytes": 2097152,
+              "stagingBytes": 2097152,
+              "origin": [
+                18272,
+                -56352
+              ],
+              "budgetMs": 0.8,
+              "cachedCells": 239,
+              "maximumCachedCells": 1536
+            }
+          },
+          "vegetation": {
+            "ready": true,
+            "representation": "individually seeded EZ Tree release/v2.0.0 native geometry",
+            "trees": 0,
+            "wholeTreeSprites": 17,
+            "membershipVersion": 2,
+            "poolVersion": 0,
+            "nearInstances": 0,
+            "middleInstances": 0,
+            "pending": 0,
+            "workerCount": 2,
+            "error": null,
+            "species": {},
+            "presets": {},
+            "availablePresets": [
+              "Ash Small",
+              "Ash Medium",
+              "Ash Large",
+              "Aspen Small",
+              "Aspen Medium",
+              "Aspen Large",
+              "Oak Small",
+              "Oak Medium",
+              "Oak Large",
+              "Pine Small",
+              "Pine Medium",
+              "Pine Large"
+            ],
+            "uniqueGenomes": 0,
+            "wind": 0.22,
+            "time": 3.4166000000059595,
+            "leafRetention": 1,
+            "autumnWeight": 0,
+            "snowWeight": 0,
+            "evergreenTrees": 0,
+            "lodRange": [
+              110,
+              150
+            ],
+            "fadeRange": [
+              170,
+              210
+            ],
+            "renderedTriangles": 0,
+            "geometryBytes": 0,
+            "uploads": {
+              "completed": 0,
+              "discarded": 0,
+              "maxSliceMs": 0,
+              "peakQueued": 0,
+              "queued": 0,
+              "reusedSlots": 0
+            },
+            "drawBatches": 0,
+            "sample": []
+          },
+          "loadedChunks": 81,
+          "generationRevision": 211,
+          "snowOverride": 0
+        },
+        "frames": [
+          {
+            "frame": 37,
+            "elapsedMs": 12.599999999976717,
+            "simulationDt": 0.012599999999976717,
+            "physicsSteps": 1,
+            "callbackMs": 71.5,
+            "position": [
+              18412.229761400835,
+              126.78274346668086,
+              -56215.124979492175
+            ],
+            "speed": 6.462792395650565,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 38,
+            "elapsedMs": 66.60000000003492,
+            "simulationDt": 0.06660000000003492,
+            "physicsSteps": 3,
+            "callbackMs": 11500,
+            "position": [
+              18412.260906863008,
+              126.78356623261989,
+              -56215.00011587533
+            ],
+            "speed": 6.961392079957106,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 39,
+            "elapsedMs": 11499.599999999977,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11465.79999999702,
+            "position": [
+              18412.319496064287,
+              126.78484580009591,
+              -56214.80960608517
+            ],
+            "speed": 7.778772806167669,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 40,
+            "elapsedMs": 11482.799999999988,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11998,
+            "position": [
+              18412.389072733236,
+              126.78610895363798,
+              -56214.58479626556
+            ],
+            "speed": 8.32111151609434,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 41,
+            "elapsedMs": 12049.600000000035,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11764.10000000894,
+            "position": [
+              18412.457535362624,
+              126.78706318660748,
+              -56214.368022707655
+            ],
+            "speed": 7.808809835375913,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 42,
+            "elapsedMs": 11799.5,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11555.59999999404,
+            "position": [
+              18412.509598415214,
+              126.78743084335099,
+              -56214.18860435755
+            ],
+            "speed": 6.61041180712884,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 43,
+            "elapsedMs": 11566.200000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11225.59999999404,
+            "position": [
+              18412.55470104569,
+              126.78726028780095,
+              -56214.03508570308
+            ],
+            "speed": 5.34723232620929,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 44,
+            "elapsedMs": 11249.599999999977,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 12350.800000011921,
+            "position": [
+              18412.5948536905,
+              126.78719890853759,
+              -56213.90887918105
+            ],
+            "speed": 4.200249333548459,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 45,
+            "elapsedMs": 12416.200000000012,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 12271.70000000298,
+            "position": [
+              18412.61819809447,
+              126.78752723044437,
+              -56213.81513643975
+            ],
+            "speed": 3.215338769311877,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          },
+          {
+            "frame": 46,
+            "elapsedMs": 12299.399999999965,
+            "simulationDt": 0.1,
+            "physicsSteps": 6,
+            "callbackMs": 11722.39999999106,
+            "position": [
+              18412.642245020856,
+              126.78816314078198,
+              -56213.735667183006
+            ],
+            "speed": 2.388217290935699,
+            "pendingChunks": 0,
+            "residentChunks": 81,
+            "treeJobs": 0,
+            "treeRecords": 0,
+            "drawCalls": 369,
+            "triangles": 3400213,
+            "geometries": 214,
+            "recoveryCount": 0,
+            "snowBlend": 0
+          }
+        ]
+      },
+      "state": {
+        "frames": 46,
+        "position": [
+          18412.642245020856,
+          126.78816314078198,
+          -56213.735667183006
+        ],
+        "speed": 2.388217290935699,
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            18412.99201465668,
+            128.0314780710935,
+            -56213.96448665557
+          ],
+          "fov": 72
+        },
+        "recovery": {
+          "count": 0,
+          "pending": false
+        },
+        "weather": {
+          "elapsed": 3.4166000000059595,
+          "wind": 0.22,
+          "snowBlend": 0,
+          "weatherAmount": 0.1858226873510462
+        },
+        "renderer": {
+          "backend": "WebGPU",
+          "threeRevision": "187",
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "timestampQueries": true,
+          "maxTextureSize": 8192,
+          "maxStorageBufferBindingSize": 134217728,
+          "maxBufferSize": 268435456,
+          "lost": null,
+          "errors": [],
+          "disposed": false
+        }
+      },
+      "file": "native-motion-stop.png"
+    }
+  ],
+  "passed": true,
+  "initial": {
+    "frames": 3,
+    "position": [
+      18413.134294381405,
+      126.80225004219305,
+      -56212.009387913145
+    ],
+    "speed": 0,
+    "camera": {
+      "mode": "third-person",
+      "transitioning": false,
+      "position": [
+        18414.993996830388,
+        129.92225004219304,
+        -56205.6768128602
+      ],
+      "fov": 58
+    },
+    "recovery": {
+      "count": 0,
+      "pending": false
+    },
+    "weather": {
+      "elapsed": 0,
+      "wind": 0.22,
+      "snowBlend": 0,
+      "weatherAmount": 0.2
+    },
+    "renderer": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false
+    }
+  },
+  "viewport": {
+    "width": 480,
+    "height": 270
+  },
+  "forwardDistanceMetres": 0.9191978351577703,
+  "netDistanceMetres": 1.7950908421463856
+}

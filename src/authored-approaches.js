@@ -104,6 +104,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025,true);
+   if(cell.county&&world.county.manifest.riverOfHills?.roadId===cell.edge&&Math.floor(cell.fromS/80)!==Math.floor(cell.toS/80)){
+    const [a,b]=cell.centers,dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1;
+    for(const side of [-1,1]){
+     const x=a[0]+dz/length*side*(cell.width*.5+1.15),z=a[2]-dx/length*side*(cell.width*.5+1.15),y=world.groundHeightAt(x,z);
+     box(x,y+.42,z,.09,.84,.09,world.paintMaterial||materials.concrete);
+     box(x,y+.72,z,.10,.12,.10,world.roadsideReflector||materials.concrete);
+    }
+   }
   }
   if(cell.county&&cell.structure!=='deck'){
    // Formed steel catches real headlight highlights instead of a flat black
@@ -138,6 +146,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
      }
     }
+   }else if(cell.centerMarking==='double-yellow'){
+    for(const side of [-1,1])strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);
    }else if(cell.role!=='fork'&&cell.laneLayout!=='slip'&&cell.width>=7.5&&Math.floor(cell.station/7)%2===0)strip(cell,0,.09,world.paintMaterial||materials.concrete,.025);
   }
  }

@@ -2,7 +2,11 @@
 // Forces remain in Jolt. These values shape tyres, springs and driver inputs.
 export const HANDLING=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,centreOfMassDrop:.18,
  frontFrequency:1.65,rearFrequency:1.52,frontDamping:.78,rearDamping:.76,
- frontAntiRoll:4300,rearAntiRoll:3400,torquePer1100kg:225,airDrag:.43});
+ frontAntiRoll:4300,rearAntiRoll:3400,torquePer1100kg:225,airDrag:.43,finalDrive:3.72});
+// Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
+// unchanged; extra engine torque and taller final gearing produce the speed.
+export const CREST_TEST_HANDLING=Object.freeze({...HANDLING,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
+export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:HANDLING;
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
  frontLateral:[[0,0],[4,.86],[8,1.08],[15,.96],[30,.79],[90,.65]],
@@ -19,7 +23,7 @@ export function surfaceResponse(surface,wetness=0,snow=0,out={}){
  const p=SURFACES[surface]||SURFACES.dirt,w=clamp(wetness,0,1),s=clamp(snow,0,1);
  out.grip=(p[0]+(p[1]-p[0])*w)*(1-s)+.29*s;out.rolling=p[2]+s*.018;return out;
 }
-export function createHandlingInput(wheelbase){
+export function createHandlingInput(wheelbase,profile=HANDLING){
  let steering=0,pedal=0,hand=0,stopAssist=0;
  const state={throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false};
  return {
@@ -31,7 +35,7 @@ export function createHandlingInput(wheelbase){
    // Fast pedal release; slower tip-in avoids a binary keyboard torque spike.
    pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:9)));
    if(state.directionBrake||axes.brake)pedal=0;
-   const cap=pedal<0?HANDLING.reverseSpeed:HANDLING.maxSpeed;
+   const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
    state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?1:3),0,1);
    hand+=(axes.handbrake-hand)*(1-Math.exp(-dt*18));
    const pace=Math.abs(speed),base=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.22);

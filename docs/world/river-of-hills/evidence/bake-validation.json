@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "createdAt": "2026-11-07T09:36:10.862Z",
+  "sourceHash": "cf60d0dad57e722ade9df3d0d000688039716258939544015a9bdde76aac9353",
+  "files": {
+    "manifest.json.gz": "8d04ef7fe83031a250e5e5b154d3a8981411ec2b3551ebf00f70205093474cb3",
+    "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+    "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+    "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+    "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+    "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+    "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+    "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+    "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+    "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+    "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+    "river-of-hills.bin.gz": "d1249e49d73740f1c49de0a9b0123cdb43fd04824dafd1dbb3f3036a8b4f2db3",
+    "roads-0.bin.gz": "493939275302ba5274f438e34118fcdaae8a6806e9b12ccbbf342f4c3cba95d3",
+    "roads-1.bin.gz": "34883740fc272f3801692e2f4aa2afedbd0157f0c5ffebf11f09c92e510c6737",
+    "roads-2.bin.gz": "44dcc774929aaf4fe2d6d9f736beefc33f2dbf74e7d24d0ff2bf80bc650fc69c",
+    "roads-3.bin.gz": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c",
+    "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+    "terrain.bin": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+    "trunk.bin": "51b889c3695ae4ea2b8c47d4ec26193b894cc8cd2662d037ec62215ab0f0d15d"
+  },
+  "inputs": {
+    "county-clues.json": "ae57c8ef21b244c3bfa697baffda173873878eae7028691470b6163419899098",
+    "county-layout.json.gz": "ecff033653604f9ec1017e3f8047d8e39ab7d1f2b1532634defabca1fc2c2489",
+    "mere-county.xodr.gz": "6d8244348d0abff9bf4e900b4e5c0350d081317cc2016e726ab100dbb519eb29",
+    "parcel-edits.json": "263d19f95c92eb0e08a24a191fad87749868edfca04836944638560651294ed4",
+    "parcel-registry.json": "c209ab5f88ccef27f6305230698d30b221690bf3f17ea9d199271d15646ee6eb",
+    "plan-view.json": "c12451a75b2e0644631206efcd1b33ee98365f76e6b473461df5f7d11522fb57"
+  },
+  "checks": [
+    {
+      "name": "county-atlas",
+      "passed": true
+    },
+    {
+      "name": "county-districts",
+      "passed": true
+    },
+    {
+      "name": "road-engineering",
+      "passed": true
+    },
+    {
+      "name": "road-engineering-driving",
+      "passed": true
+    }
+  ]
+}

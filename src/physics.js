@@ -138,7 +138,11 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
   }
   function updateGround(x,z){
     const distance=Math.max(Math.abs(x-lastX),Math.abs(z-lastZ));
-    const nextX=Math.round(x/32)*32,nextZ=Math.round(z/32)*32;
+    // The optional proving-road tune can cover a collision cell in half a
+    // second. Lead the same bounded 128 m patch along actual velocity rather
+    // than enlarging meshes or waiting for a synchronous emergency rebuild.
+    const velocity=body.linvel(),pace=Math.hypot(velocity.x,velocity.z),lead=Math.min(.24,Math.max(0,(pace-35)/80));
+    const nextX=Math.round((x+velocity.x*lead)/32)*32,nextZ=Math.round((z+velocity.z*lead)/32)*32;
     if(!preparing&&(nextX!==lastX||nextZ!==lastZ))preparing=prepareCollision(nextX,nextZ);
     if(!preparing)return;
     // The old fixed1ms allowance could let a large but now cooperative rock

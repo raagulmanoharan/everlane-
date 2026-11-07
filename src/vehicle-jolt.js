@@ -1,12 +1,13 @@
 import initJolt from 'jolt-physics';
 import {readVehicleInput} from './vehicle-input.js';
-import {HANDLING,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
+import {HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
 import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
 let modulePromise;
 // Plain descriptors keep streamed collision planning independent of WASM lifetime.
 function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,material:'concrete',setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;},setMaterial(name){this.material=name;return this;}};}
 export const ColliderDesc={cuboid:(...v)=>descriptor('box',v),ball:r=>descriptor('sphere',r),trimesh:(v,i,tags)=>descriptor('mesh',{v,i,tags}).setMaterial('terrain')};
 export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,snow=()=>0}={}){
+ const tune=handlingFor(config);
  const J=await(modulePromise??=initJolt()),owned=[];
  const own=o=>(owned.push(o),o),vec=(x=0,y=0,z=0)=>own(new J.Vec3(x,y,z));
  const settings=own(new J.JoltSettings()),pairs=new J.ObjectLayerPairFilterTable(2);pairs.EnableCollision(0,1);pairs.EnableCollision(1,1);
@@ -56,15 +57,15 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(front?1150:740)*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
   curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
  }
- const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=HANDLING.torquePer1100kg*mass/1100;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
+ const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=tune.torquePer1100kg*mass/1100;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
  cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
- cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=3.72;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
+ cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
  for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?HANDLING.frontAntiRoll:HANDLING.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
  const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
- const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase),force=vec();
+ const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase,tune),force=vec();
  const surfaces=wheelDefinitions.map(()=>({material:'asphalt',body:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
  const handling={groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9]};
  const state={backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false,handling};

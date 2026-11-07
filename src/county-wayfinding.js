@@ -7,6 +7,14 @@ export function countySigns(atlas) {
     nodes = new Map(atlas.manifest.nodes.map((n) => [n.id, n])),
     degree = new Map(),
     adjacency = new Map();
+  const hills=atlas.manifest.riverOfHills;
+  if(hills){
+    const road=atlas.roads.get(hills.roadId);
+    for(const reverse of [false,true]){
+      const i=(reverse?road.start+road.count-22:road.start+21)*8,dir=reverse?-1:1,tx=atlas.points[i+4]*dir,tz=atlas.points[i+5]*dir;
+      result.push({id:`river-of-hills:${dir}`,x:atlas.points[i]+tz*(road.width*.5+2.4),z:atlas.points[i+2]-tx*(road.width*.5+2.4),heading:Math.atan2(-tx,-tz),routeZ:atlas.points[i+2],title:'River of Hills',subtitle:'DIPS · LIMITED SIGHT DISTANCE',arrow:'↑',road:road.id});
+    }
+  }
   // Sign the main highway as well as the side roads: its exits and finite ends
   // must be understandable from the driving lane before the decision point.
   function highwaySign(id, z, travel, title, subtitle, arrow) {

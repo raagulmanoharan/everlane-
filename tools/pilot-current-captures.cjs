@@ -100,8 +100,10 @@ function sourceDigest(){const hash=require('node:crypto').createHash('sha256');f
    await page.route('https://**/*',r=>r.fulfill({status:503,body:'Offline gameplay review; external audio disabled'}));
    if(persistence)await persistence.seed(page,`http://127.0.0.1:${port}`);
    console.log('WAIT_GAME',project,label);save();
-   await page.goto(`http://127.0.0.1:${port}/?qa=1&seed=evergreen&destination=north_observatory`,{waitUntil:'domcontentloaded'});
+   const entryQuery=new URLSearchParams(process.env.CAPTURE_ENTRY_QUERY||'qa=1&seed=evergreen&destination=north_observatory');
+   await page.goto(`http://127.0.0.1:${port}/?${entryQuery}`,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__everwild?.snapshot||document.body.dataset.uiState==='error');if(await page.evaluate(()=>document.body.dataset.uiState==='error'))throw Error('Game boot failed: '+report.consoleErrors.slice(-2).join(' | '));await page.evaluate(()=>__everwild.stop());await page.waitForSelector('#loading',{state:'detached'});console.log('GAME_READY');if(hardware){const info=await page.evaluate(()=>__everwild.rendererInfo());report.adapter=info.adapter;if(info.backend!=='WebGPU'||info.adapter?.isFallbackAdapter||/swiftshader|llvmpipe|software/i.test(JSON.stringify(info.adapter))||!info.adapter?.vendor)throw Error('Hardware journey requested, but no identified hardware WebGPU adapter is active');}
+   report.entry=await page.evaluate(()=>{const s=__everwild.snapshot();return {url:location.href,position:s.position,recovery:s.recovery};});save();
    const hiddenUI=await page.addStyleTag({content:'#game-hud,.game-ui,#game-ui,.recovery-curtain,#camera-prompt,.discovery-notice{visibility:hidden!important}'});
    const chosen=selected?selected.map(name=>{const f=frames.find(f=>f.name===name);if(!f)throw new Error('Unknown frame name '+name);return f;}):frames.filter(f=>!f.optional);
    if(process.env.CAPTURE_RENDERED_JOURNEY==='1'&&chosen.length!==1)throw Error('A continuous journey run must have exactly one initial placement');

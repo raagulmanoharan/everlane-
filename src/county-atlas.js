@@ -13,6 +13,7 @@ import {roadCurvature} from './road-guardrails.js';
 import {createCountyHighlands,extendCountyEdgeSlope} from './county-highlands.js';
 import {createCountyBadlandRelief,COUNTY_BADLANDS} from './county-badlands.js';
 import {createCountyLandforms,regionalCuttingWeight} from './county-landforms.js';
+import {createRiverOfHillsTerrain} from './river-of-hills.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -102,7 +103,8 @@ export function createCountyAtlas({
     terrainDetail=createCountyTerrainDetail(manifest.seedNumber),
     highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
     badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance),
-    landforms=createCountyLandforms(manifest.seedNumber,badlandRoadClearance);
+    landforms=createCountyLandforms(manifest.seedNumber,badlandRoadClearance),
+    riverHills=createRiverOfHillsTerrain(manifest.riverOfHills);
   const stride = 8,
     grid = new Map(),
     apronGrid = new Map(),
@@ -330,6 +332,9 @@ export function createCountyAtlas({
   }
   function cellRails(i,r,flags){
     let mask=0;const station=points[i*stride+3],end=r.start+r.count-2;
+    // The photographed historic desert road has open gravel verges, not a
+    // continuous highway barrier. Keep ordinary protection at county joins.
+    if(r.id===manifest.riverOfHills?.roadId&&r.railPolicy==='historic-open-verge'&&station>76&&station<r.length-76)return [false,false];
     // Short coherent runouts protect the approach to a hazard, rather than
     // alternating isolated eight-metre panels at a threshold crossing.
     for(let j=Math.max(r.start,i-3);j<=Math.min(end,i+3);j++)
@@ -369,6 +374,7 @@ export function createCountyAtlas({
         width: r.width,
         role: r.kind,
         laneLayout: r.laneLayout,
+        centerMarking: r.centerMarking,
         accessTransition: r.accessTransition,
         roadLength: r.length,
         edgePaint: [!(points[a + 6] & 8), !(points[a + 6] & 16)],
@@ -529,7 +535,7 @@ export function createCountyAtlas({
       dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
       dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
     const slope=Math.hypot(dx,dz);
-    return highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height));
+    return riverHills(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height)));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)

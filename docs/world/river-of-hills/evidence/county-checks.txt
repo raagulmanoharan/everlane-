@@ -1,0 +1,23 @@
+{"passed":true,"sites":12,"roads":25767,"connectedNodes":14146,"merges":48,"roadKm":3833.6691991367125,"samples":29968,"deck":481,"maxRoadGrade":0.10033557878302143,"maxTerrainError":0.0349006928736344,"cache":4096}
+{"passed":true,"districts":13,"lots":33370,"roadworks":3}
+{
+  passed: true,
+  parallelRampApproaches: 16,
+  flyoverMaxGrade: 0.05546746965657571,
+  surfaceTransitions: 38,
+  openMarkingCells: 1262,
+  filledCorners: 100
+}
+{"name":"mere-city avenue into east flyover ramp","length":260.01876194719495,"completed":true,"maxError":0.08661732199734286,"recoveries":0,"maxSpeed":10.936486597764148,"minUp":0.9994760028854676,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":10,"emergencyBuilds":0,"maxSliceMs":25.22828699999991}}
+{"name":"mere-city avenue into west flyover ramp","length":260.2363184623227,"completed":true,"maxError":0.07763456442523792,"recoveries":0,"maxSpeed":10.925123484187775,"minUp":0.9994906929824334,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":9,"emergencyBuilds":0,"maxSliceMs":29.401804000000084}}
+{"name":"dunwich avenue into east flyover ramp","length":270.0328390305327,"completed":true,"maxError":0.19058737035508547,"recoveries":0,"maxSpeed":10.930419415277003,"minUp":0.9994808056547306,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":11,"emergencyBuilds":0,"maxSliceMs":27.33005100000082}}
+{"name":"dunwich avenue into west flyover ramp","length":270.0672077927632,"completed":true,"maxError":0.22441388688074992,"recoveries":0,"maxSpeed":10.995043508490628,"minUp":0.9994741567205964,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":11,"emergencyBuilds":0,"maxSliceMs":21.458862999999837}}
+{"name":"Blackwater Forest Track: valley--24-3 entry","length":358.45358393049617,"completed":true,"maxError":0.9609375,"recoveries":0,"maxSpeed":8.935039984721978,"minUp":0.9970248230102899,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":15,"emergencyBuilds":0,"maxSliceMs":24.059314000000086}}
+{"name":"Blackwater Forest Track: valley--24-3 return","length":358.4535839304962,"completed":true,"maxError":0.66796875,"recoveries":0,"maxSpeed":9.789987469877692,"minUp":0.9968547730862622,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":23.899634000001242}}
+{"name":"Forest Circuit: j3:-24:access:31 entry","length":363.8756104515976,"completed":true,"maxError":1.1438878044117926,"recoveries":0,"maxSpeed":8.922564987258635,"minUp":0.996727165251606,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":27.186988000001293}}
+{"name":"Forest Circuit: j3:-24:access:31 return","length":363.8756104515975,"completed":true,"maxError":0.11800374016401037,"recoveries":0,"maxSpeed":9.571275494306601,"minUp":0.9989789032893307,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":23.68741200000295}}
+{"name":"Ash Basin Scrub Track: valley-8-5 entry","length":354.38460678977725,"completed":true,"maxError":0.16010479346147355,"recoveries":0,"maxSpeed":9.101532257694648,"minUp":0.9990866129385872,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":14,"emergencyBuilds":0,"maxSliceMs":24.966403999998874}}
+{"name":"Ash Basin Scrub Track: valley-8-5 return","length":354.38460678977725,"completed":true,"maxError":0.740234375,"recoveries":0,"maxSpeed":8.87250117739651,"minUp":0.9969220375632749,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":13,"emergencyBuilds":0,"maxSliceMs":27.26100199999928}}
+{"name":"Ash Basin Scrub Track: valley-24-5 entry","length":356.899420600403,"completed":true,"maxError":0.23069752022186113,"recoveries":0,"maxSpeed":9.243533042284488,"minUp":0.9985906128221346,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":12,"emergencyBuilds":0,"maxSliceMs":24.949108000000706}}
+{"name":"Ash Basin Scrub Track: valley-24-5 return","length":356.899420600403,"completed":true,"maxError":0.4765625,"recoveries":0,"maxSpeed":8.903298852755006,"minUp":0.9975592457577096,"flights":[],"maxFlight":0,"finalContacts":4,"collision":{"rebuilds":12,"emergencyBuilds":0,"maxSliceMs":25.289286999999604}}
+{"passed":true,"drives":12,"km":3.9275815707773614,"maxError":1.1438878044117926,"recoveries":0}

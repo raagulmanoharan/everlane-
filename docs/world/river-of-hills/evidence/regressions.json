@@ -1,0 +1,9 @@
+{
+  "controls": "{\"passed\":true,\"checks\":[\"reverse\",\"brake holds\",\"forward acceleration\",\"handbrake\",\"Ackermann steering\",\"wheel spin\",\"suspension\"]}\n",
+  "handling": "PASS native acceleration, coasting, surface grip, slides, countersteering, bump, jump, weather, bounded queries, airborne/grounded recovery\n",
+  "streaming": "Collision staging passed: cancellation, inactive preparation, publication and removal.\n",
+  "drivetrain": "{\"passed\":true,\"gears\":[1,2,3,4],\"cruise\":33.51202826351705,\"coast\":30.70228022620307,\"suspension\":{\"min\":0.3510431945323944,\"max\":0.550000011920929}}\n",
+  "cameras": "{\n  \"passed\": true,\n  \"checks\": [\n    \"mode switches and field of view\",\n    \"stable damped follow\",\n    \"terrain clearance\",\n    \"building occlusion avoidance\",\n    \"cockpit eye restored\"\n  ]\n}\n",
+  "photos": "Photography: matching optical framing, hardware-bounded 11 MP export, repeated entry/exit and target reuse passed.\n",
+  "phone": "Phone controller: packet validation, neutral arming, stale input, pause, takeover, disconnect, horn, heartbeat jitter, portrait/landscape tilt, analogue Jolt throttle/steering/reverse and braking passed.\n"
+}
