@@ -3,13 +3,18 @@ import {buildOldGrowthGrove} from './old-growth-grove.js';
 import {buildSadHill} from './sad-hill.js';
 import {buildKeeperPierDetails} from './keeper-pier-details.js';
 import catalog from './landmark-catalog.js';
-import {buildCampusDetails} from './authored-campus-details.js';
+import {buildCampusDetailsSteps} from './authored-campus-details.js';
+import {finishBuild} from './cooperative.js';
 
 // Original monumental compositions, authored after viewing the 2026-10-31
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
 // a larger institution never scales its doors, rails or benches into giant props.
 export function buildAuthoredScene(spec,t){
+ return finishBuild(buildAuthoredSceneSteps(spec,t));
+}
+export function* buildAuthoredSceneSteps(spec,t){
  const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
+ const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  if(spec.id==='hollow_grove'){buildOldGrowthGrove(t);return;}
  if(spec.id==='sad_hill'){buildSadHill(t);return;}
  const TAU=Math.PI*2,plants=[];root.userData.authoredPlants=plants;
@@ -20,7 +25,7 @@ export function buildAuthoredScene(spec,t){
  const photo=spec.campus?.photo||{x:court.x+court.width*.25,z:court.z};
  footprint(22,13,photo.x,photo.z,pavement);lamp(photo.x+9,photo.z+5,4.7);bench(photo.x+6,photo.z+4.8);
  parkLines(photo.x-5,photo.z+1,3);
- function ring(x,y,z,r,m=metal,tube=.09,segments=40){const g=new THREE.TorusGeometry(r,tube,5,segments);g.rotateX(Math.PI/2);g.translate(x,y,z);add(g,m);}
+ function ring(x,y,z,r,m=metal,tube=.09,segments=40){deferGeometry(()=>{const g=new THREE.TorusGeometry(r,tube,5,segments);g.rotateX(Math.PI/2);g.translate(x,y,z);return g;},m);}
  function gridRoof(x,y,z,w,d,m=metal){box(x,y,z,w,.35,d,m);for(let u=-w/2+3;u<w/2;u+=5)box(x+u,y-.40,z,.16,.55,d-.6,metal);for(let v=-d/2+2;v<d/2;v+=4)box(x,y+.21,z+v,w-.4,.08,.10,silver);}
  function gable(x,y,z,w,d,h){const v=[[-w/2,0,-d/2],[0,h,-d/2],[w/2,0,-d/2],[-w/2,0,d/2],[0,h,d/2],[w/2,0,d/2]],faces=[[0,3,1],[1,3,4],[1,4,2],[2,4,5],[0,1,2],[3,5,4]];for(const [j,face]of faces.entries()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(face.flatMap(i=>[v[i][0]+x,v[i][1]+y,v[i][2]+z]),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1],2));g.computeVertexNormals();add(g,j<4?metal:pale);}}
  function bed(x,z,w,d,count=12){
@@ -37,8 +42,9 @@ export function buildAuthoredScene(spec,t){
   for(let y=3.8;y<h;y+=3.4)box(x,y,z+.1,w,.22,.55,pale);
  }
  function arch(x,z,w,h,thick=1.2,m=concrete){
+  deferGeometry(()=>{
   const r=w/2,b=.8,spring=h-r,shape=new THREE.Shape();shape.moveTo(-r-b,0);shape.lineTo(-r-b,spring);shape.absarc(0,spring,r+b,Math.PI,0,true);shape.lineTo(r+b,0);shape.lineTo(r,0);shape.lineTo(r,spring);shape.absarc(0,spring,r,0,Math.PI,false);shape.lineTo(-r,0);shape.closePath();
-  const g=new THREE.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:false,curveSegments:12});g.translate(x,0,z-thick/2);add(g,m);
+  const g=new THREE.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:false,curveSegments:12});g.translate(x,0,z-thick/2);return g;},m);
  }
  function annex(kind,x,z,angle=0){
   const c=Math.cos(angle),s=Math.sin(angle);for(const b of catalog.models[kind].solids){const [bx,by,bz]=b.center;root.userData.annexes||=[];const collider={center:[x+bx*c+bz*s,by,z-bx*s+bz*c],halfExtents:[...b.halfExtents],rotationY:angle};t.colliders.push(collider);}
@@ -46,7 +52,7 @@ export function buildAuthoredScene(spec,t){
   if(kit?.cloneAsset&&kit.state.types){const model=kit.cloneAsset(kind);model.position.set(x,0,z);model.rotation.y=angle;root.add(model);(root.userData.annexes||=[]).push(kind);}
  }
  function dome(x,y,z,r,h,material=copper,ribs=32){
-  const g=new THREE.SphereGeometry(1,48,24,0,TAU,0,Math.PI/2);g.scale(r,h,r);g.translate(x,y,z);add(g,material);
+  deferGeometry(()=>{const g=new THREE.SphereGeometry(1,48,24,0,TAU,0,Math.PI/2);g.scale(r,h,r);g.translate(x,y,z);return g;},material);
   for(let k=0;k<ribs;k++){const a=k*TAU/ribs;let prev=[x+Math.sin(a)*(r+.09),y,z+Math.cos(a)*(r+.09)];for(let j=1;j<=18;j++){const u=j/18*Math.PI/2,p=[x+Math.sin(a)*(r+.09)*Math.cos(u),y+(h+.09)*Math.sin(u),z+Math.cos(a)*(r+.09)*Math.cos(u)];beam(prev,p,.105,metal);prev=p;}}
   for(let j=1;j<=7;j++){const a=j/8*Math.PI/2;ring(x,y+h*Math.sin(a),z,r*Math.cos(a)+.09,metal,.065,48);}
  }
@@ -54,6 +60,7 @@ export function buildAuthoredScene(spec,t){
  function truss(a,b,height=.9){beam(a,b,.13,metal);const n=Math.ceil(new THREE.Vector3(...a).distanceTo(new THREE.Vector3(...b))/4);for(let i=0;i<n;i++){const p=a.map((v,k)=>v+(b[k]-v)*i/n),q=a.map((v,k)=>v+(b[k]-v)*(i+1)/n),p2=[p[0],p[1]-height,p[2]],q2=[q[0],q[1]-height,q[2]];beam(p2,q2,.08,metal);beam(p,q2,.065,metal);beam(p2,q,.065,metal);}}
  function stairFlight(x,z,w,count,rise=.18,tread=.44){stairs(x,z,w,count,rise,tread);for(const s of [-1,1])beam([x+s*(w/2+.12),1,z],[x+s*(w/2+.12),count*rise+1,z+count*tread],.05,metal);}
 
+ yield;
  switch(spec.id){
  case 'keeper_pier':{
   const wl=spec.waterLayout;footprint(112,23,0,-39,concrete);rail(-56,-49,-56,-28);rail(56,-49,56,-28);rail(-56,-28,-4,-28);rail(4,-28,56,-28);
@@ -224,5 +231,6 @@ export function buildAuthoredScene(spec,t){
   annex('church',-78,65,Math.PI/2);for(const x of [-12,12])for(const z of [-58,-43,-28])bollard(x,z);break;
  }
  }
- buildCampusDetails(spec,t);
+ yield;
+ yield* buildCampusDetailsSteps(spec,t);
 }

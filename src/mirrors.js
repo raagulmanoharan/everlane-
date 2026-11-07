@@ -4,6 +4,7 @@ import {mirrorSurface} from './render/mirror-nodes.js';
 import * as THREE from 'three';
 import {mirrorApertures} from './mirror-apertures.js';
 import { frameCorners } from 'three/addons/utils/CameraUtils.js';
+import {createMirrorShadowReuse} from './render/mirror-shadow-reuse.js';
 
 // One rounded aperture defines both bezel and silver surface.
 export function mirrorGeometry(width,height,radius=.012){
@@ -35,6 +36,7 @@ export function fitMirrorCamera(virtualCamera,eye,matrix,width,height){
 }
 export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,surface}){
  const mirrors=[],frustum=new THREE.Frustum(),projection=new THREE.Matrix4(),eye=new THREE.Vector3();
+ const shadows=createMirrorShadowReuse(scene);
  const exterior=new MeshStandardNodeMaterial({color:0x78857f,metalness:.95,roughness:.14});
  for(const name of ['rearMirror','leftMirror','rightMirror']){
   const fitted=fittedMirrorSurface(surfaces[name],name),def=fitted.def,width=def.width,height=def.height,pixels=mobile?(name==='rearMirror'?320:192):(name==='rearMirror'?512:256);
@@ -45,14 +47,18 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
  }
  return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode){
   if(mode!=='cockpit')return;camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
-  const previous=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
+  const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.
-  for(const m of mirrors)m.mesh.visible=false;renderer.shadowMap.autoUpdate=false;
-  try{for(const m of mirrors){m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;renderer.setRenderTarget(m.target);
+  for(const m of mirrors)m.mesh.visible=false;
+  try{shadows.begin();for(const m of mirrors){m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;
+    // All apertures observe the same world pose. Per-camera culling, LOD and
+    // render callbacks still run; only redundant scene-transform walks stop.
+    if(sceneAutoUpdate&&!scenePrepared){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;scenePrepared=true;}
+    renderer.setRenderTarget(m.target);
     // Renderer.render already clears all buffers with its default flags.
     // Retain the explicit full clear when a caller changes any of those flags.
     if(!renderer.autoClear||!renderer.autoClearColor||!renderer.autoClearDepth||!renderer.autoClearStencil)renderer.clear();
-    renderer.render(scene,m.camera);m.updates++;}}
-  finally{renderer.setRenderTarget(previous);renderer.shadowMap.autoUpdate=shadows;for(const m of mirrors)m.mesh.visible=true;}
+    renderer.render(scene,m.camera);shadows.afterRender();m.updates++;}}
+  finally{scene.matrixWorldAutoUpdate=sceneAutoUpdate;shadows.end();for(const m of mirrors)m.mesh.visible=true;renderer.setRenderTarget(previous);}
  },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
 }

@@ -1,0 +1,136 @@
+// Actual native WebGPU game boot, canvas capture and short real RAF/keyboard drive.
+// Only the initial town spawn and read-only instrumentation are Vite transforms.
+// No physics stepping, pose writes, recovery or scene trimming during the trace.
+// Mac: node tools/profile-native-drive.cjs mac (720 frames, about 12 s at 60 Hz)
+// Cloud: PROFILE_SOFTWARE=1 PROFILE_HEADLESS=1 node tools/profile-native-drive.cjs cloud
+// Captures: PROFILE_CAPTURE=compositor (optional); runtime explicitly waits for GPU readback.
+// Compare three matched hardware runs. Software/headless runs cannot qualify Mac FPS.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const pngStats=require('./profile-png-stats.cjs');
+const {pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process');
+let playwright;for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright','/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'].filter(Boolean)){try{playwright=require(location);break;}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}}
+if(!playwright)throw Error('Playwright required');
+const project=path.resolve(process.env.PROFILE_PROJECT||process.cwd()),label=process.argv[2]||'baseline';
+if(!/^[a-z0-9-]+$/.test(label))throw Error('Simple profile label required');
+const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/native-town-${label}`);
+const software=process.env.PROFILE_SOFTWARE==='1',headless=process.env.PROFILE_HEADLESS==='1';
+const width=Number(process.env.PROFILE_WIDTH||640),height=Number(process.env.PROFILE_HEIGHT||360),targetFrames=Number(process.env.PROFILE_FRAMES||(software?4:720));
+const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
+const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
+if(!['none','compositor','runtime'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor or runtime');
+if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/frame target outside bounded range');
+fs.mkdirSync(output,{recursive:true});
+function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,headless,hardwarePerformance:false,viewport:[width,height],dpr:1,targetFrames,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
+const instrument=String.raw`
+  const nativeProfile={queue:{bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[]};
+  const gpuQueue=renderer.backend.device.queue;
+  for(const name of ['writeBuffer','writeTexture','copyExternalImageToTexture','submit']){
+    const original=gpuQueue[name];
+    try{gpuQueue[name]=function(...args){
+      const q=nativeProfile.queue;
+      if(name==='writeBuffer'){q.bufferWrites++;const data=args[2],unit=data?.BYTES_PER_ELEMENT||1,offset=args[3]||0;q.bufferPayloadBytes+=(args[4]??Math.max(0,(data?.byteLength||0)/unit-offset))*unit;}
+      if(name==='writeTexture'){q.textureWrites++;q.texturePayloadBytes+=args[1]?.byteLength||0;}
+      if(name==='copyExternalImageToTexture')q.externalTextureCopies++;
+      if(name==='submit'){const commands=Array.from(args[0]);args[0]=commands;q.submissions++;q.commandBuffers+=commands.length;}
+      return original.apply(this,args);
+    };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
+  }
+  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+`;
+const spawn=String.raw`
+  const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
+  for(const lot of townLots){const key=Math.floor(lot.x/180)+','+Math.floor(lot.z/180);if(!townBuckets.has(key))townBuckets.set(key,[]);townBuckets.get(key).push(lot);}
+  let town=null,townDensity=-1;
+  for(const lot of townLots){const cx=Math.floor(lot.x/180),cz=Math.floor(lot.z/180);let count=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)for(const q of townBuckets.get((cx+dx)+','+(cz+dz))||[])if(Math.hypot(q.x-lot.x,q.z-lot.z)<180)count++;
+   if(count>townDensity||count===townDensity&&String(lot.id)<String(town.id)){town=lot;townDensity=count;}}
+  if(!town)throw Error('Released dense Mere City parcel is missing');
+  const townRoad=county.roads.get(town.countyRoad);if(!townRoad?.urban)throw Error('Released city street is missing');
+  const townIndex=townRoad.start+Math.floor((townRoad.count-1)*.5),ta=townIndex*8,tx=county.points[ta+4],tz=county.points[ta+5];
+  destinationPose={x:county.points[ta]+tz*1.8,z:county.points[ta+2]-tx*1.8,yaw:Math.atan2(-tx,-tz)};
+  nativeProfile.initialPose={kind:'QA initial spawn only, actual released dense-city lane',roadId:townRoad.id,parent:townRoad.parent,index:townIndex,station:.5,pose:{...destinationPose},district:'mere-city',anchorParcel:town.id,parcelsWithin180M:townDensity};
+  environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.58,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
+`;
+(async()=>{
+ const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[{name:'native-performance-observer',enforce:'pre',transform(code,id){if(!id.split('?')[0].endsWith('/src/main.js'))return;
+  const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
+  for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
+  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,spawn+'\n'+pauseAnchor);
+  const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
+  observed=observed.replace(/ui\.progress\('Loading',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
+  for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position);','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
+   if(!observed.includes(needle))continue;observed=observed.replace(needle,mark(name+'-start')+needle+mark(name+'-end'));
+  }
+  return observed;
+ }}]});
+ let browser,page;
+ const bounded=(promise,ms,label)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' exceeded '+ms+' ms')),ms);})]).finally(()=>clearTimeout(timer));};
+ try{
+  await server.listen();const port=server.httpServer.address().port;
+  const launch={headless},executablePath=process.env.CHROMIUM_PATH||(process.platform==='linux'&&fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+  if(executablePath)launch.executablePath=executablePath;
+  if(software){launch.args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=swiftshader','--disable-vulkan-surface'];if(fs.existsSync('/usr/lib/chromium/vk_swiftshader_icd.json'))launch.env={...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'};}
+  browser=await playwright.chromium.launch(launch);
+  page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});report.browserVersion=browser.version();page.setDefaultTimeout(30000);
+  page.on('pageerror',e=>{report.errors.push(e.message);console.error('PAGE_ERROR',e.message);save();});
+  page.on('console',m=>{if(m.text().startsWith('NATIVE_BOOT_STAGE ')){try{const stage=JSON.parse(m.text().slice('NATIVE_BOOT_STAGE '.length));report.stages.push(stage);report.lastStage=stage;console.log('NATIVE_BOOT_STAGE',JSON.stringify(stage));save();}catch{}}if(m.type()==='error'){report.errors.push(m.text());console.error('CONSOLE_ERROR',m.text().slice(0,700));save();}});
+  page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
+  await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
+  const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
+  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1`,{waitUntil:'domcontentloaded',timeout:30000});
+  await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:180000}),185000,'Native boot');
+  if(await page.evaluate(()=>document.body.dataset.uiState==='error'))throw Error('Native game initialization failed: '+await page.locator('#error').innerText());
+  report.startupMs=Date.now()-started;await page.evaluate(()=>__everwild.stopNativeLoop());
+  if(await page.evaluate(()=>__everwild.snapshot().paused))await page.locator('[data-menu-action="drive"]').click();
+  await page.evaluate(()=>__everwild.stopNativeLoop());
+  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot()}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
+  const capture=async name=>{
+   if(captureMode==='none')return;
+   const attempt={name,method:captureMode,passed:false};report.captureAttempts.push(attempt);save();let style;
+   try{
+    let bytes;
+    if(captureMode==='runtime'){const image=await bounded(page.evaluate(()=>__nativeProfile.capture()),60000,'Explicit native GPU readback');bytes=Buffer.from(image.split(',')[1],'base64');}
+    else{
+     style=await bounded(page.addStyleTag({content:'#game-hud,.game-menu,#loading{visibility:hidden!important}'}),3000,'Hide DOM overlays');
+     const clip=await bounded(page.locator('#game canvas').boundingBox(),3000,'Canvas bounds');if(!clip)throw Error('Actual game canvas has no compositor bounds');
+     bytes=await bounded(page.screenshot({type:'png',clip,animations:'disabled',timeout:15000}),18000,'Compositor canvas screenshot');
+    }
+    const file=name+'.png';fs.writeFileSync(path.join(output,file),bytes);attempt.file=file;attempt.pixels=pngStats(bytes);
+    if(!attempt.pixels.nonempty)throw Error('Capture has no verified nonempty scene pixels');
+    attempt.passed=true;report.captures.push({file,method:captureMode,pixels:attempt.pixels,provenance:captureMode==='compositor'?'Actual full-game canvas clipped from Chromium compositor; only DOM overlays hidden':'Explicit full-game runtime GPU fence and canvas readback'});console.log('NATIVE_GAME_CAPTURE',file,captureMode);
+   }catch(error){attempt.failure=error.message;console.log('NATIVE_GAME_CAPTURE_FAILED',name,error.message);}
+   finally{if(style)await bounded(style.evaluate(el=>el.remove()),2000,'Restore DOM overlays').catch(()=>{});report.capturePassed=report.captureAttempts.every(a=>a.passed);save();}
+  };
+  await capture('town-before-driving');
+  await page.locator('#game canvas').focus();
+  const start=await page.evaluate(()=>{__everwild.gpuTiming(true);return __everwild.startNativeLoop();});await page.keyboard.down('w');
+  try{
+   report.drive=await bounded(page.evaluate(({first,target})=>new Promise(resolve=>{
+    const began=performance.now(),collected=[];let done=false,timer,lastSeen=first,raf,hidden=document.hidden;
+    const visibility=()=>{hidden ||= document.hidden;};document.addEventListener('visibilitychange',visibility);
+    const collect=()=>{for(const f of __nativeProfile.sampleFrames(lastSeen)){collected.push(f);lastSeen=f.frame;}};
+    const finish=reason=>{if(done)return;done=true;clearTimeout(timer);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',visibility);collect();const observedNativeFrames=__nativeProfile.frames()-first;__everwild.stopNativeLoop();const trace=__everwild.nativeTrace();trace.originalRingFrames=trace.frames.length;trace.frames=collected;resolve({reason,wallMs:performance.now()-began,observedNativeFrames,tabHidden:hidden,telemetryMissingFrames:observedNativeFrames-collected.length,trace,metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),gpuTiming:__everwild.snapshot().post.gpuTiming});};
+    const watch=()=>{if(done)return;collect();if(__nativeProfile.frames()-first>=target)return finish('frame-target');raf=requestAnimationFrame(watch);};
+    timer=setTimeout(()=>finish('wall-limit'),60000);raf=requestAnimationFrame(watch);
+   }),{first:start.frames,target:targetFrames}),65000,'Native drive');
+  }finally{await page.keyboard.up('w');}
+  console.log('NATIVE_GAME_DRIVE',report.drive.reason,report.drive.trace.frames.length);save();
+  await capture('town-after-driving');
+  report.final=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot()}));
+  report.drivenHorizontalMetres=Math.hypot(report.final.motion.position[0]-report.initial.motion.position[0],report.final.motion.position[2]-report.initial.motion.position[2]);
+  const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null;return {count:a.length,p50Ms:at(.5),p95Ms:at(.95),p99Ms:at(.99),maxMs:a.at(-1)??null};};
+  report.frameIntervalsRawMs=report.drive.trace.frames.map(f=>f.elapsedMs);report.callbackCpuRawMs=report.drive.trace.frames.map(f=>f.callbackMs);report.frameIntervals=stats(report.frameIntervalsRawMs);report.callbackCpu=stats(report.callbackCpuRawMs);report.profileCompleted=report.drive.reason==='frame-target';
+  const adapter=report.initial.metrics.renderer.adapter,adapterName=[adapter?.vendor,adapter?.architecture,adapter?.device,adapter?.description].filter(Boolean).join(' ');
+  report.softwareAdapter=adapter?.isFallbackAdapter===true||/swiftshader|llvmpipe|lavapipe|software/i.test(adapterName);
+  report.hardwareAdapterClassified=adapterName.trim().length>0;
+  report.basicHardwareConditionsMet=report.profileCompleted&&!software&&!headless&&!report.softwareAdapter&&report.hardwareAdapterClassified&&!report.drive.tabHidden&&report.drive.telemetryMissingFrames===0&&report.drive.trace.frames.length>=30&&report.initial.metrics.pixels.join()===report.final.metrics.pixels.join()&&report.final.motion.recovery.count===report.initial.motion.recovery.count&&!report.final.motion.recovery.pending&&report.errors.length===0&&!report.final.metrics.renderer.lost&&!report.final.metrics.renderer.errors.length;
+  report.evidenceNote='Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.';
+  report.sourceEndSha256=digest();report.sourceUnchanged=report.sourceSha256===report.sourceEndSha256;
+  report.passed=report.sourceUnchanged&&report.drive.reason==='frame-target'&&report.errors.length===0&&report.assetErrors.length===0&&report.final.metrics.renderer.backend==='WebGPU'&&!report.final.metrics.renderer.lost&&!report.final.metrics.renderer.errors.length&&report.final.motion.recovery.count===report.initial.motion.recovery.count&&!report.final.motion.recovery.pending;
+  save();console.log('NATIVE_GAME_RESULT',JSON.stringify({passed:report.passed,profileCompleted:report.profileCompleted,captureMode,capturePassed:report.capturePassed,sourceUnchanged:report.sourceUnchanged,frames:report.drive.trace.frames.length,renderer:report.final.metrics.renderer,captures:report.captures.map(x=>x.file)}));
+ }catch(error){report.failure=error.stack;save();console.error(error);process.exitCode=1;}
+ finally{report.sourceEndSha256=digest();report.sourceUnchanged=report.sourceSha256===report.sourceEndSha256;report.bootCompleted=!!report.initial;if(browser)await browser.close();await server.close();save();}
+ if(!report.passed)process.exitCode=1;
+})();

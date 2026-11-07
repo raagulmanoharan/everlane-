@@ -4,16 +4,17 @@ import {createArchitecturalGlass} from './architectural-glass.js';
 import {configureMaterialRelief} from './material-relief.js';
 import * as THREE from 'three';
 import {roadCells} from './destination-road-network.js';
-import {clipPavedArea} from './road-paving.js';
+import {buildPavedArea} from './road-paving.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {wornSignFace,weatherSignPrint} from './sign-wear.js';
 import {drawCountyMap,drawSurveyBillboard,isSurveyReference,surveyAddress} from './survey-wayfinding.js';
 import {configureSnowMaterial} from './snow.js';
 import {configureAuthoredWeathering} from './authored-material-weathering.js';
 import {configureStructuralSampling} from './structural-material-sampling.js';
-import {buildAuthoredScene} from './authored-discovery-scenes.js';
+import {buildAuthoredSceneSteps} from './authored-discovery-scenes.js';
 import {createWaterMaterial} from './water-material.js';
 import {AUTHORED_DISCOVERIES,AUTHORED_DISCOVERY_BY_ID} from './authored-discovery-plans.js';
+import {finishBuild} from './cooperative.js';
 
 // The ten compositions follow the ImageGen reference generated before authoring:
 // generated_images/exec-cc83b591-0249-40dd-ba6d-06fa014ce3c3.png.
@@ -134,7 +135,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(kind!=='gravel'&&!world.architecture)configureStructuralSampling(m,{metresPerTile:4});
  }
 
- function assemble(plan,{billboardOnly=false}={}){
+ function* assemble(plan,{billboardOnly=false}={}){
   const baseSpec=AUTHORED_DISCOVERY_BY_ID[plan.siteId||plan.kind||plan.id];
   const spec=plan.pilotRevision?{...baseSpec,...plan}:baseSpec;
   if(!spec)throw new Error(`Unknown authored discovery: ${plan.kind||plan.id}`);
@@ -142,20 +143,30 @@ export function createAuthoredDiscoveryRenderer(world){
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
   const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(baseSpec);
   const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
+  const commands=[],sources=new Set(),privateMaterials=[],privateTextures=[];
+  let complete=false;
+  root.userData.ownedGeometries=geometries;
   const ownGeometry=g=>{if(!geometries.includes(g))geometries.push(g);return g;};
   const instanced=(g,m,count)=>{const mesh=new THREE.InstancedMesh(ownGeometry(g),m,count);mesh.receiveShadow=true;mesh.castShadow=false;root.add(mesh);return mesh;};
+  const material=opts=>{const m=mat(opts);privateMaterials.push(m);return m;};
   function light(x,y,z,options={}){lightSources.push({x,y,z,...options});}
-  function add(g,m){
+  function append(g,m,projectUv,vertexColors){
+   sources.add(g);
    if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
-   if(m!==art&&m!==mapMaterial&&!m.userData.surveyPrint&&!m.userData.preserveUv){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
-   for(const a of Object.keys(g.attributes))if(!['position','normal','uv',...(m.vertexColors?['color']:[])].includes(a))g.deleteAttribute(a);
+   if(projectUv){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.65?p.getZ(i):p.getX(i))*.3,(Math.abs(n.getY(i))>.65?p.getZ(i):p.getY(i))*.3);}
+   for(const a of Object.keys(g.attributes))if(!['position','normal','uv',...(vertexColors?['color']:[])].includes(a))g.deleteAttribute(a);
    if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);
   }
+  function defer(factory,m){
+   const projectUv=m!==art&&m!==mapMaterial&&!m.userData.surveyPrint&&!m.userData.preserveUv,vertexColors=m.vertexColors;
+   commands.push(()=>append(factory(),m,projectUv,vertexColors));
+  }
+  function add(g,m){sources.add(g);defer(()=>g,m);}
   function solid(x,y,z,w,h,d){colliders.push({center:[x,y,z],halfExtents:[w/2,h/2,d/2]});}
-  function box(x,y,z,w,h,d,m=concrete,hit=false){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);add(g,m);if(hit)solid(x,y,z,w,h,d);}
-  function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);add(g,m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
-  function beam(a,b,r=.045,m=metal,sides=6){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);add(g,m);}
-  function panel(x,y,z,w,h,m=glass,rx=0){const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);add(g,m);}
+  function box(x,y,z,w,h,d,m=concrete,hit=false){defer(()=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);return g;},m);if(hit)solid(x,y,z,w,h,d);}
+  function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){defer(()=>{const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);return g;},m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
+  function beam(a,b,r=.045,m=metal,sides=6){a=[...a];b=[...b];defer(()=>{const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);return g;},m);}
+  function panel(x,y,z,w,h,m=glass,rx=0){defer(()=>{const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);return g;},m);}
   function artPanel(x,y,z,w,h){const g=wornSignFace(w,h,index+13);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*(204.8/atlas.image.height)+pad+uv.getY(i)*(204.8/atlas.image.height-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
   function rail(x0,z0,x1,z1,y=.06){
    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/3.2);
@@ -174,17 +185,21 @@ export function createAuthoredDiscoveryRenderer(world){
    const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;
    if(m!==pavement||!plan.journey){box(x,top-.008,z,w,.016,d,m);return;}
    const points=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([sx,sz])=>{const lx=x+sx*w/2,lz=z+sz*d/2;return[plan.x+lx*plan.c+lz*plan.s,plan.y+top,plan.z-lx*plan.s+lz*plan.c];});
-   const faces=clipPavedArea(points,[...roadCells(plan),...pavedAreaCells]);
+   const previousAreas=[...pavedAreaCells],area={points,faces:null};
    pavedAreaCells.push({points:[points[0],points[3],points[1],points[2]]});
-   (root.userData.pavedAreas||=[]).push({points,faces});
-   if(!faces.length)return;
-   const vertices=faces.flatMap(face=>face.flatMap(([wx,wy,wz])=>{const dx=wx-plan.x,dz=wz-plan.z;return[dx*plan.c-dz*plan.s,wy-plan.y,dx*plan.s+dz*plan.c];}));
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2));g.computeVertexNormals();add(g,m);
+   (root.userData.pavedAreas||=[]).push(area);
+   const projectUv=m!==art&&m!==mapMaterial&&!m.userData.surveyPrint&&!m.userData.preserveUv,vertexColors=m.vertexColors;
+   commands.push(function*(){
+    const faces=yield* buildPavedArea(points,[...roadCells(plan),...previousAreas]);area.faces=faces;
+    if(!faces.length)return;
+    const vertices=faces.flatMap(face=>face.flatMap(([wx,wy,wz])=>{const dx=wx-plan.x,dz=wz-plan.z;return[dx*plan.c-dz*plan.s,wy-plan.y,dx*plan.s+dz*plan.c];}));
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2));g.computeVertexNormals();append(g,m,projectUv,vertexColors);
+   });
   }
   function kerb(x,z,w,d){box(x,.12,z,w,.24,d,concrete);}
   function parkLines(x,z,n=5){for(let i=0;i<=n;i++)box(x+i*2.8,.075,z,.065,.014,5.1,ink);box(x+n*1.4,.075,z+2.53,n*2.8,.014,.065,ink);}
   function stairs(x,z,w,n,rise=.16,tread=.45){for(let i=0;i<n;i++)box(x,(i+1)*rise/2,z+i*tread,w,(i+1)*rise,tread+.03,concrete);}
-  function rubble(x,z,countR=10){for(let i=0;i<countR;i++){const g=new THREE.IcosahedronGeometry(.12+hash(i+index*17)*.24,0);g.scale(1,.45,.8);g.rotateY(hash(i+83)*TWO_PI);g.translate(x+(hash(i+22)-.5)*3,.05,z+(hash(i+41)-.5)*2);add(g,concrete);}}
+  function rubble(x,z,countR=10){for(let i=0;i<countR;i++)defer(()=>{const g=new THREE.IcosahedronGeometry(.12+hash(i+index*17)*.24,0);g.scale(1,.45,.8);g.rotateY(hash(i+83)*TWO_PI);g.translate(x+(hash(i+22)-.5)*3,.05,z+(hash(i+41)-.5)*2);return g;},concrete);}
   function hatch(x,y,z){box(x,y,z,1.5,.08,1.1,metal);for(let i=0;i<7;i++)box(x-.6+i*.2,y+.05,z,.04,.025,.9,dark);}
   function returnSign(x,y,z){light(x,y,z-.3,{power:200});
    // Tubes spelling RETURN, rather than a luminous rectangle pretending to be signage.
@@ -233,27 +248,80 @@ export function createAuthoredDiscoveryRenderer(world){
    solid(x,y,z+.2,w+.45,h+.45,.75);
   }
 
+  try{
+  // The first yield establishes private ownership only. Collider metadata is
+  // explicitly marked ready after the complete (also incremental) plan phase.
+  yield root;
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   buildAuthoredScene(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,instanced,ownGeometry,ownTexture:texture=>{textures.push(texture);return texture;},material:mat,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   yield* buildAuthoredSceneSteps(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,deferGeometry:defer,instanced,ownGeometry,ownTexture:texture=>{textures.push(texture);privateTextures.push(texture);return texture;},material,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
   }
-  for(const [material,gs]of parts){const geometry=mergeGeometries(gs,false);gs.forEach(g=>g.dispose());if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);geometries.push(geometry);}
+  // Collider planning is complete before visual allocation. Physics can query
+  // these immutable descriptors without draining the destination's mesh work.
+  root.userData.authoredColliders=colliders;
+  colliderCache.set((billboardOnly?'billboard:':'site:')+spec.id,colliders);
+  yield;
+  for(let i=0;i<commands.length;i++){const task=commands[i]();if(task?.next)yield* task;if(i%8===7)yield;}
+  commands.length=0;
+  for(const [material,gs]of parts){yield;const geometry=mergeGeometries(gs,false);gs.forEach(g=>{g.dispose();sources.delete(g);});if(!geometry)throw new Error(`Invalid authored geometry batch: ${spec.id}`);geometries.push(geometry);geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=false;mesh.receiveShadow=true;root.add(mesh);}
   let triangles=0,drawCalls=0;root.traverse(o=>{if(o.isMesh){triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);drawCalls++;}});
   root.userData.lightSources=lightSources;root.userData.ownedGeometries=geometries;root.userData.authoredColliders=colliders;root.userData.authoredDiscovery={id:spec.id,name:spec.name,mapCode:spec.mapCode,triangles,drawCalls,role:billboardOnly?'billboard':'destination'};
-  colliderCache.set((billboardOnly?'billboard:':'site:')+spec.id,colliders);count.builds++;count.triangles+=triangles;count.maxTriangles=Math.max(count.maxTriangles,triangles);count.maxDrawCalls=Math.max(count.maxDrawCalls,drawCalls);
+  count.builds++;count.triangles+=triangles;count.maxTriangles=Math.max(count.maxTriangles,triangles);count.maxDrawCalls=Math.max(count.maxDrawCalls,drawCalls);
+  complete=true;
   return root;
+  }finally{
+   if(!complete){
+    root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});
+    for(const g of new Set([...geometries,...sources]))g.dispose();
+    for(const m of privateMaterials){m.dispose();ownedMaterials.splice(ownedMaterials.indexOf(m),1);}
+    for(const t of privateTextures){t.dispose();textures.splice(textures.indexOf(t),1);}
+   }
+  }
  }
- function templateFor(plan,billboardOnly=false){
+ function templateRecord(plan,billboardOnly=false){
   const key=(billboardOnly?'billboard:':'site:')+(plan.siteId||plan.kind||plan.id);
   if(!templates.has(key)){
-   const root=assemble(plan,{billboardOnly}),owned=root.userData.ownedGeometries;
-   // Object3D.clone serializes userData: geometry ownership belongs outside it,
-   // or each clone would serialize whole vertex buffers and defeat sharing.
-   root.userData.ownedGeometries=[];root.position.set(0,0,0);root.rotation.set(0,0,0);
-   templates.set(key,{root,owned});
+   const task=assemble(plan,{billboardOnly}),root=task.next().value;
+   templates.set(key,{key,root,owned:root.userData.ownedGeometries,task,ready:false});
   }
   return templates.get(key);
+ }
+ function invalidateTemplate(record,error){
+  record.error=error;
+  const task=record.task;record.task=null;
+  if(templates.get(record.key)===record)templates.delete(record.key);
+  task?.return();
+ }
+ function advanceTemplate(record){
+  if(record.error)throw record.error;
+  try{
+   const result=record.task.next();
+   if(result.done){
+    if(result.value!==record.root||!colliderCache.has(record.key))throw new Error(`Incomplete authored template: ${record.key}`);
+    // Object3D.clone serializes userData. Shared geometry ownership stays out
+    // of it, so a streamed clone never copies or disposes template buffers.
+    record.root.userData.ownedGeometries=[];
+    record.root.position.set(0,0,0);record.root.rotation.set(0,0,0);
+    record.ready=true;record.task=null;
+   }
+   return result;
+  }catch(error){
+   // A generator that threw is permanently closed. Never retain it as the
+   // pending template: metadata fallback would spin, and a visual retry could
+   // mistake its undefined final value for a complete, already-disposed root.
+   try{invalidateTemplate(record,error);}finally{throw error;}
+  }
+ }
+ function* templateSteps(plan,billboardOnly=false){
+  const record=templateRecord(plan,billboardOnly);
+  while(!record.ready){if(!advanceTemplate(record).done)yield;}
+  return record;
+ }
+ function templateFor(plan,billboardOnly=false){return finishBuild(templateSteps(plan,billboardOnly));}
+ function cancelBuild(plan){
+  const key='site:'+(plan.siteId||plan.kind||plan.id),record=templates.get(key);
+  if(record&&!record.ready)invalidateTemplate(record,new Error(`Cancelled authored template: ${key}`));
  }
  function instance(plan,billboardOnly=false){
   const root=templateFor(plan,billboardOnly).root.clone(true);
@@ -294,9 +362,20 @@ export function createAuthoredDiscoveryRenderer(world){
   return billboardPrints.get(key);
  }
  function build(plan){return instance(plan,false);}
+ function* buildSteps(plan){yield* templateSteps(plan,false);return instance(plan,false);}
  function buildBillboard(plan){return instance(plan,true);}
- function collidersFor(plan){return templateFor(plan,false).root.userData.authoredColliders;}
- function billboardCollidersFor(plan){return templateFor(plan,true).root.userData.authoredColliders;}
+ function colliderPlan(plan,billboardOnly){
+  const key=(billboardOnly?'billboard:':'site:')+(plan.siteId||plan.kind||plan.id);
+  if(!colliderCache.has(key)){
+   const record=templateRecord(plan,billboardOnly);
+   // Physics still has a complete synchronous fallback for loading/teleports.
+   // Ordinary driving prepares this phase earlier under the streaming budget.
+   while(!colliderCache.has(key))advanceTemplate(record);
+  }
+  return colliderCache.get(key);
+ }
+ function collidersFor(plan){return colliderPlan(plan,false);}
+ function billboardCollidersFor(plan){return colliderPlan(plan,true);}
  async function precompileCemetery(renderer,camera,scene){
   const {root}=templateFor(world.authored().plan('sad_hill')),maps=new Set();
   root.traverse(o=>{if(o.material)for(const value of Object.values(o.material))if(value?.isTexture)maps.add(value);});
@@ -310,14 +389,14 @@ export function createAuthoredDiscoveryRenderer(world){
  }
  // One scene and board frame per discovery; location-specific local prints and
  // the shared reference atlas are owned here, never by streamed chunks.
- function dispose(){for(const {owned,root}of templates.values()){root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}for(const g of referenceFaces.values())g.dispose();referenceFaces.clear();billboardPrints.clear();templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
+ function dispose(){for(const {owned,root,task,ready}of templates.values()){if(!ready){task.return();continue;}root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}for(const g of referenceFaces.values())g.dispose();referenceFaces.clear();billboardPrints.clear();templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
  // Build this final CPU template during World.ready, beside the existing
  // cemetery/grove preparation. The first streaming placement only clones it;
  // no scene attachment or distant detail residency is introduced here.
  function prepareKeeper(){return templateFor(world.authored().plan('keeper_pier'));}
- return {build,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
+ return {build,buildSteps,cancelBuild,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
   let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
   for(const g of referenceFaces.values()){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
-  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,localBillboardPrints:billboardPrints.size,referenceFaces:referenceFaces.size,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,geometryBytes,instanceBytes};
+  return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,localBillboardPrints:billboardPrints.size,referenceFaces:referenceFaces.size,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,pendingTemplates:[...templates.values()].filter(t=>!t.ready).length,geometryBytes,instanceBytes};
  }};
 }

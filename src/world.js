@@ -21,6 +21,7 @@ import {createScannedProps} from './scanned-props.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
 import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
+import {updateAuthoredSites} from './authored-site-streaming.js';
 import {wornSignFace} from './sign-wear.js';
 import {createRoadSignPlanner,createRoadSignRenderer} from './strange-road-signs.js';
 import {sightlineContains} from './survey-wayfinding.js';
@@ -205,7 +206,12 @@ export class World {
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
     return this.discoveryPlanner.near(z,radius);
   }
-  groundcoverExcludes(x,z,margin=.5){return !!this.surfaceContext()?.excludes(x,z,{height:1,margin})||countyStreetExcludes(this,x,z,margin)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
+  groundcoverExcludes(x,z,margin=.5,knownRoadClearance){
+    // Grass already queries the same height-1 road/support clearance. A proven
+    // clear positive margin can bypass that repeated query; all other callers
+    // and boundary/unknown values retain the full exclusion test.
+    return (!(margin>=0&&knownRoadClearance>margin)&&!!this.surfaceContext()?.excludes(x,z,{height:1,margin}))||countyStreetExcludes(this,x,z,margin)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);
+  }
   discoveryExcludes(x,z,margin=.5){return this.authoredExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   billboardAt(cell){
     this.billboardCache ||= new Map();if(this.billboardCache.has(cell))return this.billboardCache.get(cell);
@@ -283,8 +289,11 @@ export class World {
   boundary(){return this.worldBoundary ||= this.county?createCountyBoundary(this):createWorldBoundary(this.seed,{roadCenter:z=>this.roadCenter(z),baseHeight:(x,z)=>this.landscape().rawHeight(x,z),uplift:z=>this.landscape().uplift(z)});}
   waterLevelAt(x,z){
     const authoredWater=this.authored().waterAt(x,z);if(authoredWater)return authoredWater.level;
+    // Most county ground has no water to suppress. Check immutable hydrology
+    // before constructing road candidates for every grass root on dry land.
+    let large;if(this.county){large=this.boundary().waterLevelAt(x,z);if(large===null)return null;}
     if(this.authored().influence(x,z,2)||this.county?.candidates(x,z).some(q=>q.structure==='ground'))return null;
-    const large=this.boundary().waterLevelAt(x,z);
+    if(!this.county)large=this.boundary().waterLevelAt(x,z);
     if(large!==null&&this.heightAt(x,z)<large-.1)return large;
     // The contained county has one authored hydrology dataset. Legacy route
     // lakes must not add invisible reset water or a raised sheet over a bridge.
@@ -555,30 +564,7 @@ export class World {
     const lots=[];for(const chunk of this.chunks.values())for(const lot of chunk.group.userData.buildings||[])lots.push({index:lot.index,type:lot.type,commercialStyle:lot.commercialStyle,landmark:lot.landmark?{kind:lot.landmark.kind,label:lot.landmark.label,layout:lot.landmark.layout,campus:lot.landmark.campus}:null,side:lot.side,x:lot.x,y:lot.y,z:lot.z,routeZ:lot.routeZ,width:lot.width,depth:lot.depth,height:lot.height,floors:lot.floors,skylineAnchor:!!lot.skylineAnchor,residentialRow:lot.residentialRow||0,neighborhood:lot.neighborhood||null,settlement:!!lot.settlement,housing:lot.housing?{kind:lot.housing.kind,roof:lot.housing.roof,amenity:lot.housing.amenity,units:lot.housing.units,history:lot.housing.history,boundary:lot.housing.boundary,surface:lot.housing.surface,trees:lot.housing.trees.length,plants:lot.housing.plantings.length,back:lot.housing.back}:null,fogTown:!!lot.fogTown,villageId:lot.villageId});return lots.sort((a,b)=>a.routeZ-b.routeZ);
   }
   createBuildings(ox,oz,group) {return finishBuild(this.buildBuildings(ox,oz,group));}
-  updateAuthoredSites(position) {
-    if(!this.authoredRenderer||!this.scene)return;
-    this.authoredSiteInstances ||= new Map();
-    const keep=new Set();
-    for(const plan of this.authored().near(position.z,520)){
-      const dx=position.x-plan.x,dz=position.z-plan.z,lx=plan.c*dx-plan.s*dz,lz=plan.s*dx+plan.c*dz;
-      const distance=Math.hypot(Math.max(0,Math.abs(lx)-plan.width/2),Math.max(0,Math.abs(lz)-plan.depth/2));
-      const present=this.authoredSiteInstances.has(plan.id);if(distance>(present?380:250))continue;
-      keep.add(plan.id);if(present)continue;
-      const group=new THREE.Group();group.name=`Resident campus ${plan.id}`;group.position.set(plan.x,0,plan.z);
-      const site=this.authoredRenderer.build(plan);site.position.set(0,plan.y,0);site.rotation.y=plan.angle;group.add(site);
-      registerPracticalLights(group,site,plan);group.userData.authoredSites=[plan.id];
-      for(const [i,l]of (site.userData.lightSources||[]).entries()){
-        if(l.kind==='street'&&site.userData.practicalLights?.some(p=>Math.hypot(p.position[0]-l.x,p.position[1]-l.y,p.position[2]-l.z)<.6))continue;
-        const p=sitePoint(plan,l.x,l.z),source={...l,id:plan.id+':local:'+i,x:p.x,y:plan.y+l.y,z:p.z,angle:plan.angle};
-        if(l.kind==='street')(group.userData.streetLamps||=[]).push({...source,headX:p.x,headY:source.y,y:plan.y+(l.ground||0)});else (group.userData.localLights||=[]).push(source);
-      }
-      const garden=(site.userData.authoredPlants||[]).map(t=>({...t,...sitePoint(plan,t.x,t.z)}));
-      if(garden.length)this.undergrowth?.populateGarden(this,group,garden,plan.x,plan.z);
-      if(plan.waterLayout){const w=plan.waterLayout,b=w.basin,g=createBasinWaterGeometry(b.rx,b.rz);const water=new THREE.Mesh(g,this.lakeMaterial);water.position.set(b.x,w.level,b.z);site.add(water);(site.userData.ownedGeometries||=[]).push(g);}
-      this.scene.add(group);this.authoredSiteInstances.set(plan.id,{group,plan});this.streamRevision++;
-    }
-    for(const [id,instance]of this.authoredSiteInstances)if(!keep.has(id)){this.release(instance);this.authoredSiteInstances.delete(id);this.streamRevision++;}
-  }
+  updateAuthoredSites(position) {return updateAuthoredSites(this,position);}
   *buildBuildings(ox,oz,group) {
     const gardenPoints=[],buildings=[];
     for(const lot of this.buildingLotsNear(oz,64,ox)){

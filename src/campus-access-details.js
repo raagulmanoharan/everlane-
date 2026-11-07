@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {nearestJourney,sampleJourney} from './authored-journeys.js';
+import {finishBuild} from './cooperative.js';
 
 // Reuses the open-main-gate / closed-side-boundary language of the inspected
 // campus-reference.jpg and the 2026-11-01 restricted-lighting concept
@@ -10,7 +11,11 @@ const LIMIT=11,HEIGHT=2.7;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function buildCampusAccess(spec,t){
+ return finishBuild(buildCampusAccessSteps(spec,t));
+}
+export function* buildCampusAccessSteps(spec,t){
  const {root,plan,world,colliders,add,metal,concrete,dark,red,ink}=t;
+ const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  const start=colliders.length;
  const access={version:1,fences:[],grounding:[],colliderIndices:[],closedGate:null,entry:null};
  root.userData.campusAccess=access;
@@ -21,18 +26,19 @@ export function buildCampusAccess(spec,t){
   return world.groundHeightAt((plan.x||0)+x*c+z*s,(plan.z||0)-x*s+z*c)-(plan.y||0);
  };
  function box(x,y,z,w,h,d,m=metal,angle=0,hit=false){
-  const g=new THREE.BoxGeometry(w,h,d);if(angle)g.rotateY(angle);g.translate(x,y,z);add(g,m);
+  deferGeometry(()=>{const g=new THREE.BoxGeometry(w,h,d);if(angle)g.rotateY(angle);g.translate(x,y,z);return g;},m);
   if(hit){const index=colliders.length;colliders.push({center:[x,y,z],halfExtents:[w/2,h/2,d/2],...(angle?{rotationY:angle}:{})});access.colliderIndices.push(index);return index;}
  }
  // Both faces are explicit, so a wire has the same appearance from inside and
  // outside without changing the shared metal material's culling/render state.
  function strip(a,b,width,n){
+  a=[...a];b=[...b];n=[...n];deferGeometry(()=>{
   const delta=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),side=delta.clone().cross(new THREE.Vector3(...n)).normalize().multiplyScalar(width/2);
   const p=[...a.map((v,i)=>v-side.getComponent(i)),...a.map((v,i)=>v+side.getComponent(i)),...b.map((v,i)=>v-side.getComponent(i)),...b.map((v,i)=>v+side.getComponent(i))];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p,...p],3));
   g.setAttribute('normal',new THREE.Float32BufferAttribute([...Array(4).fill(n).flat(),...Array(4).fill(n.map(v=>-v)).flat()],3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,1,0,0,1,0,0,1,1,1],2));
-  g.setIndex([0,1,2,2,1,3,4,6,5,6,7,5]);add(g,metal);
+  g.setIndex([0,1,2,2,1,3,4,6,5,6,7,5]);return g;},metal);
  }
  const fallbackPoints=()=>{
   const through=spec.campus?.through||[[0,-60]],first=through[0];
@@ -56,11 +62,12 @@ export function buildCampusAccess(spec,t){
    return Math.abs(c*dx-s*dz)<b.halfExtents[0]+padding&&Math.abs(s*dx+c*dz)<b.halfExtents[2]+padding;
   });
  }
- function gateCandidate(){
+ function* gateCandidate(){
   if(!plan.journey){const p=spec.campus.through[0];return{x:p[0],z:p[1]-40,y:plan.y||0,tx:0,tz:1,width:8,halfSpan:6.5};}
   if(spec.id==='north_observatory')return{...road(0,-112),x:0,z:-112,tx:0,tz:1,halfSpan:6.5};
   const edge=plan.journey.edges.find(e=>e.id==='main'),target=FRONTS[spec.id]-12,candidates=[];
   for(let s=Math.max(15,edge.length-240);s<edge.length-15;s+=3){
+   yield;
    const q=sampleJourney(plan,'main',s/edge.length),a=sampleJourney(plan,'main',(s-10)/edge.length),b=sampleJourney(plan,'main',(s+10)/edge.length);
    // The harbour approaches the quay from its side. Its straight entry lies
    // just outside the old front-only gate search; keep all clearance checks.
@@ -77,14 +84,16 @@ export function buildCampusAccess(spec,t){
   }
   return candidates.sort((a,b)=>a.score-b.score)[0]||null;
  }
- const entry=gateCandidate();
+ const entry=yield* gateCandidate();
  if(entry){
   const q=entry,halfSpan=q.halfSpan||6.5,roofWidth=halfSpan*2+2.7,angle=Math.atan2(q.tx,q.tz),roadY=q.y-(plan.y||0);
   const beamDepth=halfSpan>8?Math.max(.75,roofWidth*.03):.35,beamDrop=halfSpan>8?.15:.3,underBeam=beamDrop+beamDepth/2;
   const levels=[-10,0,10].map(v=>{const p=rotate(q,0,v);return (road(p.x,p.z)?.y??q.y)-(plan.y||0);});
   const roofBottom=Math.max(roadY,...levels)+6.375+underBeam;
   for(const side of [-1,1]){
-   const u=side*halfSpan,ends=[-7.5,7.5].map(v=>{const p=rotate(q,u,v);return{...p,y:ground(p.x,p.z)};});
+   yield;
+   const u=side*halfSpan,ends=[];
+   for(const v of [-7.5,7.5]){yield;const p=rotate(q,u,v);ends.push({...p,y:ground(p.x,p.z)});}
    for(const p of ends){
     access.grounding.push({x:p.x,y:p.y,z:p.z,support:'terrain'});box(p.x,p.y+.16,p.z,1.1,.32,1.1,concrete,angle);
     box(p.x,(p.y+roofBottom)/2,p.z,.40,roofBottom-p.y,.40,metal,angle);
@@ -126,6 +135,7 @@ export function buildCampusAccess(spec,t){
  for(const line of lines){
   const [x0,z0,x1,z1]=line,length=Math.hypot(x1-x0,z1-z0),count=Math.ceil(length/1.25);let run=null;
   for(let i=0;i<count;i++){
+   if(i%8===0)yield;
    const u0=i/count,u1=(i+1)/count,a={x:x0+(x1-x0)*u0,z:z0+(z1-z0)*u0},b={x:x0+(x1-x0)*u1,z:z0+(z1-z0)*u1};
    const safe=[a,b,{x:(a.x+b.x)/2,z:(a.z+b.z)/2}].every(p=>clear(p.x,p.z,2.25)&&!lowOverlap(p.x,p.z,.15));
    if(safe){if(!run)run={a,b,front:z0===z1};else run.b=b;}
@@ -138,14 +148,16 @@ export function buildCampusAccess(spec,t){
  const selected=candidates.sort((a,b)=>Math.hypot(b.b.x-b.a.x,b.b.z-b.a.z)-Math.hypot(a.b.x-a.a.x,a.b.z-a.a.z)).slice(0,available);
  const longestFront=selected.filter(r=>r.front).sort((a,b)=>Math.hypot(b.b.x-b.a.x,b.b.z-b.a.z)-Math.hypot(a.b.x-a.a.x,a.b.z-a.a.z))[0];
 
- function fence(run,{hall=false,closed=false}={}){
+ function* fence(run,{hall=false,closed=false}={}){
   const {a,b}=run,length=Math.hypot(b.x-a.x,b.z-a.z),tx=(b.x-a.x)/length,tz=(b.z-a.z)/length,n=[-tz,0,tx],angle=Math.atan2(tx,tz);
   const count=Math.max(1,Math.ceil(length/6)),points=[];
   for(let i=0;i<=count;i++){
+   yield;
    const p={x:a.x+(b.x-a.x)*i/count,z:a.z+(b.z-a.z)*i/count};p.y=hall ? .06 : ground(p.x,p.z);points.push(p);
    access.grounding.push({x:p.x,y:p.y,z:p.z,support:hall?'hall-floor':'terrain'});box(p.x,p.y+HEIGHT/2,p.z,.10,HEIGHT,.10,metal);box(p.x,p.y+.06,p.z,.28,.12,.28,concrete);
   }
   for(let i=1;i<points.length;i++){
+   yield;
    const p=points[i-1],q=points[i],span=length/count;
    for(const h of [.43,1.0,1.57,2.14,HEIGHT])strip([p.x,p.y+h,p.z],[q.x,q.y+h,q.z],.023,n);
    for(let s=.65;s<span;s+=.65){const u=s/span,x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u,y=p.y+(q.y-p.y)*u;strip([x,y+.08,z],[x,y+HEIGHT,z],.022,n);}
@@ -168,11 +180,11 @@ export function buildCampusAccess(spec,t){
    access.closedGate={x,z,width:6.5,colliderIndex:index};
   }
  }
- for(const run of selected)fence(run,{closed:run===longestFront});
+ for(const run of selected)yield* fence(run,{closed:run===longestFront});
  const hall=spec.campus?.hall;
  if(hall){
   const cageLength=spec.id==='north_observatory'?30:42;
-  for(const side of [-1,1])fence({a:{x:hall.x+side*6.8,z:hall.front+12},b:{x:hall.x+side*6.8,z:Math.min(hall.back-12,hall.front+12+cageLength)}},{hall:true});
+  for(const side of [-1,1])yield* fence({a:{x:hall.x+side*6.8,z:hall.front+12},b:{x:hall.x+side*6.8,z:Math.min(hall.back-12,hall.front+12+cageLength)}},{hall:true});
  }
  access.newColliderCount=colliders.length-start;
 }

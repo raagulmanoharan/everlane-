@@ -1,21 +1,26 @@
 import * as THREE from 'three';
 import {buildCampusLighting} from './campus-lighting-details.js';
-import {buildCampusAccess} from './campus-access-details.js';
+import {buildCampusAccessSteps} from './campus-access-details.js';
+import {finishBuild} from './cooperative.js';
 
 // Authored after inspecting the 2026-11-01 connected-campus ImageGen reference
 // exec-5b7e2c34-8f30-46b0-b42d-f913140e0a3a.png. All dimensions are metres.
 // These are abandoned engineering installations, not random obstacle scatter.
 // The ten-metre vehicle corridor remains clear through every assembly hall.
 export function buildCampusDetails(spec,t){
+ return finishBuild(buildCampusDetailsSteps(spec,t));
+}
+export function* buildCampusDetailsSteps(spec,t){
  const {root,box,beam,cylinder,add,solid,rail,door,footprint,hatch,lamp,light,concrete,pale,metal,silver,dark,red,blue,amber,cyan,ink,copper,glass,pavement}=t;
+ const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  const TAU=Math.PI*2;
  function hoop(x,y,z,r,tube=.12,m=metal,axis='z',segments=32){
-  const g=new THREE.TorusGeometry(r,tube,5,segments);if(axis==='y')g.rotateX(Math.PI/2);if(axis==='x')g.rotateY(Math.PI/2);g.translate(x,y,z);add(g,m);
+  deferGeometry(()=>{const g=new THREE.TorusGeometry(r,tube,5,segments);if(axis==='y')g.rotateX(Math.PI/2);if(axis==='x')g.rotateY(Math.PI/2);g.translate(x,y,z);return g;},m);
  }
  function horizontalTank(x,y,z,r,length){
-  const g=new THREE.CylinderGeometry(r,r,length,28);g.rotateX(Math.PI/2);g.translate(x,y,z);add(g,silver);
+  deferGeometry(()=>{const g=new THREE.CylinderGeometry(r,r,length,28);g.rotateX(Math.PI/2);g.translate(x,y,z);return g;},silver);
   for(const dz of [-length/2,length/2]){
-   const cap=new THREE.SphereGeometry(r,24,12);cap.scale(1,1,.26);cap.translate(x,y,z+dz);add(cap,metal);hoop(x,y,z+dz,r+.15,.18,silver);
+   deferGeometry(()=>{const cap=new THREE.SphereGeometry(r,24,12);cap.scale(1,1,.26);cap.translate(x,y,z+dz);return cap;},metal);hoop(x,y,z+dz,r+.15,.18,silver);
    for(let i=0;i<16;i++){const a=i*TAU/16;box(x+Math.cos(a)*(r+.14),y+Math.sin(a)*(r+.14),z+dz,.16,.16,.24,dark);}
   }
   const cradleBottom=y-r*1.01,pedestalHeight=Math.max(.35,cradleBottom+.15);
@@ -118,6 +123,7 @@ export function buildCampusDetails(spec,t){
   }
   root.userData.campusHall={...h,kind};
  }
+ yield;
  const layout=spec.campus;
  if(layout?.hall)instrumentHall(layout.hall,spec.id==='north_observatory'?'vacuum':spec.id==='relay_garden'?'reactor':'pump');
 
@@ -187,6 +193,8 @@ export function buildCampusDetails(spec,t){
   }
   solid(x-6,2.2,z,4,4.4,60);lamp(x+7,z-29,5.5);lamp(x+7,z+27,5.5);
  }
- buildCampusAccess(spec,t);
+ yield;
+ yield* buildCampusAccessSteps(spec,t);
+ yield;
  buildCampusLighting(spec,t);
 }

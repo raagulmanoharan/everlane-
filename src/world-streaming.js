@@ -4,6 +4,7 @@ import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
+import {advanceAuthoredSites,authoredSitesReady} from './authored-site-streaming.js';
 
 // World methods delegate here to keep scheduling separate from geometry and
 // placement. Calls into the world remain virtual, including test replacements.
@@ -36,12 +37,13 @@ export function preloadWorld(world,position,options={}) {
   world.preloading=true;
   try{
     world.update(position,options);
-    while(world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length)world.update(position,options);
+    while(world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length||world.authoredSitePreparation&&!world.authoredSitePreparation.ready||!authoredSitesReady(world,position))world.update(position,options);
   }finally{world.preloading=false;}
   world.backdrop?.update(position,world.weather,true);
   return world.state;
 }
 export function isWorldReady(world,position,radius=180,{detail=true}={}){
+  if(!authoredSitesReady(world,position))return false;
   const plan=chunkWindow(position,{size:world.size,radius:world.radius});
   if(plan.wanted.some(c=>{
     const dx=Math.max(0,Math.abs(c.x*world.size-position.x)-32);
@@ -122,7 +124,6 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   if(world.boundary().outside(position.x,position.z))return;
   world.scannedProps?.update(position,viewer);
   world.updateAuthoredSites?.(position);
-  world.discoverySilhouettes?.update(position);
   world.lastPosition.copy(position);
   // Residency, travel priorities and vehicle interaction still follow the
   // car. Visible vegetation LOD follows the actual eye, including remote QA
@@ -192,6 +193,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const missingDistance=nextTile?Math.hypot(nextTile.x*world.size-position.x,nextTile.z*world.size-position.z):Infinity;
   const streamBudget=recovery?12:missingDistance<155?5:missingDistance<215?3.5:2;
   const deadline=world.preloading?Infinity:performance.now()+streamBudget;
+  // Destination preparation consumes part of the same cooperative deadline;
+  // it cannot append a complete cold template or garden to a driving frame.
+  advanceAuthoredSites(world,position,world.preloading?Infinity:Math.min(deadline,performance.now()+1));
   while(performance.now()<deadline){
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
@@ -239,6 +243,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
     }
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
+  world.discoverySilhouettes?.update(position);
   world.countySilhouettes?.update(position,!!world.preloading);
   if(membershipDirty)updateTreeMembership(world);
   world.vegetation.update(viewer,time,world.weather);

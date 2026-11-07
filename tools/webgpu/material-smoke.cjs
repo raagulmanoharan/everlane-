@@ -4,12 +4,18 @@ const {createRequire}=require('node:module');
 const requireRuntime=createRequire('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/package.json');
 let playwright;try{playwright=require('playwright');}catch{playwright=requireRuntime('playwright');}
 const root=path.resolve(__dirname,'../..'),output=path.resolve(process.env.CAPTURE_OUTPUT||'artifacts/webgpu-port/material-gate');
+const mirrorBaselineCommit=process.env.GATE_MIRROR_BASELINE;
+if(mirrorBaselineCommit&&!/^[0-9a-f]{7,40}$/.test(mirrorBaselineCommit))throw Error('A hexadecimal baseline commit is required');
+const mirrorBaselineSource=mirrorBaselineCommit?require('node:child_process').execFileSync('git',['show',mirrorBaselineCommit+':src/mirrors.js'],{cwd:root,encoding:'utf8'}):null;
 const port=Number(process.env.CAPTURE_PORT||5421);
 const report={kind:'Diagnostic primitives using existing game material maps; not gameplay',backend:'native WebGPU',softwareAdapter:true,viewport:[960,540],errors:[],shots:[]};
+if(mirrorBaselineCommit)report.mirrorBaselineCommit=mirrorBaselineCommit;
 fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const {createServer}=await import('vite');
  const server=await createServer({root,server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',enforce:'pre',transform(code,id){
+  // Explicit mirror baseline variant; no source checkout is reset or edited.
+  if(mirrorBaselineSource&&id.split('?')[0].endsWith('/src/mirrors.js'))return mirrorBaselineSource;
   // Only explicit diagnostic module variants force intersection rejection.
   // The production module and algorithm are never changed by this test.
   if(!id.includes('/src/render/reflection-stage.js?__gate='))return null;

@@ -6,6 +6,16 @@ import {GROVES,buildNaturalGrove} from './tree-groves.js';
 import {FOREST_ATLAS,forestAtlasEntry} from './forest-atlas.js';
 
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
+function markDirtyPrefix(attribute,count){
+ if(!count)return;
+ // Readiness may already have changed an inactive buffer. Preserve its dirty
+ // ranges until the renderer consumes them, even when this reserve is smaller.
+ const ranges=attribute.updateRanges;
+ for(const range of ranges)count=Math.max(count,range.start+range.count);
+ if(ranges.length){ranges[0].start=0;ranges[0].count=count;ranges.length=1;}
+ else attribute.addUpdateRange(0,count);
+ attribute.needsUpdate=true;
+}
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
  const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
@@ -73,12 +83,12 @@ export function createForestImpostors(world){
   do{if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
    const result=job.next();if(result.done){job=null;const {b,key,previousMask,changed}=result.value;if(key===current){
     if(wanted?.key===key)wanted=null;
-    for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute){a.clearUpdateRanges();a.needsUpdate=true;}
-    b.geometry.attributes.treeRoot.data.clearUpdateRanges();b.geometry.attributes.treeRoot.data.needsUpdate=true;
+    for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute)markDirtyPrefix(a,b.count*a.itemSize);
+    const traits=b.geometry.attributes.treeRoot.data;markDirtyPrefix(traits,b.count*traits.stride);
     b.geometry.instanceCount=b.count;
     const old=buffers[active];active=1-active;b.mesh.visible=true;
     if(!immediate&&old.mesh.visible&&old.count&&changed){
-     const transition=old.geometry.attributes.treeTransition;transition.array.set(previousMask);transition.clearUpdateRanges();transition.addUpdateRange(0,old.count);transition.needsUpdate=true;
+     const transition=old.geometry.attributes.treeTransition;transition.array.set(previousMask);markDirtyPrefix(transition,old.count);
      retiring=old;handoffStart=performance.now();uniforms.forestBlend.value=0;
     }else{old.mesh.visible=false;uniforms.forestBlend.value=1;}
     rebuilds++;

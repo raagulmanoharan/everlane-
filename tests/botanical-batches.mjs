@@ -13,7 +13,21 @@ const m=new THREE.Matrix4();handles[7].pool.mesh.getMatrixAt(handles[7].instance
 for(let i=0;i<6;i++)batches.remove(handles[i]);
 for(let i=0;i<6;i++)handles[i]=batches.add(data,material,new THREE.Matrix4().makeTranslation(0,0,i*20),true);
 assert.equal(batches.reusedSlots,6,'Retired slots must be overwritten, not appended');
-assert.equal(scene.children.length,1);assert.equal(handles[0].pool.mesh.instanceCount,12);assert(batches.bytes<12*(data.position.byteLength+data.normal.byteLength+data.uv.byteLength+data.index.byteLength)*3);
+assert.equal(scene.children.length,1);assert.equal(handles[0].pool.mesh.instanceCount,12);
+// Budget the existing native representation: WebGPU already pads packed
+// normals/snow normals to vec4, decodes canopy to float, and uses uint32 page
+// indices. Retaining that layout replaces repeated temporary page copies; it
+// must not enlarge native GPU pages or create extra pages/draws.
+const vertices=data.position.length/3,aligned=bytes=>Math.ceil(bytes/4)*4;
+const nativeVertexBytes=12+aligned(data.normal.BYTES_PER_ELEMENT*3)+8+(data.canopy?4:0)+(data.snowNormal?aligned(data.snowNormal.BYTES_PER_ELEMENT*3):0);
+const nativePayloadBytes=vertices*nativeVertexBytes+data.index.length*4;
+assert(batches.bytes<12*nativePayloadBytes*3,'retained aligned buffers stay inside the native payload reserve');
+let nativePageBytes=0;for(const page of batches.pools.values()){
+ assert(page.vertices<=524288&&page.indices<=1048576);assert.equal(page.mesh.maxInstanceCount,128);
+ assert(page.mesh.geometry.index.array instanceof Uint32Array);
+ nativePageBytes+=page.vertices*nativeVertexBytes+page.indices*4;
+}
+assert.equal(batches.bytes,nativePageBytes,'persistent CPU page layout equals existing native GPU capacity');
 batches.visible(handles[0],false);assert.equal(handles[0].pool.mesh.getVisibleAt(handles[0].instance),false);
 for(const h of handles)batches.remove(h);assert.equal(scene.children.length,0);assert.equal(batches.bytes,0);batches.dispose();material.dispose();console.log('unique-geometry multi-draw: transforms, growth, recycling, visibility and disposal passed');
 THREE.BatchedMesh.prototype.optimize=originalCompact;THREE.BatchedMesh.prototype.setGeometrySize=originalResize;

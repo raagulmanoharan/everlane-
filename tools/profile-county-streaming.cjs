@@ -1,0 +1,171 @@
+// Real release atlas, World, assets and tree workers; no renderer or physics.
+// CPU streaming/publication proxy only. These numbers are not gameplay FPS.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {execFileSync}=require('node:child_process');
+const {pathToFileURL:toURL}=require('node:url');
+let playwright;
+for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright','/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'].filter(Boolean)){
+  try{playwright=require(location);break;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;}
+}
+if(!playwright)throw Error('Playwright is required');
+const project=path.resolve(process.env.PROFILE_PROJECT||process.cwd());
+const label=process.argv[2]||'baseline';
+if(!/^[a-z0-9-]+$/.test(label))throw Error('Use a simple profile label');
+const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/county-streaming-${label}`);
+const cpuTrace=process.env.PROFILE_CPU_TRACE==='1';
+const startupTrace=process.env.PROFILE_STARTUP_TRACE==='1';
+const scenario=process.env.PROFILE_SCENARIO||'cold-site';
+if(!['cold-site','opening','town'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening or town');
+const options={scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600)};
+if(!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>2000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000)throw Error('Profile options outside bounded ranges');
+fs.mkdirSync(output,{recursive:true});
+function digest(){const hash=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Coarse inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling is outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
+const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
+const fixture=String.raw`
+import * as THREE from 'three';
+import {World} from '/src/world.js';
+import {loadCountyAtlas} from '/src/county-atlas.js';
+import {COUNTY} from '/src/county-config.js';
+import {sampleJourney} from '/src/authored-journeys.js';
+import {sitePoint,localPoint} from '/src/authored-sites.js';
+import {warmAuthoredRoads} from '/src/authored-road-surfaces.js';
+import {chunkWindow} from '/src/streaming.js';
+const opt=OPTIONS;
+const probe=window.__countyProfile={stage:'atlas',ready:false,error:null};
+const setStage=stage=>{probe.stage=stage;const mark={stage,ms:performance.now()};(probe.stages||=[]).push(mark);console.log('COUNTY_PROFILE_STAGE_TIMING',JSON.stringify(mark));};
+setStage('atlas');
+const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null;return {count:a.length,totalMs:a.reduce((n,v)=>n+v,0),p50Ms:at(.5),p95Ms:at(.95),p99Ms:at(.99),maxMs:a.at(-1)??null,over16Ms:a.filter(v=>v>16.67).length,over50Ms:a.filter(v=>v>50).length};};
+try{
+ const started=performance.now(),county=await loadCountyAtlas();setStage('world-assets');
+ const world=new World(new THREE.Scene(),COUNTY.seed,{county});probe.world=world;
+ await world.ready;setStage('road-indices');await warmAuthoredRoads(world);setStage('path-selection');
+ const weather={gloomy:true,elapsed:0,seasonIndex:0,seasonPhase:0,snowBlend:0,daylight:.35,wetness:.78,weatherAmount:.2,wind:.12,mist:.58,cloudCover:.9,mood:.72,warmth:0};world.updateWeather(weather);
+ let plan=null,path=[],startDistance=null,town=null;
+ const boundsDistance=(p,v)=>{const q=localPoint(p,v.x,v.z);return Math.hypot(Math.max(0,Math.abs(q.x)-p.width/2),Math.max(0,Math.abs(q.z)-p.depth/2));};
+ if(opt.scenario==='town'){
+  const lots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),buckets=new Map();
+  for(const lot of lots){const key=Math.floor(lot.x/180)+','+Math.floor(lot.z/180);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(lot);}
+  let court=null,density=-1;
+  for(const lot of lots){const cx=Math.floor(lot.x/180),cz=Math.floor(lot.z/180);let count=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)for(const q of buckets.get((cx+dx)+','+(cz+dz))||[])if(Math.hypot(q.x-lot.x,q.z-lot.z)<180)count++;
+   if(count>density||count===density&&String(lot.id)<String(court.id)){court=lot;density=count;}}
+  const receiving=court&&county.roads.get(court.countyRoad),parent=opt.roadParent||receiving?.parent;
+  if(!parent)throw Error('Town scenario needs an actual released dense-city road parent');
+  const roads=county.manifest.roads.filter(r=>r.urban&&r.parent===parent);
+  if(!roads.length)throw Error('Released town road is missing: '+parent);
+  const min=[Infinity,Infinity],max=[-Infinity,-Infinity];for(const r of roads)for(let i=r.start;i<r.start+r.count;i++)for(const [n,k]of [[0,0],[1,2]]){const value=county.points[i*8+k];min[n]=Math.min(min[n],value);max[n]=Math.max(max[n],value);}
+  const axis=max[0]-min[0]>=max[1]-min[1]?'x':'z',offset=axis==='x'?0:2,raw=[];
+  for(const r of roads.sort((a,b)=>Math.min(county.points[a.start*8+offset],county.points[(a.start+a.count-1)*8+offset])-Math.min(county.points[b.start*8+offset],county.points[(b.start+b.count-1)*8+offset]))){
+   const part=[];for(let i=r.start;i<r.start+r.count;i++){const k=i*8;part.push({x:county.points[k],y:county.points[k+1],z:county.points[k+2],id:r.id});}
+   if(part[0][axis]>part.at(-1)[axis])part.reverse();
+   for(const p of part)if(!raw.length||Math.hypot(p.x-raw.at(-1).x,p.z-raw.at(-1).z)>.05)raw.push(p);
+  }
+  let station=0,center=0,best=Infinity;for(let i=0;i<raw.length;i++){if(i)station+=Math.hypot(raw[i].x-raw[i-1].x,raw[i].z-raw[i-1].z);raw[i].s=station;const d=Math.hypot(raw[i].x-court.x,raw[i].z-court.z);if(d<best){best=d;center=station;}}
+  const start=Math.max(0,Math.min(station-opt.distance,center-opt.distance/2)),end=Math.min(station,start+opt.distance);
+  if(end-start<100)throw Error('Released town street is too short');
+  let i=1;for(let s=start;s<=end;s+=opt.step){while(i<raw.length-1&&raw[i].s<s)i++;const a=raw[i-1],b=raw[i],t=Math.max(0,Math.min(1,(s-a.s)/(b.s-a.s||1))),dx=b.x-a.x,dz=b.z-a.z,run=Math.hypot(dx,dz)||1;
+   const p={x:a.x+dx*t+dz/run*1.8,y:a.y+(b.y-a.y)*t+1.2,z:a.z+dz*t-dx/run*1.8,s,id:a.id};
+   const support=county.nearest(p.x,p.z,{radius:24});if(!support||support.distance>support.width/2+.1)throw Error('Town sweep leaves real released pavement at '+s);path.push(p);
+  }
+  town={district:'mere-city',anchorParcel:court.id,roadParent:parent,roadIds:[...new Set(path.map(p=>p.id))],nearbyParcels:density,anchor:{x:court.x,z:court.z}};
+ }else if(opt.scenario==='cold-site'){
+  if(['keeper_pier','hollow_grove','sad_hill'].includes(opt.siteId))throw Error('Cold scenario must not use an asset prewarmed by World.ready');
+  plan=world.authored().plan(opt.siteId);if(!plan)throw Error('Unknown authored site');
+  const edge=plan.journey.edges.find(e=>e.id==='main');let startS=0;
+  for(const q of edge.points){const v=sitePoint(plan,q.x,q.z);if(boundsDistance(plan,v)>=550)startS=q.s;}
+  for(let s=startS;s<edge.length;s+=opt.step){const q=sampleJourney(plan,'main',s/edge.length),v=sitePoint(plan,q.x,q.z);path.push({...v,y:q.y+1.2,s});}
+  const q=sampleJourney(plan,'main',1);path.push({...sitePoint(plan,q.x,q.z),y:q.y+1.2,s:edge.length});
+  startDistance=boundsDistance(plan,path[0]);if(startDistance<500)throw Error('Cold approach begins too close to target');
+ }else{
+  const branch=world.branchAt(180),z0=branch?branch.end+160:180;
+  for(let distance=0;distance<=opt.distance;distance+=opt.step){const z=z0-distance;path.push({x:world.roadCenter(z)-1.8,y:world.roadHeight(z)+1.2,z,s:distance});}
+ }
+ if(path.length<2||path.length>8000)throw Error('Path outside bounded update count');
+ const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
+ if(plan&&world.authoredSiteInstances?.has(plan.id))throw Error('Target was already resident before cold sweep');
+ probe.startupMs=performance.now()-started;probe.ready=true;setStage('ready');
+ const phases={},restores=[];let active=false,perFrame={};
+ const record=(name,ms)=>{if(!active)return;(phases[name]||=[]).push(ms);perFrame[name]=(perFrame[name]||0)+ms;};
+ const wrap=(object,method,name)=>{if(!object||typeof object[method]!=='function')return;const original=object[method];object[method]=function(...args){const t=performance.now();try{return original.apply(this,args);}finally{record(name,performance.now()-t);}};restores.push(()=>object[method]=original);};
+ const wrapGenerator=(method,object=world,name=method+'.next')=>{const original=object?.[method];if(typeof original!=='function')return;object[method]=function(...args){const g=original.apply(this,args);return {[Symbol.iterator](){return this;},next(...a){const t=performance.now();try{return g.next(...a);}finally{record(name,performance.now()-t);}},return(...a){return g.return?.(...a)||{done:true};},throw(...a){return g.throw(...a);}};};restores.push(()=>object[method]=original);};
+ for(const method of ['updateAuthoredSites','treesAt','buildingLotsNear','createLakeBridge','createBranchRoad','createLiminalRoadside','release'])wrap(world,method,'world.'+method);
+ for(const [name,object,methods]of [
+  ['vegetation',world.vegetation,['setTrees','update','flushUploads']],['treeBatches',world.vegetation.batches,['add','remove']],
+  ['understory',world.undergrowth,['populate','populateGarden','update']],['surfaceDetails',world.surfaceDetails,['populate','update']],
+  ['countySilhouettes',world.countySilhouettes,['update']],['forestImpostors',world.forestImpostors,['update']],['backdrop',world.backdrop,['update']],
+  ['discoverySilhouettes',world.discoverySilhouettes,['update']],['scannedProps',world.scannedProps,['update']],['authoredRenderer',world.authoredRenderer,['build']],
+ ])for(const method of methods)wrap(object,method,name+'.'+method);
+ for(const method of ['buildChunk','buildTerrainGeometry','buildRibbon','buildBuildings','buildDistant','buildRoad','buildHighwayProfile','buildTreePlacements'])wrapGenerator(method);
+ wrapGenerator('buildSteps',world.authoredRenderer,'authoredRenderer.buildSteps.next');
+ wrapGenerator('buildGarden',world.undergrowth,'understory.buildGarden.next');
+ const preparation=()=>{const p=world.authoredSitePreparation;return p?{id:p.plan.id,ready:!!p.ready,hasInstance:!!p.instance,distanceToBoundsM:boundsDistance(p.plan,position)}:null;};
+ const targetState=()=>plan?{id:plan.id,distanceToBoundsM:boundsDistance(plan,position),resident:!!world.authoredSiteInstances?.has(plan.id),preparation:preparation()}:null;
+ const counters=()=>({resident:world.chunks.size,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),revision:world.streamRevision,treeJobs:world.vegetation.pending.size,workerJobs:world.vegetation.generator.jobs.size,workerQueue:world.vegetation.generator.queue.length,uploadsQueued:world.vegetation.uploads.length,uploadsCompleted:world.vegetation.uploadStats.completed,uploadsDiscarded:world.vegetation.uploadStats.discarded,treeRecords:world.vegetation.records.size,poolVersion:world.vegetation.poolVersion,authoredSites:world.authoredSiteInstances?.size||0});
+ const initial=counters(),initialVegetation=world.vegetation.state,known=new Map(world.chunks),knownSites=new Set(world.authoredSiteInstances?.keys()),publications=[],sitePublications=[],coverage=[],frames=[],spikes=[],maxima={},preparationTransitions=[],readinessCheckpoints=[];
+ let lastPreparationKey='',admissionCheckpoint=null,lateTargetUpdates=0,lateTargetDrainUpdates=0;
+ const sampleCoverage=(step)=>{const missing=chunkWindow(position,{size:world.size,radius:world.radius}).wanted.filter(c=>Math.hypot(Math.max(0,Math.abs(c.x*64-position.x)-32),Math.max(0,Math.abs(c.z*64-position.z)-32))<128&&!world.chunks.has(c.key)).map(c=>c.key);coverage.push({step,position:position.toArray(),missing});readinessCheckpoints.push({step,preparation:preparation(),target:targetState()});};
+ const sampleEvents=(step)=>{
+  for(const [key,chunk]of world.chunks){if(known.get(key)===chunk)continue;known.set(key,chunk);const d=chunk.group.userData,near=Math.hypot(Math.max(0,Math.abs(chunk.group.position.x-position.x)-32),Math.max(0,Math.abs(chunk.group.position.z-position.z)-32));publications.push({step,key,nearestDistanceM:near,trees:d.trees?.length||0,buildings:d.buildings?.length||0});}
+  for(const key of known.keys())if(!world.chunks.has(key))known.delete(key);
+  for(const [id,instance]of world.authoredSiteInstances||[]){if(knownSites.has(id))continue;knownSites.add(id);sitePublications.push({step,id,distanceToBoundsM:boundsDistance(instance.plan,position)});}
+  const p=preparation(),target=targetState(),key=JSON.stringify([p?.id||null,p?.ready||false,target?.resident||false]);
+  if(key!==lastPreparationKey){preparationTransitions.push({step,preparation:p,target});lastPreparationKey=key;}
+  if(target&&target.distanceToBoundsM<=250){if(!admissionCheckpoint)admissionCheckpoint={step,...target};if(!target.resident){if(step<path.length)lateTargetUpdates++;else lateTargetDrainUpdates++;}}
+ };
+ probe.run=async()=>{
+  probe.stage='sweep';const wallStart=performance.now();active=true;sampleCoverage(0);
+  for(let i=0;i<path.length;i++){
+   const p=path[i];position.set(p.x,p.y,p.z);perFrame={};const t=performance.now();world.update(position,{viewer:position});const ms=performance.now()-t,c=counters();
+   frames.push({step:i,s:p.s,position:position.toArray(),ms,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
+   if(ms>16.67)spikes.push({step:i,s:p.s,ms,phases:{...perFrame},...c});sampleEvents(i);if(i%64===0)sampleCoverage(i);
+   if(world.vegetation.error)throw world.vegetation.error;
+   if(i%opt.yieldEvery===0)await tick();if(i%256===0){probe.step=i;console.log('COUNTY_PROFILE_SWEEP',i,path.length);}
+  }
+  active=false;sampleCoverage(path.length-1);const sweepWallMs=performance.now()-wallStart,sweepEnd=counters();
+  probe.stage='drain';const drain=[],drainStart=performance.now();
+  for(let i=0;i<opt.drainUpdates;i++){
+   const c=counters(),p=preparation(),target=targetState(),idle=c.pendingChunks===0&&c.treeJobs===0&&c.uploadsQueued===0&&(!p||p.ready)&&(!target||target.distanceToBoundsM>250||target.resident)&&!world.farJob&&!world.farRequest&&!world.countySilhouettes.state.pending&&!world.forestImpostors.state.pending;
+   if(idle)break;const t=performance.now();world.update(position,{viewer:position});drain.push(performance.now()-t);sampleEvents(path.length+i);await tick();
+  }
+  sampleCoverage(path.length+drain.length);const end=counters(),atlas={id:county.manifest.id,version:county.manifest.version,assetRoot:COUNTY.assetRoot,roadSha256:county.manifest.sha256,roads:county.manifest.roads.length,seedNumber:county.manifest.seedNumber};
+  const result={atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:path.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),completed:end.pendingChunks===0&&end.treeJobs===0&&end.uploadsQueued===0&&(!preparation()||preparation().ready)&&(!targetState()||targetState().distanceToBoundsM>250||targetState().resident)},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};
+  for(const restore of restores.reverse())restore();probe.result=result;probe.stage='complete';return result;
+ };
+ probe.dispose=()=>world.dispose();
+}catch(error){probe.error=error.stack;probe.stage='error';console.error(error);}
+`.replace('OPTIONS',JSON.stringify(options));
+(async()=>{
+ const {createServer}=await import(toURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
+ const virtual='\0virtual:county-stream-profile';
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5472),strictPort:true,hmr:false,watch:null},plugins:[{name:'county-stream-profile',resolveId(id){if(id==='virtual:county-stream-profile')return virtual;},load(id){if(id===virtual)return fixture;},configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url!=='/__county-stream-profile')return next();res.setHeader('Content-Type','text/html');res.end('<!doctype html><link rel="icon" href="data:,"><script type="module" src="/@id/__x00__virtual:county-stream-profile"></script>');});}}]});
+ let browser,page,cdp,tracing=false;
+ const bounded=(promise,ms,label)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' exceeded '+ms+' ms')),ms);})]).finally(()=>clearTimeout(timer));};
+ try{
+  await server.listen();const address=server.httpServer.address();report.url=`http://127.0.0.1:${address.port}`;
+  browser=await playwright.chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  report.browserVersion=browser.version();page=await browser.newPage({viewport:{width:960,height:600}});
+  page.on('pageerror',error=>{report.errors.push(error.message);console.log('PAGE_ERROR',error.message);save();});
+  page.on('console',m=>{if(m.text().startsWith('COUNTY_PROFILE'))console.log(m.text());if(m.text().startsWith('COUNTY_PROFILE_STAGE_TIMING ')){try{const mark=JSON.parse(m.text().slice('COUNTY_PROFILE_STAGE_TIMING '.length));report.startupStages.push(mark);report.lastStage=mark;save();}catch{}}if(m.type()==='error')report.errors.push(m.text());});
+  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(report.url))report.assetErrors.push({url:r.url(),status:r.status()});});
+  if(startupTrace){
+   const shell=report.url+'/__profile-origin';await page.route(shell,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><title>Profiler origin only</title>'}));await page.goto(shell);await page.unroute(shell);
+   cdp=await page.context().newCDPSession(page);await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});await cdp.send('Performance.enable');await cdp.send('Profiler.start');tracing='startup';
+  }
+  await page.goto(report.url+'/__county-stream-profile',{waitUntil:'domcontentloaded'});
+  const startup=Date.now();let lastStage;
+  while(Date.now()-startup<300000){const state=await bounded(page.evaluate(()=>({stage:window.__countyProfile?.stage,ready:window.__countyProfile?.ready,error:window.__countyProfile?.error,jobs:window.__countyProfile?.world?.vegetation.pending.size})),Math.max(1000,300000-(Date.now()-startup)),'County initialization');if(state.stage!==lastStage){console.log('COUNTY_PROFILE_STAGE',JSON.stringify(state));lastStage=state.stage;}if(state.error)throw Error(state.error);if(state.ready)break;await page.waitForTimeout(1000);}
+  if(!await page.evaluate(()=>window.__countyProfile?.ready))throw Error('County profile initialization exceeded 300 seconds');
+  if(tracing==='startup'){const {profile}=await cdp.send('Profiler.stop');tracing=false;fs.writeFileSync(path.join(output,'startup-cpu-profile.json'),JSON.stringify(profile));const {metrics}=await cdp.send('Performance.getMetrics');report.startupCpuTrace={file:'startup-cpu-profile.json',scope:'Chrome main thread before world navigation through real atlas/assets, native World.ready, initial preload and workers settled; includes import/setup overhead and excludes worker execution',samplingIntervalMicroseconds:1000,navigationStartSeconds:metrics.find(m=>m.name==='NavigationStart')?.value??null,performanceMetrics:metrics,performanceComparison:false};save();}
+  console.log('COUNTY_PROFILE_READY',report.sourceCommit,scenario);
+  if(cpuTrace){if(!cdp){cdp=await page.context().newCDPSession(page);await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});}await cdp.send('Profiler.start');tracing='sweep';}
+  report.result=await bounded(page.evaluate(()=>window.__countyProfile.run()),180000,'County sweep and drain');
+  if(tracing){const {profile}=await cdp.send('Profiler.stop');tracing=false;fs.writeFileSync(path.join(output,'cpu-profile.json'),JSON.stringify(profile));report.cpuTrace={file:'cpu-profile.json',scope:'Chrome main thread during sweep and drain; excludes tree-worker execution',performanceComparison:false};}
+  report.sourceEndSha256=digest();report.sourceUnchanged=report.sourceSha256===report.sourceEndSha256;
+  report.passed=report.sourceUnchanged&&report.errors.length===0&&report.assetErrors.length===0&&report.result.maxima.resident<=121;
+  report.measurementCompleted=true;report.coverageCheckPassed=report.result.nearCoverageMissingSamples===0;report.drainCompleted=report.result.drain.completed;
+  save();console.log('COUNTY_PROFILE_RESULT',JSON.stringify({passed:report.passed,sourceUnchanged:report.sourceUnchanged,worldUpdateMs:report.result.worldUpdateMs,phaseMs:report.result.phaseMs,maxima:report.result.maxima,drain:report.result.drain,nearCoverageMissingSamples:report.result.nearCoverageMissingSamples,latePublications:report.result.latePublications.length,sitePublications:report.result.sitePublications}));
+ }catch(error){report.failure=error.stack;save();console.error(error);process.exitCode=1;}
+  finally{if(tracing){try{const {profile}=await cdp.send('Profiler.stop');const file=tracing==='startup'?'startup-cpu-profile-partial.json':'cpu-profile-partial.json';fs.writeFileSync(path.join(output,file),JSON.stringify(profile));report.partialCpuTrace={file,phase:tracing};}catch{}}if(page)await bounded(page.evaluate(()=>window.__countyProfile?.dispose?.()),5000,'World disposal').catch(()=>{});if(browser)await browser.close();await server.close();save();}
+ if(!report.passed)process.exitCode=1;
+})();

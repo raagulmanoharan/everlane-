@@ -9,12 +9,24 @@ export class BotanicalGenerator{
  dispose(){this.disposed=true;for(const s of this.workers)s.worker.terminate();for(const job of this.jobs.values())job.reject(new Error('Botanical generator disposed'));this.jobs.clear();this.queue.length=0;}
 }
 
-export function botanicalGeometry(data){
- const g=new THREE.BufferGeometry();for(const name of ['position','normal','uv'])g.setAttribute(name,new THREE.BufferAttribute(data[name],name==='uv'?2:3,name==='normal'&&data[name] instanceof Int16Array));g.setIndex(new THREE.BufferAttribute(data.index,1));
+function normalAttribute(array,normalized,aligned){
+ // Native WebGPU already stores these packed vec3 normals in aligned vec4
+ // buffers. Keeping that layout on the CPU avoids repacking every vertex of
+ // an entire BatchedMesh page whenever a single streamed tree changes it.
+ // Worker payloads remain immutable and XYZ keep their exact quantized bits.
+ if(aligned&&normalized&&(3*array.BYTES_PER_ELEMENT)%4){
+  const aligned=new array.constructor(array.length/3*4);
+  for(let source=0,target=0;source<array.length;source+=3,target+=4){aligned[target]=array[source];aligned[target+1]=array[source+1];aligned[target+2]=array[source+2];}
+  return new THREE.BufferAttribute(aligned,4,true);
+ }
+ return new THREE.BufferAttribute(array,3,normalized);
+}
+
+export function botanicalGeometry(data,{alignedNormals=false}={}){
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(data.position,3));g.setAttribute('normal',normalAttribute(data.normal,data.normal instanceof Int16Array,alignedNormals));g.setAttribute('uv',new THREE.BufferAttribute(data.uv,2));g.setIndex(new THREE.BufferAttribute(data.index,1));
  // WebGPU has no scalar unorm8 vertex format. Decode only this scalar;
- // r187 pads packed normal vec3 buffers to supported x4 GPU layouts itself.
  if(data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(Float32Array.from(data.canopy,v=>v/255),1));
- if(data.snowNormal)g.setAttribute('snowNormal',new THREE.BufferAttribute(data.snowNormal,3,true));
+ if(data.snowNormal)g.setAttribute('snowNormal',normalAttribute(data.snowNormal,true,alignedNormals));
  if(data.bounds){g.boundingBox=new THREE.Box3(new THREE.Vector3(...data.bounds.min),new THREE.Vector3(...data.bounds.max));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...data.bounds.center),data.bounds.radius);}
  else{g.computeBoundingBox();g.computeBoundingSphere();g.boundingSphere.radius+=.8;}
  return g;
@@ -25,7 +37,9 @@ export function botanicalGeometry(data){
 export class BotanicalBatches{
  constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();}
  add(data,material,matrix,shadows,revealStart){
-  const g=botanicalGeometry(data),v=g.attributes.position.count,i=g.index.count;
+  // Align only mutable multi-draw pages. Static prototypes and experimental
+  // meshlet consumers keep the canonical compact geometry contract.
+  const g=botanicalGeometry(data,{alignedNormals:true}),v=g.attributes.position.count,i=g.index.count;
   const pages=this.materialPools.get(material.uuid)||[];
   let pool=null,slot=null,waste=Infinity;
   for(const page of pages)for(const free of page.free){

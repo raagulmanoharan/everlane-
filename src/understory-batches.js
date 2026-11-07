@@ -2,6 +2,17 @@ import * as THREE from 'three';
 
 export const UNDERSTORY_POOL_CAPACITY=2048;
 
+function markDirtyPrefix(attribute,count){
+ if(!count)return;
+ // The renderer clears ranges after consumption. A second repack can shrink
+ // the draw before that happens; retain all earlier pending writes as well.
+ const ranges=attribute.updateRanges;
+ for(const range of ranges)count=Math.max(count,range.start+range.count);
+ if(ranges.length){ranges[0].start=0;ranges[0].count=count;ranges.length=1;}
+ else attribute.addUpdateRange(0,count);
+ attribute.needsUpdate=true;
+}
+
 /** One shared instanced draw per botanical form/LOD across all terrain tiles.
  * Staged chunks never render early; releasing a chunk retires its roots on the
  * same world update. Buffers are allocated once and never grow while driving. */
@@ -45,7 +56,7 @@ export function createUnderstoryBatches(scene){
   }
   for(const p of pools.values()){
    const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high&&!!p.count;
-   if(p.count){m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.boundingSphere.radius+=1;}
+   if(p.count){markDirtyPrefix(m.instanceMatrix,p.count*16);m.computeBoundingSphere();m.boundingSphere.radius+=1;}
   }
   dirty=false;last.copy(viewer);
  }

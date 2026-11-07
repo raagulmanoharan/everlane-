@@ -283,13 +283,25 @@ export function createCountyAtlas({
   function candidates(x, z) {
     const found = new Map();
     for (const i of segments(x, z, 24)) {
-      const q = project(i, x, z);
-      if (q.distance > q.width / 2 + 0.6) {
+      // Membership is much cheaper than the complete crowned surface record.
+      // Keep project() unchanged for accepted segments, including its exact
+      // arithmetic/fields, but never build descriptors for rejected roads.
+      const a = i * stride, c = a + stride,
+        dx = points[c] - points[a], dz = points[c + 2] - points[a + 2],
+        run = Math.hypot(dx, dz) || 1,
+        t = clamp(((x - points[a]) * dx + (z - points[a + 2]) * dz) / (run * run)),
+        qx = mix(points[a], points[c], t), qz = mix(points[a + 2], points[c + 2], t),
+        road = manifest.roads[roadIndex[i]], distance = Math.hypot(x - qx, z - qz);
+      let apronY = null;
+      if (distance > road.width / 2 + 0.6) {
         if (!(points[i * stride + 6] & 32)) continue;
-        const y = roadHeightOn(cell(i), [x, 0, z]);
-        if (y === null) continue;
-        q.surfaceY = y;
-        q.y = y - 0.055;
+        apronY = roadHeightOn(apronSurface(i), [x, 0, z]);
+        if (apronY === null) continue;
+      }
+      const q = project(i, x, z);
+      if (apronY !== null) {
+        q.surfaceY = apronY;
+        q.y = apronY - 0.055;
         q.worldX = x;
         q.worldZ = z;
         q.distance = 0;
@@ -346,6 +358,32 @@ export function createCountyAtlas({
       if(Math.abs(points[j*stride+3]-station)<=COUNTY_RAIL_RUNOUT)mask|=sideHazards(j);
     // Existing pavement ownership wins: never close an actual junction mouth.
     return [!!(mask&1)&&!(flags&8),!!(mask&2)&&!(flags&16)];
+  }
+  function apronSurface(i) {
+    // Height/clearance queries need only the original planar apron, not its
+    // render pavement, crown, rails or material data. Share the existing cache
+    // cap; indices above the float-buffer length cannot collide with cell keys.
+    const cacheKey = points.length + i,
+      cached = cellCache.get(cacheKey);
+    if (cached) return cached;
+    const r = manifest.roads[roadIndex[i]], half = r.width / 2;
+    const edgePoint = (n, side) => {
+      const k = n * stride;
+      return [
+        points[k] + points[k + 5] * half * side,
+        points[k + 1] + 0.055,
+        points[k + 2] - points[k + 4] * half * side,
+      ];
+    };
+    const value = {points: junctionApron([
+      edgePoint(i, 1), edgePoint(i, -1),
+      edgePoint(i + 1, 1), edgePoint(i + 1, -1),
+    ], junctionById.get(r.junction))};
+    // Repeated queries must not churn the render-cell LRU on every grass or
+    // terrain sample. New records still evict within the same 4096-entry cap.
+    if (cellCache.size >= 4096) cellCache.delete(cellCache.keys().next().value);
+    cellCache.set(cacheKey, value);
+    return value;
   }
   function cell(i,profiled=true) {
     const cacheKey=profiled?i:~i;
@@ -619,7 +657,7 @@ export function createCountyAtlas({
       for (const i of apronGrid.get(
         key(Math.floor(x / 128), Math.floor(z / 128)),
       ) || []) {
-        const y = roadHeightOn(cell(i), [x, 0, z]);
+        const y = roadHeightOn(apronSurface(i), [x, 0, z]);
         if (y !== null) {
           h = y - 0.055;
           break;

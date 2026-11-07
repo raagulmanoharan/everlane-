@@ -8,6 +8,8 @@ const surfaces=Object.fromEntries(['rearMirror','leftMirror','rightMirror'].map(
 const scene=new THREE.Scene(),cabin=new THREE.Group(),camera=new THREE.PerspectiveCamera(70,1,.1,100);
 scene.add(cabin);camera.updateProjectionMatrix();
 let clearCount=0,renderCount=0,target='original';
+let matrixWalks=0;const updateMatrices=scene.updateMatrixWorld.bind(scene);
+scene.updateMatrixWorld=force=>{matrixWalks++;return updateMatrices(force);};
 const renderer={
   autoClear:true,autoClearColor:true,autoClearDepth:true,autoClearStencil:true,
   shadowMap:{autoUpdate:true},
@@ -26,6 +28,8 @@ mirrors.update('cockpit');
 assert.equal(renderCount,3,'all three visible reflections must render');
 assert.equal(clearCount,3,'default auto-clear must clear each reflection once');
 assert.equal(target,'original');assert.equal(renderer.shadowMap.autoUpdate,true);
+assert.equal(matrixWalks,1,'all mirror views of one pose need only one scene-transform walk');
+assert.equal(scene.matrixWorldAutoUpdate,true,'the main view must keep normal scene updates');
 
 clearCount=renderCount=0;renderer.autoClear=false;
 mirrors.update('cockpit');
@@ -34,4 +38,15 @@ clearCount=renderCount=0;renderer.autoClear=true;renderer.autoClearDepth=false;
 mirrors.update('cockpit');
 assert.equal(renderCount,3);assert.equal(clearCount,6,'custom clear flags retain the original full clear');
 assert.equal(target,'original');assert.equal(renderer.shadowMap.autoUpdate,true);
+matrixWalks=0;scene.matrixWorldAutoUpdate=false;
+mirrors.update('cockpit');
+assert.equal(matrixWalks,0,'caller-owned matrix scheduling must remain caller-owned');
+assert.equal(scene.matrixWorldAutoUpdate,false);
+scene.matrixWorldAutoUpdate=true;
+const ordinaryRender=renderer.render;let attempt=0;
+renderer.render=function(){if(++attempt===2)throw Error('mirror failure');return ordinaryRender.call(this);};
+assert.throws(()=>mirrors.update('cockpit'),/mirror failure/);
+assert.equal(scene.matrixWorldAutoUpdate,true,'a failed aperture must restore scene updates');
+assert.equal(target,'original','a failed aperture must restore the render target');
+assert(cabin.children.every(mesh=>mesh.visible),'a failed aperture must restore reflective surfaces');
 console.log('Mirror clears passed: one default clear per render and safe custom-clear behavior.');

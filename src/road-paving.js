@@ -1,5 +1,6 @@
 // Deterministic pavement ownership. Level junctions share one surface instead
 // of stacking ribbons; the same triangles are used by rendering and collision.
+import {finishBuild} from './cooperative.js';
 const cross=(a,b,p)=>(b[0]-a[0])*(p[2]-a[2])-(b[2]-a[2])*(p[0]-a[0]);
 export const roadPolygon=c=>{
  const ordered=[c.points[0],c.points[1],c.points[3],c.points[2]];
@@ -10,6 +11,13 @@ export const roadPolygon=c=>{
 };
 export const polygonArea=p=>{if(p.length<3)return 0;const o=p[0];return p.reduce((sum,v,i)=>{const q=p[(i+1)%p.length];return sum+(v[0]-o[0])*(q[2]-o[2])-(q[0]-o[0])*(v[2]-o[2]);},0)/2;};
 const bounds=p=>({minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),minZ:Math.min(...p.map(q=>q[2])),maxZ:Math.max(...p.map(q=>q[2]))});
+// Only explicit owners of immutable cutter points opt into memoization. Normal
+// paving callers may mutate polygons between generator slices and stay uncached.
+export function pavementBounds(points,cache){
+ if(!cache)return bounds(points);
+ const cached=cache.get(points);if(cached)return cached;
+ const result=bounds(points);cache.set(points,result);return result;
+}
 const overlaps=(a,b)=>a.minX<b.maxX-1e-6&&a.maxX>b.minX+1e-6&&a.minZ<b.maxZ-1e-6&&a.maxZ>b.minZ+1e-6;
 function halfPlane(poly,a,b,sign,inside,weld){
  const out=[];for(let i=0;i<poly.length;i++){
@@ -54,10 +62,15 @@ export function pavementTriangles(cell,points=cell.points,{weld=true}={}){
 // Parking aprons and hall floors are part of the assembled destination too.
 // Trim their thin asphalt tops around the designed carriageway instead of
 // drawing a second nearly coplanar rectangle over the through road.
-export function clipPavedArea(points,cells){
+export function clipPavedArea(points,cells,boundsCache){
+ return finishBuild(buildPavedArea(points,cells,boundsCache));
+}
+export function* buildPavedArea(points,cells,boundsCache){
  let polygons=[points];const box=bounds(points);
+ let processed=0;
  for(const cell of cells){
-  if(!overlaps(box,bounds(cell.points)))continue;
+  if(processed++%16===0)yield;
+  if(!overlaps(box,pavementBounds(cell.points,boundsCache)))continue;
   const cutter=roadPolygon(cell),intersection=roadIntersection(points,cutter);
   if(!intersection.length||intersection.some(q=>Math.abs(q[1]-(roadHeightOn(cell,q)??Infinity))>.20))continue;
   polygons=polygons.flatMap(poly=>subtractRoadPolygon(poly,cutter,q=>roadHeightOn(cell,q)??q[1]));
