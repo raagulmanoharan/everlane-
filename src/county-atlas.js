@@ -264,6 +264,9 @@ export function createCountyAtlas({
           const a = i * stride,
             c = a + stride;
           if (ground && points[a + 6] & 4) continue;
+          const boxX=Math.max(0,Math.min(points[a],points[c])-x,x-Math.max(points[a],points[c])),
+            boxZ=Math.max(0,Math.min(points[a+2],points[c+2])-z,z-Math.max(points[a+2],points[c+2]));
+          if(boxX*boxX+boxZ*boxZ>distance+1e-9)continue;
           const dx = points[c] - points[a],
             dz = points[c + 2] - points[a + 2],
             t = clamp(
@@ -283,6 +286,14 @@ export function createCountyAtlas({
   function candidates(x, z) {
     const found = new Map();
     for (const i of segments(x, z, 24)) {
+      // A coarse 128 m bucket contains many unrelated junction fans. Reject
+      // their conservative envelope before projection/triangular height work.
+      // Include the apron origin and its barycentric edge tolerance.
+      const k=i*stride,road=manifest.roads[roadIndex[i]],j=points[k+6]&32?junctionById.get(road.junction):null,
+        minX=Math.min(points[k],points[k+stride],j?.x??points[k]),maxX=Math.max(points[k],points[k+stride],j?.x??points[k]),
+        minZ=Math.min(points[k+2],points[k+stride+2],j?.z??points[k+2]),maxZ=Math.max(points[k+2],points[k+stride+2],j?.z??points[k+2]),
+        padding=road.width/2+.6+(maxX-minX+maxZ-minZ+road.width)*.00002;
+      if(x<minX-padding||x>maxX+padding||z<minZ-padding||z>maxZ+padding)continue;
       // Membership is much cheaper than the complete crowned surface record.
       // Keep project() unchanged for accepted segments, including its exact
       // arithmetic/fields, but never build descriptors for rejected roads.
@@ -291,7 +302,7 @@ export function createCountyAtlas({
         run = Math.hypot(dx, dz) || 1,
         t = clamp(((x - points[a]) * dx + (z - points[a + 2]) * dz) / (run * run)),
         qx = mix(points[a], points[c], t), qz = mix(points[a + 2], points[c + 2], t),
-        road = manifest.roads[roadIndex[i]], distance = Math.hypot(x - qx, z - qz);
+        distance = Math.hypot(x - qx, z - qz);
       let apronY = null;
       if (distance > road.width / 2 + 0.6) {
         if (!(points[i * stride + 6] & 32)) continue;
@@ -693,7 +704,9 @@ export function createCountyAtlas({
         iz++
       )
         for (const i of apronGrid.get(key(ix, iz)) || [])
-          if (containsRoadPolygon(cell(i).points, x, z, margin)) return true;
+          // The same immutable apron points; a clearance query needs no render
+          // pavement, rail classification or repeated render-cache promotion.
+          if (containsRoadPolygon(apronSurface(i).points, x, z, margin)) return true;
     return false;
   }
   function waterLevelAt(x, z) {
@@ -705,6 +718,7 @@ export function createCountyAtlas({
     if (river) return river.level;
     return null;
   }
+  const regionKeys = new WeakMap();
   function regionAt(z) {
     if (sampleCache.has(z)) return sampleCache.get(z);
     const u = clamp(
@@ -717,13 +731,13 @@ export function createCountyAtlas({
       a = regions.samples[i],
       c = regions.samples[i + 1],
       r = { ...(t < 0.5 ? a : c), weights: {} };
-    for (const k of Object.keys(a))
-      if (
-        typeof a[k] === "number" &&
-        !["index", "coreIndex", "seed", "z"].includes(k)
-      )
-        r[k] = mix(a[k], c[k], t);
-    for (const k of Object.keys(a.weights))
+    let keys = regionKeys.get(a);
+    if (!keys) {
+      keys = {numeric:Object.keys(a).filter(k=>typeof a[k]==="number" && !["index","coreIndex","seed","z"].includes(k)),weights:Object.keys(a.weights)};
+      regionKeys.set(a,keys);
+    }
+    for (const k of keys.numeric) r[k] = mix(a[k], c[k], t);
+    for (const k of keys.weights)
       r.weights[k] = mix(a.weights[k], c.weights[k], t);
     if (sampleCache.size >= 1024)
       sampleCache.delete(sampleCache.keys().next().value);

@@ -71,7 +71,7 @@ export function createUndergrowth(vegetation){
    const matrices=[],placed=[];
    for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68)continue;placed.push(p);matrices.push(nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z)));}
    if(!placed.length)continue;accepted+=placed.length;
-   yield;batches.add(group,prototype,placed,matrices);
+   yield;batches.add(group,prototype,placed,matrices,{staticTransforms:true});
   }planted+=accepted;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+accepted;
  }
  function* build(world,group,ox,oz){

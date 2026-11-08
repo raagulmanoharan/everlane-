@@ -64,6 +64,10 @@ export function createCountySurfaceContext(county, {
     const reach = radius + cellSize * Math.SQRT1_2 + 2;
     const list = county.surfacesNear ? county.surfacesNear(cx, cz, reach) : county.cellsNear(cx, cz, reach);
     const records = list.map(segment).filter(Boolean);
+    for(const r of records){
+      r.dx=r.bx-r.ax;r.dz=r.bz-r.az;r.length2=r.dx*r.dx+r.dz*r.dz;
+      r.minX=Math.min(r.ax,r.bx);r.maxX=Math.max(r.ax,r.bx);r.minZ=Math.min(r.az,r.bz);r.maxZ=Math.max(r.az,r.bz);
+    }
     metrics.bucketBuilds++; metrics.maxSegments = Math.max(metrics.maxSegments, records.length);
     return remember(buckets, key, { records, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
   }
@@ -134,7 +138,11 @@ export function createCountySurfaceContext(county, {
     const b = bucket(x,z);
     let result = Infinity, base = groundY;
     for (const r of b.records) {
-      const dx = r.bx-r.ax, dz = r.bz-r.az, length2 = dx*dx+dz*dz;
+      // The immutable segment's envelope supplies a lower bound. Only compute
+      // a projection when it could improve the best actual clearance so far.
+      const reach=r.width/2+Math.min(result,radius)+1e-8;
+      if(reach<0||x<r.minX-reach||x>r.maxX+reach||z<r.minZ-reach||z>r.maxZ+reach)continue;
+      const {dx,dz,length2}=r;
       const t = clamp(((x-r.ax)*dx+(z-r.az)*dz)/(length2||1));
       const distance = Math.hypot(x-r.ax-dx*t,z-r.az-dz*t)-r.width/2;
       if (distance >= result || distance > radius) continue;

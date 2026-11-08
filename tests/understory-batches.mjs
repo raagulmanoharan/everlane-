@@ -9,14 +9,39 @@ import {createShrubStandin} from '../src/shrub-standins.js';
 const scene=new THREE.Scene(),batches=createUnderstoryBatches(scene),geometry=new THREE.BoxGeometry(.3,.5,.3),material=new THREE.MeshStandardMaterial();
 const prototype={kind:'grass',variant:0,stages:[true,false].map(high=>({high,parts:[{geometry,material}]}))};
 const viewer=new THREE.Vector3(),group=new THREE.Group(),points=[{x:5,z:0},{x:30,z:0},{x:100,z:0},{x:200,z:0}],matrices=points.map(p=>new THREE.Matrix4().makeTranslation(p.x,0,p.z));
-batches.add(group,prototype,points,matrices);batches.update(viewer);assert.equal(batches.state.activeInstances,0,'staged chunks must not reveal plants early');
+batches.add(group,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);assert.equal(batches.state.activeInstances,0,'staged chunks must not reveal plants early');
 scene.add(group);batches.update(viewer);assert.equal(batches.state.activeInstances,4);assert.equal(batches.state.fullInstances,2);
 const meshes=scene.children.filter(o=>o.isInstancedMesh);assert.equal(meshes.length,2);assert(meshes.every(m=>m.instanceMatrix.count===UNDERSTORY_POOL_CAPACITY));
-const samePool=meshes.map(m=>m.uuid),other=new THREE.Group();scene.add(other);batches.add(other,prototype,points,matrices);batches.update(viewer);
+const samePool=meshes.map(m=>m.uuid),other=new THREE.Group();scene.add(other);batches.add(other,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 assert.equal(batches.state.residentBatches,2,'another tile must reuse the same draw batches');assert.equal(batches.state.activeInstances,8);assert.equal(batches.state.dropped,0);
 batches.release(group);group.removeFromParent();batches.update(viewer);assert.equal(batches.state.activeInstances,4,'retired roots disappear without waiting for movement');
 batches.update(new THREE.Vector3(1000,0,0));assert.equal(batches.state.activeInstances,0);
 batches.update(viewer);assert.equal(batches.state.activeInstances,4);assert.deepEqual(scene.children.filter(o=>o.isInstancedMesh).map(m=>m.uuid),samePool,'travel reuses fixed buffers');
+// Sloped, scaled and elevated immutable roots: the cached bounds must contain
+// every transformed prototype, including wind padding and movement/repacking.
+const slopeGroup=new THREE.Group();scene.add(slopeGroup);
+const slopePoints=Array.from({length:80},(_,i)=>({x:Math.sin(i)*140,z:Math.cos(i)*140}));
+const slopeMatrices=slopePoints.map((p,i)=>new THREE.Matrix4().compose(new THREE.Vector3(p.x,i*2-50,p.z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),i*.12),new THREE.Vector3(.2+i%4,1+i%5,1)));
+batches.add(slopeGroup,prototype,slopePoints,slopeMatrices,{staticTransforms:true});
+for(const eye of [viewer,new THREE.Vector3(70,5,40),new THREE.Vector3(-50,60,-15),viewer]){
+ batches.update(eye);
+ for(const mesh of meshes){
+  const high=mesh.name.endsWith('full'),expected=[...points.map((p,i)=>({p,m:matrices[i]})),...slopePoints.map((p,i)=>({p,m:slopeMatrices[i]}))].filter(({p})=>{const d=Math.hypot(p.x-eye.x,p.z-eye.z);return d<=141&&(high?d<=39:d>=21);});
+  assert.equal(mesh.count,expected.length,'optimizing bounds cannot change selected roots');
+  const originalBound=new THREE.Sphere().makeEmpty();
+  for(let i=0;i<mesh.count;i++){
+   const matrix=new THREE.Matrix4();mesh.getMatrixAt(i,matrix);
+   assert.deepEqual(matrix.elements,expected[i].m.elements.map(Math.fround),'root transforms remain exact');
+   const bound=geometry.boundingSphere.clone().applyMatrix4(matrix);
+   originalBound.union(bound);
+   assert(bound.center.distanceTo(mesh.boundingSphere.center)+bound.radius+.99<=mesh.boundingSphere.radius+1e-4,'conservative sphere encloses root and wind');
+  }
+  if(mesh.count){
+   originalBound.radius+=1;
+   assert.deepEqual(mesh.boundingSphere,originalBound,'cached bounds must be identical to the original tight union, including Float32 rounding');
+  }
+ }
+}
 batches.dispose();assert(!scene.children.some(o=>o.isInstancedMesh));geometry.dispose();material.dispose();
 
 for(const preset of ['Bush 1','Bush 2','Bush 3']){

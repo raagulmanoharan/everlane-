@@ -11,6 +11,11 @@ const snowNormal=new Int8Array([-128,127,0,64,-64,32,127,0,-128]);
 const data={position,normal,snowNormal,uv:new Float32Array(6),canopy:new Uint8Array([0,127,255]),index:new Uint16Array([0,1,2])};
 const hash=()=>createHash('sha256').update(normal).update(snowNormal).digest('hex'),before=hash();
 const geometry=botanicalGeometry(data,{alignedNormals:true});
+const allCanopy=new Uint8Array(Array.from({length:256},(_,i)=>i));
+const canopyGeometry=botanicalGeometry({...data,canopy:allCanopy});
+assert.deepEqual(canopyGeometry.attributes.canopy.array,Float32Array.from(allCanopy,value=>value/255),'every canopy scalar retains its exact Float32 encoding');
+assert.deepEqual(allCanopy,new Uint8Array(Array.from({length:256},(_,i)=>i)),'decoding must not mutate worker-owned packed values');
+canopyGeometry.dispose();
 for(const [name,canonical,max]of [['normal',normal,32767],['snowNormal',snowNormal,127]]){
  const a=geometry.attributes[name];assert.equal(a.itemSize,4);assert(a.normalized);assert.equal(a.count,position.length/3);
  for(let i=0;i<a.count;i++){

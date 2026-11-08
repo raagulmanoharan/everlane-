@@ -19,7 +19,7 @@ function markDirtyPrefix(attribute,count){
 export function createUnderstoryBatches(scene){
  const pools=new Map(),records=new Set(),last=new THREE.Vector3(Infinity,0,Infinity);
  let dirty=true,dropped=0;
- function add(group,prototype,points,matrices){
+ function add(group,prototype,points,matrices,{staticTransforms=false}={}){
   const stages=[];
   for(const stage of prototype.stages){
    const stagePools=[];
@@ -32,31 +32,50 @@ export function createUnderstoryBatches(scene){
      mesh.receiveShadow=true;mesh.castShadow=stage.high;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
      mesh.userData.botanicalPlant=true;scene.add(mesh);
+     mesh.boundingSphere=new THREE.Sphere();
+     if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
      pool={mesh,count:0,high:stage.high};pools.set(key,pool);
     }
     stagePools.push(pool);
    }
    stages.push({high:stage.high,pools:stagePools});
   }
-  records.add({group,points,matrices,stages,attached:false});dirty=true;
+  // Production opts in for immutable roots, transforms and prototypes. Generic
+  // mutable callers retain live bounds. Match the Float32 instance buffer so
+  // cached spheres produce exactly the original tight frustum/shadow bounds.
+  const packed=new Float32Array(16),rounded=new THREE.Matrix4();
+  const bounds=staticTransforms?stages.map(stage=>stage.pools.map(pool=>matrices.map(matrix=>{
+   matrix.toArray(packed);rounded.fromArray(packed);
+   return pool.mesh.geometry.boundingSphere.clone().applyMatrix4(rounded);
+  }))):null;
+  records.add({group,points,matrices,stages,bounds,attached:false});dirty=true;
  }
  function update(viewer){
   for(const r of records){const attached=!!r.group.parent&&r.group.visible;if(attached!==r.attached){r.attached=attached;dirty=true;}}
   if(!dirty&&last.distanceToSquared(viewer)<4)return;
-  for(const p of pools.values())p.count=0;dropped=0;
+  for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;
   for(const r of records){
    if(!r.attached)continue;
    for(let i=0;i<r.points.length;i++){
-    const p=r.points[i],d=Math.hypot(p.x-viewer.x,p.z-viewer.z);if(d>141)continue;
-    for(const stage of r.stages){
-     if(stage.high?d>39:d<21)continue;
-     for(const pool of stage.pools){if(pool.count===UNDERSTORY_POOL_CAPACITY){dropped++;continue;}pool.mesh.setMatrixAt(pool.count++,r.matrices[i]);}
+    const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>141*141)continue;
+    for(let si=0;si<r.stages.length;si++){
+     const stage=r.stages[si];if(stage.high?d2>39*39:d2<21*21)continue;
+     for(let pi=0;pi<stage.pools.length;pi++){
+      const pool=stage.pools[pi];if(pool.count===UNDERSTORY_POOL_CAPACITY){dropped++;continue;}
+      pool.mesh.setMatrixAt(pool.count++,r.matrices[i]);
+      if(!r.bounds){pool.dynamic=true;continue;}
+      pool.mesh.boundingSphere.union(r.bounds[si][pi][i]);
+     }
     }
    }
   }
   for(const p of pools.values()){
    const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high&&!!p.count;
-   if(p.count){markDirtyPrefix(m.instanceMatrix,p.count*16);m.computeBoundingSphere();m.boundingSphere.radius+=1;}
+   if(p.count){
+    markDirtyPrefix(m.instanceMatrix,p.count*16);
+    if(p.dynamic)m.computeBoundingSphere();
+    m.boundingSphere.radius+=1;
+   }
   }
   dirty=false;last.copy(viewer);
  }

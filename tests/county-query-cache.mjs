@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
-import {junctionApron} from '../src/junction-apron.js';
+import {junctionApron,containsRoadPolygon} from '../src/junction-apron.js';
 import {roadHeightOn} from '../src/road-paving.js';
 import {countyProfileWeight,countyCrossSectionRise} from '../src/county-road-profile.js';
 
@@ -44,7 +44,7 @@ for(const road of m.roads){
  if(membershipQueries.length>300)break;
 }
 const key=(x,z)=>`${x},${z}`,referenceGrid=new Map(),roadAt=new Map(),junctions=new Map(m.junctions.map(j=>[j.id,j]));
-for(const [x,z]of membershipQueries)for(let ix=Math.floor((x-24)/128);ix<=Math.floor((x+24)/128);ix++)for(let iz=Math.floor((z-24)/128);iz<=Math.floor((z+24)/128);iz++)referenceGrid.set(key(ix,iz),[]);
+for(const [x,z]of membershipQueries)for(let ix=Math.floor((x-96)/128);ix<=Math.floor((x+96)/128);ix++)for(let iz=Math.floor((z-96)/128);iz<=Math.floor((z+96)/128);iz++)referenceGrid.set(key(ix,iz),[]);
 for(const road of m.roads)for(let i=road.start;i<road.start+road.count-1;i++){
  const a=i*8,b=a+8,j=p[a+6]&32?junctions.get(road.junction):null,
   xs=j?[p[a],p[b],j.x]:[p[a],p[b]],zs=j?[p[a+2],p[b+2],j.z]:[p[a+2],p[b+2]];
@@ -80,6 +80,29 @@ function referenceCandidates(x,z){
  return [...found.values()].sort((a,b)=>a.distance-b.distance);
 }
 for(const [x,z]of membershipQueries)assert.deepEqual(county.candidates(x,z),referenceCandidates(x,z),'membership gate preserves complete projection results, ordering and apron overrides');
+function originalNearest(x,z,radius,ground=false){
+ let best=-1,distance=radius*radius;
+ for(let ix=Math.floor((x-radius)/128);ix<=Math.floor((x+radius)/128);ix++)for(let iz=Math.floor((z-radius)/128);iz<=Math.floor((z+radius)/128);iz++)for(const i of referenceGrid.get(key(ix,iz))||[]){
+  const a=i*8,b=a+8;if(ground&&p[a+6]&4)continue;
+  const dx=p[b]-p[a],dz=p[b+2]-p[a+2],t=clamp(((x-p[a])*dx+(z-p[a+2])*dz)/(dx*dx+dz*dz||1)),qx=x-p[a]-dx*t,qz=z-p[a+2]-dz*t,d=qx*qx+qz*qz;
+  if(d<distance){distance=d;best=i;}
+ }
+ return best<0?null:completeProjection(best,x,z);
+}
+function originalExcludes(x,z,margin){
+ const q=originalNearest(x,z,32+margin);if(q&&q.distance<q.width/2+margin)return true;
+ for(let ix=Math.floor((x-margin)/128);ix<=Math.floor((x+margin)/128);ix++)for(let iz=Math.floor((z-margin)/128);iz<=Math.floor((z+margin)/128);iz++)for(const i of referenceGrid.get(key(ix,iz))||[]){
+  const a=i*8;if(!(p[a+6]&32))continue;
+  const road=roadAt.get(i),half=road.width/2,edge=(n,side)=>[p[n*8]+p[n*8+5]*half*side,p[n*8+1]+.055,p[n*8+2]-p[n*8+4]*half*side];
+  const points=junctionApron([edge(i,1),edge(i,-1),edge(i+1,1),edge(i+1,-1)],junctions.get(road.junction));
+  if(containsRoadPolygon(points,x,z,margin))return true;
+ }
+ return false;
+}
+for(const [x,z]of membershipQueries){
+ for(const radius of [24,72])for(const ground of [false,true])assert.deepEqual(county.nearest(x,z,{radius,ground}),originalNearest(x,z,radius,ground),'axis-envelope rejection preserves exact nearest selection and ties');
+ for(const margin of [-1,0,.15,2,8])assert.equal(county.excludes(x,z,margin),originalExcludes(x,z,margin),'height-only apron records retain exact exclusion including boundary tolerances');
+}
 assert(apronHits>0&&rejections>0,'fixture exercises apron-only acceptance and cheap rejection');
 const capture=()=>probes.map(([x,z])=>({nearest:county.nearest(x,z),candidates:county.candidates(x,z),grade:county.grade(x,z,35)}));
 const expected=capture(),render=county.cellsNear(-7424,-23424,48,true);

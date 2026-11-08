@@ -25,7 +25,13 @@ function normalAttribute(array,normalized,aligned){
 export function botanicalGeometry(data,{alignedNormals=false}={}){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(data.position,3));g.setAttribute('normal',normalAttribute(data.normal,data.normal instanceof Int16Array,alignedNormals));g.setAttribute('uv',new THREE.BufferAttribute(data.uv,2));g.setIndex(new THREE.BufferAttribute(data.index,1));
  // WebGPU has no scalar unorm8 vertex format. Decode only this scalar;
- if(data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(Float32Array.from(data.canopy,v=>v/255),1));
+ if(data.canopy){
+  // TypedArray.from(callback) creates an iterator/callback per leaf. Decode
+  // directly into the same GPU scalar layout without changing worker data.
+  const canopy=new Float32Array(data.canopy.length);
+  for(let i=0;i<canopy.length;i++)canopy[i]=data.canopy[i]/255;
+  g.setAttribute('canopy',new THREE.BufferAttribute(canopy,1));
+ }
  if(data.snowNormal)g.setAttribute('snowNormal',normalAttribute(data.snowNormal,true,alignedNormals));
  if(data.bounds){g.boundingBox=new THREE.Box3(new THREE.Vector3(...data.bounds.min),new THREE.Vector3(...data.bounds.max));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...data.bounds.center),data.bounds.radius);}
  else{g.computeBoundingBox();g.computeBoundingSphere();g.boundingSphere.radius+=.8;}

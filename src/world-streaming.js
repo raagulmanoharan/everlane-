@@ -214,7 +214,10 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // the return location without a synchronous preload or a visible stall.
   const nextTile=world.chunkJob||world.pendingChunks[world.streamCursor];
   const missingDistance=nextTile?Math.hypot(nextTile.x*world.size-position.x,nextTile.z*world.size-position.z):Infinity;
-  const streamBudget=recovery?12:missingDistance<155?5:missingDistance<215?3.5:2;
+  // Prepare the reserve while it is still out of view, within the unchanged
+  // shared deadline. Waiting for the 215 m threshold caused a growing backlog
+  // at highway speeds even when foreground CPU work had spare time.
+  const streamBudget=recovery?12:missingDistance<155?5:4;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
   work.begin({force:!!world.preloading,recovery});
   const deadline=work.limit(streamBudget,{reserveBackground:true});

@@ -18,7 +18,7 @@ function markDirtyPrefix(attribute,count){
 }
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
- const {scene,vegetation}=world,readyIds=new Map(),buffers=[];let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
+ const {scene,vegetation}=world,readyIds=new Map(),buffers=[],tileCache=new Map();let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
  const uniforms={vegRetention:{value:1},...vegetation.uniforms,atlas:{value:null},forestTraits:{value:null},forestBlend:{value:1}};
  const material=new MeshBasicNodeMaterial({fog:true,side:THREE.DoubleSide});
  material.defines={PERSISTENT_SCENERY:1,SURFACE_FOG_CARD:1};
@@ -49,7 +49,11 @@ export function createForestImpostors(world){
   const b=buffers[1-active],previous=buffers[active];b.ids.clear();b.count=0;const a=b.geometry.attributes;let additions=0;
   const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed),ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
   for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
-   const trees=yield* world.buildTreePlacements(cx+dx,cz+dz,false);
+   // Retain overlapping immutable tile roots independently of the smaller
+   // near-geometry cache. Keep the reserve bounded on long trips and teleports.
+   const tileKey=(cx+dx)+','+(cz+dz);let trees=tileCache.get(tileKey);
+   if(trees){tileCache.delete(tileKey);tileCache.set(tileKey,trees);}
+   else{trees=yield* world.buildTreePlacements(cx+dx,cz+dz,false);if(world.treeCache){tileCache.set(tileKey,trees);if(tileCache.size>625)tileCache.delete(tileCache.keys().next().value);}}
    for(const t of trees)add(t,0);
    yield;
   }
@@ -69,7 +73,7 @@ export function createForestImpostors(world){
   // or cancelled build cannot change the visible forest.
   const previousMask=new Float32Array(previous.count);let scanned=0,removals=0;
   for(const [id,index]of previous.ids){const retained=b.ids.has(id);previousMask[index]=retained?-1:-2;if(!retained)removals++;if(++scanned%256===0)yield;}
-  return {b,key,previousMask,changed:!!(additions||removals)};
+  return {b,key,cx,cz,previousMask,changed:!!(additions||removals)};
  }
  function update(position,immediate=false,sharedDeadline=Infinity){
   if(disposed)return;const cx=Math.round(position.x/128)*2,cz=Math.round(position.z/128)*2,key=cx+':'+cz;
@@ -81,11 +85,15 @@ export function createForestImpostors(world){
    else{uniforms.forestBlend.value=Math.max(0,progress);return;}
   }
   while(performance.now()<deadline){if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
-   const result=job.next();if(result.done){job=null;const {b,key,previousMask,changed}=result.value;if(key===current){
+   const result=job.next();if(result.done){job=null;const {b,key,cx,cz,previousMask,changed}=result.value;
+   // A neighbouring-cell shift must not starve publication indefinitely.
+   // The 640 m reserve still surrounds the full 210 m native-tree handoff
+   // within this 256 m allowance. Keep the latest request; discard teleports.
+   if(key===current||Math.hypot(position.x-cx*64,position.z-cz*64)<=256){
     if(wanted?.key===key)wanted=null;
     for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute)markDirtyPrefix(a,b.count*a.itemSize);
     const traits=b.geometry.attributes.treeRoot.data;markDirtyPrefix(traits,b.count*traits.stride);
-    b.geometry.instanceCount=b.count;
+    b.geometry.instanceCount=b.count;b.origin=[cx*64,cz*64];
     const old=buffers[active];active=1-active;b.mesh.visible=true;
     if(!immediate&&old.mesh.visible&&old.count&&changed){
      const transition=old.geometry.attributes.treeTransition;transition.array.set(previousMask);markDirtyPrefix(transition,old.count);
@@ -97,5 +105,5 @@ export function createForestImpostors(world){
   }
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-start);
  }
- return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();}};
+ return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,origin:buffers[active].origin||null,placementCacheTiles:tileCache.size,placementCacheLimit:625,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();tileCache.clear();}};
 }

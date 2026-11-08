@@ -43,8 +43,11 @@ export function subtractRoadPolygon(subject,clip,weld){
  return out;
 }
 export function roadHeightOn(cell,q){
- for(const ids of [[0,1,2],[1,3,2]]){
-  const [a,b,c]=ids.map(i=>cell.points[i]),den=cross(a,b,c);if(Math.abs(den)<1e-9)continue;
+ // Same triangles/arithmetic, without temporary index arrays per height query.
+ // Dense grass and junction clearance call this hundreds of thousands of times.
+ const points=cell.points,c=points[2];
+ for(let triangle=0;triangle<2;triangle++){
+  const a=points[triangle],b=points[triangle?3:1],den=cross(a,b,c);if(Math.abs(den)<1e-9)continue;
   const u=cross(q,b,c)/den,v=cross(a,q,c)/den,w=1-u-v;
   if(Math.min(u,v,w)>-1e-5)return a[1]*u+b[1]*v+c[1]*w;
  }
