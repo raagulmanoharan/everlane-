@@ -1,4 +1,4 @@
-import {attribute,vec2,float,texture} from 'three/tsl';
+import {attribute,float,texture} from 'three/tsl';
 import {live} from './render/surface-nodes.js';
 import {silhouetteFade} from './render/detail-nodes.js';
 import * as THREE from 'three';

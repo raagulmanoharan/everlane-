@@ -4,7 +4,7 @@ import {live,noise2 as wetNoise,pooledWater,roadRepair,rainRipple,reliefNormal,p
 import {geometryAttribute, asphaltCoordinates, asphaltRead} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
-const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;
+const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
 const nativeRoadNormal=n=>projectedNormal(normalize(n).mul(.5).add(.5),positionWorld,normalWorldGeometry,1);
 
 export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNormal,viewMatrix,normalScale,cameraPosition){

@@ -10,11 +10,6 @@ export function aoStage(uniforms){
 
 	}, { q: 'vec2', depth: 'float', return: 'vec4' } );
 
-	const nativeScreen = /*@__PURE__*/ Fn( ( [ clip ] ) => {
-
-		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
-
-	}, { clip: 'vec4', return: 'vec2' } );
 
 	const positionAt = /*@__PURE__*/ Fn( ( [ uv ] ) => {
 

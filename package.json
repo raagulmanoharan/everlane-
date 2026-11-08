@@ -14,6 +14,7 @@
     "world:bake": "node tools/world/candidate-atlas.mjs bake",
     "assets:trees": "node tools/generate-trees.cjs",
     "audit:routes": "node tools/audit-routes.mjs",
+    "audit:source": "node tools/audit-source-reachability.mjs",
     "world:prepare": "node tools/world/candidate-atlas.mjs init",
     "world:validate": "node tools/world/candidate-atlas.mjs validate"
   },

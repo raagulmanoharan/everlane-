@@ -46,14 +46,15 @@ export class VolumetricFogPass{
      let chosen=null,best=0;
      for(const entry of this.lights){
        if(this.selected.includes(entry.light))continue;
-       if(entry.score>best){best=entry.score;chosen=entry.light;this.position.copy(entry.position);}
+       if(entry.score>best){best=entry.score;chosen=entry;}
      }
      const p=u.lampPosition.value[i],d=u.lampDirection.value[i],c=u.lampColor.value[i];
      if(!chosen){p.set(0,0,0,0);c.set(0,0,0,0);continue;}
-     this.selected.push(chosen);chosen.getWorldPosition(this.position);p.set(this.position.x,this.position.y,this.position.z,chosen.distance||200);
-     if(chosen.isSpotLight){chosen.target.getWorldPosition(this.target);this.target.sub(this.position).normalize();d.set(this.target.x,this.target.y,this.target.z,Math.cos(chosen.angle));}
+     const light=chosen.light;
+     this.selected.push(light);this.position.copy(chosen.position);p.set(this.position.x,this.position.y,this.position.z,light.distance||200);
+     if(light.isSpotLight){light.target.getWorldPosition(this.target);this.target.sub(this.position).normalize();d.set(this.target.x,this.target.y,this.target.z,Math.cos(light.angle));}
      else d.set(0,0,0,-1);
-     c.set(chosen.color.r*chosen.intensity,chosen.color.g*chosen.intensity,chosen.color.b*chosen.intensity,chosen.isSpotLight?Math.cos(chosen.angle*(1-chosen.penumbra)):1);
+     c.set(light.color.r*light.intensity,light.color.g*light.intensity,light.color.b*light.intensity,light.isSpotLight?Math.cos(light.angle*(1-light.penumbra)):1);
    }
    u.shadowEnabled.value=0;
    if(this.sun){

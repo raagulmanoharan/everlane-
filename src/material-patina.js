@@ -1,4 +1,4 @@
-import {Fn,vec3,float,positionWorld,dFdx,dFdy,cross,abs,pow,max,dot,length,smoothstep} from 'three/tsl';
+import {Fn,vec3,positionWorld,dFdx,dFdy,cross,abs,pow,max,dot,length,smoothstep} from 'three/tsl';
 import {surfaceLayer,detailFade,reliefNormal} from './render/surface-nodes.js';
 import {surfaceNoise} from './render/terrain-sampling.js';
 import {sourceMaterial} from './render/material-inputs.js';

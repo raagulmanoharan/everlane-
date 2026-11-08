@@ -1,5 +1,5 @@
 import {Sprite, PointsNodeMaterial, LineBasicNodeMaterial} from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,attribute,instancedBufferAttribute,varying,uv,positionGeometry,materialOpacity,modelViewMatrix,cameraPosition,fract,mod,sin,cos,smoothstep,mix,abs,max,min,dot,length,exp,pow,normalize,Loop,If,Continue} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,attribute,instancedBufferAttribute,varying,uv,positionGeometry,materialOpacity,modelViewMatrix,cameraPosition,fract,mod,sin,cos,smoothstep,mix,abs,max,min,dot,exp,normalize,Loop,If,Continue} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 
 /** WebGPU has one-pixel hardware points. Instanced sprite quads retain flake/dust sizes. */

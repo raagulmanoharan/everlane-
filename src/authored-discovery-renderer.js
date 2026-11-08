@@ -141,7 +141,7 @@ export function createAuthoredDiscoveryRenderer(world){
   if(!spec)throw new Error(`Unknown authored discovery: ${plan.kind||plan.id}`);
   const root=new THREE.Group();root.name=spec.name;
   root.position.set(plan.x||0,plan.y||0,plan.z||0);root.rotation.y=plan.angle||0;
-  const width=plan.width||spec.width,depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(baseSpec);
+  const depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(baseSpec);
   const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
   const commands=[],sources=new Set(),privateMaterials=[],privateTextures=[];
   let complete=false;
@@ -167,7 +167,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){defer(()=>{const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);return g;},m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
   function beam(a,b,r=.045,m=metal,sides=6){a=[...a];b=[...b];defer(()=>{const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);return g;},m);}
   function panel(x,y,z,w,h,m=glass,rx=0){defer(()=>{const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);return g;},m);}
-  function artPanel(x,y,z,w,h){const g=wornSignFace(w,h,index+13);const uv=g.attributes.uv,col=index%2,row=Math.floor(index/2),pad=.006;for(let i=0;i<uv.count;i++)uv.setXY(i,col*.5+pad+uv.getX(i)*(.5-pad*2),1-(row+1)*(204.8/atlas.image.height)+pad+uv.getY(i)*(204.8/atlas.image.height-pad*2));g.rotateY(Math.PI);g.translate(x,y,z);add(g,art);}
+
   function rail(x0,z0,x1,z1,y=.06){
    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/3.2);
    for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box(x,y+.56,z,.11,1.12,.11,metal);box(x,y+.04,z,.28,.08,.28,metal);}
@@ -180,7 +180,7 @@ export function createAuthoredDiscoveryRenderer(world){
   function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;if(i===lit)light(xx,y,z-.25,{power:110});box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
   function door(x,z,y=1.3,m=blue){root.userData.practicalLights.push({kind:"porch",position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
-  function mapBoard(x,z){for(const xx of [-.9,.9])box(x+xx,1.2,z,.10,2.4,.10,blue);box(x,2.02,z,2.2,1.6,.16,blue);panel(x,2.02,z-.09,2.04,1.45,mapMaterial);const back=wornSignFace(2.04,1.45,index+13);back.translate(x,2.02,z+.09);add(back,mapMaterial);box(x,2.9,z-.12,2.5,.12,.7,metal);}
+
   function footprint(w,d,x=0,z=0,m=pavement){
    const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;
    if(m!==pavement||!plan.journey){box(x,top-.008,z,w,.016,d,m);return;}
@@ -196,7 +196,7 @@ export function createAuthoredDiscoveryRenderer(world){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vertices.length/3*2),2));g.computeVertexNormals();append(g,m,projectUv,vertexColors);
    });
   }
-  function kerb(x,z,w,d){box(x,.12,z,w,.24,d,concrete);}
+
   function parkLines(x,z,n=5){for(let i=0;i<=n;i++)box(x+i*2.8,.075,z,.065,.014,5.1,ink);box(x+n*1.4,.075,z+2.53,n*2.8,.014,.065,ink);}
   function stairs(x,z,w,n,rise=.16,tread=.45){for(let i=0;i<n;i++)box(x,(i+1)*rise/2,z+i*tread,w,(i+1)*rise,tread+.03,concrete);}
   function rubble(x,z,countR=10){for(let i=0;i<countR;i++)defer(()=>{const g=new THREE.IcosahedronGeometry(.12+hash(i+index*17)*.24,0);g.scale(1,.45,.8);g.rotateY(hash(i+83)*TWO_PI);g.translate(x+(hash(i+22)-.5)*3,.05,z+(hash(i+41)-.5)*2);return g;},concrete);}

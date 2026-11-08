@@ -1,0 +1,556 @@
+{
+  "kind": "Redundancy cleanup evidence: controlled component and native shader checks; no hardware FPS qualification",
+  "baselineCommit": "a46da7cbf9ceec22c7c52535b2a0ae01c3a66a6e",
+  "originMainAtAudit": "4f48ad3128f854b47d32e725ceb72a70e4d2981f",
+  "branch": "codex/performance-frame-pacing",
+  "candidateSource": {
+    "fileCount": 332,
+    "sha256": "b59fad1c390a369cc4e4cecbaebed8fcd8cf01e5a0569267f46fc68b8294cf07"
+  },
+  "sourceDigestMethod": "Walk all src files in sorted directory order (localeCompare); append relative path, NUL, byte length, NUL, file bytes to SHA256.",
+  "hardwareFpsEstablished": false,
+  "correctness": {
+    "passed": true,
+    "sourceUnchanged": true,
+    "checkCount": 39,
+    "checks": [
+      {
+        "name": "source-audit-self-test",
+        "passed": true
+      },
+      {
+        "name": "environment-weather-input",
+        "passed": true
+      },
+      {
+        "name": "volume-light-selection",
+        "passed": true
+      },
+      {
+        "name": "cabin-displays",
+        "passed": true
+      },
+      {
+        "name": "driver-pose-cache",
+        "passed": true
+      },
+      {
+        "name": "volumetric-fog",
+        "passed": true
+      },
+      {
+        "name": "xz-fog",
+        "passed": true
+      },
+      {
+        "name": "cloud-volume",
+        "passed": true
+      },
+      {
+        "name": "cloud-cache",
+        "passed": true
+      },
+      {
+        "name": "persistent-wet-weather",
+        "passed": true
+      },
+      {
+        "name": "precipitation-transitions",
+        "passed": true
+      },
+      {
+        "name": "pre-rain-dust",
+        "passed": true
+      },
+      {
+        "name": "local-lighting",
+        "passed": true
+      },
+      {
+        "name": "practical-lighting",
+        "passed": true
+      },
+      {
+        "name": "light-dust",
+        "passed": true
+      },
+      {
+        "name": "stage-variants",
+        "passed": true
+      },
+      {
+        "name": "postprocessing",
+        "passed": true
+      },
+      {
+        "name": "wet-reflections",
+        "passed": true
+      },
+      {
+        "name": "material-relief",
+        "passed": true
+      },
+      {
+        "name": "structural-material-sampling",
+        "passed": true
+      },
+      {
+        "name": "road-grit-materials",
+        "passed": true
+      },
+      {
+        "name": "authored-material-weathering",
+        "passed": true
+      },
+      {
+        "name": "architecture-materials",
+        "passed": true
+      },
+      {
+        "name": "architectural-glass",
+        "passed": true
+      },
+      {
+        "name": "world-radio",
+        "passed": true
+      },
+      {
+        "name": "driver-asset",
+        "passed": true
+      },
+      {
+        "name": "vehicle-fit",
+        "passed": true
+      },
+      {
+        "name": "driving-cameras",
+        "passed": true
+      },
+      {
+        "name": "camera-transitions",
+        "passed": true
+      },
+      {
+        "name": "photography",
+        "passed": true
+      },
+      {
+        "name": "render-motion",
+        "passed": true
+      },
+      {
+        "name": "vegetation-upload-ranges",
+        "passed": true
+      },
+      {
+        "name": "understory-batches",
+        "passed": true
+      },
+      {
+        "name": "forest-reserve",
+        "passed": true
+      },
+      {
+        "name": "vegetation-viewer-anchor",
+        "passed": true
+      },
+      {
+        "name": "world-lifecycle",
+        "passed": true
+      },
+      {
+        "name": "authored-discovery-renderer",
+        "passed": true
+      },
+      {
+        "name": "stream-work-budget",
+        "passed": true
+      },
+      {
+        "name": "light-fixture-cache",
+        "passed": true
+      }
+    ],
+    "localReport": "artifacts/performance/redundancy/targeted-checks-release/results.json"
+  },
+  "staticAudit": {
+    "lexicalScopeFixtures": 20,
+    "baseline": {
+      "sourceModules": 306,
+      "productionReachable": 297,
+      "unusedImportBindings": 28
+    },
+    "candidate": {
+      "sourceModules": 306,
+      "productionReachable": 300,
+      "unusedImportBindings": 0,
+      "unsupportedImports": []
+    },
+    "retainedIndependentModules": [
+      "src/billboards.js",
+      "src/grass-wind.js",
+      "src/pilot-site-layouts.js",
+      "src/render/meshlet-foliage.js",
+      "src/route-diagnostics.js",
+      "src/vendor/ez-tree/index.js"
+    ],
+    "deletedUnreferencedModules": [
+      "src/light-scattering.js",
+      "src/sky-radiance.js",
+      "src/wet-surface.js"
+    ],
+    "deletedSourceBytes": 7433,
+    "treeShakenDeletionFpsGainClaimed": false
+  },
+  "weather": {
+    "passed": true,
+    "scope": "Actual main wrapper executed with recorded snapshot reads, no renderer or FPS measurement",
+    "normalFrameSnapshots": 1,
+    "suppliedSnapshotReads": 0,
+    "standaloneDefaultReads": 1,
+    "nullUsesFallback": true,
+    "baselineNormalFrameSnapshots": 3,
+    "candidateNormalFrameSnapshots": 1,
+    "parityFrames": 480
+  },
+  "dashboard": {
+    "passed": true,
+    "browser": "154.0.8037.57",
+    "cases": 18,
+    "allCanvasPixelsExact": true,
+    "painterSourceSha256": "ef0f686796be64b7f9b462622e2fb4bcc0ba6570cde51ffc25d7ea648a91f33f",
+    "steady": {
+      "calls": 120,
+      "nominalCadence": "10 seconds at 60 gameplay callbacks/s, existing repaint call every five callbacks",
+      "beforeDirty": [
+        120,
+        120
+      ],
+      "afterDirty": [
+        1,
+        1
+      ],
+      "baseLevelRgbaBytesMarkedDirtyBefore": 76677120,
+      "baseLevelRgbaBytesMarkedDirtyAfter": 638976,
+      "bytesMeaning": "RGBA8 canvas base-level area marked dirty, not measured GPU transfer or FPS",
+      "exact": true
+    },
+    "notificationExtraSnapshotReads": 0,
+    "plainRepaintsKeepLiveProgress": true
+  },
+  "driver": {
+    "scope": "Bounded real shipped driver rig Node ABBA CPU diagnostic; texture decoding stubbed, no renderer/GPU/Mac FPS",
+    "rigidCases": 60,
+    "maximumMatrixElementDelta": 5.69624450719175e-7,
+    "maximumQuaternionComponentDelta": 0.000001176343381037448,
+    "maximumGripErrorDelta": 2.554744343337467e-7,
+    "medianSteadyCpuMs": {
+      "baseline": 0.047774367187499944,
+      "candidate": 0.01266503125000007
+    },
+    "quaternionSolvesPer100SteadyUpdates": {
+      "baseline": 400,
+      "candidate": 0
+    },
+    "limits": [
+      "Node component diagnostic; embedded image decoding stubbed, no renderer or hardware FPS measurement.",
+      "Strictly identical steering values only; changing steering retains the original solve.",
+      "The sealed rig has no animations and driver.js owns its bone pose. External arbitrary bone mutation is not a supported cache input.",
+      "Rigid world-space solver rounding differs below one micrometre; outputs are not byte-identical."
+    ]
+  },
+  "volumeLights": {
+    "referenceCases": 4,
+    "worldPositionQueries": {
+      "baseline": 51,
+      "candidate": 33
+    },
+    "uniformsExact": true,
+    "fogDraws": 2
+  },
+  "nativeOptics": {
+    "passed": true,
+    "backend": "native WebGPU",
+    "softwareAdapter": true,
+    "browser": "154.0.8037.57",
+    "errors": [],
+    "primitiveViewport": [
+      320,
+      240
+    ],
+    "commonCases": [
+      {
+        "name": "driving",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "without-ao",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 29,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 0,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "analytic-air",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 29,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 0
+        }
+      },
+      {
+        "name": "motion-prime",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "motion",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "motion-off",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "photo-print",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      },
+      {
+        "name": "photo-finder",
+        "finalPngExact": true,
+        "sceneHdrExact": true,
+        "opticsHdrExact": true,
+        "draws": 31,
+        "targets": {
+          "color": 4,
+          "depth": 1,
+          "bytesPerPixel": 36,
+          "estimatedBytes": 2764800,
+          "scope": "main post chain only; excludes effects, mirrors, shadows, textures and swapchain"
+        },
+        "effects": {
+          "ao": 2,
+          "reflection": 1,
+          "volume": 2
+        }
+      }
+    ],
+    "hardwareFinderExact": true,
+    "controlsVisible": true,
+    "compiledCandidateModulesSha256": {
+      "src/atmosphere.js": "840005759a6228f47aa590dd10ff4e840cb0e38db146691f3441eed2451df305",
+      "src/render/finder-stage.js": "62a7dafb98241d679827ba4cdb7b60f22f4ae5de695ce177b3fc52c55c6934a4",
+      "src/render/runtime.js": "eef10f8e590a66d87e1e100205c27e42d28bf7b3d9e34b94b142fb80ec811844",
+      "src/render/practical-lights.js": "4921423a629597946a90ae45ba8469771f5219ce3c2f489a49b0ee25a80466f4",
+      "src/postprocessing.js": "95885e36999cd8ada2d8f1605201ba4b7fbac947a1ad9f9edb76501169ca8f12",
+      "src/render/xz-fog-nodes.js": "4aa76523f81720317ceff981ad1335f869a2dfc7ba55fd3fe9315c2df41e3ac2",
+      "src/xz-fog.js": "f286f394129c363f80b30dbe3b7119c5615d53747db9401b44b6ecfd2778638f",
+      "src/render/stage.js": "efb7919eed85ecfd2e50bd62ac7856fe81f0f43bd723081475cafe247abcb206",
+      "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+      "src/render/surface-nodes.js": "9ba83759ce2d56a85fb541ba091f452cc3bb7919a9ef615f1c69fdfb47acb2b1",
+      "src/render/focus-stage.js": "f1978ca00bf94a92564c64bd6e787ce3a0cb51464284f1f508b7b39a4fa3ca06",
+      "src/render/grade-stage.js": "1312fb5bb4271ca9470d2dbdcd9fae835d446374a48ec26d75827835134eadba",
+      "src/render/film-stage.js": "4ba23248673aebc3d9f6914f1e9bf536e6a81f36c3f7927d65c9ce76b5eb1342",
+      "src/render/optics-uniforms.js": "7f079c781aca86c88e30f9644421bcdbfb6217bba60aedc3866a26708c63cae3",
+      "src/render/photo-stage.js": "19952de9badf6d715a75f476b73512c9780b7ddb8c1181252ade3a353eade022",
+      "src/soft-occlusion.js": "729d758849dec62b9d7201c163f6ce4a5b8e152c1e1acfb8302720d39a07f61d",
+      "src/volumetric-fog.js": "bc9d5507f15b730765a59495776156705eaa11e76d2ad61d9fb8515e01dc6958",
+      "src/wet-reflections.js": "93b4cedd0afc2d78a6c18be4ad2f0aa1af5fcbd6efc4ec3ce20913f01b0d0df1",
+      "src/film-settings.js": "326bf2095cb94c057327c3a03f0aeaa9828e6e3286f8d580d8fa7655a59134fa",
+      "src/light-dust.js": "072a8085daab21e8edd64c40b3a4ae08b1a7db418f646d0d40e909217e668b4d",
+      "src/render/material-inputs.js": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3",
+      "src/render/ao-stage.js": "436575cb4697b864dfb2d0f4b9ffa67e9b9cf85128da37c15b048c58011ca4e7",
+      "src/render/aoBlur-stage.js": "3529498d279cc4fe9dd2439e41bcc01eb28dea45b5de1cc3803492c7d6b649e6",
+      "src/volume-medium.js": "17c9506a69798b1848d09ef15289082b637a28f5115b604743fe148f4cf0c722",
+      "src/render/optical-compositors.js": "78c9e2ad8daed65ee3c1cb254daa220f4742d375ecd4e486000e8376725bb388",
+      "src/gust-medium.js": "4a8fb39bce21240c728820de96a16ebd099edc823b6f684e0e0176af3d0b49a5",
+      "src/render/volume-stage.js": "e06f0fed3673a773b5de47933345a2daeabe30e5f63da2c54c0ea49ba5a1be4d",
+      "src/render/volumeBlur-stage.js": "df1a8103c67c7e7d4a8016b0102971d5bc1d96887c513129655f4e30ff64677a",
+      "src/wet-road-mask.js": "c121e7e86b4cdefd3880b5db4389cc3d819e00a7d16ce29b53431d13da785c03",
+      "src/render/reflection-stage.js": "40f15f18104ab393619e18959505fcb1b3705385ffc65bc2ab253d3e5f9ec1a8",
+      "src/render/weather-nodes.js": "7471f1440a3f9b0715a6ecb8694e3310d15b1122b40dc2ba61a7ec852cb3fb36",
+      "src/headlamps.js": "b86d7392c82f6a3319e4528b9fe8fcb50e83a8b9b104b6585f49fa4ebcdaf8c4",
+      "src/road-profile.js": "8168a12044bdf98c52ef0ede7c9961b68ddf73c4aac9bb35e1849eb2ae18741e",
+      "src/county-road-profile.js": "29e0676fcdc20cfaf88495d2358bd07a86648dc57112481245995d8f2e228e77",
+      "src/authored-road-surfaces.js": "03cb78fdecfd1bcc4cc3579a9b849c7a05c6a78081720b2170b4e564befb21b0",
+      "src/render/materials.js": "eed170a7baf2a634b784f2b112fea3cfe915c24b589b6ec3785af817ca0d2db3",
+      "src/site-receiving-road.js": "6f7b289cca56068aa619be9619e5b86af324b70a8d898f5b36a6687f4f1e9c00",
+      "src/material-patina.js": "b0333ae982940ce659530fc5e83be1260fb2a28e08ec1c1d0c98921ec86ee477",
+      "src/destination-road-network.js": "839a777fd02f41bfcd5df174d7c493874290114eec5646a479841c3898076804",
+      "src/road-paving.js": "370ffcc5bce63715ea30fdbbcd77faf93b123d3286937dff4609077d2a4c2650",
+      "src/render/terrain-sampling.js": "1687a11196565fb9dc9e3736d568684efd11c4b6b8ae54b63b15e6b24f794406",
+      "src/road-guardrails.js": "ae51862feef0abdbd473f17ae5457b7a35a9a938dfc0a57945386000ba48d3d8",
+      "src/road-endings.js": "b966223767595554650fc4fcfcd380cfbeae8d0fcd89886a285fc835b6f5f100",
+      "src/cooperative.js": "1ddb8515de744f4d4e46541d2b59d07cea8b548227e7e483f1b1d8a6ad2baed1"
+    },
+    "compiledSourcesStillMatchFinal": true,
+    "transitions": {
+      "kind": "Native repeated camera/save/exit transitions; not game FPS",
+      "roundTrips": 3,
+      "liveFocusUniforms": true,
+      "exactDrivingRestored": true,
+      "opticsBuilds": 2,
+      "retainedMaterials": 2,
+      "targetsRetained": true
+    },
+    "photoResize": {
+      "kind": "Native photo resize/JPEG export/restore; primitives, not game FPS",
+      "dimensions": [
+        [
+          320,
+          240
+        ],
+        [
+          480,
+          360
+        ],
+        [
+          480,
+          360
+        ],
+        [
+          320,
+          240
+        ]
+      ],
+      "exported": {
+        "type": "image/jpeg",
+        "bytes": 25091,
+        "width": 480,
+        "height": 360,
+        "sha256": "9330e38bec7455e035bf8ff314521ae02e7fe953f84ea78a17c1c65542e3328b"
+      },
+      "exactDrivingRestored": true,
+      "liveFocusUniforms": true,
+      "targetObjectsRetained": true,
+      "opticsBuilds": 2,
+      "retainedMaterials": 2,
+      "drawBudgetUnchanged": true
+    },
+    "localComparison": "artifacts/redundancy/renderer/native-comparison-final.json",
+    "localResizeReport": "artifacts/redundancy/renderer/native-photo-resize/report.json"
+  },
+  "build": {
+    "passed": true,
+    "command": "npm run build",
+    "chunkWarningRemains": true,
+    "javascriptChunks": 19,
+    "gzipLevel": 9,
+    "baseline": {
+      "bytes": 6009236,
+      "gzipBytes": 1725293
+    },
+    "candidate": {
+      "bytes": 6008642,
+      "gzipBytes": 1735421
+    },
+    "delta": {
+      "bytes": -594,
+      "gzipBytes": 10128
+    },
+    "downloadSizeWinClaimed": false
+  },
+  "limitations": [
+    "Native images are fixed primitive regressions, not full-world gameplay captures.",
+    "No end-to-end GPU/CPU frame rate has been measured on the user’s 2025 MacBook Pro.",
+    "The previously recorded cold authored-template hitch remains unresolved.",
+    "Source audit and component work reductions do not establish 50+ FPS."
+  ]
+}

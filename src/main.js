@@ -1,4 +1,4 @@
-import {siteReceivingRoad,destinationStart} from './site-receiving-road.js';
+import {destinationStart} from './site-receiving-road.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
@@ -107,7 +107,7 @@ try {
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
-  post.render=(dt=0)=>{lightDust.update(camera,environment.state,nightLighting.dustSources,headlamps.beams,headlamps.level);renderWithDust(dt);};
+  post.render=(dt=0,state)=>{lightDust.update(camera,state??environment.state,nightLighting.dustSources,headlamps.beams,headlamps.level);renderWithDust(dt);};
   const audioForward=new THREE.Vector3();let acousticEmitters=[],acousticRevision=-1;
   document.addEventListener('pointerdown',()=>{if(!paused)void drivingAudio.unlock();},{passive:true});
   document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
@@ -146,7 +146,7 @@ try {
   window.addEventListener('keyup',e=>{if(mapping[e.code])setKey(mapping[e.code],false);});window.addEventListener('blur',()=>keys.clear());
   $('reset').addEventListener('click',reset);
   window.addEventListener('pagehide',()=>cockpit.radio.dispose());
-  function toggleRadio(){if(!paused){if(cockpit.radio.state.enabled)cockpit.radio.off();else cockpit.radioPower();}}
+  function toggleRadio(){if(!paused){if(cockpit.radio.enabled)cockpit.radio.off();else cockpit.radioPower();}}
   $('radio').addEventListener('click',toggleRadio);
   $('view').addEventListener('click',()=>toggleCamera());
   async function toggleFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation?.lock?.('landscape');}}catch{}}
@@ -201,7 +201,7 @@ try {
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();previousCpuMs=null;}
   function setPaused(value){if(value)ui.open('pause');else ui.resume();}
   ui.connect({
-    onPause(){paused=true;remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.state.enabled;if(resumeRadio)cockpit.radio.suspend();},
+    onPause(){paused=true;remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
     onResume(){usageEvent('game_started');paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();if(navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();if(resumeRadio){resumeRadio=false;cockpit.radio.power();}renderer.domElement.focus({preventScroll:true});},
     onFullscreen:toggleFullscreen,
     onPhoneController:openPhoneController,
@@ -266,10 +266,10 @@ try {
     camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,physics.drivetrain,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact:physics.audioState(),canopy:Math.min(1,(environment.region?.woodland??.3)*.8),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
-    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt);});photography.render();
+    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt,state);});photography.render();
     }finally{renderer.userData.runtime.timing.end();}
     journal.update(dt,position);frames++;
-    if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=world.regionAt(position.z,position.x).name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.state.radioOn);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
+    if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
   const animateGame=now=>{

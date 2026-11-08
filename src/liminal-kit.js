@@ -15,7 +15,6 @@ const KINDS=new Set(['tunnel_shell','overpass_deck','dry_fountain','play_structu
 const roadKinds=new Set(['tunnel_shell','overpass_deck']);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const tileZ=z=>Math.floor((z+32)/64);
-const noOp=()=>{};
 
 export function createLiminalKit(world){
   const materials=[],textures=[];

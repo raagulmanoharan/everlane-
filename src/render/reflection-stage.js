@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, vec3, fract, dot, floor, mul, mix, smoothstep, add, abs, max, length, min, step, time, sin, exp, lessThan, any, greaterThan, If, uv, float, Loop, div, select, cross, normalize, reflect, clamp, pow, int, Break, Continue} from 'three/tsl';
+import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,pow,int,Break,Continue} from 'three/tsl';
 import {noise2 as wetNoise,pooledWater} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){

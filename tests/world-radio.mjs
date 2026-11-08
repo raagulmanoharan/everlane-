@@ -21,7 +21,10 @@ function receiverTest(options={}){
 }
 const a=receiverTest();
 assert.equal(a.media.length,0,'No stream/audio creation before gesture');
+assert.equal(a.radio.enabled,false);
 a.radio.power();assert.equal(a.media.length,2);assert.equal(a.radio.state.status,'scanning');
+assert.equal(a.radio.enabled,a.radio.state.enabled);
+const detachedState=a.radio.state;detachedState.enabled=false;assert.equal(a.radio.enabled,true,'the lightweight flag does not cache or expose a mutable public snapshot');
 a.media[0].signal('waiting');assert.equal(a.radio.state.status,'scanning','Initial buffer must preserve full dial scan');
 assert.equal(a.commands.filter(c=>c[0]==='scan').length,1);
 a.media[0].signal('playing');a.advance(1.5);assert.equal(a.radio.state.status,'live');assert.equal(a.media[0].volume,.24);
@@ -33,10 +36,13 @@ a.media[1].signal('playing');a.advance(.3);assert.equal(a.radio.state.status,'li
 for(let i=0;i<150;i++){a.radio.tune(i%2?1:-1);assert(a.radio.state.activeStreams<=2);}
 assert.equal(a.media.length,2,'Rapid seeking reuses exactly two media elements');
 a.radio.off();a.media.forEach(m=>m.signal('playing'));a.advance(20);
+assert.equal(a.radio.enabled,false);
 assert.equal(a.radio.state.status,'off');assert.equal(a.radio.state.activeStreams,0,'Off releases both streams');
 a.radio.power();a.radio.suspend();assert.equal(a.radio.state.status,'suspended');assert.equal(a.radio.state.activeStreams,0);
+assert.equal(a.radio.enabled,true,'suspended radio remains powered as in the public snapshot');
 a.radio.power();assert.equal(a.radio.state.status,'scanning');a.radio.dispose();
 assert.equal(a.radio.state.status,'disposed');
+assert.equal(a.radio.enabled,false);
 
 const b=receiverTest();b.radio.power();
 for(let i=0;i<3;i++)b.advance(13);

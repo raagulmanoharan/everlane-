@@ -13,14 +13,6 @@ export function volumeStage(uniforms){
 
 	}, { q: 'vec2', depth: 'float', return: 'vec4' } );
 
-	const nativeScreen = /*@__PURE__*/ Fn( ( [ clip ] ) => {
-
-		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
-
-	}, { clip: 'vec4', return: 'vec2' } );
-
-	// The example multiplies three advected octaves. Sampling the same seeded
-	// periodic volume keeps clouds and mist coherent without rebuilding textures.
 
 	const volumeGrain = /*@__PURE__*/ Fn( ( [ positionRay, scale ] ) => {
 

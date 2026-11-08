@@ -6,6 +6,10 @@ let playwright;try{playwright=require('playwright');}catch{playwright=requireRun
 const root=path.resolve(__dirname,'../..'),output=path.resolve(process.env.CAPTURE_OUTPUT||'artifacts/webgpu-port/material-gate');
 const mirrorBaselineCommit=process.env.GATE_MIRROR_BASELINE;
 const mirrorBaselineRoot=process.env.GATE_MIRROR_BASELINE_ROOT&&path.resolve(process.env.GATE_MIRROR_BASELINE_ROOT);
+const sourceBaselineRoot=process.env.GATE_SOURCE_BASELINE_ROOT&&path.resolve(process.env.GATE_SOURCE_BASELINE_ROOT);
+const sourceBaselineRef=process.env.GATE_SOURCE_BASELINE_REF;
+if(sourceBaselineRoot&&(!sourceBaselineRef||!/^[0-9a-f]{7,40}$/.test(sourceBaselineRef)))throw Error('A full source baseline needs its hexadecimal revision label');
+if(sourceBaselineRoot&&mirrorBaselineCommit)throw Error('Choose one full-source or mirror-only baseline owner');
 if(mirrorBaselineCommit&&!/^[0-9a-f]{7,40}$/.test(mirrorBaselineCommit))throw Error('A hexadecimal baseline commit is required');
 if(mirrorBaselineRoot&&!mirrorBaselineCommit)throw Error('A baseline root must have an explicit baseline commit label');
 const baselineSource=file=>mirrorBaselineRoot?fs.readFileSync(path.join(mirrorBaselineRoot,file),'utf8'):require('node:child_process').execFileSync('git',['show',mirrorBaselineCommit+':'+file],{cwd:root,encoding:'utf8'});
@@ -15,6 +19,9 @@ const mirrorBaselineSource=mirrorBaselineCommit?baselineSource('src/mirrors.js')
 const mirrorBaselineHelper=mirrorBaselineSource?.includes("'./render/mirror-shadow-reuse.js'")?baselineSource('src/render/mirror-shadow-reuse.js'):null;
 const port=Number(process.env.CAPTURE_PORT||5421);
 const report={kind:'Diagnostic primitives using existing game material maps; not gameplay',backend:'native WebGPU',softwareAdapter:true,viewport:[960,540],errors:[],shots:[]};
+const sourceModules={};
+if(sourceBaselineRoot){report.sourceBaselineRoot=sourceBaselineRoot;report.sourceBaselineRef=sourceBaselineRef;}
+report.sourceModules=sourceModules;
 if(mirrorBaselineCommit)report.mirrorBaselineCommit=mirrorBaselineCommit;
 if(mirrorBaselineRoot)report.mirrorBaselineRoot=mirrorBaselineRoot;
 if(mirrorBaselineCommit){const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');report.mirrorBaselineModules={'src/mirrors.js':hash(mirrorBaselineSource),...(mirrorBaselineHelper?{'src/render/mirror-shadow-reuse.js':hash(mirrorBaselineHelper)}:{})};}
@@ -22,6 +29,19 @@ fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const {createServer}=await import('vite');
  const server=await createServer({root,cacheDir:path.join(output,'vite-cache'),optimizeDeps:{entries:[path.join(root,'tools/webgpu',process.env.GATE_FIXTURE||'material-fixture.js')]},server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',enforce:'pre',transform(code,id){
+  // The same diagnostic can compile the complete original production graph.
+  // Freeze every existing src module, not only a changed caller whose imports
+  // would otherwise silently resolve to candidate helpers.
+  const filename=id.split('?')[0],relative=path.relative(root,filename);
+  if(relative.startsWith('src'+path.sep)&&filename.endsWith('.js')){
+   if(sourceBaselineRoot){
+    const original=path.join(sourceBaselineRoot,relative);
+    if(!fs.existsSync(original))throw Error('Source module did not exist in the selected baseline: '+relative);
+    code=fs.readFileSync(original,'utf8');
+   }
+   sourceModules[relative.replaceAll(path.sep,'/')]=require('node:crypto').createHash('sha256').update(code).digest('hex');
+   if(sourceBaselineRoot)return code;
+  }
   // Explicit mirror baseline variant; no source checkout is reset or edited.
   if(mirrorBaselineSource&&id.split('?')[0].endsWith('/src/mirrors.js'))return mirrorBaselineSource;
   if(mirrorBaselineHelper&&id.split('?')[0].endsWith('/src/render/mirror-shadow-reuse.js'))return mirrorBaselineHelper;

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import {Fn,texture,convertToTexture,vec4,vec3,float,max,min,mix,smoothstep,dot,renderOutput} from 'three/tsl';
+import {Fn,texture,convertToTexture,vec4,vec3,max,min,smoothstep,dot,renderOutput} from 'three/tsl';
 import {bloom as bloomNode} from 'three/addons/tsl/display/BloomNode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
 import {TextureStage} from './render/stage.js';
@@ -40,7 +40,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     const u=pass.uniforms;
     u.tDiffuse.value=target.texture;u.tDepth.value=target.depthTexture;u.tAO.value=ao.filtered.texture;u.tReflection.value=reflections.target.texture;u.tVolume.value=volume.filtered.texture;
   }
-  const drivingOptics=focusStage(focus.uniforms),cameraOptics=photoStage(photo.uniforms),optics=new TextureStage('Motion and optical composition',drivingOptics);
+  const drivingOptics=focusStage(focus.uniforms),cameraOptics=photoStage(photo.uniforms),optics=new TextureStage('Motion and optical composition',drivingOptics,{variants:{photo:cameraOptics}});
   const color=texture(optics.target.texture),bloom=bloomNode(color,.16,.46,1.15);bloom.smoothWidth.value=.35;
   bloom.highPassFn=({input,threshold,smoothWidth})=>bloomHighlights(input.rgb,threshold,smoothWidth);
   // Grade bloom and optics in one HDR evaluation: no intermediate lit image.
@@ -85,7 +85,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   }
   function setEnabled(value){enabled=!!value;ao.enabled=enabled&&aoRequested;volume.enabled=enabled&&volumeRequested;reflections.requested=enabled&&reflectionsRequested;presentation.outputNode=enabled?filmOutput:renderOutput(texture(target.texture),renderer.toneMapping,renderer.outputColorSpace);presentation.needsUpdate=true;}
   function setPhoto(settings=null){
-    const next=!!settings;if(next!==photoActive){photoActive=next;optics.material.fragmentNode=next?cameraOptics:drivingOptics;optics.material.needsUpdate=true;}motionValid=false;
+    const next=!!settings;if(next!==photoActive){photoActive=next;optics.setVariant(next?'photo':'default');}motionValid=false;
     if(!settings)return;for(const key of ['focusDistance','focalLength','fStop','finder'])if(settings[key]!==undefined)photo.uniforms[key].value=settings[key];if(settings.frame){const r=settings.frame;photo.uniforms.frame.value.set(r.x,r.y,r.width,r.height);}
   }
   resize(width,height);
