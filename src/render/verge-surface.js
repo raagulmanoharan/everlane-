@@ -1,11 +1,10 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn, vec2, vec3, mat2, dot, abs, max, length, normalize, mix, smoothstep, select, add, sub, mul, clamp, dFdx, dFdy, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
-import {live, reliefNormal, projectedNormal} from './surface-nodes.js';
+import {Fn,vec2,vec3,mat2,dot,abs,max,length,mix,smoothstep,select,add,sub,clamp,dFdx,dFdy,struct,positionWorld,positionView} from 'three/tsl';
+import {live, reliefNormal} from './surface-nodes.js';
 import {geometryAttribute, surfaceNoise, terrainSample} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
-const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;
-const nativeRoadNormal=n=>projectedNormal(normalize(n).mul(.5).add(.5),positionWorld,normalWorldGeometry,1);
+const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
 
 export function vergeSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNormal,viewMatrix,normalScale,cameraPosition){
  const map=u.map.value;

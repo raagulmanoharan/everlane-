@@ -1,12 +1,11 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn, vec2, max, min, length, normalize, mix, smoothstep, add, sub, mul, dFdx, dFdy, If, Discard, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
-import {live, pooledWater, reliefNormal, projectedNormal} from './surface-nodes.js';
+import {Fn,vec2,max,min,length,mix,smoothstep,add,sub,mul,dFdx,dFdy,If,Discard,struct,positionWorld,positionView} from 'three/tsl';
+import {live, pooledWater, reliefNormal} from './surface-nodes.js';
 import {markingCoverage} from './road-marking-nodes.js';
 import {geometryAttribute, surfaceNoise} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
-const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;
-const nativeRoadNormal=n=>projectedNormal(normalize(n).mul(.5).add(.5),positionWorld,normalWorldGeometry,1);
+const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
 
 export function paintSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNormal,viewMatrix,normalScale,cameraPosition){
  const vSurfaceWorld=positionWorld;

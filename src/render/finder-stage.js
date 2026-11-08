@@ -1,28 +1,11 @@
 // Native TSL version of the existing bounded finder pass. WebGPU depth is 0..1.
-import {sub, vec4, Fn, vec2, dot, clamp, length, float, cos, sin, sqrt, Loop, uv, abs, atan, mul, min, smoothstep, exp, pow, vec3, mix, max} from 'three/tsl';
+import {sub,vec4,Fn,vec2,clamp,length,float,cos,sin,sqrt,Loop,abs,atan,mul,min,smoothstep,exp,pow,vec3,mix,max} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function finderStage(uniforms){
  const {vUv,gl_FragCoord,hardware,texel,focusPoint,frame}=stageBindings(uniforms,{"hardware":"sampler2D","texel":"vec2","focusPoint":"vec2","frame":"vec4"});
 
-	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
-		return vec4( q.x.mul( 2. ).sub( 1. ), sub( 1., q.y.mul( 2. ) ), depth, 1. );
 
-	}, { q: 'vec2', depth: 'float', return: 'vec4' } );
-
-	const nativeScreen = /*@__PURE__*/ Fn( ( [ clip ] ) => {
-
-		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
-
-	}, { clip: 'vec4', return: 'vec2' } );
-
-	const segment = /*@__PURE__*/ Fn( ( [ p, a, b ] ) => {
-
-		const v = (b.sub( a )).toVar();
-
-		return length( p.sub( a ).sub( v.mul( clamp( dot( p.sub( a ), v ).div( dot( v, v ) ), 0., 1. ) ) ) );
-
-	}, { p: 'vec2', a: 'vec2', b: 'vec2', return: 'float' } );
 
 	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
 

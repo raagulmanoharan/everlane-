@@ -4,18 +4,9 @@ import * as THREE from 'three';
 import {botanicalAppearance} from './botanical-plan.js';
 import {GROVES,buildNaturalGrove} from './tree-groves.js';
 import {FOREST_ATLAS,forestAtlasEntry} from './forest-atlas.js';
+import {markDirtyPrefix} from './render/upload-ranges.js';
 
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
-function markDirtyPrefix(attribute,count){
- if(!count)return;
- // Readiness may already have changed an inactive buffer. Preserve its dirty
- // ranges until the renderer consumes them, even when this reserve is smaller.
- const ranges=attribute.updateRanges;
- for(const range of ranges)count=Math.max(count,range.start+range.count);
- if(ranges.length){ranges[0].start=0;ranges[0].count=count;ranges.length=1;}
- else attribute.addUpdateRange(0,count);
- attribute.needsUpdate=true;
-}
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
  const {scene,vegetation}=world,readyIds=new Map(),buffers=[],tileCache=new Map();let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;

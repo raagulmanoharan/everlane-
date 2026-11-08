@@ -101,18 +101,39 @@ export async function createDriver({cabin,camera,steering}){
     foot.getWorldPosition(wrist);toe.getWorldPosition(elbow);from.subVectors(elbow,wrist).normalize();
     to.set(0,.18,-1).transformDirection(cabin.matrixWorld);delta.setFromUnitVectors(from,to);rotateBone(foot,delta);
   });
+  // The sealed rig has no animations; steering is its only live pose input.
+  // A rigid cabin move changes world matrices, not the solved local arm pose.
+  let cachedAngle=NaN,poseReady=false;
+  const close=(value,target=0)=>Math.abs(value-target)<1e-10;
+  function rigidCabin(){
+    const e=cabin.matrixWorld.elements;
+    return close(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],1)&&close(e[4]*e[4]+e[5]*e[5]+e[6]*e[6],1)&&close(e[8]*e[8]+e[9]*e[9]+e[10]*e[10],1)&&
+      close(e[0]*e[4]+e[1]*e[5]+e[2]*e[6])&&close(e[0]*e[8]+e[1]*e[9]+e[2]*e[10])&&close(e[4]*e[8]+e[5]*e[9]+e[6]*e[10])&&
+      e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])>0;
+  }
   function update(wheelAngle){
-    // Hold the actual rim through the wheel's full rotation. Compressing this
-    // angle made the palms slide off the rotating wheel at steering lock.
+    // Never round steering to create a hit: preserve the actual rim angle.
     turn.setFromAxisAngle(axis,wheelAngle);cabin.getWorldQuaternion(cabinRotation);
-    for(const arm of arms){
-      const {upper,lower,hand,a,b}=arm;
-      upper.quaternion.copy(arm.upperRest);lower.quaternion.copy(arm.lowerRest);hand.quaternion.copy(arm.handRest);upper.updateMatrixWorld(true);
-      target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot);cabin.localToWorld(target);
-      pole.copy(arm.poleLocal);cabin.localToWorld(pole);
-      solveLimb(upper,lower,hand,a,b);
-      rotation.copy(cabinRotation).multiply(turn).multiply(arm.handRotation);hand.parent.getWorldQuaternion(parentRotation).invert();hand.quaternion.copy(parentRotation).multiply(rotation);hand.updateMatrixWorld(true);
-      hand.getWorldPosition(wrist);arm.error=wrist.distanceTo(target);
+    const rigid=rigidCabin();
+    if(poseReady&&rigid&&Object.is(cachedAngle,wheelAngle)){
+      // Standalone callers may move the cabin without a preceding scene walk.
+      // Keep every bone current and measure the real grip error at this pose.
+      root.updateWorldMatrix(true,true);
+      for(const arm of arms){
+        target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot).applyMatrix4(cabin.matrixWorld);
+        wrist.setFromMatrixPosition(arm.hand.matrixWorld);arm.error=wrist.distanceTo(target);
+      }
+    }else{
+      for(const arm of arms){
+        const {upper,lower,hand,a,b}=arm;
+        upper.quaternion.copy(arm.upperRest);lower.quaternion.copy(arm.lowerRest);hand.quaternion.copy(arm.handRest);upper.updateMatrixWorld(true);
+        target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot);cabin.localToWorld(target);
+        pole.copy(arm.poleLocal);cabin.localToWorld(pole);
+        solveLimb(upper,lower,hand,a,b);
+        rotation.copy(cabinRotation).multiply(turn).multiply(arm.handRotation);hand.parent.getWorldQuaternion(parentRotation).invert();hand.quaternion.copy(parentRotation).multiply(rotation);hand.updateMatrixWorld(true);
+        hand.getWorldPosition(wrist);arm.error=wrist.distanceTo(target);
+      }
+      cachedAngle=wheelAngle;poseReady=rigid;
     }
     syncHeadVisibility();
   }

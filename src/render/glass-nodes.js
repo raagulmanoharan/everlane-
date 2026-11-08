@@ -1,5 +1,5 @@
 import {MeshPhysicalNodeMaterial,PhysicalLightingModel,DataTexture,RGBAFormat,UnsignedByteType} from 'three/webgpu';
-import {vec2, vec3, vec4, float, attribute, positionView, diffuseColor, screenUV, dFdx, dFdy, sin, cos, clamp, dot, abs, pow, normalize, If} from 'three/tsl';
+import {vec2,vec3,vec4,float,attribute,positionView,diffuseColor,screenUV,dFdx,dFdy,sin,cos,dot,abs,normalize,If} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 import {sourceColor,sourceNormal,sourceRoughness,sourceReference} from './material-inputs.js';
 import {glassSurfaceGraph} from './glass-surface.js';

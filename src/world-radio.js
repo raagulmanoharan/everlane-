@@ -79,6 +79,7 @@ export function createWorldRadio({stations=INITIAL_STATIONS,mediaFactory=()=>new
  function tune(direction=1){if(disposed)return;failures=0;message='';return begin(nextIndex(direction<0?-1:1),direction<0?-1:1);}
  function suspend(){if(!enabled)return;generation++;receiver?.stop();for(const slot of slots)stopSlot(slot);current=null;tail=null;clearInterval(timer);timer=null;void context?.suspend().catch(()=>{});setStatus('suspended');}
  const api={power,tune,update,off,suspend,setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:1));receiver?.setVolume?.(volume);for(const slot of slots)slot.audio.volume=Math.min(slot.audio.volume,.24*volume);if(tail)tail.volume=Math.min(tail.volume,.24*volume);},subscribe(listener){listeners.add(listener);listener(api.state);return()=>listeners.delete(listener);},select(i){failures=0;return begin(Math.max(0,Math.min(catalog.length-1,i)));},
+  get enabled(){return enabled;},
   get state(){return{enabled,status,message,volume,index,count:catalog.length,station:{...catalog[index]},directorySource,staticStatus:receiver?.status||'idle',scan:{...lastPlan,progress:current?Math.max(0,Math.min(1,(clock()-current.start)/current.plan.duration)):0},activeStreams:slots.filter(s=>!!s.audio.getAttribute('src')).length};},
   dispose(){off();disposed=true;clearInterval(timer);receiver?.dispose();void context?.close().catch(()=>{});listeners.clear();status='disposed';}
  };return api;

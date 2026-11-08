@@ -1,6 +1,6 @@
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {MeshBasicNodeMaterial} from 'three/webgpu';
-import {radioReadout} from './radio-readout.js';
+import {createCabinDisplayPainter} from './cabin-displays.js';
 import * as THREE from 'three';
 import {createWorldRadio} from './world-radio.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -73,7 +73,6 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   const gauge=surfaces.speedometer,odoCenter=new THREE.Vector3().fromArray(gauge.center).addScaledVector(new THREE.Vector3().fromArray(gauge.v),-.026).addScaledVector(new THREE.Vector3().fromArray(gauge.normal),.004);
   surfaces.odometer={...gauge,center:odoCenter.toArray(),width:.052,height:.010,outline:[[-.026,-.005],[.026,-.005],[.026,.005],[-.026,.005]]};
   const interactive=[];
-  const front=new THREE.Vector3(0,0,1);
   function surface(def,geometry,material,offset=.002){const group=new THREE.Group();group.position.fromArray(def.center);const n=new THREE.Vector3().fromArray(def.normal);group.position.addScaledVector(n,offset);group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().fromArray(def.u),new THREE.Vector3().fromArray(def.v),n));cabin.add(group);const mesh=new THREE.Mesh(geometry,material);group.add(mesh);return {group,mesh};}
   function surfaceGeometry(def){const shape=new THREE.Shape(def.outline.map(p=>new THREE.Vector2(...p)));const geometry=new THREE.ShapeGeometry(shape);const pos=geometry.attributes.position;for(let i=0;i<pos.count;i++)geometry.attributes.uv.setXY(i,pos.getX(i)/def.width+.5,pos.getY(i)/def.height+.5);return geometry;}
   function display(def,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;const result=surface(def,surfaceGeometry(def),new MeshBasicNodeMaterial({map:texture,toneMapped:false}));return{...result,canvas:c,ctx:c.getContext('2d'),texture};}
@@ -99,14 +98,8 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   function power(){return radio.power();}
   function tune(direction=1){return radio.tune(direction);}
   radioScreen.mesh.userData.action=hit=>hit.uv.x<.16?tune(-1):hit.uv.x>.84?tune(1):power();interactive.push(radioScreen.mesh);
-  function paintDisplays(){
-    const c=speedScreen.ctx;c.fillStyle='#292b24';c.fillRect(0,0,512,96);c.fillStyle='#b1ac93';c.textAlign='center';c.textBaseline='middle';c.font='46px monospace';c.fillText(displayGear,55,50);c.fillText(odometer.toFixed(1).padStart(7,'0'),310,50);speedScreen.texture.needsUpdate=true;
-    const r=radioScreen.ctx,state=radio.state;r.fillStyle='#252921';r.fillRect(0,0,768,144);r.fillStyle=state.enabled?'#c8bd96':'#898e79';r.textBaseline='middle';
-    r.textAlign='left';r.font='52px monospace';r.fillText('‹',26,68);r.textAlign='right';r.fillText('›',742,68);
-    r.textAlign='center';r.font='34px monospace';r.fillText(state.enabled?state.station.name.toUpperCase():'WORLD RADIO',384,48,520);
-    r.font='23px monospace';const readout=radioReadout(state.station);r.fillText(state.enabled?(readout.frequency+' · '+readout.genre).toUpperCase():'OFF',384,93,520);
-    r.fillStyle='#6d725b';r.fillRect(126,125,516,2);if(state.enabled){r.fillStyle='#c8bd96';r.fillRect(126+state.scan.progress*512,120,4,10);}radioScreen.texture.needsUpdate=true;
-  }
+  const paintDisplay=createCabinDisplayPainter(speedScreen,radioScreen);
+  function paintDisplays(state){paintDisplay(displayGear,odometer,radio.enabled?(state??radio.state):null);}
   radio.subscribe(paintDisplays);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
   return {cabin,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,
@@ -119,7 +112,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
       mirrors.setMode(viewMode);for(const mesh of bodyMeshes){mesh.castShadow=viewMode==='third-person';mesh.receiveShadow=viewMode==='third-person';}
     },
     targets(){cabin.updateMatrixWorld(true);return Object.fromEntries([['radio',radioScreen.mesh],['power',radioScreen.mesh]].map(([name,m])=>{const p=m.getWorldPosition(new THREE.Vector3()).project(camera);return[name,[p.x,p.y]];}));},
-    get state(){return{glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps:rearLampMaterial.emissiveIntensity>1,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radio.state.station.name,radioOn:radio.state.enabled,radio:radio.state,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
+    get state(){const radioState=radio.state;return{glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps:rearLampMaterial.emissiveIntensity>1,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radioState.station.name,radioOn:radioState.enabled,radio:radioState,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
     update(speed,dt,car,position,weather={},vehicleState={},braking=false,renderMain=null){
       const drivetrain=vehicleState.drivetrain||{};
       const previousGear=displayGear;displayGear=drivetrain.displayGear||'D1';engineRpm=drivetrain.rpm??850;

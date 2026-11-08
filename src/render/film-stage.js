@@ -7,17 +7,7 @@ export function filmStage(uniforms){
 	// Polyfills
 
 
-	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
-		return vec4( q.x.mul( 2. ).sub( 1. ), sub( 1., q.y.mul( 2. ) ), depth, 1. );
-
-	}, { q: 'vec2', depth: 'float', return: 'vec4' } );
-
-	const nativeScreen = /*@__PURE__*/ Fn( ( [ clip ] ) => {
-
-		return vec2( clip.x.div( clip.w ).mul( .5 ).add( .5 ), sub( .5, clip.y.div( clip.w ).mul( .5 ) ) );
-
-	}, { clip: 'vec4', return: 'vec2' } );
 
 	const hash = /*@__PURE__*/ Fn( ( [ p ] ) => {
 

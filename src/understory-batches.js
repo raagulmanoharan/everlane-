@@ -1,17 +1,7 @@
 import * as THREE from 'three';
+import {markDirtyPrefix} from './render/upload-ranges.js';
 
 export const UNDERSTORY_POOL_CAPACITY=2048;
-
-function markDirtyPrefix(attribute,count){
- if(!count)return;
- // The renderer clears ranges after consumption. A second repack can shrink
- // the draw before that happens; retain all earlier pending writes as well.
- const ranges=attribute.updateRanges;
- for(const range of ranges)count=Math.max(count,range.start+range.count);
- if(ranges.length){ranges[0].start=0;ranges[0].count=count;ranges.length=1;}
- else attribute.addUpdateRange(0,count);
- attribute.needsUpdate=true;
-}
 
 /** One shared instanced draw per botanical form/LOD across all terrain tiles.
  * Staged chunks never render early; releasing a chunk retires its roots on the
