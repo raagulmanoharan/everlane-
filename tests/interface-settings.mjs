@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readUISettings, handleHorizontalNavigation } from "../src/game-ui.js";
+import { readUISettings, handleHorizontalNavigation, createFrameRateMeter } from "../src/game-ui.js";
 import { createDrivingAudio } from "../src/drive-audio.js";
 import { createWorldRadio } from "../src/world-radio.js";
 import { INITIAL_STATIONS } from "../src/radio-directory.js";
@@ -25,6 +25,17 @@ assert.equal(stored.sound, 0);
 assert.equal(stored.radio, 100);
 assert.equal("hints" in stored,false);
 assert(stored.minimal);
+assert.equal(stored.fps,false,'the optional counter is off for existing saves');
+assert.equal(readUISettings({getItem:()=>'{"fps":true}'}).fps,true);
+assert.equal(readUISettings({getItem:()=>'{"fps":"true"}'}).fps,false);
+const meter=createFrameRateMeter();
+for(let i=0;i<61;i++)meter.update(1000/60);
+assert.equal(meter.update(0),60);
+meter.reset();for(let i=0;i<40;i++)meter.update(25);
+assert.equal(meter.update(NaN),40);
+meter.reset();meter.update(400);for(let i=0;i<6;i++)meter.update(100);
+assert.equal(meter.update(-1),7,'hitches count against the actual frame rate');
+meter.reset();assert.equal(meter.update(0),null,'paused/invalid time cannot retain a stale result');
 assert.equal(
   readUISettings({
     getItem() {

@@ -1,3 +1,4 @@
+import {createCooperativePlanCache} from './cooperative-plan-cache.js';
 import {civicSurface,civicAt,civicLanePolygons} from './civic-spaces.js';
 import {countyBuildingMassing} from './county-building-massing.js';
 import {roadPolygon,polygonArea,subtractRoadPolygon} from './road-paving.js';
@@ -52,17 +53,30 @@ export function countyStreetLights(plan){
 
 export function countyStreetPlan(world,ox,oz){
   if(!world.county)return {walks:[],paths:[]};
-  let cache=plans.get(world);if(!cache){cache=new Map();plans.set(world,cache);}
+  let cache=plans.get(world);if(!cache){cache=createCooperativePlanCache(256);plans.set(world,cache);}
   const cx=Math.round(ox/64),cz=Math.round(oz/64),key=`${cx},${cz}`;
-  if(cache.has(key))return cache.get(key);
+  return cache.get(key,()=>planStreetFootprint(world,ox,oz,cx,cz));
+}
+export function* buildCountyStreetPlan(world,ox,oz){
+  if(!world.county)return {walks:[],paths:[]};
+  let cache=plans.get(world);if(!cache){cache=createCooperativePlanCache(256);plans.set(world,cache);}
+  const cx=Math.round(ox/64),cz=Math.round(oz/64),key=`${cx},${cz}`;
+  return yield* cache.build(key,()=>planStreetFootprint(world,ox,oz,cx,cz));
+}
+function* planStreetFootprint(world,ox,oz,cx,cz){
+  yield;
   // Footprint planning needs no crowned pavement subdivision. Requesting the
   // flat ownership cells avoids rebuilding render triangles during grass masks.
-  const walks=[],paths=[],county=world.county,cells=county.cellsNear(cx*64,cz*64,58,false,{profiled:false});
+  const walks=[],paths=[],county=world.county,cells=[];
+  const nearby=county.cellItemsNear?county.cellItemsNear(cx*64,cz*64,58,false,{profiled:false}):county.cellsNear(cx*64,cz*64,58,false,{profiled:false});
+  for(const cell of nearby){cells.push(cell);if(cells.length%8===0)yield;}
   const bounds=p=>({minX:Math.min(...p.map(p=>p[0])),maxX:Math.max(...p.map(p=>p[0])),minZ:Math.min(...p.map(p=>p[2])),maxZ:Math.max(...p.map(p=>p[2]))});
-  const cuts=cells.filter(c=>c.structure!=='deck').map(cell=>({cell,polygons:cell.pavement||[roadPolygon(cell)],bounds:bounds(cell.points)}));
-  const clip=(polygon,cell)=>{
+  const cuts=[];let processed=0;
+  for(const cell of cells){if(processed++%64===0)yield;if(cell.structure!=='deck')cuts.push({cell,polygons:cell.pavement||[roadPolygon(cell)],bounds:bounds(cell.points)});}
+  const clip=function*(polygon,cell){
     let polygons=[polygon];const area=bounds(polygon);
-    for(const cut of cuts){
+    let processed=0;for(const cut of cuts){
+      if(processed++%64===0)yield;
       const other=cut.cell,b=cut.bounds;
       if(other.edge===cell.edge||Math.abs(other.center.y-cell.center.y)>.6||area.maxX<=b.minX||area.minX>=b.maxX||area.maxZ<=b.minZ||area.minZ>=b.maxZ)continue;
       for(const cutter of cut.polygons)polygons=polygons.flatMap(p=>subtractRoadPolygon(p,cutter));
@@ -71,6 +85,7 @@ export function countyStreetPlan(world,ox,oz){
     return polygons.filter(p=>Math.abs(polygonArea(p))>.025);
   };
   for(const cell of cells){
+    if(processed++%16===0)yield;
     const road=county.roads.get(cell.edge),district=county.districts.at(cell.center.x,cell.center.z);
     if(!road?.urban||cell.structure==='deck'||['fork','bend','ramp'].includes(road.kind)||district?.kind!=='city'||district.weight<.45)continue;
     const [ca,cb]=cell.centers,dx=cb[0]-ca[0],dz=cb[2]-ca[2],run=Math.hypot(dx,dz)||1,nx=dz/run,nz=-dx/run;
@@ -80,27 +95,41 @@ export function countyStreetPlan(world,ox,oz){
       const offset=side*(cell.width/2+STREET_WALK.inner+STREET_WALK.width/2),a=shifted(ca,na,offset),b=shifted(cb,nb,offset);
       const polygon=countyWalkPolygon(a,b,STREET_WALK.width),area=bounds(polygon);
       if(area.maxX<cx*64-35||area.minX>cx*64+35||area.maxZ<cz*64-35||area.minZ>cz*64+35)continue;
-      const polygons=clip(polygon,cell);if(!polygons.length)continue;
-      const strip=(offset,width)=>clip(countyWalkPolygon(shifted(ca,na,side*offset),shifted(cb,nb,side*offset),width),cell);
-      walks.push({id:cell.id+':walk:'+side,a,b,width:STREET_WALK.width,polygons,curbs:strip(cell.width/2+STREET_WALK.inner,.18),gutters:strip(cell.width/2+.04,.20),side,nx,nz,road:cell.edge,roadHalf:cell.width/2,ca,cb});
+      const polygons=yield* clip(polygon,cell);if(!polygons.length)continue;
+      const strip=function*(offset,width){return yield* clip(countyWalkPolygon(shifted(ca,na,side*offset),shifted(cb,nb,side*offset),width),cell);};
+      const curbs=yield* strip(cell.width/2+STREET_WALK.inner,.18),gutters=yield* strip(cell.width/2+.04,.20);
+      walks.push({id:cell.id+':walk:'+side,a,b,width:STREET_WALK.width,polygons,curbs,gutters,side,nx,nz,road:cell.edge,roadHalf:cell.width/2,ca,cb});
     }
   }
   for(const lot of county.districts.within(cx*64,cz*64,70)){
+    if(processed++%64===0)yield;
     const road=county.roads.get(lot.countyRoad);if(!road)continue;
     paths.push(...countyEntrancePaths(lot,road.width));
   }
   // Vehicle mouths cross the pavement with dropped curbs; no lamp or shrub
   // should occupy the same opening. Only candidate civic records add cuts.
   const place=civicAt(county,ox,oz,80);
-  if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths)walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}
+  if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths){yield;walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}}
   const pilotLots=new Set(county.districts.within(ox,oz,70).filter(l=>l.pilotCentre).map(l=>l.id));
-  const result={walks,paths:paths.filter(p=>!pilotLots.has(p.lot))};if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,result);return result;
+  return {walks,paths:paths.filter(p=>!pilotLots.has(p.lot))};
 }
 
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */
-export function countyStreetExcludes(world,x,z,margin=.15){
+export function countyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
   if(!world.county)return false;
   if(civicSurface(world.county,x,z,margin))return true;
-  const ox=Math.floor((x+32)/64)*64,oz=Math.floor((z+32)/64)*64,plan=countyStreetPlan(world,ox,oz);
+  if(margin>=0&&knownPavementDistance>margin)return false;
+  return streetPlanExcludes(countyStreetPlan(world,Math.floor((x+32)/64)*64,Math.floor((z+32)/64)*64),x,z,margin);
+}
+export function* buildCountyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
+  if(!world.county)return false;
+  if(civicSurface(world.county,x,z,margin))return true;
+  // Only a matching immutable plan/point can prove the walk/path scan false.
+  if(margin>=0&&knownPavementDistance>margin)return false;
+  const ox=Math.floor((x+32)/64)*64,oz=Math.floor((z+32)/64)*64,plan=yield* buildCountyStreetPlan(world,ox,oz);
+  return streetPlanExcludes(plan,x,z,margin);
+}
+
+function streetPlanExcludes(plan,x,z,margin){
   return plan.walks.some(w=>w.polygons.some(p=>polygonNear(p,x,z,margin)))||plan.paths.some(p=>nearSegment(x,z,p.a,p.b)<p.width/2+margin);
 }

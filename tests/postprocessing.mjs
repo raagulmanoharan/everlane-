@@ -57,6 +57,8 @@ const focus=post.composer.passes.find(p=>p.uniforms?.motionAmount),film=post.com
 assert.deepEqual(focus.uniforms.resolution.value.toArray(),[800,400]);assert.deepEqual(film.uniforms.resolution.value.toArray(),[800,400]);
 assert.equal(focus.uniforms.tDepth.value,post.targets.scene.depthTexture,'motion uses shared scene depth');
 post.setOcclusion(false);post.setEnabled(false);post.setEnabled(true);assert.equal(post.ao.enabled,false,'global toggle retains AO preference');post.setOcclusion(true);
+assert.equal(post.setReflectionTier('reduced'),true);assert.equal(post.state.wetReflections.tier,'reduced');assert.equal(post.state.wetReflections.steps,20);
+assert.equal(post.setReflectionTier('reduced'),false);assert.equal(post.setReflectionTier('full'),true);assert.equal(post.state.wetReflections.steps,32);
 post.setEnabled(false);assert.equal(post.state.motionBlur.enabled,false);post.setEnabled(true);assert.equal(post.state.motionBlur.enabled,true);
 assert.deepEqual(post.targets,targets,'resize and comparisons must not replace owned targets');
 assert.equal(film.uniforms.lightBloom.node.value,post.bloom.getTextureNode().value,'lens dirt samples thresholded highlights');

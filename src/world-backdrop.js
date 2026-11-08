@@ -100,25 +100,28 @@ export function createWorldBackdrop(world){
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
   const mesh=new THREE.Mesh(g,materials[index]);mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }
- function update(position,weather={},immediate=false){
-  snow.value=world.surfaceUniforms?.surfaceSnow.value||0;clock.value=weather.elapsed||0;updateWaterWeather(waterUniforms,weather);
+ function syncFarTerrain(){
   const f=world.farTerrain?.position;if(f)cutouts[0].set(f.x-1008,f.z-1008,f.x+1008,f.z+1008);
+ }
+ function update(position,weather={},immediate=false,sharedDeadline=Infinity){
+  snow.value=world.surfaceUniforms?.surfaceSnow.value||0;clock.value=weather.elapsed||0;updateWaterWeather(waterUniforms,weather);
+  syncFarTerrain();
   for(let i=0;i<levels.length;i++){
    const snap=levels[i].snap,ox=Math.round(position.x/snap)*snap,oz=Math.round(position.z/snap)*snap,key=`${ox}:${oz}`;
    if(key!==keys[i]){keys[i]=key;requests[i]={index:i,ox,oz,key};if(!i)syncWater(position.z);}
   }
-  const started=performance.now(),deadline=immediate?Infinity:started+.8;
-  do{
+  const started=performance.now(),deadline=immediate?Infinity:Math.min(sharedDeadline,started+.8);
+  while(performance.now()<deadline){
    if(!job){const request=requests.find(Boolean);if(!request)break;requests[request.index]=null;job={task:build(request.index,request.ox,request.oz,request.key)};}
    const result=job.task.next();if(result.done){job=null;const tile=result.value;
     if(tile.key===keys[tile.index]){const old=tiles[tile.index];if(old){root.remove(old.mesh);geometryPools[tile.index].push(old.mesh.geometry);}tiles[tile.index]=tile;root.add(tile.mesh);rebuilds++;
      if(tile.index<levels.length-1){const half=levels[tile.index].size/2-.5;cutouts[tile.index+1].set(tile.ox-half,tile.oz-half,tile.ox+half,tile.oz+half);}
     }else geometryPools[tile.index].push(tile.mesh.geometry);
    }
-  }while(performance.now()<deadline);
+  }
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-started);
  }
- return {update,get state(){return{layers:3,terrainBuffers:levels.length*2,terrainMeshes:tiles.filter(Boolean).length,vertices:tiles.reduce((n,t)=>n+(t?.mesh.geometry.attributes.position.count||0),0),waterMeshes:waterMeshes.size,water:{...WATER_BUDGET,ior:1.333,reflection:waterUniforms.waterSkyEnabled.value?'shared visible sky cache':'existing environment'},rebuilds,maxSliceMs,pending:!!job||requests.some(Boolean)};},dispose(){
+ return {update,syncFarTerrain,get state(){return{layers:3,terrainBuffers:levels.length*2,terrainMeshes:tiles.filter(Boolean).length,vertices:tiles.reduce((n,t)=>n+(t?.mesh.geometry.attributes.position.count||0),0),nearCutout:cutouts[0].toArray(),waterMeshes:waterMeshes.size,water:{...WATER_BUDGET,ior:1.333,reflection:waterUniforms.waterSkyEnabled.value?'shared visible sky cache':'existing environment'},rebuilds,maxSliceMs,pending:!!job||requests.some(Boolean)};},dispose(){
   if(job){let r;do{r=job.task.next();}while(!r.done);r.value.mesh.geometry.dispose();job=null;}
   for(const t of tiles)t?.mesh.geometry.dispose();for(const pool of geometryPools)for(const g of pool)g.dispose();for(const m of waterMeshes.values())m.geometry.dispose();for(const m of materials)m.dispose();waterMaterial.dispose();if(ownsWaterUniforms)disposeWaterUniforms(waterUniforms);if(ownsWeathering)weathering.dispose();scene.remove(root);
  }};

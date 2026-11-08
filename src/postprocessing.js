@@ -102,7 +102,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     // QA tone controls use the same live uniform objects as the native graph.
     composer:{passes:[focus,photo,grade,film]},
     setReflectionSource(world){reflections.setSource(world);},settleReflections(){return reflections.settleMask();},
-    setGpuTiming(value){if(timing)timing.enabled=!!value;},setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},setReflectionBudget(ms){reflections.setBudget(ms);},
+    setGpuTiming(value){if(timing)timing.enabled=!!value;},setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},setReflectionBudget(ms){return reflections.setBudget(ms);},setReflectionTier(tier){return reflections.setTier(tier);},
     setVolumeLights(lights){volume.setLights(lights);},setVolumeEnabled(value){volumeRequested=!!value;volume.enabled=enabled&&volumeRequested;},setGustField(u){volume.setGustField(u);},
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},resetMotion(){motionValid=false;motionAmount=0;},
     render(dt=0){

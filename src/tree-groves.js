@@ -67,7 +67,8 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    }else{
     const site=world.siteAt(z);
     const discovery=world.county?world.authored().treeExcludes(x,z,2.8)||world.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+2.8):world.discoveryExcludes(x,z,2.8);
-    if(world.signTreeExcludes(x,z,height)||discovery||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
+    const signExcluded=world.buildSignTreeExcludes?yield* world.buildSignTreeExcludes(x,z,height):world.signTreeExcludes(x,z,height);
+    if(signExcluded||discovery||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
    }
    trees.push(candidate);
   }

@@ -4,7 +4,7 @@ import {buildingVegetationExcludes} from './overgrowth.js';
 import {configureGrassNodes} from './render/grass-nodes.js';
 import {GROUND_DETAIL,groundDetailVariant} from './groundcover-profile.js';
 import {buildBadlandsEcology} from './badlands-ecology.js';
-import {countyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
+import {buildCountyPavementGrowthClearance,fitGrassClumpToPavement} from './pavement-growth-clearance.js';
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=80;
@@ -39,7 +39,9 @@ export function* buildGrassCover(world,geometry,cx,cz){
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
   const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
-  const pavement=countyPavementGrowthClearance(world,ox,oz);
+  let transferred=false;
+  try{
+  const pavement=yield* buildCountyPavementGrowthClearance(world,ox,oz);
   grass.userData.detailVariants ||= new Uint8Array(GRASS_CAPACITY);
   grass.userData.badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
@@ -61,7 +63,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // not huge empty patches among a few isolated identical grass cards.
     const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.30);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
-    if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
+    const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
+    if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
@@ -77,13 +80,14 @@ export function* buildGrassCover(world,geometry,cx,cz){
     scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth);
     // Roots remain dense on soil. Only the broad clump contracts at a paved
     // edge; formerly its 2m cards projected from a root merely .15m away.
-    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavement.at(wx,wz),.82,accent);
+    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavementDistance,.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
     grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
   }
   grass.count=used;
-  if(!used){world.recycleGrass(grass);return null;}
-  grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;grass.computeBoundingSphere();return grass;
+  if(!used)return null;
+  grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;grass.computeBoundingSphere();transferred=true;return grass;
+  }finally{if(!transferred)world.recycleGrass(grass);}
 }
 
 export function configureGrassCover(world,{material=world.grass.material,detail=false,detailVariant=0}={}){

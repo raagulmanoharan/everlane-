@@ -85,7 +85,7 @@ export class Vegetation{
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,options){return configureBotanicalMaterial(material,this.uniforms,options);}
 
- update(position,time,weather={}){
+ update(position,time,weather={},{deferUploads=false,deadline=Infinity}={}){
   this.anchor.copy(position);this.time=Number.isFinite(weather.elapsed)?weather.elapsed:Number.isFinite(time)?time:this.time;this.wind=THREE.MathUtils.clamp(weather.wind??.3,0,1);this.uniforms.vegTime.value=this.time;this.uniforms.vegRevealTime.value=performance.now()/1000;this.uniforms.vegWind.value=this.wind;this.uniforms.vegDaylight.value=weather.daylight??1;this.uniforms.vegWetness.value=THREE.MathUtils.clamp(weather.wetness??0,0,1);
   const cycle=weather.seasonPhase??Math.max(0,weather.elapsed??0)/(1800*7),season=weather.seasonIndex??Math.floor(cycle)%4,progress=THREE.MathUtils.smoothstep(cycle-Math.floor(cycle),.77,1),next=(season+1)%4,phase=cycle%4,weight=center=>1-THREE.MathUtils.smoothstep(Math.min(Math.abs(phase-center),4-Math.abs(phase-center)),.25,1);
   const snowBlend=weather.snowBlend??weight(3.5);
@@ -95,7 +95,7 @@ export class Vegetation{
   const winterLeafLoss=THREE.MathUtils.smoothstep(snowBlend,.45,.95);
   this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-winterLeafLoss*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=snowBlend*.92;
   if(this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}
-  this.flushUploads();
+  if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
  }
  get state(){const records=[...this.records.values()],species={},presets={},geometries=[];for(const r of records){species[r.plan.species]=(species[r.plan.species]||0)+1;presets[r.plan.preset]=(presets[r.plan.preset]||0)+1;for(const g of [r.full,r.far,r.fullBark,r.farBark])if(g)geometries.push(g);}
   return {ready:this.loaded,representation:'individually seeded EZ Tree release/v2.0.0 native geometry',trees:this.trees.length,wholeTreeSprites:this.impostors?.state.instances||0,membershipVersion:this.membershipVersion,poolVersion:this.poolVersion,nearInstances:records.filter(r=>r.full?.visible).length,middleInstances:records.filter(r=>r.far?.visible).length,pending:this.pending.size,workerCount:2,error:this.error?.message??null,species,presets,availablePresets:TREE_PRESETS,uniqueGenomes:new Set(records.map(r=>r.plan.seed)).size,wind:this.wind,time:this.time,leafRetention:this.uniforms.vegRetention.value,autumnWeight:this.uniforms.vegAutumn.value,snowWeight:this.uniforms.vegSnow.value,evergreenTrees:species.Pine||0,lodRange:[this.highStart,this.highEnd],fadeRange:this.uniforms.vegFadeRange.value.toArray(),renderedTriangles:geometries.filter(m=>m.visible).reduce((n,m)=>n+m.triangles,0),geometryBytes:this.batches.bytes,uploads:{...this.uploadStats,queued:this.uploads.length,reusedSlots:this.batches.reusedSlots},drawBatches:this.batches.pools.size,sample:records.slice(0,12).map(r=>({id:r.plan.id,preset:r.plan.preset,seed:r.plan.seed,x:r.t.wx,y:r.t.y,z:r.t.wz,height:r.plan.height,width:r.plan.width,leafSprays:r.leafCount,detail:!!r.full}))};

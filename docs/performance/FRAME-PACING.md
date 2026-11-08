@@ -2,6 +2,9 @@
 
 Baseline: `4f48ad3`. Reported device: Mac Pro; towns and general driving.
 
+This records the first pass. The subsequent 50+ FPS work and the corrected
+device description (2025 MacBook Pro) are in [TARGET-50-FPS.md](TARGET-50-FPS.md).
+
 ## What the work targets
 
 A 60 Hz frame has 16.7 ms available. CPU simulation, world construction and

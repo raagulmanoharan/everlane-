@@ -1,0 +1,850 @@
+{
+  "kind": "Four exclusive serial real-World CPU streaming profiles, one run per revision/scenario. No renderer, vehicle physics or hardware FPS measurement.",
+  "createdUtc": "2026-11-08T03:38:11.632675+00:00",
+  "harnessSha256": "88e8ac9dadbe1fa3abf99fe064196d67e987c7afc1b0c96e882fcd9117da5f41",
+  "allSourcesUnchangedDuringTheirRuns": true,
+  "allMeasurementsCompletedWithoutRecordedErrors": true,
+  "hardwareFpsQualified": false,
+  "baselineCommit": "540e1e9119956881a4c39701c121028bfc336504",
+  "baselineSourceSha256": "5b2b0af8144dd4e61680b816423d590d592fe165a710cf27d2635bb2ee437c12",
+  "candidateSourceSha256": "29e7feb9215e5ba2413f505910b4b29dc98cf213d1b857d795d19e864eb612dc",
+  "candidateCommitNote": "Candidate src was frozen but uncommitted at measurement. The source SHA identifies the measured tree.",
+  "limits": [
+    "Single serial runs do not establish repeatable gains or MacBook Pro FPS.",
+    "Pacing waits naturally give workers more opportunities in fast runs; late runs retain the original every-four-updates zero-time yield. Compare recorded waits/yields and completed work.",
+    "CPU updates exclude rendering and vehicle physics. Do not convert update duration into gameplay FPS.",
+    "All bounded drains ended with pending chunks; town still had 15 nearby missing tiles.",
+    "Cold candidate maximum CPU update and maximum drain update regressed; existing timers do not establish a garbage-collection cause.",
+    "Background resource limits are unchanged, but final vegetation allocations can differ as different work completes."
+  ],
+  "reportedDevice": "2025 MacBook Pro; browser/chip/current FPS unspecified",
+  "target": {
+    "frameIntervalMs": 18,
+    "minimumDesiredFps": 50,
+    "dprFloor": 0.75,
+    "existingDprMaximum": 1.5,
+    "steadyHardwareFpsEstablished": false,
+    "fullGameVisualVerified": false
+  },
+  "workloads": {
+    "town": {
+      "baseline": {
+        "report": "artifacts/performance/50fps/town-baseline/report.json",
+        "reportSha256": "f403891016f8cd52012d24507bb0874991aefbf10760c8759dad253bfa45519b",
+        "sourceUnchanged": true,
+        "path": {
+          "kind": "town",
+          "siteId": null,
+          "town": {
+            "district": "mere-city",
+            "anchorParcel": "mere-city:lot:22841",
+            "roadParent": "mere-south:north:13",
+            "roadIds": [
+              "mere-south:north:13/part-8-2",
+              "mere-south:north:13/part-8-3",
+              "mere-south:north:13/part-9-1",
+              "mere-south:north:13/part-9-2",
+              "mere-south:north:13/part-9-3",
+              "mere-south:north:13/part-10-1",
+              "mere-south:north:13",
+              "mere-south:north:13/part-10-3"
+            ],
+            "nearbyParcels": 37,
+            "anchor": {
+              "x": -7205.525,
+              "z": -23536.637
+            }
+          },
+          "start": {
+            "x": -7030.618,
+            "y": 36.922,
+            "z": -23958.794,
+            "s": 1874.187,
+            "id": "mere-south:north:13/part-8-2"
+          },
+          "end": {
+            "x": -7418.5,
+            "y": 36.922,
+            "z": -23455.079,
+            "s": 2574.187,
+            "id": "mere-south:north:13/part-10-3"
+          },
+          "startDistanceToSiteBoundsM": null,
+          "updates": 1401,
+          "zSweepMetres": 503.715,
+          "distanceMetres": 701.523,
+          "workerYieldEveryUpdates": 4
+        },
+        "atlas": {
+          "id": "mere-county",
+          "version": 2,
+          "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+          "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+          "roads": 25767,
+          "seedNumber": -379914100
+        },
+        "startupMs": 51830.9,
+        "worldUpdateMs": {
+          "count": 1401,
+          "totalMs": 13150.6,
+          "p50Ms": 8.4,
+          "p95Ms": 15.1,
+          "p99Ms": 30.1,
+          "maxMs": 137.9,
+          "over16Ms": 48,
+          "over50Ms": 9
+        },
+        "pacing": {
+          "enabled": true,
+          "hz": 60,
+          "periodMs": 16.667,
+          "nominalDurationMs": 23333.333,
+          "actualSweepWallMs": 23345.8,
+          "completionDriftMs": 12.467,
+          "startLatenessMs": {
+            "count": 1401,
+            "totalMs": 13378.4,
+            "p50Ms": 3.6,
+            "p95Ms": 60.267,
+            "p99Ms": 103.567,
+            "maxMs": 126.333,
+            "over16Ms": 171,
+            "over50Ms": 95
+          },
+          "overdueStarts": 171,
+          "pacingWaits": 1122,
+          "pacingSleepCalls": 1731,
+          "workerYields": 59,
+          "scope": "Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost."
+        },
+        "publications": 14,
+        "latePublications": 14,
+        "end": {
+          "resident": 21,
+          "pendingChunks": 69,
+          "revision": 169,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 487,
+          "uploadsDiscarded": 0,
+          "treeRecords": 54,
+          "poolVersion": 487,
+          "authoredSites": 0
+        },
+        "coverage": {
+          "checkpoints": 25,
+          "missingTileSum": 220,
+          "finalNearbyMissing": 15
+        },
+        "drain": {
+          "updates": 600,
+          "wallMs": 8069.6,
+          "updateMs": {
+            "count": 600,
+            "totalMs": 5465.4,
+            "p50Ms": 8,
+            "p95Ms": 16.4,
+            "p99Ms": 23.5,
+            "maxMs": 25.9,
+            "over16Ms": 26,
+            "over50Ms": 0
+          },
+          "completed": false
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": null,
+          "readyAtAdmission": null,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": null
+        },
+        "forest": {
+          "instances": 2433,
+          "capacity": 65536,
+          "pending": true,
+          "handoff": false
+        },
+        "proxies": {
+          "triangles": 62520,
+          "bytes": 7502400,
+          "batches": 4,
+          "pending": false
+        }
+      },
+      "candidate": {
+        "report": "artifacts/performance/50fps/town-candidate/report.json",
+        "reportSha256": "f6a92094b4800ae108c2d32823a32081d13c9620c9fe7175cf2e56e2b047d0b9",
+        "sourceUnchanged": true,
+        "path": {
+          "kind": "town",
+          "siteId": null,
+          "town": {
+            "district": "mere-city",
+            "anchorParcel": "mere-city:lot:22841",
+            "roadParent": "mere-south:north:13",
+            "roadIds": [
+              "mere-south:north:13/part-8-2",
+              "mere-south:north:13/part-8-3",
+              "mere-south:north:13/part-9-1",
+              "mere-south:north:13/part-9-2",
+              "mere-south:north:13/part-9-3",
+              "mere-south:north:13/part-10-1",
+              "mere-south:north:13",
+              "mere-south:north:13/part-10-3"
+            ],
+            "nearbyParcels": 37,
+            "anchor": {
+              "x": -7205.525,
+              "z": -23536.637
+            }
+          },
+          "start": {
+            "x": -7030.618,
+            "y": 36.922,
+            "z": -23958.794,
+            "s": 1874.187,
+            "id": "mere-south:north:13/part-8-2"
+          },
+          "end": {
+            "x": -7418.5,
+            "y": 36.922,
+            "z": -23455.079,
+            "s": 2574.187,
+            "id": "mere-south:north:13/part-10-3"
+          },
+          "startDistanceToSiteBoundsM": null,
+          "updates": 1401,
+          "zSweepMetres": 503.715,
+          "distanceMetres": 701.523,
+          "workerYieldEveryUpdates": 4
+        },
+        "atlas": {
+          "id": "mere-county",
+          "version": 2,
+          "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+          "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+          "roads": 25767,
+          "seedNumber": -379914100
+        },
+        "startupMs": 50068.2,
+        "worldUpdateMs": {
+          "count": 1401,
+          "totalMs": 10306.4,
+          "p50Ms": 7.8,
+          "p95Ms": 10.7,
+          "p99Ms": 16.1,
+          "maxMs": 30.7,
+          "over16Ms": 14,
+          "over50Ms": 0
+        },
+        "pacing": {
+          "enabled": true,
+          "hz": 60,
+          "periodMs": 16.667,
+          "nominalDurationMs": 23333.333,
+          "actualSweepWallMs": 23345.9,
+          "completionDriftMs": 12.567,
+          "startLatenessMs": {
+            "count": 1401,
+            "totalMs": 4624.1,
+            "p50Ms": 3.6,
+            "p95Ms": 4.167,
+            "p99Ms": 19.5,
+            "maxMs": 41.7,
+            "over16Ms": 15,
+            "over50Ms": 0
+          },
+          "overdueStarts": 15,
+          "pacingWaits": 1350,
+          "pacingSleepCalls": 2362,
+          "workerYields": 12,
+          "scope": "Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost."
+        },
+        "publications": 15,
+        "latePublications": 14,
+        "end": {
+          "resident": 21,
+          "pendingChunks": 69,
+          "revision": 171,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 492,
+          "uploadsDiscarded": 0,
+          "treeRecords": 59,
+          "poolVersion": 492,
+          "authoredSites": 0
+        },
+        "coverage": {
+          "checkpoints": 25,
+          "missingTileSum": 212,
+          "finalNearbyMissing": 15
+        },
+        "drain": {
+          "updates": 600,
+          "wallMs": 7648.4,
+          "updateMs": {
+            "count": 600,
+            "totalMs": 5022.8,
+            "p50Ms": 8.1,
+            "p95Ms": 11.7,
+            "p99Ms": 18,
+            "maxMs": 24.6,
+            "over16Ms": 6,
+            "over50Ms": 0
+          },
+          "completed": false
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": null,
+          "readyAtAdmission": null,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": null
+        },
+        "forest": {
+          "instances": 2433,
+          "capacity": 65536,
+          "pending": true,
+          "handoff": false
+        },
+        "proxies": {
+          "triangles": 62520,
+          "bytes": 7502400,
+          "batches": 4,
+          "pending": false
+        }
+      },
+      "sameAtlasPathOptionsHarnessAndCheckpoints": true
+    },
+    "cold": {
+      "baseline": {
+        "report": "artifacts/performance/50fps/cold-baseline/report.json",
+        "reportSha256": "1b271038d82975bc7690e2b4ce314b9b3b93725e32ccb0dcde029452c0316c63",
+        "sourceUnchanged": true,
+        "path": {
+          "kind": "cold-site",
+          "siteId": "north_observatory",
+          "town": null,
+          "start": {
+            "x": 11781.373,
+            "z": -2339.515,
+            "y": 95.962,
+            "s": 415.974
+          },
+          "end": {
+            "x": 12255.673,
+            "z": -2859.015,
+            "y": 82.677,
+            "s": 1188.972
+          },
+          "startDistanceToSiteBoundsM": 553.544,
+          "updates": 1547,
+          "zSweepMetres": 519.5,
+          "distanceMetres": 772.994,
+          "workerYieldEveryUpdates": 4
+        },
+        "atlas": {
+          "id": "mere-county",
+          "version": 2,
+          "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+          "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+          "roads": 25767,
+          "seedNumber": -379914100
+        },
+        "startupMs": 30398.3,
+        "worldUpdateMs": {
+          "count": 1547,
+          "totalMs": 10336.3,
+          "p50Ms": 6.6,
+          "p95Ms": 11.1,
+          "p99Ms": 16.4,
+          "maxMs": 38,
+          "over16Ms": 14,
+          "over50Ms": 0
+        },
+        "pacing": {
+          "enabled": true,
+          "hz": 60,
+          "periodMs": 16.667,
+          "nominalDurationMs": 25766.667,
+          "actualSweepWallMs": 25775.5,
+          "completionDriftMs": 8.833,
+          "startLatenessMs": {
+            "count": 1547,
+            "totalMs": 4788.833,
+            "p50Ms": 3.6,
+            "p95Ms": 4.167,
+            "p99Ms": 11.7,
+            "maxMs": 46.367,
+            "over16Ms": 5,
+            "over50Ms": 0
+          },
+          "overdueStarts": 5,
+          "pacingWaits": 1497,
+          "pacingSleepCalls": 2561,
+          "workerYields": 11,
+          "scope": "Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost."
+        },
+        "publications": 54,
+        "latePublications": 42,
+        "end": {
+          "resident": 56,
+          "pendingChunks": 32,
+          "revision": 215,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 1124,
+          "uploadsDiscarded": 0,
+          "treeRecords": 157,
+          "poolVersion": 1124,
+          "authoredSites": 1
+        },
+        "coverage": {
+          "checkpoints": 28,
+          "missingTileSum": 56,
+          "finalNearbyMissing": 0
+        },
+        "drain": {
+          "updates": 600,
+          "wallMs": 5085.5,
+          "updateMs": {
+            "count": 600,
+            "totalMs": 2528.6,
+            "p50Ms": 4.4,
+            "p95Ms": 6.4,
+            "p99Ms": 9.1,
+            "maxMs": 12.6,
+            "over16Ms": 0,
+            "over50Ms": 0
+          },
+          "completed": false
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": {
+            "step": 608,
+            "id": "north_observatory",
+            "distanceToBoundsM": 249.828,
+            "resident": true,
+            "preparation": null
+          },
+          "readyAtAdmission": true,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": {
+            "id": "north_observatory",
+            "distanceToBoundsM": 0,
+            "resident": true,
+            "preparation": null
+          }
+        },
+        "forest": {
+          "instances": 5164,
+          "capacity": 65536,
+          "pending": true,
+          "handoff": false
+        },
+        "proxies": {
+          "triangles": 4626,
+          "bytes": 559776,
+          "batches": 2,
+          "pending": false
+        }
+      },
+      "candidate": {
+        "report": "artifacts/performance/50fps/cold-candidate/report.json",
+        "reportSha256": "e956832c067337ddb0bf0869d3fa7368f9fee73d348b85d5e12889b14ad70c25",
+        "sourceUnchanged": true,
+        "path": {
+          "kind": "cold-site",
+          "siteId": "north_observatory",
+          "town": null,
+          "start": {
+            "x": 11781.373,
+            "z": -2339.515,
+            "y": 95.962,
+            "s": 415.974
+          },
+          "end": {
+            "x": 12255.673,
+            "z": -2859.015,
+            "y": 82.677,
+            "s": 1188.972
+          },
+          "startDistanceToSiteBoundsM": 553.544,
+          "updates": 1547,
+          "zSweepMetres": 519.5,
+          "distanceMetres": 772.994,
+          "workerYieldEveryUpdates": 4
+        },
+        "atlas": {
+          "id": "mere-county",
+          "version": 2,
+          "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+          "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+          "roads": 25767,
+          "seedNumber": -379914100
+        },
+        "startupMs": 26780.6,
+        "worldUpdateMs": {
+          "count": 1547,
+          "totalMs": 10286.7,
+          "p50Ms": 6.8,
+          "p95Ms": 9.6,
+          "p99Ms": 14.2,
+          "maxMs": 93.1,
+          "over16Ms": 6,
+          "over50Ms": 1
+        },
+        "pacing": {
+          "enabled": true,
+          "hz": 60,
+          "periodMs": 16.667,
+          "nominalDurationMs": 25766.667,
+          "actualSweepWallMs": 25776.9,
+          "completionDriftMs": 10.233,
+          "startLatenessMs": {
+            "count": 1547,
+            "totalMs": 6019.833,
+            "p50Ms": 3.6,
+            "p95Ms": 4.2,
+            "p99Ms": 49.233,
+            "maxMs": 90.4,
+            "over16Ms": 29,
+            "over50Ms": 15
+          },
+          "overdueStarts": 29,
+          "pacingWaits": 1495,
+          "pacingSleepCalls": 2589,
+          "workerYields": 14,
+          "scope": "Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost."
+        },
+        "publications": 55,
+        "latePublications": 43,
+        "end": {
+          "resident": 57,
+          "pendingChunks": 31,
+          "revision": 216,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 1124,
+          "uploadsDiscarded": 0,
+          "treeRecords": 157,
+          "poolVersion": 1124,
+          "authoredSites": 1
+        },
+        "coverage": {
+          "checkpoints": 28,
+          "missingTileSum": 57,
+          "finalNearbyMissing": 0
+        },
+        "drain": {
+          "updates": 600,
+          "wallMs": 5296.6,
+          "updateMs": {
+            "count": 600,
+            "totalMs": 2634.9,
+            "p50Ms": 4.4,
+            "p95Ms": 6.3,
+            "p99Ms": 8.3,
+            "maxMs": 102.9,
+            "over16Ms": 3,
+            "over50Ms": 1
+          },
+          "completed": false
+        },
+        "targetReadiness": {
+          "admissionCheckpoint": {
+            "step": 608,
+            "id": "north_observatory",
+            "distanceToBoundsM": 249.828,
+            "resident": true,
+            "preparation": null
+          },
+          "readyAtAdmission": true,
+          "lateSweepUpdates": 0,
+          "lateDrainUpdates": 0,
+          "final": {
+            "id": "north_observatory",
+            "distanceToBoundsM": 0,
+            "resident": true,
+            "preparation": null
+          }
+        },
+        "forest": {
+          "instances": 5164,
+          "capacity": 65536,
+          "pending": true,
+          "handoff": false
+        },
+        "proxies": {
+          "triangles": 4626,
+          "bytes": 559776,
+          "batches": 2,
+          "pending": false
+        }
+      },
+      "sameAtlasPathOptionsHarnessAndCheckpoints": true
+    }
+  },
+  "nativeShadowComponents": {
+    "report": "artifacts/performance/phase2-view-shadow-comparison.json",
+    "sha256": "85c1e5f07afc92fe84390e38d181585fb66ea2fe0068b5389d53c9cbd2b1bb5f",
+    "kind": "Native whole-view shadow submission/traversal counts and exact target hashes; not hardware FPS",
+    "cases": [
+      {
+        "name": "cold",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "shadow-off-cold",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "moved",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "layer-noncaster",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "different-casters",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 2,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "auto-lod-caster",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 2,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "hidden-caster",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "matching-layers",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "lazy-first",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "manual-explicit",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "manual-cached",
+        "beforeShadowSubmissions": 0,
+        "afterShadowSubmissions": 0,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "error",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 1,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": null,
+        "exactMainImage": null,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "main-error",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 1,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": null,
+        "exactMainImage": null,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "after-error",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "shadow-off",
+        "beforeShadowSubmissions": 2,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 2,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": true,
+        "restoration": true
+      },
+      {
+        "name": "empty-aperture-cull",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 1,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "third-person",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 1,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      },
+      {
+        "name": "standalone-photo",
+        "beforeShadowSubmissions": 1,
+        "afterShadowSubmissions": 1,
+        "beforeMatrixUpdates": 1,
+        "afterMatrixUpdates": 1,
+        "exactMirrorTargets": true,
+        "exactMainImage": true,
+        "actualLodDrawsUnchanged": true,
+        "postRenderLodDiagnosticChanged": false,
+        "restoration": true
+      }
+    ],
+    "passed": true,
+    "scope": "Primitive scene, not full game or hardware FPS; fixed-resolution mirrors and main images match in all non-error cases."
+  },
+  "nativeFullGame": {
+    "report": "artifacts/performance/50fps/native-town/report.json",
+    "sha256": "e1edaabe3b047751dd55ff9145f9ef205f066069a394b421679ad9bce5b15599",
+    "adapter": "SwiftShader",
+    "backend": "WebGPU",
+    "sourceUnchanged": true,
+    "narrowRuntimeGatePassed": true,
+    "requestedFrames": 2,
+    "recordedFrames": 3,
+    "capturePassed": false,
+    "visualQualified": false,
+    "hardwareFpsQualified": false,
+    "movementMetres": 0.045,
+    "limitation": "Both compositor captures were all-black and rejected; three software callbacks and 0.045 m do not verify an actual driving route or visual quality."
+  },
+  "validation": {
+    "productionBuild": "passed",
+    "targetedChecks": {
+      "total": 47,
+      "passed": 47,
+      "failed": 0,
+      "timedOut": 0,
+      "sourceUnchanged": true,
+      "report": "artifacts/performance/50fps/validation/validation-summary.json",
+      "sha256": "8207921d764054e859cf600a195d028dfa1641bae91399b7d55bcf1a96bce0f1"
+    },
+    "previousFullSuiteLimits": "Five baseline failures and one unverified atlas timeout are documented in FRAME-PACING.md; full suites were not repeated for this pass."
+  }
+}

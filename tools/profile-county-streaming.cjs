@@ -1,5 +1,6 @@
 // Real release atlas, World, assets and tree workers; no renderer or physics.
 // CPU streaming/publication proxy only. These numbers are not gameplay FPS.
+// PROFILE_PACE_HZ=60 keeps the same path/update count on absolute 60 Hz deadlines.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 const {pathToFileURL:toURL}=require('node:url');
@@ -16,11 +17,11 @@ const cpuTrace=process.env.PROFILE_CPU_TRACE==='1';
 const startupTrace=process.env.PROFILE_STARTUP_TRACE==='1';
 const scenario=process.env.PROFILE_SCENARIO||'cold-site';
 if(!['cold-site','opening','town'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening or town');
-const options={scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600)};
-if(!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>2000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000)throw Error('Profile options outside bounded ranges');
+const options={scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0)};
+if(!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>2000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000||!Number.isFinite(options.paceHz)||options.paceHz<0||options.paceHz>240||options.paceHz>0&&options.paceHz<1)throw Error('Profile options outside bounded ranges');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const hash=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
-const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Coarse inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling is outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling and pacing waits are outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const fixture=String.raw`
 import * as THREE from 'three';
@@ -36,6 +37,7 @@ const probe=window.__countyProfile={stage:'atlas',ready:false,error:null};
 const setStage=stage=>{probe.stage=stage;const mark={stage,ms:performance.now()};(probe.stages||=[]).push(mark);console.log('COUNTY_PROFILE_STAGE_TIMING',JSON.stringify(mark));};
 setStage('atlas');
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null;return {count:a.length,totalMs:a.reduce((n,v)=>n+v,0),p50Ms:at(.5),p95Ms:at(.95),p99Ms:at(.99),maxMs:a.at(-1)??null,over16Ms:a.filter(v=>v>16.67).length,over50Ms:a.filter(v=>v>50).length};};
 try{
  const started=performance.now(),county=await loadCountyAtlas();setStage('world-assets');
@@ -82,6 +84,7 @@ try{
   for(let distance=0;distance<=opt.distance;distance+=opt.step){const z=z0-distance;path.push({x:world.roadCenter(z)-1.8,y:world.roadHeight(z)+1.2,z,s:distance});}
  }
  if(path.length<2||path.length>8000)throw Error('Path outside bounded update count');
+ if(opt.paceHz&&(path.length-1)*1000/opt.paceHz>120000)throw Error('Paced route exceeds the bounded 120 second nominal duration');
  const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
  if(plan&&world.authoredSiteInstances?.has(plan.id))throw Error('Target was already resident before cold sweep');
  probe.startupMs=performance.now()-started;probe.ready=true;setStage('ready');
@@ -95,10 +98,13 @@ try{
   ['understory',world.undergrowth,['populate','populateGarden','update']],['surfaceDetails',world.surfaceDetails,['populate','update']],
   ['countySilhouettes',world.countySilhouettes,['update']],['forestImpostors',world.forestImpostors,['update']],['backdrop',world.backdrop,['update']],
   ['discoverySilhouettes',world.discoverySilhouettes,['update']],['scannedProps',world.scannedProps,['update']],['authoredRenderer',world.authoredRenderer,['build']],
+  ['discoveryRenderer',world.discoveryRenderer,['populate']],
  ])for(const method of methods)wrap(object,method,name+'.'+method);
  for(const method of ['buildChunk','buildTerrainGeometry','buildRibbon','buildBuildings','buildDistant','buildRoad','buildHighwayProfile','buildTreePlacements'])wrapGenerator(method);
  wrapGenerator('buildSteps',world.authoredRenderer,'authoredRenderer.buildSteps.next');
  wrapGenerator('buildGarden',world.undergrowth,'understory.buildGarden.next');
+ wrapGenerator('build',world.undergrowth,'understory.build.next');
+ wrapGenerator('build',world.surfaceDetails,'surfaceDetails.build.next');
  const preparation=()=>{const p=world.authoredSitePreparation;return p?{id:p.plan.id,ready:!!p.ready,hasInstance:!!p.instance,distanceToBoundsM:boundsDistance(p.plan,position)}:null;};
  const targetState=()=>plan?{id:plan.id,distanceToBoundsM:boundsDistance(plan,position),resident:!!world.authoredSiteInstances?.has(plan.id),preparation:preparation()}:null;
  const counters=()=>({resident:world.chunks.size,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),revision:world.streamRevision,treeJobs:world.vegetation.pending.size,workerJobs:world.vegetation.generator.jobs.size,workerQueue:world.vegetation.generator.queue.length,uploadsQueued:world.vegetation.uploads.length,uploadsCompleted:world.vegetation.uploadStats.completed,uploadsDiscarded:world.vegetation.uploadStats.discarded,treeRecords:world.vegetation.records.size,poolVersion:world.vegetation.poolVersion,authoredSites:world.authoredSiteInstances?.size||0});
@@ -114,13 +120,16 @@ try{
   if(target&&target.distanceToBoundsM<=250){if(!admissionCheckpoint)admissionCheckpoint={step,...target};if(!target.resident){if(step<path.length)lateTargetUpdates++;else lateTargetDrainUpdates++;}}
  };
  probe.run=async()=>{
-  probe.stage='sweep';const wallStart=performance.now();active=true;sampleCoverage(0);
+  probe.stage='sweep';const wallStart=performance.now(),period=opt.paceHz?1000/opt.paceHz:0,lateness=[];let pacingWaits=0,pacingSleepCalls=0,workerYields=0;active=true;sampleCoverage(0);
   for(let i=0;i<path.length;i++){
+   const scheduledStartMs=period?i*period:null;
+   if(period){let remaining=wallStart+scheduledStartMs-performance.now();if(remaining>0)pacingWaits++;while(remaining>0){pacingSleepCalls++;await delay(remaining);remaining=wallStart+scheduledStartMs-performance.now();}}
+   const scheduleLatenessMs=period?Math.max(0,performance.now()-wallStart-scheduledStartMs):null;if(period)lateness.push(scheduleLatenessMs);
    const p=path[i];position.set(p.x,p.y,p.z);perFrame={};const t=performance.now();world.update(position,{viewer:position});const ms=performance.now()-t,c=counters();
-   frames.push({step:i,s:p.s,position:position.toArray(),ms,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
+   frames.push({step:i,s:p.s,position:position.toArray(),ms,scheduledStartMs,scheduleLatenessMs,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
    if(ms>16.67)spikes.push({step:i,s:p.s,ms,phases:{...perFrame},...c});sampleEvents(i);if(i%64===0)sampleCoverage(i);
    if(world.vegetation.error)throw world.vegetation.error;
-   if(i%opt.yieldEvery===0)await tick();if(i%256===0){probe.step=i;console.log('COUNTY_PROFILE_SWEEP',i,path.length);}
+   if(i%opt.yieldEvery===0&&(!period||performance.now()>=wallStart+(i+1)*period)){workerYields++;await tick();}if(i%256===0){probe.step=i;console.log('COUNTY_PROFILE_SWEEP',i,path.length);}
   }
   active=false;sampleCoverage(path.length-1);const sweepWallMs=performance.now()-wallStart,sweepEnd=counters();
   probe.stage='drain';const drain=[],drainStart=performance.now();
@@ -129,7 +138,7 @@ try{
    if(idle)break;const t=performance.now();world.update(position,{viewer:position});drain.push(performance.now()-t);sampleEvents(path.length+i);await tick();
   }
   sampleCoverage(path.length+drain.length);const end=counters(),atlas={id:county.manifest.id,version:county.manifest.version,assetRoot:COUNTY.assetRoot,roadSha256:county.manifest.sha256,roads:county.manifest.roads.length,seedNumber:county.manifest.seedNumber};
-  const result={atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:path.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),completed:end.pendingChunks===0&&end.treeJobs===0&&end.uploadsQueued===0&&(!preparation()||preparation().ready)&&(!targetState()||targetState().distanceToBoundsM>250||targetState().resident)},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};
+  const result={atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:path.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},pacing:{enabled:!!period,hz:opt.paceHz,periodMs:period||null,nominalDurationMs:period?(path.length-1)*period:null,actualSweepWallMs:sweepWallMs,completionDriftMs:period?sweepWallMs-(path.length-1)*period:null,startLatenessMs:stats(lateness),overdueStarts:lateness.filter(ms=>ms>period).length,pacingWaits,pacingSleepCalls,workerYields,scope:'Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost.'},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),completed:end.pendingChunks===0&&end.treeJobs===0&&end.uploadsQueued===0&&(!preparation()||preparation().ready)&&(!targetState()||targetState().distanceToBoundsM>250||targetState().resident)},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};
   for(const restore of restores.reverse())restore();probe.result=result;probe.stage='complete';return result;
  };
  probe.dispose=()=>world.dispose();

@@ -8,7 +8,7 @@ import {createWaterUniforms,createWaterMaterial,updateWaterWeather,createBasinWa
 import {highwayStripOwner} from './highway-strip-owner.js';
 import {createCountySurfaceContext} from './county-surface-context.js';
 import {createCountySilhouettes} from './county-silhouettes.js';
-import {countyStreetExcludes} from './county-street-plan.js';
+import {countyStreetExcludes,buildCountyStreetExcludes} from './county-street-plan.js';
 import {districtRegion} from './county-districts.js';
 import {createCountyBoundary} from './county-boundary.js';
 import {createCountyRoute} from './county-route.js';
@@ -45,13 +45,13 @@ import {buildSadHillPlacements} from './sad-hill-trees.js';
 import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
-import {sparseFoundationCandidate,nativeGardenFits} from './settlement-gardens.js';
+import {sparseFoundationCandidate,buildNativeGardenFits} from './settlement-gardens.js';
 import {ReclaimedGeometry,appendReclaimedSoil,createReclaimedSurfaceSampler} from './reclaimed-settlements.js';
 import {residentialLampsNear,addResidentialLamps} from './street-lamps.js';
 import {createDiscoveryPlanner,districtCampaign} from './discovery-plan.js';
 import {createDiscoveryArt,posterGeometry} from './discovery-atlas.js';
 import {createDiscoveryRenderer} from './discovery-renderer.js';
-import {blockLanes,laneInfluence,neighborhoodPlantings} from './residential-blocks.js';
+import {blockLanes,laneInfluence,buildNeighborhoodPlantings} from './residential-blocks.js';
 import {batchBuildings,addResidentialLanes} from './residential-renderer.js';
 import {addFogTownStreets,fogTownFixtures} from './fog-town-streets.js';
 import {isFogTown} from './settlement-style.js';
@@ -89,6 +89,17 @@ function seedNumber(s) { let h=2166136261;for(const c of String(s??'evergreen'))
 
 
 /** Deterministic world-space terrain, with a bounded near-field and distant LOD. */
+function* buildWorldSignTreeExcludes(world,x,z,height){
+    if(world.surfaceContext()?.excludes(x,z,{height,margin:6}))return true;
+    if((yield* buildCountyStreetExcludes(world,x,z,2.5))||world.authored().treeExcludes(x,z,3)||world.billboardExcludes(x,z)||world.roadSigns().treeExcludes(x,z))return true;
+    for(const place of world.placesNear(z,80))for(const e of place.elements){
+      if(!['notice_board','bus_shelter'].includes(e.kind))continue;
+      const sign={x:world.roadCenter(e.z)+e.side*e.offset,z:e.z};
+      for(const offset of [-35,0,35])if(sightlineContains(x,z,sign,{x:world.roadCenter(e.z+offset),z:e.z+offset},2,7))return true;
+    }
+    return false;
+}
+
 export class World {
   constructor(scene,seed,{county=null}={}) {
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
@@ -206,11 +217,11 @@ export class World {
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
     return this.discoveryPlanner.near(z,radius);
   }
-  groundcoverExcludes(x,z,margin=.5,knownRoadClearance){
+  groundcoverExcludes(x,z,margin=.5,knownRoadClearance,knownPavementDistance){
     // Grass already queries the same height-1 road/support clearance. A proven
     // clear positive margin can bypass that repeated query; all other callers
     // and boundary/unknown values retain the full exclusion test.
-    return (!(margin>=0&&knownRoadClearance>margin)&&!!this.surfaceContext()?.excludes(x,z,{height:1,margin}))||countyStreetExcludes(this,x,z,margin)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);
+    return (!(margin>=0&&knownRoadClearance>margin)&&!!this.surfaceContext()?.excludes(x,z,{height:1,margin}))||countyStreetExcludes(this,x,z,margin,knownPavementDistance)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);
   }
   discoveryExcludes(x,z,margin=.5){return this.authoredExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   billboardAt(cell){
@@ -230,14 +241,12 @@ export class World {
     return [-85,-40,0,40,85].some(offset=>sightlineContains(x,z,plan,{x:this.roadCenter(plan.z+offset),z:plan.z+offset},plan.width,7));
   }
   roadSigns(){return this.roadSignPlanner ||= createRoadSignPlanner(this);}
-  signTreeExcludes(x,z,height=24){
-    if(this.surfaceContext()?.excludes(x,z,{height,margin:6})||countyStreetExcludes(this,x,z,2.5)||this.authored().treeExcludes(x,z,3)||this.billboardExcludes(x,z)||this.roadSigns().treeExcludes(x,z))return true;
-    for(const place of this.placesNear(z,80))for(const e of place.elements){
-      if(!['notice_board','bus_shelter'].includes(e.kind))continue;
-      const sign={x:this.roadCenter(e.z)+e.side*e.offset,z:e.z};
-      for(const offset of [-35,0,35])if(sightlineContains(x,z,sign,{x:this.roadCenter(e.z+offset),z:e.z+offset},2,7))return true;
-    }
-    return false;
+  signTreeExcludes(x,z,height=24){return finishBuild(buildWorldSignTreeExcludes(this,x,z,height));}
+  *buildSignTreeExcludes(x,z,height=24){
+    // Existing callers can override the synchronous predicate. A custom
+    // override may itself delegate to the base wrapper without recursion.
+    if(this.signTreeExcludes!==World.prototype.signTreeExcludes)return this.signTreeExcludes(x,z,height);
+    return yield* buildWorldSignTreeExcludes(this,x,z,height);
   }
 
   forestAt(x,z,fieldOverride=undefined) {
@@ -574,20 +583,21 @@ export class World {
         // Preserve LOD levels; flattening these through batchBuildings would render both levels.
         const detail=building.getObjectByName('landmark-detail'),anchor=new THREE.Group();building.remove(detail);anchor.position.copy(building.position);anchor.rotation.copy(building.rotation);anchor.add(detail);group.add(anchor);
         const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...lot.landmark.plantings.map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,sourceLot:lot})));
-        group.userData.trees ||= [];for(const [i,t]of lot.landmark.trees.entries()){const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;if(this.signTreeExcludes(wx,wz))continue;group.userData.trees.push({...t,id:lot.id+':avenue:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04});}
+        group.userData.trees ||= [];for(const [i,t]of lot.landmark.trees.entries()){const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;if(yield* this.buildSignTreeExcludes(wx,wz))continue;group.userData.trees.push({...t,id:lot.id+':avenue:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04});}
         group.userData.streetLamps ||= [];for(const [i,t]of lot.landmark.grounds.lamps.entries()){const x=lot.x+t.x*c+t.z*s,z=lot.z-t.x*s+t.z*c;group.userData.streetLamps.push({id:lot.id+':lamp:'+i,x,z,y:lot.y-.12,height:t.height,headX:x,headY:lot.y+t.height});}
       }
       if(!lot.housing&&!lot.landmark){const c=Math.cos(lot.angle),s=Math.sin(lot.angle);gardenPoints.push(...foundationPlantings(lot,this.seed).map(p=>sparseFoundationCandidate(p,lot,this.seed)).filter(Boolean).map(p=>({...p,x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c})));}
-      if(lot.housing){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),points=lot.housing.plantings.map(p=>({x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,size:p.size,kind:p.kind,sourceLot:lot}));gardenPoints.push(...points.filter(p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)));
+      if(lot.housing){const c=Math.cos(lot.angle),s=Math.sin(lot.angle),points=lot.housing.plantings.map(p=>({x:lot.x+p.x*c+p.z*s,z:lot.z-p.x*s+p.z*c,size:p.size,kind:p.kind,sourceLot:lot}));for(const p of points)if(!this.discoveryExcludes(p.x,p.z)&&!(yield* this.buildSignTreeExcludes(p.x,p.z)))gardenPoints.push(p);
         group.userData.trees ||= [];
-        const gardenTrees=lot.housing.trees.map((t,i)=>{const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;return {...t,id:lot.id+':garden:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04,forest:.4};}).filter(t=>!this.discoveryExcludes(t.wx,t.wz,2.8)&&!this.signTreeExcludes(t.wx,t.wz));
+        const gardenCandidates=lot.housing.trees.map((t,i)=>{const wx=lot.x+t.x*c+t.z*s,wz=lot.z-t.x*s+t.z*c;return {...t,id:lot.id+':garden:'+i,wx,wz,x:wx-ox,z:wz-oz,y:this.groundHeightAt(wx,wz)-.04,forest:.4};});
+        const gardenTrees=[];for(const t of gardenCandidates)if(!this.discoveryExcludes(t.wx,t.wz,2.8)&&!(yield* this.buildSignTreeExcludes(t.wx,t.wz)))gardenTrees.push(t);
         group.userData.trees.push(...connectedTrees(gardenTrees,5,2));
       }
       group.userData.buildings ||= [];group.userData.buildings.push(lot);yield;
     }
-    const valid=p=>!this.discoveryExcludes(p.x,p.z)&&!this.signTreeExcludes(p.x,p.z)&&!this.waterAt(p.x,p.z)&&this.groundNormalAt(p.x,p.z).y>.92;
-    const filler=neighborhoodPlantings(this.buildingLotsNear(oz,90,ox),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),p=>valid(p)&&!this.discoveryExcludes(p.x,p.z,2.8));
-    gardenPoints.push(...filler.plants.filter(valid));group.userData.trees ||= [];
+    const world=this,valid=function*(p){return !world.discoveryExcludes(p.x,p.z)&&!(yield* world.buildSignTreeExcludes(p.x,p.z))&&!world.waterAt(p.x,p.z)&&world.groundNormalAt(p.x,p.z).y>.92;};
+    const filler=yield* buildNeighborhoodPlantings(this.buildingLotsNear(oz,90,ox),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),function*(p){return (yield* valid(p))&&!world.discoveryExcludes(p.x,p.z,2.8);});
+    for(const p of filler.plants)if(yield* valid(p))gardenPoints.push(p);group.userData.trees ||= [];
     for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
     yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
     const planted=[],soil=new ReclaimedGeometry(),review={candidates:gardenPoints.length,accepted:0,pavedOrObstructed:0,soilPockets:0,rootSamples:[]};
@@ -595,7 +605,7 @@ export class World {
     for(const p of gardenPoints){
       if(processedGardens++%8===0)yield;
       const footprint=this.undergrowth.footprintFor(this,p,ox,oz);
-      if(!nativeGardenFits(this,p,footprint)){review.pavedOrObstructed++;continue;}
+      if(!(yield* buildNativeGardenFits(this,p,footprint))){review.pavedOrObstructed++;continue;}
       const {sourceLot,...point}=p;planted.push(point);
       if(p.zone==='sparse-foundation'){
         const radius=Math.min(.60,Math.max(.24,footprint.radius*.42)),direction=[Math.cos(p.x*.7+p.z*.3),Math.sin(p.x*.7+p.z*.3)],start=soil.positions.length,normal=this.groundNormalAt(p.x,p.z);

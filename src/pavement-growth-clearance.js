@@ -1,4 +1,6 @@
-import {countyStreetPlan} from './county-street-plan.js';
+import {buildCountyStreetPlan} from './county-street-plan.js';
+import {finishBuild} from './cooperative.js';
+import {createCooperativePlanCache} from './cooperative-plan-cache.js';
 
 // Only queried while a terrain chunk is built. The weak key follows the
 // existing bounded street-plan cache; there is no county-wide retained index.
@@ -7,17 +9,22 @@ const BIN=4,indexes=new WeakMap();
 const segmentDistance=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[2]-a[2],length=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[2])*dz)/(length||1)));return Math.hypot(x-a[0]-dx*t,z-a[2]-dz*t);};
 const contains=(polygon,x,z)=>{let inside=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])inside=!inside;}return inside;};
 
-export function createPavementGrowthClearance(plan){
- if(indexes.has(plan))return indexes.get(plan);
- const bins=new Map(),records=[];
- const insert=record=>{
+export function createPavementGrowthClearance(plan){return finishBuild(buildPavementGrowthClearance(plan));}
+export function* buildPavementGrowthClearance(plan){
+ let cache=indexes.get(plan);if(!cache){cache=createCooperativePlanCache(1);indexes.set(plan,cache);}
+ return yield* cache.build('index',()=>planPavementGrowth(plan));
+}
+function* planPavementGrowth(plan){
+ const bins=new Map(),records=[];let processed=0;
+ const insert=function*(record){
   records.push(record);const {minX,maxX,minZ,maxZ}=record;
   for(let z=Math.floor((minZ-PAVEMENT_GROWTH_REACH)/BIN);z<=Math.floor((maxZ+PAVEMENT_GROWTH_REACH)/BIN);z++)for(let x=Math.floor((minX-PAVEMENT_GROWTH_REACH)/BIN);x<=Math.floor((maxX+PAVEMENT_GROWTH_REACH)/BIN);x++){
+   if(processed++%64===0)yield;
    const key=x+':'+z;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(record);
   }
  };
- for(const walk of plan.walks)for(const polygon of walk.polygons)insert({polygon,minX:Math.min(...polygon.map(p=>p[0])),maxX:Math.max(...polygon.map(p=>p[0])),minZ:Math.min(...polygon.map(p=>p[2])),maxZ:Math.max(...polygon.map(p=>p[2]))});
- for(const path of plan.paths){const a=[path.a.x,0,path.a.z],b=[path.b.x,0,path.b.z],half=path.width/2;insert({a,b,half,minX:Math.min(a[0],b[0])-half,maxX:Math.max(a[0],b[0])+half,minZ:Math.min(a[2],b[2])-half,maxZ:Math.max(a[2],b[2])+half});}
+ for(const walk of plan.walks)for(const polygon of walk.polygons)yield* insert({polygon,minX:Math.min(...polygon.map(p=>p[0])),maxX:Math.max(...polygon.map(p=>p[0])),minZ:Math.min(...polygon.map(p=>p[2])),maxZ:Math.max(...polygon.map(p=>p[2]))});
+ for(const path of plan.paths){const a=[path.a.x,0,path.a.z],b=[path.b.x,0,path.b.z],half=path.width/2;yield* insert({a,b,half,minX:Math.min(a[0],b[0])-half,maxX:Math.max(a[0],b[0])+half,minZ:Math.min(a[2],b[2])-half,maxZ:Math.max(a[2],b[2])+half});}
  const index={records:records.length,bins:bins.size,at(x,z){
   let distance=PAVEMENT_GROWTH_REACH;
   for(const record of bins.get(Math.floor(x/BIN)+':'+Math.floor(z/BIN))||[]){
@@ -27,11 +34,14 @@ export function createPavementGrowthClearance(plan){
   }
   return distance;
  }};
- indexes.set(plan,index);return index;
+ return index;
 }
 
-export function countyPavementGrowthClearance(world,ox,oz){
- return world.county?createPavementGrowthClearance(countyStreetPlan(world,ox,oz)):null;
+export function countyPavementGrowthClearance(world,ox,oz){return finishBuild(buildCountyPavementGrowthClearance(world,ox,oz));}
+export function* buildCountyPavementGrowthClearance(world,ox,oz){
+ if(!world.county)return null;
+ const plan=yield* buildCountyStreetPlan(world,ox,oz);
+ return yield* buildPavementGrowthClearance(plan);
 }
 
 /** Preserve roots and upright volume beside hard paving. Reserve height/wind

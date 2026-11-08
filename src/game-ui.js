@@ -1,6 +1,17 @@
 import { uiIcon } from "./ui-icons.js";
 
 const STORAGE = "everwild.interface.v1";
+// Count completed gameplay frames over their actual elapsed time, including
+// loading hitches. Paused/photo frames are not submitted by the game loop.
+export function createFrameRateMeter() {
+  let elapsed=0,frames=0,value=null;
+  return {update(ms){
+    if(!Number.isFinite(ms)||ms<=0)return value;
+    elapsed+=ms;frames++;
+    if(elapsed>=1000){value=Math.round(frames*1000/elapsed);elapsed=frames=0;}
+    return value;
+  },reset(){elapsed=frames=0;value=null;}};
+}
 // Keep trackpad gestures inside the game without breaking its photo strip.
 export function handleHorizontalNavigation(event) {
   if (!event.deltaX || event.ctrlKey) return;
@@ -17,6 +28,7 @@ const defaults = {
   radio: 70,
   minimal: false,
   motion: false,
+  fps: false,
 };
 export function readUISettings(storage) {
   let saved = {};
@@ -36,6 +48,7 @@ export function readUISettings(storage) {
     radio: finite("radio", 0, 100),
     minimal: saved.minimal === true,
     motion: saved.motion === true,
+    fps: saved.fps === true,
   };
 }
 
@@ -44,6 +57,8 @@ export function createGameUI() {
   const app = document.getElementById("app"),
     hud = document.getElementById("game-hud");
   const game = document.getElementById("game");
+  const frameRate=createFrameRateMeter(),fpsOutput=document.createElement("output");
+  fpsOutput.className="fps-meter";fpsOutput.hidden=true;fpsOutput.setAttribute("aria-live","off");hud.append(fpsOutput);
   game.tabIndex = -1;
   const menu = document.createElement("section");
   menu.className = "game-menu pause-menu";
@@ -75,6 +90,7 @@ export function createGameUI() {
         <div class="settings-group"><label class="setting-row" for="setting-sensitivity"><span>Sensitivity</span><output for="setting-sensitivity">1.0</output><input id="setting-sensitivity" data-setting="sensitivity" type="range" min=".5" max="1.5" step=".1"></label>
 
         <label class="setting-toggle"><span>Hide HUD</span><input data-setting="minimal" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
+        <label class="setting-toggle"><span>Show FPS</span><input data-setting="fps" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
         <label class="setting-toggle"><span>Reduce interface motion</span><input data-setting="motion" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label></div>
         <div class="settings-footer"><button class="text-button" type="button" data-menu-action="fullscreen">${uiIcon("fullscreen")}<span>Fullscreen</span></button><span class="settings-saved" role="status"></span></div></section>
       <section data-menu-panel="field-guide" class="menu-panel" hidden><div class="field-guide-host"></div></section>
@@ -135,6 +151,7 @@ export function createGameUI() {
             : String(settings[key]);
     }
     document.body.classList.toggle("minimal-hud", settings.minimal);
+    fpsOutput.hidden=!settings.fps;fpsOutput.textContent="— FPS";frameRate.reset();
     hud.inert = settings.minimal || document.body.dataset.uiState !== "playing";
     if (settings.minimal) closeInfo();
     document.body.classList.toggle("reduce-ui-motion", settings.motion);
@@ -163,6 +180,7 @@ export function createGameUI() {
     }
   }
   function open(next = "pause") {
+    frameRate.reset();fpsOutput.textContent="— FPS";
     closeInfo();
     context = next === "pause" ? "pause" : "home";
     menu.hidden = false;
@@ -195,6 +213,7 @@ export function createGameUI() {
       .focus({ preventScroll: true });
   }
   function resume() {
+    frameRate.reset();fpsOutput.textContent="— FPS";
     if (!ready) return;
     started = true;
     menu.hidden = true;
@@ -333,6 +352,11 @@ export function createGameUI() {
   return {
     menu,
     settings,
+    recordFrame(ms){
+      if(!settings.fps||settings.minimal)return;
+      const value=frameRate.update(ms),label=value===null?"— FPS":`${value} FPS`;
+      if(fpsOutput.textContent!==label)fpsOutput.textContent=label;
+    },
     key,
     open,
     resume,

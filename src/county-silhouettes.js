@@ -218,7 +218,7 @@ export function createCountySilhouettes(world){
 
   function cancel(){if(job){job.task.return();job=null;stats.cancelled++;}}
   return{
-    update(position,force=false){
+    update(position,force=false,sharedDeadline=Infinity){
       if(disposed)return;
       const step=COUNTY_SILHOUETTES.rebuildStep,x=Math.round(position.x/step)*step,z=Math.round(position.z/step)*step,key=`${x},${z}`;
       if(job&&Math.hypot(job.request.x-x,job.request.z-z)>512)cancel();
@@ -228,7 +228,7 @@ export function createCountySilhouettes(world){
         job={request,task:build(request),cpuMs:0,slices:0,maxSliceMs:0};
       }
       for(const [source,material]of materials){material.color.copy(source.color);material.roughness=source.roughness;}
-      const progress=job,started=performance.now(),deadline=force?Infinity:started+COUNTY_SILHOUETTES.budgetMs;
+      const progress=job,started=performance.now(),deadline=force?Infinity:Math.min(sharedDeadline,started+COUNTY_SILHOUETTES.budgetMs);
       while(job&&performance.now()<deadline){
         const result=job.task.next();if(!result.done)continue;
         const next=result.value;job=null;

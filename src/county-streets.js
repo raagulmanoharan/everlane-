@@ -1,6 +1,7 @@
+import {createCooperativePlanCache} from './cooperative-plan-cache.js';
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import {countyStreetPlan,countyWalkPolygon,countyStreetLights} from "./county-street-plan.js";
+import {buildCountyStreetPlan,countyWalkPolygon,countyStreetLights} from "./county-street-plan.js";
 import {polygonArea,subtractRoadPolygon} from "./road-paving.js";
 import {ReclaimedGeometry,appendPathWeeds,RECLAIM_LIMITS,RECLAIM_FOOTPRINT,getReclaimedSoilOutline,reclaimedWalkStations,reclaimedEntranceStations} from './reclaimed-settlements.js';
 
@@ -41,7 +42,8 @@ export function* buildCountyStreets(world, group, ox, oz) {
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();add(g,material);
   };
   const ribbon=(a,b,width,material,raise=.07,depth=0)=>paving(countyWalkPolygon(a,b,width),material,raise,depth);
-  const plan=countyStreetPlan(world,ox,oz);
+  try{
+  const plan=yield* buildCountyStreetPlan(world,ox,oz);
   const weeds=new ReclaimedGeometry();let weedCount=0;
   const inside=(polygon,x,z)=>{let yes=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
     const a=polygon[i],b=polygon[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])yes=!yes;
@@ -56,18 +58,21 @@ export function* buildCountyStreets(world, group, ox, oz) {
     }
     return true;
   };
-  const patchesForOwner=(cx,cz)=>{
-    let cache=pocketPlans.get(world);if(!cache){cache=new Map();pocketPlans.set(world,cache);}
-    const key=cx+','+cz;if(cache.has(key))return cache.get(key);
-    const source=countyStreetPlan(world,cx*64,cz*64),result=[];
+  const patchesForOwner=function*(cx,cz){
+    let cache=pocketPlans.get(world);if(!cache){cache=createCooperativePlanCache(256);pocketPlans.set(world,cache);}
+    const key=cx+','+cz;
+    return yield* cache.build(key,function*(){
+    const source=yield* buildCountyStreetPlan(world,cx*64,cz*64),result=[];
     for(const walk of source.walks)for(const station of reclaimedWalkStations(walk)){
+      yield;
       if(Math.floor((station.x+32)/64)!==cx||Math.floor((station.z+32)/64)!==cz)continue;
       if(!walk.polygons.some(p=>inside(p,station.x,station.z))||!accepted(station,source))continue;
       if(![-.65,.65].every(d=>source.walks.some(w=>w.polygons.some(p=>inside(p,station.x+station.direction[0]*d,station.z+station.direction[1]*d)))))continue;
       result.push({...station,outline:getReclaimedSoilOutline(station.x,0,station.z,station.id,{direction:station.direction})});
     }
     const bounded=result.sort((a,b)=>a.id.localeCompare(b.id)).slice(0,RECLAIM_LIMITS.pathClumps);
-    if(cache.size>=256)cache.delete(cache.keys().next().value);cache.set(key,bounded);return bounded;
+    return bounded;
+    });
   };
   // Each owner's bounded plan is authoritative for both vegetation and the
   // tiny openings in neighboring pavement cells. Never cut an unplanted hole.
@@ -76,23 +81,23 @@ export function* buildCountyStreets(world, group, ox, oz) {
     if(station.x<ox-35||station.x>ox+35||station.z<oz-35||station.z>oz+35)continue;
     owners.add(Math.floor((station.x+32)/64)+','+Math.floor((station.z+32)/64));
   }
-  if(world.buildingKit?.reclaimedLeaves)for(const key of owners){const [cx,cz]=key.split(',').map(Number);rootPatches.push(...patchesForOwner(cx,cz).filter(p=>Math.abs(p.x-ox)<35&&Math.abs(p.z-oz)<35));}
-  const pocketPaving=polygon=>{
+  if(world.buildingKit?.reclaimedLeaves)for(const key of owners){const [cx,cz]=key.split(',').map(Number);rootPatches.push(...(yield* patchesForOwner(cx,cz)).filter(p=>Math.abs(p.x-ox)<35&&Math.abs(p.z-oz)<35));}
+  const pocketPaving=function*(polygon){
     let pieces=[polygon];
-    for(const patch of rootPatches)pieces=pieces.flatMap(p=>subtractRoadPolygon(p,patch.outline));
-    for(const piece of pieces)paving(piece,world.pavements.concrete,.085,.30);
+    for(const patch of rootPatches){yield;pieces=pieces.flatMap(p=>subtractRoadPolygon(p,patch.outline));}
+    for(const piece of pieces){yield;paving(piece,world.pavements.concrete,.085,.30);}
   };
   const plant=(x,z,id,raise,direction)=>{if(!world.buildingKit?.reclaimedLeaves||weedCount>=RECLAIM_LIMITS.pathClumps)return;
     appendPathWeeds(weeds,x-ox,world.groundHeightAt(x,z)+raise,z-oz,id,direction);weedCount++;};
   for(const walk of plan.walks){
     if(!owns((walk.a.x+walk.b.x)/2,(walk.a.z+walk.b.z)/2))continue;
     yield;
-    for(const polygon of walk.polygons)pocketPaving(polygon);
-    for(const polygon of walk.curbs)paving(polygon,world.pavements.concrete,.15,.34);
-    for(const polygon of walk.gutters)paving(polygon,world.pavements.concrete,.04);
+    for(const polygon of walk.polygons)yield* pocketPaving(polygon);
+    for(const polygon of walk.curbs){yield;paving(polygon,world.pavements.concrete,.15,.34);}
+    for(const polygon of walk.gutters){yield;paving(polygon,world.pavements.concrete,.04);}
 
   }
-  for(const station of rootPatches)if(owns(station.x,station.z))plant(station.x,station.z,station.id,.070,station.direction);
+  for(const station of rootPatches)if(owns(station.x,station.z)){yield;plant(station.x,station.z,station.id,.070,station.direction);}
   group.userData.reclaimedPavementPockets=rootPatches.filter(p=>owns(p.x,p.z)).map(p=>({id:p.id,outline:p.outline}));
   const nearbyLots=new Map(district.within(ox,oz,70).map(l=>[l.id,l]));
   for(const path of plan.paths){
@@ -101,13 +106,14 @@ export function* buildCountyStreets(world, group, ox, oz) {
     yield;
     const count=Math.max(1,Math.ceil(Math.hypot(path.b.x-path.a.x,path.b.z-path.a.z)/1.5));
     for(let i=0;i<count;i++){
+      if(i%4===0)yield;
       const point=t=>({x:path.a.x+(path.b.x-path.a.x)*t,z:path.a.z+(path.b.z-path.a.z)*t});
       // Pedestrian slabs use their own weathered paving response. The asphalt
       // road material also carries lane/snow tyre masks, which do not belong on
       // a narrow front-door path or drainage gutter.
       ribbon(point(i/count),point((i+1)/count),path.width,world.pavements.concrete,.035,.11);
     }
-    for(const station of reclaimedEntranceStations(path))if(accepted(station))plant(station.x,station.z,station.id,.025,station.direction);
+    for(const station of reclaimedEntranceStations(path)){yield;if(accepted(station))plant(station.x,station.z,station.id,.025,station.direction);}
   }
   const lamps=countyStreetLights(plan).filter(l=>owns(l.x,l.z));
   for (const l of district.within(ox, oz, 45)) {
@@ -189,6 +195,7 @@ export function* buildCountyStreets(world, group, ox, oz) {
       const a = w.path[i - 1],
         b = w.path[i];
       if (!owns((a.x + b.x) / 2, (a.z + b.z) / 2)) continue;
+      yield;
       // Yellow lines follow the usable shifted corridor and return gradually.
       for (const offset of [-2.65, 0, 2.65]) {
         if (offset === 0 && i % 4 > 1) continue;
@@ -214,11 +221,12 @@ export function* buildCountyStreets(world, group, ox, oz) {
     yield;
     const g = mergeGeometries(geometries, false);
     if(m===world.buildingKit?.reclaimedLeaves){g.userData.reclaimedRoots=weeds.roots;g.userData.reclaimedSoils=weeds.soils;}
-    geometries.forEach((g) => g.dispose());
+    geometries.forEach((g) => g.dispose());batches.delete(m);
     const mesh = new THREE.Mesh(g, m);
     mesh.castShadow = m !== world.centerPaintMaterial;
     mesh.receiveShadow = true;
     group.add(mesh);
     (group.userData.ownedGeometries ||= []).push(g);
   }
+  }finally{for(const geometries of batches.values())for(const g of geometries)g.dispose();}
 }

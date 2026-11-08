@@ -14,7 +14,9 @@ export class WetReflectionPass{
  setSource(world){this.mask?.dispose();this.world=world;this.available=!!world;this.cell=NaN;this.mask=world?.county?createWetRoadMask(world):null;const u=this.material.uniforms;u.roadMask.value=this.mask?.texture||this.profile;u.roadMaskRange.value=this.mask?.range||new THREE.Vector4();u.useRoadMask.value=this.mask?1:0;}
  async settleMask(){await this.mask?.settle(this.camera.position);}
  update(weather,fog){const u=this.material.uniforms;u.wetness.value=weather.wetness||0;u.snow.value=weather.snowBlend||0;u.airDensity.value=fog?.density||0;this.enabled=this.requested&&this.available&&u.wetness.value>.30&&u.snow.value<.8;}
- setBudget(ms){const next=ms>29?1:ms<19?0:this.budget;if(next!==this.budget){this.budget=next;this.material.uniforms.steps.value=next?20:32;this.setSize(this.width,this.height);}}
+ setTier(tier){if(tier!=='full'&&tier!=='reduced')throw new Error('Unknown reflection tier: '+tier);const next=tier==='reduced'?1:0;if(next===this.budget)return false;this.budget=next;this.material.uniforms.steps.value=next?20:32;this.setSize(this.width,this.height);return true;}
+ // Retained for explicit QA callers; the game uses the controller's stable tier.
+ setBudget(ms){return this.setTier(ms>29?'reduced':ms<19?'full':this.budget?'reduced':'full');}
  setSize(width,height){this.width=width;this.height=height;const scale=Math.min(.5,(this.budget?480:640)/width,(this.budget?270:360)/height);this.target.setSize(Math.max(1,Math.ceil(width*scale)),Math.max(1,Math.ceil(height*scale)));this.material.uniforms.sourceSize.value.set(width,height);}
  render(renderer,writeBuffer,readBuffer){
   const u=this.material.uniforms,camera=this.camera,cell=Math.floor(camera.position.z/128);
@@ -24,6 +26,6 @@ export class WetReflectionPass{
   u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.projection.value.copy(camera.projectionMatrix);u.cameraWorld.value.copy(camera.matrixWorld);u.viewMatrixSSR.value.copy(camera.matrixWorldInverse);
   renderer.setRenderTarget(this.target);this.quad.render(renderer);
  }
- get state(){return {enabled:this.enabled,resolution:[this.target.width,this.target.height],steps:this.material.uniforms.steps.value,geometryPasses:0,draws:this.enabled?1:0,historyFrames:0,scope:this.mask?'wet county asphalt/concrete, ground and deck layers':'wet highway only',fallback:'overcast PMREM',bytes:this.target.width*this.target.height*8+this.profileData.byteLength+(this.mask?.state.bytes||0),profileUpdates:this.profileUpdates,mask:this.mask?.state||null};}
+ get state(){return {enabled:this.enabled,tier:this.budget?'reduced':'full',resolution:[this.target.width,this.target.height],steps:this.material.uniforms.steps.value,geometryPasses:0,draws:this.enabled?1:0,historyFrames:0,scope:this.mask?'wet county asphalt/concrete, ground and deck layers':'wet highway only',fallback:'overcast PMREM',bytes:this.target.width*this.target.height*8+this.profileData.byteLength+(this.mask?.state.bytes||0),profileUpdates:this.profileUpdates,mask:this.mask?.state||null};}
  dispose(){this.mask?.dispose();this.target.dispose();this.profile.dispose();this.material.dispose();}
 }

@@ -5,17 +5,26 @@ const requireRuntime=createRequire('/opt/codex/runtimes/codex-primary-runtime/de
 let playwright;try{playwright=require('playwright');}catch{playwright=requireRuntime('playwright');}
 const root=path.resolve(__dirname,'../..'),output=path.resolve(process.env.CAPTURE_OUTPUT||'artifacts/webgpu-port/material-gate');
 const mirrorBaselineCommit=process.env.GATE_MIRROR_BASELINE;
+const mirrorBaselineRoot=process.env.GATE_MIRROR_BASELINE_ROOT&&path.resolve(process.env.GATE_MIRROR_BASELINE_ROOT);
 if(mirrorBaselineCommit&&!/^[0-9a-f]{7,40}$/.test(mirrorBaselineCommit))throw Error('A hexadecimal baseline commit is required');
-const mirrorBaselineSource=mirrorBaselineCommit?require('node:child_process').execFileSync('git',['show',mirrorBaselineCommit+':src/mirrors.js'],{cwd:root,encoding:'utf8'}):null;
+if(mirrorBaselineRoot&&!mirrorBaselineCommit)throw Error('A baseline root must have an explicit baseline commit label');
+const baselineSource=file=>mirrorBaselineRoot?fs.readFileSync(path.join(mirrorBaselineRoot,file),'utf8'):require('node:child_process').execFileSync('git',['show',mirrorBaselineCommit+':'+file],{cwd:root,encoding:'utf8'});
+const mirrorBaselineSource=mirrorBaselineCommit?baselineSource('src/mirrors.js'):null;
+// Freeze the helper too: swapping only mirrors.js would import candidate
+// scheduling into a baseline module that already depends on this helper.
+const mirrorBaselineHelper=mirrorBaselineSource?.includes("'./render/mirror-shadow-reuse.js'")?baselineSource('src/render/mirror-shadow-reuse.js'):null;
 const port=Number(process.env.CAPTURE_PORT||5421);
 const report={kind:'Diagnostic primitives using existing game material maps; not gameplay',backend:'native WebGPU',softwareAdapter:true,viewport:[960,540],errors:[],shots:[]};
 if(mirrorBaselineCommit)report.mirrorBaselineCommit=mirrorBaselineCommit;
+if(mirrorBaselineRoot)report.mirrorBaselineRoot=mirrorBaselineRoot;
+if(mirrorBaselineCommit){const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');report.mirrorBaselineModules={'src/mirrors.js':hash(mirrorBaselineSource),...(mirrorBaselineHelper?{'src/render/mirror-shadow-reuse.js':hash(mirrorBaselineHelper)}:{})};}
 fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const {createServer}=await import('vite');
- const server=await createServer({root,server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',enforce:'pre',transform(code,id){
+ const server=await createServer({root,cacheDir:path.join(output,'vite-cache'),optimizeDeps:{entries:[path.join(root,'tools/webgpu',process.env.GATE_FIXTURE||'material-fixture.js')]},server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'material-gate',enforce:'pre',transform(code,id){
   // Explicit mirror baseline variant; no source checkout is reset or edited.
   if(mirrorBaselineSource&&id.split('?')[0].endsWith('/src/mirrors.js'))return mirrorBaselineSource;
+  if(mirrorBaselineHelper&&id.split('?')[0].endsWith('/src/render/mirror-shadow-reuse.js'))return mirrorBaselineHelper;
   // Only explicit diagnostic module variants force intersection rejection.
   // The production module and algorithm are never changed by this test.
   if(!id.includes('/src/render/reflection-stage.js?__gate='))return null;

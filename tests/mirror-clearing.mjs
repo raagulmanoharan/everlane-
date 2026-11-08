@@ -7,6 +7,7 @@ const surfaces=Object.fromEntries(['rearMirror','leftMirror','rightMirror'].map(
 }]));
 const scene=new THREE.Scene(),cabin=new THREE.Group(),camera=new THREE.PerspectiveCamera(70,1,.1,100);
 scene.add(cabin);camera.updateProjectionMatrix();
+const sun=new THREE.DirectionalLight();sun.castShadow=true;scene.add(sun);
 let clearCount=0,renderCount=0,target='original';
 let matrixWalks=0;const updateMatrices=scene.updateMatrixWorld.bind(scene);
 scene.updateMatrixWorld=force=>{matrixWalks++;return updateMatrices(force);};
@@ -50,3 +51,33 @@ assert.equal(scene.matrixWorldAutoUpdate,true,'a failed aperture must restore sc
 assert.equal(target,'original','a failed aperture must restore the render target');
 assert(cabin.children.every(mesh=>mesh.visible),'a failed aperture must restore reflective surfaces');
 console.log('Mirror clears passed: one default clear per render and safe custom-clear behavior.');
+
+// Model native shadow ownership while exercising the actual mirror scope.
+// This checks dispatch/restoration, not GPU output or elapsed frame timings.
+let shadowRenders=0,mainCalls=0;renderer.autoClearDepth=true;
+renderer.render=function(s,view){
+  if(s.matrixWorldAutoUpdate)s.updateMatrixWorld();
+  if(sun.shadow.autoUpdate||sun.shadow.needsUpdate){shadowRenders++;sun.shadow.map={};sun.shadow.needsUpdate=false;}
+  return ordinaryRender.call(this,s,view);
+};
+matrixWalks=shadowRenders=renderCount=0;
+const result=mirrors.update('cockpit',()=>{
+  mainCalls++;assert.equal(scene.matrixWorldAutoUpdate,false);
+  assert(cabin.children.every(group=>group.children.every(mesh=>mesh.visible)),'main sees every reflective surface');
+  renderer.render(scene,camera);return 'main-result';
+});
+assert.equal(result,'main-result');assert.equal(mainCalls,1);assert.equal(renderCount,4);
+assert.equal(shadowRenders,1,'same current caster set needs one shared sun map');assert.equal(matrixWalks,1);
+assert.equal(scene.matrixWorldAutoUpdate,true);assert.equal(sun.shadow.autoUpdate,true);assert.equal(target,'original');
+const different=new THREE.Mesh();different.castShadow=true;different.layers.set(1);scene.add(different);
+shadowRenders=matrixWalks=0;mirrors.update('cockpit',()=>renderer.render(scene,camera));
+assert.equal(shadowRenders,2,'a newly added mirror-only caster forces a main-view refresh');assert.equal(matrixWalks,1);
+assert.throws(()=>mirrors.update('cockpit',()=>{throw Error('main failure');}),/main failure/);
+assert.equal(scene.matrixWorldAutoUpdate,true);assert.equal(sun.shadow.autoUpdate,true);assert.equal(target,'original');
+camera.rotation.y=Math.PI;matrixWalks=shadowRenders=0;
+mirrors.update('cockpit',()=>renderer.render(scene,camera));
+assert(mirrors.state.every(m=>!m.visible));assert.equal(shadowRenders,1,'no visible mirrors leaves main ownership intact');assert.equal(matrixWalks,1);
+matrixWalks=shadowRenders=0;mirrors.update('third-person',()=>renderer.render(scene,camera));
+assert.equal(shadowRenders,1);assert.equal(matrixWalks,1);assert.equal(scene.matrixWorldAutoUpdate,true);
+different.geometry.dispose();different.material.dispose();
+console.log('Whole-view scope: same/different casters, main failure, no visible mirrors and third-person dispatch passed.');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {nativePlantMatrix,nativePlantVariant,nativePlantFootprint,nativePlantRandom} from '../src/native-plant-footprint.js';
-import {nativeGardenFits,gardenLotObstructs,sparseFoundationCandidate} from '../src/settlement-gardens.js';
+import {nativeGardenFits,buildNativeGardenFits,gardenLotObstructs,sparseFoundationCandidate} from '../src/settlement-gardens.js';
 import {createFernGeometry} from '../src/fern-geometry.js';
 import {createShrubStandin} from '../src/shrub-standins.js';
 import atlas from '../src/shrub-standin-atlas.json' with {type:'json'};
@@ -31,6 +31,12 @@ assert(!nativeGardenFits(world,{x:3.3,z:0},{radius:.7,height:1}));
 assert(nativeGardenFits(world,{x:4,z:0},{radius:.7,height:1}));
 assert(!nativeGardenFits({...world,waterAt:(x)=>x>4.4},{x:4,z:0},{radius:.7,height:1}),'water at crown/soil support edge excludes root');
 assert(!nativeGardenFits({...world,groundNormalAt:()=>new THREE.Vector3(.5,.8,0)},{x:10,z:0},{radius:.7,height:1}),'steep supporting verge rejected');
+const civic={id:'garden-court',x:0,z:0,y:0,angle:0,paving:[{x:0,z:20,w:20,d:20}],lanes:[]};
+const civicWorld={county:{manifest:{civicSpaces:[civic]}},surfaceContext:()=>({excludes:()=>false}),
+ discoveryExcludes(){throw Error('civic paving short-circuits later garden masks');}};
+assert.deepEqual(buildNativeGardenFits(civicWorld,{x:0,z:20},{radius:.7,height:1}).next(),{done:true,value:false},'civic paving is checked before a street-plan query');
+assert.equal(nativeGardenFits(civicWorld,{x:0,z:20},{radius:.7,height:1}),false);
+assert.deepEqual(buildNativeGardenFits({county:{},surfaceContext:()=>({excludes:()=>true})},{x:0,z:0},{radius:.7,height:1}).next(),{done:true,value:false},'road exclusion precedes civic or planning work');
 
 let housingSurfaces=0;
 for(const kind of HOUSING_KINDS){

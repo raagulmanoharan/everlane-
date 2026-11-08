@@ -5,6 +5,7 @@ import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
 import {advanceAuthoredSites,authoredSitesReady} from './authored-site-streaming.js';
+import {createStreamWorkBudget} from './stream-work-budget.js';
 
 // World methods delegate here to keep scheduling separate from geometry and
 // placement. Calls into the world remain virtual, including test replacements.
@@ -30,6 +31,28 @@ function updateTreeMembership(world){
   for(const chunk of world.chunks.values())trees.push(...chunk.group.userData.trees);
   world.vegetation.setTrees(trees,{pairDetails:!!world.preloading});
   world.residentTreeCount=trees.length;
+}
+
+function advanceFarTerrain(world,deadline){
+  while(performance.now()<deadline){
+    if(!world.farJob&&world.farRequest){
+      world.farJob={task:world.buildDistant(world.farRequest)};world.farRequest=null;
+    }
+    if(!world.farJob)break;
+    const result=world.farJob.task.next();
+    if(result.done){
+      world.farJob=null;
+      const next=result.value;
+      if(next.key===world.farCell){
+        if(world.farTerrain)world.release({group:world.farTerrain});
+        world.farTerrain=next.group;world.scene.add(next.group);
+        // Rotation can publish this after the backdrop's regular update.
+        // Move its shader cutout in the same frame as the replacement mesh.
+        world.backdrop?.syncFarTerrain?.();
+        world.roadSamples.set(next.samples);world.roadRange.set(next.oz-1024,4);world.roadLookup.needsUpdate=true;
+      }else world.release(next);
+    }
+  }
 }
 
 export function preloadWorld(world,position,options={}) {
@@ -192,7 +215,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const nextTile=world.chunkJob||world.pendingChunks[world.streamCursor];
   const missingDistance=nextTile?Math.hypot(nextTile.x*world.size-position.x,nextTile.z*world.size-position.z):Infinity;
   const streamBudget=recovery?12:missingDistance<155?5:missingDistance<215?3.5:2;
-  const deadline=world.preloading?Infinity:performance.now()+streamBudget;
+  const work=world.streamWorkBudget ||= createStreamWorkBudget();
+  work.begin({force:!!world.preloading,recovery});
+  const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
   advanceAuthoredSites(world,position,world.preloading?Infinity:Math.min(deadline,performance.now()+1));
@@ -217,24 +242,6 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
       break;
     }
   }
-  // Keep the previous horizon intact until its complete replacement is ready.
-  const farDeadline=world.preloading?Infinity:performance.now()+.6;
-  while(performance.now()<farDeadline){
-    if(!world.farJob&&world.farRequest){
-      world.farJob={task:world.buildDistant(world.farRequest)};world.farRequest=null;
-    }
-    if(!world.farJob)break;
-    const result=world.farJob.task.next();
-    if(result.done){
-      world.farJob=null;
-      const next=result.value;
-      if(next.key===world.farCell){
-        if(world.farTerrain)world.release({group:world.farTerrain});
-        world.farTerrain=next.group;world.scene.add(next.group);
-        world.roadSamples.set(next.samples);world.roadRange.set(next.oz-1024,4);world.roadLookup.needsUpdate=true;
-      }else world.release(next);
-    }
-  }
   if(!world.chunkJob&&world.streamCursor===world.pendingChunks.length){
     for(const [key,chunk] of world.chunks){
       if(!world.targetKeys.has(key)){
@@ -244,10 +251,21 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
   world.discoverySilhouettes?.update(position);
-  world.countySilhouettes?.update(position,!!world.preloading);
   if(membershipDirty)updateTreeMembership(world);
-  world.vegetation.update(viewer,time,world.weather);
-  world.backdrop?.update(position,world.weather,world.preloading);
-  world.forestImpostors?.update(position,world.preloading);
-  world.undergrowth?.update(viewer,world.weather);
+  world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
+  world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
+  // Preserve each old reserve until its complete replacement is ready. Rotate
+  // first access so a busy terrain queue cannot always deprive the same horizon
+  // or detail builder of the remaining time. All share one absolute deadline.
+  work.queues((queue,end)=>{
+    switch(queue){
+      case 0:advanceFarTerrain(world,work.limit(.6));break;
+      case 1:world.countySilhouettes?.update(position,!!world.preloading,end);break;
+      case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
+      case 3:world.backdrop?.update(position,world.weather,world.preloading,end);break;
+      case 4:world.forestImpostors?.update(position,world.preloading,end);break;
+      case 5:world.undergrowth?.advanceDetail?.(viewer,end);break;
+    }
+  });
+  work.finish();
 }

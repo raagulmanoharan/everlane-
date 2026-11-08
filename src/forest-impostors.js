@@ -71,16 +71,16 @@ export function createForestImpostors(world){
   for(const [id,index]of previous.ids){const retained=b.ids.has(id);previousMask[index]=retained?-1:-2;if(!retained)removals++;if(++scanned%256===0)yield;}
   return {b,key,previousMask,changed:!!(additions||removals)};
  }
- function update(position,immediate=false){
+ function update(position,immediate=false,sharedDeadline=Infinity){
   if(disposed)return;const cx=Math.round(position.x/128)*2,cz=Math.round(position.z/128)*2,key=cx+':'+cz;
   if(key!==current){current=key;wanted={cx,cz,key};}
-  const start=performance.now(),deadline=immediate?Infinity:start+.75;
+  const start=performance.now(),deadline=immediate?Infinity:Math.min(sharedDeadline,start+.75);
   if(retiring){
    const progress=(start-handoffStart)/(FOREST_LIMITS.handoffSeconds*1000);
    if(immediate||progress>=1){retiring.mesh.visible=false;retiring=null;uniforms.forestBlend.value=1;}
    else{uniforms.forestBlend.value=Math.max(0,progress);return;}
   }
-  do{if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
+  while(performance.now()<deadline){if(!job){if(!wanted)break;job=build(wanted.cx,wanted.cz,wanted.key);wanted=null;}
    const result=job.next();if(result.done){job=null;const {b,key,previousMask,changed}=result.value;if(key===current){
     if(wanted?.key===key)wanted=null;
     for(const a of Object.values(b.geometry.attributes))if(a.isInstancedBufferAttribute)markDirtyPrefix(a,b.count*a.itemSize);
@@ -94,7 +94,7 @@ export function createForestImpostors(world){
     rebuilds++;
    }}
    if(retiring)break;
-  }while(performance.now()<deadline);
+  }
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-start);
  }
  return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();}};

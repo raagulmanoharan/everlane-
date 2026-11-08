@@ -16,13 +16,15 @@ const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/nat
 const software=process.env.PROFILE_SOFTWARE==='1',headless=process.env.PROFILE_HEADLESS==='1';
 const width=Number(process.env.PROFILE_WIDTH||640),height=Number(process.env.PROFILE_HEIGHT||360),targetFrames=Number(process.env.PROFILE_FRAMES||(software?4:720));
 const dpr=Number(process.env.PROFILE_DPR||(process.platform==='darwin'?2:1));
+const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 if(!['none','compositor','runtime'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor or runtime');
 if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isFinite(dpr)||dpr<.5||dpr>3||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/DPR/frame target outside bounded range');
+if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
-const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const nativeProfile={queue:{bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[]};
@@ -81,7 +83,9 @@ const spawn=String.raw`
   await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
   const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
   await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1`,{waitUntil:'domcontentloaded',timeout:30000});
-  await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:180000}),185000,'Native boot');
+  // GPU/compositor backpressure can delay RAF while JS setup has completed.
+  // Poll readiness independently; do not require a displayed frame to see it.
+  await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:bootTimeoutMs,polling:250}),bootTimeoutMs+5000,'Native boot');
   if(await page.evaluate(()=>document.body.dataset.uiState==='error'))throw Error('Native game initialization failed: '+await page.locator('#error').innerText());
   report.startupMs=Date.now()-started;await page.evaluate(()=>__everwild.stopNativeLoop());
   if(await page.evaluate(()=>__everwild.snapshot().paused))await page.locator('[data-menu-action="drive"]').click();

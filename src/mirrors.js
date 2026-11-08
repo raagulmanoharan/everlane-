@@ -45,8 +45,8 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.coordinateSystem=renderer.coordinateSystem;virtualCamera.far=48000;virtualCamera.layers.enable(1);
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false});
  }
- return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode){
-  if(mode!=='cockpit')return;camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
+ return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode,renderMain=null){
+  if(mode!=='cockpit')return renderMain?.();camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
   const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.
   for(const m of mirrors)m.mesh.visible=false;
@@ -58,7 +58,13 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
     // Renderer.render already clears all buffers with its default flags.
     // Retain the explicit full clear when a caller changes any of those flags.
     if(!renderer.autoClear||!renderer.autoClearColor||!renderer.autoClearDepth||!renderer.autoClearStencil)renderer.clear();
-    renderer.render(scene,m.camera);shadows.afterRender();m.updates++;}}
+    renderer.render(scene,m.camera);shadows.afterRender(m.camera);m.updates++;}
+    if(renderMain){
+      // The synchronous callback renders the same world pose. Only post
+      // uniforms change after mirrors; vehicle/world transforms are complete.
+      for(const m of mirrors)m.mesh.visible=true;renderer.setRenderTarget(previous);
+      shadows.beforeMain(camera);return renderMain();
+    }}
   finally{scene.matrixWorldAutoUpdate=sceneAutoUpdate;shadows.end();for(const m of mirrors)m.mesh.visible=true;renderer.setRenderTarget(previous);}
- },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
+  },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
 }

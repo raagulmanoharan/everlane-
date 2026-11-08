@@ -120,7 +120,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
     },
     targets(){cabin.updateMatrixWorld(true);return Object.fromEntries([['radio',radioScreen.mesh],['power',radioScreen.mesh]].map(([name,m])=>{const p=m.getWorldPosition(new THREE.Vector3()).project(camera);return[name,[p.x,p.y]];}));},
     get state(){return{glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps:rearLampMaterial.emissiveIntensity>1,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radio.state.station.name,radioOn:radio.state.enabled,radio:radio.state,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
-    update(speed,dt,car,position,weather={},vehicleState={},braking=false){
+    update(speed,dt,car,position,weather={},vehicleState={},braking=false,renderMain=null){
       const drivetrain=vehicleState.drivetrain||{};
       const previousGear=displayGear;displayGear=drivetrain.displayGear||'D1';engineRpm=drivetrain.rpm??850;
       shiftPulse=drivetrain.shifting?Math.sin((drivetrain.shiftProgress||0)*Math.PI):0;
@@ -139,7 +139,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
       lastSpeed=Math.abs(speed);odometer+=lastSpeed*dt/3600;saveTime+=dt;needle.rotation.z=Math.PI*.75-Math.min(engineRpm/6000,1)*Math.PI*1.5;speedNeedle.rotation.z=Math.PI*.75-Math.min(lastSpeed/220,1)*Math.PI*1.5;
       if(saveTime>5){try{localStorage.setItem('everwild.distance',String(odometer));}catch{}saveTime=0;}
       if(++frames%5===0)paintDisplays();
-      mirrors.update(viewMode);
+      return mirrors.update(viewMode,renderMain);
     }
   };
 }

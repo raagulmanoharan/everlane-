@@ -119,3 +119,18 @@ the images: a nonempty-pixel check alone does not verify the game scene.
 The complete CPU/component evidence and remaining cold-road regressions are
 documented in [FRAME-PACING.md](FRAME-PACING.md). No cloud result qualifies
 this branch as smooth on a Mac Pro.
+
+## 50+ FPS follow-up
+
+The reported device is a 2025 MacBook Pro. The second pass in
+[TARGET-50-FPS.md](TARGET-50-FPS.md) targets an 18 ms render interval and adds
+**Settings → Show FPS** for a local check without developer tools. The counter
+is off by default, includes hitches, and samples normal gameplay rather than
+pause, photography or recovery. It is a rounded callback-rate indicator; the
+matched native profiler retains raw intervals, output dimensions and GPU data.
+
+The native tool polls JavaScript readiness independently of animation frames,
+so GPU/compositor backpressure cannot hide an already-created QA API. Readiness
+still does not prove a presented frame. `PROFILE_BOOT_TIMEOUT_MS` can set a
+bounded 30–300 second initialization limit (default 180 seconds); increasing
+that limit is a capture diagnostic, not a performance improvement.

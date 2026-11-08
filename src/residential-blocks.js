@@ -1,3 +1,4 @@
+import {finishBuild} from './cooperative.js';
 import Alea from 'alea';
 import {planHousing,housingColliders} from './housing-plan.js';
 import {connectedTrees} from './tree-groves.js';
@@ -30,11 +31,13 @@ export function laneInfluence(lanes,x,z,roadCenter){
 }
 
 /** Fill parcel seams with layered planting, leaving access and usable lawns clear. */
-export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,lanes,treeAllowed=()=>true){
+export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,lanes,treeAllowed=()=>true){return finishBuild(buildNeighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,lanes,treeAllowed));}
+export function* buildNeighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,lanes,treeAllowed=()=>true){
  const r=Alea('residential-green-seams-v2',String(seed),String(ox),String(oz)),plants=[],trees=[];
  const homes=lots.filter(l=>l.housing);if(!homes.length)return {plants,trees};
  const owns=(x,z)=>x>=ox-32&&x<ox+32&&z>=oz-32&&z<oz+32;
  const addTree=t=>{if(owns(t.x,t.z))trees.push(t);};
+ const checkTree=function*(tree){const answer=treeAllowed(tree);return answer&&typeof answer.next==='function'&&typeof answer[Symbol.iterator]==='function'?yield* answer:answer;};
  function allowed(x,z,margin){
   if(Math.abs(x-roadCenter(z))<roadHalfWidth(z)+2.3||laneInfluence(lanes,x,z,roadCenter)>.02)return false;
   for(const l of lots){const c=Math.cos(l.angle),s=Math.sin(l.angle),dx=x-l.x,dz=z-l.z,u=c*dx-s*dz,v=s*dx+c*dz;
@@ -46,6 +49,7 @@ export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,l
  }
  // Street trees occupy genuine gaps between neighboring entrances, not lawns at random.
  for(const side of [-1,1])for(const row of [0,1]){
+  yield;
   const line=homes.filter(l=>l.side===side&&(l.residentialRow||0)===row).sort((a,b)=>a.routeZ-b.routeZ);
   for(let i=1;i<line.length;i++){
    const a=line[i-1],b=line[i],z=(a.routeZ+b.routeZ)/2;
@@ -53,7 +57,8 @@ export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,l
    const offset=row?a.offset+10.3:roadHalfWidth(z)+4.1,x=roadCenter(z)+side*offset;
    const q=Alea('street-tree-companions',String(seed),a.id,b.id),pair=[-1,1].map((v,j)=>({id:`street-grove:${a.id}:${b.id}:${j}`,x:x+(q()-.5)*.5,z:z+v*(1.7+q()*.35),scale:.65+q()*.20,rotation:q()*6.28,conifers:0}));
    if(!pair.some(t=>owns(t.x,t.z)))continue;
-   if(pair.some(t=>!allowed(t.x,t.z,1.8)||!treeAllowed(t)))continue;
+   let blocked=false;for(const t of pair)if(!allowed(t.x,t.z,1.8)||!(yield* checkTree(t))){blocked=true;break;}
+   if(blocked)continue;
    for(const t of pair){addTree(t);if(!owns(t.x,t.z))continue;for(let j=0;j<6;j++){const angle=j*2.399,px=t.x+Math.cos(angle)*1.2,pz=t.z+Math.sin(angle)*1.2;if(allowed(px,pz,.5))plants.push({x:px,z:pz,size:.9+r()*.5,kind:j%2?'grass':'fern'});}}
   }
  }
@@ -66,12 +71,13 @@ export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,l
  // single trees. Validate the entire copse before assigning its roots to chunks.
  const step=16,halo=8;
  for(let gx=Math.floor((ox-32-halo)/step);gx<=Math.floor((ox+32+halo)/step);gx++)for(let gz=Math.floor((oz-32-halo)/step);gz<=Math.floor((oz+32+halo)/step);gz++){
+  yield;
   const q=Alea('residential-groves-v1',String(seed),String(gx),String(gz)),cx=(gx+.5)*step+(q()-.5)*4,cz=(gz+.5)*step+(q()-.5)*4,candidates=[];
   if(cx+5.4<ox-32||cx-5.4>=ox+32||cz+5.4<oz-32||cz-5.4>=oz+32)continue;
   for(let j=0;j<4;j++){
    const angle=j*2.399+q()*.4,rad=3.4+q()*2,x=cx+Math.cos(angle)*rad,z=cz+Math.sin(angle)*rad;
    const t={id:`garden-grove:${gx}:${gz}:${j}`,x,z,scale:.72+q()*.27,rotation:q()*Math.PI*2,conifers:q()<.18?1:0};
-   if(nearHome(x,z)&&allowed(x,z,2.7)&&treeAllowed(t))candidates.push(t);
+   if(nearHome(x,z)&&allowed(x,z,2.7)&&(yield* checkTree(t)))candidates.push(t);
   }
   for(const t of connectedTrees(candidates,8,2,'x','z')){
    addTree(t);if(!owns(t.x,t.z))continue;
@@ -84,6 +90,7 @@ export function neighborhoodPlantings(lots,seed,ox,oz,roadCenter,roadHalfWidth,l
  // Overlapping groups of shrubs knit the remaining gaps together. Leave small
  // clearings and respect every solid, play surface, walkway and driveway.
  for(let i=0;i<300&&plants.length<280;i++){
+  if(i%16===0)yield;
   const x=ox+(r()-.5)*64,z=oz+(r()-.5)*64;
   if(!nearHome(x,z)||!allowed(x,z,.7))continue;
   const patch=Math.sin(x*.071+seed)*Math.cos(z*.063-seed*.01);

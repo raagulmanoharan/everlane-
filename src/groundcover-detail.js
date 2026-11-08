@@ -116,14 +116,14 @@ export function createGroundcoverDetail(scene){
   }}
   scanned=result.scans;dropped=result.missed;last.copy(result.position);published++;
  }
- function update(position){
+ function update(position,sharedDeadline=Infinity){
   for(const record of records){const attached=!!record.group.parent&&record.group.visible;if(record.attached!==attached){record.attached=attached;dirty=true;revision++;}}
   if(!pools.length)return;
   if(job&&job.position.distanceToSquared(position)>64){job.task.return();job=null;dirty=true;}
   if(!job&&(dirty||last.distanceToSquared(position)>=GROUND_DETAIL.updateDistance**2)){
    const anchor=position.clone();job={task:build(anchor),position:anchor,revision};dirty=false;
   }
-  const start=performance.now(),force=!!worldRef?.preloading,deadline=force?Infinity:start+1;
+  const start=performance.now(),force=!!worldRef?.preloading,deadline=force?Infinity:Math.min(sharedDeadline,start+1);
   let slices=0;
   while(job&&performance.now()<deadline&&(force||slices++<64)){
    const next=job.task.next();if(!next.done)continue;

@@ -1,5 +1,6 @@
 import Alea from 'alea';
-import {countyStreetExcludes} from './county-street-plan.js';
+import {buildCountyStreetExcludes} from './county-street-plan.js';
+import {finishBuild} from './cooperative.js';
 
 const rectangleNear=(x,z,cx,cz,w,d,r)=>Math.hypot(Math.max(0,Math.abs(x-cx)-w/2),Math.max(0,Math.abs(z-cz)-d/2))<=r;
 
@@ -22,12 +23,13 @@ export function sparseFoundationCandidate(p,lot,seed){
  return {...p,size:p.size*(.64+random()*.20),zone:'sparse-foundation',sourceLot:lot};
 }
 
-export function nativeGardenFits(world,p,footprint){
+export function nativeGardenFits(world,p,footprint){return finishBuild(buildNativeGardenFits(world,p,footprint));}
+export function* buildNativeGardenFits(world,p,footprint){
  if(!footprint||!Number.isFinite(footprint.radius)||footprint.radius<=0)return false;
  const radius=footprint.radius+.06,height=footprint.height,surface=world.surfaceContext();
  const road=surface?surface.excludes(p.x,p.z,{height,margin:radius}):(world.roadClearance?.(p.x,p.z,height)??Infinity)<=radius;
- if(road||countyStreetExcludes(world,p.x,p.z,radius)||gardenLotObstructs(p.sourceLot,p.x,p.z,radius))return false;
- if((!p.sourceLot?.landmark&&world.discoveryExcludes(p.x,p.z,radius))||world.signTreeExcludes(p.x,p.z))return false;
+ if(road||(yield* buildCountyStreetExcludes(world,p.x,p.z,radius))||gardenLotObstructs(p.sourceLot,p.x,p.z,radius))return false;
+ if((!p.sourceLot?.landmark&&world.discoveryExcludes(p.x,p.z,radius))||(world.buildSignTreeExcludes?yield* world.buildSignTreeExcludes(p.x,p.z):world.signTreeExcludes(p.x,p.z)))return false;
  // Test the complete supporting patch, including sloping water boundaries.
  for(const [dx,dz] of [[0,0],[radius,0],[-radius,0],[0,radius],[0,-radius]])if(world.waterAt(p.x+dx,p.z+dz))return false;
  return world.groundNormalAt(p.x,p.z).y>.92;

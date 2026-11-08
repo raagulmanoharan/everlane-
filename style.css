@@ -133,6 +133,15 @@ canvas {
   pointer-events: none;
   transition: opacity 0.3s;
 }
+.fps-meter {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  color: #ddd9ca;
+  font: 12px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 5px #000;
+}
 .game-header {
   position: absolute;
   bottom: var(--hud-bottom);
