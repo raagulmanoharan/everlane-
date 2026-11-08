@@ -23,4 +23,12 @@ f=fixture({county:false,influence:true,level:3});assert.equal(f.w.waterLevelAt(0
 f=fixture({county:false,lake:{distance:.5,lake:{level:2}}});assert.equal(f.w.waterLevelAt(0,0),2);assert.deepEqual(f.calls,['authored','influence','hydrology','legacy-lake','legacy-height'],'legacy contained lakes retain their original fallback');
 f=fixture({county:false,lake:{distance:.5,lake:{level:2}}});assert.equal(f.w.waterLevelAt(1000,0),null);assert.deepEqual(f.calls,['authored','influence','hydrology'],'legacy distant lake rejection remains unchanged');
 f=fixture({authored:{level:0}});f.w.authoredExcludes=()=>{throw Error('must not run');};assert.equal(f.w.waterAt(0,0),true,'waterAt retains its initial authored-basin override');
+f=fixture();f.w.authoredExcludes=()=>{throw Error('dry boolean query must skip apron scans');};assert.equal(f.w.waterAt(0,0),false);assert.deepEqual(f.calls,['authored','hydrology']);
+for(const level of [null,0,3])for(const height of [-1,1,4])for(const excluded of [false,true])for(const structure of ['ground','deck']){
+ const f=fixture({level,height,roads:[{structure}]});f.w.authoredExcludes=()=>excluded;
+ const original=()=>f.w.authored().waterAt(0,0)?true:f.w.authoredExcludes(0,0,2)?false:f.w.waterLevelAt(0,0)!==null;
+ assert.equal(f.w.waterAt(0,0),original(),'boolean gate preserves ground/deck, exclusion, zero sea level and immersed/dry terrain');
+}
+f=fixture();f.w.authoredExcludes=()=>false;f.w.waterLevelAt=()=>4;assert.equal(f.w.waterAt(0,0),true,'custom water providers retain their behaviour');
+f=fixture({county:false});f.w.authoredExcludes=()=>false;f.w.landscape=()=>({lakeAt:()=>({lake:{level:4}}),height:()=>2});assert.equal(f.w.waterAt(0,0),true,'legacy lakes retain the boolean fallback');
 console.log('County water: dry query gate, authored basin priority, ground/deck water suppression, exact zero levels and legacy order passed.');

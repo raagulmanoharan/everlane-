@@ -49,6 +49,10 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    yield;
    const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z,x);
    if((place.grassland||0)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
+   // These immutable county parcels exclude the root regardless of height or
+   // signage. Reject them before terrain probes and cooperative street plans;
+   // city reserves otherwise build sidewalks for trees that cannot exist.
+   if(world.county&&(far?world.county.districts.influence(x,z):world.buildingInfluence(x,z)))continue;
    const y=(far?world.heightAt(x,z):world.groundHeightAt(x,z))-.06;if(y<1||y>1450||world.waterAt(x,z))continue;
    const upland=far?1:smooth(160,320,d),e=upland?28:3,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e),slope=Math.hypot(r-l,f-b)/(2*e);
    if(slope>1.25)continue;
@@ -63,12 +67,12 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
     if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
    }
    if(far){
-    if(world.surfaceContext?.()?.excludes(x,z,{height,margin:12})||world.county?.districts.influence(x,z)||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
+    if(world.surfaceContext?.()?.excludes(x,z,{height,margin:12})||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;
    }else{
     const site=world.siteAt(z);
     const discovery=world.county?world.authored().treeExcludes(x,z,2.8)||world.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+2.8):world.discoveryExcludes(x,z,2.8);
-    const signExcluded=world.buildSignTreeExcludes?yield* world.buildSignTreeExcludes(x,z,height):world.signTreeExcludes(x,z,height);
-    if(signExcluded||discovery||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
+    if(discovery||world.neighborhoodLaneAt(x,z)||site.active&&Math.abs(z-site.z)<=25&&d<=38||!world.county&&world.buildingInfluence(x,z)||world.liminalExcludes(x,z)||world.branchExcludes(x,z,5)||world.flyoverSignExcludes(x,z))continue;
+    if(world.buildSignTreeExcludes?yield* world.buildSignTreeExcludes(x,z,height):world.signTreeExcludes(x,z,height))continue;
    }
    trees.push(candidate);
   }

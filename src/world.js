@@ -312,7 +312,16 @@ export class World {
     return entry&&entry.distance<1&&this.heightAt(x,z,true)<entry.lake.level-.1?entry.lake.level:null;
   }
   bridgeAt(z) { this.route ||= createRoute(this.seed);return this.route.bridgeAt(z); }
-  waterAt(x,z) { if(this.authored().waterAt(x,z))return true;if(this.authoredExcludes(x,z,2))return false;if(this.county||Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level; }
+  waterAt(x,z) {
+    if(this.authored().waterAt(x,z))return true;
+    // waterLevelAt already rejects dry county hydrology. Do the same before
+    // this boolean wrapper's road/apron exclusion scan: most grass roots never
+    // have water to suppress. Custom water-level providers keep their contract.
+    if(this.county&&this.waterLevelAt===World.prototype.waterLevelAt&&this.boundary().waterLevelAt(x,z)===null)return false;
+    if(this.authoredExcludes(x,z,2))return false;
+    if(this.county||Math.abs(x-this.roadCenter(z))>640)return this.waterLevelAt(x,z)!==null;
+    const entry=this.landscape().lakeAt(x,z);return !!entry && this.landscape().height(x,z)<entry.lake.level;
+  }
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   highwaySurfaceAt(x,z) { return highwaySurfaceAt(this,x,z); }
   driveSurfaceAt(x,z,y) {

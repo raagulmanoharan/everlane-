@@ -1,11 +1,12 @@
 import { districtRegion } from './county-districts.js';
 import { countySnowPotential } from './climate.js';
+import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
 
 // One spatial contract for terrain, plant clearance and material masks. The
 // atlas owns geography; this object only caches short nearby segment lists.
 // In particular, a bridge's X/Z footprint is not a ground-level road.
 export const COUNTY_SURFACE_BUDGET = Object.freeze({
-  cellSize: 64, radius: 64, buckets: 192, supportBuckets: 96,
+  cellSize: 64, radius: 64, buckets: 192, supportBuckets: 96, indexBytes:2*1024*1024,
 });
 export const ROAD_SURFACE = Object.freeze({ none: 0, asphalt: 1, gravel: 2, dirt: 3, concrete: 4 });
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -35,10 +36,17 @@ export function createCountySurfaceContext(county, {
   trunkBridgeAt = z => county.manifest.bridges?.find(b => z >= b.start && z <= b.end),
 } = {}) {
   const buckets = new Map(), supports = new Map();
+  let indexBytes=0;
   const metrics = { bucketBuilds: 0, supportBuilds: 0, maxSegments: 0, queries: 0 };
   const { cellSize, radius } = COUNTY_SURFACE_BUDGET;
   function remember(cache, key, value, maximum) {
-    if (cache.size >= maximum) cache.delete(cache.keys().next().value);
+    const added=cache===buckets?(value.index?.bytes||0):0;
+    while(cache.size&&(cache.size>=maximum||cache===buckets&&indexBytes+added>COUNTY_SURFACE_BUDGET.indexBytes)){
+      const oldest=cache.keys().next().value;
+      if(cache===buckets)indexBytes-=cache.get(oldest).index?.bytes||0;
+      cache.delete(oldest);
+    }
+    indexBytes+=added;
     cache.set(key, value); return value;
   }
   function segment(q) {
@@ -69,7 +77,8 @@ export function createCountySurfaceContext(county, {
       r.minX=Math.min(r.ax,r.bx);r.maxX=Math.max(r.ax,r.bx);r.minZ=Math.min(r.az,r.bz);r.maxZ=Math.max(r.az,r.bz);
     }
     metrics.bucketBuilds++; metrics.maxSegments = Math.max(metrics.maxSegments, records.length);
-    return remember(buckets, key, { records, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
+    const index=records.length>16&&records.length*44<=COUNTY_SURFACE_BUDGET.indexBytes?createOrderedBoundsIndex(records,r=>[r.minX-r.width/2,r.maxX+r.width/2,r.minZ-r.width/2,r.maxZ+r.width/2]):null;
+    return remember(buckets, key, { records, index, apron: records.some(r => r.apron), deck:records.some(r=>r.structure==='deck') }, COUNTY_SURFACE_BUDGET.buckets);
   }
   function supportList(x, z) {
     if (!county.supportsNear) return [];
@@ -136,8 +145,8 @@ export function createCountySurfaceContext(county, {
   }
   function clearance(x, z, { height = 1, groundY, margin = 0, includeSupports = true } = {}) {
     const b = bucket(x,z);
-    let result = Infinity, base = groundY;
-    for (const r of b.records) {
+    let result = Infinity, base = groundY;const range={padding:radius+1e-8};
+    for (const r of b.index?b.index.query(x,z,range):b.records) {
       // The immutable segment's envelope supplies a lower bound. Only compute
       // a projection when it could improve the best actual clearance so far.
       const reach=r.width/2+Math.min(result,radius)+1e-8;
@@ -152,6 +161,7 @@ export function createCountySurfaceContext(county, {
         if (base>top+.35 || base+height<top-1.2-.35) continue;
       }
       result = distance;
+      range.padding=Math.min(result,radius)+1e-8;
     }
     // Most county plants are kilometres from the historic trunk. Avoid making
     // a projected trunk object (and three height lookups) for every such blade.
@@ -179,7 +189,7 @@ export function createCountySurfaceContext(county, {
     // Consumers making GPU material masks may request local cells, but cannot
     // accidentally scan the full county or grow a render-distance cache.
     window: (x,z,{radius:reach=128}={}) => county.cellsNear(x,z,Math.min(256,Math.max(16,reach))),
-    clear() { buckets.clear(); supports.clear(); },
-    get state() { return { ...metrics, buckets:buckets.size, supportBuckets:supports.size, maximumBuckets:COUNTY_SURFACE_BUDGET.buckets }; },
+    clear() { buckets.clear(); supports.clear(); indexBytes=0; },
+    get state() { return { ...metrics, buckets:buckets.size, supportBuckets:supports.size, maximumBuckets:COUNTY_SURFACE_BUDGET.buckets,indexBytes,maximumIndexBytes:COUNTY_SURFACE_BUDGET.indexBytes }; },
   };
 }

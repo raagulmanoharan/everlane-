@@ -15,6 +15,8 @@ import {createCountyBadlandRelief,COUNTY_BADLANDS} from './county-badlands.js';
 import {createCountyLandforms,regionalCuttingWeight} from './county-landforms.js';
 import {createRiverOfHillsTerrain} from './river-of-hills.js';
 import {createMeasuredTerrain} from './measured-terrain.js';
+import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
+export const COUNTY_QUERY_INDEX_BUDGET=Object.freeze({buckets:128,bytes:2*1024*1024});
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -190,7 +192,32 @@ export function createCountyAtlas({
         gradingGrid.get(k).push(j);
       }
   }
-  function segments(x, z, radius = 72) {
+  const queryIndexes=new Map();let queryIndexBytes=0,queryIndexBuilds=0;
+  function indexedSegments(k,x,z,range=0){
+    const items=grid.get(k)||[];
+    if(items.length<=16)return items;
+    let index=queryIndexes.get(k);
+    if(index){queryIndexes.delete(k);queryIndexes.set(k,index);}
+    else{
+      if(items.length*44>COUNTY_QUERY_INDEX_BUDGET.bytes)return items;
+      index=createOrderedBoundsIndex(items,i=>{
+        const a=i*stride,c=a+stride,road=manifest.roads[roadIndex[i]],j=points[a+6]&32?junctionById.get(road.junction):null,
+          minX=Math.min(points[a],points[c],j?.x??points[a]),maxX=Math.max(points[a],points[c],j?.x??points[a]),
+          minZ=Math.min(points[a+2],points[c+2],j?.z??points[a+2]),maxZ=Math.max(points[a+2],points[c+2],j?.z??points[a+2]),
+          pad=road.width/2+.6+(maxX-minX+maxZ-minZ+road.width)*.00002;
+        return [minX-pad,maxX+pad,minZ-pad,maxZ+pad];
+      });queryIndexBuilds++;
+      // Pathological buckets retain the original linear path, not a large
+      // persistent allocation. Ordinary neighbouring queries reuse this index.
+      if(index.bytes>COUNTY_QUERY_INDEX_BUDGET.bytes)return items;
+      while(queryIndexes.size>=COUNTY_QUERY_INDEX_BUDGET.buckets||queryIndexBytes+index.bytes>COUNTY_QUERY_INDEX_BUDGET.bytes){
+        const oldest=queryIndexes.keys().next().value;queryIndexBytes-=queryIndexes.get(oldest).bytes;queryIndexes.delete(oldest);
+      }
+      queryIndexes.set(k,index);queryIndexBytes+=index.bytes;
+    }
+    return index.query(x,z,range);
+  }
+  function segments(x, z, radius = 72, membership = false) {
     const out = new Set();
     for (
       let ix = Math.floor((x - radius) / 128);
@@ -202,7 +229,7 @@ export function createCountyAtlas({
         iz <= Math.floor((z + radius) / 128);
         iz++
       )
-        for (const i of grid.get(key(ix, iz)) || []) out.add(i);
+        for (const i of membership?indexedSegments(key(ix,iz),x,z):grid.get(key(ix, iz)) || []) out.add(i);
     return out;
   }
   function project(i, x, z) {
@@ -250,6 +277,7 @@ export function createCountyAtlas({
   function nearest(x, z, { ground = false, radius = 72 } = {}) {
     let best = -1,
       distance = radius * radius;
+    const range={padding:radius+1e-7};
     for (
       let ix = Math.floor((x - radius) / 128);
       ix <= Math.floor((x + radius) / 128);
@@ -260,7 +288,7 @@ export function createCountyAtlas({
         iz <= Math.floor((z + radius) / 128);
         iz++
       )
-        for (const i of grid.get(key(ix, iz)) || []) {
+        for (const i of indexedSegments(key(ix,iz),x,z,range)) {
           const a = i * stride,
             c = a + stride;
           if (ground && points[a + 6] & 4) continue;
@@ -279,13 +307,14 @@ export function createCountyAtlas({
           if (d < distance) {
             distance = d;
             best = i;
+            range.padding=Math.sqrt(distance)+1e-7;
           }
         }
     return best < 0 ? null : project(best, x, z);
   }
   function candidates(x, z) {
     const found = new Map();
-    for (const i of segments(x, z, 24)) {
+    for (const i of segments(x, z, 24, true)) {
       // A coarse 128 m bucket contains many unrelated junction fans. Reject
       // their conservative envelope before projection/triangular height work.
       // Include the apron origin and its barycentric edge tolerance.
@@ -840,9 +869,11 @@ export function createCountyAtlas({
       return cellCache.size;
     },
     get railSafety(){return {...railStats};},
+    get queryIndexState(){return {buckets:queryIndexes.size,bytes:queryIndexBytes,builds:queryIndexBuilds,maximumBuckets:COUNTY_QUERY_INDEX_BUDGET.buckets,maximumBytes:COUNTY_QUERY_INDEX_BUDGET.bytes};},
     clear() {
       cellCache.clear();
       sampleCache.clear();
+      queryIndexes.clear();queryIndexBytes=0;
     },
   };
 }

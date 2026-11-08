@@ -9,7 +9,7 @@ const suites = {
     'render-budget', 'stream-work-budget', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
     'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
-    'county-query-cache', 'county-envelope-cache', 'county-water-gate', 'groundcover-clearance-reuse',
+    'ordered-bounds-index', 'surface-index-parity', 'county-query-cache', 'county-envelope-cache', 'county-water-gate', 'groundcover-clearance-reuse',
     'architecture-materials', 'architectural-glass',
     'county-landforms', 'county-landform-shading', 'regional-cutting', 'county-junction-guidance', 'groundcover-colonies', 'groundcover-height', 'grass-blade-profile', 'sad-hill-woodland', 'qa-groundcover-layers', 'reclaimed-settlements',
     'highway-strip-owner', 'county-surface-context', 'county-silhouettes', 'county-junction-readability', 'county-settlements', 'county-street-lighting', 'county-material-lighting', 'county-summits', 'county-rail-safety', 'county-water-ownership', 'grass-cover', 'groundcover-detail', 'tree-fidelity', 'surface-details-streaming', 'landmark-fidelity', 'fidelity-terrain', 'cloud-cache', 'water-material', 'qa-replay-contract',

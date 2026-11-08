@@ -43,6 +43,13 @@ for(const road of m.roads){
  }
  if(membershipQueries.length>300)break;
 }
+// Exercise the same exact projections outside the city: curved highways,
+// junction fans and distant regional roads across the released county.
+for(let r=0;r<m.roads.length;r+=211){
+ const road=m.roads[r],i=road.start+Math.floor((road.count-2)/2),a=i*8,b=a+8;
+ const x=(p[a]+p[b])*.5,z=(p[a+2]+p[b+2])*.5;
+ for(const offset of [-road.width*.5-.600001,0,road.width*.5+.600001])membershipQueries.push([x+p[a+5]*offset,z-p[a+4]*offset]);
+}
 const key=(x,z)=>`${x},${z}`,referenceGrid=new Map(),roadAt=new Map(),junctions=new Map(m.junctions.map(j=>[j.id,j]));
 for(const [x,z]of membershipQueries)for(let ix=Math.floor((x-96)/128);ix<=Math.floor((x+96)/128);ix++)for(let iz=Math.floor((z-96)/128);iz<=Math.floor((z+96)/128);iz++)referenceGrid.set(key(ix,iz),[]);
 for(const road of m.roads)for(let i=road.start;i<road.start+road.count-1;i++){
@@ -111,13 +118,14 @@ evict:for(const road of m.roads){
  if(!road.junction)continue;
  for(let i=road.start;i<road.start+road.count-1;i++){
   const k=i*8;county.candidates(p[k],p[k+2]);assert(county.cacheSize<=4096);
+  assert(county.queryIndexState.buckets<=county.queryIndexState.maximumBuckets);assert(county.queryIndexState.bytes<=county.queryIndexState.maximumBytes);
   if(++queries===5000)break evict;
  }
 }
 assert.equal(queries,5000);assert.equal(county.cacheSize,4096,'height-only and render records share one bounded cache');
 assert.deepEqual(capture(),expected,'cache eviction preserves nearest ordering, candidate fields and exact heights');
 assert.deepEqual(county.cellsNear(-7424,-23424,48,true),render,'query churn preserves complete render cells and pavement');
-county.clear();assert.equal(county.cacheSize,0);
+county.clear();assert.equal(county.cacheSize,0);assert.equal(county.queryIndexState.bytes,0);assert.equal(county.queryIndexState.buckets,0);
 assert.deepEqual(capture(),expected,'cache clear/rebuild preserves query results');
 assert.deepEqual(county.cellsNear(-7424,-23424,48,true),render,'cache clear/rebuild preserves complete render output');
 console.log(JSON.stringify({passed:true,probes:probes.length,membershipQueries:membershipQueries.length,apronHits,rejections,evictionQueries:queries,renderCells:render.length,cacheLimit:4096}));
