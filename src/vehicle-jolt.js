@@ -115,8 +115,8 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  }
  const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
  function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
- const soundWheels=wheelDefinitions.map(()=>({contact:false,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,material:'terrain'}));
- function wheelAudio(){for(let i=0;i<4;i++){const w=J.castObject(vehicle.GetWheel(i),J.WheelWV),s=soundWheels[i];s.contact=w.HasContact();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;}return soundWheels;}
+ const soundWheels=wheelDefinitions.map(()=>({contact:false,suspensionLength:0,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,material:'terrain'}));
+ function wheelAudio(){for(let i=0;i<4;i++){const w=wheels[i],s=soundWheels[i];s.contact=w.HasContact();s.suspensionLength=w.GetSuspensionLength();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;}return soundWheels;}
  const statics=new Set(),staged=new Set();
  // Creating a collision mesh crosses the JS/WASM boundary thousands of
  // times. Prepare it incrementally without adding its body to the simulation.

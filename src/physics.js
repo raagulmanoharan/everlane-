@@ -162,11 +162,11 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     return Math.abs(longitudinal)<.025?0:longitudinal;
   }
   let acousticWait=0;
-  const acoustics={wheels:[],speed:0,epoch:0,scrape:{speed:0,material:'metal',pan:0},impacts:[]};
+  const acoustics={wheels:[],speed:0,verticalSpeed:0,sampleTime:0,epoch:0,scrape:{speed:0,material:'metal',pan:0},impacts:[]};
   function audioState(){
     Object.assign(acoustics,contacts.state);
     const velocity=body.linvel();
-    acoustics.speed=Math.hypot(velocity.x,velocity.y,velocity.z);acoustics.impacts=contacts.drain();
+    acoustics.speed=Math.hypot(velocity.x,velocity.y,velocity.z);acoustics.verticalSpeed=velocity.y;acoustics.impacts=contacts.drain();
     if(recovery.pending||acoustics.suppressed){acoustics.wheels=[];acoustics.impacts=[];acoustics.scrape.speed=0;}
     return acoustics;
   }
@@ -201,7 +201,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
     acousticWait-=dt;
-    if(acousticWait<=0){acousticWait=.05;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin}));}
+    if(acousticWait<=0){acousticWait=.05;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,suspensionLength:w.suspensionLength,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin}));}
   }
   return {body,vehicle,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

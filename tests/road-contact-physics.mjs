@@ -40,6 +40,8 @@ for(const [x,surface]of [[0,'asphalt'],[8,'mixed'],[20,'grass']]){
   try{
     for(let i=0;i<240;i++)p.step(1/60,new Set(i>100?['reverse']:[]));
     const a=p.audioState();assert(a.speed>1);assert(a.wheels.every(w=>w.contact));
+    assert(a.sampleTime>0&&Number.isFinite(a.verticalSpeed),'audio carries a timestamped physical sample');
+    assert(a.wheels.every(w=>Number.isFinite(w.suspensionLength)),'native suspension lengths reach the production audio bus');
     if(surface==='mixed')assert(new Set(a.wheels.map(w=>w.surface)).size>1);else assert(a.wheels.every(w=>w.surface===surface));
     assert.equal(a.impacts.length,0,'ordinary tyre contact must not be interpreted as a crash');
     p.body.setTranslation({x,y:12,z:0});p.body.setLinvel({x:0,y:0,z:0});for(let i=0;i<45;i++)p.step(1/60,new Set());assert(p.audioState().wheels.every(w=>!w.contact),'airborne tyres report no contact');

@@ -43,9 +43,8 @@ export function createDrivingAudio({contextFactory,seed=1,recordings=true}={}) {
     for(let i=0;i<samples.length;i++){const t=i/context.sampleRate;samples[i]=Math.sin(2*Math.PI*95*t)*Math.exp(-t*65)*.4;}
     bus.addSound(shift,'shift',false,makeFilter('lowpass',480));
     const reverse=context.createBuffer(1,context.sampleRate,context.sampleRate),r=reverse.getChannelData(0);for(let i=0;i<r.length;i++)r[i]=Math.sin(2*Math.PI*180*i/context.sampleRate)*.25;bus.addSound(reverse,'reverse',true);
-    bus.addSound(noiseBuffer(3721),'wind',true,makeFilter('lowpass',220));
     bus.addSound(hornBuffer(),'horn',true);
-    for(const id of ['wind','reverse'])bus.play(id);
+    bus.play('reverse');
     return true;
   }
   async function unlock(){
@@ -72,8 +71,8 @@ export function createDrivingAudio({contextFactory,seed=1,recordings=true}={}) {
     worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial);engineAudio.update(drivetrain,spatial);bus.volume('reverse',levels.reverse,.1);
     roadAudio.update(spatial.contact,weather,spatial);
     recordedAudio?.update(drivetrain,spatial.contact,weather,spatial);
-    if((drivetrain.shiftId||0)!==lastShift){lastShift=drivetrain.shiftId||0;if(!recordedAudio?.gearReady){bus.play('shift');bus.volume('shift',.045,.008);}}bus.volume('wind',levels.wind,.3);
-    bus.playbackRate('reverse',.65+speed*.06,.08);bus.playbackRate('wind',.85+speed/200);
+    if((drivetrain.shiftId||0)!==lastShift){lastShift=drivetrain.shiftId||0;if(!recordedAudio?.gearReady){bus.play('shift');bus.volume('shift',.045,.008);}}
+    bus.playbackRate('reverse',.65+speed*.06,.08);
   }
   function setHorn(on){hornOn=!!on;if(!active||!bus)return;if(hornOn)bus.play('horn');bus.volume('horn',hornOn?.22:0,.025);}
   function pause(){

@@ -1,5 +1,8 @@
 # Tyres, surfaces and impacts
 
+Follow-up: [quiet suspension, body and airflow details](VEHICLE-FOLEY.md) share
+the existing processor and preserve the tyre-impact attenuation below.
+
 **12 November update:** quiet CC0 road/gravel/skid recordings now supplement
 this original contact DSP. See [recorded driving audio](../physics/PATCH-CAR-INTEGRATION.md)
 for licences, loading limits and validation. This document's no-download claim

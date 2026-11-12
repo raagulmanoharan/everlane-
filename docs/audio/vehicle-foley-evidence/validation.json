@@ -1,0 +1,205 @@
+{
+  "baselineCommit": "a36bd72bdd3f9a65fd7070e4a1b7263ed8c8dee3",
+  "date": "2026-11-12",
+  "sourceHashes": {
+    "src/drive-audio.js": "4a3a8e839b2a61d5edc68fd39a16a1fc024098eb6c4a3687bf2dc42fb0854ffd",
+    "src/vehicle-foley.js": "d04d7e546140b7a31eb2923b0f64fcf7e20934fbed451d50aaf2356d199351c7",
+    "src/physics.js": "306fcbca90868ec39069de715159db11876b769070177760b112b9d0836c83b9",
+    "src/vehicle-jolt.js": "ac3c4021f30ffd95309d8c995c804360b5cc6b1745038f6b55642de84b3a2b09",
+    "src/road-audio.js": "c9923b99611b76ae9038e9bde8925dca9e06176cbebce3f0fbae2b80f8231132",
+    "src/road-synthesis.js": "52e23bf1d35ebee95faf093ee621e757924cf045954b48babe8fe1cc33d5096e"
+  },
+  "nativeCourses": {
+    "passed": true,
+    "scope": "Actual Jolt drives on diagnostic colliders, ordinary controls; not rendered game journeys",
+    "results": [
+      {
+        "kind": "flat",
+        "maxFlex": 0.004607762230763035,
+        "events": []
+      },
+      {
+        "kind": "bump",
+        "maxFlex": 1,
+        "events": [
+          {
+            "t": 7.116666666666647,
+            "kind": "suspension",
+            "strength": 0.4,
+            "pan": 0.55
+          },
+          {
+            "t": 7.616666666666645,
+            "kind": "suspension",
+            "strength": 0.1134028434753428,
+            "pan": 0.55
+          }
+        ]
+      },
+      {
+        "kind": "jump",
+        "maxFlex": 1,
+        "events": [
+          {
+            "t": 6.716666666666648,
+            "kind": "suspension",
+            "strength": 0.38883690039317015,
+            "pan": 0.55
+          },
+          {
+            "t": 9.316666666666709,
+            "kind": "landing",
+            "strength": 0.65,
+            "pan": 0
+          }
+        ]
+      }
+    ]
+  },
+  "signalLevels": [
+    {
+      "rate": 24000,
+      "body": {
+        "rms": 0.00033497143648238327,
+        "peak": 0.0021538459695875645
+      },
+      "strain": {
+        "rms": 0.0004766480917543112,
+        "peak": 0.0020341603085398674
+      },
+      "slow": {
+        "rms": 0.001318452286115352,
+        "peak": 0.004782237112522125
+      },
+      "fast": {
+        "rms": 0.005393713648686179,
+        "peak": 0.01897590421140194
+      },
+      "cabin": {
+        "rms": 0.0025306857007757573,
+        "peak": 0.010696771554648876
+      }
+    },
+    {
+      "rate": 48000,
+      "body": {
+        "rms": 0.00033430395949001895,
+        "peak": 0.002079601865261793
+      },
+      "strain": {
+        "rms": 0.00043930826836781556,
+        "peak": 0.001886578742414713
+      },
+      "slow": {
+        "rms": 0.0013433145075675667,
+        "peak": 0.005638524424284697
+      },
+      "fast": {
+        "rms": 0.005729930667963288,
+        "peak": 0.022875629365444183
+      },
+      "cabin": {
+        "rms": 0.0027283459250345187,
+        "peak": 0.01079404354095459
+      }
+    }
+  ],
+  "browserReplay": {
+    "scope": "Real Chromium AudioWorklet replay of a saved native Jolt ramp drive; not live rendered gameplay",
+    "errors": [],
+    "audio": {
+      "played": {
+        "status": "running",
+        "error": null,
+        "thread": "AudioWorklet",
+        "impactCapacity": 6,
+        "impactCount": 0,
+        "lastImpact": null,
+        "foleyCount": 2,
+        "lastFoley": {
+          "kind": "landing",
+          "strength": 0.65,
+          "pan": 0
+        },
+        "foleyCapacity": 2,
+        "values": {
+          "speed": 17.916632114181994,
+          "airflow": 0.29487182724066807,
+          "flex": 0,
+          "slip": 0,
+          "wet": 0.85,
+          "inside": 1,
+          "scrape": 0,
+          "metal": 1,
+          "pan": 0,
+          "asphalt": 1,
+          "concrete": 0,
+          "gravel": 0,
+          "dirt": 0,
+          "grass": 0,
+          "rock": 0,
+          "snow": 0
+        }
+      },
+      "rms": 0.00401752836452239,
+      "peak": 0.02377513237297535,
+      "resetPeak": 1.1889071949156005e-09,
+      "airbornePeak": 0.00234159454703331,
+      "stalePeak": 1.3598877579568125e-09,
+      "disposed": {
+        "status": "disposed",
+        "error": null,
+        "thread": "AudioWorklet",
+        "impactCapacity": 6,
+        "impactCount": 0,
+        "lastImpact": null,
+        "foleyCount": 2,
+        "lastFoley": {
+          "kind": "landing",
+          "strength": 0.65,
+          "pan": 0
+        },
+        "foleyCapacity": 2,
+        "values": {
+          "speed": 0,
+          "airflow": 0.5490808837408098,
+          "flex": 0,
+          "slip": 0,
+          "wet": 0,
+          "inside": 1,
+          "scrape": 0,
+          "metal": 0,
+          "pan": 0,
+          "asphalt": 0,
+          "concrete": 0,
+          "gravel": 0,
+          "dirt": 0,
+          "grass": 0,
+          "rock": 0,
+          "snow": 0
+        }
+      }
+    },
+    "passed": true
+  },
+  "recordedAudioRegression": {
+    "passed": true,
+    "errors": [],
+    "bytes": 280516,
+    "decodedBytes": 5110288
+  },
+  "existingChecks": {
+    "road-synthesis": "passed",
+    "road-contact-physics": "passed",
+    "driving-surfaces": "passed",
+    "production-build": "passed; existing size and Jolt warnings"
+  },
+  "preview": {
+    "seconds": 14,
+    "peak": 0.04236314445734024,
+    "rms": 0.006427243336915071,
+    "withFoley": true,
+    "kind": "Offline production mixer, actual saved Jolt trace; not live gameplay"
+  },
+  "performanceScope": "No hardware FPS benchmark. Same worklet count and six shared impact voices, two available to foley; old wind source and 6-second mono buffer removed."
+}
