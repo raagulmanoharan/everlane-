@@ -8,9 +8,16 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  try{const page=await browser.newPage();await page.goto((process.env.GAME_URL||'http://127.0.0.1:5402')+'/credits.html');
  const result=await page.evaluate(async({trace,withFoley,seconds})=>{
-  const {createRecordedCarAudio}=await import('/src/recorded-car-audio.js'),rate=24000,ctx=new OfflineAudioContext(1,rate*seconds,rate);let time=0;
-  const proxy=new Proxy(ctx,{get(target,k){if(k==='currentTime')return time;if(k==='state')return 'running';const v=Reflect.get(target,k,target);return typeof v==='function'?v.bind(target):v;}});
+  const {createRecordedCarAudio}=await import('/src/recorded-car-audio.js'),{RecordedEngineSynth}=await import('/src/engine-sample-synthesis.js'),rate=24000,ctx=new OfflineAudioContext(1,rate*seconds,rate);let time=0;
+  // OfflineAudioContext does not run a worklet constructor until rendering.
+  // Render the same pure DSP into PCM; surface/gear automation stays native.
+  const proxy=new Proxy(ctx,{get(target,k){if(k==='audioWorklet')return undefined;if(k==='currentTime')return time;if(k==='state')return 'running';const v=Reflect.get(target,k,target);return typeof v==='function'?v.bind(target):v;}});
   const master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);const samples=createRecordedCarAudio(proxy,master);await samples.ready;
+  const engineSamples=await Promise.all([0,1,2,3,4].map(async i=>(await ctx.decodeAudioData(await(await fetch(`/assets/car-audio/engine-rally-${i}.ogg`)).arrayBuffer())).getChannelData(0)));
+  const synth=new RecordedEngineSynth(engineSamples,rate),engineBuffer=ctx.createBuffer(1,rate*seconds,rate),engineData=engineBuffer.getChannelData(0);let engineStep=0;
+  for(let i=0;i<engineData.length;i+=128){while(engineStep<trace.length-1&&trace[engineStep+1].seconds<=i/rate)engineStep++;const p=trace[engineStep];synth.process(engineData.subarray(i,i+128),p.rpm,(.105+.065*(p.shifting?0:p.load))*.8);}
+  const engineSource=ctx.createBufferSource(),engineFilter=ctx.createBiquadFilter();engineSource.buffer=engineBuffer;engineFilter.type='lowpass';engineSource.connect(engineFilter);engineFilter.connect(master);engineSource.start();
+  for(const p of trace)engineFilter.frequency.setTargetAtTime(900+1800*(p.shifting?0:p.load),p.seconds,.12);
   for(const p of trace){time=p.seconds;const speed=p.speed/3.6;samples.update(p,p.contact||{speed,wheels:Array.from({length:4},()=>({contact:true,surface:'asphalt',slip:0,spin:speed}))},{wetness:.8},{cockpit:true});}
   if(withFoley){
    const {RoadSynth}=await import('/src/road-synthesis.js'),road=new RoadSynth(rate,157),buffer=ctx.createBuffer(2,rate*seconds,rate),left=buffer.getChannelData(0),right=buffer.getChannelData(1);let step=0;

@@ -1,5 +1,7 @@
 # Recorded driving audio and slip assists — 12 November 2026
 
+The subsequent [engine continuity correction](../audio/ENGINE-CONTINUITY.md) supersedes the eight-loop playback architecture below. This report retains the original integration measurements.
+
 The Jolt car now reduces excessive driven-wheel spin and releases locked wheels
 during service braking. Recorded engine, tyre and gear layers add mechanical
 texture while preserving the quiet contact, weather and radio mix. Handbrake

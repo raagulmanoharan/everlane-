@@ -1,0 +1,3521 @@
+{
+  "baselineFiles": {
+    "manifest.json.gz": "f20eb2d55b09a8402af0ca07da9999bbb919140abd60a10d3f02d1c3f3445204",
+    "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+    "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+    "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+    "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+    "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+    "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+    "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+    "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+    "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+    "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+    "river-of-hills.bin.gz": "d1249e49d73740f1c49de0a9b0123cdb43fd04824dafd1dbb3f3036a8b4f2db3",
+    "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+    "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+    "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+    "roads-0.bin.gz": "493939275302ba5274f438e34118fcdaae8a6806e9b12ccbbf342f4c3cba95d3",
+    "roads-1.bin.gz": "34883740fc272f3801692e2f4aa2afedbd0157f0c5ffebf11f09c92e510c6737",
+    "roads-2.bin.gz": "44dcc774929aaf4fe2d6d9f736beefc33f2dbf74e7d24d0ff2bf80bc650fc69c",
+    "roads-3.bin.gz": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c",
+    "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+    "terrain.bin": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+    "trunk.bin": "51b889c3695ae4ea2b8c47d4ec26193b894cc8cd2662d037ec62215ab0f0d15d"
+  },
+  "changedRoads": 57,
+  "windows": 85,
+  "changedKilometres": 180.35932526110597,
+  "rejected": {
+    "insufficient-driving-difference": 8,
+    "radius-or-grade": 1042
+  },
+  "trunk": {
+    "id": "trunk",
+    "name": "A7 \u00b7 Old Mere Valley Road",
+    "character": "highway",
+    "before": {
+      "metres": 76269.78565346838,
+      "nearStraightPercent": 84.02902599843952,
+      "longestNearStraightMetres": 7510.460676489376,
+      "minimumRadius": 1618.6231898432952,
+      "maxGrade": 0.028135984778476977
+    },
+    "after": {
+      "metres": 76909.57134224646,
+      "nearStraightPercent": 34.4354686869197,
+      "longestNearStraightMetres": 3168.05686423932,
+      "minimumRadius": 653.0718188914027,
+      "maxGrade": 0.05547054018730513
+    },
+    "windows": [
+      {
+        "from": 270.15505342441253,
+        "to": 3715.0550187064264,
+        "fromIndex": 66,
+        "toIndex": 875,
+        "amplitude": -100,
+        "before": {
+          "metres": 3440.493813679709,
+          "nearStraightPercent": 46.16302590759124,
+          "longestNearStraightMetres": 513.0851136509276,
+          "minimumRadius": 1686.9115269856013,
+          "maxGrade": 0.026021438968440853
+        },
+        "after": {
+          "metres": 3472.2150896426447,
+          "nearStraightPercent": 18.841545339429633,
+          "longestNearStraightMetres": 179.82196608325035,
+          "minimumRadius": 1074.9494905217196,
+          "maxGrade": 0.04987991333358499
+        }
+      },
+      {
+        "from": 4355.372568997914,
+        "to": 6205.506674154863,
+        "fromIndex": 1018,
+        "toIndex": 1425,
+        "amplitude": 86.9563029423766,
+        "before": {
+          "metres": 1845.5981995648463,
+          "nearStraightPercent": 85.30368327803205,
+          "longestNearStraightMetres": 741.5633094163401,
+          "minimumRadius": 4699.003563940218,
+          "maxGrade": 0.025862849067858507
+        },
+        "after": {
+          "metres": 1869.5163190188632,
+          "nearStraightPercent": 8.390100978974768,
+          "longestNearStraightMetres": 45.87759550582222,
+          "minimumRadius": 658.0671029691113,
+          "maxGrade": 0.03699105959938151
+        }
+      },
+      {
+        "from": 6264.397419603385,
+        "to": 8209.779279247872,
+        "fromIndex": 1438,
+        "toIndex": 1864,
+        "amplitude": 65.83172213036944,
+        "before": {
+          "metres": 1940.848713950688,
+          "nearStraightPercent": 86.15416642012357,
+          "longestNearStraightMetres": 1132.244462187935,
+          "minimumRadius": 2253.657999947057,
+          "maxGrade": 0.023067419302529292
+        },
+        "after": {
+          "metres": 1955.5475876917162,
+          "nearStraightPercent": 10.921530643117475,
+          "longestNearStraightMetres": 58.3173358774455,
+          "minimumRadius": 819.6072175301966,
+          "maxGrade": 0.039808302293171526
+        }
+      },
+      {
+        "from": 8752.47095713928,
+        "to": 11286.721076817415,
+        "fromIndex": 1984,
+        "toIndex": 2557,
+        "amplitude": 100,
+        "before": {
+          "metres": 2529.934384418212,
+          "nearStraightPercent": 95.34455962894913,
+          "longestNearStraightMetres": 1973.7637133619357,
+          "minimumRadius": 4156.200742718311,
+          "maxGrade": 0.02524976073332845
+        },
+        "after": {
+          "metres": 2559.6806255438405,
+          "nearStraightPercent": 12.637949395188214,
+          "longestNearStraightMetres": 101.94300033992037,
+          "minimumRadius": 725.1145004066127,
+          "maxGrade": 0.03870198329154098
+        }
+      },
+      {
+        "from": 11347.067673236299,
+        "to": 13543.352572881815,
+        "fromIndex": 2571,
+        "toIndex": 3090,
+        "amplitude": -72,
+        "before": {
+          "metres": 2192.0771973456845,
+          "nearStraightPercent": 97.26358256331517,
+          "longestNearStraightMetres": 2080.5240686608113,
+          "minimumRadius": 5020.011535396599,
+          "maxGrade": 0.013768638078227792
+        },
+        "after": {
+          "metres": 2214.4112213262138,
+          "nearStraightPercent": 9.49672427595256,
+          "longestNearStraightMetres": 99.1691474403747,
+          "minimumRadius": 718.3231614990028,
+          "maxGrade": 0.028995167126888634
+        }
+      },
+      {
+        "from": 14182.29973238847,
+        "to": 16006.003100382273,
+        "fromIndex": 3242,
+        "toIndex": 3682,
+        "amplitude": -41.1427479819402,
+        "before": {
+          "metres": 1819.594080254128,
+          "nearStraightPercent": 97.7345063172928,
+          "longestNearStraightMetres": 1490.4070308707055,
+          "minimumRadius": 5111.6831498252595,
+          "maxGrade": 0.017413238712615495
+        },
+        "after": {
+          "metres": 1828.3591398306357,
+          "nearStraightPercent": 16.074271746536514,
+          "longestNearStraightMetres": 130.3117536251759,
+          "minimumRadius": 766.2498066969695,
+          "maxGrade": 0.017414134995020415
+        }
+      },
+      {
+        "from": 18084.328757887084,
+        "to": 20096.39186463147,
+        "fromIndex": 4195,
+        "toIndex": 4697,
+        "amplitude": 68.08821553223004,
+        "before": {
+          "metres": 2008.0326405486337,
+          "nearStraightPercent": 98.39786504439783,
+          "longestNearStraightMetres": 1206.5180804831373,
+          "minimumRadius": 4785.848225463889,
+          "maxGrade": 0.017743678748119406
+        },
+        "after": {
+          "metres": 2034.2559814476856,
+          "nearStraightPercent": 9.27516085992647,
+          "longestNearStraightMetres": 61.59388211263928,
+          "minimumRadius": 683.5076598854345,
+          "maxGrade": 0.03167170687650587
+        }
+      },
+      {
+        "from": 20156.893107328277,
+        "to": 22269.091704251037,
+        "fromIndex": 4712,
+        "toIndex": 5221,
+        "amplitude": 99.27333405536976,
+        "before": {
+          "metres": 2107.9250500462535,
+          "nearStraightPercent": 84.47305177377832,
+          "longestNearStraightMetres": 987.6938003428031,
+          "minimumRadius": 3743.5327504999836,
+          "maxGrade": 0.02190064773294743
+        },
+        "after": {
+          "metres": 2142.9359570031506,
+          "nearStraightPercent": 10.47649874844366,
+          "longestNearStraightMetres": 53.018213201254454,
+          "minimumRadius": 717.2796010360039,
+          "maxGrade": 0.033778201136699035
+        }
+      },
+      {
+        "from": 23085.82271966925,
+        "to": 25619.482612793116,
+        "fromIndex": 5410,
+        "toIndex": 5976,
+        "amplitude": 100,
+        "before": {
+          "metres": 2529.1145715084263,
+          "nearStraightPercent": 100,
+          "longestNearStraightMetres": 2529.1145715084263,
+          "minimumRadius": 14250.278248101913,
+          "maxGrade": 0.01622231927064947
+        },
+        "after": {
+          "metres": 2560.65272632423,
+          "nearStraightPercent": 13.548789636190033,
+          "longestNearStraightMetres": 89.20328764963544,
+          "minimumRadius": 868.5456514380423,
+          "maxGrade": 0.04344312212659471
+        }
+      },
+      {
+        "from": 25678.58304529253,
+        "to": 28186.54074528402,
+        "fromIndex": 5989,
+        "toIndex": 6542,
+        "amplitude": -100,
+        "before": {
+          "metres": 2503.4322277702713,
+          "nearStraightPercent": 99.63751386545074,
+          "longestNearStraightMetres": 2199.1869755006032,
+          "minimumRadius": 5667.520811023591,
+          "maxGrade": 0.00864408258139756
+        },
+        "after": {
+          "metres": 2534.9579001456746,
+          "nearStraightPercent": 11.791832887863194,
+          "longestNearStraightMetres": 87.93849221316415,
+          "minimumRadius": 859.1184932684885,
+          "maxGrade": 0.03398707457279007
+        }
+      },
+      {
+        "from": 30643.039664990596,
+        "to": 33437.02710682873,
+        "fromIndex": 7084,
+        "toIndex": 7681,
+        "amplitude": 100,
+        "before": {
+          "metres": 2789.3616422884224,
+          "nearStraightPercent": 99.16014498676444,
+          "longestNearStraightMetres": 1993.113068656811,
+          "minimumRadius": 5680.303122881748,
+          "maxGrade": 0.009247638710473774
+        },
+        "after": {
+          "metres": 2816.5142561954954,
+          "nearStraightPercent": 18.300065533834164,
+          "longestNearStraightMetres": 182.683127511224,
+          "minimumRadius": 886.1608968592484,
+          "maxGrade": 0.04014996396618144
+        }
+      },
+      {
+        "from": 36956.77267212282,
+        "to": 39494.15292131304,
+        "fromIndex": 8491,
+        "toIndex": 9123,
+        "amplitude": 100,
+        "before": {
+          "metres": 2533.3371359633934,
+          "nearStraightPercent": 81.22151832324337,
+          "longestNearStraightMetres": 1614.7111003512134,
+          "minimumRadius": 2612.8300052591526,
+          "maxGrade": 0.015973513344265323
+        },
+        "after": {
+          "metres": 2567.0004870592406,
+          "nearStraightPercent": 12.311025682338252,
+          "longestNearStraightMetres": 103.99304969206928,
+          "minimumRadius": 713.1609881317922,
+          "maxGrade": 0.028365788646731067
+        }
+      },
+      {
+        "from": 39554.875643924766,
+        "to": 42086.10712553753,
+        "fromIndex": 9138,
+        "toIndex": 9761,
+        "amplitude": 100,
+        "before": {
+          "metres": 2527.166509553471,
+          "nearStraightPercent": 76.05049705381684,
+          "longestNearStraightMetres": 869.5454000059981,
+          "minimumRadius": 3406.2243362635304,
+          "maxGrade": 0.018667210861717035
+        },
+        "after": {
+          "metres": 2561.4255260486834,
+          "nearStraightPercent": 11.050385508054491,
+          "longestNearStraightMetres": 68.5594971980626,
+          "minimumRadius": 928.8100950852229,
+          "maxGrade": 0.028656079707897207
+        }
+      },
+      {
+        "from": 42147.075026315215,
+        "to": 44691.98098769266,
+        "fromIndex": 9776,
+        "toIndex": 10409,
+        "amplitude": -100,
+        "before": {
+          "metres": 2540.8831308305826,
+          "nearStraightPercent": 54.10963235907723,
+          "longestNearStraightMetres": 970.2836569106142,
+          "minimumRadius": 1700.7858895051415,
+          "maxGrade": 0.01849347727206419
+        },
+        "after": {
+          "metres": 2583.993562719837,
+          "nearStraightPercent": 13.090417013742591,
+          "longestNearStraightMetres": 112.11752612178033,
+          "minimumRadius": 653.0718188914027,
+          "maxGrade": 0.05547054018730513
+        }
+      },
+      {
+        "from": 44752.3899895917,
+        "to": 47293.89310576039,
+        "fromIndex": 10424,
+        "toIndex": 11033,
+        "amplitude": 100,
+        "before": {
+          "metres": 2537.174058713457,
+          "nearStraightPercent": 84.49189058165118,
+          "longestNearStraightMetres": 1132.346655850623,
+          "minimumRadius": 1618.6231898432952,
+          "maxGrade": 0.023852584352301236
+        },
+        "after": {
+          "metres": 2583.568877971133,
+          "nearStraightPercent": 12.65082218335859,
+          "longestNearStraightMetres": 84.00914455936717,
+          "minimumRadius": 730.6666852608117,
+          "maxGrade": 0.037314457900330805
+        }
+      },
+      {
+        "from": 47354.53443378633,
+        "to": 50336.16740843459,
+        "fromIndex": 11047,
+        "toIndex": 11738,
+        "amplitude": 100,
+        "before": {
+          "metres": 2977.4356786833887,
+          "nearStraightPercent": 74.2541804043992,
+          "longestNearStraightMetres": 1788.6398976341595,
+          "minimumRadius": 2169.9106574324055,
+          "maxGrade": 0.014740909451041067
+        },
+        "after": {
+          "metres": 3001.3100394078447,
+          "nearStraightPercent": 27.60413968930199,
+          "longestNearStraightMetres": 357.88385716086464,
+          "minimumRadius": 1213.7838900619934,
+          "maxGrade": 0.027879812833121378
+        }
+      },
+      {
+        "from": 56406.05106403538,
+        "to": 58942.865468686185,
+        "fromIndex": 13195,
+        "toIndex": 13768,
+        "amplitude": -100,
+        "before": {
+          "metres": 2532.474153835792,
+          "nearStraightPercent": 64.34724468689087,
+          "longestNearStraightMetres": 430.28089886604715,
+          "minimumRadius": 2303.497213686662,
+          "maxGrade": 0.007852497211831861
+        },
+        "after": {
+          "metres": 2557.3810267458853,
+          "nearStraightPercent": 13.59982933995246,
+          "longestNearStraightMetres": 107.69873642610274,
+          "minimumRadius": 983.4008967121391,
+          "maxGrade": 0.031188192883251135
+        }
+      },
+      {
+        "from": 59003.58591790789,
+        "to": 61456.41143314735,
+        "fromIndex": 13782,
+        "toIndex": 14338,
+        "amplitude": -100,
+        "before": {
+          "metres": 2448.2823658768257,
+          "nearStraightPercent": 69.28593873939292,
+          "longestNearStraightMetres": 544.1389485812347,
+          "minimumRadius": 3802.0111496726995,
+          "maxGrade": 0.015865707461321012
+        },
+        "after": {
+          "metres": 2482.6347704355944,
+          "nearStraightPercent": 13.373585985110903,
+          "longestNearStraightMetres": 106.39075117147499,
+          "minimumRadius": 815.1068527641763,
+          "maxGrade": 0.047958421055234485
+        }
+      },
+      {
+        "from": 63259.95384007679,
+        "to": 65796.26353294522,
+        "fromIndex": 14735,
+        "toIndex": 15317,
+        "amplitude": -100,
+        "before": {
+          "metres": 2532.155622112339,
+          "nearStraightPercent": 89.425148123269,
+          "longestNearStraightMetres": 1578.9505184336347,
+          "minimumRadius": 2835.3031848040905,
+          "maxGrade": 0.021210520186224782
+        },
+        "after": {
+          "metres": 2564.746601045175,
+          "nearStraightPercent": 15.192000397337718,
+          "longestNearStraightMetres": 131.31900694238328,
+          "minimumRadius": 817.5872072918454,
+          "maxGrade": 0.05352701517322534
+        }
+      },
+      {
+        "from": 65854.34419595599,
+        "to": 67696.33897396809,
+        "fromIndex": 15331,
+        "toIndex": 15787,
+        "amplitude": 62.33310328792947,
+        "before": {
+          "metres": 1837.992740581032,
+          "nearStraightPercent": 67.8086220669774,
+          "longestNearStraightMetres": 884.9127314370315,
+          "minimumRadius": 4423.983626752562,
+          "maxGrade": 0.011399880608462412
+        },
+        "after": {
+          "metres": 1859.9343996796042,
+          "nearStraightPercent": 10.44707773876067,
+          "longestNearStraightMetres": 56.174141658631655,
+          "minimumRadius": 673.1356560937985,
+          "maxGrade": 0.026806494698394873
+        }
+      },
+      {
+        "from": 67756.37767450481,
+        "to": 69697.90081743675,
+        "fromIndex": 15802,
+        "toIndex": 16282,
+        "amplitude": -43.800762104544546,
+        "before": {
+          "metres": 1937.4274069463413,
+          "nearStraightPercent": 100,
+          "longestNearStraightMetres": 1937.4274069463413,
+          "minimumRadius": 7730.476057136992,
+          "maxGrade": 0.021415137642424743
+        },
+        "after": {
+          "metres": 1945.1953900830842,
+          "nearStraightPercent": 17.61204683785406,
+          "longestNearStraightMetres": 126.28747922441534,
+          "minimumRadius": 860.6427928589811,
+          "maxGrade": 0.03722722322191302
+        }
+      },
+      {
+        "from": 71818.67046002195,
+        "to": 73830.2185173076,
+        "fromIndex": 16794,
+        "toIndex": 17279,
+        "amplitude": 94.5427586924254,
+        "before": {
+          "metres": 2007.435520190899,
+          "nearStraightPercent": 100,
+          "longestNearStraightMetres": 2007.435520190899,
+          "minimumRadius": 17533.660107193373,
+          "maxGrade": 0.009415309085247937
+        },
+        "after": {
+          "metres": 2043.5848483706761,
+          "nearStraightPercent": 7.856193633223859,
+          "longestNearStraightMetres": 62.93810876354606,
+          "minimumRadius": 737.627845003831,
+          "maxGrade": 0.022112243502300646
+        }
+      },
+      {
+        "from": 73891.87900265325,
+        "to": 76005.9932038691,
+        "fromIndex": 17294,
+        "toIndex": 17814,
+        "amplitude": 71.54162456914445,
+        "before": {
+          "metres": 2110.0580453085386,
+          "nearStraightPercent": 93.63968857625967,
+          "longestNearStraightMetres": 861.3256382518108,
+          "minimumRadius": 3764.117767892738,
+          "maxGrade": 0.028135984778476977
+        },
+        "after": {
+          "metres": 2128.1985181709388,
+          "nearStraightPercent": 13.0902306133483,
+          "longestNearStraightMetres": 108.062221146044,
+          "minimumRadius": 840.507444549283,
+          "maxGrade": 0.049438067274590464
+        }
+      }
+    ]
+  },
+  "changed": [
+    {
+      "id": "trunk",
+      "name": "A7 \u00b7 Old Mere Valley Road",
+      "character": "highway",
+      "before": {
+        "metres": 76269.78565346838,
+        "nearStraightPercent": 84.02902599843952,
+        "longestNearStraightMetres": 7510.460676489376,
+        "minimumRadius": 1618.6231898432952,
+        "maxGrade": 0.028135984778476977
+      },
+      "after": {
+        "metres": 76909.57134224646,
+        "nearStraightPercent": 34.4354686869197,
+        "longestNearStraightMetres": 3168.05686423932,
+        "minimumRadius": 653.0718188914027,
+        "maxGrade": 0.05547054018730513
+      },
+      "windows": [
+        {
+          "from": 270.15505342441253,
+          "to": 3715.0550187064264,
+          "fromIndex": 66,
+          "toIndex": 875,
+          "amplitude": -100,
+          "before": {
+            "metres": 3440.493813679709,
+            "nearStraightPercent": 46.16302590759124,
+            "longestNearStraightMetres": 513.0851136509276,
+            "minimumRadius": 1686.9115269856013,
+            "maxGrade": 0.026021438968440853
+          },
+          "after": {
+            "metres": 3472.2150896426447,
+            "nearStraightPercent": 18.841545339429633,
+            "longestNearStraightMetres": 179.82196608325035,
+            "minimumRadius": 1074.9494905217196,
+            "maxGrade": 0.04987991333358499
+          }
+        },
+        {
+          "from": 4355.372568997914,
+          "to": 6205.506674154863,
+          "fromIndex": 1018,
+          "toIndex": 1425,
+          "amplitude": 86.9563029423766,
+          "before": {
+            "metres": 1845.5981995648463,
+            "nearStraightPercent": 85.30368327803205,
+            "longestNearStraightMetres": 741.5633094163401,
+            "minimumRadius": 4699.003563940218,
+            "maxGrade": 0.025862849067858507
+          },
+          "after": {
+            "metres": 1869.5163190188632,
+            "nearStraightPercent": 8.390100978974768,
+            "longestNearStraightMetres": 45.87759550582222,
+            "minimumRadius": 658.0671029691113,
+            "maxGrade": 0.03699105959938151
+          }
+        },
+        {
+          "from": 6264.397419603385,
+          "to": 8209.779279247872,
+          "fromIndex": 1438,
+          "toIndex": 1864,
+          "amplitude": 65.83172213036944,
+          "before": {
+            "metres": 1940.848713950688,
+            "nearStraightPercent": 86.15416642012357,
+            "longestNearStraightMetres": 1132.244462187935,
+            "minimumRadius": 2253.657999947057,
+            "maxGrade": 0.023067419302529292
+          },
+          "after": {
+            "metres": 1955.5475876917162,
+            "nearStraightPercent": 10.921530643117475,
+            "longestNearStraightMetres": 58.3173358774455,
+            "minimumRadius": 819.6072175301966,
+            "maxGrade": 0.039808302293171526
+          }
+        },
+        {
+          "from": 8752.47095713928,
+          "to": 11286.721076817415,
+          "fromIndex": 1984,
+          "toIndex": 2557,
+          "amplitude": 100,
+          "before": {
+            "metres": 2529.934384418212,
+            "nearStraightPercent": 95.34455962894913,
+            "longestNearStraightMetres": 1973.7637133619357,
+            "minimumRadius": 4156.200742718311,
+            "maxGrade": 0.02524976073332845
+          },
+          "after": {
+            "metres": 2559.6806255438405,
+            "nearStraightPercent": 12.637949395188214,
+            "longestNearStraightMetres": 101.94300033992037,
+            "minimumRadius": 725.1145004066127,
+            "maxGrade": 0.03870198329154098
+          }
+        },
+        {
+          "from": 11347.067673236299,
+          "to": 13543.352572881815,
+          "fromIndex": 2571,
+          "toIndex": 3090,
+          "amplitude": -72,
+          "before": {
+            "metres": 2192.0771973456845,
+            "nearStraightPercent": 97.26358256331517,
+            "longestNearStraightMetres": 2080.5240686608113,
+            "minimumRadius": 5020.011535396599,
+            "maxGrade": 0.013768638078227792
+          },
+          "after": {
+            "metres": 2214.4112213262138,
+            "nearStraightPercent": 9.49672427595256,
+            "longestNearStraightMetres": 99.1691474403747,
+            "minimumRadius": 718.3231614990028,
+            "maxGrade": 0.028995167126888634
+          }
+        },
+        {
+          "from": 14182.29973238847,
+          "to": 16006.003100382273,
+          "fromIndex": 3242,
+          "toIndex": 3682,
+          "amplitude": -41.1427479819402,
+          "before": {
+            "metres": 1819.594080254128,
+            "nearStraightPercent": 97.7345063172928,
+            "longestNearStraightMetres": 1490.4070308707055,
+            "minimumRadius": 5111.6831498252595,
+            "maxGrade": 0.017413238712615495
+          },
+          "after": {
+            "metres": 1828.3591398306357,
+            "nearStraightPercent": 16.074271746536514,
+            "longestNearStraightMetres": 130.3117536251759,
+            "minimumRadius": 766.2498066969695,
+            "maxGrade": 0.017414134995020415
+          }
+        },
+        {
+          "from": 18084.328757887084,
+          "to": 20096.39186463147,
+          "fromIndex": 4195,
+          "toIndex": 4697,
+          "amplitude": 68.08821553223004,
+          "before": {
+            "metres": 2008.0326405486337,
+            "nearStraightPercent": 98.39786504439783,
+            "longestNearStraightMetres": 1206.5180804831373,
+            "minimumRadius": 4785.848225463889,
+            "maxGrade": 0.017743678748119406
+          },
+          "after": {
+            "metres": 2034.2559814476856,
+            "nearStraightPercent": 9.27516085992647,
+            "longestNearStraightMetres": 61.59388211263928,
+            "minimumRadius": 683.5076598854345,
+            "maxGrade": 0.03167170687650587
+          }
+        },
+        {
+          "from": 20156.893107328277,
+          "to": 22269.091704251037,
+          "fromIndex": 4712,
+          "toIndex": 5221,
+          "amplitude": 99.27333405536976,
+          "before": {
+            "metres": 2107.9250500462535,
+            "nearStraightPercent": 84.47305177377832,
+            "longestNearStraightMetres": 987.6938003428031,
+            "minimumRadius": 3743.5327504999836,
+            "maxGrade": 0.02190064773294743
+          },
+          "after": {
+            "metres": 2142.9359570031506,
+            "nearStraightPercent": 10.47649874844366,
+            "longestNearStraightMetres": 53.018213201254454,
+            "minimumRadius": 717.2796010360039,
+            "maxGrade": 0.033778201136699035
+          }
+        },
+        {
+          "from": 23085.82271966925,
+          "to": 25619.482612793116,
+          "fromIndex": 5410,
+          "toIndex": 5976,
+          "amplitude": 100,
+          "before": {
+            "metres": 2529.1145715084263,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2529.1145715084263,
+            "minimumRadius": 14250.278248101913,
+            "maxGrade": 0.01622231927064947
+          },
+          "after": {
+            "metres": 2560.65272632423,
+            "nearStraightPercent": 13.548789636190033,
+            "longestNearStraightMetres": 89.20328764963544,
+            "minimumRadius": 868.5456514380423,
+            "maxGrade": 0.04344312212659471
+          }
+        },
+        {
+          "from": 25678.58304529253,
+          "to": 28186.54074528402,
+          "fromIndex": 5989,
+          "toIndex": 6542,
+          "amplitude": -100,
+          "before": {
+            "metres": 2503.4322277702713,
+            "nearStraightPercent": 99.63751386545074,
+            "longestNearStraightMetres": 2199.1869755006032,
+            "minimumRadius": 5667.520811023591,
+            "maxGrade": 0.00864408258139756
+          },
+          "after": {
+            "metres": 2534.9579001456746,
+            "nearStraightPercent": 11.791832887863194,
+            "longestNearStraightMetres": 87.93849221316415,
+            "minimumRadius": 859.1184932684885,
+            "maxGrade": 0.03398707457279007
+          }
+        },
+        {
+          "from": 30643.039664990596,
+          "to": 33437.02710682873,
+          "fromIndex": 7084,
+          "toIndex": 7681,
+          "amplitude": 100,
+          "before": {
+            "metres": 2789.3616422884224,
+            "nearStraightPercent": 99.16014498676444,
+            "longestNearStraightMetres": 1993.113068656811,
+            "minimumRadius": 5680.303122881748,
+            "maxGrade": 0.009247638710473774
+          },
+          "after": {
+            "metres": 2816.5142561954954,
+            "nearStraightPercent": 18.300065533834164,
+            "longestNearStraightMetres": 182.683127511224,
+            "minimumRadius": 886.1608968592484,
+            "maxGrade": 0.04014996396618144
+          }
+        },
+        {
+          "from": 36956.77267212282,
+          "to": 39494.15292131304,
+          "fromIndex": 8491,
+          "toIndex": 9123,
+          "amplitude": 100,
+          "before": {
+            "metres": 2533.3371359633934,
+            "nearStraightPercent": 81.22151832324337,
+            "longestNearStraightMetres": 1614.7111003512134,
+            "minimumRadius": 2612.8300052591526,
+            "maxGrade": 0.015973513344265323
+          },
+          "after": {
+            "metres": 2567.0004870592406,
+            "nearStraightPercent": 12.311025682338252,
+            "longestNearStraightMetres": 103.99304969206928,
+            "minimumRadius": 713.1609881317922,
+            "maxGrade": 0.028365788646731067
+          }
+        },
+        {
+          "from": 39554.875643924766,
+          "to": 42086.10712553753,
+          "fromIndex": 9138,
+          "toIndex": 9761,
+          "amplitude": 100,
+          "before": {
+            "metres": 2527.166509553471,
+            "nearStraightPercent": 76.05049705381684,
+            "longestNearStraightMetres": 869.5454000059981,
+            "minimumRadius": 3406.2243362635304,
+            "maxGrade": 0.018667210861717035
+          },
+          "after": {
+            "metres": 2561.4255260486834,
+            "nearStraightPercent": 11.050385508054491,
+            "longestNearStraightMetres": 68.5594971980626,
+            "minimumRadius": 928.8100950852229,
+            "maxGrade": 0.028656079707897207
+          }
+        },
+        {
+          "from": 42147.075026315215,
+          "to": 44691.98098769266,
+          "fromIndex": 9776,
+          "toIndex": 10409,
+          "amplitude": -100,
+          "before": {
+            "metres": 2540.8831308305826,
+            "nearStraightPercent": 54.10963235907723,
+            "longestNearStraightMetres": 970.2836569106142,
+            "minimumRadius": 1700.7858895051415,
+            "maxGrade": 0.01849347727206419
+          },
+          "after": {
+            "metres": 2583.993562719837,
+            "nearStraightPercent": 13.090417013742591,
+            "longestNearStraightMetres": 112.11752612178033,
+            "minimumRadius": 653.0718188914027,
+            "maxGrade": 0.05547054018730513
+          }
+        },
+        {
+          "from": 44752.3899895917,
+          "to": 47293.89310576039,
+          "fromIndex": 10424,
+          "toIndex": 11033,
+          "amplitude": 100,
+          "before": {
+            "metres": 2537.174058713457,
+            "nearStraightPercent": 84.49189058165118,
+            "longestNearStraightMetres": 1132.346655850623,
+            "minimumRadius": 1618.6231898432952,
+            "maxGrade": 0.023852584352301236
+          },
+          "after": {
+            "metres": 2583.568877971133,
+            "nearStraightPercent": 12.65082218335859,
+            "longestNearStraightMetres": 84.00914455936717,
+            "minimumRadius": 730.6666852608117,
+            "maxGrade": 0.037314457900330805
+          }
+        },
+        {
+          "from": 47354.53443378633,
+          "to": 50336.16740843459,
+          "fromIndex": 11047,
+          "toIndex": 11738,
+          "amplitude": 100,
+          "before": {
+            "metres": 2977.4356786833887,
+            "nearStraightPercent": 74.2541804043992,
+            "longestNearStraightMetres": 1788.6398976341595,
+            "minimumRadius": 2169.9106574324055,
+            "maxGrade": 0.014740909451041067
+          },
+          "after": {
+            "metres": 3001.3100394078447,
+            "nearStraightPercent": 27.60413968930199,
+            "longestNearStraightMetres": 357.88385716086464,
+            "minimumRadius": 1213.7838900619934,
+            "maxGrade": 0.027879812833121378
+          }
+        },
+        {
+          "from": 56406.05106403538,
+          "to": 58942.865468686185,
+          "fromIndex": 13195,
+          "toIndex": 13768,
+          "amplitude": -100,
+          "before": {
+            "metres": 2532.474153835792,
+            "nearStraightPercent": 64.34724468689087,
+            "longestNearStraightMetres": 430.28089886604715,
+            "minimumRadius": 2303.497213686662,
+            "maxGrade": 0.007852497211831861
+          },
+          "after": {
+            "metres": 2557.3810267458853,
+            "nearStraightPercent": 13.59982933995246,
+            "longestNearStraightMetres": 107.69873642610274,
+            "minimumRadius": 983.4008967121391,
+            "maxGrade": 0.031188192883251135
+          }
+        },
+        {
+          "from": 59003.58591790789,
+          "to": 61456.41143314735,
+          "fromIndex": 13782,
+          "toIndex": 14338,
+          "amplitude": -100,
+          "before": {
+            "metres": 2448.2823658768257,
+            "nearStraightPercent": 69.28593873939292,
+            "longestNearStraightMetres": 544.1389485812347,
+            "minimumRadius": 3802.0111496726995,
+            "maxGrade": 0.015865707461321012
+          },
+          "after": {
+            "metres": 2482.6347704355944,
+            "nearStraightPercent": 13.373585985110903,
+            "longestNearStraightMetres": 106.39075117147499,
+            "minimumRadius": 815.1068527641763,
+            "maxGrade": 0.047958421055234485
+          }
+        },
+        {
+          "from": 63259.95384007679,
+          "to": 65796.26353294522,
+          "fromIndex": 14735,
+          "toIndex": 15317,
+          "amplitude": -100,
+          "before": {
+            "metres": 2532.155622112339,
+            "nearStraightPercent": 89.425148123269,
+            "longestNearStraightMetres": 1578.9505184336347,
+            "minimumRadius": 2835.3031848040905,
+            "maxGrade": 0.021210520186224782
+          },
+          "after": {
+            "metres": 2564.746601045175,
+            "nearStraightPercent": 15.192000397337718,
+            "longestNearStraightMetres": 131.31900694238328,
+            "minimumRadius": 817.5872072918454,
+            "maxGrade": 0.05352701517322534
+          }
+        },
+        {
+          "from": 65854.34419595599,
+          "to": 67696.33897396809,
+          "fromIndex": 15331,
+          "toIndex": 15787,
+          "amplitude": 62.33310328792947,
+          "before": {
+            "metres": 1837.992740581032,
+            "nearStraightPercent": 67.8086220669774,
+            "longestNearStraightMetres": 884.9127314370315,
+            "minimumRadius": 4423.983626752562,
+            "maxGrade": 0.011399880608462412
+          },
+          "after": {
+            "metres": 1859.9343996796042,
+            "nearStraightPercent": 10.44707773876067,
+            "longestNearStraightMetres": 56.174141658631655,
+            "minimumRadius": 673.1356560937985,
+            "maxGrade": 0.026806494698394873
+          }
+        },
+        {
+          "from": 67756.37767450481,
+          "to": 69697.90081743675,
+          "fromIndex": 15802,
+          "toIndex": 16282,
+          "amplitude": -43.800762104544546,
+          "before": {
+            "metres": 1937.4274069463413,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1937.4274069463413,
+            "minimumRadius": 7730.476057136992,
+            "maxGrade": 0.021415137642424743
+          },
+          "after": {
+            "metres": 1945.1953900830842,
+            "nearStraightPercent": 17.61204683785406,
+            "longestNearStraightMetres": 126.28747922441534,
+            "minimumRadius": 860.6427928589811,
+            "maxGrade": 0.03722722322191302
+          }
+        },
+        {
+          "from": 71818.67046002195,
+          "to": 73830.2185173076,
+          "fromIndex": 16794,
+          "toIndex": 17279,
+          "amplitude": 94.5427586924254,
+          "before": {
+            "metres": 2007.435520190899,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2007.435520190899,
+            "minimumRadius": 17533.660107193373,
+            "maxGrade": 0.009415309085247937
+          },
+          "after": {
+            "metres": 2043.5848483706761,
+            "nearStraightPercent": 7.856193633223859,
+            "longestNearStraightMetres": 62.93810876354606,
+            "minimumRadius": 737.627845003831,
+            "maxGrade": 0.022112243502300646
+          }
+        },
+        {
+          "from": 73891.87900265325,
+          "to": 76005.9932038691,
+          "fromIndex": 17294,
+          "toIndex": 17814,
+          "amplitude": 71.54162456914445,
+          "before": {
+            "metres": 2110.0580453085386,
+            "nearStraightPercent": 93.63968857625967,
+            "longestNearStraightMetres": 861.3256382518108,
+            "minimumRadius": 3764.117767892738,
+            "maxGrade": 0.028135984778476977
+          },
+          "after": {
+            "metres": 2128.1985181709388,
+            "nearStraightPercent": 13.0902306133483,
+            "longestNearStraightMetres": 108.062221146044,
+            "minimumRadius": 840.507444549283,
+            "maxGrade": 0.049438067274590464
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-0-1/part-1-1",
+      "name": "Northshore Road",
+      "character": "coast",
+      "before": {
+        "metres": 6007.349250068541,
+        "nearStraightPercent": 99.73811163783236,
+        "longestNearStraightMetres": 5983.75145209384,
+        "minimumRadius": 5889.974834775707,
+        "maxGrade": 0.058004527727311066
+      },
+      "after": {
+        "metres": 6013.994265686337,
+        "nearStraightPercent": 77.71860139098783,
+        "longestNearStraightMetres": 4301.967512947973,
+        "minimumRadius": 979.9638960832038,
+        "maxGrade": 0.058004096806159006
+      },
+      "windows": [
+        {
+          "from": 4293.939453125,
+          "to": 5771.31494140625,
+          "fromIndex": 535,
+          "toIndex": 721,
+          "amplitude": 33.329591015625,
+          "before": {
+            "metres": 1469.5019983243455,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1469.5019983243455,
+            "minimumRadius": 6351.18227255522,
+            "maxGrade": 0.058004527727311066
+          },
+          "after": {
+            "metres": 1476.1470147410664,
+            "nearStraightPercent": 10.822157730599582,
+            "longestNearStraightMetres": 40.311517975954054,
+            "minimumRadius": 979.9638960832038,
+            "maxGrade": 0.05635702415941527
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-0-1",
+      "name": "Northshore Road",
+      "character": "coast",
+      "before": {
+        "metres": 6144.391022479286,
+        "nearStraightPercent": 60.99917138728248,
+        "longestNearStraightMetres": 3620.629372670391,
+        "minimumRadius": 1743.6417378325511,
+        "maxGrade": 0.058013126904597624
+      },
+      "after": {
+        "metres": 6195.782968039947,
+        "nearStraightPercent": 17.17419616268742,
+        "longestNearStraightMetres": 275.9733621528157,
+        "minimumRadius": 893.1499483532621,
+        "maxGrade": 0.059088440170790076
+      },
+      "windows": [
+        {
+          "from": 241.43405151367188,
+          "to": 2856.14208984375,
+          "fromIndex": 36,
+          "toIndex": 373,
+          "amplitude": 61.199999999999996,
+          "before": {
+            "metres": 2606.030203552761,
+            "nearStraightPercent": 46.223926654725425,
+            "longestNearStraightMetres": 1124.9570564298606,
+            "minimumRadius": 1960.3576870101217,
+            "maxGrade": 0.05801131352516703
+          },
+          "after": {
+            "metres": 2629.2052068106937,
+            "nearStraightPercent": 25.311694843066274,
+            "longestNearStraightMetres": 275.9733621528157,
+            "minimumRadius": 1138.1833114354126,
+            "maxGrade": 0.059088440170790076
+          }
+        },
+        {
+          "from": 2916.96533203125,
+          "to": 5359.12744140625,
+          "fromIndex": 380,
+          "toIndex": 665,
+          "amplitude": -85,
+          "before": {
+            "metres": 2434.1696874282743,
+            "nearStraightPercent": 99.67141099980782,
+            "longestNearStraightMetres": 2426.1712735893725,
+            "minimumRadius": 5958.5507776893055,
+            "maxGrade": 0.038894383617631485
+          },
+          "after": {
+            "metres": 2462.3866305776614,
+            "nearStraightPercent": 11.74978862792188,
+            "longestNearStraightMetres": 89.21910998821298,
+            "minimumRadius": 893.1499483532621,
+            "maxGrade": 0.0401283826157171
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-0-2/part-1-1",
+      "name": "Northshore Road",
+      "character": "coast",
+      "before": {
+        "metres": 5811.900448581897,
+        "nearStraightPercent": 94.24891307803156,
+        "longestNearStraightMetres": 5477.653001965678,
+        "minimumRadius": 1691.3318720237019,
+        "maxGrade": 0.058516677643679384
+      },
+      "after": {
+        "metres": 5841.754154988459,
+        "nearStraightPercent": 59.9655532631624,
+        "longestNearStraightMetres": 2832.1465483590837,
+        "minimumRadius": 687.3899876761111,
+        "maxGrade": 0.058516677643679384
+      },
+      "windows": [
+        {
+          "from": 2813.59912109375,
+          "to": 5064.125,
+          "fromIndex": 307,
+          "toIndex": 582,
+          "amplitude": 85,
+          "before": {
+            "metres": 2244.003631999715,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2244.003631999715,
+            "minimumRadius": 15816.19145456756,
+            "maxGrade": 0.0579622191924186
+          },
+          "after": {
+            "metres": 2273.857338246261,
+            "nearStraightPercent": 11.847305662297899,
+            "longestNearStraightMetres": 92.01169765060877,
+            "minimumRadius": 687.3899876761111,
+            "maxGrade": 0.052850663761725654
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-0-3",
+      "name": "Northshore Road",
+      "character": "coast",
+      "before": {
+        "metres": 3499.7410411721085,
+        "nearStraightPercent": 71.74898336696901,
+        "longestNearStraightMetres": 2495.1517532513335,
+        "minimumRadius": 4112.823884041079,
+        "maxGrade": 0.05800174749945455
+      },
+      "after": {
+        "metres": 3507.9354940112344,
+        "nearStraightPercent": 39.55514545300642,
+        "longestNearStraightMetres": 1146.8565535629496,
+        "minimumRadius": 602.1374488728975,
+        "maxGrade": 0.05963272614893673
+      },
+      "windows": [
+        {
+          "from": 244.72702026367188,
+          "to": 1902.1729736328125,
+          "fromIndex": 31,
+          "toIndex": 238,
+          "amplitude": 37.39198070800781,
+          "before": {
+            "metres": 1649.3748481244136,
+            "nearStraightPercent": 82.71639580148839,
+            "longestNearStraightMetres": 1356.3666019049238,
+            "minimumRadius": 4790.961251653969,
+            "maxGrade": 0.05800128661634916
+          },
+          "after": {
+            "metres": 1657.5693008638348,
+            "nearStraightPercent": 14.529938322083241,
+            "longestNearStraightMetres": 103.51409009586864,
+            "minimumRadius": 602.1374488728975,
+            "maxGrade": 0.05963272614893673
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-1-2/part-2-2",
+      "name": "Greywater Crossing",
+      "character": "country",
+      "before": {
+        "metres": 2298.977976552092,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 2298.977976552092,
+        "minimumRadius": 16252.836089113414,
+        "maxGrade": 0.05800182175236271
+      },
+      "after": {
+        "metres": 2334.90270244725,
+        "nearStraightPercent": 26.502239636866403,
+        "longestNearStraightMetres": 247.74017748866999,
+        "minimumRadius": 624.9400742711323,
+        "maxGrade": 0.05800182175236271
+      },
+      "windows": [
+        {
+          "from": 247.740478515625,
+          "to": 2059.77099609375,
+          "fromIndex": 31,
+          "toIndex": 258,
+          "amplitude": 85,
+          "before": {
+            "metres": 1804.0565541414248,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1804.0565541414248,
+            "minimumRadius": 16252.836089113414,
+            "maxGrade": 0.05799368507622176
+          },
+          "after": {
+            "metres": 1839.9812802862486,
+            "nearStraightPercent": 6.732681938479606,
+            "longestNearStraightMetres": 34.239274426144355,
+            "minimumRadius": 624.9400742711323,
+            "maxGrade": 0.05796979556211607
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-1-2",
+      "name": "Greywater Crossing",
+      "character": "country",
+      "before": {
+        "metres": 5782.219394585051,
+        "nearStraightPercent": 50.00165397624683,
+        "longestNearStraightMetres": 2874.843297944747,
+        "minimumRadius": 1629.7131398106626,
+        "maxGrade": 0.05800680995242379
+      },
+      "after": {
+        "metres": 5803.7222924080515,
+        "nearStraightPercent": 38.08279840144543,
+        "longestNearStraightMetres": 1473.1788684033306,
+        "minimumRadius": 827.2516438751377,
+        "maxGrade": 0.058394491709115835
+      },
+      "windows": [
+        {
+          "from": 2959.457763671875,
+          "to": 5543.77001953125,
+          "fromIndex": 372,
+          "toIndex": 689,
+          "amplitude": 61.199999999999996,
+          "before": {
+            "metres": 2577.2150959631185,
+            "nearStraightPercent": 56.78378082763732,
+            "longestNearStraightMetres": 1463.44017154848,
+            "minimumRadius": 2080.3711280767116,
+            "maxGrade": 0.05750226465849199
+          },
+          "after": {
+            "metres": 2598.717992909774,
+            "nearStraightPercent": 30.109257728347227,
+            "longestNearStraightMetres": 262.87480358546213,
+            "minimumRadius": 827.2516438751377,
+            "maxGrade": 0.058394491709115835
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-1-4",
+      "name": "Greywater Crossing",
+      "character": "country",
+      "before": {
+        "metres": 4749.9023811175675,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 4749.9023811175675,
+        "minimumRadius": 65472.01669311522,
+        "maxGrade": 0.05800175012655001
+      },
+      "after": {
+        "metres": 4780.291603354753,
+        "nearStraightPercent": 68.98477497094919,
+        "longestNearStraightMetres": 2958.7209572507186,
+        "minimumRadius": 452.5188279381512,
+        "maxGrade": 0.05800175012655001
+      },
+      "windows": [
+        {
+          "from": 2958.72119140625,
+          "to": 4510.02001953125,
+          "fromIndex": 370,
+          "toIndex": 564,
+          "amplitude": -72.911044921875,
+          "before": {
+            "metres": 1543.3031908325256,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1543.3031908325256,
+            "minimumRadius": 65473.24780659315,
+            "maxGrade": 0.02298442579397091
+          },
+          "after": {
+            "metres": 1573.6924125773148,
+            "nearStraightPercent": 5.787294519826728,
+            "longestNearStraightMetres": 26.002602761370863,
+            "minimumRadius": 452.5188279381512,
+            "maxGrade": 0.026394579557683793
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-2-5/part-2-2",
+      "name": "Morrow Road",
+      "character": "country",
+      "before": {
+        "metres": 3971.5250853866137,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 3971.5250853866137,
+        "minimumRadius": 11139.18857435309,
+        "maxGrade": 0.058006451157591045
+      },
+      "after": {
+        "metres": 3989.5518741539936,
+        "nearStraightPercent": 62.385880337225494,
+        "longestNearStraightMetres": 2104.424111024235,
+        "minimumRadius": 580.115013250648,
+        "maxGrade": 0.058006451157591045
+      },
+      "windows": [
+        {
+          "from": 246.4358673095703,
+          "to": 1875.1048583984375,
+          "fromIndex": 31,
+          "toIndex": 235,
+          "amplitude": -55.11415865844726,
+          "before": {
+            "metres": 1620.664490249624,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1620.664490249624,
+            "minimumRadius": 15799.116612667254,
+            "maxGrade": 0.05076929609450533
+          },
+          "after": {
+            "metres": 1638.6912789608816,
+            "nearStraightPercent": 8.424800008435678,
+            "longestNearStraightMetres": 40.380096866247904,
+            "minimumRadius": 580.115013250648,
+            "maxGrade": 0.05063692376544385
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-2-5",
+      "name": "Morrow Road",
+      "character": "country",
+      "before": {
+        "metres": 5265.857433920029,
+        "nearStraightPercent": 99.39626712895074,
+        "longestNearStraightMetres": 4955.780710340999,
+        "minimumRadius": 5543.255345133725,
+        "maxGrade": 0.05804495900536933
+      },
+      "after": {
+        "metres": 5284.985444979328,
+        "nearStraightPercent": 64.09049924142636,
+        "longestNearStraightMetres": 2606.940006178422,
+        "minimumRadius": 1055.992290984789,
+        "maxGrade": 0.05918658367630555
+      },
+      "windows": [
+        {
+          "from": 2900.951904296875,
+          "to": 5031.59228515625,
+          "fromIndex": 364,
+          "toIndex": 630,
+          "amplitude": -61.199999999999996,
+          "before": {
+            "metres": 2122.7820969416434,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2122.7820969416434,
+            "minimumRadius": 9149.203937322425,
+            "maxGrade": 0.05801037199075157
+          },
+          "after": {
+            "metres": 2141.9101075184703,
+            "nearStraightPercent": 12.880556021742104,
+            "longestNearStraightMetres": 66.26285923592766,
+            "minimumRadius": 1055.992290984789,
+            "maxGrade": 0.05918658367630555
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-3-2/part-2-2",
+      "name": "Black Fell Highway",
+      "character": "highway",
+      "before": {
+        "metres": 4917.654924710115,
+        "nearStraightPercent": 98.70873249500849,
+        "longestNearStraightMetres": 4441.4564937267005,
+        "minimumRadius": 5370.357370639828,
+        "maxGrade": 0.05800542420703177
+      },
+      "after": {
+        "metres": 4926.552624672069,
+        "nearStraightPercent": 68.9310056296314,
+        "longestNearStraightMetres": 2389.4485051987813,
+        "minimumRadius": 755.0286385998805,
+        "maxGrade": 0.05947106738725302
+      },
+      "windows": [
+        {
+          "from": 327.47174072265625,
+          "to": 2068.069580078125,
+          "fromIndex": 41,
+          "toIndex": 258,
+          "amplitude": -39.26788725585937,
+          "before": {
+            "metres": 1732.5667265664563,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1732.5667265664563,
+            "minimumRadius": 8151.361206112443,
+            "maxGrade": 0.058003656109924424
+          },
+          "after": {
+            "metres": 1741.464426560911,
+            "nearStraightPercent": 15.753072231309362,
+            "longestNearStraightMetres": 80.54084160376881,
+            "minimumRadius": 755.0286385998805,
+            "maxGrade": 0.05947106738725302
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-3-2",
+      "name": "Black Fell Highway",
+      "character": "highway",
+      "before": {
+        "metres": 5452.660471722801,
+        "nearStraightPercent": 70.08854993032551,
+        "longestNearStraightMetres": 3398.121563399337,
+        "minimumRadius": 2116.2101976666936,
+        "maxGrade": 0.05801385555253006
+      },
+      "after": {
+        "metres": 5482.703187780932,
+        "nearStraightPercent": 49.07060380243018,
+        "longestNearStraightMetres": 2105.95750844246,
+        "minimumRadius": 886.2545394242409,
+        "maxGrade": 0.05801385555253006
+      },
+      "windows": [
+        {
+          "from": 2615.113525390625,
+          "to": 5176.83544921875,
+          "fromIndex": 317,
+          "toIndex": 643,
+          "amplitude": 100,
+          "before": {
+            "metres": 2554.5944472617243,
+            "nearStraightPercent": 57.00105796802033,
+            "longestNearStraightMetres": 1300.6145145228918,
+            "minimumRadius": 2205.872608452212,
+            "maxGrade": 0.050524069352032935
+          },
+          "after": {
+            "metres": 2584.637164397214,
+            "nearStraightPercent": 12.568524816204786,
+            "longestNearStraightMetres": 73.77367314592527,
+            "minimumRadius": 886.2545394242409,
+            "maxGrade": 0.05504601064978823
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-3-4",
+      "name": "Black Fell Highway",
+      "character": "highway",
+      "before": {
+        "metres": 5122.758841851039,
+        "nearStraightPercent": 92.48005452812947,
+        "longestNearStraightMetres": 3250.954397880639,
+        "minimumRadius": 3946.4646839577013,
+        "maxGrade": 0.058005488852187516
+      },
+      "after": {
+        "metres": 5146.04153381706,
+        "nearStraightPercent": 49.89871717282941,
+        "longestNearStraightMetres": 1681.7871716616753,
+        "minimumRadius": 976.8171204972574,
+        "maxGrade": 0.059354943757496295
+      },
+      "windows": [
+        {
+          "from": 273.8752136230469,
+          "to": 3083.8427734375,
+          "fromIndex": 35,
+          "toIndex": 387,
+          "amplitude": -100,
+          "before": {
+            "metres": 2801.8802251853012,
+            "nearStraightPercent": 92.13197422052538,
+            "longestNearStraightMetres": 1585.3409949742577,
+            "minimumRadius": 3946.4646839577013,
+            "maxGrade": 0.05800199151986972
+          },
+          "after": {
+            "metres": 2825.162917173598,
+            "nearStraightPercent": 14.572827094133633,
+            "longestNearStraightMetres": 103.56434799458525,
+            "minimumRadius": 976.8171204972574,
+            "maxGrade": 0.059354943757496295
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-4-1/part-2-1",
+      "name": "West Reach Road",
+      "character": "forest",
+      "before": {
+        "metres": 3901.2809799163488,
+        "nearStraightPercent": 92.53133698939293,
+        "longestNearStraightMetres": 2447.591999680183,
+        "minimumRadius": 5233.068144440579,
+        "maxGrade": 0.058012047851795645
+      },
+      "after": {
+        "metres": 3912.73663248646,
+        "nearStraightPercent": 53.75798728305222,
+        "longestNearStraightMetres": 536.5410216903282,
+        "minimumRadius": 813.2627966180984,
+        "maxGrade": 0.058012047851795645
+      },
+      "windows": [
+        {
+          "from": 1990.2305908203125,
+          "to": 3667.945068359375,
+          "fromIndex": 251,
+          "toIndex": 459,
+          "amplitude": 46.8,
+          "before": {
+            "metres": 1669.6597122740113,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1669.6597122740113,
+            "minimumRadius": 8465.017926551978,
+            "maxGrade": 0.03742541332870906
+          },
+          "after": {
+            "metres": 1681.1153649943085,
+            "nearStraightPercent": 9.7055042564946,
+            "longestNearStraightMetres": 48.82989867270505,
+            "minimumRadius": 813.2627966180984,
+            "maxGrade": 0.05289720143187801
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-4-1/part-1-2",
+      "name": "West Reach Road",
+      "character": "forest",
+      "before": {
+        "metres": 1923.6957920241996,
+        "nearStraightPercent": 79.37794117145803,
+        "longestNearStraightMetres": 451.46903866251694,
+        "minimumRadius": 4008.5979809781584,
+        "maxGrade": 0.05800688760492186
+      },
+      "after": {
+        "metres": 1946.3412928107557,
+        "nearStraightPercent": 22.328269578563063,
+        "longestNearStraightMetres": 242.19949434038523,
+        "minimumRadius": 386.2336163983282,
+        "maxGrade": 0.05852853511861563
+      },
+      "windows": [
+        {
+          "from": 242.19969177246094,
+          "to": 1686.4344482421875,
+          "fromIndex": 30,
+          "toIndex": 211,
+          "amplitude": -65,
+          "before": {
+            "metres": 1436.3216845697586,
+            "nearStraightPercent": 81.19028542517358,
+            "longestNearStraightMetres": 280.67429607831235,
+            "minimumRadius": 4012.437492287774,
+            "maxGrade": 0.05799955870914696
+          },
+          "after": {
+            "metres": 1458.9671825851026,
+            "nearStraightPercent": 5.054801101890238,
+            "longestNearStraightMetres": 24.60699586637312,
+            "minimumRadius": 386.2336163983282,
+            "maxGrade": 0.05852853511861563
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-4-2/part-2-2",
+      "name": "West Reach Road",
+      "character": "forest",
+      "before": {
+        "metres": 4579.77537747818,
+        "nearStraightPercent": 95.70167608761027,
+        "longestNearStraightMetres": 3159.796053973171,
+        "minimumRadius": 5264.78149691923,
+        "maxGrade": 0.05800326832707644
+      },
+      "after": {
+        "metres": 4584.447159260857,
+        "nearStraightPercent": 63.270763708371405,
+        "longestNearStraightMetres": 1022.8311824402193,
+        "minimumRadius": 1401.8919245196191,
+        "maxGrade": 0.05800326832707644
+      },
+      "windows": [
+        {
+          "from": 241.6519775390625,
+          "to": 2177.122314453125,
+          "fromIndex": 30,
+          "toIndex": 270,
+          "amplitude": 31.2,
+          "before": {
+            "metres": 1927.439373379003,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1927.439373379003,
+            "minimumRadius": 8500.04622588185,
+            "maxGrade": 0.056225731833474464
+          },
+          "after": {
+            "metres": 1932.111155118545,
+            "nearStraightPercent": 23.03864890658121,
+            "longestNearStraightMetres": 138.1321405293591,
+            "minimumRadius": 1401.8919245196191,
+            "maxGrade": 0.05552047729203068
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-5-1",
+      "name": "Southern Shore Road",
+      "character": "coast",
+      "before": {
+        "metres": 5777.095703632229,
+        "nearStraightPercent": 85.55879027902564,
+        "longestNearStraightMetres": 1774.7494922133174,
+        "minimumRadius": 2400.2883821251285,
+        "maxGrade": 0.05802405912188592
+      },
+      "after": {
+        "metres": 5800.342042694649,
+        "nearStraightPercent": 49.70734103889455,
+        "longestNearStraightMetres": 1709.2737584024542,
+        "minimumRadius": 497.41142498049084,
+        "maxGrade": 0.05802405912188592
+      },
+      "windows": [
+        {
+          "from": 2335.780517578125,
+          "to": 3841.017578125,
+          "fromIndex": 283,
+          "toIndex": 470,
+          "amplitude": 33.958148085937495,
+          "before": {
+            "metres": 1497.3567685887363,
+            "nearStraightPercent": 87.14495412257021,
+            "longestNearStraightMetres": 236.6185364090631,
+            "minimumRadius": 4124.410144352667,
+            "maxGrade": 0.05799356210424187
+          },
+          "after": {
+            "metres": 1506.4139059979918,
+            "nearStraightPercent": 14.050512132588622,
+            "longestNearStraightMetres": 65.53437209688826,
+            "minimumRadius": 533.6909088386385,
+            "maxGrade": 0.057510428413527846
+          }
+        },
+        {
+          "from": 3903.986083984375,
+          "to": 5544.43408203125,
+          "fromIndex": 478,
+          "toIndex": 692,
+          "amplitude": -55.512760253906244,
+          "before": {
+            "metres": 1632.9356955644892,
+            "nearStraightPercent": 70.06760927457235,
+            "longestNearStraightMetres": 69.31036879851146,
+            "minimumRadius": 2433.9352891178714,
+            "maxGrade": 0.057391315330280517
+          },
+          "after": {
+            "metres": 1647.1248963468731,
+            "nearStraightPercent": 10.79175028563461,
+            "longestNearStraightMetres": 38.246247004433485,
+            "minimumRadius": 497.41142498049084,
+            "maxGrade": 0.05560215454366249
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-5-2/part-1-1",
+      "name": "Southern Shore Road",
+      "character": "coast",
+      "before": {
+        "metres": 2487.639637625439,
+        "nearStraightPercent": 16.009116569219817,
+        "longestNearStraightMetres": 182.93685071018302,
+        "minimumRadius": 703.3241220423402,
+        "maxGrade": 0.053375510372153004
+      },
+      "after": {
+        "metres": 2510.8340365675167,
+        "nearStraightPercent": 2.689663476126131,
+        "longestNearStraightMetres": 50.6412402247667,
+        "minimumRadius": 703.3241220423402,
+        "maxGrade": 0.05587152901465362
+      },
+      "windows": [
+        {
+          "from": 241.475341796875,
+          "to": 2256.04443359375,
+          "fromIndex": 32,
+          "toIndex": 284,
+          "amplitude": -40.8,
+          "before": {
+            "metres": 2006.535459279627,
+            "nearStraightPercent": 19.847599880071428,
+            "longestNearStraightMetres": 182.93685071018302,
+            "minimumRadius": 749.3323985395002,
+            "maxGrade": 0.053375510372153004
+          },
+          "after": {
+            "metres": 2029.7298539781837,
+            "nearStraightPercent": 3.3271908522869755,
+            "longestNearStraightMetres": 50.6412402247667,
+            "minimumRadius": 827.1367114594601,
+            "maxGrade": 0.05587152901465362
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-5-3/part-1-1",
+      "name": "Southern Shore Road",
+      "character": "coast",
+      "before": {
+        "metres": 4432.204420279724,
+        "nearStraightPercent": 83.57250125109633,
+        "longestNearStraightMetres": 1074.3762074074514,
+        "minimumRadius": 1540.2958562805784,
+        "maxGrade": 0.05800348321136759
+      },
+      "after": {
+        "metres": 4446.432710168226,
+        "nearStraightPercent": 49.098018486922726,
+        "longestNearStraightMetres": 187.02257410340707,
+        "minimumRadius": 613.4181200899615,
+        "maxGrade": 0.059076952146819274
+      },
+      "windows": [
+        {
+          "from": 243.92626953125,
+          "to": 2315.510009765625,
+          "fromIndex": 46,
+          "toIndex": 318,
+          "amplitude": -61.199999999999996,
+          "before": {
+            "metres": 2062.7203508386547,
+            "nearStraightPercent": 89.81624673729077,
+            "longestNearStraightMetres": 887.3536326182277,
+            "minimumRadius": 2405.396740290968,
+            "maxGrade": 0.05800348321136759
+          },
+          "after": {
+            "metres": 2076.948641412975,
+            "nearStraightPercent": 15.968823366151796,
+            "longestNearStraightMetres": 52.46019231811191,
+            "minimumRadius": 613.4181200899615,
+            "maxGrade": 0.059076952146819274
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross-5-4",
+      "name": "Southern Shore Road",
+      "character": "coast",
+      "before": {
+        "metres": 9808.397706061423,
+        "nearStraightPercent": 99.91851187279546,
+        "longestNearStraightMetres": 9680.51476374295,
+        "minimumRadius": 4088.530776977538,
+        "maxGrade": 0.05800471470963924
+      },
+      "after": {
+        "metres": 9844.360906658103,
+        "nearStraightPercent": 66.07451962212826,
+        "longestNearStraightMetres": 3173.3582971029064,
+        "minimumRadius": 522.5752463085125,
+        "maxGrade": 0.05880248075991981
+      },
+      "windows": [
+        {
+          "from": 2813.633544921875,
+          "to": 4700.341796875,
+          "fromIndex": 352,
+          "toIndex": 588,
+          "amplitude": 61.199999999999996,
+          "before": {
+            "metres": 1878.7139634248429,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1878.7139634248429,
+            "minimumRadius": 8160.0515416425105,
+            "maxGrade": 0.058004418658194674
+          },
+          "after": {
+            "metres": 1896.0640292517116,
+            "nearStraightPercent": 11.54071115751331,
+            "longestNearStraightMetres": 40.46974113436999,
+            "minimumRadius": 650.4089763987134,
+            "maxGrade": 0.05880248075991981
+          }
+        },
+        {
+          "from": 4764.2998046875,
+          "to": 6643.033203125,
+          "fromIndex": 596,
+          "toIndex": 831,
+          "amplitude": 61.199999999999996,
+          "before": {
+            "metres": 1870.7393170121304,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1870.7393170121304,
+            "minimumRadius": 8160.0515416425105,
+            "maxGrade": 0.0564349181816649
+          },
+          "after": {
+            "metres": 1889.3524525923265,
+            "nearStraightPercent": 12.42982273787454,
+            "longestNearStraightMetres": 40.38671889904629,
+            "minimumRadius": 522.5752463085125,
+            "maxGrade": 0.05643443337372623
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt--24-3",
+      "name": "West Coast Road",
+      "character": "coast",
+      "before": {
+        "metres": 6528.976017167836,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 6528.976017167836,
+        "minimumRadius": 10580.438083668134,
+        "maxGrade": 0.058006157243760674
+      },
+      "after": {
+        "metres": 6601.954465006677,
+        "nearStraightPercent": 48.94271276643909,
+        "longestNearStraightMetres": 2703.580475216212,
+        "minimumRadius": 561.4163152450308,
+        "maxGrade": 0.058006157243760674
+      },
+      "windows": [
+        {
+          "from": 2703.580322265625,
+          "to": 4498.2001953125,
+          "fromIndex": 339,
+          "toIndex": 563,
+          "amplitude": -84.34713403320312,
+          "before": {
+            "metres": 1786.60847609812,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1786.60847609812,
+            "minimumRadius": 15527.53036495846,
+            "maxGrade": 0.0572907705000514
+          },
+          "after": {
+            "metres": 1825.8115623839526,
+            "nearStraightPercent": 5.489265294826994,
+            "longestNearStraightMetres": 42.84089152437791,
+            "minimumRadius": 561.4163152450308,
+            "maxGrade": 0.057289788593010996
+          }
+        },
+        {
+          "from": 4554.279296875,
+          "to": 6289.69677734375,
+          "fromIndex": 570,
+          "toIndex": 787,
+          "amplitude": -81.56462158203125,
+          "before": {
+            "metres": 1727.4380922243784,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1727.4380922243784,
+            "minimumRadius": 15530.632103933114,
+            "maxGrade": 0.036402923562840375
+          },
+          "after": {
+            "metres": 1761.213452843717,
+            "nearStraightPercent": 6.58764673697482,
+            "longestNearStraightMetres": 34.14292214260138,
+            "minimumRadius": 615.452418827031,
+            "maxGrade": 0.04607431088613899
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt--8-4/part-7-2",
+      "name": "A2 \u00b7 Mere Regional Highway",
+      "character": "highway",
+      "before": {
+        "metres": 8020.186415141853,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 8020.186415141853,
+        "minimumRadius": 10022.872307665037,
+        "maxGrade": 0.05802571916642296
+      },
+      "after": {
+        "metres": 8049.347222480827,
+        "nearStraightPercent": 69.92252488088809,
+        "longestNearStraightMetres": 3171.116299324429,
+        "minimumRadius": 1075.8804478035393,
+        "maxGrade": 0.05802571916642296
+      },
+      "windows": [
+        {
+          "from": 3162.988525390625,
+          "to": 5998.92431640625,
+          "fromIndex": 396,
+          "toIndex": 746,
+          "amplitude": 100,
+          "before": {
+            "metres": 2827.9266363379456,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2827.9266363379456,
+            "minimumRadius": 14857.322260439872,
+            "maxGrade": 0.05254747491656259
+          },
+          "after": {
+            "metres": 2857.087443548352,
+            "nearStraightPercent": 15.261942242629175,
+            "longestNearStraightMetres": 142.18856453771033,
+            "minimumRadius": 1075.8804478035393,
+            "maxGrade": 0.05632716599893143
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt--8-4",
+      "name": "A2 \u00b7 Mere Regional Highway",
+      "character": "highway",
+      "before": {
+        "metres": 8538.710753386516,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 8538.710753386516,
+        "minimumRadius": 12931.813144338179,
+        "maxGrade": 0.0580237672285685
+      },
+      "after": {
+        "metres": 8558.784843120839,
+        "nearStraightPercent": 77.45470331357389,
+        "longestNearStraightMetres": 5986.431431630056,
+        "minimumRadius": 661.742893378707,
+        "maxGrade": 0.0580237672285685
+      },
+      "windows": [
+        {
+          "from": 271.22943115234375,
+          "to": 2576.341552734375,
+          "fromIndex": 34,
+          "toIndex": 322,
+          "amplitude": -72,
+          "before": {
+            "metres": 2297.0920772836785,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2297.0920772836785,
+            "minimumRadius": 19126.719574169732,
+            "maxGrade": 0.035567584313151136
+          },
+          "after": {
+            "metres": 2317.1661669524456,
+            "nearStraightPercent": 16.72572027183122,
+            "longestNearStraightMetres": 136.954889814794,
+            "minimumRadius": 661.742893378707,
+            "maxGrade": 0.04283574749607109
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt--8-5/part-1-2",
+      "name": "A2 \u00b7 Mere Regional Highway",
+      "character": "highway",
+      "before": {
+        "metres": 3033.286617478658,
+        "nearStraightPercent": 47.697697033730904,
+        "longestNearStraightMetres": 1217.7784394970852,
+        "minimumRadius": 2031.2223057233925,
+        "maxGrade": 0.05801802102947305
+      },
+      "after": {
+        "metres": 3060.8967315865684,
+        "nearStraightPercent": 22.907922711474864,
+        "longestNearStraightMetres": 282.7356025523624,
+        "minimumRadius": 778.7588124896738,
+        "maxGrade": 0.05801518484382339
+      },
+      "windows": [
+        {
+          "from": 276.6733703613281,
+          "to": 2768.1435546875,
+          "fromIndex": 39,
+          "toIndex": 350,
+          "amplitude": 72,
+          "before": {
+            "metres": 2482.672426208826,
+            "nearStraightPercent": 47.24207900551211,
+            "longestNearStraightMetres": 943.8366475650491,
+            "minimumRadius": 2305.4699250135827,
+            "maxGrade": 0.05801802102947305
+          },
+          "after": {
+            "metres": 2510.282540339777,
+            "nearStraightPercent": 17.019839750113785,
+            "longestNearStraightMetres": 117.86760549326293,
+            "minimumRadius": 778.7588124896738,
+            "maxGrade": 0.05798947019562616
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-8-2/part-3-2",
+      "name": "A3 \u00b7 Pine Reach\u2013Dunwich Highway",
+      "character": "highway",
+      "before": {
+        "metres": 4487.43099526117,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 4487.43099526117,
+        "minimumRadius": 12782.48603655842,
+        "maxGrade": 0.05798593290022715
+      },
+      "after": {
+        "metres": 4513.316055878837,
+        "nearStraightPercent": 46.49828504795634,
+        "longestNearStraightMetres": 1185.306953462639,
+        "minimumRadius": 914.5703494474021,
+        "maxGrade": 0.05788297633919358
+      },
+      "windows": [
+        {
+          "from": 274.08587646484375,
+          "to": 3357.87158203125,
+          "fromIndex": 34,
+          "toIndex": 419,
+          "amplitude": -100,
+          "before": {
+            "metres": 3075.8221870148,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 3075.8221870148,
+            "minimumRadius": 15890.436490085962,
+            "maxGrade": 0.05798593290022715
+          },
+          "after": {
+            "metres": 3101.707247504513,
+            "nearStraightPercent": 22.149277851935494,
+            "longestNearStraightMetres": 251.33006136891365,
+            "minimumRadius": 914.5703494474021,
+            "maxGrade": 0.05788297633919358
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-8-3",
+      "name": "A3 \u00b7 Pine Reach\u2013Dunwich Highway",
+      "character": "highway",
+      "before": {
+        "metres": 7922.0078125,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 7922.0078125,
+        "minimumRadius": null,
+        "maxGrade": 0.058013349217986315
+      },
+      "after": {
+        "metres": 7965.4073420919985,
+        "nearStraightPercent": 74.23259802817176,
+        "longestNearStraightMetres": 3405.4218751912945,
+        "minimumRadius": 766.6518927852144,
+        "maxGrade": 0.058294821545081185
+      },
+      "windows": [
+        {
+          "from": 3397.429443359375,
+          "to": 5595.76611328125,
+          "fromIndex": 425,
+          "toIndex": 700,
+          "amplitude": 100,
+          "before": {
+            "metres": 2190.34375,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2190.34375,
+            "minimumRadius": null,
+            "maxGrade": 0.058013349217986315
+          },
+          "after": {
+            "metres": 2233.7432793978933,
+            "nearStraightPercent": 8.114842584613429,
+            "longestNearStraightMetres": 51.12468011455603,
+            "minimumRadius": 766.6518927852144,
+            "maxGrade": 0.058294821545081185
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-8-4/part-1-2",
+      "name": "A3 \u00b7 Pine Reach\u2013Dunwich Highway",
+      "character": "highway",
+      "before": {
+        "metres": 6050.525504599578,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 6050.525504599578,
+        "minimumRadius": 7591.636658932136,
+        "maxGrade": 0.05801984814008584
+      },
+      "after": {
+        "metres": 6087.9563087896495,
+        "nearStraightPercent": 65.47073046546375,
+        "longestNearStraightMetres": 3503.0385648405154,
+        "minimumRadius": 843.5128074832845,
+        "maxGrade": 0.05801984814008584
+      },
+      "windows": [
+        {
+          "from": 3495.0009765625,
+          "to": 5787.23681640625,
+          "fromIndex": 433,
+          "toIndex": 723,
+          "amplitude": -100,
+          "before": {
+            "metres": 2284.474864899055,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2284.474864899055,
+            "minimumRadius": 8822.413855192828,
+            "maxGrade": 0.04687826174147325
+          },
+          "after": {
+            "metres": 2321.9056694906567,
+            "nearStraightPercent": 9.465450270944503,
+            "longestNearStraightMetres": 75.15950115712819,
+            "minimumRadius": 843.5128074832845,
+            "maxGrade": 0.030119963719533037
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-8-5",
+      "name": "A3 \u00b7 Pine Reach\u2013Dunwich Highway",
+      "character": "highway",
+      "before": {
+        "metres": 8675.012205814446,
+        "nearStraightPercent": 60.88107109628316,
+        "longestNearStraightMetres": 4563.3602504054825,
+        "minimumRadius": 1671.2954340396723,
+        "maxGrade": 0.05801356158191255
+      },
+      "after": {
+        "metres": 8700.046809320978,
+        "nearStraightPercent": 54.148238849134366,
+        "longestNearStraightMetres": 3982.641514323688,
+        "minimumRadius": 707.793688530344,
+        "maxGrade": 0.05801356158191255
+      },
+      "windows": [
+        {
+          "from": 6112.6044921875,
+          "to": 8403.982421875,
+          "fromIndex": 740,
+          "toIndex": 1043,
+          "amplitude": -72,
+          "before": {
+            "metres": 2284.8535035130512,
+            "nearStraightPercent": 39.95548202591747,
+            "longestNearStraightMetres": 589.3539203618055,
+            "minimumRadius": 1850.7306505282463,
+            "maxGrade": 0.058006640367492326
+          },
+          "after": {
+            "metres": 2309.8881060081094,
+            "nearStraightPercent": 14.823488968516344,
+            "longestNearStraightMetres": 68.31788237931069,
+            "minimumRadius": 707.793688530344,
+            "maxGrade": 0.05799154818956465
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-24-2/part-5-2",
+      "name": "Eastern Ridge Road",
+      "character": "coast",
+      "before": {
+        "metres": 5694.420373303763,
+        "nearStraightPercent": 97.3547057047791,
+        "longestNearStraightMetres": 5133.432758879446,
+        "minimumRadius": 4217.460098644819,
+        "maxGrade": 0.05801800599741738
+      },
+      "after": {
+        "metres": 5714.835934638523,
+        "nearStraightPercent": 51.653537918935534,
+        "longestNearStraightMetres": 1918.5304452995374,
+        "minimumRadius": 449.5695878896125,
+        "maxGrade": 0.05801800599741738
+      },
+      "windows": [
+        {
+          "from": 2479.51708984375,
+          "to": 3877.78564453125,
+          "fromIndex": 312,
+          "toIndex": 487,
+          "amplitude": 47.317407890625006,
+          "before": {
+            "metres": 1390.494808118356,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1390.494808118356,
+            "minimumRadius": 7074.081338542675,
+            "maxGrade": 0.05751580355332315
+          },
+          "after": {
+            "metres": 1404.3483616845022,
+            "nearStraightPercent": 5.807888113900493,
+            "longestNearStraightMetres": 32.98302688860713,
+            "minimumRadius": 449.5695878896125,
+            "maxGrade": 0.05751635951842965
+          }
+        },
+        {
+          "from": 3939.9248046875,
+          "to": 5455.8681640625,
+          "fromIndex": 495,
+          "toIndex": 691,
+          "amplitude": 34.1996821875,
+          "before": {
+            "metres": 1508.2283810806996,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1508.2283810806996,
+            "minimumRadius": 15101.80243804732,
+            "maxGrade": 0.05486902388624751
+          },
+          "after": {
+            "metres": 1514.7903876611117,
+            "nearStraightPercent": 14.872615957332233,
+            "longestNearStraightMetres": 85.44610120971015,
+            "minimumRadius": 619.2718508974198,
+            "maxGrade": 0.05772747482965967
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-24-3/part-5-2",
+      "name": "Black Fell Ridge Road",
+      "character": "coast",
+      "before": {
+        "metres": 3651.2617225558924,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 3651.2617225558924,
+        "minimumRadius": 7685.075060233408,
+        "maxGrade": 0.058025699162694455
+      },
+      "after": {
+        "metres": 3682.03768750223,
+        "nearStraightPercent": 59.73860320193022,
+        "longestNearStraightMetres": 1489.2386273432537,
+        "minimumRadius": 542.8492595883873,
+        "maxGrade": 0.058025699162694455
+      },
+      "windows": [
+        {
+          "from": 1489.238525390625,
+          "to": 3024.660888671875,
+          "fromIndex": 189,
+          "toIndex": 380,
+          "amplitude": -72.16485107421875,
+          "before": {
+            "metres": 1527.307825129972,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1527.307825129972,
+            "minimumRadius": 10324.55555383636,
+            "maxGrade": 0.03546920961049157
+          },
+          "after": {
+            "metres": 1558.0837895329867,
+            "nearStraightPercent": 4.854936969462533,
+            "longestNearStraightMetres": 34.35477185727797,
+            "minimumRadius": 542.8492595883873,
+            "maxGrade": 0.03860973199648015
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-24-3/part-6-2",
+      "name": "Black Fell Ridge Road",
+      "character": "coast",
+      "before": {
+        "metres": 6159.4430688433,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 6159.4430688433,
+        "minimumRadius": 7338.516270962401,
+        "maxGrade": 0.058013905782793196
+      },
+      "after": {
+        "metres": 6190.111042037725,
+        "nearStraightPercent": 63.12366332710459,
+        "longestNearStraightMetres": 2693.969280238668,
+        "minimumRadius": 715.6323936230675,
+        "maxGrade": 0.058013905782793196
+      },
+      "windows": [
+        {
+          "from": 2661.65869140625,
+          "to": 5389.57177734375,
+          "fromIndex": 328,
+          "toIndex": 671,
+          "amplitude": -85,
+          "before": {
+            "metres": 2720.1047684689624,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2720.1047684689624,
+            "minimumRadius": 7338.516270962401,
+            "maxGrade": 0.051779394411720664
+          },
+          "after": {
+            "metres": 2750.7727413581215,
+            "nearStraightPercent": 17.016547606150585,
+            "longestNearStraightMetres": 178.1492278834677,
+            "minimumRadius": 715.6323936230675,
+            "maxGrade": 0.055820524005651885
+          }
+        }
+      ]
+    },
+    {
+      "id": "belt-24-4",
+      "name": "Eastern Ridge Road",
+      "character": "coast",
+      "before": {
+        "metres": 7244.891129415962,
+        "nearStraightPercent": 93.4717637061923,
+        "longestNearStraightMetres": 4914.149145471814,
+        "minimumRadius": 4242.704720456998,
+        "maxGrade": 0.05801316685302429
+      },
+      "after": {
+        "metres": 7273.870348886535,
+        "nearStraightPercent": 64.87188358511172,
+        "longestNearStraightMetres": 3438.950565684321,
+        "minimumRadius": 829.2502479352746,
+        "maxGrade": 0.05801316685302429
+      },
+      "windows": [
+        {
+          "from": 4579.5400390625,
+          "to": 7009.39111328125,
+          "fromIndex": 569,
+          "toIndex": 875,
+          "amplitude": 85,
+          "before": {
+            "metres": 2422.226245887539,
+            "nearStraightPercent": 96.19339909410259,
+            "longestNearStraightMetres": 1499.8251262904012,
+            "minimumRadius": 4793.13306034516,
+            "maxGrade": 0.03634238362658687
+          },
+          "after": {
+            "metres": 2451.2054657952694,
+            "nearStraightPercent": 11.603081754627555,
+            "longestNearStraightMetres": 91.19834647401343,
+            "minimumRadius": 829.2502479352746,
+            "maxGrade": 0.039137918628278257
+          }
+        }
+      ]
+    },
+    {
+      "id": "greyhaven-mere-highway",
+      "name": "A1 \u00b7 Greyhaven\u2013Mere Highway",
+      "character": "highway",
+      "before": {
+        "metres": 5294.031582256539,
+        "nearStraightPercent": 77.34382048174108,
+        "longestNearStraightMetres": 3350.224288840076,
+        "minimumRadius": 3513.7784620317466,
+        "maxGrade": 0.05806887936274458
+      },
+      "after": {
+        "metres": 5334.514926353295,
+        "nearStraightPercent": 38.03513350196441,
+        "longestNearStraightMetres": 786.2488054036863,
+        "minimumRadius": 741.1686358654366,
+        "maxGrade": 0.05806887936274458
+      },
+      "windows": [
+        {
+          "from": 2721.81640625,
+          "to": 5028.07958984375,
+          "fromIndex": 342,
+          "toIndex": 627,
+          "amplitude": 100,
+          "before": {
+            "metres": 2298.5742608660353,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2298.5742608660353,
+            "minimumRadius": 8377.427175146613,
+            "maxGrade": 0.048017858546517446
+          },
+          "after": {
+            "metres": 2339.057604563916,
+            "nearStraightPercent": 9.95947473487365,
+            "longestNearStraightMetres": 77.23900363142701,
+            "minimumRadius": 741.1686358654366,
+            "maxGrade": 0.05408052519244657
+          }
+        }
+      ]
+    },
+    {
+      "id": "coast-feeder-28/block-2",
+      "name": "Headland Approach",
+      "character": "coast",
+      "before": {
+        "metres": 2231.5474040581785,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 2231.5474040581785,
+        "minimumRadius": 12203.836348030922,
+        "maxGrade": 0.058010865872237395
+      },
+      "after": {
+        "metres": 2239.3298791167595,
+        "nearStraightPercent": 43.31331984067131,
+        "longestNearStraightMetres": 541.2898563896041,
+        "minimumRadius": 577.6187692930181,
+        "maxGrade": 0.058010865872237395
+      },
+      "windows": [
+        {
+          "from": 525.3987426757812,
+          "to": 1995.729736328125,
+          "fromIndex": 66,
+          "toIndex": 250,
+          "amplitude": 33.17066721679688,
+          "before": {
+            "metres": 1462.2299782366483,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1462.2299782366483,
+            "minimumRadius": 15948.887907270151,
+            "maxGrade": 0.058009657110709635
+          },
+          "after": {
+            "metres": 1470.0124528086142,
+            "nearStraightPercent": 13.646869870940629,
+            "longestNearStraightMetres": 79.84879555192649,
+            "minimumRadius": 577.6187692930181,
+            "maxGrade": 0.05799405228027956
+          }
+        }
+      ]
+    },
+    {
+      "id": "coast-feeder-88",
+      "name": "Headland Approach",
+      "character": "coast",
+      "before": {
+        "metres": 7317.105721736165,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 7317.105721736165,
+        "minimumRadius": 7932.154495946284,
+        "maxGrade": 0.05801538675507284
+      },
+      "after": {
+        "metres": 7351.135130879307,
+        "nearStraightPercent": 79.46493661480632,
+        "longestNearStraightMetres": 4039.573002501808,
+        "minimumRadius": 522.720993263112,
+        "maxGrade": 0.05806929293042484
+      },
+      "windows": [
+        {
+          "from": 1718.4300537109375,
+          "to": 3285.531005859375,
+          "fromIndex": 215,
+          "toIndex": 411,
+          "amplitude": -73.65374475097656,
+          "before": {
+            "metres": 1559.1022748498103,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1559.1022748498103,
+            "minimumRadius": 15096.34482724788,
+            "maxGrade": 0.05801212399850545
+          },
+          "after": {
+            "metres": 1593.131684272205,
+            "nearStraightPercent": 5.245732442580646,
+            "longestNearStraightMetres": 34.40057217791578,
+            "minimumRadius": 522.720993263112,
+            "maxGrade": 0.05806929293042484
+          }
+        }
+      ]
+    },
+    {
+      "id": "coast-feeder-128",
+      "name": "Headland Approach",
+      "character": "coast",
+      "before": {
+        "metres": 3727.2134322492375,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 3727.2134322492375,
+        "minimumRadius": 14664.59101783636,
+        "maxGrade": 0.05801928356040574
+      },
+      "after": {
+        "metres": 3756.391323415554,
+        "nearStraightPercent": 57.15282120871342,
+        "longestNearStraightMetres": 1783.6222168747768,
+        "minimumRadius": 533.6724128083954,
+        "maxGrade": 0.05801928356040574
+      },
+      "windows": [
+        {
+          "from": 1783.623046875,
+          "to": 3487.262939453125,
+          "fromIndex": 223,
+          "toIndex": 436,
+          "amplitude": 80.07107495117188,
+          "before": {
+            "metres": 1695.6421199658898,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1695.6421199658898,
+            "minimumRadius": 14664.59101783636,
+            "maxGrade": 0.05133144370480085
+          },
+          "after": {
+            "metres": 1724.8200107483553,
+            "nearStraightPercent": 6.685468836489424,
+            "longestNearStraightMetres": 42.155453776359714,
+            "minimumRadius": 533.6724128083954,
+            "maxGrade": 0.0453216725597321
+          }
+        }
+      ]
+    },
+    {
+      "id": "coast-end-coast:0",
+      "name": "Greywater Coastal Link",
+      "character": "coast",
+      "before": {
+        "metres": 11333.233718459393,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 11333.233718459393,
+        "minimumRadius": 13053.535202268395,
+        "maxGrade": 0.058025836774726725
+      },
+      "after": {
+        "metres": 11380.416871327854,
+        "nearStraightPercent": 66.0271815457573,
+        "longestNearStraightMetres": 6493.462684548977,
+        "minimumRadius": 464.6709504031205,
+        "maxGrade": 0.058025836774726725
+      },
+      "windows": [
+        {
+          "from": 245.8901824951172,
+          "to": 2941.7685546875,
+          "fromIndex": 31,
+          "toIndex": 370,
+          "amplitude": 85,
+          "before": {
+            "metres": 2687.903050948144,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2687.903050948144,
+            "minimumRadius": 13053.535202268395,
+            "maxGrade": 0.0580161817987925
+          },
+          "after": {
+            "metres": 2715.6111880701633,
+            "nearStraightPercent": 14.304327252177778,
+            "longestNearStraightMetres": 155.34030792876035,
+            "minimumRadius": 974.2862507674035,
+            "maxGrade": 0.057992790640012136
+          }
+        },
+        {
+          "from": 9403.234375,
+          "to": 11093.3935546875,
+          "fromIndex": 1176,
+          "toIndex": 1387,
+          "amplitude": -57.194986640625,
+          "before": {
+            "metres": 1682.1618760010674,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1682.1618760010674,
+            "minimumRadius": 30845.05648671605,
+            "maxGrade": 0.025747779764093735
+          },
+          "after": {
+            "metres": 1701.6368916690246,
+            "nearStraightPercent": 9.552555322730267,
+            "longestNearStraightMetres": 72.98469494047477,
+            "minimumRadius": 464.6709504031205,
+            "maxGrade": 0.044351177649419773
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-117",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2206.2628888899667,
+        "nearStraightPercent": 68.600299175661,
+        "longestNearStraightMetres": 1449.8170262139774,
+        "minimumRadius": 1347.2244278031242,
+        "maxGrade": 0.057998357173372525
+      },
+      "after": {
+        "metres": 2214.190275972801,
+        "nearStraightPercent": 30.523103026136354,
+        "longestNearStraightMetres": 417.0555782968106,
+        "minimumRadius": 657.6077238265772,
+        "maxGrade": 0.05953584713401845
+      },
+      "windows": [
+        {
+          "from": 391.1204528808594,
+          "to": 1965.85986328125,
+          "fromIndex": 47,
+          "toIndex": 240,
+          "amplitude": -35.526121098632814,
+          "before": {
+            "metres": 1567.7084541351708,
+            "nearStraightPercent": 72.11059529337496,
+            "longestNearStraightMetres": 1066.797982575317,
+            "minimumRadius": 2350.363692280718,
+            "maxGrade": 0.057998357173372525
+          },
+          "after": {
+            "metres": 1575.6358399667804,
+            "nearStraightPercent": 18.584277411294742,
+            "longestNearStraightMetres": 86.46450858495986,
+            "minimumRadius": 657.6077238265772,
+            "maxGrade": 0.05953584713401845
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-119",
+      "name": "North Fell Countryside Lane",
+      "character": "country",
+      "before": {
+        "metres": 2116.22630279526,
+        "nearStraightPercent": 40.711716934225706,
+        "longestNearStraightMetres": 853.5728702688004,
+        "minimumRadius": 2007.569912638698,
+        "maxGrade": 0.057169949411178325
+      },
+      "after": {
+        "metres": 2138.5718015956395,
+        "nearStraightPercent": 5.747964999595453,
+        "longestNearStraightMetres": 32.45328720733788,
+        "minimumRadius": 488.62001647667364,
+        "maxGrade": 0.057092668345909495
+      },
+      "windows": [
+        {
+          "from": 245.8979034423828,
+          "to": 1880.3006591796875,
+          "fromIndex": 31,
+          "toIndex": 235,
+          "amplitude": 76.81692951965331,
+          "before": {
+            "metres": 1626.4907539034707,
+            "nearStraightPercent": 52.96999445056593,
+            "longestNearStraightMetres": 853.5728702688004,
+            "minimumRadius": 2467.1051526000065,
+            "maxGrade": 0.057169949411178325
+          },
+          "after": {
+            "metres": 1648.8362547932927,
+            "nearStraightPercent": 7.455219297221588,
+            "longestNearStraightMetres": 32.45328720733788,
+            "minimumRadius": 488.62001647667364,
+            "maxGrade": 0.05250244664579395
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-124",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2206.518865014325,
+        "nearStraightPercent": 28.756638516134984,
+        "longestNearStraightMetres": 560.0065885760627,
+        "minimumRadius": 1044.4215395589486,
+        "maxGrade": 0.057295950510187627
+      },
+      "after": {
+        "metres": 2216.624097408639,
+        "nearStraightPercent": 8.553394496071329,
+        "longestNearStraightMetres": 57.160674927746534,
+        "minimumRadius": 484.95684011737444,
+        "maxGrade": 0.055977025280806655
+      },
+      "windows": [
+        {
+          "from": 244.46621704101562,
+          "to": 1966.9334716796875,
+          "fromIndex": 32,
+          "toIndex": 244,
+          "amplitude": -58.28829189697265,
+          "before": {
+            "metres": 1714.824728048787,
+            "nearStraightPercent": 37.00207044042823,
+            "longestNearStraightMetres": 560.0065885760627,
+            "minimumRadius": 1390.3327586457376,
+            "maxGrade": 0.057295950510187627
+          },
+          "after": {
+            "metres": 1724.929963821294,
+            "nearStraightPercent": 10.991553716553321,
+            "longestNearStraightMetres": 57.160674927746534,
+            "minimumRadius": 484.95684011737444,
+            "maxGrade": 0.055977025280806655
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-136",
+      "name": "Forest Circuit",
+      "character": "forest",
+      "before": {
+        "metres": 1912.273136027804,
+        "nearStraightPercent": 44.39585976771578,
+        "longestNearStraightMetres": 713.265037469385,
+        "minimumRadius": 1989.3443272412917,
+        "maxGrade": 0.0580128478248368
+      },
+      "after": {
+        "metres": 1937.3868830086947,
+        "nearStraightPercent": 4.634923794508589,
+        "longestNearStraightMetres": 33.353405453352096,
+        "minimumRadius": 369.246853407194,
+        "maxGrade": 0.05865639398015945
+      },
+      "windows": [
+        {
+          "from": 245.33380126953125,
+          "to": 1674.625732421875,
+          "fromIndex": 31,
+          "toIndex": 210,
+          "amplitude": 65,
+          "before": {
+            "metres": 1421.3787445809103,
+            "nearStraightPercent": 59.16964434591285,
+            "longestNearStraightMetres": 713.265037469385,
+            "minimumRadius": 2508.9287312340102,
+            "maxGrade": 0.0580077119329207
+          },
+          "after": {
+            "metres": 1446.492486776941,
+            "nearStraightPercent": 5.658588240921953,
+            "longestNearStraightMetres": 33.353405453352096,
+            "minimumRadius": 369.246853407194,
+            "maxGrade": 0.05865639398015945
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-137/part-1-1",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2191.3004164095205,
+        "nearStraightPercent": 27.30519774394466,
+        "longestNearStraightMetres": 581.8468656921737,
+        "minimumRadius": 996.8470289041743,
+        "maxGrade": 0.05802259451441006
+      },
+      "after": {
+        "metres": 2222.629378834896,
+        "nearStraightPercent": 7.614976150880472,
+        "longestNearStraightMetres": 50.624216786812696,
+        "minimumRadius": 573.1049982356536,
+        "maxGrade": 0.05801481074684373
+      },
+      "windows": [
+        {
+          "from": 240.62379455566406,
+          "to": 1957.5731201171875,
+          "fromIndex": 30,
+          "toIndex": 244,
+          "amplitude": -58.101565177001945,
+          "before": {
+            "metres": 1709.335891268841,
+            "nearStraightPercent": 35.00417413106297,
+            "longestNearStraightMetres": 581.8468656921737,
+            "minimumRadius": 1041.1212039751235,
+            "maxGrade": 0.05802259451441006
+          },
+          "after": {
+            "metres": 1740.664846588091,
+            "nearStraightPercent": 9.723451211903052,
+            "longestNearStraightMetres": 50.624216786812696,
+            "minimumRadius": 573.1049982356536,
+            "maxGrade": 0.058006312012853105
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-149/part-0-2",
+      "name": "Mere Downs Lane",
+      "character": "country",
+      "before": {
+        "metres": 2315.3820055830015,
+        "nearStraightPercent": 82.12600911709515,
+        "longestNearStraightMetres": 1551.3170493895436,
+        "minimumRadius": 3593.9666468564155,
+        "maxGrade": 0.05801973904871211
+      },
+      "after": {
+        "metres": 2325.809030179317,
+        "nearStraightPercent": 23.08942865935805,
+        "longestNearStraightMetres": 255.5881754549563,
+        "minimumRadius": 929.978766034378,
+        "maxGrade": 0.05801973904871211
+      },
+      "windows": [
+        {
+          "from": 247.59483337402344,
+          "to": 2076.56201171875,
+          "fromIndex": 31,
+          "toIndex": 260,
+          "amplitude": 40.8,
+          "before": {
+            "metres": 1821.0136529872552,
+            "nearStraightPercent": 89.07781675769985,
+            "longestNearStraightMetres": 1303.7247250254732,
+            "minimumRadius": 4003.7476875216507,
+            "maxGrade": 0.05801238971038023
+          },
+          "after": {
+            "metres": 1831.4406766998306,
+            "nearStraightPercent": 14.06566906553364,
+            "longestNearStraightMetres": 89.0757364432721,
+            "minimumRadius": 929.978766034378,
+            "maxGrade": 0.057989589573765675
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-152",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 4180.144403892167,
+        "nearStraightPercent": 97.58803544912057,
+        "longestNearStraightMetres": 3932.732037493046,
+        "minimumRadius": 2615.227142470649,
+        "maxGrade": 0.03135292327486672
+      },
+      "after": {
+        "metres": 4199.264558547576,
+        "nearStraightPercent": 38.13784910888619,
+        "longestNearStraightMetres": 880.7897116746191,
+        "minimumRadius": 1520.0030707276408,
+        "maxGrade": 0.03135292327486672
+      },
+      "windows": [
+        {
+          "from": 241.97312927246094,
+          "to": 3335.869140625,
+          "fromIndex": 51,
+          "toIndex": 426,
+          "amplitude": 85,
+          "before": {
+            "metres": 3084.7744253062688,
+            "nearStraightPercent": 99.82364299663472,
+            "longestNearStraightMetres": 3079.33420956922,
+            "minimumRadius": 3866.7037782552716,
+            "maxGrade": 0.006807909076078768
+          },
+          "after": {
+            "metres": 3103.8945800400434,
+            "nearStraightPercent": 19.379607537022757,
+            "longestNearStraightMetres": 155.09492200688666,
+            "minimumRadius": 1520.0030707276408,
+            "maxGrade": 0.019422451059660235
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-160",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2470.6342757935245,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 2470.6342757935245,
+        "minimumRadius": 6483.731050657121,
+        "maxGrade": 0.05801163309194082
+      },
+      "after": {
+        "metres": 2484.155346660908,
+        "nearStraightPercent": 30.667781037407728,
+        "longestNearStraightMetres": 255.77930288409854,
+        "minimumRadius": 918.2513580429625,
+        "maxGrade": 0.05970228390855212
+      },
+      "windows": [
+        {
+          "from": 247.7794647216797,
+          "to": 2231.174072265625,
+          "fromIndex": 31,
+          "toIndex": 279,
+          "amplitude": 61.199999999999996,
+          "before": {
+            "metres": 1975.4145491168968,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1975.4145491168968,
+            "minimumRadius": 7160.55087654877,
+            "maxGrade": 0.058007752860223645
+          },
+          "after": {
+            "metres": 1988.9356204410442,
+            "nearStraightPercent": 13.40493846975493,
+            "longestNearStraightMetres": 81.82461814495862,
+            "minimumRadius": 918.2513580429625,
+            "maxGrade": 0.05970228390855212
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-164",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2463.3477274339393,
+        "nearStraightPercent": 77.3733475386924,
+        "longestNearStraightMetres": 1603.0678179172694,
+        "minimumRadius": 3368.4639817327634,
+        "maxGrade": 0.05801398431975467
+      },
+      "after": {
+        "metres": 2499.492889188008,
+        "nearStraightPercent": 16.203159470930455,
+        "longestNearStraightMetres": 248.02359318997722,
+        "minimumRadius": 706.8954565955545,
+        "maxGrade": 0.05775865406817689
+      },
+      "windows": [
+        {
+          "from": 240.0116424560547,
+          "to": 2224.327880859375,
+          "fromIndex": 30,
+          "toIndex": 278,
+          "amplitude": -85,
+          "before": {
+            "metres": 1976.3603097310738,
+            "nearStraightPercent": 84.29454686429155,
+            "longestNearStraightMetres": 1363.057187176844,
+            "minimumRadius": 3688.7030955831383,
+            "maxGrade": 0.05801398431975467
+          },
+          "after": {
+            "metres": 2012.5054697197136,
+            "nearStraightPercent": 8.19804917510373,
+            "longestNearStraightMetres": 50.59769947465924,
+            "minimumRadius": 706.8954565955545,
+            "maxGrade": 0.05775865406817689
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-165",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 4732.28864506188,
+        "nearStraightPercent": 96.72006569776178,
+        "longestNearStraightMetres": 3352.5823779537723,
+        "minimumRadius": 3443.1719828173655,
+        "maxGrade": 0.05801416757448663
+      },
+      "after": {
+        "metres": 4751.514166325415,
+        "nearStraightPercent": 64.05955313554779,
+        "longestNearStraightMetres": 2225.8917056556675,
+        "minimumRadius": 524.3652374489105,
+        "maxGrade": 0.05801416757448663
+      },
+      "windows": [
+        {
+          "from": 2716.2177734375,
+          "to": 4495.7412109375,
+          "fromIndex": 325,
+          "toIndex": 555,
+          "amplitude": -60.219073124999994,
+          "before": {
+            "metres": 1772.882173768419,
+            "nearStraightPercent": 95.87875175319206,
+            "longestNearStraightMetres": 1143.661276573695,
+            "minimumRadius": 4490.0629997391225,
+            "maxGrade": 0.057696507282078646
+          },
+          "after": {
+            "metres": 1792.1076952361825,
+            "nearStraightPercent": 9.293155457102086,
+            "longestNearStraightMetres": 33.64748523380544,
+            "minimumRadius": 524.3652374489105,
+            "maxGrade": 0.051265233160223106
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-167/part-1-1",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2409.826512973065,
+        "nearStraightPercent": 99.66903282690757,
+        "longestNearStraightMetres": 2138.660310682313,
+        "minimumRadius": 5525.017353230602,
+        "maxGrade": 0.03735402374500428
+      },
+      "after": {
+        "metres": 2440.4652509994826,
+        "nearStraightPercent": 26.66272575908806,
+        "longestNearStraightMetres": 247.37721160047488,
+        "minimumRadius": 709.5844564564592,
+        "maxGrade": 0.04841242621789306
+      },
+      "windows": [
+        {
+          "from": 247.37881469726562,
+          "to": 2170.5595703125,
+          "fromIndex": 31,
+          "toIndex": 272,
+          "amplitude": 85,
+          "before": {
+            "metres": 1915.206197846068,
+            "nearStraightPercent": 99.58355738951822,
+            "longestNearStraightMetres": 1891.2830990818381,
+            "minimumRadius": 5525.017353230602,
+            "maxGrade": 0.03661720241855749
+          },
+          "after": {
+            "metres": 1945.8449361387602,
+            "nearStraightPercent": 8.020898241193661,
+            "longestNearStraightMetres": 50.77149199532144,
+            "minimumRadius": 709.5844564564592,
+            "maxGrade": 0.04841242621789306
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-167",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2535.3302801971768,
+        "nearStraightPercent": 55.42578442340835,
+        "longestNearStraightMetres": 813.4607040917651,
+        "minimumRadius": 2507.2876493376675,
+        "maxGrade": 0.043847440190662224
+      },
+      "after": {
+        "metres": 2551.4130942500738,
+        "nearStraightPercent": 12.347033396002432,
+        "longestNearStraightMetres": 121.15521975604503,
+        "minimumRadius": 595.7104736000753,
+        "maxGrade": 0.05163133605035335
+      },
+      "windows": [
+        {
+          "from": 244.80026245117188,
+          "to": 2296.5849609375,
+          "fromIndex": 31,
+          "toIndex": 287,
+          "amplitude": -61.199999999999996,
+          "before": {
+            "metres": 2043.834299495057,
+            "nearStraightPercent": 66.81878657338052,
+            "longestNearStraightMetres": 813.4607040917651,
+            "minimumRadius": 2951.8638429778302,
+            "maxGrade": 0.043847440190662224
+          },
+          "after": {
+            "metres": 2059.917114849404,
+            "nearStraightPercent": 13.372499689476156,
+            "longestNearStraightMetres": 121.15521975604503,
+            "minimumRadius": 595.7104736000753,
+            "maxGrade": 0.05163133605035335
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-169",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2952.4536309692044,
+        "nearStraightPercent": 97.30346764018785,
+        "longestNearStraightMetres": 2562.5995167248047,
+        "minimumRadius": 5391.149710977652,
+        "maxGrade": 0.05787817219286531
+      },
+      "after": {
+        "metres": 2979.629473977251,
+        "nearStraightPercent": 26.684468552360535,
+        "longestNearStraightMetres": 243.3342143503529,
+        "minimumRadius": 572.8771043870773,
+        "maxGrade": 0.05787817219286531
+      },
+      "windows": [
+        {
+          "from": 246.78094482421875,
+          "to": 2716.97607421875,
+          "fromIndex": 31,
+          "toIndex": 343,
+          "amplitude": 85,
+          "before": {
+            "metres": 2462.33858300718,
+            "nearStraightPercent": 99.67731698841551,
+            "longestNearStraightMetres": 2319.26530206534,
+            "minimumRadius": 5391.149710977652,
+            "maxGrade": 0.03370852095517702
+          },
+          "after": {
+            "metres": 2489.514426324339,
+            "nearStraightPercent": 15.12951913823619,
+            "longestNearStraightMetres": 151.78645175853723,
+            "minimumRadius": 572.8771043870773,
+            "maxGrade": 0.04169006400366693
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-169/part-2-1",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2721.3761199174633,
+        "nearStraightPercent": 78.25974944572839,
+        "longestNearStraightMetres": 2129.7421329232916,
+        "minimumRadius": 1718.8028943303889,
+        "maxGrade": 0.058006881346500214
+      },
+      "after": {
+        "metres": 2747.4135520270083,
+        "nearStraightPercent": 23.127758694195713,
+        "longestNearStraightMetres": 262.70846577239837,
+        "minimumRadius": 639.8689169893221,
+        "maxGrade": 0.05957837622996564
+      },
+      "windows": [
+        {
+          "from": 246.78184509277344,
+          "to": 2483.2802734375,
+          "fromIndex": 31,
+          "toIndex": 311,
+          "amplitude": -85,
+          "before": {
+            "metres": 2228.377956546226,
+            "nearStraightPercent": 84.49914230744854,
+            "longestNearStraightMetres": 1882.9602606498092,
+            "minimumRadius": 1718.8028943303889,
+            "maxGrade": 0.058006881346500214
+          },
+          "after": {
+            "metres": 2254.415386883727,
+            "nearStraightPercent": 17.23876205920332,
+            "longestNearStraightMetres": 105.28687339233504,
+            "minimumRadius": 639.8689169893221,
+            "maxGrade": 0.05957837622996564
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-170",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 3576.709943437473,
+        "nearStraightPercent": 49.996441497083964,
+        "longestNearStraightMetres": 1644.0451366102116,
+        "minimumRadius": 2477.9145983733742,
+        "maxGrade": 0.05800966910712389
+      },
+      "after": {
+        "metres": 3589.3751461685597,
+        "nearStraightPercent": 31.58477119799982,
+        "longestNearStraightMetres": 420.4629310749775,
+        "minimumRadius": 1677.1301201950619,
+        "maxGrade": 0.059588095386312864
+      },
+      "windows": [
+        {
+          "from": 240.38832092285156,
+          "to": 3337.47265625,
+          "fromIndex": 31,
+          "toIndex": 417,
+          "amplitude": -40.8,
+          "before": {
+            "metres": 3089.332277682237,
+            "nearStraightPercent": 57.8839546431928,
+            "longestNearStraightMetres": 1644.0451366102116,
+            "minimumRadius": 2918.9964397971776,
+            "maxGrade": 0.05800966910712389
+          },
+          "after": {
+            "metres": 3101.9974801096505,
+            "nearStraightPercent": 36.54728717945758,
+            "longestNearStraightMetres": 420.4629310749775,
+            "minimumRadius": 1677.1301201950619,
+            "maxGrade": 0.059588095386312864
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-170/part-2-1",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 3369.345902683484,
+        "nearStraightPercent": 79.05650181301148,
+        "longestNearStraightMetres": 2568.575387931957,
+        "minimumRadius": 3823.1581970974794,
+        "maxGrade": 0.0575992474350956
+      },
+      "after": {
+        "metres": 3375.7140342479843,
+        "nearStraightPercent": 29.169744542262404,
+        "longestNearStraightMetres": 439.5282754663005,
+        "minimumRadius": 1323.6506978902821,
+        "maxGrade": 0.0575992474350956
+      },
+      "windows": [
+        {
+          "from": 246.20367431640625,
+          "to": 2945.8369140625,
+          "fromIndex": 31,
+          "toIndex": 369,
+          "amplitude": -61.199999999999996,
+          "before": {
+            "metres": 2691.623433491424,
+            "nearStraightPercent": 82.93022353576042,
+            "longestNearStraightMetres": 2137.057713425708,
+            "minimumRadius": 4146.029985930103,
+            "maxGrade": 0.04884713956373157
+          },
+          "after": {
+            "metres": 2697.991565200982,
+            "nearStraightPercent": 20.5030102036305,
+            "longestNearStraightMetres": 146.0394500495485,
+            "minimumRadius": 1323.6506978902821,
+            "maxGrade": 0.05046801303928364
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-172/part-2-1",
+      "name": "North Fell Countryside Lane",
+      "character": "country",
+      "before": {
+        "metres": 3193.043011849687,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 3193.043011849687,
+        "minimumRadius": 14614.898653139391,
+        "maxGrade": 0.05800526154588934
+      },
+      "after": {
+        "metres": 3211.683764224074,
+        "nearStraightPercent": 42.60636947688609,
+        "longestNearStraightMetres": 806.8220235480936,
+        "minimumRadius": 651.9949104746905,
+        "maxGrade": 0.05800526154588934
+      },
+      "windows": [
+        {
+          "from": 247.34071350097656,
+          "to": 2402.197265625,
+          "fromIndex": 31,
+          "toIndex": 301,
+          "amplitude": -61.199999999999996,
+          "before": {
+            "metres": 2146.8686183788363,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 2146.8686183788363,
+            "minimumRadius": 16104.945367803059,
+            "maxGrade": 0.047068442750052716
+          },
+          "after": {
+            "metres": 2165.5093706259695,
+            "nearStraightPercent": 14.879060870710022,
+            "longestNearStraightMetres": 144.44905128225668,
+            "minimumRadius": 651.9949104746905,
+            "maxGrade": 0.045931486829290685
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-183",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2043.2970168134484,
+        "nearStraightPercent": 32.52086530173104,
+        "longestNearStraightMetres": 599.4709426719767,
+        "minimumRadius": 1422.8704354793392,
+        "maxGrade": 0.056778699782921035
+      },
+      "after": {
+        "metres": 2056.1070693500096,
+        "nearStraightPercent": 6.381170834394109,
+        "longestNearStraightMetres": 49.15546738549051,
+        "minimumRadius": 468.9593707684666,
+        "maxGrade": 0.056778699782921035
+      },
+      "windows": [
+        {
+          "from": 243.23110961914062,
+          "to": 1809.28369140625,
+          "fromIndex": 31,
+          "toIndex": 225,
+          "amplitude": 52.99521936767577,
+          "before": {
+            "metres": 1558.3881508318414,
+            "nearStraightPercent": 42.64007463079673,
+            "longestNearStraightMetres": 599.4709426719767,
+            "minimumRadius": 2060.376287670619,
+            "maxGrade": 0.03811390298618878
+          },
+          "after": {
+            "metres": 1571.1982071048187,
+            "nearStraightPercent": 8.350550811475394,
+            "longestNearStraightMetres": 49.15546738549051,
+            "minimumRadius": 468.9593707684666,
+            "maxGrade": 0.03736852900633929
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-184/part-0-2",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2206.1391453091965,
+        "nearStraightPercent": 100,
+        "longestNearStraightMetres": 2206.1391453091965,
+        "minimumRadius": 31769.97675353589,
+        "maxGrade": 0.05523847693232776
+      },
+      "after": {
+        "metres": 2226.7288193498875,
+        "nearStraightPercent": 28.466137877012372,
+        "longestNearStraightMetres": 255.78525439918718,
+        "minimumRadius": 664.4336511914163,
+        "maxGrade": 0.05519866973956832
+      },
+      "windows": [
+        {
+          "from": 247.79197692871094,
+          "to": 1966.347900390625,
+          "fromIndex": 31,
+          "toIndex": 246,
+          "amplitude": -58.15593244995117,
+          "before": {
+            "metres": 1710.5628064204698,
+            "nearStraightPercent": 100,
+            "longestNearStraightMetres": 1710.5628064204698,
+            "minimumRadius": 37969.7259904612,
+            "maxGrade": 0.05523847693232776
+          },
+          "after": {
+            "metres": 1731.1524799543088,
+            "nearStraightPercent": 7.9881673087156475,
+            "longestNearStraightMetres": 48.7378776947616,
+            "minimumRadius": 664.4336511914163,
+            "maxGrade": 0.05519866973956832
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional-189",
+      "name": "Mere County Road",
+      "character": "country",
+      "before": {
+        "metres": 2467.3945995491363,
+        "nearStraightPercent": 73.25106130797683,
+        "longestNearStraightMetres": 1624.280658170993,
+        "minimumRadius": 3050.1282407763088,
+        "maxGrade": 0.0578298445563684
+      },
+      "after": {
+        "metres": 2471.071504099701,
+        "nearStraightPercent": 23.94990668909751,
+        "longestNearStraightMetres": 183.17947034591452,
+        "minimumRadius": 1050.0500809277448,
+        "maxGrade": 0.0578298445563684
+      },
+      "windows": [
+        {
+          "from": 246.5857696533203,
+          "to": 2228.59912109375,
+          "fromIndex": 31,
+          "toIndex": 279,
+          "amplitude": -40.8,
+          "before": {
+            "metres": 1974.0380995122016,
+            "nearStraightPercent": 79.8626937146766,
+            "longestNearStraightMetres": 1441.1011875474276,
+            "minimumRadius": 3637.0573739054034,
+            "maxGrade": 0.057481544260589275
+          },
+          "after": {
+            "metres": 1977.7150043404151,
+            "nearStraightPercent": 18.25068775517491,
+            "longestNearStraightMetres": 113.38737967668251,
+            "minimumRadius": 1050.0500809277448,
+            "maxGrade": 0.05425820098383278
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -22,7 +22,7 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
    clearInterval(timer);bus.dispose();await wait(20);return {idle,cruise,gravel,slide,air,paused,resumed,disposed:bus.state};
   });
   assert.equal(report.assetRequests,11,'only the selected local package may load, once');
-  for(const name of ['idle','cruise','gravel','slide']){const s=report.normal[name];assert(s.rms>.001&&s.rms<.12,name+' must remain audible and restrained');assert(s.peak<.85,'mix must have headroom');assert.equal(s.state.engine.thread,'Web Audio buffer sources');assert.equal(s.state.recordings.status,'running');assert.equal(s.state.recordings.loopCount,8);assert(s.state.recordings.decodedBytes<6_500_000);}
+  for(const name of ['idle','cruise','gravel','slide']){const s=report.normal[name];assert(s.rms>.001&&s.rms<.12,name+' must remain audible and restrained');assert(s.peak<.85,'mix must have headroom');assert.equal(s.state.engine.thread,'AudioWorklet');assert.equal(s.state.recordings.status,'running');assert.equal(s.state.recordings.loopCount,3);assert(s.state.recordings.decodedBytes<6_500_000);}
   assert(report.normal.slide.state.recordings.levels.squeal>0);assert.equal(report.normal.air.state.recordings.levels.squeal,0);assert.equal(report.normal.air.state.recordings.levels.road,0);
   assert.equal(report.normal.paused,'suspended');assert.equal(report.normal.resumed,'running');assert.equal(report.normal.disposed.recordings.status,'disposed');assert.equal(report.normal.disposed.recordings.loopCount,0);
   await page.route('**/assets/car-audio/**',r=>r.fulfill({status:503,body:'Unavailable recording fixture'}));

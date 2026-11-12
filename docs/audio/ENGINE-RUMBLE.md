@@ -1,6 +1,8 @@
 # Quiet combustion engine audio
 
-**12 November update:** [Recorded driving audio](../physics/PATCH-CAR-INTEGRATION.md)
+**Latest 12 November update:** [Continuous recorded texture](ENGINE-CONTINUITY.md) replaces the repeated engine recordings with an AudioWorklet excerpt mixer.
+
+**Earlier 12 November update:** [Recorded driving audio](../physics/PATCH-CAR-INTEGRATION.md)
 is now the default. This document describes the retained synthesis fallback.
 Successful sample loading fades and retires its engine worklet; failed downloads
 keep it active. Tests of this DSP explicitly use `recordings:false`.

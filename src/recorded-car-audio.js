@@ -1,21 +1,18 @@
 // Small, local CC0 sample set. Source pin/credits: assets/car-audio/manifest.json.
 // Crossfade concept adapted from Patch car (MIT); see Patch-Car-NOTICES.txt.
 const base='/assets/car-audio/';
-const engineFiles=[0,1,2,3,4].map(i=>`engine-rally-${i}.ogg`),rpms=[750,3360,4099,4954,5775];
+export {engineBlend} from './engine-sample-synthesis.js';
+const engineFiles=[0,1,2,3,4].map(i=>`engine-rally-${i}.ogg`);
 const surfaceFiles=['loop-road.ogg','loop-gravel.ogg','loop-squeal.ogg'];
 const gears=[0,1,2].map(i=>`gear-heavy-${i}.ogg`);
 const files=[...engineFiles,...surfaceFiles,...gears];
 const clamp=(v,a=0,b=1)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):a;
-export function engineBlend(rpm,out=new Float32Array(5)){
- const revs=clamp(rpm,500,6500);let high=rpms.findIndex(r=>r>=revs);if(high<0)high=rpms.length-1;
- const low=Math.max(0,high-1),blend=high===low?1:clamp((revs-rpms[low])/(rpms[high]-rpms[low]));
- out.fill(0);out[high]=Math.sin(blend*Math.PI/2);if(low!==high)out[low]=Math.cos(blend*Math.PI/2);return out;
-}
 export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis)}={}){
- const buffers=new Map(),loops=[],shots=new Set(),weights=new Float32Array(5),abort=new AbortController();
+ const buffers=new Map(),loops=[],shots=new Set(),abort=new AbortController();
  const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter();engineBus.type=surfaceBus.type='lowpass';
  engineBus.connect(destination);surfaceBus.connect(destination);
  let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,bytes=0,decodedBytes=0,engineReady=false,failures=[];
+ let engineNode=null;
  const levels={engine:0,road:0,gravel:0,squeal:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
  function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);source.start();const voice={file,source,gain};loops.push(voice);return voice;}
@@ -31,12 +28,26 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    decodedBytes+=buffer.length*4;buffers.set(file,buffer);
   }catch(error){if(!disposed)failures.push({file,error:String(error.message)});}}}
   await Promise.all([worker(),worker()]);clearTimeout(timeout);if(disposed)return;
-  engineReady=engineFiles.every(f=>buffers.has(f));
-  if(engineReady)for(const file of engineFiles)loop(file,engineBus);
+  if(engineFiles.every(f=>buffers.has(f)))try{
+   if(!context.audioWorklet)throw Error('Recorded engine requires AudioWorklet; retaining continuous combustion fallback');
+   await context.audioWorklet.addModule(new URL('./engine-sample-synthesis.js',import.meta.url));if(disposed)return;
+   engineNode=new AudioWorkletNode(context,'everwild-recorded-engine',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});
+   engineNode.connect(engineBus);
+   const samples=engineFiles.map(file=>buffers.get(file).getChannelData(0).slice());
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Recorded engine initialization timed out')),3000);
+    engineNode.port.onmessage=({data})=>{if(data.type==='ready'){clearTimeout(timer);resolve();}};
+    engineNode.port.postMessage({type:'samples',samples},samples.map(s=>s.buffer));
+   });
+   if(disposed)return;engineReady=true;
+  }catch(error){engineNode?.disconnect();engineNode?.port.postMessage({type:'dispose'});engineNode?.port.close();engineNode=null;failures.push({error:error.message});}
+  // Engine PCM now belongs to the worklet. Do not retain duplicate AudioBuffers.
+  for(const file of engineFiles)buffers.delete(file);
+  if(disposed)return;
   for(const file of surfaceFiles)if(buffers.has(file))loop(file,surfaceBus);
   status=failures.length?(loops.length?'partial':'unavailable'):'running';
  })().catch(error=>{clearTimeout(timeout);if(!disposed){failures.push({error:error.message});status='unavailable';}});
- function reset(){lastUpdate=-Infinity;lastShift=null;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
+ function reset(){lastUpdate=-Infinity;lastShift=null;if(engineNode)ramp(engineNode.parameters.get('level'),0,.025);for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
  return {ready,get engineReady(){return engineReady;},get gearReady(){return gears.every(f=>buffers.has(f));},
   update(drivetrain={},contact={},weather={},spatial={}){
    if(disposed||context.state!=='running')return;
@@ -50,13 +61,13 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    levels.engine=(.105+.065*values.load)*(inside?.8:1);levels.road=.065*Math.pow(pace,.8)*asphalt*cabin*cover;
    levels.gravel=.07*Math.pow(pace,.7)*gravel*cabin*cover;levels.squeal=.036*clamp((skid-.16)/.65)*clamp((contact.speed-2)/7)*cabin*cover;
    ramp(engineBus.frequency,(inside?900:1700)+values.load*(inside?1800:4200),.12);ramp(surfaceBus.frequency,inside?1100:4200,.15);
-   engineBlend(values.rpm,weights);
-   for(const v of loops){const i=engineFiles.indexOf(v.file),isEngine=i>=0;
-    const level=isEngine?weights[i]*levels.engine*(i===0?.7:1):levels[['road','gravel','squeal'][surfaceFiles.indexOf(v.file)]];
+   if(engineNode){ramp(engineNode.parameters.get('rpm'),values.rpm,.04);ramp(engineNode.parameters.get('level'),levels.engine);}
+   for(const v of loops){
+    const level=levels[['road','gravel','squeal'][surfaceFiles.indexOf(v.file)]];
     ramp(v.gain.gain,level);
     // Surface recordings fade if frame updates stop, matching the contact DSP.
-    if(!isEngine)v.gain.gain.setTargetAtTime(0,now+.6,.12);
-    ramp(v.source.playbackRate,isEngine?clamp(values.rpm/rpms[i],.4,2.4):.8+pace*.42,.06);
+    v.gain.gain.setTargetAtTime(0,now+.6,.12);
+    ramp(v.source.playbackRate,.8+pace*.42,.06);
    }
    const shift=drivetrain.shiftId??0;
    if(lastShift!==null&&shift!==lastShift&&this.gearReady&&shots.size<3){
@@ -64,7 +75,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     source.connect(gain);gain.connect(engineBus);const voice={source,gain};shots.add(voice);source.onended=()=>{source.disconnect();gain.disconnect();shots.delete(voice);};source.start();
    }lastShift=shift;
   },reset,
-  get state(){return {status,engineReady,loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:'CC0 recorded flat-four loops, adapted sedan mix',thread:'Web Audio buffer sources'};},
-  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();engineBus.disconnect();surfaceBus.disconnect();status='disposed';},
+  get state(){return {status,engineReady,loopCount:loops.length,engineReadHeads:engineReady?10:0,shotCount:shots.size,shotCapacity:3,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:'CC0 engine texture with overlapping phase-aligned excerpts',thread:engineReady?'AudioWorklet':'Web Audio surface sources'};},
+  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();engineNode?.port.postMessage({type:'dispose'});engineNode?.disconnect();engineNode?.port.close();engineReady=false;for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();engineBus.disconnect();surfaceBus.disconnect();status='disposed';},
  };
 }
