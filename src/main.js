@@ -248,7 +248,7 @@ try {
     if(photography.capturing)return;
     if(physics.recovery.pending&&!recoveryTransition.active){keys.clear();accumulator=0;recoveryTransition.request(physics.recovery.reason);}
     recoveryTransition.update(dt);
-    renderer.info.reset();syncPose(dt,alpha);environment.surveyClarity=world.authored().clarityAt(position.x,position.z);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
+    renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving

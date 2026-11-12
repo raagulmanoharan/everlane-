@@ -205,8 +205,9 @@ export class Environment {
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
     const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001;
-    const fogTarget=fogBase*(1-.68*clamp(this.surveyClarity||0,0,1));
-    this.scene.fog.density=this._applyFogImmediately?fogTarget:damp(this.scene.fog.density,fogTarget,5,dt);
+    // Weather owns density. The old survey clarity override also ran during
+    // ordinary destination arrivals, clearing up to 68% of the streaming cover.
+    this.scene.fog.density=this._applyFogImmediately?fogBase:damp(this.scene.fog.density,fogBase,5,dt);
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
     // Broad, cool sky illumination keeps unlit terrain readable at night.
     // Fade it out with daylight; practical lights retain their local contrast.

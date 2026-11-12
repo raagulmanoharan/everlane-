@@ -1,0 +1,718 @@
+{
+  "date": "2026-11-12",
+  "baselineCommit": "713739f3f78b96380db5386b0f6f4bb2e8117426",
+  "performanceCommit": "f6e03b4",
+  "hardwareFpsMeasured": false,
+  "townRuns": [
+    {
+      "name": "town-baseline-1",
+      "sourceSha256": "71b0963f62cedfa7e8a52abe878592b872e462b4ed031eedb00ec376ff22fb13",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "sourceUnchanged": true,
+      "passed": true,
+      "kind": "CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim",
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "worldUpdateMs": {
+        "count": 801,
+        "totalMs": 5288.400000095367,
+        "p50Ms": 6.9000000059604645,
+        "p95Ms": 9.199999988079071,
+        "p99Ms": 13.099999994039536,
+        "maxMs": 28.80000001192093,
+        "over16Ms": 3,
+        "over50Ms": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "publicationsInSweep": 27,
+      "publicationsIncludingDrain": 59,
+      "sweepEnd": {
+        "resident": 60,
+        "pendingChunks": 36,
+        "revision": 156,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 794,
+        "uploadsDiscarded": 0,
+        "treeRecords": 314,
+        "poolVersion": 794,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 92,
+        "pendingChunks": 3,
+        "revision": 188,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 945,
+        "uploadsDiscarded": 0,
+        "treeRecords": 617,
+        "poolVersion": 945,
+        "authoredSites": 0
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 6461.200000017881,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 3899.7000000476837,
+          "p50Ms": 6.299999982118607,
+          "p95Ms": 8.699999988079071,
+          "p99Ms": 12.400000005960464,
+          "maxMs": 14,
+          "over16Ms": 0,
+          "over50Ms": 0
+        },
+        "completed": false
+      },
+      "latePublications": 7
+    },
+    {
+      "name": "town-candidate-1",
+      "sourceSha256": "cc0c689dc51c7dafa755fb4b7cb6091b38fbbf7c019cbb77f6ccf870f8aa3e5f",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "sourceUnchanged": true,
+      "passed": true,
+      "kind": "CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim",
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "worldUpdateMs": {
+        "count": 801,
+        "totalMs": 5067.1000000834465,
+        "p50Ms": 6.699999988079071,
+        "p95Ms": 8.800000011920929,
+        "p99Ms": 11.5,
+        "maxMs": 19.69999998807907,
+        "over16Ms": 3,
+        "over50Ms": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "publicationsInSweep": 24,
+      "publicationsIncludingDrain": 57,
+      "sweepEnd": {
+        "resident": 57,
+        "pendingChunks": 39,
+        "revision": 153,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 720,
+        "uploadsDiscarded": 0,
+        "treeRecords": 271,
+        "poolVersion": 720,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 90,
+        "pendingChunks": 5,
+        "revision": 186,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 946,
+        "uploadsDiscarded": 0,
+        "treeRecords": 617,
+        "poolVersion": 946,
+        "authoredSites": 0
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 6245.0999999940395,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 3720.0000001490116,
+          "p50Ms": 6.199999988079071,
+          "p95Ms": 8.099999994039536,
+          "p99Ms": 10.199999988079071,
+          "maxMs": 13.599999994039536,
+          "over16Ms": 0,
+          "over50Ms": 0
+        },
+        "completed": false
+      },
+      "latePublications": 8
+    },
+    {
+      "name": "town-candidate-2",
+      "sourceSha256": "cc0c689dc51c7dafa755fb4b7cb6091b38fbbf7c019cbb77f6ccf870f8aa3e5f",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "sourceUnchanged": true,
+      "passed": true,
+      "kind": "CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim",
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "worldUpdateMs": {
+        "count": 801,
+        "totalMs": 5235.100000053644,
+        "p50Ms": 6.699999988079071,
+        "p95Ms": 9.599999994039536,
+        "p99Ms": 15,
+        "maxMs": 24.400000005960464,
+        "over16Ms": 7,
+        "over50Ms": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "publicationsInSweep": 24,
+      "publicationsIncludingDrain": 52,
+      "sweepEnd": {
+        "resident": 57,
+        "pendingChunks": 38,
+        "revision": 153,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 720,
+        "uploadsDiscarded": 0,
+        "treeRecords": 271,
+        "poolVersion": 720,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 85,
+        "pendingChunks": 10,
+        "revision": 181,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 946,
+        "uploadsDiscarded": 0,
+        "treeRecords": 557,
+        "poolVersion": 946,
+        "authoredSites": 0
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 6664.799999982119,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 4110.69999986887,
+          "p50Ms": 6.5999999940395355,
+          "p95Ms": 8.899999976158142,
+          "p99Ms": 14.099999994039536,
+          "maxMs": 22,
+          "over16Ms": 3,
+          "over50Ms": 0
+        },
+        "completed": false
+      },
+      "latePublications": 8
+    },
+    {
+      "name": "town-baseline-2",
+      "sourceSha256": "71b0963f62cedfa7e8a52abe878592b872e462b4ed031eedb00ec376ff22fb13",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "sourceUnchanged": true,
+      "passed": true,
+      "kind": "CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim",
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "worldUpdateMs": {
+        "count": 801,
+        "totalMs": 5512.099999219179,
+        "p50Ms": 7.0999999940395355,
+        "p95Ms": 10.5,
+        "p99Ms": 15.699999988079071,
+        "maxMs": 31.69999998807907,
+        "over16Ms": 7,
+        "over50Ms": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "publicationsInSweep": 25,
+      "publicationsIncludingDrain": 55,
+      "sweepEnd": {
+        "resident": 58,
+        "pendingChunks": 38,
+        "revision": 154,
+        "treeJobs": 15,
+        "workerJobs": 12,
+        "workerQueue": 10,
+        "uploadsQueued": 2,
+        "uploadsCompleted": 780,
+        "uploadsDiscarded": 0,
+        "treeRecords": 314,
+        "poolVersion": 780,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 88,
+        "pendingChunks": 7,
+        "revision": 184,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 945,
+        "uploadsDiscarded": 0,
+        "treeRecords": 617,
+        "poolVersion": 945,
+        "authoredSites": 0
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 6549.5,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 3990.999999523163,
+          "p50Ms": 6.4000000059604645,
+          "p95Ms": 8.5,
+          "p99Ms": 11.799999982118607,
+          "maxMs": 15.099999994039536,
+          "over16Ms": 0,
+          "over50Ms": 0
+        },
+        "completed": false
+      },
+      "latePublications": 7
+    }
+  ],
+  "nativePipelines": [
+    {
+      "name": "native-pipelines",
+      "sourceSha256": "cc0c689dc51c7dafa755fb4b7cb6091b38fbbf7c019cbb77f6ccf870f8aa3e5f",
+      "harnessSha256": "7f0590b67750de862d07628ac93d52f5afe60ec75a43c5ddb61346158312b88a",
+      "passed": true,
+      "capturePassed": null,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "viewport": [
+        320,
+        240
+      ],
+      "drivenHorizontalMetres": 0.04343509936450783,
+      "newSyncPipelinesPerFrame": [
+        54,
+        54
+      ],
+      "initialDrawCalls": 879,
+      "initialTriangles": 3458147,
+      "errors": []
+    },
+    {
+      "name": "native-depth-aligned",
+      "sourceSha256": "69c1e657b8baab85c45aff8022bddc7621f48719161ae7a0b90b73b5e4c8988a",
+      "harnessSha256": "7f0590b67750de862d07628ac93d52f5afe60ec75a43c5ddb61346158312b88a",
+      "passed": true,
+      "capturePassed": true,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "viewport": [
+        320,
+        240
+      ],
+      "drivenHorizontalMetres": 0.04838894809103445,
+      "newSyncPipelinesPerFrame": [
+        0,
+        0,
+        0
+      ],
+      "initialDrawCalls": 879,
+      "initialTriangles": 3458147,
+      "errors": []
+    }
+  ],
+  "buildingParity": {
+    "passed": true,
+    "cases": 16,
+    "beforeSlices": {
+      "count": 32,
+      "maxMs": 19.05001100000004,
+      "p99Ms": 19.05001100000004,
+      "totalMs": 205.64808800000014
+    },
+    "afterSlices": {
+      "count": 965,
+      "maxMs": 7.7885919999998805,
+      "p99Ms": 5.004259000000047,
+      "totalMs": 173.05404200000066
+    },
+    "scope": "16 architectural variants; exact pre/post-batch output, same draw count; Node CPU slices only"
+  },
+  "groundcoverParity": {
+    "passed": true,
+    "scope": "Exact deterministic output at seven released city, destination and River of Hills tiles, plus three real county forest reserves; no rendering or hardware timing"
+  },
+  "checks": [
+    {
+      "name": "stream-arrival-budget",
+      "passed": true
+    },
+    {
+      "name": "stream-publication-budget",
+      "passed": true
+    },
+    {
+      "name": "stream-work-budget",
+      "passed": true
+    },
+    {
+      "name": "render-budget",
+      "passed": true
+    },
+    {
+      "name": "residential-batching",
+      "passed": true
+    },
+    {
+      "name": "housing",
+      "passed": false
+    },
+    {
+      "name": "county-settlements",
+      "passed": true
+    },
+    {
+      "name": "residential-cooperative-planning",
+      "passed": true
+    },
+    {
+      "name": "county-cooperative-planning",
+      "passed": true
+    },
+    {
+      "name": "authored-template-staging",
+      "passed": true
+    },
+    {
+      "name": "authored-site-streaming",
+      "passed": true
+    },
+    {
+      "name": "cooperative-paving",
+      "passed": true
+    },
+    {
+      "name": "tree-upload-queue",
+      "passed": true
+    },
+    {
+      "name": "botanical-batches",
+      "passed": true
+    },
+    {
+      "name": "botanical-paired",
+      "passed": true
+    },
+    {
+      "name": "botanical-upload-layout",
+      "passed": true
+    },
+    {
+      "name": "vegetation-upload-ranges",
+      "passed": true
+    },
+    {
+      "name": "understory-batches",
+      "passed": true
+    },
+    {
+      "name": "forest-stream-progress",
+      "passed": true
+    },
+    {
+      "name": "forest-reserve",
+      "passed": true
+    },
+    {
+      "name": "county-streaming",
+      "passed": true
+    },
+    {
+      "name": "scenery-streaming",
+      "passed": true
+    },
+    {
+      "name": "world-lifecycle",
+      "passed": true
+    },
+    {
+      "name": "world-state",
+      "passed": true
+    },
+    {
+      "name": "recovery-readiness",
+      "passed": true
+    },
+    {
+      "name": "camera-transitions",
+      "passed": true
+    },
+    {
+      "name": "driving-cameras",
+      "passed": true
+    },
+    {
+      "name": "photography",
+      "passed": true
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true
+    },
+    {
+      "name": "vehicle-handling",
+      "passed": true
+    },
+    {
+      "name": "phone-controller",
+      "passed": true
+    },
+    {
+      "name": "world-radio",
+      "passed": true
+    },
+    {
+      "name": "postprocessing",
+      "passed": true
+    },
+    {
+      "name": "mirror-clearing",
+      "passed": true
+    },
+    {
+      "name": "mirrors",
+      "passed": true
+    },
+    {
+      "name": "mirror-shadow-reuse",
+      "passed": true
+    },
+    {
+      "name": "fog-streaming-cover",
+      "passed": true,
+      "date": "2026-11-12"
+    },
+    {
+      "name": "xz-fog",
+      "passed": true,
+      "date": "2026-11-12"
+    },
+    {
+      "name": "volumetric-fog",
+      "passed": true,
+      "date": "2026-11-12"
+    },
+    {
+      "name": "environment-weather-input",
+      "passed": true,
+      "date": "2026-11-12"
+    }
+  ],
+  "knownBaselineFailure": "tests/housing.mjs: Canvas stub lacks createLinearGradient; reproduced at 713739f. Temporarily providing that method exposes a pre-existing <=13 mesh assertion in both versions. Test and structural budgets left unchanged.",
+  "mirrorVisualCheck": {
+    "beforeFogChange": true,
+    "sameInitialCapturePixels": true,
+    "scope": "320x240 native software game canvas before driving, before/after mirror depth alignment. Later driving images have different timing/poses."
+  },
+  "fogValidation": {
+    "date": "2026-11-12",
+    "sourceSha256": "1c8a6767b2e0022752145067b03e60208376059cc99ca2340c0236f0fe16460a",
+    "harnessSha256": "7f0590b67750de862d07628ac93d52f5afe60ec75a43c5ddb61346158312b88a",
+    "passed": true,
+    "capturePassed": true,
+    "sourceUnchanged": true,
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "viewport": [
+      320,
+      240
+    ],
+    "drivenHorizontalMetres": 0.04343509936450783,
+    "errors": [],
+    "assetErrors": [],
+    "newSyncPipelinesPerFrame": [
+      0,
+      0,
+      0
+    ],
+    "fogDensity": 0.010162,
+    "fogProfile": {
+      "densityScale": 1.45,
+      "share": 0.26
+    },
+    "extraPasses": 0,
+    "extraTextures": 0,
+    "extraRaySteps": 0,
+    "coverageLimitation": "A matched native town startup capture and short keyboard smoke; not a completed destination arrival or proof that every nearby asset publication is hidden."
+  },
+  "build": {
+    "command": "VITE_MEGASCANS_ASSET_BASE= npm run build",
+    "date": "2026-11-12",
+    "passed": true,
+    "warning": "Existing Vite large-chunk warning remains."
+  }
+}

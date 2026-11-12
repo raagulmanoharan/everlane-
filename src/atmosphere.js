@@ -26,7 +26,7 @@ export function installHeightFog(scene){
     const bank=noise2(midpoint.mul(.005)).mul(.3).add(.85),height=cameraPosition.y.add(endY).mul(.5).sub(mist.z),low=exp(abs(height.sub(2)).negate().div(13)).mul(mist.x);
     // Main post volume owns the remaining local air once. Mirror/direct views
     // use this same split through their analytic fallback, not two full fogs.
-    const localT=exp(span.mul(density).mul(1.1*(1-XZ_FOG_PROFILE.share)).mul(bank).mul(integral.mul(.78).add(low.mul(.22))).mul(float(1).sub(state.x)).negate());
+    const localT=exp(span.mul(density).mul(XZ_FOG_PROFILE.densityScale*(1-XZ_FOG_PROFILE.share)).mul(bank).mul(integral.mul(.78).add(low.mul(.22))).mul(float(1).sub(state.x)).negate());
     const distant=float(1).sub(exp(horizontal.range.negate().div(8000))),shadow=float(1).sub(exp(max(positionWorld.y.sub(mist.z).sub(350),0).negate().div(1500)));
     const farColor=color.mul(mix(vec3(.78),vec3(.98,1.02,1.06),distant)).mul(mix(1,.56,shadow)),localColor=color.mul(mix(mix(.68,.38,state.y),.78,smoothstep(2,65,height)));
     const xzColor=color.mul(mix(.68,.38,state.y)),factor=float(1).sub(farT.mul(xzT).mul(localT));
