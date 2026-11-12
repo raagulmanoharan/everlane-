@@ -169,13 +169,14 @@
         </div>
         <div class="loading-progress">
           <div>
-            <span class="loading-stage sr-only">Loading</span
+            <span id="loading-stage" class="loading-stage">Opening the world…</span
             ><span class="loading-count sr-only">00</span>
           </div>
           <progress
             max="100"
             value="0"
             aria-label="Loading"
+            aria-describedby="loading-stage"
           ></progress>
         </div>
 

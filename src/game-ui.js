@@ -381,10 +381,19 @@ export function createGameUI() {
       loading.querySelector(".loading-count").textContent = String(
         Math.round(value),
       ).padStart(2, "0");
+      // Let the stage paint before synchronous world/GPU preparation begins.
+      // The timeout only avoids waiting on a hidden tab's suspended RAF; it
+      // never advances progress or substitutes a made-up loading timer.
+      return new Promise(resolve => {
+        let frame;
+        const finish = () => { clearTimeout(timeout); cancelAnimationFrame(frame); resolve(); };
+        const timeout = setTimeout(finish, 100);
+        frame = requestAnimationFrame(() => setTimeout(finish, 0));
+      });
     },
     ready({ autoStart = false } = {}) {
       ready = true;
-      this.progress("Ready", 100);
+      this.progress("Ready to drive", 100);
       if (autoStart) resume();
       else open("home");
       const loading = document.getElementById("loading");

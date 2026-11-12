@@ -50,7 +50,7 @@ for(const button of document.querySelectorAll('[data-icon]'))button.innerHTML=ui
 // Keep vertical scrolling available for the gallery and discovery journal.
 document.addEventListener('wheel',handleHorizontalNavigation,{passive:false,capture:true});
 try {
-  ui.progress('Loading',8);
+  await ui.progress('Preparing the world…',8);
   const mobile=false; // Desktop rendering is the product target on every device.
   const scene=new THREE.Scene(),v=viewport();
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
@@ -58,7 +58,9 @@ try {
   $('game').appendChild(renderer.domElement);
 
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
+    await ui.progress('Reading the map…',16);
     const county=await loadCountyAtlas();
+    await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
@@ -93,15 +95,18 @@ try {
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   let headlampLevel=0;
 
-  ui.progress('Loading',26);
+  await ui.progress('Preparing your car…',26);
   const cockpit=await createCockpit(camera,renderer,scene,{mobile});
   const headlamps=cockpit.headlamps;
   bindRadioControls(cockpit.radio);
-  ui.progress('Loading',48);
+  await ui.progress('Loading the landscape…',48);
   await world.ready;
   world.scannedProps.bindRenderer(renderer,camera);
+  await ui.progress('Connecting the roads…',54);
   await warmAuthoredRoads(world);
+  await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
+  await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
   await world.authoredRenderer.precompileCemetery(renderer,camera,scene);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
@@ -126,14 +131,17 @@ try {
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
   await world.scannedProps.prepare(position);
+  await ui.progress('Preparing the drive…',68);
   const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:cockpit.vehicleConfig;
   const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true});
   const poses=createVehiclePose(physics);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Preload the initial ring so the first view has a complete landscape.
-  ui.progress('Loading',72);
-  world.preload(position);await world.vegetation.settled();ui.progress('Loading',90);
+  await ui.progress('Loading nearby terrain…',72);
+  world.preload(position);
+  await ui.progress('Filling the forest…',84);
+  await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
   for(const button of document.querySelectorAll('[data-control]')){
     const key=button.dataset.control;
@@ -271,6 +279,7 @@ try {
     journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
+  await ui.progress('Checking the view…',96);
   for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
   const animateGame=now=>{
     const callbackStart=performance.now();

@@ -815,6 +815,13 @@ body[data-control-hints="off"] #hint {
   color: var(--ui-muted);
   margin-bottom: 13px;
 }
+.loading-stage {
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  color: var(--ui-ink);
+  opacity: 0.8;
+}
 .loading-count {
   color: var(--ui-accent);
 }
