@@ -28,6 +28,7 @@ const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD']
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
+  const largeWrites=new Map();
   const device=renderer.backend.device;
   // Initial WebGPU attributes use mappedAtCreation, not queue.writeBuffer.
   // Keep allocations separate from incremental uploads to expose first draw work.
@@ -46,14 +47,15 @@ const instrument=String.raw`
     const original=gpuQueue[name];
     try{gpuQueue[name]=function(...args){
       const q=nativeProfile.queue;
-      if(name==='writeBuffer'){q.bufferWrites++;const data=args[2],unit=data?.BYTES_PER_ELEMENT||1,offset=args[3]||0;q.bufferPayloadBytes+=(args[4]??Math.max(0,(data?.byteLength||0)/unit-offset))*unit;}
+      if(name==='writeBuffer'){q.bufferWrites++;const data=args[2],unit=data?.BYTES_PER_ELEMENT||1,offset=args[3]||0,bytes=(args[4]??Math.max(0,(data?.byteLength||0)/unit-offset))*unit;q.bufferPayloadBytes+=bytes;
+       if(bytes>=65536){const key=(args[0]?.label||'unnamed')+':'+bytes;let entry=largeWrites.get(key);if(!entry&&largeWrites.size<32){entry={label:args[0]?.label||'unnamed',bytes,calls:0};largeWrites.set(key,entry);}if(entry)entry.calls++;}}
       if(name==='writeTexture'){q.textureWrites++;q.texturePayloadBytes+=args[1]?.byteLength||0;}
       if(name==='copyExternalImageToTexture')q.externalTextureCopies++;
       if(name==='submit'){const commands=Array.from(args[0]);args[0]=commands;q.submissions++;q.commandBuffers+=commands.length;}
       return original.apply(this,args);
     };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
   }
-  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();

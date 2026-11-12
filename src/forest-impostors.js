@@ -19,9 +19,12 @@ export function createForestImpostors(world){
   // One shared stream for immutable tree traits. WebGPU guarantees eight
   // vertex buffers; seven separate traits plus plane position/UV used nine.
   // Keep readiness/birth/transition separate for their small live updates.
-  const traits=new THREE.InstancedInterleavedBuffer(new Float32Array(FOREST_LIMITS.capacity*9),9).setUsage(THREE.DynamicDrawUsage);
+  // All mutations below carry explicit versions/ranges. DynamicDrawUsage in
+  // native WebGPU bypasses those versions and resends the entire 65k reserve
+  // for each view, even when just the shader's wind/blend uniforms changed.
+  const traits=new THREE.InstancedInterleavedBuffer(new Float32Array(FOREST_LIMITS.capacity*9),9).setUsage(THREE.StaticDrawUsage);
   for(const [name,size,offset]of [['treeRoot',3,0],['treeShape',4,3],['treeTint',1,7],['treeTier',1,8]])g.setAttribute(name,new THREE.InterleavedBufferAttribute(traits,size,offset));
-  for(const [name,size]of [['treeReady',1],['treeBorn',2],['treeTransition',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.DynamicDrawUsage));
+  for(const [name,size]of [['treeReady',1],['treeBorn',2],['treeTransition',1]])g.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(FOREST_LIMITS.capacity*size),size).setUsage(THREE.StaticDrawUsage));
   g.instanceCount=0;const mesh=new THREE.Mesh(g,material);mesh.name='Instanced four-view forest';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);return {mesh,geometry:g,ids:new Map(),count:0};
  }
  buffers.push(buffer(),buffer());

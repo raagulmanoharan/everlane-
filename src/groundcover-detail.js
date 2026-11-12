@@ -60,8 +60,11 @@ export function createGroundcoverDetail(scene){
    material.userData.grassUniforms=world.grass.material.userData.grassUniforms;
    configureGrassCover(world,{material,detail:true,detailVariant:variant});
    const geometry=createGroundcoverBlades(variant),mesh=new THREE.InstancedMesh(geometry,material,GROUND_DETAIL.capacity);
-   mesh.name='Ground cover individual blades '+variant;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;
-   mesh.setColorAt(0,color);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+   // publish() swaps the staging arrays and marks their dirty ranges. Static
+   // usage keeps WebGPU uploads versioned instead of repeating whole buffers
+   // on every view/pass while the wind animates entirely in the shader.
+   mesh.name='Ground cover individual blades '+variant;mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;
+   mesh.setColorAt(0,color);mesh.instanceColor.setUsage(THREE.StaticDrawUsage);
    mesh.boundingSphere=new THREE.Sphere();scene.add(mesh);pools.push({mesh,count:0,triangles:geometry.index.count/3,stageMatrices:new Float32Array(GROUND_DETAIL.capacity*16),stageColors:new Float32Array(GROUND_DETAIL.capacity*3)});
   }
   worldRef=world;

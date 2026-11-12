@@ -18,7 +18,10 @@ export function createUnderstoryBatches(scene){
     let pool=pools.get(key);
     if(!pool){
      const mesh=new THREE.InstancedMesh(part.geometry,part.material,UNDERSTORY_POOL_CAPACITY);
-     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.count=0;mesh.visible=false;
+     // Membership/LOD changes explicitly mark their dirty prefix below. Wind
+     // is shader-only; DynamicDrawUsage would re-upload even unchanged roots
+     // on every WebGPU shadow/mirror/main pass, ignoring that version gate.
+     mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;
      mesh.receiveShadow=true;mesh.castShadow=stage.high;
      mesh.name=`EZ understory ${prototype.kind}:${prototype.variant} ${stage.high?'full':'far'}`;
      mesh.userData.botanicalPlant=true;scene.add(mesh);

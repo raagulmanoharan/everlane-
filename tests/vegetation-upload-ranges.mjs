@@ -4,6 +4,11 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import * as THREE from 'three';
 import WebGPUAttributeUtils from '../node_modules/three/src/renderers/webgpu/utils/WebGPUAttributeUtils.js';
+import Attributes from '../node_modules/three/src/renderers/common/Attributes.js';
+import {AttributeType} from '../node_modules/three/src/renderers/common/Constants.js';
+import {acquireGrass,recycleGrass} from '../src/world-resources.js';
+import {createGroundcoverDetail} from '../src/groundcover-detail.js';
+import {configureGrassCover} from '../src/grass-cover.js';
 import {createUnderstoryBatches,UNDERSTORY_POOL_CAPACITY} from '../src/understory-batches.js';
 import {createForestImpostors,FOREST_LIMITS} from '../src/forest-impostors.js';
 
@@ -18,15 +23,22 @@ function nativeWriter(){
  const records=new WeakMap(),writes=[],allocations=[];
  const backend={getBufferAttribute:a=>a.isInterleavedBufferAttribute?a.data:a,
   get(a){if(!records.has(a))records.set(a,{});return records.get(a);},
-  device:{createBuffer(spec){const bytes=new ArrayBuffer(spec.size),buffer={bytes,getMappedRange:()=>bytes,unmap(){}};allocations.push(spec.size);return buffer;},
+  device:{createBuffer(spec){const bytes=new ArrayBuffer(spec.size),buffer={bytes,getMappedRange:()=>bytes,unmap(){},destroy(){}};allocations.push(spec.size);return buffer;},
    queue:{writeBuffer(buffer,offset,data,start=0,count=data.length-start){
     const bytes=new Uint8Array(data.buffer,data.byteOffset+start*data.BYTES_PER_ELEMENT,count*data.BYTES_PER_ELEMENT);
     new Uint8Array(buffer.bytes).set(bytes,offset);writes.push(bytes.length);
    }}}};
  const native=new WebGPUAttributeUtils(backend);
+ // Go through Three's real admission/version policy as well as its writer.
+ // The previous test-only version check missed DynamicDrawUsage forcing a
+ // complete upload on every shadow/mirror/main pass despite unchanged data.
+ backend.createAttribute=a=>native.createAttribute(a,0);
+ backend.updateAttribute=a=>native.updateAttribute(a);
+ backend.destroyAttribute=()=>{};
+ const attributeManager=new Attributes(backend,{createAttribute(){},destroyAttribute(){}});
  function consume(attributes,label,counts){
   const unique=[...new Set(attributes.map(a=>backend.getBufferAttribute(a)))],start=writes.length,allocated=allocations.length;
-  for(const a of unique){const d=backend.get(a);if(!d.buffer){native.createAttribute(a,0);d.seen=a.version;}else if(d.seen!==a.version){native.updateAttribute(a);d.seen=a.version;}}
+  for(const a of unique)attributeManager.update(a,AttributeType.VERTEX);
   let occupiedBytes=0;
   for(const a of unique){const d=backend.get(a),count=counts.get(a),bytes=count*a.array.BYTES_PER_ELEMENT;occupiedBytes+=bytes;
    assert.deepEqual(new Uint8Array(d.buffer.bytes,0,bytes),new Uint8Array(a.array.buffer,a.array.byteOffset,bytes),label+' GPU prefix differs');}
@@ -45,6 +57,7 @@ function understory(){
  function snapshot(label){semantic.push({label:'understory/'+label,state:batches.state,meshes:meshes().map(m=>({count:m.count,visible:m.visible,castShadow:m.castShadow,hash:hash(new Uint8Array(m.instanceMatrix.array.buffer,0,m.count*64)),bounds:m.boundingSphere?.toArray?.()||m.boundingSphere&&{center:m.boundingSphere.center.toArray(),radius:m.boundingSphere.radius}}))});}
  try{
   const first=add([{x:5,z:0},{x:30,z:0},{x:100,z:0},{x:200,z:0}]);batches.update(viewer);consume('first-allocation');snapshot('initial');
+  for(let pass=0;pass<4;pass++){const unchanged=consume('unchanged-view-'+pass);if(!baseline)assert.equal(unchanged.writeBytes,0,'unchanged understory roots must not upload on another render pass');}
   const second=add([{x:6,z:0},{x:31,z:0},{x:99,z:0}]);batches.update(viewer);
   const pendingRanges=meshes().map(m=>structuredClone(m.instanceMatrix.updateRanges));
   batches.update(new THREE.Vector3(2,0,0));batches.update(viewer);
@@ -95,6 +108,7 @@ async function forest(){
    return {count:g.instanceCount,visible:m.visible,attributes};})});}
  try{
   update(make(32));consume('first-allocation');snapshot('initial');
+  for(let pass=0;pass<4;pass++){const unchanged=consume('unchanged-view-'+pass);if(!baseline)assert.equal(unchanged.writeBytes,0,'unchanged far-forest traits and readiness must not re-upload per view');}
   update(make(32));consume('second-allocation');
   update(make(256));const grown=consume('growth');snapshot('growth');
   if(!baseline)assert.equal(grown.writeBytes,grown.occupiedBytes,'upload only populated forest prefixes');
@@ -108,7 +122,7 @@ async function forest(){
   // Reuse a buffer twice without consuming its earlier larger prefix.
   update(make(12));update(make(64));update(make(3));update(make(8));consume('unconsumed-growth-shrink');snapshot('pending-growth');
   update(make(16,4),{immediate:false});assert(forest.state.handoff);consume('handoff-start');snapshot('handoff-start');
-  now+=FOREST_LIMITS.handoffSeconds*500;forest.update(new THREE.Vector3(station+128,0,0));assert(forest.state.handoff);consume('handoff-mid');snapshot('handoff-mid');
+  now+=FOREST_LIMITS.handoffSeconds*500;forest.update(new THREE.Vector3(station+128,0,0));assert(forest.state.handoff);const middle=consume('handoff-mid');if(!baseline)assert.equal(middle.writeBytes,0,'handoff animation changes uniforms, not forest roots');snapshot('handoff-mid');
   now+=FOREST_LIMITS.handoffSeconds*500+1;forest.update(new THREE.Vector3(station,0,0));assert(!forest.state.handoff);consume('handoff-end');snapshot('handoff-end');
   update([]);consume('empty');snapshot('empty');
   // Keep fixture cell0 within the reserve while cycling the same buffers.
@@ -117,7 +131,30 @@ async function forest(){
   assert.throws(()=>update(make(FOREST_LIMITS.capacity+1)),/capacity exceeded/);
  }finally{forest.dispose();assert.equal(meshes().length,0);performance.now=originalNow;THREE.TextureLoader.prototype.loadAsync=originalLoad;}
 }
-understory();await forest();
+function grass(){
+ const geometry=new THREE.PlaneGeometry(),material=new THREE.MeshStandardMaterial({vertexColors:true});
+ material.userData.grassUniforms={time:{value:0},windDirection:{value:new THREE.Vector2(.92,.39)},windStrength:{value:.4}};
+ const world={preloading:true,grass:{geometry,material},surfaceUniforms:{surfaceSnow:{value:0},surfaceWetness:{value:.86},surfaceAutumn:{value:0},surfaceSummer:{value:0}}};
+ configureGrassCover(world);
+ const mesh=acquireGrass(world,128),group=new THREE.Group(),scene=new THREE.Scene(),detail=createGroundcoverDetail(scene),writer=nativeWriter();
+ for(let i=0;i<128;i++){mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(i%16,0,Math.floor(i/16)));mesh.setColorAt(i,new THREE.Color(.2,.3,.1));}
+ mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;
+ group.userData.grass=mesh;group.add(mesh);scene.add(group);detail.add(world,group);detail.update(new THREE.Vector3());
+ const roots=[mesh,...scene.children.filter(m=>m.isInstancedMesh)];
+ function consume(label){const attrs=roots.flatMap(m=>[m.instanceMatrix,m.instanceColor]),counts=new Map(roots.flatMap(m=>[[m.instanceMatrix,m.count*16],[m.instanceColor,m.count*3]]));return writer.consume(attrs,'grass/'+label,counts);}
+ try{
+  consume('first-allocation');
+  for(let pass=0;pass<4;pass++){const unchanged=consume('unchanged-view-'+pass);if(!baseline)assert.equal(unchanged.writeBytes,0,'unchanged stand-ins, blades and colours must not upload on another render pass');}
+  // A new selected near field swaps real staging arrays, then its version and
+  // ranges must publish exactly once. Native writer validates every live byte.
+  detail.update(new THREE.Vector3(8,0,0));consume('detail-buffer-swap');
+  const settled=consume('detail-buffer-swap-next-pass');if(!baseline)assert.equal(settled.writeBytes,0);
+  recycleGrass(world,mesh);const reused=acquireGrass(world,128);assert.equal(reused,mesh);
+  reused.setMatrixAt(0,new THREE.Matrix4().makeTranslation(30,2,18));reused.instanceMatrix.needsUpdate=true;
+  consume('recycled-new-roots');const again=consume('recycled-next-pass');if(!baseline)assert.equal(again.writeBytes,0);
+ }finally{detail.dispose();mesh.dispose();geometry.dispose();material.dispose();}
+}
+understory();await forest();grass();
 if(compare){const previous=JSON.parse(readFileSync(compare,'utf8'));assert.deepEqual(semantic,previous.semantic,'placements, LOD, reveal state, bounds and instance bytes match baseline');}
 const report={kind:'Real production reserve/batching modules and native Three WebGPU attribute writer with a recorded GPU queue; not hardware timing or FPS',hardwareTiming:false,baseline,semantic,samples,passed:true};
 if(record){const path=resolve(record);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(report,null,2)+'\n');}

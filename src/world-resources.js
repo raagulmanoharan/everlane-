@@ -10,7 +10,10 @@ export function acquireGrass(world,capacity){
   const mesh=pool?.pop()||new THREE.InstancedMesh(world.grass.geometry,world.grass.material,capacity);
   if(!mesh.userData.grassPoolCapacity){
     mesh.userData.grassPoolCapacity=capacity;
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // WebGPU treats DynamicDrawUsage as an unconditional upload every render
+    // pass (including mirrors/shadows). Roots only change on chunk reuse;
+    // buildGrassCover already marks that write with needsUpdate.
+    mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   }else world.reusedGrassBuffers=(world.reusedGrassBuffers||0)+1;
   mesh.count=capacity;mesh.visible=true;
   mesh.receiveShadow=true;

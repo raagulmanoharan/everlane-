@@ -40,6 +40,19 @@ export function botanicalGeometry(data,{alignedNormals=false}={}){
 
 /** Fixed-size multi-draw pages. Retired geometry slots are overwritten in place;
  * a streamed tree never compacts or resizes all the already-visible trees. */
+export const BOTANICAL_PAGE_BUDGET=Object.freeze({bytes:8*1024*1024,trees:32,vertices:524288,indices:1048576});
+
+function pageCapacity(geometry,reservedV,reservedI){
+ // A tree used to reserve up to 32 copies regardless of their byte size.
+ // Sparse species/LODs then allocated and uploaded ~22 MiB on their first draw.
+ // Budget the actual aligned layout, including uint32 indices, instead. A
+ // single oversized genome still fits intact; no live page is ever resized.
+ const stride=Object.values(geometry.attributes).reduce((n,a)=>n+a.itemSize*a.array.BYTES_PER_ELEMENT,0);
+ const copies=Math.max(1,Math.min(BOTANICAL_PAGE_BUDGET.trees,Math.floor(BOTANICAL_PAGE_BUDGET.bytes/(reservedV*stride+reservedI*4))));
+ return {vertices:Math.max(reservedV,Math.min(BOTANICAL_PAGE_BUDGET.vertices,reservedV*copies)),
+  indices:Math.max(reservedI,Math.min(BOTANICAL_PAGE_BUDGET.indices,reservedI*copies))};
+}
+
 export class BotanicalBatches{
  constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();}
  add(data,material,matrix,shadows,revealStart){
@@ -56,8 +69,7 @@ export class BotanicalBatches{
   const reservedV=Math.ceil(v/256)*256,reservedI=Math.ceil(i/512)*512;
   if(!pool)pool=pages.find(p=>p.mesh.unusedVertexCount>=reservedV&&p.mesh.unusedIndexCount>=reservedI&&p.mesh.instanceCount<p.mesh.maxInstanceCount);
   if(!pool){
-   const vertices=Math.max(reservedV,Math.min(524288,Math.max(80000,reservedV*32)));
-   const indices=Math.max(reservedI,Math.min(1048576,Math.max(160000,reservedI*32)));
+   const {vertices,indices}=pageCapacity(g,reservedV,reservedI);
    const mesh=new THREE.BatchedMesh(128,vertices,indices,material);
    mesh.sortObjects=false;mesh.frustumCulled=false;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.name='Unique EZ Tree multi-draw';
    pool={id:++this.serial,mesh,vertices,indices,free:[],live:0};pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);

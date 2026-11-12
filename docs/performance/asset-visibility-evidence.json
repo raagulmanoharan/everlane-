@@ -1,0 +1,1575 @@
+{
+  "baselineCommit": "29d7653713a53f3420f33ebbbe125b192b26ae7f",
+  "candidateBranch": "feature/asset-visibility-pacing-2026-11-12",
+  "hardwareFpsMeasured": false,
+  "native": {
+    "originalBaseline": {
+      "sourceSha256": "7de87caf2765dac34b1820d918dadb4893d7ee1923453f0b2a77ce81e5d9fc61",
+      "harnessSha256": "45b60b050ae057437c36a013359de640ff70d127f113a02b9466eeadab03ea2d",
+      "sourceUnchanged": true,
+      "passed": true,
+      "capturePassed": true,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "viewport": [
+        320,
+        240
+      ],
+      "dpr": 1,
+      "initialPose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "initialMappedBufferBytes": 358918600,
+      "initialRender": {
+        "calls": 879,
+        "frameCalls": 25,
+        "drawCalls": 879,
+        "triangles": 3458147,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "frames": [
+        {
+          "uploads": {
+            "bufferAllocations": 2,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0.09999999776482582,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 3500,
+            "bufferPayloadBytes": 21493848,
+            "textureWrites": 70,
+            "texturePayloadBytes": 40320,
+            "externalTextureCopies": 0,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4270,
+            "bufferPayloadBytes": 21504248,
+            "textureWrites": 70,
+            "texturePayloadBytes": 40320,
+            "externalTextureCopies": 1,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4270,
+            "bufferPayloadBytes": 21504312,
+            "textureWrites": 70,
+            "texturePayloadBytes": 40320,
+            "externalTextureCopies": 0,
+            "submissions": 25,
+            "commandBuffers": 25
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4270,
+            "bufferPayloadBytes": 21504312,
+            "textureWrites": 70,
+            "texturePayloadBytes": 40320,
+            "externalTextureCopies": 0,
+            "submissions": 25,
+            "commandBuffers": 25
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        }
+      ],
+      "distanceM": 0.11224263144955089,
+      "resources": {
+        "revision": 81,
+        "loaded": 81,
+        "pending": 0,
+        "maximum": 121
+      },
+      "errors": [],
+      "localAssetErrors": []
+    },
+    "pageOnlyIntermediate": {
+      "sourceSha256": "aebc73b14738acef4afb8472262789ccc0e5e3de3236cb29579d4898f848b129",
+      "harnessSha256": "09b7b4bca1c74a2010f53e4a84577cc9134feca00c84c50613b305dca27b2509",
+      "sourceUnchanged": true,
+      "passed": true,
+      "capturePassed": true,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "viewport": [
+        320,
+        240
+      ],
+      "dpr": 1,
+      "initialPose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "initialMappedBufferBytes": 311709128,
+      "initialRender": {
+        "calls": 879,
+        "frameCalls": 25,
+        "drawCalls": 879,
+        "triangles": 3458147,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "frames": [
+        {
+          "uploads": {
+            "bufferAllocations": 2,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0.10000000149011612,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 3582,
+            "bufferPayloadBytes": 21494456,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 0,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4376,
+            "bufferPayloadBytes": 21505104,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 1,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4376,
+            "bufferPayloadBytes": 21505168,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 0,
+            "submissions": 25,
+            "commandBuffers": 25
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        }
+      ],
+      "distanceM": 0.04963023662290719,
+      "resources": {
+        "revision": 81,
+        "loaded": 81,
+        "pending": 0,
+        "maximum": 121
+      },
+      "errors": [],
+      "localAssetErrors": []
+    },
+    "final": {
+      "sourceSha256": "a120b8c31428c4f9f99fb1683d4fb7b92dfe6bda92b5a77ca15bc778aaac2de3",
+      "harnessSha256": "09b7b4bca1c74a2010f53e4a84577cc9134feca00c84c50613b305dca27b2509",
+      "sourceUnchanged": true,
+      "passed": true,
+      "capturePassed": true,
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "viewport": [
+        320,
+        240
+      ],
+      "dpr": 1,
+      "initialPose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "initialMappedBufferBytes": 312691144,
+      "initialRender": {
+        "calls": 879,
+        "frameCalls": 25,
+        "drawCalls": 879,
+        "triangles": 3458147,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "frames": [
+        {
+          "uploads": {
+            "bufferAllocations": 2,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 3500,
+            "bufferPayloadBytes": 47800,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 0,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4294,
+            "bufferPayloadBytes": 58448,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 1,
+            "submissions": 26,
+            "commandBuffers": 26
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        },
+        {
+          "uploads": {
+            "bufferAllocations": 0,
+            "mappedBufferBytes": 0,
+            "bufferAllocationMs": 0,
+            "syncPipelines": 0,
+            "asyncPipelines": 0,
+            "pipelineCreationMs": 0,
+            "bufferWrites": 4294,
+            "bufferPayloadBytes": 58512,
+            "textureWrites": 94,
+            "texturePayloadBytes": 54144,
+            "externalTextureCopies": 0,
+            "submissions": 25,
+            "commandBuffers": 25
+          },
+          "drawCalls": 878,
+          "triangles": 3456867,
+          "pendingChunks": 0,
+          "residentChunks": 81,
+          "treeJobs": 0,
+          "recoveryCount": 0
+        }
+      ],
+      "distanceM": 0.04876241080181657,
+      "resources": {
+        "revision": 81,
+        "loaded": 81,
+        "pending": 0,
+        "maximum": 121
+      },
+      "errors": [],
+      "localAssetErrors": []
+    }
+  },
+  "cpuStreaming": {
+    "before": {
+      "sourceSha256": "7de87caf2765dac34b1820d918dadb4893d7ee1923453f0b2a77ce81e5d9fc61",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "passed": true,
+      "options": {
+        "scenario": "town",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 400,
+        "yieldEvery": 4,
+        "drainUpdates": 600,
+        "paceHz": 60,
+        "phaseTimings": false
+      },
+      "atlas": {
+        "id": "mere-county",
+        "version": 2,
+        "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+        "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+        "roads": 25767,
+        "seedNumber": -379914100
+      },
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "cpuUpdateMs": {
+        "count": 801,
+        "totalMs": 6179.900000050664,
+        "p50Ms": 7.300000000745058,
+        "p95Ms": 11.199999999254942,
+        "p99Ms": 28.399999998509884,
+        "maxMs": 141.5,
+        "over16Ms": 18,
+        "over50Ms": 3
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 7254.699999999255,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 4562.600000075996,
+          "p50Ms": 6.800000000745058,
+          "p95Ms": 9.800000000745058,
+          "p99Ms": 16.400000002235174,
+          "maxMs": 110.89999999850988,
+          "over16Ms": 5,
+          "over50Ms": 3
+        },
+        "completed": false
+      },
+      "coverageMissingSamples": 3,
+      "publicationsWhileMoving": 17,
+      "maxResident": 85,
+      "sweepEnd": {
+        "resident": 51,
+        "pendingChunks": 43,
+        "revision": 145,
+        "treeJobs": 40,
+        "workerJobs": 33,
+        "workerQueue": 33,
+        "uploadsQueued": 7,
+        "uploadsCompleted": 680,
+        "uploadsDiscarded": 0,
+        "treeRecords": 251,
+        "poolVersion": 680,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 76,
+        "pendingChunks": 17,
+        "revision": 170,
+        "treeJobs": 3,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 3,
+        "uploadsCompleted": 938,
+        "uploadsDiscarded": 0,
+        "treeRecords": 491,
+        "poolVersion": 938,
+        "authoredSites": 0
+      },
+      "initialTreeBytes": 310531072,
+      "finalTreeBytes": 416593920,
+      "finalTrees": 491,
+      "finalForestInstances": 2931
+    },
+    "after": {
+      "sourceSha256": "a120b8c31428c4f9f99fb1683d4fb7b92dfe6bda92b5a77ca15bc778aaac2de3",
+      "harnessSha256": "4400fc49614c656f57319211b397a074b93d2efbca14e5ebf6c4d3433cccc717",
+      "passed": true,
+      "options": {
+        "scenario": "town",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 400,
+        "yieldEvery": 4,
+        "drainUpdates": 600,
+        "paceHz": 60,
+        "phaseTimings": false
+      },
+      "atlas": {
+        "id": "mere-county",
+        "version": 2,
+        "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+        "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+        "roads": 25767,
+        "seedNumber": -379914100
+      },
+      "path": {
+        "kind": "town",
+        "siteId": null,
+        "town": {
+          "district": "mere-city",
+          "anchorParcel": "mere-city:lot:22841",
+          "roadParent": "mere-south:north:13",
+          "roadIds": [
+            "mere-south:north:13/part-9-2",
+            "mere-south:north:13/part-9-3",
+            "mere-south:north:13/part-10-1",
+            "mere-south:north:13",
+            "mere-south:north:13/part-10-3"
+          ],
+          "nearbyParcels": 37,
+          "anchor": {
+            "x": -7205.525065524329,
+            "z": -23536.637185412746
+          }
+        },
+        "start": {
+          "x": -7099.9726671965245,
+          "y": 36.922087860107425,
+          "z": -23695.364689058148,
+          "s": 2146.568651373184,
+          "id": "mere-south:north:13/part-9-2"
+        },
+        "end": {
+          "x": -7393.368585132568,
+          "y": 36.922087860107425,
+          "z": -23466.535374588184,
+          "s": 2546.568651373184,
+          "id": "mere-south:north:13/part-10-3"
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 801,
+        "zSweepMetres": 228.82931446996372,
+        "distanceMetres": 401.48933602945607,
+        "workerYieldEveryUpdates": 4
+      },
+      "cpuUpdateMs": {
+        "count": 801,
+        "totalMs": 5499.500000007451,
+        "p50Ms": 7,
+        "p95Ms": 10.099999997764826,
+        "p99Ms": 15.399999998509884,
+        "maxMs": 74.59999999776483,
+        "over16Ms": 6,
+        "over50Ms": 1
+      },
+      "drain": {
+        "updates": 600,
+        "wallMs": 6716.5,
+        "updateMs": {
+          "count": 600,
+          "totalMs": 4117.800000008196,
+          "p50Ms": 6.400000002235174,
+          "p95Ms": 9.300000000745058,
+          "p99Ms": 12.899999998509884,
+          "maxMs": 18.900000002235174,
+          "over16Ms": 2,
+          "over50Ms": 0
+        },
+        "completed": false
+      },
+      "coverageMissingSamples": 0,
+      "publicationsWhileMoving": 20,
+      "maxResident": 86,
+      "sweepEnd": {
+        "resident": 53,
+        "pendingChunks": 41,
+        "revision": 149,
+        "treeJobs": 4,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 3,
+        "uploadsCompleted": 717,
+        "uploadsDiscarded": 0,
+        "treeRecords": 251,
+        "poolVersion": 717,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 12,
+        "revision": 177,
+        "treeJobs": 2,
+        "workerJobs": 1,
+        "workerQueue": 0,
+        "uploadsQueued": 1,
+        "uploadsCompleted": 944,
+        "uploadsDiscarded": 0,
+        "treeRecords": 537,
+        "poolVersion": 944,
+        "authoredSites": 0
+      },
+      "initialTreeBytes": 278287360,
+      "finalTreeBytes": 400975872,
+      "finalTrees": 537,
+      "finalForestInstances": 2931
+    }
+  },
+  "treePages": {
+    "before": {
+      "kind": "Deterministic native EZ Tree page admission/recycling; byte counts and culled draw ranges, not GPU/FPS timing",
+      "sourceSha256": "a2167b9f1329bfda525a115b81cd34cb8fc06058d0746327010fd59e47a76e9d",
+      "passed": true,
+      "allocationBytes": 173837312,
+      "largestAdmissionBytes": 32636928,
+      "reusedSlots": 380,
+      "snapshots": [
+        {
+          "label": "initial-96",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-0",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-1",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-2",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-3",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-4",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-5",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-6",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        },
+        {
+          "label": "trip-7",
+          "allocatedBytes": 148016128,
+          "liveBytes": 71107552,
+          "pages": 15,
+          "draws": 192
+        }
+      ],
+      "semantic": [
+        {
+          "label": "initial-96",
+          "hash": "cfb6e703c1a3ec926e3395b8fc4f81d81dc94e86f593eac48557ffde6850d25f",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-0",
+          "hash": "4fda387102b62aaecc36803974d64479662017ef3ba43d9391b83d375d88a393",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-1",
+          "hash": "c3e075160071967da4c41f9141afd8fd9ced2f44b5b4ea0fd23194c90c73951e",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-2",
+          "hash": "2c75a4a026273fb000d27c6845df00237c870ae4bb7b8267765e39444b0d6520",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-3",
+          "hash": "b0d1219ba03fe9a0d4fbfb528a773bc6fec1d70a90df6bc5395880907ec32fe9",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-4",
+          "hash": "4a3a2fce59a6f2fd550e13f32b0af9440730df1738c738775770cb2897711709",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-5",
+          "hash": "07180ff526a5460f53ed35e4252d2c620893e05f9465567c45e5e0c5234351b9",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-6",
+          "hash": "95ee053251d3e24e400910a43ed36b223bdc6f03a4485dd225cf262dd676ccc3",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-7",
+          "hash": "1bca40138fae470176a794a1c54c739a1be9b380e1286728edeaa9efe03000fb",
+          "triangles": 1215344,
+          "draws": 192
+        }
+      ]
+    },
+    "after": {
+      "kind": "Deterministic native EZ Tree page admission/recycling; byte counts and culled draw ranges, not GPU/FPS timing",
+      "sourceSha256": "96b0c5227fa9c1faa927bfa59481fb8f70b6fffcb50465a4ac0201b740bb5cb1",
+      "passed": true,
+      "allocationBytes": 124896256,
+      "largestAdmissionBytes": 16544768,
+      "reusedSlots": 374,
+      "snapshots": [
+        {
+          "label": "initial-96",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-0",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-1",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-2",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-3",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-4",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-5",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-6",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        },
+        {
+          "label": "trip-7",
+          "allocatedBytes": 108631040,
+          "liveBytes": 71107552,
+          "pages": 18,
+          "draws": 192
+        }
+      ],
+      "semantic": [
+        {
+          "label": "initial-96",
+          "hash": "cfb6e703c1a3ec926e3395b8fc4f81d81dc94e86f593eac48557ffde6850d25f",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-0",
+          "hash": "4fda387102b62aaecc36803974d64479662017ef3ba43d9391b83d375d88a393",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-1",
+          "hash": "c3e075160071967da4c41f9141afd8fd9ced2f44b5b4ea0fd23194c90c73951e",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-2",
+          "hash": "2c75a4a026273fb000d27c6845df00237c870ae4bb7b8267765e39444b0d6520",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-3",
+          "hash": "b0d1219ba03fe9a0d4fbfb528a773bc6fec1d70a90df6bc5395880907ec32fe9",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-4",
+          "hash": "4a3a2fce59a6f2fd550e13f32b0af9440730df1738c738775770cb2897711709",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-5",
+          "hash": "07180ff526a5460f53ed35e4252d2c620893e05f9465567c45e5e0c5234351b9",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-6",
+          "hash": "95ee053251d3e24e400910a43ed36b223bdc6f03a4485dd225cf262dd676ccc3",
+          "triangles": 1215344,
+          "draws": 192
+        },
+        {
+          "label": "trip-7",
+          "hash": "1bca40138fae470176a794a1c54c739a1be9b380e1286728edeaa9efe03000fb",
+          "triangles": 1215344,
+          "draws": 192
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "botanical-batches",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 408
+    },
+    {
+      "name": "botanical-upload-layout",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 111
+    },
+    {
+      "name": "botanical-paired",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 914
+    },
+    {
+      "name": "tree-upload-queue",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 219
+    },
+    {
+      "name": "tree-detail-policy",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 172
+    },
+    {
+      "name": "vegetation-upload-ranges",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 1119
+    },
+    {
+      "name": "understory-batches",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 469
+    },
+    {
+      "name": "groundcover-detail",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 179
+    },
+    {
+      "name": "forest-reserve",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 9941
+    },
+    {
+      "name": "forest-stream-progress",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 233
+    },
+    {
+      "name": "streaming-pool",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 286
+    },
+    {
+      "name": "stream-work-budget",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 597
+    },
+    {
+      "name": "stream-arrival-budget",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 35
+    },
+    {
+      "name": "stream-publication-budget",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 138
+    },
+    {
+      "name": "scenery-streaming",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 8304
+    },
+    {
+      "name": "world-lifecycle",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 216
+    },
+    {
+      "name": "groundcover-height",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 258
+    },
+    {
+      "name": "grass-cover",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 4286
+    },
+    {
+      "name": "vegetation-viewer-anchor",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 147
+    },
+    {
+      "name": "mirror-shadow-reuse",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 66
+    },
+    {
+      "name": "mirrors",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 114
+    },
+    {
+      "name": "postprocessing",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 139
+    },
+    {
+      "name": "driving-cameras",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 85
+    },
+    {
+      "name": "camera-transitions",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 67
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 430
+    },
+    {
+      "name": "photography",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 139
+    },
+    {
+      "name": "world-radio",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 90
+    },
+    {
+      "name": "recovery-readiness",
+      "passed": true,
+      "exitCode": 0,
+      "ms": 205
+    }
+  ],
+  "build": {
+    "passed": true,
+    "command": "VITE_MEGASCANS_ASSET_BASE= npm run build",
+    "seconds": 11.63,
+    "warning": "Existing large main chunk warning"
+  },
+  "limitations": [
+    "Software WebGPU establishes uploads and rendering correctness, not Mac GPU timing or FPS.",
+    "Native traces are short keyboard smoke tests, not completed journeys.",
+    "CPU traces use fixed position samples, no rendering or physics; a single pair does not establish repeatable worst-case timing.",
+    "Candidate CPU town drain still has 12 pending tiles; occasional long generation updates remain.",
+    "Radio services were intentionally blocked by the native local harness, not classified as application defects.",
+    "No merge or deployment."
+  ],
+  "nativeAttributePolicy": {
+    "semanticSnapshotsEqual": true,
+    "snapshots": 18,
+    "before": [
+      {
+        "label": "understory/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 262144,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-0",
+        "writeBytes": 256,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-1",
+        "writeBytes": 262144,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-2",
+        "writeBytes": 262144,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-3",
+        "writeBytes": 262144,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/growth",
+        "writeBytes": 512,
+        "allocationBytes": 0,
+        "occupiedBytes": 512
+      },
+      {
+        "label": "understory/negative-zero",
+        "writeBytes": 256,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/positive-zero",
+        "writeBytes": 256,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unconsumed-shrink-mutation-growth",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/return-after-zero",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/capacity",
+        "writeBytes": 262144,
+        "allocationBytes": 0,
+        "occupiedBytes": 262144
+      },
+      {
+        "label": "understory/capacity-shrink",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/float32-rounding",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "forest/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 3407872,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-0",
+        "writeBytes": 1664,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-1",
+        "writeBytes": 3407872,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-2",
+        "writeBytes": 3407872,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-3",
+        "writeBytes": 3407872,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/second-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 3407872,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/growth",
+        "writeBytes": 13312,
+        "allocationBytes": 0,
+        "occupiedBytes": 13312
+      },
+      {
+        "label": "forest/shrink",
+        "writeBytes": 1664,
+        "allocationBytes": 0,
+        "occupiedBytes": 416
+      },
+      {
+        "label": "forest/pending-inactive-readiness",
+        "writeBytes": 3232,
+        "allocationBytes": 0,
+        "occupiedBytes": 208
+      },
+      {
+        "label": "forest/unconsumed-growth-shrink",
+        "writeBytes": 3328,
+        "allocationBytes": 0,
+        "occupiedBytes": 416
+      },
+      {
+        "label": "forest/handoff-start",
+        "writeBytes": 3146592,
+        "allocationBytes": 0,
+        "occupiedBytes": 1248
+      },
+      {
+        "label": "forest/handoff-mid",
+        "writeBytes": 6815744,
+        "allocationBytes": 0,
+        "occupiedBytes": 1248
+      },
+      {
+        "label": "forest/handoff-end",
+        "writeBytes": 832,
+        "allocationBytes": 0,
+        "occupiedBytes": 832
+      },
+      {
+        "label": "forest/empty",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 0
+      },
+      {
+        "label": "forest/capacity",
+        "writeBytes": 3407872,
+        "allocationBytes": 0,
+        "occupiedBytes": 3407872
+      },
+      {
+        "label": "forest/capacity-shrink",
+        "writeBytes": 208,
+        "allocationBytes": 0,
+        "occupiedBytes": 208
+      },
+      {
+        "label": "grass/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 476672,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-0",
+        "writeBytes": 17920,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-1",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-2",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-3",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/detail-buffer-swap",
+        "writeBytes": 17920,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/detail-buffer-swap-next-pass",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/recycled-new-roots",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/recycled-next-pass",
+        "writeBytes": 475136,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      }
+    ],
+    "after": [
+      {
+        "label": "understory/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 262144,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-0",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-1",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-2",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unchanged-view-3",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/growth",
+        "writeBytes": 512,
+        "allocationBytes": 0,
+        "occupiedBytes": 512
+      },
+      {
+        "label": "understory/negative-zero",
+        "writeBytes": 256,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/positive-zero",
+        "writeBytes": 256,
+        "allocationBytes": 0,
+        "occupiedBytes": 256
+      },
+      {
+        "label": "understory/unconsumed-shrink-mutation-growth",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/return-after-zero",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/capacity",
+        "writeBytes": 262144,
+        "allocationBytes": 0,
+        "occupiedBytes": 262144
+      },
+      {
+        "label": "understory/capacity-shrink",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "understory/float32-rounding",
+        "writeBytes": 320,
+        "allocationBytes": 0,
+        "occupiedBytes": 320
+      },
+      {
+        "label": "forest/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 3407872,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-0",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-1",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-2",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/unchanged-view-3",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/second-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 3407872,
+        "occupiedBytes": 1664
+      },
+      {
+        "label": "forest/growth",
+        "writeBytes": 13312,
+        "allocationBytes": 0,
+        "occupiedBytes": 13312
+      },
+      {
+        "label": "forest/shrink",
+        "writeBytes": 1664,
+        "allocationBytes": 0,
+        "occupiedBytes": 416
+      },
+      {
+        "label": "forest/pending-inactive-readiness",
+        "writeBytes": 3232,
+        "allocationBytes": 0,
+        "occupiedBytes": 208
+      },
+      {
+        "label": "forest/unconsumed-growth-shrink",
+        "writeBytes": 3328,
+        "allocationBytes": 0,
+        "occupiedBytes": 416
+      },
+      {
+        "label": "forest/handoff-start",
+        "writeBytes": 864,
+        "allocationBytes": 0,
+        "occupiedBytes": 1248
+      },
+      {
+        "label": "forest/handoff-mid",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 1248
+      },
+      {
+        "label": "forest/handoff-end",
+        "writeBytes": 832,
+        "allocationBytes": 0,
+        "occupiedBytes": 832
+      },
+      {
+        "label": "forest/empty",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 0
+      },
+      {
+        "label": "forest/capacity",
+        "writeBytes": 3407872,
+        "allocationBytes": 0,
+        "occupiedBytes": 3407872
+      },
+      {
+        "label": "forest/capacity-shrink",
+        "writeBytes": 208,
+        "allocationBytes": 0,
+        "occupiedBytes": 208
+      },
+      {
+        "label": "grass/first-allocation",
+        "writeBytes": 0,
+        "allocationBytes": 476672,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-0",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-1",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-2",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/unchanged-view-3",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/detail-buffer-swap",
+        "writeBytes": 9728,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/detail-buffer-swap-next-pass",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/recycled-new-roots",
+        "writeBytes": 8192,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      },
+      {
+        "label": "grass/recycled-next-pass",
+        "writeBytes": 0,
+        "allocationBytes": 0,
+        "occupiedBytes": 19456
+      }
+    ]
+  },
+  "captures": [
+    {
+      "file": "evidence/asset-visibility/before.png",
+      "sha256": "49d5a6ffcc9ae898eb71c17934f746935447ed69fb93693ee67b9b7f6e837f00",
+      "provenance": "Actual native full-world cockpit GPU readback, nonwinter overcast, 320x240. Not generated concept art."
+    },
+    {
+      "file": "evidence/asset-visibility/after.png",
+      "sha256": "49d5a6ffcc9ae898eb71c17934f746935447ed69fb93693ee67b9b7f6e837f00",
+      "provenance": "Actual native full-world cockpit GPU readback, nonwinter overcast, 320x240. Not generated concept art."
+    }
+  ]
+}
