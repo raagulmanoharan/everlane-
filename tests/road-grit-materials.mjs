@@ -19,6 +19,14 @@ try{
  assert.equal(road.normalMap,texture);assert.equal(road.roughnessMap,texture);
  assert.equal(road.clearcoatNormalMap,null,'computed aggregate normal is reused');
  for(const key of ['colorNode','normalNode','roughnessNode','clearcoatNode','clearcoatNormalNode','clearcoatRoughnessNode'])assert(road[key]?.isNode,key+' has a native implementation');
+ assert(road.specularIntensityNode?.isNode,'wet substrate response must use the native physical material');
+ assert(usesReference(road,surfaceWetness),'road reflectance follows live weather');
+ const roadClone=road.clone(),roadKey=road.customProgramCacheKey(),wetBefore=surfaceWetness.value;
+ surfaceWetness.value=.2;
+ assert.equal(road.customProgramCacheKey(),roadKey,'changing road wetness cannot compile a pipeline');
+ assert.equal(roadClone.specularIntensityNode,road.specularIntensityNode,'branch roads retain shared wet reflectance');
+ assert(usesReference(roadClone,surfaceWetness),'cloned branch roads follow the same weather');
+ surfaceWetness.value=wetBefore;roadClone.dispose();
  // A deterministic crack canvas isolates map generation from browser Canvas.
  globalThis.document={createElement:()=>({width:512,height:512,getContext:()=>({fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},getImageData(){const data=new Uint8ClampedArray(512*512*4);for(let i=0;i<data.length;i+=4)data.set([165,165,165,255],i);return{data};}})})};
  first=createPavementMaterials(uniforms);second=createPavementMaterials(uniforms);

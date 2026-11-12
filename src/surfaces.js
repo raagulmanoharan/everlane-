@@ -1,4 +1,4 @@
-import {vec4,floor,texture,positionWorld,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
+import {vec4,mix,floor,texture,positionWorld,normalViewGeometry,cameraViewMatrix,cameraPosition,materialReference} from 'three/tsl';
 import {surfaceLayer,live} from './render/surface-nodes.js';
 import {groundSurface} from './render/ground-surface.js';
 import {roadSurface} from './render/road-surface.js';
@@ -214,6 +214,12 @@ export function configureRoad(world,material=world.roadMaterial){
   if(maps){material.map=maps.color;material.normalMap=maps.normal;material.roughnessMap=maps.surface;}
   else if(world.pavements){material.normalMap=world.pavements.asphalt.normalMap;material.roughnessMap=world.pavements.asphalt.roughnessMap;}
   material.normalScale.set(2.9,2.9);material.userData.surfaceFamily='road';
+  // The shared open-sky HDR probe has no local occlusion. Combined with a
+  // second clearcoat lobe it made wet basins read like opaque white patches.
+  // Keep the existing normal/roughness detail and local SSR, but restrain the
+  // substrate's specular response beneath the wet film. Live weather uniforms
+  // avoid pipeline rebuilds; dry roads retain their original response.
+  material.specularIntensityNode=mix(1,.48,live(uniforms(world).surfaceWetness).clamp());
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
   bindSurface(material,roadSurface,{...uniforms(world),roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});
 }

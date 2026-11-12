@@ -143,7 +143,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
 		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .70 ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .24, .68, roadWater ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
+		material.get('clearcoat').assign( surfaceWetness.mul( mix( .16, .36, roadWater ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
 		material.get('clearcoatRoughness').assign( clamp( mix( add( .12, roadData.g.mul( .10 ) ), add( .10, roadData.g.mul( .06 ) ), roadWater ), .10, .50 ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );

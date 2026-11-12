@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-12",
+  "baseline": "9b9d144b452d4a2bd2be852208a35a3c6b1909b5",
+  "diagnosticBaseline": "f6e03b4 (changed road modules verified byte-identical to 9b9d144)",
+  "diagnosticViewport": [
+    640,
+    360
+  ],
+  "diagnosticSourceHashes": {
+    "before": {
+      "src/render/runtime.js": "eef10f8e590a66d87e1e100205c27e42d28bf7b3d9e34b94b142fb80ec811844",
+      "src/surfaces.js": "0299c22f4dc437c2ad760eeb2b3e3da02ac7e2479d36abb51ba7c0810891536b",
+      "src/render/surface-nodes.js": "9ba83759ce2d56a85fb541ba091f452cc3bb7919a9ef615f1c69fdfb47acb2b1",
+      "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+      "src/render/ground-surface.js": "ae7c7135cd1f0fc30671f9338483c29909f4166e161ec9b7f0a918f2c50d54f5",
+      "src/render/road-surface.js": "90d6fe3c3bb22d28a4c90e5f40cb771d858396f7b1a0225287fe5ebf2267404e",
+      "src/render/verge-surface.js": "9353531d420f20febce78ff9269c1ddd6228b3ac98f357935c8071ddf5a2d7e4",
+      "src/render/road-marking-nodes.js": "3cff3bf7ae9535b132190180547a58e25bcc7d5c68a7b660068d1600e955ec27",
+      "src/render/paint-surface.js": "433f1af1670b5739c4b914d1c3f2130e3b5c1c10d227f9f9202646bceeb3256a",
+      "src/ground-ecology.js": "726ee356d4aa820ff3169256c75307d94a9104449165b92ec8725d8f50f2f466",
+      "src/paving.js": "635323a7633d364e70ce0d2a1f8bea5ece2d4fbd75fed461dc21e1b00db9eab2",
+      "src/county-landforms.js": "b1279778214ca7c6dce39951109409da8b18d054a70893d507342cca0150b91c",
+      "src/render/material-inputs.js": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3",
+      "src/render/terrain-sampling.js": "1687a11196565fb9dc9e3736d568684efd11c4b6b8ae54b63b15e6b24f794406",
+      "src/road-marking-geometry.js": "4758da26e93f3d5fdaac476b7b766862642e55ce7eca434dfdf28c923cbaa32d",
+      "src/mountain-field.js": "761023ad9b237074a6afc077f89fd10ec1c7bbedd4aabcb4494c36820ae17f29"
+    },
+    "after": {
+      "src/render/runtime.js": "eef10f8e590a66d87e1e100205c27e42d28bf7b3d9e34b94b142fb80ec811844",
+      "src/surfaces.js": "b03f9f8244e90759ae82059795c70bd8c90c2c101e4e28e6f6f43736a46cd975",
+      "src/render/surface-nodes.js": "9ba83759ce2d56a85fb541ba091f452cc3bb7919a9ef615f1c69fdfb47acb2b1",
+      "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+      "src/render/road-surface.js": "e6e6c6c217a5914a0f3b35fbeb32a6e238bbad4cff97fb74113422fdb913a4cb",
+      "src/render/verge-surface.js": "9353531d420f20febce78ff9269c1ddd6228b3ac98f357935c8071ddf5a2d7e4",
+      "src/render/ground-surface.js": "ae7c7135cd1f0fc30671f9338483c29909f4166e161ec9b7f0a918f2c50d54f5",
+      "src/render/road-marking-nodes.js": "3cff3bf7ae9535b132190180547a58e25bcc7d5c68a7b660068d1600e955ec27",
+      "src/render/paint-surface.js": "433f1af1670b5739c4b914d1c3f2130e3b5c1c10d227f9f9202646bceeb3256a",
+      "src/ground-ecology.js": "726ee356d4aa820ff3169256c75307d94a9104449165b92ec8725d8f50f2f466",
+      "src/county-landforms.js": "b1279778214ca7c6dce39951109409da8b18d054a70893d507342cca0150b91c",
+      "src/render/material-inputs.js": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3",
+      "src/paving.js": "635323a7633d364e70ce0d2a1f8bea5ece2d4fbd75fed461dc21e1b00db9eab2",
+      "src/render/terrain-sampling.js": "1687a11196565fb9dc9e3736d568684efd11c4b6b8ae54b63b15e6b24f794406",
+      "src/mountain-field.js": "761023ad9b237074a6afc077f89fd10ec1c7bbedd4aabcb4494c36820ae17f29",
+      "src/road-marking-geometry.js": "4758da26e93f3d5fdaac476b7b766862642e55ce7eca434dfdf28c923cbaa32d"
+    }
+  },
+  "pixelChecks": {
+    "bitIdentical": {
+      "dry": true,
+      "albedo": true,
+      "pooledWater": true
+    },
+    "mask": "pooledWater red >90/255, image y >200; 640x360 diagnostic strip",
+    "pixels": 34298,
+    "encodedRGBMeanBefore": 53.311398137889476,
+    "encodedRGBMeanAfter": 36.80091161778141,
+    "headlitPixelsAboveUnlitBy3": 39562
+  },
+  "gameplay": {
+    "captureKind": "Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.",
+    "viewport": [
+      320,
+      240
+    ],
+    "beforeSourceSha256": "1c8a6767b2e0022752145067b03e60208376059cc99ca2340c0236f0fe16460a",
+    "afterSourceSha256": "f06a1f3fa310a0b4a5669c2375fda49cbbd5888e65882570dd53621a7e8951c1",
+    "sourceUnchanged": true,
+    "passed": true,
+    "errors": [],
+    "localAssetErrors": [],
+    "frames": 3,
+    "before": {
+      "render": {
+        "calls": 879,
+        "frameCalls": 25,
+        "drawCalls": 879,
+        "triangles": 3458147,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "memory": {
+        "attributes": 2183,
+        "attributesSize": 296124936,
+        "geometries": 588,
+        "indexAttributes": 575,
+        "indexAttributesSize": 62760714,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 186,
+        "programsSize": 4524661,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 26,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 206,
+        "texturesSize": 434679689,
+        "uniformBuffers": 763,
+        "uniformBuffersSize": 290016,
+        "total": 798380016
+      }
+    },
+    "after": {
+      "render": {
+        "calls": 879,
+        "frameCalls": 25,
+        "drawCalls": 879,
+        "triangles": 3458147,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "memory": {
+        "attributes": 2183,
+        "attributesSize": 291111432,
+        "geometries": 588,
+        "indexAttributes": 575,
+        "indexAttributesSize": 61843210,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 186,
+        "programsSize": 4524724,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 26,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 206,
+        "texturesSize": 434679689,
+        "uniformBuffers": 763,
+        "uniformBuffersSize": 290016,
+        "total": 792449071
+      }
+    }
+  },
+  "hardwareFpsMeasured": false,
+  "externalServices": "Intentionally returned 503 by local gameplay harness; not application failures",
+  "checks": [
+    "road-grit-materials",
+    "wet-reflections",
+    "road-material-junctions",
+    "postprocessing",
+    "built-in-props production build",
+    "native WebGPU production material diagnostic",
+    "native WebGPU gameplay smoke"
+  ]
+}
