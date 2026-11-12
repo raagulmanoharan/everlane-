@@ -1,5 +1,8 @@
 # Vehicle handling pass — 7 November 2026
 
+Subsequent change: [12 November slip assists and recorded audio](PATCH-CAR-INTEGRATION.md).
+The original handling pass below remains historical evidence.
+
 Starting point: `d219db7`, isolated on `feature/vehicle-handling`. Remote main was
 verified at `9c3e639`; preserve the existing WebGPU and separately licensed prop
 work. No merge or deployment is part of this pass.

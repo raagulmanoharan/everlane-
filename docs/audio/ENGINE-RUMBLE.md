@@ -1,5 +1,10 @@
 # Quiet combustion engine audio
 
+**12 November update:** [Recorded driving audio](../physics/PATCH-CAR-INTEGRATION.md)
+is now the default. This document describes the retained synthesis fallback.
+Successful sample loading fades and retires its engine worklet; failed downloads
+keep it active. Tests of this DSP explicitly use `recordings:false`.
+
 The old implementation mixed two identical harmonic buffers: one RPM-pitched engine and a nearly fixed idle tone, plus an independent intake noise loop. The fixed layer could drone across the entire drive, while pitching the other buffer moved all of its resonances together.
 
 ## Research and choice

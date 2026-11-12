@@ -18,5 +18,5 @@ export function createEngineAudio(context,destination,{seed=731}={}){
  return{ready,update(drivetrain={},spatial={}){if(disposed)return;values.rpm=Number.isFinite(drivetrain.rpm)?Math.max(500,Math.min(6500,drivetrain.rpm)):850;values.load=Number.isFinite(drivetrain.load)?Math.max(0,Math.min(1,drivetrain.load)):0;values.inside=spatial.cockpit===false?0:1;const now=context.currentTime;
   if(now-lastUpdate>=1/30){lastUpdate=now;node?.port.postMessage({type:'engine',values});}
   source?.playbackRate.setTargetAtTime(values.rpm/1080,now,.06);gain?.gain.setTargetAtTime(.65+values.load*.35,now,.12);filter?.frequency.setTargetAtTime(values.inside?300:650,now,.15);
- },get state(){return{status,error,...values,model:'four-stroke inline-four',thread:node?'AudioWorklet':'buffer fallback'};},dispose(){disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();node?.port.close();source?.stop();source?.disconnect();filter?.disconnect();gain?.disconnect();status='disposed';}};
+ },get state(){return{status,error,...values,model:'four-stroke inline-four',thread:node?'AudioWorklet':'buffer fallback'};},dispose(){if(disposed)return;disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();node?.port.close();source?.stop();source?.disconnect();filter?.disconnect();gain?.disconnect();status='disposed';}};
 }

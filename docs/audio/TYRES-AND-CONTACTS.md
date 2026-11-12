@@ -1,5 +1,10 @@
 # Tyres, surfaces and impacts
 
+**12 November update:** quiet CC0 road/gravel/skid recordings now supplement
+this original contact DSP. See [recorded driving audio](../physics/PATCH-CAR-INTEGRATION.md)
+for licences, loading limits and validation. This document's no-download claim
+describes the original procedural contact layer, which remains in use.
+
 Tyre strikes and granular stone ticks are now mixed at 6% of their earlier
 amplitude (about -24 dB). Wheel-contact events carry a tyre tag through the
 physics queue into the synthesizer, so this reduction leaves continuous rolling

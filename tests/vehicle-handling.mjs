@@ -19,7 +19,9 @@ for(const side of [-1,1]){
  assert(r.slidingSeconds>.4,'slide must persist beyond a single contact glitch');
  assert(Math.abs(r.finalSlipDegrees)<2&&r.contacts===4&&r.minUp>.95,'countersteering must recover the car without a pose override');
 }
-assert(Math.abs(cases['slide--1'].end.x+cases['slide-1'].end.x)<.3,'left/right slides must be symmetric');
+// Compare relative to the actual heading when steering starts. A small native
+// straight-line yaw must not count twice as asymmetry in world X.
+assert(Math.abs(cases['slide--1'].turnLateral+cases['slide-1'].turnLateral)<.3,'left/right slides must be symmetric in the entry frame');
 const bump=cases.bump,jump=cases.jump;
 assert(bump.suspension.max-bump.suspension.min>.15&&bump.contacts===4,'bump must compress and release suspension');
 assert(jump.maxFlight>.3&&jump.maxFlight<2&&jump.maxY>2,'ramp must launch the car under native forces');
