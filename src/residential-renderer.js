@@ -1,12 +1,16 @@
 import * as THREE from 'three';
+import {finishBuild} from './cooperative.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Bake static houses into chunk/material batches, retaining shared materials. */
-export function batchBuildings(buildings,group){
+export function batchBuildings(buildings,group){return finishBuild(buildBuildingBatches(buildings,group));}
+
+export function* buildBuildingBatches(buildings,group){
  const batches=new Map();let sourceMeshes=0;
- for(const building of buildings){building.updateMatrixWorld(true);building.traverse(o=>{
-  if(o.isSprite){const sprite=new THREE.Sprite(o.material);o.matrixWorld.decompose(sprite.position,sprite.quaternion,sprite.scale);group.add(sprite);return;}
-  if(!o.isMesh)return;sourceMeshes++;
+ for(const building of buildings){building.updateMatrixWorld(true);const objects=[];building.traverse(o=>objects.push(o));for(const o of objects){
+  yield;
+  if(o.isSprite){const sprite=new THREE.Sprite(o.material);o.matrixWorld.decompose(sprite.position,sprite.quaternion,sprite.scale);group.add(sprite);continue;}
+  if(!o.isMesh)continue;sourceMeshes++;
   const key=o.material.uuid+':'+Object.keys(o.geometry.attributes).sort().join(','),g=o.geometry.clone().applyMatrix4(o.matrixWorld);
   if(!batches.has(key))batches.set(key,{material:o.material,geometries:[],reclaimedRoots:[]});
   const batch=batches.get(key);batch.geometries.push(g);
@@ -17,8 +21,9 @@ export function batchBuildings(buildings,group){
    batch.reclaimedRoots.push({...root,position:new THREE.Vector3().fromArray(root.position).applyMatrix4(o.matrixWorld).toArray(),
     normal:root.normal?new THREE.Vector3().fromArray(root.normal).transformDirection(o.matrixWorld).toArray():undefined});
   }
- });for(const g of building.userData.ownedGeometries||[])g.dispose();}
+ }for(const g of building.userData.ownedGeometries||[])g.dispose();}
  for(const {material,geometries,reclaimedRoots} of batches.values()){
+  yield;
   const g=mergeGeometries(geometries,false);geometries.forEach(v=>v.dispose());if(!g)throw new Error('Incompatible building batch');
   if(reclaimedRoots.length)g.userData.reclaimedRoots=reclaimedRoots;
   const mesh=new THREE.Mesh(g,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);

@@ -41,6 +41,11 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
  for(const name of ['rearMirror','leftMirror','rightMirror']){
   const fitted=fittedMirrorSurface(surfaces[name],name),def=fitted.def,width=def.width,height=def.height,pixels=mobile?(name==='rearMirror'?320:192):(name==='rearMirror'?512:256);
   const target=new RenderTarget(pixels,Math.round(pixels*height/width),{type:THREE.HalfFloatType,depthBuffer:true});
+  // r187 shares render objects for targets with the same attachment flags,
+  // but its context key omits depthTexture.type. MainSceneHDR uses depth32float;
+  // implicit mirror depth used depth24plus and flipped cached pipelines twice
+  // per frame for every shared material. Match the main view's depth format.
+  target.depthTexture=new THREE.DepthTexture(target.width,target.height,THREE.FloatType);
   const material=new MeshBasicNodeMaterial({name:'Silvered shaped mirror',fog:false});material.colorNode=mirrorSurface(target.texture,width,height,name==='rearMirror'?.035:.065);
   const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.coordinateSystem=renderer.coordinateSystem;virtualCamera.far=48000;virtualCamera.layers.enable(1);
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false});

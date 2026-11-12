@@ -276,7 +276,7 @@ try {
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);previous=now;
     renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
-    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){quality.reset();previousCpuMs=null;return;}
+    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){quality.reset();world.streamWorkBudget?.reset();previousCpuMs=null;return;}
     const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
       quality.update(elapsed*1000,{cpuMs:previousCpuMs});
@@ -288,11 +288,12 @@ try {
     render(photography.active?0:dt,photography.active?1:accumulator*60);
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;
+    world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});
     if(qaNativeTracing){
       qaNativeFrames.push({frame:frames,elapsedMs:elapsed*1000,simulationDt:dt,physicsSteps,callbackMs,
         position:position.toArray(),speed:Math.abs(lastVelocity)*3.6,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),
         residentChunks:world.chunks.size,treeJobs:world.vegetation.pending.size,treeRecords:world.vegetation.records.size,
-        drawCalls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,
+        streamBudget:world.streamWorkBudget?.state,drawCalls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,
         recoveryCount:physics.recovery.count,snowBlend:environment.state.snowBlend});
       if(qaNativeFrames.length>360)qaNativeFrames.shift();
     }

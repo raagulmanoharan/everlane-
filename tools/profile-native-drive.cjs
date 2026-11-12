@@ -27,7 +27,20 @@ function digest(){const h=crypto.createHash('sha256');function walk(dir){for(con
 const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
-  const nativeProfile={queue:{bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[]};
+  const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
+  const device=renderer.backend.device;
+  // Initial WebGPU attributes use mappedAtCreation, not queue.writeBuffer.
+  // Keep allocations separate from incremental uploads to expose first draw work.
+  for(const name of ['createBuffer','createRenderPipeline','createRenderPipelineAsync']){
+    const original=device[name];
+    try{device[name]=function(...args){
+      const begin=performance.now(),q=nativeProfile.queue;
+      try{return original.apply(this,args);}finally{
+        if(name==='createBuffer'){q.bufferAllocations++;if(args[0]?.mappedAtCreation)q.mappedBufferBytes+=args[0].size;q.bufferAllocationMs+=performance.now()-begin;}
+        else{q[name==='createRenderPipeline'?'syncPipelines':'asyncPipelines']++;q.pipelineCreationMs+=performance.now()-begin;const label=args[0]?.label||'unnamed';nativeProfile.pipelineLabels[label]=(nativeProfile.pipelineLabels[label]||0)+1;}
+      }
+    };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
+  }
   const gpuQueue=renderer.backend.device.queue;
   for(const name of ['writeBuffer','writeTexture','copyExternalImageToTexture','submit']){
     const original=gpuQueue[name];
@@ -40,7 +53,7 @@ const instrument=String.raw`
       return original.apply(this,args);
     };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
   }
-  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
@@ -66,6 +79,12 @@ const spawn=String.raw`
   for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position);','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
    if(!observed.includes(needle))continue;observed=observed.replace(needle,mark(name+'-start')+needle+mark(name+'-end'));
   }
+  const frameAnchor='if(qaNativeTracing){';
+  if(!observed.includes(frameAnchor))throw Error('Native per-frame trace anchor changed');
+  observed=observed.replace(frameAnchor,`if(qaNativeTracing){
+    const currentUploads={...nativeProfile.queue},previousUploads=nativeProfile.lastFrameQueue||currentUploads;
+    const uploads=Object.fromEntries(Object.entries(currentUploads).map(([key,value])=>[key,value-previousUploads[key]]));
+    nativeProfile.lastFrameQueue=currentUploads;`).replace('qaNativeFrames.push({frame:frames,','qaNativeFrames.push({uploads,frame:frames,');
   return observed;
  }}]});
  let browser,page;
@@ -110,7 +129,7 @@ const spawn=String.raw`
   };
   await capture('town-before-driving');
   await page.locator('#game canvas').focus();
-  const start=await page.evaluate(()=>{__everwild.gpuTiming(true);return __everwild.startNativeLoop();});await page.keyboard.down('w');
+  const start=await page.evaluate(()=>{__everwild.gpuTiming(true);__nativeProfile.resetUploadTrace();return __everwild.startNativeLoop();});await page.keyboard.down('w');
   try{
    report.drive=await bounded(page.evaluate(({first,target})=>new Promise(resolve=>{
     const began=performance.now(),collected=[];let done=false,timer,lastSeen=first,raf,hidden=document.hidden;

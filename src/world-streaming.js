@@ -145,6 +145,8 @@ export function prioritizeJourney(world,tiles,position){
 }
 export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
   if(world.boundary().outside(position.x,position.z))return;
+  const work=world.streamWorkBudget ||= createStreamWorkBudget();
+  work.begin({force:!!world.preloading,recovery});
   world.scannedProps?.update(position,viewer);
   world.updateAuthoredSites?.(position);
   world.lastPosition.copy(position);
@@ -218,8 +220,6 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
   const streamBudget=recovery?12:missingDistance<155?5:4;
-  const work=world.streamWorkBudget ||= createStreamWorkBudget();
-  work.begin({force:!!world.preloading,recovery});
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
@@ -240,6 +240,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
         world.scene?.add(result.value.group);
         world.chunks.set(job.key,result.value);
         world.streamRevision++;coverageDirty=true;membershipDirty=true;
+        // Completion is also a first-render upload event. CPU-cheap chunks
+        // must not publish a burst of geometry in the same driving frame.
+        if(!world.preloading)break;
       }else world.release(result.value);
     }else if(performance.now()>=deadline){
       break;

@@ -52,7 +52,7 @@ import {createDiscoveryPlanner,districtCampaign} from './discovery-plan.js';
 import {createDiscoveryArt,posterGeometry} from './discovery-atlas.js';
 import {createDiscoveryRenderer} from './discovery-renderer.js';
 import {blockLanes,laneInfluence,buildNeighborhoodPlantings} from './residential-blocks.js';
-import {batchBuildings,addResidentialLanes} from './residential-renderer.js';
+import {buildBuildingBatches,addResidentialLanes} from './residential-renderer.js';
 import {addFogTownStreets,fogTownFixtures} from './fog-town-streets.js';
 import {isFogTown} from './settlement-style.js';
 import {addVillageSpaces} from './village-spaces.js';
@@ -587,7 +587,7 @@ export class World {
     const gardenPoints=[],buildings=[];
     for(const lot of this.buildingLotsNear(oz,64,ox)){
       if(Math.floor((lot.x+32)/64)!==Math.round(ox/64)||Math.floor((lot.z+32)/64)!==Math.round(oz/64))continue;
-      const building=this.buildingKit.create(lot);building.position.x-=ox;building.position.z-=oz;buildings.push(building);
+      const building=yield* this.buildingKit.build(lot);building.position.x-=ox;building.position.z-=oz;buildings.push(building);
       if(lot.landmark){
         // Preserve LOD levels; flattening these through batchBuildings would render both levels.
         const detail=building.getObjectByName('landmark-detail'),anchor=new THREE.Group();building.remove(detail);anchor.position.copy(building.position);anchor.rotation.copy(building.rotation);anchor.add(detail);group.add(anchor);
@@ -608,7 +608,7 @@ export class World {
     const filler=yield* buildNeighborhoodPlantings(this.buildingLotsNear(oz,90,ox),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),function*(p){return (yield* valid(p))&&!world.discoveryExcludes(p.x,p.z,2.8);});
     for(const p of filler.plants)if(yield* valid(p))gardenPoints.push(p);group.userData.trees ||= [];
     for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
-    yield;batchBuildings(buildings,group);addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
+    yield* buildBuildingBatches(buildings,group);yield;addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
     const planted=[],soil=new ReclaimedGeometry(),review={candidates:gardenPoints.length,accepted:0,pavedOrObstructed:0,soilPockets:0,rootSamples:[]};
     let processedGardens=0;
     for(const p of gardenPoints){

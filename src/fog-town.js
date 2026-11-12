@@ -1,11 +1,15 @@
 import Alea from 'alea';
+import {finishBuild} from './cooperative.js';
 import * as THREE from 'three';
 import {countyBuildingMassing,countyRoofTriangles,countyElevationColumns} from './county-building-massing.js';
 import {addBuildingReclamation} from './reclaimed-settlements.js';
 const unitBox=new THREE.BoxGeometry(1,1,1);
 
 /** Shared architecture, occupied masses and metre-scaled facade detail. */
-export function createFogTownBuilding(kit,lot){
+export function createFogTownBuilding(kit,lot){return finishBuild(buildFogTownBuilding(kit,lot));}
+
+// Keep facade generation inside the scenery deadline, including tall city lots.
+export function* buildFogTownBuilding(kit,lot){
   const group=new THREE.Group();group.name=`County ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
   const plan=countyBuildingMassing(lot),parts=new Map(),random=Alea(lot.id,'facade-v2');
   const wall=kit.townWalls[(lot.facadeTone||0)%kit.townWalls.length],glass=kit.townGlass||kit.glass;
@@ -32,6 +36,7 @@ export function createFogTownBuilding(kit,lot){
   // Foundation below graded ground; no floating concrete pad.
   box(0,-.06,0,lot.width+.12,.36,lot.depth+.12,kit.brick);
   for(const m of plan.masses){
+    yield;
     const base=m.y-m.h/2,top=m.y+m.h/2,front=m.z-m.d/2,storey=plan.storey,elevation=plan.elevation,treatment=elevation?.name,
       columns=countyElevationColumns(m.w,elevation||{bayWidth:plan.family==='loft'?3.9:3.05}),bays=columns.count,bay=columns.pitch,inset=elevation?.wallInset||0;
     // The shallow frontage recess lives inside the existing mass/collider.
@@ -55,12 +60,14 @@ export function createFogTownBuilding(kit,lot){
     // Shell strips omit openings instead of drawing windows on a solid box.
     const levels=[base,top,...openings.flatMap(o=>[o.b,o.t])].filter(v=>v>=base&&v<=top).sort((a,b)=>a-b);
     for(let i=1;i<levels.length;i++){
+      if(i%16===1)yield;
       const bottom=levels[i-1],upper=levels[i];if(upper-bottom<.001)continue;
       const active=openings.filter(o=>o.b<(bottom+upper)/2&&o.t>(bottom+upper)/2).sort((a,b)=>a.x-b.x);let cursor=m.x-m.w/2;
       for(const o of active){const left=o.x-o.w/2,right=o.x+o.w/2;if(left>cursor)box((cursor+left)/2,(bottom+upper)/2,front+inset,left-cursor,upper-bottom,.25,wall);cursor=Math.max(cursor,right);}
       const right=m.x+m.w/2;if(cursor<right)box((cursor+right)/2,(bottom+upper)/2,front+inset,right-cursor,upper-bottom,.25,wall);
     }
     for(const [index,o] of openings.entries()){
+      if(index%16===0)yield;
       const height=o.t-o.b,y=(o.b+o.t)/2,face=front+(o.door?0:treatment==='bay-front'?.04:inset);
       plane(o.x,y,face+.27,o.w,height,o.door?kit.wood:kit.dark);
       if(!o.door&&!o.boarded)plane(o.x,y,face+.06,o.w-.12,height-.12,glass);
@@ -157,8 +164,8 @@ export function createFogTownBuilding(kit,lot){
     box(r.x,r.y+r.rise+.04,r.z,r.w+.16,.11,.18,kit.metal);box(r.x-r.w*.24,r.y+r.rise*.75+.35,r.z+.5,.58,1.1,.66,kit.brick);
   }
   group.userData.ownedGeometries=[];
-  for(const [m,data]of parts){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(data.normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));geometry.setIndex(data.indices);const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
-  addBuildingReclamation(kit,lot,group);
+  for(const [m,data]of parts){yield;const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(data.normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));geometry.setIndex(data.indices);const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+  yield;addBuildingReclamation(kit,lot,group);
   group.userData.colliderBoxes=lot.colliders;
   return group;
 }

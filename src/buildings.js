@@ -6,8 +6,8 @@ import {configureMaterialRelief} from './material-relief.js';
 import {configureStructuralSampling} from './structural-material-sampling.js';
 import {createNeonSigns} from './neon-signs.js';
 import {createLandmarkKit} from './landmarks.js';
-import {createHousing} from './housing-renderer.js';
-import {createFogTownBuilding} from './fog-town.js';
+import {createHousing,buildHousing} from './housing-renderer.js';
+import {createFogTownBuilding,buildFogTownBuilding} from './fog-town.js';
 import {createReclaimedLeafMaterial,addBuildingReclamation} from './reclaimed-settlements.js';
 import {configureSnowMaterial} from './snow.js';
 import {buildingHeight} from './building-height.js';
@@ -156,6 +156,13 @@ export class BuildingKit{
     }
     this.neonSigns=createNeonSigns(this);
     this.landmarks=createLandmarkKit(this,snowUniform);
+  }
+
+  *build(lot){
+    if(lot.landmark)return this.create(lot);
+    if(lot.housing){const group=yield* buildHousing(this,lot);yield;addBuildingReclamation(this,lot,group);return group;}
+    if(lot.fogTown)return yield* buildFogTownBuilding(this,lot);
+    return this.create(lot);
   }
 
   create(lot){

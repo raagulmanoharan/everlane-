@@ -8,13 +8,13 @@ const surfaces=Object.fromEntries(['rearMirror','leftMirror','rightMirror'].map(
 const scene=new THREE.Scene(),cabin=new THREE.Group(),camera=new THREE.PerspectiveCamera(70,1,.1,100);
 scene.add(cabin);camera.updateProjectionMatrix();
 const sun=new THREE.DirectionalLight();sun.castShadow=true;scene.add(sun);
-let clearCount=0,renderCount=0,target='original';
+let clearCount=0,renderCount=0,target='original';const targets=new Set();
 let matrixWalks=0;const updateMatrices=scene.updateMatrixWorld.bind(scene);
 scene.updateMatrixWorld=force=>{matrixWalks++;return updateMatrices(force);};
 const renderer={
   autoClear:true,autoClearColor:true,autoClearDepth:true,autoClearStencil:true,
   shadowMap:{autoUpdate:true},
-  getRenderTarget:()=>target,setRenderTarget:value=>{target=value;},
+  getRenderTarget:()=>target,setRenderTarget:value=>{target=value;if(value?.isRenderTarget)targets.add(value);},
   clear(){clearCount++;},
   render(){renderCount++;if(this.autoClear)this.clear();},
 };
@@ -27,6 +27,12 @@ function surface(def,geometry,material){
 const mirrors=createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile:false,surface});
 mirrors.update('cockpit');
 assert.equal(renderCount,3,'all three visible reflections must render');
+assert.equal(targets.size,3);
+for(const target of targets){
+  assert.equal(target.depthTexture.type,THREE.FloatType,'mirror depth must match MainSceneHDR, avoiding native pipeline churn');
+  assert.equal(target.depthTexture.image.width,target.width);assert.equal(target.depthTexture.image.height,target.height);
+  assert.equal(target.texture.type,THREE.HalfFloatType);assert.equal(target.samples,0);
+}
 assert.equal(clearCount,3,'default auto-clear must clear each reflection once');
 assert.equal(target,'original');assert.equal(renderer.shadowMap.autoUpdate,true);
 assert.equal(matrixWalks,1,'all mirror views of one pose need only one scene-transform walk');

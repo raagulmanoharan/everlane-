@@ -1,13 +1,17 @@
 import * as THREE from 'three';
+import {finishBuild} from './cooperative.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-export function createHousing(kit,lot){
+export function createHousing(kit,lot){return finishBuild(buildHousing(kit,lot));}
+
+export function* buildHousing(kit,lot){
   const p=lot.housing,group=new THREE.Group(),batches=new Map();
   group.name=`${p.kind} ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
   const palette={wall:lot.fogTown?kit.townWalls[lot.facadeTone%3]:[kit.limewash,kit.plaster,kit.houseStone][lot.facadeTone%3],wood:kit.wood,metal:kit.trim,paving:kit.paving||kit.townTrim,gravel:kit.yardGround,earth:kit.yardGround,brick:kit.brick,pool:kit.poolWater,soil:kit.townStain};
   function add(g,m){if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));if(!batches.has(m))batches.set(m,[]);batches.get(m).push(g);}
   function box(x,y,z,w,h,d,m){const g=new THREE.BoxGeometry(w,h,d),pos=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;if(!m.userData.preserveUv)for(let i=0;i<pos.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?pos.getZ(i):pos.getX(i))/3,(Math.abs(n.getY(i))>.5?pos.getZ(i):pos.getY(i))/3);g.translate(x,y,z);add(g,m);}
   for(const v of p.parts){
+    yield;
     const m=palette[v.material];
     if(v.material==='paving'&&/path|walk/.test(v.role)){
       const count=Math.max(1,Math.ceil(v.d/.85)),length=v.d/count;
@@ -17,6 +21,7 @@ export function createHousing(kit,lot){
   }
   const groundColors={earth:0xa48c6b,mud:0x8b826d,gravel:0xc7c0b1,mulch:0x8d7e63};
   for(const patch of p.patches){
+    yield;
     const positions=[],uv=[],colors=[],c=new THREE.Color(groundColors[patch.type]),points=[];
     for(let i=0;i<10;i++){const a=i*Math.PI/5,rough=.77+.23*Math.sin(i*17.1+patch.seed*83)**2,x=Math.cos(a)*patch.w*rough,z=Math.sin(a)*patch.d*rough;
       points.push([THREE.MathUtils.clamp(patch.x+x*Math.cos(patch.rotation)-z*Math.sin(patch.rotation),-p.halfWidth+.12,p.halfWidth-.12),THREE.MathUtils.clamp(patch.z+x*Math.sin(patch.rotation)+z*Math.cos(patch.rotation),lot.near-lot.offset+.12,p.back-.12)]);}
@@ -55,6 +60,7 @@ export function createHousing(kit,lot){
     if(body.role==='garage'){box(body.x,1.05,front,2.45,1.95,.06,kit.trim);for(let y=.3;y<2;y+=.24)box(body.x,y,front-.06,2.4,.025,.04,kit.townStain);continue;}
     const bays=p.kind==='row_houses'?p.units*2:Math.max(2,Math.floor(body.w/2.8));
     for(let row=0;row<body.floors;row++)for(let i=0;i<bays;i++){
+      if(i%8===0)yield;
       const x=body.x-body.w/2+body.w*(i+.5)/bays,y=body.base+1.55+row*body.floorHeight;
       if(body.base>0||row>0||p.entrances.every(e=>Math.abs(e-x)>.85)||body.z!==0)window(x,y,front,1.1,0,y<12);
       if(body.base>0||row>0||body.z!==0||p.entrances.every(e=>Math.abs(e-x)>.85))window(x,y,back,1.15,0,y<12);
@@ -63,6 +69,7 @@ export function createHousing(kit,lot){
     if(body.z!==0&&body.base===0){box(body.x,1.1,back+.1,.9,2.15,.12,kit.trim);box(body.x,1.5,back+.18,.64,.8,.03,kit.dark);}
     // Apartment balconies are usable-looking ledges with rails, not painted squares.
     if(p.kind==='apartments'||p.kind==='courtyard_condos')for(let row=1;row<body.floors;row++){
+      yield;
       const y=body.base+row*body.floorHeight;box(body.x,y,back+.55,body.w-.6,.15,1.15,kit.brick);box(body.x,y+.9,back+1.08,body.w-.7,.06,.06,kit.trim);
       // Upper rails read as thin silhouettes: cap the repeated uprights.
       const railBays=Math.min(10,Math.ceil((body.w-1)/1.05));
@@ -76,6 +83,6 @@ export function createHousing(kit,lot){
     if(p.kind==='row_houses')box(x,2.65,-lot.depth/2-.14,lot.width/p.units-.08,.11,.15,kit.townTrim);
   }
   group.userData.ownedGeometries=[];
-  for(const [m,gs]of batches){const g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());const mesh=new THREE.Mesh(g,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);}
+  for(const [m,gs]of batches){yield;const g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());const mesh=new THREE.Mesh(g,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(g);}
   group.userData.colliderBoxes=lot.colliders;return group;
 }
