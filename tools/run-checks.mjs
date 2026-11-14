@@ -7,9 +7,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
     'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'world-radio', 'stage-variants',
-    'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
+    'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
-    'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
+    'botanical-cancellation', 'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
     'ordered-bounds-index', 'surface-index-parity', 'county-query-cache', 'county-envelope-cache', 'county-water-gate', 'groundcover-clearance-reuse',
     'architecture-materials', 'architectural-glass',
     'county-landforms', 'county-landform-shading', 'regional-cutting', 'county-junction-guidance', 'groundcover-colonies', 'groundcover-height', 'grass-blade-profile', 'sad-hill-woodland', 'qa-groundcover-layers', 'reclaimed-settlements',
@@ -18,7 +18,7 @@ const suites = {
     'old-growth-grove', 'sad-hill', 'sad-hill-arena', 'sign-orientation', 'wayfinding-arrow', 'billboard-navigation', 'billboard-road-clearance', 'road-material-junctions', 'road-marking-geometry', 'county-highlands', 'county-badlands', 'badlands-ecology', 'meadow-grass', 'vegetation-viewer-anchor', 'regions', 'route-generation', 'journey-registry', 'road-end-treatments', 'building-skyline', 'terrain-seams', 'botanical-paired',
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'forest-stream-progress', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
-    'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
+    'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
     'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
   ],

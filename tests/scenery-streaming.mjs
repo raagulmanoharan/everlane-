@@ -46,7 +46,7 @@ world.pendingChunks=plan.wanted.filter(c=>!world.chunks.has(c.key));world.stream
 const realNow=performance.now;let clock=0;performance.now=()=>clock+=2;
 const reversing=start.clone();try{for(let i=0;i<6;i++){reversing.z+=1;world.update(reversing);}}finally{performance.now=realNow;}
 assert.equal(world.streamDirection,1,'reversal is detected inside the same cell');assert(world.streamCursor<world.pendingChunks.length,'fixture must retain work to inspect');
-const expectedQueue=chunkWindow(reversing,{direction:1}).wanted.filter(c=>!world.chunks.has(c.key)).map(c=>c.key);
+const expectedQueue=world.prioritizeJourney(chunkWindow(reversing,{direction:1}).wanted.filter(c=>!world.chunks.has(c.key)),reversing).map(c=>c.key);
 assert.deepEqual(world.pendingChunks.slice(world.streamCursor).map(c=>c.key),expectedQueue,'pending chunks are reprioritized in the new direction');world.preload(start);
 
 // A long lateral excursion must neither retain roadside trees nor grow its

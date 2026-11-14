@@ -12,19 +12,20 @@ const sourceMaterials=[];
 const material=name=>{const m=new THREE.MeshStandardMaterial({color:0x626971});m.name=name;sourceMaterials.push(m);return m;};
 function world(county){
   return {county,scene:new THREE.Scene(),nearCoverage:new THREE.DataTexture(new Uint8Array(11*11*4),11,11),nearCoverageOrigin:new THREE.Vector2(-5,-5),gridSize:11,
-    pavements:{asphalt:material('asphalt'),concrete:material('concrete')},
+    pavements:{asphalt:material('asphalt'),concrete:material('concrete')},journeyGravel:material('gravel'),
     buildingKit:{townWalls:[material('brick'),material('stone'),material('render')],houseColors:[material('village')],limewash:material('limewash'),roof:material('roof')},
     groundHeightAt:(x,z)=>county.terrainAt?.(x,z)||0};
 }
 const lot={id:'boundary-building',x:31,y:10,z:0,width:80,depth:24,height:32,angle:.31,fogTown:true,architectureFamily:'stepped',facadeTone:0};
 const deck={id:'crossing',center:{x:200,y:20,z:28},width:20,structure:'deck',deckThickness:1.2,county:true,points:[[190,20,0],[210,20,0],[190,20,56],[210,20,56]],rails:[true,true]};
+const ground={id:'village-street',edge:'village-street',center:{x:0,y:10,z:0},width:8,structure:'ground',surface:'gravel',county:true,points:[[-4,10,-20],[4,10,-20],[-4,10,20],[4,10,20]]};
 const pier={x:200,y:9.4,z:28,height:18.8,halfExtents:[1,9.4,1],rotationY:0,cap:{x:200,y:18.2,z:28,halfExtents:[9.5,.5,1.1]}};
 let queries=0;
 const near=(x,z,r,p)=>Math.abs(p.x-x)<=r+12&&Math.abs(p.z-z)<=r+12;
 const county={
   // Reading the full manifest in a render update is not a local spatial query.
   manifest:{get roads(){throw Error('proxy must not scan the whole county');}},
-  cellsNear(x,z,r,owned,options){queries++;assert(r<=152);assert.equal(options.decksOnly,true);assert.equal(options.profiled,false);return near(x,z,r,deck.center)?[deck]:[];},
+  cellsNear(x,z,r,owned,options){queries++;assert(r<=152);assert.equal(options.profiled,false);return [...(near(x,z,r,deck.center)?[deck]:[]),...(!options.decksOnly&&near(x,z,r,ground.center)?[ground]:[])];},
   supportsNear(x,z,r){assert(r<=152);return near(x,z,r,pier)?[pier]:[];},
   districts:{within(x,z,r){assert(r<=128);return near(x,z,r,lot)?[lot]:[];}}
 };
@@ -32,7 +33,7 @@ const w=world(county),proxy=createCountySilhouettes(w);
 const sourceReleased=new Set();sourceMaterials.forEach(m=>m.addEventListener('dispose',()=>sourceReleased.add(m)));
 try{
   proxy.update({x:0,z:0},true);
-  assert.equal(proxy.state.buildings,1);assert.equal(proxy.state.roads,1);assert.equal(proxy.state.supports,1);
+  assert.equal(proxy.state.buildings,1);assert.equal(proxy.state.roads,2);assert.equal(proxy.state.groundRoads,1);assert.equal(proxy.state.supports,1);
   assert.equal(w.scene.children.length,1);assert(proxy.state.cacheTiles<=225);assert(queries<=225);
   const group=w.scene.children[0],wall=group.children.find(m=>m.material.name.includes('brick'));
   assert(wall,'shared massing wall material represented');
@@ -50,6 +51,12 @@ try{
   assert(geometry.boundingBox.min.distanceTo(expected.min)<.0001&&geometry.boundingBox.max.distanceTo(expected.max)<.0001,'occupied near masses and proxy envelope agree, including setbacks');
   const road=group.children.find(m=>m.material.name.includes('asphalt'));
   assert.equal(road.geometry.boundingBox.min.y,20);assert.equal(road.geometry.boundingBox.max.y,20);
+  const villageRoad=group.children.find(m=>m.material.name.includes('gravel'));
+  assert(villageRoad?.material.userData.countyRoadFallback,'near village has a pavement fallback before detailed terrain');
+  assert.equal(villageRoad.geometry.boundingBox.min.y,10);assert.equal(villageRoad.geometry.boundingBox.max.y,10);
+  assert.equal(villageRoad.geometry.attributes.trackDistance.count,villageRoad.geometry.attributes.position.count,'unpaved fallback keeps the real track shader inputs');
+  assert.equal(villageRoad.geometry.attributes.surfaceRoad.count,villageRoad.geometry.attributes.position.count);
+  assert(nodeTextures(villageRoad.material).has(w.nearCoverage),'fallback hides with its exact detailed owner');
   const concrete=group.children.find(m=>m.material.name.includes('concrete'));
   assert(concrete.geometry.boundingBox.min.y<=.0001,'piers meet the exact shared ground envelope');
   assert(concrete.geometry.boundingBox.max.y>21,'continuous real parapets survive detail range');
@@ -96,6 +103,7 @@ try{
 for(const [x,z]of [[0,0],[1,1],[-31,-33],[50000,-60000]]){
   const tiles=countyProxyTiles(x,z);assert(tiles.length<=225);assert.equal(new Set(tiles.map(t=>`${t.ix},${t.iz}`)).size,tiles.length);
   assert(tiles.every(t=>Math.hypot(t.x-x,t.z-z)<COUNTY_SILHOUETTES.radius+Math.SQRT2*128+.001));
+  assert(tiles.filter(t=>t.ground).length<=36,'near road reserve cannot expand to the whole horizon');
 }
 assert.deepEqual(countyProxyOwner(-32,-32),[0,0]);assert.deepEqual(countyProxyOwner(-32.01,32),[-1,1]);
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {updateWorld} from '../src/world-streaming.js';
+import {updateWorld,prioritizeGroundedTiles} from '../src/world-streaming.js';
 const originalNow=performance.now;let clock=0;performance.now=()=>clock;
 const group=()=>{const g=new THREE.Group();g.userData.trees=[];return g;};
 function fixture(){
@@ -16,11 +16,24 @@ function fixture(){
  return {w,get built(){return built;},get maintenance(){return maintenance;}};
 }
 try{
+ const ranked=prioritizeGroundedTiles([{x:0,z:-2,distance:-.8},{x:0,z:-1,distance:-1.4},{x:0,z:0,distance:0}],new THREE.Vector3(0,0,-31));
+ assert.deepEqual(ranked.map(t=>t.z),[0,-1,-2],'road under the car wins over lookahead when both are missing');
  const a=fixture();
  for(let frame=0;frame<3;frame++){updateWorld(a.w,new THREE.Vector3());assert.equal(a.built,frame+1);assert.equal(a.w.chunks.size,frame+2);clock+=17;}
  assert.equal(a.w.streamRevision,3);assert.equal(a.w.scene.children.length,4);
  const b=fixture();b.w.preloading=true;updateWorld(b.w,new THREE.Vector3());assert.equal(b.built,3,'preload still fills all ready terrain in one pass');
  const c=fixture();c.w.scannedProps={update(){clock+=9;}};updateWorld(c.w,new THREE.Vector3());
  assert.equal(c.built,0,'early maintenance must count toward the shared deadline');assert.equal(c.maintenance,1,'expiry cannot skip visibility/uniform updates');
+ const d=fixture();updateWorld(d.w,new THREE.Vector3());
+ for(let i=0;i<5;i++)d.w.streamWorkBudget.observeFrame({cpuMs:3,frameMs:33.33});
+ assert.equal(d.w.streamWorkBudget.state.budgetMs,3);
+ d.w.scannedProps={update(){clock+=2;}};
+ const before=d.built;updateWorld(d.w,new THREE.Vector3());
+ assert(d.built>before,'near terrain must advance at the pressure floor after 2 ms of mandatory work');
+ assert(d.w.streamWorkBudget.state.elapsedMs<=3,'progress does not increase the shared budget');
+ const moving=fixture();moving.w.pendingChunks=[{key:'2,0',x:2,z:0,distance:-1},{key:'1,0',x:1,z:0,distance:1}];
+ updateWorld(moving.w,new THREE.Vector3(31,0,0));
+ assert(moving.w.chunks.has('1,0'),'job selection refreshes immediate ground priority before crossing the next cell');
+ assert(!moving.w.chunks.has('2,0'),'stale lookahead cannot win over the approaching tile');
  console.log('PASS: one complete chunk publication per driving frame, unchanged preload, mandatory work inside the common deadline.');
 }finally{performance.now=originalNow;}

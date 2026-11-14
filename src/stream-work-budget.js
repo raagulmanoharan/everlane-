@@ -12,7 +12,11 @@ export function createStreamWorkBudget({now=()=>performance.now()}={}){
   },
   limit(milliseconds,{reserveBackground=false}={}){
    if(immediate)return Infinity;
-   return Math.min(deadline-(reserveBackground?STREAM_WORK.reserveMs:0),now()+milliseconds);
+   // A fixed 1.25 ms reserve consumed nearly half of the pressure floor.
+   // Leave background work a proportional share when the window shrinks, so
+   // near roads can still advance. The total frame deadline does not change.
+   const reserve=reserveBackground?Math.min(STREAM_WORK.reserveMs,(deadline-started)*.2):0;
+   return Math.min(deadline-reserve,now()+milliseconds);
   },
   queues(advance){
    const first=turn;turn=(turn+1)%STREAM_WORK.queues;

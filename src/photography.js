@@ -54,29 +54,30 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
   async function capture(){
     if(!active||capturing||gallery.openState)return null;
     if(!gallery.canCapture){inform("Save or delete the unsaved photo first.",0,true);return null;}
-    capturing=true;ui.classList.add('photo-busy');$('.photo-gallery-button').disabled=true;$('.photo-put-down').disabled=true;$('.photo-shutter').disabled=true;ui.setAttribute('aria-busy','true');inform('Capturing…',0);shutterSound();
+    capturing=true;ui.classList.add('photo-busy');$('.photo-gallery-button').disabled=true;$('.photo-put-down').disabled=true;$('.photo-shutter').disabled=true;ui.setAttribute('aria-busy','true');inform('Capturing…',0,true);shutterSound();
     const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),fov=camera.fov,aspect=camera.aspect;
-    const limits=captureLimits(renderer),dimensions=captureSize(limits.texture,limits.renderbuffer);
     let pending;
     try{
-      // Let the busy state paint before the one expensive still render.
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      await ready();
-      // Render genuine sensor pixels; CSS layout, quality adaptation and world state stay intact.
-      renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height);
-      camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
-      post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
-      await renderer.backend.device.queue.onSubmittedWorkDone();
-      pending=new Promise((resolve,reject)=>renderer.domElement.toBlob(blob=>blob?resolve(blob):reject(Error('Unable to encode photograph')),'image/jpeg',.97));
-    }catch(error){inform('Capture failed. Try again.',0,true);console.error(error);}
-    finally{
-      camera.fov=fov;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);post.resize(size.x,size.y);sync();post.render(0);finder.render(renderer);
-    }
-    try{
+      try{
+        const limits=captureLimits(renderer),dimensions=captureSize(limits.texture,limits.renderbuffer);
+        // Let the busy state paint before the one expensive still render.
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        await ready();
+        // Render genuine sensor pixels; CSS layout, quality adaptation and world state stay intact.
+        renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height);
+        camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
+        post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
+        await renderer.backend.device.queue.onSubmittedWorkDone();
+        pending=await new Promise((resolve,reject)=>renderer.domElement.toBlob(blob=>blob?resolve(blob):reject(Error('Unable to encode photograph')),'image/jpeg',.97));
+      }finally{
+        camera.fov=fov;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);post.resize(size.x,size.y);sync();
+        // The normal animation loop redraws the finder. Rendering here again
+        // could throw during restoration and strand the game in capture mode.
+      }
       if(!pending)return null;
-      inform('Saving…',0);
+      inform('Saving…',0,true);
 
-      const createdAt=Date.now(),developed=await developInstantFilm(await pending,{createdAt,seed:createdAt});shots++;
+      const createdAt=Date.now(),developed=await developInstantFilm(pending,{createdAt,seed:createdAt});shots++;
       usageEvent('photo_taken');
       const filename=`everwild-instant-${String(seed).replace(/[^a-zA-Z0-9-]/g,'').slice(0,16)}-${createdAt}.jpg`;
       const {blob,thumbnail,...printSize}=developed;
@@ -87,7 +88,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
       ui.classList.remove('photo-fired');void ui.offsetWidth;ui.classList.add('photo-fired');printTimer=setTimeout(()=>{preview.hidden=true;},6200);
       if(saved)inform('Saved',2000);
       return lastCapture;
-    }catch(error){inform('Save failed. Try again.',0,true);console.error(error);return null;}
+    }catch(error){inform('Photo failed. Try again.',0,true);console.error(error);return null;}
     finally{capturing=false;ui.classList.remove('photo-busy');$('.photo-gallery-button').disabled=false;$('.photo-put-down').disabled=false;$('.photo-shutter').disabled=false;ui.removeAttribute('aria-busy');if(Math.max(innerWidth,innerHeight)!==size.x||Math.min(innerWidth,innerHeight)!==size.y)window.dispatchEvent(new Event('resize'));}
   }
   prompt.addEventListener('click',enter);$('.photo-put-down').addEventListener('click',exit);$('.photo-shutter').addEventListener('click',()=>void capture());
@@ -99,7 +100,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
     if(e.code==='Space'||e.code==='KeyF'){e.preventDefault();if(!e.repeat){if(e.code==='Space')void capture();else focusAt();}}
     return true;
   }
-  return {enter,exit,capture,focusAt,zoom,key,pick,point,resize,
+  return {enter,exit,capture,focusAt,zoom,key,pick,point,resize,updateView:sync,
     click(ndc){if(active)return focusAt(ndc);if(pick(ndc)){enter();return true;}return false;},
     render(){if(active&&!capturing)finder.render(renderer);},
     get active(){return active;},get capturing(){return capturing;},get galleryOpen(){return gallery.openState;},

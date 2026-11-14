@@ -13,6 +13,8 @@ if(!playwright)throw Error('Playwright required');
 const project=path.resolve(process.env.PROFILE_PROJECT||process.cwd()),label=process.argv[2]||'baseline';
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Simple profile label required');
 const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/native-town-${label}`);
+const photoLimit=Number(process.env.PROFILE_PHOTO_LIMIT||0);
+if(photoLimit&&(!Number.isInteger(photoLimit)||photoLimit<512||photoLimit>3840))throw Error('Photo test limit must be 512–3840');
 const software=process.env.PROFILE_SOFTWARE==='1',headless=process.env.PROFILE_HEADLESS==='1';
 const width=Number(process.env.PROFILE_WIDTH||640),height=Number(process.env.PROFILE_HEIGHT||360),targetFrames=Number(process.env.PROFILE_FRAMES||(software?4:720));
 const dpr=Number(process.env.PROFILE_DPR||(process.platform==='darwin'?2:1));
@@ -24,7 +26,7 @@ if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||h
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
-const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
@@ -72,13 +74,13 @@ const spawn=String.raw`
 `;
 (async()=>{
  const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
- const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[{name:'native-performance-observer',enforce:'pre',transform(code,id){if(!id.split('?')[0].endsWith('/src/main.js'))return;
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[{name:'native-performance-observer',enforce:'pre',transform(code,id){if(photoLimit&&id.split('?')[0].endsWith('/src/render/runtime.js'))return code.replace('return {texture: limit, renderbuffer: limit};', 'return {texture: Math.min(limit,'+photoLimit+'), renderbuffer: Math.min(limit,'+photoLimit+')};');if(!id.split('?')[0].endsWith('/src/main.js'))return;
   const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
   for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
   let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,spawn+'\n'+pauseAnchor);
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
-  for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position);','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
+  for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
    if(!observed.includes(needle))continue;observed=observed.replace(needle,mark(name+'-start')+needle+mark(name+'-end'));
   }
   const frameAnchor='if(qaNativeTracing){';
@@ -144,6 +146,60 @@ const spawn=String.raw`
   }finally{await page.keyboard.up('w');}
   console.log('NATIVE_GAME_DRIVE',report.drive.reason,report.drive.trace.frames.length);save();
   await capture('town-after-driving');
+  if(process.env.PROFILE_UI==='1'){
+   await page.keyboard.press('Escape');
+   if(!await page.evaluate(()=>__everwild.snapshot().paused))throw Error('Escape did not pause');
+   await page.locator('[data-menu-action="field-guide"]').click();
+   await page.locator('.field-guide-host').waitFor({state:'visible'});
+   await page.locator('.county-map > summary').click();
+   await page.locator('.county-map canvas').waitFor({state:'visible'});
+   await page.keyboard.press('Escape');await page.locator('[data-menu-action="drive"]').click();
+   await page.evaluate(()=>__everwild.stopNativeLoop());
+   if(await page.evaluate(()=>__everwild.snapshot().paused))throw Error('Drive did not resume');
+   report.uiPassed=true;save();console.log('NATIVE_UI_PASSED pause, notebook, map and resume');
+  }
+  if(process.env.PROFILE_CAMERAS==='1'){
+   report.cameraChecks=[];
+   for(const name of ['switched-view','returned-view']){
+    const before=await page.evaluate(()=>__everwild.snapshot());
+    await page.keyboard.press('c');
+    await page.evaluate(()=>__everwild.startNativeLoop());
+    await page.waitForFunction(()=>!__everwild.snapshot().camera.transitioning,null,{timeout:180000,polling:250});
+    await page.evaluate(()=>__everwild.stopNativeLoop());
+    const after=await page.evaluate(()=>__everwild.snapshot());
+    if(before.camera.mode===after.camera.mode)throw Error('Keyboard C failed to switch the native camera');
+    report.cameraChecks.push({name,camera:after.camera,frames:after.frames});save();await capture(name);
+   }
+   const before=await page.evaluate(()=>__everwild.snapshot().look);
+   await page.locator('#game canvas').dispatchEvent('wheel',{deltaX:40,deltaY:15,deltaMode:0});
+   const after=await page.evaluate(()=>__everwild.snapshot().look);
+   if(before[0]===after[0])throw Error('Native camera trackpad gesture was ignored');
+   await page.keyboard.press('p');
+   if(!await page.evaluate(()=>__everwild.snapshot().photography.active))throw Error('Photo mode did not enter');
+   await page.locator('.photo-gallery-button').click();await page.locator('.photo-gallery[open]').waitFor();
+   await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+   if(await page.evaluate(()=>__everwild.snapshot().photography.active))throw Error('Photo mode did not exit');
+   report.cameraChecks.push({name:'trackpad, photo entry, gallery and Escape exit',before,after});save();
+  }
+  if(process.env.PROFILE_PHOTO==='1'){
+   await page.keyboard.press('p');
+   const entered=await page.evaluate(()=>__everwild.snapshot());
+   if(!entered.photography.active)throw Error('Polaroid did not enter');
+   await bounded(page.evaluate(()=>__everwild.tick(0)),120000,'Actual viewfinder render');
+   report.photoPreview=await page.evaluate(()=>__everwild.snapshot());save();
+   if(Math.abs(report.photoPreview.camera.fov-entered.camera.fov)>.001)throw Error('Driving camera overwrote Polaroid viewfinder optics');
+   console.log('NATIVE_PHOTO_SHUTTER',report.photoPreview.camera.fov);
+   await page.locator('.photo-shutter').click();
+   await bounded(page.waitForFunction(()=>!__everwild.snapshot().photography.capturing,null,{timeout:240000,polling:500}),245000,'Native full-resolution photo');
+   report.photoCapture=await page.evaluate(()=>__everwild.snapshot().photography);save();
+   if(!report.photoCapture.lastCapture?.saved)throw Error('Native photograph was not saved');
+   await page.locator('.photo-gallery-button').click();await page.locator('.photo-gallery[open]').waitFor();
+   const print=await page.evaluate(async()=>{const {createPhotoLibrary}=await import('/src/photo-library.js');const lib=createPhotoLibrary(),photos=await lib.list(),blob=await lib.get(photos[0].id);return new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(blob);});});
+   fs.writeFileSync(path.join(output,'native-instant-photo.jpg'),Buffer.from(print.split(',')[1],'base64'));
+   await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+   if(await page.evaluate(()=>__everwild.snapshot().photography.active))throw Error('Polaroid did not return to driving');
+   report.photoPassed=true;save();console.log('NATIVE_PHOTO_SAVED');
+  }
   report.final=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot()}));
   report.drivenHorizontalMetres=Math.hypot(report.final.motion.position[0]-report.initial.motion.position[0],report.final.motion.position[2]-report.initial.motion.position[2]);
   const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Math.min(a.length-1,Math.floor(a.length*q))]:null;return {count:a.length,p50Ms:at(.5),p95Ms:at(.95),p99Ms:at(.99),maxMs:a.at(-1)??null};};

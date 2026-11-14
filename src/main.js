@@ -34,6 +34,7 @@ import { createScenicSky } from './sky.js';
 import { bindWaterSky } from './water-material.js';
 import { createPostProcessing } from './postprocessing.js';
 import { createPhysics } from './physics.js';
+import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
 import { createDrivingAudio } from './drive-audio.js';
 import { createDrivingCameras, COCKPIT_VIEW } from './cameras.js';
@@ -51,6 +52,9 @@ for(const button of document.querySelectorAll('[data-icon]'))button.innerHTML=ui
 document.addEventListener('wheel',handleHorizontalNavigation,{passive:false,capture:true});
 try {
   await ui.progress('Preparing the world…',8);
+  // Start the independent WASM fetch while the atlas and materials load. The
+  // normal createPhysics await still reports any initialization failure.
+  void preloadVehiclePhysics().catch(()=>{});
   const mobile=false; // Desktop rendering is the product target on every device.
   const scene=new THREE.Scene(),v=viewport();
   const camera=new THREE.PerspectiveCamera(70,v.width/v.height,.045,48000);
@@ -108,7 +112,14 @@ try {
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
-  await world.authoredRenderer.precompileCemetery(renderer,camera,scene);
+  let cemeteryPreparation;
+  function prepareNearbyCemetery(p){
+    if(cemeteryPreparation)return cemeteryPreparation;
+    const site=world.authored().plan('sad_hill');
+    if(site&&Math.hypot(p.x-site.x,p.z-site.z)<900)
+      cemeteryPreparation=world.authoredRenderer.precompileCemetery(renderer,camera,scene).catch(error=>console.warn('Cemetery shader preparation failed',error));
+    return cemeteryPreparation;
+  }
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
@@ -128,6 +139,7 @@ try {
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=world.roadSurfaceAt(position.x,position.z);
+  await prepareNearbyCemetery(position);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
   await world.scannedProps.prepare(position);
@@ -139,7 +151,9 @@ try {
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
   // Preload the initial ring so the first view has a complete landscape.
   await ui.progress('Loading nearby terrain…',72);
-  world.preload(position);
+  // Every tile touching the 220 m view is complete, including at cell edges.
+  // Distant corners of the square reserve can stream after the opening view.
+  world.preload(position,{initialDistance:220});
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
@@ -171,7 +185,9 @@ try {
     return mode;
   }
   let priorPhotoView=null;
-  const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,ready:()=>world.vegetation.settled(),canEnter:()=>!paused&&!physics.recovery.pending&&!recoveryTransition.active,
+  // Photograph the resident scene. Waiting for every queued forest job made
+  // the shutter depend on distant scenery and forced unbounded upload bursts.
+  const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!physics.recovery.pending&&!recoveryTransition.active,
     onEnter(){ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();previousCpuMs=null;},
     onExit(){keys.clear();drag=null;toggleCamera(priorPhotoView.mode);lookYaw=priorPhotoView.yaw;lookPitch=priorPhotoView.pitch;poses.reset();accumulator=0;previous=performance.now();quality.reset();previousCpuMs=null;}
   });
@@ -250,6 +266,7 @@ try {
     const pose=poses.sample(alpha),p=pose.position,q=pose.rotation;positionVehicleModel(position,p,q,cockpit.bodyToModelY);
     car.position.copy(position);car.quaternion.copy(q);lastVelocity=physics.speed();renderWheels={wheels:pose.wheels,drivetrain:physics.drivetrain};
     cameras.update(dt,car,position,lookYaw,lookPitch);
+    photography.updateView();
     const steer=pose.wheels[0]?.steering||0;cockpit.wheel.rotation.z=THREE.MathUtils.damp(cockpit.wheel.rotation.z,THREE.MathUtils.clamp(steer*5.5,-1.6,1.6),8,dt);
   }
   function render(dt,alpha=1){
@@ -262,6 +279,7 @@ try {
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
+    void prepareNearbyCemetery(position);
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
@@ -283,9 +301,11 @@ try {
   for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
   const animateGame=now=>{
     const callbackStart=performance.now();
-    const elapsed=Math.max(0,(now-previous)/1000);previous=now;
+    const elapsed=Math.max(0,(now-previous)/1000);
     renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
-    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){quality.reset();world.streamWorkBudget?.reset();previousCpuMs=null;return;}
+    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();world.streamWorkBudget?.reset();previousCpuMs=null;return;}
+    if(!renderer.userData.runtime.frameQueue.available())return;
+    previous=now;
     const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
       quality.update(elapsed*1000,{cpuMs:previousCpuMs});
@@ -295,6 +315,7 @@ try {
     if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)accumulator+=dt;
     while(accumulator>=1/60){poses.step(1/60,renderControls);accumulator-=1/60;physicsSteps++;}
     render(photography.active?0:dt,photography.active?1:accumulator*60);
+    renderer.userData.runtime.frameQueue.submitted();
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;
     world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});

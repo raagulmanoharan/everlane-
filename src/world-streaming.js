@@ -57,11 +57,20 @@ function advanceFarTerrain(world,deadline){
 
 export function preloadWorld(world,position,options={}) {
   if(world.boundary().outside(position.x,position.z))return world.state;
+  const distance=options.initialDistance??Infinity;
+  if(!(distance>0))throw Error('Invalid initial streaming distance');
+  world.preloadDistance=distance;
+  if(distance!==Infinity)world.lastCell='';
   world.preloading=true;
   try{
     world.update(position,options);
     while(world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length||world.authoredSitePreparation&&!world.authoredSitePreparation.ready||!authoredSitesReady(world,position))world.update(position,options);
-  }finally{world.preloading=false;}
+  }finally{
+    world.preloading=false;world.preloadDistance=Infinity;
+    // Startup can stop beyond the visible fade. Normal streaming immediately
+    // requests the outer reserve, preserving the regular runtime window.
+    if(distance!==Infinity)world.lastCell='';
+  }
   world.backdrop?.update(position,world.weather,true);
   return world.state;
 }
@@ -141,7 +150,18 @@ export function prioritizeJourney(world,tiles,position){
     tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
     break;
   }
-  return tiles;
+  return prioritizeGroundedTiles(tiles,position,size);
+}
+// Lookahead can otherwise rank the next street ahead of a missing tile under
+// the car. Keep the immediate driving surface first when a town falls behind;
+// retain route priorities for the rest of the unchanged reserve.
+export function prioritizeGroundedTiles(tiles,position,size=64){
+ const near=tile=>Math.hypot(Math.max(0,Math.abs(tile.x*size-position.x)-size/2),Math.max(0,Math.abs(tile.z*size-position.z)-size/2));
+ const urgency=tile=>{const d=near(tile);return d<size/2?d:Infinity;};
+ return tiles.sort((a,b)=>{
+  const aa=urgency(a),bb=urgency(b);
+  return (aa===bb?0:aa<bb?-1:1)||a.distance-b.distance||a.z-b.z||a.x-b.x;
+ });
 }
 export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
   if(world.boundary().outside(position.x,position.z))return;
@@ -178,12 +198,12 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
   const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection||turned;world.streamDirection=direction;
   if(reversed&&cell===world.lastCell&&world.streamCursor<world.pendingChunks.length){
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction});
+    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
   if(cell!==world.lastCell){
     world.lastCell=cell;world.updateDistant(cx,cz);
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection});
+    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.targetKeys=new Set(plan.wanted.map(c=>c.key));
     // A one-tile retention band keeps old offscreen detail alive while its
     // replacement reserve is built. Teleports drop only remote obsolete tiles.
@@ -228,6 +248,12 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
       if(world.streamCursor<world.pendingChunks.length){
+        // Finishing a complex town tile can take many updates. Refresh the
+        // nearest-ground priority at job boundaries, even inside the same
+        // cell, rather than following a queue ranked at an old car position.
+        const pending=world.pendingChunks.slice(world.streamCursor);
+        prioritizeGroundedTiles(pending,position,world.size);
+        world.pendingChunks.splice(world.streamCursor,pending.length,...pending);
         const chunk=world.pendingChunks[world.streamCursor++];
         world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
       }

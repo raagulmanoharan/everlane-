@@ -3,7 +3,23 @@ import * as THREE from 'three';
 /** A bounded two-worker queue. Trees are generated in the all-direction streaming reserve. */
 export class BotanicalGenerator{
  constructor(){this.queue=[];this.jobs=new Map();this.next=0;this.disposed=false;this.workers=Array.from({length:2},()=>{const worker=new Worker(new URL('./botanical-worker.js',import.meta.url),{type:'module'}),slot={worker,busy:false};worker.onmessage=({data})=>{const job=this.jobs.get(data.id);this.jobs.delete(data.id);slot.busy=false;if(data.error)job?.reject(new Error(data.error));else job?.resolve(data.result);this.pump();};worker.onerror=e=>{for(const job of this.jobs.values())job.reject(new Error(e.message));this.jobs.clear();this.queue.length=0;this.workers.forEach(s=>{s.busy=false;s.worker.terminate();});this.disposed=true;};return slot;});}
- generate(options,detail='full',priority=0){return new Promise((resolve,reject)=>{if(this.disposed){reject(new Error('Botanical generator disposed'));return;}const id=++this.next;this.jobs.set(id,{resolve,reject});this.queue.push({id,options,detail,priority});this.queue.sort((a,b)=>a.priority-b.priority);this.pump();});}
+ generate(options,detail='full',priority=0){
+  const id=++this.next;
+  const promise=new Promise((resolve,reject)=>{
+   if(this.disposed){reject(new Error('Botanical generator disposed'));return;}
+   this.jobs.set(id,{resolve,reject});this.queue.push({id,options,detail,priority});
+   this.queue.sort((a,b)=>a.priority-b.priority);this.pump();
+  });
+  promise.cancel=()=>{
+   const job=this.jobs.get(id);if(!job)return;
+   this.jobs.delete(id);const index=this.queue.findIndex(task=>task.id===id);
+   if(index>=0)this.queue.splice(index,1);
+   // An in-flight worker keeps its slot until its reply arrives; only queued
+   // work is removed. Resolve retirement normally, without a fake asset error.
+   job.resolve(null);
+  };
+  return promise;
+ }
  pump(){if(this.paused)return;for(const s of this.workers)if(!s.busy&&this.queue.length){const task=this.queue.shift();s.busy=true;s.worker.postMessage(task);}}
  setPaused(value){this.paused=value;if(!value)this.pump();}
  dispose(){this.disposed=true;for(const s of this.workers)s.worker.terminate();for(const job of this.jobs.values())job.reject(new Error('Botanical generator disposed'));this.jobs.clear();this.queue.length=0;}

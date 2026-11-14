@@ -32,8 +32,10 @@ export class Vegetation{
   if(this.disposed||details.some(level=>record[level]||record.waiting.has(level)))return;
   for(const level of details)record.waiting.add(level);
   const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
-  const job=this.generator.generate(record.plan.options,detail,distance+(detail==='full'?0:10)).then(data=>{
-   if(this.disposed||this.records.get(record.plan.id)!==record)return;
+  const request=this.generator.generate(record.plan.options,detail,distance+(detail==='full'?0:10));
+  (record.requests ||= new Set()).add(request);
+  const job=request.then(data=>{
+   if(!data||this.disposed||this.records.get(record.plan.id)!==record)return;
    const uploads=details.map(level=>new Promise((resolve,reject)=>{
     this.uploads.push({record,detail:level,data:detail==='both'?data[level]:data,resolve,reject});
    }));
@@ -41,7 +43,7 @@ export class Vegetation{
    if(this.settling)this.flushUploads(Infinity,Infinity);
    else if(this.uploads.length>=8)this.generator.setPaused(true);
    return Promise.all(uploads);
-  }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{for(const level of details)record.waiting.delete(level);this.pending.delete(job);});
+  }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{record.requests.delete(request);for(const level of details)record.waiting.delete(level);this.pending.delete(job);});
   this.pending.add(job);
  }
  setTrees(trees,{pairDetails=false}={}){
@@ -81,7 +83,7 @@ export class Vegetation{
   return completed;
  }
  async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
- release(record){for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}this.impostors?.setReady(record.plan.id,0);}
+ release(record){for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}this.impostors?.setReady(record.plan.id,0);}
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,options){return configureBotanicalMaterial(material,this.uniforms,options);}
 

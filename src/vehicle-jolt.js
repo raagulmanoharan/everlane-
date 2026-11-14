@@ -1,15 +1,16 @@
-import initJolt from 'jolt-physics';
+import initJolt from './jolt-runtime.js';
 import {readVehicleInput} from './vehicle-input.js';
 import {HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
 import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
 import {createVehicleAssists} from './vehicle-assists.js';
 let modulePromise;
+export const preloadVehiclePhysics=()=>modulePromise??=initJolt();
 // Plain descriptors keep streamed collision planning independent of WASM lifetime.
 function descriptor(kind,data){return {kind,data,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0,w:1},friction:.85,material:'concrete',setTranslation(x,y,z){this.position={x,y,z};return this;},setRotation(q){this.rotation=q;return this;},setFriction(f){this.friction=f;return this;},setMaterial(name){this.material=name;return this;}};}
 export const ColliderDesc={cuboid:(...v)=>descriptor('box',v),ball:r=>descriptor('sphere',r),trimesh:(v,i,tags)=>descriptor('mesh',{v,i,tags}).setMaterial('terrain')};
 export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,snow=()=>0}={}){
  const tune=handlingFor(config);
- const J=await(modulePromise??=initJolt()),owned=[];
+ const J=await preloadVehiclePhysics(),owned=[];
  const own=o=>(owned.push(o),o),vec=(x=0,y=0,z=0)=>own(new J.Vec3(x,y,z));
  const settings=own(new J.JoltSettings()),pairs=new J.ObjectLayerPairFilterTable(2);pairs.EnableCollision(0,1);pairs.EnableCollision(1,1);
  const broad=new J.BroadPhaseLayerInterfaceTable(2,2);broad.MapObjectToBroadPhaseLayer(0,own(new J.BroadPhaseLayer(0)));broad.MapObjectToBroadPhaseLayer(1,own(new J.BroadPhaseLayer(1)));

@@ -12,7 +12,7 @@ import {MAX_MARKING_RASTER_PAD} from './road-marking-geometry.js';
 // residency are bounded in metres, not by the size of the county manifest.
 export const COUNTY_SILHOUETTES=Object.freeze({
   radius:1792,fadeStart:1180,fadeEnd:1500,rebuildStep:128,
-  queryTile:256,budgetMs:1.1,ownerTile:64,
+  queryTile:256,budgetMs:1.1,ownerTile:64,groundRoadRadius:384,
 });
 const tileOf=v=>Math.floor((v+32)/64);
 const unitBox=new THREE.BoxGeometry(1,1,1);
@@ -31,7 +31,8 @@ export function countyProxyTiles(x,z){
   for(let iz=minZ;iz<=maxZ;iz++)for(let ix=minX;ix<=maxX;ix++){
     const tx=(ix+.5)*queryTile,tz=(iz+.5)*queryTile;
     if(Math.hypot(Math.max(0,Math.abs(tx-x)-queryTile/2),Math.max(0,Math.abs(tz-z)-queryTile/2))>radius)continue;
-    tiles.push({x:tx,z:tz,ix,iz,distance:Math.hypot(tx-x,tz-z)});
+    const ground=Math.hypot(Math.max(0,Math.abs(tx-x)-queryTile/2),Math.max(0,Math.abs(tz-z)-queryTile/2))<=COUNTY_SILHOUETTES.groundRoadRadius;
+    tiles.push({x:tx,z:tz,ix,iz,distance:Math.hypot(tx-x,tz-z),ground,key:`${ix},${iz}:${ground?1:0}`});
   }
   return tiles.sort((a,b)=>a.distance-b.distance||a.iz-b.iz||a.ix-b.ix);
 }
@@ -39,6 +40,7 @@ export function countyProxyTiles(x,z){
 function proxyMaterial(source,world){
   const material=source.clone();
   material.name=`County recognition / ${source.name||source.type}`;
+  material.userData.countyRoadFallback=[world.branchMaterial,world.roadMaterial,world.journeyDirt,world.journeyGravel,world.vergeMaterial,world.pavements.asphalt].includes(source);
   material.defines={...source.defines,PERSISTENT_SCENERY:1};
   // Only the final, already deeply fogged outer reserve dissolves continuously.
   // This is alpha blending, never pixel hashing. Complete near proxies remain
@@ -73,7 +75,8 @@ export function createCountySilhouettes(world){
     const counts={roads:0,groundRoads:0,buildings:0,supports:0,reusedTiles:0,builtTiles:0};let published=false,steps=0,local,tile;
     const attributes=source=>[
       ['position','positions',3],['normal','normals',3],['uv','uv',2],['proxyOwner','owners',2],
-      ...([world.branchMaterial,world.roadMaterial,world.vergeMaterial].includes(source)?[['surfaceRoad','surfaceRoad',2]]:[]),
+      ...([world.branchMaterial,world.roadMaterial,world.vergeMaterial,world.journeyDirt,world.journeyGravel].includes(source)?[['surfaceRoad','surfaceRoad',2]]:[]),
+      ...([world.journeyDirt,world.journeyGravel].includes(source)?[['trackDistance','trackDistance',2]]:[]),
       ...([world.paintMaterial,world.centerPaintMaterial].includes(source)?[['stripeSpan','stripeSpan',2],['stripeAcross','stripeAcross',3]]:[])
     ];
     const bucket=source=>{let out=local.groups.get(source);if(!out){out={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};for(const [,field]of attributes(source))out[field]=[];local.groups.set(source,out);}return out;};
@@ -90,6 +93,7 @@ export function createCountySilhouettes(world){
         out.uv.push((Math.abs(ny)>.65?p[0]:Math.abs(nx)>.5?p[2]:p[0])/uvScale,(Math.abs(ny)>.65?p[2]:p[1])/uvScale);
         out.owners.push(...owner);
         if(out.surfaceRoad)out.surfaceRoad.push(...(cell?roadSurfaceCoordinates(cell,p[0],p[2]):[0,0]));
+        if(out.trackDistance)out.trackDistance.push(...(cell?roadSurfaceCoordinates(cell,p[0],p[2]):[0,1000]));
         if(out.stripeSpan){
           if(!frame){out.stripeSpan.push(0,0);out.stripeAcross.push(0,0,0);}
           else{
@@ -115,7 +119,7 @@ export function createCountySilhouettes(world){
     };
     try{
       for(tile of request.tiles){
-        const key=`${tile.ix},${tile.iz}`;
+        const key=tile.key;
         local=tiles.get(key);
         if(local)counts.reusedTiles++;
         else{
@@ -127,15 +131,25 @@ export function createCountySilhouettes(world){
         // Shared clipping and original edge elevations remain exact. The
         // sub-14 cm crown is near detail, so no distant crown subdivision is
         // allocated merely to keep a whole bridge visible through the mist.
-        const cells=county.cellsNear(tile.x,tile.z,COUNTY_SILHOUETTES.queryTile/2+16,false,{decksOnly:true,profiled:false,groundRoadId});
+        // Nearby pavement is essential even when an expensive building/plant
+        // tile is late. Borrow the clipped, uncrowned atlas faces as a small
+        // fallback; keep the much larger horizon reserve restricted to decks.
+        // Its coverage mask removes it atomically with the detailed owner.
+        const cells=(county.cellItemsNear||county.cellsNear).call(county,tile.x,tile.z,COUNTY_SILHOUETTES.queryTile/2+16,false,{decksOnly:!tile.ground,profiled:false,groundRoadId});
         yield;
         for(const cell of cells){
           if(!owns(cell.center.x,cell.center.z))continue;
           if(++steps%12===0)yield;
           const owner=countyProxyOwner(cell.center.x,cell.center.z),points=cell.points;
           if(cell.structure!=='deck'){
-            if(cell.edge!==groundRoadId)continue;
-            for(const patch of riverRoadRecognition(world,cell))face(patch.points,patch.material,owner,false,patch.cell,patch.frame);
+            if(cell.edge===groundRoadId){
+              for(const patch of riverRoadRecognition(world,cell))face(patch.points,patch.material,owner,false,patch.cell,patch.frame);
+            }else{
+              if(!tile.ground)continue;
+              const unpaved=cell.surface==='dirt'||cell.surface==='gravel';
+              const material=cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?world.journeyGravel||world.vergeMaterial:world.branchMaterial||world.roadMaterial||world.pavements.asphalt;
+              for(const p of cell.pavement||[points])face(p,material,owner,false,cell);
+            }
             local.roads++;local.groundRoads++;yield;continue;
           }
           const road=world.branchMaterial||world.roadMaterial||world.pavements.asphalt;
@@ -223,7 +237,7 @@ export function createCountySilhouettes(world){
       const step=COUNTY_SILHOUETTES.rebuildStep,x=Math.round(position.x/step)*step,z=Math.round(position.z/step)*step,key=`${x},${z}`;
       if(job&&Math.hypot(job.request.x-x,job.request.z-z)>512)cancel();
       if(!job&&key!==lastKey){
-        const request={key,x,z,tiles:countyProxyTiles(x,z)},keep=new Set(request.tiles.map(t=>`${t.ix},${t.iz}`));
+        const request={key,x,z,tiles:countyProxyTiles(x,z)},keep=new Set(request.tiles.map(t=>t.key));
         for(const [key,tile]of tiles)if(!keep.has(key)){cacheBytes-=tile.bytes;tiles.delete(key);}
         job={request,task:build(request),cpuMs:0,slices:0,maxSliceMs:0};
       }

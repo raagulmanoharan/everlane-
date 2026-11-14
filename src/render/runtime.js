@@ -1,6 +1,7 @@
 import {WebGPURenderer, AgXToneMapping, SRGBColorSpace, PCFShadowMap} from 'three/webgpu';
 
 import {createFrameTiming} from './frame-timing.js';
+import {createFrameQueue} from './frame-queue.js';
 
 /** The only GPU-device owner. Simulation and persistent world data live outside it. */
 export async function createGameRenderer({width, height, pixelRatio = 1, onLost = () => {}, navigator: platform = globalThis.navigator} = {}) {
@@ -36,6 +37,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
     // The idempotent owner also handles Three forwarding unknown device losses.
     void device.lost.then(info => renderer.onDeviceLost(info));
     const timing = createFrameTiming(renderer);
+    const frameQueue = createFrameQueue(device.queue,{onError:error=>renderer.onDeviceLost({reason:'unknown',message:error?.message||'Graphics queue disconnected.'})});
     const uncaptured = event => {
       const message = event.error?.message || String(event.error);
       if (errors.length < 50) errors.push(message);
@@ -47,12 +49,13 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
       if (disposed) return;
       disposed = true;
       timing.dispose();
+      frameQueue.dispose();
       renderer.setAnimationLoop(null);
       device.removeEventListener('uncapturederror', uncaptured);
       originalDispose();
     };
     renderer.userData = {...renderer.userData, runtime: {
-      timing,
+      timing,frameQueue,
       get state() {
         const a = device.adapterInfo;
         return {backend: 'WebGPU', threeRevision: '187', adapter: a ? {
@@ -61,7 +64,7 @@ export async function createGameRenderer({width, height, pixelRatio = 1, onLost 
         } : null, timestampQueries: device.features.has('timestamp-query'),
         maxTextureSize: device.limits.maxTextureDimension2D,
         maxStorageBufferBindingSize: device.limits.maxStorageBufferBindingSize,
-        maxBufferSize: device.limits.maxBufferSize, lost, errors: [...errors], disposed};
+        maxBufferSize: device.limits.maxBufferSize, lost, errors: [...errors], disposed,frameQueue:frameQueue.state};
       },
       // Explicit capture boundary only. Never wait for the queue in a driving frame.
       async capture(type = 'image/png', quality) {
