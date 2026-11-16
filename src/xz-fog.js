@@ -4,7 +4,7 @@
 // height and lighting; reserve a small part of its extinction for stable XZ air.
 // Keep a stable veil on elevated facades/trees while the remaining optical
 // depth belongs to moving, height-dependent wisps. No clear bubble or fog wall.
-export const XZ_FOG_PROFILE=Object.freeze({share:.26,range:310,densityScale:1.45,hazeFloor:.000038,hazeWeather:.0018});
+export const XZ_FOG_PROFILE=Object.freeze({share:.38,range:310,densityScale:1.45,hazeFloor:.000038,hazeWeather:.0018});
 
 // CPU reference for diagnostic readback/continuity checks, not frame work.
 export function xzFogReference(point,anchor,density){

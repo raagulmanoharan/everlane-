@@ -1,6 +1,7 @@
 // Native TSL version of the existing bounded volume pass. WebGPU depth is 0..1.
 import {vec3, sub, vec4, Fn, vec2, max, exp, add, mul, pow, lessThan, any, greaterThan, If, length, smoothstep, dot, sin, distance, abs, mix, Continue, select, Loop, float, min, normalize, fract, Break} from 'three/tsl';
 import {stageBindings} from './stage.js';
+import {VOLUME_FOG_BANK} from '../volume-medium.js';
 export function volumeStage(uniforms){
  const {vUv,gl_FragCoord,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
 
@@ -113,7 +114,7 @@ export function volumeStage(uniforms){
 		// Exponential taper reaches the bounded ray end with negligible density.
 
 
-		return fogDensity.mul( add( .53, mul( .75, wisps ) ) ).mul( mul( .78, valley ).add( mul( .22, low ) ) ).mul( exp( distance.negate().div( 310. ) ) ).add( gustMedium( p, eye, bank ) );
+		return fogDensity.mul( add( VOLUME_FOG_BANK.floor, mul( VOLUME_FOG_BANK.variation, wisps ) ) ).mul( mul( .78, valley ).add( mul( .22, low ) ) ).mul( exp( distance.negate().div( 310. ) ) ).add( gustMedium( p, eye, bank ) );
 
 	}, { p: 'vec3', distance: 'float', return: 'float' } );
 

@@ -86,10 +86,19 @@ const spawn=String.raw`
 `;
 (async()=>{
  const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
+ // Optional catalog arrival: one initial placement, never a mid-drive teleport.
+ const startSpawn=process.env.PROFILE_START_ID?`
+  const {DRIVE_STARTS,driveStartPose}=await import('./drive-starts.js');
+  const start=DRIVE_STARTS.find(s=>s.id===${JSON.stringify(process.env.PROFILE_START_ID)});
+  if(!start)throw Error('Unknown native profile start');
+  destinationPose=driveStartPose(county,start,1);
+  nativeProfile.initialPose={kind:'QA initial catalog arrival only',...destinationPose};
+  environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.78,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
+ `:spawn;
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[{name:'native-performance-observer',enforce:'pre',transform(code,id){if(photoLimit&&id.split('?')[0].endsWith('/src/render/runtime.js'))return code.replace('return {texture: limit, renderbuffer: limit};', 'return {texture: Math.min(limit,'+photoLimit+'), renderbuffer: Math.min(limit,'+photoLimit+')};');if(!id.split('?')[0].endsWith('/src/main.js'))return;
   const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
   for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
-  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,spawn+'\n'+pauseAnchor);
+  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,startSpawn+'\n'+pauseAnchor);
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
   for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){

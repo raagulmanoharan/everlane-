@@ -1,0 +1,107 @@
+{
+  "scope": "Continuous Jolt control drives, no mid-route pose writes or recovery. Not rendered journeys.",
+  "results": [
+    {
+      "name": "A7 \u00b7 Old Mere Valley Road outbound",
+      "length": 4364.987461901807,
+      "completed": true,
+      "maxError": 0.08484565885049658,
+      "recoveries": 0,
+      "maxSpeed": 22.689242949152284,
+      "minUp": 0.998011224020257,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 162,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 46.7954179999997
+      }
+    },
+    {
+      "name": "A7 \u00b7 Old Mere Valley Road return",
+      "length": 4364.987461901806,
+      "completed": true,
+      "maxError": 0.07970782643200364,
+      "recoveries": 0,
+      "maxSpeed": 22.78926401391778,
+      "minUp": 0.9991266992798078,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 161,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 57.6319390000026
+      }
+    },
+    {
+      "name": "West Reach Road outbound",
+      "length": 1930.3569076804445,
+      "completed": true,
+      "maxError": 0.1736096642268289,
+      "recoveries": 0,
+      "maxSpeed": 16.68645119539551,
+      "minUp": 0.9987250487669974,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 73,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 28.958989000002475
+      }
+    },
+    {
+      "name": "West Reach Road return",
+      "length": 1930.356907680445,
+      "completed": true,
+      "maxError": 1.2187562599999486,
+      "recoveries": 0,
+      "maxSpeed": 16.512907409665925,
+      "minUp": 0.9964435608404334,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 73,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 88.59892399999808
+      }
+    },
+    {
+      "name": "Northshore Road outbound",
+      "length": 1722.5984357873442,
+      "completed": true,
+      "maxError": 1.2477826717870848,
+      "recoveries": 0,
+      "maxSpeed": 16.481575534637486,
+      "minUp": 0.9959636470896029,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 61,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 49.734456999998656
+      }
+    },
+    {
+      "name": "Northshore Road return",
+      "length": 1722.5984357873438,
+      "completed": true,
+      "maxError": 0.04492253842071261,
+      "recoveries": 0,
+      "maxSpeed": 16.558397892172408,
+      "minUp": 0.9972604215115365,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 61,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 33.235812999999325
+      }
+    }
+  ]
+}

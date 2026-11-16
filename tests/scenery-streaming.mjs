@@ -38,7 +38,7 @@ assert(minCreatedTreeDistance>235,'new tree generation must happen outside the v
 recording=false;world.preload(start);assert.deepEqual(world.scenerySnapshot(start,180),initial,'revisited scenery must regenerate exactly');assert.equal(world.chunks.size,81);
 const reserve=chunkWindow(start);assert.equal(new Set(reserve.wanted.map(t=>t.key)).size,81);assert(reserve.wanted.some(t=>t.z>reserve.cz+3)&&reserve.wanted.some(t=>t.z<reserve.cz-3),'reserve must include behind-camera terrain');
 // Reverse while still inside one chunk: pending work must be reordered before
-// the next cell boundary, without changing the retained reserve.
+// the next cell boundary. Reorient the lead without increasing the reserve.
 world.streamDirection=-1;world.previousStreamZ=start.z;world.streamVelocityZ=0;
 const plan=chunkWindow(start,{direction:-1});for(const cell of plan.wanted.slice(0,30))world.chunks.delete(cell.key);
 world.pendingChunks=plan.wanted.filter(c=>!world.chunks.has(c.key));world.streamCursor=0;
@@ -46,7 +46,8 @@ world.pendingChunks=plan.wanted.filter(c=>!world.chunks.has(c.key));world.stream
 const realNow=performance.now;let clock=0;performance.now=()=>clock+=2;
 const reversing=start.clone();try{for(let i=0;i<6;i++){reversing.z+=1;world.update(reversing);}}finally{performance.now=realNow;}
 assert.equal(world.streamDirection,1,'reversal is detected inside the same cell');assert(world.streamCursor<world.pendingChunks.length,'fixture must retain work to inspect');
-const expectedQueue=world.prioritizeJourney(chunkWindow(reversing,{direction:1}).wanted.filter(c=>!world.chunks.has(c.key)),reversing).map(c=>c.key);
+assert.deepEqual(world.streamLead,{x:0,z:1},'the bounded preparation lead follows the reversal');
+const expectedQueue=world.prioritizeJourney(chunkWindow(reversing,{direction:1,lead:world.streamLead}).wanted.filter(c=>!world.chunks.has(c.key)),reversing).map(c=>c.key);
 assert.deepEqual(world.pendingChunks.slice(world.streamCursor).map(c=>c.key),expectedQueue,'pending chunks are reprioritized in the new direction');world.preload(start);
 
 // A long lateral excursion must neither retain roadside trees nor grow its

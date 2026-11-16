@@ -14,7 +14,7 @@ for(const density of [0,.002,.011,.025]){
   assert(Math.abs(sample.bodyTransmission-shifted.bodyTransmission)<1e-12,'translation/revisits preserve horizontal visibility');
   const t=sample.bodyTransmission*sample.hazeTransmission;assert(t<=previous+1e-12&&t>=0&&t<=1);previous=t;
   if(range===0)assert.equal(t,1);
-  else {assert(t<1,'no clear-radius plateau');const a=xzFogReference({x:range-.0001,z:0},origin,density),b=xzFogReference({x:range+.0001,z:0},origin,density);assert(Math.abs(a.bodyTransmission-b.bodyTransmission)<.000002,'no near/far discontinuity');}
+  else {assert(t<1,'no clear-radius plateau');const a=xzFogReference({x:range-.0001,z:0},origin,density),b=xzFogReference({x:range+.0001,z:0},origin,density);assert(Math.abs(a.bodyTransmission-b.bodyTransmission)<=.0002*density*profile.densityScale*profile.share+1e-12,'no discontinuity beyond the analytic extinction derivative bound');}
   // At ground level in a uniform medium, split extinction must conserve the
   // former optical depth rather than applying two complete fog layers.
   const span=-profile.range*Math.expm1(-range/profile.range),total=Math.exp(-span*density*profile.densityScale);

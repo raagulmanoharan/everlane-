@@ -1,0 +1,279 @@
+{
+  "scope": "Actual Jolt controls, no intermediate pose writes. Physics journeys, not rendered journeys.",
+  "randomSelections": 100,
+  "starts": 8,
+  "results": [
+    {
+      "name": "northshore outbound",
+      "length": 321.3255680607327,
+      "completed": true,
+      "maxError": 0.06806593676743225,
+      "recoveries": 0,
+      "maxSpeed": 15.885502242878168,
+      "minUp": 0.9987834717014568,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 5.433567000000039
+      }
+    },
+    {
+      "name": "northshore return",
+      "length": 322.97099666641685,
+      "completed": true,
+      "maxError": 0.05738293084039491,
+      "recoveries": 0,
+      "maxSpeed": 16.657543832567853,
+      "minUp": 0.9974430304855441,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 5.285529000000679
+      }
+    },
+    {
+      "name": "west-coast outbound",
+      "length": 323.8617993021924,
+      "completed": true,
+      "maxError": 0.7334944445948101,
+      "recoveries": 0,
+      "maxSpeed": 16.54630884151765,
+      "minUp": 0.9976764266423944,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 5.224659999999858
+      }
+    },
+    {
+      "name": "west-coast return",
+      "length": 321.9473326417303,
+      "completed": true,
+      "maxError": 0.128960374005854,
+      "recoveries": 0,
+      "maxSpeed": 16.719136819062427,
+      "minUp": 0.9994050487800905,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 8.913361999999324
+      }
+    },
+    {
+      "name": "forest-circuit outbound",
+      "length": 325.5403036069642,
+      "completed": true,
+      "maxError": 1.0848187331108035,
+      "recoveries": 0,
+      "maxSpeed": 16.530793521967503,
+      "minUp": 0.9963078663743521,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 6.30337099999997
+      }
+    },
+    {
+      "name": "forest-circuit return",
+      "length": 326.33103049623963,
+      "completed": true,
+      "maxError": 0.09714614455842042,
+      "recoveries": 0,
+      "maxSpeed": 16.707819346786753,
+      "minUp": 0.9981588966318972,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.943334000000505
+      }
+    },
+    {
+      "name": "west-reach outbound",
+      "length": 321.87777731054257,
+      "completed": true,
+      "maxError": 0.184307236157133,
+      "recoveries": 0,
+      "maxSpeed": 16.634160236194376,
+      "minUp": 0.9988092441064976,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 11,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 6.118789000000106
+      }
+    },
+    {
+      "name": "west-reach return",
+      "length": 322.62994509626355,
+      "completed": true,
+      "maxError": 0.17847056038202555,
+      "recoveries": 0,
+      "maxSpeed": 16.69147791188479,
+      "minUp": 0.9994668297090442,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 5.177470999999059
+      }
+    },
+    {
+      "name": "mere-downs outbound",
+      "length": 321.2808379548343,
+      "completed": true,
+      "maxError": 0.13515039513930038,
+      "recoveries": 0,
+      "maxSpeed": 16.705015746056738,
+      "minUp": 0.998779611238363,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 7.228876999999557
+      }
+    },
+    {
+      "name": "mere-downs return",
+      "length": 322.60689643474336,
+      "completed": true,
+      "maxError": 0.6217660196891032,
+      "recoveries": 0,
+      "maxSpeed": 16.561508831196274,
+      "minUp": 0.9976393887266286,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 12,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.468493000000308
+      }
+    },
+    {
+      "name": "north-fell outbound",
+      "length": 322.41327338097756,
+      "completed": true,
+      "maxError": 0.4350062837672585,
+      "recoveries": 0,
+      "maxSpeed": 16.577621757694736,
+      "minUp": 0.9978037645200225,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.470577000000048
+      }
+    },
+    {
+      "name": "north-fell return",
+      "length": 321.19025165960943,
+      "completed": true,
+      "maxError": 0.03762483475940949,
+      "recoveries": 0,
+      "maxSpeed": 16.65524025633222,
+      "minUp": 0.9983451740759213,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 12,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.504837000000407
+      }
+    },
+    {
+      "name": "pine-highway outbound",
+      "length": 320.9487839859976,
+      "completed": true,
+      "maxError": 1.1981993294776914,
+      "recoveries": 0,
+      "maxSpeed": 16.505302730209106,
+      "minUp": 0.9957678983927611,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.522902999999133
+      }
+    },
+    {
+      "name": "pine-highway return",
+      "length": 324.3345201536232,
+      "completed": true,
+      "maxError": 0.03289048238190308,
+      "recoveries": 0,
+      "maxSpeed": 16.725125965617302,
+      "minUp": 0.9988749986296122,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 13,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 4.671771999999692
+      }
+    },
+    {
+      "name": "greyhaven-approach outbound",
+      "length": 323.421680989668,
+      "completed": true,
+      "maxError": 0.10663612120105345,
+      "recoveries": 0,
+      "maxSpeed": 16.122729068997984,
+      "minUp": 0.9996928181144732,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 5.866625999999087
+      }
+    },
+    {
+      "name": "greyhaven-approach return",
+      "length": 326.0229711261156,
+      "completed": true,
+      "maxError": 0.6301896917370063,
+      "recoveries": 0,
+      "maxSpeed": 16.528034975471286,
+      "minUp": 0.9970478578085432,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 14,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 8.555385999999999
+      }
+    }
+  ]
+}

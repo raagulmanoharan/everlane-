@@ -1,0 +1,450 @@
+{
+  "before": {
+    "sourceCommit": "7234144514d09c43994aa86feda7c34f8dfb8802",
+    "sourceSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceEndSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceUnchanged": true,
+    "kind": "Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.",
+    "passedMeaning": "Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.",
+    "softwareRequested": true,
+    "hardwarePerformance": false,
+    "viewport": [
+      480,
+      270
+    ],
+    "startupMs": 33899,
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 34.281167695474686,
+          "min": 1,
+          "max": 170,
+          "visibleFraction": 0.9465509259259259,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 432,
+          "height": 243,
+          "mean": 34.61865886805809,
+          "min": 1,
+          "max": 184.66666666666666,
+          "visibleFraction": 0.9467021033379058,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "captures": [
+      {
+        "file": "town-before-driving.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 34.281167695474686,
+          "min": 1,
+          "max": 170,
+          "visibleFraction": 0.9465509259259259,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      },
+      {
+        "file": "town-after-driving.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 432,
+          "height": 243,
+          "mean": 34.61865886805809,
+          "min": 1,
+          "max": 184.66666666666666,
+          "visibleFraction": 0.9467021033379058,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      }
+    ],
+    "drivenHorizontalMetres": 0.04343451355752262,
+    "errors": [],
+    "assetErrors": [],
+    "failure": null,
+    "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+    "cameraChecks": null,
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "photoCapture": null,
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "gameUi": null,
+    "renderedDriveFrames": 3
+  },
+  "after": {
+    "sourceCommit": "7234144514d09c43994aa86feda7c34f8dfb8802",
+    "sourceSha256": "4bd16552a49ca17d6a69202f223af09d2c281436358794d8d0d363823c0db55c",
+    "sourceEndSha256": "4bd16552a49ca17d6a69202f223af09d2c281436358794d8d0d363823c0db55c",
+    "sourceUnchanged": true,
+    "kind": "Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.",
+    "passedMeaning": "Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.",
+    "softwareRequested": true,
+    "hardwarePerformance": false,
+    "viewport": [
+      480,
+      270
+    ],
+    "startupMs": 39314,
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 34.52324074074118,
+          "min": 1,
+          "max": 170,
+          "visibleFraction": 0.9474382716049383,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 432,
+          "height": 243,
+          "mean": 34.87029098714582,
+          "min": 0,
+          "max": 183.66666666666666,
+          "visibleFraction": 0.9479881115683585,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "switched-view",
+        "method": "runtime",
+        "passed": true,
+        "file": "switched-view.png",
+        "pixels": {
+          "width": 360,
+          "height": 202,
+          "mean": 42.128676200963255,
+          "min": 6.333333333333333,
+          "max": 158,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "returned-view",
+        "method": "runtime",
+        "passed": true,
+        "file": "returned-view.png",
+        "pixels": {
+          "width": 360,
+          "height": 202,
+          "mean": 35.317748441511434,
+          "min": 1,
+          "max": 186.66666666666666,
+          "visibleFraction": 0.9510863586358635,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "captures": [
+      {
+        "file": "town-before-driving.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 34.52324074074118,
+          "min": 1,
+          "max": 170,
+          "visibleFraction": 0.9474382716049383,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      },
+      {
+        "file": "town-after-driving.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 432,
+          "height": 243,
+          "mean": 34.87029098714582,
+          "min": 0,
+          "max": 183.66666666666666,
+          "visibleFraction": 0.9479881115683585,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      },
+      {
+        "file": "switched-view.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 360,
+          "height": 202,
+          "mean": 42.128676200963255,
+          "min": 6.333333333333333,
+          "max": 158,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      },
+      {
+        "file": "returned-view.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 360,
+          "height": 202,
+          "mean": 35.317748441511434,
+          "min": 1,
+          "max": 186.66666666666666,
+          "visibleFraction": 0.9510863586358635,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      }
+    ],
+    "drivenHorizontalMetres": 1.9287928101055676,
+    "errors": [],
+    "assetErrors": [],
+    "failure": null,
+    "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+    "cameraChecks": [
+      {
+        "name": "switched-view",
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7268.764967958063,
+            38.16271225571772,
+            -23523.356929062327
+          ],
+          "fov": 58
+        },
+        "frames": 11
+      },
+      {
+        "name": "returned-view",
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7276.057584400176,
+            37.0329559265884,
+            -23520.433533011324
+          ],
+          "fov": 72
+        },
+        "frames": 18
+      },
+      {
+        "name": "trackpad, photo entry, gallery and Escape exit",
+        "before": [
+          0,
+          -0.12
+        ],
+        "after": [
+          -0.12,
+          -0.1575
+        ]
+      }
+    ],
+    "photoPassed": true,
+    "photoTestLimit": 768,
+    "photoCapture": {
+      "active": true,
+      "capturing": false,
+      "focusDistance": 35,
+      "focalLength": 35,
+      "fStop": 5.6,
+      "shots": 1,
+      "lastCapture": {
+        "width": 838,
+        "height": 703,
+        "sensorWidth": 768,
+        "sensorHeight": 576,
+        "bytes": 91615,
+        "filename": "everwild-instant-evergreen-1794836392013.jpg",
+        "focusDistance": 35,
+        "focalLength": 35,
+        "fStop": 5.6,
+        "position": [
+          -7276.058068891163,
+          37.03295604692944,
+          -23520.43328281299
+        ],
+        "rotation": [
+          0.02237013896473132,
+          0.8410464047916368,
+          -0.007097387089796176,
+          0.5404536510805146
+        ],
+        "seed": "evergreen",
+        "saved": true
+      },
+      "gallery": {
+        "open": false,
+        "count": 1,
+        "saved": 1,
+        "selected": null
+      },
+      "propPosition": [
+        -0.4,
+        0.49262267777583,
+        -0.2
+      ],
+      "aperture": {
+        "x": 0.21500000000000002,
+        "y": 0.12,
+        "width": 0.57,
+        "height": 0.76
+      },
+      "finder": {
+        "style": "amber-optical",
+        "hardwareResolution": [
+          168,
+          95
+        ],
+        "focus": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "gameUi": true,
+    "renderedDriveFrames": 3
+  },
+  "forest": {
+    "sourceCommit": "7234144514d09c43994aa86feda7c34f8dfb8802",
+    "sourceSha256": "6e08ec7ca9028776e2678c321deebe3bd01fb6d6cd1992c1528648f2fea73f61",
+    "sourceEndSha256": "6e08ec7ca9028776e2678c321deebe3bd01fb6d6cd1992c1528648f2fea73f61",
+    "sourceUnchanged": true,
+    "kind": "Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.",
+    "passedMeaning": "Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.",
+    "softwareRequested": true,
+    "hardwarePerformance": false,
+    "viewport": [
+      480,
+      270
+    ],
+    "startupMs": 41188,
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": false,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 41.35136831275581,
+          "min": 1,
+          "max": 123.33333333333333,
+          "visibleFraction": 0.9511111111111111,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": false,
+        "failure": "Explicit native GPU readback exceeded 60000 ms"
+      }
+    ],
+    "captures": [
+      {
+        "file": "town-before-driving.png",
+        "method": "runtime",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 41.35136831275581,
+          "min": 1,
+          "max": 123.33333333333333,
+          "visibleFraction": 0.9511111111111111,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        },
+        "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+      }
+    ],
+    "drivenHorizontalMetres": 0.033828226826671505,
+    "errors": [],
+    "assetErrors": [],
+    "failure": null,
+    "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+    "cameraChecks": null,
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "photoCapture": null,
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "gameUi": null,
+    "renderedDriveFrames": 2
+  },
+  "limitations": [
+    "Software SwiftShader only; no hardware FPS comparison or full rendered journey.",
+    "Town captures preceded a final initialization-height safeguard and telemetry-only addition; forest capture uses the final runtime. Exact source hashes are retained.",
+    "Forest initial capture passed; follow-up GPU readback exceeded its 60-second limit. Do not count it as a successful screenshot.",
+    "Polaroid native smoke used a test-only 768-pixel sensor cap; production export limits were unchanged."
+  ]
+}

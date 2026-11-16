@@ -1,0 +1,1513 @@
+{
+  "before": {
+    "sourceSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "passed": true,
+    "sourceUnchanged": true,
+    "roadCoveragePassed": true,
+    "continuousDrivePassed": true,
+    "detailedGroundCoveragePassed": true,
+    "driving": {
+      "completed": true,
+      "targetSpeed": 8.3,
+      "steps": 5188,
+      "length": 701.5205289390692,
+      "progress": 697.5550496667894,
+      "maxError": 1.1300361733925024,
+      "maxSpeed": 8.441555559494082,
+      "recoveries": 0,
+      "simulationSeconds": 86.46666666666667,
+      "collision": {
+        "rebuilds": 28,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 18.90000000037253
+      },
+      "initialCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 64.3999999994412
+      }
+    },
+    "forwardPublications": [
+      {
+        "step": 628,
+        "key": "-111,-369",
+        "nearestDistanceM": 248.5230498882738,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 705,
+        "key": "-112,-369",
+        "nearestDistanceM": 252.33077779158842,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 737,
+        "key": "-110,-369",
+        "nearestDistanceM": 232.767578125,
+        "trees": 7,
+        "buildings": 0
+      },
+      {
+        "step": 783,
+        "key": "-113,-369",
+        "nearestDistanceM": 270.6429381964604,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 811,
+        "key": "-109,-369",
+        "nearestDistanceM": 227.44778884180624,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 870,
+        "key": "-108,-369",
+        "nearestDistanceM": 242.09303576520523,
+        "trees": 15,
+        "buildings": 2
+      },
+      {
+        "step": 906,
+        "key": "-107,-369",
+        "nearestDistanceM": 274.4479658007314,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 930,
+        "key": "-106,-369",
+        "nearestDistanceM": 317.88317287557487,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 981,
+        "key": "-114,-369",
+        "nearestDistanceM": 286.74398116435833,
+        "trees": 15,
+        "buildings": 1
+      },
+      {
+        "step": 1098,
+        "key": "-111,-368",
+        "nearestDistanceM": 248.9870685394592,
+        "trees": 4,
+        "buildings": 1
+      },
+      {
+        "step": 1155,
+        "key": "-110,-368",
+        "nearestDistanceM": 241.251953125,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1215,
+        "key": "-112,-368",
+        "nearestDistanceM": 243.2489165765172,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1274,
+        "key": "-109,-368",
+        "nearestDistanceM": 233.60108733324213,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1338,
+        "key": "-113,-368",
+        "nearestDistanceM": 252.15839646745184,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1399,
+        "key": "-108,-368",
+        "nearestDistanceM": 245.8016784675843,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1449,
+        "key": "-114,-368",
+        "nearestDistanceM": 276.50073136720965,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1498,
+        "key": "-115,-368",
+        "nearestDistanceM": 318.12820466868766,
+        "trees": 9,
+        "buildings": 1
+      },
+      {
+        "step": 1586,
+        "key": "-112,-367",
+        "nearestDistanceM": 254.18922324355052,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1625,
+        "key": "-110,-367",
+        "nearestDistanceM": 243.02538485842382,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1678,
+        "key": "-111,-367",
+        "nearestDistanceM": 235.79296875,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 1722,
+        "key": "-113,-367",
+        "nearestDistanceM": 257.043674294865,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 1773,
+        "key": "-109,-367",
+        "nearestDistanceM": 236.72692604171732,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1823,
+        "key": "-114,-367",
+        "nearestDistanceM": 278.56631267181706,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1877,
+        "key": "-115,-369",
+        "nearestDistanceM": 250.86209353978995,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2099,
+        "key": "-115,-367",
+        "nearestDistanceM": 291.4311297446729,
+        "trees": 5,
+        "buildings": 1
+      },
+      {
+        "step": 2130,
+        "key": "-112,-366",
+        "nearestDistanceM": 242.47349759082917,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2196,
+        "key": "-108,-367",
+        "nearestDistanceM": 230.049652470971,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2239,
+        "key": "-115,-370",
+        "nearestDistanceM": 224.17724609375,
+        "trees": 6,
+        "buildings": 0
+      },
+      {
+        "step": 2290,
+        "key": "-113,-366",
+        "nearestDistanceM": 237.9834370023886,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 2315,
+        "key": "-111,-366",
+        "nearestDistanceM": 215.189453125,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2366,
+        "key": "-114,-366",
+        "nearestDistanceM": 260.01231007456954,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2389,
+        "key": "-110,-366",
+        "nearestDistanceM": 208.73721370769906,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2426,
+        "key": "-109,-366",
+        "nearestDistanceM": 225.25380761360952,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2548,
+        "key": "-115,-366",
+        "nearestDistanceM": 281.3312133725479,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2580,
+        "key": "-111,-365",
+        "nearestDistanceM": 244.080078125,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2622,
+        "key": "-108,-366",
+        "nearestDistanceM": 246.68100023465533,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2665,
+        "key": "-112,-365",
+        "nearestDistanceM": 233.51531773914226,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2689,
+        "key": "-110,-365",
+        "nearestDistanceM": 234.98130655457203,
+        "trees": 37,
+        "buildings": 0
+      },
+      {
+        "step": 2775,
+        "key": "-107,-367",
+        "nearestDistanceM": 260.38206942306124,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 2811,
+        "key": "-113,-365",
+        "nearestDistanceM": 226.7314531275909,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2861,
+        "key": "-114,-365",
+        "nearestDistanceM": 248.57175164945554,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2900,
+        "key": "-107,-366",
+        "nearestDistanceM": 284.95068555288583,
+        "trees": 13,
+        "buildings": 0
+      },
+      {
+        "step": 2941,
+        "key": "-109,-365",
+        "nearestDistanceM": 232.59095179842575,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 3010,
+        "key": "-115,-365",
+        "nearestDistanceM": 269.76503714048056,
+        "trees": 6,
+        "buildings": 3
+      },
+      {
+        "step": 3132,
+        "key": "-116,-367",
+        "nearestDistanceM": 245.8143863406767,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3177,
+        "key": "-116,-368",
+        "nearestDistanceM": 233.68798828125,
+        "trees": 10,
+        "buildings": 1
+      },
+      {
+        "step": 3216,
+        "key": "-116,-370",
+        "nearestDistanceM": 241.28045722199766,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 3253,
+        "key": "-116,-369",
+        "nearestDistanceM": 224.7309729018833,
+        "trees": 57,
+        "buildings": 0
+      },
+      {
+        "step": 3429,
+        "key": "-116,-366",
+        "nearestDistanceM": 227.31753328103727,
+        "trees": 15,
+        "buildings": 0
+      },
+      {
+        "step": 3464,
+        "key": "-113,-364",
+        "nearestDistanceM": 229.54562676565354,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 3504,
+        "key": "-116,-371",
+        "nearestDistanceM": 248.7880312274888,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3541,
+        "key": "-112,-364",
+        "nearestDistanceM": 225.13401806924867,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 3573,
+        "key": "-116,-372",
+        "nearestDistanceM": 290.79289564890655,
+        "trees": 20,
+        "buildings": 0
+      },
+      {
+        "step": 3596,
+        "key": "-117,-369",
+        "nearestDistanceM": 248.06555756001072,
+        "trees": 37,
+        "buildings": 0
+      },
+      {
+        "step": 3636,
+        "key": "-117,-370",
+        "nearestDistanceM": 260.7914756132325,
+        "trees": 6,
+        "buildings": 1
+      },
+      {
+        "step": 3678,
+        "key": "-117,-371",
+        "nearestDistanceM": 288.5524810483569,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3714,
+        "key": "-117,-368",
+        "nearestDistanceM": 231.08349609375,
+        "trees": 46,
+        "buildings": 0
+      },
+      {
+        "step": 3788,
+        "key": "-117,-367",
+        "nearestDistanceM": 222.7315727948737,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 3823,
+        "key": "-117,-372",
+        "nearestDistanceM": 323.10911753928445,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 3870,
+        "key": "-117,-366",
+        "nearestDistanceM": 225.82600085476844,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3927,
+        "key": "-116,-365",
+        "nearestDistanceM": 197.95675283749998,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3979,
+        "key": "-114,-364",
+        "nearestDistanceM": 200.39529730750274,
+        "trees": 13,
+        "buildings": 3
+      },
+      {
+        "step": 4027,
+        "key": "-117,-365",
+        "nearestDistanceM": 234.14473699879917,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4063,
+        "key": "-115,-364",
+        "nearestDistanceM": 204.50097713435207,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4151,
+        "key": "-118,-367",
+        "nearestDistanceM": 240.88525390625,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4189,
+        "key": "-118,-366",
+        "nearestDistanceM": 243.78865876252246,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4223,
+        "key": "-116,-364",
+        "nearestDistanceM": 213.53459654186634,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4262,
+        "key": "-118,-368",
+        "nearestDistanceM": 227.24746581459664,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4282,
+        "key": "-118,-365",
+        "nearestDistanceM": 254.2944079193591,
+        "trees": 44,
+        "buildings": 0
+      },
+      {
+        "step": 4317,
+        "key": "-117,-364",
+        "nearestDistanceM": 239.31998768876164,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4452,
+        "key": "-114,-363",
+        "nearestDistanceM": 237.552734375,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4475,
+        "key": "-115,-363",
+        "nearestDistanceM": 236.45508874496068,
+        "trees": 9,
+        "buildings": 0
+      },
+      {
+        "step": 4567,
+        "key": "-118,-371",
+        "nearestDistanceM": 287.8675623047622,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4612,
+        "key": "-119,-366",
+        "nearestDistanceM": 250.38798456570288,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 4654,
+        "key": "-119,-368",
+        "nearestDistanceM": 244.3276049345009,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4695,
+        "key": "-119,-367",
+        "nearestDistanceM": 237.41650390625,
+        "trees": 12,
+        "buildings": 1
+      },
+      {
+        "step": 4740,
+        "key": "-117,-363",
+        "nearestDistanceM": 244.45870258799073,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4772,
+        "key": "-116,-363",
+        "nearestDistanceM": 222.41473629385226,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4791,
+        "key": "-119,-365",
+        "nearestDistanceM": 242.9783020791314,
+        "trees": 34,
+        "buildings": 0
+      },
+      {
+        "step": 4813,
+        "key": "-118,-364",
+        "nearestDistanceM": 220.64725248217601,
+        "trees": 18,
+        "buildings": 0
+      },
+      {
+        "step": 4839,
+        "key": "-118,-369",
+        "nearestDistanceM": 187.2812968075326,
+        "trees": 28,
+        "buildings": 0
+      },
+      {
+        "step": 4884,
+        "key": "-118,-370",
+        "nearestDistanceM": 227.2993563884177,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4943,
+        "key": "-119,-369",
+        "nearestDistanceM": 234.16637486431725,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 4976,
+        "key": "-118,-363",
+        "nearestDistanceM": 249.89027903274135,
+        "trees": 39,
+        "buildings": 0
+      },
+      {
+        "step": 5037,
+        "key": "-119,-364",
+        "nearestDistanceM": 240.3443737088896,
+        "trees": 39,
+        "buildings": 0
+      },
+      {
+        "step": 5092,
+        "key": "-119,-371",
+        "nearestDistanceM": 310.1514591629189,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 5133,
+        "key": "-120,-366",
+        "nearestDistanceM": 247.19472708186237,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 5179,
+        "key": "-120,-368",
+        "nearestDistanceM": 248.6112673631517,
+        "trees": 0,
+        "buildings": 1
+      }
+    ],
+    "forwardPublicationMedianM": 242.72589983498028,
+    "forwardPublicationMinimumM": 187.2812968075326,
+    "worldUpdateMs": {
+      "count": 5188,
+      "totalMs": 17440.299999984913,
+      "p50Ms": 3.199999999254942,
+      "p95Ms": 5.5,
+      "p99Ms": 10.099999999627471,
+      "maxMs": 82.69999999925494,
+      "over16Ms": 12,
+      "over50Ms": 2
+    },
+    "maxima": {
+      "resident": 95,
+      "pendingChunks": 21,
+      "revision": 272,
+      "treeJobs": 247,
+      "workerJobs": 239,
+      "workerQueue": 239,
+      "uploadsQueued": 10,
+      "uploadsCompleted": 824,
+      "uploadsDiscarded": 1,
+      "treeRecords": 616,
+      "poolVersion": 824,
+      "authoredSites": 0
+    },
+    "drain": {
+      "updates": 1241,
+      "wallMs": 8423.799999999814,
+      "updateMs": {
+        "count": 1241,
+        "totalMs": 3130.899999995716,
+        "p50Ms": 2.400000000372529,
+        "p95Ms": 4.300000000745058,
+        "p99Ms": 7.900000000372529,
+        "maxMs": 65,
+        "over16Ms": 4,
+        "over50Ms": 1
+      },
+      "completed": true
+    },
+    "roadMissingUpdates": 0,
+    "nearCoverageMissingSamples": 0
+  },
+  "after": {
+    "sourceSha256": "6e08ec7ca9028776e2678c321deebe3bd01fb6d6cd1992c1528648f2fea73f61",
+    "passed": true,
+    "sourceUnchanged": true,
+    "roadCoveragePassed": true,
+    "continuousDrivePassed": true,
+    "detailedGroundCoveragePassed": true,
+    "driving": {
+      "completed": true,
+      "targetSpeed": 8.3,
+      "steps": 5188,
+      "length": 701.5205289390692,
+      "progress": 697.5550496667894,
+      "maxError": 1.1300361733925024,
+      "maxSpeed": 8.441555559494082,
+      "recoveries": 0,
+      "simulationSeconds": 86.46666666666667,
+      "collision": {
+        "rebuilds": 28,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 21
+      },
+      "initialCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 70.40000000037253
+      }
+    },
+    "forwardPublications": [
+      {
+        "step": 115,
+        "key": "-111,-369",
+        "nearestDistanceM": 316.5008466541271,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 185,
+        "key": "-112,-369",
+        "nearestDistanceM": 323.44093424167073,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 218,
+        "key": "-110,-369",
+        "nearestDistanceM": 301.75,
+        "trees": 7,
+        "buildings": 0
+      },
+      {
+        "step": 248,
+        "key": "-109,-369",
+        "nearestDistanceM": 298.8421935934791,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 302,
+        "key": "-108,-369",
+        "nearestDistanceM": 304.68956107200523,
+        "trees": 15,
+        "buildings": 2
+      },
+      {
+        "step": 346,
+        "key": "-107,-369",
+        "nearestDistanceM": 325.24985349330785,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 396,
+        "key": "-113,-369",
+        "nearestDistanceM": 321.31415287788076,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 431,
+        "key": "-106,-369",
+        "nearestDistanceM": 353.54323133857827,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 479,
+        "key": "-114,-369",
+        "nearestDistanceM": 347.3991484647515,
+        "trees": 15,
+        "buildings": 1
+      },
+      {
+        "step": 620,
+        "key": "-111,-368",
+        "nearestDistanceM": 313.3421838941325,
+        "trees": 4,
+        "buildings": 1
+      },
+      {
+        "step": 679,
+        "key": "-112,-368",
+        "nearestDistanceM": 316.7769563584711,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 742,
+        "key": "-110,-368",
+        "nearestDistanceM": 296.103515625,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 798,
+        "key": "-113,-368",
+        "nearestDistanceM": 324.11425432281163,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 845,
+        "key": "-109,-368",
+        "nearestDistanceM": 286.1816437241405,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 910,
+        "key": "-108,-368",
+        "nearestDistanceM": 295.98475853239097,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 957,
+        "key": "-114,-368",
+        "nearestDistanceM": 337.63485383784086,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 990,
+        "key": "-107,-368",
+        "nearestDistanceM": 318.38037768960515,
+        "trees": 24,
+        "buildings": 0
+      },
+      {
+        "step": 1023,
+        "key": "-106,-368",
+        "nearestDistanceM": 355.91338990318314,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1096,
+        "key": "-111,-367",
+        "nearestDistanceM": 313.2209226031874,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 1139,
+        "key": "-112,-367",
+        "nearestDistanceM": 315.6094629553978,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1176,
+        "key": "-110,-367",
+        "nearestDistanceM": 302.462890625,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1220,
+        "key": "-113,-367",
+        "nearestDistanceM": 324.96376812198775,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 1265,
+        "key": "-109,-367",
+        "nearestDistanceM": 296.9463860770554,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1318,
+        "key": "-108,-367",
+        "nearestDistanceM": 310.64584791655744,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1363,
+        "key": "-114,-367",
+        "nearestDistanceM": 337.34811632370577,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1403,
+        "key": "-115,-368",
+        "nearestDistanceM": 328.68536652806324,
+        "trees": 9,
+        "buildings": 1
+      },
+      {
+        "step": 1491,
+        "key": "-115,-369",
+        "nearestDistanceM": 283.94582190001506,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 1591,
+        "key": "-112,-366",
+        "nearestDistanceM": 316.25964165905845,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1614,
+        "key": "-110,-366",
+        "nearestDistanceM": 308.4330561942913,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1638,
+        "key": "-111,-366",
+        "nearestDistanceM": 305.10546875,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 1690,
+        "key": "-113,-366",
+        "nearestDistanceM": 319.9664787154492,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 1724,
+        "key": "-109,-366",
+        "nearestDistanceM": 303.6612414662039,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1765,
+        "key": "-114,-366",
+        "nearestDistanceM": 338.4223513114413,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1796,
+        "key": "-115,-372",
+        "nearestDistanceM": 242.89044486867678,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 1901,
+        "key": "-115,-367",
+        "nearestDistanceM": 313.7134223441532,
+        "trees": 5,
+        "buildings": 1
+      },
+      {
+        "step": 1939,
+        "key": "-115,-370",
+        "nearestDistanceM": 235.2537723896537,
+        "trees": 6,
+        "buildings": 0
+      },
+      {
+        "step": 1974,
+        "key": "-108,-366",
+        "nearestDistanceM": 300.6750553773496,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2014,
+        "key": "-115,-371",
+        "nearestDistanceM": 232.36819583530524,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2091,
+        "key": "-115,-366",
+        "nearestDistanceM": 335.7147089152075,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2128,
+        "key": "-112,-365",
+        "nearestDistanceM": 306.17858130295656,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2171,
+        "key": "-107,-367",
+        "nearestDistanceM": 279.25512709431655,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 2201,
+        "key": "-113,-365",
+        "nearestDistanceM": 310.08627184264304,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2227,
+        "key": "-111,-365",
+        "nearestDistanceM": 290.876953125,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2269,
+        "key": "-114,-365",
+        "nearestDistanceM": 326.64470949536593,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2292,
+        "key": "-110,-365",
+        "nearestDistanceM": 284.25954453482024,
+        "trees": 37,
+        "buildings": 0
+      },
+      {
+        "step": 2324,
+        "key": "-107,-366",
+        "nearestDistanceM": 311.9488320272837,
+        "trees": 13,
+        "buildings": 0
+      },
+      {
+        "step": 2361,
+        "key": "-109,-365",
+        "nearestDistanceM": 290.93447916734624,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 2421,
+        "key": "-115,-365",
+        "nearestDistanceM": 342.86544398899446,
+        "trees": 6,
+        "buildings": 3
+      },
+      {
+        "step": 2461,
+        "key": "-108,-365",
+        "nearestDistanceM": 309.43383520148586,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2481,
+        "key": "-107,-365",
+        "nearestDistanceM": 346.90366911213715,
+        "trees": 18,
+        "buildings": 0
+      },
+      {
+        "step": 2518,
+        "key": "-112,-364",
+        "nearestDistanceM": 316.9747714527815,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2544,
+        "key": "-113,-364",
+        "nearestDistanceM": 324.06066611533464,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 2593,
+        "key": "-111,-364",
+        "nearestDistanceM": 306.404296875,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 2628,
+        "key": "-110,-364",
+        "nearestDistanceM": 305.3915601964388,
+        "trees": 14,
+        "buildings": 1
+      },
+      {
+        "step": 2671,
+        "key": "-114,-364",
+        "nearestDistanceM": 329.29405279323555,
+        "trees": 13,
+        "buildings": 3
+      },
+      {
+        "step": 2716,
+        "key": "-109,-364",
+        "nearestDistanceM": 311.88676035118607,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2750,
+        "key": "-115,-364",
+        "nearestDistanceM": 351.81970110734176,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2779,
+        "key": "-108,-364",
+        "nearestDistanceM": 334.873425650162,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 2797,
+        "key": "-107,-364",
+        "nearestDistanceM": 371.94320988683256,
+        "trees": 15,
+        "buildings": 0
+      },
+      {
+        "step": 3016,
+        "key": "-116,-370",
+        "nearestDistanceM": 262.00659308983103,
+        "trees": 7,
+        "buildings": 2
+      },
+      {
+        "step": 3131,
+        "key": "-116,-367",
+        "nearestDistanceM": 245.94857518853016,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3177,
+        "key": "-116,-368",
+        "nearestDistanceM": 233.68798828125,
+        "trees": 10,
+        "buildings": 1
+      },
+      {
+        "step": 3205,
+        "key": "-116,-369",
+        "nearestDistanceM": 230.51266196934947,
+        "trees": 57,
+        "buildings": 0
+      },
+      {
+        "step": 3335,
+        "key": "-116,-366",
+        "nearestDistanceM": 240.1298085515136,
+        "trees": 15,
+        "buildings": 0
+      },
+      {
+        "step": 3372,
+        "key": "-116,-371",
+        "nearestDistanceM": 257.26937762505617,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3423,
+        "key": "-116,-365",
+        "nearestDistanceM": 263.4745020939239,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3461,
+        "key": "-117,-370",
+        "nearestDistanceM": 277.5841036671551,
+        "trees": 6,
+        "buildings": 1
+      },
+      {
+        "step": 3483,
+        "key": "-117,-369",
+        "nearestDistanceM": 261.19559470460877,
+        "trees": 37,
+        "buildings": 0
+      },
+      {
+        "step": 3563,
+        "key": "-117,-367",
+        "nearestDistanceM": 251.83664035713826,
+        "trees": 0,
+        "buildings": 3
+      },
+      {
+        "step": 3604,
+        "key": "-117,-371",
+        "nearestDistanceM": 293.75395966843854,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3638,
+        "key": "-117,-368",
+        "nearestDistanceM": 240.50927734375,
+        "trees": 46,
+        "buildings": 0
+      },
+      {
+        "step": 3688,
+        "key": "-117,-366",
+        "nearestDistanceM": 250.56416072518707,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3732,
+        "key": "-118,-370",
+        "nearestDistanceM": 311.34635693742223,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3760,
+        "key": "-118,-369",
+        "nearestDistanceM": 292.59924648956104,
+        "trees": 28,
+        "buildings": 0
+      },
+      {
+        "step": 3810,
+        "key": "-118,-371",
+        "nearestDistanceM": 332.42976477721754,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 3852,
+        "key": "-118,-368",
+        "nearestDistanceM": 277.96826171875,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 3905,
+        "key": "-118,-367",
+        "nearestDistanceM": 271.68210286364604,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3952,
+        "key": "-117,-365",
+        "nearestDistanceM": 244.2085099687986,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 3987,
+        "key": "-118,-366",
+        "nearestDistanceM": 270.9291459503873,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4029,
+        "key": "-116,-364",
+        "nearestDistanceM": 235.37484769618717,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4056,
+        "key": "-118,-365",
+        "nearestDistanceM": 285.0445950674189,
+        "trees": 44,
+        "buildings": 0
+      },
+      {
+        "step": 4092,
+        "key": "-117,-364",
+        "nearestDistanceM": 267.50237040717263,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4180,
+        "key": "-119,-366",
+        "nearestDistanceM": 307.3993744375488,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 4220,
+        "key": "-119,-367",
+        "nearestDistanceM": 296.32763671875,
+        "trees": 12,
+        "buildings": 1
+      },
+      {
+        "step": 4247,
+        "key": "-112,-363",
+        "nearestDistanceM": 265.3110243150809,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4297,
+        "key": "-114,-363",
+        "nearestDistanceM": 246.326171875,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4323,
+        "key": "-115,-363",
+        "nearestDistanceM": 246.44937554512697,
+        "trees": 9,
+        "buildings": 0
+      },
+      {
+        "step": 4371,
+        "key": "-119,-368",
+        "nearestDistanceM": 277.9463388505694,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4394,
+        "key": "-119,-365",
+        "nearestDistanceM": 297.0295366862899,
+        "trees": 34,
+        "buildings": 0
+      },
+      {
+        "step": 4426,
+        "key": "-116,-363",
+        "nearestDistanceM": 251.71368881668883,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4453,
+        "key": "-118,-364",
+        "nearestDistanceM": 267.3675535434881,
+        "trees": 18,
+        "buildings": 0
+      },
+      {
+        "step": 4501,
+        "key": "-117,-363",
+        "nearestDistanceM": 270.1168697114235,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4581,
+        "key": "-113,-363",
+        "nearestDistanceM": 240.25641262346346,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4618,
+        "key": "-120,-366",
+        "nearestDistanceM": 313.06526949947016,
+        "trees": 0,
+        "buildings": 2
+      },
+      {
+        "step": 4704,
+        "key": "-119,-369",
+        "nearestDistanceM": 255.30350871368321,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 4739,
+        "key": "-118,-363",
+        "nearestDistanceM": 277.875002210225,
+        "trees": 39,
+        "buildings": 0
+      },
+      {
+        "step": 4797,
+        "key": "-120,-368",
+        "nearestDistanceM": 291.2356783742907,
+        "trees": 0,
+        "buildings": 1
+      },
+      {
+        "step": 4827,
+        "key": "-120,-367",
+        "nearestDistanceM": 285.04345703125,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4853,
+        "key": "-120,-365",
+        "nearestDistanceM": 294.9243899740138,
+        "trees": 7,
+        "buildings": 0
+      },
+      {
+        "step": 4900,
+        "key": "-117,-362",
+        "nearestDistanceM": 288.74683145378185,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 4946,
+        "key": "-116,-362",
+        "nearestDistanceM": 274.08535948430006,
+        "trees": 4,
+        "buildings": 2
+      },
+      {
+        "step": 5016,
+        "key": "-120,-369",
+        "nearestDistanceM": 285.4701793987732,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 5034,
+        "key": "-119,-364",
+        "nearestDistanceM": 240.74901707370344,
+        "trees": 39,
+        "buildings": 0
+      },
+      {
+        "step": 5080,
+        "key": "-114,-362",
+        "nearestDistanceM": 274.26403989819,
+        "trees": 0,
+        "buildings": 0
+      },
+      {
+        "step": 5121,
+        "key": "-115,-362",
+        "nearestDistanceM": 263.89339653591185,
+        "trees": 0,
+        "buildings": 4
+      },
+      {
+        "step": 5160,
+        "key": "-118,-362",
+        "nearestDistanceM": 286.07320028865894,
+        "trees": 9,
+        "buildings": 0
+      }
+    ],
+    "forwardPublicationMedianM": 296.6370113979027,
+    "forwardPublicationMinimumM": 230.51266196934947,
+    "worldUpdateMs": {
+      "count": 5188,
+      "totalMs": 18218.10000000149,
+      "p50Ms": 3.1000000005587935,
+      "p95Ms": 5.5,
+      "p99Ms": 9.300000000745058,
+      "maxMs": 114.8999999994412,
+      "over16Ms": 10,
+      "over50Ms": 3
+    },
+    "maxima": {
+      "resident": 105,
+      "pendingChunks": 27,
+      "revision": 289,
+      "treeJobs": 205,
+      "workerJobs": 198,
+      "workerQueue": 198,
+      "uploadsQueued": 10,
+      "uploadsCompleted": 867,
+      "uploadsDiscarded": 4,
+      "treeRecords": 615,
+      "poolVersion": 867,
+      "authoredSites": 0
+    },
+    "drain": {
+      "updates": 1296,
+      "wallMs": 8825.5,
+      "updateMs": {
+        "count": 1296,
+        "totalMs": 3357.9000000264496,
+        "p50Ms": 3,
+        "p95Ms": 4.5,
+        "p99Ms": 6.2000000001862645,
+        "maxMs": 39.40000000037253,
+        "over16Ms": 1,
+        "over50Ms": 0
+      },
+      "completed": true
+    },
+    "roadMissingUpdates": 0,
+    "nearCoverageMissingSamples": 0
+  },
+  "matchedTiles": {
+    "count": 85,
+    "medianEarlierDistanceM": 52.58055639089835
+  },
+  "scope": "One sequential paired CPU-only Jolt control drive per revision, 700 m dense town, actual World/assets/workers, scripted 33.33 ms frame-pressure feedback. No GPU or hardware FPS comparison."
+}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "maxOffroadChunks": 81,
+  "distance": 12980,
+  "maxResident": 98,
+  "steadyChunks": 81,
+  "maxAllowed": 121,
+  "sharedIdentityChecks": 48741,
+  "minCreatedTreeDistance": 261.03556632294743,
+  "initialTrees": 209,
+  "treeCacheSize": 81
+}

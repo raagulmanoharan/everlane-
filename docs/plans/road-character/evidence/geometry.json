@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "changedRoads": 57,
+  "movedSamples": 15687,
+  "physicalSupportChecks": 1970,
+  "maxSupportError": 0.20315090400197278,
+  "trunk": {
+    "before": {
+      "metres": 76257.59406435864,
+      "nearStraightPercent": 84.1868357090988,
+      "longestNearStraightMetres": 7506.313778172248,
+      "minimumRadius": 1683.8662318218257,
+      "maxGrade": 0.028127325172900803
+    },
+    "after": {
+      "metres": 76897.11518247097,
+      "nearStraightPercent": 34.15851877691621,
+      "longestNearStraightMetres": 3189.6233475555773,
+      "minimumRadius": 657.5507208589551,
+      "maxGrade": 0.054829697220490366
+    }
+  },
+  "roadSamplesUnchanged": 954925
+}

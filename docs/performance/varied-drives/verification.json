@@ -1,0 +1,63 @@
+{
+  "baseline": "7234144514d09c43994aa86feda7c34f8dfb8802",
+  "verifiedAt": "2026-11-16T13:56:55.991Z",
+  "runtimeSha256": "6e08ec7ca9028776e2678c321deebe3bd01fb6d6cd1992c1528648f2fea73f61",
+  "targetedChecksPassed": [
+    "drive-starts",
+    "road-character",
+    "road-character-driving",
+    "startup-reserve",
+    "xz-fog",
+    "fog-streaming-cover",
+    "stream-publication-budget",
+    "stream-work-budget",
+    "stream-arrival-budget",
+    "world-state",
+    "streaming-pool",
+    "recovery-readiness",
+    "forest-stream-progress",
+    "volumetric-fog",
+    "cloud-cache",
+    "gpu-frame-queue",
+    "render-budget",
+    "photography",
+    "scenery-streaming",
+    "county-streaming",
+    "forest-reserve",
+    "photo-library",
+    "county-atlas",
+    "county-districts",
+    "road-engineering",
+    "road-engineering-driving"
+  ],
+  "productionBuild": {
+    "passed": true,
+    "command": "VITE_MEGASCANS_ASSET_BASE= npm run build",
+    "builtInProps": true,
+    "warnings": [
+      "Existing Vite large-chunk warning",
+      "Existing Jolt Node externalization warning"
+    ]
+  },
+  "atlas": {
+    "passed": true,
+    "filesVerified": 22,
+    "release": "/world/releases/0543542763da23acd135eb7c6cf626e7d03aeeb088b07028bdeb586c6142deec",
+    "historicalSourceCommit": "34e77f0",
+    "freshReceipt": "release-validation.json"
+  },
+  "native": {
+    "cityScreenshotsAndControls": true,
+    "polaroidCapture": true,
+    "photoSensorTestCap": 768,
+    "forestInitialScreenshot": true,
+    "forestFollowupScreenshot": false,
+    "forestFailure": "GPU readback exceeded 60 seconds on software SwiftShader; no reported native renderer errors"
+  },
+  "hardwareFPSMeasured": false,
+  "remaining": [
+    "Occasional long CPU spikes in the paired streaming runs",
+    "Long continuously rendered hardware trips and forest follow-up capture remain unqualified"
+  ],
+  "fullSuiteRun": false
+}
