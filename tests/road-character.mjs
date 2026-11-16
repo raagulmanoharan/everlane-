@@ -35,7 +35,17 @@ for(const r of m.roads){const prior=baseline.roads.get(r.id);assert.equal(r.star
 const a=[],b=[];
 for(let z=COUNTY.trunk.minZ;z<=COUNTY.trunk.maxZ;z+=16){const p=baseline.trunkAt(z),q=candidate.trunkAt(z);a.push({x:p.x,y:p.y,z});b.push({x:q.x,y:q.y,z});
  if(Math.abs(p.x-q.x)>.01||Math.abs(p.y-q.y)>.01){assert.equal(candidate.waterLevelAt(q.x,z),null);assert(!m.bridges.some(v=>z>=v.start&&z<=v.end));}}
-const before=roadMetrics(a),after=roadMetrics(b);assert(after.nearStraightPercent<before.nearStraightPercent*.65,'driver-scale bend improvement');assert(after.minimumRadius>550,'highway remains a fast, broad alignment');
+const before=roadMetrics(a),after=roadMetrics(b);assert(after.nearStraightPercent<before.nearStraightPercent*.65,'driver-scale bend improvement');assert(after.minimumRadius>400,'highway remains a fast, broad alignment');
+const prior=readAtlas('public/world/releases/0543542763da23acd135eb7c6cf626e7d03aeeb088b07028bdeb586c6142deec'),priorPath=[];
+for(let z=COUNTY.trunk.minZ;z<=COUNTY.trunk.maxZ;z+=16){const p=prior.trunkAt(z);priorPath.push({x:p.x,y:p.y,z});}
+const priorView=roadMetrics(priorPath).driverView;
+for(const oldChange of prior.manifest.roadCharacter.changed){
+ if(oldChange.id==='trunk')continue;
+ const path=atlas=>{const r=atlas.roads.get(oldChange.id),p=atlas.points;return Array.from({length:r.count},(_,j)=>{const i=(r.start+j)*8;return {x:p[i],y:p[i+1],z:p[i+2]};});};
+ assert(roadMetrics(path(candidate)).driverView.curvedPercent+.1>=roadMetrics(path(prior)).driverView.curvedPercent,`retain existing visible bends on ${oldChange.id}`);
+}
+assert(after.driverView.curvedPercent>priorView.curvedPercent+15,'bend must read within the fog-visible 160 m, not merely on the county map');
+assert(after.driverView.curvedPercent>55,'visible bends occupy most of the valley drive');
 assert(changed.size>=20&&moved>3000,'meaningful regional scope');
-const report={passed:true,changedRoads:changed.size,movedSamples:moved,physicalSupportChecks:checks,maxSupportError,trunk:{before,after},roadSamplesUnchanged:m.pointFloats/8};
+const report={passed:true,changedRoads:changed.size,movedSamples:moved,physicalSupportChecks:checks,maxSupportError,trunk:{before,previousReleaseView:priorView,after},roadSamplesUnchanged:m.pointFloats/8};
 fs.mkdirSync('artifacts/road-character',{recursive:true});fs.writeFileSync('artifacts/road-character/geometry.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

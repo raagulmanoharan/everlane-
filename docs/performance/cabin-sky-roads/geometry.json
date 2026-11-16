@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "changedRoads": 157,
+  "movedSamples": 32247,
+  "physicalSupportChecks": 4057,
+  "maxSupportError": 0.20137962364000828,
+  "trunk": {
+    "before": {
+      "metres": 76257.59406435864,
+      "nearStraightPercent": 84.1868357090988,
+      "longestNearStraightMetres": 7506.313778172248,
+      "minimumRadius": 1683.8662318218257,
+      "maxGrade": 0.028127325172900803,
+      "driverView": {
+        "lookaheadM": 160,
+        "minimumDepartureM": 6,
+        "curvedPercent": 0.42520441221735567,
+        "longestStraightM": 43109.03420191657
+      }
+    },
+    "previousReleaseView": {
+      "lookaheadM": 160,
+      "minimumDepartureM": 6,
+      "curvedPercent": 42.28662341401536,
+      "longestStraightM": 5404.199162522142
+    },
+    "after": {
+      "metres": 76997.15957454687,
+      "nearStraightPercent": 27.52959775134573,
+      "longestNearStraightMetres": 3152.6498060632,
+      "minimumRadius": 428.8938440548011,
+      "maxGrade": 0.045343291979364854,
+      "driverView": {
+        "lookaheadM": 160,
+        "minimumDepartureM": 6,
+        "curvedPercent": 60.6257342475827,
+        "longestStraightM": 3485.4350814354475
+      }
+    }
+  },
+  "roadSamplesUnchanged": 954925
+}

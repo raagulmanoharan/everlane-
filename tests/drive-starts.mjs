@@ -47,6 +47,11 @@ for(const start of DRIVE_STARTS)for(const direction of [1,-1]){
   if(previous)length+=Math.hypot(point.x-previous.x,point.z-previous.z);previous=point;path.push(point);
  }
  assert(length>=300,'at least 300 m of continuous opening road');
+ let sightline=0,target=path[0];
+ for(let j=1;j<path.length&&sightline<160;j++){sightline+=Math.hypot(path[j].x-path[j-1].x,path[j].z-path[j-1].z);target=path[j];}
+ const dx=path[1].x-path[0].x,dz=path[1].z-path[0].z;
+ const departure=Math.abs((target.x-path[0].x)*dz-(target.z-path[0].z)*dx)/Math.hypot(dx,dz);
+ assert(departure>6,`${start.id} ${direction}: opening bend must read in a 160 m fog-visible sightline (${departure})`);
  assert(Math.hypot(path[0].x-pose.x,path[0].z-pose.z)<.001);
  const result=await drive(`${start.id} ${direction===1?'outbound':'return'}`,path,16);
  results.push(result);console.log(JSON.stringify({start:start.id,direction,completed:result.completed,metres:result.length,recoveries:result.recoveries,maxError:result.maxError}));

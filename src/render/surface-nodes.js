@@ -1,4 +1,4 @@
-import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
+import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, uniformTexture, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
 import {sourceColor as materialColor,sourceOpacity as materialOpacity,sourceRoughness as materialRoughness,sourceMetalness as materialMetalness,sourceNormal as materialNormal,sourceClearcoat as materialClearcoat,sourceClearcoatRoughness as materialClearcoatRoughness,sourceClearcoatNormal as materialClearcoatNormal,sourceReference as materialReference} from './material-inputs.js';
 
 export const live=(shared,type='float')=>{
@@ -8,7 +8,14 @@ export const live=(shared,type='float')=>{
 export function sampleLive(shared,coords){
   // Cache publication changes the texture object, not just a scalar uniform.
   // TextureNode must own that reference; ReferenceNode has no sampler API.
-  return texture(shared.value,coords).onRenderUpdate(function(){this.value=shared.value;});
+  // Both cloud inputs initially hold the same texture. A mergeable texture()
+  // aliases their GPU binding at compile time, defeating every later crossfade
+  // and flashing when a complete panorama swaps in. Dynamic slots stay unique.
+  const node=uniformTexture(shared.value).onRenderUpdate(function(){this.value=shared.value;});
+  // TextureNode also keys render-update deduplication by its current texture.
+  // Distinct mutable slots need their own update identity even while equal.
+  node.onReference(function(){return this;});
+  return node.sample(coords);
 }
 export const noiseHash = Fn(([p]) => {
   const q = fract(vec3(p.xyx).mul(.1031)).toVar();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {localizeSkin} from './local-skin.js';
 
 /** A fitted, licensed character. Its original face is absent from the asset. */
 export async function createDriver({cabin,camera,steering}){
@@ -147,6 +148,6 @@ export async function createDriver({cabin,camera,steering}){
     external=mode==='third-person';syncHeadVisibility();
     for(const mesh of meshes)mesh.castShadow=mode==='third-person';
   }
-  setViewMode('cockpit');update(0);
+  setViewMode('cockpit');update(0);localizeSkin(root,cabin);
   return {root,eye,update,setViewMode,get state(){return {source:'Microsoft Rocketbox Male_Adult_18',license:'MIT',appearance:'all-black',covered:true,sourceFaceRemoved:true,meshes:meshes.length,triangles,bones:bones.size,eyeLocal:eye.toArray(),handErrors:arms.map(a=>a.error),headInMainView:camera.layers.isEnabled(1),headInMirrors:true};}};
 }

@@ -1,0 +1,366 @@
+[
+  {
+    "label": "stability-pine",
+    "sourceCommit": "31658f66732f241dbf789cfdbbdf138c761d0d37",
+    "sourceSha256": "6094770dc5f5dafb95c81c76e4bf8ed268a7aa806d52de161aa6aa5ef60e1df1",
+    "harnessSha256": "a11b4688d94acc0b34b8ef0198adf39731bd6ba004578540162c6325620da640",
+    "candidateAtlas": {
+      "root": "/tmp/driver-sightline-candidate/atlas",
+      "files": {
+        "manifest.json.gz": "91b4e41139924f709c68d04a3b0cc1a260babe2687dc5e14d89d49eeb9b99fbe",
+        "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+        "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+        "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+        "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+        "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+        "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+        "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+        "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+        "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+        "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+        "river-of-hills.bin.gz": "d1249e49d73740f1c49de0a9b0123cdb43fd04824dafd1dbb3f3036a8b4f2db3",
+        "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+        "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+        "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+        "roads-0.bin.gz": "9ebe697917e6df6e8913734515d5296c68aef574a69e051a2571eb8d8aecea4d",
+        "roads-1.bin.gz": "2e2507cf723f3194880a28e83e308413c6ae0ce21d73a0effcc7838aa8f3c854",
+        "roads-2.bin.gz": "a795ea0c374bd0b1f9153874287987e293b71b485910d5cbcf1177df6588703c",
+        "roads-3.bin.gz": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c",
+        "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+        "terrain.bin": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+        "trunk.bin": "760ea43260f05a43cf008066d58bef586b091b8194bea26ff63bdb0fc88876e5"
+      }
+    },
+    "sourceUnchanged": true,
+    "passed": true,
+    "capturePassed": false,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": false,
+        "failure": "Explicit native GPU readback exceeded 60000 ms"
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 512,
+          "height": 288,
+          "mean": 48.563092267076804,
+          "min": 0,
+          "max": 116,
+          "visibleFraction": 0.9537421332465278,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "switched-view",
+        "method": "runtime",
+        "passed": true,
+        "file": "switched-view.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 56.74090792179541,
+          "min": 3.3333333333333335,
+          "max": 144.33333333333334,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "returned-view",
+        "method": "runtime",
+        "passed": true,
+        "file": "returned-view.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 48.529768518525266,
+          "min": 0,
+          "max": 120.66666666666667,
+          "visibleFraction": 0.9542052469135802,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "cameraChecks": [
+      {
+        "name": "switched-view",
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            11409.48905470069,
+            93.08386117481346,
+            -37439.80137249341
+          ],
+          "fov": 58
+        },
+        "frames": 12
+      },
+      {
+        "name": "returned-view",
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            11411.091234453339,
+            92.29407661421709,
+            -37447.30639355704
+          ],
+          "fov": 72
+        },
+        "frames": 19
+      },
+      {
+        "name": "trackpad, photo entry, gallery and Escape exit",
+        "before": [
+          0,
+          -0.12
+        ],
+        "after": [
+          -0.12,
+          -0.1575
+        ]
+      }
+    ],
+    "uiPassed": true,
+    "photoPassed": true,
+    "photoCapture": {
+      "active": true,
+      "capturing": false,
+      "focusDistance": 35,
+      "focalLength": 35,
+      "fStop": 5.6,
+      "shots": 1,
+      "lastCapture": {
+        "width": 838,
+        "height": 703,
+        "sensorWidth": 768,
+        "sensorHeight": 576,
+        "bytes": 79367,
+        "filename": "everwild-instant-evergreen-1794848928666.jpg",
+        "focusDistance": 35,
+        "focalLength": 35,
+        "fStop": 5.6,
+        "position": [
+          11411.092093141064,
+          92.29431379044415,
+          -37447.31189519689
+        ],
+        "rotation": [
+          0.03895235273358891,
+          -0.0817619724495968,
+          0.009217271398399637,
+          0.9958477473919584
+        ],
+        "seed": "evergreen",
+        "saved": true
+      },
+      "gallery": {
+        "open": false,
+        "count": 1,
+        "saved": 1,
+        "selected": null
+      },
+      "propPosition": [
+        -0.4,
+        0.49262267777583,
+        -0.2
+      ],
+      "aperture": {
+        "x": 0.21499999999999997,
+        "y": 0.12,
+        "width": 0.5700000000000001,
+        "height": 0.76
+      },
+      "finder": {
+        "style": "amber-optical",
+        "hardwareResolution": [
+          224,
+          126
+        ],
+        "focus": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "viewport": [
+      640,
+      360
+    ],
+    "errors": [],
+    "assetErrors": [],
+    "performanceComparisonEligible": false,
+    "validationContext": "concurrent-validation",
+    "photoTestLimit": 768,
+    "drivenHorizontalMetres": 1.7454812397548245,
+    "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+    "frameCount": 4,
+    "renderer": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 18,
+        "completed": 18,
+        "skipped": 8980,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "renderCounts": {
+      "calls": 399,
+      "frameCalls": 26,
+      "drawCalls": 399,
+      "triangles": 4550929,
+      "points": 0,
+      "lines": 0,
+      "timestamp": 0,
+      "rendererCalls": 71
+    },
+    "note": "Pine address unchanged in final catalog. Only West Reach moved back from candidate index 360 to qualified 340 after this run. The first GPU readback exceeded 60 s on SwiftShader; three subsequent scene captures and the saved Polaroid succeeded. No hardware FPS qualification."
+  },
+  {
+    "label": "stability-west",
+    "sourceCommit": "31658f66732f241dbf789cfdbbdf138c761d0d37",
+    "sourceSha256": "d52a9960d90cf8df9e6a744cb0ff686da333a44540588faccc1b6bd5ec43b265",
+    "harnessSha256": "a11b4688d94acc0b34b8ef0198adf39731bd6ba004578540162c6325620da640",
+    "candidateAtlas": {
+      "root": "/tmp/driver-sightline-candidate/atlas",
+      "files": {
+        "manifest.json.gz": "91b4e41139924f709c68d04a3b0cc1a260babe2687dc5e14d89d49eeb9b99fbe",
+        "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+        "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+        "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+        "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+        "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+        "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+        "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+        "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+        "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+        "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+        "river-of-hills.bin.gz": "d1249e49d73740f1c49de0a9b0123cdb43fd04824dafd1dbb3f3036a8b4f2db3",
+        "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+        "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+        "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+        "roads-0.bin.gz": "9ebe697917e6df6e8913734515d5296c68aef574a69e051a2571eb8d8aecea4d",
+        "roads-1.bin.gz": "2e2507cf723f3194880a28e83e308413c6ae0ce21d73a0effcc7838aa8f3c854",
+        "roads-2.bin.gz": "a795ea0c374bd0b1f9153874287987e293b71b485910d5cbcf1177df6588703c",
+        "roads-3.bin.gz": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c",
+        "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+        "terrain.bin": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+        "trunk.bin": "760ea43260f05a43cf008066d58bef586b091b8194bea26ff63bdb0fc88876e5"
+      }
+    },
+    "sourceUnchanged": true,
+    "passed": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 480,
+          "height": 270,
+          "mean": 48.106003086425716,
+          "min": 0.3333333333333333,
+          "max": 121.33333333333333,
+          "visibleFraction": 0.9570679012345679,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 384,
+          "height": 216,
+          "mean": 48.591149852107215,
+          "min": 0.3333333333333333,
+          "max": 123,
+          "visibleFraction": 0.9587311921296297,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "viewport": [
+      480,
+      270
+    ],
+    "errors": [],
+    "assetErrors": [],
+    "performanceComparisonEligible": false,
+    "validationContext": "concurrent-validation",
+    "drivenHorizontalMetres": 0.0408819185832164,
+    "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+    "frameCount": 4,
+    "renderer": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 4,
+        "completed": 4,
+        "skipped": 2928,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "renderCounts": {
+      "calls": 590,
+      "frameCalls": 26,
+      "drawCalls": 590,
+      "triangles": 5752774,
+      "points": 0,
+      "lines": 0,
+      "timestamp": 0,
+      "rendererCalls": 71
+    },
+    "note": "Final source and qualified West Reach index 340. Actual full game; four driving frames and two successful GPU-fenced captures. Software adapter, no hardware FPS claim."
+  }
+]

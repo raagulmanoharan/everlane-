@@ -11,6 +11,7 @@ for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright','/opt/codex/ru
 if(!playwright)throw Error('Playwright is required');
 const project=path.resolve(process.env.PROFILE_PROJECT||process.cwd());
 const label=process.argv[2]||'baseline';
+const candidateAtlas=require('./profile-atlas.cjs')(process.env.PROFILE_ATLAS_ROOT);
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Use a simple profile label');
 const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/county-streaming-${label}`);
 const cpuTrace=process.env.PROFILE_CPU_TRACE==='1';
@@ -20,9 +21,11 @@ if(!['cold-site','opening','town','village','drive-start'].includes(scenario))th
 const options={physics:process.env.PROFILE_PHYSICS==='1',reverse:process.env.PROFILE_REVERSE==='1',targetSpeed:20,framePressureMs:Number(process.env.PROFILE_FRAME_PRESSURE_MS||0),scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0),phaseTimings:process.env.PROFILE_PHASE_TIMINGS!=='0'};
 if(!Number.isFinite(options.framePressureMs)||options.framePressureMs<0||options.framePressureMs>100||!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>6000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000||!Number.isFinite(options.paceHz)||options.paceHz<0||options.paceHz>240||options.paceHz>0&&options.paceHz<1)throw Error('Profile options outside bounded ranges');
 options.startId=process.env.PROFILE_START_ID||null;
+options.startIndex=process.env.PROFILE_START_INDEX?Number(process.env.PROFILE_START_INDEX):null;
+if(options.startIndex!==null&&(!Number.isInteger(options.startIndex)||options.startIndex<1))throw Error('Start index must be a positive integer');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const hash=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
-const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling and pacing waits are outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
+const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling and pacing waits are outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
 if(!options.phaseTimings)report.instrumentation='Only the whole World.update is timed; no method/generator wrappers. Telemetry sampling and pacing waits remain outside measured update time. Cooperative work can differ; compare completed work and coverage. No GPU/FPS claim.';
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 if(options.physics)report.kind='Continuous Jolt controls with real World/assets/workers and native camera transforms; no scene rendering or hardware FPS claim';
@@ -81,7 +84,7 @@ try{
   town={district,targetSpeed:Math.min(opt.targetSpeed,...roads.map(r=>r.speed||opt.targetSpeed)),anchorParcel:court.id,roadParent:parent,roadIds:[...new Set(path.map(p=>p.id))],nearbyParcels:density,anchor:{x:court.x,z:court.z}};
  }else if(opt.scenario==='drive-start'){
   const {DRIVE_STARTS,driveStartPose}=await import('/src/drive-starts.js');
-  const start=DRIVE_STARTS.find(s=>s.id===opt.startId),pose=start&&driveStartPose(county,start);
+  const selected=DRIVE_STARTS.find(s=>s.id===opt.startId),start=selected&&{...selected,...(opt.startIndex===null?{}:{index:opt.startIndex})},pose=start&&driveStartPose(county,start);
   if(!pose)throw Error('Unknown or unsafe drive start: '+opt.startId);
   const road=county.roads.get(start.road);let length=0,previous;
   for(let j=start.index;j<road.count-1&&length<=opt.distance;j++){
@@ -204,7 +207,7 @@ try{
 (async()=>{
  const {createServer}=await import(toURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
  const virtual='\0virtual:county-stream-profile';
- const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5472),strictPort:true,hmr:false,watch:null},plugins:[{name:'county-stream-profile',resolveId(id){if(id==='virtual:county-stream-profile')return virtual;},load(id){if(id===virtual)return fixture;},configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url!=='/__county-stream-profile')return next();res.setHeader('Content-Type','text/html');res.end('<!doctype html><link rel="icon" href="data:,"><script type="module" src="/@id/__x00__virtual:county-stream-profile"></script>');});}}]});
+ const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5472),strictPort:true,hmr:false,watch:null},plugins:[candidateAtlas.plugin,{name:'county-stream-profile',resolveId(id){if(id==='virtual:county-stream-profile')return virtual;},load(id){if(id===virtual)return fixture;},configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url!=='/__county-stream-profile')return next();res.setHeader('Content-Type','text/html');res.end('<!doctype html><link rel="icon" href="data:,"><script type="module" src="/@id/__x00__virtual:county-stream-profile"></script>');});}}]});
  let browser,page,cdp,tracing=false;
  const bounded=(promise,ms,label)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' exceeded '+ms+' ms')),ms);})]).finally(()=>clearTimeout(timer));};
  try{

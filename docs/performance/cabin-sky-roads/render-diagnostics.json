@@ -1,0 +1,577 @@
+{
+  "scope": "Controlled native WebGPU diagnostics, not gameplay or hardware FPS. The baseline uses the pre-fix live binding and default view/skin transforms. Final uses the corrected local skin bind basis.",
+  "results": [
+    {
+      "label": "before-clean",
+      "runtimePassed": true,
+      "errors": [],
+      "shots": [
+        {
+          "file": "bindings.png",
+          "pixels": {
+            "mean": 123,
+            "visibleFraction": 1
+          },
+          "rows": [
+            {
+              "a": 0,
+              "b": 0,
+              "t": 0,
+              "actual": [
+                255,
+                0,
+                0
+              ],
+              "expected": [
+                255,
+                0,
+                0
+              ],
+              "error": 0
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 0.25,
+              "actual": [
+                255,
+                0,
+                0
+              ],
+              "expected": [
+                191,
+                0,
+                64
+              ],
+              "error": 64
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 0.5,
+              "actual": [
+                255,
+                0,
+                0
+              ],
+              "expected": [
+                128,
+                0,
+                128
+              ],
+              "error": 128
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 1,
+              "actual": [
+                255,
+                0,
+                0
+              ],
+              "expected": [
+                0,
+                0,
+                255
+              ],
+              "error": 255
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 0,
+              "actual": [
+                0,
+                0,
+                255
+              ],
+              "expected": [
+                0,
+                0,
+                255
+              ],
+              "error": 0
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 0.5,
+              "actual": [
+                0,
+                0,
+                255
+              ],
+              "expected": [
+                0,
+                128,
+                128
+              ],
+              "error": 128
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 1,
+              "actual": [
+                0,
+                0,
+                255
+              ],
+              "expected": [
+                0,
+                255,
+                0
+              ],
+              "error": 255
+            },
+            {
+              "a": 2,
+              "b": 0,
+              "t": 0.25,
+              "actual": [
+                0,
+                255,
+                0
+              ],
+              "expected": [
+                64,
+                191,
+                0
+              ],
+              "error": 64
+            }
+          ],
+          "stable": false,
+          "scope": "Real dynamic texture bindings after compiling both inputs against the same initial texture."
+        },
+        {
+          "file": "cabin.png",
+          "pixels": {
+            "mean": 113.08397633744922,
+            "visibleFraction": 1
+          },
+          "rows": [
+            {
+              "position": [
+                0,
+                160,
+                0
+              ],
+              "meanError": 0,
+              "changedFraction": 0,
+              "maxError": 0
+            },
+            {
+              "position": [
+                -19358.238,
+                160,
+                -55381.534
+              ],
+              "meanError": 3.9233627574612973,
+              "changedFraction": 0.047389659520807065,
+              "maxError": 155.66666666666666
+            },
+            {
+              "position": [
+                -19358.225,
+                160,
+                -55381.517
+              ],
+              "meanError": 3.8016477511562132,
+              "changedFraction": 0.04153846153846154,
+              "maxError": 152.33333333333334
+            },
+            {
+              "position": [
+                -19358.212,
+                160,
+                -55381.5
+              ],
+              "meanError": 3.7454308532997866,
+              "changedFraction": 0.0476796973518285,
+              "maxError": 155.66666666666666
+            },
+            {
+              "position": [
+                -19358.199,
+                160,
+                -55381.483
+              ],
+              "meanError": 3.9368348045397745,
+              "changedFraction": 0.066796973518285,
+              "maxError": 152.33333333333334
+            },
+            {
+              "position": [
+                -19358.186,
+                160,
+                -55381.466
+              ],
+              "meanError": 3.737091214796274,
+              "changedFraction": 0.045737704918032786,
+              "maxError": 152.33333333333334
+            },
+            {
+              "position": [
+                -19358.173,
+                160,
+                -55381.449
+              ],
+              "meanError": 7.77808743169364,
+              "changedFraction": 0.09842370744010089,
+              "maxError": 146.66666666666666
+            },
+            {
+              "position": [
+                -19358.16,
+                160,
+                -55381.432
+              ],
+              "meanError": 2.630033627574564,
+              "changedFraction": 0.031967213114754096,
+              "maxError": 156
+            },
+            {
+              "position": [
+                -19358.147,
+                160,
+                -55381.415
+              ],
+              "meanError": 3.6242454812948837,
+              "changedFraction": 0.04189155107187894,
+              "maxError": 152.33333333333334
+            },
+            {
+              "position": [
+                -19358.134000000002,
+                160,
+                -55381.398
+              ],
+              "meanError": 3.5553762084910487,
+              "changedFraction": 0.05996216897856242,
+              "maxError": 152.33333333333334
+            },
+            {
+              "position": [
+                -19358.121,
+                160,
+                -55381.381
+              ],
+              "meanError": 3.2330685161833763,
+              "changedFraction": 0.042433795712484235,
+              "maxError": 155
+            },
+            {
+              "position": [
+                -19358.108,
+                160,
+                -55381.364
+              ],
+              "meanError": 3.5708070617908363,
+              "changedFraction": 0.04366960907944514,
+              "maxError": 150.33333333333334
+            },
+            {
+              "position": [
+                -19358.095,
+                160,
+                -55381.347
+              ],
+              "meanError": 2.733930222782743,
+              "changedFraction": 0.031475409836065574,
+              "maxError": 153.33333333333334
+            }
+          ],
+          "scope": "Real car, camera and driver geometry with diagnostic normal materials and hidden glazing, no mirror passes. Origin versus distant addresses, identical rigid pose, no physics. Not gameplay or a driving/FPS benchmark."
+        }
+      ]
+    },
+    {
+      "label": "final-components",
+      "runtimePassed": true,
+      "errors": [],
+      "shots": [
+        {
+          "file": "bindings.png",
+          "pixels": {
+            "mean": 123,
+            "visibleFraction": 1
+          },
+          "rows": [
+            {
+              "a": 0,
+              "b": 0,
+              "t": 0,
+              "actual": [
+                255,
+                0,
+                0
+              ],
+              "expected": [
+                255,
+                0,
+                0
+              ],
+              "error": 0
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 0.25,
+              "actual": [
+                191,
+                0,
+                64
+              ],
+              "expected": [
+                191,
+                0,
+                64
+              ],
+              "error": 0
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 0.5,
+              "actual": [
+                128,
+                0,
+                128
+              ],
+              "expected": [
+                128,
+                0,
+                128
+              ],
+              "error": 0
+            },
+            {
+              "a": 0,
+              "b": 1,
+              "t": 1,
+              "actual": [
+                0,
+                0,
+                255
+              ],
+              "expected": [
+                0,
+                0,
+                255
+              ],
+              "error": 0
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 0,
+              "actual": [
+                0,
+                0,
+                255
+              ],
+              "expected": [
+                0,
+                0,
+                255
+              ],
+              "error": 0
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 0.5,
+              "actual": [
+                0,
+                128,
+                128
+              ],
+              "expected": [
+                0,
+                128,
+                128
+              ],
+              "error": 0
+            },
+            {
+              "a": 1,
+              "b": 2,
+              "t": 1,
+              "actual": [
+                0,
+                255,
+                0
+              ],
+              "expected": [
+                0,
+                255,
+                0
+              ],
+              "error": 0
+            },
+            {
+              "a": 2,
+              "b": 0,
+              "t": 0.25,
+              "actual": [
+                64,
+                191,
+                0
+              ],
+              "expected": [
+                64,
+                191,
+                0
+              ],
+              "error": 0
+            }
+          ],
+          "stable": true,
+          "scope": "Real dynamic texture bindings after compiling both inputs against the same initial texture."
+        },
+        {
+          "file": "cabin.png",
+          "pixels": {
+            "mean": 113.12892232510336,
+            "visibleFraction": 1
+          },
+          "rows": [
+            {
+              "position": [
+                0,
+                160,
+                0
+              ],
+              "meanError": 0,
+              "changedFraction": 0,
+              "maxError": 0
+            },
+            {
+              "position": [
+                -19358.238,
+                160,
+                -55381.534
+              ],
+              "meanError": 0.01612021857923498,
+              "changedFraction": 0.0003026481715006305,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.225,
+                160,
+                -55381.517
+              ],
+              "meanError": 0.014552332912988634,
+              "changedFraction": 7.566204287515763e-05,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.212,
+                160,
+                -55381.5
+              ],
+              "meanError": 0.010252206809583856,
+              "changedFraction": 0.0001639344262295082,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.199,
+                160,
+                -55381.483
+              ],
+              "meanError": 0.01946616225304753,
+              "changedFraction": 7.566204287515763e-05,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.186,
+                160,
+                -55381.466
+              ],
+              "meanError": 0.01068516183270283,
+              "changedFraction": 0.00035308953341740227,
+              "maxError": 71
+            },
+            {
+              "position": [
+                -19358.173,
+                160,
+                -55381.449
+              ],
+              "meanError": 0.024392601933585535,
+              "changedFraction": 0.0007944514501891551,
+              "maxError": 71.33333333333333
+            },
+            {
+              "position": [
+                -19358.16,
+                160,
+                -55381.432
+              ],
+              "meanError": 0.014552332912988634,
+              "changedFraction": 7.566204287515763e-05,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.147,
+                160,
+                -55381.415
+              ],
+              "meanError": 0.014552332912988634,
+              "changedFraction": 7.566204287515763e-05,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.134000000002,
+                160,
+                -55381.398
+              ],
+              "meanError": 0.01068516183270283,
+              "changedFraction": 0.00035308953341740227,
+              "maxError": 71
+            },
+            {
+              "position": [
+                -19358.121,
+                160,
+                -55381.381
+              ],
+              "meanError": 0.01612021857923498,
+              "changedFraction": 0.0003026481715006305,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.108,
+                160,
+                -55381.364
+              ],
+              "meanError": 0.014480874316939913,
+              "changedFraction": 0.0001008827238335435,
+              "maxError": 72
+            },
+            {
+              "position": [
+                -19358.095,
+                160,
+                -55381.347
+              ],
+              "meanError": 0.01649012189995798,
+              "changedFraction": 0.00034047919293820933,
+              "maxError": 71
+            }
+          ],
+          "scope": "Real car, camera and driver geometry with diagnostic normal materials and hidden glazing, no mirror passes. Origin versus distant addresses, identical rigid pose, no physics. Not gameplay or a driving/FPS benchmark."
+        }
+      ]
+    }
+  ]
+}
