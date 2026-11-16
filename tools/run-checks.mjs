@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
+    'drive-starts', 'road-character',
     'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'world-radio', 'stage-variants',
     'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',

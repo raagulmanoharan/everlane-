@@ -1,5 +1,8 @@
 # Recovery from the 16 November performance regression
 
+Follow-up: [selective restoration of roads and lighter random starts](RESTORED-DRIVES.md).
+The recovery and measurements below remain a historical record of the rollback.
+
 The user reports FPS falling into the 30s and a subjective regression from 80%
 to 40% after production release `1fa1b2e`. These scores are player assessments,
 not benchmark percentages. Treat the regression as real; neither the previous

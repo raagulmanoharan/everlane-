@@ -1,0 +1,315 @@
+{
+  "scope": "Fresh low-resolution software WebGPU smoke checks; keyboard/real loop, GPU-fenced captures. Four and two requested driving frames, plus camera transitions. Not full rendered journeys or hardware FPS evidence. Independent candidate validation also ran on the cloud host.",
+  "runs": [
+    {
+      "label": "restored-west-reach",
+      "sourceCommit": "873ef9ec23e70ab9ad753f847f886c3aa8d6b3cf",
+      "sourceSha256": "018fc74800f729eece349bf547dbcc6f21c1c9711cbc6b2fae2e5cf80154877e",
+      "harnessSha256": "705ed396873051b597ea942865a37a5791af462eca6307a1a913ed4cc06ef12f",
+      "scenario": "drive-start",
+      "kind": "Actual full game, native WebGPU and real RAF+keyboard. Initial drive-start scenario and fixed nonwinter weather; no scene trimming.",
+      "validationContext": "concurrent-validation",
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 48.692749485602505,
+            "min": 0.6666666666666666,
+            "max": 121,
+            "visibleFraction": 0.9565200617283951,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 49.277508519803185,
+            "min": 0.3333333333333333,
+            "max": 123.33333333333333,
+            "visibleFraction": 0.9592013888888888,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": null,
+      "uiPassed": null,
+      "camerasPassed": null,
+      "errors": [],
+      "assetErrors": [],
+      "drivenHorizontalMetres": 0.11124947550786124,
+      "hardwarePerformance": false,
+      "softwareAdapter": true,
+      "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+      "initialPose": {
+        "kind": "QA initial qualified road address only",
+        "pose": {
+          "x": -19358.25112115578,
+          "z": -55381.551166977355,
+          "y": 162.77028057201485,
+          "yaw": -1.4439656467971294,
+          "id": "west-reach",
+          "roadId": "cross-4-1/part-2-1",
+          "index": 340,
+          "direction": 1
+        }
+      },
+      "initialRender": {
+        "calls": 535,
+        "frameCalls": 26,
+        "drawCalls": 535,
+        "triangles": 5520231,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialGeometryBytes": 290672640,
+      "initialMemory": {
+        "attributes": 889,
+        "attributesSize": 259617748,
+        "geometries": 180,
+        "indexAttributes": 173,
+        "indexAttributesSize": 60498916,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 128,
+        "programsSize": 3023146,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 218,
+        "texturesSize": 336139245,
+        "uniformBuffers": 280,
+        "uniformBuffersSize": 123760,
+        "total": 659402815
+      },
+      "finalFrameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 4,
+        "completed": 4,
+        "skipped": 2460,
+        "peak": 2,
+        "failed": null
+      },
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      }
+    },
+    {
+      "label": "restored-pine-return",
+      "sourceCommit": "873ef9ec23e70ab9ad753f847f886c3aa8d6b3cf",
+      "sourceSha256": "018fc74800f729eece349bf547dbcc6f21c1c9711cbc6b2fae2e5cf80154877e",
+      "harnessSha256": "705ed396873051b597ea942865a37a5791af462eca6307a1a913ed4cc06ef12f",
+      "scenario": "drive-start",
+      "kind": "Actual full game, native WebGPU and real RAF+keyboard. Initial drive-start scenario and fixed nonwinter weather; no scene trimming.",
+      "validationContext": "concurrent-validation",
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 2,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 45.05656121399808,
+            "min": 0,
+            "max": 124.33333333333333,
+            "visibleFraction": 0.9503549382716049,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 45.63193930041654,
+            "min": 0,
+            "max": 130.33333333333334,
+            "visibleFraction": 0.9508564814814815,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "switched-view.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 360,
+            "height": 202,
+            "mean": 48.05302071875208,
+            "min": 6.333333333333333,
+            "max": 139,
+            "visibleFraction": 1,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "returned-view.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 360,
+            "height": 202,
+            "mean": 45.373006050601965,
+            "min": 1,
+            "max": 120,
+            "visibleFraction": 0.9556380638063806,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": [
+        {
+          "name": "switched-view",
+          "camera": {
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              11451.279778930195,
+              100.22671080094668,
+              -37593.95442244945
+            ],
+            "fov": 58
+          },
+          "frames": 10
+        },
+        {
+          "name": "returned-view",
+          "camera": {
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              11448.364774351941,
+              98.60738842059425,
+              -37586.29890004882
+            ],
+            "fov": 72
+          },
+          "frames": 18
+        },
+        {
+          "name": "trackpad, photo entry, gallery and Escape exit",
+          "before": [
+            0,
+            -0.12
+          ],
+          "after": [
+            -0.12,
+            -0.1575
+          ]
+        }
+      ],
+      "uiPassed": true,
+      "camerasPassed": null,
+      "errors": [],
+      "assetErrors": [],
+      "drivenHorizontalMetres": 2.3610313799282996,
+      "hardwarePerformance": false,
+      "softwareAdapter": true,
+      "evidenceNote": "Named adapter/basic conditions are sanity checks, not hardware performance qualification. Compare three matched hardware runs and inspect recoveries, actual distance, pixels and raw intervals. Capture success is separate from frame completion; nonempty pixels still require human visual inspection.",
+      "initialPose": {
+        "kind": "QA initial qualified road address only",
+        "pose": {
+          "x": 11449.707111602398,
+          "z": -37589.11894604381,
+          "y": 97.58864362582133,
+          "yaw": 2.8293614205679325,
+          "id": "pine-highway",
+          "roadId": "belt-8-3",
+          "index": 550,
+          "direction": -1
+        }
+      },
+      "initialRender": {
+        "calls": 368,
+        "frameCalls": 26,
+        "drawCalls": 368,
+        "triangles": 4421135,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialGeometryBytes": 137342976,
+      "initialMemory": {
+        "attributes": 864,
+        "attributesSize": 136463044,
+        "geometries": 178,
+        "indexAttributes": 174,
+        "indexAttributesSize": 30513352,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 131,
+        "programsSize": 3093967,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 158,
+        "texturesSize": 335897325,
+        "uniformBuffers": 265,
+        "uniformBuffersSize": 114752,
+        "total": 506082440
+      },
+      "finalFrameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 17,
+        "completed": 17,
+        "skipped": 3454,
+        "peak": 2,
+        "failed": null
+      },
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      }
+    }
+  ]
+}

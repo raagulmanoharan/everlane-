@@ -1,0 +1,171 @@
+{
+  "observedAt": "2026-11-16T15:01:37.567250+00:00",
+  "scope": "Fresh CPU-side initial scene census: actual released atlas, native World/assets, 220 m startup preload and settled tree workers. Eight-address qualification catalog, before removing the four rejected addresses. No GPU rendering or FPS measurement. The short fixed-position sweep and undrained end state do not count as a driving journey. Selected addresses and world generation are unchanged after catalog filtering.",
+  "limits": {
+    "startupBotanicalGeometryBytes": 314572800,
+    "startupFoliageTriangles": 3000000,
+    "scope": "Foliage admission screening only; not a total scene budget or Mac frame-time guarantee."
+  },
+  "rows": [
+    {
+      "id": "northshore",
+      "selected": true,
+      "startupGeometryBytes": 180006912,
+      "startupFoliageTriangles": 1134960,
+      "treeRecords": 154,
+      "initialTiles": 52,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -17335.284130843134,
+        "y": 113.85144348144532,
+        "z": -2539.649088602979,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "aeaac4b1c90ab6f1f828c7a47e78db3d0aea26736e779a8c7a8ac6d5a480c230",
+      "withinFoliageAdmissionBudget": true
+    },
+    {
+      "id": "west-coast",
+      "selected": false,
+      "startupGeometryBytes": 388400128,
+      "startupFoliageTriangles": 2559304,
+      "treeRecords": 614,
+      "initialTiles": 53,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -25250.802899364546,
+        "y": 69.36197967529297,
+        "z": -21867.130157072817,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "91966c942903e5eb007bced841f250fed40db117604c6fb62f1be4a1cbab8148",
+      "withinFoliageAdmissionBudget": false
+    },
+    {
+      "id": "forest-circuit",
+      "selected": false,
+      "startupGeometryBytes": 664014848,
+      "startupFoliageTriangles": 6184718,
+      "treeRecords": 694,
+      "initialTiles": 54,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -23927.69874418191,
+        "y": 116.8358871459961,
+        "z": -28895.480152689634,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "0a82fa172e6c96de6fb750edb899ee67912735a717be0104a4d91534705109be",
+      "withinFoliageAdmissionBudget": false
+    },
+    {
+      "id": "west-reach",
+      "selected": true,
+      "startupGeometryBytes": 290443264,
+      "startupFoliageTriangles": 2591686,
+      "treeRecords": 308,
+      "initialTiles": 52,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -19358.25112115578,
+        "y": 163.82510681152343,
+        "z": -55381.551166977355,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "529c280eb3ce4d2e78d12d9234395dc640f4ace7bd08d5d4add2b92e4975975b",
+      "withinFoliageAdmissionBudget": true
+    },
+    {
+      "id": "mere-downs",
+      "selected": true,
+      "startupGeometryBytes": 192374784,
+      "startupFoliageTriangles": 1787546,
+      "treeRecords": 191,
+      "initialTiles": 50,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -16579.851311656603,
+        "y": 120.64614410400391,
+        "z": -45096.527990723785,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "7b73986a6ebd71520486faaec1f8238dae3bda2497513f0a5ee4475bfe4b6699",
+      "withinFoliageAdmissionBudget": true
+    },
+    {
+      "id": "north-fell",
+      "selected": false,
+      "startupGeometryBytes": 436200448,
+      "startupFoliageTriangles": 3794616,
+      "treeRecords": 402,
+      "initialTiles": 52,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -15760.841490522664,
+        "y": 108.2792465209961,
+        "z": -2800.409310870814,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "0ed82c1e8b8d0d23ec4010e54a5f70e8ae53c7f2310b93af173031d30f14b509",
+      "withinFoliageAdmissionBudget": false
+    },
+    {
+      "id": "pine-highway",
+      "selected": true,
+      "startupGeometryBytes": 137342976,
+      "startupFoliageTriangles": 894364,
+      "treeRecords": 111,
+      "initialTiles": 53,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": 11446.281169647602,
+        "y": 98.615771484375,
+        "z": -37590.22480395619,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "d06fd40a83e4093b3359d60d3f17f9a6432f069e7164ce74688e05c857819cbf",
+      "withinFoliageAdmissionBudget": true
+    },
+    {
+      "id": "greyhaven-approach",
+      "selected": false,
+      "startupGeometryBytes": 1098150912,
+      "startupFoliageTriangles": 11608564,
+      "treeRecords": 1308,
+      "initialTiles": 53,
+      "pendingTreeJobs": 0,
+      "authoredSites": 0,
+      "pose": {
+        "x": -17655.83967567996,
+        "y": 122.9812728881836,
+        "z": -29849.46668400621,
+        "s": 0
+      },
+      "sourceSha256": "a5bec11c63898adeaa3f0649909ba95e8661c193cce1e28b3db95b52e5fe06de",
+      "harnessSha256": "ceeb46ecc8e1c6883ec1c0befb87b2cc0be5908e8627400f2a952e29b90d2f75",
+      "reportSha256": "d3d6215354a4b23259c16cf1166287e1210fc622a7757cac50ae6936f43cf62e",
+      "withinFoliageAdmissionBudget": false
+    }
+  ]
+}

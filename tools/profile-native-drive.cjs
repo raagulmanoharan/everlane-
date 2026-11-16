@@ -22,7 +22,10 @@ const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 const scenario=process.env.PROFILE_SCENARIO||'town';
-if(!['town','opening','forest-circuit'].includes(scenario))throw Error('Native scenario must be town, opening or forest-circuit');
+const startId=process.env.PROFILE_START_ID||null;
+const startDirection=process.env.PROFILE_REVERSE==='1'?-1:1;
+if(!['town','opening','forest-circuit','drive-start'].includes(scenario))throw Error('Native scenario must be town, opening, forest-circuit or drive-start');
+if(scenario==='drive-start'&&!/^[a-z0-9-]+$/.test(startId||''))throw Error('Drive-start scenario requires PROFILE_START_ID');
 if(!['none','compositor','runtime'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor or runtime');
 if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isFinite(dpr)||dpr<.5||dpr>3||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/DPR/frame target outside bounded range');
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
@@ -88,7 +91,13 @@ const spawn=String.raw`
 `;
 // These fixed QA cases work on both sides of the 1fa1b2e regression. They do
 // not depend on the withdrawn random-start module or change normal gameplay.
-const comparisonSpawn=scenario==='town'?spawn:(scenario==='forest-circuit'?String.raw`
+const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.raw`
+  const {DRIVE_STARTS,driveStartPose}=await import('/src/drive-starts.js');
+  const start=DRIVE_STARTS.find(s=>s.id===${JSON.stringify(startId)});
+  destinationPose=start&&driveStartPose(county,start,${startDirection});
+  if(!destinationPose)throw Error('Unavailable drive-start address');
+  nativeProfile.initialPose={kind:'QA initial qualified road address only',pose:{...destinationPose}};
+`:scenario==='forest-circuit'?String.raw`
   const road=county.roads.get('regional-136'),index=120;
   if(!road||index>=road.count-1)throw Error('Forest regression address is unavailable');
   const i=(road.start+index)*8,p=county.points,dx=p[i+8]-p[i],dz=p[i+10]-p[i+2],length=Math.hypot(dx,dz),lane=Math.min(1.8,road.width*.25);

@@ -16,9 +16,10 @@ const output=path.resolve(process.env.PROFILE_OUTPUT||`artifacts/performance/cou
 const cpuTrace=process.env.PROFILE_CPU_TRACE==='1';
 const startupTrace=process.env.PROFILE_STARTUP_TRACE==='1';
 const scenario=process.env.PROFILE_SCENARIO||'cold-site';
-if(!['cold-site','opening','town','village'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening, village or town');
+if(!['cold-site','opening','town','village','drive-start'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening, village, town or drive-start');
 const options={physics:process.env.PROFILE_PHYSICS==='1',reverse:process.env.PROFILE_REVERSE==='1',targetSpeed:20,framePressureMs:Number(process.env.PROFILE_FRAME_PRESSURE_MS||0),scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0),phaseTimings:process.env.PROFILE_PHASE_TIMINGS!=='0'};
 if(!Number.isFinite(options.framePressureMs)||options.framePressureMs<0||options.framePressureMs>100||!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>6000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000||!Number.isFinite(options.paceHz)||options.paceHz<0||options.paceHz>240||options.paceHz>0&&options.paceHz<1)throw Error('Profile options outside bounded ranges');
+options.startId=process.env.PROFILE_START_ID||null;
 fs.mkdirSync(output,{recursive:true});
 function digest(){const hash=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){hash.update(path.relative(project,f));hash.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return hash.digest('hex');}
 const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario:options,cpuTraceRequested:cpuTrace,startupTraceRequested:startupTrace,startupStages:[],kind:'CPU-only fixed-position county streaming proxy; real World/assets/workers, no renderer, no physics, no GPU/FPS claim',instrumentation:'Inclusive method/generator-slice CPU timings; overlapping phases must not be added. Per-update telemetry sampling and pacing waits are outside measured update time. Cooperative budgets/worker scheduling may complete different work. Optional CPU tracing adds profiler overhead and is a separate diagnostic.',passedMeaning:'Measurement execution, stable source, no errors and resident cap; coverage and work completion are reported independently.',errors:[],assetErrors:[],passed:false};
@@ -78,6 +79,16 @@ try{
    const support=county.nearest(p.x,p.z,{radius:24});if(!support||support.distance>support.width/2+.1)throw Error('Town sweep leaves real released pavement at '+s);path.push(p);
   }
   town={district,targetSpeed:Math.min(opt.targetSpeed,...roads.map(r=>r.speed||opt.targetSpeed)),anchorParcel:court.id,roadParent:parent,roadIds:[...new Set(path.map(p=>p.id))],nearbyParcels:density,anchor:{x:court.x,z:court.z}};
+ }else if(opt.scenario==='drive-start'){
+  const {DRIVE_STARTS,driveStartPose}=await import('/src/drive-starts.js');
+  const start=DRIVE_STARTS.find(s=>s.id===opt.startId),pose=start&&driveStartPose(county,start);
+  if(!pose)throw Error('Unknown or unsafe drive start: '+opt.startId);
+  const road=county.roads.get(start.road);let length=0,previous;
+  for(let j=start.index;j<road.count-1&&length<=opt.distance;j++){
+   const k=(road.start+j)*8,p=county.points,dx=p[k+8]-p[k],dz=p[k+10]-p[k+2],run=Math.hypot(dx,dz),lane=Math.min(1.8,road.width*.25);
+   const q={x:p[k]+dz/run*lane,y:p[k+1]+1.2,z:p[k+2]-dx/run*lane};
+   if(previous)length+=Math.hypot(q.x-previous.x,q.z-previous.z);q.s=length;path.push(q);previous=q;
+  }
  }else if(opt.scenario==='cold-site'){
   if(['keeper_pier','hollow_grove','sad_hill'].includes(opt.siteId))throw Error('Cold scenario must not use an asset prewarmed by World.ready');
   plan=world.authored().plan(opt.siteId);if(!plan)throw Error('Unknown authored site');
@@ -93,7 +104,7 @@ try{
  if(opt.reverse)path.reverse();
  if(path.length<2||path.length>8000)throw Error('Path outside bounded update count');
  if(opt.paceHz&&(path.length-1)*1000/opt.paceHz>120000)throw Error('Paced route exceeds the bounded 120 second nominal duration');
- const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
+ const position=new THREE.Vector3(path[0].x,path[0].y,path[0].z);setStage('initial-preload');world.preload(position,opt.scenario==='drive-start'?{initialDistance:220}:undefined);setStage('initial-tree-workers');await world.vegetation.settled();await world.scannedProps.prepare(position);
  if(plan&&world.authoredSiteInstances?.has(plan.id))throw Error('Target was already resident before cold sweep');
  let physics=null,driver=null,cameras=null,car=null,camera=null,initialCollision=null;
  if(opt.physics){
