@@ -31,7 +31,7 @@ export function getWorldState(world){
     loadedChunks:world.chunks.size,targetChunks:(2*world.radius+1)**2,
     pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),
     maxResidentChunks:world.maxResidentChunks,generationRevision:world.streamRevision,
-    streamDirection:world.streamDirection,preparationLead:{x:world.streamLead?.x||0,z:world.streamLead?.z||0},grassBuffersReused:world.reusedGrassBuffers||0,
+    streamDirection:world.streamDirection,grassBuffersReused:world.reusedGrassBuffers||0,
     pooledGrassBuffers,treeCount:world.residentTreeCount||0,
     wholeTreeBillboards:forestImpostors?.instances||0,forestImpostors,prefetchDistance:256,
     countySilhouettes:world.countySilhouettes?.state,surfaceContext:world.countySurfaceContext?.state,

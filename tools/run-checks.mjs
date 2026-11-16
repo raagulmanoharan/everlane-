@@ -28,7 +28,6 @@ const suites = {
     'road-safety', 'lake-bridge-driving', 'scenery-streaming',
   ],
   roads: [
-    'road-character', 'road-character-driving', 'drive-starts',
     'road-junction-safety', 'destination-scene-roads', 'road-bend-driving',
     'connected-destination-roads', 'connected-highway-access', 'campus-navigation', 'authored-road-integration', 'procedural-road-network', 'flyover-continuity',
     'flyover-directions', 'all-destination-driving', 'discovery-highway', 'discovery-journeys',

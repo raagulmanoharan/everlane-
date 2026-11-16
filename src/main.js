@@ -1,5 +1,4 @@
 import {destinationStart} from './site-receiving-road.js';
-import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
@@ -135,12 +134,11 @@ try {
   // Keep a normal new drive ahead of any flyover entry that spans the spawn.
   const openingBranch=world.branchAt(180),openingZ=openingBranch?openingBranch.end+160:180;
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
-  let driveStartStorage;try{driveStartStorage=window.localStorage;}catch{}
-  const destinationPose=destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage});
+  const destinationPose=destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):null;
   let paused=true;
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
-  position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
+  position.y=world.roadSurfaceAt(position.x,position.z);
   await prepareNearbyCemetery(position);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.

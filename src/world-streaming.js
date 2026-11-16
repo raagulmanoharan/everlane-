@@ -1,6 +1,6 @@
 import {updateGrass} from 'three.terrain.js';
 import {GRASS_CULL} from './grass-cover.js';
-import {chunkWindow,streamLead} from './streaming.js';
+import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
@@ -187,7 +187,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   if(Math.hypot(dx,dz)>world.size*2){
     // Recovery/QA relocation is not travel velocity. Do not let a long lateral
     // relocation bias a stationary campus visit for several future cells.
-    dx=dz=0;world.streamVelocityX=world.streamVelocityZ=0;world.streamHeading=undefined;world.streamPriorityHeading=undefined;world.streamLead={x:0,z:0};
+    dx=dz=0;world.streamVelocityX=world.streamVelocityZ=0;world.streamHeading=undefined;world.streamPriorityHeading=undefined;
   }
   world.previousStreamX=position.x;world.previousStreamZ=position.z;
   world.streamVelocityX=(world.streamVelocityX||0)*.8+dx*.2;world.streamVelocityZ=(world.streamVelocityZ||0)*.8+dz*.2;
@@ -195,18 +195,15 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   if(speed>.035)world.streamHeading={x:world.streamVelocityX/speed,z:world.streamVelocityZ/speed};
   const direction=Math.abs(world.streamVelocityZ)>.035?Math.sign(world.streamVelocityZ):(world.streamDirection||-1);
   const heading=world.streamHeading,priorityHeading=world.streamPriorityHeading;
-  const oldLead=world.streamLead||{x:0,z:0};
-  const lead=world.preloading?{x:0,z:0}:streamLead(heading,oldLead);
-  const shifted=lead.x!==oldLead.x||lead.z!==oldLead.z;world.streamLead=lead;
   const turned=heading&&priorityHeading&&heading.x*priorityHeading.x+heading.z*priorityHeading.z<.55;
   const reversed=world.streamDirection!==undefined&&direction!==world.streamDirection||turned;world.streamDirection=direction;
   if(reversed&&cell===world.lastCell&&world.streamCursor<world.pendingChunks.length){
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,lead,maxDistance:world.preloading?world.preloadDistance:Infinity});
+    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.pendingChunks=world.prioritizeJourney(plan.wanted.filter(c=>!world.chunks.has(c.key)),position);world.streamCursor=0;world.streamPriorityHeading=heading;
   }
-  if(cell!==world.lastCell||shifted){
+  if(cell!==world.lastCell){
     world.lastCell=cell;world.updateDistant(cx,cz);
-    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,lead,maxDistance:world.preloading?world.preloadDistance:Infinity});
+    const plan=chunkWindow(position,{size:world.size,radius:world.radius,direction:world.streamDirection,maxDistance:world.preloading?world.preloadDistance:Infinity});
     world.targetKeys=new Set(plan.wanted.map(c=>c.key));
     // A one-tile retention band keeps old offscreen detail alive while its
     // replacement reserve is built. Teleports drop only remote obsolete tiles.
