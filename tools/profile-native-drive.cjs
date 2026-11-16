@@ -31,6 +31,18 @@ const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(r
 const instrument=String.raw`
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
   const largeWrites=new Map();
+  const passWork=new Map();
+  if(new URLSearchParams(location.search).has('render-breakdown')){
+    const backend=renderer.backend,draw=backend.draw;
+    backend.draw=function(object,info){
+      const uid=this.getTimestampUID(object.context),key=String(uid);
+      let entry=passWork.get(key);
+      if(!entry){if(passWork.size>=512)passWork.delete(passWork.keys().next().value);entry={uid:key,target:object.context.renderTarget?.texture?.name||'',materials:[],draws:0,triangles:0};passWork.set(key,entry);}
+      const before={draws:info.render.drawCalls,triangles:info.render.triangles};
+      const label=object.material.name||object.material.type;if(!entry.materials.includes(label)&&entry.materials.length<10)entry.materials.push(label);
+      try{return draw.call(this,object,info);}finally{entry.draws+=info.render.drawCalls-before.draws;entry.triangles+=info.render.triangles-before.triangles;}
+    };
+  }
   const device=renderer.backend.device;
   // Initial WebGPU attributes use mappedAtCreation, not queue.writeBuffer.
   // Keep allocations separate from incremental uploads to expose first draw work.
@@ -57,7 +69,7 @@ const instrument=String.raw`
       return original.apply(this,args);
     };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
   }
-  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
@@ -105,7 +117,7 @@ const spawn=String.raw`
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
   await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
   const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
-  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1`,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}`,{waitUntil:'domcontentloaded',timeout:30000});
   // GPU/compositor backpressure can delay RAF while JS setup has completed.
   // Poll readiness independently; do not require a displayed frame to see it.
   await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:bootTimeoutMs,polling:250}),bootTimeoutMs+5000,'Native boot');
@@ -133,6 +145,9 @@ const spawn=String.raw`
   };
   await capture('town-before-driving');
   await page.locator('#game canvas').focus();
+  // Optional CPU sampling is diagnostic, never a timing-comparable FPS run.
+  const cpuTrace=process.env.PROFILE_CPU_TRACE==='1'?await page.context().newCDPSession(page):null;
+  if(cpuTrace){await cpuTrace.send('Profiler.enable');await cpuTrace.send('Profiler.start');report.performanceComparisonEligible=false;report.cpuTraceRequested=true;}
   const start=await page.evaluate(()=>{__everwild.gpuTiming(true);__nativeProfile.resetUploadTrace();return __everwild.startNativeLoop();});await page.keyboard.down('w');
   try{
    report.drive=await bounded(page.evaluate(({first,target})=>new Promise(resolve=>{
@@ -143,7 +158,7 @@ const spawn=String.raw`
     const watch=()=>{if(done)return;collect();if(__nativeProfile.frames()-first>=target)return finish('frame-target');raf=requestAnimationFrame(watch);};
     timer=setTimeout(()=>finish('wall-limit'),60000);raf=requestAnimationFrame(watch);
    }),{first:start.frames,target:targetFrames}),65000,'Native drive');
-  }finally{await page.keyboard.up('w');}
+  }finally{await page.keyboard.up('w');if(cpuTrace){const {profile}=await cpuTrace.send('Profiler.stop');fs.writeFileSync(path.join(output,'drive.cpuprofile'),JSON.stringify(profile));await cpuTrace.detach();}}
   console.log('NATIVE_GAME_DRIVE',report.drive.reason,report.drive.trace.frames.length);save();
   await capture('town-after-driving');
   if(process.env.PROFILE_UI==='1'){

@@ -303,12 +303,13 @@ try {
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
     renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
-    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();world.streamWorkBudget?.reset();previousCpuMs=null;return;}
+    if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
     if(!renderer.userData.runtime.frameQueue.available())return;
+    const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
     const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
-      quality.update(elapsed*1000,{cpuMs:previousCpuMs});
+      quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure});
       if(reflectionTier!==quality.state.reflectionTier){reflectionTier=quality.state.reflectionTier;post.setReflectionTier(reflectionTier);}
     }else{quality.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;

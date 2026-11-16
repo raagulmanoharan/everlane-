@@ -5,9 +5,13 @@ const queue=createFrameQueue({onSubmittedWorkDone:()=>new Promise((resolve,rejec
 for(let i=0;i<2;i++){assert(queue.available());queue.submitted();}
 for(let i=0;i<1000;i++)assert(!queue.available(),'RAF cannot outrun a stalled GPU');
 assert.equal(fences.length,2);assert.equal(queue.state.peak,2);
+assert.equal(queue.consumeBackpressure(),true);
+assert.equal(queue.consumeBackpressure(),false,'consumed pressure cannot leak into another frame or across pause');
 fences[0].resolve();await Promise.resolve();assert(queue.available());queue.submitted();
 assert.equal(queue.state.pending,2);assert(!queue.available());
 fences[1].resolve();fences[2].resolve();await Promise.resolve();assert(queue.available());assert.equal(queue.state.pending,0);
+assert.equal(queue.consumeBackpressure(),true,'retain the intervening skipped submission until consumed');
+assert.equal(queue.consumeBackpressure(),false);
 queue.submitted();fences[3].reject(Error('device lost'));await Promise.resolve();
 assert(!queue.available());assert.deepEqual(errors,['device lost']);assert.equal(queue.state.pending,0);
 const disposed=createFrameQueue({onSubmittedWorkDone:()=>Promise.reject(Error('disposed'))},{onError:()=>assert.fail('intentional disposal is not a device failure')});

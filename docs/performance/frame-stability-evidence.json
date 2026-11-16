@@ -1,0 +1,466 @@
+{
+  "date": "2026-11-16",
+  "baseline": "9ea0607e88392901a95a6cdf2e441ada5945aa74",
+  "scope": "Rendering bounds and mixed CPU/GPU pressure. No hardware FPS qualification.",
+  "cloudRaster": {
+    "differentComponents": 0,
+    "fullPixels": 524288,
+    "stripPixels": 8192,
+    "stripDraws": 64,
+    "firstStripRows": 8
+  },
+  "nativeBaseline": {
+    "sourceCommit": "9ea0607e88392901a95a6cdf2e441ada5945aa74",
+    "sourceSha256": "afef2c54fad4c3d0edeeea3033e07e110d2c855cd4b1f19c4145482aefd0e907",
+    "sourceEndSha256": "afef2c54fad4c3d0edeeea3033e07e110d2c855cd4b1f19c4145482aefd0e907",
+    "sourceUnchanged": true,
+    "harnessSha256": "67b35c963ff827f53e74664f77c6403eecd8b222b74232a568218ca258551d8e",
+    "browserVersion": "154.0.8037.57",
+    "viewport": [
+      320,
+      240
+    ],
+    "dpr": 1,
+    "softwareAdapter": true,
+    "hardwarePerformance": false,
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": null,
+    "drivenHorizontalMetres": 0.11036358697660771,
+    "errors": [],
+    "assetErrors": [],
+    "cloudSoftwareSampleMs": 2090.924795,
+    "initialDraws": 764,
+    "initialTriangles": 3348891,
+    "qualityEnd": {
+      "ratio": 1,
+      "baseRatio": 1,
+      "minRatio": 0.75,
+      "targetMs": 18,
+      "averageMs": 18,
+      "cpuAverageMs": null,
+      "reflectionTier": "full",
+      "limitedBy": "warming",
+      "reason": "gap",
+      "changes": 0
+    },
+    "frameCount": 3,
+    "peakPendingGpuFrames": 2
+  },
+  "nativeCandidate": {
+    "sourceCommit": "9ea0607e88392901a95a6cdf2e441ada5945aa74",
+    "sourceSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceEndSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceUnchanged": true,
+    "harnessSha256": "67b35c963ff827f53e74664f77c6403eecd8b222b74232a568218ca258551d8e",
+    "browserVersion": "154.0.8037.57",
+    "viewport": [
+      320,
+      240
+    ],
+    "dpr": 1,
+    "softwareAdapter": true,
+    "hardwarePerformance": false,
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "drivenHorizontalMetres": 0.05229605828312139,
+    "errors": [],
+    "assetErrors": [],
+    "cloudSoftwareSampleMs": 30.432567,
+    "initialDraws": 764,
+    "initialTriangles": 3348891,
+    "qualityEnd": {
+      "ratio": 0.9,
+      "baseRatio": 1,
+      "minRatio": 0.75,
+      "targetMs": 18,
+      "averageMs": 116.5999999983006,
+      "cpuAverageMs": 70.30000000070896,
+      "reflectionTier": "reduced",
+      "limitedBy": "gpu-backpressure",
+      "reason": "sustained-render-cost",
+      "changes": 1
+    },
+    "frameCount": 3,
+    "peakPendingGpuFrames": 2
+  },
+  "screenshots": {
+    "baseline": "52363c46687501b659c87377212bbe3e4fbf8282f5a864baf4126834a9ef8f66",
+    "candidate": "52363c46687501b659c87377212bbe3e4fbf8282f5a864baf4126834a9ef8f66",
+    "identical": true,
+    "dimensions": [
+      320,
+      240
+    ],
+    "scope": "Actual full-game initial cockpit render; not a completed rendered journey"
+  },
+  "checks": [
+    {
+      "name": "cloud-cache",
+      "exit": 0,
+      "seconds": 0.215
+    },
+    {
+      "name": "cloud-volume",
+      "exit": 0,
+      "seconds": 1.318
+    },
+    {
+      "name": "volumetric-fog",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "xz-fog",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "fog-streaming-cover",
+      "exit": 0,
+      "seconds": 0.216
+    },
+    {
+      "name": "render-budget",
+      "exit": 0,
+      "seconds": 0.065
+    },
+    {
+      "name": "gpu-frame-queue",
+      "exit": 0,
+      "seconds": 0.032
+    },
+    {
+      "name": "webgpu-frame-timing",
+      "exit": 0,
+      "seconds": 0.064
+    },
+    {
+      "name": "webgpu-render-counters",
+      "exit": 0,
+      "seconds": 0.114
+    },
+    {
+      "name": "mirror-clearing",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "mirror-shadow-reuse",
+      "exit": 0,
+      "seconds": 0.065
+    },
+    {
+      "name": "mirrors",
+      "exit": 0,
+      "seconds": 0.215
+    },
+    {
+      "name": "postprocessing",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "wet-reflections",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "stream-work-budget",
+      "exit": 0,
+      "seconds": 1.068
+    },
+    {
+      "name": "stream-arrival-budget",
+      "exit": 0,
+      "seconds": 0.033
+    },
+    {
+      "name": "stream-publication-budget",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "startup-reserve",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "photography",
+      "exit": 0,
+      "seconds": 0.165
+    },
+    {
+      "name": "driving-cameras",
+      "exit": 0,
+      "seconds": 0.115
+    },
+    {
+      "name": "camera-transitions",
+      "exit": 0,
+      "seconds": 0.115
+    },
+    {
+      "name": "vehicle-controls",
+      "exit": 0,
+      "seconds": 0.416
+    },
+    {
+      "name": "vehicle-handling",
+      "exit": 0,
+      "seconds": 1.018
+    },
+    {
+      "name": "vehicle-assists",
+      "exit": 0,
+      "seconds": 0.566
+    },
+    {
+      "name": "world-state",
+      "exit": 0,
+      "seconds": 0.215
+    },
+    {
+      "name": "recovery-readiness",
+      "exit": 0,
+      "seconds": 0.215
+    }
+  ],
+  "limits": [
+    "SwiftShader software GPU, not the reported MacBook Pro.",
+    "Three rendered candidate frames cover only 0.052 m.",
+    "Pass timestamps are diagnostic single samples with differing capture boundaries, not a hardware benchmark.",
+    "Original 24-frame CPU-traced full-game attempt timed out at six frames and is not a pass.",
+    "Entire repository suite not rerun; existing landmark-fidelity baseline failure remains documented in SUSTAINED-DRIVING.md."
+  ],
+  "continuousTownDrive": {
+    "passed": true,
+    "sourceSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceEndSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+    "sourceUnchanged": true,
+    "continuousDrivePassed": true,
+    "roadCoveragePassed": true,
+    "detailedGroundCoveragePassed": true,
+    "drainCompleted": true,
+    "driving": {
+      "completed": true,
+      "targetSpeed": 8.3,
+      "steps": 5188,
+      "length": 701.5205289390692,
+      "progress": 697.5550496667894,
+      "maxError": 1.1300361733925024,
+      "maxSpeed": 8.441555559494082,
+      "recoveries": 0,
+      "simulationSeconds": 86.46666666666667,
+      "cameraChecks": [
+        {
+          "step": 60,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7027.312637601121,
+            39.148703833242955,
+            -23971.49027701355
+          ],
+          "fov": 58
+        },
+        {
+          "step": 660,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7047.6729286505915,
+            37.902176973011564,
+            -23890.99425540432
+          ],
+          "fov": 72
+        },
+        {
+          "step": 1260,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7066.9585671772165,
+            39.18321110079838,
+            -23817.68128344642
+          ],
+          "fov": 58
+        },
+        {
+          "step": 1860,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7089.8457711171895,
+            37.90221132060303,
+            -23731.61563417642
+          ],
+          "fov": 72
+        },
+        {
+          "step": 2460,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7110.218685646053,
+            39.24949624742646,
+            -23658.272257091936
+          ],
+          "fov": 58
+        },
+        {
+          "step": 3060,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7143.564530497143,
+            37.84620401569924,
+            -23579.930662744515
+          ],
+          "fov": 72
+        },
+        {
+          "step": 3660,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7212.210808230825,
+            39.247646116396616,
+            -23549.08458877026
+          ],
+          "fov": 58
+        },
+        {
+          "step": 4260,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7292.482313750241,
+            37.90324484876804,
+            -23512.280078945805
+          ],
+          "fov": 72
+        },
+        {
+          "step": 4860,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7361.04557188325,
+            39.21708225383776,
+            -23481.29888278566
+          ],
+          "fov": 58
+        }
+      ],
+      "collision": {
+        "rebuilds": 28,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 20.5999999998603
+      },
+      "initialCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 68.69999999995343
+      }
+    },
+    "path": {
+      "kind": "town",
+      "siteId": null,
+      "town": {
+        "district": "mere-city",
+        "targetSpeed": 8.3,
+        "anchorParcel": "mere-city:lot:22841",
+        "roadParent": "mere-south:north:13",
+        "roadIds": [
+          "mere-south:north:13/part-8-2",
+          "mere-south:north:13/part-8-3",
+          "mere-south:north:13/part-9-1",
+          "mere-south:north:13/part-9-2",
+          "mere-south:north:13/part-9-3",
+          "mere-south:north:13/part-10-1",
+          "mere-south:north:13",
+          "mere-south:north:13/part-10-3"
+        ],
+        "nearbyParcels": 37,
+        "anchor": {
+          "x": -7205.525065524329,
+          "z": -23536.637185412746
+        }
+      },
+      "start": {
+        "x": -7028.619558726958,
+        "y": 36.922087860107425,
+        "z": -23966.53836899673,
+        "s": 1866.186805288808,
+        "id": "mere-south:north:13/part-8-2"
+      },
+      "end": {
+        "x": -7411.219569967856,
+        "y": 36.922087860107425,
+        "z": -23458.398157964428,
+        "s": 2566.186805288808,
+        "id": "mere-south:north:13/part-10-3"
+      },
+      "startDistanceToSiteBoundsM": null,
+      "updates": 5188,
+      "zSweepMetres": 508.14021103230334,
+      "distanceMetres": 701.5205289390692,
+      "workerYieldEveryUpdates": 4
+    },
+    "atlas": {
+      "id": "mere-county",
+      "version": 2,
+      "assetRoot": "/world/releases/8bf9e74d29bad807c0532bbf1bba763945e6dc354958e453c47e85f8470423d2",
+      "roadSha256": "0ee6975ec87d5049e8a7a1f5b460d8d66e5aa90a474390aeab71bacc4e5baaa9",
+      "roads": 25767,
+      "seedNumber": -379914100
+    },
+    "worldUpdateMs": {
+      "count": 5188,
+      "totalMs": 16865.90000000433,
+      "p50Ms": 3.1000000000931323,
+      "p95Ms": 5.2999999998137355,
+      "p99Ms": 9.5,
+      "maxMs": 44.699999999953434,
+      "over16Ms": 14,
+      "over50Ms": 0
+    },
+    "drain": {
+      "updates": 877,
+      "wallMs": 5787.300000000047,
+      "updateMs": {
+        "count": 877,
+        "totalMs": 1971.100000001723,
+        "p50Ms": 2,
+        "p95Ms": 4,
+        "p99Ms": 6.600000000093132,
+        "maxMs": 47,
+        "over16Ms": 2,
+        "over50Ms": 0
+      },
+      "completed": true
+    },
+    "maxima": {
+      "resident": 97,
+      "pendingChunks": 17,
+      "revision": 286,
+      "treeJobs": 156,
+      "workerJobs": 148,
+      "workerQueue": 146,
+      "uploadsQueued": 10,
+      "uploadsCompleted": 916,
+      "uploadsDiscarded": 4,
+      "treeRecords": 616,
+      "poolVersion": 916,
+      "authoredSites": 0
+    },
+    "roadMissingUpdates": 0,
+    "carMissingUpdates": 0,
+    "nearCoverageMissingSamples": 0,
+    "latePublications": [],
+    "roadCheckCount": 87,
+    "scope": "Real Jolt controls, actual released county, physics and streaming; no renderer. Scripted 33.33 ms pressure feedback is not measured GPU timing."
+  }
+}

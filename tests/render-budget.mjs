@@ -38,6 +38,15 @@ for(const base of [1,1.5]){
 
 // CPU-bound driving and isolated loading/scheduler stalls do not blur the scene.
 const cpu=fixture();step(cpu.budget,30,25,22);assert.equal(cpu.changes.length,0);assert.equal(cpu.budget.state.limitedBy,'cpu');
+const gpuWait=fixture(1.5);
+for(let t=0;t<12000;t+=120)gpuWait.budget.update(120,{cpuMs:22,gpuBackpressure:true});
+assert(gpuWait.budget.state.ratio<1,'confirmed GPU stalls must not be hidden by a modestly over-budget CPU callback');
+const cpuWait=fixture();
+for(let t=0;t<12000;t+=120)cpuWait.budget.update(120,{cpuMs:110,gpuBackpressure:true});
+assert.equal(cpuWait.changes.length,0,'CPU-dominated stalls retain their pixels even when a GPU frame also waits');
+const severe=fixture();
+for(let t=0;t<12000;t+=500)severe.budget.update(500,{cpuMs:22,gpuBackpressure:true});
+assert.equal(severe.budget.state.ratio,.75,'genuine single-digit GPU overload must adapt instead of resetting forever');
 const mixed=fixture();step(mixed.budget,2.1,25,15);assert.equal(mixed.budget.state.ratio,.9,'a callback below the CPU budget must not hide excess GPU/display cost');
 const fractional=fixture(1.3333);step(fractional.budget,15,25,5);assert(fractional.changes.every((ratio,i)=>ratio>=(i?fractional.changes[i-1]:1.3333)-.100000001),'fractional display DPRs retain the same maximum resize step');
 const spikes=fixture();

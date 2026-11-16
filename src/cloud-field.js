@@ -29,19 +29,22 @@ export async function createCloudField(renderer,seed){
  const quad=new THREE.QuadMesh(material);
  const previous={value:targets[0].texture},current={value:targets[0].texture},blend={value:1};
  let old=0,front=0,back=1,strip=0,initialized=false,lastClock=NaN;
- const lastOrigin=new THREE.Vector3(Infinity,Infinity,Infinity),savedViewport=new THREE.Vector4(),savedScissor=new THREE.Vector4();
+ const lastOrigin=new THREE.Vector3(Infinity,Infinity,Infinity);
  const state={...CLOUD_FIELD,technique:'Three.js volumetric lighting / cached cloud volume',sharedFogNoise:true,updates:0,draws:0,noiseBytes:data.byteLength,cacheBytes:CLOUD_FIELD.width*CLOUD_FIELD.height*4*3*2,precision:'rgba16f',integration:'stable midpoint',rayPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height/CLOUD_FIELD.strips,stepPixelsPerFrame:CLOUD_FIELD.width*CLOUD_FIELD.height*CLOUD_FIELD.steps/CLOUD_FIELD.strips};
  function draw(index,part){
-  const target=renderer.getRenderTarget(),autoClear=renderer.autoClear,scissorTest=renderer.getScissorTest();
+  const target=renderer.getRenderTarget(),autoClear=renderer.autoClear;
   const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
-  renderer.getViewport(savedViewport);renderer.getScissor(savedScissor);
   try{
-   renderer.autoClear=false;renderer.setRenderTarget(targets[index]);
-   renderer.setViewport(0,0,CLOUD_FIELD.width,CLOUD_FIELD.height);
-   renderer.setScissor(0,part<0?0:part*CLOUD_FIELD.height/CLOUD_FIELD.strips,CLOUD_FIELD.width,part<0?CLOUD_FIELD.height:CLOUD_FIELD.height/CLOUD_FIELD.strips);
-   renderer.setScissorTest(true);quad.render(renderer);state.draws++;
+   // Native Three reads the target's scissor, not the canvas setters. The
+   // canvas-only setting shaded the entire panorama for EVERY strip: 64x
+   // the intended work. Keep full UVs while rasterizing just the owned rows.
+   const cache=targets[index];
+   cache.viewport.set(0,0,CLOUD_FIELD.width,CLOUD_FIELD.height);
+   cache.scissor.set(0,part<0?0:part*CLOUD_FIELD.height/CLOUD_FIELD.strips,CLOUD_FIELD.width,part<0?CLOUD_FIELD.height:CLOUD_FIELD.height/CLOUD_FIELD.strips);
+   cache.scissorTest=part>=0;
+   renderer.autoClear=false;renderer.setRenderTarget(cache);quad.render(renderer);state.draws++;
   }finally{
-   renderer.setRenderTarget(target,face,level);renderer.setViewport(savedViewport);renderer.setScissor(savedScissor);renderer.setScissorTest(scissorTest);renderer.autoClear=autoClear;
+   renderer.setRenderTarget(target,face,level);renderer.autoClear=autoClear;
   }
  }
  function capture(source,position){

@@ -8,7 +8,7 @@ globalThis.Worker=class{postMessage(){queueMicrotask(()=>this.onmessage({data:{d
 function mockRenderer(){
  let target={name:'main'},viewport=new THREE.Vector4(3,4,640,400),scissor=new THREE.Vector4(8,9,320,200),scissorTest=false;
  const calls=[];
- return{calls,autoClear:true,getRenderTarget:()=>target,getActiveCubeFace:()=>0,getActiveMipmapLevel:()=>0,getScissorTest:()=>scissorTest,getViewport:v=>v.copy(viewport),getScissor:v=>v.copy(scissor),setRenderTarget:t=>target=t,setViewport:(...v)=>viewport.copy(v.length===1?v[0]:new THREE.Vector4(...v)),setScissor:(...v)=>scissor.copy(v.length===1?v[0]:new THREE.Vector4(...v)),setScissorTest:v=>scissorTest=v,render(){calls.push({target,scissor:scissor.toArray(),...this.sample()});}};
+ return{calls,autoClear:true,getRenderTarget:()=>target,getActiveCubeFace:()=>0,getActiveMipmapLevel:()=>0,getScissorTest:()=>scissorTest,getViewport:v=>v.copy(viewport),getScissor:v=>v.copy(scissor),setRenderTarget:t=>target=t,setViewport:(...v)=>viewport.copy(v.length===1?v[0]:new THREE.Vector4(...v)),setScissor:(...v)=>scissor.copy(v.length===1?v[0]:new THREE.Vector4(...v)),setScissorTest:v=>scissorTest=v,render(){calls.push({target,scissor:(target.scissor||scissor).toArray(),scissorTest:target.scissorTest??scissorTest,...this.sample()});}};
 }
 try{
  for(let run=0;run<2;run++){
@@ -23,6 +23,11 @@ try{
   }
   assert.notEqual(field.current.value,initial);assert.equal(field.previous.value,initial);assert.equal(field.blend.value,0);
   assert(renderer.calls.slice(1).every(c=>c.clock===1&&c.origin[0]===21),'all strips share one frozen weather/origin sample');
+  assert.equal(renderer.calls[0].scissorTest,false,'forced initialization fills the entire panorama');
+  for(const [i,draw]of renderer.calls.slice(1).entries()){
+   assert.equal(draw.scissorTest,true,'the target, not the canvas, enables strip clipping');
+   assert.deepEqual(draw.scissor,[0,i*8,1024,8]);
+  }
   assert.equal(renderer.calls.length,65);assert.equal(renderer.getRenderTarget(),oldTarget);assert.equal(renderer.autoClear,true);assert.equal(renderer.getScissorTest(),false);
   assert.deepEqual(renderer.getViewport(new THREE.Vector4()).toArray(),[3,4,640,400]);assert.deepEqual(renderer.getScissor(new THREE.Vector4()).toArray(),[8,9,320,200]);
   field.update(source,position);assert.equal(renderer.calls.length,65,'static QA views do not rebuild the cache');

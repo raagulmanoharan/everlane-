@@ -1,5 +1,14 @@
 # Measuring on a Mac
 
+For the 16 November repeated-stall fix, use baseline `9ea0607` and the candidate
+described in [FRAME-STABILITY.md](FRAME-STABILITY.md). The old revisions below
+belong to earlier investigations. The native harness now supports
+`PROFILE_CPU_TRACE=1` (writes `drive.cpuprofile`) and
+`PROFILE_RENDER_BREAKDOWN=1` (bounded per-pass draws/triangles and sampled pass
+timestamps). Run these diagnostics separately from clean comparisons: CPU
+sampling and draw instrumentation add overhead. Neither software GPU timestamps
+nor cloud callback rates qualify Mac performance.
+
 The cloud environment uses software-rendered Chromium, so it cannot establish
 Mac GPU frame rates. Run this workload locally on the Mac. It records frame
 intervals while accelerating in the cockpit, the game's actual native WebGPU
