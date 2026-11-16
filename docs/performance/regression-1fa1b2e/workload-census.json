@@ -1,0 +1,287 @@
+{
+  "scope": "Native renderer workload census; not hardware FPS or a qualified full rendered journey. Historical and fresh evidence are explicitly distinguished. Opening and forest are different scenes; forest samples share a road ID/index but its alignment changed.",
+  "hardwareFPSMeasured": false,
+  "records": [
+    {
+      "case": "baseline-opening",
+      "provenance": "fresh, restored runtime, ordinary opening",
+      "runtimeSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+      "harnessSha256": "7ba2e2835552d13280bb411e319543d80925d5b5e12f24df99826f5c69bae627",
+      "sourceUnchanged": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "pose": {
+        "kind": "Unchanged game opening, no QA relocation",
+        "z": 180
+      },
+      "submittedTrianglesAcrossPasses": 5759321,
+      "submittedDrawsAcrossPasses": 765,
+      "gpuTrackedBytes": 839052502,
+      "geometryBufferBytes": 377237620,
+      "vegetation": {
+        "trees": 404,
+        "nearInstances": 147,
+        "middleInstances": 225,
+        "geometryBytes": 346146816,
+        "renderedTriangles": 3312660,
+        "drawBatches": 53
+      },
+      "grassInstances": 301771,
+      "visibleGrassInstances": 134387,
+      "capturePassed": null,
+      "errors": [],
+      "rendererErrors": [],
+      "finalGpuFrameQueue": {
+        "limit": 2,
+        "pending": 2,
+        "submitted": 2,
+        "completed": 0,
+        "skipped": 0,
+        "peak": 2,
+        "failed": null
+      },
+      "fullRenderedJourneyCompleted": false
+    },
+    {
+      "case": "baseline-forest",
+      "provenance": "fresh, restored runtime, fixed forest-road address",
+      "runtimeSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+      "harnessSha256": "f997a25c043e9190d13b75a76f1a7320317e7a0d8637c3ac874b1d1e43183cca",
+      "sourceUnchanged": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "pose": {
+        "kind": "QA initial forest road address only",
+        "roadId": "regional-136",
+        "index": 120,
+        "pose": {
+          "x": -23933.16391976773,
+          "z": -28904.708557539787,
+          "y": 115.90682220458984,
+          "yaw": 2.152112551533686
+        }
+      },
+      "submittedTrianglesAcrossPasses": 7692566,
+      "submittedDrawsAcrossPasses": 838,
+      "gpuTrackedBytes": 948621383,
+      "geometryBufferBytes": 625854452,
+      "vegetation": {
+        "trees": 616,
+        "nearInstances": 212,
+        "middleInstances": 347,
+        "geometryBytes": 596287488,
+        "renderedTriangles": 5786398,
+        "drawBatches": 90
+      },
+      "grassInstances": 311378,
+      "visibleGrassInstances": 147626,
+      "capturePassed": null,
+      "errors": [],
+      "rendererErrors": [],
+      "finalGpuFrameQueue": {
+        "limit": 2,
+        "pending": 2,
+        "submitted": 2,
+        "completed": 0,
+        "skipped": 0,
+        "peak": 2,
+        "failed": null
+      },
+      "fullRenderedJourneyCompleted": false
+    },
+    {
+      "case": "withdrawn-forest",
+      "provenance": "historical capture from withdrawn 1fa1b2e, new forest start",
+      "runtimeSha256": "6e08ec7ca9028776e2678c321deebe3bd01fb6d6cd1992c1528648f2fea73f61",
+      "harnessSha256": "a49d3a84f0f88562600af18b5d9d4d804befdf0a4c81c57e5c2ef9f3ceb6ab7d",
+      "sourceUnchanged": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "pose": {
+        "kind": "QA initial catalog arrival only",
+        "x": -23927.69874418191,
+        "z": -28895.480152689634,
+        "y": 115.77348110592929,
+        "yaw": 1.8718091137557855,
+        "id": "forest-circuit",
+        "roadId": "regional-136",
+        "index": 120,
+        "direction": 1
+      },
+      "submittedTrianglesAcrossPasses": 7930671,
+      "submittedDrawsAcrossPasses": 936,
+      "gpuTrackedBytes": 1031761853,
+      "geometryBufferBytes": 691725924,
+      "vegetation": {
+        "trees": 694,
+        "nearInstances": 235,
+        "middleInstances": 339,
+        "geometryBytes": 662016000,
+        "renderedTriangles": 6184718,
+        "drawBatches": 98
+      },
+      "grassInstances": 337682,
+      "visibleGrassInstances": 161032,
+      "capturePassed": false,
+      "errors": [],
+      "rendererErrors": [],
+      "finalGpuFrameQueue": {
+        "limit": 2,
+        "pending": 1,
+        "submitted": 2,
+        "completed": 1,
+        "skipped": 1,
+        "peak": 2,
+        "failed": null
+      },
+      "fullRenderedJourneyCompleted": false
+    },
+    {
+      "case": "baseline-town",
+      "provenance": "historical matched town baseline",
+      "runtimeSha256": "47ff440b1f08aa1f9be9a640804ab1fe4a7eb762f5763b499527ee95c028bcc6",
+      "harnessSha256": "67b35c963ff827f53e74664f77c6403eecd8b222b74232a568218ca258551d8e",
+      "sourceUnchanged": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "pose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "submittedTrianglesAcrossPasses": 4562906,
+      "submittedDrawsAcrossPasses": 1004,
+      "gpuTrackedBytes": 740738828,
+      "geometryBufferBytes": 311673054,
+      "vegetation": {
+        "trees": 243,
+        "nearInstances": 30,
+        "middleInstances": 153,
+        "geometryBytes": 233053184,
+        "renderedTriangles": 1300766,
+        "drawBatches": 39
+      },
+      "grassInstances": 200462,
+      "visibleGrassInstances": 89937,
+      "capturePassed": true,
+      "errors": [],
+      "rendererErrors": [],
+      "finalGpuFrameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 3,
+        "completed": 3,
+        "skipped": 888,
+        "peak": 2,
+        "failed": null
+      },
+      "fullRenderedJourneyCompleted": false
+    },
+    {
+      "case": "withdrawn-town",
+      "provenance": "historical matched town candidate",
+      "runtimeSha256": "4bd16552a49ca17d6a69202f223af09d2c281436358794d8d0d363823c0db55c",
+      "harnessSha256": "67b35c963ff827f53e74664f77c6403eecd8b222b74232a568218ca258551d8e",
+      "sourceUnchanged": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "pose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "submittedTrianglesAcrossPasses": 4562906,
+      "submittedDrawsAcrossPasses": 1004,
+      "gpuTrackedBytes": 739881417,
+      "geometryBufferBytes": 310814942,
+      "vegetation": {
+        "trees": 243,
+        "nearInstances": 30,
+        "middleInstances": 153,
+        "geometryBytes": 232195072,
+        "renderedTriangles": 1300766,
+        "drawBatches": 39
+      },
+      "grassInstances": 200462,
+      "visibleGrassInstances": 89937,
+      "capturePassed": true,
+      "errors": [],
+      "rendererErrors": [],
+      "finalGpuFrameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 17,
+        "completed": 17,
+        "skipped": 4707,
+        "peak": 2,
+        "failed": null
+      },
+      "fullRenderedJourneyCompleted": false
+    }
+  ]
+}

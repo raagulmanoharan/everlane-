@@ -21,12 +21,14 @@ const dpr=Number(process.env.PROFILE_DPR||(process.platform==='darwin'?2:1));
 const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
+const scenario=process.env.PROFILE_SCENARIO||'town';
+if(!['town','opening','forest-circuit'].includes(scenario))throw Error('Native scenario must be town, opening or forest-circuit');
 if(!['none','compositor','runtime'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor or runtime');
 if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isFinite(dpr)||dpr<.5||dpr>3||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/DPR/frame target outside bounded range');
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
-const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),kind:'Actual full game, native WebGPU and real RAF+keyboard. Fixed initial dense Mere City street pose and nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const report={label,project,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
@@ -84,12 +86,25 @@ const spawn=String.raw`
   nativeProfile.initialPose={kind:'QA initial spawn only, actual released dense-city lane',roadId:townRoad.id,parent:townRoad.parent,index:townIndex,station:.5,pose:{...destinationPose},district:'mere-city',anchorParcel:town.id,parcelsWithin180M:townDensity};
   environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.58,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
 `;
+// These fixed QA cases work on both sides of the 1fa1b2e regression. They do
+// not depend on the withdrawn random-start module or change normal gameplay.
+const comparisonSpawn=scenario==='town'?spawn:(scenario==='forest-circuit'?String.raw`
+  const road=county.roads.get('regional-136'),index=120;
+  if(!road||index>=road.count-1)throw Error('Forest regression address is unavailable');
+  const i=(road.start+index)*8,p=county.points,dx=p[i+8]-p[i],dz=p[i+10]-p[i+2],length=Math.hypot(dx,dz),lane=Math.min(1.8,road.width*.25);
+  destinationPose={x:p[i]+dz/length*lane,z:p[i+2]-dx/length*lane,y:p[i+1],yaw:Math.atan2(-dx,-dz)};
+  nativeProfile.initialPose={kind:'QA initial forest road address only',roadId:road.id,index,pose:{...destinationPose}};
+`:String.raw`
+  nativeProfile.initialPose={kind:'Unchanged game opening, no QA relocation',z:startZ};
+`)+String.raw`
+  environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.78,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
+`;
 (async()=>{
  const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[{name:'native-performance-observer',enforce:'pre',transform(code,id){if(photoLimit&&id.split('?')[0].endsWith('/src/render/runtime.js'))return code.replace('return {texture: limit, renderbuffer: limit};', 'return {texture: Math.min(limit,'+photoLimit+'), renderbuffer: Math.min(limit,'+photoLimit+')};');if(!id.split('?')[0].endsWith('/src/main.js'))return;
   const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
   for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
-  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,spawn+'\n'+pauseAnchor);
+  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,comparisonSpawn+'\n'+pauseAnchor);
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
   for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){

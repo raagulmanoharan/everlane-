@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "url": "https://everwild-exploration.vercel.app",
+  "restoredDeployment": "dpl_Bpb8c4eqftmxAHsrrBDqmt3HfFnG",
+  "restoredCommit": "7234144514d09c43994aa86feda7c34f8dfb8802",
+  "tlsVerification": true,
+  "checks": [
+    {
+      "file": "index.html",
+      "status": 200,
+      "exactMatch": true,
+      "sha256": "17f675573257a96a47f35082c06e0f7f1f78ee4d02ed95ea9a0579ad2a6dd9c7"
+    },
+    {
+      "file": "assets/game-DVDYpQDA.js",
+      "status": 200,
+      "exactMatch": true
+    },
+    {
+      "file": "assets/main-DAop-RfN.js",
+      "status": 200,
+      "exactMatch": true,
+      "sha256": "13c140c30af21f3f20a4007f49800231fde95daf243bfd0412f95cb20b9ee4da"
+    }
+  ]
+}

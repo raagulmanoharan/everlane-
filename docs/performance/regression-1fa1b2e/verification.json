@@ -1,0 +1,14 @@
+{
+  "productionRestoredTo": "7234144514d09c43994aa86feda7c34f8dfb8802",
+  "withdrawnRelease": "1fa1b2efac78ab55e1e2228af0f6aba69958f9dc",
+  "revertCommit": "d7c4137",
+  "runtimeAndPublicAssetsMatchBaseline": true,
+  "buildPassed": true,
+  "buildCommand": "VITE_MEGASCANS_ASSET_BASE= npm run build",
+  "rebuiltMainMatchesBaselineAfterDependencyFilenameNormalization": true,
+  "liveHtmlEntryAndMainMatchArchivedBaselineExactly": true,
+  "newRuntimeOptimizationShipped": false,
+  "hardwarePerformanceRecoveryConfirmed": false,
+  "fullTestSuiteRerun": false,
+  "testScope": "Exact baseline restoration, production byte verification, rebuild and two native scenario workload censuses. No unvalidated replacement optimization."
+}
