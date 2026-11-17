@@ -3,7 +3,7 @@ import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
-import {createGameRenderer,rendererDiagnostics,renderCounters} from './render/runtime.js';
+import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
 import {COUNTY} from './county-config.js';
 import {loadCountyAtlas} from './county-atlas.js';
@@ -131,14 +131,6 @@ try {
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
-  let cemeteryPreparation;
-  function prepareNearbyCemetery(p){
-    if(cemeteryPreparation)return cemeteryPreparation;
-    const site=world.authored().plan('sad_hill');
-    if(site&&Math.hypot(p.x-site.x,p.z-site.z)<900)
-      cemeteryPreparation=world.authoredRenderer.precompileCemetery(renderer,camera,scene).catch(error=>console.warn('Cemetery shader preparation failed',error));
-    return cemeteryPreparation;
-  }
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
@@ -159,7 +151,6 @@ try {
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
-  await prepareNearbyCemetery(position);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
   await world.scannedProps.prepare(position);
@@ -173,7 +164,7 @@ try {
   await ui.progress('Loading nearby terrain…',72);
   // Every tile touching the 220 m view is complete, including at cell edges.
   // Distant corners of the square reserve can stream after the opening view.
-  world.preload(position,{initialDistance:220});
+  await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
@@ -299,7 +290,6 @@ try {
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
-    void prepareNearbyCemetery(position);
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
@@ -318,7 +308,8 @@ try {
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   await ui.progress('Checking the view…',96);
-  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
+  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);
+  await post.settleReflections();render(0);await finishOpeningFrame(renderer);
   const animateGame=now=>{
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);

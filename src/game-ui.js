@@ -373,7 +373,7 @@ export function createGameUI() {
       for (const [key, value] of Object.entries(settings))
         callbacks.onSetting?.(key, value);
     },
-    progress(label, value) {
+    progress(label, value, {paint=true}={}) {
       const loading = document.getElementById("loading");
       if (!loading) return;
       loading.querySelector(".loading-stage").textContent = label;
@@ -381,6 +381,7 @@ export function createGameUI() {
       loading.querySelector(".loading-count").textContent = String(
         Math.round(value),
       ).padStart(2, "0");
+      if(!paint)return;
       // Let the stage paint before synchronous world/GPU preparation begins.
       // The timeout only avoids waiting on a hidden tab's suspended RAF; it
       // never advances progress or substitutes a made-up loading timer.

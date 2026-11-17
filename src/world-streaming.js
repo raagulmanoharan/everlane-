@@ -74,6 +74,35 @@ export function preloadWorld(world,position,options={}) {
   world.backdrop?.update(position,world.weather,true);
   return world.state;
 }
+
+const yieldToBrowser=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+// Same opening coverage as the synchronous recovery/QA path, but construction
+// keeps the ordinary cooperative deadlines. Workers, input and the loading UI
+// can progress between slices; no playable frame sees a partial opening.
+export async function preloadWorldAsync(world,position,{initialDistance=220,onProgress=()=>{},yieldTask=yieldToBrowser,...options}={}){
+  if(world.boundary().outside(position.x,position.z))return world.state;
+  if(!(initialDistance>0))throw Error('Invalid initial streaming distance');
+  if(world.preloading)throw Error('World preload is already active');
+  world.preloadDistance=initialDistance;world.lastCell='';
+  world.preloading=true;world.cooperativePreload=true;
+  let completed=-1;
+  const pending=()=>world.chunkJob||world.farJob||world.farRequest||world.streamCursor<world.pendingChunks.length||
+    world.authoredSitePreparation&&!world.authoredSitePreparation.ready||!authoredSitesReady(world,position)||
+    world.countySilhouettes?.state?.pending||world.backdrop?.state?.pending||world.forestImpostors?.state?.pending||world.undergrowth?.state?.groundDetail?.pending;
+  try{
+    do{
+      world.update(position,options);
+      const count=[...world.targetKeys].filter(key=>world.chunks.has(key)).length;
+      if(count!==completed){completed=count;onProgress({completed,total:world.targetKeys.size});}
+      // Yield even on the last slice so worker completions and browser paint
+      // cannot be starved by the next startup stage.
+      await yieldTask();
+    }while(pending());
+  }finally{
+    world.preloading=false;world.cooperativePreload=false;world.preloadDistance=Infinity;world.lastCell='';
+  }
+  return world.state;
+}
 export function isWorldReady(world,position,radius=180,{detail=true}={}){
   if(!authoredSitesReady(world,position))return false;
   const plan=chunkWindow(position,{size:world.size,radius:world.radius});
@@ -165,8 +194,9 @@ export function prioritizeGroundedTiles(tiles,position,size=64){
 }
 export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
   if(world.boundary().outside(position.x,position.z))return;
+  const immediate=!!world.preloading&&!world.cooperativePreload;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
-  work.begin({force:!!world.preloading,recovery});
+  work.begin({force:immediate,recovery});
   world.scannedProps?.update(position,viewer);
   world.updateAuthoredSites?.(position);
   world.lastPosition.copy(position);
@@ -243,7 +273,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
-  advanceAuthoredSites(world,position,world.preloading?Infinity:Math.min(deadline,performance.now()+1));
+  advanceAuthoredSites(world,position,immediate?Infinity:Math.min(deadline,performance.now()+1));
   while(performance.now()<deadline){
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
@@ -268,7 +298,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
         world.streamRevision++;coverageDirty=true;membershipDirty=true;
         // Completion is also a first-render upload event. CPU-cheap chunks
         // must not publish a burst of geometry in the same driving frame.
-        if(!world.preloading)break;
+        if(!immediate)break;
       }else world.release(result.value);
     }else if(performance.now()>=deadline){
       break;
@@ -292,10 +322,10 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   work.queues((queue,end)=>{
     switch(queue){
       case 0:advanceFarTerrain(world,work.limit(.6));break;
-      case 1:world.countySilhouettes?.update(position,!!world.preloading,end);break;
+      case 1:world.countySilhouettes?.update(position,immediate,end);break;
       case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
-      case 3:world.backdrop?.update(position,world.weather,world.preloading,end);break;
-      case 4:world.forestImpostors?.update(position,world.preloading,end);break;
+      case 3:world.backdrop?.update(position,world.weather,immediate,end);break;
+      case 4:world.forestImpostors?.update(position,immediate,end);break;
       case 5:world.undergrowth?.advanceDetail?.(viewer,end);break;
     }
   });

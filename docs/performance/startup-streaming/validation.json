@@ -1,0 +1,710 @@
+{
+  "baselineCommit": "c237fe6479a74edcfbaf69adda548b9da76c6666",
+  "finalRuntimeSourceSha256": "764b3a79ccb0c9062c8d4bd6d945e7553909c796e0a147fe8cd395a457238815",
+  "hardwareFpsMeasured": false,
+  "runs": {
+    "before-town-4": {
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "rawReport": "artifacts/performance/startup-contract/before-town-4/report.json",
+      "rawSha256": "f603d58a296eb85625816e7dea27c43850100782a9a7c1e5e52359f29600597c",
+      "passed": true,
+      "sourceUnchanged": true,
+      "softwareAdapter": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "startupReadyMs": 31040,
+      "firstCompletedCaptureMs": 65218,
+      "preloadWallMs": 13801.600000000559,
+      "maxPreloadOverlappingLongTaskMs": 13802,
+      "maxOpeningLongTaskMs": 13802,
+      "encodedAssetAndAtlasMiB": 113.01804637908936,
+      "encodedAtlasMiB": 53.92523765563965,
+      "draw": {
+        "calls": 920,
+        "frameCalls": 26,
+        "drawCalls": 920,
+        "triangles": 4345476,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "resources": {
+        "attributes": 2004,
+        "attributesSize": 196949272,
+        "geometries": 555,
+        "indexAttributes": 545,
+        "indexAttributesSize": 34741190,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 173,
+        "programsSize": 4131628,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 199,
+        "texturesSize": 399139869,
+        "uniformBuffers": 714,
+        "uniformBuffersSize": 272640,
+        "total": 635234599
+      },
+      "chunks": 52,
+      "uiPassed": null,
+      "photoPassed": null,
+      "cameraChecks": null,
+      "runtimeErrors": [],
+      "localAssetErrors": []
+    },
+    "after-town-gated": {
+      "sourceSha256": "764b3a79ccb0c9062c8d4bd6d945e7553909c796e0a147fe8cd395a457238815",
+      "rawReport": "artifacts/performance/startup-contract/after-town-gated/report.json",
+      "rawSha256": "58a686557671e07508be4908b8d4af0385e14f7280733c69171d4abe62e01100",
+      "passed": true,
+      "sourceUnchanged": true,
+      "softwareAdapter": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "startupReadyMs": 69852,
+      "firstCompletedCaptureMs": 70382,
+      "preloadWallMs": 16291.5,
+      "maxPreloadOverlappingLongTaskMs": 112,
+      "maxOpeningLongTaskMs": 7194,
+      "encodedAssetAndAtlasMiB": 113.01804637908936,
+      "encodedAtlasMiB": 53.92523765563965,
+      "draw": {
+        "calls": 920,
+        "frameCalls": 26,
+        "drawCalls": 920,
+        "triangles": 4345476,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "resources": {
+        "attributes": 2004,
+        "attributesSize": 196949272,
+        "geometries": 555,
+        "indexAttributes": 545,
+        "indexAttributesSize": 34741190,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 173,
+        "programsSize": 4131628,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 199,
+        "texturesSize": 399139869,
+        "uniformBuffers": 714,
+        "uniformBuffersSize": 272640,
+        "total": 635234599
+      },
+      "chunks": 52,
+      "uiPassed": true,
+      "photoPassed": true,
+      "cameraChecks": [
+        {
+          "name": "switched-view",
+          "camera": {
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7268.607566682284,
+              38.16449261992928,
+              -23523.42381895376
+            ],
+            "fov": 58
+          },
+          "frames": 10
+        },
+        {
+          "name": "returned-view",
+          "camera": {
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7275.781987683912,
+              37.03259234526587,
+              -23520.57034546688
+            ],
+            "fov": 72
+          },
+          "frames": 17
+        },
+        {
+          "name": "trackpad, photo entry, gallery and Escape exit",
+          "before": [
+            0,
+            -0.12
+          ],
+          "after": [
+            -0.12,
+            -0.1575
+          ]
+        }
+      ],
+      "runtimeErrors": [],
+      "localAssetErrors": []
+    },
+    "after-forest": {
+      "sourceSha256": "764b3a79ccb0c9062c8d4bd6d945e7553909c796e0a147fe8cd395a457238815",
+      "rawReport": "artifacts/performance/startup-contract/after-forest/report.json",
+      "rawSha256": "088fe06c7ca14b7489fec953e9f9debff4df24d9a4cf094b06151bc2cf7849f6",
+      "passed": true,
+      "sourceUnchanged": true,
+      "softwareAdapter": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "startupReadyMs": 71371,
+      "firstCompletedCaptureMs": 72386,
+      "preloadWallMs": 9869.899999999441,
+      "maxPreloadOverlappingLongTaskMs": 112,
+      "maxOpeningLongTaskMs": 6465,
+      "encodedAssetAndAtlasMiB": 113.01804637908936,
+      "encodedAtlasMiB": 53.92523765563965,
+      "draw": {
+        "calls": 618,
+        "frameCalls": 26,
+        "drawCalls": 618,
+        "triangles": 6542047,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "resources": {
+        "attributes": 1055,
+        "attributesSize": 399021364,
+        "geometries": 218,
+        "indexAttributes": 211,
+        "indexAttributesSize": 93980976,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 129,
+        "programsSize": 3080550,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 27,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 299,
+        "texturesSize": 311077485,
+        "uniformBuffers": 336,
+        "uniformBuffersSize": 150928,
+        "total": 807311303
+      },
+      "chunks": 54,
+      "uiPassed": null,
+      "photoPassed": null,
+      "cameraChecks": null,
+      "runtimeErrors": [],
+      "localAssetErrors": []
+    },
+    "keeper-arrival": {
+      "rawReport": "artifacts/performance/startup-contract/keeper-arrival/report.json",
+      "rawSha256": "860e0c1be225d7a3cc5693c77f03f140260706ae7fa327264701c87d66c66678",
+      "sourceSha256": "793f008aebf9da82f412bb8e130f447b20e125aa0bf3f04d34edf535637bfefc",
+      "startupVariant": "Earlier startup-only warmup variant; same World/physics/streaming implementation",
+      "passed": true,
+      "continuousDrivePassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "readyTemplates": {
+        "builds": 0,
+        "triangles": 0,
+        "maxTriangles": 0,
+        "maxDrawCalls": 0,
+        "sharedMaterials": 20,
+        "sharedTextures": 2,
+        "localBillboardPrints": 0,
+        "referenceFaces": 0,
+        "cachedColliderPlans": 0,
+        "cachedTemplates": 0,
+        "pendingTemplates": 0,
+        "geometryBytes": 0,
+        "instanceBytes": 0
+      },
+      "driving": {
+        "completed": true,
+        "targetSpeed": 20,
+        "steps": 3866,
+        "length": 1156.853957084053,
+        "progress": 1153.010207084053,
+        "maxError": 3.036913694356574,
+        "maxSpeed": 20.00965559981678,
+        "recoveries": 0,
+        "simulationSeconds": 64.43333333333334,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24176.165210473857,
+              131.75504923787997,
+              -58387.28482177654
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24257.62158928511,
+              136.12521056525486,
+              -58480.979689085696
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24433.015561801323,
+              143.0987540224313,
+              -58550.4559870885
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24605.178856857525,
+              148.20890052180204,
+              -58467.150425767606
+            ],
+            "fov": 72
+          },
+          {
+            "step": 2460,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24772.60636238206,
+              149.5403712377648,
+              -58378.651632590525
+            ],
+            "fov": 58
+          },
+          {
+            "step": 3060,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24876.35636510266,
+              148.20751523704743,
+              -58466.75149829864
+            ],
+            "fov": 72
+          },
+          {
+            "step": 3660,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24721.350858644906,
+              149.53544843430691,
+              -58544.98924276764
+            ],
+            "fov": 58
+          }
+        ],
+        "collision": {
+          "rebuilds": 47,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 38.299999999813735
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 99.70000000018626
+        }
+      },
+      "targetReadiness": {
+        "admissionCheckpoint": {
+          "step": 1173,
+          "id": "keeper_pier",
+          "distanceToBoundsM": 249.96092656049925,
+          "resident": true,
+          "preparation": null
+        },
+        "readyAtAdmission": true,
+        "lateSweepUpdates": 0,
+        "lateDrainUpdates": 0,
+        "final": {
+          "id": "keeper_pier",
+          "distanceToBoundsM": 0,
+          "resident": true,
+          "preparation": null
+        }
+      },
+      "maxima": {
+        "resident": 95,
+        "pendingChunks": 31,
+        "revision": 361,
+        "treeJobs": 17,
+        "workerJobs": 16,
+        "workerQueue": 14,
+        "uploadsQueued": 2,
+        "uploadsCompleted": 26,
+        "uploadsDiscarded": 0,
+        "treeRecords": 57,
+        "poolVersion": 26,
+        "authoredSites": 1
+      },
+      "drain": {
+        "updates": 227,
+        "wallMs": 2200.7999999998137,
+        "updateMs": {
+          "count": 227,
+          "totalMs": 1155.0999999931082,
+          "p50Ms": 4.2000000001862645,
+          "p95Ms": 8.400000000372529,
+          "p99Ms": 23.899999999441206,
+          "maxMs": 37.5,
+          "over16Ms": 6,
+          "over50Ms": 0
+        },
+        "completed": true
+      },
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0,
+      "worldUpdateMs": {
+        "count": 3866,
+        "totalMs": 24585.100000089034,
+        "p50Ms": 5.2999999998137355,
+        "p95Ms": 16.700000000186265,
+        "p99Ms": 27.200000000186265,
+        "maxMs": 77.29999999981374,
+        "over16Ms": 194,
+        "over50Ms": 3
+      }
+    },
+    "keeper-exit": {
+      "rawReport": "artifacts/performance/startup-contract/keeper-exit/report.json",
+      "rawSha256": "ca8e3f7387443ed0d87f8ea86319ff3123835f69b318d42e58aa506d066fb9d5",
+      "sourceSha256": "764b3a79ccb0c9062c8d4bd6d945e7553909c796e0a147fe8cd395a457238815",
+      "startupVariant": "final",
+      "passed": true,
+      "continuousDrivePassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "readyTemplates": {
+        "builds": 0,
+        "triangles": 0,
+        "maxTriangles": 0,
+        "maxDrawCalls": 0,
+        "sharedMaterials": 20,
+        "sharedTextures": 2,
+        "localBillboardPrints": 0,
+        "referenceFaces": 0,
+        "cachedColliderPlans": 0,
+        "cachedTemplates": 0,
+        "pendingTemplates": 0,
+        "geometryBytes": 0,
+        "instanceBytes": 0
+      },
+      "driving": {
+        "completed": true,
+        "targetSpeed": 20,
+        "steps": 3780,
+        "length": 1156.8539570840471,
+        "progress": 1153.0086220554413,
+        "maxError": 3.06300853521995,
+        "maxSpeed": 20.100464095716145,
+        "recoveries": 0,
+        "simulationSeconds": 63,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24721.42029241819,
+              149.48227233767824,
+              -58627.877343558226
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24754.99805356216,
+              148.20792252603331,
+              -58497.940819398194
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24885.68958012949,
+              149.54183755181623,
+              -58408.207970429634
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24714.412147497056,
+              148.20903070786056,
+              -58403.028259144274
+            ],
+            "fov": 72
+          },
+          {
+            "step": 2460,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24558.107771951927,
+              148.36831855860945,
+              -58509.875689795525
+            ],
+            "fov": 58
+          },
+          {
+            "step": 3060,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -24370.35442681271,
+              139.52205967221687,
+              -58529.10955963475
+            ],
+            "fov": 72
+          },
+          {
+            "step": 3660,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -24210.92963607051,
+              134.76638558659366,
+              -58431.94451798451
+            ],
+            "fov": 58
+          }
+        ],
+        "collision": {
+          "rebuilds": 47,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 37
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 164.3999999994412
+        }
+      },
+      "targetReadiness": {
+        "admissionCheckpoint": {
+          "step": 0,
+          "id": "keeper_pier",
+          "distanceToBoundsM": 0,
+          "resident": true,
+          "preparation": null
+        },
+        "readyAtAdmission": true,
+        "lateSweepUpdates": 0,
+        "lateDrainUpdates": 0,
+        "final": {
+          "id": "keeper_pier",
+          "distanceToBoundsM": 514.8108376893589,
+          "resident": false,
+          "preparation": null
+        }
+      },
+      "maxima": {
+        "resident": 93,
+        "pendingChunks": 24,
+        "revision": 364,
+        "treeJobs": 6,
+        "workerJobs": 6,
+        "workerQueue": 4,
+        "uploadsQueued": 1,
+        "uploadsCompleted": 56,
+        "uploadsDiscarded": 0,
+        "treeRecords": 57,
+        "poolVersion": 56,
+        "authoredSites": 1
+      },
+      "drain": {
+        "updates": 260,
+        "wallMs": 2654.7999999998137,
+        "updateMs": {
+          "count": 260,
+          "totalMs": 1474.2000000150874,
+          "p50Ms": 4.900000000372529,
+          "p95Ms": 7.8999999994412065,
+          "p99Ms": 26.300000000745058,
+          "maxMs": 45.299999999813735,
+          "over16Ms": 6,
+          "over50Ms": 0
+        },
+        "completed": true
+      },
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0,
+      "worldUpdateMs": {
+        "count": 3780,
+        "totalMs": 22789.500000044703,
+        "p50Ms": 5,
+        "p95Ms": 15.099999999627471,
+        "p99Ms": 28.299999999813735,
+        "maxMs": 69.20000000018626,
+        "over16Ms": 165,
+        "over50Ms": 3
+      }
+    }
+  },
+  "checks": [
+    {
+      "test": "startup-reserve",
+      "passed": true
+    },
+    {
+      "test": "authored-template-staging",
+      "passed": true
+    },
+    {
+      "test": "authored-site-streaming",
+      "passed": true
+    },
+    {
+      "test": "world-lifecycle",
+      "passed": true
+    },
+    {
+      "test": "stream-work-budget",
+      "passed": true
+    },
+    {
+      "test": "stream-publication-budget",
+      "passed": true
+    },
+    {
+      "test": "stream-arrival-budget",
+      "passed": true
+    },
+    {
+      "test": "performance-policy",
+      "passed": true
+    },
+    {
+      "test": "adaptive-foliage",
+      "passed": true
+    },
+    {
+      "test": "render-budget",
+      "passed": true
+    },
+    {
+      "test": "gpu-frame-queue",
+      "passed": true
+    },
+    {
+      "test": "botanical-paired",
+      "passed": true
+    },
+    {
+      "test": "botanical-cancellation",
+      "passed": true
+    },
+    {
+      "test": "tree-upload-queue",
+      "passed": true
+    },
+    {
+      "test": "photography",
+      "passed": true
+    },
+    {
+      "test": "world-radio",
+      "passed": true
+    },
+    {
+      "test": "interface-settings",
+      "passed": true
+    },
+    {
+      "test": "forest-stream-progress",
+      "passed": true
+    },
+    {
+      "test": "forest-reserve",
+      "passed": true
+    },
+    {
+      "test": "scenery-streaming",
+      "passed": true
+    },
+    {
+      "test": "camera-transitions",
+      "passed": true
+    },
+    {
+      "test": "collision-staging",
+      "passed": true
+    },
+    {
+      "test": "recovery-readiness",
+      "passed": true
+    },
+    {
+      "test": "sad-hill",
+      "passed": true
+    },
+    {
+      "test": "old-growth-grove",
+      "passed": true
+    },
+    {
+      "test": "landmark-fidelity",
+      "passed": false
+    },
+    {
+      "test": "opening-frame",
+      "passed": true
+    },
+    {
+      "test": "distant-template-laziness",
+      "passed": true
+    }
+  ],
+  "baselineFailure": {
+    "test": "landmark-fidelity",
+    "message": "keeper_pier:main road support 0.050354655921580616 exceeds 0.05",
+    "reproducedOnUnchangedBaseline": true
+  },
+  "unqualifiedChecks": {
+    "sad-hill-cold-drive": "Fixture requires main edge to begin 500 m outside site; Sad Hill does not satisfy that path assumption. No successful drive is claimed. Staged metadata/build/revisit and existing Sad Hill tests passed.",
+    "liveRadio": "External requests deliberately returned 503 in browser smoke; unit controls passed. Live radio connectivity was not measured."
+  },
+  "rejectedExperiments": [
+    "Immediate target restoration during compileAsync produced invalid glass framebuffer formats and failed captures.",
+    "Holding target for loading-only compileAsync fixed rendering but added preparation wait; the extra compile pass was removed."
+  ]
+}

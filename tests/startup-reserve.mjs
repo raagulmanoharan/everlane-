@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {chunkWindow} from '../src/streaming.js';
-import {preloadWorld,updateWorld,isWorldReady,prioritizeGroundedTiles} from '../src/world-streaming.js';
+import {preloadWorld,preloadWorldAsync,updateWorld,isWorldReady,prioritizeGroundedTiles} from '../src/world-streaming.js';
 
 // Real scheduling with cheap geometry: opening coverage must hold at tile
 // edges/corners, then expand without replacing the opening landscape.
@@ -38,4 +38,22 @@ const failure=fixture();failure.update=()=>{throw Error('injected build failure'
 assert.throws(()=>preloadWorld(failure,new THREE.Vector3(),{initialDistance:220}),/injected/);
 assert.equal(failure.preloading,false);assert.equal(failure.preloadDistance,Infinity);assert.equal(failure.lastCell,'');
 assert.throws(()=>preloadWorld(fixture(),new THREE.Vector3(),{initialDistance:0}),/Invalid/);
+// Cooperative boot must build exactly the synchronous opening, yielding while
+// it is still incomplete. Background reserves also finish behind the curtain.
+for(const x of [0,31.99,32,63.99]){
+ const p=new THREE.Vector3(x,0,31.99),w=fixture(),reference=fixture(),progress=[];
+ let yields=0,background=4;
+ w.backdrop={get state(){return{pending:background>0};},update(p,weather,immediate){assert.equal(immediate,false);background=Math.max(0,background-1);}};
+ preloadWorld(reference,p,{initialDistance:220});
+ await preloadWorldAsync(w,p,{onProgress:q=>progress.push(q),yieldTask:async()=>{yields++;assert(w.preloading&&w.cooperativePreload);}});
+ assert.deepEqual([...w.chunks.keys()].sort(),[...reference.chunks.keys()].sort());
+ assert(isWorldReady(w,p,220));assert(yields>=w.chunks.size,'each publication yields to the browser');
+ assert.equal(background,0);assert.equal(w.cooperativePreload,false);assert.equal(w.preloading,false);assert.equal(w.lastCell,'');
+ assert.equal(progress.at(-1).completed,progress.at(-1).total);
+ assert(progress.every((q,i)=>!i||q.completed>progress[i-1].completed));
+}
+const failedAsync=fixture();failedAsync.update=()=>{throw Error('injected async build failure');};
+await assert.rejects(preloadWorldAsync(failedAsync,new THREE.Vector3()),/injected/);
+assert.equal(failedAsync.preloading,false);assert.equal(failedAsync.cooperativePreload,false);assert.equal(failedAsync.preloadDistance,Infinity);
+await assert.rejects(preloadWorldAsync(fixture(),new THREE.Vector3(),{initialDistance:0}),/Invalid/);
 console.log(JSON.stringify({passed:true,openingTiles:[Math.min(...counts),Math.max(...counts)],runtimeTiles:81,positions:counts.length}));

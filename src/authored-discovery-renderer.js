@@ -376,25 +376,13 @@ export function createAuthoredDiscoveryRenderer(world){
  }
  function collidersFor(plan){return colliderPlan(plan,false);}
  function billboardCollidersFor(plan){return colliderPlan(plan,true);}
- async function precompileCemetery(renderer,camera,scene){
-  const {root}=templateFor(world.authored().plan('sad_hill')),maps=new Set();
-  root.traverse(o=>{if(o.material)for(const value of Object.values(o.material))if(value?.isTexture)maps.add(value);});
-  if(world.journeyGravel?.map)maps.add(world.journeyGravel.map);
-  for(const map of maps)renderer.initTexture(map);
-  await renderer.compileAsync(root,camera,scene);
-  // The track is streamed as ordinary merged geometry, not instanced geometry.
-  const g=new THREE.PlaneGeometry(1,1);g.setAttribute('trackDistance',new THREE.Float32BufferAttribute([0,4,0,4,0,4,0,4],2));
-  const mesh=new THREE.Mesh(g,world.journeyGravel);mesh.receiveShadow=true;
-  try{await renderer.compileAsync(mesh,camera,scene);}finally{g.dispose();}
- }
  // One scene and board frame per discovery; location-specific local prints and
  // the shared reference atlas are owned here, never by streamed chunks.
  function dispose(){for(const {owned,root,task,ready}of templates.values()){if(!ready){task.return();continue;}root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});owned.forEach(g=>g.dispose());}for(const g of referenceFaces.values())g.dispose();referenceFaces.clear();billboardPrints.clear();templates.clear();colliderCache.clear();ownedMaterials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
- // Build this final CPU template during World.ready, beside the existing
- // cemetery/grove preparation. The first streaming placement only clones it;
- // no scene attachment or distant detail residency is introduced here.
+ // Synchronous helpers remain for explicit asset inspection/tests. Normal
+ // gameplay builds through buildSteps under the approach streaming deadline.
  function prepareKeeper(){return templateFor(world.authored().plan('keeper_pier'));}
- return {build,buildSteps,cancelBuild,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,precompileCemetery,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
+ return {build,buildSteps,cancelBuild,buildBillboard,collidersFor,billboardCollidersFor,dispose,mapMaterial,prepareKeeper,prepareGrove:()=>templateFor(world.authored().plan('hollow_grove')),prepareCemetery:()=>templateFor(world.authored().plan('sad_hill')),get state(){
   let geometryBytes=0,instanceBytes=0;for(const {owned,root}of templates.values()){for(const g of owned){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}root.traverse(o=>{if(o.isInstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength||0);});}
   for(const g of referenceFaces.values()){geometryBytes+=g.index?.array.byteLength||0;for(const a of Object.values(g.attributes))geometryBytes+=a.array.byteLength;}
   return{...count,sharedMaterials:ownedMaterials.length,sharedTextures:textures.length,localBillboardPrints:billboardPrints.size,referenceFaces:referenceFaces.size,cachedColliderPlans:colliderCache.size,cachedTemplates:templates.size,pendingTemplates:[...templates.values()].filter(t=>!t.ready).length,geometryBytes,instanceBytes};
