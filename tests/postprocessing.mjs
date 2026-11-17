@@ -65,6 +65,21 @@ assert.equal(film.uniforms.lightBloom.node.value,post.bloom.getTextureNode().val
 post.update(0,{daylight:0,elapsed:100});assert(post.state.lightDust.lensAmount>0);
 post.setLightDust(false);assert.equal(post.state.lightDust.lensAmount,0);assert.equal(focus.uniforms.dustTextureAmount.value,0);
 post.setLightDust(true);post.update(0,{daylight:1});assert.equal(post.state.lightDust.lensAmount,0);
+// Quality changes retain the same owned targets and user toggles. Fog stays on;
+// only its sampling resolution changes, never its density or distance profile.
+post.setVolumeEnabled(true);post.setOcclusion(true);
+const fogDensity=post.volume.material.uniforms.fogDensity.value;
+for(const tier of [3,2,1,0,3,0]){
+ post.setQualityTier(tier);post.update(0,{wetness:1});
+ assert.equal(post.state.qualityTier,tier);assert(post.ao.enabled);assert(post.volume.enabled);
+ assert.equal(post.volume.material.uniforms.fogDensity.value,fogDensity);
+ assert.deepEqual(post.targets,targets);
+ if(tier>=2)assert(!post.reflections.requested);
+}
+post.setOcclusion(false);post.setVolumeEnabled(false);post.setReflections(false);
+post.setQualityTier(0);post.update(0,{wetness:1});assert(!post.ao.enabled&&!post.volume.enabled&&!post.reflections.requested);
+post.setQualityTier(3);assert.deepEqual(post.state.softOcclusion.resolution,[200,100]);
+post.setQualityTier(0);assert.deepEqual(post.state.softOcclusion.resolution,[400,200]);
 let disposedTargets=0,maskDisposed=0;
 for(const target of [post.ao.raw,post.ao.filtered,...Object.values(post.targets)])target.addEventListener('dispose',()=>disposedTargets++);
 film.uniforms.lensDirt.value.addEventListener('dispose',()=>maskDisposed++);

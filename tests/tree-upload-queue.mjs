@@ -13,5 +13,14 @@ assert.equal(v.uploads.length,10);assert(v.generator.paused,'Completed data must
 v.flushUploads(Infinity,1);assert.equal(records.filter(r=>r.full).length,1,'Only one tree handoff per driving frame');assert.equal(v.uploads.length,9);
 const obsolete=records[1];v.records.delete(obsolete.plan.id);v.flushUploads(Infinity,1);assert.equal(obsolete.full,undefined,'Retired records must not reappear from late worker results');assert.equal(v.uploadStats.discarded,1);
 await v.settled();assert.equal(v.uploads.length,0);assert.equal(v.pending.size,0);assert(!v.generator.paused);assert(records.filter(r=>r!==obsolete).every(r=>r.full),'Startup/photo drain must not deadlock while workers are paused');
+// A tier reduction can make a completed full-detail job irrelevant while the
+// tree still belongs to the resident world. Discard that upload, then allow a
+// later upgrade to generate the same identity without a stuck waiting flag.
+const adaptive=make(20);v.records.set(adaptive.plan.id,adaptive);v.request(adaptive,'full');
+await Promise.resolve();await Promise.resolve();v.highEnd=20;v.highStart=10;
+v.flushUploads(Infinity,Infinity);await Promise.all([...v.pending]);
+assert(!adaptive.full);assert.equal(adaptive.waiting.size,0);
+v.highEnd=100;v.highStart=70;v.request(adaptive,'full');await v.settled();
+assert(adaptive.full);assert(adaptive.full.pool.mesh.layers.isEnabled(2));v.release(adaptive);
 for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);v.batches.dispose();g.dispose();material.dispose();
 console.log('PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.');

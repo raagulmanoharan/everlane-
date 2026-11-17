@@ -22,6 +22,12 @@ export function createRenderBudget(baseRatio,onChange,{minRatio=.75,targetMs=18}
     onChange(ratio);
   }
   return {
+    setViewportLimits(base,minimum){
+      if(!Number.isFinite(base)||!Number.isFinite(minimum)||!(base>0)||!(minimum>0)||minimum>base)throw Error('Invalid viewport limits');
+      baseRatio=base;minRatio=minimum;state.baseRatio=base;state.minRatio=minimum;
+      change(Math.min(base,Math.max(minimum,ratio)),'viewport');
+      state.reflectionTier=ratio<baseRatio?'reduced':'full';reset();
+    },
     update(ms,{cpuMs,gpuBackpressure=false}={}){
       if(!Number.isFinite(ms)||ms<=0)return;
       const cpuKnown=Number.isFinite(cpuMs)&&cpuMs>=0;

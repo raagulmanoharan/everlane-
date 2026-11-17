@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {mirrorApertures} from './mirror-apertures.js';
 import { frameCorners } from 'three/addons/utils/CameraUtils.js';
 import {createMirrorShadowReuse} from './render/mirror-shadow-reuse.js';
+import {proxyFoliageView} from './render/foliage-views.js';
 
 // One rounded aperture defines both bezel and silver surface.
 export function mirrorGeometry(width,height,radius=.012){
@@ -35,6 +36,7 @@ export function fitMirrorCamera(virtualCamera,eye,matrix,width,height){
  virtualCamera.updateMatrixWorld(true);return true;
 }
 export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,surface}){
+ let refreshHz=Infinity;
  const mirrors=[],frustum=new THREE.Frustum(),projection=new THREE.Matrix4(),eye=new THREE.Vector3();
  const shadows=createMirrorShadowReuse(scene);
  const exterior=new MeshStandardNodeMaterial({color:0x78857f,metalness:.95,roughness:.14});
@@ -48,14 +50,17 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   target.depthTexture=new THREE.DepthTexture(target.width,target.height,THREE.FloatType);
   const material=new MeshBasicNodeMaterial({name:'Silvered shaped mirror',fog:false});material.colorNode=mirrorSurface(target.texture,width,height,name==='rearMirror'?.035:.065);
   const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.coordinateSystem=renderer.coordinateSystem;virtualCamera.far=48000;virtualCamera.layers.enable(1);
-  mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false});
+  proxyFoliageView(virtualCamera);
+  mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false,updatedAt:-Infinity});
  }
- return{setMode(mode){for(const m of mirrors)m.mesh.material=mode==='cockpit'?m.material:exterior;},update(mode,renderMain=null){
+ return{setRefreshRate(hz){if(!(hz>0))throw Error('Invalid mirror cadence');refreshHz=hz;},setMode(mode){for(const m of mirrors){m.mesh.material=mode==='cockpit'?m.material:exterior;m.updatedAt=-Infinity;}},update(mode,renderMain=null){
   if(mode!=='cockpit')return renderMain?.();camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
   const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.
   for(const m of mirrors)m.mesh.visible=false;
-  try{shadows.begin();for(const m of mirrors){m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;
+  const now=performance.now();
+  try{shadows.begin();for(const m of mirrors){const wasVisible=m.visible;m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;
+    if(wasVisible&&now-m.updatedAt<1000/refreshHz)continue;
     // All apertures observe the same world pose. Per-camera culling, LOD and
     // render callbacks still run; only redundant scene-transform walks stop.
     if(sceneAutoUpdate&&!scenePrepared){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;scenePrepared=true;}
@@ -63,7 +68,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
     // Renderer.render already clears all buffers with its default flags.
     // Retain the explicit full clear when a caller changes any of those flags.
     if(!renderer.autoClear||!renderer.autoClearColor||!renderer.autoClearDepth||!renderer.autoClearStencil)renderer.clear();
-    renderer.render(scene,m.camera);shadows.afterRender(m.camera);m.updates++;}
+    renderer.render(scene,m.camera);shadows.afterRender(m.camera);m.updates++;m.updatedAt=now;}
     if(renderMain){
       // The synchronous callback renders the same world pose. Only post
       // uniforms change after mirrors; vehicle/world transforms are complete.
@@ -71,5 +76,5 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
       shadows.beforeMain(camera);return renderMain();
     }}
   finally{scene.matrixWorldAutoUpdate=sceneAutoUpdate;shadows.end();for(const m of mirrors)m.mesh.visible=true;renderer.setRenderTarget(previous);}
-  },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
+  },get state(){return mirrors.map(m=>({name:m.name,updates:m.updates,visible:m.visible,refreshHz,foliage:'resident-impostors',resolution:[m.target.width,m.target.height],position:m.mesh.getWorldPosition(new THREE.Vector3()).toArray(),camera:m.camera.position.toArray(),shaped:true}));}};
 }

@@ -1,0 +1,1990 @@
+{
+  "baseline": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+  "scope": "Actual full game on SwiftShader: workload counts and image correctness, not hardware FPS. Initial-tier overrides are recorded. Continuous Jolt trips are separate, nonrendered checks with real World/assets/workers. Native short drives are not claimed as complete long rendered journeys.",
+  "native": [
+    {
+      "label": "steady-before-forest",
+      "sourceCommit": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+      "sourceSha256": "b083bc6b21c8d5672dcb591681903b53fec6e82f37923284afe8e503660d606d",
+      "harnessSha256": "a11b4688d94acc0b34b8ef0198adf39731bd6ba004578540162c6325620da640",
+      "scenario": "forest-circuit",
+      "initialSceneTier": null,
+      "softwareAdapter": true,
+      "hardwarePerformance": false,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "uiPassed": null,
+      "photoPassed": null,
+      "photoTestLimit": null,
+      "drivenHorizontalMetres": 0.01918943103932377,
+      "reportSha256": "7156557cd1e97bc02f717aa5e02b4dc58233d1a384dc47f5a42349c62948d8dc",
+      "initialPose": {
+        "kind": "QA initial forest road address only",
+        "roadId": "regional-136",
+        "index": 120,
+        "pose": {
+          "x": -23927.69874418191,
+          "z": -28895.480152689634,
+          "y": 115.6358871459961,
+          "yaw": 1.8718091137557855
+        }
+      },
+      "initialRender": {
+        "calls": 936,
+        "frameCalls": 26,
+        "drawCalls": 936,
+        "triangles": 7930671,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialSceneQuality": null,
+      "initialPixels": [
+        480,
+        270
+      ],
+      "treeGeometryBytes": 662203392,
+      "treeGeometryTriangles": 6184718,
+      "treeCount": 694,
+      "treeLodRange": [
+        110,
+        150
+      ],
+      "treeFadeRange": [
+        170,
+        210
+      ],
+      "passGeometry": [
+        {
+          "target": "",
+          "draws": 415,
+          "triangles": 2557746
+        },
+        {
+          "target": "ShadowMap",
+          "draws": 118,
+          "triangles": 1079406
+        },
+        {
+          "target": "",
+          "draws": 80,
+          "triangles": 1300990
+        },
+        {
+          "target": "MainSceneHDR",
+          "draws": 301,
+          "triangles": 2992507
+        }
+      ],
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.78357767489492,
+            "min": 1,
+            "max": 124,
+            "visibleFraction": 0.9503086419753086,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 42.01002282664319,
+            "min": 0.6666666666666666,
+            "max": 112.33333333333333,
+            "visibleFraction": 0.9519675925925926,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": null,
+      "photoCapture": null
+    },
+    {
+      "label": "steady-before-town",
+      "sourceCommit": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+      "sourceSha256": "b083bc6b21c8d5672dcb591681903b53fec6e82f37923284afe8e503660d606d",
+      "harnessSha256": "a11b4688d94acc0b34b8ef0198adf39731bd6ba004578540162c6325620da640",
+      "scenario": "town",
+      "initialSceneTier": null,
+      "softwareAdapter": true,
+      "hardwarePerformance": false,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "uiPassed": null,
+      "photoPassed": null,
+      "photoTestLimit": null,
+      "drivenHorizontalMetres": 0.11989994376256993,
+      "reportSha256": "1142425d203fbca9b0d0bbf6fd767da7d72346acd2c60e029110f09fcca67107",
+      "initialPose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "initialRender": {
+        "calls": 1004,
+        "frameCalls": 26,
+        "drawCalls": 1004,
+        "triangles": 4562906,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialSceneQuality": null,
+      "initialPixels": [
+        480,
+        270
+      ],
+      "treeGeometryBytes": 232195072,
+      "treeGeometryTriangles": 1300766,
+      "treeCount": 243,
+      "treeLodRange": [
+        110,
+        150
+      ],
+      "treeFadeRange": [
+        170,
+        210
+      ],
+      "passGeometry": [
+        {
+          "target": "",
+          "draws": 173,
+          "triangles": 1064196
+        },
+        {
+          "target": "ShadowMap",
+          "draws": 108,
+          "triangles": 262543
+        },
+        {
+          "target": "",
+          "draws": 152,
+          "triangles": 1064499
+        },
+        {
+          "target": "MainSceneHDR",
+          "draws": 549,
+          "triangles": 2171646
+        }
+      ],
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 34.606458333334764,
+            "min": 0.3333333333333333,
+            "max": 170,
+            "visibleFraction": 0.945925925925926,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 34.59759998713953,
+            "min": 0,
+            "max": 185.66666666666666,
+            "visibleFraction": 0.9478443287037037,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": null,
+      "photoCapture": null
+    },
+    {
+      "label": "steady-after-full-forest",
+      "sourceCommit": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "harnessSha256": "19472138c25ae11fca2cb89de635de0477f02b7bb6bb16d39430edf03f7d5920",
+      "scenario": "forest-circuit",
+      "initialSceneTier": 0,
+      "softwareAdapter": true,
+      "hardwarePerformance": false,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "uiPassed": null,
+      "photoPassed": null,
+      "photoTestLimit": null,
+      "drivenHorizontalMetres": 0.03255183016273582,
+      "reportSha256": "873d54691e50c241b8faff77d29be8f3f8ee814f8dc0a60b731fb18a80ff5ca8",
+      "initialPose": {
+        "kind": "QA initial forest road address only",
+        "roadId": "regional-136",
+        "index": 120,
+        "pose": {
+          "x": -23927.69874418191,
+          "z": -28895.480152689634,
+          "y": 115.6358871459961,
+          "yaw": 1.8718091137557855
+        }
+      },
+      "initialRender": {
+        "calls": 600,
+        "frameCalls": 26,
+        "drawCalls": 600,
+        "triangles": 6511779,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialSceneQuality": {
+        "tier": 0,
+        "name": "full",
+        "changes": 0,
+        "reason": "reset",
+        "medianMs": 18,
+        "atFloor": false
+      },
+      "initialPixels": [
+        480,
+        270
+      ],
+      "treeGeometryBytes": 662475776,
+      "treeGeometryTriangles": 6184718,
+      "treeCount": 694,
+      "treeLodRange": [
+        110,
+        150
+      ],
+      "treeFadeRange": [
+        170,
+        210
+      ],
+      "passGeometry": [
+        {
+          "target": "",
+          "draws": 93,
+          "triangles": 1217306
+        },
+        {
+          "target": "ShadowMap",
+          "draws": 118,
+          "triangles": 1079406
+        },
+        {
+          "target": "",
+          "draws": 66,
+          "triangles": 1222538
+        },
+        {
+          "target": "MainSceneHDR",
+          "draws": 301,
+          "triangles": 2992507
+        }
+      ],
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.77846193415427,
+            "min": 1,
+            "max": 124,
+            "visibleFraction": 0.9503086419753086,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "mirror-native-1.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.78357767489492,
+            "min": 1,
+            "max": 124,
+            "visibleFraction": 0.9503086419753086,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "mirror-proxy-2.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.77846193415427,
+            "min": 1,
+            "max": 124,
+            "visibleFraction": 0.9503086419753086,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "mirror-native-3.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.78357767489492,
+            "min": 1,
+            "max": 124,
+            "visibleFraction": 0.9503086419753086,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 41.99111850565559,
+            "min": 0.6666666666666666,
+            "max": 112.33333333333333,
+            "visibleFraction": 0.9519434799382716,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": null,
+      "photoCapture": null,
+      "mirrorComparison": [
+        {
+          "nativeTrees": true,
+          "render": {
+            "calls": 933,
+            "frameCalls": 25,
+            "drawCalls": 933,
+            "triangles": 7928110,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 96
+          },
+          "passWork": [
+            {
+              "uid": "r:1:2:f2318",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 414,
+              "triangles": 2556466
+            },
+            {
+              "uid": "r:2:4:f2318",
+              "target": "ShadowMap",
+              "materials": [
+                "ShadowMaterial"
+              ],
+              "draws": 118,
+              "triangles": 1079406
+            },
+            {
+              "uid": "r:3:2:f2318",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Black hoodie and trousers",
+                "Opaque black gloves and full-face mask",
+                "Original weathered sedan paint",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 79,
+              "triangles": 1299710
+            },
+            {
+              "uid": "r:4:2:f2318",
+              "target": "MainSceneHDR",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover detail 2",
+                "Ground cover detail 0",
+                "Ground cover detail 1",
+                "Ground cover stand-in",
+                "MeshPhysicalNodeMaterial",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers"
+              ],
+              "draws": 301,
+              "triangles": 2992507
+            },
+            {
+              "uid": "r:5:0:f2318",
+              "target": "",
+              "materials": [
+                "SoftContactOcclusion"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:6:0:f2318",
+              "target": "",
+              "materials": [
+                "SoftContactDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:7:0:f2318",
+              "target": "",
+              "materials": [
+                "SelectiveWetRoadReflection"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:8:0:f2318",
+              "target": "",
+              "materials": [
+                "NativeVolumeLighting"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:9:0:f2318",
+              "target": "",
+              "materials": [
+                "DepthAwareVolumeDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:10:0:f2318",
+              "target": "Motion and optical composition",
+              "materials": [
+                "Motion and optical composition"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:14:8:f2318",
+              "target": "UnrealBloomPass.bright",
+              "materials": [
+                "Bloom_highPass"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:15:8:f2318",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:16:8:f2318",
+              "target": "UnrealBloomPass.v0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:17:8:f2318",
+              "target": "UnrealBloomPass.h1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:18:8:f2318",
+              "target": "UnrealBloomPass.v1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:19:8:f2318",
+              "target": "UnrealBloomPass.h2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:20:8:f2318",
+              "target": "UnrealBloomPass.v2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:21:8:f2318",
+              "target": "UnrealBloomPass.h3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:22:8:f2318",
+              "target": "UnrealBloomPass.v3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:23:8:f2318",
+              "target": "UnrealBloomPass.h4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:24:8:f2318",
+              "target": "UnrealBloomPass.v4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:25:8:f2318",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_comp"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:13:7:f2318",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:12:6:f2318",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:11:5:f2318",
+              "target": "",
+              "materials": [
+                "RenderPipeline"
+              ],
+              "draws": 1,
+              "triangles": 1
+            }
+          ],
+          "rects": [
+            {
+              "minX": -175.83755517784917,
+              "minY": 73.42859780469774,
+              "maxX": 60.58116093961307,
+              "maxY": 113.5591711806041
+            },
+            {
+              "minX": -421.71516831853535,
+              "minY": 195.1181964133703,
+              "maxX": -249.53344449993577,
+              "maxY": 246.73625320108664
+            },
+            {
+              "minX": 429.51193819485627,
+              "minY": 196.24891065897828,
+              "maxX": 526.7758485272088,
+              "maxY": 243.335268584362
+            }
+          ],
+          "width": 480,
+          "height": 270,
+          "outsideChanged": 0,
+          "outsideMaxError": 0,
+          "insideChanged": 0
+        },
+        {
+          "nativeTrees": false,
+          "render": {
+            "calls": 597,
+            "frameCalls": 25,
+            "drawCalls": 597,
+            "triangles": 6509218,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 121
+          },
+          "passWork": [
+            {
+              "uid": "r:1:2:f3829",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 92,
+              "triangles": 1216026
+            },
+            {
+              "uid": "r:2:4:f3829",
+              "target": "ShadowMap",
+              "materials": [
+                "ShadowMaterial"
+              ],
+              "draws": 118,
+              "triangles": 1079406
+            },
+            {
+              "uid": "r:3:2:f3829",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Black hoodie and trousers",
+                "Opaque black gloves and full-face mask",
+                "Original weathered sedan paint",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 65,
+              "triangles": 1221258
+            },
+            {
+              "uid": "r:4:2:f3829",
+              "target": "MainSceneHDR",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover detail 2",
+                "Ground cover detail 0",
+                "Ground cover detail 1",
+                "Ground cover stand-in",
+                "MeshPhysicalNodeMaterial",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers"
+              ],
+              "draws": 301,
+              "triangles": 2992507
+            },
+            {
+              "uid": "r:5:0:f3829",
+              "target": "",
+              "materials": [
+                "SoftContactOcclusion"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:6:0:f3829",
+              "target": "",
+              "materials": [
+                "SoftContactDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:7:0:f3829",
+              "target": "",
+              "materials": [
+                "SelectiveWetRoadReflection"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:8:0:f3829",
+              "target": "",
+              "materials": [
+                "NativeVolumeLighting"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:9:0:f3829",
+              "target": "",
+              "materials": [
+                "DepthAwareVolumeDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:10:0:f3829",
+              "target": "Motion and optical composition",
+              "materials": [
+                "Motion and optical composition"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:14:8:f3829",
+              "target": "UnrealBloomPass.bright",
+              "materials": [
+                "Bloom_highPass"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:15:8:f3829",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:16:8:f3829",
+              "target": "UnrealBloomPass.v0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:17:8:f3829",
+              "target": "UnrealBloomPass.h1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:18:8:f3829",
+              "target": "UnrealBloomPass.v1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:19:8:f3829",
+              "target": "UnrealBloomPass.h2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:20:8:f3829",
+              "target": "UnrealBloomPass.v2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:21:8:f3829",
+              "target": "UnrealBloomPass.h3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:22:8:f3829",
+              "target": "UnrealBloomPass.v3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:23:8:f3829",
+              "target": "UnrealBloomPass.h4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:24:8:f3829",
+              "target": "UnrealBloomPass.v4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:25:8:f3829",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_comp"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:13:7:f3829",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:12:6:f3829",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:11:5:f3829",
+              "target": "",
+              "materials": [
+                "RenderPipeline"
+              ],
+              "draws": 1,
+              "triangles": 1
+            }
+          ],
+          "rects": [
+            {
+              "minX": -175.83755517784917,
+              "minY": 73.42859780469774,
+              "maxX": 60.58116093961307,
+              "maxY": 113.5591711806041
+            },
+            {
+              "minX": -421.71516831853535,
+              "minY": 195.1181964133703,
+              "maxX": -249.53344449993577,
+              "maxY": 246.73625320108664
+            },
+            {
+              "minX": 429.51193819485627,
+              "minY": 196.24891065897828,
+              "maxX": 526.7758485272088,
+              "maxY": 243.335268584362
+            }
+          ],
+          "width": 480,
+          "height": 270,
+          "outsideChanged": 0,
+          "outsideMaxError": 0,
+          "insideChanged": 680
+        },
+        {
+          "nativeTrees": true,
+          "render": {
+            "calls": 933,
+            "frameCalls": 25,
+            "drawCalls": 933,
+            "triangles": 7928110,
+            "points": 0,
+            "lines": 0,
+            "timestamp": 0,
+            "rendererCalls": 146
+          },
+          "passWork": [
+            {
+              "uid": "r:1:2:f5081",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 414,
+              "triangles": 2556466
+            },
+            {
+              "uid": "r:2:4:f5081",
+              "target": "ShadowMap",
+              "materials": [
+                "ShadowMaterial"
+              ],
+              "draws": 118,
+              "triangles": 1079406
+            },
+            {
+              "uid": "r:3:2:f5081",
+              "target": "",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshPhysicalNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover stand-in",
+                "Black hoodie and trousers",
+                "Opaque black gloves and full-face mask",
+                "Original weathered sedan paint",
+                "Ground cover detail 1",
+                "Ground cover detail 0",
+                "Ground cover detail 2"
+              ],
+              "draws": 79,
+              "triangles": 1299710
+            },
+            {
+              "uid": "r:4:2:f5081",
+              "target": "MainSceneHDR",
+              "materials": [
+                "MeshBasicNodeMaterial",
+                "MeshStandardNodeMaterial",
+                "Ground cover detail 2",
+                "Ground cover detail 0",
+                "Ground cover detail 1",
+                "Ground cover stand-in",
+                "MeshPhysicalNodeMaterial",
+                "Original weathered sedan paint",
+                "Opaque black gloves and full-face mask",
+                "Black hoodie and trousers"
+              ],
+              "draws": 301,
+              "triangles": 2992507
+            },
+            {
+              "uid": "r:5:0:f5081",
+              "target": "",
+              "materials": [
+                "SoftContactOcclusion"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:6:0:f5081",
+              "target": "",
+              "materials": [
+                "SoftContactDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:7:0:f5081",
+              "target": "",
+              "materials": [
+                "SelectiveWetRoadReflection"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:8:0:f5081",
+              "target": "",
+              "materials": [
+                "NativeVolumeLighting"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:9:0:f5081",
+              "target": "",
+              "materials": [
+                "DepthAwareVolumeDenoise"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:10:0:f5081",
+              "target": "Motion and optical composition",
+              "materials": [
+                "Motion and optical composition"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:14:8:f5081",
+              "target": "UnrealBloomPass.bright",
+              "materials": [
+                "Bloom_highPass"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:15:8:f5081",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:16:8:f5081",
+              "target": "UnrealBloomPass.v0",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:17:8:f5081",
+              "target": "UnrealBloomPass.h1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:18:8:f5081",
+              "target": "UnrealBloomPass.v1",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:19:8:f5081",
+              "target": "UnrealBloomPass.h2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:20:8:f5081",
+              "target": "UnrealBloomPass.v2",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:21:8:f5081",
+              "target": "UnrealBloomPass.h3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:22:8:f5081",
+              "target": "UnrealBloomPass.v3",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:23:8:f5081",
+              "target": "UnrealBloomPass.h4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:24:8:f5081",
+              "target": "UnrealBloomPass.v4",
+              "materials": [
+                "Bloom_separable"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:25:8:f5081",
+              "target": "UnrealBloomPass.h0",
+              "materials": [
+                "Bloom_comp"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:13:7:f5081",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:12:6:f5081",
+              "target": "",
+              "materials": [
+                "RTT"
+              ],
+              "draws": 1,
+              "triangles": 1
+            },
+            {
+              "uid": "r:11:5:f5081",
+              "target": "",
+              "materials": [
+                "RenderPipeline"
+              ],
+              "draws": 1,
+              "triangles": 1
+            }
+          ],
+          "rects": [
+            {
+              "minX": -175.83755517784917,
+              "minY": 73.42859780469774,
+              "maxX": 60.58116093961307,
+              "maxY": 113.5591711806041
+            },
+            {
+              "minX": -421.71516831853535,
+              "minY": 195.1181964133703,
+              "maxX": -249.53344449993577,
+              "maxY": 246.73625320108664
+            },
+            {
+              "minX": 429.51193819485627,
+              "minY": 196.24891065897828,
+              "maxX": 526.7758485272088,
+              "maxY": 243.335268584362
+            }
+          ],
+          "width": 480,
+          "height": 270,
+          "outsideChanged": 0,
+          "outsideMaxError": 0,
+          "insideChanged": 0
+        }
+      ]
+    },
+    {
+      "label": "steady-after-balanced-town",
+      "sourceCommit": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "harnessSha256": "19472138c25ae11fca2cb89de635de0477f02b7bb6bb16d39430edf03f7d5920",
+      "scenario": "town",
+      "initialSceneTier": null,
+      "softwareAdapter": true,
+      "hardwarePerformance": false,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "uiPassed": true,
+      "photoPassed": true,
+      "photoTestLimit": 768,
+      "drivenHorizontalMetres": 2.1143550261187882,
+      "reportSha256": "523c129b928b4735f9b09e58f945626e429ed6b0f9d3279c5442bfc874fb0f6c",
+      "initialPose": {
+        "kind": "QA initial spawn only, actual released dense-city lane",
+        "roadId": "mere-south:north:13",
+        "parent": "mere-south:north:13",
+        "index": 345558,
+        "station": 0.5,
+        "pose": {
+          "x": -7274.04087908864,
+          "z": -23520.936411821844,
+          "yaw": 1.998567277356298
+        },
+        "district": "mere-city",
+        "anchorParcel": "mere-city:lot:22841",
+        "parcelsWithin180M": 37
+      },
+      "initialRender": {
+        "calls": 920,
+        "frameCalls": 26,
+        "drawCalls": 920,
+        "triangles": 4345476,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "initialSceneQuality": {
+        "tier": 1,
+        "name": "balanced",
+        "changes": 0,
+        "reason": "reset",
+        "medianMs": 18,
+        "atFloor": false
+      },
+      "initialPixels": [
+        480,
+        270
+      ],
+      "treeGeometryBytes": 153070592,
+      "treeGeometryTriangles": 791112,
+      "treeCount": 243,
+      "treeLodRange": [
+        80,
+        115
+      ],
+      "treeFadeRange": [
+        145,
+        180
+      ],
+      "passGeometry": [
+        {
+          "target": "",
+          "draws": 163,
+          "triangles": 1021848
+        },
+        {
+          "target": "ShadowMap",
+          "draws": 108,
+          "triangles": 262543
+        },
+        {
+          "target": "",
+          "draws": 152,
+          "triangles": 1064499
+        },
+        {
+          "target": "MainSceneHDR",
+          "draws": 475,
+          "triangles": 1996564
+        }
+      ],
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 34.66680041152397,
+            "min": 0.3333333333333333,
+            "max": 170,
+            "visibleFraction": 0.9459027777777778,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 34.663290895061586,
+            "min": 0,
+            "max": 185.33333333333334,
+            "visibleFraction": 0.9476634837962963,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "switched-view.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 360,
+            "height": 202,
+            "mean": 41.63995232857434,
+            "min": 6,
+            "max": 157.33333333333334,
+            "visibleFraction": 1,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "returned-view.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 360,
+            "height": 202,
+            "mean": 35.15059589292262,
+            "min": 1,
+            "max": 157,
+            "visibleFraction": 0.9498762376237624,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": [
+        {
+          "name": "switched-view",
+          "camera": {
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7268.927545308697,
+              38.16319913412082,
+              -23523.279151929284
+            ],
+            "fov": 58
+          },
+          "frames": 12
+        },
+        {
+          "name": "returned-view",
+          "camera": {
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7276.196673983249,
+              37.032884648789036,
+              -23520.362991848422
+            ],
+            "fov": 72
+          },
+          "frames": 19
+        },
+        {
+          "name": "trackpad, photo entry, gallery and Escape exit",
+          "before": [
+            0,
+            -0.12
+          ],
+          "after": [
+            -0.12,
+            -0.1575
+          ]
+        }
+      ],
+      "photoCapture": {
+        "active": true,
+        "capturing": false,
+        "focusDistance": 35,
+        "focalLength": 35,
+        "fStop": 5.6,
+        "shots": 1,
+        "lastCapture": {
+          "width": 838,
+          "height": 703,
+          "sensorWidth": 768,
+          "sensorHeight": 576,
+          "bytes": 92110,
+          "filename": "everwild-instant-evergreen-1794919300908.jpg",
+          "focusDistance": 35,
+          "focalLength": 35,
+          "fStop": 5.6,
+          "position": [
+            -7276.224054896574,
+            37.03287574311266,
+            -23520.349295474905
+          ],
+          "rotation": [
+            0.022374639566721213,
+            0.8409827351103076,
+            -0.006901002877556626,
+            0.5405550766665035
+          ],
+          "seed": "evergreen",
+          "saved": true
+        },
+        "gallery": {
+          "open": false,
+          "count": 1,
+          "saved": 1,
+          "selected": null
+        },
+        "propPosition": [
+          -0.4,
+          0.49262267777583,
+          -0.2
+        ],
+        "aperture": {
+          "x": 0.21500000000000002,
+          "y": 0.12,
+          "width": 0.57,
+          "height": 0.76
+        },
+        "finder": {
+          "style": "amber-optical",
+          "hardwareResolution": [
+            168,
+            95
+          ],
+          "focus": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "sceneTierBeforePhoto": {
+        "tier": 2,
+        "name": "lean",
+        "changes": 1,
+        "reason": "reset",
+        "medianMs": 250,
+        "atFloor": false
+      }
+    },
+    {
+      "label": "steady-after-minimum-forest",
+      "sourceCommit": "7c2bd8bde6b5859a3b12b8d2d652a51b30b78505",
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "harnessSha256": "19472138c25ae11fca2cb89de635de0477f02b7bb6bb16d39430edf03f7d5920",
+      "scenario": "forest-circuit",
+      "initialSceneTier": 3,
+      "softwareAdapter": true,
+      "hardwarePerformance": false,
+      "passed": true,
+      "sourceUnchanged": true,
+      "capturePassed": true,
+      "viewport": [
+        480,
+        270
+      ],
+      "dpr": 1,
+      "targetFrames": 4,
+      "uiPassed": null,
+      "photoPassed": null,
+      "photoTestLimit": null,
+      "drivenHorizontalMetres": 0.01802032010350718,
+      "reportSha256": "9a4f921d7a2242d60d742ee7fa7009fab577a4871797052c79de85d01f7b40c6",
+      "initialPose": {
+        "kind": "QA initial forest road address only",
+        "roadId": "regional-136",
+        "index": 120,
+        "pose": {
+          "x": -23927.69874418191,
+          "z": -28895.480152689634,
+          "y": 115.6358871459961,
+          "yaw": 1.8718091137557855
+        }
+      },
+      "initialRender": {
+        "calls": 529,
+        "frameCalls": 25,
+        "drawCalls": 529,
+        "triangles": 5854016,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 70
+      },
+      "initialSceneQuality": {
+        "tier": 3,
+        "name": "minimum",
+        "changes": 0,
+        "reason": "reset",
+        "medianMs": 18,
+        "atFloor": true
+      },
+      "initialPixels": [
+        480,
+        270
+      ],
+      "treeGeometryBytes": 240615424,
+      "treeGeometryTriangles": 1578212,
+      "treeCount": 694,
+      "treeLodRange": [
+        35,
+        60
+      ],
+      "treeFadeRange": [
+        85,
+        115
+      ],
+      "passGeometry": [
+        {
+          "target": "",
+          "draws": 93,
+          "triangles": 1217306
+        },
+        {
+          "target": "ShadowMap",
+          "draws": 116,
+          "triangles": 1059774
+        },
+        {
+          "target": "",
+          "draws": 66,
+          "triangles": 1222538
+        },
+        {
+          "target": "MainSceneHDR",
+          "draws": 233,
+          "triangles": 2354377
+        }
+      ],
+      "captures": [
+        {
+          "file": "town-before-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 480,
+            "height": 270,
+            "mean": 41.70191100822841,
+            "min": 1,
+            "max": 122,
+            "visibleFraction": 0.9503317901234568,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        },
+        {
+          "file": "town-after-driving.png",
+          "method": "runtime",
+          "pixels": {
+            "width": 384,
+            "height": 216,
+            "mean": 41.85982510287738,
+            "min": 0.6666666666666666,
+            "max": 112.33333333333333,
+            "visibleFraction": 0.9517385223765432,
+            "nonempty": true,
+            "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+          },
+          "provenance": "Explicit full-game runtime GPU fence and canvas readback"
+        }
+      ],
+      "cameraChecks": null,
+      "photoCapture": null
+    }
+  ],
+  "continuousDrives": [
+    {
+      "case": "stream-minimum-forward",
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "harnessSha256": "5df5811b2824c9686e5c07b5a8923efb3d4f58e2d46cb235ff6fb334b3d743de",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "drive-start",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 700,
+        "yieldEvery": 4,
+        "drainUpdates": 1600,
+        "paceHz": 0,
+        "phaseTimings": false,
+        "sceneTier": 3,
+        "startId": "west-reach",
+        "startIndex": null
+      },
+      "continuousDrivePassed": true,
+      "coverageCheckPassed": true,
+      "drainCompleted": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "reportSha256": "e96e97326d933676229e1c18a829767252aab7b44a11da9c34fff8ade458a710",
+      "driving": {
+        "completed": true,
+        "targetSpeed": 20,
+        "steps": 2385,
+        "length": 702.0747502263825,
+        "progress": 698.1936858176117,
+        "maxError": 0.4511568271710601,
+        "maxSpeed": 19.769391816345237,
+        "recoveries": 0,
+        "simulationSeconds": 39.75,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -19364.82485152002,
+              166.25101631025566,
+              -55383.235166762934
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -19229.293496978662,
+              167.04561453404835,
+              -55414.3643462909
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -19039.610799670492,
+              165.56239240831232,
+              -55422.50410843422
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -18837.0228967863,
+              155.7435843604896,
+              -55435.05539094183
+            ],
+            "fov": 72
+          }
+        ],
+        "collision": {
+          "rebuilds": 25,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 22
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 48.699999999953434
+        }
+      },
+      "path": {
+        "kind": "drive-start",
+        "siteId": null,
+        "town": null,
+        "start": {
+          "x": -19359.25589023134,
+          "y": 164.1094543457031,
+          "z": -55384.63294198088,
+          "s": 0
+        },
+        "end": {
+          "x": -18667.744178297387,
+          "y": 153.6241943359375,
+          "z": -55479.50336755441,
+          "s": 702.0747502263825
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 2385,
+        "zSweepMetres": 94.87042557352834,
+        "distanceMetres": 702.0747502263825,
+        "workerYieldEveryUpdates": 4
+      },
+      "maxima": {
+        "resident": 89,
+        "pendingChunks": 29,
+        "revision": 239,
+        "treeJobs": 61,
+        "workerJobs": 59,
+        "workerQueue": 57,
+        "uploadsQueued": 4,
+        "uploadsCompleted": 569,
+        "uploadsDiscarded": 0,
+        "treeRecords": 494,
+        "poolVersion": 569,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 0,
+        "revision": 267,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 589,
+        "uploadsDiscarded": 0,
+        "treeRecords": 251,
+        "poolVersion": 589,
+        "authoredSites": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0
+    },
+    {
+      "case": "stream-balanced-reverse",
+      "sourceSha256": "b2e5fa89bb21517acc6af9067b2197edeee5333b5a93eee6f32273603d04f90f",
+      "harnessSha256": "5df5811b2824c9686e5c07b5a8923efb3d4f58e2d46cb235ff6fb334b3d743de",
+      "scenario": {
+        "physics": true,
+        "reverse": true,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "drive-start",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 700,
+        "yieldEvery": 4,
+        "drainUpdates": 1600,
+        "paceHz": 0,
+        "phaseTimings": false,
+        "sceneTier": 1,
+        "startId": "west-reach",
+        "startIndex": null
+      },
+      "continuousDrivePassed": true,
+      "coverageCheckPassed": true,
+      "drainCompleted": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "reportSha256": "f8675bf8f06b6a39f910f9076a9e5fc702f3881f9ad287df18627af935b19782",
+      "driving": {
+        "completed": true,
+        "targetSpeed": 20,
+        "steps": 2398,
+        "length": 702.0747502263828,
+        "progress": 698.3714822623347,
+        "maxError": 0.4339325702650372,
+        "maxSpeed": 19.68181310484976,
+        "recoveries": 0,
+        "simulationSeconds": 39.96666666666667,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -18662.22955047541,
+              155.7817445404752,
+              -55481.31592686699
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -18795.341938766,
+              155.83058848377073,
+              -55443.62907317801
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -18982.566033292765,
+              161.969739938306,
+              -55421.88353378114
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -19183.626347415597,
+              167.34637026045712,
+              -55419.67266221193
+            ],
+            "fov": 72
+          }
+        ],
+        "collision": {
+          "rebuilds": 26,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 32.5999999998603
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 149.89999999990687
+        }
+      },
+      "path": {
+        "kind": "drive-start",
+        "siteId": null,
+        "town": null,
+        "start": {
+          "x": -18667.744178297387,
+          "y": 153.6241943359375,
+          "z": -55479.50336755441,
+          "s": 702.0747502263825
+        },
+        "end": {
+          "x": -19359.25589023134,
+          "y": 164.1094543457031,
+          "z": -55384.63294198088,
+          "s": 0
+        },
+        "startDistanceToSiteBoundsM": null,
+        "updates": 2398,
+        "zSweepMetres": 94.87042557352834,
+        "distanceMetres": 702.0747502263828,
+        "workerYieldEveryUpdates": 4
+      },
+      "maxima": {
+        "resident": 95,
+        "pendingChunks": 29,
+        "revision": 258,
+        "treeJobs": 81,
+        "workerJobs": 81,
+        "workerQueue": 79,
+        "uploadsQueued": 5,
+        "uploadsCompleted": 862,
+        "uploadsDiscarded": 0,
+        "treeRecords": 505,
+        "poolVersion": 862,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 0,
+        "revision": 281,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 880,
+        "uploadsDiscarded": 0,
+        "treeRecords": 495,
+        "poolVersion": 880,
+        "authoredSites": 0
+      },
+      "nearCoverageMissingSamples": 0,
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0
+    }
+  ],
+  "excludedTrials": [
+    {
+      "case": "after-full-forest",
+      "reason": "A test-only settled-state guard incorrectly rejected the stopped loop. Initial image passed; guard corrected before the successful full/proxy/full run. No runtime application defect."
+    },
+    {
+      "case": "camera-input.cjs",
+      "reason": "Historical browser fixture was launched without required socket permissions. Current native camera/UI and separate photo persistence checks passed; this failed launch is not a passing check."
+    }
+  ]
+}

@@ -104,7 +104,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   radio.subscribe(paintDisplays);
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
-  return {cabin,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,
+  return {cabin,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       // Keep the shader light count stable: toggling visibility recompiles

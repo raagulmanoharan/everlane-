@@ -26,7 +26,8 @@ export class VolumetricFogPass{
  }
  setLights(lights){this.lights=lights.map(light=>({light,position:new THREE.Vector3(),score:0}));}
  setGustField(field){this.gustField=field;}
- setSize(w,h){const size=volumeResolution(w,h);this.targetBuffer.setSize(...size);this.filtered.setSize(...size);this.denoise.uniforms.size.value.set(...size);}
+ setSize(w,h){this.width=w;this.height=h;const size=volumeResolution(w,h).map(v=>Math.max(1,Math.ceil(v*(this.resolutionScale??1))));this.targetBuffer.setSize(...size);this.filtered.setSize(...size);this.denoise.uniforms.size.value.set(...size);}
+ setResolutionScale(scale){if(!(scale>0&&scale<=1))throw Error('Invalid fog scale');if(this.resolutionScale===scale)return;this.resolutionScale=scale;if(this.width)this.setSize(this.width,this.height);}
  update(weather={},fog){
    const u=this.material.uniforms;
    if(fog){u.fogColor.value.copy(fog.color);u.fogDensity.value=Math.max(0,fog.density)*XZ_FOG_PROFILE.densityScale*(1-XZ_FOG_PROFILE.share);}

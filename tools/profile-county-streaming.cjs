@@ -20,6 +20,8 @@ const scenario=process.env.PROFILE_SCENARIO||'cold-site';
 if(!['cold-site','opening','town','village','drive-start'].includes(scenario))throw Error('PROFILE_SCENARIO must be cold-site, opening, village, town or drive-start');
 const options={physics:process.env.PROFILE_PHYSICS==='1',reverse:process.env.PROFILE_REVERSE==='1',targetSpeed:20,framePressureMs:Number(process.env.PROFILE_FRAME_PRESSURE_MS||0),scenario,siteId:process.env.PROFILE_SITE||'north_observatory',roadParent:process.env.PROFILE_ROAD_PARENT||null,step:Number(process.env.PROFILE_STEP||.5),distance:Number(process.env.PROFILE_DISTANCE||700),yieldEvery:Number(process.env.PROFILE_YIELD_EVERY||4),drainUpdates:Number(process.env.PROFILE_DRAIN_UPDATES||600),paceHz:Number(process.env.PROFILE_PACE_HZ||0),phaseTimings:process.env.PROFILE_PHASE_TIMINGS!=='0'};
 if(!Number.isFinite(options.framePressureMs)||options.framePressureMs<0||options.framePressureMs>100||!Number.isFinite(options.step)||options.step<.25||options.step>2||!Number.isFinite(options.distance)||options.distance<100||options.distance>6000||!Number.isInteger(options.yieldEvery)||options.yieldEvery<1||options.yieldEvery>16||!Number.isInteger(options.drainUpdates)||options.drainUpdates<0||options.drainUpdates>2000||!Number.isFinite(options.paceHz)||options.paceHz<0||options.paceHz>240||options.paceHz>0&&options.paceHz<1)throw Error('Profile options outside bounded ranges');
+options.sceneTier=process.env.PROFILE_SCENE_TIER===undefined?null:Number(process.env.PROFILE_SCENE_TIER);
+if(options.sceneTier!==null&&(!Number.isInteger(options.sceneTier)||options.sceneTier<0||options.sceneTier>3))throw Error('Invalid test scene tier');
 options.startId=process.env.PROFILE_START_ID||null;
 options.startIndex=process.env.PROFILE_START_INDEX?Number(process.env.PROFILE_START_INDEX):null;
 if(options.startIndex!==null&&(!Number.isInteger(options.startIndex)||options.startIndex<1))throw Error('Start index must be a positive integer');
@@ -33,6 +35,7 @@ if(options.framePressureMs)report.framePressure='Scripted RAF interval fed to th
 const fixture=String.raw`
 import * as THREE from 'three';
 import {World} from '/src/world.js';
+import {SCENE_TIERS} from '/src/performance-policy.js';
 import {createPhysics} from '/src/physics.js';
 import {createDrivingCameras} from '/src/cameras.js';
 import {createRouteDriver} from '/tools/world/route-driver.js';
@@ -52,6 +55,7 @@ const stats=values=>{const a=values.slice().sort((x,y)=>x-y),at=q=>a.length?a[Ma
 try{
  const started=performance.now(),county=await loadCountyAtlas();setStage('world-assets');
  const world=new World(new THREE.Scene(),COUNTY.seed,{county});probe.world=world;
+ if(opt.sceneTier!==null)world.vegetation.setDetailRange(SCENE_TIERS[opt.sceneTier].trees);
  await world.ready;setStage('road-indices');await warmAuthoredRoads(world);setStage('path-selection');
  const weather={gloomy:true,elapsed:0,seasonIndex:0,seasonPhase:0,snowBlend:0,daylight:.35,wetness:.78,weatherAmount:.2,wind:.12,mist:.58,cloudCover:.9,mood:.72,warmth:0};world.updateWeather(weather);
  let plan=null,path=[],startDistance=null,town=null;

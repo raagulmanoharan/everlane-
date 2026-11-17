@@ -14,11 +14,13 @@ export class SoftOcclusionPass{
   this.quad=new THREE.QuadMesh(this.occlusion);
  }
  setSize(width,height){
-  const scale=Math.min(.5,960/width,540/height),w=Math.max(1,Math.ceil(width*scale)),h=Math.max(1,Math.ceil(height*scale));
+  this.width=width;this.height=height;
+  const scale=Math.min(this.resolutionScale??.5,960/width,540/height),w=Math.max(1,Math.ceil(width*scale)),h=Math.max(1,Math.ceil(height*scale));
   this.raw.setSize(w,h);this.filtered.setSize(w,h);
   this.occlusion.uniforms.sourceSize.value.set(width,height);this.occlusion.uniforms.targetSize.value.set(w,h);
   this.blur.uniforms.texel.value.set(1/w,1/h);
  }
+ setResolutionScale(scale){if(!(scale>0&&scale<=.5))throw Error('Invalid AO scale');if(this.resolutionScale===scale)return;this.resolutionScale=scale;if(this.width)this.setSize(this.width,this.height);}
  render(renderer,writeBuffer,readBuffer){
   this.depthTexture=readBuffer.depthTexture;
   this.occlusion.uniforms.tDepth.value=this.depthTexture;

@@ -87,3 +87,23 @@ matrixWalks=shadowRenders=0;mirrors.update('third-person',()=>renderer.render(sc
 assert.equal(shadowRenders,1);assert.equal(matrixWalks,1);assert.equal(scene.matrixWorldAutoUpdate,true);
 different.geometry.dispose();different.material.dispose();
 console.log('Whole-view scope: same/different casters, main failure, no visible mirrors and third-person dispatch passed.');
+
+// Reduced mirror cadence must never skip the main scene or leave shadows stale.
+const realClock=performance.now;let clock=0;performance.now=()=>clock;
+try{
+ camera.rotation.y=0;renderer.autoClearDepth=true;mirrors.setMode('cockpit');
+ for(const hz of [12,20,30,60]){
+  mirrors.setRefreshRate(hz);mirrors.setMode('cockpit');renderCount=0;
+  mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4);
+  clock+=1000/hz*.45;renderCount=shadowRenders=0;
+  mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,1);assert.equal(shadowRenders,1);
+  clock+=1000/hz*.56;renderCount=0;
+  mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4);
+  camera.rotation.y=Math.PI;mirrors.update('cockpit',()=>renderer.render(scene,camera));
+  camera.rotation.y=0;renderCount=0;mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4,'newly visible mirrors refresh immediately');
+ }
+ mirrors.setMode('third-person');mirrors.setMode('cockpit');renderCount=0;
+ mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4,'camera mode switch invalidates old reflections');
+ assert.throws(()=>mirrors.setRefreshRate(0));assert.throws(()=>mirrors.setRefreshRate(NaN));
+}finally{performance.now=realClock;}
+console.log('Adaptive mirror cadence passed: main/shadow rendering, new apertures and view transitions remain fresh.');

@@ -2,6 +2,7 @@ import {BotanicalMaterial,configureBotanicalMaterial} from './render/vegetation-
 import * as THREE from 'three';
 import {botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
 import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
+import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
 export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,release:55});
 const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
@@ -13,6 +14,22 @@ export class Vegetation{
   this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
+ }
+ setDetailRange(range){
+  if(range.length!==4||range.some(v=>!Number.isFinite(v)||v<0)||range.some((v,i)=>i&&v<=range[i-1]))throw Error('Invalid tree detail ranges');
+  this.detailTarget=range;this.detailClock=performance.now()/1000;
+  if(!this.records.size){this.highStart=range[0];this.highEnd=range[1];this.fadeEnd=range[3];this.uniforms.vegLodRange.value.set(range[0],range[1]);this.uniforms.vegFadeRange.value.set(range[2],range[3]);}
+ }
+ updateDetailRange(){
+  if(!this.detailTarget)return false;
+  const now=performance.now()/1000,step=Math.max(0,Math.min(.25,now-this.detailClock))*24;this.detailClock=now;
+  const lod=this.uniforms.vegLodRange.value,fade=this.uniforms.vegFadeRange.value,move=(v,t)=>v+Math.sign(t-v)*Math.min(Math.abs(t-v),step);
+  lod.set(move(lod.x,this.detailTarget[0]),move(lod.y,this.detailTarget[1]));fade.set(move(fade.x,this.detailTarget[2]),move(fade.y,this.detailTarget[3]));
+  this.highStart=lod.x;this.highEnd=lod.y;this.fadeEnd=fade.y;
+  // Keep CPU visibility's two-metre sleeve ahead of the continuous shader fade.
+  const last=this.scheduledDetail;
+  if(!last||Math.max(Math.abs(lod.x-last[0]),Math.abs(lod.y-last[1]),Math.abs(fade.x-last[2]),Math.abs(fade.y-last[3]))>=1){this.scheduledDetail=[lod.x,lod.y,fade.x,fade.y];return true;}
+  return false;
  }
  material(data,leaves,high,plant=false){
   const evergreen=data.leafType==='pine',key=[leaves?data.leafType:data.barkType,leaves,high,plant].join(':');
@@ -68,14 +85,17 @@ export class Vegetation{
   const start=performance.now();let completed=0;
   while(this.uploads.length&&completed<limit&&performance.now()-start<budget){
    const job=this.uploads.shift(),{record,detail,data}=job,t=record.t;
-   if(this.disposed||this.records.get(record.plan.id)!==record||Math.hypot(t.wx-this.anchor.x,t.wz-this.anchor.z)>this.fadeEnd+45){this.uploadStats.discarded++;job.resolve();continue;}
+   const distance=Math.hypot(t.wx-this.anchor.x,t.wz-this.anchor.z);
+   if(this.disposed||this.records.get(record.plan.id)!==record||distance>this.fadeEnd+45||(detail==='full'&&distance>this.highEnd+TREE_DETAIL.prefetch)){this.uploadStats.discarded++;job.resolve();continue;}
    try{
     const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale/plan.width));
     // Startup already hides loading; during driving, reveal a newly uploaded
     // level gradually while its matching impostor fills the remaining pixels.
     const born=this.settling?-1000000:performance.now()/1000;record[detail+'Born']=born;
     record[detail+'Bark']=this.batches.add(data.bark,this.material(data,false,detail==='full'),matrix,detail==='full',born);
-    record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full',born);record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
+    record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full',born);
+    record[detail+'Bark'].pool.mesh.layers.set(NATIVE_TREE_LAYER);record[detail].pool.mesh.layers.set(NATIVE_TREE_LAYER);
+    record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
    }catch(error){job.reject(error);}
   }
   if(this.uploads.length<4)this.generator.setPaused(false);
@@ -96,7 +116,8 @@ export class Vegetation{
   // as the world commits to winter. Deep winter still exposes broadleaf limbs.
   const winterLeafLoss=THREE.MathUtils.smoothstep(snowBlend,.45,.95);
   this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-winterLeafLoss*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=snowBlend*.92;
-  if(this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}
+  const detailChanged=this.updateDetailRange();
+  if(detailChanged||this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}
   if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
  }
  get state(){const records=[...this.records.values()],species={},presets={},geometries=[];for(const r of records){species[r.plan.species]=(species[r.plan.species]||0)+1;presets[r.plan.preset]=(presets[r.plan.preset]||0)+1;for(const g of [r.full,r.far,r.fullBark,r.farBark])if(g)geometries.push(g);}

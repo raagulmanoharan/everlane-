@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createSceneBudget,renderPixelLimits,SCENE_TIERS} from '../src/performance-policy.js';
+import {createRenderBudget} from '../src/render-budget.js';
+const step=(b,seconds,ms,options={})=>{for(let t=0;t<seconds*1000;t+=ms)b.update(ms,options);};
+for(const [w,h] of [[480,270],[1366,768],[1920,1080],[2560,1440],[3840,2160],[7680,4320]])for(const dpr of [1,1.25,2,3]){
+ const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr);
+ assert(baseRatio<=dpr&&baseRatio<=1.5&&minRatio>0&&minRatio<=baseRatio);
+ assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2<=960*540+1);
+ const b=createRenderBudget(baseRatio,()=>{},{minRatio});step(b,40,47.6,{cpuMs:4});assert.equal(b.state.ratio,minRatio);
+ const small=renderPixelLimits(480,270,1);b.setViewportLimits(small.baseRatio,small.minRatio);
+ assert(b.state.ratio>=small.minRatio&&b.state.ratio<=small.baseRatio);
+}
+// CPU, GPU and mixed persistent cost all have a scene-work fallback. No device whitelist.
+for(const options of [{cpuMs:42},{cpuMs:5},{cpuMs:22,gpuBackpressure:true}]){
+ const b=createSceneBudget();step(b,3.1,1000/21,options);assert.equal(b.state.tier,2);
+ step(b,6,1000/21,options);assert.equal(b.state.tier,3);assert(b.state.atFloor);
+ step(b,30,1000/21,options);assert.equal(b.state.changes,2,'the floor cannot churn');
+ b.reset();step(b,1,1000/60,{cpuMs:4});assert.equal(b.state.tier,3);
+}
+const hitches=createSceneBudget();
+for(let i=0;i<30;i++){step(hitches,.8,1000/60,{cpuMs:4});hitches.update(180,{cpuMs:160});}
+assert(hitches.state.tier<=1,'isolated asset/scheduler stalls cannot repeatedly drop detail');
+const gap=createSceneBudget();gap.update(120000);assert.equal(gap.state.tier,1);
+for(const hz of [60,90,120]){const b=createSceneBudget();step(b,20,1000/hz,{cpuMs:4});assert.equal(b.state.tier,0);step(b,15,1000/hz,{cpuMs:4});assert.equal(b.state.changes,1);}
+const reduced=createSceneBudget({initialTier:3});step(reduced,60,1000/60,{cpuMs:4,ratio:.75,baseRatio:1});assert.equal(reduced.state.tier,3,'restore pixels before probing extra geometry');
+const probe=createSceneBudget();step(probe,20,1000/60,{cpuMs:4});assert.equal(probe.state.tier,0);
+step(probe,5,1000/21,{cpuMs:30});assert.equal(probe.state.tier,1);assert.equal(probe.state.reason,'failed-detail-probe');
+step(probe,40,1000/60,{cpuMs:4});assert.equal(probe.state.tier,1,'failed probes have a long cooldown');
+for(const v of [NaN,Infinity,0,-1])probe.update(v);assert.equal(probe.state.tier,1);
+for(const t of SCENE_TIERS){assert(t.aoScale>0);assert(t.volumeScale>0);assert(t.trees[1]+55<t.trees[3]+45);}
+console.log('PASS adaptive scene/pixel budgets: resolutions through 8K/3x DPR, persistent CPU/GPU/mixed load, isolated hitches, pause, recovery and failed probes. Synthetic policy checks, not hardware FPS.');

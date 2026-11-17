@@ -14,6 +14,7 @@ import {VolumetricFogPass} from './volumetric-fog.js';
 import {setVolumetricFogActive} from './atmosphere.js';
 import {createLensDustTexture} from './light-dust.js';
 import {deriveFilmSettings} from './film-settings.js';
+import {SCENE_TIERS} from './performance-policy.js';
 export {deriveFilmSettings} from './film-settings.js';
 
 // Retain coloured emitters and their relative energy without allowing a single
@@ -34,6 +35,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   const reflections=new WetReflectionPass(camera,{depthTexture:target.depthTexture,colorTexture:target.texture});
   const volume=new VolumetricFogPass(camera,{densityMap,sun,depthTexture:target.depthTexture});
   let aoRequested=true,reflectionsRequested=true,volumeRequested=!!densityMap,enabled=true,photoActive=false,dustEnabled=true;
+  let qualityTier=0;
   ao.enabled=true;volume.enabled=volumeRequested;
   const focus={uniforms:focusUniforms()},photo={uniforms:photoUniforms()},grade={uniforms:gradeUniforms()},film={uniforms:filmUniforms()};
   for(const pass of [focus,photo]){
@@ -68,7 +70,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   function update(dt,weather={},motion={}){
     const seconds=Number.isFinite(dt)?THREE.MathUtils.clamp(dt,0,.25):0;time+=seconds;
     motionAmount=seconds>0&&!motion.reset&&!photoActive?THREE.MathUtils.smoothstep(Math.abs(motion.speed||0),1,20)*.35:0;if(motion.reset)motionValid=false;
-    volume.update(weather,scene.fog);reflections.requested=enabled&&reflectionsRequested;reflections.update(weather,scene.fog);
+    volume.update(weather,scene.fog);reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;reflections.update(weather,scene.fog);
     const next=deriveFilmSettings(weather),blend=initialized?1-Math.exp(-seconds/2.5):1;for(const key of Object.keys(current))current[key]+=(next[key]-current[key])*blend;initialized=true;ao.strength=current.occlusionStrength;
     focus.uniforms.dustClock.value=Number.isFinite(weather.elapsed)?weather.elapsed:time;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;
     film.uniforms.dirtAmount.value=dustEnabled?(1-THREE.MathUtils.smoothstep(weather.daylight??1,.08,.5))*.06:0;
@@ -83,14 +85,21 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     bloom.setResolutionScale(Math.min(.35,640/pw,360/ph));
     film.uniforms.resolution.value.set(pw,ph);focus.uniforms.resolution.value.set(pw,ph);
   }
-  function setEnabled(value){enabled=!!value;ao.enabled=enabled&&aoRequested;volume.enabled=enabled&&volumeRequested;reflections.requested=enabled&&reflectionsRequested;presentation.outputNode=enabled?filmOutput:renderOutput(texture(target.texture),renderer.toneMapping,renderer.outputColorSpace);presentation.needsUpdate=true;}
+  function setEnabled(value){enabled=!!value;ao.enabled=enabled&&aoRequested;volume.enabled=enabled&&volumeRequested;reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;presentation.outputNode=enabled?filmOutput:renderOutput(texture(target.texture),renderer.toneMapping,renderer.outputColorSpace);presentation.needsUpdate=true;}
+  function setQualityTier(tier,{reducedPixels=false}={}){
+    const profile=SCENE_TIERS[tier];if(!profile)throw Error('Invalid post quality');qualityTier=tier;
+    reflections.requested=enabled&&reflectionsRequested&&profile.reflection!==false;
+    if(!reflections.requested)reflections.enabled=false;
+    reflections.setTier(profile.reflection==='full'&&!reducedPixels?'full':'reduced');
+    ao.setResolutionScale(profile.aoScale);volume.setResolutionScale(profile.volumeScale);
+  }
   function setPhoto(settings=null){
     const next=!!settings;if(next!==photoActive){photoActive=next;optics.setVariant(next?'photo':'default');}motionValid=false;
     if(!settings)return;for(const key of ['focusDistance','focalLength','fStop','finder'])if(settings[key]!==undefined)photo.uniforms[key].value=settings[key];if(settings.frame){const r=settings.frame;photo.uniforms.frame.value.set(r.x,r.y,r.width,r.height);}
   }
   resize(width,height);
   return {
-    ao,bloom,volume,reflections,update,resize,setEnabled,setPhoto,
+    ao,bloom,volume,reflections,update,resize,setEnabled,setPhoto,setQualityTier,
     targets:{scene:target,optics:optics.target,display:display.renderTarget,antialiased:antialiased.renderTarget},
     async debugCaptures(){
       const copy=new THREE.RenderPipeline(renderer),images={};
@@ -121,7 +130,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
     setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.beamStrength.value=strength;},
-    get state(){return {backend:'WebGPU',enabled,fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    get state(){return {backend:'WebGPU',enabled,qualityTier,fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
     dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,presentation,lensDust])resource.dispose();},
   };
 }

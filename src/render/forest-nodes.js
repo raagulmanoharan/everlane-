@@ -1,8 +1,10 @@
-import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,length,distance,sin,cos,atan,fract,floor,mix,smoothstep,dot,max,texture,select} from 'three/tsl';
+import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,length,distance,sin,cos,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
 import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
 export function configureForestCards(material,u){
+  // Per-render camera state, never a mutation of the shared readiness buffers.
+  const proxyView=uniform(0).onRenderUpdate(({camera})=>camera.userData.foliageProxy?1:0);
   const root=attribute('treeRoot','vec3'),shape=attribute('treeShape','vec4'),ready=attribute('treeReady','float'),born=attribute('treeBorn','vec2'),tint=attribute('treeTint','float'),tier=attribute('treeTier','float'),transition=attribute('treeTransition','float');
   const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=angle.div(Math.PI*2).mul(4).add(8).mod(4);
   const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
@@ -31,7 +33,7 @@ export function configureForestCards(material,u){
     const revealPixel=select(fullReveal.greaterThanEqual(1).and(farReveal.greaterThanEqual(1)),0,grain(screenCoordinate.xy.add(vec2(11.7,53.3))));
     const geometryVisible=full.and(pixel.lessThan(nearWeight)).and(revealPixel.lessThan(fullReveal))
       .or(medium.and(pixel.greaterThanEqual(nearWeight)).and(revealPixel.lessThan(farReveal)))
-      .and(rangePixel.lessThan(float(1).sub(smoothstep(fade.x,fade.y,dist))));
+      .and(rangePixel.lessThan(float(1).sub(smoothstep(fade.x,fade.y,dist)))).and(proxyView.lessThan(.5));
     const band=smoothstep(560,650,dist),coverage=select(tier.greaterThan(.5),band.mul(float(1).sub(smoothstep(1550,1750,dist))),float(1).sub(band));
     If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
     const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));

@@ -23,6 +23,8 @@ const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 const scenario=process.env.PROFILE_SCENARIO||'town';
+const initialSceneTier=process.env.PROFILE_SCENE_TIER===undefined?null:Number(process.env.PROFILE_SCENE_TIER);
+if(initialSceneTier!==null&&(!Number.isInteger(initialSceneTier)||initialSceneTier<0||initialSceneTier>3))throw Error('Invalid initial test scene tier');
 const startId=process.env.PROFILE_START_ID||null;
 const startDirection=process.env.PROFILE_REVERSE==='1'?-1:1;
 if(!['town','opening','forest-circuit','drive-start'].includes(scenario))throw Error('Native scenario must be town, opening, forest-circuit or drive-start');
@@ -32,7 +34,7 @@ if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||h
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
-const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,initialSceneTier,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
@@ -75,7 +77,33 @@ const instrument=String.raw`
       return original.apply(this,args);
     };}catch(error){nativeProfile.instrumentationErrors.push(name+': '+error.message);}
   }
-  window.__nativeProfile={capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  let comparisonReference=null;
+  const compareMirrorMode=async nativeTrees=>{
+    const ordinaryRender=renderer.render;cockpit.setMirrorRefreshRate(Infinity);passWork.clear();renderer.info.reset();
+    renderer.render=function(s,view){
+      if(!Object.hasOwn(view.userData,'foliageProxy'))return ordinaryRender.call(this,s,view);
+      const mask=view.layers.mask,proxy=view.userData.foliageProxy;
+      view.userData.foliageProxy=!nativeTrees;if(nativeTrees)view.layers.enable(2);else view.layers.disable(2);
+      try{return ordinaryRender.call(this,s,view);}finally{view.layers.mask=mask;view.userData.foliageProxy=proxy;}
+    };
+    try{cockpit.update(Math.abs(lastVelocity)*3.6,0,car,position,environment.state,renderWheels,false,()=>{post.update(0,environment.state,{reset:true});post.render(0,environment.state);});}
+    finally{renderer.render=ordinaryRender;cockpit.setMirrorRefreshRate(SCENE_TIERS[sceneBudget.state.tier].mirrorHz);}
+    const target=post.targets.scene,pixels=await renderer.readRenderTargetPixelsAsync(target,0,0,target.width,target.height),rects=[];
+    scene.traverse(o=>{if(o.material?.name!=='Silvered shaped mirror')return;const points=o.geometry.attributes.position,b={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};for(let i=0;i<points.count;i++){const p=new THREE.Vector3().fromBufferAttribute(points,i).applyMatrix4(o.matrixWorld).project(camera);const x=(p.x*.5+.5)*target.width,y=(.5-p.y*.5)*target.height;b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);}rects.push(b);});
+    const result={nativeTrees,render:renderCounters(renderer),passWork:[...passWork.values()],rects,width:target.width,height:target.height,outsideChanged:0,outsideMaxError:0,insideChanged:0};
+    if(!comparisonReference)comparisonReference=pixels.slice();else{
+      const decode=v=>pixels instanceof Uint16Array?THREE.DataUtils.fromHalfFloat(v):v;
+      for(let y=0;y<target.height;y++)for(let x=0;x<target.width;x++){
+        // WebGPU readback is top-to-bottom; also exclude the vertically mirrored
+        // rect to keep this gate conservative across renderer readback conventions.
+        const inside=rects.some(r=>x>=r.minX-3&&x<=r.maxX+3&&((y>=r.minY-3&&y<=r.maxY+3)||(target.height-y>=r.minY-3&&target.height-y<=r.maxY+3)));
+        let error=0;for(let c=0;c<3;c++){const i=(y*target.width+x)*4+c;error=Math.max(error,Math.abs(decode(pixels[i])-decode(comparisonReference[i])));}
+        if(error>1e-5){if(inside)result.insideChanged++;else{result.outsideChanged++;result.outsideMaxError=Math.max(result.outsideMaxError,error);}}
+      }
+    }
+    return result;
+  };
+  window.__nativeProfile={compareMirrorMode,capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
@@ -115,6 +143,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
   for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
   let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,comparisonSpawn+'\n'+pauseAnchor);
+  if(initialSceneTier!==null){if(!observed.includes('createSceneBudget();'))throw Error('No scene budget anchor');observed=observed.replace('createSceneBudget();',`createSceneBudget({initialTier:${initialSceneTier}});`);}
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
   for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
@@ -169,6 +198,14 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
    finally{if(style)await bounded(style.evaluate(el=>el.remove()),2000,'Restore DOM overlays').catch(()=>{});report.capturePassed=report.captureAttempts.every(a=>a.passed);save();}
   };
   await capture('town-before-driving');
+  if(process.env.PROFILE_MIRROR_AB==='1'){
+    report.mirrorComparison=[];
+    for(const nativeTrees of [true,false,true]){
+      report.mirrorComparison.push(await bounded(page.evaluate(native=>__nativeProfile.compareMirrorMode(native),nativeTrees),120000,'Frozen mirror comparison'));save();
+      await capture('mirror-'+(nativeTrees?'native':'proxy')+'-'+report.mirrorComparison.length);
+    }
+    if(report.mirrorComparison.some(r=>r.outsideChanged))throw Error('Mirror detail changed pixels outside reflective apertures');
+  }
   await page.locator('#game canvas').focus();
   // Optional CPU sampling is diagnostic, never a timing-comparable FPS run.
   const cpuTrace=process.env.PROFILE_CPU_TRACE==='1'?await page.context().newCDPSession(page):null;
