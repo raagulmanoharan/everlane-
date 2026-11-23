@@ -1,7 +1,8 @@
 # Driving quality review
 
 23 November 2026. Main baseline `c237fe6`; preserved startup work `c2b1055`.
-Feature branch `perf/clearer-faster-curved-drives`. See [the kanban](KANBAN.md).
+Feature branch `perf/clearer-faster-curved-drives`, implementation commit `bb30630`.
+[Draft PR #1](https://github.com/raagulmanoharan/everlane-/pull/1). See [the kanban](KANBAN.md).
 
 ## What changed
 
@@ -64,8 +65,8 @@ use Chromium software WebGPU (SwiftShader), so their frame intervals cannot
 qualify Windows/Mac GPU performance. External radio services are blocked by the
 harness; radio control tests pass without claiming live station availability.
 
-- 32 targeted regression suites pass, plus the new opening-texture and binary
-  codec tests. Policies cover CPU/GPU pressure, hitches, resume, viewport sizes,
+- 32 targeted regression suites pass, including the new binary codec tests;
+  the additional opening-texture test also passes. Policies cover CPU/GPU pressure, hitches, resume, viewport sizes,
   staged adaptation and recovery. Historical atlas formats remain readable.
 - Terrain audit: 51,886 lane probes, zero ground intrusions, maximum surface error
   0.0357 m. Bend audit: 5,182 support probes, maximum separation 0.203 m.

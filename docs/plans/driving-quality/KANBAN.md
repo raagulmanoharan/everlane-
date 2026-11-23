@@ -4,11 +4,9 @@ Updated 23 November 2026. Feature branch `perf/clearer-faster-curved-drives`.
 Main baseline `c237fe6`; preserved startup commit `c2b1055`.
 [Detailed review and evidence](REPORT.md).
 
-## In progress
-
-| ID | Item | Gate |
-| --- | --- | --- |
-| V02 | Save Git and open review | Build, captures and receipts complete; push branch and open draft PR. |
+Implementation and local validation are complete. Saved in
+[draft PR #1](https://github.com/raagulmanoharan/everlane-/pull/1).
+The items below remain open; they are not counted as validated hardware performance.
 
 ## Open
 
@@ -21,6 +19,7 @@ Main baseline `c237fe6`; preserved startup commit `c2b1055`.
 
 | ID | Result |
 | --- | --- |
+| V02 | Production build and final captures reviewed; evidence committed and review branch pushed in draft PR #1. |
 | B01 | Read AGENTS.md, fetch main, preserve existing work, create feature branch and recoverable candidate. |
 | D01 | Identify pixelation: prior 540p-equivalent floor and competing adaptation controls. |
 | D02 | Protect 900p-equivalent/native-small-screen clarity; reduce scene work first, settle it, then pixels. Restore pixels before detail. Policy tests pass. |
