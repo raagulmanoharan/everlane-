@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readAtlas} from './read-atlas.mjs';
 import {candidatePaths} from './candidate-paths.mjs';
+import {encodeCountyFloats,decodeCountyFloats} from '../../src/county-float-codec.js';
 import {COUNTY} from '../../src/county-config.js';
 import {coastDistance} from '../../src/county-coast.js';
 import {roadCurvature} from '../../src/road-guardrails.js';
@@ -25,15 +26,15 @@ export function roadMetrics(points){
  // A bend on a county map can still look straight inside the 160 m misty view.
  // Measure the pavement's lateral departure from the driver's current heading.
  const stations=[0];for(let i=1;i<points.length;i++)stations.push(stations[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
- let ahead=1,viewLength=0,curved=0,viewRun=0,longestViewStraight=0;
+ let ahead=1,viewLength=0,curved=0,strong=0,totalDeparture=0,viewRun=0,longestViewStraight=0;
  for(let i=1;i<points.length-1;i++){
   while(ahead<points.length-1&&stations[ahead]<stations[i]+160)ahead++;
   if(stations[ahead]-stations[i]<158)break;
   const p=points[i],a=points[i-1],b=points[i+1],q=points[ahead],dx=b.x-a.x,dz=b.z-a.z,ds=stations[i]-stations[i-1];
-  const departure=Math.abs(dx*(q.z-p.z)-dz*(q.x-p.x))/Math.hypot(dx,dz);viewLength+=ds;
+  const departure=Math.abs(dx*(q.z-p.z)-dz*(q.x-p.x))/Math.hypot(dx,dz);viewLength+=ds;totalDeparture+=departure*ds;if(departure>=16)strong+=ds;
   if(departure>=6){curved+=ds;viewRun=0;}else{viewRun+=ds;longestViewStraight=Math.max(longestViewStraight,viewRun);}
  }
- return {metres:length,nearStraightPercent:straight/length*100,longestNearStraightMetres:longest,minimumRadius,maxGrade,driverView:{lookaheadM:160,minimumDepartureM:6,curvedPercent:curved/(viewLength||1)*100,longestStraightM:longestViewStraight}};
+ return {metres:length,nearStraightPercent:straight/length*100,longestNearStraightMetres:longest,minimumRadius,maxGrade,driverView:{lookaheadM:160,minimumDepartureM:6,curvedPercent:curved/(viewLength||1)*100,strongBendPercent:strong/(viewLength||1)*100,meanDepartureM:totalDeparture/(viewLength||1),longestStraightM:longestViewStraight}};
 }
 class Reservations {
  constructor(){this.grid=new Map();}
@@ -41,10 +42,10 @@ class Reservations {
  blocked(x,z,radius,id){for(let ix=Math.floor((x-radius-160)/512);ix<=Math.floor((x+radius+160)/512);ix++)for(let iz=Math.floor((z-radius-160)/512);iz<=Math.floor((z+radius+160)/512);iz++)for(const p of this.grid.get(`${ix},${iz}`)||[])if(p.id!==id&&Math.hypot(x-p.x,z-p.z)<radius+p.radius)return true;return false;}
 }
 const styles={
- highway:{span:1550,minimum:1000,amplitude:100,radius:420},
- forest:{span:1050,minimum:750,amplitude:65,radius:220},
- coast:{span:1300,minimum:850,amplitude:85,radius:280},
- country:{span:1400,minimum:900,amplitude:85,radius:300},
+ highway:{span:1100,minimum:800,amplitude:95,radius:240},
+ forest:{span:850,minimum:600,amplitude:75,radius:120},
+ coast:{span:1000,minimum:650,amplitude:80,radius:170},
+ country:{span:950,minimum:650,amplitude:80,radius:170},
 };
 function styleFor(road){if(road.kind==='highway'||road.id==='trunk')return 'highway';if(/coast|shore|headland|ridge/i.test(road.name))return 'coast';if(/forest|pine|blackwater|wood|reach/i.test(road.name))return 'forest';return 'country';}
 function fromRoad(atlas,r){return Array.from({length:r.count},(_,j)=>{const i=(r.start+j)*8;return {x:atlas.points[i],y:atlas.points[i+1],z:atlas.points[i+2],s:atlas.points[i+3],nx:atlas.points[i+5],nz:-atlas.points[i+4],flags:atlas.points[i+6],index:r.start+j};});}
@@ -109,7 +110,7 @@ export function reengineerRoads(workspace){
    const length=base[to].s-base[from].s,seed=hash(road.id+':'+Math.round(base[from].s)),asym=.26+(seed%19)/100,ratio=.55+((seed>>>8)%35)/100;
    let best=null;
    for(const sign of [-1,1])for(const scale of [1,.72,.48]){
-    const amplitude=Math.min(style.amplitude,length*.047)*scale,candidate=[];
+    const amplitude=Math.min(style.amplitude,length*.075)*scale,candidate=[];
     for(let j=from;j<=to;j++){
      const q=base[j],t=(q.s-base[from].s)/length;
      // Unequal, terrain-selected bends with C2 joins. No periodic world sine.
@@ -135,7 +136,9 @@ export function reengineerRoads(workspace){
     if(!safe)continue;
     const gain=before.nearStraightPercent-metrics.nearStraightPercent;
     if(gain<15){reject('insufficient-driving-difference');continue;}
-    cost=cost/candidate.length-gain*.045;
+    // Reward a bend that actually fills the mist-limited driving view.
+    // Earthworks/radius are hard gates above, not traded for excitement.
+    cost=cost/candidate.length-gain*.045-metrics.driverView.strongBendPercent*.14-metrics.driverView.meanDepartureM*.18;
     if(!best||cost<best.cost)best={candidate,metrics,cost,amplitude:sign*amplitude,before};
    }
    if(!best)continue;
@@ -173,9 +176,9 @@ export function reengineerRoads(workspace){
   changed.push({id:road.id,name:road.name,character,retainedPrevious,before:roadMetrics(base),after:roadMetrics(result),windows:accepted});
  }
  if(!changed.some(r=>r.id==='trunk'))throw Error('No feasible valley highway changes; do not publish a cosmetic-only revision');
- let offset=0;for(const name of m.buffers.roads){const file=path.join(p.atlas,name),raw=gunzipSync(fs.readFileSync(file)),count=raw.length/4;fs.writeFileSync(file,gzipSync(Buffer.from(points.subarray(offset,offset+count).buffer,points.byteOffset+offset*4,count*4),{level:9}));offset+=count;}
+ let offset=0;for(const name of m.buffers.roads){const file=path.join(p.atlas,name),raw=decodeCountyFloats(gunzipSync(fs.readFileSync(file)),{packed:name.endsWith('.df32.gz')}),count=raw.length,part=points.subarray(offset,offset+count);fs.writeFileSync(file,gzipSync(name.endsWith('.df32.gz')?encodeCountyFloats(part,8):new Uint8Array(part.buffer,part.byteOffset,part.byteLength),{level:9}));offset+=count;}
  fs.writeFileSync(path.join(p.atlas,'trunk.bin'),Buffer.from(trunk.buffer));m.sha256=digest(new Uint8Array(points.buffer));
- m.roadCharacter={version:2,baseline:origin.sourceAssetRoot||origin.assetRoot,algorithm:'terrain-constrained-C2-driver-sightline-refit',changed,protected:'All graph nodes, junctions, structures, clipped pavement, parcels, clues, destinations and measured terrain.'};
+ m.roadCharacter={version:3,designRadii:styles,baseline:origin.sourceAssetRoot||origin.assetRoot,algorithm:'terrain-constrained-C2-driver-sightline-refit',changed,protected:'All graph nodes, junctions, structures, clipped pavement, parcels, clues, destinations and measured terrain.'};
  fs.writeFileSync(path.join(p.atlas,'manifest.json.gz'),gzipSync(JSON.stringify(m),{level:9}));
  fs.rmSync(path.join(p.root,'validated.json'),{force:true});
  const report={baselineFiles,changedRoads:changed.length,windows:changed.reduce((n,r)=>n+r.windows.length,0),changedKilometres:changed.reduce((n,r)=>n+r.windows.reduce((s,w)=>s+w.to-w.from,0),0)/1000,rejected,trunk:changed.find(r=>r.id==='trunk'),changed};

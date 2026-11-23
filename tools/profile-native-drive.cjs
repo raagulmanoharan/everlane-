@@ -180,7 +180,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   report.startupMs=Date.now()-started;await page.evaluate(()=>__everwild.stopNativeLoop());
   if(await page.evaluate(()=>__everwild.snapshot().paused))await page.locator('[data-menu-action="drive"]').click();
   await page.evaluate(()=>__everwild.stopNativeLoop());
-  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot(),loading:{longTasks:window.__loadingLongTasks,resources:performance.getEntriesByType('resource').filter(r=>/^\/(assets|world)\//.test(new URL(r.name).pathname)).map(r=>({path:new URL(r.name).pathname,encodedBodySize:r.encodedBodySize,decodedBodySize:r.decodedBodySize,transferSize:r.transferSize,start:r.startTime,duration:r.duration}))}}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
+  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot(),loading:{longTasks:window.__loadingLongTasks,resources:performance.getEntriesByType('resource').filter(r=>/^\/(assets|world|__profile-atlas)\//.test(new URL(r.name).pathname)).map(r=>({path:new URL(r.name).pathname,encodedBodySize:r.encodedBodySize,decodedBodySize:r.decodedBodySize,transferSize:r.transferSize,start:r.startTime,duration:r.duration}))}}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
   const capture=async name=>{
    if(captureMode==='none')return;
    const attempt={name,method:captureMode,passed:false};report.captureAttempts.push(attempt);save();let style;

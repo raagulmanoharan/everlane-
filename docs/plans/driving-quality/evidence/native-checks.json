@@ -1,0 +1,745 @@
+{
+  "native-before": {
+    "sourceCommit": "c2b1055ea7b8090da20175162af08215a0da0a78",
+    "sourceSha256": "764b3a79ccb0c9062c8d4bd6d945e7553909c796e0a147fe8cd395a457238815",
+    "harnessSha256": "861fd6f67aed270eef56fb07396daf83851389f8f6b25518b56f49c29f60b9ce",
+    "sourceUnchanged": true,
+    "candidateAtlas": null,
+    "viewport": [
+      640,
+      360
+    ],
+    "dpr": 1,
+    "validationContext": "standalone",
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 47944,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.26930410879118,
+          "min": 0,
+          "max": 125.33333333333333,
+          "visibleFraction": 0.9528602430555555,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 77799,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.31980034721721,
+          "min": 0,
+          "max": 122.33333333333333,
+          "visibleFraction": 0.9528385416666667,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "uiPassed": null,
+    "cameraChecks": null,
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "hardwarePerformance": false,
+    "errors": [],
+    "assetErrors": [],
+    "startupMs": 47380,
+    "capturedBackend": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 2,
+        "completed": 2,
+        "skipped": 1,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "transferBytes": 118508011
+  },
+  "native-startup-after": {
+    "sourceCommit": "c2b1055ea7b8090da20175162af08215a0da0a78",
+    "sourceSha256": "7784b9cecb8048f3338e8a45b7fb810e111976dbc3cfce5e812fb0dc0976b27c",
+    "harnessSha256": "861fd6f67aed270eef56fb07396daf83851389f8f6b25518b56f49c29f60b9ce",
+    "sourceUnchanged": true,
+    "candidateAtlas": null,
+    "viewport": [
+      640,
+      360
+    ],
+    "dpr": 1,
+    "validationContext": "standalone",
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 48779,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.26930410879118,
+          "min": 0,
+          "max": 125.33333333333333,
+          "visibleFraction": 0.9528602430555555,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 83166,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.31711805555003,
+          "min": 0,
+          "max": 122.33333333333333,
+          "visibleFraction": 0.9528385416666667,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "uiPassed": null,
+    "cameraChecks": null,
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "hardwarePerformance": false,
+    "errors": [],
+    "assetErrors": [],
+    "startupMs": 48228,
+    "capturedBackend": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 2,
+        "completed": 2,
+        "skipped": 1,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "transferBytes": 118508011
+  },
+  "native-candidate": {
+    "sourceCommit": "c2b1055ea7b8090da20175162af08215a0da0a78",
+    "sourceSha256": "d9b1b42bc635754fc580e1716afbab5061a01e3cce747f0fc1cb1121b9da03c5",
+    "harnessSha256": "861fd6f67aed270eef56fb07396daf83851389f8f6b25518b56f49c29f60b9ce",
+    "sourceUnchanged": true,
+    "candidateAtlas": {
+      "root": "/tmp/engaging-roads-candidate/atlas",
+      "files": {
+        "manifest.json.gz": "f462534315227e46339445290283779149aac73b6a96a0b635a9d0eef61fd15d",
+        "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+        "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+        "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+        "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+        "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+        "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+        "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+        "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+        "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+        "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+        "river-of-hills.df32.gz": "d5b87d5fa94f8eb122b419d1d32d94b601699f85e297f817237d956133aa5029",
+        "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+        "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+        "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+        "roads-0.df32.gz": "699a54c96edb9d7c99cdc36b901348e73c21ba5e6bb957aa901ffa6f355507b7",
+        "roads-1.df32.gz": "f63c62a56d8f16b9f74aaac461446bc816e231d42b2789c462ea156d45aec151",
+        "roads-2.df32.gz": "ff1ec81d3c6c633bbaa70045a4db294a25ba53e1cc934dcfb3b8b21475a7dd0f",
+        "roads-3.df32.gz": "71813892e5ed5bf2bc7176eb6f5fbc18f09b217fe1ea851faba9a8118e7c1de3",
+        "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+        "terrain.df32.gz": "9ada3702a2f88338307701767ca89b4b573de9d92d4583169e27b8f92db01691",
+        "trunk.bin": "8c0654a6d3159fda72ae8001547cdb862689b20f501e947a4cfc64df039a437f"
+      }
+    },
+    "viewport": [
+      640,
+      360
+    ],
+    "dpr": 1,
+    "validationContext": "standalone",
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 52053,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.23031105323715,
+          "min": 0.3333333333333333,
+          "max": 137.33333333333334,
+          "visibleFraction": 0.9527126736111111,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 82726,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.306100983792994,
+          "min": 0.3333333333333333,
+          "max": 133.66666666666666,
+          "visibleFraction": 0.9526475694444444,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "switched-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 138541,
+        "file": "switched-view.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 57.25229166670231,
+          "min": 3.3333333333333335,
+          "max": 155,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "returned-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 219985,
+        "file": "returned-view.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 48.23320746527411,
+          "min": 0.3333333333333333,
+          "max": 137.33333333333334,
+          "visibleFraction": 0.9526996527777778,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "uiPassed": true,
+    "cameraChecks": [
+      {
+        "name": "switched-view",
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            11498.646823857112,
+            92.329804477877,
+            -37438.3315443986
+          ],
+          "fov": 58
+        },
+        "frames": 10
+      },
+      {
+        "name": "returned-view",
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            11498.867915202758,
+            91.4528738896209,
+            -37444.70768195852
+          ],
+          "fov": 72
+        },
+        "frames": 18
+      },
+      {
+        "name": "trackpad, photo entry, gallery and Escape exit",
+        "before": [
+          0,
+          -0.12
+        ],
+        "after": [
+          -0.12,
+          -0.1575
+        ]
+      }
+    ],
+    "photoPassed": true,
+    "photoTestLimit": 768,
+    "hardwarePerformance": false,
+    "errors": [],
+    "assetErrors": [],
+    "startupMs": 51432,
+    "capturedBackend": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 17,
+        "completed": 17,
+        "skipped": 5389,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "transferBytes": 61963301,
+    "transferBytesNote": "Atlas override URL not counted by the older harness filter; use final run for total bytes."
+  },
+  "native-final": {
+    "sourceCommit": "c2b1055ea7b8090da20175162af08215a0da0a78",
+    "sourceSha256": "77ddb75f3e5fd86e22126824883ef271454dd77dfbadc778def692840cde3204",
+    "harnessSha256": "de4b38091940a4ee385dc5a2f21331e7b985cd1960f226ae96258a405630f8d1",
+    "sourceUnchanged": true,
+    "candidateAtlas": {
+      "root": "/tmp/engaging-roads-candidate/atlas",
+      "files": {
+        "manifest.json.gz": "f462534315227e46339445290283779149aac73b6a96a0b635a9d0eef61fd15d",
+        "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+        "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+        "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+        "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+        "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+        "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+        "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+        "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+        "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+        "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+        "river-of-hills.df32.gz": "d5b87d5fa94f8eb122b419d1d32d94b601699f85e297f817237d956133aa5029",
+        "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+        "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+        "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+        "roads-0.df32.gz": "699a54c96edb9d7c99cdc36b901348e73c21ba5e6bb957aa901ffa6f355507b7",
+        "roads-1.df32.gz": "f63c62a56d8f16b9f74aaac461446bc816e231d42b2789c462ea156d45aec151",
+        "roads-2.df32.gz": "ff1ec81d3c6c633bbaa70045a4db294a25ba53e1cc934dcfb3b8b21475a7dd0f",
+        "roads-3.df32.gz": "71813892e5ed5bf2bc7176eb6f5fbc18f09b217fe1ea851faba9a8118e7c1de3",
+        "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+        "terrain.df32.gz": "9ada3702a2f88338307701767ca89b4b573de9d92d4583169e27b8f92db01691",
+        "trunk.bin": "8c0654a6d3159fda72ae8001547cdb862689b20f501e947a4cfc64df039a437f"
+      }
+    },
+    "viewport": [
+      960,
+      540
+    ],
+    "dpr": 1,
+    "validationContext": "functional-with-other-checks",
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 66552,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 960,
+          "height": 540,
+          "mean": 47.853175154356194,
+          "min": 0,
+          "max": 141.66666666666666,
+          "visibleFraction": 0.9527314814814815,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 107064,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 960,
+          "height": 540,
+          "mean": 47.86628858028234,
+          "min": 0,
+          "max": 142.33333333333334,
+          "visibleFraction": 0.9527025462962962,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "switched-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 255904,
+        "file": "switched-view.png",
+        "pixels": {
+          "width": 960,
+          "height": 540,
+          "mean": 55.97542116759863,
+          "min": 4.333333333333333,
+          "max": 167.66666666666666,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "returned-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 370140,
+        "file": "returned-view.png",
+        "pixels": {
+          "width": 960,
+          "height": 540,
+          "mean": 47.95348058131114,
+          "min": 0,
+          "max": 142.66666666666666,
+          "visibleFraction": 0.9526080246913581,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "uiPassed": null,
+    "cameraChecks": [
+      {
+        "name": "switched-view",
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            11536.50092889922,
+            75.86546515897334,
+            -37016.56970712371
+          ],
+          "fov": 58
+        },
+        "frames": 10
+      },
+      {
+        "name": "returned-view",
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            11538.344166036557,
+            74.76058376435208,
+            -37024.053938654215
+          ],
+          "fov": 72
+        },
+        "frames": 17
+      },
+      {
+        "name": "trackpad, photo entry, gallery and Escape exit",
+        "before": [
+          0,
+          -0.12
+        ],
+        "after": [
+          -0.12,
+          -0.1575
+        ]
+      }
+    ],
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "hardwarePerformance": false,
+    "errors": [],
+    "assetErrors": [],
+    "startupMs": 66105,
+    "capturedBackend": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 16,
+        "completed": 16,
+        "skipped": 9490,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "transferBytes": 107840838,
+    "note": "Valid 960x540 camera captures at subsequently rejected expensive Pine start 479. Not the selected spawn."
+  },
+  "native-west-final": {
+    "sourceCommit": "c2b1055ea7b8090da20175162af08215a0da0a78",
+    "sourceSha256": "97ac3330022d4e78f73a789f37b381da010de3270e80da8c3297c0bd8b95dd04",
+    "harnessSha256": "de4b38091940a4ee385dc5a2f21331e7b985cd1960f226ae96258a405630f8d1",
+    "sourceUnchanged": true,
+    "candidateAtlas": {
+      "root": "/tmp/engaging-roads-candidate/atlas",
+      "files": {
+        "manifest.json.gz": "f462534315227e46339445290283779149aac73b6a96a0b635a9d0eef61fd15d",
+        "pavement-0.bin.gz": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf",
+        "pavement-1.bin.gz": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c",
+        "pavement-2.bin.gz": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7",
+        "pavement-3.bin.gz": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb",
+        "pavement-4.bin.gz": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994",
+        "pavement-5.bin.gz": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f",
+        "pavement-6.bin.gz": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364",
+        "pavement-7.bin.gz": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede",
+        "pavement-8.bin.gz": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1",
+        "regions.json": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97",
+        "river-of-hills.df32.gz": "d5b87d5fa94f8eb122b419d1d32d94b601699f85e297f817237d956133aa5029",
+        "river-terrain-local.bin.gz": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f",
+        "river-terrain-preservation.bin.gz": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff",
+        "river-terrain-regional.bin.gz": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036",
+        "roads-0.df32.gz": "699a54c96edb9d7c99cdc36b901348e73c21ba5e6bb957aa901ffa6f355507b7",
+        "roads-1.df32.gz": "f63c62a56d8f16b9f74aaac461446bc816e231d42b2789c462ea156d45aec151",
+        "roads-2.df32.gz": "ff1ec81d3c6c633bbaa70045a4db294a25ba53e1cc934dcfb3b8b21475a7dd0f",
+        "roads-3.df32.gz": "71813892e5ed5bf2bc7176eb6f5fbc18f09b217fe1ea851faba9a8118e7c1de3",
+        "sites.json": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a",
+        "terrain.df32.gz": "9ada3702a2f88338307701767ca89b4b573de9d92d4583169e27b8f92db01691",
+        "trunk.bin": "8c0654a6d3159fda72ae8001547cdb862689b20f501e947a4cfc64df039a437f"
+      }
+    },
+    "viewport": [
+      640,
+      360
+    ],
+    "dpr": 1,
+    "validationContext": "functional-with-other-checks",
+    "passed": true,
+    "profileCompleted": true,
+    "capturePassed": true,
+    "captureAttempts": [
+      {
+        "name": "town-before-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 80835,
+        "file": "town-before-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 47.90312499999351,
+          "min": 0.6666666666666666,
+          "max": 138.66666666666666,
+          "visibleFraction": 0.9559114583333334,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "town-after-driving",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 138421,
+        "file": "town-after-driving.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 47.93465567128875,
+          "min": 0.6666666666666666,
+          "max": 142.66666666666666,
+          "visibleFraction": 0.9559201388888889,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "switched-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 218583,
+        "file": "switched-view.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 49.8991666667128,
+          "min": 7.666666666666667,
+          "max": 170.33333333333334,
+          "visibleFraction": 1,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      },
+      {
+        "name": "returned-view",
+        "method": "runtime",
+        "passed": true,
+        "completedAfterNavigationMs": 303110,
+        "file": "returned-view.png",
+        "pixels": {
+          "width": 640,
+          "height": 360,
+          "mean": 47.909100115731725,
+          "min": 0.6666666666666666,
+          "max": 118.33333333333333,
+          "visibleFraction": 0.9559678819444445,
+          "nonempty": true,
+          "scope": "Nonblack/nonuniform screenshot pixels only; requires human scene inspection"
+        }
+      }
+    ],
+    "uiPassed": null,
+    "cameraChecks": [
+      {
+        "name": "switched-view",
+        "camera": {
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -18964.10669439452,
+            165.95576013853676,
+            -55481.33393738325
+          ],
+          "fov": 58
+        },
+        "frames": 10
+      },
+      {
+        "name": "returned-view",
+        "camera": {
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -18956.187740060624,
+            164.4923529796155,
+            -55482.1466417231
+          ],
+          "fov": 72
+        },
+        "frames": 17
+      },
+      {
+        "name": "trackpad, photo entry, gallery and Escape exit",
+        "before": [
+          0,
+          -0.12
+        ],
+        "after": [
+          -0.12,
+          -0.1575
+        ]
+      }
+    ],
+    "photoPassed": null,
+    "photoTestLimit": null,
+    "hardwarePerformance": false,
+    "errors": [],
+    "assetErrors": [],
+    "startupMs": 79916,
+    "capturedBackend": {
+      "backend": "WebGPU",
+      "threeRevision": "187",
+      "adapter": {
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": true
+      },
+      "timestampQueries": true,
+      "maxTextureSize": 8192,
+      "maxStorageBufferBindingSize": 134217728,
+      "maxBufferSize": 268435456,
+      "lost": null,
+      "errors": [],
+      "disposed": false,
+      "frameQueue": {
+        "limit": 2,
+        "pending": 0,
+        "submitted": 16,
+        "completed": 16,
+        "skipped": 5857,
+        "peak": 2,
+        "failed": null
+      }
+    },
+    "transferBytes": 107840838,
+    "note": "Final West start 391; source identical except subsequent verified release-pointer selection."
+  }
+}

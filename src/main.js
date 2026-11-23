@@ -3,6 +3,7 @@ import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
+import {warmOpeningTextures} from './render/opening-textures.js';
 import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
 import {COUNTY} from './county-config.js';
@@ -66,6 +67,14 @@ try {
   const renderer=await createGameRenderer({width:v.width,height:v.height,pixelRatio:pixelLimits.baseRatio,onLost(){ui.fail();const detail=document.querySelector('#error p');if(detail)detail.textContent='The graphics device disconnected. Reload to continue; saved photographs are kept.';}});
   $('game').appendChild(renderer.domElement);
 
+  // These assets are required at every start and do not depend on the county.
+  // Begin their independent work together, retaining normal errors/fallbacks at
+  // the point of use. The handlers prevent early rejections going unobserved.
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile});
+  void cockpitReady.catch(()=>{});
+  const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
+  void overcastReady.catch(()=>{});
+
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
     const county=await loadCountyAtlas();
@@ -89,7 +98,7 @@ try {
   // Real overcast radiance gives wet surfaces broad, structured highlights.
   // The procedural sky remains visible; this probe is convolved only once.
   let envTarget,environmentSource='overcast-hdr';
-  try{const hdr=await new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
+  try{const hdr=await overcastReady;envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
   catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
@@ -107,7 +116,7 @@ try {
   let headlampLevel=0;
 
   await ui.progress('Preparing your car…',26);
-  const cockpit=await createCockpit(camera,renderer,scene,{mobile});
+  const cockpit=await cockpitReady;
   function applySceneQuality(){
     const tier=sceneBudget.state.tier,profile=SCENE_TIERS[tier];
     if(tier!==appliedSceneTier){
@@ -124,6 +133,7 @@ try {
   bindRadioControls(cockpit.radio);
   await ui.progress('Loading the landscape…',48);
   await world.ready;
+  await warmOpeningTextures(renderer,world);
   world.scannedProps.bindRenderer(renderer,camera);
   await ui.progress('Connecting the roads…',54);
   await warmAuthoredRoads(world);
@@ -320,8 +330,8 @@ try {
     previous=now;
     const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
-      quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure});
       sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio});
+      quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;

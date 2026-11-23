@@ -38,13 +38,15 @@ assert.deepEqual(
 );
 await assert.rejects(
   loadCountyAtlas(async (url) =>
-    url.endsWith("/roads-0.bin.gz")
+    url.endsWith('/'+m.buffers.roads[0])
       ? new Response("", { status: 404 })
       : fetchAsset(url),
   ),
   /County map unavailable/,
   "missing geography must not silently fall back to another world",
 );
+await assert.rejects(loadCountyAtlas(async url=>url.endsWith('/'+(m.buffers.terrain||'terrain.bin'))
+  ?new Response('',{status:404}):fetchAsset(url)),/County map unavailable/,'missing packed or legacy terrain must fail closed');
 await assert.rejects(
   loadCountyAtlas(async (url) =>
     url.endsWith("/manifest.json.gz")

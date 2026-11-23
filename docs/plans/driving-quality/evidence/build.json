@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "command": "VITE_MEGASCANS_ASSET_BASE= npm run build",
+  "selectedRelease": "/world/releases/1f707d6829540341fd7f730d7a2c0cea124e75c742e285b5ff53eb2bcffdbba6",
+  "atlasFiles": 22,
+  "builtAtlasMatchesSelection": true,
+  "gameBundle": [
+    "dist/assets/main-Czg5H331.js"
+  ],
+  "megascans": "built-in props only",
+  "warning": "Vite reports existing large chunks; no build errors."
+}

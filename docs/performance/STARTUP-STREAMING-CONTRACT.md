@@ -130,3 +130,9 @@ runtime assets or atlas format changes. Reverting the feature commit restores
 the old bootstrap path; existing photographs, discoveries and addresses require
 no conversion. The architecture's regional-download and live GPU-publication
 gates remain open, and hardware frame-time testing remains unmeasured.
+
+
+Follow-up (23 November 2026): [driving-quality review](../plans/driving-quality/REPORT.md)
+adds coordinated scene/pixel adaptation, cached empty countryside plans,
+concurrent essential asset work, opening texture uploads and bit-exact float
+transport. The regional spatial-package redesign remains open in its kanban.

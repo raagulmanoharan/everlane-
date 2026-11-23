@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
-import {createCountyAtlas} from '../src/county-atlas.js';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
 import {countyProfileWeight,countyCrossSectionRise,countyRoadSurfaceAt,profileCountyPavement} from '../src/county-road-profile.js';
@@ -85,14 +81,7 @@ const mock={county:{manifest:{access:[{minZ:-20,maxZ:20}]}},roadHalfWidth:()=>8,
 close(highwaySurfaceAt(mock,0,0),100.06,1e-9,'trunk/ramp apron stays flush');
 assert(highwayCrossSection(mock,100)[4][1]>100.2,'crown returns away from junction');
 
-function atlasFrom(directory){
- const data=name=>{const b=fs.readFileSync(path.join(directory,name));return name.endsWith('.gz')?gunzipSync(b):b;};
- const json=name=>JSON.parse(data(name));
- const floats=name=>{const b=data(name);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
- const manifest=json('manifest.json.gz');
- const parts=names=>{const p=names.map(floats),a=new Float32Array(p.reduce((n,q)=>n+q.length,0));let i=0;for(const q of p){a.set(q,i);i+=q.length;}return a;};
- return createCountyAtlas({manifest,measuredTerrain:(manifest.measuredTerrain?.layers||[]).map(layer=>floats(layer.file)),points:parts(manifest.buffers.roads),pavement:parts(manifest.buffers.pavement),trunk:floats('trunk.bin'),terrain:floats('terrain.bin'),sites:json('sites.json'),regions:json('regions.json')});
-}
+const atlasFrom=directory=>readAtlas(directory);
 const atlas=process.argv[2]?atlasFrom(process.argv[2]):readAtlas(),m=atlas.manifest;
 assert.equal(createHash('sha256').update(new Uint8Array(atlas.points.buffer)).digest('hex'),m.sha256,'isolated road buffer and manifest agree');
 const world=Object.assign(Object.create(World.prototype),{county:atlas,seed:m.seedNumber,route:createCountyRoute(atlas),size:64});

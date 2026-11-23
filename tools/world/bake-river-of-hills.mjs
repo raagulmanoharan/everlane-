@@ -4,6 +4,7 @@ import path from 'node:path';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {candidatePaths} from './candidate-paths.mjs';
+import {decodeCountyFloats} from '../../src/county-float-codec.js';
 
 const p=candidatePaths(),root=p.atlas;
 const manifest=JSON.parse(gunzipSync(fs.readFileSync(path.join(root,'manifest.json.gz'))));
@@ -11,7 +12,7 @@ if(manifest.riverOfHills)throw Error('River of Hills already baked; begin from t
 const sourceBytes=fs.readFileSync('docs/world/river-of-hills/source-data.json'),source=JSON.parse(sourceBytes);
 const road=manifest.roads.find(r=>r.id==='regional-158/part-4-1');
 if(!road||road.count!==311||Math.abs(road.length-2473.485)>.01)throw Error('Road baseline changed; review the joins before rebaking');
-const arrays=manifest.buffers.roads.map(f=>{const b=gunzipSync(fs.readFileSync(path.join(root,f)));return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));});
+const arrays=manifest.buffers.roads.map(f=>decodeCountyFloats(gunzipSync(fs.readFileSync(path.join(root,f))),{packed:f.endsWith('.df32.gz')}));
 const original=new Float32Array(arrays.reduce((s,a)=>s+a.length,0));let offset=0;
 for(const a of arrays){original.set(a,offset);offset+=a.length;}
 const old=[];for(let i=road.start;i<road.start+road.count;i++)old.push([...original.subarray(i*8,i*8+8)]);

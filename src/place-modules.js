@@ -54,7 +54,9 @@ export function createPlaceModules(seed='evergreen',{regions=createRegions(seed)
     if(!Number.isSafeInteger(index))throw new RangeError('Module index must be a safe integer');
     const key=`r:${index}`;if(cache.has(key))return cache.get(key);
     const r=random('rural',index),z=index*PLACE_MODULE_LIMITS.spacing+96,region=regions.sample(z),village=regions.villageCentersNear(z,PLACE_MODULE_LIMITS.maxRadius+100);
-    if(region.grassland>.5)return null;
+    // An empty plan is a stable result too. Grass queried this branch thousands
+    // of times per tile, reseeding Alea and sampling the same region each time.
+    if(region.grassland>.5){put(key,null);return null;}
     const mountain=region.weights.mountain||0,roll=r();
     let type=index===0?'roadside_cafe':mountain>.55?(roll<.32?'roadside_cafe':roll<.43?'service_stop':roll<.68?'viewpoint':roll<.85?'wild_field':roll<.94?'barren':'roadside_cafe'):roll<.32?'roadside_cafe':roll<.46?'lodge':roll<.62?'service_stop':roll<.80?'farmland':roll<.92?'wild_field':'barren';
     // Keep contextual infrastructure uncommon. Small discoveries are planned

@@ -8,16 +8,17 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createWeatherGlass } from './glass.js';
 import { createCabinMirrors } from './mirrors.js';
 import {fitVehicleMirrors} from './vehicle-fit.js';
-import {createDriver} from './driver.js';
+import {createDriver,loadDriverAsset} from './driver.js';
 import {createHeadlamps} from './headlamps.js';
 import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
 export async function createCockpit(camera, renderer, scene, {mobile=false}={}) {
-  const [gltf,metadata]=await Promise.all([
+  const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
-    fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();})
+    fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
+    loadDriverAsset(),
   ]);
   const {fits:mirrorFits,anchor:mirrorAnchor}=fitVehicleMirrors(metadata);
   const cabin=new THREE.Group();cabin.name='Uploaded weathered sedan';scene.add(cabin);
@@ -60,7 +61,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   });
   glazing.attachWipers(wipers,metadata.windshield);
   const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
-  const driver=await createDriver({cabin,camera,steering:metadata.steering});
+  const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
   // Small emissive lenses sit on the original rear lamp cluster; they add no shadow maps.
   const rearLampMaterial=new MeshStandardNodeMaterial({color:0x7b1711,emissive:0xd81808,emissiveIntensity:.16,roughness:.48});
   for(const x of [-.64,.64]){const lens=new THREE.Mesh(new THREE.PlaneGeometry(.34,.07),rearLampMaterial);lens.position.set(x,.73,2.47);cabin.add(lens);}

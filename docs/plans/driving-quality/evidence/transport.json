@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "from": "roads-0.bin.gz",
+      "to": "roads-0.df32.gz",
+      "originalBytes": 5000560,
+      "transferBytes": 2428833,
+      "decodedBytes": 8388608,
+      "decodedSha256": "3513b9fb582fe25b3a6dd15ed2efadc05a4651a8dce931d2dc08dbb5d7f68353",
+      "stride": 8
+    },
+    {
+      "from": "roads-1.bin.gz",
+      "to": "roads-1.df32.gz",
+      "originalBytes": 4570891,
+      "transferBytes": 2166145,
+      "decodedBytes": 8388608,
+      "decodedSha256": "9dab0eb1373e333326845817a43dff6dbb2f6cf60e94bf0c2bb5b5a7d0a23184",
+      "stride": 8
+    },
+    {
+      "from": "roads-2.bin.gz",
+      "to": "roads-2.df32.gz",
+      "originalBytes": 5342755,
+      "transferBytes": 3427714,
+      "decodedBytes": 8388608,
+      "decodedSha256": "0d16bcec0434d5a1a26fbba11a9be185963de62c70c26cea8d164527a808c629",
+      "stride": 8
+    },
+    {
+      "from": "roads-3.bin.gz",
+      "to": "roads-3.df32.gz",
+      "originalBytes": 3165606,
+      "transferBytes": 2164583,
+      "decodedBytes": 5354048,
+      "decodedSha256": "f64a68a13e009df2972a6fe860bf60fc2448f6f729f61afa3868425bfed42830",
+      "stride": 8
+    },
+    {
+      "from": "river-of-hills.bin.gz",
+      "to": "river-of-hills.df32.gz",
+      "originalBytes": 23204,
+      "transferBytes": 9948,
+      "decodedBytes": 37728,
+      "decodedSha256": "a80c049a0b435dad18e0a9ea517d180496e102d9d442233c1eab168f6359287f",
+      "stride": 8
+    },
+    {
+      "from": "terrain.bin",
+      "to": "terrain.df32.gz",
+      "originalBytes": 6009804,
+      "transferBytes": 3185794,
+      "decodedBytes": 6009804,
+      "decodedSha256": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd",
+      "stride": 1
+    }
+  ],
+  "savedBytes": 10729803
+}
