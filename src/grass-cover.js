@@ -1,3 +1,4 @@
+import {lanternCoastWeight,coastalVergeWeight,coastalGrassDensity} from './coast-visual.js';
 import * as THREE from 'three';
 import {ecologyAt,ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {buildingVegetationExcludes} from './overgrowth.js';
@@ -47,6 +48,9 @@ export function* buildGrassCover(world,geometry,cx,cz){
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   if(cemeteries[0])world.grassCemetery?.value.set(cemeteries[0].x,cemeteries[0].z,156);
+  // This pilot changes arrangement, not asset density. Transition gradually
+  // on the existing Wharf approach and leave every other district alone.
+  const coastal=world.coastalPilot ? lanternCoastWeight(ox,oz) : 0;
   for(let i=0;i<GRASS_CAPACITY;i++){
     if(i%8===0)yield;
     // Jittered cells preserve organic placement without random large empty holes.
@@ -62,13 +66,16 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // Wet badlands retain low hardy cover; their aridity shapes height/species,
     // not huge empty patches among a few isolated identical grass cards.
     const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.30);
-    if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
+    const verge=coastal?coastalVergeWeight(coastal,shoulderDistance):0;
+    const colony=verge?THREE.MathUtils.smoothstep(patch,.24,.68):1;
+    const occupied=coastalGrassDensity(verge,colony);
+    if(random>density*occupied*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
     if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
-    const width=(2.18+variation*.58)*shoulderScale;
+    const width=(2.18+variation*.58)*shoulderScale*(1-verge*(1-colony)*.20);
     // Matted low growth beneath irregular tall colonies; no mown field interior.
     const basal=(.43+patch*patch*.34+variation*.15)*(1-woodland*.25)*(1-arid*.35);
     const height=accent<.62-patch*.33?basal:basal+(.22+patch*.65+tall*.38)*(1-woodland*.30)*(1-arid*.35);

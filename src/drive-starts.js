@@ -8,6 +8,10 @@ export const DRIVE_STARTS=Object.freeze([
   {id:'mere-downs',road:'regional-149/part-0-2',index:173},
   {id:'pine-highway',road:'belt-8-3',index:532},
 ].map(Object.freeze));
+// The opening is an authored reveal, not another arbitrary starting direction:
+// West Coast Road → existing survey sign → optional Wharf turn → lookout/quay.
+// Indices refer to the immutable shipped county release, not generated geo.
+export const OPENING_DRIVE=Object.freeze({id:'lantern-coast',road:'belt--24-5',index:376,direction:1});
 export const DRIVE_HISTORY_KEY='everwild.drive-starts.v1';
 export const DRIVE_HISTORY_LENGTH=2;
 
@@ -25,8 +29,13 @@ export function driveStartPose(county,start,direction=1){
 }
 
 export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
-  // Shared locations and reproducible QA/weather/seed links keep their starts.
-  if(['destination','route','mood','qa','seed'].some(key=>params.has(key)))return null;
+  // Shared places, routes, and moods keep their spawn logic even if a stale
+  // opening link parameter survives in the URL.
+  if(['destination','route','mood'].some(key=>params.has(key)))return null;
+  // Named opt-in works with QA/seed for matched captures and does not consume
+  // the player's ordinary first-drive visit.
+  if(params.get('drive')===OPENING_DRIVE.id)return driveStartPose(county,OPENING_DRIVE,OPENING_DRIVE.direction);
+  if(['qa','seed'].some(key=>params.has(key)))return null;
   let history=[];
   try{const saved=JSON.parse(storage?.getItem(DRIVE_HISTORY_KEY)||'[]');if(Array.isArray(saved))history=saved.filter(id=>DRIVE_STARTS.some(s=>s.id===id)).slice(-DRIVE_HISTORY_LENGTH);}catch{}
   const candidates=DRIVE_STARTS.filter(s=>!history.includes(s.id));

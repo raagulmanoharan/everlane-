@@ -36,6 +36,7 @@ export function createWaterUniforms(){return{materials:new Set(),waterClock:{val
 // publication, weather and time without per-frame copies or new GPU resources.
 export function bindWaterSky(uniforms,skyUniforms){
  for(const [water,sky] of [['Previous','previousCloud'],['Current','currentCloud'],['Blend','cloudBlend'],['Sun','sun'],['FogColor','fogColor'],['Weather','weather'],['Mist','mist'],['Lightning','lightning'],['LightningDirection','lightningDirection']])uniforms['waterSky'+water]=skyUniforms[sky];
+ uniforms.waterSkyPhoto=skyUniforms.skyPhoto;
  uniforms.waterSkyEnabled.value=1;
  for(const material of uniforms.materials)applyWaterSky(material,uniforms);
 }

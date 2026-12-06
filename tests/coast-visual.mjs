@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {statSync,readFileSync} from 'node:fs';
+import {lanternCoastWeight,coastalVergeWeight,coastalGrassDensity} from '../src/coast-visual.js';
+assert.equal(lanternCoastWeight(-23979,-58121),1,'opening included');
+assert.equal(lanternCoastWeight(-24786,-58687),1,'quay included');
+assert.equal(lanternCoastWeight(0,0),0,'unrelated region unaffected');
+assert(lanternCoastWeight(-23430,-58380)<1&&lanternCoastWeight(-23430,-58380)>0,'smooth regional blend');
+assert.equal(coastalVergeWeight(1,34),0,'far scenery untouched');
+assert.equal(coastalVergeWeight(1,0),1,'roadside eligible');
+for(let x=0;x<=1;x+=.04)for(let y=0;y<=1;y+=.04)assert(coastalGrassDensity(x,y)<=1&&coastalGrassDensity(x,y)>=.32-1e-9);
+const texture=new URL('../public/assets/visual-pilot/overcast-luminance.webp',import.meta.url);
+assert(statSync(texture).size<24*1024,'no high-res pano transfer');
+assert.equal(readFileSync(texture).subarray(8,12).toString(),'WEBP');
+console.log('PASS: local coast, bounded growth, unchanged remote grass, small texture.');

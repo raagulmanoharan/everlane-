@@ -70,7 +70,9 @@ try {
     await ui.progress('Reading the map…',16);
     const county=await loadCountyAtlas();
     await ui.progress('Gathering the clouds…',20);
-    const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    const coastalPilot=params.get('visual')==='lantern-coast';
+    const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,photographed:coastalPilot});
+    world.coastalPilot=environment.coastalPilot=Boolean(sky.material.uniforms.skyPhoto);
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
@@ -93,7 +95,9 @@ try {
   catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
+  const baseExposure=renderer.toneMappingExposure;
   function refreshSkyLighting(state){
+    if(world.coastalPilot)renderer.toneMappingExposure=baseExposure*(1+.17*environment.coastalWeight*state.daylight);
     scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.28-state.weatherAmount*.06)+(state.storm?.flash||0)*.10:.085+state.daylight*(.51-state.cloudCover*.10-state.weatherAmount*.08);
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;

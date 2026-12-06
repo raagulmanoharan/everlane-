@@ -1,3 +1,4 @@
+import {lanternCoastWeight} from './coast-visual.js';
 import {particleSprite,snowMaterial} from './render/weather-nodes.js';
 import {createRainParticles} from './rain-particles.js';
 import {createRainSplashes} from './rain-splashes.js';
@@ -209,7 +210,14 @@ export class Environment {
     const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001;
     // Weather owns density. The old survey clarity override also ran during
     // ordinary destination arrivals, clearing up to 68% of the streaming cover.
-    this.scene.fog.density=this._applyFogImmediately?fogBase:damp(this.scene.fog.density,fogBase,5,dt);
+    const coastalFade=this.coastalPilot?lanternCoastWeight(this._anchor.x,this._anchor.z):0;
+    this.coastalWeight=coastalFade;
+    // Damp weather, not the spatial blend. Otherwise a stationary initial
+    // capture (dt=0) starts with the unmodified fog and shifts after driving.
+    const coastScale=1-coastalFade*.24;
+    const priorDensity=this.scene.fog.density/(this._coastFogScale??1);
+    this.scene.fog.density=(this._applyFogImmediately?fogBase:damp(priorDensity,fogBase,5,dt))*coastScale;
+    this._coastFogScale=coastScale;
     this.ambient.color.copy(this._hemiDay).lerp(this._hemiStorm, this._mood * .6).lerp(this._hemiNight,1-daylight);
     // Broad, cool sky illumination keeps unlit terrain readable at night.
     // Fade it out with daylight; practical lights retain their local contrast.

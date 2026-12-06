@@ -1,4 +1,4 @@
-import {Fn, Loop, If, Break, vec3, vec4, float, uv, sin, cos, sqrt, abs, max, min, dot, normalize, mix, smoothstep, exp, pow, texture3D} from 'three/tsl';
+import {Fn, Loop, If, Break, vec3, vec4, float, uv, sin, cos, sqrt, abs, max, min, dot, normalize, mix, smoothstep, exp, pow, texture3D, texture, vec2, atan, asin} from 'three/tsl';
 import {live} from './surface-nodes.js';
 
 // The same linear radiance is used by the visible sky and water reflections.
@@ -16,6 +16,19 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   col.addAssign(vec3(.48,.56,.72).mul(lightning).mul(flashSpread.mul(.9).add(.12)).mul(opacity.mul(.65).add(.35)).mul(smoothstep(-.04,.18,d.y)));
   return col;
 });
+
+// One color lookup, shared by the visible sky and water radiance. The sky
+// hemisphere is photographed; the horizon tint, light and storm remain live.
+export function photographedSkyRadiance(d,s,fogColor,photo,mist,lightning,lightningDirection){
+  const azimuth=atan(d.x,d.z.negate()).div(Math.PI*2).add(.61);
+  const elevation=asin(d.y.clamp(0,1)).div(Math.PI/2).mul(1.40).add(.17).clamp();
+  const band=texture(photo,vec2(azimuth,elevation)).r;
+  const daylight=smoothstep(-.13,.22,s.y);
+  const sky=fogColor.mul(mix(.46,band.mul(2.12).add(1.51),daylight));
+  const horizon=smoothstep(.012,mist.mul(.115).add(.05),d.y);
+  const flash=pow(max(dot(d,normalize(lightningDirection)),0),5).mul(.9).add(.12);
+  return mix(fogColor,sky,horizon).add(vec3(.48,.56,.72).mul(lightning).mul(flash).mul(smoothstep(-.04,.18,d.y)));
+}
 
 export const volumePhase=Fn(([cosine,g])=>float(1).sub(g.mul(g)).div(pow(max(.04,g.mul(g).add(1).sub(g.mul(cosine).mul(2))),1.5)));
 export const volumeTransmission=Fn(([extinction,distance])=>exp(max(extinction,0).mul(max(distance,0)).negate()));

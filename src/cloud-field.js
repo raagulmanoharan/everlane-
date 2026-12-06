@@ -11,7 +11,7 @@ export const CLOUD_FIELD={width:1024,height:512,strips:64,steps:64};
 // visible bands. Three complete buffers occupy 12 MiB.
 // Triple buffering hides unfinished strips and blends
 // complete panoramas. Mirrors and photos reuse the same finished cloud field.
-export async function createCloudField(renderer,seed){
+export async function createCloudField(renderer,seed,{panorama=true}={}){
  const {data,size}=await new Promise((resolve,reject)=>{
   const worker=new Worker(new URL('./cloud-noise.worker.js',import.meta.url),{type:'module'});
   worker.onmessage=e=>{worker.terminate();resolve(e.data);};
@@ -21,6 +21,11 @@ export async function createCloudField(renderer,seed){
  const noise=new THREE.Data3DTexture(data,size,size,size);
  noise.format=THREE.RGFormat;noise.minFilter=noise.magFilter=THREE.LinearFilter;
  noise.wrapS=noise.wrapT=noise.wrapR=THREE.RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
+ // The still photographic pilot shares only the small fog-density volume.
+ // It neither allocates nor redraws the procedural cloud panorama targets.
+ if(!panorama)return {densityMap:noise,previous:{value:null},current:{value:null},blend:{value:1},
+  state:{technique:'Photographed cloud luminance',sharedFogNoise:true,draws:0,updates:0,noiseBytes:data.byteLength,cacheBytes:0,rayPixelsPerFrame:0,stepPixelsPerFrame:0},
+  update(){},dispose(){noise.dispose();}};
  const type=THREE.HalfFloatType; // rgba16float is a core WebGPU attachment format.
  const targets=Array.from({length:3},()=>new THREE.RenderTarget(CLOUD_FIELD.width,CLOUD_FIELD.height,{type,depthBuffer:false,stencilBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}));
  const uniforms={densityMap:{value:noise},clock:{value:0},origin:{value:new THREE.Vector3()},sun:{value:new THREE.Vector3(0,1,0)},cloudCover:{value:.96},weather:{value:.3}};

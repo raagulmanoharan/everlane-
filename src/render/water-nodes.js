@@ -1,7 +1,7 @@
 import {sourceNormal as materialNormal,sourceColor as materialColor} from './material-inputs.js';
 import {Fn,vec2,vec3,vec4,float,sin,cos,exp,dot,max,normalize,mix,smoothstep,texture,attribute,positionWorld,cameraViewMatrix,atan,asin,fwidth} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
-import {scenicSkyRadiance} from './sky-nodes.js';
+import {photographedSkyRadiance,scenicSkyRadiance} from './sky-nodes.js';
 
 export function applyWaterSpectrum(material,uniforms,waves){
   const time=live(uniforms.waterClock),wind=live(uniforms.waterWind),rain=live(uniforms.waterRain),p=positionWorld.xz;
@@ -42,6 +42,7 @@ export function applyWaterSky(material,u){
   // and the surface normal for diffuse irradiance. GGX/Fresnel remains native.
   material.envNode=Fn(([],builder)=>{
     const d=normalize(builder.context.getUV()),s=normalize(live(u.waterSkySun,'vec3'));
+    if(u.waterSkyPhoto)return photographedSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),u.waterSkyPhoto,live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'));
     const coords=vec2(atan(d.x,d.z.negate()).div(Math.PI*2).add(.5),asin(d.y.clamp(0,1)).div(Math.PI/2));
     const field=mix(sampleLive(u.waterSkyPrevious,coords),sampleLive(u.waterSkyCurrent,coords),live(u.waterSkyBlend));
     return scenicSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),field,live(u.waterSkyWeather),live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'));
