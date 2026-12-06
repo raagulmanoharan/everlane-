@@ -1,3 +1,4 @@
+import {attribute,vec4} from 'three/tsl';
 import {silhouetteFade} from './render/detail-nodes.js';
 import {MeshBasicNodeMaterial} from 'three/webgpu';
 import * as THREE from 'three';
@@ -9,10 +10,18 @@ import {AUTHORED_DISCOVERIES} from './authored-discovery-plans.js';
 // These dimensions follow the actual authored structures, not catalogue bounds.
 // The complete shell owns distance only while its detailed site is absent.
 // Atmosphere must never turn either representation into a dotted stencil.
-function silhouetteGeometry(p){
- const parts=[],add=g=>{const source=g.index?g.toNonIndexed():g,part=new THREE.BufferGeometry();part.setAttribute('position',source.getAttribute('position').clone());parts.push(part);if(source!==g)source.dispose();g.dispose();};
+function silhouetteGeometry(p,lanternFinish=false){
+ const parts=[],add=(g,tone=0x20272d)=>{const source=g.index?g.toNonIndexed():g,part=new THREE.BufferGeometry();part.setAttribute('position',source.getAttribute('position').clone());
+  if(lanternFinish){
+   const c=new THREE.Color(tone);
+   if(tone===0xe2bc81)c.multiplyScalar(3.4); // Lamp glass, not a new light.
+   const colors=new Float32Array(part.attributes.position.count*3);
+   for(let i=0;i<colors.length;i+=3){colors[i]=c.r;colors[i+1]=c.g;colors[i+2]=c.b;}
+   part.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  }
+  parts.push(part);if(source!==g)source.dispose();g.dispose();};
  const box=(x,y,z,w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);add(g);};
- const cyl=(x,y,z,rt,rb,h)=>{const g=new THREE.CylinderGeometry(rt,rb,h,16);g.translate(x,y,z);add(g);};
+ const cyl=(x,y,z,rt,rb,h,tone)=>{const g=new THREE.CylinderGeometry(rt,rb,h,16);g.translate(x,y,z);add(g,tone);};
  const dome=(x,y,z,r,h)=>{const g=new THREE.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2);g.scale(r,h,r);g.translate(x,y,z);add(g);};
  const beam=(a,b,r=.2)=>{const u=new THREE.Vector3(...a),v=new THREE.Vector3(...b),delta=v.clone().sub(u),g=new THREE.CylinderGeometry(r,r,delta.length(),5);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((u.x+v.x)/2,(u.y+v.y)/2,(u.z+v.z)/2);add(g);};
  const records=(x,z)=>{box(x-3,4.9,z+1,21,9.8,21);box(x+10,9.6,z+3,6.8,19.2,10);};
@@ -24,7 +33,9 @@ function silhouetteGeometry(p){
  };
  if(p.campus?.hall)hall(p.campus.hall);
  switch(p.id){
-  case'keeper_pier':cyl(14,28,79,4.8,7.3,55);cyl(14,59.1,79,3.8,3.8,4.4);cyl(14,63.1,79,0,5.2,3.2);box(-1,2.8,67,14,5.6,11);box(0,-.44,22,7.5,1.12,112);break;
+  // Keep the documented limewashed shaft and warm lamp present in the
+  // cheapest silhouette, not only after the nearby mesh has streamed in.
+  case'keeper_pier':cyl(14,28,79,4.8,7.3,55,0x6f7a76);cyl(14,59.1,79,3.8,3.8,4.4,0xe2bc81);cyl(14,63.1,79,0,5.2,3.2,0x343b3a);box(-1,2.8,67,14,5.6,11);box(0,-.44,22,7.5,1.12,112);break;
   case'north_observatory':cyl(0,11.8,25,28,28,22.4);dome(0,23.7,25,28,29);box(0,4.9,-13,24,9.8,22);records(-45,80);records(57,25);cyl(-45,10.9,58,2.6,2.6,21.8);dome(-45,22.2,58,4,4);box(-54,13.8,25,32,6.9,13);break;
   case'last_mile_overlook':
    for(const [x,z,w,h]of[[-35,22,28,58],[36,35,22,46]]){for(const s of[-1,1])box(x+s*(w/2+2),h/2,z,5,h,8);box(x,h-1.8,z,w+9,4.5,8);}
@@ -47,13 +58,20 @@ export function createDiscoverySilhouettes(world){
  material.forceSinglePass=true;
  material.defines={PERSISTENT_SCENERY:1};
  silhouetteFade(material,800,1100);
- const entries=[];let disposed=false;
+ const entries=[];let disposed=false,lanternMaterial;
  return{
   async prepare(){for(const {id}of AUTHORED_DISCOVERIES){
    if(disposed)return;
    // Native forest impostors already own every tree at NS-11.
    if(id==='hollow_grove'||id==='sad_hill')continue;
-   const p=world.authored().plan(id),g=silhouetteGeometry(p),mesh=new THREE.Mesh(g,material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
+   const p=world.authored().plan(id),lanternFinish=Boolean(world.coastalPilot&&id==='keeper_pier');
+   if(lanternFinish&&!lanternMaterial){
+    lanternMaterial=new MeshBasicNodeMaterial({fog:true,side:THREE.DoubleSide,transparent:true,depthWrite:true});
+    lanternMaterial.forceSinglePass=true;lanternMaterial.defines={PERSISTENT_SCENERY:1};
+    lanternMaterial.colorNode=vec4(attribute('color','vec3'),1);
+    silhouetteFade(lanternMaterial,800,1100);
+   }
+   const g=silhouetteGeometry(p,lanternFinish),mesh=new THREE.Mesh(g,lanternFinish?lanternMaterial:material);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.angle;mesh.visible=false;mesh.name='Distant '+p.name;world.scene.add(mesh);entries.push({p,mesh});
    await new Promise(resolve=>setTimeout(resolve,0));
   }},
   update(position){for(const {p,mesh}of entries){
@@ -63,6 +81,6 @@ export function createDiscoverySilhouettes(world){
    mesh.visible=!world.authoredSiteInstances?.has(p.id)&&distance<1100+mesh.geometry.boundingSphere.radius;
   }},
   get state(){return{batches:entries.length,visible:entries.filter(e=>e.mesh.visible).length,triangles:entries.reduce((n,e)=>n+e.mesh.geometry.attributes.position.count/3,0),detailOwnership:'complete authored site'};},
-  dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();}
+  dispose(){disposed=true;for(const {mesh}of entries){world.scene.remove(mesh);mesh.geometry.dispose();}entries.length=0;material.dispose();lanternMaterial?.dispose();}
  };
 }

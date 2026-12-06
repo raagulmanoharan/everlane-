@@ -17,6 +17,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
  const uRoadRange=live(u.uRoadRange,'vec2');
  const surfaceTime=live(u.surfaceTime,'float');
  const surfaceRain=live(u.surfaceRain,'float');
+ const coast=u.surfaceCoast?live(u.surfaceCoast,'float'):float(0.);
  const roadColor=u.roadColor.value;
  const roadNormal=u.roadNormal.value;
  const roadSurface=u.roadSurface.value;
@@ -73,6 +74,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 
 		road.mulAssign( mix( .55, .77, age ) );
 		road.mulAssign( sub( 1., repair.mul( .24 ) ).sub( repairEdge.mul( .13 ) ) );
+		// Keep the exact same aggregate sample; reveal its warm stone/dark
+		// bitumen contrast in the near verge. Fade the added finish with view
+		// distance, preserving the drainage silhouette and distant mips.
+		const coastNear = coast.mul( sub( 1., smoothstep( 38., 130., length( vViewPosition ) ) ) ).toVar();
+		grit.mulAssign( mix( vec3(1.), vec3(1.42,1.26,1.10), coastNear ) );
 		road.assign( mix( road, grit, worn ) );
 		const laneWidth = (select( rw.greaterThan( 0. ), rw.div( select( rw.greaterThan( 6.5 ), 2., 1. ) ), 3.7 )).toVar();
 
@@ -81,7 +87,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 
 		const laneCenter = (min( floor( across.div( laneWidth ) ), select( rw.greaterThan( 6.5 ), 1., 0. ) ).add( .5 ).mul( laneWidth )).toVar();
 		const tyre = (exp( pow( abs( across.sub( laneCenter ) ).sub( .80 ).div( .30 ), 2. ).negate() ).mul( step( .001, rw ) ).mul( sub( 1., smoothstep( rw.sub( .18 ), rw.add( .18 ), across ) ) )).toVar();
-		road.mulAssign( sub( 1., tyre.mul( .055 ) ) );
+		road.mulAssign( sub( 1., tyre.mul( coastNear.mul( .18 ).add( .055 ) ) ) );
+		// Before lighting, distinguish polished runs from exposed pebbles.
+		// A derivative-based fade keeps the contrast from shimmering at range.
+		const nearDetail = coastNear.mul( sub( 1., smoothstep( .06, .38, footprint(p) ) ) );
+		road.mulAssign( add(1., nearDetail.mul(roadData.r.sub(.35).mul(.48).add(.22)).mul(sub(1.,tyre.mul(.75))) ) );
 		const roadWater = (pooledWater( p, surfaceWetness, surfaceSnow ).mul( sub( 1., worn ) )).toVar();
 
 		// Water enters low parts of the actual scanned aggregate first. Soft edges and
@@ -121,6 +131,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		roughnessFactor.assign( mix( roughnessFactor, add( .20, roadData.g.mul( .25 ) ), surfaceWetness ) );
 		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .86 ), repair ) );
 		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
+		roughnessFactor.mulAssign( sub( 1., tyre.mul( coastNear ).mul( surfaceWetness ).mul( .17 ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .92, worn ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .95, slush ) );

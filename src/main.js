@@ -71,8 +71,12 @@ try {
     const county=await loadCountyAtlas();
     await ui.progress('Gathering the clouds…',20);
     const coastalPilot=params.get('visual')==='lantern-coast';
-    const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed,photographed:coastalPilot});
-    world.coastalPilot=environment.coastalPilot=Boolean(sky.material.uniforms.skyPhoto);
+    const skyReady=createScenicSky(scene,{renderer,seed:worldSeed,photographed:coastalPilot});
+    const world=new World(scene,worldSeed,{county});
+    // Set the opt-in before World.ready prepares the distant landmarks.
+    world.coastalPilot=coastalPilot;
+    const environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await skyReady;
+    environment.coastalPilot=coastalPilot;
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
@@ -298,7 +302,8 @@ try {
     if(physics.recovery.pending&&!recoveryTransition.active){keys.clear();accumulator=0;recoveryTransition.request(physics.recovery.reason);}
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
-    const state=environment.state;world.updateWeather(state);
+    const state=environment.state;
+    if(world.coastalPilot)world.surfaceUniforms.surfaceCoast.value=environment.coastalWeight;world.updateWeather(state);
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.

@@ -12,7 +12,7 @@ import {COUNTY_LANDFORMS} from './county-landforms.js';
 
 function uniforms(world){
   const u=world.surfaceUniforms ||= {surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
-  u.surfaceTime ||= {value:0};u.surfaceRain ||= {value:0};return u;
+  u.surfaceTime ||= {value:0};u.surfaceRain ||= {value:0};u.surfaceCoast ||= {value:0};return u;
 }
 // Called once per streamed terrain vertex, not per frame or fragment. A bridge
 // footprint does not turn the soil underneath it into a motorway shoulder.

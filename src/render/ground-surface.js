@@ -24,6 +24,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
  const ecologySeed=live(u.ecologySeed,'float');
  const rockWeathering=u.rockWeathering.value;
  const surfaceWetness=live(u.surfaceWetness,'float');
+ const coast=u.surfaceCoast?live(u.surfaceCoast,'float'):float(0.);
  const surfaceAutumn=live(u.surfaceAutumn,'float');
  const surfaceSnow=live(u.surfaceSnow,'float');
  const surfaceSummer=live(u.surfaceSummer,'float');
@@ -65,6 +66,10 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const ground = (mix( grass, soil, max( patchSoil, max( earthBand, undergrowth ) ) )).toVar();
 		ground.assign( mix( ground, farmSoil, max( 0., vFieldMask ).mul( add( .10, exposedEarth.mul( .32 ) ) ) ) );
 		ground.assign( mix( ground, grit, gravelBand ) );
+		// Existing gravel and soil inputs fill small worn patches, not a new
+		// overlay. Dithered grass roots still remain on the original terrain.
+		const coastalWear=coast.mul(1.).mul( sub(1.,smoothstep(55.,145.,length(vViewPosition))) ).mul( sub(1.,smoothstep(9.0,11.55,dist)) ).mul( shoulderNoise.mul(.47).add(.40) );
+		ground.assign(mix(ground, mix(soil.mul(vec3(.94,.85,.75)),grit.mul(vec3(1.65,1.49,1.28)),fine),coastalWear));
 
 		// Project cliff stone along the dominant side of steep surfaces. A second
 		// top-down sample keeps gradual shoulders seamless and limits texture cost.
