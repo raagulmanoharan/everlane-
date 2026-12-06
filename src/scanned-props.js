@@ -101,7 +101,7 @@ export function createScannedProps(world,{baseURL=import.meta.env?.VITE_MEGASCAN
   }
   record.group=group;group.visible=false;world.scene.add(group);
  }
- function update(anchor,viewer=anchor,{allowNear=false}={}){
+ function update(anchor,viewer=anchor,{allowNear=false,claimPublication}={}){
   if(!enabled||disposed)return;
   let nearest=null,siteDistance=Infinity;
   for(const id of SCANNED_PROP_SITES){
@@ -110,7 +110,8 @@ export function createScannedProps(world,{baseURL=import.meta.env?.VITE_MEGASCAN
    // If an unusually slow download arrives in clear foreground, defer it
    // until a later approach. Loading/recovery curtains can explicitly admit it.
    const propDistance=nearestDistance(r.entries,anchor);
-   if(r.ready&&(allowNear||propDistance>SCANNED_PROP_LIMITS.publish))publish(r);
+   if(r.ready&&!r.group&&(allowNear||propDistance>SCANNED_PROP_LIMITS.publish)
+     &&(!claimPublication||claimPublication('scanned-props')))publish(r);
    if(distance<siteDistance&&distance<SCANNED_PROP_LIMITS.visible){nearest=r;siteDistance=distance;}
    if(r.group)r.group.visible=false;
   }

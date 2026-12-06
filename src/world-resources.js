@@ -69,8 +69,8 @@ export function disposeWorld(world){
   world.forestImpostors?.dispose();
   world.backdrop?.dispose();
   // Complete staged resources while their shared kits are still alive.
-  if(world.chunkJob){world.release(finishBuild(world.chunkJob.task));world.chunkJob=null;}
-  if(world.farJob){world.release(finishBuild(world.farJob.task));world.farJob=null;}
+  if(world.chunkJob){world.release(world.chunkJob.ready||finishBuild(world.chunkJob.task));world.chunkJob=null;}
+  if(world.farJob){world.release(world.farJob.ready||finishBuild(world.farJob.task));world.farJob=null;}
   world.farRequest=null;
   for(const chunk of world.chunks.values())world.release(chunk);
   world.chunks.clear();world.treeCache.clear();world.groveCache?.clear();world.farGroveCache?.clear();

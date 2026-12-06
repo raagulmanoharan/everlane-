@@ -3,10 +3,10 @@
 export const STREAM_WORK=Object.freeze({budgetMs:8,minBudgetMs:3,recoveryMs:16,reserveMs:1.25,queues:6,targetFrameMs:1000/55,frameHeadroomMs:1,recoverStepMs:.25});
 
 export function createStreamWorkBudget({now=()=>performance.now()}={}){
- let started=0,deadline=Infinity,immediate=false,turn=0,elapsed=0,budget=STREAM_WORK.budgetMs,pressureFrames=0;
+ let started=0,deadline=Infinity,immediate=false,turn=0,elapsed=0,budget=STREAM_WORK.budgetMs,pressureFrames=0,publicationCount=0,lastPublication=null,deferredPublications=0;
  return {
   begin({force=false,recovery=false}={}){
-   started=now();immediate=force;
+   started=now();immediate=force;publicationCount=0;lastPublication=null;
    deadline=force?Infinity:started+(recovery?STREAM_WORK.recoveryMs:budget);
    return deadline;
   },
@@ -22,6 +22,10 @@ export function createStreamWorkBudget({now=()=>performance.now()}={}){
    const first=turn;turn=(turn+1)%STREAM_WORK.queues;
    // Uniforms, visibility and handoff maintenance still run after expiry.
    for(let i=0;i<STREAM_WORK.queues;i++)advance((first+i)%STREAM_WORK.queues,deadline);
+  },
+  claimPublication(kind){
+   if(!immediate&&publicationCount>0){deferredPublications++;return false;}
+   publicationCount++;lastPublication=kind;return true;
   },
   finish(){elapsed=now()-started;},
   observeFrame({cpuMs,frameMs,active=true}={}){
@@ -39,6 +43,6 @@ export function createStreamWorkBudget({now=()=>performance.now()}={}){
    budget=next<budget?next:Math.min(next,budget+STREAM_WORK.recoverStepMs);
   },
   reset(){budget=STREAM_WORK.budgetMs;elapsed=0;},
-  get state(){return {budgetMs:budget,maxBudgetMs:STREAM_WORK.budgetMs,minBudgetMs:STREAM_WORK.minBudgetMs,recoveryMs:STREAM_WORK.recoveryMs,reserveMs:STREAM_WORK.reserveMs,elapsedMs:elapsed,nextQueue:turn,pressureFrames};},
+  get state(){return {budgetMs:budget,maxBudgetMs:STREAM_WORK.budgetMs,minBudgetMs:STREAM_WORK.minBudgetMs,recoveryMs:STREAM_WORK.recoveryMs,reserveMs:STREAM_WORK.reserveMs,elapsedMs:elapsed,nextQueue:turn,pressureFrames,publicationCount,lastPublication,deferredPublications};},
  };
 }

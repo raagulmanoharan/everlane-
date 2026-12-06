@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {updateWorld,prioritizeGroundedTiles} from '../src/world-streaming.js';
+import {updateAuthoredSites} from '../src/authored-site-streaming.js';
 const originalNow=performance.now;let clock=0;performance.now=()=>clock;
 const group=()=>{const g=new THREE.Group();g.userData.trees=[];return g;};
 function fixture(){
@@ -35,5 +36,52 @@ try{
  updateWorld(moving.w,new THREE.Vector3(31,0,0));
  assert(moving.w.chunks.has('1,0'),'job selection refreshes immediate ground priority before crossing the next cell');
  assert(!moving.w.chunks.has('2,0'),'stale lookahead cannot win over the approaching tile');
- console.log('PASS: one complete chunk publication per driving frame, unchanged preload, mandatory work inside the common deadline.');
+ // Simulate a busy arrival: campus, near tile and far mesh finish together.
+ const busy=fixture(),oldFar=group(),far=group(),site=group();
+ const plan={id:'observatory',x:0,z:0,c:1,s:0,width:5,depth:5};
+ busy.w.scene.add(oldFar);
+ Object.assign(busy.w,{farCell:'current',farTerrain:oldFar,roadSamples:new Float32Array(4),
+  roadRange:new THREE.Vector2(),roadLookup:{needsUpdate:false},
+  farJob:{task:{next:()=>({done:true,value:{key:'current',group:far,samples:new Float32Array(4),oz:50}})}},
+  authoredRenderer:{},authored:()=>({near:()=>[plan]}),
+  authoredSitePreparation:{plan,ready:true,instance:{group:site}},
+  updateAuthoredSites(position,claim){updateAuthoredSites(this,position,claim);}});
+ const tick=()=>{updateWorld(busy.w,new THREE.Vector3());clock+=17;};
+ tick();
+ assert.equal(busy.w.streamWorkBudget.state.publicationCount,1);
+ assert.equal(busy.w.streamWorkBudget.state.lastPublication,'authored-site');
+ assert.equal(site.parent,busy.w.scene);
+ assert.equal(far.parent,null);assert.equal(oldFar.parent,busy.w.scene);
+ assert.equal(busy.w.roadLookup.needsUpdate,false);
+ assert.equal(busy.w.chunks.size,1);
+ assert.equal(busy.built,1,'a completed but deferred tile is not rebuilt');
+ tick();
+ assert.equal(busy.w.streamWorkBudget.state.lastPublication,'far-terrain');
+ assert.equal(far.parent,busy.w.scene);assert.equal(oldFar.parent,null);
+ assert.equal(busy.w.roadLookup.needsUpdate,true);
+ assert.equal(busy.w.chunks.size,1);
+ tick();
+ assert.equal(busy.w.streamWorkBudget.state.lastPublication,'near-chunk');
+ assert.equal(busy.w.chunks.size,2);
+ assert.equal(busy.built,1,'the same staged tile is published on its own frame');
+ assert.equal(busy.w.streamWorkBudget.state.deferredPublications,3);
+ const lost=fixture(),obsolete=group();
+ lost.w.farCell='new';
+ lost.w.farJob={ready:{key:'old',group:obsolete}};
+ let obsoleteReleased=0;
+ const release=lost.w.release;
+ lost.w.release=value=>{if(value.group===obsolete)obsoleteReleased++;release(value);};
+ updateWorld(lost.w,new THREE.Vector3());
+ assert.equal(obsoleteReleased,1,'an obsolete staged mesh is released rather than revealed');
+ assert.equal(lost.w.farJob,null);
+ assert.equal(lost.w.streamWorkBudget.state.lastPublication,'near-chunk','stale geometry does not consume the slot');
+
+ const withProp=fixture();
+ withProp.w.scannedProps={update(_anchor,_viewer,{claimPublication}){
+  assert.equal(claimPublication('scanned-props'),true);
+ }};
+ updateWorld(withProp.w,new THREE.Vector3());
+ assert.equal(withProp.w.chunks.size,1,'a scanned-prop batch and a fresh terrain tile cannot upload together');
+ assert.equal(withProp.w.streamWorkBudget.state.lastPublication,'scanned-props');
+ console.log('PASS: at most one major scenery publication per driving frame; eventual admission, cleanup, preload and deadline behavior preserved.');
 }finally{performance.now=originalNow;}
