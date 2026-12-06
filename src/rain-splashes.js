@@ -1,5 +1,6 @@
 import {particleSprite,splashMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three';
+import {queueDirtyRange} from './render/upload-ranges.js';
 
 export const SPLASH_BUDGET=Object.freeze({side:12,cell:2,particlesPerCell:4,samplesPerUpdate:8});
 const hash=(x,z,s)=>{let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
@@ -34,7 +35,8 @@ export function rainSurfaceAt(world,x,z,y){
 export function createRainSplashes(world){
  const {side,cell,particlesPerCell,samplesPerUpdate}=SPLASH_BUDGET,slots=side*side,count=slots*particlesPerCell;
  const position=new Float32Array(count*3),motion=new Float32Array(count*4),keysX=new Int32Array(slots).fill(2147483647),keysZ=keysX.slice();
- const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(position,3).setUsage(THREE.DynamicDrawUsage));geometry.setAttribute('splashMotion',new THREE.BufferAttribute(motion,4).setUsage(THREE.DynamicDrawUsage));
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(position,3));geometry.setAttribute('splashMotion',new THREE.BufferAttribute(motion,4));
+ const roots=geometry.attributes.position,impacts=geometry.attributes.splashMotion;
  const uniforms={splashTime:{value:0},splashAnchor:{value:new THREE.Vector3()},splashAmount:{value:0}};
  const material=splashMaterial(geometry,uniforms);
  const mesh=particleSprite(geometry,material);mesh.name='Sparse rain surface impacts';mesh.frustumCulled=false;mesh.visible=false;
@@ -53,7 +55,9 @@ export function createRainSplashes(world){
     const height=rainSurfaceAt(world,wx,wz,anchor.y+1),enabled=height===null?0:1;
     active+=enabled-motion[slot*particlesPerCell*4+2];
     for(let j=0;j<particlesPerCell;j++){const i=slot*particlesPerCell+j;position.set([wx,(height??anchor.y)+.012,wz],i*3);motion.set([seed,j/particlesPerCell*Math.PI*2+seed*4.,enabled,0],i*4);}
+    queueDirtyRange(roots,slot*particlesPerCell*3,particlesPerCell*3);
+    queueDirtyRange(impacts,slot*particlesPerCell*4,particlesPerCell*4);
    }
-   maxQueries=Math.max(maxQueries,queries);if(dirty){geometry.attributes.position.needsUpdate=true;geometry.attributes.splashMotion.needsUpdate=true;}
+   maxQueries=Math.max(maxQueries,queries);if(dirty){roots.needsUpdate=true;impacts.needsUpdate=true;}
   },dispose(){mesh.geometry.dispose();geometry.dispose();material.dispose();}};
 }

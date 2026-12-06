@@ -10,7 +10,7 @@ const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 /** Unique EZ Tree genomes, generated in workers and retained independently of view direction. */
 export class Vegetation{
  constructor(scene,{seed=0}={}){
-  this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
+  this.scene=scene;this.seed=seed;this.treeCount=0;this.treeReferences=new Map();this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
   this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
@@ -63,14 +63,47 @@ export class Vegetation{
   }).catch(error=>{if(!this.disposed)this.error=error;}).finally(()=>{record.requests.delete(request);for(const level of details)record.waiting.delete(level);this.pending.delete(job);});
   this.pending.add(job);
  }
+ treeId(t){return t.id===undefined?`${t.wx},${t.wz}`:t.id;}
+ addTreeRecord(t,id,pairDetails){
+  if(this.records.has(id))return;
+  const plant=t.id===undefined?{...t,id}:t;
+  const record={t:plant,plan:botanicalPlan(plant,this.seed),waiting:new Set()};
+  this.records.set(id,record);this.schedule(record,pairDetails);
+ }
  setTrees(trees,{pairDetails=false}={}){
   if(trees.length>CAPACITY)throw new Error('Vegetation reserve exceeded');
-  // Chunk trees are immutable. Keep resident identities instead of cloning
-  // the entire forest and rescheduling it whenever one distant tile arrives.
-  this.trees=trees.map(t=>t.id===undefined?{...t,id:`${t.wx},${t.wz}`}:t);const ids=new Set(this.trees.map(t=>t.id));
-  for(const [id,record]of this.records)if(!ids.has(id)){this.release(record);this.records.delete(id);}
-  for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);this.schedule(record,pairDetails);}
-  this.membershipVersion++;
+  const references=new Map();
+  for(const t of trees){const id=this.treeId(t);references.set(id,(references.get(id)||0)+1);}
+  for(const [id,record]of this.records)if(!references.has(id)){this.release(record);this.records.delete(id);}
+  for(const t of trees)this.addTreeRecord(t,this.treeId(t),pairDetails);
+  this.treeReferences=references;this.treeCount=trees.length;this.membershipVersion++;
+ }
+ // Streaming changes only the entering and leaving tiles. Apply the net
+ // membership before touching any worker or GPU state. A duplicate identity
+ // moving between retained tiles must keep the same tree and reveal time.
+ updateTreeMembership(entered,left,{pairDetails=false}={}){
+  const changes=new Map();
+  const change=(tree,delta)=>{
+   const id=this.treeId(tree);changes.set(id,(changes.get(id)||0)+delta);
+  };
+  let count=this.treeCount;
+  for(const trees of left){count-=trees.length;for(const tree of trees)change(tree,-1);}
+  for(const trees of entered){count+=trees.length;for(const tree of trees)change(tree,1);}
+  if(count<0||count>CAPACITY)throw new Error('Vegetation reserve exceeded');
+  for(const [id,delta]of changes){
+   const next=(this.treeReferences.get(id)||0)+delta;
+   if(next<0)throw new Error('Unbalanced vegetation tile membership');
+   changes.set(id,next);
+  }
+  for(const [id,next]of changes){
+   if(next>0){this.treeReferences.set(id,next);continue;}
+   this.treeReferences.delete(id);
+   const record=this.records.get(id);if(record){this.release(record);this.records.delete(id);}
+  }
+  // Maintain entering-tile order so worker admission matches the full scan.
+  for(const trees of entered)for(const tree of trees){const id=this.treeId(tree);this.addTreeRecord(tree,id,pairDetails);}
+  this.treeCount=count;this.membershipVersion++;
+  return count;
  }
  schedule(record,pairDetails=false){const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);if(d>this.fadeEnd+45){this.release(record);return;}if(d>this.highEnd+TREE_DETAIL.release&&record.full){this.batches.remove(record.full);record.full=null;if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}}const near=d<this.highEnd+TREE_DETAIL.prefetch,far=d>this.highStart-20;if(pairDetails&&near&&far)this.request(record,'both');if(near)this.request(record,'full');if(far)this.request(record,'far');this.applyVisibility(record);}
  applyVisibility(record){
@@ -121,7 +154,7 @@ export class Vegetation{
   if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
  }
  get state(){const records=[...this.records.values()],species={},presets={},geometries=[];for(const r of records){species[r.plan.species]=(species[r.plan.species]||0)+1;presets[r.plan.preset]=(presets[r.plan.preset]||0)+1;for(const g of [r.full,r.far,r.fullBark,r.farBark])if(g)geometries.push(g);}
-  return {ready:this.loaded,representation:'individually seeded EZ Tree release/v2.0.0 native geometry',trees:this.trees.length,wholeTreeSprites:this.impostors?.state.instances||0,membershipVersion:this.membershipVersion,poolVersion:this.poolVersion,nearInstances:records.filter(r=>r.full?.visible).length,middleInstances:records.filter(r=>r.far?.visible).length,pending:this.pending.size,workerCount:2,error:this.error?.message??null,species,presets,availablePresets:TREE_PRESETS,uniqueGenomes:new Set(records.map(r=>r.plan.seed)).size,wind:this.wind,time:this.time,leafRetention:this.uniforms.vegRetention.value,autumnWeight:this.uniforms.vegAutumn.value,snowWeight:this.uniforms.vegSnow.value,evergreenTrees:species.Pine||0,lodRange:[this.highStart,this.highEnd],fadeRange:this.uniforms.vegFadeRange.value.toArray(),renderedTriangles:geometries.filter(m=>m.visible).reduce((n,m)=>n+m.triangles,0),geometryBytes:this.batches.bytes,uploads:{...this.uploadStats,queued:this.uploads.length,reusedSlots:this.batches.reusedSlots},drawBatches:this.batches.pools.size,sample:records.slice(0,12).map(r=>({id:r.plan.id,preset:r.plan.preset,seed:r.plan.seed,x:r.t.wx,y:r.t.y,z:r.t.wz,height:r.plan.height,width:r.plan.width,leafSprays:r.leafCount,detail:!!r.full}))};
+  return {ready:this.loaded,representation:'individually seeded EZ Tree release/v2.0.0 native geometry',trees:this.treeCount,wholeTreeSprites:this.impostors?.state.instances||0,membershipVersion:this.membershipVersion,poolVersion:this.poolVersion,nearInstances:records.filter(r=>r.full?.visible).length,middleInstances:records.filter(r=>r.far?.visible).length,pending:this.pending.size,workerCount:2,error:this.error?.message??null,species,presets,availablePresets:TREE_PRESETS,uniqueGenomes:new Set(records.map(r=>r.plan.seed)).size,wind:this.wind,time:this.time,leafRetention:this.uniforms.vegRetention.value,autumnWeight:this.uniforms.vegAutumn.value,snowWeight:this.uniforms.vegSnow.value,evergreenTrees:species.Pine||0,lodRange:[this.highStart,this.highEnd],fadeRange:this.uniforms.vegFadeRange.value.toArray(),renderedTriangles:geometries.filter(m=>m.visible).reduce((n,m)=>n+m.triangles,0),geometryBytes:this.batches.bytes,uploads:{...this.uploadStats,queued:this.uploads.length,reusedSlots:this.batches.reusedSlots},drawBatches:this.batches.pools.size,sample:records.slice(0,12).map(r=>({id:r.plan.id,preset:r.plan.preset,seed:r.plan.seed,x:r.t.wx,y:r.t.y,z:r.t.wz,height:r.plan.height,width:r.plan.width,leafSprays:r.leafCount,detail:!!r.full}))};
  }
- dispose(){this.disposed=true;for(const job of this.uploads.splice(0))job.resolve();for(const r of this.records.values())this.release(r);this.records.clear();this.batches.dispose();this.generator.dispose();for(const m of this.materials.values()){m.dispose();}for(const t of Object.values(this.textures||{}))t.dispose();this.materials.clear();}
+ dispose(){this.disposed=true;for(const job of this.uploads.splice(0))job.resolve();for(const r of this.records.values())this.release(r);this.records.clear();this.treeReferences.clear();this.treeCount=0;this.batches.dispose();this.generator.dispose();for(const m of this.materials.values()){m.dispose();}for(const t of Object.values(this.textures||{}))t.dispose();this.materials.clear();}
 }

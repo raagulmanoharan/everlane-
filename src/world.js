@@ -582,7 +582,7 @@ export class World {
     const lots=[];for(const chunk of this.chunks.values())for(const lot of chunk.group.userData.buildings||[])lots.push({index:lot.index,type:lot.type,commercialStyle:lot.commercialStyle,landmark:lot.landmark?{kind:lot.landmark.kind,label:lot.landmark.label,layout:lot.landmark.layout,campus:lot.landmark.campus}:null,side:lot.side,x:lot.x,y:lot.y,z:lot.z,routeZ:lot.routeZ,width:lot.width,depth:lot.depth,height:lot.height,floors:lot.floors,skylineAnchor:!!lot.skylineAnchor,residentialRow:lot.residentialRow||0,neighborhood:lot.neighborhood||null,settlement:!!lot.settlement,housing:lot.housing?{kind:lot.housing.kind,roof:lot.housing.roof,amenity:lot.housing.amenity,units:lot.housing.units,history:lot.housing.history,boundary:lot.housing.boundary,surface:lot.housing.surface,trees:lot.housing.trees.length,plants:lot.housing.plantings.length,back:lot.housing.back}:null,fogTown:!!lot.fogTown,villageId:lot.villageId});return lots.sort((a,b)=>a.routeZ-b.routeZ);
   }
   createBuildings(ox,oz,group) {return finishBuild(this.buildBuildings(ox,oz,group));}
-  updateAuthoredSites(position) {return updateAuthoredSites(this,position);}
+  updateAuthoredSites(position,claimPublication) {return updateAuthoredSites(this,position,claimPublication);}
   *buildBuildings(ox,oz,group) {
     const gardenPoints=[],buildings=[];
     for(const lot of this.buildingLotsNear(oz,64,ox)){

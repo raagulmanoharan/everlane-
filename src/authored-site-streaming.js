@@ -14,7 +14,7 @@ export function authoredSiteDistance(plan,position){
 // Detail starts preparing in the existing retention band, but its visible
 // admission distance is unchanged. The recognition shell owns the site until
 // the complete instance and its garden can be published together.
-export function updateAuthoredSites(world,position){
+export function updateAuthoredSites(world,position,claimPublication){
  if(!world.authoredRenderer||!world.scene)return;
  world.authoredSiteInstances ||= new Map();
  const candidates=[];
@@ -28,7 +28,7 @@ export function updateAuthoredSites(world,position){
  }
  const preparation=world.authoredSitePreparation;
  if(preparation&&!wanted.has(preparation.plan.id))cancelAuthoredSitePreparation(world);
- publishAuthoredSite(world,position);
+ publishAuthoredSite(world,position,claimPublication);
  // A prepared but still distant neighbour must not monopolize the only slot
  // after a turn brings another destination into the visible admission band.
  if(world.authoredSitePreparation&&authoredSiteDistance(world.authoredSitePreparation.plan,position)>ADMIT_DISTANCE&&
@@ -39,7 +39,7 @@ export function updateAuthoredSites(world,position){
  if(next)world.authoredSitePreparation={plan:next.plan,task:buildAuthoredSite(world,next.plan),ready:false};
 }
 
-export function advanceAuthoredSites(world,position,deadline){
+export function advanceAuthoredSites(world,position,deadline,claimPublication){
  const preparation=world.authoredSitePreparation;
  if(!preparation||preparation.ready)return;
  try{
@@ -47,7 +47,7 @@ export function advanceAuthoredSites(world,position,deadline){
    const result=preparation.task.next();
    if(result.done){
     preparation.instance=result.value;preparation.task=null;preparation.ready=true;
-    publishAuthoredSite(world,position);return;
+    publishAuthoredSite(world,position,claimPublication);return;
    }
   }
  }catch(error){
@@ -55,9 +55,10 @@ export function advanceAuthoredSites(world,position,deadline){
  }
 }
 
-function publishAuthoredSite(world,position){
+function publishAuthoredSite(world,position,claimPublication){
  const preparation=world.authoredSitePreparation;
  if(!preparation?.ready||authoredSiteDistance(preparation.plan,position)>ADMIT_DISTANCE)return;
+ if(claimPublication&&!claimPublication('authored-site'))return;
  const instance=preparation.instance;
  world.scene.add(instance.group);world.authoredSiteInstances.set(preparation.plan.id,instance);
  world.authoredSitePreparation=null;world.streamRevision++;

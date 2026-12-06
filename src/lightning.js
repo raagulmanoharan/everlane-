@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import {markDirtyPrefix} from './render/upload-ranges.js';
 /** One reusable distant channel and one unshadowed light; no capture or shadow rebakes. */
 export function createLightning(scene){
- const positions=new Float32Array(192*3),geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));geometry.setDrawRange(0,0);
+ const positions=new Float32Array(192*3),geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setDrawRange(0,0);
  const material=new THREE.LineBasicMaterial({color:new THREE.Color(3.2,3.7,4.5),transparent:true,opacity:0,depthWrite:false,fog:false});
  const bolt=new THREE.LineSegments(geometry,material);bolt.frustumCulled=false;bolt.visible=false;scene.add(bolt);
  const light=new THREE.DirectionalLight(0xcbdcff,0);light.castShadow=false;scene.add(light,light.target);let lastId=null;
@@ -13,7 +14,7 @@ export function createLightning(scene){
    if(i===8||i===14){let branch=next.clone();for(let j=0;j<6;j++){const end=branch.clone().add(new THREE.Vector3((random()-.5)*28,-15-random()*12,(random()-.5)*21));segment(branch,end);branch=end;}}
    previous=next;
   }
-  geometry.attributes.position.needsUpdate=true;geometry.setDrawRange(0,used);
+  markDirtyPrefix(geometry.attributes.position,used*3);geometry.setDrawRange(0,used);
  }
  return{update(storm,anchor){const event=storm?.event,flash=storm?.flash||0;light.intensity=flash*1.5;bolt.visible=!!event&&!event.cloudOnly&&flash>.008;material.opacity=flash*.9;
    if(event){if(event.id!==lastId){lastId=event.id;if(!event.cloudOnly)build(event,anchor);}light.position.set(event.x,event.y,event.z);light.target.position.copy(anchor);light.target.updateMatrixWorld();}

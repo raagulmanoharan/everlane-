@@ -26,31 +26,45 @@ function updateCoverage(world,cx,cz){
   world.nearCoverage.needsUpdate=true;
 }
 
-function updateTreeMembership(world){
+function updateTreeMembership(world,entered,left){
+  const options={pairDetails:!!world.preloading};
+  // Seed once (including preloaded fixtures), then avoid rebuilding the full
+  // reserve and its identity table on every chunk arrival.
+  if(world.residentTreeCount!==undefined&&world.vegetation.updateTreeMembership){
+    world.residentTreeCount=world.vegetation.updateTreeMembership(entered||[],left||[],options);
+    return;
+  }
   const trees=[];
   for(const chunk of world.chunks.values())trees.push(...chunk.group.userData.trees);
-  world.vegetation.setTrees(trees,{pairDetails:!!world.preloading});
+  world.vegetation.setTrees(trees,options);
   world.residentTreeCount=trees.length;
 }
 
-function advanceFarTerrain(world,deadline){
+// A completed replacement stays private until it can take its own render
+// frame. Keep the old mesh and cutout in lockstep during the wait.
+function publishFarTerrain(world,claimPublication){
+  const next=world.farJob?.ready;
+  if(!next)return false;
+  if(next.key!==world.farCell){world.release(next);world.farJob=null;return true;}
+  if(!claimPublication('far-terrain'))return false;
+  if(world.farTerrain)world.release({group:world.farTerrain});
+  world.farTerrain=next.group;world.scene.add(next.group);
+  world.backdrop?.syncFarTerrain?.();
+  world.roadSamples.set(next.samples);world.roadRange.set(next.oz-1024,4);world.roadLookup.needsUpdate=true;
+  world.farJob=null;
+  return true;
+}
+
+function advanceFarTerrain(world,deadline,claimPublication){
   while(performance.now()<deadline){
     if(!world.farJob&&world.farRequest){
       world.farJob={task:world.buildDistant(world.farRequest)};world.farRequest=null;
     }
-    if(!world.farJob)break;
+    if(!world.farJob||world.farJob.ready)break;
     const result=world.farJob.task.next();
     if(result.done){
-      world.farJob=null;
-      const next=result.value;
-      if(next.key===world.farCell){
-        if(world.farTerrain)world.release({group:world.farTerrain});
-        world.farTerrain=next.group;world.scene.add(next.group);
-        // Rotation can publish this after the backdrop's regular update.
-        // Move its shader cutout in the same frame as the replacement mesh.
-        world.backdrop?.syncFarTerrain?.();
-        world.roadSamples.set(next.samples);world.roadRange.set(next.oz-1024,4);world.roadLookup.needsUpdate=true;
-      }else world.release(next);
+      world.farJob.ready=result.value;
+      if(!publishFarTerrain(world,claimPublication))break;
     }
   }
 }
@@ -167,8 +181,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   if(world.boundary().outside(position.x,position.z))return;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
   work.begin({force:!!world.preloading,recovery});
-  world.scannedProps?.update(position,viewer);
-  world.updateAuthoredSites?.(position);
+  const claimPublication=work.claimPublication;
+  world.scannedProps?.update(position,viewer,{claimPublication});
+  world.updateAuthoredSites?.(position,claimPublication);
   world.lastPosition.copy(position);
   // Residency, travel priorities and vehicle interaction still follow the
   // car. Visible vegetation LOD follows the actual eye, including remote QA
@@ -180,7 +195,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   updateGrass(world.grass,time);
   const cx=Math.floor((position.x+world.size/2)/world.size),cz=Math.floor((position.z+world.size/2)/world.size);
   const cell=`${cx},${cz}`;
-  let coverageDirty=false,membershipDirty=false;
+  let coverageDirty=false,enteredTrees,leftTrees;
   // Smooth per-frame movement so a genuine reversal changes priorities even
   // before the next cell boundary, without reacting to suspension jitter.
   let dx=world.previousStreamX===undefined?0:position.x-world.previousStreamX,dz=world.previousStreamZ===undefined?0:position.z-world.previousStreamZ;
@@ -210,7 +225,8 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
     for(const [key,chunk] of world.chunks){
       const [x,z]=key.split(',').map(Number);
       if(Math.abs(x-cx)>world.retentionRadius||Math.abs(z-cz)>world.retentionRadius){
-        removeChunk(world,key,chunk);membershipDirty=true;
+        (leftTrees||=[]).push(chunk.group.userData.trees);
+        removeChunk(world,key,chunk);
       }
     }
     for(const key of world.treeCache.keys()){
@@ -243,7 +259,10 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
-  advanceAuthoredSites(world,position,world.preloading?Infinity:Math.min(deadline,performance.now()+1));
+  // Give a far replacement that lost the previous frame an early chance,
+  // rather than starving it behind a continuous stream of road chunks.
+  publishFarTerrain(world,claimPublication);
+  advanceAuthoredSites(world,position,world.preloading?Infinity:Math.min(deadline,performance.now()+1),claimPublication);
   while(performance.now()<deadline){
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
@@ -259,17 +278,20 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
       }
     }
     if(!world.chunkJob)break;
-    const result=world.chunkJob.task.next();
+    const job=world.chunkJob;
+    const result=job.ready?{done:true,value:job.ready}:job.task.next();
     if(result.done){
-      const job=world.chunkJob;world.chunkJob=null;
       if(world.targetKeys.has(job.key)&&!world.chunks.has(job.key)){
+        if(!claimPublication('near-chunk')){job.ready=result.value;break;}
+        world.chunkJob=null;
         world.scene?.add(result.value.group);
         world.chunks.set(job.key,result.value);
-        world.streamRevision++;coverageDirty=true;membershipDirty=true;
+        (enteredTrees||=[]).push(result.value.group.userData.trees);
+        world.streamRevision++;coverageDirty=true;
         // Completion is also a first-render upload event. CPU-cheap chunks
         // must not publish a burst of geometry in the same driving frame.
         if(!world.preloading)break;
-      }else world.release(result.value);
+      }else{world.chunkJob=null;world.release(result.value);}
     }else if(performance.now()>=deadline){
       break;
     }
@@ -277,13 +299,14 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   if(!world.chunkJob&&world.streamCursor===world.pendingChunks.length){
     for(const [key,chunk] of world.chunks){
       if(!world.targetKeys.has(key)){
-        removeChunk(world,key,chunk);coverageDirty=true;membershipDirty=true;
+        (leftTrees||=[]).push(chunk.group.userData.trees);
+        removeChunk(world,key,chunk);coverageDirty=true;
       }
     }
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
   world.discoverySilhouettes?.update(position);
-  if(membershipDirty)updateTreeMembership(world);
+  if(enteredTrees||leftTrees)updateTreeMembership(world,enteredTrees,leftTrees);
   world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
   world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
   // Preserve each old reserve until its complete replacement is ready. Rotate
@@ -291,7 +314,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // or detail builder of the remaining time. All share one absolute deadline.
   work.queues((queue,end)=>{
     switch(queue){
-      case 0:advanceFarTerrain(world,work.limit(.6));break;
+      case 0:advanceFarTerrain(world,work.limit(.6),claimPublication);break;
       case 1:world.countySilhouettes?.update(position,!!world.preloading,end);break;
       case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
       case 3:world.backdrop?.update(position,world.weather,world.preloading,end);break;

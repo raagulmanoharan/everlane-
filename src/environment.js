@@ -78,8 +78,10 @@ export class Environment {
       if (Math.hypot(positions[i * 3], positions[i * 3 + 2]) < 3.2) positions[i * 3] += 4.8;
       velocities[i] = .7 + random() * .6;
     }
+    // Explicit attribute versions below upload motion once. DynamicDrawUsage
+    // in Three r187 forces another full upload for every view of the same frame.
     this.rainGeometry = new THREE.BufferGeometry();
-    this.rainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
+    this.rainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     this.rainGeometry.setDrawRange(0,count);
     // Snow retains its slow CPU field; rain uses a separate static GPU field,
     // so seasonal crossfades never turn fast drops into frozen flakes.

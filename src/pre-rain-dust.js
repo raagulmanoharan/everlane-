@@ -1,5 +1,6 @@
 import {particleSprite,preRainMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three/webgpu';
+import {queueDirtyRange} from './render/upload-ranges.js';
 import {gustUniforms} from './gust-medium.js';
 
 export const GUST_DUST_BUDGET=Object.freeze({side:16,cell:6,queries:4,particles:256});
@@ -28,7 +29,7 @@ export function createPreRainDust(scene,world){
   Object.assign(uniforms,{gustTime:{value:0},gustEnergy:{value:0},gustDaylight:{value:1}});
   const positions=new Float32Array(particles*3),seeds=new Float32Array(particles);
   for(let i=0;i<particles;i++)seeds[i]=hash(i,117,world.seed||0);
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));geometry.setAttribute('gustSeed',new THREE.BufferAttribute(seeds,1));
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('gustSeed',new THREE.BufferAttribute(seeds,1));
   const material=preRainMaterial(geometry,uniforms);
   const mesh=particleSprite(geometry,material);mesh.name='Pre-rain loose grit and dead leaves';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   let lastX=Infinity,lastZ=Infinity,lastTime=null,dirty=true,complete=false,queries=0,maxQueries=0,totalQueries=0;
@@ -58,11 +59,12 @@ export function createPreRainDust(scene,world){
       if(cx!==lastX||cz!==lastZ){lastX=cx;lastZ=cz;dirty=true;complete=false;}
       uniforms.gustRegion.value.set((cx-side/2)*cell,(cz-side/2)*cell,extent,cell);
       if(complete&&!dirty)return;
+      const roots=geometry.attributes.position;
       let missing=0;
       for(let k=0;k<count;k++){
         const x=cx+k%side-side/2,z=cz+Math.floor(k/side)-side/2,slot=ring(x,z);
         if(keysX[slot]!==x||keysZ[slot]!==z){
-          if(queries<budget){const sample=gustGroundAt(world,(x+.5)*cell,(z+.5)*cell);keysX[slot]=x;keysZ[slot]=z;cache.set(sample,slot*3);positions.set([(x+.2+hash(x,z,5)*.6)*cell,0,(z+.2+hash(x,z,7)*.6)*cell],slot*3);queries++;dirty=true;}
+          if(queries<budget){const sample=gustGroundAt(world,(x+.5)*cell,(z+.5)*cell);keysX[slot]=x;keysZ[slot]=z;cache.set(sample,slot*3);positions.set([(x+.2+hash(x,z,5)*.6)*cell,0,(z+.2+hash(x,z,7)*.6)*cell],slot*3);queueDirtyRange(roots,slot*3,3);queries++;dirty=true;}
           else missing++;
         }
         const valid=keysX[slot]===x&&keysZ[slot]===z;
@@ -70,7 +72,8 @@ export function createPreRainDust(scene,world){
         data[k*4+3]=valid?THREE.DataUtils.toHalfFloat(1):0;
       }
       totalQueries+=queries;maxQueries=Math.max(maxQueries,queries);complete=missing===0;
-      if(dirty){texture.needsUpdate=true;geometry.attributes.position.needsUpdate=true;dirty=false;}
+      if(dirty){texture.needsUpdate=true;dirty=false;}
+      if(queries)roots.needsUpdate=true;
     },
     get state(){return {capacity:particles,textureSize:side,queries,maxQueries,totalQueries,complete,drawCalls:mesh.visible?1:0,dust:uniforms.gustAmounts.value.x,mist:uniforms.gustAmounts.value.y};},
     dispose(){scene.remove(mesh);mesh.geometry.dispose();geometry.dispose();material.dispose();texture.dispose();},
