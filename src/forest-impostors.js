@@ -99,5 +99,8 @@ export function createForestImpostors(world){
   }
   if(!immediate)maxSliceMs=Math.max(maxSliceMs,performance.now()-start);
  }
- return {ready,update,setReady,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,origin:buffers[active].origin||null,placementCacheTiles:tileCache.size,placementCacheLimit:625,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();tileCache.clear();}};
+ // A budget rejection may retain the existing card instead of a mesh only
+ // after that exact root is in the currently visible reserve.
+ const hasCoverage=id=>buffers[active].mesh.visible&&!!uniforms.atlas.value&&buffers[active].ids.has(id);
+ return {ready,update,setReady,hasCoverage,get state(){return {instances:buffers[active].count,capacity:FOREST_LIMITS.capacity,origin:buffers[active].origin||null,placementCacheTiles:tileCache.size,placementCacheLimit:625,drawCalls:retiring?2:1,views:FOREST_ATLAS.views,variants:24,atlasSize:[FOREST_ATLAS.columns*FOREST_ATLAS.tileSize,FOREST_ATLAS.rows*FOREST_ATLAS.tileSize],textureSamples:4,rebuilds,pending:!!job||!!wanted,handoff:!!retiring,maxSliceMs,ready3D:readyIds.size};},dispose(){disposed=true;for(const b of buffers){scene.remove(b.mesh);b.geometry.dispose();}uniforms.atlas.value?.dispose();uniforms.forestTraits.value?.dispose();material.dispose();readyIds.clear();tileCache.clear();}};
 }
