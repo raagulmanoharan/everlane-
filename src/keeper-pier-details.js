@@ -6,6 +6,27 @@ import {configureStructuralSampling} from './structural-material-sampling.js';
 
 const hash=n=>{const v=Math.sin(n*127.1+41.7)*43758.5453;return v-Math.floor(v);};
 
+// Geometry only: the crown uses the same two material batches and beacon.
+export const KEEPER_LANTERN=Object.freeze({panes:20,radius:3.80,sill:56.8,lensBase:57.37,lensTop:60.70,roof:61.5});
+export function keeperLanternGeometry(x,z,lit){
+ const {panes,radius,sill,lensBase,lensTop,roof}=KEEPER_LANTERN;
+ const positions=[],uvs=[],indices=[];
+ const point=(a,y)=>[x+Math.sin(a)*radius,y,z+Math.cos(a)*radius];
+ const bands=lit?[[lensBase,lensTop]]:[[sill,lensBase],[lensTop,roof]];
+ for(let i=0;i<panes;i++){
+  const a=i*Math.PI*2/panes,b=(i+1)%panes*Math.PI*2/panes;
+  for(const [low,high] of bands){
+   const l=point(a,low),r=point(b,low),u=point(a,high),v=point(b,high);
+   const i=positions.length/3;positions.push(...l,...r,...v,...u);
+   uvs.push(0,0,1,0,1,1,0,1);indices.push(i,i+1,i+2,i,i+2,i+3);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);
+ g.computeVertexNormals();return g;
+}
+
 /** Quay construction and tide contact share one cached template. There are no
  * per-frame shore queries, reflection renders, or additional light pools. */
 export function buildKeeperPierDetails(t){

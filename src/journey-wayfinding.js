@@ -37,10 +37,16 @@ export function journeyWayfinding(world,p){
   const incoming=j.edge==='main',offsets=incoming?[8,120,-120]:[8];
   for(const offset of offsets){
    const z=j.z+offset,x=world.roadCenter(z)+j.side*(world.roadHalfWidth(z)+6.5),advance=Math.abs(offset)>20;
+   const distance=distanceLabel(routeDistance(world,z,entry.routeZ));
    const faces=[-1,1].map(travel=>{
-    if(!incoming){const ahead=(entry.routeZ-z)*travel>0;return face('RETURN ACCESS',`MAIN ENTRANCE ${distanceLabel(routeDistance(world,z,entry.routeZ))}`,p.mapCode+' · '+(ahead?'CONTINUE AHEAD':'RETURN ALONG COUNTY ROAD'),ahead?'↑':'↓');}
-    const turn=j.side*travel<0?'→':'←',ahead=(entry.routeZ-z)*travel>0;
-    return face(p.name.toUpperCase(),advance?`MAIN ENTRANCE ${distanceLabel(Math.abs(offset))}`:'MAIN ENTRANCE',advance?(ahead?'JUNCTION AHEAD':'JUNCTION BEHIND'):p.mapCode+' · '+distanceLabel(p.approachLength),advance?(ahead?'↑':'↓'):turn);
+    const ahead=(entry.routeZ-z)*travel>0,turn=j.side*travel<0?'RIGHT':'LEFT';
+    // The primary mouth sits ahead of the sign for only one of its faces.
+    // Do not point sideways into the verge after that driver passed the turn.
+    if(!incoming)return face('RETURN ACCESS',ahead?`MAIN ENTRANCE ${distance} AHEAD`:'MAIN ENTRANCE BEHIND',
+     ahead?p.mapCode+' · STAY ON COUNTY ROAD':`${p.mapCode} · ${distance} BACK ALONG COUNTY ROAD`,ahead?'↑':'↓');
+    if(!ahead)return face(p.name.toUpperCase(),'MAIN ENTRANCE BEHIND',`${p.mapCode} · ${distance} BACK ALONG COUNTY ROAD`,'↓');
+    if(advance)return face(p.name.toUpperCase(),`MAIN ENTRANCE ${distance} AHEAD`,`TURN ${turn} AT ${p.mapCode}`,'↑');
+    return face(p.name.toUpperCase(),'MAIN ENTRANCE',p.mapCode+' · '+distanceLabel(p.approachLength),turn==='RIGHT'?'→':'←');
    });
    signs.push({id:`${p.id}:${incoming?'entrance':'return-mouth'}:${offset}`,siteId:p.id,role:incoming?'entrance':'return-mouth',edge:j.edge,x,z,heading:roadApproachHeading(world,x,z),faces,target:{edge:'main',s:0}});
   }
