@@ -59,7 +59,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(front?1150:740)*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
   curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
  }
- const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=tune.torquePer1100kg*mass/1100;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
+ const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
  cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
  cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
@@ -83,9 +83,9 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    if(material==='terrain')material=surfaceAt?.(cache.point,wheels[i].GetContactNormal().GetY())||'dirt';
    cache.material=material;cache.body=bodyID;cache.until=simulationTime+.05;handling.surfaceQueries++;handling.surfaces[i]=material;
   }
-  // Native tyre curves/load still determine the available impulse. Only the
-  // contacted surface and rear lateral grip under handbraking scale friction.
-  return tire*cache.grip*(i>=2&&direction===J.ETireFrictionDirection_Lateral?1-.5*handling.handbrake:1);
+  // Native slip curves and brake torque create the slide. The park brake
+  // must not magically multiply sideways grip down on the rear axle.
+  return tire*cache.grip;
  };
  tyreContacts.SetVehicleConstraint(vehicle);
  function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;}updateState();}
@@ -94,7 +94,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
   const vx=velocity.GetX(),vy=velocity.GetY(),vz=velocity.GetZ(),lateral=vx*(1-2*(qy*qy+qz*qz))+vy*2*(qx*qy+qw*qz)+vz*2*(qx*qz-qw*qy);
   handling.slipAngle=Math.atan2(lateral,Math.max(2,Math.abs(speed)));
-  const input=controls.update(dt,readVehicleInput(keys),speed,handling.slipAngle,handling.groundedWheels);
+  const input=controls.update(dt,readVehicleInput(keys),speed);
   const steer=input.steering,angle=Math.abs(steer)*HANDLING.maxSteer;
   for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
   let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);

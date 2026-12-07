@@ -6,6 +6,9 @@ export const HANDLING=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,cen
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
 export const CREST_TEST_HANDLING=Object.freeze({...HANDLING,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
+// Mesh wheelbase and suspension mounts stay authoritative. The authored
+// 750 kg comes from an old gameplay tune, not the weight of this saloon.
+export const roadSedanConfig=asset=>({...asset,mass:1350});
 export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:HANDLING;
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
@@ -14,7 +17,7 @@ export const TYRE_CURVES=Object.freeze({
  torque:[[0,.62],[.2,.77],[.45,.96],[.62,1],[.82,.93],[1,.72]],
 });
 const SURFACES=Object.freeze({
- asphalt:[1.08,.88,.012],concrete:[1.03,.85,.014],gravel:[.76,.64,.034],
+ asphalt:[1.08,.76,.012],concrete:[1.03,.74,.014],gravel:[.76,.64,.034],
  dirt:[.70,.51,.042],mud:[.56,.39,.065],grass:[.64,.46,.052],
  rock:[.88,.68,.025],wood:[.85,.61,.020],metal:[.74,.46,.018],snow:[.38,.28,.035],
 });
@@ -24,11 +27,11 @@ export function surfaceResponse(surface,wetness=0,snow=0,out={}){
  out.grip=(p[0]+(p[1]-p[0])*w)*(1-s)+.29*s;out.rolling=p[2]+s*.018;return out;
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
- let steering=0,pedal=0,hand=0,stopAssist=0;
+ let steering=0,pedal=0,hand=0;
  const state={throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false};
  return {
-  reset(){steering=0;pedal=0;hand=0;stopAssist=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
-  update(dt,axes,speed,slip,groundedWheels){
+  reset(){steering=0;pedal=0;hand=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
+  update(dt,axes,speed){
    const requested=axes.gas||-axes.reverse;
    state.directionBrake=requested*speed<-.25;
    const drive=state.directionBrake||axes.brake?0:requested;
@@ -38,18 +41,16 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
    state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?1:3),0,1);
    hand+=(axes.handbrake-hand)*(1-Math.exp(-dt*18));
-   const pace=Math.abs(speed),base=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.22);
-   const sliding=clamp((Math.abs(slip)-.045)/.20,0,1)*clamp((speed-4)/5,0,1)*(groundedWheels>=2?1:0);
-   const correcting=axes.steering*slip>0,authority=correcting?Math.min(HANDLING.maxSteer,base+Math.abs(slip)*.85*sliding):base;
-   const assist=clamp(slip*.34,-.14,.14)*sliding;
-   const target=clamp(axes.steering*authority+assist,-HANDLING.maxSteer,HANDLING.maxSteer);
+   const pace=Math.abs(speed);
+   // Limit binary-key steering for lane changes, but never steer on the
+   // player's behalf. Skids develop and recover in the Jolt tyre solver.
+   const authority=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
+   const target=axes.steering*authority;
    steering+=(target-steering)*(1-Math.exp(-dt*(steering*target<0?14:10)));
    state.steering=steering/HANDLING.maxSteer;state.handbrake=hand;
-   // Space is also the game's stop control. A held straight-line stop with
-   // throttle released adds gentle service braking; a drift tap stays rear-only.
-   const assistStop=!requested&&Math.abs(axes.steering)<.12&&Math.abs(slip)<.12?hand*.42:0;
-   stopAssist+=(assistStop-stopAssist)*(1-Math.exp(-dt*(assistStop>stopAssist?5:24)));
-   state.brake=state.directionBrake?1:Math.max(axes.brake,stopAssist,!requested&&pace<.15?.3:0);
+   // Independent service and parking brake circuits. No handbrake input is
+   // translated into front braking, even with the wheel straight.
+   state.brake=state.directionBrake?1:Math.max(axes.brake,!requested&&pace<.15?.3:0);
    return state;
   },
  };
