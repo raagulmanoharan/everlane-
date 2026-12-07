@@ -2,21 +2,72 @@
 // Crossfade concept adapted from Patch car (MIT); see Patch-Car-NOTICES.txt.
 const base='/assets/car-audio/';
 const engineFiles=[0,1,2,3,4].map(i=>`engine-rally-${i}.ogg`),rpms=[750,3360,4099,4954,5775];
-const surfaceFiles=['loop-road.ogg','loop-gravel.ogg','loop-squeal.ogg'];
+const surfaces={'loop-road.ogg':'road','loop-wet-road.ogg':'wetRoad','loop-gravel.ogg':'gravel','loop-squeal.ogg':'squeal'};
+const surfaceFiles=Object.keys(surfaces);
 const gears=[0,1,2].map(i=>`gear-heavy-${i}.ogg`);
-const files=[...engineFiles,...surfaceFiles,...gears];
+const hornFile='horn-recorded.mp3',tyreTake='tyre-brake-take.ogg';
+const matchedRPM=[840,1475,2010,2550];
+const matchedFile=(camera,i)=>`engine-bmw-${camera}-${i}.ogg`;
+export function matchedRecordingRPM(rpm){
+ return 840+(2550-840)*clamp(((Number.isFinite(rpm)?rpm:850)-850)/(4900-850));
+}
+function rpmBlend(revs,anchors,out){
+ let hi=anchors.findIndex(r=>r>=revs);if(hi<0)hi=anchors.length-1;
+ const lo=Math.max(0,hi-1),t=hi===lo?1:clamp(Math.log(revs/anchors[lo])/Math.log(anchors[hi]/anchors[lo]));
+ out.fill(0);out[hi]=Math.sin(t*Math.PI/2);if(hi!==lo)out[lo]=Math.cos(t*Math.PI/2);return out;
+}
 const clamp=(v,a=0,b=1)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):a;
 export function engineBlend(rpm,out=new Float32Array(5)){
  const revs=clamp(rpm,500,6500);let high=rpms.findIndex(r=>r>=revs);if(high<0)high=rpms.length-1;
  const low=Math.max(0,high-1),blend=high===low?1:clamp((revs-rpms[low])/(rpms[high]-rpms[low]));
  out.fill(0);out[high]=Math.sin(blend*Math.PI/2);if(low!==high)out[low]=Math.cos(blend*Math.PI/2);return out;
 }
-export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis)}={}){
+// Mix real samples by supported contact patches. Rain alone never makes
+// an airborne wheel hiss, and a sliding gravel wheel never plays asphalt squeal.
+export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
+ const wet=clamp(weather.wetness),cover=1-clamp(weather.snowBlend),cabin=inside?.70:1;
+ let dry=0,water=0,rough=0,squeal=0,panMass=0,pan=0;
+ for(const [i,w] of (contact.wheels||[]).entries()){
+  if(!w.contact||(w.normalY??1)<.5)continue;
+  const share=clamp(w.loadShare??.25,0,.38),roll=clamp((w.roll??contact.speed??0)/26),scrub=clamp(((w.scrub??0)-.45)/6);
+  const side=clamp(((w.sideSlip??0)-.36)/3.4),effort=Math.pow(roll,.76)*share;
+  const hard=w.surface==='asphalt'||w.surface==='concrete';
+  if(hard){
+   dry+=effort*(1-wet);
+   water+=(effort+.2*scrub*share*roll)*wet;
+   // A brake chirp is shorter/quieter than sustained sideways scrub.
+   squeal+=share*clamp(side*.96+scrub*.23)*clamp(((w.roll??contact.speed??0)-2)/7);
+  }else if(['gravel','dirt','rock','mud','grass'].includes(w.surface)){
+   const mm=w.surface==='grass'?.26:w.surface==='mud'?.56:1;
+   rough+=(effort+.4*scrub*share*roll)*mm;
+  }else continue;
+  const balance=share*(roll+scrub*.4);
+  panMass+=balance;pan+=balance*(i%2?1:-1);
+ }
+ out.road=.11*clamp(dry)*cabin*cover;
+ out.wetRoad=.135*clamp(water)*cabin*cover;
+ out.gravel=.13*clamp(rough)*cabin*cover;
+ out.squeal=.19*clamp(squeal)*cabin*cover*(1-.72*wet);
+ out.pan=panMass?clamp(pan/panMass,-1,1)*.50:0;
+ return out;
+}
+// From the driver's seat, tyre/water sound overtakes the motor at cruise.
+export function quietCabinMix(load,pace){
+ const throttle=clamp(load),speed=clamp(pace);
+ return {engine:.038+.055*throttle-.012*speed*(1-throttle),
+  cutoff:640+460*throttle, tyreCutoff:1150+300*speed};
+}
+export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis),bank='original'}={}){
+ const quiet=bank==='quiet-cabin',matched=quiet||bank==='matched-car';
+ const anchors=matched?matchedRPM:rpms;
+ const engineVoices=new Map(matched?['cabin','exterior'].flatMap(p=>anchors.map((rpm,i)=>[matchedFile(p,i),{anchor:i,rpm,p}])):engineFiles.map((file,i)=>[file,{anchor:i,rpm:rpms[i],p:null}]));
+ const soundClips=matched?[tyreTake]:gears;
+ const files=[...engineVoices.keys(),...surfaceFiles,...soundClips,hornFile];
  const buffers=new Map(),loops=[],shots=new Set(),weights=new Float32Array(5),abort=new AbortController();
- const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter();engineBus.type=surfaceBus.type='lowpass';
- engineBus.connect(destination);surfaceBus.connect(destination);
- let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,bytes=0,decodedBytes=0,engineReady=false,failures=[];
- const levels={engine:0,road:0,gravel:0,squeal:0},values={rpm:850,load:0,inside:1};
+ const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter(),tyrePan=context.createStereoPanner?.();engineBus.type=surfaceBus.type='lowpass';
+ engineBus.connect(destination);surfaceBus.connect(tyrePan||destination);tyrePan?.connect(destination);
+ let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
+ const levels={engine:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
  function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);source.start();const voice={file,source,gain};loops.push(voice);return voice;}
  const timeout=setTimeout(()=>abort.abort(),8000);
@@ -31,40 +82,54 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    decodedBytes+=buffer.length*4;buffers.set(file,buffer);
   }catch(error){if(!disposed)failures.push({file,error:String(error.message)});}}}
   await Promise.all([worker(),worker()]);clearTimeout(timeout);if(disposed)return;
-  engineReady=engineFiles.every(f=>buffers.has(f));
-  if(engineReady)for(const file of engineFiles)loop(file,engineBus);
+  loadedEngine=[...engineVoices.keys()].filter(f=>buffers.has(f));engineReady=loadedEngine.length===engineVoices.size;
+  for(const file of loadedEngine)loop(file,engineBus);
   for(const file of surfaceFiles)if(buffers.has(file))loop(file,surfaceBus);
   status=failures.length?(loops.length?'partial':'unavailable'):'running';
  })().catch(error=>{clearTimeout(timeout);if(!disposed){failures.push({error:error.message});status='unavailable';}});
- function reset(){lastUpdate=-Infinity;lastShift=null;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
+ function playShot(file,level,bus){
+  if(disposed||context.state!=='running'||!buffers.has(file)||shots.size>=3)return false;
+  const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);gain.gain.value=level;
+  source.connect(gain);gain.connect(bus);
+  const voice={source,gain};shots.add(voice);
+  source.onended=()=>{source.disconnect();gain.disconnect();shots.delete(voice);};source.start();return true;
+ }
+ function reset(){lastUpdate=-Infinity;lastShift=null;scrubOn=false;lastTyre=-Infinity;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
  return {ready,get engineReady(){return engineReady;},get gearReady(){return gears.every(f=>buffers.has(f));},
   update(drivetrain={},contact={},weather={},spatial={}){
    if(disposed||context.state!=='running')return;
    const now=context.currentTime;if(now-lastUpdate<1/30)return;lastUpdate=now;
    values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);values.inside=spatial.cockpit===false?0:1;
-   const inside=values.inside,pace=clamp(((contact.speed||0)-.3)/32),wheels=contact.wheels||[];
-   let asphalt=0,gravel=0,skid=0;
-   for(const w of wheels){if(!w.contact)continue;const weight=1/Math.max(4,wheels.length),hard=['asphalt','concrete'].includes(w.surface);
-    if(hard){asphalt+=weight;skid+=clamp(w.slip)*weight;}else if(['gravel','dirt','rock'].includes(w.surface))gravel+=weight;}
-   const cover=1-clamp(weather.snowBlend),cabin=inside?.62:1;
-   levels.engine=(.105+.065*values.load)*(inside?.8:1);levels.road=.065*Math.pow(pace,.8)*asphalt*cabin*cover;
-   levels.gravel=.07*Math.pow(pace,.7)*gravel*cabin*cover;levels.squeal=.036*clamp((skid-.16)/.65)*clamp((contact.speed-2)/7)*cabin*cover;
-   ramp(engineBus.frequency,(inside?900:1700)+values.load*(inside?1800:4200),.12);ramp(surfaceBus.frequency,inside?1100:4200,.15);
-   engineBlend(values.rpm,weights);
-   for(const v of loops){const i=engineFiles.indexOf(v.file),isEngine=i>=0;
-    const level=isEngine?weights[i]*levels.engine*(i===0?.7:1):levels[['road','gravel','squeal'][surfaceFiles.indexOf(v.file)]];
+   const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
+   tyreRecordingMix(contact,weather,inside,levels);
+   const cabin=quietInside?quietCabinMix(values.load,pace):null;
+   levels.engine=cabin?.engine??(.105+.065*values.load)*(inside?.8:1);
+   ramp(engineBus.frequency,cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200)),.12);ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1700:5200),.15);
+   if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
+   const audibleRPM=matched?matchedRecordingRPM(values.rpm):values.rpm;
+   if(matched)rpmBlend(audibleRPM,anchors,weights);else engineBlend(values.rpm,weights);
+   let nearest=null;
+   if(!engineReady&&loadedEngine.length)nearest=loadedEngine.reduce((a,b)=>Math.abs(engineVoices.get(a).rpm-audibleRPM)<Math.abs(engineVoices.get(b).rpm-audibleRPM)?a:b);
+   for(const v of loops){
+    const spec=engineVoices.get(v.file),surface=surfaces[v.file];
+    const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
+    let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
+    if(matched&&surface==='squeal')level*=quietInside?.10:.42; // natural attack is a separate recording, not a repeating shriek
     ramp(v.gain.gain,level);
-    // Surface recordings fade if frame updates stop, matching the contact DSP.
-    if(!isEngine)v.gain.gain.setTargetAtTime(0,now+.6,.12);
-    ramp(v.source.playbackRate,isEngine?clamp(values.rpm/rpms[i],.4,2.4):.8+pace*.42,.06);
+    if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
+    const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4):.8+pace*.42;
+    ramp(v.source.playbackRate,rate,.06);
    }
    const shift=drivetrain.shiftId??0;
-   if(lastShift!==null&&shift!==lastShift&&this.gearReady&&shots.size<3){
-    const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(gears[gearIndex++%gears.length]);gain.gain.value=inside?.045:.025;
-    source.connect(gain);gain.connect(engineBus);const voice={source,gain};shots.add(voice);source.onended=()=>{source.disconnect();gain.disconnect();shots.delete(voice);};source.start();
-   }lastShift=shift;
-  },reset,
-  get state(){return {status,engineReady,loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:'CC0 recorded flat-four loops, adapted sedan mix',thread:'Web Audio buffer sources'};},
-  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();engineBus.disconnect();surfaceBus.disconnect();status='disposed';},
+   if(!matched&&lastShift!==null&&shift!==lastShift)playShot(gears[gearIndex++%gears.length],inside?.045:.025,engineBus);
+   if(matched){
+    const trigger=levels.squeal>(quietInside?.026:inside?.014:.02);
+    if(trigger&&!scrubOn&&now-lastTyre>(quietInside?1.1:.65)&&playShot(tyreTake,Math.min(quietInside?.046:.14,levels.squeal*(quietInside?.9:2.2)),surfaceBus))lastTyre=now;
+    scrubOn=trigger||(scrubOn&&levels.squeal>(quietInside?.012:.006));
+   }
+   lastShift=shift;
+  },reset,horn:()=>playShot(hornFile,.24,destination),
+  get state(){return {status,engineReady,loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:matched?'GiocoSound BMW 120d, matched cabin and exterior recordings':'CC0 recorded flat-four loops, adapted sedan mix',bank,thread:'Web Audio buffer sources'};},
+  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();engineBus.disconnect();surfaceBus.disconnect();tyrePan?.disconnect();status='disposed';},
  };
 }

@@ -37,6 +37,7 @@ import { createScenicSky } from './sky.js';
 import { bindWaterSky } from './water-material.js';
 import { createPostProcessing } from './postprocessing.js';
 import { createPhysics } from './physics.js';
+import {roadSedanConfig} from './vehicle-handling.js';
 import {preloadVehiclePhysics} from './vehicle-jolt.js';
 import { createCockpit } from './cockpit.js';
 import { createDrivingAudio } from './drive-audio.js';
@@ -130,7 +131,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed}),nightLighting=createNightLighting(scene,world);
+  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'original'}),nightLighting=createNightLighting(scene,world);
   let cemeteryPreparation;
   function prepareNearbyCemetery(p){
     if(cemeteryPreparation)return cemeteryPreparation;
@@ -164,7 +165,7 @@ try {
   // the view. This is also before the initial physical collision patch.
   await world.scannedProps.prepare(position);
   await ui.progress('Preparing the drive…',68);
-  const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:cockpit.vehicleConfig;
+  const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
   const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true});
   const poses=createVehiclePose(physics);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
@@ -183,7 +184,7 @@ try {
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,()=>{setKey(key,false);button.classList.remove('active');});
   }
   function reset(){if(!paused&&!photography.active&&!recoveryTransition.active)physics.requestRecovery('manual');}
-  const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyH:'horn'};
+  const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
   window.addEventListener('keydown',e=>{if(['loading','error'].includes(document.body.dataset.uiState))return;if(ui.key(e))return;if(e.code==='Escape'&&!photography.active){e.preventDefault();if(!e.repeat&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);return;}if(paused)return;if(photography.key(e))return;if(e.target.closest?.('input,select,textarea'))return;if(mapping[e.code]){e.preventDefault();setKey(mapping[e.code],true);}if(e.repeat)return;if(e.code==='KeyR')reset();if(e.code==='KeyM')toggleRadio();if(e.code==='BracketLeft'){e.preventDefault();cockpit.radioTune(-1);}if(e.code==='BracketRight'){e.preventDefault();cockpit.radioTune(1);}if(e.code==='KeyC')toggleCamera();});
   window.addEventListener('keyup',e=>{if(mapping[e.code])setKey(mapping[e.code],false);});window.addEventListener('blur',()=>keys.clear());
   $('reset').addEventListener('click',reset);

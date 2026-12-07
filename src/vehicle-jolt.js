@@ -59,7 +59,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(front?1150:740)*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
   curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
  }
- const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=tune.torquePer1100kg*mass/1100;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
+ const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
  cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
  cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
@@ -68,7 +68,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
  const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
  const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase,tune),force=vec();
- const surfaces=wheelDefinitions.map(()=>({material:'asphalt',body:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
+ const surfaces=wheelDefinitions.map(()=>({material:'terrain',body:-1,shape:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
  const assists=createVehicleAssists({enabled:config.drivingAssists!==false}),assistWheels=wheelDefinitions.map(()=>({contact:false,rolling:0,spin:0}));
  const brakeTorques=wheels.map(w=>w.GetSettings().mMaxBrakeTorque);
  const handling={groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9],assists:assists.state};
@@ -77,24 +77,26 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  tyreContacts.OnPreStepCallback=tyreContacts.OnPostCollideCallback=tyreContacts.OnPostStepCallback=()=>{};
  tyreContacts.GetCombinedFriction=(i,direction,tire,bodyPointer,subShapePointer)=>{
   const cache=surfaces[i],other=J.wrapPointer(bodyPointer,J.Body),bodyID=other.GetID().GetIndexAndSequenceNumber();
-  if(cache.body!==bodyID||simulationTime>=cache.until){
-   const entry=colliderMaterials.get(bodyID),point=wheels[i].GetContactPosition();cache.point.x=point.GetX();cache.point.y=point.GetY();cache.point.z=point.GetZ();
-   let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(J.wrapPointer(subShapePointer,J.SubShapeID))]||'terrain':entry?.material||'terrain';
+  const entry=colliderMaterials.get(bodyID),subShape=entry?.mesh?J.wrapPointer(subShapePointer,J.SubShapeID):null;
+  const shape=subShape?subShape.GetValue():-1;
+  if(cache.body!==bodyID||cache.shape!==shape||simulationTime>=cache.until){
+   const point=wheels[i].GetContactPosition();cache.point.x=point.GetX();cache.point.y=point.GetY();cache.point.z=point.GetZ();
+   let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(subShape)]||'terrain':entry?.material||'terrain';
    if(material==='terrain')material=surfaceAt?.(cache.point,wheels[i].GetContactNormal().GetY())||'dirt';
-   cache.material=material;cache.body=bodyID;cache.until=simulationTime+.05;handling.surfaceQueries++;handling.surfaces[i]=material;
+   cache.material=material;cache.body=bodyID;cache.shape=shape;cache.until=simulationTime+.05;handling.surfaceQueries++;handling.surfaces[i]=material;
   }
-  // Native tyre curves/load still determine the available impulse. Only the
-  // contacted surface and rear lateral grip under handbraking scale friction.
-  return tire*cache.grip*(i>=2&&direction===J.ETireFrictionDirection_Lateral?1-.5*handling.handbrake:1);
+  // Native slip curves and brake torque create the slide. The park brake
+  // must not magically multiply sideways grip down on the rear axle.
+  return tire*cache.grip;
  };
  tyreContacts.SetVehicleConstraint(vehicle);
- function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;}updateState();}
+ function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction(),shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
  function input(dt,speed,keys){
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
   const vx=velocity.GetX(),vy=velocity.GetY(),vz=velocity.GetZ(),lateral=vx*(1-2*(qy*qy+qz*qz))+vy*2*(qx*qy+qw*qz)+vz*2*(qx*qz-qw*qy);
   handling.slipAngle=Math.atan2(lateral,Math.max(2,Math.abs(speed)));
-  const input=controls.update(dt,readVehicleInput(keys),speed,handling.slipAngle,handling.groundedWheels);
+  const input=controls.update(dt,readVehicleInput(keys),speed);
   const steer=input.steering,angle=Math.abs(steer)*HANDLING.maxSteer;
   for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
   let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);
@@ -114,10 +116,38 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i]*assisted.brakeScales[i];
   controller.SetDriverInput(input.throttle*(1-assisted.tractionCut),steer,input.brake,input.handbrake);body.wakeUp();
  }
- const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z}}))};
- function wheelState(){for(let i=0;i<4;i++){const w=vehicle.GetWheel(i);Object.assign(telemetry.wheels[i],{steering:w.GetSteerAngle(),rotation:-w.GetRotationAngle(),suspensionLength:w.GetSuspensionLength(),contact:w.HasContact()});}return telemetry;}
- const soundWheels=wheelDefinitions.map(()=>({contact:false,suspensionLength:0,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,material:'terrain'}));
- function wheelAudio(){for(let i=0;i<4;i++){const w=wheels[i],s=soundWheels[i];s.contact=w.HasContact();s.suspensionLength=w.GetSuspensionLength();s.slip=0;s.spin=Math.abs(w.GetAngularVelocity()*wheelDefinitions[i].radius);if(!s.contact)continue;const p=w.GetContactPosition();s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;}return soundWheels;}
+ const wheelRight=vec(1,0,0),wheelUp=vec(0,1,0);
+ const telemetry={wheels:wheelDefinitions.map(d=>({radius:d.radius,connection:{x:d.x,y:config.connectionY??-.2,z:d.z},axle:{x:0,y:0,z:0},orientation:{x:0,y:0,z:0,w:1}}))};
+ function wheelState(){
+  for(let i=0;i<4;i++){
+   const w=wheels[i],out=telemetry.wheels[i],m=vehicle.GetWheelLocalTransform(i,wheelRight,wheelUp);
+   const axle=m.GetTranslation(),orientation=m.GetQuaternion();
+   out.axle.x=axle.GetX();out.axle.y=axle.GetY();out.axle.z=axle.GetZ();
+   out.orientation.x=orientation.GetX();out.orientation.y=orientation.GetY();out.orientation.z=orientation.GetZ();out.orientation.w=orientation.GetW();
+   out.steering=w.GetSteerAngle();out.rotation=-w.GetRotationAngle();out.suspensionLength=w.GetSuspensionLength();out.contact=w.HasContact();
+  }
+  return telemetry;
+ }
+ const soundWheels=wheelDefinitions.map(()=>({contact:false,suspensionLength:0,point:{x:0,y:0,z:0},normalY:1,slip:0,spin:0,roll:0,sideSlip:0,scrub:0,loadShare:0,material:'terrain'}));
+ function wheelAudio(){
+  const speed=raw.GetLinearVelocity(),angular=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();
+  const vx=speed.GetX(),vy=speed.GetY(),vz=speed.GetZ(),wx=angular.GetX(),wy=angular.GetY(),wz=angular.GetZ(),cx=com.GetX(),cy=com.GetY(),cz=com.GetZ();
+  for(let i=0;i<4;i++){
+   const w=wheels[i],s=soundWheels[i];
+   s.contact=w.HasContact();s.suspensionLength=w.GetSuspensionLength();s.slip=s.roll=s.sideSlip=s.scrub=s.loadShare=0;
+   const rim=w.GetAngularVelocity()*wheelDefinitions[i].radius;s.spin=Math.abs(rim);
+   if(!s.contact){s.material='terrain';continue;}
+   const p=w.GetContactPosition(),floor=w.GetContactPointVelocity(),forward=w.GetContactLongitudinal(),right=w.GetContactLateral();
+   s.point.x=p.GetX();s.point.y=p.GetY();s.point.z=p.GetZ();s.normalY=w.GetContactNormal().GetY();
+   const dx=s.point.x-cx,dy=s.point.y-cy,dz=s.point.z-cz;
+   const x=vx+wy*dz-wz*dy-floor.GetX(),y=vy+wz*dx-wx*dz-floor.GetY(),z=vz+wx*dy-wy*dx-floor.GetZ();
+   const run=x*forward.GetX()+y*forward.GetY()+z*forward.GetZ(),cross=x*right.GetX()+y*right.GetY()+z*right.GetZ();
+   s.roll=Math.hypot(run,cross);s.sideSlip=Math.abs(cross);s.scrub=Math.hypot(run-rim,cross);
+   s.loadShare=Math.max(0,Math.min(1,w.GetSuspensionLambda()/(mass*9.81*sim.timestep*.5)));
+   s.slip=Math.min(1,Math.max(0,(Math.abs(w.mLongitudinalSlip)-.14)*1.7,(Math.abs(w.mLateralSlip)-.12)*2));s.material=surfaces[i].material;
+  }
+  return soundWheels;
+ }
  const statics=new Set(),staged=new Set();
  // Creating a collision mesh crosses the JS/WASM boundary thousands of
  // times. Prepare it incrementally without adding its body to the simulation.
