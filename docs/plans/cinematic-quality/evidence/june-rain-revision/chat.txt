@@ -1,0 +1,1 @@
+{"passed":true,"kind":"Local HTTP tests with injected provider; not live model verification","checks":["same-origin","bounded input/history","server-only model/system prompt","no game tools","short response budget","rate limit","provider failure","unconfigured service"]}

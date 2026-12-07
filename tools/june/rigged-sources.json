@@ -1,0 +1,50 @@
+{
+  "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "files": [
+    {
+      "path": "Export/Female_Adult_07.fbx",
+      "gitBlobSha1": "0b8373661b0ba139a9e5bb0058c701b8760a4388",
+      "bytes": 591744
+    },
+    {
+      "path": "Female_Adult_07.png",
+      "gitBlobSha1": "55bd827766cea6a734d9cbbd3d276a660aea24c4",
+      "bytes": 421304
+    },
+    {
+      "path": "Textures/f007_body_color.tga",
+      "gitBlobSha1": "680a60b978fc8cdb769c1b934df002849c9a117f",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_body_normal.tga",
+      "gitBlobSha1": "7cd6fb54b9e395667bc8887eb1c2b7b9c089bb9f",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_body_specular.tga",
+      "gitBlobSha1": "fdb2d29273a8b76fe341408b4b2ddf39bc572576",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_head_color.tga",
+      "gitBlobSha1": "002178145d7acf33268183ceb639c72e60ebb81a",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_head_normal.tga",
+      "gitBlobSha1": "6dcc7b40e0efc268990ec384a81ee02289381886",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_head_specular.tga",
+      "gitBlobSha1": "6c3bc5518a3d28b3b4bf583829b59e6eedcfa33c",
+      "bytes": 12582956
+    },
+    {
+      "path": "Textures/f007_opacity_color.tga",
+      "gitBlobSha1": "cb855dcfacb50fe670642822d9323513720d70eb",
+      "bytes": 16777260
+    }
+  ]
+}

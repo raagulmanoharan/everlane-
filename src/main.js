@@ -73,7 +73,7 @@ try {
   // These assets are required at every start and do not depend on the county.
   // Begin their independent work together, retaining normal errors/fallbacks at
   // the point of use. The handlers prevent early rejections going unobserved.
-  const cockpitReady=createCockpit(camera,renderer,scene,{mobile});
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile,passenger:new URLSearchParams(location.search).get('encounter')==='second-bell'});
   void cockpitReady.catch(()=>{});
   const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
   void overcastReady.catch(()=>{});
@@ -156,7 +156,7 @@ try {
   document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
   const driverEye=cockpit.driverEye||new THREE.Vector3(-.20,1.015,.18);
   const destination=world.authored().plan(params.get('destination'));
-  const secondBell=params.get('encounter')==='second-bell'?await import('./second-bell-browser.js').then(m=>m.installSecondBell({world,params,scene,audio:drivingAudio})):null;
+  const secondBell=params.get('encounter')==='second-bell'?await import('./second-bell-browser.js').then(m=>m.installSecondBell({world,params,scene,cockpit,audio:drivingAudio,onConversationOpen:()=>keys.clear()})):null;
   // Shared seed/site links resolve to the current real entrance, including
   // links created before the destination-road layout changed.
   // Keep a normal new drive ahead of any flyover entry that spans the spawn.
@@ -184,13 +184,13 @@ try {
   await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
-  const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
+  const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen||secondBell?.inputActive)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
   for(const button of document.querySelectorAll('[data-control]')){
     const key=button.dataset.control;
     button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);setKey(key,true);button.classList.add('active');});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(ev,()=>{setKey(key,false);button.classList.remove('active');});
   }
-  function reset(){if(!paused&&!photography.active&&!recoveryTransition.active)physics.requestRecovery('manual');}
+  function reset(){if(!secondBell?.boarding&&!paused&&!photography.active&&!recoveryTransition.active)physics.requestRecovery('manual');}
   const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
   window.addEventListener('keydown',e=>{if(['loading','error'].includes(document.body.dataset.uiState))return;if(ui.key(e))return;if(e.code==='Escape'&&!photography.active){e.preventDefault();if(!e.repeat&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);return;}if(paused)return;if(photography.key(e))return;if(e.target.closest?.('input,select,textarea'))return;if(mapping[e.code]){e.preventDefault();setKey(mapping[e.code],true);}if(e.repeat)return;if(e.code==='KeyR')reset();if(e.code==='KeyM')toggleRadio();if(e.code==='BracketLeft'){e.preventDefault();cockpit.radioTune(-1);}if(e.code==='BracketRight'){e.preventDefault();cockpit.radioTune(1);}if(e.code==='KeyC')toggleCamera();});
   window.addEventListener('keyup',e=>{if(mapping[e.code])setKey(mapping[e.code],false);});window.addEventListener('blur',()=>keys.clear());
@@ -266,14 +266,14 @@ try {
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
     onOpacity:value=>{recoveryCurtain.style.opacity=String(value);recoveryCurtain.style.pointerEvents=value>0?'auto':'none';},
-    relocate(){remoteInput.setBlocked(true);physics.completeRecovery();keys.clear();accumulator=0;lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;cameras.reset();poses.reset();post.resetMotion();syncPose(0);world.update(position);},
+    relocate(){secondBell?.cancelBoarding();remoteInput.setBlocked(true);physics.completeRecovery();keys.clear();accumulator=0;lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;cameras.reset();poses.reset();post.resetMotion();syncPose(0);world.update(position);},
     // Resident forest impostors cover unfinished tree jobs. A slow/stalled
     // worker must not trap the driver behind black once the ground is ready.
     ready:()=>world.readyAround(position,180,{detail:false}),
     detailReady:()=>world.readyAround(position,180),
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
-  const remoteBlocked=()=>paused||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending;
+  const remoteBlocked=()=>paused||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||!!secondBell?.inputActive;
   async function openPhoneController(){
     if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
     try{
@@ -317,6 +317,7 @@ try {
     headlamps.setLevel(headlampLevel);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,physics.drivetrain,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact:physics.audioState(),canopy:Math.min(1,(environment.region?.woodland??.3)*.8),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
+    cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
     secondBell?.update(dt,position,lastVelocity,camera.position,audioForward,!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending,physics.vehicle.hasGroundContact(),!renderControls.has('left')&&!renderControls.has('right')&&!renderControls.has('brake')&&!renderControls.has('handbrake')&&Math.abs(physics.drivetrain.handling?.steer??0)<.08);
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
@@ -343,9 +344,10 @@ try {
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;
-    if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)accumulator+=dt;
+    if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!secondBell?.boarding)accumulator+=dt;
+    else if(secondBell?.boarding)accumulator=0;
     while(accumulator>=1/60){poses.step(1/60,renderControls);accumulator-=1/60;physicsSteps++;}
-    render(photography.active?0:dt,photography.active?1:accumulator*60);
+    render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60);
     renderer.userData.runtime.frameQueue.submitted();
     if(budgetActive)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;

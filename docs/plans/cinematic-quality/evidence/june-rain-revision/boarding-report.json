@@ -1,0 +1,899 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "waiting.png",
+      "pixels": {
+        "mean": 41.40387088477411,
+        "visibleFraction": 0.9992283950617284
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Waiting",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -3.4,
+            0,
+            1.4
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "waiting",
+            "time": 0,
+            "walkTime": 0,
+            "door": 0
+          },
+          "poseUpdates": 20,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "fold.png",
+      "pixels": {
+        "mean": 41.573109567901724,
+        "visibleFraction": 0.9988425925925926
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Folding umbrella",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -3.4,
+            0,
+            1.4
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "folding",
+            "time": 1.7999999999999985,
+            "walkTime": 0,
+            "door": 0
+          },
+          "poseUpdates": 128,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "walking.png",
+      "pixels": {
+        "mean": 41.56385030864253,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Walking with folded umbrella",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -3.1052724654921153,
+            0,
+            1.3890841653885964
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "walking",
+            "time": 0.5833333333333335,
+            "walkTime": 0.33250237916353614,
+            "door": 0
+          },
+          "poseUpdates": 248,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "handle.png",
+      "pixels": {
+        "mean": 41.39660493827217,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Hand on rear door handle",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "boarding",
+            "time": 0.850000000000001,
+            "walkTime": 2.8762043817703717,
+            "door": 0.060750000000000776
+          },
+          "poseUpdates": 549,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0.060750000000000776,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "entry.png",
+      "pixels": {
+        "mean": 41.212898662552,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Ducking into the rear seat",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "boarding",
+            "time": 2.8499999999999948,
+            "walkTime": 2.8762043817703717,
+            "door": 1
+          },
+          "poseUpdates": 669,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 1,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "closing.png",
+      "pixels": {
+        "mean": 41.44862397119397,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Closing original rear door",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "boarding",
+            "time": 6.9999999999999805,
+            "walkTime": 2.8762043817703717,
+            "door": 0.9128474830954327
+          },
+          "poseUpdates": 918,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0.9128474830954327,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "seated.png",
+      "pixels": {
+        "mean": 41.88831018518575,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Seated and door latched",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "seated",
+            "time": 9.500000000000052,
+            "walkTime": 2.8762043817703717,
+            "door": 0
+          },
+          "poseUpdates": 1068,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "passenger.png",
+      "pixels": {
+        "mean": 25.68377057613157,
+        "visibleFraction": 0.9010416666666666
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Passenger from inside cabin",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "seated",
+            "time": 9.500000000000052,
+            "walkTime": 2.8762043817703717,
+            "door": 0
+          },
+          "poseUpdates": 1068,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    },
+    {
+      "file": "talking.png",
+      "pixels": {
+        "mean": 25.61220421810692,
+        "visibleFraction": 0.8998842592592593
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Production rig and original sedan diagnostic, not gameplay",
+        "name": "Offline neural dialogue with Rhubarb facial timing",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            -1.35,
+            0,
+            0.85
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 1.0000000000000013
+          },
+          "boarding": {
+            "phase": "seated",
+            "time": 9.800000000000066,
+            "walkTime": 2.8762043817703717,
+            "door": 0
+          },
+          "poseUpdates": 1086,
+          "speech": true,
+          "facialBones": 5,
+          "error": null
+        },
+        "door": 0,
+        "closedDoorVertexError": 1.2954380798003324e-8,
+        "originalTrianglesPreserved": true,
+        "memory": {
+          "attributes": 73,
+          "attributesSize": 2047464,
+          "geometries": 20,
+          "indexAttributes": 20,
+          "indexAttributesSize": 165084,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 19,
+          "programsSize": 132268,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 18,
+          "texturesSize": 63596356,
+          "uniformBuffers": 35,
+          "uniformBuffersSize": 53888,
+          "total": 65995060
+        }
+      }
+    }
+  ],
+  "sourceModules": {
+    "src/render/runtime.js": "a8d9a84b9695d74e921979515e58f542fefa07baf6a7f916cca640e4ca0b214d",
+    "src/rear-passenger-door.js": "54da7e5391a519fbc5566de275a6c19384832b3e8ae49dc5dda94a475b6b6f86",
+    "src/second-bell-figure.js": "6f0118805a96db2b6d3934a8072afcfc01ba8233828ace442cab2a25bfb6176a",
+    "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+    "src/render/frame-queue.js": "91759868ce66e73e2bc19d40200ac3534c2e75d9184634a4dd7fbb36fcb4a7a1",
+    "src/june-speech-pose.js": "a4f2b28a0152cbb68c7b1c1c14c358864dacbe6c4d6c602b32cd68a5a4d1eace",
+    "src/june-boarding.js": "7ca61303fe40a96604ae22c368eab8ef679f5dc70680a2165b5db5c66ea2241b",
+    "src/june-behaviour.js": "3010f1bb7d0322fae7e5a96791248052194fc51a98221c97767936b8c5728b7c",
+    "src/local-skin.js": "5a9b84214b04ff2b4010e448b41c17697644dc135a4874901cf0978c2f35403a",
+    "src/render/local-view.js": "d01573d42bd3fc2f9f8d032e5916ee74c956b4fac80322a5813e2ca11af969e2"
+  },
+  "browser": "156.0.8078.79",
+  "passed": true
+}

@@ -29,12 +29,17 @@ export async function createDriver({cabin,camera,steering,asset}){
   const turn=new THREE.Quaternion(),cabinRotation=new THREE.Quaternion(),parentRotation=new THREE.Quaternion(),rotation=new THREE.Quaternion(),delta=new THREE.Quaternion();
   const headPosition=new THREE.Vector3(),eyePosition=new THREE.Vector3();
   const shoulder=new THREE.Vector3(),elbow=new THREE.Vector3(),wrist=new THREE.Vector3(),target=new THREE.Vector3(),pole=new THREE.Vector3(),direction=new THREE.Vector3(),bend=new THREE.Vector3(),goalElbow=new THREE.Vector3(),from=new THREE.Vector3(),to=new THREE.Vector3();
-  // Bring the shoulders forward as in a real seated reach. Leaving the source
-  // clavicles spread sideways made both arms almost straight at the rim.
+  // Seat contact comes before hand/foot IK. The old bind put the pelvis
+  // inside the cushion and compensated reach with 44-degree clavicle turns.
+  const pelvis=bones.get('Bip01_Pelvis');
+  pelvis.getWorldPosition(target);cabin.worldToLocal(target);target.y+=.065;target.z-=.045;
+  cabin.localToWorld(target);pelvis.parent.worldToLocal(target);pelvis.position.copy(target);pelvis.updateMatrixWorld(true);
+  delta.setFromAxisAngle(new THREE.Vector3(1,0,0).transformDirection(cabin.matrixWorld),-.08);rotateBone(bones.get('Bip01_Spine'),delta);
   for(const [side,sign] of [['L',-1],['R',1]]){
-    delta.setFromAxisAngle(new THREE.Vector3(0,1,0).transformDirection(cabin.matrixWorld),sign*.76);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
-    delta.setFromAxisAngle(new THREE.Vector3(0,0,1).transformDirection(cabin.matrixWorld),-sign*.10);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
+    delta.setFromAxisAngle(new THREE.Vector3(0,1,0).transformDirection(cabin.matrixWorld),sign*.26);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
+    delta.setFromAxisAngle(new THREE.Vector3(0,0,1).transformDirection(cabin.matrixWorld),-sign*.035);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
   }
+  eye.copy(cabin.worldToLocal(head.getWorldPosition(headPosition))).add(new THREE.Vector3(0,.075,-.075));
   const arms=['L','R'].map(side=>{
     const upper=bones.get(`Bip01_${side}_UpperArm`),lower=bones.get(`Bip01_${side}_Forearm`),hand=bones.get(`Bip01_${side}_Hand`);
     if(!upper||!lower||!hand)throw Error('Driver arm rig is incomplete');
@@ -65,7 +70,7 @@ export async function createDriver({cabin,camera,steering,asset}){
   for(const [index,arm] of arms.entries()){
     const side=index===0?'L':'R',sign=index===0?-1:1,{upper,lower,hand,a,b}=arm;
     target.copy(pivot).add(new THREE.Vector3(sign*.201,0,0)).addScaledVector(wheelUp,.02).addScaledVector(axis,.075);cabin.localToWorld(target);
-    pole.set(.4+sign*.29,.73,-.17);cabin.localToWorld(pole);solveLimb(upper,lower,hand,a,b);
+    pole.set(.4+sign*.25,.80,-.17);cabin.localToWorld(pole);solveLimb(upper,lower,hand,a,b);
     hand.getWorldPosition(wrist);bones.get(`Bip01_${side}_Finger2`).getWorldPosition(elbow);long.subVectors(elbow,wrist).normalize();
     bones.get(`Bip01_${side}_Finger1`).getWorldPosition(from);bones.get(`Bip01_${side}_Finger4`).getWorldPosition(to);
     across.subVectors(from,to).addScaledVector(long,-across.dot(long)).normalize();normal.crossVectors(across,long).normalize();
@@ -88,7 +93,7 @@ export async function createDriver({cabin,camera,steering,asset}){
       delta.setFromUnitVectors(from,to);rotateBone(tip,delta);
     }
     arm.wristLocal=cabin.worldToLocal(hand.getWorldPosition(new THREE.Vector3()));
-    arm.poleLocal.set(.4+sign*.29,.73,-.17);
+    arm.poleLocal.set(.4+sign*.25,.80,-.17);
     arm.handRotation.copy(hand.getWorldQuaternion(rotation));
   }
   // Fit once to the original clutch/accelerator faces (y .40, z -.884).
@@ -98,10 +103,16 @@ export async function createDriver({cabin,camera,steering,asset}){
     if(!upper||!lower||!foot||!toe)throw Error('Driver leg rig is incomplete');
     upper.getWorldPosition(shoulder);lower.getWorldPosition(elbow);foot.getWorldPosition(wrist);
     const a=shoulder.distanceTo(elbow),b=elbow.distanceTo(wrist),x=index===0?.352:.600;
-    target.set(x,.36,-.67);cabin.localToWorld(target);
-    pole.set(x,.75,-.33);cabin.localToWorld(pole);solveLimb(upper,lower,foot,a,b);
+    target.set(x,.44,-.70);cabin.localToWorld(target);
+    pole.set(x,.58,-.37);cabin.localToWorld(pole);solveLimb(upper,lower,foot,a,b);
     foot.getWorldPosition(wrist);toe.getWorldPosition(elbow);from.subVectors(elbow,wrist).normalize();
-    to.set(0,.18,-1).transformDirection(cabin.matrixWorld);delta.setFromUnitVectors(from,to);rotateBone(foot,delta);
+    to.set(0,.18,-1).normalize().transformDirection(cabin.matrixWorld);delta.setFromUnitVectors(from,to);rotateBone(foot,delta);
+    // A solved knee can roll the inherited ankle. Keep the boot's lateral
+    // frame level with the pedal box instead of twisting the sole sideways.
+    across.setFromMatrixColumn(foot.matrixWorld,2).normalize();across.addScaledVector(to,-across.dot(to)).normalize();
+    normal.set(1,0,0).transformDirection(cabin.matrixWorld);normal.addScaledVector(to,-normal.dot(to)).normalize();
+    const roll=Math.atan2(to.dot(from.crossVectors(across,normal)),across.dot(normal));
+    delta.setFromAxisAngle(to,roll);rotateBone(foot,delta);
   });
   // The sealed rig has no animations; steering is its only live pose input.
   // A rigid cabin move changes world matrices, not the solved local arm pose.
@@ -114,8 +125,10 @@ export async function createDriver({cabin,camera,steering,asset}){
       e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])>0;
   }
   function update(wheelAngle){
-    // Never round steering to create a hit: preserve the actual rim angle.
-    turn.setFromAxisAngle(axis,wheelAngle);cabin.getWorldQuaternion(cabinRotation);
+    // Keep the grip on the circular rim without crossing forearms at full lock.
+    // The wheel itself retains the full steering rotation; exact input remains
+    // the cache key, including tiny changes. This is not hand-over-hand motion.
+    turn.setFromAxisAngle(axis,THREE.MathUtils.clamp(wheelAngle,-1.1,1.1));cabin.getWorldQuaternion(cabinRotation);
     const rigid=rigidCabin();
     if(poseReady&&rigid&&Object.is(cachedAngle,wheelAngle)){
       // Standalone callers may move the cabin without a preceding scene walk.

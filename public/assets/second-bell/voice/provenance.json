@@ -1,0 +1,75 @@
+{
+  "engine": "kokoro-onnx 0.6.1",
+  "model": "Kokoro 82M v1.0",
+  "license": "Apache-2.0 model / MIT inference tool",
+  "sources": [
+    {
+      "name": "kokoro-v1.0.onnx",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+      "bytes": 325505369,
+      "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    },
+    {
+      "name": "voices-v1.0.bin",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+      "bytes": 28214398,
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    }
+  ],
+  "lipSync": {
+    "url": "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip",
+    "bytes": 87225003,
+    "sha256": "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667"
+  },
+  "processing": "Original fictional text, stock bf_emma voice. Offline 24 kHz mono; sentence/clause pauses, individual line pace; -23 LUFS, high-pass 70 Hz, low-pass 9 kHz; Vorbis quality 4. No pitch shift, imitation or voice cloning.",
+  "files": {
+    "pickup": {
+      "text": "Thanks. I\u2019m in no rush, if you\u2019re going the long way.",
+      "bytes": 21234,
+      "sha256": "cb3a4b0eaced3cc3fcb10abd839a1415de6559a9482bf571a143ebe0e3ec1e28",
+      "duration": 3.566666666666667,
+      "speed": 0.94,
+      "voice": "bf_emma"
+    },
+    "seat": {
+      "text": "Sorry about the seat. I thought the bus still ran on Sundays.",
+      "bytes": 26504,
+      "sha256": "9d139e1d3146a311a2d30735ad1fc5a73b8582c3bf6fc887acdb257f66b3f6cd",
+      "duration": 4.066,
+      "speed": 0.97,
+      "voice": "bf_emma"
+    },
+    "thought": {
+      "text": "You can stop going somewhere and still know every turn. I think that\u2019s a kind of homesickness.",
+      "bytes": 37075,
+      "sha256": "792cfeeef747204856b86526988e76f4b534fedb9f5cac8cdc7c5537b3080bbb",
+      "duration": 5.54,
+      "speed": 0.93,
+      "voice": "bf_emma"
+    },
+    "memory": {
+      "text": "There was a bell up at the crossing. Just when I thought it was done, I\u2019d hear it again, down by the water.",
+      "bytes": 40559,
+      "sha256": "3472e95f528058c750f92925bcc39d4e696e34e0c3296c02af2fb84e4e2171d9",
+      "duration": 6.186583333333333,
+      "speed": 0.92,
+      "voice": "bf_emma"
+    },
+    "father": {
+      "text": "He used to work at the crossing. For years I took the long way round. Then one day I couldn\u2019t remember why.",
+      "bytes": 41937,
+      "sha256": "e70c1ccb27a1954fc9993bb30397e3c6949b82aa04bc321ef05ebc574567c59b",
+      "duration": 6.583291666666667,
+      "speed": 0.94,
+      "voice": "bf_emma"
+    },
+    "parting": {
+      "text": "Here\u2019s fine. It was nice not having to fill the silence.",
+      "bytes": 24222,
+      "sha256": "2ef7f00210ea619e0aae6097cd9b81224f61b02062396234030a6dc7cab0c4e5",
+      "duration": 3.953333333333333,
+      "speed": 0.91,
+      "voice": "bf_emma"
+    }
+  }
+}

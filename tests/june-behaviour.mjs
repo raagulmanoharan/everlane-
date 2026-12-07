@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {createJuneBehaviour} from '../src/june-behaviour.js';
+const npc=createJuneBehaviour({figure:{x:4.4,y:0,z:-1.2},bay:{x:0,y:0,z:0}});
+const step=(p,options={},seconds=3)=>{for(let t=0;t<seconds;t+=.05)npc.update(.05,p,options);};
+step({x:0,y:0,z:100},{speed:12});assert.equal(npc.pose,'idle');
+for(let z=54;z>30;z-=.25)npc.update(.05,{x:0,y:0,z},{speed:5});assert.equal(npc.pose,'hail');
+step({x:0,y:0,z:1},{speed:0});assert.equal(npc.pose,'acknowledge');assert(Math.abs(npc.headYaw)<=.58);
+const before=npc.state;step({x:0,y:0,z:150},{enabled:false});assert.deepEqual(npc.state,before,'pause freezes behaviour');
+step({x:0,y:14,z:1},{speed:0});assert.equal(npc.pose,'idle','upper road deck never receives a hail');
+step({x:0,y:0,z:1},{riding:true},.1);assert.equal(npc.pose,'hidden');
+console.log('PASS: June approaches, hails, acknowledges, pauses and rejects upper-deck presence.');

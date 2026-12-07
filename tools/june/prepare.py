@@ -1,3 +1,4 @@
+# Historical static June v1 authoring only. Current rigged build: prepare-rigged.py.
 """Derive a static waiting pose from the already admitted MIT driver package.
 
 No source downloads, synthetic anatomy, live skeleton, animation mixer or new

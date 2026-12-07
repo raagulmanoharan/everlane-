@@ -1,0 +1,569 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "hail.png",
+      "pixels": {
+        "mean": 43.54951131687295,
+        "visibleFraction": 0.9998070987654321
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "name": "Hitchhiking gesture and actual rig",
+        "kind": "Small diagnostic with production rig and rain; not gameplay",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "hail",
+            "headYaw": 0,
+            "clock": 3.999999999999994
+          },
+          "boarding": null,
+          "poseUpdates": 80,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "bounds": {
+          "min": [
+            -0.6217598056607997,
+            0.0006571434263085152,
+            -0.48333813112452173
+          ],
+          "max": [
+            0.7403369523930151,
+            2.0949998264719856,
+            0.7600104245252177
+          ]
+        },
+        "rain": {
+          "drops": 2400,
+          "rootVersion": 0,
+          "motionVersion": 0,
+          "triangles": 4800
+        },
+        "differenceFromPrevious": null,
+        "memory": {
+          "attributes": 40,
+          "attributesSize": 476024,
+          "geometries": 9,
+          "indexAttributes": 9,
+          "indexAttributesSize": 64836,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 14,
+          "programsSize": 100415,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 11,
+          "texturesSize": 27953684,
+          "uniformBuffers": 23,
+          "uniformBuffersSize": 49648,
+          "total": 28644607
+        }
+      }
+    },
+    {
+      "file": "idle.png",
+      "pixels": {
+        "mean": 43.558834876543735,
+        "visibleFraction": 0.9998070987654321
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "name": "Idle, umbrella grip preserved",
+        "kind": "Small diagnostic with production rig and rain; not gameplay",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "idle",
+            "headYaw": 0,
+            "clock": 7.99999999999998
+          },
+          "boarding": null,
+          "poseUpdates": 120,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "bounds": {
+          "min": [
+            -0.5025634033566672,
+            0.0006573189904932608,
+            -0.48333807244211147
+          ],
+          "max": [
+            0.7403369637144803,
+            2.09499983010876,
+            0.760010483207629
+          ]
+        },
+        "rain": {
+          "drops": 2400,
+          "rootVersion": 0,
+          "motionVersion": 0,
+          "triangles": 4800
+        },
+        "differenceFromPrevious": 0.00010309814512224644,
+        "memory": {
+          "attributes": 40,
+          "attributesSize": 476024,
+          "geometries": 9,
+          "indexAttributes": 9,
+          "indexAttributesSize": 64836,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 14,
+          "programsSize": 100415,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 11,
+          "texturesSize": 27953684,
+          "uniformBuffers": 23,
+          "uniformBuffersSize": 49648,
+          "total": 28644607
+        }
+      }
+    },
+    {
+      "file": "acknowledge.png",
+      "pixels": {
+        "mean": 43.54918981481533,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "name": "Acknowledging the stopped car",
+        "kind": "Small diagnostic with production rig and rain; not gameplay",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 12.000000000000036
+          },
+          "boarding": null,
+          "poseUpdates": 200,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "bounds": {
+          "min": [
+            -0.4580570444452274,
+            -0.0010768718240372621,
+            -0.5912235599148875
+          ],
+          "max": [
+            0.7848433390223664,
+            2.095000172057108,
+            0.6521250098150687
+          ]
+        },
+        "rain": {
+          "drops": 2400,
+          "rootVersion": 0,
+          "motionVersion": 0,
+          "triangles": 4800
+        },
+        "differenceFromPrevious": 0.00041996111716291457,
+        "memory": {
+          "attributes": 40,
+          "attributesSize": 476024,
+          "geometries": 9,
+          "indexAttributes": 9,
+          "indexAttributesSize": 64836,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 14,
+          "programsSize": 100415,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 11,
+          "texturesSize": 27953684,
+          "uniformBuffers": 23,
+          "uniformBuffersSize": 49648,
+          "total": 28644607
+        }
+      }
+    },
+    {
+      "file": "rain0.png",
+      "pixels": {
+        "mean": 43.55812757201697,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "name": "Rain at t=31 seconds",
+        "kind": "Small diagnostic with production rig and rain; not gameplay",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 12.000000000000036
+          },
+          "boarding": null,
+          "poseUpdates": 200,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "bounds": {
+          "min": [
+            -0.4580570444452274,
+            -0.0010768718240372621,
+            -0.5912235599148875
+          ],
+          "max": [
+            0.7848433390223664,
+            2.095000172057108,
+            0.6521250098150687
+          ]
+        },
+        "rain": {
+          "drops": 2400,
+          "rootVersion": 0,
+          "motionVersion": 0,
+          "triangles": 4800
+        },
+        "differenceFromPrevious": 0.000019082092713628663,
+        "memory": {
+          "attributes": 44,
+          "attributesSize": 543304,
+          "geometries": 10,
+          "indexAttributes": 10,
+          "indexAttributesSize": 64848,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 17,
+          "programsSize": 110367,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 11,
+          "texturesSize": 27953684,
+          "uniformBuffers": 26,
+          "uniformBuffersSize": 50080,
+          "total": 28722283
+        }
+      }
+    },
+    {
+      "file": "rain1.png",
+      "pixels": {
+        "mean": 43.55581275720214,
+        "visibleFraction": 1
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "name": "Same camera, rain 120 ms later",
+        "kind": "Small diagnostic with production rig and rain; not gameplay",
+        "figure": {
+          "ready": true,
+          "visible": true,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "triangles": 10804,
+          "rigged": true,
+          "clips": [
+            "June_Idle",
+            "June_Hail",
+            "June_Acknowledge",
+            "June_Walk",
+            "June_Fold",
+            "June_Board",
+            "June_Seated"
+          ],
+          "behaviour": {
+            "mode": "acknowledge",
+            "headYaw": 0,
+            "clock": 12.000000000000036
+          },
+          "boarding": null,
+          "poseUpdates": 200,
+          "speech": false,
+          "facialBones": 5,
+          "error": null
+        },
+        "bounds": {
+          "min": [
+            -0.4580570444452274,
+            -0.0010768718240372621,
+            -0.5912235599148875
+          ],
+          "max": [
+            0.7848433390223664,
+            2.095000172057108,
+            0.6521250098150687
+          ]
+        },
+        "rain": {
+          "drops": 2400,
+          "rootVersion": 0,
+          "motionVersion": 0,
+          "triangles": 4800
+        },
+        "differenceFromPrevious": 0.00004074565783103365,
+        "memory": {
+          "attributes": 44,
+          "attributesSize": 543304,
+          "geometries": 10,
+          "indexAttributes": 10,
+          "indexAttributesSize": 64848,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 17,
+          "programsSize": 110367,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 1,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 11,
+          "texturesSize": 27953684,
+          "uniformBuffers": 26,
+          "uniformBuffersSize": 50080,
+          "total": 28722283
+        }
+      }
+    }
+  ],
+  "sourceModules": {
+    "src/render/runtime.js": "a8d9a84b9695d74e921979515e58f542fefa07baf6a7f916cca640e4ca0b214d",
+    "src/rain-particles.js": "5bd5140da4f08e04d31e65f202849437709ebabd0d092d5198796fc9592a58ee",
+    "src/second-bell-figure.js": "6f0118805a96db2b6d3934a8072afcfc01ba8233828ace442cab2a25bfb6176a",
+    "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+    "src/render/frame-queue.js": "91759868ce66e73e2bc19d40200ac3534c2e75d9184634a4dd7fbb36fcb4a7a1",
+    "src/render/weather-nodes.js": "b26fc4063152f8d90424ab00908b7750aec6f2ec5b30dbab0f432f182972e872",
+    "src/june-speech-pose.js": "a4f2b28a0152cbb68c7b1c1c14c358864dacbe6c4d6c602b32cd68a5a4d1eace",
+    "src/june-behaviour.js": "3010f1bb7d0322fae7e5a96791248052194fc51a98221c97767936b8c5728b7c",
+    "src/local-skin.js": "5a9b84214b04ff2b4010e448b41c17697644dc135a4874901cf0978c2f35403a",
+    "src/render/local-view.js": "d01573d42bd3fc2f9f8d032e5916ee74c956b4fac80322a5813e2ca11af969e2",
+    "src/june-boarding.js": "7ca61303fe40a96604ae22c368eab8ef679f5dc70680a2165b5db5c66ea2241b",
+    "src/render/surface-nodes.js": "ec6d930e1e2f8c3ab520a853b355f5acb42fabcd816e76625c9931be10a3969d",
+    "src/render/material-inputs.js": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3"
+  },
+  "browser": "156.0.8078.79",
+  "passed": true
+}

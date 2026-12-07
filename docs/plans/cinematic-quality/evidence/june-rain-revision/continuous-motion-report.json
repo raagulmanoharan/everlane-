@@ -1,0 +1,97 @@
+{
+  "kind": "Continuous production character/door animation in native WebGPU diagnostic studio. Not full-world gameplay or realtime hardware performance.",
+  "fps": 12,
+  "frames": 252,
+  "errors": [],
+  "passed": true,
+  "finalState": {
+    "kind": "Production rig and original sedan diagnostic, not gameplay",
+    "name": "Continuous native WebGPU boarding animation",
+    "figure": {
+      "ready": true,
+      "visible": true,
+      "position": [
+        -1.35,
+        0,
+        0.85
+      ],
+      "triangles": 10804,
+      "rigged": true,
+      "clips": [
+        "June_Idle",
+        "June_Hail",
+        "June_Acknowledge",
+        "June_Walk",
+        "June_Fold",
+        "June_Board",
+        "June_Seated"
+      ],
+      "behaviour": {
+        "mode": "acknowledge",
+        "headYaw": 0,
+        "clock": 1.0000000000000013
+      },
+      "boarding": {
+        "phase": "seated",
+        "time": 13.03333333333356,
+        "walkTime": 2.8762043817703717,
+        "door": 0
+      },
+      "poseUpdates": 1280,
+      "speech": false,
+      "facialBones": 5,
+      "error": null
+    },
+    "door": 0,
+    "closedDoorVertexError": 1.2954380798003324e-8,
+    "originalTrianglesPreserved": true,
+    "memory": {
+      "attributes": 73,
+      "attributesSize": 2047464,
+      "geometries": 20,
+      "indexAttributes": 20,
+      "indexAttributesSize": 165084,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 19,
+      "programsSize": 132268,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 1,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 18,
+      "texturesSize": 63596356,
+      "uniformBuffers": 35,
+      "uniformBuffersSize": 53888,
+      "total": 65995060
+    }
+  },
+  "renderer": {
+    "backend": "WebGPU",
+    "threeRevision": "187",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "timestampQueries": true,
+    "maxTextureSize": 8192,
+    "maxStorageBufferBindingSize": 134217728,
+    "maxBufferSize": 268435456,
+    "lost": null,
+    "errors": [],
+    "disposed": false,
+    "frameQueue": {
+      "limit": 2,
+      "pending": 0,
+      "submitted": 0,
+      "completed": 0,
+      "skipped": 0,
+      "peak": 0,
+      "failed": null
+    }
+  }
+}

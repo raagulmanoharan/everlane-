@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "driver": [
+    {
+      "side": "L",
+      "soleClearance": 0.004899501959135744,
+      "kneeAngle": 135.33233277902738
+    },
+    {
+      "side": "R",
+      "soleClearance": 0.0048992241487246235,
+      "kneeAngle": 139.08477327357642
+    }
+  ],
+  "maxFingerGap": 0.011549846460321748,
+  "june": [
+    {
+      "time": 0,
+      "side": "L",
+      "soleClearance": -0.004559129785231653,
+      "kneeAngle": 108.37626546634
+    },
+    {
+      "time": 0,
+      "side": "R",
+      "soleClearance": -0.005159046197218409,
+      "kneeAngle": 113.06594835115123
+    },
+    {
+      "time": 2,
+      "side": "L",
+      "soleClearance": -0.004559126548510317,
+      "kneeAngle": 108.389862831745
+    },
+    {
+      "time": 2,
+      "side": "R",
+      "soleClearance": -0.005159359741130243,
+      "kneeAngle": 113.05164387975539
+    },
+    {
+      "time": 4,
+      "side": "L",
+      "soleClearance": -0.004558826908121927,
+      "kneeAngle": 108.36628353664094
+    },
+    {
+      "time": 4,
+      "side": "R",
+      "soleClearance": -0.005158922806615451,
+      "kneeAngle": 113.07702182405261
+    },
+    {
+      "time": 6,
+      "side": "L",
+      "soleClearance": -0.004558441378081812,
+      "kneeAngle": 108.3624699337824
+    },
+    {
+      "time": 6,
+      "side": "R",
+      "soleClearance": -0.005159199078508592,
+      "kneeAngle": 113.08128974840078
+    },
+    {
+      "time": 8,
+      "side": "L",
+      "soleClearance": -0.004558847640339758,
+      "kneeAngle": 108.39010398532209
+    },
+    {
+      "time": 8,
+      "side": "R",
+      "soleClearance": -0.005159170989538109,
+      "kneeAngle": 113.05130713020236
+    },
+    {
+      "time": 10,
+      "side": "L",
+      "soleClearance": -0.004558742108382807,
+      "kneeAngle": 108.37352745289604
+    },
+    {
+      "time": 10,
+      "side": "R",
+      "soleClearance": -0.005159473782556656,
+      "kneeAngle": 113.06894811964797
+    },
+    {
+      "time": 11.9,
+      "side": "L",
+      "soleClearance": -0.004559406188070825,
+      "kneeAngle": 108.37851075105418
+    },
+    {
+      "time": 11.9,
+      "side": "R",
+      "soleClearance": -0.005159828831761026,
+      "kneeAngle": 113.06599518979974
+    }
+  ],
+  "scope": "Real skinned soles, knee angles, lap wrists and wheel triangles; native visual review still required"
+}

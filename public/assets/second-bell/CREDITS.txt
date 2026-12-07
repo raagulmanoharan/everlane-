@@ -2,12 +2,16 @@ Bell Ring, Dalesome, Freesound 352927, CC0 1.0.
 https://freesound.org/people/Dalesome/sounds/352927/
 Mono 24 kHz Ogg conversion of the published preview.
 
-June's temporary synthetic dialogue: generated offline with Piper (OHF-Voice,
-piper-tts 1.9.0) and the stock en_GB-cori-medium model. No model or Piper
-runtime is bundled. These are fictional lines, not a human performance.
-Model card: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD
-Voice dataset: Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation,
-CC BY 4.0, https://www.openslr.org/109/, https://creativecommons.org/licenses/by/4.0/
-Source reader: Cori Samuel (LibriVox, public-domain audiobook recordings).
-Modifications: synthesized original dialogue; high-pass/low-pass, level
-normalization, and mono 24 kHz Ogg encoding.
+June's fictional dialogue is synthesized offline with Kokoro 82M v1.0,
+stock bf_emma voice, kokoro-onnx 0.6.1. No voice cloning, celebrity imitation,
+model weights or inference runtime is included in the game.
+Model card and Apache-2.0 license: https://huggingface.co/hexgrad/Kokoro-82M
+Inference tool (MIT): https://github.com/thewh1teagle/kokoro-onnx
+Voice catalogue: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+Modifications: original dialogue, individual pace and pauses, -23 LUFS,
+70 Hz high-pass / 9 kHz low-pass, mono 24 kHz Vorbis. No pitch shifting.
+
+Offline phoneme timing: Rhubarb Lip Sync 1.14.0 (MIT), Daniel Wolf.
+https://github.com/DanielSWolf/rhubarb-lip-sync
+Only generated mouth-cue JSON ships. No lip-sync binary runs in the browser.
+Source URLs, immutable model hashes and output hashes: voice/provenance.json

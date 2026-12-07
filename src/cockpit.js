@@ -14,7 +14,7 @@ import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
-export async function createCockpit(camera, renderer, scene, {mobile=false}={}) {
+export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
@@ -61,6 +61,11 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   });
   glazing.attachWipers(wipers,metadata.windshield);
   const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
+  let passengerDoor=null;
+  if(passenger){
+    const [{createRearPassengerDoor},definition]=await Promise.all([import('./rear-passenger-door.js'),fetch('/assets/uploaded-car-rear-door.json').then(r=>{if(!r.ok)throw Error('Rear door fit unavailable');return r.json();})]);
+    passengerDoor=createRearPassengerDoor(cabin,cabin.getObjectByName('Vehicle_Body'),definition);bodyMeshes.push(passengerDoor.mesh);
+  }
   const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
   // Small emissive lenses sit on the original rear lamp cluster; they add no shadow maps.
   const rearLampMaterial=new MeshStandardNodeMaterial({color:0x7b1711,emissive:0xd81808,emissiveIntensity:.16,roughness:.48});
@@ -105,7 +110,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   radio.subscribe(paintDisplays);
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
-  return {cabin,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
+  return {cabin,passengerDoor,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       // Keep the shader light count stable: toggling visibility recompiles

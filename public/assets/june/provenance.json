@@ -1,9 +1,159 @@
 {
-  "sourcePackage": "anonymous-driver",
-  "sourceVersion": "1.0.1",
-  "sourceModelSha256": "f6bc2dfdb27715495b6c2fd7d779be1948eb3f4ef726623c0914cd4bfe3c24f7",
+  "source": "microsoft/Microsoft-Rocketbox",
+  "asset": "Female_Adult_07",
+  "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
   "license": "MIT",
-  "modification": "Standing waiting pose baked from existing covered Rocketbox mesh; no live rig or new texture downloads. Character is a stylised reuse, not the generated concept itself.",
-  "concept": "docs/plans/cinematic-quality/evidence/atmosphere-pass/june-concept.png",
-  "triangles": 5414
+  "files": [
+    {
+      "path": "Export/Female_Adult_07.fbx",
+      "gitBlobSha1": "0b8373661b0ba139a9e5bb0058c701b8760a4388",
+      "bytes": 591744,
+      "sha256": "faaa677ad270784b87538d16839c179b0930a121fa0bb3fed8f3ed189b33a98a"
+    },
+    {
+      "path": "Female_Adult_07.png",
+      "gitBlobSha1": "55bd827766cea6a734d9cbbd3d276a660aea24c4",
+      "bytes": 421304,
+      "sha256": "532a2cc872820a36dc242b7b1de760f4369f1ba5fd42f373bc489bb55d4b16cc"
+    },
+    {
+      "path": "Textures/f007_body_color.tga",
+      "gitBlobSha1": "680a60b978fc8cdb769c1b934df002849c9a117f",
+      "bytes": 12582956,
+      "sha256": "9a2e740bce46ff2e00c8a24074ee28a1d63198024d03718d5fde6cbfe7ef0fd3"
+    },
+    {
+      "path": "Textures/f007_body_normal.tga",
+      "gitBlobSha1": "7cd6fb54b9e395667bc8887eb1c2b7b9c089bb9f",
+      "bytes": 12582956,
+      "sha256": "21a439db76068e88e9bec36cc32c678e339c13d23f897eb197711381daf272a9"
+    },
+    {
+      "path": "Textures/f007_body_specular.tga",
+      "gitBlobSha1": "fdb2d29273a8b76fe341408b4b2ddf39bc572576",
+      "bytes": 12582956,
+      "sha256": "694409439c8ee5c35052b7eacff2f3640e1b29da96819616869308ea4452497f"
+    },
+    {
+      "path": "Textures/f007_head_color.tga",
+      "gitBlobSha1": "002178145d7acf33268183ceb639c72e60ebb81a",
+      "bytes": 12582956,
+      "sha256": "65e399a091d27b2e66f202ba3628c270f513f80a1ea5776771f5e9239ddeed15"
+    },
+    {
+      "path": "Textures/f007_head_normal.tga",
+      "gitBlobSha1": "6dcc7b40e0efc268990ec384a81ee02289381886",
+      "bytes": 12582956,
+      "sha256": "0e9ca730fe44b83bf5024673d8973ef5c0a04cc6817af42a27b4471c5bc3d5e5"
+    },
+    {
+      "path": "Textures/f007_head_specular.tga",
+      "gitBlobSha1": "6c3bc5518a3d28b3b4bf583829b59e6eedcfa33c",
+      "bytes": 12582956,
+      "sha256": "d3f1ac4e0f26218e9a07eea3345c5b8b2d24b24a1daa06b9fcb45009ba0d9dd0"
+    },
+    {
+      "path": "Textures/f007_opacity_color.tga",
+      "gitBlobSha1": "cb855dcfacb50fe670642822d9323513720d70eb",
+      "bytes": 16777260,
+      "sha256": "c7c59dfb5f79160ac7cb88091b7c3e9148f9868008915f35ebfe29dc34e917c1"
+    }
+  ],
+  "triangles": 10804,
+  "sourcePreview": "Assets/Avatars/Adults/Female_Adult_07/Female_Adult_07.png",
+  "animations": {
+    "source": "Microsoft Rocketbox",
+    "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "license": "MIT",
+    "files": [
+      {
+        "path": "f_sit_chair_idle_neutral_01.max.fbx",
+        "folder": "all_animations_max_motextr_static",
+        "gitBlobSha1": "79951806bd33d35f8302d1d324ac9d265cc5f9dd",
+        "bytes": 5562720,
+        "sha256": "45a11c11fa22364eb0ea0a0f20c05771aeefa92a7fbe89361eed90e218e58abb"
+      },
+      {
+        "path": "f_umbrella_idle_01.max.fbx",
+        "folder": "all_animations_max_motextr_static",
+        "gitBlobSha1": "af7c57bc277442057ad1591bedacb5b554a3c729",
+        "bytes": 5302256,
+        "sha256": "b0b27e35616372ed44ae415b4560d9160c0c81443bf2d71d05be8f4145f552e1"
+      },
+      {
+        "path": "f_umbrella_listen_01.max.fbx",
+        "folder": "all_animations_max_motextr_static",
+        "gitBlobSha1": "156f3cdadfed5b487434bd7b6cc1e4094022e35d",
+        "bytes": 3572800,
+        "sha256": "e5049a1f9119e55746b7ee7797c92a09ba821d0d4aa3e30798f26e9873dc95c6"
+      },
+      {
+        "path": "f_walk_slow_01.max.fbx",
+        "folder": "all_animations_max_motextr_xy",
+        "gitBlobSha1": "63be9fe12467c3f61ebaf094fedbbd0261a594bf",
+        "bytes": 1075504,
+        "sha256": "75a8083f0a1c324cef42aae08e3de6c46503ae2f6916956e571a2bb79ef350be"
+      },
+      {
+        "path": "f_walk_start.max.fbx",
+        "folder": "all_animations_max_motextr_xy",
+        "gitBlobSha1": "196cc8b3e03534d91a3a2b3b3b58d6f18948c6a2",
+        "bytes": 922800,
+        "sha256": "509cb6486c0938bdc8ed000041c6c6be82bc7324b8b2ab68515a6bc143b3e24b"
+      },
+      {
+        "path": "f_walk_stop.max.fbx",
+        "folder": "all_animations_max_motextr_xy",
+        "gitBlobSha1": "fcf5d47314b68b447ad68280c040c936343128e6",
+        "bytes": 1147184,
+        "sha256": "e2f7d8dd7b08f53e33befb5515095af54f87effc6491b0774e401c99f497256b"
+      },
+      {
+        "path": "f_sit_down_chair_left.max.fbx",
+        "folder": "all_animations_max_motextr_xyz",
+        "gitBlobSha1": "bf80ffb3fa61dfe3f0c2ab855bacd560617192e0",
+        "bytes": 1792704,
+        "sha256": "e064555d27066fe03070f704cd12eeab0a9eb3481e20ea9930f0f52733d582e1"
+      },
+      {
+        "path": "f_sit_down_chair_right.max.fbx",
+        "folder": "all_animations_max_motextr_xyz",
+        "gitBlobSha1": "bd76b59984207edda41b5da5255cb5795df0c249",
+        "bytes": 1747776,
+        "sha256": "8400c1bd2a1421b81ec7d59b62e983e79413499e6806b39f63ad692a49d8b141"
+      },
+      {
+        "path": "f_sit_stand_up_chair_left.max.fbx",
+        "folder": "all_animations_max_motextr_xyz",
+        "gitBlobSha1": "7212998cb74c501f5b3285abe7d3967763f12869",
+        "bytes": 1671920,
+        "sha256": "7eee90b8bc1ee30f6671c6dda54fb0c969c29eac52a7c2fab7edd70b155f65aa"
+      },
+      {
+        "path": "f_crouch_in.max.fbx",
+        "folder": "all_animations_max_motextr_static",
+        "gitBlobSha1": "a68389fa3ba06a40d34ca64cfcb885a8962ae02a",
+        "bytes": 1335312,
+        "sha256": "94a800b5e0bafb47b021c15dea280959d349cbb7649c0901e57bf1823bb014a7"
+      },
+      {
+        "path": "f_try_door_outwards.max.fbx",
+        "folder": "all_animations_max_motextr_static",
+        "gitBlobSha1": "5b0a7c6fdbf15ed6223e4f5df55404ad337f8149",
+        "bytes": 2240192,
+        "sha256": "e3cdcb3bbe674e3d8b65ed99658f8fbbd3c1385d2395d30ebc5c85f8cf722536"
+      }
+    ]
+  },
+  "modification": "Preserved original rig/skin bind and textures. Retargeted MIT umbrella waiting, listening, walking, side-entry sit and seated motion at 24 Hz; source joint timing with contact IK and root motion warping. Blender-authored folded canopy/ribs, fold/handle/duck/seat clips fitted to the original sedan. Head-rigged dark oval glasses; seated pelvis, recline, limbs and soles fitted to measured car cushions/footwell. Web-sized textures; no cloth simulation.",
+  "concept": "docs/plans/cinematic-quality/evidence/june-rain-revision/concept.png",
+  "gripWorldBlender": [
+    0.22199979424476624,
+    -0.2649999260902405,
+    1.2650001049041748
+  ],
+  "upAxisRuntime": "Y",
+  "forwardRuntime": "+Z",
+  "bodyHeightMetres": 1.723,
+  "umbrellaTopMetres": 2.125
 }

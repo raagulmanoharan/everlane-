@@ -8,11 +8,14 @@ for(const [name,r] of Object.entries(manifest.files)){
  const b=readFileSync(new URL(name,root));assert.equal(b.length,r.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),r.sha256);
 }
 const b=readFileSync(new URL('model.glb',root)),doc=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));
-assert(b.length<2*1024*1024);assert(!doc.skins?.length&&!doc.animations?.length,'no live skeleton or animation workload');
+assert(b.length<6*1024*1024);assert.equal(manifest.version,'5.0.0');
+assert.equal(doc.skins.length,1,'one shared human/umbrella rig');assert(doc.skins[0].joints.length<=90);
+assert.deepEqual(doc.animations.map(a=>a.name).sort(),['June_Acknowledge','June_Board','June_Fold','June_Hail','June_Idle','June_Seated','June_Walk']);
+assert(doc.animations.every(a=>a.channels.some(c=>c.target.path==='weights')),'Blender fabric folding accompanies the rig clips');
 assert(doc.images.every(i=>i.bufferView!==undefined&&!i.uri),'self-contained admitted textures');
 let triangles=0;for(const m of doc.meshes)for(const p of m.primitives)triangles+=doc.accessors[p.indices].count/3;
-const positions=doc.meshes.flatMap(m=>m.primitives.map(p=>doc.accessors[p.attributes.POSITION]));
-assert(Math.abs(Math.min(...positions.map(p=>p.min[1])))<.001,'visible soles must touch the placement origin');
-assert(Math.max(...positions.map(p=>p.max[1]))<1.95,'human scale, including hood');
-assert(triangles<=8000);assert(doc.materials.every(m=>!m.alphaMode||m.alphaMode==='OPAQUE'));
-console.log(JSON.stringify({passed:true,triangles,bytes:b.length,license:manifest.license,static:true}));
+assert(triangles<=12000);assert.equal(doc.materials.filter(m=>m.alphaMode==='BLEND').length,1,'only the source hair uses alpha');
+assert(doc.materials.filter(m=>m.normalTexture).length>=2,'source skin and garment relief preserved');
+const names=doc.nodes.map(n=>n.name);assert(names.some(n=>n?.includes('Umbrella'))&&names.some(n=>n?.includes('Head'))&&names.includes('June_Sunglasses'));
+for(const m of doc.meshes)for(const p of m.primitives){assert(p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined,'human and umbrella are actually skinned');}
+console.log(JSON.stringify({passed:true,triangles,bytes:b.length,license:manifest.license,rigged:true,animations:doc.animations.map(a=>a.name)}));

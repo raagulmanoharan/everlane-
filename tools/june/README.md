@@ -1,0 +1,82 @@
+# Rigged June
+
+`authoring/june-rigged.blend` is the editable, packed Blender 4.3.2 source.
+The seven NLA tracks are muted to preserve the original bind on export. To
+preview, select **June_Rig**, open the NLA editor and unmute one named track;
+unmute the matching **June_Umbrella → Shape Keys** track for fabric folding.
+The source uses 24 Hz sampled motion with continuous quaternion interpolation.
+
+Source: Microsoft Rocketbox **Female_Adult_07**, MIT, pinned at
+`0943055db6ec570bcef9f2c8b41c9e5467c808f9`. Source motion uses the same license.
+The full source FBX/TGA files are not shipped or loaded by the game.
+
+Rebuild in staging (Python/Pillow and Blender required):
+
+```sh
+python tools/june/fetch-rigged.py /tmp/june-source
+blender -b -t 1 --python tools/june/extract-motion.py -- /tmp/june-source
+blender -b -t 1 --python tools/june/prepare-rigged.py -- /tmp/june-source /tmp/june-candidate
+```
+
+The exporter verifies the closed source receipt. Review the candidate before
+copying its closed, hashed package into `public/assets/june`. Runtime budget:
+10,804 triangles, one skeleton, eight primitives, seven clips, under 6 MiB.
+The editable Blender file is development-only and is outside `public`.
+
+The original sedan's rear door comes from connected Blender mesh islands
+77–87 of `Vehicle_Body`, triangulated in the existing glTF order. The immutable
+source hash, selected triangles, hinge and fitted seat are in
+`public/assets/uploaded-car-rear-door.json`. Runtime partitions the original
+indices, shares the original material and retains every original triangle.
+There is no second complete car download.
+
+The ImageGen waiting and boarding studies are concepts. Production WebGPU
+captures, contact review and test limitations belong in
+`docs/plans/cinematic-quality/evidence/june-rain-revision`.
+
+## Natural motion and voice revision
+
+The side-entry sit transition is sourced from Rocketbox, then root-motion warped
+in Blender to the actual sedan. Source torso/hip timing remains; two-bone leg IK
+fits contact targets and preserves original ankle orientation. A short duck clears
+the measured roof. The 200-frame envelope test checks ground and interior roof
+clearance. Native continuous motion review is still required after any rebake:
+
+```sh
+blender -b -t 1 --python tools/june/validate-fit.py -- /tmp/june-source/june-rigged.blend /tmp/fit.json
+MOTION_OUTPUT=artifacts/june-motion node tools/june/capture-motion.cjs
+```
+
+Voice is generated **offline**, using `kokoro-onnx==0.6.1`, `soundfile==0.14.0`,
+Kokoro 82M v1.0 and stock `bf_emma` (Apache-2.0 model), and FFmpeg. Download the
+two files in `voice-sources.json` into a staging directory; their exact byte counts
+and SHA-256 are checked before inference. Install Rhubarb Lip Sync 1.14.0 from its
+official release into that directory; `voice/provenance.json` records the release
+URL and SHA-256. Preserve its `rhubarb-receipt.json` there. From the repo root:
+
+```sh
+python tools/june/synthesize-voice.py /tmp/june-neural-voice /tmp/june-voice-candidate
+node tests/june-voice.mjs
+```
+
+Review the audio before copying the six `.ogg` files, `mouth-cues.json` and
+`provenance.json` to `public/assets/second-bell/voice`. No models, raw WAVs,
+Rhubarb executable, Python dependencies or online synthesis ship to the browser.
+The clips use a low adult register with individual pacing and pauses, without
+pitch shifting. This is synthetic dialogue, not a human actor's performance.
+Rhubarb cue groups drive five existing facial bones; bounded mouth movement is
+restored on stop/pause/disposal. Open-ended conversation remains text-only.
+
+## Occupant posture
+
+`June_Sunglasses` is a 952-triangle, two-material accessory weighted to the
+original Head bone, with no extra skeleton or texture. Its ImageGen reference is
+labelled in the art-direction register. The seated hips, lap hands and boots
+are fitted to the actual car. Preserve both thigh world matrices when reclining
+Spine: this rig parents the thighs to Spine. Solve legs afterwards.
+
+`node tests/occupant-posture.mjs` checks actual skinned soles against original car
+floor triangles, knee bends, anatomical foot sides, lap wrists and driver fingers
+against the original wheel through steering. `occupant-fit-fixture.js` renders
+actual cutaway and cockpit views; the cutaway is diagnostic, not gameplay.
+The driver still uses cached runtime IK, without hand-over-hand animation.

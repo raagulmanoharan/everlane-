@@ -1,5 +1,12 @@
 # Reference-first asset workflow
 
+June's rigged umbrella and sedan boarding revision follows the generated
+[waiting reference](../plans/cinematic-quality/evidence/june-rain-revision/concept.png)
+and [boarding contact sheet](../plans/cinematic-quality/evidence/june-rain-revision/boarding-concept.png),
+both inspected before their respective asset edits. These are concept images.
+The MIT Rocketbox human, actual supplied sedan, Blender source and native-render
+validation are documented in [the revision](../plans/cinematic-quality/JUNE-RAIN-REVISION.md).
+
 The native WebGPU visual-target material/foliage pass follows the user's wet-highway
 image and [this focused coastal concept](references/coastal-visual-target-concept-2026-11-06.png),
 ImageGen original `exec-577882a9-ccba-41fc-86fe-f90ecd3ab3f0.png`, generated and
@@ -288,3 +295,20 @@ Reuses the user's wet-highway reference and the previously inspected [coastal vi
 ## June — 7 December 2026
 
 [ImageGen standing-figure reference](../plans/cinematic-quality/evidence/atmosphere-pass/june-concept.png), original `exec-f56c1f9c-3a49-47c4-a3b6-92f9c46e645b.png`, is **concept art, not gameplay**. The user explicitly requested a visible, understated hitchhiker at Return Crossing. This is the approved single Second Bell narrative exception to the deserted-world rule, not a population system. The implementation derives a static standing pose from the already sealed MIT anonymous-driver package, preserving its cloth textures and covered face. No provider downloads or unlicensed character models. Runtime character is a restrained stylised reuse, not a promise of the generated face or cloth quality. New package uses 5,414 triangles and 1.42 MB, loaded only near the site. The first export and booth-side placement were rejected; exported sole origin and supported turnout placement are checked separately. Existing overgrowth reference guides reuse of plants; no new foliage meshes/textures were authored.
+
+## Rigged June, umbrella and dark glasses — 7 December 2026
+
+The user explicitly expanded the single June exception to a rigged, textured
+woman carrying an umbrella, with a physical pickup and seated passenger.
+[Waiting](../plans/cinematic-quality/evidence/june-rain-revision/concept.png),
+[boarding](../plans/cinematic-quality/evidence/june-rain-revision/boarding-concept.png)
+and [glasses/posture](../plans/cinematic-quality/evidence/june-rain-revision/glasses-posture-concept.png)
+are **ImageGen concepts, not gameplay**. Originals: `exec-ece82c00-6852-4b46-8368-c4b095de13e3.png`,
+`exec-45f3360b-6975-458d-8c7e-9c5c55412932.png` and
+`exec-6a2eed5f-c2e0-4237-8acc-293e66742587.png`. Each was generated and inspected
+before its corresponding visual authoring. The last uses the actual character
+as an identity reference: dark slim oval glasses, 1990s styling, relaxed hands
+and bent knees. It is not an actor likeness replacement. Production uses the
+pinned MIT Rocketbox Female_Adult_07 original bind, textures and compatible
+motion, with Blender-authored umbrella, glasses and contact fitting. The older
+static covered figure above is historical. See the [actual review and limits](../plans/cinematic-quality/evidence/june-rain-revision/README.md).

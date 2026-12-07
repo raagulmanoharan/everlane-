@@ -1,0 +1,1 @@
+PASS: typed dialogue controls, abort, stale response rejection and text-only rendering; mock provider only

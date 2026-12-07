@@ -1,0 +1,13 @@
+{
+  "schema": "everwild.asset-admission/v1",
+  "package": "june",
+  "version": "5.0.0",
+  "license": "MIT",
+  "source": "Microsoft Rocketbox Female_Adult_07",
+  "destination": "public/assets/june",
+  "manifestSha256": "9ffaf16a6b8302777f88a1a5e8b843d64b3fc6cfbec3efa6e170c268383860fb",
+  "verification": "closed roster and byte/SHA-256 before and after copy",
+  "authorization": "User explicitly requested finding and using a free rigged model with umbrella.",
+  "artisticAcceptance": "Sourced side-entry animation, restrained pose and umbrella checks reviewed in native WebGPU. Software-rendered studio is not full-game journey acceptance or AAA qualification.",
+  "modelBytes": 5468728
+}

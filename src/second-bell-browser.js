@@ -1,13 +1,14 @@
 import {createSecondBell,secondBellAnchors,JUNE_LINES} from './second-bell-story.js';
 import {createSecondBellLights} from './second-bell-lights.js';
 import {createSecondBellFigure} from './second-bell-figure.js';
+import {createJuneConversation} from './june-conversation.js';
 const sample='/assets/second-bell/bell.ogg';
 const speechRoot='/assets/second-bell/voice/';
 
-export function installSecondBell({world,params,scene,audio}){
+export function installSecondBell({world,params,scene,audio,cockpit,onConversationOpen=()=>{}}){
  const a=secondBellAnchors(world.authored().plan('echo_underpass'));if(!a)return null;
  const lights=scene?createSecondBellLights(scene,a.under):null;
- const figure=scene?createSecondBellFigure(scene,world,a):null;
+ const figure=scene?createSecondBellFigure(scene,world,a,{cabin:cockpit?.cabin,door:cockpit?.passengerDoor}):null;
  const root=document.createElement('aside');root.setAttribute('aria-label','Return Crossing encounter');
  root.style.cssText='position:fixed;z-index:12;bottom:18%;left:0;right:0;text-align:center;color:#eee;pointer-events:none;font:14px system-ui';
  const text=document.createElement('p');text.setAttribute('aria-live','polite');text.style.cssText='display:none;background:#121612e8;color:#f6f6f2;max-width:min(80vw,450px);margin:0 auto 9px;padding:10px 14px;border-radius:5px;line-height:1.45';
@@ -29,8 +30,12 @@ export function installSecondBell({world,params,scene,audio}){
  const preloadVoice=()=>{
   if(speechMode!=='recorded'||voiceLoading)return;
   const ids=Object.keys(JUNE_LINES);let next=0;
-  const lane=async()=>{while(!disposed&&next<ids.length){const id=ids[next++];try{const clip=await fetchClip(speechRoot+id+'.ogg');if(!disposed)clips.set(id,clip);}catch{}}};
-  voiceLoading=Promise.all([lane(),lane()]);
+  const lane=async()=>{while(!disposed&&next<ids.length){const id=ids[next++];try{const clip=await fetchClip(speechRoot+id+'.ogg?v=2.0.0');if(!disposed)clips.set(id,clip);}catch{}}};
+  const face=fetch(speechRoot+'mouth-cues.json?v=2.0.0',{signal:abort.signal}).then(async r=>{
+   if(!r.ok)throw Error('Speech cues unavailable');const text=await r.text();if(text.length>40000)throw Error('Speech cue limit');
+   const cues=JSON.parse(text);if(!disposed)figure?.setSpeechData(cues);
+  }).catch(()=>{});
+  voiceLoading=Promise.all([lane(),lane(),face]);
  };
  const unlocked=()=>{
   if(disposed||!nearby)return;
@@ -52,6 +57,7 @@ export function installSecondBell({world,params,scene,audio}){
  };
  const caption=(value,seconds)=>{text.textContent=value;text.style.display='block';captionUntil=t+seconds;};
  const stopVoice=()=>{
+  figure?.stopSpeech();
   if(voice){speechSynthesis.cancel();voice=null;}
   if(activeClip){try{activeClip.stop();}catch{}activeClip=null;}
  };
@@ -59,10 +65,10 @@ export function installSecondBell({world,params,scene,audio}){
   const clip=clips.get(id);
   if(!clip||context?.state!=='running'||!output)return false;
   const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain(),pan=context.createStereoPanner();
-  source.buffer=clip;filter.type='lowpass';filter.frequency.value=4550;gain.gain.value=.80;pan.pan.value=.30;
+  source.buffer=clip;filter.type='lowpass';filter.frequency.value=7200;gain.gain.value=.78;pan.pan.value=-.16;
   source.connect(filter).connect(gain).connect(pan).connect(output);
-  source.onended=()=>{if(activeClip===source)activeClip=null;source.disconnect();filter.disconnect();gain.disconnect();pan.disconnect();};
-  activeClip=source;source.start();return true;
+  source.onended=()=>{if(activeClip===source){activeClip=null;figure?.stopSpeech();}source.disconnect();filter.disconnect();gain.disconnect();pan.disconnect();};
+  activeClip=source;const start=context.currentTime;figure?.speak(id,()=>context.currentTime-start);source.start(start);return true;
  };
  const clear=()=>{stopVoice();text.style.display='none';};
  const saveKey='elsewhere.second-bell.v1';
@@ -78,25 +84,31 @@ export function installSecondBell({world,params,scene,audio}){
    voice.onend=()=>{voice=null;};speechSynthesis.speak(voice);
   }
  },{saved,persist:phase=>{try{window.localStorage.setItem(saveKey,phase);}catch{}}});
- const lift=button('Offer a lift',()=>{unlocked();story.offerLift();lift.hidden=true;});
+ const lift=button('Offer a lift',()=>{unlocked();if(figure?.beginBoarding(()=>story.offerLift())){onConversationOpen();lift.hidden=true;}});
  const ask=button('Ask about her father',()=>story.askFather());
- const quiet=button('End the ride here',()=>story.quiet());
+ const quiet=button('End the ride here',()=>{if(figure?.beginExit(()=>story.quiet()))onConversationOpen();});
+ const conversation=createJuneConversation(root,{onOpen:()=>{stopVoice();text.style.display='none';onConversationOpen();}});
+ const talk=button('Talk to June',()=>conversation.open(story.state.riding?'riding':'waiting'));
  const early=(e)=>{if(e.isTrusted)unlocked();};
- const suspend=()=>{story.suspend();clear();for(const b of buttons)b.hidden=true;for(const src of shots)src.stop();shots.clear();};
+ const suspend=()=>{conversation.close();story.suspend();clear();for(const b of buttons)b.hidden=true;for(const src of shots)src.stop();shots.clear();};
  // Audio only borrows the already-unlocked driving bus near this encounter.
  window.addEventListener('pointerdown',early,{once:true,capture:true});
  window.addEventListener('keydown',early,{once:true,capture:true});
- const close=()=>{disposed=true;abort.abort();suspend();output?.disconnect();clips.clear();buffer=null;decoder=null;figure?.dispose();lights?.dispose();root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
+ const close=()=>{disposed=true;abort.abort();suspend();conversation.dispose();output?.disconnect();clips.clear();buffer=null;decoder=null;figure?.dispose();lights?.dispose();root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
  window.addEventListener('pagehide',close,{once:true});document.body.append(root);
- return {anchors:a,suspend,resume:unlocked,
+ return {anchors:a,suspend,resume:unlocked,get inputActive(){return conversation.isOpen||!!figure?.busy;},get boarding(){return !!figure?.busy;},cancelBoarding(){figure?.cancelBoarding();},
   setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));/* shared driving master owns the actual gain */},
   update(dt,p,speed,cam,f,enabled,grounded,calm){
    nearby=Math.hypot(p.x-a.bay.x,p.z-a.bay.z)<420;if(enabled)unlocked();
    if(enabled){t+=Math.max(0,Math.min(.1,dt));lastCamera={x:cam.x,z:cam.z,fx:f.x,fz:f.z};}
    if(t>captionUntil||!enabled)text.style.display='none';
    story.update(dt,p,speed,{enabled,grounded,calm});if(enabled)lights?.update(dt);
-   const s=story.state;figure?.update(p,s);
+   const s=story.state;figure?.update(p,s,dt,{enabled,speed});
    if(enabled&&s.nearby&&!s.offer&&t>captionUntil){text.textContent='June is waiting by the turnout. Pull in and stop to offer a lift.';text.style.display='block';}
-   lift.hidden=!enabled||!s.offer;ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
-  },get state(){return {...story.state,figure:figure?.state,decodedBytes,sharedAudio:true,bellDecoded:!!buffer,afterimage:lights?.active??false,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
+   lift.hidden=!enabled||!s.offer||!figure?.state.ready||figure?.busy;ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
+   const canTalk=!figure?.busy&&enabled&&grounded&&Math.abs(speed)<.5&&(s.riding||(s.nearby&&Math.hypot(p.x-a.figure.x,p.z-a.figure.z)<16))&&!s.quiet;
+   talk.hidden=!canTalk||conversation.isOpen;
+   if(figure?.busy){for(const b of buttons)b.hidden=true;text.style.display='none';}
+   if(conversation.isOpen){if(!canTalk)conversation.close();else{for(const b of buttons)b.hidden=true;text.style.display='none';}}
+  },get state(){return {...story.state,conversation:conversation.state,figure:figure?.state,decodedBytes,sharedAudio:true,bellDecoded:!!buffer,afterimage:lights?.active??false,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
 }

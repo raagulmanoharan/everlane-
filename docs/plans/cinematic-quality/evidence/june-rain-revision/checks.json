@@ -1,0 +1,89 @@
+{
+  "suite": "encounter",
+  "passed": true,
+  "complete": true,
+  "evidence": "checks.txt",
+  "source": "Names and outcome from the complete successful runner log; individual timings were not recorded.",
+  "results": [
+    {
+      "name": "june-asset",
+      "passed": true
+    },
+    {
+      "name": "june-behaviour",
+      "passed": true
+    },
+    {
+      "name": "june-boarding",
+      "passed": true
+    },
+    {
+      "name": "june-voice",
+      "passed": true
+    },
+    {
+      "name": "second-bell",
+      "passed": true
+    },
+    {
+      "name": "local-skin",
+      "passed": true
+    },
+    {
+      "name": "vehicle-fit",
+      "passed": true
+    },
+    {
+      "name": "driver-asset",
+      "passed": true
+    },
+    {
+      "name": "driver-pose-cache",
+      "passed": true
+    },
+    {
+      "name": "occupant-posture",
+      "passed": true
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true
+    },
+    {
+      "name": "camera-transitions",
+      "passed": true
+    },
+    {
+      "name": "photography",
+      "passed": true
+    },
+    {
+      "name": "phone-controller",
+      "passed": true
+    },
+    {
+      "name": "weather-glass-lifecycle",
+      "passed": true
+    },
+    {
+      "name": "precipitation-transitions",
+      "passed": true
+    },
+    {
+      "name": "storm-budget",
+      "passed": true
+    },
+    {
+      "name": "mobile-weather",
+      "passed": true
+    },
+    {
+      "name": "passing-showers",
+      "passed": true
+    },
+    {
+      "name": "pre-rain-dust",
+      "passed": true
+    }
+  ]
+}

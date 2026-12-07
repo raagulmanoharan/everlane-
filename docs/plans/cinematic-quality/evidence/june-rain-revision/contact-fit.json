@@ -1,0 +1,1233 @@
+{
+  "kind": "Blender authored clip contact envelopes; native visual review remains required",
+  "frames": 200,
+  "roofLimitMetres": 1.415,
+  "maxInsideCabin": 1.3959847688674927,
+  "minBody": -0.018162712454795837,
+  "samples": [
+    {
+      "time": 0.0,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573954015038908
+    },
+    {
+      "time": 0.041666666666666664,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006572428392246366
+    },
+    {
+      "time": 0.08333333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 0.125,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 0.16666666666666666,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006569376564584672
+    },
+    {
+      "time": 0.20833333333333334,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 0.25,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 0.2916666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006570902769453824
+    },
+    {
+      "time": 0.3333333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 0.375,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 0.4166666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 0.4583333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 0.5,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 0.5416666666666666,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006589213153347373
+    },
+    {
+      "time": 0.5833333333333334,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.625,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.6666666666666666,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.7083333333333334,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.75,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.7916666666666666,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.8333333333333334,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.875,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.9166666666666666,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 0.9583333333333334,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.0,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.0416666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.0833333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.125,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.1666666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.2083333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.25,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.2916666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006715860799886286
+    },
+    {
+      "time": 1.3333333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 1.375,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006572428392246366
+    },
+    {
+      "time": 1.4166666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573954015038908
+    },
+    {
+      "time": 1.4583333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006572428392246366
+    },
+    {
+      "time": 1.5,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 1.5416666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006570902769453824
+    },
+    {
+      "time": 1.5833333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 1.625,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 1.6666666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006572428392246366
+    },
+    {
+      "time": 1.7083333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006573191494680941
+    },
+    {
+      "time": 1.75,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0006570902769453824
+    },
+    {
+      "time": 1.7916666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.000657166528981179
+    },
+    {
+      "time": 1.8333333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0009476175764575601
+    },
+    {
+      "time": 1.875,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0012463845778256655
+    },
+    {
+      "time": 1.9166666666666667,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0012461557053029537
+    },
+    {
+      "time": 1.9583333333333333,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0014424581313505769
+    },
+    {
+      "time": 2.0,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0015796347288414836
+    },
+    {
+      "time": 2.0416666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0017097159288823605
+    },
+    {
+      "time": 2.0833333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0016891886480152607
+    },
+    {
+      "time": 2.125,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.0010543467942625284
+    },
+    {
+      "time": 2.1666666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": 0.00045215876889415085
+    },
+    {
+      "time": 2.2083333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.00018901543808169663
+    },
+    {
+      "time": 2.25,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0008777970797382295
+    },
+    {
+      "time": 2.2916666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0008090562769211829
+    },
+    {
+      "time": 2.3333333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0014772386057302356
+    },
+    {
+      "time": 2.375,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.002163197146728635
+    },
+    {
+      "time": 2.4166666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0029196515679359436
+    },
+    {
+      "time": 2.4583333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.003379018744453788
+    },
+    {
+      "time": 2.5,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0038568477611988783
+    },
+    {
+      "time": 2.5416666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0043234615586698055
+    },
+    {
+      "time": 2.5833333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.0047759609296917915
+    },
+    {
+      "time": 2.625,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.00523036764934659
+    },
+    {
+      "time": 2.6666666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.005230138543993235
+    },
+    {
+      "time": 2.7083333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.00567645812407136
+    },
+    {
+      "time": 2.75,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.006021688226610422
+    },
+    {
+      "time": 2.7916666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.006428792607039213
+    },
+    {
+      "time": 2.8333333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.006890675984323025
+    },
+    {
+      "time": 2.875,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.007385671138763428
+    },
+    {
+      "time": 2.9166666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.007844425737857819
+    },
+    {
+      "time": 2.9583333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.008324849419295788
+    },
+    {
+      "time": 3.0,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.008786352351307869
+    },
+    {
+      "time": 3.0416666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.008786428719758987
+    },
+    {
+      "time": 3.0833333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.009235646575689316
+    },
+    {
+      "time": 3.125,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.009668996557593346
+    },
+    {
+      "time": 3.1666666666666665,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.010123631916940212
+    },
+    {
+      "time": 3.2083333333333335,
+      "highestInsideCabin": 0,
+      "lowestBody": -0.010536381974816322
+    },
+    {
+      "time": 3.25,
+      "highestInsideCabin": 0.2810681462287903,
+      "lowestBody": -0.010924641974270344
+    },
+    {
+      "time": 3.2916666666666665,
+      "highestInsideCabin": 0.3409201502799988,
+      "lowestBody": -0.011300924234092236
+    },
+    {
+      "time": 3.3333333333333335,
+      "highestInsideCabin": 0.3772038519382477,
+      "lowestBody": -0.011819570325314999
+    },
+    {
+      "time": 3.375,
+      "highestInsideCabin": 0.3710642457008362,
+      "lowestBody": -0.012294118292629719
+    },
+    {
+      "time": 3.4166666666666665,
+      "highestInsideCabin": 0.37138786911964417,
+      "lowestBody": -0.012294118292629719
+    },
+    {
+      "time": 3.4583333333333335,
+      "highestInsideCabin": 0.3568854331970215,
+      "lowestBody": -0.012685658410191536
+    },
+    {
+      "time": 3.5,
+      "highestInsideCabin": 0.30003467202186584,
+      "lowestBody": -0.0130305839702487
+    },
+    {
+      "time": 3.5416666666666665,
+      "highestInsideCabin": 1.1721888780593872,
+      "lowestBody": -0.01122295018285513
+    },
+    {
+      "time": 3.5833333333333335,
+      "highestInsideCabin": 1.2007617950439453,
+      "lowestBody": -0.011570996604859829
+    },
+    {
+      "time": 3.625,
+      "highestInsideCabin": 1.213712215423584,
+      "lowestBody": -0.0137275205925107
+    },
+    {
+      "time": 3.6666666666666665,
+      "highestInsideCabin": 1.242189645767212,
+      "lowestBody": -0.01603648066520691
+    },
+    {
+      "time": 3.7083333333333335,
+      "highestInsideCabin": 1.2560374736785889,
+      "lowestBody": -0.018162712454795837
+    },
+    {
+      "time": 3.75,
+      "highestInsideCabin": 1.2602505683898926,
+      "lowestBody": -0.012065451592206955
+    },
+    {
+      "time": 3.7916666666666665,
+      "highestInsideCabin": 1.2599472999572754,
+      "lowestBody": -0.012065451592206955
+    },
+    {
+      "time": 3.8333333333333335,
+      "highestInsideCabin": 1.2635562419891357,
+      "lowestBody": -0.00740930438041687
+    },
+    {
+      "time": 3.875,
+      "highestInsideCabin": 1.2647417783737183,
+      "lowestBody": 0.024510862305760384
+    },
+    {
+      "time": 3.9166666666666665,
+      "highestInsideCabin": 1.2635502815246582,
+      "lowestBody": 0.15311391651630402
+    },
+    {
+      "time": 3.9583333333333335,
+      "highestInsideCabin": 1.2599623203277588,
+      "lowestBody": 0.27237194776535034
+    },
+    {
+      "time": 4.0,
+      "highestInsideCabin": 1.254425287246704,
+      "lowestBody": 0.22535495460033417
+    },
+    {
+      "time": 4.041666666666667,
+      "highestInsideCabin": 1.246405839920044,
+      "lowestBody": 0.22868303954601288
+    },
+    {
+      "time": 4.083333333333333,
+      "highestInsideCabin": 1.2340506315231323,
+      "lowestBody": 0.2394482046365738
+    },
+    {
+      "time": 4.125,
+      "highestInsideCabin": 1.2178395986557007,
+      "lowestBody": 0.24857564270496368
+    },
+    {
+      "time": 4.166666666666667,
+      "highestInsideCabin": 1.217494010925293,
+      "lowestBody": 0.24913403391838074
+    },
+    {
+      "time": 4.208333333333333,
+      "highestInsideCabin": 1.1981744766235352,
+      "lowestBody": 0.2739780843257904
+    },
+    {
+      "time": 4.25,
+      "highestInsideCabin": 1.1786147356033325,
+      "lowestBody": 0.3096500635147095
+    },
+    {
+      "time": 4.291666666666667,
+      "highestInsideCabin": 1.1605775356292725,
+      "lowestBody": 0.3081095516681671
+    },
+    {
+      "time": 4.333333333333333,
+      "highestInsideCabin": 1.1446856260299683,
+      "lowestBody": 0.30137237906455994
+    },
+    {
+      "time": 4.375,
+      "highestInsideCabin": 1.1263437271118164,
+      "lowestBody": 0.2994311451911926
+    },
+    {
+      "time": 4.416666666666667,
+      "highestInsideCabin": 1.1127581596374512,
+      "lowestBody": 0.29967209696769714
+    },
+    {
+      "time": 4.458333333333333,
+      "highestInsideCabin": 1.1051557064056396,
+      "lowestBody": 0.2996039092540741
+    },
+    {
+      "time": 4.5,
+      "highestInsideCabin": 1.1067014932632446,
+      "lowestBody": 0.2997000515460968
+    },
+    {
+      "time": 4.541666666666667,
+      "highestInsideCabin": 1.1235222816467285,
+      "lowestBody": 0.29969996213912964
+    },
+    {
+      "time": 4.583333333333333,
+      "highestInsideCabin": 1.1281969547271729,
+      "lowestBody": 0.29991209506988525
+    },
+    {
+      "time": 4.625,
+      "highestInsideCabin": 1.1360546350479126,
+      "lowestBody": 0.30023014545440674
+    },
+    {
+      "time": 4.666666666666667,
+      "highestInsideCabin": 1.1472479104995728,
+      "lowestBody": 0.30064070224761963
+    },
+    {
+      "time": 4.708333333333333,
+      "highestInsideCabin": 1.1606175899505615,
+      "lowestBody": 0.3012374937534332
+    },
+    {
+      "time": 4.75,
+      "highestInsideCabin": 1.1752160787582397,
+      "lowestBody": 0.3020334243774414
+    },
+    {
+      "time": 4.791666666666667,
+      "highestInsideCabin": 1.190356969833374,
+      "lowestBody": 0.30299514532089233
+    },
+    {
+      "time": 4.833333333333333,
+      "highestInsideCabin": 1.2067214250564575,
+      "lowestBody": 0.30388352274894714
+    },
+    {
+      "time": 4.875,
+      "highestInsideCabin": 1.2248615026474,
+      "lowestBody": 0.30508652329444885
+    },
+    {
+      "time": 4.916666666666667,
+      "highestInsideCabin": 1.2445229291915894,
+      "lowestBody": 0.30508679151535034
+    },
+    {
+      "time": 4.958333333333333,
+      "highestInsideCabin": 1.262810230255127,
+      "lowestBody": 0.30657607316970825
+    },
+    {
+      "time": 5.0,
+      "highestInsideCabin": 1.281319260597229,
+      "lowestBody": 0.3081704378128052
+    },
+    {
+      "time": 5.041666666666667,
+      "highestInsideCabin": 1.301331877708435,
+      "lowestBody": 0.30973324179649353
+    },
+    {
+      "time": 5.083333333333333,
+      "highestInsideCabin": 1.3191365003585815,
+      "lowestBody": 0.311330109834671
+    },
+    {
+      "time": 5.125,
+      "highestInsideCabin": 1.3325508832931519,
+      "lowestBody": 0.31283843517303467
+    },
+    {
+      "time": 5.166666666666667,
+      "highestInsideCabin": 1.340258002281189,
+      "lowestBody": 0.31420981884002686
+    },
+    {
+      "time": 5.208333333333333,
+      "highestInsideCabin": 1.3431016206741333,
+      "lowestBody": 0.27521342039108276
+    },
+    {
+      "time": 5.25,
+      "highestInsideCabin": 1.341296672821045,
+      "lowestBody": 0.2213837206363678
+    },
+    {
+      "time": 5.291666666666667,
+      "highestInsideCabin": 1.3353042602539062,
+      "lowestBody": 0.22138386964797974
+    },
+    {
+      "time": 5.333333333333333,
+      "highestInsideCabin": 1.3285634517669678,
+      "lowestBody": 0.16477367281913757
+    },
+    {
+      "time": 5.375,
+      "highestInsideCabin": 1.3228085041046143,
+      "lowestBody": 0.11660344898700714
+    },
+    {
+      "time": 5.416666666666667,
+      "highestInsideCabin": 1.314547061920166,
+      "lowestBody": 0.07850056886672974
+    },
+    {
+      "time": 5.458333333333333,
+      "highestInsideCabin": 1.307711124420166,
+      "lowestBody": 0.07179898768663406
+    },
+    {
+      "time": 5.5,
+      "highestInsideCabin": 1.303621530532837,
+      "lowestBody": 0.07438771426677704
+    },
+    {
+      "time": 5.541666666666667,
+      "highestInsideCabin": 1.3033137321472168,
+      "lowestBody": 0.08093350380659103
+    },
+    {
+      "time": 5.583333333333333,
+      "highestInsideCabin": 1.304702877998352,
+      "lowestBody": 0.08571286499500275
+    },
+    {
+      "time": 5.625,
+      "highestInsideCabin": 1.3065813779830933,
+      "lowestBody": 0.08652432262897491
+    },
+    {
+      "time": 5.666666666666667,
+      "highestInsideCabin": 1.309518814086914,
+      "lowestBody": 0.08689732849597931
+    },
+    {
+      "time": 5.708333333333333,
+      "highestInsideCabin": 1.3155263662338257,
+      "lowestBody": 0.08449506014585495
+    },
+    {
+      "time": 5.75,
+      "highestInsideCabin": 1.3228631019592285,
+      "lowestBody": 0.07958821207284927
+    },
+    {
+      "time": 5.791666666666667,
+      "highestInsideCabin": 1.3309472799301147,
+      "lowestBody": 0.09674336761236191
+    },
+    {
+      "time": 5.833333333333333,
+      "highestInsideCabin": 1.3391473293304443,
+      "lowestBody": 0.1168985515832901
+    },
+    {
+      "time": 5.875,
+      "highestInsideCabin": 1.347076416015625,
+      "lowestBody": 0.13822630047798157
+    },
+    {
+      "time": 5.916666666666667,
+      "highestInsideCabin": 1.354738473892212,
+      "lowestBody": 0.16101109981536865
+    },
+    {
+      "time": 5.958333333333333,
+      "highestInsideCabin": 1.3620589971542358,
+      "lowestBody": 0.1848684400320053
+    },
+    {
+      "time": 6.0,
+      "highestInsideCabin": 1.3692266941070557,
+      "lowestBody": 0.20860272645950317
+    },
+    {
+      "time": 6.041666666666667,
+      "highestInsideCabin": 1.375495433807373,
+      "lowestBody": 0.23306934535503387
+    },
+    {
+      "time": 6.083333333333333,
+      "highestInsideCabin": 1.3811081647872925,
+      "lowestBody": 0.25530073046684265
+    },
+    {
+      "time": 6.125,
+      "highestInsideCabin": 1.3857218027114868,
+      "lowestBody": 0.2758937478065491
+    },
+    {
+      "time": 6.166666666666667,
+      "highestInsideCabin": 1.3893096446990967,
+      "lowestBody": 0.2938041388988495
+    },
+    {
+      "time": 6.208333333333333,
+      "highestInsideCabin": 1.3919554948806763,
+      "lowestBody": 0.3080042600631714
+    },
+    {
+      "time": 6.25,
+      "highestInsideCabin": 1.3937640190124512,
+      "lowestBody": 0.31754541397094727
+    },
+    {
+      "time": 6.291666666666667,
+      "highestInsideCabin": 1.3944185972213745,
+      "lowestBody": 0.3217531740665436
+    },
+    {
+      "time": 6.333333333333333,
+      "highestInsideCabin": 1.394303798675537,
+      "lowestBody": 0.32187795639038086
+    },
+    {
+      "time": 6.375,
+      "highestInsideCabin": 1.3939694166183472,
+      "lowestBody": 0.32187801599502563
+    },
+    {
+      "time": 6.416666666666667,
+      "highestInsideCabin": 1.3934402465820312,
+      "lowestBody": 0.3218783438205719
+    },
+    {
+      "time": 6.458333333333333,
+      "highestInsideCabin": 1.3927096128463745,
+      "lowestBody": 0.321878045797348
+    },
+    {
+      "time": 6.5,
+      "highestInsideCabin": 1.3917738199234009,
+      "lowestBody": 0.3218783140182495
+    },
+    {
+      "time": 6.541666666666667,
+      "highestInsideCabin": 1.3906868696212769,
+      "lowestBody": 0.32187819480895996
+    },
+    {
+      "time": 6.583333333333333,
+      "highestInsideCabin": 1.389603853225708,
+      "lowestBody": 0.3218783140182495
+    },
+    {
+      "time": 6.625,
+      "highestInsideCabin": 1.388749599456787,
+      "lowestBody": 0.321878045797348
+    },
+    {
+      "time": 6.666666666666667,
+      "highestInsideCabin": 1.3882509469985962,
+      "lowestBody": 0.32187795639038086
+    },
+    {
+      "time": 6.708333333333333,
+      "highestInsideCabin": 1.3883397579193115,
+      "lowestBody": 0.32187819480895996
+    },
+    {
+      "time": 6.75,
+      "highestInsideCabin": 1.3886196613311768,
+      "lowestBody": 0.3218781054019928
+    },
+    {
+      "time": 6.791666666666667,
+      "highestInsideCabin": 1.3888665437698364,
+      "lowestBody": 0.32187822461128235
+    },
+    {
+      "time": 6.833333333333333,
+      "highestInsideCabin": 1.3891501426696777,
+      "lowestBody": 0.3218781650066376
+    },
+    {
+      "time": 6.875,
+      "highestInsideCabin": 1.3895522356033325,
+      "lowestBody": 0.3218781650066376
+    },
+    {
+      "time": 6.916666666666667,
+      "highestInsideCabin": 1.39003586769104,
+      "lowestBody": 0.3218783438205719
+    },
+    {
+      "time": 6.958333333333333,
+      "highestInsideCabin": 1.390564203262329,
+      "lowestBody": 0.32187792658805847
+    },
+    {
+      "time": 7.0,
+      "highestInsideCabin": 1.3911467790603638,
+      "lowestBody": 0.321878045797348
+    },
+    {
+      "time": 7.041666666666667,
+      "highestInsideCabin": 1.3917440176010132,
+      "lowestBody": 0.3218782842159271
+    },
+    {
+      "time": 7.083333333333333,
+      "highestInsideCabin": 1.3923007249832153,
+      "lowestBody": 0.32187819480895996
+    },
+    {
+      "time": 7.125,
+      "highestInsideCabin": 1.3928719758987427,
+      "lowestBody": 0.32187795639038086
+    },
+    {
+      "time": 7.166666666666667,
+      "highestInsideCabin": 1.3934078216552734,
+      "lowestBody": 0.3218780755996704
+    },
+    {
+      "time": 7.208333333333333,
+      "highestInsideCabin": 1.393923044204712,
+      "lowestBody": 0.3218782842159271
+    },
+    {
+      "time": 7.25,
+      "highestInsideCabin": 1.3944087028503418,
+      "lowestBody": 0.3218778073787689
+    },
+    {
+      "time": 7.291666666666667,
+      "highestInsideCabin": 1.3948310613632202,
+      "lowestBody": 0.321878045797348
+    },
+    {
+      "time": 7.333333333333333,
+      "highestInsideCabin": 1.3951961994171143,
+      "lowestBody": 0.32187822461128235
+    },
+    {
+      "time": 7.375,
+      "highestInsideCabin": 1.3954881429672241,
+      "lowestBody": 0.3218781054019928
+    },
+    {
+      "time": 7.416666666666667,
+      "highestInsideCabin": 1.3957246541976929,
+      "lowestBody": 0.321878045797348
+    },
+    {
+      "time": 7.458333333333333,
+      "highestInsideCabin": 1.3958587646484375,
+      "lowestBody": 0.3218783438205719
+    },
+    {
+      "time": 7.5,
+      "highestInsideCabin": 1.3959439992904663,
+      "lowestBody": 0.3218780755996704
+    },
+    {
+      "time": 7.541666666666667,
+      "highestInsideCabin": 1.3959847688674927,
+      "lowestBody": 0.32187822461128235
+    },
+    {
+      "time": 7.583333333333333,
+      "highestInsideCabin": 1.3959569931030273,
+      "lowestBody": 0.32187843322753906
+    },
+    {
+      "time": 7.625,
+      "highestInsideCabin": 1.395835280418396,
+      "lowestBody": 0.32187795639038086
+    },
+    {
+      "time": 7.666666666666667,
+      "highestInsideCabin": 1.3956949710845947,
+      "lowestBody": 0.32187819480895996
+    },
+    {
+      "time": 7.708333333333333,
+      "highestInsideCabin": 1.3954967260360718,
+      "lowestBody": 0.32187819480895996
+    },
+    {
+      "time": 7.75,
+      "highestInsideCabin": 1.3952363729476929,
+      "lowestBody": 0.3218782842159271
+    },
+    {
+      "time": 7.791666666666667,
+      "highestInsideCabin": 1.3949217796325684,
+      "lowestBody": 0.3218780755996704
+    },
+    {
+      "time": 7.833333333333333,
+      "highestInsideCabin": 1.3945848941802979,
+      "lowestBody": 0.3218781650066376
+    },
+    {
+      "time": 7.875,
+      "highestInsideCabin": 1.3942844867706299,
+      "lowestBody": 0.3218783736228943
+    },
+    {
+      "time": 7.916666666666667,
+      "highestInsideCabin": 1.394031047821045,
+      "lowestBody": 0.32187795639038086
+    },
+    {
+      "time": 7.958333333333333,
+      "highestInsideCabin": 1.3938097953796387,
+      "lowestBody": 0.3218785226345062
+    },
+    {
+      "time": 8.0,
+      "highestInsideCabin": 1.393618106842041,
+      "lowestBody": 0.3218783140182495
+    },
+    {
+      "time": 8.041666666666666,
+      "highestInsideCabin": 1.3934508562088013,
+      "lowestBody": 0.3218781650066376
+    },
+    {
+      "time": 8.083333333333334,
+      "highestInsideCabin": 1.3932658433914185,
+      "lowestBody": 0.32187777757644653
+    },
+    {
+      "time": 8.125,
+      "highestInsideCabin": 1.3930844068527222,
+      "lowestBody": 0.32187843322753906
+    },
+    {
+      "time": 8.166666666666666,
+      "highestInsideCabin": 1.3929318189620972,
+      "lowestBody": 0.32187792658805847
+    },
+    {
+      "time": 8.208333333333334,
+      "highestInsideCabin": 1.3927875757217407,
+      "lowestBody": 0.3218783140182495
+    },
+    {
+      "time": 8.25,
+      "highestInsideCabin": 1.3926448822021484,
+      "lowestBody": 0.32187792658805847
+    },
+    {
+      "time": 8.291666666666666,
+      "highestInsideCabin": 1.3925118446350098,
+      "lowestBody": 0.32187846302986145
+    }
+  ],
+  "handleContacts": [
+    {
+      "time": 0.7083333333333334,
+      "side": "R",
+      "wristTargetError": 0.0232014990784641
+    },
+    {
+      "time": 0.75,
+      "side": "R",
+      "wristTargetError": 0.01990862816670908
+    },
+    {
+      "time": 0.7916666666666666,
+      "side": "R",
+      "wristTargetError": 0.012347490874614132
+    },
+    {
+      "time": 0.8333333333333334,
+      "side": "R",
+      "wristTargetError": 0.0011956274918149016
+    },
+    {
+      "time": 0.875,
+      "side": "R",
+      "wristTargetError": 2.7637536810325694e-07
+    },
+    {
+      "time": 0.9166666666666666,
+      "side": "R",
+      "wristTargetError": 3.371747880871523e-07
+    },
+    {
+      "time": 0.9583333333333334,
+      "side": "R",
+      "wristTargetError": 3.264680847556389e-07
+    },
+    {
+      "time": 1.0,
+      "side": "R",
+      "wristTargetError": 2.619385098106704e-07
+    },
+    {
+      "time": 1.0416666666666667,
+      "side": "R",
+      "wristTargetError": 2.7476383618393204e-07
+    },
+    {
+      "time": 1.0833333333333333,
+      "side": "R",
+      "wristTargetError": 2.9950963321688443e-07
+    },
+    {
+      "time": 1.125,
+      "side": "R",
+      "wristTargetError": 3.8078225669803136e-07
+    },
+    {
+      "time": 1.1666666666666667,
+      "side": "R",
+      "wristTargetError": 2.240135726090209e-07
+    },
+    {
+      "time": 1.2083333333333333,
+      "side": "R",
+      "wristTargetError": 2.980232238769531e-07
+    },
+    {
+      "time": 1.25,
+      "side": "R",
+      "wristTargetError": 2.3833125161712338e-07
+    },
+    {
+      "time": 1.2916666666666667,
+      "side": "R",
+      "wristTargetError": 1.608790671951263e-07
+    },
+    {
+      "time": 1.3333333333333333,
+      "side": "R",
+      "wristTargetError": 2.8237089162497956e-07
+    },
+    {
+      "time": 1.375,
+      "side": "R",
+      "wristTargetError": 3.1972997113081727e-07
+    },
+    {
+      "time": 1.4166666666666667,
+      "side": "R",
+      "wristTargetError": 2.818016523785236e-07
+    },
+    {
+      "time": 1.4583333333333333,
+      "side": "R",
+      "wristTargetError": 2.2014700650210995e-07
+    },
+    {
+      "time": 1.5,
+      "side": "R",
+      "wristTargetError": 1.8925794654906598e-07
+    },
+    {
+      "time": 1.5416666666666667,
+      "side": "R",
+      "wristTargetError": 0.006444910744552997
+    },
+    {
+      "time": 1.5833333333333333,
+      "side": "R",
+      "wristTargetError": 0.013783207681785743
+    },
+    {
+      "time": 1.625,
+      "side": "R",
+      "wristTargetError": 0.018282764487708797
+    },
+    {
+      "time": 1.6666666666666667,
+      "side": "R",
+      "wristTargetError": 0.01959518565450895
+    },
+    {
+      "time": 6.833333333333333,
+      "side": "L",
+      "wristTargetError": 0.014180659919104329
+    },
+    {
+      "time": 6.875,
+      "side": "L",
+      "wristTargetError": 0.012072108248338797
+    },
+    {
+      "time": 6.916666666666667,
+      "side": "L",
+      "wristTargetError": 0.008196377977489793
+    },
+    {
+      "time": 6.958333333333333,
+      "side": "L",
+      "wristTargetError": 0.0027096610207712865
+    },
+    {
+      "time": 7.0,
+      "side": "L",
+      "wristTargetError": 8.940696716308594e-08
+    },
+    {
+      "time": 7.041666666666667,
+      "side": "L",
+      "wristTargetError": 4.86061168619993e-07
+    },
+    {
+      "time": 7.083333333333333,
+      "side": "L",
+      "wristTargetError": 3.516800320507868e-07
+    },
+    {
+      "time": 7.125,
+      "side": "L",
+      "wristTargetError": 6.173200573467422e-07
+    },
+    {
+      "time": 7.166666666666667,
+      "side": "L",
+      "wristTargetError": 6.406199661676875e-07
+    },
+    {
+      "time": 7.208333333333333,
+      "side": "L",
+      "wristTargetError": 3.693113843021908e-07
+    },
+    {
+      "time": 7.25,
+      "side": "L",
+      "wristTargetError": 5.659009025024845e-07
+    },
+    {
+      "time": 7.291666666666667,
+      "side": "L",
+      "wristTargetError": 9.030890509189224e-07
+    },
+    {
+      "time": 7.333333333333333,
+      "side": "L",
+      "wristTargetError": 3.16890631886374e-07
+    },
+    {
+      "time": 7.375,
+      "side": "L",
+      "wristTargetError": 4.4229096411632984e-07
+    },
+    {
+      "time": 7.416666666666667,
+      "side": "L",
+      "wristTargetError": 3.681069411944039e-07
+    },
+    {
+      "time": 7.458333333333333,
+      "side": "L",
+      "wristTargetError": 3.29514509253144e-07
+    },
+    {
+      "time": 7.5,
+      "side": "L",
+      "wristTargetError": 2.596236032847453e-07
+    },
+    {
+      "time": 7.541666666666667,
+      "side": "L",
+      "wristTargetError": 3.9649411128908605e-07
+    },
+    {
+      "time": 7.583333333333333,
+      "side": "L",
+      "wristTargetError": 4.335604177699422e-07
+    },
+    {
+      "time": 7.625,
+      "side": "L",
+      "wristTargetError": 4.3213367462158203e-07
+    }
+  ],
+  "maxHandleTargetError": 0.0232014990784641,
+  "passed": true
+}

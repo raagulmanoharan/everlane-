@@ -1,7 +1,7 @@
 {
   "schema": "everwild.asset-package/v1",
   "name": "june",
-  "version": "1.0.0",
+  "version": "5.0.0",
   "license": "MIT",
   "files": {
     "LICENSE.txt": {
@@ -9,12 +9,12 @@
       "sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352"
     },
     "provenance.json": {
-      "bytes": 479,
-      "sha256": "75c42f4e30699ea20843959ec549c8c9c75fa726a927b6baa0af0916e4b0fe07"
+      "bytes": 6527,
+      "sha256": "77cceba94eabc731ac5aaa677da34caaef935d249f1ffee056e84b19831b4f87"
     },
     "model.glb": {
-      "bytes": 1424676,
-      "sha256": "4dbc559065a6684031df7481fac9a316d84a6b4dc2eccc3ba86c49011e421536"
+      "bytes": 5468728,
+      "sha256": "849115468824d59b79fed0d1c6232151a0f24c53f1cced9c546db7e6c3f15e87"
     }
   }
 }

@@ -1,5 +1,5 @@
-import {Sprite, PointsNodeMaterial, LineBasicNodeMaterial} from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,attribute,instancedBufferAttribute,varying,uv,positionGeometry,materialOpacity,modelViewMatrix,cameraPosition,fract,mod,sin,cos,smoothstep,mix,abs,max,min,dot,exp,normalize,Loop,If,Continue} from 'three/tsl';
+import {Sprite, PointsNodeMaterial, MeshBasicNodeMaterial, DoubleSide} from 'three/webgpu';
+import {Fn,vec2,vec3,vec4,float,attribute,instancedBufferAttribute,varying,uv,positionGeometry,materialOpacity,modelViewMatrix,cameraPosition,fract,mod,sin,cos,smoothstep,mix,abs,max,min,dot,cross,exp,normalize,Loop,If,Continue} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 
 /** WebGPU has one-pixel hardware points. Instanced sprite quads retain flake/dust sizes. */
@@ -17,10 +17,19 @@ export function snowMaterial(geometry){
   m.positionNode=particle(geometry);m.opacityNode=materialOpacity.mul(float(1).sub(smoothstep(.15,.50,uv().sub(.5).length())));return m;
 }
 export function rainMaterial(u){
-  const m=new LineBasicNodeMaterial({color:0xbfcbd4,transparent:true,opacity:0,depthWrite:false}),time=live(u.rainTime),wind=live(u.rainWind),drift=live(u.rainDrift,'vec2'),anchor=live(u.rainAnchor,'vec3'),motion=attribute('rainMotion','vec2');
-  const p=mod(positionGeometry.add(vec3(drift.x,time.mul(-22).mul(motion.x),drift.y)).sub(anchor).add(vec3(20,14,20)),vec3(40,28,40)).sub(vec3(20,14,20));
-  const radial=p.xz.length(),fade=smoothstep(2.5,4.2,radial).mul(float(1).sub(smoothstep(14,20,radial))).mul(float(1).sub(smoothstep(11,14,abs(p.y)))).mul(mix(.36,.85,fract(motion.x.mul(17.3)))).mul(float(1).sub(motion.y.mul(.55)));
-  m.positionNode=p.add(vec3(wind.mul(-.65),1,wind.mul(-.18)).mul(motion.x.mul(.19).add(.12)).mul(motion.y)).add(anchor);m.opacityNode=materialOpacity.mul(varying(fade));return m;
+  const m=new MeshBasicNodeMaterial({color:0x9eacb9,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}),time=live(u.rainTime),wind=live(u.rainWind),drift=live(u.rainDrift,'vec2'),anchor=live(u.rainAnchor,'vec3'),motion=attribute('rainMotion','vec4'),root=attribute('rainRoot','vec3');
+  const p=mod(root.add(vec3(drift.x,time.mul(-9).mul(motion.x),drift.y)).sub(anchor).add(vec3(20,14,20)),vec3(40,28,40)).sub(vec3(20,14,20));
+  const center=p.add(anchor),velocity=vec3(wind.mul(4),motion.x.mul(-9),wind.mul(1.8));
+  const direction=normalize(velocity),view=normalize(cameraPosition.sub(center));
+  const side=normalize(cross(direction,view).add(vec3(.00001,0,0)));
+  // A short photographic exposure, with varied droplet mass/brightness. Most
+  // drops are fine; occasional large drops read without a uniform white lattice.
+  const exposure=mix(.009,.026,motion.y),width=mix(.006,.022,motion.z.mul(motion.z));
+  m.positionNode=center.add(side.mul(positionGeometry.x).mul(width)).add(velocity.mul(positionGeometry.y).mul(exposure));
+  const radial=p.xz.length(),fade=smoothstep(2.5,3.6,radial).mul(float(1).sub(smoothstep(13,20,radial))).mul(float(1).sub(smoothstep(10,14,abs(p.y))));
+  const q=uv().sub(.5),softWidth=exp(q.x.mul(q.x).mul(-18)),ends=smoothstep(0,.22,uv().y).mul(float(1).sub(smoothstep(.62,1,uv().y)));
+  const glint=mix(.18,1,motion.w.pow(3));
+  m.opacityNode=materialOpacity.mul(varying(fade.mul(glint))).mul(softWidth).mul(ends);return m;
 }
 export function splashMaterial(geometry,u){
   const m=new PointsNodeMaterial({color:0xb9c5cc,size:.026,transparent:true,opacity:.36,depthWrite:false}),p=particle(geometry),motion=particle(geometry,'splashMotion'),time=live(u.splashTime),anchor=live(u.splashAnchor,'vec3');
