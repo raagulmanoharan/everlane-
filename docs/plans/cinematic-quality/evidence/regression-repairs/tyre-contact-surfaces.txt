@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "wetness": 0,
+      "clearance": 0.04152251884533997,
+      "peakQuaternionError": 7.300001059196148e-8,
+      "slopeContacts": 480
+    },
+    {
+      "wetness": 1,
+      "clearance": 0.041813874873608436,
+      "peakQuaternionError": 9.079189955407685e-8,
+      "slopeContacts": 472
+    }
+  ],
+  "dry": {
+    "road": 0.05069210638108664,
+    "wetRoad": 0,
+    "gravel": 0,
+    "squeal": 0.13299999999999998,
+    "pan": 0
+  },
+  "wet": {
+    "road": 0,
+    "wetRoad": 0.07048178964951543,
+    "gravel": 0,
+    "squeal": 0.037239999999999995,
+    "pan": 0
+  },
+  "straightStop": {
+    "road": 0.05069210638108664,
+    "wetRoad": 0,
+    "gravel": 0,
+    "squeal": 0.023197416666666665,
+    "pan": 0
+  },
+  "dirt": {
+    "road": 0,
+    "wetRoad": 0,
+    "gravel": 0.07583385299582968,
+    "squeal": 0,
+    "pan": 0
+  }
+}

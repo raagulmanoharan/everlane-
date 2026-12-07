@@ -1,0 +1,86 @@
+[
+  {
+    "op": "launch",
+    "surface": "dry",
+    "shifts": 3,
+    "at50": 6.666666666666667,
+    "s100": 15.766666666666666,
+    "peakSpeed": 33.940213035622406,
+    "peakSlip": 0.00023787989295206502,
+    "startPace": 33.940213035622406,
+    "stopAt": null,
+    "brakeTorque": false,
+    "surfaceSlip": 0
+  },
+  {
+    "op": "stop",
+    "surface": "dry",
+    "shifts": 2,
+    "at50": 6.666666666666667,
+    "s100": null,
+    "peakSpeed": 25.001543402036777,
+    "peakSlip": 0.0038503482910967886,
+    "startPace": 25.001543402036777,
+    "stopAt": {
+      "metres": 36.72491393300324,
+      "s": 3.283333333333333
+    },
+    "brakeTorque": false,
+    "surfaceSlip": 1
+  },
+  {
+    "op": "stop",
+    "surface": "wet",
+    "shifts": 2,
+    "at50": 5.816666666666666,
+    "s100": null,
+    "peakSpeed": 25.01206379506768,
+    "peakSlip": 0.004481448831436846,
+    "startPace": 25.01206379506768,
+    "stopAt": {
+      "metres": 41.12640478628596,
+      "s": 3.5
+    },
+    "brakeTorque": false,
+    "surfaceSlip": 1
+  },
+  {
+    "op": "bend",
+    "surface": "wet",
+    "shifts": 1,
+    "at50": 5.816666666666666,
+    "s100": null,
+    "peakSpeed": 17.00793054858592,
+    "peakSlip": 0.04889886344226348,
+    "startPace": 17.00793054858592,
+    "stopAt": null,
+    "brakeTorque": false,
+    "surfaceSlip": 0
+  },
+  {
+    "op": "drift",
+    "surface": "wet",
+    "shifts": 1,
+    "at50": 5.816666666666666,
+    "s100": null,
+    "peakSpeed": 17.00793054858592,
+    "peakSlip": 0.0851192091134421,
+    "startPace": 17.00793054858592,
+    "stopAt": null,
+    "brakeTorque": false,
+    "surfaceSlip": 1
+  },
+  {
+    "op": "drift",
+    "surface": "dry",
+    "shifts": 1,
+    "at50": 6.666666666666667,
+    "s100": null,
+    "peakSpeed": 17.01757725291293,
+    "peakSlip": 0.07859099207519497,
+    "startPace": 17.01757725291293,
+    "stopAt": null,
+    "brakeTorque": false,
+    "surfaceSlip": 1
+  }
+]
