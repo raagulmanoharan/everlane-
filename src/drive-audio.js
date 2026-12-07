@@ -5,7 +5,7 @@ import {createWorldAudio} from './world-audio.js';
 import {createRecordedCarAudio} from './recorded-car-audio.js';
 
 // No AudioContext, downloads or playback are created before a driving gesture.
-export function createDrivingAudio({contextFactory,seed=1}={}) {
+export function createDrivingAudio({contextFactory,seed=1,recordingBank='original'}={}) {
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
   let recordedAudio;
@@ -23,7 +23,7 @@ export function createDrivingAudio({contextFactory,seed=1}={}) {
     master=context.createGain();master.gain.value=.6*volume;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);
     const ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,master,ambientNoise);
     weatherAudio=createWeatherAudio(context,master,{seed,noise:ambientNoise});
-    recordedAudio=createRecordedCarAudio(context,master);
+    recordedAudio=createRecordedCarAudio(context,master,{bank:recordingBank});
     // Retain separate collision/terrain Foley and wind, but don't stack a
     // synthesized roll or squeal over the recordings for supported surfaces.
     roadAudio=createRoadAudio(context,master,{seed,recordedSurfaces:true});
