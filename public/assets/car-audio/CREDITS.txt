@@ -2,6 +2,13 @@ Selected CC0 recordings from Patch car 96d732c21f3c084b806d93334b5d872a8986d9dc
 Only the files in manifest.json are included.
 Source URLs, authors and checksums are recorded there.
 
+Web delivery derivation (7 December 2026): existing selected clips resampled
+to mono 32 kHz, Vorbis quality 2; the horn retains MP3 at 48 kb/s. No clips
+were shortened and no new loop seams were introduced. manifest.json records
+original asset hashes, the recoverable source Git commit and delivery hashes.
+Horn: DeVern, https://freesound.org/people/DeVern/sounds/349922/, CC0-1.0.
+Wet road: bmacphail, https://freesound.org/people/bmacphail/sounds/795866/, CC0-1.0.
+
 Upstream recording credits (includes files not selected):
 The recordings behind the demo's sounds. Each is cut, levelled and looped by tools/make-sounds.py from the preview Freesound serves.
 

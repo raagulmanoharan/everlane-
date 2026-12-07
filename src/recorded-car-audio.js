@@ -6,6 +6,8 @@ const surfaces={'loop-road.ogg':'road','loop-wet-road.ogg':'wetRoad','loop-grave
 const surfaceFiles=Object.keys(surfaces);
 const gears=[0,1,2].map(i=>`gear-heavy-${i}.ogg`);
 const hornFile='horn-recorded.mp3',tyreTake='tyre-brake-take.ogg';
+export const RECORDED_AUDIO_BUDGET=Object.freeze({sampleRate:32000,encodedBytes:300000,decodedBytes:6000000});
+export const ORIGINAL_AUDIO_FILES=Object.freeze([...engineFiles,...surfaceFiles,...gears,hornFile]);
 const matchedRPM=[840,1475,2010,2550];
 const matchedFile=(camera,i)=>`engine-bmw-${camera}-${i}.ogg`;
 export function matchedRecordingRPM(rpm){
@@ -63,6 +65,10 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
  const engineVoices=new Map(matched?['cabin','exterior'].flatMap(p=>anchors.map((rpm,i)=>[matchedFile(p,i),{anchor:i,rpm,p}])):engineFiles.map((file,i)=>[file,{anchor:i,rpm:rpms[i],p:null}]));
  const soundClips=matched?[tyreTake]:gears;
  const files=[...engineVoices.keys(),...surfaceFiles,...soundClips,hornFile];
+ // decodeAudioData resamples to its context's rate. Decoding on a 96 kHz
+ // output device otherwise triples this 32 kHz package's retained memory.
+ // A one-frame offline context only decodes; playback uses the existing bus.
+ let decoder=null;
  const buffers=new Map(),loops=[],shots=new Set(),weights=new Float32Array(5),abort=new AbortController();
  const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter(),tyrePan=context.createStereoPanner?.();engineBus.type=surfaceBus.type='lowpass';
  engineBus.connect(destination);surfaceBus.connect(tyrePan||destination);tyrePan?.connect(destination);
@@ -76,12 +82,15 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
   // Bound parallel fetch/decode work; never decode in the driving frame.
   async function worker(){while(cursor<files.length&&!disposed){const file=files[cursor++];try{
    const response=await fetcher(base+file,{signal:abort.signal});if(!response.ok)throw Error(`HTTP ${response.status}`);
-   const data=await response.arrayBuffer();if(data.byteLength>100000)throw Error('Audio file exceeds selected package budget');bytes+=data.byteLength;
-   const buffer=await context.decodeAudioData(data);if(disposed)return;
+   const data=await response.arrayBuffer();if(disposed)return;if(data.byteLength>100000)throw Error('Audio file exceeds selected package budget');bytes+=data.byteLength;
+   if(!matched&&bytes>RECORDED_AUDIO_BUDGET.encodedBytes)throw Error('Audio bank exceeds encoded budget');
+   decoder??=new (globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext)(1,1,RECORDED_AUDIO_BUDGET.sampleRate);
+   const buffer=await decoder.decodeAudioData(data);if(disposed)return;
    if(buffer.numberOfChannels!==1||buffer.duration>7)throw Error('Audio duration/channel budget exceeded');
+   if(!matched&&decodedBytes+buffer.length*4>RECORDED_AUDIO_BUDGET.decodedBytes)throw Error('Audio bank exceeds decoded budget');
    decodedBytes+=buffer.length*4;buffers.set(file,buffer);
   }catch(error){if(!disposed)failures.push({file,error:String(error.message)});}}}
-  await Promise.all([worker(),worker()]);clearTimeout(timeout);if(disposed)return;
+  await Promise.all([worker(),worker()]);decoder=null;clearTimeout(timeout);if(disposed)return;
   loadedEngine=[...engineVoices.keys()].filter(f=>buffers.has(f));engineReady=loadedEngine.length===engineVoices.size;
   for(const file of loadedEngine)loop(file,engineBus);
   for(const file of surfaceFiles)if(buffers.has(file))loop(file,surfaceBus);
@@ -129,7 +138,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    }
    lastShift=shift;
   },reset,horn:()=>playShot(hornFile,.24,destination),
-  get state(){return {status,engineReady,loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:matched?'GiocoSound BMW 120d, matched cabin and exterior recordings':'CC0 recorded flat-four loops, adapted sedan mix',bank,thread:'Web Audio buffer sources'};},
-  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();engineBus.disconnect();surfaceBus.disconnect();tyrePan?.disconnect();status='disposed';},
+  get state(){return {status,engineReady,loopCount:loops.length,shotCount:shots.size,shotCapacity:3,bufferCount:buffers.size,decodeSampleRate:RECORDED_AUDIO_BUDGET.sampleRate,bytes,decodedBytes,failures:[...failures],levels:{...levels},...values,model:matched?'GiocoSound BMW 120d, matched cabin and exterior recordings':'CC0 recorded flat-four loops, adapted sedan mix',bank,thread:'Web Audio buffer sources'};},
+  dispose(){if(disposed)return;disposed=true;abort.abort();clearTimeout(timeout);reset();for(const v of loops){v.source.stop();v.source.disconnect();v.gain.disconnect();}loops.length=0;buffers.clear();decodedBytes=0;engineBus.disconnect();surfaceBus.disconnect();tyrePan?.disconnect();status='disposed';},
  };
 }
