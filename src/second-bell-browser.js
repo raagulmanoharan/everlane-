@@ -1,9 +1,11 @@
 import {createSecondBell,secondBellAnchors,JUNE_LINES} from './second-bell-story.js';
+import {createSecondBellLights} from './second-bell-lights.js';
 const sample='/assets/second-bell/bell.ogg';
 const speechRoot='/assets/second-bell/voice/';
 
-export function installSecondBell({world,params}){
+export function installSecondBell({world,params,scene}){
  const a=secondBellAnchors(world.authored().plan('echo_underpass'));if(!a)return null;
+ const lights=scene?createSecondBellLights(scene,a.under):null;
  const root=document.createElement('aside');root.setAttribute('aria-label','Return Crossing encounter');
  root.style.cssText='position:fixed;z-index:12;bottom:18%;left:0;right:0;text-align:center;color:#eee;pointer-events:none;font:14px system-ui';
  const text=document.createElement('p');text.setAttribute('aria-live','polite');text.style.cssText='display:none;background:#121612e8;color:#f6f6f2;max-width:min(80vw,450px);margin:0 auto 9px;padding:10px 14px;border-radius:5px;line-height:1.45';
@@ -56,7 +58,7 @@ export function installSecondBell({world,params}){
  const saveKey='elsewhere.second-bell.v1';
  let saved;try{saved=window.localStorage.getItem(saveKey);}catch{}
  const story=createSecondBell(a,e=>{
-  if(e.type==='bell'){stopVoice();audible(e);caption(e.id==='above'?'[A bell rings overhead.]':'[A bell answers from below.]',2.5);return;}
+  if(e.type==='bell'){stopVoice();audible(e);if(e.id==='below')lights?.play(e.direction);caption(e.id==='above'?'[A bell rings overhead.]':'[A bell answers from below.]',2.5);return;}
   if(e.type==='quiet'){clear();return;}
   caption('June: '+e.text,e.id==='memory'?10:7);
   stopVoice();
@@ -74,14 +76,14 @@ export function installSecondBell({world,params}){
  // Stay locked until the first genuine input; load only in this opt-in build.
  window.addEventListener('pointerdown',early,{once:true,capture:true});
  window.addEventListener('keydown',early,{once:true,capture:true});
- const close=()=>{disposed=true;suspend();context?.close().catch(()=>{});root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
+ const close=()=>{disposed=true;suspend();context?.close().catch(()=>{});lights?.dispose();root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
  window.addEventListener('pagehide',close,{once:true});document.body.append(root);
  return {anchors:a,suspend,resume:unlocked,
   setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(output)output.gain.setTargetAtTime(volume,context.currentTime,.06);},
   update(dt,p,speed,cam,f,enabled,grounded,calm){
    if(enabled){t+=Math.max(0,Math.min(.1,dt));lastCamera={x:cam.x,z:cam.z,fx:f.x,fz:f.z};}
    if(t>captionUntil||!enabled)text.style.display='none';
-   story.update(dt,p,speed,{enabled,grounded,calm});
+   story.update(dt,p,speed,{enabled,grounded,calm});if(enabled)lights?.update(dt);
    const s=story.state;lift.hidden=!enabled||!s.offer;ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
-  },get state(){return {...story.state,bellDecoded:!!buffer,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
+  },get state(){return {...story.state,bellDecoded:!!buffer,afterimage:lights?.active??false,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
 }

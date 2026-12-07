@@ -44,3 +44,20 @@ const voiceFiles=await Promise.all(voiceIds.map(id=>readFile(new URL('../public/
 assert(voiceFiles.every(file=>file.subarray(0,4).toString()==='OggS'));
 assert(voiceFiles.reduce((total,file)=>total+file.length,0)<200*1024,'Keep pre-rendered scratch voice bank below 200 KiB.');
 console.log('PASS: all six packaged speech assets are Ogg and within the byte cap.');
+
+const {amberLightPose,createSecondBellLights}=await import('../src/second-bell-lights.js');
+const {Scene}=await import('three');
+const lightStage=new Scene(),lights=createSecondBellLights(lightStage,a.under);
+assert.equal(lights.active,false);
+for(const direction of [-1,1]){
+ const near=amberLightPose(a.under,direction,.1),then=amberLightPose(a.under,direction,1.0);
+ assert(Math.sign(then.x-near.x)===direction&&then.z-a.under.z>4.6);
+ assert(then.y<a.under.deck-3&&then.opacity>near.opacity);
+}
+lights.play(-1);
+for(let i=0;i<20;i++)lights.update(.05);
+assert(lights.active);
+for(let i=0;i<30;i++)lights.update(.05);
+assert.equal(lights.active,false);
+lights.dispose();assert.equal(lightStage.children.length,0);
+console.log('PASS: shoulder-local amber points fade, never cast light, and dispose after use.');

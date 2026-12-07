@@ -27,7 +27,7 @@ export function createSecondBell(anchors,emit=()=>{},{saved,persist=()=>{}}={}){
  let phase=saved==='spent'?'spent':saved==='heard'||saved==='ready'?'ready':'unheard';
  let riding=false,above=false,second=phase==='spent',left=false,ask=false;
  let active=false,offer=false,parked=false,rideTime=0,clock=0,nextLine=0,finishMemoryAt=Infinity,echoAt=Infinity;
- let armed=false,beat=0;
+ let armed=false,beat=0,echoDirection=-1;
  const said=new Set();
  const unfinishedMemory=()=>{if(finishMemoryAt!==Infinity){finishMemoryAt=Infinity;said.delete('memory');beat=Math.min(beat,2);nextLine=clock+8;}};
  const save=next=>{phase=next;persist(next);};
@@ -61,11 +61,11 @@ export function createSecondBell(anchors,emit=()=>{},{saved,persist=()=>{}}={}){
    if(armed&&range<11&&Math.abs(p.y-anchors.under.y)<4&&p.y<anchors.under.deck-3&&grounded){
     armed=false;above=true;unfinishedMemory();
     emit({type:'bell',id:'above',position:{...anchors.under,y:anchors.under.deck+1}});
-    if(!riding&&phase==='ready')echoAt=clock+1.1;
+    if(!riding&&phase==='ready'){echoAt=clock+1.1;echoDirection=p.x<anchors.under.x?1:-1;}
    }
    if(clock>=echoAt){
     echoAt=Infinity;
-    if(!riding&&phase==='ready'&&range<85){second=true;save('spent');emit({type:'bell',id:'below',position:anchors.reply});}
+    if(!riding&&phase==='ready'&&range<85){second=true;save('spent');emit({type:'bell',id:'below',position:anchors.reply,direction:echoDirection});}
    }
   },
   get state(){return {riding,offer,parked,clue:said.has('memory'),asked:ask,first:above,second,quiet:left,phase};},
