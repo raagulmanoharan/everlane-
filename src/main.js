@@ -1,3 +1,4 @@
+import {countyReleaseForRequest} from './county-release.js';
 import {destinationStart} from './site-receiving-road.js';
 import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
@@ -78,7 +79,7 @@ try {
 
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
-    const county=await loadCountyAtlas();
+    const county=await loadCountyAtlas(fetch,countyReleaseForRequest(params));
     await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
     installHeightFog(scene);

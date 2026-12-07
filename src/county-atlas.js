@@ -25,8 +25,7 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
-export async function loadCountyAtlas(fetcher = fetch) {
-  const root = COUNTY.assetRoot;
+export async function loadCountyAtlas(fetcher = fetch, root = COUNTY.assetRoot) {
   const read = async (name, binary = false) => {
     const r = await fetcher(`${root}/${name}`);
     if (!r.ok) throw Error(`County map unavailable: ${name} (${r.status})`);
