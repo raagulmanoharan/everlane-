@@ -84,6 +84,14 @@ export function rendererDiagnostics(renderer) {
   return renderer.userData?.runtime?.state || {backend: 'uninitialized'};
 }
 
+// Loading boundary only, before the animation loop: ready means the actual
+// first scene has completed on the GPU. No PNG encoding or ordinary-frame wait.
+export async function finishOpeningFrame(renderer){
+  await renderer.backend.device.queue.onSubmittedWorkDone();
+  const state=renderer.userData.runtime.state;
+  if(state.lost||state.disposed)throw Error('The graphics device is unavailable.');
+}
+
 export function captureLimits(renderer) {
   const limit = renderer.backend?.device?.limits?.maxTextureDimension2D;
   if (!Number.isFinite(limit)) throw new Error('Graphics capture limits are unavailable.');

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {finishOpeningFrame} from '../src/render/runtime.js';
+let finish,finished=false;
+const renderer={backend:{device:{queue:{onSubmittedWorkDone:()=>new Promise(r=>{finish=r;})}}},userData:{runtime:{state:{lost:null,disposed:false}}}};
+const fence=finishOpeningFrame(renderer).then(()=>{finished=true;});
+await Promise.resolve();assert.equal(finished,false,'must not report ready on submission alone');
+finish();await fence;assert(finished);
+renderer.backend.device.queue.onSubmittedWorkDone=async()=>{};renderer.userData.runtime.state.lost={};
+await assert.rejects(finishOpeningFrame(renderer),/unavailable/);
+renderer.userData.runtime.state={disposed:true};
+await assert.rejects(finishOpeningFrame(renderer),/unavailable/);
+renderer.userData.runtime.state={};renderer.backend.device.queue.onSubmittedWorkDone=async()=>{throw Error('queue failed');};
+await assert.rejects(finishOpeningFrame(renderer),/queue failed/);
+console.log('PASS: opening readiness waits for GPU completion and rejects device/queue failure.');

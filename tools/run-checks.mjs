@@ -8,7 +8,7 @@ const suites = {
   quick: [
     'drive-starts', 'road-character', 'local-skin', 'live-texture-slots',
     'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'world-radio', 'stage-variants',
-    'performance-policy', 'adaptive-foliage', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
+    'performance-policy', 'county-float-codec', 'adaptive-foliage', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
     'botanical-cancellation', 'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
     'ordered-bounds-index', 'surface-index-parity', 'county-query-cache', 'county-envelope-cache', 'county-water-gate', 'groundcover-clearance-reuse',

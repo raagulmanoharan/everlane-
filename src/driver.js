@@ -3,8 +3,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {localizeSkin} from './local-skin.js';
 
 /** A fitted, licensed character. Its original face is absent from the asset. */
-export async function createDriver({cabin,camera,steering}){
-  const {scene:root}=await new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=1.0.1');
+export const loadDriverAsset=()=>new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=1.0.1');
+export async function createDriver({cabin,camera,steering,asset}){
+  const {scene:root}=asset||await loadDriverAsset();
   root.name='Anonymous hooded driver';cabin.add(root);
   const meshes=[],bones=new Map();let triangles=0,external=false;
   root.traverse(o=>{

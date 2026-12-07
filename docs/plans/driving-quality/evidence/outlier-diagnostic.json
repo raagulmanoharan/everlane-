@@ -1,0 +1,2588 @@
+{
+  "sourceSha256": "5176eefef9aa8be3e0eaf402344f293d6761f30118342f096cc6374edbc4549a",
+  "sourceUnchanged": true,
+  "diagnosticNotComparison": true,
+  "worldUpdateMs": {
+    "count": 2639,
+    "totalMs": 16276.200000031851,
+    "p50Ms": 6,
+    "p95Ms": 8.100000000093132,
+    "p99Ms": 10.100000000093132,
+    "maxMs": 41,
+    "over16Ms": 5,
+    "over50Ms": 0
+  },
+  "drain": {
+    "updates": 499,
+    "wallMs": 5712.399999999907,
+    "updateMs": {
+      "count": 499,
+      "totalMs": 3392.000000008382,
+      "p50Ms": 6.2999999998137355,
+      "p95Ms": 8.400000000372529,
+      "p99Ms": 16.600000000093132,
+      "maxMs": 102.5,
+      "over16Ms": 4,
+      "over50Ms": 3
+    },
+    "completed": true
+  },
+  "phaseMs": {
+    "world.buildingLotsNear": {
+      "count": 818,
+      "totalMs": 32.1999999997206,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.20000000018626451,
+      "maxMs": 0.6000000000931323,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "scannedProps.update": {
+      "count": 2639,
+      "totalMs": 23.80000000121072,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.10000000009313226,
+      "maxMs": 1.1000000000931323,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "world.updateAuthoredSites": {
+      "count": 2639,
+      "totalMs": 23.40000000037253,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.10000000009313226,
+      "maxMs": 1.1000000000931323,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "surfaceDetails.update": {
+      "count": 2639,
+      "totalMs": 3.3999999994412065,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0.09999999962747097,
+      "maxMs": 0.10000000009313226,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildTreePlacements.next": {
+      "count": 12960,
+      "totalMs": 596.5999999903142,
+      "p50Ms": 0,
+      "p95Ms": 0.20000000018626451,
+      "p99Ms": 0.39999999990686774,
+      "maxMs": 4.300000000279397,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildTerrainGeometry.next": {
+      "count": 9078,
+      "totalMs": 1174.6000000163913,
+      "p50Ms": 0.10000000009313226,
+      "p95Ms": 0.39999999990686774,
+      "p99Ms": 0.7000000001862645,
+      "maxMs": 6.300000000279397,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildChunk.next": {
+      "count": 121256,
+      "totalMs": 10455.199999996461,
+      "p50Ms": 0.10000000009313226,
+      "p95Ms": 0.20000000018626451,
+      "p99Ms": 0.5,
+      "maxMs": 22.299999999813735,
+      "over16Ms": 1,
+      "over50Ms": 0
+    },
+    "discoverySilhouettes.update": {
+      "count": 2639,
+      "totalMs": 16.500000000931323,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0.10000000009313226,
+      "maxMs": 2.3999999999068677,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "vegetation.update": {
+      "count": 2639,
+      "totalMs": 194.80000000214204,
+      "p50Ms": 0,
+      "p95Ms": 0.5,
+      "p99Ms": 0.8999999999068677,
+      "maxMs": 8,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "understory.update": {
+      "count": 2639,
+      "totalMs": 884.3000000002794,
+      "p50Ms": 0.09999999962747097,
+      "p95Ms": 1.6000000000931323,
+      "p99Ms": 2.3999999999068677,
+      "maxMs": 21.899999999906868,
+      "over16Ms": 1,
+      "over50Ms": 0
+    },
+    "countySilhouettes.update": {
+      "count": 2639,
+      "totalMs": 35.69999999832362,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.19999999972060323,
+      "maxMs": 1.7000000001862645,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "vegetation.flushUploads": {
+      "count": 2639,
+      "totalMs": 628.9999999944121,
+      "p50Ms": 0,
+      "p95Ms": 1.2000000001862645,
+      "p99Ms": 2.5,
+      "maxMs": 8.600000000093132,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "backdrop.update": {
+      "count": 2639,
+      "totalMs": 1448.00000004936,
+      "p50Ms": 0.8000000002793968,
+      "p95Ms": 1.2000000001862645,
+      "p99Ms": 1.7999999998137355,
+      "maxMs": 7.5,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "forestImpostors.update": {
+      "count": 2639,
+      "totalMs": 872.8999999808148,
+      "p50Ms": 0,
+      "p95Ms": 0.8999999999068677,
+      "p99Ms": 1.1000000000931323,
+      "maxMs": 5,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildBuildings.next": {
+      "count": 228,
+      "totalMs": 21.200000004377216,
+      "p50Ms": 0.10000000009313226,
+      "p95Ms": 0.20000000018626451,
+      "p99Ms": 0.2999999998137355,
+      "maxMs": 0.40000000037252903,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "understory.buildGarden.next": {
+      "count": 114,
+      "totalMs": 0,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0,
+      "maxMs": 0,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "treeBatches.add": {
+      "count": 1384,
+      "totalMs": 588.8999999910593,
+      "p50Ms": 0.3000000002793968,
+      "p95Ms": 1.1000000000931323,
+      "p99Ms": 2.3999999999068677,
+      "maxMs": 6.100000000093132,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "understory.build.next": {
+      "count": 17620,
+      "totalMs": 701.5999999986961,
+      "p50Ms": 0,
+      "p95Ms": 0.20000000018626451,
+      "p99Ms": 0.39999999990686774,
+      "maxMs": 4.7999999998137355,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "surfaceDetails.build.next": {
+      "count": 2298,
+      "totalMs": 16.6000000028871,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.10000000009313226,
+      "maxMs": 0.2999999998137355,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "discoveryRenderer.populate": {
+      "count": 113,
+      "totalMs": 0,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0,
+      "maxMs": 0,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "vegetation.setTrees": {
+      "count": 124,
+      "totalMs": 27.799999999813735,
+      "p50Ms": 0.10000000009313226,
+      "p95Ms": 0.8000000002793968,
+      "p99Ms": 1.7999999998137355,
+      "maxMs": 2.3000000002793968,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "treeBatches.remove": {
+      "count": 1374,
+      "totalMs": 8.900000001303852,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "p99Ms": 0.10000000009313226,
+      "maxMs": 1.7000000001862645,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "world.release": {
+      "count": 93,
+      "totalMs": 8.099999998230487,
+      "p50Ms": 0,
+      "p95Ms": 0.2999999998137355,
+      "p99Ms": 2,
+      "maxMs": 2,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildDistant.next": {
+      "count": 4120,
+      "totalMs": 728.5000000149012,
+      "p50Ms": 0.10000000009313226,
+      "p95Ms": 0.5,
+      "p99Ms": 0.8999999999068677,
+      "maxMs": 6.400000000372529,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildHighwayProfile.next": {
+      "count": 198,
+      "totalMs": 9.800000000745058,
+      "p50Ms": 0,
+      "p95Ms": 0.20000000018626451,
+      "p99Ms": 1,
+      "maxMs": 1.099999999627471,
+      "over16Ms": 0,
+      "over50Ms": 0
+    },
+    "buildRibbon.next": {
+      "count": 396,
+      "totalMs": 12.300000002142042,
+      "p50Ms": 0,
+      "p95Ms": 0.10000000009313226,
+      "p99Ms": 0.5,
+      "maxMs": 0.8000000002793968,
+      "over16Ms": 0,
+      "over50Ms": 0
+    }
+  },
+  "latePublications": [],
+  "maxima": {
+    "resident": 89,
+    "pendingChunks": 30,
+    "revision": 254,
+    "treeJobs": 16,
+    "workerJobs": 14,
+    "workerQueue": 12,
+    "uploadsQueued": 8,
+    "uploadsCompleted": 1007,
+    "uploadsDiscarded": 0,
+    "treeRecords": 435,
+    "poolVersion": 1007,
+    "authoredSites": 0
+  },
+  "profile": {
+    "kind": "Diagnostic main-thread statistical CPU samples, not hardware FPS or primary comparison",
+    "sourceSha256": "5176eefef9aa8be3e0eaf402344f293d6761f30118342f096cc6374edbc4549a",
+    "sourceStable": true,
+    "sourceLines": "One-based served-module locations. Vite/dependency bundles may require source-map resolution before treating these as repository line numbers.",
+    "startupPhaseWallMs": [
+      {
+        "stage": "atlas",
+        "startMs": 1329.5,
+        "endMs": 4209.0999999996275,
+        "wallMs": 2879.5999999996275
+      },
+      {
+        "stage": "world-assets",
+        "startMs": 4209.0999999996275,
+        "endMs": 5170.299999999814,
+        "wallMs": 961.2000000001863
+      },
+      {
+        "stage": "road-indices",
+        "startMs": 5170.299999999814,
+        "endMs": 5463.5999999996275,
+        "wallMs": 293.29999999981374
+      },
+      {
+        "stage": "path-selection",
+        "startMs": 5463.5999999996275,
+        "endMs": 5471.0999999996275,
+        "wallMs": 7.5
+      },
+      {
+        "stage": "initial-preload",
+        "startMs": 5471.0999999996275,
+        "endMs": 10655.799999999814,
+        "wallMs": 5184.700000000186
+      },
+      {
+        "stage": "initial-tree-workers",
+        "startMs": 10655.799999999814,
+        "endMs": 13935.899999999907,
+        "wallMs": 3280.100000000093
+      },
+      {
+        "stage": "vehicle",
+        "startMs": 13935.899999999907,
+        "endMs": 14175.099999999627,
+        "wallMs": 239.1999999997206
+      }
+    ],
+    "profiles": {
+      "sweep-and-drain": {
+        "file": "cpu-profile.json",
+        "profileWallMs": 51024.882,
+        "sampledMs": 51024.398000001194,
+        "samples": 48453,
+        "nodes": 2324,
+        "invalidNegativeDeltas": 4,
+        "invalidNegativeDeltaMagnitudeMs": 0.010000000000000002,
+        "topSelf": [
+          {
+            "function": "(idle)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 25592.83100000028,
+            "inclusiveMs": 25592.83100000028,
+            "rankedMs": 25592.83100000028
+          },
+          {
+            "function": "groundcoverExcludes",
+            "path": "/src/authored-sites.js",
+            "servedLine": 109,
+            "servedColumn": 30,
+            "url": "http://127.0.0.1:5472/src/authored-sites.js",
+            "selfMs": 3037.0640000000026,
+            "inclusiveMs": 3704.248000000002,
+            "rankedMs": 3037.0640000000026
+          },
+          {
+            "function": "groundcoverExcludes",
+            "path": "/src/world.js",
+            "servedLine": 222,
+            "servedColumn": 22,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 2078.9969999999994,
+            "inclusiveMs": 5963.607000000018,
+            "rankedMs": 2078.9969999999994
+          },
+          {
+            "function": "regionAt",
+            "path": "/src/county-atlas.js",
+            "servedLine": 752,
+            "servedColumn": 20,
+            "url": "http://127.0.0.1:5472/src/county-atlas.js",
+            "selfMs": 1366.0610000000004,
+            "inclusiveMs": 1366.0610000000004,
+            "rankedMs": 1366.0610000000004
+          },
+          {
+            "function": "(garbage collector)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 1190.2310000000016,
+            "inclusiveMs": 1190.2310000000016,
+            "rankedMs": 1190.2310000000016
+          },
+          {
+            "function": "nearest",
+            "path": "/src/county-atlas.js",
+            "servedLine": 278,
+            "servedColumn": 19,
+            "url": "http://127.0.0.1:5472/src/county-atlas.js",
+            "selfMs": 1102.911,
+            "inclusiveMs": 1346.7369999999985,
+            "rankedMs": 1102.911
+          },
+          {
+            "function": "(program)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 1067.8490000000006,
+            "inclusiveMs": 1067.8490000000006,
+            "rankedMs": 1067.8490000000006
+          },
+          {
+            "function": "nearestRoadSurface",
+            "path": "/src/destination-road-network.js",
+            "servedLine": 114,
+            "servedColumn": 35,
+            "url": "http://127.0.0.1:5472/src/destination-road-network.js",
+            "selfMs": 1037.8649999999993,
+            "inclusiveMs": 1037.8649999999993,
+            "rankedMs": 1037.8649999999993
+          },
+          {
+            "function": "height",
+            "path": "/src/authored-sites.js",
+            "servedLine": 186,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/authored-sites.js",
+            "selfMs": 658.5119999999998,
+            "inclusiveMs": 1295.1199999999992,
+            "rankedMs": 658.5119999999998
+          },
+          {
+            "function": "update",
+            "path": "/src/understory-batches.js",
+            "servedLine": 46,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/understory-batches.js",
+            "selfMs": 647.7679999999997,
+            "inclusiveMs": 933.422999999999,
+            "rankedMs": 647.7679999999997
+          },
+          {
+            "function": "buildGrassCover",
+            "path": "/src/grass-cover.js",
+            "servedLine": 36,
+            "servedColumn": 33,
+            "url": "http://127.0.0.1:5472/src/grass-cover.js",
+            "selfMs": 478.3420000000003,
+            "inclusiveMs": 10751.058999999941,
+            "rankedMs": 478.3420000000003
+          },
+          {
+            "function": "heightAt",
+            "path": "/src/world.js",
+            "servedLine": 371,
+            "servedColumn": 11,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 471.9240000000001,
+            "inclusiveMs": 4547.362999999992,
+            "rankedMs": 471.9240000000001
+          },
+          {
+            "function": "updateWorld",
+            "path": "/src/world-streaming.js",
+            "servedLine": 195,
+            "servedColumn": 28,
+            "url": "http://127.0.0.1:5472/src/world-streaming.js",
+            "selfMs": 433.93899999999996,
+            "inclusiveMs": 19472.013999999963,
+            "rankedMs": 433.93899999999996
+          },
+          {
+            "function": "clearance",
+            "path": "/src/county-surface-context.js",
+            "servedLine": 146,
+            "servedColumn": 21,
+            "url": "http://127.0.0.1:5472/src/county-surface-context.js",
+            "selfMs": 403.43800000000056,
+            "inclusiveMs": 922.2479999999998,
+            "rankedMs": 403.43800000000056
+          },
+          {
+            "function": "mash",
+            "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js",
+            "servedLine": 81,
+            "servedColumn": 28,
+            "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js?v=7d092187",
+            "selfMs": 349.3910000000002,
+            "inclusiveMs": 349.3910000000002,
+            "rankedMs": 349.3910000000002
+          },
+          {
+            "function": "grade",
+            "path": "/src/county-atlas.js",
+            "servedLine": 624,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/county-atlas.js",
+            "selfMs": 334.3650000000002,
+            "inclusiveMs": 2025.3970000000022,
+            "rankedMs": 334.3650000000002
+          },
+          {
+            "function": "build",
+            "path": "/src/groundcover-detail.js",
+            "servedLine": 72,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/groundcover-detail.js",
+            "selfMs": 312.045,
+            "inclusiveMs": 312.045,
+            "rankedMs": 312.045
+          },
+          {
+            "function": "(anonymous)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 293.657,
+            "inclusiveMs": 293.657,
+            "rankedMs": 293.657
+          },
+          {
+            "function": "near",
+            "path": "/src/authored-sites.js",
+            "servedLine": 86,
+            "servedColumn": 15,
+            "url": "http://127.0.0.1:5472/src/authored-sites.js",
+            "selfMs": 283.1209999999998,
+            "inclusiveMs": 287.7209999999997,
+            "rankedMs": 283.1209999999998
+          },
+          {
+            "function": "regionAt",
+            "path": "/src/world.js",
+            "servedLine": 356,
+            "servedColumn": 11,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 272.41900000000004,
+            "inclusiveMs": 1876.8710000000033,
+            "rankedMs": 272.41900000000004
+          }
+        ],
+        "topInclusive": [
+          {
+            "function": "(root)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 0,
+            "inclusiveMs": 51024.398000001194,
+            "rankedMs": 51024.398000001194
+          },
+          {
+            "function": "(idle)",
+            "path": "V8/runtime",
+            "servedLine": 0,
+            "servedColumn": 0,
+            "url": "",
+            "selfMs": 25592.83100000028,
+            "inclusiveMs": 25592.83100000028,
+            "rankedMs": 25592.83100000028
+          },
+          {
+            "function": "probe.run",
+            "path": "/@id/__x00__virtual:county-stream-profile",
+            "servedLine": 125,
+            "servedColumn": 12,
+            "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile",
+            "selfMs": 183.38600000000002,
+            "inclusiveMs": 22747.088000000167,
+            "rankedMs": 22747.088000000167
+          },
+          {
+            "function": "update",
+            "path": "/src/world.js",
+            "servedLine": 981,
+            "servedColumn": 9,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 84.06699999999998,
+            "inclusiveMs": 19558.28199999996,
+            "rankedMs": 19558.28199999996
+          },
+          {
+            "function": "updateWorld",
+            "path": "/src/world-streaming.js",
+            "servedLine": 195,
+            "servedColumn": 28,
+            "url": "http://127.0.0.1:5472/src/world-streaming.js",
+            "selfMs": 433.93899999999996,
+            "inclusiveMs": 19472.013999999963,
+            "rankedMs": 19472.013999999963
+          },
+          {
+            "function": "next",
+            "path": "/@id/__x00__virtual:county-stream-profile",
+            "servedLine": 96,
+            "servedColumn": 278,
+            "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile",
+            "selfMs": 155.95099999999996,
+            "inclusiveMs": 14202.083999999892,
+            "rankedMs": 14202.083999999892
+          },
+          {
+            "function": "buildChunk",
+            "path": "/src/world.js",
+            "servedLine": 948,
+            "servedColumn": 14,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 91.05900000000001,
+            "inclusiveMs": 12528.69999999989,
+            "rankedMs": 12528.69999999989
+          },
+          {
+            "function": "buildGrassCover",
+            "path": "/src/grass-cover.js",
+            "servedLine": 36,
+            "servedColumn": 33,
+            "url": "http://127.0.0.1:5472/src/grass-cover.js",
+            "selfMs": 478.3420000000003,
+            "inclusiveMs": 10751.058999999941,
+            "rankedMs": 10751.058999999941
+          },
+          {
+            "function": "groundcoverExcludes",
+            "path": "/src/world.js",
+            "servedLine": 222,
+            "servedColumn": 22,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 2078.9969999999994,
+            "inclusiveMs": 5963.607000000018,
+            "rankedMs": 5963.607000000018
+          },
+          {
+            "function": "queues",
+            "path": "/src/stream-work-budget.js",
+            "servedLine": 21,
+            "servedColumn": 9,
+            "url": "http://127.0.0.1:5472/src/stream-work-budget.js",
+            "selfMs": 3.264,
+            "inclusiveMs": 5004.105000000008,
+            "rankedMs": 5004.105000000008
+          },
+          {
+            "function": "(anonymous)",
+            "path": "/src/world-streaming.js",
+            "servedLine": 322,
+            "servedColumn": 15,
+            "url": "http://127.0.0.1:5472/src/world-streaming.js",
+            "selfMs": 27.309000000000005,
+            "inclusiveMs": 4998.783000000007,
+            "rankedMs": 4998.783000000007
+          },
+          {
+            "function": "object.<computed>",
+            "path": "/@id/__x00__virtual:county-stream-profile",
+            "servedLine": 95,
+            "servedColumn": 162,
+            "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile",
+            "selfMs": 82.62599999999998,
+            "inclusiveMs": 4929.949000000009,
+            "rankedMs": 4929.949000000009
+          },
+          {
+            "function": "heightAt",
+            "path": "/src/world.js",
+            "servedLine": 371,
+            "servedColumn": 11,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 471.9240000000001,
+            "inclusiveMs": 4547.362999999992,
+            "rankedMs": 4547.362999999992
+          },
+          {
+            "function": "groundcoverExcludes",
+            "path": "/src/authored-sites.js",
+            "servedLine": 109,
+            "servedColumn": 30,
+            "url": "http://127.0.0.1:5472/src/authored-sites.js",
+            "selfMs": 3037.0640000000026,
+            "inclusiveMs": 3704.248000000002,
+            "rankedMs": 3704.248000000002
+          },
+          {
+            "function": "step",
+            "path": "/tools/world/route-driver.js",
+            "servedLine": 10,
+            "servedColumn": 20,
+            "url": "http://127.0.0.1:5472/tools/world/route-driver.js",
+            "selfMs": 54.770999999999994,
+            "inclusiveMs": 2145.758999999996,
+            "rankedMs": 2145.758999999996
+          },
+          {
+            "function": "step",
+            "path": "/src/physics.js",
+            "servedLine": 187,
+            "servedColumn": 16,
+            "url": "http://127.0.0.1:5472/src/physics.js",
+            "selfMs": 22.450000000000003,
+            "inclusiveMs": 2044.8229999999962,
+            "rankedMs": 2044.8229999999962
+          },
+          {
+            "function": "grade",
+            "path": "/src/county-atlas.js",
+            "servedLine": 624,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/county-atlas.js",
+            "selfMs": 334.3650000000002,
+            "inclusiveMs": 2025.3970000000022,
+            "rankedMs": 2025.3970000000022
+          },
+          {
+            "function": "update",
+            "path": "/src/world-backdrop.js",
+            "servedLine": 106,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/world-backdrop.js",
+            "selfMs": 27.217000000000002,
+            "inclusiveMs": 1977.0579999999986,
+            "rankedMs": 1977.0579999999986
+          },
+          {
+            "function": "build",
+            "path": "/src/world-backdrop.js",
+            "servedLine": 67,
+            "servedColumn": 17,
+            "url": "http://127.0.0.1:5472/src/world-backdrop.js",
+            "selfMs": 34.730000000000004,
+            "inclusiveMs": 1937.4209999999991,
+            "rankedMs": 1937.4209999999991
+          },
+          {
+            "function": "regionAt",
+            "path": "/src/world.js",
+            "servedLine": 356,
+            "servedColumn": 11,
+            "url": "http://127.0.0.1:5472/src/world.js",
+            "selfMs": 272.41900000000004,
+            "inclusiveMs": 1876.8710000000033,
+            "rankedMs": 1876.8710000000033
+          }
+        ],
+        "hotStacks": [
+          {
+            "selfMs": 25592.83100000028,
+            "inclusiveMs": 25592.83100000028,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "(idle)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              }
+            ]
+          },
+          {
+            "selfMs": 2928.611000000003,
+            "inclusiveMs": 3570.6190000000015,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "groundcoverExcludes",
+                "path": "/src/world.js",
+                "servedLine": 222,
+                "servedColumn": 22,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "groundcoverExcludes",
+                "path": "/src/authored-sites.js",
+                "servedLine": 109,
+                "servedColumn": 30,
+                "url": "http://127.0.0.1:5472/src/authored-sites.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 2019.0419999999974,
+            "inclusiveMs": 5753.798000000015,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "groundcoverExcludes",
+                "path": "/src/world.js",
+                "servedLine": 222,
+                "servedColumn": 22,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 1190.2310000000016,
+            "inclusiveMs": 1190.2310000000016,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "(garbage collector)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              }
+            ]
+          },
+          {
+            "selfMs": 1165.0559999999996,
+            "inclusiveMs": 1165.0559999999996,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "ruralFieldAt",
+                "path": "/src/world.js",
+                "servedLine": 288,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "regionAt",
+                "path": "/src/world.js",
+                "servedLine": 356,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "regionAt",
+                "path": "/src/county-atlas.js",
+                "servedLine": 752,
+                "servedColumn": 20,
+                "url": "http://127.0.0.1:5472/src/county-atlas.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 1067.8490000000006,
+            "inclusiveMs": 1067.8490000000006,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "(program)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              }
+            ]
+          },
+          {
+            "selfMs": 645.7759999999997,
+            "inclusiveMs": 931.4309999999989,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/undergrowth.js",
+                "servedLine": 82,
+                "servedColumn": 380,
+                "url": "http://127.0.0.1:5472/src/undergrowth.js"
+              },
+              {
+                "function": "update",
+                "path": "/src/understory-batches.js",
+                "servedLine": 46,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/understory-batches.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 545.8890000000001,
+            "inclusiveMs": 654.1419999999998,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 106,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "build",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 67,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "heightAt",
+                "path": "/src/world.js",
+                "servedLine": 371,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "grade",
+                "path": "/src/county-atlas.js",
+                "servedLine": 624,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/county-atlas.js"
+              },
+              {
+                "function": "nearest",
+                "path": "/src/county-atlas.js",
+                "servedLine": 278,
+                "servedColumn": 19,
+                "url": "http://127.0.0.1:5472/src/county-atlas.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 478.3420000000003,
+            "inclusiveMs": 10751.058999999941,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 451.44400000000024,
+            "inclusiveMs": 451.44400000000024,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "groundcoverExcludes",
+                "path": "/src/world.js",
+                "servedLine": 222,
+                "servedColumn": 22,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "groundcoverExcludes",
+                "path": "/src/authored-sites.js",
+                "servedLine": 109,
+                "servedColumn": 30,
+                "url": "http://127.0.0.1:5472/src/authored-sites.js"
+              },
+              {
+                "function": "nearestRoadSurface",
+                "path": "/src/destination-road-network.js",
+                "servedLine": 114,
+                "servedColumn": 35,
+                "url": "http://127.0.0.1:5472/src/destination-road-network.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 433.93899999999996,
+            "inclusiveMs": 19464.752999999968,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 347.7870000000004,
+            "inclusiveMs": 706.3869999999997,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "roadClearance",
+                "path": "/src/world.js",
+                "servedLine": 217,
+                "servedColumn": 16,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "clearance",
+                "path": "/src/county-surface-context.js",
+                "servedLine": 146,
+                "servedColumn": 21,
+                "url": "http://127.0.0.1:5472/src/county-surface-context.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 311.74499999999995,
+            "inclusiveMs": 311.74499999999995,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "advanceDetail",
+                "path": "/src/undergrowth.js",
+                "servedLine": 82,
+                "servedColumn": 553,
+                "url": "http://127.0.0.1:5472/src/undergrowth.js"
+              },
+              {
+                "function": "update",
+                "path": "/src/groundcover-detail.js",
+                "servedLine": 122,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/groundcover-detail.js"
+              },
+              {
+                "function": "build",
+                "path": "/src/groundcover-detail.js",
+                "servedLine": 72,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/groundcover-detail.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 293.657,
+            "inclusiveMs": 293.657,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "(anonymous)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              }
+            ]
+          },
+          {
+            "selfMs": 259.85799999999995,
+            "inclusiveMs": 303.736,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "step",
+                "path": "/tools/world/route-driver.js",
+                "servedLine": 10,
+                "servedColumn": 20,
+                "url": "http://127.0.0.1:5472/tools/world/route-driver.js"
+              },
+              {
+                "function": "step",
+                "path": "/src/physics.js",
+                "servedLine": 187,
+                "servedColumn": 16,
+                "url": "http://127.0.0.1:5472/src/physics.js"
+              },
+              {
+                "function": "heightAt",
+                "path": "/src/world.js",
+                "servedLine": 371,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "height",
+                "path": "/src/authored-sites.js",
+                "servedLine": 186,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/authored-sites.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 244.05799999999994,
+            "inclusiveMs": 330.113,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "siteAt",
+                "path": "/src/world.js",
+                "servedLine": 650,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "junctionsNear",
+                "path": "/src/authored-sites.js",
+                "servedLine": 310,
+                "servedColumn": 24,
+                "url": "http://127.0.0.1:5472/src/authored-sites.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 209.75799999999992,
+            "inclusiveMs": 209.75799999999992,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "flushUploads",
+                "path": "/src/vegetation.js",
+                "servedLine": 84,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/vegetation.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "add",
+                "path": "/src/botanical-runtime.js",
+                "servedLine": 74,
+                "servedColumn": 5,
+                "url": "http://127.0.0.1:5472/src/botanical-runtime.js"
+              },
+              {
+                "function": "botanicalGeometry",
+                "path": "/src/botanical-runtime.js",
+                "servedLine": 41,
+                "servedColumn": 34,
+                "url": "http://127.0.0.1:5472/src/botanical-runtime.js"
+              },
+              {
+                "function": "normalAttribute",
+                "path": "/src/botanical-runtime.js",
+                "servedLine": 28,
+                "servedColumn": 25,
+                "url": "http://127.0.0.1:5472/src/botanical-runtime.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 182.24,
+            "inclusiveMs": 22729.881000000158,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              }
+            ]
+          },
+          {
+            "selfMs": 181.89000000000004,
+            "inclusiveMs": 207.25200000000007,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/undergrowth.js",
+                "servedLine": 82,
+                "servedColumn": 380,
+                "url": "http://127.0.0.1:5472/src/undergrowth.js"
+              },
+              {
+                "function": "update",
+                "path": "/src/understory-batches.js",
+                "servedLine": 46,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/understory-batches.js"
+              },
+              {
+                "function": "union",
+                "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/chunk-GUADMZWV.js",
+                "servedLine": 10632,
+                "servedColumn": 8,
+                "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/chunk-GUADMZWV.js?v=8ef0bbeb"
+              }
+            ]
+          },
+          {
+            "selfMs": 171.206,
+            "inclusiveMs": 173.23399999999998,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "flushUploads",
+                "path": "/src/vegetation.js",
+                "servedLine": 84,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/vegetation.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "add",
+                "path": "/src/botanical-runtime.js",
+                "servedLine": 74,
+                "servedColumn": 5,
+                "url": "http://127.0.0.1:5472/src/botanical-runtime.js"
+              },
+              {
+                "function": "setGeometryAt",
+                "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/chunk-GUADMZWV.js",
+                "servedLine": 15328,
+                "servedColumn": 16,
+                "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/chunk-GUADMZWV.js?v=8ef0bbeb"
+              }
+            ]
+          },
+          {
+            "selfMs": 169.65800000000004,
+            "inclusiveMs": 169.65800000000004,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 106,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "build",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 67,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "heightAt",
+                "path": "/src/world.js",
+                "servedLine": 371,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "height",
+                "path": "/src/authored-sites.js",
+                "servedLine": 186,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/authored-sites.js"
+              },
+              {
+                "function": "nearestRoadSurface",
+                "path": "/src/destination-road-network.js",
+                "servedLine": 114,
+                "servedColumn": 35,
+                "url": "http://127.0.0.1:5472/src/destination-road-network.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 166.37399999999997,
+            "inclusiveMs": 1045.3060000000005,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "queues",
+                "path": "/src/stream-work-budget.js",
+                "servedLine": 21,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/stream-work-budget.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world-streaming.js",
+                "servedLine": 322,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "object.<computed>",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 95,
+                "servedColumn": 162,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 106,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "build",
+                "path": "/src/world-backdrop.js",
+                "servedLine": 67,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world-backdrop.js"
+              },
+              {
+                "function": "heightAt",
+                "path": "/src/world.js",
+                "servedLine": 371,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "grade",
+                "path": "/src/county-atlas.js",
+                "servedLine": 624,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/county-atlas.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 160.67800000000003,
+            "inclusiveMs": 409.945,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "build",
+                "path": "/src/undergrowth.js",
+                "servedLine": 77,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/undergrowth.js"
+              },
+              {
+                "function": "buildPlants",
+                "path": "/src/undergrowth.js",
+                "servedLine": 64,
+                "servedColumn": 23,
+                "url": "http://127.0.0.1:5472/src/undergrowth.js"
+              },
+              {
+                "function": "groundNormalAt",
+                "path": "/src/world.js",
+                "servedLine": 473,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "groundHeightAt",
+                "path": "/src/world.js",
+                "servedLine": 466,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "sample",
+                "path": "/src/world.js",
+                "servedLine": 469,
+                "servedColumn": 54,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              }
+            ]
+          },
+          {
+            "selfMs": 152.79599999999994,
+            "inclusiveMs": 152.79599999999994,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "liminalExcludes",
+                "path": "/src/world.js",
+                "servedLine": 277,
+                "servedColumn": 18,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "villageSpaceAt",
+                "path": "/src/world.js",
+                "servedLine": 270,
+                "servedColumn": 17,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "fogTownAt",
+                "path": "/src/world.js",
+                "servedLine": 637,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/src/world.js",
+                "servedLine": 639,
+                "servedColumn": 58,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "isFogTown",
+                "path": "/src/settlement-style.js",
+                "servedLine": 4,
+                "servedColumn": 26,
+                "url": "http://127.0.0.1:5472/src/settlement-style.js"
+              },
+              {
+                "function": "Alea",
+                "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js",
+                "servedLine": 24,
+                "servedColumn": 20,
+                "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js?v=7d092187"
+              },
+              {
+                "function": "(anonymous)",
+                "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js",
+                "servedLine": 25,
+                "servedColumn": 25,
+                "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js?v=7d092187"
+              },
+              {
+                "function": "mash",
+                "path": "/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js",
+                "servedLine": 81,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/artifacts/driving-quality/west-diagnostic/vite-cache/deps/alea.js?v=7d092187"
+              }
+            ]
+          },
+          {
+            "selfMs": 150.70100000000002,
+            "inclusiveMs": 1315.7570000000007,
+            "stack": [
+              {
+                "function": "(root)",
+                "path": "V8/runtime",
+                "servedLine": 0,
+                "servedColumn": 0,
+                "url": ""
+              },
+              {
+                "function": "probe.run",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 125,
+                "servedColumn": 12,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "update",
+                "path": "/src/world.js",
+                "servedLine": 981,
+                "servedColumn": 9,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "updateWorld",
+                "path": "/src/world-streaming.js",
+                "servedLine": 195,
+                "servedColumn": 28,
+                "url": "http://127.0.0.1:5472/src/world-streaming.js"
+              },
+              {
+                "function": "next",
+                "path": "/@id/__x00__virtual:county-stream-profile",
+                "servedLine": 96,
+                "servedColumn": 278,
+                "url": "http://127.0.0.1:5472/@id/__x00__virtual:county-stream-profile"
+              },
+              {
+                "function": "buildChunk",
+                "path": "/src/world.js",
+                "servedLine": 948,
+                "servedColumn": 14,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "buildGrassCover",
+                "path": "/src/grass-cover.js",
+                "servedLine": 36,
+                "servedColumn": 33,
+                "url": "http://127.0.0.1:5472/src/grass-cover.js"
+              },
+              {
+                "function": "ruralFieldAt",
+                "path": "/src/world.js",
+                "servedLine": 288,
+                "servedColumn": 15,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              },
+              {
+                "function": "regionAt",
+                "path": "/src/world.js",
+                "servedLine": 356,
+                "servedColumn": 11,
+                "url": "http://127.0.0.1:5472/src/world.js"
+              }
+            ]
+          }
+        ],
+        "sampledPhases": {}
+      }
+    },
+    "coarseSweepPhaseMs": {
+      "world.buildingLotsNear": {
+        "count": 818,
+        "totalMs": 32.1999999997206,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.20000000018626451,
+        "maxMs": 0.6000000000931323,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "scannedProps.update": {
+        "count": 2639,
+        "totalMs": 23.80000000121072,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.10000000009313226,
+        "maxMs": 1.1000000000931323,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "world.updateAuthoredSites": {
+        "count": 2639,
+        "totalMs": 23.40000000037253,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.10000000009313226,
+        "maxMs": 1.1000000000931323,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "surfaceDetails.update": {
+        "count": 2639,
+        "totalMs": 3.3999999994412065,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0.09999999962747097,
+        "maxMs": 0.10000000009313226,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildTreePlacements.next": {
+        "count": 12960,
+        "totalMs": 596.5999999903142,
+        "p50Ms": 0,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 0.39999999990686774,
+        "maxMs": 4.300000000279397,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildTerrainGeometry.next": {
+        "count": 9078,
+        "totalMs": 1174.6000000163913,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.39999999990686774,
+        "p99Ms": 0.7000000001862645,
+        "maxMs": 6.300000000279397,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildChunk.next": {
+        "count": 121256,
+        "totalMs": 10455.199999996461,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 0.5,
+        "maxMs": 22.299999999813735,
+        "over16Ms": 1,
+        "over50Ms": 0
+      },
+      "discoverySilhouettes.update": {
+        "count": 2639,
+        "totalMs": 16.500000000931323,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0.10000000009313226,
+        "maxMs": 2.3999999999068677,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "vegetation.update": {
+        "count": 2639,
+        "totalMs": 194.80000000214204,
+        "p50Ms": 0,
+        "p95Ms": 0.5,
+        "p99Ms": 0.8999999999068677,
+        "maxMs": 8,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "understory.update": {
+        "count": 2639,
+        "totalMs": 884.3000000002794,
+        "p50Ms": 0.09999999962747097,
+        "p95Ms": 1.6000000000931323,
+        "p99Ms": 2.3999999999068677,
+        "maxMs": 21.899999999906868,
+        "over16Ms": 1,
+        "over50Ms": 0
+      },
+      "countySilhouettes.update": {
+        "count": 2639,
+        "totalMs": 35.69999999832362,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.19999999972060323,
+        "maxMs": 1.7000000001862645,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "vegetation.flushUploads": {
+        "count": 2639,
+        "totalMs": 628.9999999944121,
+        "p50Ms": 0,
+        "p95Ms": 1.2000000001862645,
+        "p99Ms": 2.5,
+        "maxMs": 8.600000000093132,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "backdrop.update": {
+        "count": 2639,
+        "totalMs": 1448.00000004936,
+        "p50Ms": 0.8000000002793968,
+        "p95Ms": 1.2000000001862645,
+        "p99Ms": 1.7999999998137355,
+        "maxMs": 7.5,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "forestImpostors.update": {
+        "count": 2639,
+        "totalMs": 872.8999999808148,
+        "p50Ms": 0,
+        "p95Ms": 0.8999999999068677,
+        "p99Ms": 1.1000000000931323,
+        "maxMs": 5,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildBuildings.next": {
+        "count": 228,
+        "totalMs": 21.200000004377216,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 0.2999999998137355,
+        "maxMs": 0.40000000037252903,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "understory.buildGarden.next": {
+        "count": 114,
+        "totalMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "maxMs": 0,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "treeBatches.add": {
+        "count": 1384,
+        "totalMs": 588.8999999910593,
+        "p50Ms": 0.3000000002793968,
+        "p95Ms": 1.1000000000931323,
+        "p99Ms": 2.3999999999068677,
+        "maxMs": 6.100000000093132,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "understory.build.next": {
+        "count": 17620,
+        "totalMs": 701.5999999986961,
+        "p50Ms": 0,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 0.39999999990686774,
+        "maxMs": 4.7999999998137355,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "surfaceDetails.build.next": {
+        "count": 2298,
+        "totalMs": 16.6000000028871,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.10000000009313226,
+        "maxMs": 0.2999999998137355,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "discoveryRenderer.populate": {
+        "count": 113,
+        "totalMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "maxMs": 0,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "vegetation.setTrees": {
+        "count": 124,
+        "totalMs": 27.799999999813735,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.8000000002793968,
+        "p99Ms": 1.7999999998137355,
+        "maxMs": 2.3000000002793968,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "treeBatches.remove": {
+        "count": 1374,
+        "totalMs": 8.900000001303852,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0.10000000009313226,
+        "maxMs": 1.7000000001862645,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "world.release": {
+        "count": 93,
+        "totalMs": 8.099999998230487,
+        "p50Ms": 0,
+        "p95Ms": 0.2999999998137355,
+        "p99Ms": 2,
+        "maxMs": 2,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildDistant.next": {
+        "count": 4120,
+        "totalMs": 728.5000000149012,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.5,
+        "p99Ms": 0.8999999999068677,
+        "maxMs": 6.400000000372529,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildHighwayProfile.next": {
+        "count": 198,
+        "totalMs": 9.800000000745058,
+        "p50Ms": 0,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 1,
+        "maxMs": 1.099999999627471,
+        "over16Ms": 0,
+        "over50Ms": 0
+      },
+      "buildRibbon.next": {
+        "count": 396,
+        "totalMs": 12.300000002142042,
+        "p50Ms": 0,
+        "p95Ms": 0.10000000009313226,
+        "p99Ms": 0.5,
+        "maxMs": 0.8000000002793968,
+        "over16Ms": 0,
+        "over50Ms": 0
+      }
+    }
+  },
+  "conclusion": "The >50 ms driving outliers did not reproduce under tracing; longer idle-drain updates remain. No unsupported cause or hardware FPS conclusion."
+}

@@ -28,7 +28,7 @@ export function createRenderBudget(baseRatio,onChange,{minRatio=.75,targetMs=18}
       change(Math.min(base,Math.max(minimum,ratio)),'viewport');
       state.reflectionTier=ratio<baseRatio?'reduced':'full';reset();
     },
-    update(ms,{cpuMs,gpuBackpressure=false}={}){
+    update(ms,{cpuMs,gpuBackpressure=false,allowReduction=true}={}){
       if(!Number.isFinite(ms)||ms<=0)return;
       const cpuKnown=Number.isFinite(cpuMs)&&cpuMs>=0;
       // Mixed load previously locked adaptation: a 22 ms CPU callback prevented
@@ -50,6 +50,9 @@ export function createRenderBudget(baseRatio,onChange,{minRatio=.75,targetMs=18}
       if(cpuLimited){slow=fast=0;state.limitedBy='cpu';return;}
       if(warm<1000||clock<settleUntil){slow=fast=0;state.limitedBy='warming';return;}
       if(probe&&clock>=probe.until)probe=null;
+      // Give scene-detail changes time to take effect first. Keep sampling and
+      // allow pixel recovery; a failed upscale may still roll back immediately.
+      if(!allowReduction&&!probe&&average>targetMs*1.08){slow=fast=0;state.limitedBy='scene-first';return;}
       if(average>targetMs*1.08){slow+=ms;fast=0;state.limitedBy=waitingOnGPU?'gpu-backpressure':'render';}
       else if(average<targetMs*.98){fast+=ms;slow=0;state.limitedBy='within-budget';}
       else{slow=fast=0;state.limitedBy='within-budget';}

@@ -3,7 +3,8 @@ import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
-import {createGameRenderer,rendererDiagnostics,renderCounters} from './render/runtime.js';
+import {warmOpeningTextures} from './render/opening-textures.js';
+import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
 import {COUNTY} from './county-config.js';
 import {loadCountyAtlas} from './county-atlas.js';
@@ -67,6 +68,14 @@ try {
   const renderer=await createGameRenderer({width:v.width,height:v.height,pixelRatio:pixelLimits.baseRatio,onLost(){ui.fail();const detail=document.querySelector('#error p');if(detail)detail.textContent='The graphics device disconnected. Reload to continue; saved photographs are kept.';}});
   $('game').appendChild(renderer.domElement);
 
+  // These assets are required at every start and do not depend on the county.
+  // Begin their independent work together, retaining normal errors/fallbacks at
+  // the point of use. The handlers prevent early rejections going unobserved.
+  const cockpitReady=createCockpit(camera,renderer,scene,{mobile});
+  void cockpitReady.catch(()=>{});
+  const overcastReady=new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');
+  void overcastReady.catch(()=>{});
+
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
     const county=await loadCountyAtlas();
@@ -90,7 +99,7 @@ try {
   // Real overcast radiance gives wet surfaces broad, structured highlights.
   // The procedural sky remains visible; this probe is convolved only once.
   let envTarget,environmentSource='overcast-hdr';
-  try{const hdr=await new HDRLoader().loadAsync('/assets/road-pbr/overcast.hdr');envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
+  try{const hdr=await overcastReady;envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
   catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
@@ -108,7 +117,7 @@ try {
   let headlampLevel=0;
 
   await ui.progress('Preparing your car…',26);
-  const cockpit=await createCockpit(camera,renderer,scene,{mobile});
+  const cockpit=await cockpitReady;
   function applySceneQuality(){
     const tier=sceneBudget.state.tier,profile=SCENE_TIERS[tier];
     if(tier!==appliedSceneTier){
@@ -125,6 +134,7 @@ try {
   bindRadioControls(cockpit.radio);
   await ui.progress('Loading the landscape…',48);
   await world.ready;
+  await warmOpeningTextures(renderer,world);
   world.scannedProps.bindRenderer(renderer,camera);
   await ui.progress('Connecting the roads…',54);
   await warmAuthoredRoads(world);
@@ -132,14 +142,6 @@ try {
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
   const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'original'}),nightLighting=createNightLighting(scene,world);
-  let cemeteryPreparation;
-  function prepareNearbyCemetery(p){
-    if(cemeteryPreparation)return cemeteryPreparation;
-    const site=world.authored().plan('sad_hill');
-    if(site&&Math.hypot(p.x-site.x,p.z-site.z)<900)
-      cemeteryPreparation=world.authoredRenderer.precompileCemetery(renderer,camera,scene).catch(error=>console.warn('Cemetery shader preparation failed',error));
-    return cemeteryPreparation;
-  }
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
@@ -160,7 +162,6 @@ try {
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
-  await prepareNearbyCemetery(position);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
   await world.scannedProps.prepare(position);
@@ -174,7 +175,7 @@ try {
   await ui.progress('Loading nearby terrain…',72);
   // Every tile touching the 220 m view is complete, including at cell edges.
   // Distant corners of the square reserve can stream after the opening view.
-  world.preload(position,{initialDistance:220});
+  await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
@@ -300,7 +301,6 @@ try {
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
-    void prepareNearbyCemetery(position);
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
@@ -319,7 +319,8 @@ try {
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
   await ui.progress('Checking the view…',96);
-  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);await post.settleReflections();render(0);
+  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);
+  await post.settleReflections();render(0);await finishOpeningFrame(renderer);
   const animateGame=now=>{
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
@@ -330,8 +331,8 @@ try {
     previous=now;
     const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
-      quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure});
       sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio});
+      quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;

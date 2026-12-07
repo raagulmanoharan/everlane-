@@ -5,7 +5,8 @@ const step=(b,seconds,ms,options={})=>{for(let t=0;t<seconds*1000;t+=ms)b.update
 for(const [w,h] of [[480,270],[1366,768],[1920,1080],[2560,1440],[3840,2160],[7680,4320]])for(const dpr of [1,1.25,2,3]){
  const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr);
  assert(baseRatio<=dpr&&baseRatio<=1.5&&minRatio>0&&minRatio<=baseRatio);
- assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2<=960*540+1);
+ assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2>=Math.min(w*h*baseRatio**2,1600*900)-1);
+ assert(minRatio>=baseRatio*5/6);
  const b=createRenderBudget(baseRatio,()=>{},{minRatio});step(b,40,47.6,{cpuMs:4});assert.equal(b.state.ratio,minRatio);
  const small=renderPixelLimits(480,270,1);b.setViewportLimits(small.baseRatio,small.minRatio);
  assert(b.state.ratio>=small.minRatio&&b.state.ratio<=small.baseRatio);
@@ -29,3 +30,20 @@ step(probe,40,1000/60,{cpuMs:4});assert.equal(probe.state.tier,1,'failed probes 
 for(const v of [NaN,Infinity,0,-1])probe.update(v);assert.equal(probe.state.tier,1);
 for(const t of SCENE_TIERS){assert(t.aoScale>0);assert(t.volumeScale>0);assert(t.trees[1]+55<t.trees[3]+45);}
 console.log('PASS adaptive scene/pixel budgets: resolutions through 8K/3x DPR, persistent CPU/GPU/mixed load, isolated hitches, pause, recovery and failed probes. Synthetic policy checks, not hardware FPS.');
+
+// Both controllers share an explicit order: scene first, pixels last. A single
+// scene change cannot simultaneously blur the image or probe extra detail.
+const scene=createSceneBudget(),pixels=createRenderBudget(1,()=>{},{minRatio:5/6});
+let previousTier=scene.state.tier,firstPixelChange=null,minimumSettled=0;
+for(let elapsed=0;elapsed<30000;elapsed+=40){
+ scene.update(40,{cpuMs:5,ratio:pixels.state.ratio,baseRatio:1});
+ if(scene.state.tier===3&&previousTier!==3)minimumSettled=elapsed;
+ pixels.update(40,{cpuMs:5,allowReduction:scene.pixelReductionReady});
+ if(pixels.state.changes&&firstPixelChange===null)firstPixelChange=elapsed;
+ if(scene.state.tier!==previousTier)assert.equal(pixels.state.ratio,1);
+ previousTier=scene.state.tier;
+}
+assert(firstPixelChange>=minimumSettled+3000,'scene reductions must settle before pixels');
+assert.equal(pixels.state.ratio,5/6);
+// Small native viewports must never become coarse thumbnails under pressure.
+for(const [w,h] of [[640,360],[1280,720],[1366,768]])assert.equal(renderPixelLimits(w,h,1).minRatio,1);

@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import { gunzipSync } from "node:zlib";
 import { createCountyAtlas } from "../../src/county-atlas.js";
 import { COUNTY } from "../../src/county-config.js";
+import {decodeCountyFloats} from '../../src/county-float-codec.js';
 const defaultRoot = new URL(`../../public${COUNTY.assetRoot}/`, import.meta.url);
 export function readAtlas(directory=process.env.COUNTY_ATLAS_ROOT) {
  const root=directory?pathToFileURL(path.resolve(directory)+'/'):defaultRoot;
@@ -14,9 +15,7 @@ export function readAtlas(directory=process.env.COUNTY_ATLAS_ROOT) {
  const floats = (name) => {
   const raw = fs.readFileSync(new URL(name, root)),
     b = name.endsWith(".gz") ? gunzipSync(raw) : raw;
-  return new Float32Array(
-    b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength),
-  );
+  return decodeCountyFloats(b,{packed:name.endsWith('.df32.gz')});
 };
   const manifest = json("manifest.json.gz");
   const parts = (names) => {
@@ -35,7 +34,7 @@ export function readAtlas(directory=process.env.COUNTY_ATLAS_ROOT) {
     points: parts(manifest.buffers.roads),
     pavement: parts(manifest.buffers.pavement),
     trunk: floats("trunk.bin"),
-    terrain: floats("terrain.bin"),
+    terrain: floats(manifest.buffers.terrain||"terrain.bin"),
     sites: json("sites.json"),
     regions: json("regions.json"),
   });

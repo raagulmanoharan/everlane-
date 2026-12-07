@@ -20,7 +20,7 @@ import {createArchitecturalGlass} from './architectural-glass.js';
 import {createScannedProps} from './scanned-props.js';
 import {finishBuild} from './cooperative.js';
 import {acquireGrass,recycleGrass,releaseChunk,disposeWorld} from './world-resources.js';
-import {preloadWorld,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
+import {preloadWorld,preloadWorldAsync,isWorldReady,prioritizeJourney,updateWorld} from './world-streaming.js';
 import {updateAuthoredSites} from './authored-site-streaming.js';
 import {wornSignFace} from './sign-wear.js';
 import {createRoadSignPlanner,createRoadSignRenderer} from './strange-road-signs.js';
@@ -184,7 +184,9 @@ export class World {
     this.countySilhouettes=createCountySilhouettes(this);
     this.backdrop=createWorldBackdrop(this);
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>{this.authoredRenderer.prepareGrove();this.authoredRenderer.prepareCemetery();this.authoredRenderer.prepareKeeper();return this.discoverySilhouettes.prepare();});
+    // Detailed destination templates use the existing approach preparation
+    // generator. A distant cemetery/grove/pier must not hold up every new drive.
+    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 
@@ -973,6 +975,7 @@ export class World {
   }
   release(chunk) {return releaseChunk(this,chunk);}
   preload(position,options) {return preloadWorld(this,position,options);}
+  preloadAsync(position,options) {return preloadWorldAsync(this,position,options);}
   readyAround(position,radius=180,options) {return isWorldReady(this,position,radius,options);}
   prioritizeJourney(tiles,position) {return prioritizeJourney(this,tiles,position);}
   update(position,options) {return updateWorld(this,position,options);}

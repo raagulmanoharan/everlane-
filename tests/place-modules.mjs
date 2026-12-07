@@ -16,3 +16,13 @@ for(const seed of ['picturesque','evergreen','another seed']){
 }
 const query=create('picturesque');assert.throws(()=>query.near(NaN,0),RangeError);assert.throws(()=>query.near(0,-1),RangeError);
 console.log(JSON.stringify({passed:true,types:[...types],places:all.length,cache:p.cacheSize},null,2));
+
+// Negative-result caching: a meadow without a rural module is queried once,
+// remains bounded, and regenerates identically after eviction.
+let samples=0;
+const empty=createPlaceModules('empty-cache',{regions:{sample(){samples++;return {grassland:1};},villageCentersNear(){return [];}}});
+for(let i=0;i<20000;i++)assert.equal(empty.ruralAt(7),null);
+assert.equal(samples,1);
+for(let i=0;i<200;i++)empty.ruralAt(i);
+assert(empty.cacheSize<=PLACE_MODULE_LIMITS.cache);
+assert.equal(empty.ruralAt(7),null);

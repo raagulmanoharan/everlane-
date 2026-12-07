@@ -146,7 +146,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   if(initialSceneTier!==null){if(!observed.includes('createSceneBudget();'))throw Error('No scene budget anchor');observed=observed.replace('createSceneBudget();',`createSceneBudget({initialTier:${initialSceneTier}});`);}
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));
-  for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections']]){
+  for(const [needle,name]of [['poses.reset();syncPose(0);await post.settleReflections();render(0);','initial-render'],['await world.ready;','world-assets'],['await warmAuthoredRoads(world);','road-indices'],['await world.scannedProps.prepare(position);','scanned-props'],['world.preload(position,{initialDistance:220});','initial-preload'],['await world.vegetation.settled();','initial-tree-workers'],['await post.settleReflections();','initial-reflections'],['await finishOpeningFrame(renderer);','opening-gpu-fence'],['await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});','initial-preload']]){
    if(!observed.includes(needle))continue;observed=observed.replace(needle,mark(name+'-start')+needle+mark(name+'-end'));
   }
   const frameAnchor='if(qaNativeTracing){';
@@ -165,7 +165,8 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   if(executablePath)launch.executablePath=executablePath;
   if(software){launch.args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=swiftshader','--disable-vulkan-surface'];if(fs.existsSync('/usr/lib/chromium/vk_swiftshader_icd.json'))launch.env={...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'};}
   browser=await playwright.chromium.launch(launch);
-  page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});report.browserVersion=browser.version();page.setDefaultTimeout(30000);
+  page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
+  await page.addInitScript(()=>{performance.setResourceTimingBufferSize(4096);window.__loadingLongTasks=[];try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__loadingLongTasks.push({start:e.startTime,duration:e.duration});}).observe({type:'longtask',buffered:true});}catch{}});report.browserVersion=browser.version();page.setDefaultTimeout(30000);
   page.on('pageerror',e=>{report.errors.push(e.message);console.error('PAGE_ERROR',e.message);save();});
   page.on('console',m=>{if(m.text().startsWith('NATIVE_BOOT_STAGE ')){try{const stage=JSON.parse(m.text().slice('NATIVE_BOOT_STAGE '.length));report.stages.push(stage);report.lastStage=stage;console.log('NATIVE_BOOT_STAGE',JSON.stringify(stage));save();}catch{}}if(m.type()==='error'){report.errors.push(m.text());console.error('CONSOLE_ERROR',m.text().slice(0,700));save();}});
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
@@ -179,7 +180,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   report.startupMs=Date.now()-started;await page.evaluate(()=>__everwild.stopNativeLoop());
   if(await page.evaluate(()=>__everwild.snapshot().paused))await page.locator('[data-menu-action="drive"]').click();
   await page.evaluate(()=>__everwild.stopNativeLoop());
-  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot()}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
+  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot(),loading:{longTasks:window.__loadingLongTasks,resources:performance.getEntriesByType('resource').filter(r=>/^\/(assets|world|__profile-atlas)\//.test(new URL(r.name).pathname)).map(r=>({path:new URL(r.name).pathname,encodedBodySize:r.encodedBodySize,decodedBodySize:r.decodedBodySize,transferSize:r.transferSize,start:r.startTime,duration:r.duration}))}}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
   const capture=async name=>{
    if(captureMode==='none')return;
    const attempt={name,method:captureMode,passed:false};report.captureAttempts.push(attempt);save();let style;
@@ -191,7 +192,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
      const clip=await bounded(page.locator('#game canvas').boundingBox(),3000,'Canvas bounds');if(!clip)throw Error('Actual game canvas has no compositor bounds');
      bytes=await bounded(page.screenshot({type:'png',clip,animations:'disabled',timeout:15000}),18000,'Compositor canvas screenshot');
     }
-    const file=name+'.png';fs.writeFileSync(path.join(output,file),bytes);attempt.file=file;attempt.pixels=pngStats(bytes);
+    attempt.completedAfterNavigationMs=Date.now()-started;const file=name+'.png';fs.writeFileSync(path.join(output,file),bytes);attempt.file=file;attempt.pixels=pngStats(bytes);
     if(!attempt.pixels.nonempty)throw Error('Capture has no verified nonempty scene pixels');
     attempt.passed=true;report.captures.push({file,method:captureMode,pixels:attempt.pixels,provenance:captureMode==='compositor'?'Actual full-game canvas clipped from Chromium compositor; only DOM overlays hidden':'Explicit full-game runtime GPU fence and canvas readback'});console.log('NATIVE_GAME_CAPTURE',file,captureMode);
    }catch(error){attempt.failure=error.message;console.log('NATIVE_GAME_CAPTURE_FAILED',name,error.message);}

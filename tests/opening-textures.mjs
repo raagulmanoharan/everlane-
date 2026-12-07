@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {warmOpeningTextures} from '../src/render/opening-textures.js';
+const a={isTexture:true},b={isTexture:true},events=[];
+const world={roadPBR:{color:a,normal:b},grassTexture:a,grass:{material:{map:b}},asphaltTexture:{}};
+const renderer={initTexture(t){events.push(t);}};
+assert.deepEqual(await warmOpeningTextures(renderer,world,{yieldTask:async()=>events.push('yield')}),{uploaded:2});
+assert.deepEqual(events,[a,'yield',b,'yield'],'upload once per identity and yield between textures');
+assert.deepEqual(await warmOpeningTextures(renderer,{},{}),{uploaded:0});
+await assert.rejects(warmOpeningTextures({initTexture(){throw Error('device lost');}},world),/device lost/);
+console.log('PASS bounded opening texture uploads: shared identity, cooperative scheduling, error propagation; no render target changes.');

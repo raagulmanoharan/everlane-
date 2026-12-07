@@ -16,6 +16,7 @@ import {createCountyLandforms,regionalCuttingWeight} from './county-landforms.js
 import {createRiverOfHillsTerrain} from './river-of-hills.js';
 import {createMeasuredTerrain} from './measured-terrain.js';
 import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
+import {decodeCountyFloatsAsync} from './county-float-codec.js';
 export const COUNTY_QUERY_INDEX_BUDGET=Object.freeze({buckets:128,bytes:2*1024*1024});
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
@@ -42,15 +43,14 @@ export async function loadCountyAtlas(fetcher = fetch) {
             ).arrayBuffer()
           : bytes.buffer;
       return binary
-        ? new Float32Array(data)
+        ? decodeCountyFloatsAsync(data,{packed:name.endsWith('.df32.gz')})
         : JSON.parse(new TextDecoder().decode(data));
     }
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
-  const [manifest, trunk, terrain, sites, regions] = await Promise.all([
+  const [manifest, trunk, sites, regions] = await Promise.all([
     read("manifest.json.gz"),
     read("trunk.bin", true),
-    read("terrain.bin", true),
     read("sites.json"),
     read("regions.json"),
   ]);
@@ -65,10 +65,11 @@ export async function loadCountyAtlas(fetcher = fetch) {
     }
     return data;
   };
-  const [points, pavement, measuredTerrain] = await Promise.all([
+  const [points, pavement, measuredTerrain, terrain] = await Promise.all([
     readParts(manifest.buffers.roads),
     readParts(manifest.buffers.pavement),
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
+    read(manifest.buffers.terrain||'terrain.bin',true),
   ]);
   return createCountyAtlas({
     manifest,

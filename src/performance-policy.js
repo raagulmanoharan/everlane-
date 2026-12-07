@@ -10,7 +10,9 @@ export const SCENE_TIERS=Object.freeze([
 export function renderPixelLimits(width,height,dpr=1){
  const area=Math.max(1,width)*Math.max(1,height);
  const baseRatio=Math.min(Math.max(.1,dpr),1.5,Math.sqrt(1920*1080/area));
- return {baseRatio,minRatio:Math.min(baseRatio*.75,Math.sqrt(960*540/area))};
+ // Keep at least a 900p-equivalent image on large displays, and native pixels
+ // on smaller ones. Scene cost is reduced before touching this final reserve.
+ return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*5/6,Math.sqrt(1600*900/area)))};
 }
 
 /** Active-frame feedback, independent of GPU brand/OS. Short streaming hitches
@@ -36,5 +38,6 @@ export function createSceneBudget({initialTier=1,targetMs=18}={}){
    const next=probe?probe.tier:tier+1,failed=!!probe;probe=null;if(failed)retryUntil=clock+60000;
    change(next,failed?'failed-detail-probe':'sustained-frame-cost');
   }else if(fast>=15000&&tier>0&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
- },reset(){samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},get state(){return state;}};
+ },reset(){samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
+ get pixelReductionReady(){return state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};
 }

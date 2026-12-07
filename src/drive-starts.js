@@ -4,9 +4,9 @@
 // See docs/performance/RESTORED-DRIVES.md; this is not a runtime foliage cap.
 export const DRIVE_STARTS=Object.freeze([
   {id:'northshore',road:'cross-0-1',index:269},
-  {id:'west-reach',road:'cross-4-1/part-2-1',index:340},
+  {id:'west-reach',road:'cross-4-1/part-2-1',index:391},
   {id:'mere-downs',road:'regional-149/part-0-2',index:173},
-  {id:'pine-highway',road:'belt-8-3',index:532},
+  {id:'pine-highway',road:'belt-8-3',index:526},
 ].map(Object.freeze));
 export const DRIVE_HISTORY_KEY='everwild.drive-starts.v1';
 export const DRIVE_HISTORY_LENGTH=2;
