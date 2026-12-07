@@ -3,7 +3,7 @@ import {createSecondBellLights} from './second-bell-lights.js';
 const sample='/assets/second-bell/bell.ogg';
 const speechRoot='/assets/second-bell/voice/';
 
-export function installSecondBell({world,params,scene}){
+export function installSecondBell({world,params,scene,driverX=.4}){
  const a=secondBellAnchors(world.authored().plan('echo_underpass'));if(!a)return null;
  const lights=scene?createSecondBellLights(scene,a.under):null;
  const root=document.createElement('aside');root.setAttribute('aria-label','Return Crossing encounter');
@@ -49,7 +49,7 @@ export function installSecondBell({world,params,scene}){
   const clip=clips.get(id);
   if(!clip||context?.state!=='running'||!output)return false;
   const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain(),pan=context.createStereoPanner();
-  source.buffer=clip;filter.type='lowpass';filter.frequency.value=4550;gain.gain.value=.80;pan.pan.value=.30;
+  source.buffer=clip;filter.type='lowpass';filter.frequency.value=4550;gain.gain.value=.80;pan.pan.value=driverX>0?-.30:.30;
   source.connect(filter).connect(gain).connect(pan).connect(output);
   source.onended=()=>{if(activeClip===source)activeClip=null;source.disconnect();filter.disconnect();gain.disconnect();pan.disconnect();};
   activeClip=source;source.start();return true;

@@ -153,7 +153,7 @@ try {
   document.addEventListener('keydown',e=>{if(!e.repeat&&!paused)void drivingAudio.unlock();});
   const driverEye=cockpit.driverEye||new THREE.Vector3(-.20,1.015,.18);
   const destination=world.authored().plan(params.get('destination')||(playtest?'echo_underpass':null));
-  const secondBell=playtest||params.get('encounter')==='second-bell'?await import('./second-bell-browser.js').then(m=>m.installSecondBell({world,params,scene})):null;
+  const secondBell=playtest||params.get('encounter')==='second-bell'?await import('./second-bell-browser.js').then(m=>m.installSecondBell({world,params,scene,driverX:cockpit.driverEye?.x})):null;
   // Shared seed/site links resolve to the current real entrance, including
   // links created before the destination-road layout changed.
   // Keep a normal new drive ahead of any flyover entry that spans the spawn.
