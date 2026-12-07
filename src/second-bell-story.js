@@ -1,4 +1,4 @@
-import {worldRoadPoint} from './destination-road-network.js';
+import {localRoadPoint,worldRoadPoint} from './destination-road-network.js';
 
 export const JUNE_LINES=Object.freeze({
  pickup:'Are you going past the crossing? Anywhere the other side will do.',
@@ -13,7 +13,8 @@ export function secondBellAnchors(plan){
  const under=plan.journey?.underpass;
  if(!stop||!under)return null;
  // Use the open apron at the authored stop, offset from the primary through line.
- const bay={...worldRoadPoint(plan,stop.x+14,stop.z),y:stop.y};
+ const bay={...worldRoadPoint(plan,stop.x+6.2,stop.z-1),y:stop.y,
+  inApron:p=>{const local=localRoadPoint(plan,p.x,p.z);return local.x>=stop.x+5&&local.x<=stop.x+7.8&&Math.abs(local.z-(stop.z-1))<=2.6;}};
  return {bay,under:{x:under.x,z:under.z,y:under.floor,deck:under.y},
   reply:{x:under.x+14,z:under.z-12,y:under.floor-2}};
 }
@@ -30,7 +31,7 @@ export function createSecondBell(anchors,emit=()=>{}){
   update(dt,p,speed,{enabled=true,grounded=true}={}){
    active=enabled;if(!enabled){offer=false;parked=false;return;}
    const step=Math.max(0,Math.min(.1,dt));clock+=step;
-   const atBay=planar(p,anchors.bay)<=5.5&&Math.abs(p.y-anchors.bay.y)<2.8;
+   const atBay=(anchors.bay.inApron?.(p)??(planar(p,anchors.bay)<=2))&&Math.abs(p.y-anchors.bay.y)<2.8;
    parked=atBay&&Math.abs(speed)<.5&&grounded;
    offer=parked&&!riding&&!left&&!first;
    const range=planar(p,anchors.under);

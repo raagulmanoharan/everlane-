@@ -13,6 +13,8 @@ const fixture=()=>{const events=[];return {e:events,s:createSecondBell(a,(x)=>ev
 const approach={...a.under,x:a.under.x-45};
 const advance=(s,t,p,pace=0,options)=>{for(let i=0;i<t*20;i++)s.update(.05,p,pace,options);};
 const {e,s}=fixture();
+const apronLimit={...a.bay,z:a.bay.z+5.7};
+advance(s,1,apronLimit,0);assert(!s.state.offer);
 advance(s,1,a.bay,7);assert(!s.state.offer&&!s.offerLift());
 advance(s,1,a.bay,0,{grounded:false});assert(!s.state.offer);
 advance(s,1,a.bay);assert(s.state.offer&&s.offerLift()&&!s.offerLift());
