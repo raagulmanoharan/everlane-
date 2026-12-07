@@ -1,26 +1,36 @@
 # Cinematic quality kanban
 
-Updated 7 December 2026. Main inspected at `783a59e`.
+Updated 7 December 2026. Main verified at `783a59e`; execution branch
+`feat/cinematic-quality-foundation` preserves the planning commit `b9f3f68`.
 
-**Planning only.** No runtime changes, new gameplay captures, merge or deployment in this pass.
+**Implementation in progress.** The first batch fixes glass ownership and terrain
+construction slices, adds bounded diagnostics and records actual native captures.
+No merge, deployment or visual-quality gate is complete.
 
-[Full plan](PLAN.md) · [Acceptance gates](VALIDATION.md) · [Machine-readable backlog](BACKLOG.json)
+[Execution and evidence](EXECUTION.md) · [Full plan](PLAN.md) · [Acceptance gates](VALIDATION.md) · [Backlog](BACKLOG.json)
 
-The user confirmed the recent Dot work is included. Earlier November reports remain historical; their pending hardware/regional-download work is carried forward.
+Dot's merged driving/audio, landmark and tree-memory work is preserved. The
+curved-atlas and Second Bell drafts remain separately gated.
 
-## Ready to start
+
+## In progress
 
 | ID | Item | Gate | Depends on |
 | --- | --- | --- | --- |
 | CQ01 | Capture fresh startup, frame-time and long-session baseline | G0 | CQ00 |
+| CQ03 | Diagnose degradation and audit resource ownership | G1 | CQ01 |
+| CQ04 | Repair demonstrated lifetime and queue failures | G1 | CQ03 |
+
+## Ready
+
+| ID | Item | Gate | Depends on |
+| --- | --- | --- | --- |
 | CQ02 | Freeze noir shot deck and four pilot journeys | G0 | CQ00 |
 
 ## Queued by dependency
 
 | ID | Item | Gate | Depends on |
 | --- | --- | --- | --- |
-| CQ03 | Diagnose degradation and audit resource ownership | G1 | CQ01 |
-| CQ04 | Repair demonstrated lifetime and queue failures | G1 | CQ03 |
 | CQ05 | Design and validate spatial package format | G2 | CQ01 |
 | CQ06 | Implement complete local opening and safe regional delivery | G2 | CQ04, CQ05 |
 | CQ07 | Move expensive deterministic preparation offline or to workers | G2 | CQ03, CQ05 |
@@ -38,28 +48,34 @@ The user confirmed the recent Dot work is included. Earlier November reports rem
 | CQ19 | Prototype realistic windshield beads, rivulets and wiper film | G4 | CQ08, CQ11, CQ13 |
 | CQ20 | Connect exterior rain, shelter, ripples and tyre spray | G4 | CQ09, CQ16, CQ19 |
 | CQ21 | Finish recorded driving and quiet weather soundscape | G4 | CQ01, CQ20 |
-| CQ24 | Complete four cinematic pilot journeys | G4 | CQ14, CQ15, CQ18, CQ20, CQ21 |
 | CQ22 | Calibrate sedan weight, suspension, slip and controls | G5 | CQ01, CQ04 |
 | CQ23 | Qualify curved atlas, all site mouths and road support | G5 | CQ00, CQ09, CQ22 |
+| CQ24 | Complete four cinematic pilot journeys | G4 | CQ14, CQ15, CQ18, CQ20, CQ21 |
 | CQ25 | Integrate Second Bell as a separately qualified optional encounter | G5 | CQ21, CQ23, CQ24 |
-| CQ29 | Expand proven quality across the county and all twelve sites | G5 | CQ23, CQ24 |
 | CQ26 | Consolidate ownership and remove verified dead paths | G6 | CQ25, CQ29 |
 | CQ27 | Qualify hardware, 60-minute soak and native feature regression | G6 | CQ26 |
 | CQ28 | Deliver accessible before/after evidence and release decision | G6 | CQ27 |
+| CQ29 | Expand proven quality across the county and all twelve sites | G5 | CQ23, CQ24 |
 
-## Done — planning verification only
+## Done
 
 | ID | Item | Gate | Depends on |
 | --- | --- | --- | --- |
 | CQ00 | Reconcile main, Dot work and historical evidence | G0 | — |
 
-## Evidence still required
+## Open acceptance gates
 
-- Fresh native hardware startup and 45–60 minute performance baseline; no current universal FPS claim.
-- Complete immutable curved-atlas availability and all site-access gates before promotion.
-- Actual gameplay references and moving review for the four pilots; no generated concepts as after-images.
-- Measured CPU/GPU/allocation budgets and all final rendered journeys.
-- Second Bell remains a separate opt-in draft until its route/audio/presentation pass.
+- G0: baseline and references are partial; hardware and 45–60 minute native
+  rendered evidence are unavailable in the current software-GPU environment.
+- G1: isolated lifetime fixes pass; long-session plateau and remaining hitches
+  are unresolved. No claim that the reported deterioration is fixed.
+- G2: road/ground coverage passes the short CPU route, but visibility, regional
+  delivery, GPU publication and complete journeys are not qualified.
+- G3–G6: sharp presentation, cinematic pilots, weather/audio/handling integration,
+  all-site journeys and final release validation remain queued.
+
+Actual gameplay images in the evidence folder are correctness captures. They
+are not concept art, high-resolution quality approval or an AAA after shot.
 
 ## Historical open-item mapping
 
@@ -67,4 +83,5 @@ The user confirmed the recent Dot work is included. Earlier November reports rem
 - L04 spatial regional delivery → CQ05–CQ09.
 - E01 Keeper support tolerance → reproduce on the current atlas in CQ23.
 
-Completed status means its stated evidence exists. Dependency order, not numerical ID alone, determines execution. The CQ29 expansion deliberately follows the four CQ24 pilots and CQ23 access decision.
+Completed status requires the stated evidence. An implemented subtask does not
+close its full task or gate. CQ29 expansion follows CQ24 pilots and CQ23 access.

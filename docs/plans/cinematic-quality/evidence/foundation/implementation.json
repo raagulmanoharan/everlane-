@@ -1,0 +1,11 @@
+{
+  "commit": "ae864a30cd494c0c24b9cd5e7127679cf149562d",
+  "sourceSha256": "af645808b485b9393e9457737ea3993a6dd11e7e7a6b7f424c6a9981de2333d4",
+  "selectedRelease": "269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "freshMain": "783a59e274fd8d86f0452752e889669d6964f8cf",
+  "sourceUnchangedDuringFinalCapture": true,
+  "initialCockpitSha256": "f188f75312e7ea65ebca4256c8fb24d070f1e0520bf2dd3bcec4af4e1d205625",
+  "initialCockpitMatchesOriginal": true,
+  "merged": false,
+  "deployed": false
+}

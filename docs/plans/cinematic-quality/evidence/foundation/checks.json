@@ -1,0 +1,112 @@
+{
+  "scope": "Targeted existing and new checks run during this execution. Not the full repository suite. Native evidence is separate.",
+  "checks": [
+    {
+      "command": "node tests/weather-glass-lifecycle.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/stream-diagnostics.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/terrain-streaming-slices.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/opening-transfer.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/stream-publication-budget.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/stream-work-budget.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/stream-arrival-budget.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/startup-reserve.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/photography.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/world-lifecycle.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/world-state.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/streaming-pool.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/tree-page-residency.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/botanical-cancellation.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/authored-site-streaming.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/recovery-readiness.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/performance-policy.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/gpu-frame-queue.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/webgpu-frame-timing.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/terrain-seams.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "node tests/river-road-backdrop.mjs",
+      "result": "passed"
+    }
+  ],
+  "other": [
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "log": "build.txt",
+      "warnings": [
+        "Jolt node:module externalized for browser compatibility",
+        "Large bundle chunks remain"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "node --check tools/profile-native-drive.cjs",
+      "result": "passed"
+    },
+    {
+      "command": "node --check tools/profile-county-streaming.cjs",
+      "result": "passed"
+    }
+  ]
+}

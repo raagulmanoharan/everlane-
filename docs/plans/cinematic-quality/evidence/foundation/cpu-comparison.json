@@ -1,0 +1,435 @@
+{
+  "kind": "Continuous CPU-only Jolt town route; not rendered FPS or hardware qualification",
+  "runs": [
+    {
+      "run": "town-complete-before",
+      "sourceSha256": "8aaa66dfefced9ef39b96c1c9b9189849558503bdd4a41c33927734a820e8c97",
+      "harnessSha256": "97c4362f3299580ce4920634169271c7c95b21c4090d8420a0b7c755c07ee897",
+      "physics": {
+        "completed": true,
+        "targetSpeed": 8.3,
+        "steps": 2209,
+        "length": 301.47284885599714,
+        "progress": 297.58891657363125,
+        "maxError": 1.2484114269081092,
+        "maxSpeed": 8.494061296988445,
+        "recoveries": 0,
+        "simulationSeconds": 36.81666666666667,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7112.1459311905755,
+              39.129690117230794,
+              -23651.725268208724
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7149.168108784896,
+              37.86127220896509,
+              -23577.562396875986
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7218.880061868988,
+              39.244954048570385,
+              -23545.973603612827
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7300.338644705177,
+              37.901530680711055,
+              -23508.64400309594
+            ],
+            "fov": 72
+          }
+        ],
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 31.899999999906868
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 98.1999999997206
+        }
+      },
+      "worldUpdateMs": {
+        "count": 2209,
+        "totalMs": 14993.600000009406,
+        "p50Ms": 6.600000000093132,
+        "p95Ms": 12.5,
+        "p99Ms": 30.200000000186265,
+        "maxMs": 137.10000000009313,
+        "over16Ms": 51,
+        "over50Ms": 10
+      },
+      "terrainSliceMs": {
+        "count": 3245,
+        "totalMs": 3391.80000000773,
+        "p50Ms": 0.6000000000931323,
+        "p95Ms": 3.6000000000931323,
+        "p99Ms": 6.599999999627471,
+        "maxMs": 116.60000000009313,
+        "over16Ms": 8,
+        "over50Ms": 2
+      },
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "missingNearCoverageSamples": 0,
+      "latePublicationCount": 0,
+      "drain": {
+        "updates": 650,
+        "wallMs": 7328.299999999814,
+        "updateMs": {
+          "count": 650,
+          "totalMs": 4255.100000008475,
+          "p50Ms": 5.699999999720603,
+          "p95Ms": 10.5,
+          "p99Ms": 20.59999999962747,
+          "maxMs": 59,
+          "over16Ms": 10,
+          "over50Ms": 1
+        },
+        "completed": true
+      },
+      "maxima": {
+        "resident": 89,
+        "pendingChunks": 23,
+        "revision": 146,
+        "treeJobs": 17,
+        "workerJobs": 17,
+        "workerQueue": 15,
+        "uploadsQueued": 5,
+        "uploadsCompleted": 705,
+        "uploadsDiscarded": 1,
+        "treeRecords": 491,
+        "poolVersion": 705,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 0,
+        "revision": 179,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 724,
+        "uploadsDiscarded": 1,
+        "treeRecords": 525,
+        "poolVersion": 724,
+        "authoredSites": 0
+      },
+      "interpretation": "Stopped before the 2000-update limit using the original all-queue idle condition."
+    },
+    {
+      "run": "town-complete-after",
+      "sourceSha256": "af645808b485b9393e9457737ea3993a6dd11e7e7a6b7f424c6a9981de2333d4",
+      "harnessSha256": "97c4362f3299580ce4920634169271c7c95b21c4090d8420a0b7c755c07ee897",
+      "physics": {
+        "completed": true,
+        "targetSpeed": 8.3,
+        "steps": 2209,
+        "length": 301.47284885599714,
+        "progress": 297.58891657363125,
+        "maxError": 1.2484114269081092,
+        "maxSpeed": 8.494061296988445,
+        "recoveries": 0,
+        "simulationSeconds": 36.81666666666667,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7112.1459311905755,
+              39.129690117230794,
+              -23651.725268208724
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7149.168108784896,
+              37.86127220896509,
+              -23577.562396875986
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7218.880061868988,
+              39.244954048570385,
+              -23545.973603612827
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7300.338644705177,
+              37.901530680711055,
+              -23508.64400309594
+            ],
+            "fov": 72
+          }
+        ],
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 27.700000000186265
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 107.29999999981374
+        }
+      },
+      "worldUpdateMs": {
+        "count": 2209,
+        "totalMs": 13149.400000012945,
+        "p50Ms": 5.899999999906868,
+        "p95Ms": 10.299999999813735,
+        "p99Ms": 19.800000000279397,
+        "maxMs": 156.60000000009313,
+        "over16Ms": 38,
+        "over50Ms": 5
+      },
+      "terrainSliceMs": {
+        "count": 6731,
+        "totalMs": 2103.7000000067055,
+        "p50Ms": 0.19999999972060323,
+        "p95Ms": 1,
+        "p99Ms": 2.2999999998137355,
+        "maxMs": 59.10000000009313,
+        "over16Ms": 3,
+        "over50Ms": 1
+      },
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "missingNearCoverageSamples": 0,
+      "latePublicationCount": 0,
+      "drain": {
+        "updates": 2000,
+        "wallMs": 15649.600000000093,
+        "updateMs": {
+          "count": 2000,
+          "totalMs": 6572.100000021979,
+          "p50Ms": 1.6000000000931323,
+          "p95Ms": 6.899999999906868,
+          "p99Ms": 16.700000000186265,
+          "maxMs": 145.70000000018626,
+          "over16Ms": 20,
+          "over50Ms": 6
+        },
+        "completed": true
+      },
+      "maxima": {
+        "resident": 89,
+        "pendingChunks": 24,
+        "revision": 143,
+        "treeJobs": 17,
+        "workerJobs": 17,
+        "workerQueue": 15,
+        "uploadsQueued": 3,
+        "uploadsCompleted": 704,
+        "uploadsDiscarded": 0,
+        "treeRecords": 491,
+        "poolVersion": 704,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 0,
+        "revision": 177,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 730,
+        "uploadsDiscarded": 0,
+        "treeRecords": 525,
+        "poolVersion": 730,
+        "authoredSites": 0
+      },
+      "interpretation": "Reached the 2000-update limit; legacy report completion omitted far-terrain readiness. Not an all-queue pass."
+    },
+    {
+      "run": "town-final-drain",
+      "sourceSha256": "af645808b485b9393e9457737ea3993a6dd11e7e7a6b7f424c6a9981de2333d4",
+      "harnessSha256": "a3dcce909ff582a7268b85b3c99802dbf9054ecd3641f2ea0d057237d90fb1b7",
+      "physics": {
+        "completed": true,
+        "targetSpeed": 8.3,
+        "steps": 2209,
+        "length": 301.47284885599714,
+        "progress": 297.58891657363125,
+        "maxError": 1.2484114269081092,
+        "maxSpeed": 8.494061296988445,
+        "recoveries": 0,
+        "simulationSeconds": 36.81666666666667,
+        "cameraChecks": [
+          {
+            "step": 60,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7112.1459311905755,
+              39.129690117230794,
+              -23651.725268208724
+            ],
+            "fov": 58
+          },
+          {
+            "step": 660,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7149.168108784896,
+              37.86127220896509,
+              -23577.562396875986
+            ],
+            "fov": 72
+          },
+          {
+            "step": 1260,
+            "mode": "third-person",
+            "transitioning": false,
+            "position": [
+              -7218.880061868988,
+              39.244954048570385,
+              -23545.973603612827
+            ],
+            "fov": 58
+          },
+          {
+            "step": 1860,
+            "mode": "cockpit",
+            "transitioning": false,
+            "position": [
+              -7300.338644705177,
+              37.901530680711055,
+              -23508.64400309594
+            ],
+            "fov": 72
+          }
+        ],
+        "collision": {
+          "rebuilds": 13,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 74.79999999981374
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 83.70000000018626
+        }
+      },
+      "worldUpdateMs": {
+        "count": 2209,
+        "totalMs": 12910.400000034831,
+        "p50Ms": 6,
+        "p95Ms": 10.399999999441206,
+        "p99Ms": 16.300000000745058,
+        "maxMs": 79.6000000005588,
+        "over16Ms": 22,
+        "over50Ms": 4
+      },
+      "terrainSliceMs": {
+        "count": 6590,
+        "totalMs": 2013.5000000689179,
+        "p50Ms": 0.20000000018626451,
+        "p95Ms": 1,
+        "p99Ms": 2.1000000005587935,
+        "maxMs": 24.40000000037253,
+        "over16Ms": 1,
+        "over50Ms": 0
+      },
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "missingNearCoverageSamples": 0,
+      "latePublicationCount": 0,
+      "drain": {
+        "updates": 2293,
+        "wallMs": 17922.5,
+        "updateMs": {
+          "count": 2293,
+          "totalMs": 7339.300000055693,
+          "p50Ms": 1.400000000372529,
+          "p95Ms": 7.800000000745058,
+          "p99Ms": 14.799999999813735,
+          "maxMs": 128.29999999981374,
+          "over16Ms": 13,
+          "over50Ms": 3
+        },
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 0,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": false
+        },
+        "completed": true
+      },
+      "maxima": {
+        "resident": 88,
+        "pendingChunks": 24,
+        "revision": 143,
+        "treeJobs": 24,
+        "workerJobs": 24,
+        "workerQueue": 22,
+        "uploadsQueued": 4,
+        "uploadsCompleted": 704,
+        "uploadsDiscarded": 0,
+        "treeRecords": 478,
+        "poolVersion": 704,
+        "authoredSites": 0
+      },
+      "end": {
+        "resident": 81,
+        "pendingChunks": 0,
+        "revision": 177,
+        "treeJobs": 0,
+        "workerJobs": 0,
+        "workerQueue": 0,
+        "uploadsQueued": 0,
+        "uploadsCompleted": 730,
+        "uploadsDiscarded": 0,
+        "treeRecords": 525,
+        "poolVersion": 730,
+        "authoredSites": 0
+      },
+      "interpretation": "All-queue completion explicitly measured."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+✖ all cabin panes sample one pre-glass scene per render, including later renders within the same RAF (10.492458ms)
+✖ format changes and photo resize retire the previous source and return to the driving budget (1.565902ms)
+✖ material disposal releases the final copy and only its own bindings, never borrowed textures or geometry (1.780402ms)
+✖ a failed copy cannot mark the source ready; renderers without serials refresh conservatively (2.35809ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 417.253958
+
+✖ failing tests:
+
+test at tests/weather-glass-lifecycle.mjs:20:1
+✖ all cabin panes sample one pre-glass scene per render, including later renders within the same RAF (10.492458ms)
+  AssertionError [ERR_ASSERTION]: later panes must not copy already refracted glass
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/infinite-world/tests/weather-glass-lifecycle.mjs:22:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/weather-glass-lifecycle.mjs:33:1
+✖ format changes and photo resize retire the previous source and return to the driving budget (1.565902ms)
+  AssertionError [ERR_ASSERTION]: same dimensions do not imply compatible framebuffer formats
+      at TestContext.<anonymous> (file:///workspace/infinite-world/tests/weather-glass-lifecycle.mjs:38:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [FramebufferTexture],
+    expected: [FramebufferTexture],
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/weather-glass-lifecycle.mjs:52:1
+✖ material disposal releases the final copy and only its own bindings, never borrowed textures or geometry (1.780402ms)
+  AssertionError [ERR_ASSERTION]: binding an existing pane must not allocate again
+  
+  BufferAttribute {
+    _normalizationScale: undefined,
+    array: Float32Array(12) [
+      -0.5,
+      0.5,
+      0,
+      0.5,
+      0.5,
+      0,
+      -0.5,
+      -0.5,
+      0,
+      0.5,
+      -0.5,
+      0
+    ],
+    count: 4,
+    gpuType: 1015,
+    isBufferAttribute: true,
+    itemSize: 3,
+    name: '',
+    normalized: false,
+    updateRanges: [],
+    usage: 35044,
+    version: 0
+  }
+  
+      at TestContext.<anonymous> (file:///workspace/infinite-world/tests/weather-glass-lifecycle.mjs:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: {
+      isBufferAttribute: true,
+      name: '',
+      array: Float32Array(12) [
+        -0.5, 0.5,    0,  0.5,
+         0.5,   0, -0.5, -0.5,
+           0, 0.5, -0.5,    0
+      ],
+      itemSize: 3,
+      count: 4,
+      normalized: false,
+      usage: 35044,
+      updateRanges: [],
+      gpuType: 1015,
+      version: 0,
+      _normalizationScale: undefined
+    },
+    expected: {
+      isBufferAttribute: true,
+      name: '',
+      array: Float32Array(12) [
+        -0.5, 0.5,    0,  0.5,
+         0.5,   0, -0.5, -0.5,
+           0, 0.5, -0.5,    0
+      ],
+      itemSize: 3,
+      count: 4,
+      normalized: false,
+      usage: 35044,
+      updateRanges: [],
+      gpuType: 1015,
+      version: 0,
+      _normalizationScale: undefined
+    },
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/weather-glass-lifecycle.mjs:74:1
+✖ a failed copy cannot mark the source ready; renderers without serials refresh conservatively (2.35809ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/infinite-world/tests/weather-glass-lifecycle.mjs:79:62)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,516 @@
+{
+  "kind": "Read-only released county payload inventory; not a regional loader or performance result",
+  "release": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "manifest": {
+    "encodedBytes": 10514104,
+    "decodedBytes": 67794422,
+    "sha256": "91b4e41139924f709c68d04a3b0cc1a260babe2687dc5e14d89d49eeb9b99fbe",
+    "components": [
+      {
+        "key": "districtLots",
+        "jsonBytes": 36629558,
+        "records": 33370
+      },
+      {
+        "key": "roads",
+        "jsonBytes": 14025674,
+        "records": 25767
+      },
+      {
+        "key": "pavementOffsets",
+        "jsonBytes": 8008040,
+        "records": null
+      },
+      {
+        "key": "graph",
+        "jsonBytes": 4570082,
+        "records": 25776
+      },
+      {
+        "key": "nodes",
+        "jsonBytes": 2021093,
+        "records": 14146
+      },
+      {
+        "key": "movements",
+        "jsonBytes": 1499013,
+        "records": 10024
+      },
+      {
+        "key": "junctions",
+        "jsonBytes": 500183,
+        "records": 2898
+      },
+      {
+        "key": "roadCharacter",
+        "jsonBytes": 287284,
+        "records": null
+      },
+      {
+        "key": "roadworks",
+        "jsonBytes": 116449,
+        "records": 3
+      },
+      {
+        "key": "access",
+        "jsonBytes": 43961,
+        "records": 689
+      },
+      {
+        "key": "rivers",
+        "jsonBytes": 34514,
+        "records": 1
+      },
+      {
+        "key": "riverOfHills",
+        "jsonBytes": 22284,
+        "records": null
+      },
+      {
+        "key": "clues",
+        "jsonBytes": 10231,
+        "records": 36
+      },
+      {
+        "key": "discoveryReserves",
+        "jsonBytes": 7910,
+        "records": 32
+      },
+      {
+        "key": "discoveryMigration",
+        "jsonBytes": 3797,
+        "records": null
+      },
+      {
+        "key": "statistics",
+        "jsonBytes": 3646,
+        "records": null
+      },
+      {
+        "key": "overpasses",
+        "jsonBytes": 3271,
+        "records": 24
+      },
+      {
+        "key": "districts",
+        "jsonBytes": 1356,
+        "records": 13
+      },
+      {
+        "key": "bridges",
+        "jsonBytes": 1224,
+        "records": 9
+      },
+      {
+        "key": "measuredTerrain",
+        "jsonBytes": 1198,
+        "records": null
+      },
+      {
+        "key": "masterplan",
+        "jsonBytes": 977,
+        "records": null
+      },
+      {
+        "key": "settlements",
+        "jsonBytes": 515,
+        "records": 6
+      },
+      {
+        "key": "lakes",
+        "jsonBytes": 325,
+        "records": 3
+      },
+      {
+        "key": "buffers",
+        "jsonBytes": 296,
+        "records": null
+      },
+      {
+        "key": "terrainRouteCorrection",
+        "jsonBytes": 235,
+        "records": null
+      },
+      {
+        "key": "siteIds",
+        "jsonBytes": 206,
+        "records": 12
+      },
+      {
+        "key": "viaducts",
+        "jsonBytes": 87,
+        "records": 1
+      },
+      {
+        "key": "liminal",
+        "jsonBytes": 87,
+        "records": 2
+      },
+      {
+        "key": "sha256",
+        "jsonBytes": 66,
+        "records": null
+      },
+      {
+        "key": "coast",
+        "jsonBytes": 55,
+        "records": null
+      },
+      {
+        "key": "bounds",
+        "jsonBytes": 54,
+        "records": null
+      },
+      {
+        "key": "trunk",
+        "jsonBytes": 36,
+        "records": null
+      },
+      {
+        "key": "interchanges",
+        "jsonBytes": 28,
+        "records": 4
+      },
+      {
+        "key": "assetRoot",
+        "jsonBytes": 16,
+        "records": null
+      },
+      {
+        "key": "id",
+        "jsonBytes": 13,
+        "records": null
+      },
+      {
+        "key": "name",
+        "jsonBytes": 13,
+        "records": null
+      },
+      {
+        "key": "seed",
+        "jsonBytes": 11,
+        "records": null
+      },
+      {
+        "key": "seedNumber",
+        "jsonBytes": 10,
+        "records": null
+      },
+      {
+        "key": "pavementFloats",
+        "jsonBytes": 8,
+        "records": null
+      },
+      {
+        "key": "pointFloats",
+        "jsonBytes": 7,
+        "records": null
+      },
+      {
+        "key": "terrainFloats",
+        "jsonBytes": 7,
+        "records": null
+      },
+      {
+        "key": "trunkFloats",
+        "jsonBytes": 5,
+        "records": null
+      },
+      {
+        "key": "terrainStep",
+        "jsonBytes": 2,
+        "records": null
+      },
+      {
+        "key": "version",
+        "jsonBytes": 1,
+        "records": null
+      },
+      {
+        "key": "roadStep",
+        "jsonBytes": 1,
+        "records": null
+      }
+    ]
+  },
+  "safetyWarning": "Do not omit districtLots or ordinal road/pavement buffers from the runtime. Parcel footprints/heights/colliders affect grading and driving support. Regional delivery needs explicit safety descriptors and parity tests.",
+  "parcelIdentity": {
+    "count": 33370,
+    "orderedIdsAndAppearanceSha256": "f054948fef4d5de6507ded85eae809f2f16a5503b87644f93b03172fab973cfb"
+  },
+  "parcelFieldValueBytes": [
+    {
+      "key": "colliders",
+      "jsonValueBytes": 6610127
+    },
+    {
+      "key": "streetBlock",
+      "jsonValueBytes": 1099300
+    },
+    {
+      "key": "countyRoad",
+      "jsonValueBytes": 979585
+    },
+    {
+      "key": "id",
+      "jsonValueBytes": 674630
+    },
+    {
+      "key": "nz",
+      "jsonValueBytes": 626666
+    },
+    {
+      "key": "nx",
+      "jsonValueBytes": 623603
+    },
+    {
+      "key": "z",
+      "jsonValueBytes": 614373
+    },
+    {
+      "key": "angle",
+      "jsonValueBytes": 613977
+    },
+    {
+      "key": "x",
+      "jsonValueBytes": 603827
+    },
+    {
+      "key": "decay",
+      "jsonValueBytes": 596442
+    },
+    {
+      "key": "roofRise",
+      "jsonValueBytes": 591385
+    },
+    {
+      "key": "offset",
+      "jsonValueBytes": 587869
+    },
+    {
+      "key": "lotHalfWidth",
+      "jsonValueBytes": 586981
+    },
+    {
+      "key": "depth",
+      "jsonValueBytes": 586747
+    },
+    {
+      "key": "far",
+      "jsonValueBytes": 584278
+    },
+    {
+      "key": "station",
+      "jsonValueBytes": 577171
+    },
+    {
+      "key": "width",
+      "jsonValueBytes": 574362
+    },
+    {
+      "key": "y",
+      "jsonValueBytes": 567654
+    },
+    {
+      "key": "roadX",
+      "jsonValueBytes": 510657
+    },
+    {
+      "key": "routeZ",
+      "jsonValueBytes": 486197
+    },
+    {
+      "key": "villageForm",
+      "jsonValueBytes": 367070
+    },
+    {
+      "key": "villageId",
+      "jsonValueBytes": 352040
+    },
+    {
+      "key": "countyDistrict",
+      "jsonValueBytes": 352040
+    },
+    {
+      "key": "type",
+      "jsonValueBytes": 299832
+    },
+    {
+      "key": "architectureFamily",
+      "jsonValueBytes": 282414
+    },
+    {
+      "key": "index",
+      "jsonValueBytes": 233590
+    },
+    {
+      "key": "district",
+      "jsonValueBytes": 202227
+    },
+    {
+      "key": "litWindows",
+      "jsonValueBytes": 166850
+    },
+    {
+      "key": "height",
+      "jsonValueBytes": 157888
+    },
+    {
+      "key": "fogTown",
+      "jsonValueBytes": 134149
+    },
+    {
+      "key": "settlement",
+      "jsonValueBytes": 133480
+    },
+    {
+      "key": "floorHeight",
+      "jsonValueBytes": 100110
+    },
+    {
+      "key": "near",
+      "jsonValueBytes": 98548
+    },
+    {
+      "key": "side",
+      "jsonValueBytes": 50057
+    },
+    {
+      "key": "signVariant",
+      "jsonValueBytes": 48101
+    },
+    {
+      "key": "floors",
+      "jsonValueBytes": 38940
+    },
+    {
+      "key": "rooms",
+      "jsonValueBytes": 33370
+    },
+    {
+      "key": "variant",
+      "jsonValueBytes": 33370
+    },
+    {
+      "key": "facadeTone",
+      "jsonValueBytes": 33370
+    },
+    {
+      "key": "accessHalfWidth",
+      "jsonValueBytes": 33370
+    }
+  ],
+  "countyEncodedBytes": 56544710,
+  "files": [
+    {
+      "name": "manifest.json.gz",
+      "encodedBytes": 10514104,
+      "sha256": "91b4e41139924f709c68d04a3b0cc1a260babe2687dc5e14d89d49eeb9b99fbe"
+    },
+    {
+      "name": "trunk.bin",
+      "encodedBytes": 214572,
+      "sha256": "760ea43260f05a43cf008066d58bef586b091b8194bea26ff63bdb0fc88876e5"
+    },
+    {
+      "name": "sites.json",
+      "encodedBytes": 1508512,
+      "sha256": "400c12e318faa8d9f7c525258e1d455759123f132e937bf48be8d8e04fbb061a"
+    },
+    {
+      "name": "regions.json",
+      "encodedBytes": 989717,
+      "sha256": "5aa90d132e3217cc71e85887b6f5a28c857631e782c8f8336bc857c57484af97"
+    },
+    {
+      "name": "roads-0.bin.gz",
+      "encodedBytes": 4992909,
+      "sha256": "9ebe697917e6df6e8913734515d5296c68aef574a69e051a2571eb8d8aecea4d"
+    },
+    {
+      "name": "roads-1.bin.gz",
+      "encodedBytes": 4569846,
+      "sha256": "2e2507cf723f3194880a28e83e308413c6ae0ce21d73a0effcc7838aa8f3c854"
+    },
+    {
+      "name": "roads-2.bin.gz",
+      "encodedBytes": 5336932,
+      "sha256": "a795ea0c374bd0b1f9153874287987e293b71b485910d5cbcf1177df6588703c"
+    },
+    {
+      "name": "roads-3.bin.gz",
+      "encodedBytes": 3165606,
+      "sha256": "a7217fe2af9f9ce25b62cee67ed26618c07a4d0387817f9491d14f1bcaa3ea8c"
+    },
+    {
+      "name": "river-of-hills.bin.gz",
+      "encodedBytes": 23204,
+      "sha256": "d1249e49d73740f1c49de0a9b0123cdb43fd04824dafd1dbb3f3036a8b4f2db3"
+    },
+    {
+      "name": "pavement-0.bin.gz",
+      "encodedBytes": 1946610,
+      "sha256": "beead732e5e3f7c06381a554e9f9f09c5f628b5e36707dae295a781e32ff58bf"
+    },
+    {
+      "name": "pavement-1.bin.gz",
+      "encodedBytes": 1931700,
+      "sha256": "8055881c7e79ca645e3b5f7488510f3c1070266a1208a4e238781d36aa1bfd7c"
+    },
+    {
+      "name": "pavement-2.bin.gz",
+      "encodedBytes": 2286693,
+      "sha256": "10d269e67db5c0e85b6d2df4942c1b63793fed2be5000894a71073203ef3ebc7"
+    },
+    {
+      "name": "pavement-3.bin.gz",
+      "encodedBytes": 2236483,
+      "sha256": "ff19f472c3d2664bfa6e5677334517e9e8536f92b85c8cea88f7867671bee8cb"
+    },
+    {
+      "name": "pavement-4.bin.gz",
+      "encodedBytes": 2249507,
+      "sha256": "836fae9309c1a70e9a620110998fb1734f2523aa0d6ed09e0a88dfe917948994"
+    },
+    {
+      "name": "pavement-5.bin.gz",
+      "encodedBytes": 2255718,
+      "sha256": "f8f8b9f89ecf058f8bcafe49ef9cca185cde121a5201863e87d2225851704c5f"
+    },
+    {
+      "name": "pavement-6.bin.gz",
+      "encodedBytes": 1845426,
+      "sha256": "fa27f7a2917134ffcbb38b356cdfc0acf3dc7519a197ea5f6e6b4caf12a1d364"
+    },
+    {
+      "name": "pavement-7.bin.gz",
+      "encodedBytes": 1721786,
+      "sha256": "459d94e92b680fad09e6204881069c351840264c673bcc009f155f3834f76ede"
+    },
+    {
+      "name": "pavement-8.bin.gz",
+      "encodedBytes": 1220969,
+      "sha256": "ef0eaa3a0711a2379e27009586bf0978228b544f7b76edb4d7142c909847b8a1"
+    },
+    {
+      "name": "terrain.bin",
+      "encodedBytes": 6009804,
+      "sha256": "1e63e2d6cd1f17d0ce17d69e80542a621771c888bf9393465943eea79e14e0fd"
+    },
+    {
+      "name": "river-terrain-regional.bin.gz",
+      "encodedBytes": 469516,
+      "sha256": "cb14b2ca0635908be829689394338dc1322fd2f0e13e9c267a8c3650795d8036"
+    },
+    {
+      "name": "river-terrain-local.bin.gz",
+      "encodedBytes": 806393,
+      "sha256": "05420620323b3c055c338a87370c22e3bfbcfc96d0a54a8184a342c356fbba8f"
+    },
+    {
+      "name": "river-terrain-preservation.bin.gz",
+      "encodedBytes": 248703,
+      "sha256": "9f6d175164f113877546acad84656dd4e8e6ed71ae2d1a4b8a02733085d0ebff"
+    }
+  ]
+}

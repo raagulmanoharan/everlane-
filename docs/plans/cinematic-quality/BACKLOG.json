@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated": "2026-12-07",
-  "kind": "implementation proposal; not a completion report",
+  "kind": "active execution; incomplete acceptance gates",
   "baseline": "783a59e274fd8d86f0452752e889669d6964f8cf",
-  "branch": "docs/cinematic-quality-program",
+  "branch": "feat/cinematic-quality-foundation",
   "dot_scope_confirmed": true,
   "historical_open_items": {
     "L03": [
@@ -34,18 +34,18 @@
         "src/render/runtime.js",
         "docs/plans/driving-quality/KANBAN.md"
       ],
-      "work": "Verify main, merged PRs 1–4, draft PRs 5–6, current renderer/release and the user's confirmation. Preserve old evidence as historical.",
+      "work": "Verify main, merged PRs 1\u20134, draft PRs 5\u20136, current renderer/release and the user's confirmation. Preserve old evidence as historical.",
       "acceptance": [
         "Exact main SHA recorded",
         "Original selected atlas distinguished from curved QA proposal",
         "No current hardware or deployment claim inferred from historical reports"
       ],
-      "evidence": "PLAN.md sections 1–2; source/API inspection on 2026-12-07; user confirmed Dot scope in chat"
+      "evidence": "PLAN.md sections 1\u20132; source/API inspection on 2026-12-07; user confirmed Dot scope in chat"
     },
     {
       "id": "CQ01",
       "title": "Capture fresh startup, frame-time and long-session baseline",
-      "status": "ready",
+      "status": "in_progress",
       "depends_on": [
         "CQ00"
       ],
@@ -59,10 +59,11 @@
       "work": "Add only missing bounded observations; reproduce reported degradation with equal-quality routes and distinguish CPU, GPU, network, thermal and adaptation causes.",
       "acceptance": [
         "Cold/warm startup traces and all initial bytes",
-        "45–60 minute baseline with repeated and new regions",
+        "45\u201360 minute baseline with repeated and new regions",
         "Hardware provenance and unavailable metrics explicit",
         "Freeze target budgets before tuning"
-      ]
+      ],
+      "evidence": "Fresh software-WebGPU baseline/candidate, native UI/photo smoke, initial resource inventory and continuous CPU-only town drives. Hardware matrix, warm-production startup and 45\u201360 minute rendered baseline remain open. See EXECUTION.md."
     },
     {
       "id": "CQ02",
@@ -86,7 +87,7 @@
     {
       "id": "CQ03",
       "title": "Diagnose degradation and audit resource ownership",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ01"
       ],
@@ -104,12 +105,13 @@
         "Every major resource family has owner and retirement trigger",
         "Largest single tasks and live allocation growth attributed or explicitly unresolved",
         "Quality ratchet distinguished from allocation leak"
-      ]
+      ],
+      "evidence": "Major ownership review and bounded CPU-slice diagnostics implemented. Terrain slices and glass lifetime defects reproduced; root cause of reported minutes-later degradation remains unproven. See EXECUTION.md."
     },
     {
       "id": "CQ04",
       "title": "Repair demonstrated lifetime and queue failures",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ03"
       ],
@@ -128,7 +130,8 @@
         "No recurring degradation or stale publication",
         "Photo/resize/camera teardown restores driving allocation",
         "Existing caps retained"
-      ]
+      ],
+      "evidence": "Glass framebuffer ownership/resize/disposal repaired; terrain queries split into four-vertex slices with bit-exact fixture geometry. Full session plateau and hitch acceptance remain open. See EXECUTION.md."
     },
     {
       "id": "CQ05",
@@ -150,7 +153,8 @@
         "Height and topology tolerances preserve driving",
         "Wrong-hash/version packages refused",
         "No ordinal gzip chunk masquerades as a spatial region"
-      ]
+      ],
+      "preparation": "Read-only current-release inventory complete: 56,544,710 encoded bytes, 33,370 parcel identities. Spatial format implementation not yet started."
     },
     {
       "id": "CQ06",
@@ -197,7 +201,8 @@
         "Transfer/decode/peak-memory tradeoff recorded",
         "No appearances or collision semantics changed by scheduling",
         "Cancellation and revisit checks pass"
-      ]
+      ],
+      "preparation": "Terrain generator slicing and allocation improvement implemented under CQ04. Worker/offline migration and spatial dependencies remain queued."
     },
     {
       "id": "CQ08",
@@ -431,7 +436,7 @@
       "work": "Tune bounded ambient/practical/headlight transport, contact grounding and shadow stability; trial compact static lighting data only if it saves total cost.",
       "acceptance": [
         "Lamp/headlamp glow and actual illuminated surfaces agree",
-        "Readable shaded façades and bridge interiors",
+        "Readable shaded fa\u00e7ades and bridge interiors",
         "No per-fixture shadow-map proliferation",
         "Moving matched-exposure comparisons and pass timings"
       ]
@@ -602,7 +607,7 @@
       ],
       "work": "Prove the four existing connected pilot journeys on the selected safe atlas; preserve Dot landmark work and existing pattern-language gates. Do not require candidate-road promotion to improve visuals.",
       "acceptance": [
-        "G1–G3 and all four moving pilot reviews pass",
+        "G1\u2013G3 and all four moving pilot reviews pass",
         "Nonwinter day/dusk/night native footage",
         "Complete both-direction arrival/photo/exit journeys on the selected atlas",
         "Saved IDs, clues, addresses and photos preserved"
@@ -728,5 +733,7 @@
         "Reconcile inherited pattern-language pilot gates before any previously gated expansion"
       ]
     }
-  ]
+  ],
+  "planning_branch": "docs/cinematic-quality-program",
+  "execution_journal": "EXECUTION.md"
 }

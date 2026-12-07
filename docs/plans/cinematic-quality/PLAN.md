@@ -1,6 +1,9 @@
 # Cinematic quality and sustained driving program
 
-7 December 2026. **Plan, not an implemented graphics upgrade.**
+7 December 2026. **Approved program; execution in progress.**
+
+See [EXECUTION.md](EXECUTION.md) for implemented changes and fresh evidence.
+The full cinematic graphics program is not complete.
 
 Planning branch: `docs/cinematic-quality-program`.
 Fresh source baseline: main `783a59e274fd8d86f0452752e889669d6964f8cf`.
@@ -16,8 +19,9 @@ within a measured browser budget. It does not promise console ray-tracing parity
 or identical fidelity/FPS on every computer.
 
 Execution is tracked in [BACKLOG.json](BACKLOG.json) and [KANBAN.md](KANBAN.md).
-[VALIDATION.md](VALIDATION.md) defines evidence and release gates. This planning
-change does not merge the open prototypes, modify runtime code or deploy.
+[VALIDATION.md](VALIDATION.md) defines evidence and release gates. The original planning
+commit changed no runtime code. The execution branch contains the first tested
+foundation changes; open prototypes, merge and deployment remain gated.
 
 ## 1. Reconcile the work already done
 
