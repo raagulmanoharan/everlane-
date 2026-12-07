@@ -1,0 +1,732 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-07",
+  "kind": "implementation proposal; not a completion report",
+  "baseline": "783a59e274fd8d86f0452752e889669d6964f8cf",
+  "branch": "docs/cinematic-quality-program",
+  "dot_scope_confirmed": true,
+  "historical_open_items": {
+    "L03": [
+      "CQ01",
+      "CQ27"
+    ],
+    "L04": [
+      "CQ05",
+      "CQ06",
+      "CQ07",
+      "CQ08",
+      "CQ09"
+    ],
+    "E01": [
+      "CQ23"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "CQ00",
+      "title": "Reconcile main, Dot work and historical evidence",
+      "status": "done",
+      "depends_on": [],
+      "gate": "G0",
+      "source_files": [
+        "AGENTS.md",
+        "src/county-release.js",
+        "src/render/runtime.js",
+        "docs/plans/driving-quality/KANBAN.md"
+      ],
+      "work": "Verify main, merged PRs 1–4, draft PRs 5–6, current renderer/release and the user's confirmation. Preserve old evidence as historical.",
+      "acceptance": [
+        "Exact main SHA recorded",
+        "Original selected atlas distinguished from curved QA proposal",
+        "No current hardware or deployment claim inferred from historical reports"
+      ],
+      "evidence": "PLAN.md sections 1–2; source/API inspection on 2026-12-07; user confirmed Dot scope in chat"
+    },
+    {
+      "id": "CQ01",
+      "title": "Capture fresh startup, frame-time and long-session baseline",
+      "status": "ready",
+      "depends_on": [
+        "CQ00"
+      ],
+      "gate": "G0",
+      "source_files": [
+        "src/main.js",
+        "src/render/frame-timing.js",
+        "src/render/resource-audit.js",
+        "src/world-streaming.js"
+      ],
+      "work": "Add only missing bounded observations; reproduce reported degradation with equal-quality routes and distinguish CPU, GPU, network, thermal and adaptation causes.",
+      "acceptance": [
+        "Cold/warm startup traces and all initial bytes",
+        "45–60 minute baseline with repeated and new regions",
+        "Hardware provenance and unavailable metrics explicit",
+        "Freeze target budgets before tuning"
+      ]
+    },
+    {
+      "id": "CQ02",
+      "title": "Freeze noir shot deck and four pilot journeys",
+      "status": "ready",
+      "depends_on": [
+        "CQ00"
+      ],
+      "gate": "G0",
+      "source_files": [
+        "docs/art-direction/REFERENCE-FIRST.md",
+        "docs/plans/webgpu-port/VISUAL-TARGET-STRATEGY.md"
+      ],
+      "work": "Reference city, forest, Keeper Pier and Return Crossing at player scale; use existing admitted art and ImageGen first for new assets.",
+      "acceptance": [
+        "Day/dusk/night look targets and rejection examples",
+        "Concepts separate from actual baseline images",
+        "Complete arrival/photo/exit routes defined without mid-drive teleport"
+      ]
+    },
+    {
+      "id": "CQ03",
+      "title": "Diagnose degradation and audit resource ownership",
+      "status": "queued",
+      "depends_on": [
+        "CQ01"
+      ],
+      "gate": "G1",
+      "source_files": [
+        "src/world-resources.js",
+        "src/world-streaming.js",
+        "src/glass.js",
+        "src/postprocessing.js",
+        "src/vegetation.js",
+        "src/recorded-car-audio.js"
+      ],
+      "work": "Map resource owners, caps, stale jobs, cache fill, buffer fragmentation, pane copies and photo/resize target lifetimes. Trace rather than presume leaks.",
+      "acceptance": [
+        "Every major resource family has owner and retirement trigger",
+        "Largest single tasks and live allocation growth attributed or explicitly unresolved",
+        "Quality ratchet distinguished from allocation leak"
+      ]
+    },
+    {
+      "id": "CQ04",
+      "title": "Repair demonstrated lifetime and queue failures",
+      "status": "queued",
+      "depends_on": [
+        "CQ03"
+      ],
+      "gate": "G1",
+      "source_files": [
+        "src/world-resources.js",
+        "src/vegetation.js",
+        "src/botanical-runtime.js",
+        "src/render/frame-queue.js",
+        "src/glass.js",
+        "src/postprocessing.js"
+      ],
+      "work": "Bound retained work/bytes, cancel stale epochs, reuse safely and clean up failed work. Preserve shared owners, current tree reserve and coverage.",
+      "acceptance": [
+        "Five equivalent loops plateau within agreed tolerance",
+        "No recurring degradation or stale publication",
+        "Photo/resize/camera teardown restores driving allocation",
+        "Existing caps retained"
+      ]
+    },
+    {
+      "id": "CQ05",
+      "title": "Design and validate spatial package format",
+      "status": "queued",
+      "depends_on": [
+        "CQ01"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/county-atlas.js",
+        "src/county-streaming-index.js",
+        "src/county-release.js",
+        "docs/plans/startup-streaming/PLAN.md"
+      ],
+      "work": "Build candidate immutable region packages with seam halos and compact index; retain exact global safety data initially. Quantify the core and startup payload.",
+      "acceptance": [
+        "Bit-exact identity/road/parcel parity where representation is unchanged",
+        "Height and topology tolerances preserve driving",
+        "Wrong-hash/version packages refused",
+        "No ordinal gzip chunk masquerades as a spatial region"
+      ]
+    },
+    {
+      "id": "CQ06",
+      "title": "Implement complete local opening and safe regional delivery",
+      "status": "queued",
+      "depends_on": [
+        "CQ04",
+        "CQ05"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/county-atlas.js",
+        "src/main.js",
+        "src/world.js",
+        "src/render/opening-textures.js"
+      ],
+      "work": "Load essential shared assets and the chosen start region; defer distant optional detail. Keep exact physical safety core and full 220 m opening.",
+      "acceptance": [
+        "Measured cold/warm time-to-play and total bytes meet gate or remain open",
+        "First GPU frame complete before Ready",
+        "Failed optional download cannot remove pavement or support",
+        "Random starts and old links remain correct"
+      ]
+    },
+    {
+      "id": "CQ07",
+      "title": "Move expensive deterministic preparation offline or to workers",
+      "status": "queued",
+      "depends_on": [
+        "CQ03",
+        "CQ05"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/world.js",
+        "src/residential-renderer.js",
+        "src/botanical-runtime.js",
+        "src/county-atlas.js",
+        "src/stream-work-budget.js"
+      ],
+      "work": "Bake reusable static groups and decode transferred arrays; split measured long generator steps. Reuse bounded worker pools and original seeded identities.",
+      "acceptance": [
+        "Worst indivisible task measured and reduced",
+        "Transfer/decode/peak-memory tradeoff recorded",
+        "No appearances or collision semantics changed by scheduling",
+        "Cancellation and revisit checks pass"
+      ]
+    },
+    {
+      "id": "CQ08",
+      "title": "Stage GPU resources before publishing visible objects",
+      "status": "queued",
+      "depends_on": [
+        "CQ04",
+        "CQ07"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/world-streaming.js",
+        "src/authored-site-streaming.js",
+        "src/render/runtime.js",
+        "src/render/upload-ranges.js",
+        "src/glass.js"
+      ],
+      "work": "Track CPU/GPU readiness and bounded upload/pipeline work while preserving renderer target context. Do not blindly reintroduce rejected compileAsync experiments.",
+      "acceptance": [
+        "No first-visible-draw compilation/upload stall on qualified routes",
+        "Main/mirror/photo/shadow variants correct",
+        "No blocking GPU fence in ordinary frames",
+        "Resize/error/dispose interleaving checks pass"
+      ]
+    },
+    {
+      "id": "CQ09",
+      "title": "Predict approaches, forks and reversals within budgets",
+      "status": "queued",
+      "depends_on": [
+        "CQ06",
+        "CQ08"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/world-streaming.js",
+        "src/county-streaming-index.js",
+        "src/authored-site-streaming.js",
+        "src/stream-work-budget.js"
+      ],
+      "work": "Use measured preparation latency, speed and sightline reserve for scheduling. Cover both likely fork exits, mirrors and fast direction changes.",
+      "acceptance": [
+        "Zero missing near-road/support",
+        "Bounded worker/request/upload queues",
+        "Slow/failing network and reversed travel preserve coherent fallback",
+        "No enlarged global resident window"
+      ]
+    },
+    {
+      "id": "CQ10",
+      "title": "Make silhouettes, LOD and atmospheric visibility agree",
+      "status": "queued",
+      "depends_on": [
+        "CQ09",
+        "CQ02"
+      ],
+      "gate": "G2",
+      "source_files": [
+        "src/forest-impostors.js",
+        "src/vegetation.js",
+        "src/world-streaming.js",
+        "src/xz-fog.js",
+        "src/render/xz-fog-nodes.js"
+      ],
+      "work": "Match proxy/detail identity, silhouette, colour and coverage; retain old representation until replacement is ready. Audit sky/headlight/mirror visibility.",
+      "acceptance": [
+        "No obvious opaque-object pop/fade in clear native view",
+        "No z-fighting duplicate road fallback",
+        "No clear bubble or hard fog mask",
+        "Annotated moving cold-arrival evidence"
+      ]
+    },
+    {
+      "id": "CQ11",
+      "title": "Protect sharp presentation and stable quality recovery",
+      "status": "queued",
+      "depends_on": [
+        "CQ04",
+        "CQ10"
+      ],
+      "gate": "G3",
+      "source_files": [
+        "src/performance-policy.js",
+        "src/render-budget.js",
+        "src/postprocessing.js",
+        "src/main.js"
+      ],
+      "work": "Audit effective pixels, CSS/DPR, AA and quality history; use one adaptation authority. Evaluate AA changes only with moving foliage and glass.",
+      "acceptance": [
+        "900p-equivalent/native-small-screen floor observed",
+        "Optional scene work reduced before pixels",
+        "Pixels recover after sustained headroom",
+        "No new temporal ghosts, shimmer or hidden lower-quality benchmark"
+      ]
+    },
+    {
+      "id": "CQ12",
+      "title": "Deliver mipmapped GPU-compressed texture tiers",
+      "status": "queued",
+      "depends_on": [
+        "CQ06",
+        "CQ11"
+      ],
+      "gate": "G3",
+      "source_files": [
+        "src/render/material-inputs.js",
+        "src/architecture-materials.js",
+        "src/botanical-runtime.js",
+        "src/cockpit.js"
+      ],
+      "work": "Trial KTX2/Basis and compatible packed maps with licensed source art; qualify normals/alpha and adapter-specific fallback. Defer destination detail without blurry foreground.",
+      "acceptance": [
+        "GPU bytes, network bytes and decode time all measured",
+        "Correct colour-space and mips",
+        "No visible quality loss in near-field materials/leaves",
+        "No permanent duplicate full-resolution copies"
+      ]
+    },
+    {
+      "id": "CQ13",
+      "title": "Calibrate shared PBR material families and weathering",
+      "status": "queued",
+      "depends_on": [
+        "CQ02",
+        "CQ12"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/architecture-materials.js",
+        "src/material-relief.js",
+        "src/authored-material-weathering.js",
+        "src/render/materials.js",
+        "src/road-finish-material.js"
+      ],
+      "work": "Correct texture scale, diffuse/roughness/normal response, macro variation, drainage and sheltered wear across roads, walls, boards, rock, metal and wood.",
+      "acceptance": [
+        "Matched wet day/dusk/night comparisons",
+        "No white puddles or universal mirror gloss",
+        "No tiled/stamped weathering",
+        "Shared material/shader count remains bounded"
+      ]
+    },
+    {
+      "id": "CQ14",
+      "title": "Ground terrain, roads and sparse volumetric props",
+      "status": "queued",
+      "depends_on": [
+        "CQ10",
+        "CQ13"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/county-terrain-detail.js",
+        "src/road-paving.js",
+        "src/undergrowth.js",
+        "src/authored-discovery-renderer.js"
+      ],
+      "work": "Restore relief, crowned/frayed road edges, broken paths, soil-rooted growth, drainage and support. Use optimised existing 3D hero pieces sparingly.",
+      "acceptance": [
+        "No smooth unsupported slabs or floating roots",
+        "All intended drive corridors remain clear",
+        "Dirt/vegetation placement responds to substrate",
+        "No blanket high-poly or decal coverage"
+      ]
+    },
+    {
+      "id": "CQ15",
+      "title": "Improve forest/grass mass and qualify meshlets selectively",
+      "status": "queued",
+      "depends_on": [
+        "CQ10",
+        "CQ12",
+        "CQ13"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/vegetation.js",
+        "src/forest-impostors.js",
+        "src/grass-wind.js",
+        "src/render/meshlet-foliage.js",
+        "src/render/vegetation-nodes.js"
+      ],
+      "work": "Match dark full crowns and layered ground cover, reduce overdraw, retain coherent wind. A/B compatible meshlets with offline preparation against current batching.",
+      "acceptance": [
+        "No sparse crown or grass gaps introduced by budget",
+        "All views/shadows/wind/re-entry correct",
+        "Meshlets meet measured benefit and residency gate or remain experimental",
+        "No extra world density beyond proven capacity"
+      ]
+    },
+    {
+      "id": "CQ16",
+      "title": "Unify moving fog, clouds and mountain separation",
+      "status": "queued",
+      "depends_on": [
+        "CQ10",
+        "CQ11",
+        "CQ02"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/xz-fog.js",
+        "src/volumetric-fog.js",
+        "src/render/volume-stage.js",
+        "src/cloud-field.js",
+        "src/world-backdrop.js"
+      ],
+      "work": "Maintain shared optical depth, stable advected noise and cloud cache blending. Preserve dark ridges/trees and soft neutral atmospheric layers.",
+      "acceptance": [
+        "No fog boundary/green tint/washed crown",
+        "No sky cache flashes or static mist",
+        "Terrain, water, glass and proxies compose consistently",
+        "Bounded volume cost at all tiers"
+      ]
+    },
+    {
+      "id": "CQ17",
+      "title": "Make practical lights and shadows illuminate the world",
+      "status": "queued",
+      "depends_on": [
+        "CQ13",
+        "CQ16"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/night-lighting.js",
+        "src/render/practical-lights.js",
+        "src/render/mirror-shadow-reuse.js",
+        "src/render/ao-stage.js"
+      ],
+      "work": "Tune bounded ambient/practical/headlight transport, contact grounding and shadow stability; trial compact static lighting data only if it saves total cost.",
+      "acceptance": [
+        "Lamp/headlamp glow and actual illuminated surfaces agree",
+        "Readable shaded façades and bridge interiors",
+        "No per-fixture shadow-map proliferation",
+        "Moving matched-exposure comparisons and pass timings"
+      ]
+    },
+    {
+      "id": "CQ18",
+      "title": "Refine water and cinematic post without losing clarity",
+      "status": "queued",
+      "depends_on": [
+        "CQ11",
+        "CQ16",
+        "CQ17"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/postprocessing.js",
+        "src/render/reflection-stage.js",
+        "src/render/water-nodes.js",
+        "src/render/grade-stage.js",
+        "src/render/film-stage.js"
+      ],
+      "work": "Audit target lifetimes and one colour pipeline; tune selective reflections, bloom, halation, grain and restrained motion blur with stable screen-edge fallbacks.",
+      "acceptance": [
+        "One AgX/display conversion",
+        "No crushed blacks, artificial sharpening or opaque white water",
+        "No ghosted cockpit/leaves or screen-edge reflection holes",
+        "Combined pass budget and photo restoration pass"
+      ]
+    },
+    {
+      "id": "CQ19",
+      "title": "Prototype realistic windshield beads, rivulets and wiper film",
+      "status": "queued",
+      "depends_on": [
+        "CQ08",
+        "CQ11",
+        "CQ13"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/glass.js",
+        "src/render/glass-surface.js",
+        "src/render/glass-nodes.js",
+        "src/cockpit.js"
+      ],
+      "work": "Compare bounded pane-space wet-film state with an improved analytic variant. Match wiper geometry, gravity/airflow, re-wetting and a shared correctly ordered scene source.",
+      "acceptance": [
+        "No overlay on dashboard/HUD or repeated drop wallpaper",
+        "Wiper clearing and blades align",
+        "Actual moving cockpit/chase/photo/mirror checks",
+        "Incremental rain/glass budget and disposal pass"
+      ]
+    },
+    {
+      "id": "CQ20",
+      "title": "Connect exterior rain, shelter, ripples and tyre spray",
+      "status": "queued",
+      "depends_on": [
+        "CQ09",
+        "CQ16",
+        "CQ19"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/rain-particles.js",
+        "src/rain-splashes.js",
+        "src/render/weather-nodes.js",
+        "src/storm.js",
+        "src/environment.js"
+      ],
+      "work": "Reuse bounded weather fields and local receiving/shelter data; couple speed/contact-driven spray and wetness while smoothing all precipitation transitions.",
+      "acceptance": [
+        "No rain/splash through roofs or wrong bridge level",
+        "Varied physically legible rain in practical/headlight pools",
+        "Gradual start/stop/snow changes",
+        "Sparse nonrepeating lightning with correlated thunder event"
+      ]
+    },
+    {
+      "id": "CQ21",
+      "title": "Finish recorded driving and quiet weather soundscape",
+      "status": "queued",
+      "depends_on": [
+        "CQ01",
+        "CQ20"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/drive-audio.js",
+        "src/recorded-car-audio.js",
+        "src/weather-audio.js",
+        "src/road-audio.js",
+        "src/vehicle-foley.js"
+      ],
+      "work": "Verify the actual default recorded bank, clean looping/crossfades, audition licensed weather samples, keep cabin band-pass rain and impacts low, unify state and lifecycle.",
+      "acceptance": [
+        "Matched-level listening at steady and changing throttle",
+        "No duplicate sampled/synthetic drivetrain",
+        "Wind distinct from rain; no harsh cabin mix",
+        "Bounded voices, correct pause/resume, failed-stream handling"
+      ]
+    },
+    {
+      "id": "CQ22",
+      "title": "Calibrate sedan weight, suspension, slip and controls",
+      "status": "queued",
+      "depends_on": [
+        "CQ01",
+        "CQ04"
+      ],
+      "gate": "G5",
+      "source_files": [
+        "src/vehicle-jolt.js",
+        "src/vehicle-handling.js",
+        "src/vehicle-input.js",
+        "src/vehicle-pose.js",
+        "src/physics.js"
+      ],
+      "work": "Build on Dot's 1,350 kg Jolt tune using wet handling, slalom, braking, crest/landing and recovery fixtures, then native playtests. Preserve mappings and normal speed profile.",
+      "acceptance": [
+        "Predictable weight transfer and counter-input response",
+        "Controlled rear slip without fake sideways force or automatic steering",
+        "Stable suspension and curb/rail/jump response",
+        "Keyboard/phone/camera behaviour passes"
+      ]
+    },
+    {
+      "id": "CQ23",
+      "title": "Qualify curved atlas, all site mouths and road support",
+      "status": "queued",
+      "depends_on": [
+        "CQ00",
+        "CQ09",
+        "CQ22"
+      ],
+      "gate": "G5",
+      "source_files": [
+        "src/county-release.js",
+        "src/county-atlas.js",
+        "src/destination-road-network.js",
+        "src/authored-road-surfaces.js"
+      ],
+      "work": "Recheck draft PR #6, obtain the complete immutable candidate and validate 24 mouths plus continuous journeys. Audit curve rhythm, railings, merges, decks, dirt endings and Keeper tolerance.",
+      "acceptance": [
+        "All atlas seal gates on exact candidate source/assets",
+        "No road overlap/unsupported edge/abrupt turn or camera blackout",
+        "Original and candidate paths both tested",
+        "Candidate remains withheld if any safety gate fails"
+      ]
+    },
+    {
+      "id": "CQ24",
+      "title": "Complete four cinematic pilot journeys",
+      "status": "queued",
+      "depends_on": [
+        "CQ14",
+        "CQ15",
+        "CQ18",
+        "CQ20",
+        "CQ21"
+      ],
+      "gate": "G4",
+      "source_files": [
+        "src/authored-discovery-renderer.js",
+        "src/authored-sites.js",
+        "src/civic-space-renderer.js",
+        "src/housing-renderer.js"
+      ],
+      "work": "Prove the four existing connected pilot journeys on the selected safe atlas; preserve Dot landmark work and existing pattern-language gates. Do not require candidate-road promotion to improve visuals.",
+      "acceptance": [
+        "G1–G3 and all four moving pilot reviews pass",
+        "Nonwinter day/dusk/night native footage",
+        "Complete both-direction arrival/photo/exit journeys on the selected atlas",
+        "Saved IDs, clues, addresses and photos preserved"
+      ]
+    },
+    {
+      "id": "CQ25",
+      "title": "Integrate Second Bell as a separately qualified optional encounter",
+      "status": "queued",
+      "depends_on": [
+        "CQ21",
+        "CQ23",
+        "CQ24"
+      ],
+      "gate": "G5",
+      "source_files": [
+        "src/main.js",
+        "src/drive-audio.js"
+      ],
+      "proposed_integration_files": [
+        "src/second-bell-browser.js",
+        "src/second-bell-story.js",
+        "src/second-bell-lights.js"
+      ],
+      "work": "Recheck draft PR #5; preserve recorded clips and story persistence, validate real apron and lower underpass, shared volume and lifetime. Keep opt-in until full presentation passes.",
+      "acceptance": [
+        "Complete offer/ride/end/revisit flow in gameplay",
+        "No upper-deck false trigger or dialogue burst after pause",
+        "Audio failure preserves driving and captions",
+        "No automatic expansion into new NPC/character production"
+      ]
+    },
+    {
+      "id": "CQ26",
+      "title": "Consolidate ownership and remove verified dead paths",
+      "status": "queued",
+      "depends_on": [
+        "CQ25",
+        "CQ29"
+      ],
+      "gate": "G6",
+      "source_files": [
+        "src/main.js",
+        "src/world.js",
+        "src/world-resources.js",
+        "src/postprocessing.js",
+        "README.md",
+        "CONTRIBUTING.md"
+      ],
+      "work": "Consolidate renderer, weather, quality and audio ownership as implementation permits; remove proven unreachable/duplicate paths and correct stale stack documentation.",
+      "acceptance": [
+        "Reachability audit before deletion",
+        "Offline authoring/fixtures and rollback formats retained where used",
+        "No broad unreviewable rewrite mixed with graphics change",
+        "Build and subsystem regression pass"
+      ]
+    },
+    {
+      "id": "CQ27",
+      "title": "Qualify hardware, 60-minute soak and native feature regression",
+      "status": "queued",
+      "depends_on": [
+        "CQ26"
+      ],
+      "gate": "G6",
+      "source_files": [
+        "tests/performance-browser.cjs",
+        "tests/photography.mjs",
+        "tests/photo-library.cjs",
+        "tests/world-lifecycle.mjs"
+      ],
+      "work": "Run complete rendered journeys, repeat trips and fault tests across supported representative hardware and browsers with final settings; verify photo/controller/radio/map behaviours.",
+      "acceptance": [
+        "Frozen numeric budgets met or remaining failures openly listed",
+        "No hardware result substituted with software rendering",
+        "No quality decline/resource trend after long play",
+        "External services distinguished from application defects"
+      ]
+    },
+    {
+      "id": "CQ28",
+      "title": "Deliver accessible before/after evidence and release decision",
+      "status": "queued",
+      "depends_on": [
+        "CQ27"
+      ],
+      "gate": "G6",
+      "source_files": [
+        "docs/plans/cinematic-quality/PLAN.md",
+        "docs/plans/cinematic-quality/VALIDATION.md",
+        "docs/plans/cinematic-quality/BACKLOG.json",
+        "docs/plans/cinematic-quality/KANBAN.md"
+      ],
+      "work": "Prepare phone-readable evidence, actual native sliders and motion/audio clips; record exact release/rollback and open issues. Verify the delivered access path.",
+      "acceptance": [
+        "No private-repository-only screenshot delivery",
+        "Before/after provenance and measured quality/FPS disclosed",
+        "Current release can be restored without save loss",
+        "No claim that planning or staged code is deployed"
+      ]
+    },
+    {
+      "id": "CQ29",
+      "title": "Expand proven quality across the county and all twelve sites",
+      "status": "queued",
+      "depends_on": [
+        "CQ23",
+        "CQ24"
+      ],
+      "gate": "G5",
+      "source_files": [
+        "src/authored-discovery-renderer.js",
+        "src/authored-sites.js",
+        "src/civic-space-renderer.js",
+        "src/housing-renderer.js"
+      ],
+      "work": "Expand accepted materials and region-specific treatments after pilot gates, keeping distinct spatial roles. Use the original atlas if the sharper candidate remains unqualified.",
+      "acceptance": [
+        "All twelve sites and city/village/forest/coast/country/badland/winter families reviewed",
+        "Both-direction complete journeys, not selected screenshots only",
+        "No duplicated campus template or generic blanket clutter",
+        "All existing resource, identity and save contracts retained",
+        "Reconcile inherited pattern-language pilot gates before any previously gated expansion"
+      ]
+    }
+  ]
+}
