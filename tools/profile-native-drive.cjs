@@ -7,6 +7,7 @@
 // Compare three matched hardware runs. Software/headless runs cannot qualify Mac FPS.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const pngStats=require('./profile-png-stats.cjs');
+const summarizeNetwork=require('./profile-network.cjs');
 const {pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process');
 let playwright;for(const location of [process.env.PLAYWRIGHT_MODULE,'playwright','/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'].filter(Boolean)){try{playwright=require(location);break;}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;}}
 if(!playwright)throw Error('Playwright required');
@@ -29,7 +30,7 @@ const startId=process.env.PROFILE_START_ID||null;
 const startDirection=process.env.PROFILE_REVERSE==='1'?-1:1;
 if(!['town','opening','forest-circuit','drive-start'].includes(scenario))throw Error('Native scenario must be town, opening, forest-circuit or drive-start');
 if(scenario==='drive-start'&&!/^[a-z0-9-]+$/.test(startId||''))throw Error('Drive-start scenario requires PROFILE_START_ID');
-if(!['none','compositor','runtime'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor or runtime');
+if(!['none','compositor','runtime','target'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor, runtime or target');
 if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isFinite(dpr)||dpr<.5||dpr>3||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/DPR/frame target outside bounded range');
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
@@ -37,6 +38,18 @@ function digest(){const h=crypto.createHash('sha256');function walk(dir){for(con
 const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,initialSceneTier,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
+  const capturePresentedTarget=async()=>{
+    const size=renderer.getDrawingBufferSize(new THREE.Vector2()),previous=renderer.getRenderTarget();
+    const target=new THREE.RenderTarget(size.x,size.y,{type:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
+    target.texture.name='QA final presentation readback';
+    try{
+      renderer.setRenderTarget(target);post.render(0);
+      const pixels=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y);
+      const canvas=document.createElement('canvas');canvas.width=size.x;canvas.height=size.y;
+      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer,pixels.byteOffset,pixels.byteLength),size.x,size.y),0,0);
+      return canvas.toDataURL('image/png');
+    }finally{renderer.setRenderTarget(previous);target.dispose();}
+  };
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
   const largeWrites=new Map();
   const passWork=new Map();
@@ -103,7 +116,7 @@ const instrument=String.raw`
     }
     return result;
   };
-  window.__nativeProfile={compareMirrorMode,capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  window.__nativeProfile={compareMirrorMode,capturePresentedTarget,capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({streaming:world.streamDiagnostics?.state??null,glass:cockpit.state.glass,passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
@@ -166,13 +179,13 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   if(software){launch.args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=swiftshader','--disable-vulkan-surface'];if(fs.existsSync('/usr/lib/chromium/vk_swiftshader_icd.json'))launch.env={...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'};}
   browser=await playwright.chromium.launch(launch);
   page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});
-  await page.addInitScript(()=>{performance.setResourceTimingBufferSize(4096);window.__loadingLongTasks=[];try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__loadingLongTasks.push({start:e.startTime,duration:e.duration});}).observe({type:'longtask',buffered:true});}catch{}});report.browserVersion=browser.version();page.setDefaultTimeout(30000);
+  await page.addInitScript(()=>{performance.setResourceTimingBufferSize(4096);window.__loadingLongTasks=[];window.__loadingLongTaskDrops=0;window.__resourceTimingOverflow=false;performance.addEventListener('resourcetimingbufferfull',()=>{window.__resourceTimingOverflow=true;});try{window.__loadingObserver=new PerformanceObserver(list=>{for(const e of list.getEntries()){if(window.__loadingLongTasks.length>=512){window.__loadingLongTasks.shift();window.__loadingLongTaskDrops++;}window.__loadingLongTasks.push({start:e.startTime,duration:e.duration});}});window.__loadingObserver.observe({type:'longtask',buffered:true});}catch{}});report.browserVersion=browser.version();report.buildMode='vite-development';page.setDefaultTimeout(30000);
   page.on('pageerror',e=>{report.errors.push(e.message);console.error('PAGE_ERROR',e.message);save();});
   page.on('console',m=>{if(m.text().startsWith('NATIVE_BOOT_STAGE ')){try{const stage=JSON.parse(m.text().slice('NATIVE_BOOT_STAGE '.length));report.stages.push(stage);report.lastStage=stage;console.log('NATIVE_BOOT_STAGE',JSON.stringify(stage));save();}catch{}}if(m.type()==='error'){report.errors.push(m.text());console.error('CONSOLE_ERROR',m.text().slice(0,700));save();}});
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
   await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
   const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
-  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}`,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}${process.env.PROFILE_STREAM_TRACE==='1'?'&stream-trace=1':''}`,{waitUntil:'domcontentloaded',timeout:30000});
   // GPU/compositor backpressure can delay RAF while JS setup has completed.
   // Poll readiness independently; do not require a displayed frame to see it.
   await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:bootTimeoutMs,polling:250}),bootTimeoutMs+5000,'Native boot');
@@ -180,13 +193,17 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   report.startupMs=Date.now()-started;await page.evaluate(()=>__everwild.stopNativeLoop());
   if(await page.evaluate(()=>__everwild.snapshot().paused))await page.locator('[data-menu-action="drive"]').click();
   await page.evaluate(()=>__everwild.stopNativeLoop());
-  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot(),loading:{longTasks:window.__loadingLongTasks,resources:performance.getEntriesByType('resource').filter(r=>/^\/(assets|world|__profile-atlas)\//.test(new URL(r.name).pathname)).map(r=>({path:new URL(r.name).pathname,encodedBodySize:r.encodedBodySize,decodedBodySize:r.decodedBodySize,transferSize:r.transferSize,start:r.startTime,duration:r.duration}))}}));save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
+  report.initial=await page.evaluate(()=>({metrics:__nativeProfile.metrics(),motion:__everwild.motionSnapshot(),state:__everwild.snapshot(),loading:{longTasks:window.__loadingLongTasks,droppedLongTasks:window.__loadingLongTaskDrops,resourceTimingOverflow:window.__resourceTimingOverflow,resources:[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].filter(r=>new URL(r.name).origin===location.origin).map(r=>({path:new URL(r.name).pathname,initiatorType:r.initiatorType,encodedBodySize:r.encodedBodySize,decodedBodySize:r.decodedBodySize,transferSize:r.transferSize,start:r.startTime,duration:r.duration}))}}));
+  await page.evaluate(()=>window.__loadingObserver?.disconnect());
+  report.initial.loading.network=summarizeNetwork(report.initial.loading.resources,{overflow:report.initial.loading.resourceTimingOverflow});
+  if(process.env.PROFILE_STREAM_TRACE==='1'){report.diagnosticSlices=true;report.performanceComparisonEligible=false;}
+  save();console.log('NATIVE_GAME_READY',report.startupMs,JSON.stringify(report.initial.metrics));
   const capture=async name=>{
    if(captureMode==='none')return;
    const attempt={name,method:captureMode,passed:false};report.captureAttempts.push(attempt);save();let style;
    try{
     let bytes;
-    if(captureMode==='runtime'){const image=await bounded(page.evaluate(()=>__nativeProfile.capture()),60000,'Explicit native GPU readback');bytes=Buffer.from(image.split(',')[1],'base64');}
+    if(captureMode==='runtime'||captureMode==='target'){const image=await bounded(page.evaluate(mode=>mode==='target'?__nativeProfile.capturePresentedTarget():__nativeProfile.capture(),captureMode),120000,'Explicit native GPU readback');bytes=Buffer.from(image.split(',')[1],'base64');}
     else{
      style=await bounded(page.addStyleTag({content:'#game-hud,.game-menu,#loading{visibility:hidden!important}'}),3000,'Hide DOM overlays');
      const clip=await bounded(page.locator('#game canvas').boundingBox(),3000,'Canvas bounds');if(!clip)throw Error('Actual game canvas has no compositor bounds');
@@ -194,7 +211,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
     }
     attempt.completedAfterNavigationMs=Date.now()-started;const file=name+'.png';fs.writeFileSync(path.join(output,file),bytes);attempt.file=file;attempt.pixels=pngStats(bytes);
     if(!attempt.pixels.nonempty)throw Error('Capture has no verified nonempty scene pixels');
-    attempt.passed=true;report.captures.push({file,method:captureMode,pixels:attempt.pixels,provenance:captureMode==='compositor'?'Actual full-game canvas clipped from Chromium compositor; only DOM overlays hidden':'Explicit full-game runtime GPU fence and canvas readback'});console.log('NATIVE_GAME_CAPTURE',file,captureMode);
+    attempt.passed=true;report.captures.push({file,method:captureMode,pixels:attempt.pixels,provenance:captureMode==='compositor'?'Actual full-game canvas clipped from Chromium compositor; only DOM overlays hidden':captureMode==='target'?'Actual full-game native post presentation into a temporary RGBA8 target; identical camera, resolution and effects; explicit GPU readback, no image grading':'Explicit full-game runtime GPU fence and canvas readback'});console.log('NATIVE_GAME_CAPTURE',file,captureMode);
    }catch(error){attempt.failure=error.message;console.log('NATIVE_GAME_CAPTURE_FAILED',name,error.message);}
    finally{if(style)await bounded(style.evaluate(el=>el.remove()),2000,'Restore DOM overlays').catch(()=>{});report.capturePassed=report.captureAttempts.every(a=>a.passed);save();}
   };

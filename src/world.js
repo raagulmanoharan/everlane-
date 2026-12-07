@@ -818,30 +818,39 @@ export class World {
   }
   terrainGeometry(ox,oz,size,segments,far=false) {return finishBuild(this.buildTerrainGeometry(ox,oz,size,segments,far));}
   *buildTerrainGeometry(ox,oz,size,segments,far=false) {
-    const g=new THREE.PlaneGeometry(size,size,segments,segments);g.rotateX(-Math.PI/2);const p=g.attributes.position,colors=[],treeCover=[],fieldMask=[],aridity=[],surfaceRoad=[];
+    const g=new THREE.PlaneGeometry(size,size,segments,segments);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+    // Fixed-size attributes avoid growing JS arrays and copying them again at
+    // publication. Keep colour intermediates in double precision until the
+    // cavity pass, preserving the original final Float32 values exactly.
+    const colors=new Float64Array(p.count*3),treeCover=new Float32Array(p.count),fieldMask=new Float32Array(p.count),aridity=new Float32Array(p.count),surfaceRoad=new Float32Array(p.count*2);
     const surrounding=[];if(!far){const cx=Math.round(ox/this.size),cz=Math.round(oz/this.size);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){surrounding.push(...(yield* this.buildTreePlacements(cx+dx,cz+dz)));yield;}}
     for(let i=0;i<p.count;i++) {
-      if(i%16===0)yield;
+      // Dense junction grading can be expensive per vertex. Four queries per
+      // slice let the shared deadline regain control before a whole row runs.
+      if(i%4===0)yield;
       const x=ox+p.getX(i),z=oz+p.getZ(i),y=this.heightAt(x,z),m=noise(x/31,z/31,this.seed+33)*.5+.5;
       p.setY(i,y-(far?.04:0));g.attributes.uv.setXY(i,x/9,z/9);
-      surfaceRoad.push(...groundSurfaceParameters(this,x,z));
-      const district=this.county?.districts.at(x,z);aridity.push(district?.kind==='desert'?district.weight:0);
+      const roadParameters=groundSurfaceParameters(this,x,z);surfaceRoad[i*2]=roadParameters[0];surfaceRoad[i*2+1]=roadParameters[1];
+      const district=this.county?.districts.at(x,z);aridity[i]=district?.kind==='desert'?district.weight:0;
       // Low-frequency grass/heather patches, rather than unrelated per-vertex noise.
       const d=Math.abs(x-this.roadCenter(z)),shade=THREE.MathUtils.lerp(.84,1.04,m),verge=1-THREE.MathUtils.smoothstep(Math.abs(d-6.5),0,3.0);
       let canopy=1;for(const tree of surrounding){const distanceSq=(x-tree.wx)**2+(z-tree.wz)**2,spread=tree.scale*tree.scale*22;if(distanceSq<spread*8){canopy*=1-Math.exp(-distanceSq/spread)*.27;canopy*=1-Math.exp(-distanceSq/(spread*.22))*.18;}}
       const groundShade=Math.max(.69,canopy);
-      colors.push((.94+verge*.03)*shade*groundShade,shade*groundShade,(.91-verge*.01)*shade*groundShade);const field=this.ruralFieldAt(z);treeCover.push(Math.max(1-canopy,this.forestAt(x,z,field)*THREE.MathUtils.smoothstep(d,5.5,12)*.72));fieldMask.push(field?.type==='farmland'?field.weight*THREE.MathUtils.smoothstep(d,12,30):field?.type==='barren'?-field.weight*THREE.MathUtils.smoothstep(d,12,30):0);
+      colors[i*3]=(.94+verge*.03)*shade*groundShade;colors[i*3+1]=shade*groundShade;colors[i*3+2]=(.91-verge*.01)*shade*groundShade;
+      const field=this.ruralFieldAt(z);treeCover[i]=Math.max(1-canopy,this.forestAt(x,z,field)*THREE.MathUtils.smoothstep(d,5.5,12)*.72);fieldMask[i]=field?.type==='farmland'?field.weight*THREE.MathUtils.smoothstep(d,12,30):field?.type==='barren'?-field.weight*THREE.MathUtils.smoothstep(d,12,30):0;
     }
     if(far)yield* conformRiverRoadBackdrop(g,{atlas:this.county,ox,oz,size,segments});
     // A restrained soil-darkening term in concave ground. Read the finished
     // grid, never re-evaluate procedural heights per vertex or per frame.
     const stride=segments+1,step=size/segments;
     for(let iz=1;iz<segments;iz++)for(let ix=1;ix<segments;ix++){
+      if(ix===1&&iz%4===1)yield;
       const i=iz*stride+ix,around=(p.getY(i-1)+p.getY(i+1)+p.getY(i-stride)+p.getY(i+stride))*.25;
       const damp=countyLandformDamp(ox+p.getX(i),oz+p.getZ(i),p.getY(i),around,step);
       for(let c=0;c<3;c++)colors[i*3+c]*=damp;
     }
-    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.Float32BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.Float32BufferAttribute(fieldMask,1));g.setAttribute('aridity',new THREE.Float32BufferAttribute(aridity,1));g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(surfaceRoad,2));g.computeVertexNormals();return g;
+    yield;
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.BufferAttribute(fieldMask,1));g.setAttribute('aridity',new THREE.BufferAttribute(aridity,1));g.setAttribute('surfaceRoad',new THREE.BufferAttribute(surfaceRoad,2));g.computeVertexNormals();return g;
   }
   ribbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {return finishBuild(this.buildRibbon(oz,ox,inner,outer,material,group,raise,skip,length,step,useGround,roadSurface));}
   *buildRibbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {

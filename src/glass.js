@@ -13,9 +13,11 @@ export function createWeatherGlass({renderer,camera}={}) {
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
     glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassWiperPhase:{value:0},glassWiperEnabled:{value:0}
   };
-  const bounds=new THREE.Box3(), boundMeshes=new Set();
+  const bounds=new THREE.Box3(), boundMeshes=new Map();
   let lastRain=0, wetness=0,wiperPhase=0,wiperAngle=0,sceneCopy=null,copyCount=0;
+  let copiedRender=null,copiedTarget=null,copyBytes=0,disposed=false;
   const bufferSize=new THREE.Vector2();
+  const wiperRotation=new THREE.Quaternion();
   const wipers=[];
   const material=new WeatherGlassMaterial({
     name:'Weathered laminated glass',color:0xa4b3bb,metalness:0,roughness:.055,
@@ -23,8 +25,26 @@ export function createWeatherGlass({renderer,camera}={}) {
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });
   configureGlass(material,uniforms);
+  const release=()=>{
+    if(disposed)return;
+    disposed=true;sceneCopy?.dispose();sceneCopy=null;copiedTarget=null;copiedRender=null;
+    uniforms.glassRefraction.value=0;
+    for(const [mesh,binding] of boundMeshes){
+      if(mesh.onBeforeRender===binding.render)mesh.onBeforeRender=binding.previousRender;
+      if(mesh.renderOrder===2)mesh.renderOrder=binding.renderOrder;
+      for(const [name,attribute] of Object.entries(binding.attributes)){
+        if(binding.geometry.getAttribute(name)!==attribute)continue;
+        const previous=binding.previousAttributes[name];
+        if(previous)binding.geometry.setAttribute(name,previous);else binding.geometry.deleteAttribute(name);
+      }
+    }
+    boundMeshes.clear();wipers.length=0;
+    material.removeEventListener('dispose',release);
+  };
+  material.addEventListener('dispose',release);
   return {
     material,
+    dispose(){if(!disposed)material.dispose();},
     setSourceTexture(texture){material.map=texture;uniforms.glassSourceDust.value=texture?1:0;material.needsUpdate=true;},
     attachWipers(definitions,surface){
       wipers.length=0;
@@ -41,6 +61,8 @@ export function createWeatherGlass({renderer,camera}={}) {
       }
     },
     bindMesh(mesh,root){
+      if(disposed)throw Error('Cannot bind a disposed weather-glass surface');
+      if(boundMeshes.has(mesh))return;
       root.updateMatrixWorld(true);mesh.updateWorldMatrix(true,false);
       const transform=new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld);
       const normalMatrix=new THREE.Matrix3().getNormalMatrix(transform);
@@ -50,23 +72,39 @@ export function createWeatherGlass({renderer,camera}={}) {
         p.fromBufferAttribute(pos,i).applyMatrix4(transform);p.toArray(pp,i*3);bounds.expandByPoint(p);
         n.fromBufferAttribute(norm,i).applyMatrix3(normalMatrix).normalize();n.toArray(nn,i*3);
       }
-      mesh.geometry.setAttribute('glassPosition',new THREE.BufferAttribute(pp,3));
-      mesh.geometry.setAttribute('glassSurfaceNormal',new THREE.BufferAttribute(nn,3));
-      uniforms.glassMin.value.copy(bounds.min);uniforms.glassMax.value.copy(bounds.max);boundMeshes.add(mesh.uuid);
+      const attributes={glassPosition:new THREE.BufferAttribute(pp,3),glassSurfaceNormal:new THREE.BufferAttribute(nn,3)};
+      const binding={geometry:mesh.geometry,previousRender:mesh.onBeforeRender,renderOrder:mesh.renderOrder,
+        attributes,previousAttributes:{glassPosition:mesh.geometry.getAttribute('glassPosition'),glassSurfaceNormal:mesh.geometry.getAttribute('glassSurfaceNormal')}};
+      for(const [name,attribute] of Object.entries(attributes))mesh.geometry.setAttribute(name,attribute);
+      uniforms.glassMin.value.copy(bounds.min);uniforms.glassMax.value.copy(bounds.max);
       mesh.renderOrder=2;
-      mesh.onBeforeRender=(r,scene,view)=>{
+      binding.render=function(r,scene,view,...args){
+        binding.previousRender.call(this,r,scene,view,...args);
         uniforms.glassRefraction.value=0;
-        if(!renderer||view!==camera)return;
+        if(disposed||r!==renderer||view!==camera)return;
         const target=r.getRenderTarget();
         if(target)bufferSize.set(target.width,target.height);else r.getDrawingBufferSize(bufferSize);
-        if(!sceneCopy||sceneCopy.image.width!==bufferSize.x||sceneCopy.image.height!==bufferSize.y){
+        const type=target?.texture.type??THREE.UnsignedByteType;
+        const format=target?.texture.format??THREE.RGBAFormat;
+        const colorSpace=target?.texture.colorSpace??THREE.NoColorSpace;
+        if(!sceneCopy||sceneCopy.image.width!==bufferSize.x||sceneCopy.image.height!==bufferSize.y||sceneCopy.type!==type||sceneCopy.format!==format||sceneCopy.colorSpace!==colorSpace){
           sceneCopy?.dispose();sceneCopy=new THREE.FramebufferTexture(bufferSize.x,bufferSize.y);
-          sceneCopy.type=target?.texture.type||THREE.UnsignedByteType;
+          sceneCopy.name='Cabin pre-glass scene';sceneCopy.type=type;sceneCopy.format=format;sceneCopy.colorSpace=colorSpace;
           sceneCopy.minFilter=sceneCopy.magFilter=THREE.LinearFilter;
+          copiedRender=null;copiedTarget=null;
         }
-        r.copyFramebufferToTexture(sceneCopy);copyCount++;
+        // Three's public cumulative render serial also changes for photo renders
+        // and auxiliary views within one RAF. Capture before the first pane;
+        // later panes must not copy/refract the already composited cabin glass.
+        const serial=r.info?.render?.calls,knownSerial=Number.isFinite(serial);
+        if(!knownSerial||copiedRender!==serial||copiedTarget!==target){
+          r.copyFramebufferToTexture(sceneCopy);copyCount++;
+          copyBytes+=bufferSize.x*bufferSize.y*(type===THREE.HalfFloatType?8:type===THREE.FloatType?16:4);
+          copiedRender=knownSerial?serial:null;copiedTarget=target;
+        }
         uniforms.glassScene.value=sceneCopy;uniforms.glassResolution.value.copy(bufferSize);uniforms.glassRefraction.value=1;
       };
+      mesh.onBeforeRender=binding.render;boundMeshes.set(mesh,binding);
     },
     update(speed,dt,weather={}){
       const amount=Number.isFinite(weather.weatherAmount)?weather.weatherAmount:0;
@@ -86,10 +124,10 @@ export function createWeatherGlass({renderer,camera}={}) {
           wiperAngle*=Math.exp(-Math.max(dt,0)*7);
           if(wiperAngle<.001){wiperAngle=0;wiperPhase=0;}
         }
-        for(const wiper of wipers)wiper.group.quaternion.copy(wiper.rest).multiply(new THREE.Quaternion().setFromAxisAngle(wiper.axis,-wiperAngle));
+        for(const wiper of wipers)wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));
         uniforms.glassWiperPhase.value=wiperPhase;uniforms.glassWiperEnabled.value=lastRain>.015?1:0;
       }
     },
-    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&lastRain>.015,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refraction:uniforms.glassRefraction.value, time:uniforms.glassTime.value};}
+    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&lastRain>.015,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refractionCopyBytes:copyBytes,refractionBytes:sceneCopy?sceneCopy.image.width*sceneCopy.image.height*(sceneCopy.type===THREE.HalfFloatType?8:sceneCopy.type===THREE.FloatType?16:4):0,refraction:uniforms.glassRefraction.value, time:uniforms.glassTime.value};}
   };
 }

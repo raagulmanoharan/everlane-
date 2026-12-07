@@ -21,7 +21,7 @@ const suites = {
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
     'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
     'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
-    'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography',
+    'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer',
   ],
   world: [
     'authored-sites', 'meadow-relief', 'discovery-journeys', 'discovery-detours', 'authored-discovery-renderer',

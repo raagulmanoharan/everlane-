@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import summarize from '../tools/profile-network.cjs';
+const paths=['/world/releases/a/manifest.json.gz','/assets/car.glb','/src/main.js','/node_modules/jolt-physics.wasm.wasm?url','/@vite/client','/style.css','/'];
+const rows=paths.map(path=>({path,encodedBodySize:10,decodedBodySize:20,transferSize:30}));
+rows.push({path:'/assets/cached.png',encodedBodySize:10,decodedBodySize:20,transferSize:0});
+const summary=summarize(rows);
+assert.equal(summary.encodedBodyBytes,80);assert.equal(summary.decodedBodyBytes,160);assert.equal(summary.reportedTransferBytes,210);
+assert.equal(summary.groups.scripts.requests,2);assert.equal(summary.groups['physics-wasm'].requests,1);
+assert.equal(summary.zeroTransferEntries,1);assert.equal(summary.complete,true);
+assert.equal(summarize(rows,{overflow:true}).complete,false,'overflow must not qualify an incomplete download as complete');
+console.log('Opening transfer accounting includes scripts, physics WASM, assets, world, styles and document.');

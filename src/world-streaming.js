@@ -39,7 +39,7 @@ function advanceFarTerrain(world,deadline){
       world.farJob={task:world.buildDistant(world.farRequest)};world.farRequest=null;
     }
     if(!world.farJob)break;
-    const result=world.farJob.task.next();
+    const result=world.streamDiagnostics?world.streamDiagnostics.measure('far-step',world.farCell,()=>world.farJob.task.next()):world.farJob.task.next();
     if(result.done){
       world.farJob=null;
       const next=result.value;
@@ -198,6 +198,8 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const immediate=!!world.preloading&&!world.cooperativePreload;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
   work.begin({force:immediate,recovery});
+  const trace=world.streamDiagnostics;
+  trace?.setPhase(world.preloading?'opening':recovery?'recovery':'driving');
   world.scannedProps?.update(position,viewer);
   world.updateAuthoredSites?.(position);
   world.lastPosition.copy(position);
@@ -274,7 +276,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
-  advanceAuthoredSites(world,position,immediate?Infinity:Math.min(deadline,performance.now()+1));
+  const authoredDeadline=immediate?Infinity:Math.min(deadline,performance.now()+1);
+  if(trace)trace.measure('authored',cell,()=>advanceAuthoredSites(world,position,authoredDeadline));
+  else advanceAuthoredSites(world,position,authoredDeadline);
   while(performance.now()<deadline){
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
@@ -287,10 +291,11 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
         world.pendingChunks.splice(world.streamCursor,pending.length,...pending);
         const chunk=world.pendingChunks[world.streamCursor++];
         world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
+        if(trace)world.chunkJob.diagnosticStarted=performance.now();
       }
     }
     if(!world.chunkJob)break;
-    const result=world.chunkJob.task.next();
+    const result=trace?trace.measure('chunk-step',world.chunkJob.key,()=>world.chunkJob.task.next()):world.chunkJob.task.next();
     if(result.done){
       const job=world.chunkJob;world.chunkJob=null;
       if(world.targetKeys.has(job.key)&&!world.chunks.has(job.key)){
@@ -314,22 +319,34 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   }
   if(coverageDirty)updateCoverage(world,cx,cz);
   world.discoverySilhouettes?.update(position);
-  if(membershipDirty)updateTreeMembership(world);
-  world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
-  world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
+  if(membershipDirty){if(trace)trace.measure('membership',cell,()=>updateTreeMembership(world));else updateTreeMembership(world);}
+  if(trace){
+    trace.measure('vegetation',cell,()=>world.vegetation.update(viewer,time,world.weather,{deferUploads:true}));
+    trace.measure('understory',cell,()=>world.undergrowth?.update(viewer,world.weather,{deferDetail:true}));
+  }else{
+    world.vegetation.update(viewer,time,world.weather,{deferUploads:true});
+    world.undergrowth?.update(viewer,world.weather,{deferDetail:true});
+  }
   // Preserve each old reserve until its complete replacement is ready. Rotate
   // first access so a busy terrain queue cannot always deprive the same horizon
   // or detail builder of the remaining time. All share one absolute deadline.
   work.queues((queue,end)=>{
-    switch(queue){
-      case 0:advanceFarTerrain(world,work.limit(.6));break;
-      case 1:world.countySilhouettes?.update(position,immediate,end);break;
-      case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
-      case 3:world.backdrop?.update(position,world.weather,immediate,end);break;
-      case 4:world.forestImpostors?.update(position,immediate,end);break;
-      case 5:world.undergrowth?.advanceDetail?.(viewer,end);break;
-    }
+    if(trace&&queue!==0)trace.measure(backgroundStages[queue],cell,()=>advanceBackground(world,queue,end,immediate,position,viewer));
+    else advanceBackground(world,queue,end,immediate,position,viewer);
   });
+  if(trace)trace.queue(world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),world.chunkJob?.diagnosticStarted===undefined?0:performance.now()-world.chunkJob.diagnosticStarted);
   work.finish();
+}
+
+const backgroundStages=['far-step','silhouettes','uploads','backdrop','forest','ground-detail'];
+function advanceBackground(world,queue,end,immediate,position,viewer){
+  switch(queue){
+    case 0:advanceFarTerrain(world,world.streamWorkBudget.limit(.6));break;
+    case 1:world.countySilhouettes?.update(position,immediate,end);break;
+    case 2:world.vegetation.flushUploads?.(Math.max(0,Math.min(1.5,end-performance.now())));break;
+    case 3:world.backdrop?.update(position,world.weather,immediate,end);break;
+    case 4:world.forestImpostors?.update(position,immediate,end);break;
+    case 5:world.undergrowth?.advanceDetail?.(viewer,end);break;
+  }
 }
 

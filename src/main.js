@@ -8,6 +8,7 @@ import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame
 import {createCountyMap} from './county-map.js';
 import {COUNTY} from './county-config.js';
 import {loadCountyAtlas} from './county-atlas.js';
+import {createStreamDiagnostics} from './stream-diagnostics.js';
 import {sadHillLayout} from './sad-hill-layout.js';
 import {createLightDust} from './light-dust.js';
 import {usageEvent} from './usage-analytics.js';
@@ -81,6 +82,7 @@ try {
     const county=await loadCountyAtlas();
     await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
@@ -363,6 +365,7 @@ try {
       replayCapture:async input=>{forceCloudUpdate=true;const replay=await qaReplayController.prepare(input);return {replay,snapshot:window.__everwild.snapshot()};},
       replayState:()=>qaReplayController.state,
       rendererInfo:()=>rendererDiagnostics(renderer),
+      streamingDiagnostics:()=>world.streamDiagnostics?.state??null,
       renderResources:()=>({...inspectRenderResources(scene),trackedDevice:structuredClone(renderer.info.memory),post:post.state.fullResolutionTargets}),
       startNativeLoop:(controls=[])=>{qaReplayController.clear();qaNativeFrames.length=0;qaNativeTracing=true;if(paused)setPaused(false);keys.clear();for(const control of controls)keys.add(control);previous=performance.now();qaNativeStart=qaSystemSnapshot();renderer.setAnimationLoop(animateGame);return window.__everwild.snapshot();},
       setNativeControls:(controls=[])=>{keys.clear();for(const control of controls)keys.add(control);},
