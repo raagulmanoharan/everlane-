@@ -315,7 +315,7 @@ for o in [arm,body,canopy,glasses]:o.select_set(True)
 bpy.context.view_layer.objects.active=arm
 bpy.ops.export_scene.gltf(filepath=str(out/'model.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_frame_step=1,export_optimize_animation_keep_anim_armature=False,export_force_sampling=True,export_skins=True,export_all_influences=False,export_cameras=False,export_lights=False)
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(stage/'june-rigged.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=str(stage/'june-rigged.blend'),compress=True)
 shutil.copyfile(stage/'LICENSE.txt',out/'LICENSE.txt')
 provenance={**receipt,'triangles':triangles,'sourcePreview':'Assets/Avatars/Adults/Female_Adult_07/Female_Adult_07.png','animations':json.loads((stage/'animation-receipt.json').read_text()),'modification':'Preserved original rig/skin bind and textures. Retargeted MIT umbrella waiting, listening, walking, side-entry sit and seated motion at 24 Hz; source joint timing with contact IK and root motion warping. Blender-authored folded canopy/ribs, fold/handle/duck/seat clips fitted to the original sedan. Head-rigged dark oval glasses; seated pelvis, recline, limbs and soles fitted to measured car cushions/footwell. Web-sized textures; no cloth simulation.','concept':'docs/plans/cinematic-quality/evidence/june-rain-revision/concept.png','gripWorldBlender':list(grip),'upAxisRuntime':'Y','forwardRuntime':'+Z','bodyHeightMetres':1.723,'umbrellaTopMetres':2.125}
 (out/'provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
