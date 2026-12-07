@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "root": "/assets/compressed-textures",
+  "entries": {
+    "/assets/road-pbr/surface.webp": {
+      "width": 2048,
+      "height": 2048,
+      "levels": 12,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 5592432,
+      "rgbaBytesWithMips": 22369620,
+      "quality": {
+        "rgbPSNRdB": 40.714,
+        "extractionFlipped": true
+      },
+      "file": "b67a794995a86340049540356283ed09e70a3629c540a13de3aa296e58887eac.ktx2",
+      "sourceSha256": "3f9c83db6b22e9e3e263a21b8dc212ac3b45dae2b3e1aa4de6a94718173c9c32",
+      "sha256": "b67a794995a86340049540356283ed09e70a3629c540a13de3aa296e58887eac",
+      "sourceBytes": 3708934,
+      "encodedBytes": 4650894,
+      "kind": "surface"
+    },
+    "/assets/architecture-pbr/concrete-color.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "etc1s",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 40.47,
+        "extractionFlipped": true
+      },
+      "file": "44ab27cfb0df5e10e914b6c1cb3d89134de906179d15677d9c96a0750bd27908.ktx2",
+      "sourceSha256": "a06a7246e8d220badf4ab7225b6a69d6fe87238816f68efa0cd3523f6ba75cc9",
+      "sha256": "44ab27cfb0df5e10e914b6c1cb3d89134de906179d15677d9c96a0750bd27908",
+      "sourceBytes": 508624,
+      "encodedBytes": 199363,
+      "kind": "color"
+    },
+    "/assets/architecture-pbr/concrete-normal.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 45.128,
+        "extractionFlipped": true,
+        "normalAngleP95Degrees": 1.7461042404174805,
+        "normalAngleMeanDegrees": 0.7742106914520264
+      },
+      "file": "6819a4b2bf3adc84182e7e91f60cd845f9d80ecb962697b8c32db49abca25081.ktx2",
+      "sourceSha256": "89dc8af90cf2521932bae79838433ed6741e81409b0ef91e788a4c4c3f52fb6a",
+      "sha256": "6819a4b2bf3adc84182e7e91f60cd845f9d80ecb962697b8c32db49abca25081",
+      "sourceBytes": 758971,
+      "encodedBytes": 1127591,
+      "kind": "normal"
+    },
+    "/assets/architecture-pbr/concrete-surface.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 47.6,
+        "extractionFlipped": true
+      },
+      "file": "815d57b762312f08b45a0f32eea8f2a477f3299626afb404cb2187060a7a3ac1.ktx2",
+      "sourceSha256": "e6da28fbef8ccd75ffde2aa75a743bafe1db0b44c05323d75e9768d3070ae620",
+      "sha256": "815d57b762312f08b45a0f32eea8f2a477f3299626afb404cb2187060a7a3ac1",
+      "sourceBytes": 316035,
+      "encodedBytes": 394690,
+      "kind": "surface"
+    },
+    "/assets/architecture-pbr/plaster-normal.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 44.999,
+        "extractionFlipped": true,
+        "normalAngleP95Degrees": 1.8805515766143799,
+        "normalAngleMeanDegrees": 0.7684192657470703
+      },
+      "file": "d480eb050b2e5a0f0430968a876cfe1b7972d9e75e295ac834ab8ae4e8c5decf.ktx2",
+      "sourceSha256": "5d1dc80a354fc7de3f0ada286176b56d50067c85c9f95140aadf7d5db15adee1",
+      "sha256": "d480eb050b2e5a0f0430968a876cfe1b7972d9e75e295ac834ab8ae4e8c5decf",
+      "sourceBytes": 680164,
+      "encodedBytes": 953524,
+      "kind": "normal"
+    },
+    "/assets/architecture-pbr/plaster-surface.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 46.261,
+        "extractionFlipped": true
+      },
+      "file": "ebd7fb65852551fe9c46f1faba572ece8ee0f984c553fe3e9b4b0435441f80a7.ktx2",
+      "sourceSha256": "e16208925a30c07d17d579c33132e4a8aae2881844cdd1736fc59a00b577b995",
+      "sha256": "ebd7fb65852551fe9c46f1faba572ece8ee0f984c553fe3e9b4b0435441f80a7",
+      "sourceBytes": 404665,
+      "encodedBytes": 497655,
+      "kind": "surface"
+    },
+    "/assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg": {
+      "width": 512,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 699088,
+      "rgbaBytesWithMips": 2796204,
+      "quality": {
+        "rgbPSNRdB": 46.661,
+        "extractionFlipped": true
+      },
+      "file": "879d9efb13e955c9e29da6017183d07cf35ed0303be57f3daf53762b6f0b1c14.ktx2",
+      "sourceSha256": "2c0829e7a04b78234357ac6eb93173667fab9191c4340343ce88dddfcca1e6fd",
+      "sha256": "879d9efb13e955c9e29da6017183d07cf35ed0303be57f3daf53762b6f0b1c14",
+      "sourceBytes": 397062,
+      "encodedBytes": 566826,
+      "kind": "surface"
+    },
+    "/assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 50.397,
+        "extractionFlipped": true
+      },
+      "file": "8f3b251a4ea894945fb5c2301a501d684dc67bf463e59da3bc77e5324f2b9fac.ktx2",
+      "sourceSha256": "2e2e898aec606742456bb83dd6b54079cfd26b3a88c145db9cc0cde75a6e21bf",
+      "sha256": "8f3b251a4ea894945fb5c2301a501d684dc67bf463e59da3bc77e5324f2b9fac",
+      "sourceBytes": 675419,
+      "encodedBytes": 976015,
+      "kind": "surface"
+    },
+    "/assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 50.452,
+        "extractionFlipped": true
+      },
+      "file": "ec7991e4aa637f943d8dab4cfde6d1aff020c9bc3f5a8208ab65eb14b784fd62.ktx2",
+      "sourceSha256": "57f63ad973b506ed16a84eaa0e1c386aafb7f79100d748a59aad7d27074ef284",
+      "sha256": "ec7991e4aa637f943d8dab4cfde6d1aff020c9bc3f5a8208ab65eb14b784fd62",
+      "sourceBytes": 656514,
+      "encodedBytes": 879252,
+      "kind": "surface"
+    },
+    "/assets/ez-tree-v2/ash.png": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 40.801,
+        "extractionFlipped": true,
+        "alphaCoverageChangedFraction": 0.0009632110595703125,
+        "alphaMeanError": 0.3018636703491211
+      },
+      "file": "5f9195b62cae5d217cf2bba71e0e48028aa10f9bddef929edc5ad83abf4b7f96.ktx2",
+      "sourceSha256": "5ec987db3829a839856c32c79b18a33a78f209e911cad55c65abfb77f30e2d29",
+      "sha256": "5f9195b62cae5d217cf2bba71e0e48028aa10f9bddef929edc5ad83abf4b7f96",
+      "sourceBytes": 181423,
+      "encodedBytes": 273852,
+      "kind": "leaf"
+    },
+    "/assets/ez-tree-v2/aspen.png": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 41.469,
+        "extractionFlipped": true,
+        "alphaCoverageChangedFraction": 0.0009593963623046875,
+        "alphaMeanError": 0.4689769744873047
+      },
+      "file": "afc7eaaac6cf00ab3193362d5b989a59417f673e42ab9350fc966349bbe3da3f.ktx2",
+      "sourceSha256": "6c8cbfa3eda0f070df6ebb3c8ec6899400f3c966d1658fcfd9ae518347c2dcb9",
+      "sha256": "afc7eaaac6cf00ab3193362d5b989a59417f673e42ab9350fc966349bbe3da3f",
+      "sourceBytes": 142116,
+      "encodedBytes": 254424,
+      "kind": "leaf"
+    },
+    "/assets/ez-tree-v2/oak.png": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 41.992,
+        "extractionFlipped": true,
+        "alphaCoverageChangedFraction": 0.0012664794921875,
+        "alphaMeanError": 0.579564094543457
+      },
+      "file": "1f6c714ed2ba1a0f2ec2e780f61356204216758f77e33639d51e1c00c164308f.ktx2",
+      "sourceSha256": "24451223cf396d22910a4932b8bb996a7274e63d81e24128c96a430ab67822b1",
+      "sha256": "1f6c714ed2ba1a0f2ec2e780f61356204216758f77e33639d51e1c00c164308f",
+      "sourceBytes": 238115,
+      "encodedBytes": 386593,
+      "kind": "leaf"
+    },
+    "/assets/shrub-standins.png": {
+      "width": 768,
+      "height": 1536,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1572928,
+      "rgbaBytesWithMips": 6291448,
+      "quality": {
+        "rgbPSNRdB": 39.977,
+        "extractionFlipped": true,
+        "alphaCoverageChangedFraction": 0.00016106499565972222,
+        "alphaMeanError": 0.12459055334329605
+      },
+      "file": "3585451bb3d6637d9ac5ea9daf1210d3efe5b218210dd9e3db40c554e17da868.ktx2",
+      "sourceSha256": "04fde6eed1dd67202ddf474b7e1d8284dbfade51a9e62da4ef5dbb4abd9e467d",
+      "sha256": "3585451bb3d6637d9ac5ea9daf1210d3efe5b218210dd9e3db40c554e17da868",
+      "sourceBytes": 1157974,
+      "encodedBytes": 514550,
+      "kind": "leaf"
+    },
+    "/assets/forest-impostors.png": {
+      "width": 1536,
+      "height": 2304,
+      "levels": 12,
+      "colorSpace": "srgb",
+      "encoding": "uastc",
+      "gpuBytesBC7": 4718688,
+      "rgbaBytesWithMips": 18874356,
+      "quality": {
+        "rgbPSNRdB": 44.507,
+        "extractionFlipped": true,
+        "alphaCoverageChangedFraction": 0.00017236780237268518,
+        "alphaMeanError": 0.1260172575712204
+      },
+      "file": "1e2d865b654ee9bdeefd61e2a420e950ac8984837dc0c59547c3cbd72ae3d1d9.ktx2",
+      "sourceSha256": "9a5b5d70b3cdd560a97e99aaeefaaf6e0458fbf6998c136d85e7012ab2909156",
+      "sha256": "1e2d865b654ee9bdeefd61e2a420e950ac8984837dc0c59547c3cbd72ae3d1d9",
+      "sourceBytes": 1883093,
+      "encodedBytes": 812206,
+      "kind": "leaf"
+    },
+    "/assets/sad-hill/stone-roughness.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "linear",
+      "encoding": "uastc",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 52.723,
+        "extractionFlipped": true
+      },
+      "file": "17146fc0c176068dbdf63f2722b5ced81075cb39c71720a6162384170ac132dc.ktx2",
+      "sourceSha256": "9e3d9a2fd75244892e7acb6bab2eaed1279299510a7970672c0ee27ff1c19fea",
+      "sha256": "17146fc0c176068dbdf63f2722b5ced81075cb39c71720a6162384170ac132dc",
+      "sourceBytes": 638904,
+      "encodedBytes": 950490,
+      "kind": "surface"
+    },
+    "/assets/sad-hill/wood-color.jpg": {
+      "width": 1024,
+      "height": 1024,
+      "levels": 11,
+      "colorSpace": "srgb",
+      "encoding": "etc1s",
+      "gpuBytesBC7": 1398128,
+      "rgbaBytesWithMips": 5592404,
+      "quality": {
+        "rgbPSNRdB": 38.756,
+        "extractionFlipped": true
+      },
+      "file": "99be628cb2c87afe377b1a2e2acdcbdb77b2b16200b46464edf8d51ff6980d23.ktx2",
+      "sourceSha256": "01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349",
+      "sha256": "99be628cb2c87afe377b1a2e2acdcbdb77b2b16200b46464edf8d51ff6980d23",
+      "sourceBytes": 599581,
+      "encodedBytes": 218511,
+      "kind": "color"
+    }
+  }
+}

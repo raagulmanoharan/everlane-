@@ -101,19 +101,20 @@ function* buildWorldSignTreeExcludes(world,x,z,height){
 }
 
 export class World {
-  constructor(scene,seed,{county=null}={}) {
+  constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader()}={}) {
+    this.textureLoader=textureLoader;
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
     // Safety-tested split plans are finite; prepare them during loading rather
     // than charging the first streamed junction with their footprint queries.
     if(county)countyJunctionGuidance(county);
-    const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=new THREE.TextureLoader().load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
+    const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=textureLoader.load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
-    this.roadPBR=loadRoadMaterial();textureLoads.push(this.roadPBR.ready);
+    this.roadPBR=loadRoadMaterial({loader:textureLoader});textureLoads.push(this.roadPBR.ready);
     for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
       this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
     }
-    this.architecture=loadArchitectureMaterials({wood:{color:this.sadWoodColor,normal:this.sadWoodNormal,roughness:this.sadWoodRoughness},stone:{color:this.rockTexture,normal:this.sadStoneNormal,roughness:this.sadStoneRoughness}});textureLoads.push(this.architecture.ready);
+    this.architecture=loadArchitectureMaterials({loader:textureLoader,wood:{color:this.sadWoodColor,normal:this.sadWoodNormal,roughness:this.sadWoodRoughness},stone:{color:this.rockTexture,normal:this.sadStoneNormal,roughness:this.sadStoneRoughness}});textureLoads.push(this.architecture.ready);
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
     this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
     this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
@@ -177,7 +178,7 @@ export class World {
     for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);
     for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])configureMaterialRelief(m,'metal',this.surfaceUniforms.surfaceWetness);
     this.configureGrass();
-    this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false});
+    this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false,textureLoader});
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.scannedProps=createScannedProps(this);

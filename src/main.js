@@ -3,6 +3,7 @@ import {chooseDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
+import {createRuntimeTextureDelivery} from './render/texture-delivery.js';
 import {warmOpeningTextures} from './render/opening-textures.js';
 import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
@@ -80,8 +81,9 @@ try {
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
     const county=await loadCountyAtlas();
+    const textureDelivery=createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
     await ui.progress('Gathering the clouds…',20);
-    const world=new World(scene,worldSeed,{county}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
+    const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
     installHeightFog(scene);
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
@@ -136,6 +138,7 @@ try {
   bindRadioControls(cockpit.radio);
   await ui.progress('Loading the landscape…',48);
   await world.ready;
+  textureDelivery.releaseWorkers();
   await warmOpeningTextures(renderer,world);
   world.scannedProps.bindRenderer(renderer,camera);
   await ui.progress('Connecting the roads…',54);
@@ -366,6 +369,7 @@ try {
       replayState:()=>qaReplayController.state,
       rendererInfo:()=>rendererDiagnostics(renderer),
       streamingDiagnostics:()=>world.streamDiagnostics?.state??null,
+      textureDelivery:()=>textureDelivery.state,
       renderResources:()=>({...inspectRenderResources(scene),trackedDevice:structuredClone(renderer.info.memory),post:post.state.fullResolutionTargets}),
       startNativeLoop:(controls=[])=>{qaReplayController.clear();qaNativeFrames.length=0;qaNativeTracing=true;if(paused)setPaused(false);keys.clear();for(const control of controls)keys.add(control);previous=performance.now();qaNativeStart=qaSystemSnapshot();renderer.setAnimationLoop(animateGame);return window.__everwild.snapshot();},
       setNativeControls:(controls=[])=>{keys.clear();for(const control of controls)keys.add(control);},

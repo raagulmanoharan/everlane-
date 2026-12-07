@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 /** One admitted 2K set shared by every highway chunk; never loaded on streaming. */
-export function loadRoadMaterial(){
- const loader=new THREE.TextureLoader(),pending=[],maps={};
+export function loadRoadMaterial({loader=new THREE.TextureLoader()}={}){
+ const pending=[],maps={};
  for(const [key,file,color] of [['color','color.webp',true],['normal','normal.webp',false],['surface','surface.webp',false]]){
   let ready,failed;pending.push(new Promise((resolve,reject)=>{ready=resolve;failed=reject;}));
   const texture=loader.load('/assets/road-pbr/'+file,ready,undefined,failed);

@@ -28,7 +28,7 @@ export function createForestImpostors(world){
   g.instanceCount=0;const mesh=new THREE.Mesh(g,material);mesh.name='Instanced four-view forest';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);return {mesh,geometry:g,ids:new Map(),count:0};
  }
  buffers.push(buffer(),buffer());
- const loader=new THREE.TextureLoader();
+ const loader=world.textureLoader||new THREE.TextureLoader();
  const ready=Promise.all([loader.loadAsync('/assets/forest-impostors.png'),loader.loadAsync('/assets/forest-impostor-traits.png')]).then(([color,traits])=>{color.colorSpace=THREE.SRGBColorSpace;traits.colorSpace=THREE.NoColorSpace;color.anisotropy=traits.anisotropy=4;uniforms.atlas.value=color;uniforms.forestTraits.value=traits;});
  function setReady(id,flags,fullBorn=-1000000,farBorn=-1000000){
   if(flags){const previous=readyIds.get(id);if(!previous||previous.flags!==flags||previous.fullBorn!==fullBorn||previous.farBorn!==farBorn)readyIds.set(id,{flags,fullBorn,farBorn});}

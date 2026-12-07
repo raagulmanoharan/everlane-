@@ -122,8 +122,8 @@ export class BotanicalBatches{
  dispose(){for(const p of this.pools.values()){this.scene.remove(p.mesh);p.mesh.dispose();}this.pools.clear();this.materialPools.clear();this.pageBytes=0;}
 }
 
-export async function loadBotanicalTextures(){
- const loader=new THREE.TextureLoader(),textures={},jobs=[];
+export async function loadBotanicalTextures(loader=new THREE.TextureLoader()){
+ const textures={},jobs=[];
  for(const bark of ['Bark001','Bark002','Bark003'])for(const [channel,suffix] of [['color','Color'],['normal','NormalGL'],['roughness','Roughness']])jobs.push([`${bark}:${channel}`,`${bark}_1K-JPG_${suffix}.jpg`,channel==='color']);
  for(const leaf of ['oak','ash','aspen','pine'])jobs.push([`${leaf}:leaf`,`${leaf}.png`,true]);
  await Promise.all(jobs.map(async([key,file,color])=>{const t=await loader.loadAsync('/assets/ez-tree-v2/'+file);t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.premultiplyAlpha=false;textures[key]=t;}));return textures;

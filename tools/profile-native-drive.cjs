@@ -24,6 +24,10 @@ const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 const scenario=process.env.PROFILE_SCENARIO||'town';
+const weatherOverride=process.env.PROFILE_WEATHER===undefined?null:Number(process.env.PROFILE_WEATHER);
+const moodOverride=process.env.PROFILE_MOOD||null;
+if(weatherOverride!==null&&(!Number.isFinite(weatherOverride)||weatherOverride<0||weatherOverride>1))throw Error('Weather override must be 0–1');
+if(moodOverride&&!['day','dusk','night'].includes(moodOverride))throw Error('Invalid mood override');
 const initialSceneTier=process.env.PROFILE_SCENE_TIER===undefined?null:Number(process.env.PROFILE_SCENE_TIER);
 if(initialSceneTier!==null&&(!Number.isInteger(initialSceneTier)||initialSceneTier<0||initialSceneTier>3))throw Error('Invalid initial test scene tier');
 const startId=process.env.PROFILE_START_ID||null;
@@ -35,7 +39,7 @@ if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||h
 if(!Number.isInteger(bootTimeoutMs)||bootTimeoutMs<30000||bootTimeoutMs>300000)throw Error('Native boot timeout outside bounded range');
 fs.mkdirSync(output,{recursive:true});
 function digest(){const h=crypto.createHash('sha256');function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.isFile()){h.update(path.relative(project,f));h.update(fs.readFileSync(f));}}}walk(path.join(project,'src'));return h.digest('hex');}
-const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,initialSceneTier,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
+const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,weatherOverride,moodOverride,initialSceneTier,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
   const capturePresentedTarget=async()=>{
@@ -116,7 +120,7 @@ const instrument=String.raw`
     }
     return result;
   };
-  window.__nativeProfile={compareMirrorMode,capturePresentedTarget,capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({streaming:world.streamDiagnostics?.state??null,glass:cockpit.state.glass,passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
+  window.__nativeProfile={compareMirrorMode,capturePresentedTarget,capture:()=>renderer.userData.runtime.capture(),resetUploadTrace:()=>{nativeProfile.lastFrameQueue={...nativeProfile.queue};},frames:()=>frames,sampleFrames:after=>qaNativeFrames.filter(f=>f.frame>after),metrics:()=>({textureDelivery:window.__everwild.textureDelivery?.()??null,streaming:world.streamDiagnostics?.state??null,glass:cockpit.state.glass,passWork:[...passWork.values()],passTimes:renderer.backend.timestampQueryPool?.render?[...renderer.backend.timestampQueryPool.render.timestamps.entries()]:[],largeWrites:[...largeWrites.values()].map(v=>({...v})),pipelineLabels:{...nativeProfile.pipelineLabels},queue:{...nativeProfile.queue},instrumentationErrors:[...nativeProfile.instrumentationErrors],renderer:rendererDiagnostics(renderer),render:renderCounters(renderer),pixels:[renderer.domElement.width,renderer.domElement.height],initialPose:nativeProfile.initialPose})};
 `;
 const spawn=String.raw`
   const townLots=county.manifest.districtLots.filter(l=>l.countyDistrict==='mere-city'&&county.roads.get(l.countyRoad)?.urban),townBuckets=new Map();
@@ -149,7 +153,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   nativeProfile.initialPose={kind:'Unchanged game opening, no QA relocation',z:startZ};
 `)+String.raw`
   environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.78,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
-`;
+`+`\n  environment.setState(${JSON.stringify({...weatherOverride!==null?{weatherAmount:weatherOverride}:{},...moodOverride?{solarElapsed:1800*({day:7.55,dusk:7.74,night:7.92}[moodOverride])}:{}})});\n`;
 (async()=>{
  const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[candidateAtlas.plugin,{name:'native-performance-observer',enforce:'pre',transform(code,id){if(photoLimit&&id.split('?')[0].endsWith('/src/render/runtime.js'))return code.replace('return {texture: limit, renderbuffer: limit};', 'return {texture: Math.min(limit,'+photoLimit+'), renderbuffer: Math.min(limit,'+photoLimit+')};');if(!id.split('?')[0].endsWith('/src/main.js'))return;
@@ -185,7 +189,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
   await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
   const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
-  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}${process.env.PROFILE_STREAM_TRACE==='1'?'&stream-trace=1':''}`,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}${process.env.PROFILE_STREAM_TRACE==='1'?'&stream-trace=1':''}${process.env.PROFILE_TEXTURES==='compressed'?'&textures=compressed':''}`,{waitUntil:'domcontentloaded',timeout:30000});
   // GPU/compositor backpressure can delay RAF while JS setup has completed.
   // Poll readiness independently; do not require a displayed frame to see it.
   await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:bootTimeoutMs,polling:250}),bootTimeoutMs+5000,'Native boot');
