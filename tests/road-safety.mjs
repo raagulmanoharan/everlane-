@@ -26,7 +26,18 @@ ready=true;for(let i=0;i<12;i++)fade.update(.1);assert(!fade.active);assert.equa
 const cfg=JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const flat={heightAt:()=>0,roadCenter:()=>0,roadSurfaceAt:()=>0,roadHalfWidth:()=>8};
 const car=await createPhysics(flat,0,0,cfg,{deferRecovery:true});for(let i=0;i<120;i++)car.step(1/60,new Set());
-car.body.setRotation({x:0,y:0,z:1,w:0},true);for(let i=0;i<90;i++)car.step(1/60,new Set());assert(car.recovery.pending);assert.equal(car.recovery.reason,'rollover');assert.equal(car.recovery.count,0);car.completeRecovery();assert.equal(car.recovery.count,1);
+car.body.setRotation({x:0,y:0,z:1,w:0},true);
+// Time the existing 1.2 s grounded rollover threshold from chassis contact,
+// rather than including the fall from the upright suspension height.
+let roofContact=false,airborneFall=false,rolloverFrames=0;
+for(;rolloverFrames<180&&!car.recovery.pending;rolloverFrames++){
+ car.step(1/60,new Set());
+ if(car.vehicle.hasGroundContact()&&car.drivetrain.handling.groundedWheels===0)roofContact=true;
+ if(!car.vehicle.hasGroundContact()){airborneFall=true;assert(!car.recovery.pending,'the short airborne fall must not trigger recovery');}
+ if(car.recovery.tiltSeconds<=1.2)assert(!car.recovery.pending,'rollover delay must not be shortened');
+}
+assert(airborneFall&&roofContact,'exercise roof contact after an airborne fall');
+assert(car.recovery.pending);assert(car.recovery.tiltSeconds>1.2&&car.recovery.tiltSeconds<1.2+1/30,'recover promptly after grounded delay');assert.equal(car.recovery.reason,'rollover');assert.equal(car.recovery.count,0);car.completeRecovery();assert.equal(car.recovery.count,1);
 for(let i=0;i<120;i++)car.step(1/60,new Set());
 // A severe swerve must not overturn a grounded car; the wheels retain suspension.
 car.body.setLinvel({x:0,y:0,z:-22},true);let minimumUp=1;

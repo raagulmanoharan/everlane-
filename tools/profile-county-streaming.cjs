@@ -137,6 +137,7 @@ try{
   ['discoveryRenderer',world.discoveryRenderer,['populate']],
  ])for(const method of methods)wrap(object,method,name+'.'+method);
  for(const method of ['buildChunk','buildTerrainGeometry','buildRibbon','buildBuildings','buildDistant','buildRoad','buildHighwayProfile','buildTreePlacements'])wrapGenerator(method);
+ wrapGenerator('build',world.buildingKit,'buildingKit.build.next');
  wrapGenerator('buildSteps',world.authoredRenderer,'authoredRenderer.buildSteps.next');
  wrapGenerator('buildGarden',world.undergrowth,'understory.buildGarden.next');
  wrapGenerator('build',world.undergrowth,'understory.build.next');

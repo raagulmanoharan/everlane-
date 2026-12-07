@@ -1,4 +1,4 @@
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
@@ -21,7 +21,7 @@ const suites = {
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
     'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
     'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
-    'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer',
+    'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   world: [
     'authored-sites', 'meadow-relief', 'discovery-journeys', 'discovery-detours', 'authored-discovery-renderer',
@@ -41,16 +41,20 @@ if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
 }
 // Several existing checks write reports here when run from a fresh clone.
 mkdirSync(resolve(root, 'artifacts'), {recursive: true});
+const results=[];let failed=false;const continuing=process.env.CHECKS_CONTINUE==='1';
 for (const name of suites[suite]) {
+  const started=Date.now();
   console.log(`\nChecking ${name}`);
   const result = spawnSync(process.execPath, [resolve(root, 'tests', `${name}.mjs`)], {
     cwd: root,
     stdio: 'inherit',
   });
+  results.push({name,passed:!result.error&&result.status===0,status:result.status,signal:result.signal,error:result.error?.message,wallMs:Date.now()-started});
+  if(process.env.CHECKS_REPORT)writeFileSync(process.env.CHECKS_REPORT,JSON.stringify({suite,passed:results.every(r=>r.passed),complete:results.length===suites[suite].length,results},null,2)+'\n');
   if (result.error) throw result.error;
   if (result.status !== 0) {
     console.error(`${name} failed${result.signal ? ` (${result.signal})` : ''}`);
-    process.exit(result.status || 1);
+    failed=true;if(!continuing)process.exit(result.status || 1);
   }
 }
-console.log(`\n${suites[suite].length} ${suite} checks passed.`);
+console.log(`\n${results.filter(r=>r.passed).length}/${suites[suite].length} ${suite} checks passed.`);if(failed)process.exitCode=1;
