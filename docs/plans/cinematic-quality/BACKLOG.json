@@ -3,7 +3,7 @@
   "updated": "2026-12-07",
   "kind": "active execution; incomplete acceptance gates",
   "baseline": "783a59e274fd8d86f0452752e889669d6964f8cf",
-  "branch": "feat/cinematic-quality-continuation",
+  "branch": "fix/cinematic-regression-checks",
   "dot_scope_confirmed": true,
   "historical_open_items": {
     "L03": [
@@ -540,7 +540,8 @@
         "No duplicate sampled/synthetic drivetrain",
         "Wind distinct from rain; no harsh cabin mix",
         "Bounded voices, correct pause/resume, failed-stream handling"
-      ]
+      ],
+      "regression_repair_evidence": "Bounded regression repair: retain all 13 default clips, 298309 encoded bytes and 4885436 fixed-rate decoded bytes. Native Chromium checks at 44.1/48/96 kHz pass capacity, lifecycle and failures. Full soundscape listening/weather gates remain open."
     },
     {
       "id": "CQ22",
@@ -564,7 +565,8 @@
         "Controlled rear slip without fake sideways force or automatic steering",
         "Stable suspension and curb/rail/jump response",
         "Keyboard/phone/camera behaviour passes"
-      ]
+      ],
+      "regression_repair_evidence": "Bounded regression repair: native parking-clutch release fixes actual creep. Harnesses now use the production 1350 kg sedan. Matched ordinary/handbrake-turn criterion replaces the stale 750 kg peak-angle calibration; sustained-slide/spinout/recovery/symmetry gates retained. Full rendered handling gate remains open."
     },
     {
       "id": "CQ23",
@@ -588,7 +590,8 @@
         "No road overlap/unsupported edge/abrupt turn or camera blackout",
         "Original and candidate paths both tested",
         "Candidate remains withheld if any safety gate fails"
-      ]
+      ],
+      "regression_repair_evidence": "Bounded regression repair: all 12 approach support checks pass original 5 cm tolerance after lane/receiving-road grading fix. Released/candidate curvature gates separated; sharper geometry gate passes without selecting candidate. Full rendered all-site gate remains open."
     },
     {
       "id": "CQ24",
@@ -615,7 +618,8 @@
         "Complete both-direction arrival/photo/exit journeys on the selected atlas",
         "Saved IDs, clues, addresses and photos preserved"
       ],
-      "evidence": "Prepared stricter native journey harness: correct selected atlas/site receiving road, actual photo spur, stop/reverse/exit, saved-photo barrier. Keeper, Grove and Return Crossing cover ~12.8 km with production physics, zero recoveries. This does not satisfy G1\u2013G3, actual photo capture, rendered journeys or all four pilots. Return Crossing previously lost support leaving its lane; targeted existing-foundation protection fixes the demonstrated failure without moving any site or road."
+      "evidence": "Prepared stricter native journey harness: correct selected atlas/site receiving road, actual photo spur, stop/reverse/exit, saved-photo barrier. Keeper, Grove and Return Crossing cover ~12.8 km with production physics, zero recoveries. This does not satisfy G1\u2013G3, actual photo capture, rendered journeys or all four pilots. Return Crossing previously lost support leaving its lane; targeted existing-foundation protection fixes the demonstrated failure without moving any site or road.",
+      "regression_repair_evidence": "Six continuous ordinary-control physics journeys revalidated at production 1350 kg across Keeper, Grove and Return Crossing: 12.8 km, zero recoveries. Earlier 750 kg physics reports are historical. No rendered-journey, saved-photo or fourth-pilot acceptance claim."
     },
     {
       "id": "CQ25",
@@ -742,5 +746,6 @@
   "planning_branch": "docs/cinematic-quality-program",
   "execution_journal": "EXECUTION.md",
   "continuation_evidence": "evidence/continuation/README.md",
-  "review_url": "https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d"
+  "review_url": "https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d",
+  "regression_repair_evidence": "docs/plans/cinematic-quality/evidence/regression-repairs/README.md"
 }

@@ -1,0 +1,471 @@
+{
+  "passed": true,
+  "errors": [],
+  "rates": [
+    {
+      "sampleRate": 44100,
+      "requests": 13,
+      "playing": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "rms": 0.014630923162350854,
+      "peak": 0.04972025752067566,
+      "horns": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "shots": 3,
+      "reset": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "paused": "suspended",
+      "resumed": "running",
+      "disposed": {
+        "status": "disposed",
+        "engineReady": true,
+        "loopCount": 0,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 0,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 0,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      }
+    },
+    {
+      "sampleRate": 48000,
+      "requests": 13,
+      "playing": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "rms": 0.014806016900527425,
+      "peak": 0.04656079038977623,
+      "horns": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "shots": 3,
+      "reset": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "paused": "suspended",
+      "resumed": "running",
+      "disposed": {
+        "status": "disposed",
+        "engineReady": true,
+        "loopCount": 0,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 0,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 0,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      }
+    },
+    {
+      "sampleRate": 96000,
+      "requests": 13,
+      "playing": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "rms": 0.014844467741856469,
+      "peak": 0.04920221492648125,
+      "horns": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "shots": 3,
+      "reset": {
+        "status": "running",
+        "engineReady": true,
+        "loopCount": 9,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 13,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 4885436,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "paused": "suspended",
+      "resumed": "running",
+      "disposed": {
+        "status": "disposed",
+        "engineReady": true,
+        "loopCount": 0,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 0,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 0,
+        "failures": [],
+        "levels": {
+          "engine": 0.10740000000000001,
+          "road": 0.011645230261051189,
+          "wetRoad": 0.05987164785495061,
+          "gravel": 0,
+          "squeal": 0.013540990784313728,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 1,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      }
+    }
+  ],
+  "failures": {
+    "unavailable": {
+      "status": "unavailable",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [
+        {
+          "file": "engine-rally-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-3.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-4.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-wet-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-gravel.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-squeal.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "horn-recorded.mp3",
+          "error": "HTTP 503"
+        }
+      ],
+      "levels": {
+        "engine": 0,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "oversized": {
+      "status": "unavailable",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [
+        {
+          "file": "engine-rally-0.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "engine-rally-1.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "engine-rally-2.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "engine-rally-3.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "engine-rally-4.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "loop-road.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "loop-wet-road.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "loop-gravel.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "loop-squeal.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "gear-heavy-0.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "gear-heavy-1.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "gear-heavy-2.ogg",
+          "error": "Audio file exceeds selected package budget"
+        },
+        {
+          "file": "horn-recorded.mp3",
+          "error": "Audio file exceeds selected package budget"
+        }
+      ],
+      "levels": {
+        "engine": 0,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "disposed": {
+      "status": "disposed",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [],
+      "levels": {
+        "engine": 0,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    }
+  }
+}

@@ -1,15 +1,12 @@
 # Cinematic quality kanban
 
 Updated 7 December 2026. Main rechecked at `783a59e`; branch
-`feat/cinematic-quality-continuation`, preserving foundation `60ff8c5` and Dot’s
+`fix/cinematic-regression-checks`, preserving continuation `d15aa42a`, foundation `60ff8c5` and Dot’s
 merged work. **The program is incomplete; no merge or game deployment.**
 
-[Open the private review on your phone](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) · [Offline before/after sliders](REVIEW.html) · [Latest evidence](evidence/continuation/README.md) · [Execution](EXECUTION.md) · [Plan](PLAN.md) · [Gates](VALIDATION.md)
+[Open the private review on your phone](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) · [Offline before/after sliders](REVIEW.html) · [Latest repairs](evidence/regression-repairs/README.md) · [Execution](EXECUTION.md) · [Plan](PLAN.md) · [Gates](VALIDATION.md)
 
-The new batch implements ordered query allocation reduction, an opt-in original-size
-compressed texture path, a bounded regional-package prototype, stricter complete
-journey validation and Return Crossing’s demonstrated apron support repair.
-Measured substeps do not close their whole acceptance task.
+The latest batch repairs the eleven failing checks (174/174 broad checks plus the new clutch check pass): authored road support, parking-clutch behaviour, bounded recorded audio, and obsolete test fixtures. Production-car journeys are revalidated. The earlier query, texture and regional-package work is retained. These repairs do not close the full cinematic or performance gates.
 
 ## In progress
 
@@ -81,7 +78,6 @@ embeds its four images; 1440 px and 390 px responsive checks passed. This does n
 prove manual phone-client rendering or a live game deployment. Captures are raw
 640×360 software-WebGPU correctness frames, not AAA after shots or hardware FPS.
 
-All broad test failures and targeted reruns are retained in the continuation
-report; pre-existing failures are distinguished from missing historical fixtures.
+The [regression repair report](evidence/regression-repairs/README.md) tracks the eleven failing checks, actual repairs and explicit fixture/acceptance corrections. Earlier failures remain in the continuation report. The three pilot journeys have been revalidated at the actual 1,350 kg production mass; the earlier 750 kg fixture results remain historical.
 Existing L03 hardware work maps to CQ01/CQ27, L04 regional delivery to CQ05–CQ09,
 and E01 Keeper tolerance reproduction to CQ23. No tolerance is silently weakened.

@@ -1,0 +1,392 @@
+{
+  "passed": true,
+  "seed": -379914100,
+  "sites": [
+    "keeper_pier",
+    "hollow_grove",
+    "echo_underpass"
+  ],
+  "atlasRoot": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "vehicleMass": 1350,
+  "evidenceKind": "New browser-driver controller tested with full production physics; no rendered-journey claim",
+  "results": [
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 375.59999999998706,
+      "course": {
+        "siteId": "keeper_pier",
+        "direction": 1,
+        "service": false,
+        "length": 1923.1600812517568,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 1278.6910590147097,
+          "progress": 1277.9261187161403,
+          "maxError": 1.1400909967347843,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "campus",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 52.317381338138766,
+          "progress": 51.52246704005909,
+          "maxError": 0.6564419902171034,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "campus",
+            "main"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 592.1516408989082,
+          "progress": 591.3746030937599,
+          "maxError": 2.1018151206506475,
+          "visitedEdges": [
+            "main",
+            "campus",
+            "exit",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 373.03333333332273,
+      "course": {
+        "siteId": "keeper_pier",
+        "direction": -1,
+        "service": false,
+        "length": 1924.530146761502,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 550.2253184762003,
+          "progress": 549.4691065027016,
+          "maxError": 0.5310454179609485,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "campus",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 53.00241409301334,
+          "progress": 52.21624812537148,
+          "maxError": 0.5946195576742337,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "campus"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 1321.3024141922883,
+          "progress": 1320.5278534881684,
+          "maxError": 2.2563237907715883,
+          "visitedEdges": [
+            "campus",
+            "main",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 402.09999999996296,
+      "course": {
+        "siteId": "hollow_grove",
+        "direction": 1,
+        "service": false,
+        "length": 1996.9811876581375,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 928.2104066340813,
+          "progress": 927.435218157156,
+          "maxError": 0.5969456749317743,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "campus",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 60.89616190814801,
+          "progress": 60.11938810470526,
+          "maxError": 0.6763817876671511,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "campus"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 1007.8746191159082,
+          "progress": 1007.0767981793019,
+          "maxError": 0.7939569102417868,
+          "visitedEdges": [
+            "campus",
+            "exit",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 400.11666666663143,
+      "course": {
+        "siteId": "hollow_grove",
+        "direction": -1,
+        "service": false,
+        "length": 1996.582849297603,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 972.6370297842026,
+          "progress": 971.8700344970546,
+          "maxError": 0.47725717341951995,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "campus",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 60.696992727879575,
+          "progress": 59.92251191803271,
+          "maxError": 0.5028211295141592,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "campus"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 963.2488267855209,
+          "progress": 962.4682857750691,
+          "maxError": 0.7895878256316466,
+          "visitedEdges": [
+            "campus",
+            "main",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 473.5333333332313,
+      "course": {
+        "siteId": "echo_underpass",
+        "direction": 1,
+        "service": false,
+        "length": 2480.103571374831,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 634.3788740890064,
+          "progress": 633.5966605669246,
+          "maxError": 0.6572420960962195,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 76.43643296845059,
+          "progress": 75.6465679391392,
+          "maxError": 0.74609375,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "main"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 1769.2882643173741,
+          "progress": 1768.5074378693294,
+          "maxError": 0.24390242226516412,
+          "visitedEdges": [
+            "main",
+            "exit",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 474.0166666665642,
+      "course": {
+        "siteId": "echo_underpass",
+        "direction": -1,
+        "service": false,
+        "length": 2481.2157017919544,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 1750.3322300130708,
+          "progress": 1749.5508123854713,
+          "maxError": 0.6498548048649951,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "main",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 76.99249817701511,
+          "progress": 76.19760025626428,
+          "maxError": 0.732421875,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "main"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 653.8909736018684,
+          "progress": 653.1100789531953,
+          "maxError": 0.21540628584813656,
+          "visitedEdges": [
+            "main",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0
+    }
+  ]
+}

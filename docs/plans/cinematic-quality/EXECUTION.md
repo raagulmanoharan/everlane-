@@ -179,3 +179,8 @@ remain separate gates; no draft is silently promoted.
 Rollback is the unchanged main source/release. This branch can be abandoned or
 its individual implementation commit reverted without rewriting the world,
 photos, discovery IDs or saved addresses. Do not reset unrelated user work.
+
+
+## Regression repair follow-up — 7 December 2026
+
+User requested repairs to all eleven failed checks. See [repair evidence](evidence/regression-repairs/README.md) for demonstrated runtime defects, corrected fixtures, explicit handling acceptance changes and fresh production-car journeys. The branch is `fix/cinematic-regression-checks`; no merge/deployment. This is bounded correctness work, not completion of G1–G6.

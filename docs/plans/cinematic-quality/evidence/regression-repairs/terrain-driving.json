@@ -1,0 +1,176 @@
+{
+  "atlas": "75668220ad0563a82a77dece7acc39f69d9e9162510a076eff25ca6a9e9960aa",
+  "kind": "Production vehicle/Jolt physics; no rendered frames or hardware FPS claim",
+  "results": [
+    {
+      "name": "northeast valley realignment outward",
+      "length": 2832.749846563786,
+      "completed": true,
+      "maxError": 0.1088837800598797,
+      "recoveries": 0,
+      "maxSpeed": 11.244504461513475,
+      "minUp": 0.9975700936260571,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 100,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 38.74611600000026
+      }
+    },
+    {
+      "name": "northeast valley realignment return",
+      "length": 2832.7498465637887,
+      "completed": true,
+      "maxError": 0.0986466339319729,
+      "recoveries": 0,
+      "maxSpeed": 11.325949214881266,
+      "minUp": 0.9986365834994264,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 100,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 18.238196000000244
+      }
+    },
+    {
+      "name": "northeast supported valley crossing outward",
+      "length": 1774.900992534861,
+      "completed": true,
+      "maxError": 0.12330298723320483,
+      "recoveries": 0,
+      "maxSpeed": 9.1375181093447,
+      "minUp": 0.9985800590803182,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 66,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 60.93174199999703
+      }
+    },
+    {
+      "name": "northeast supported valley crossing return",
+      "length": 1774.9009925348614,
+      "completed": true,
+      "maxError": 0.12240096632873096,
+      "recoveries": 0,
+      "maxSpeed": 9.172135794502628,
+      "minUp": 0.9974220471087067,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 66,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 28.512951000000612
+      }
+    },
+    {
+      "name": "river bank-to-bank bridge outward",
+      "length": 1989.4384908809332,
+      "completed": true,
+      "maxError": 0.04957784760162982,
+      "recoveries": 0,
+      "maxSpeed": 10.050350926224743,
+      "minUp": 0.9975274705027278,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 72,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 34.356988999999885
+      }
+    },
+    {
+      "name": "river bank-to-bank bridge return",
+      "length": 1989.4384908809338,
+      "completed": true,
+      "maxError": 0.06586381145448021,
+      "recoveries": 0,
+      "maxSpeed": 10.040641353315122,
+      "minUp": 0.9963075232702597,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 71,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 8.36209599999711
+      }
+    },
+    {
+      "name": "Ash Basin former deep cutting outward",
+      "length": 2496.1717276631066,
+      "completed": true,
+      "maxError": 0.27022913024606726,
+      "recoveries": 0,
+      "maxSpeed": 8.127058808399552,
+      "minUp": 0.9974841253212188,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 97,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 31.634930000000168
+      }
+    },
+    {
+      "name": "Ash Basin former deep cutting return",
+      "length": 2496.171727663103,
+      "completed": true,
+      "maxError": 0.2725654657047261,
+      "recoveries": 0,
+      "maxSpeed": 8.039369124301137,
+      "minUp": 0.9975046792052704,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 96,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 13.406723000007332
+      }
+    },
+    {
+      "name": "Black Fell exposed rock cutting outward",
+      "length": 1184.3689722909417,
+      "completed": true,
+      "maxError": 0.1143981585200468,
+      "recoveries": 0,
+      "maxSpeed": 9.046498727740731,
+      "minUp": 0.9962008631994603,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 53,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 49.25817800000368
+      }
+    },
+    {
+      "name": "Black Fell exposed rock cutting return",
+      "length": 1184.3689722909417,
+      "completed": true,
+      "maxError": 0.11530674972137765,
+      "recoveries": 0,
+      "maxSpeed": 9.059706292217008,
+      "minUp": 0.9979730785541592,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 52,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 25.372094000005745
+      }
+    }
+  ]
+}

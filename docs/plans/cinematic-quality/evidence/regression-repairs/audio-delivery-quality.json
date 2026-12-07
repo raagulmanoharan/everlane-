@@ -1,0 +1,122 @@
+{
+  "scope": "Numerical comparison after the playback band low-pass; not subjective listening approval",
+  "rows": [
+    {
+      "file": "engine-rally-0.ogg",
+      "sourceFrames": 92171,
+      "candidateFrames": 92171,
+      "rmsDeltaDb": -0.13372334837913513,
+      "correlationBelow6kHz": 0.9880650780085389,
+      "sourceSeamStep": 0.044847480952739716,
+      "candidateSeamStep": 0.05544310063123703
+    },
+    {
+      "file": "engine-rally-1.ogg",
+      "sourceFrames": 83891,
+      "candidateFrames": 83891,
+      "rmsDeltaDb": -0.07920976728200912,
+      "correlationBelow6kHz": 0.9954997731225798,
+      "sourceSeamStep": 0.16705867648124695,
+      "candidateSeamStep": 0.16502544283866882
+    },
+    {
+      "file": "engine-rally-2.ogg",
+      "sourceFrames": 74552,
+      "candidateFrames": 74552,
+      "rmsDeltaDb": -0.10942033678293228,
+      "correlationBelow6kHz": 0.9924577253875715,
+      "sourceSeamStep": 0.07193835079669952,
+      "candidateSeamStep": 0.0876353308558464
+    },
+    {
+      "file": "engine-rally-3.ogg",
+      "sourceFrames": 78956,
+      "candidateFrames": 78956,
+      "rmsDeltaDb": -0.15835973620414734,
+      "correlationBelow6kHz": 0.9852864761652348,
+      "sourceSeamStep": 0.06771982461214066,
+      "candidateSeamStep": 0.05073118954896927
+    },
+    {
+      "file": "engine-rally-4.ogg",
+      "sourceFrames": 77818,
+      "candidateFrames": 77818,
+      "rmsDeltaDb": -0.14790919423103333,
+      "correlationBelow6kHz": 0.9852454266676843,
+      "sourceSeamStep": 0.055684443563222885,
+      "candidateSeamStep": 0.054360538721084595
+    },
+    {
+      "file": "loop-road.ogg",
+      "sourceFrames": 194743,
+      "candidateFrames": 194743,
+      "rmsDeltaDb": -0.06266818195581436,
+      "correlationBelow6kHz": 0.996129174232374,
+      "sourceSeamStep": 0.1767616868019104,
+      "candidateSeamStep": 0.17233580350875854
+    },
+    {
+      "file": "loop-gravel.ogg",
+      "sourceFrames": 196486,
+      "candidateFrames": 196486,
+      "rmsDeltaDb": -0.0415467843413353,
+      "correlationBelow6kHz": 0.9973603898583573,
+      "sourceSeamStep": 0.031970079988241196,
+      "candidateSeamStep": 0.024796511977910995
+    },
+    {
+      "file": "loop-squeal.ogg",
+      "sourceFrames": 111772,
+      "candidateFrames": 111772,
+      "rmsDeltaDb": -0.23410670459270477,
+      "correlationBelow6kHz": 0.9828599885551722,
+      "sourceSeamStep": 0.0014176969416439533,
+      "candidateSeamStep": 0.0006601251661777496
+    },
+    {
+      "file": "gear-heavy-0.ogg",
+      "sourceFrames": 5485,
+      "candidateFrames": 5450,
+      "rmsDeltaDb": -0.13037757575511932,
+      "correlationBelow6kHz": 0.9896288309281004,
+      "sourceSeamStep": 0.0005263410275802016,
+      "candidateSeamStep": 0.0005028205923736095
+    },
+    {
+      "file": "gear-heavy-1.ogg",
+      "sourceFrames": 4581,
+      "candidateFrames": 4546,
+      "rmsDeltaDb": -0.34101811051368713,
+      "correlationBelow6kHz": 0.9860105150210206,
+      "sourceSeamStep": 0.0001223465078510344,
+      "candidateSeamStep": 5.9277823311276734e-05
+    },
+    {
+      "file": "gear-heavy-2.ogg",
+      "sourceFrames": 6587,
+      "candidateFrames": 6552,
+      "rmsDeltaDb": -0.07338105142116547,
+      "correlationBelow6kHz": 0.991612308598137,
+      "sourceSeamStep": 3.463390748947859e-05,
+      "candidateSeamStep": 3.545323124853894e-05
+    },
+    {
+      "file": "horn-recorded.mp3",
+      "sourceFrames": 102422,
+      "candidateFrames": 102422,
+      "rmsDeltaDb": -0.4260590672492981,
+      "correlationBelow6kHz": 0.9984409900341609,
+      "sourceSeamStep": 0.004551667254418135,
+      "candidateSeamStep": 0.004845840856432915
+    },
+    {
+      "file": "loop-wet-road.ogg",
+      "sourceFrames": 192000,
+      "candidateFrames": 192000,
+      "rmsDeltaDb": -0.11021099239587784,
+      "correlationBelow6kHz": 0.9963378458644266,
+      "sourceSeamStep": 0.015059759840369225,
+      "candidateSeamStep": 0.016632983461022377
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "sites": [
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "mapCode": "NS-01",
+      "triangles": 25644,
+      "drawCalls": 16,
+      "role": "destination",
+      "constructionMs": 2.343757000000096,
+      "instances": 90,
+      "meshes": 16,
+      "roadProbes": 158,
+      "worstSupport": 0.005221469559785419,
+      "colliders": 30,
+      "practicalFixtures": 21
+    },
+    {
+      "id": "sad_hill",
+      "name": "Sad Hill Cemetery",
+      "mapCode": "NS-12",
+      "triangles": 506483,
+      "drawCalls": 28,
+      "role": "destination",
+      "constructionMs": 845.3534520000003,
+      "instances": 25805,
+      "meshes": 28,
+      "roadProbes": 345,
+      "worstSupport": 0.005339038157472942,
+      "colliders": 6,
+      "practicalFixtures": 0
+    }
+  ],
+  "terrain": {
+    "probes": [
+      {
+        "x": 0,
+        "z": 0,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "x": -100,
+        "z": 80,
+        "before": 3.1037198113742477,
+        "after": 2.6510208070652084
+      },
+      {
+        "x": 0,
+        "z": 200,
+        "before": 6.507077235659082,
+        "after": 0.8891207860103805
+      },
+      {
+        "x": 0,
+        "z": 350,
+        "before": 19.714180518583646,
+        "after": 0.44952787037058783
+      },
+      {
+        "x": 0,
+        "z": 500,
+        "before": 76.31697458795341,
+        "after": -1.0645414947278198
+      }
+    ]
+  },
+  "mounds": {
+    "exposed": 1805,
+    "irregularSamples": 1433
+  },
+  "preparation": {
+    "keeper": {
+      "preparationMs": 247.20318899999984,
+      "builds": 1,
+      "geometryBytes": 1187688,
+      "instanceBytes": 6840,
+      "firstPlacementMs": 2.343757000000096
+    }
+  },
+  "arenaMaterial": {
+    "albedoEncoding": "linear",
+    "stoneAlbedoBeforeWeather": [
+      0.2,
+      0.52
+    ],
+    "wetMultiplier": [
+      0.8,
+      1
+    ],
+    "mossMultiplierMinimum": 0.681,
+    "outerSoilMultiplierMinimum": 0.61,
+    "vertexTone": [
+      0.76,
+      1.01
+    ],
+    "textureReadsAdded": 0,
+    "rimTufts": 17,
+    "genericExclusion": "existing static placement predicate, shared worn boundary; no per-frame work"
+  },
+  "allApproaches": {
+    "probes": 1583,
+    "sites": [
+      {
+        "id": "keeper_pier",
+        "probes": 104,
+        "worstSupport": 0.003199744350212086
+      },
+      {
+        "id": "north_observatory",
+        "probes": 98,
+        "worstSupport": 0.008768703610954276
+      },
+      {
+        "id": "last_mile_overlook",
+        "probes": 74,
+        "worstSupport": 0.010459863123926993
+      },
+      {
+        "id": "reservoir_steps",
+        "probes": 115,
+        "worstSupport": 0.0053864603868163385
+      },
+      {
+        "id": "orchard_screen",
+        "probes": 186,
+        "worstSupport": 0.012880719627929693
+      },
+      {
+        "id": "departure_court",
+        "probes": 79,
+        "worstSupport": 0.005523680610721726
+      },
+      {
+        "id": "relay_garden",
+        "probes": 158,
+        "worstSupport": 0.006556317282331747
+      },
+      {
+        "id": "blue_hour_lido",
+        "probes": 137,
+        "worstSupport": 0.0022356680879482838
+      },
+      {
+        "id": "echo_underpass",
+        "probes": 130,
+        "worstSupport": 0.008053798857282857
+      },
+      {
+        "id": "winter_conservatory",
+        "probes": 175,
+        "worstSupport": 0.003930556828265708
+      },
+      {
+        "id": "hollow_grove",
+        "probes": 104,
+        "worstSupport": 0.011494046726085116
+      },
+      {
+        "id": "sad_hill",
+        "probes": 223,
+        "worstSupport": 0.012142836769797327
+      }
+    ]
+  },
+  "textureBytesAdded": 0,
+  "additionalLightPools": 0
+}

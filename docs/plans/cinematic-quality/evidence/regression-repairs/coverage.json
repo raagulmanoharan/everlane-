@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "currentQuickSuiteCount": 175,
+  "fullRunChecks": 174,
+  "additionalCurrentSuiteChecks": [
+    "handbrake-clutch"
+  ],
+  "note": "The new handbrake-clutch check was added while the long broad run was in progress; its separate final-source execution is in supplemental.json."
+}

@@ -1,5 +1,10 @@
 # Continuation evidence — 7 December 2026
 
+**Follow-up:** [Eleven-check regression repairs](../regression-repairs/README.md).
+The old pilot physics fixture used 750 kg, not the production 1,350 kg sedan.
+Six new complete journeys at the correct mass now pass; the original reports
+below remain historical. See the follow-up for test-fixture and acceptance corrections.
+
 **The CQ00–CQ29 program is not finished or release-qualified.** This batch adds
 measured allocation/query work, an opt-in texture delivery candidate, candidate
 regional packaging, stronger route validation, and repairs a demonstrated

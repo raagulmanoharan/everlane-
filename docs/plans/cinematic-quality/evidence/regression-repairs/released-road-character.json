@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "atlasRoot": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "changedRoads": 157,
+  "movedSamples": 32247,
+  "physicalSupportChecks": 4057,
+  "maxSupportError": 0.20137962364000828,
+  "trunk": {
+    "before": {
+      "metres": 76257.59406435864,
+      "nearStraightPercent": 84.1868357090988,
+      "longestNearStraightMetres": 7506.313778172248,
+      "minimumRadius": 1683.8662318218257,
+      "maxGrade": 0.028127325172900803,
+      "driverView": {
+        "lookaheadM": 160,
+        "minimumDepartureM": 6,
+        "curvedPercent": 0.42520441221735567,
+        "strongBendPercent": 0,
+        "meanDepartureM": 1.2717153633414862,
+        "longestStraightM": 43109.03420191657
+      }
+    },
+    "after": {
+      "metres": 76997.15957454687,
+      "nearStraightPercent": 27.52959775134573,
+      "longestNearStraightMetres": 3152.6498060632,
+      "minimumRadius": 428.8938440548011,
+      "maxGrade": 0.045343291979364854,
+      "driverView": {
+        "lookaheadM": 160,
+        "minimumDepartureM": 6,
+        "curvedPercent": 60.6257342475827,
+        "strongBendPercent": 21.257153142798742,
+        "meanDepartureM": 9.348418614070795,
+        "longestStraightM": 3485.4350814354475
+      }
+    }
+  },
+  "roadSamplesUnchanged": 954925
+}

@@ -1,0 +1,21 @@
+{
+  "sourceCommit": "589201dd88756d3db270cebc65288813e5733bae",
+  "passed": true,
+  "results": [
+    {
+      "name": "handbrake-clutch",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "native-driving-baseline",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "tyre-contact-surfaces",
+      "passed": true,
+      "exitCode": 0
+    }
+  ]
+}

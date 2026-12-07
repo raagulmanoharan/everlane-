@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "589201dd88756d3db270cebc65288813e5733bae",
+  "sourceFiles": {
+    "src/authored-sites.js": "ea768a3a94850b73b4d7ed471356b87aec7dd4a44e180be90812a9b23d3da3f1",
+    "src/vehicle-jolt.js": "1f6dc7cb44d0a5bc7f3fe58aace5f0b2533cfb56bff531981e0ccbe014618ece",
+    "src/recorded-car-audio.js": "29791ca578e82f2e4fbf3158377097dd9693426159d7ae1305c422ab16f6351d",
+    "src/vehicle-handling.js": "0be42ccc4bbe813f273bbf9c631bd2dd6a4e2d3c1f87c42c6575772d1c3de544",
+    "tools/handling-course.mjs": "3e330b852fda31319f6cac04ee567efc7211fff4abb5a27529f7a5b244dcd500",
+    "tools/world/drive-vehicle.mjs": "aabec0d045c3fcc842d75b6efa4cce52eb955c429e9b783854252995e99fb06c",
+    "tools/webgpu/pilot-journey-physics.mjs": "77513cb0a371c71c7d4836b8ca47f8c0209fd887b914c1630fb968a5abdb6a4a",
+    "public/assets/car-audio/manifest.json": "49eec893b2de1dc129d78c055c7ad048c8bc5e452f92debaa6594006b9e38fae"
+  }
+}

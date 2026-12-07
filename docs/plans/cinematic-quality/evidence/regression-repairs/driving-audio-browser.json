@@ -1,0 +1,1151 @@
+{
+  "errors": [],
+  "assetRequests": 28,
+  "normal": {
+    "idle": {
+      "rms": 0.002951921884274049,
+      "peak": 0.009286385029554367,
+      "state": {
+        "status": "running",
+        "running": true,
+        "volume": 0.7,
+        "speed": 0,
+        "horn": false,
+        "motor": {
+          "rpm": 850,
+          "gear": "D1",
+          "load": 0,
+          "shifting": false,
+          "rate": 0.7870370370370371
+        },
+        "levels": {
+          "engine": 0.075,
+          "idle": 0,
+          "wind": 0,
+          "rain": 0,
+          "intake": 0,
+          "reverse": 0
+        },
+        "engine": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.084,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 850,
+          "load": 0,
+          "inside": 1,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "recordings": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.084,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 850,
+          "load": 0,
+          "inside": 1,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "weather": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "wind": 0.25,
+          "rain": 0,
+          "inside": 1,
+          "canopy": 0.3,
+          "gloom": 0.3,
+          "shelter": 0,
+          "front": 0,
+          "thunderScheduled": 0,
+          "thunderVoices": 0,
+          "thunderCapacity": 4,
+          "pending": []
+        },
+        "surface": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "impactCapacity": 6,
+          "impactCount": 0,
+          "lastImpact": null,
+          "foleyCount": 0,
+          "lastFoley": null,
+          "foleyCapacity": 2,
+          "values": {
+            "speed": 0,
+            "airflow": 0,
+            "flex": 0,
+            "slip": 0,
+            "wet": 0.8,
+            "inside": 1,
+            "scrape": 0,
+            "metal": 0,
+            "pan": 0,
+            "asphalt": 0,
+            "concrete": 0,
+            "gravel": 0,
+            "dirt": 0,
+            "grass": 0,
+            "rock": 0,
+            "snow": 0
+          }
+        },
+        "world": {
+          "capacity": 3,
+          "active": 0,
+          "emitters": [],
+          "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+        },
+        "loops": 9,
+        "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+      }
+    },
+    "cruise": {
+      "rms": 0.009265439488529217,
+      "peak": 0.029780277982354164,
+      "state": {
+        "status": "running",
+        "running": true,
+        "volume": 0.7,
+        "speed": 64.8,
+        "horn": false,
+        "motor": {
+          "rpm": 2600,
+          "gear": "D1",
+          "load": 0.45,
+          "shifting": false,
+          "rate": 2.4074074074074074
+        },
+        "levels": {
+          "engine": 0.09075,
+          "idle": 0,
+          "wind": 0.012910340960330986,
+          "rain": 0,
+          "intake": 0,
+          "reverse": 0
+        },
+        "engine": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.10740000000000001,
+            "road": 0.011645230261051189,
+            "wetRoad": 0.05716749400879676,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 1,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "recordings": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.10740000000000001,
+            "road": 0.011645230261051189,
+            "wetRoad": 0.05716749400879676,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 1,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "weather": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "wind": 0.25,
+          "rain": 0,
+          "inside": 1,
+          "canopy": 0.3,
+          "gloom": 0.3,
+          "shelter": 0,
+          "front": 0,
+          "thunderScheduled": 0,
+          "thunderVoices": 0,
+          "thunderCapacity": 4,
+          "pending": []
+        },
+        "surface": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "impactCapacity": 6,
+          "impactCount": 0,
+          "lastImpact": null,
+          "foleyCount": 0,
+          "lastFoley": null,
+          "foleyCapacity": 2,
+          "values": {
+            "speed": 18,
+            "airflow": 0.2975130698430121,
+            "flex": 0,
+            "slip": 0,
+            "wet": 0.8,
+            "inside": 1,
+            "scrape": 0,
+            "metal": 0,
+            "pan": 0,
+            "asphalt": 0,
+            "concrete": 0,
+            "gravel": 0,
+            "dirt": 0,
+            "grass": 0,
+            "rock": 0,
+            "snow": 0
+          }
+        },
+        "world": {
+          "capacity": 3,
+          "active": 0,
+          "emitters": [],
+          "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+        },
+        "loops": 9,
+        "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+      }
+    },
+    "gravel": {
+      "rms": 0.011311924473252242,
+      "peak": 0.04381111264228821,
+      "state": {
+        "status": "running",
+        "running": true,
+        "volume": 0.7,
+        "speed": 64.8,
+        "horn": false,
+        "motor": {
+          "rpm": 2600,
+          "gear": "D1",
+          "load": 0.45,
+          "shifting": false,
+          "rate": 2.4074074074074074
+        },
+        "levels": {
+          "engine": 0.09075,
+          "idle": 0,
+          "wind": 0.028689646578513302,
+          "rain": 0,
+          "intake": 0,
+          "reverse": 0
+        },
+        "engine": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0.09830389181406851,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "recordings": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0.09830389181406851,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "weather": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "wind": 0.25,
+          "rain": 0,
+          "inside": 0,
+          "canopy": 0.3,
+          "gloom": 0.3,
+          "shelter": 0,
+          "front": 0,
+          "thunderScheduled": 0,
+          "thunderVoices": 0,
+          "thunderCapacity": 4,
+          "pending": []
+        },
+        "surface": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "impactCapacity": 6,
+          "impactCount": 0,
+          "lastImpact": null,
+          "foleyCount": 0,
+          "lastFoley": null,
+          "foleyCapacity": 2,
+          "values": {
+            "speed": 18,
+            "airflow": 0.2975130698430121,
+            "flex": 0,
+            "slip": 0,
+            "wet": 0.8,
+            "inside": 0,
+            "scrape": 0,
+            "metal": 0,
+            "pan": 0,
+            "asphalt": 0,
+            "concrete": 0,
+            "gravel": 0,
+            "dirt": 0,
+            "grass": 0,
+            "rock": 0,
+            "snow": 0
+          }
+        },
+        "world": {
+          "capacity": 3,
+          "active": 0,
+          "emitters": [],
+          "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+        },
+        "loops": 9,
+        "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+      }
+    },
+    "slide": {
+      "rms": 0.009968446944282264,
+      "peak": 0.04712320864200592,
+      "state": {
+        "status": "running",
+        "running": true,
+        "volume": 0.7,
+        "speed": 64.8,
+        "horn": false,
+        "motor": {
+          "rpm": 2600,
+          "gear": "D1",
+          "load": 0.45,
+          "shifting": false,
+          "rate": 2.4074074074074074
+        },
+        "levels": {
+          "engine": 0.09075,
+          "idle": 0,
+          "wind": 0.028689646578513302,
+          "rain": 0,
+          "intake": 0,
+          "reverse": 0
+        },
+        "engine": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0.016636043230073127,
+            "wetRoad": 0.08852169473784155,
+            "gravel": 0,
+            "squeal": 0.07309200901960786,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "recordings": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0.016636043230073127,
+            "wetRoad": 0.08852169473784155,
+            "gravel": 0,
+            "squeal": 0.07309200901960786,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "weather": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "wind": 0.25,
+          "rain": 0,
+          "inside": 0,
+          "canopy": 0.3,
+          "gloom": 0.3,
+          "shelter": 0,
+          "front": 0,
+          "thunderScheduled": 0,
+          "thunderVoices": 0,
+          "thunderCapacity": 4,
+          "pending": []
+        },
+        "surface": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "impactCapacity": 6,
+          "impactCount": 0,
+          "lastImpact": null,
+          "foleyCount": 0,
+          "lastFoley": null,
+          "foleyCapacity": 2,
+          "values": {
+            "speed": 18,
+            "airflow": 0.2975130698430121,
+            "flex": 0,
+            "slip": 0,
+            "wet": 0.8,
+            "inside": 0,
+            "scrape": 0,
+            "metal": 0,
+            "pan": 0,
+            "asphalt": 0,
+            "concrete": 0,
+            "gravel": 0,
+            "dirt": 0,
+            "grass": 0,
+            "rock": 0,
+            "snow": 0
+          }
+        },
+        "world": {
+          "capacity": 3,
+          "active": 0,
+          "emitters": [],
+          "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+        },
+        "loops": 9,
+        "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+      }
+    },
+    "air": {
+      "rms": 0.009578275206395486,
+      "peak": 0.03317112475633621,
+      "state": {
+        "status": "running",
+        "running": true,
+        "volume": 0.7,
+        "speed": 64.8,
+        "horn": false,
+        "motor": {
+          "rpm": 2600,
+          "gear": "D1",
+          "load": 0.45,
+          "shifting": false,
+          "rate": 2.4074074074074074
+        },
+        "levels": {
+          "engine": 0.09075,
+          "idle": 0,
+          "wind": 0.028689646578513302,
+          "rain": 0,
+          "intake": 0,
+          "reverse": 0
+        },
+        "engine": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "recordings": {
+          "status": "running",
+          "engineReady": true,
+          "loopCount": 9,
+          "shotCount": 0,
+          "shotCapacity": 3,
+          "bufferCount": 13,
+          "decodeSampleRate": 32000,
+          "bytes": 298309,
+          "decodedBytes": 4885436,
+          "failures": [],
+          "levels": {
+            "engine": 0.13425,
+            "road": 0,
+            "wetRoad": 0,
+            "gravel": 0,
+            "squeal": 0,
+            "pan": 0
+          },
+          "rpm": 2600,
+          "load": 0.45,
+          "inside": 0,
+          "model": "CC0 recorded flat-four loops, adapted sedan mix",
+          "bank": "original",
+          "thread": "Web Audio buffer sources"
+        },
+        "weather": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "wind": 0.25,
+          "rain": 0,
+          "inside": 0,
+          "canopy": 0.3,
+          "gloom": 0.3,
+          "shelter": 0,
+          "front": 0,
+          "thunderScheduled": 0,
+          "thunderVoices": 0,
+          "thunderCapacity": 4,
+          "pending": []
+        },
+        "surface": {
+          "status": "running",
+          "error": null,
+          "thread": "AudioWorklet",
+          "impactCapacity": 6,
+          "impactCount": 0,
+          "lastImpact": null,
+          "foleyCount": 0,
+          "lastFoley": null,
+          "foleyCapacity": 2,
+          "values": {
+            "speed": 0,
+            "airflow": 0.2975130698430121,
+            "flex": 0,
+            "slip": 0,
+            "wet": 0.8,
+            "inside": 0,
+            "scrape": 0,
+            "metal": 0,
+            "pan": 0,
+            "asphalt": 0,
+            "concrete": 0,
+            "gravel": 0,
+            "dirt": 0,
+            "grass": 0,
+            "rock": 0,
+            "snow": 0
+          }
+        },
+        "world": {
+          "capacity": 3,
+          "active": 0,
+          "emitters": [],
+          "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+        },
+        "loops": 9,
+        "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+      }
+    },
+    "paused": "suspended",
+    "resumed": "running",
+    "disposed": {
+      "status": "disposed",
+      "running": false,
+      "volume": 0.7,
+      "speed": 64.8,
+      "horn": false,
+      "motor": {
+        "rpm": 2600,
+        "gear": "D1",
+        "load": 0.45,
+        "shifting": false,
+        "rate": 2.4074074074074074
+      },
+      "levels": {
+        "engine": 0.09075,
+        "idle": 0,
+        "wind": 0.028689646578513302,
+        "rain": 0,
+        "intake": 0,
+        "reverse": 0
+      },
+      "engine": {
+        "status": "disposed",
+        "engineReady": true,
+        "loopCount": 0,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 0,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 0,
+        "failures": [],
+        "levels": {
+          "engine": 0.13425,
+          "road": 0,
+          "wetRoad": 0,
+          "gravel": 0,
+          "squeal": 0,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 0,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "recordings": {
+        "status": "disposed",
+        "engineReady": true,
+        "loopCount": 0,
+        "shotCount": 0,
+        "shotCapacity": 3,
+        "bufferCount": 0,
+        "decodeSampleRate": 32000,
+        "bytes": 298309,
+        "decodedBytes": 0,
+        "failures": [],
+        "levels": {
+          "engine": 0.13425,
+          "road": 0,
+          "wetRoad": 0,
+          "gravel": 0,
+          "squeal": 0,
+          "pan": 0
+        },
+        "rpm": 2600,
+        "load": 0.45,
+        "inside": 0,
+        "model": "CC0 recorded flat-four loops, adapted sedan mix",
+        "bank": "original",
+        "thread": "Web Audio buffer sources"
+      },
+      "weather": {
+        "status": "disposed",
+        "error": null,
+        "thread": "native audio nodes",
+        "wind": 0.25,
+        "rain": 0,
+        "inside": 0,
+        "canopy": 0.3,
+        "gloom": 0.3,
+        "shelter": 0,
+        "front": 0,
+        "thunderScheduled": 0,
+        "thunderVoices": 0,
+        "thunderCapacity": 4,
+        "pending": []
+      },
+      "surface": {
+        "status": "disposed",
+        "error": null,
+        "thread": "AudioWorklet",
+        "impactCapacity": 6,
+        "impactCount": 0,
+        "lastImpact": null,
+        "foleyCount": 0,
+        "lastFoley": null,
+        "foleyCapacity": 2,
+        "values": {
+          "speed": 0,
+          "airflow": 0.2975130698430121,
+          "flex": 0,
+          "slip": 0,
+          "wet": 0.8,
+          "inside": 0,
+          "scrape": 0,
+          "metal": 0,
+          "pan": 0,
+          "asphalt": 0,
+          "concrete": 0,
+          "gravel": 0,
+          "dirt": 0,
+          "grass": 0,
+          "rock": 0,
+          "snow": 0
+        }
+      },
+      "world": {
+        "capacity": 3,
+        "active": 0,
+        "emitters": [],
+        "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+      },
+      "loops": 0,
+      "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+    }
+  },
+  "fallback": {
+    "status": "running",
+    "running": true,
+    "volume": 0.7,
+    "speed": 0,
+    "horn": false,
+    "motor": {
+      "rpm": 850,
+      "gear": "D1",
+      "load": 0,
+      "shifting": false,
+      "rate": 0.7870370370370371
+    },
+    "levels": {
+      "engine": 0.075,
+      "idle": 0,
+      "wind": 0,
+      "rain": 0,
+      "intake": 0,
+      "reverse": 0
+    },
+    "engine": {
+      "status": "unavailable",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [
+        {
+          "file": "engine-rally-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-3.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-4.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-wet-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-gravel.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-squeal.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "horn-recorded.mp3",
+          "error": "HTTP 503"
+        }
+      ],
+      "levels": {
+        "engine": 0.084,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "recordings": {
+      "status": "unavailable",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [
+        {
+          "file": "engine-rally-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-3.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "engine-rally-4.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-wet-road.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-gravel.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "loop-squeal.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-0.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-1.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "gear-heavy-2.ogg",
+          "error": "HTTP 503"
+        },
+        {
+          "file": "horn-recorded.mp3",
+          "error": "HTTP 503"
+        }
+      ],
+      "levels": {
+        "engine": 0.084,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "weather": {
+      "status": "running",
+      "error": null,
+      "thread": "AudioWorklet",
+      "wind": 0.25,
+      "rain": 0,
+      "inside": 1,
+      "canopy": 0.3,
+      "gloom": 0.3,
+      "shelter": 0,
+      "front": 0,
+      "thunderScheduled": 0,
+      "thunderVoices": 0,
+      "thunderCapacity": 4,
+      "pending": []
+    },
+    "surface": {
+      "status": "running",
+      "error": null,
+      "thread": "AudioWorklet",
+      "impactCapacity": 6,
+      "impactCount": 0,
+      "lastImpact": null,
+      "foleyCount": 0,
+      "lastFoley": null,
+      "foleyCapacity": 2,
+      "values": {
+        "speed": 0,
+        "airflow": 0,
+        "flex": 0,
+        "slip": 0,
+        "wet": 0,
+        "inside": 1,
+        "scrape": 0,
+        "metal": 0,
+        "pan": 0,
+        "asphalt": 0,
+        "concrete": 0,
+        "gravel": 0,
+        "dirt": 0,
+        "grass": 0,
+        "rock": 0,
+        "snow": 0
+      }
+    },
+    "world": {
+      "capacity": 3,
+      "active": 0,
+      "emitters": [],
+      "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+    },
+    "loops": 0,
+    "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+  },
+  "cancelled": {
+    "status": "disposed",
+    "running": false,
+    "volume": 0.7,
+    "speed": 0,
+    "horn": false,
+    "motor": {
+      "rpm": 850,
+      "gear": "D1",
+      "load": 0,
+      "shifting": false,
+      "rate": 0.7870370370370371
+    },
+    "levels": {
+      "engine": 0,
+      "idle": 0,
+      "wind": 0,
+      "rain": 0,
+      "intake": 0,
+      "reverse": 0
+    },
+    "engine": {
+      "status": "disposed",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [],
+      "levels": {
+        "engine": 0,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "recordings": {
+      "status": "disposed",
+      "engineReady": false,
+      "loopCount": 0,
+      "shotCount": 0,
+      "shotCapacity": 3,
+      "bufferCount": 0,
+      "decodeSampleRate": 32000,
+      "bytes": 0,
+      "decodedBytes": 0,
+      "failures": [],
+      "levels": {
+        "engine": 0,
+        "road": 0,
+        "wetRoad": 0,
+        "gravel": 0,
+        "squeal": 0,
+        "pan": 0
+      },
+      "rpm": 850,
+      "load": 0,
+      "inside": 1,
+      "model": "CC0 recorded flat-four loops, adapted sedan mix",
+      "bank": "original",
+      "thread": "Web Audio buffer sources"
+    },
+    "weather": {
+      "status": "disposed",
+      "error": "Unable to load a worklet's module.",
+      "thread": "native audio nodes",
+      "wind": 0.25,
+      "rain": 0,
+      "inside": 1,
+      "canopy": 0.3,
+      "gloom": 0.5,
+      "shelter": 0,
+      "front": 0,
+      "thunderScheduled": 0,
+      "thunderVoices": 0,
+      "thunderCapacity": 4,
+      "pending": []
+    },
+    "surface": {
+      "status": "disposed",
+      "error": null,
+      "thread": "AudioWorklet",
+      "impactCapacity": 6,
+      "impactCount": 0,
+      "lastImpact": null,
+      "foleyCount": 0,
+      "lastFoley": null,
+      "foleyCapacity": 2,
+      "values": {
+        "speed": 0,
+        "airflow": 0,
+        "flex": 0,
+        "slip": 0,
+        "wet": 0,
+        "inside": 1,
+        "scrape": 0,
+        "metal": 0,
+        "pan": 0,
+        "asphalt": 0,
+        "concrete": 0,
+        "gravel": 0,
+        "dirt": 0,
+        "grass": 0,
+        "rock": 0,
+        "snow": 0
+      }
+    },
+    "world": {
+      "capacity": 3,
+      "active": 0,
+      "emitters": [],
+      "ambience": "spatial electrical infrastructure; weather uses the audio-thread synthesizer"
+    },
+    "loops": 0,
+    "source": "Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley"
+  },
+  "passed": true
+}

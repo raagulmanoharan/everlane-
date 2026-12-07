@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "curved interchange: entrance, bridge, exit at 40 km/h",
+      "length": 1696.9218686007416,
+      "completed": true,
+      "maxError": 0.18632522792962655,
+      "recoveries": 0,
+      "maxSpeed": 11.127873831571321,
+      "minUp": 0.9981765515293713,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 64,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 26.235939000000144
+      }
+    },
+    {
+      "name": "curved interchange: return journey at 40 km/h",
+      "length": 1696.92186860074,
+      "completed": true,
+      "maxError": 0.19660205432251,
+      "recoveries": 0,
+      "maxSpeed": 11.19808372566449,
+      "minUp": 0.9986596408932484,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 65,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 28.00340100000176
+      }
+    },
+    {
+      "name": "regional bends outside the city at 72 km/h",
+      "length": 2996.5726775577064,
+      "completed": true,
+      "maxError": 0.05079063915603845,
+      "recoveries": 0,
+      "maxSpeed": 20.107117155607174,
+      "minUp": 0.9972784452407817,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 95,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 41.29661800000031
+      }
+    },
+    {
+      "name": "north terminal sweeping fork",
+      "length": 959.094326580195,
+      "completed": true,
+      "maxError": 0.153378503093519,
+      "recoveries": 0,
+      "maxSpeed": 9.067276264859997,
+      "minUp": 0.9970866208937962,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 35,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 42.679041999999754
+      }
+    },
+    {
+      "name": "south terminal sweeping fork",
+      "length": 1015.0997072732376,
+      "completed": true,
+      "maxError": 0.47499899758899833,
+      "recoveries": 0,
+      "maxSpeed": 9.383133345254077,
+      "minUp": 0.9976095501398222,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 35,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 9.115081000003556
+      }
+    },
+    {
+      "name": "Bracken inlet bridge",
+      "length": 2489.5614208789275,
+      "completed": true,
+      "maxError": 0.11576841412126772,
+      "recoveries": 0,
+      "maxSpeed": 10.15361946347228,
+      "minUp": 0.9987244254273197,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 86,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 25.249797000004037
+      }
+    },
+    {
+      "name": "Black Fell viaduct",
+      "length": 664.1071493572158,
+      "completed": true,
+      "maxError": 0.1604851598928984,
+      "recoveries": 0,
+      "maxSpeed": 10.048208826605066,
+      "minUp": 0.9958622450873365,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 24,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 60.297537999998895
+      }
+    },
+    {
+      "name": "reservoir shore route",
+      "length": 2344.140104320206,
+      "completed": true,
+      "maxError": 0.2192793201585374,
+      "recoveries": 0,
+      "maxSpeed": 10.140339794729222,
+      "minUp": 0.9996506642363275,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 96,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 17.845742999998038
+      }
+    },
+    {
+      "name": "countryside Y fork through the turn",
+      "length": 643.246205826548,
+      "completed": true,
+      "maxError": 0.2399640620799199,
+      "recoveries": 0,
+      "maxSpeed": 10.265108075873322,
+      "minUp": 0.9979567907490788,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 24,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 19.237114000003203
+      }
+    }
+  ]
+}

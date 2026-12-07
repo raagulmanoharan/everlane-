@@ -1,0 +1,175 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "roadworks-0 outbound lane",
+      "length": 620.0807391020944,
+      "completed": true,
+      "maxError": 0.07157143670863933,
+      "recoveries": 0,
+      "maxSpeed": 8.504058622085495,
+      "minUp": 0.9989382418149321,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 21,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 12.703991000000315
+      }
+    },
+    {
+      "name": "roadworks-0 return lane",
+      "length": 620.0806657590366,
+      "completed": true,
+      "maxError": 0.06664702216242373,
+      "recoveries": 0,
+      "maxSpeed": 8.431461408755155,
+      "minUp": 0.9984750284408164,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 22,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 17.54794899999979
+      }
+    },
+    {
+      "name": "roadworks-1 outbound lane",
+      "length": 620.0732104849759,
+      "completed": true,
+      "maxError": 0.2173261817122976,
+      "recoveries": 0,
+      "maxSpeed": 8.695216772256945,
+      "minUp": 0.9984872622841496,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 25,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 23.80590299999858
+      }
+    },
+    {
+      "name": "roadworks-1 return lane",
+      "length": 620.0810252564967,
+      "completed": true,
+      "maxError": 0.22334273245232308,
+      "recoveries": 0,
+      "maxSpeed": 8.519140945428378,
+      "minUp": 0.997467797223906,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 25,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 9.469530999998824
+      }
+    },
+    {
+      "name": "roadworks-2 outbound lane",
+      "length": 620.0828081692727,
+      "completed": true,
+      "maxError": 0.166121114739591,
+      "recoveries": 0,
+      "maxSpeed": 8.360591302023526,
+      "minUp": 0.9962127835932231,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 27,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 22.018882000000303
+      }
+    },
+    {
+      "name": "roadworks-2 return lane",
+      "length": 620.0805484139182,
+      "completed": true,
+      "maxError": 0.14453115812995168,
+      "recoveries": 0,
+      "maxSpeed": 8.604180036872306,
+      "minUp": 0.9986024842138504,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 28,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 19.25235700000121
+      }
+    },
+    {
+      "name": "Mere City street",
+      "length": 1031.6989861147267,
+      "completed": true,
+      "maxError": 0.12158530710419552,
+      "recoveries": 0,
+      "maxSpeed": 8.447264374495452,
+      "minUp": 0.9986668933051369,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 36,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 13.468494999997347
+      }
+    },
+    {
+      "name": "Bracken village street",
+      "length": 134.6886482404498,
+      "completed": true,
+      "maxError": 0.07269901811636735,
+      "recoveries": 0,
+      "maxSpeed": 8.53331592309122,
+      "minUp": 0.9995259793393364,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 6,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 18.4819150000003
+      }
+    },
+    {
+      "name": "Blackwater dirt track",
+      "length": 1066.4682498316158,
+      "completed": true,
+      "maxError": 0.11821387108260213,
+      "recoveries": 0,
+      "maxSpeed": 8.777997059709845,
+      "minUp": 0.9972198053843897,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 40,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 10.050340000001597
+      }
+    },
+    {
+      "name": "Ash Basin gravel track",
+      "length": 1110.326502846633,
+      "completed": true,
+      "maxError": 0.2433330668690751,
+      "recoveries": 0,
+      "maxSpeed": 8.308819801774973,
+      "minUp": 0.9963913582603645,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "collision": {
+        "rebuilds": 44,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 13.469829000001482
+      }
+    }
+  ]
+}
