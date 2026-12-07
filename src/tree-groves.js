@@ -61,7 +61,11 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    const height=botanicalAppearance(candidate,world.seed).height;
    // Use the complete root-to-crown envelope. A bridge footprint alone does
    // not remove a fitting tree, but a canopy cannot intersect a low deck.
-   if(world.county&&world.roadClearance(x,z,height)<(far?14:5.4))continue;
+   const roadClearance=world.county?world.roadClearance(x,z,height):d-world.roadHalfWidth(z);
+   if(world.county&&roadClearance<(far?14:5.4))continue;
+   // Existing mature forest roots form overlapping crowns away from the
+   // roadway. No extra trees, leaf geometry, worker requests or texture pages.
+   candidate.canopySpread=1+smooth(.60,.90,forest)*smooth(12,24,roadClearance)*.12;
    if(upland){const habitat=Math.max(mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed),woodedHill*.72*(1-smooth(.42,.78,slope)));
     // One ecological threshold per stand keeps treeline patches coherent.
     if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;

@@ -7,6 +7,7 @@ import {COUNTY} from '../../src/county-config.js';
 import {createCountyRoute} from '../../src/county-route.js';
 const atlas=readAtlas();
 import {createPhysics} from '../../src/physics.js';
+import {createSecondBell,secondBellAnchors} from '../../src/second-bell-story.js';
 import {roadSedanConfig} from '../../src/vehicle-handling.js';
 import {createAuthoredDiscoveryRenderer} from '../../src/authored-discovery-renderer.js';
 
@@ -30,11 +31,13 @@ try{
    const yaw=Math.atan2(-(next.x-first.x),-(next.z-first.z));car.body.setTranslation({x:first.x,y:first.y+1.2,z:first.z},true);car.body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);
    for(let i=0;i<120;i++)car.step(1/60,new Set());
    const driver=createPilotDriver(course,car,config);driver.start();
+   const story=process.env.DRIVER_STORY==='1'&&siteId==='echo_underpass'?createSecondBell(secondBellAnchors(world.authored().plan(siteId))):null;let offerSeen=false;
    for(let i=0;i<Math.ceil(course.length*60)+3000;i++){
     car.step(1/60,driver.sample(1/60));const s=driver.state;
+    if(story){const v=car.body.linvel();story.update(1/60,car.body.translation(),Math.hypot(v.x,v.z),{grounded:car.vehicle.hasGroundContact()});offerSeen ||= story.state.offer;}
     if(s.failed||s.finished)break;
    }
-   const state=driver.state;results.push(state);assert(!state.failed,state.failed);assert(state.finished,'Did not complete');assert(state.results.every(p=>p.stopped));console.log(JSON.stringify(state));
+   const state=driver.state;if(story){state.encounterOfferSeen=offerSeen;assert(offerSeen,'Ordinary apron stop must make June interactable');}results.push(state);assert(!state.failed,state.failed);assert(state.finished,'Did not complete');assert(state.results.every(p=>p.stopped));console.log(JSON.stringify(state));
   }finally{car.dispose();}
  }
  report.passed=true;

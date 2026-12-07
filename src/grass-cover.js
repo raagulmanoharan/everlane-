@@ -68,10 +68,11 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
-    const width=(2.18+variation*.58)*shoulderScale;
+    const thicket=THREE.MathUtils.smoothstep(patch,.48,.88)*Math.max(.35,woodland);
+    const width=(2.18+variation*.58)*shoulderScale*(1+thicket*.10);
     // Matted low growth beneath irregular tall colonies; no mown field interior.
     const basal=(.43+patch*patch*.34+variation*.15)*(1-woodland*.25)*(1-arid*.35);
-    const height=accent<.62-patch*.33?basal:basal+(.22+patch*.65+tall*.38)*(1-woodland*.30)*(1-arid*.35);
+    const height=(accent<.62-patch*.33?basal:basal+(.22+patch*.65+tall*.38)*(1-woodland*.30)*(1-arid*.35))*(1+thicket*.30);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
     // Grave fields need connected low growth. The old compounded footprint

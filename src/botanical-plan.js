@@ -9,7 +9,10 @@ export function botanicalAppearance(t,worldSeed){
  const generatedSpecies=conifer?'Pine':['Oak','Ash','Aspen'][Math.floor(r()*3)];
  const age=['Small','Medium','Large'][Math.floor(r()*3)],preset=TREE_PRESETS.includes(t.preset)?t.preset:generatedSpecies+' '+age,seed=Math.floor(r()*0x7fffffff),species=preset.split(' ')[0];
  const generatedHeight=(generatedSpecies==='Aspen'?10.8:generatedSpecies==='Pine'?10.2:9.5)*t.scale*({Small:.71,Medium:.92,Large:1.13}[age])*(.88+r()*.24),height=t.height??generatedHeight;
- return {id,preset,species,evergreen:species==='Pine',seed,height,width:.86+r()*.25,lean:(r()-.5)*.05,tint:.91+r()*.14};
+ // Dense mature stands may overlap their existing crowns a little more.
+ // Placement supplies the bounded spread; consume the same random sequence
+ // so genome, height, lean and colour identities never change.
+ return {id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.91+r()*.14};
 }
 export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSeed);return {...p,options:variation(p.preset,p.seed)};}
 export function variation(preset,seed){

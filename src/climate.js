@@ -57,7 +57,19 @@ export function createClimate(seed = 'evergreen') {
       const front = field('front-local', (z + x * .37) / 1250 + seconds / 7200) * .64
         + field('front-regional', (z - x * .61) / 4200 - seconds / 18000) * .36
         + field('front-time', seconds / 820) * .24;
-      const weather = .06 + smoothRange(-.38, .55, front) * .86;
+      // Regional fronts can leave a parked player in the same rainless pocket
+      // for hours. Smaller passing cells cross every district. Their centres,
+      // duration and strength vary independently; smooth tails cross cell seams.
+      const localTime=seconds+field('shower-region',(z+x*.43)/3800)*140;
+      const cell=Math.floor(localTime/360);
+      let shower=0;
+      for(let i=cell-1;i<=cell+1;i++){
+        const centre=(i+.5)*360+knot('shower-arrival',i)*64;
+        const halfWidth=100+knot('shower-width',i)*24;
+        const body=1-smoothRange(0,halfWidth,Math.abs(localTime-centre));
+        shower=Math.max(shower,body*(.84+knot('shower-energy',i)*.07));
+      }
+      const weather = Math.max(.06 + smoothRange(-.38, .55, front) * .86,shower);
       const moisture = clamp01(.51 + field('mist-valleys', (z + x * .53) / 850 - seconds / 11000) * .34
         + field('mist-time', seconds / 1100) * .14);
       const wetness = clamp01(WET_CLIMATE.minimum + moisture * .14 + weather * .06);

@@ -8,7 +8,7 @@ export const UNDERSTORY_POOL_CAPACITY=2048;
  * same world update. Buffers are allocated once and never grow while driving. */
 export function createUnderstoryBatches(scene){
  const pools=new Map(),records=new Set(),last=new THREE.Vector3(Infinity,0,Infinity);
- let dirty=true,dropped=0;
+ let dirty=true,dropped=0,visitedRoots=0,skippedGroups=0;
  function add(group,prototype,points,matrices,{staticTransforms=false}={}){
   const stages=[];
   for(const stage of prototype.stages){
@@ -41,15 +41,28 @@ export function createUnderstoryBatches(scene){
    matrix.toArray(packed);rounded.fromArray(packed);
    return pool.mesh.geometry.boundingSphere.clone().applyMatrix4(rounded);
   }))):null;
-  records.add({group,points,matrices,stages,bounds,attached:false});dirty=true;
+  // Immutable streamed tiles have fixed roots. A conservative planar box
+  // rejects whole distant groups before touching their per-plant LODs/bounds.
+  // Mutable callers keep the original live path.
+  let rootBox=null;
+  if(staticTransforms){
+   rootBox={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
+   for(const p of points){rootBox.minX=Math.min(rootBox.minX,p.x);rootBox.maxX=Math.max(rootBox.maxX,p.x);rootBox.minZ=Math.min(rootBox.minZ,p.z);rootBox.maxZ=Math.max(rootBox.maxZ,p.z);}
+  }
+  records.add({group,points,matrices,stages,bounds,rootBox,attached:false});dirty=true;
  }
  function update(viewer){
   for(const r of records){const attached=!!r.group.parent&&r.group.visible;if(attached!==r.attached){r.attached=attached;dirty=true;}}
   if(!dirty&&last.distanceToSquared(viewer)<4)return;
-  for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;
+  for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;visitedRoots=0;skippedGroups=0;
   for(const r of records){
    if(!r.attached)continue;
+   if(r.rootBox){
+    const b=r.rootBox,dx=Math.max(b.minX-viewer.x,0,viewer.x-b.maxX),dz=Math.max(b.minZ-viewer.z,0,viewer.z-b.maxZ);
+    if(dx*dx+dz*dz>141*141){skippedGroups++;continue;}
+   }
    for(let i=0;i<r.points.length;i++){
+    visitedRoots++;
     const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>141*141)continue;
     for(let si=0;si<r.stages.length;si++){
      const stage=r.stages[si];if(stage.high?d2>39*39:d2<21*21)continue;
@@ -73,7 +86,7 @@ export function createUnderstoryBatches(scene){
   dirty=false;last.copy(viewer);
  }
  return {add,update,release(group){for(const r of records)if(r.group===group)records.delete(r);dirty=true;},
-  get state(){return {residentBatches:pools.size,residentGroups:records.size,activeInstances:[...pools.values()].reduce((n,p)=>n+p.count,0),fullInstances:[...pools.values()].filter(p=>p.high).reduce((n,p)=>n+p.count,0),capacityPerBatch:UNDERSTORY_POOL_CAPACITY,dropped};},
+  get state(){return {residentBatches:pools.size,residentGroups:records.size,activeInstances:[...pools.values()].reduce((n,p)=>n+p.count,0),fullInstances:[...pools.values()].filter(p=>p.high).reduce((n,p)=>n+p.count,0),capacityPerBatch:UNDERSTORY_POOL_CAPACITY,dropped,visitedRoots,skippedGroups};},
   dispose(){for(const {mesh}of pools.values()){mesh.removeFromParent();mesh.dispose();}pools.clear();records.clear();}
  };
 }

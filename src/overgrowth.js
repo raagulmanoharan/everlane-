@@ -83,14 +83,18 @@ export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
  // Unlike tree crowns, it does not erase the long views of those landmarks.
  for(let cz=Math.floor((oz-40)/16);cz<=Math.floor((oz+40)/16);cz++)for(let cx=Math.floor((ox-40)/16);cx<=Math.floor((ox+40)/16);cx++){
   yield;const n=cx*73+cz*193,centerX=(cx+.18+random(n,seed+31)*.64)*16,centerZ=(cz+.18+random(n,seed+37)*.64)*16;
-  const patch=meadowPatchAt(centerX,centerZ,offset),woods=world.forestAt(centerX,centerZ),radius=3.5+patch*4.5;
+  const patch=meadowPatchAt(centerX,centerZ,offset),woods=world.forestAt(centerX,centerZ);
+  // Fold existing roots into thickets, not an evenly scattered extra layer.
+  // The same candidate count, six-shrub cap and soil masks still apply.
+  const thicket=Math.max(0,Math.min(1,(patch-.48)*2.5))*Math.max(.35,woods);
+  const radius=(3.5+patch*4.5)*(1-thicket*.24);
   if(random(n,seed+41)>.72+patch*.27)continue;
   const count=10+Math.floor(patch*9),shrubColony=random(n,seed+55)<(woods>.3?.38:.24);
   for(let j=0;j<count;j++){
    if(j%8===0)yield;
    const a=random(n+j*17,seed+43)*Math.PI*2,r=Math.sqrt(random(n+j*31,seed+47))*radius,x=centerX+Math.cos(a)*r,z=centerZ+Math.sin(a)*r;
    const k=random(n+j*19,seed+53),kind=shrubColony&&j<3?'shrub':k<(woods>.3?.45:.22)?'fern':'grass';
-   add(x,z,kind==='shrub'?1.15+patch*1.8:.9+patch*.85+random(x,z)*.45,kind);
+   add(x,z,(kind==='shrub'?1.15+patch*1.8:.9+patch*.85+random(x,z)*.45)*(1+thicket*(kind==='shrub'?.10:.24)),kind);
   }
  }
  // Concentrate a small remaining budget at road edges, including open country.

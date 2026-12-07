@@ -10,7 +10,7 @@ class BandPass {
  constructor(rate,hz,q){const w=TAU*hz/rate,alpha=Math.sin(w)/(2*q),a0=1+alpha;this.b=alpha/a0;this.a1=-2*Math.cos(w)/a0;this.a2=(1-alpha)/a0;this.x1=this.x2=this.y1=this.y2=0;}
  sample(x){const y=this.b*(x-this.x2)-this.a1*this.y1-this.a2*this.y2;this.x2=this.x1;this.x1=x;this.y2=this.y1;this.y1=y;return y;}
 }
-const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51a703),windLow:0,windBody:0,sub:0,rainLow:0,rainSoft:0,rainBass:0,canopy:0,cabin:0,dcIn:0,dcOut:0,rainBand:new BandPass(rate,700,.6)});
+const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51a703),drops:new Noise(seed^0x712eb9),dropEnergy:0,dropBody:0,windLow:0,windBody:0,sub:0,rainLow:0,rainSoft:0,rainBass:0,canopy:0,cabin:0,dcIn:0,dcOut:0,rainBand:new BandPass(rate,700,.6)});
 export class WeatherSynth {
  constructor(rate=48000,seed=1){
   this.rate=rate;this.frame=0;this.random=new Noise(seed);this.channels=[channel(rate,seed^0x61732),channel(rate,seed^0x31ef91)];
@@ -19,6 +19,7 @@ export class WeatherSynth {
   this.voices=Array.from({length:4},()=>({active:false,segments:new Float64Array(12),noise:new Noise(1),low:0,body:0,soft:0}));
   this.coeff={wind:1-Math.exp(-TAU*100/rate),sub:1-Math.exp(-TAU*24/rate),rainLow:1-Math.exp(-TAU*2200/rate),rainBass:1-Math.exp(-TAU*180/rate),canopy:1-Math.exp(-TAU*300/rate),cabin:1-Math.exp(-TAU*800/rate),dc:Math.exp(-TAU*22/rate)};
   this.thunderCount=0;this.disposed=false;
+  this.dropDecay=Math.exp(-1/(rate*.042));this.dropSmooth=1-Math.exp(-1/(rate*.008));
  }
  set(values){for(const k in this.target)if(Number.isFinite(values[k]))this.target[k]=clamp(values[k]);}
  thunder(event){
@@ -59,7 +60,12 @@ export class WeatherSynth {
     s.rainLow+=c.rainLow*(noise-s.rainLow);s.rainSoft+=c.rainLow*(s.rainLow-s.rainSoft);s.rainBass+=c.rainBass*(s.rainSoft-s.rainBass);s.canopy+=c.canopy*(s.windBody-s.canopy);
     const rumble=(s.windBody-s.sub)*4.5,rustle=s.windBody-s.canopy;
     // Gentle mid-band rain, with the brittle white-noise top rolled away.
-    const wash=(s.rainSoft-s.rainBass)*rainGain*(.90+this.gust*.2);
+    // Sparse soft water contacts under the continuous rain bed. A Poisson
+    // process gives each channel fresh timing, with an 8 ms rounded attack and
+    // 42 ms tail rather than a repeating sample or a sharp metallic tick.
+    if(s.drops.next()<(3+wet*24)/rate)s.dropEnergy=Math.min(1,s.dropEnergy+.2+s.drops.next()*.65);
+    s.dropEnergy*=this.dropDecay;s.dropBody+=(s.dropEnergy-s.dropBody)*this.dropSmooth;
+    const wash=(s.rainSoft-s.rainBass)*rainGain*(.84+this.gust*.2+s.dropBody*.42);
     const atmosphere=rumble*(lowGain+voidGain)+rustle*leafGain+(ch===0?thunderL:thunderR);
     s.cabin+=c.cabin*(atmosphere-s.cabin);
     const cabinRain=s.rainBand.sample(wash)*.18;

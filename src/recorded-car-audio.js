@@ -59,7 +59,7 @@ export function quietCabinMix(load,pace){
  return {engine:.038+.055*throttle-.012*speed*(1-throttle),
   cutoff:640+460*throttle, tyreCutoff:1150+300*speed};
 }
-export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis),bank='original'}={}){
+export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis),bank='original',random=Math.random}={}){
  const quiet=bank==='quiet-cabin',matched=quiet||bank==='matched-car';
  const anchors=matched?matchedRPM:rpms;
  const engineVoices=new Map(matched?['cabin','exterior'].flatMap(p=>anchors.map((rpm,i)=>[matchedFile(p,i),{anchor:i,rpm,p}])):engineFiles.map((file,i)=>[file,{anchor:i,rpm:rpms[i],p:null}]));
@@ -75,7 +75,12 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
  let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
  const levels={engine:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
- function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);source.start();const voice={file,source,gain};loops.push(voice);return voice;}
+ function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);
+  // Independent sample phases avoid the entire road/engine bank restarting
+  // at the same recognisable transient on each trip. No extra sources/buffers.
+  source.start(0,random()*source.buffer.duration);
+  const voice={file,source,gain,colour:1,nextColour:0};loops.push(voice);return voice;
+ }
  const timeout=setTimeout(()=>abort.abort(),8000);
  const ready=(async()=>{
   let cursor=0;
@@ -124,13 +129,16 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
     let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
     if(matched&&surface==='squeal')level*=quietInside?.10:.42; // natural attack is a separate recording, not a repeating shriek
-    ramp(v.gain.gain,level);
+    // Irregular, slowly interpolated timbral movement; never wobble the RPM
+    // pitch or modulate every layer with a shared periodic LFO.
+    if(now>=v.nextColour){v.colour=1+(random()*2-1)*(spec?.035:.10);v.nextColour=now+1.7+random()*4.3;}
+    ramp(v.gain.gain,level*v.colour,spec?.12:.24);
     if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
     const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4):.8+pace*.42;
     ramp(v.source.playbackRate,rate,.06);
    }
    const shift=drivetrain.shiftId??0;
-   if(!matched&&lastShift!==null&&shift!==lastShift)playShot(gears[gearIndex++%gears.length],inside?.045:.025,engineBus);
+   if(!matched&&lastShift!==null&&shift!==lastShift){gearIndex=(gearIndex+1+Math.floor(random()*(gears.length-1)))%gears.length;playShot(gears[gearIndex],inside?.045:.025,engineBus);}
    if(matched){
     const trigger=levels.squeal>(quietInside?.026:inside?.014:.02);
     if(trigger&&!scrubOn&&now-lastTyre>(quietInside?1.1:.65)&&playShot(tyreTake,Math.min(quietInside?.046:.14,levels.squeal*(quietInside?.9:2.2)),surfaceBus))lastTyre=now;

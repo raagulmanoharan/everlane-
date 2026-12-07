@@ -32,7 +32,7 @@ const initialSceneTier=process.env.PROFILE_SCENE_TIER===undefined?null:Number(pr
 if(initialSceneTier!==null&&(!Number.isInteger(initialSceneTier)||initialSceneTier<0||initialSceneTier>3))throw Error('Invalid initial test scene tier');
 const startId=process.env.PROFILE_START_ID||null;
 const startDirection=process.env.PROFILE_REVERSE==='1'?-1:1;
-if(!['town','opening','forest-circuit','drive-start'].includes(scenario))throw Error('Native scenario must be town, opening, forest-circuit or drive-start');
+if(!['town','opening','forest-circuit','drive-start','june-turnout'].includes(scenario))throw Error('Native scenario must be town, opening, forest-circuit or drive-start');
 if(scenario==='drive-start'&&!/^[a-z0-9-]+$/.test(startId||''))throw Error('Drive-start scenario requires PROFILE_START_ID');
 if(!['none','compositor','runtime','target'].includes(captureMode))throw Error('PROFILE_CAPTURE must be none, compositor, runtime or target');
 if(!Number.isInteger(width)||!Number.isInteger(height)||width<320||width>1280||height<240||height>720||!Number.isFinite(dpr)||dpr<.5||dpr>3||!Number.isInteger(targetFrames)||targetFrames<2||targetFrames>3600)throw Error('Native profile dimensions/DPR/frame target outside bounded range');
@@ -143,6 +143,13 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   destinationPose=start&&driveStartPose(county,start,${startDirection});
   if(!destinationPose)throw Error('Unavailable drive-start address');
   nativeProfile.initialPose={kind:'QA initial qualified road address only',pose:{...destinationPose}};
+`:scenario==='june-turnout'?String.raw`
+  const {secondBellAnchors}=await import('/src/second-bell-story.js');
+  const {worldRoadPoint}=await import('/src/destination-road-network.js');
+  const plan=world.authored().plan('echo_underpass'),a=secondBellAnchors(plan);
+  const p=worldRoadPoint(plan,a.bay.local.x,a.bay.local.z+18);
+  destinationPose={x:p.x,z:p.z,y:a.bay.y,yaw:Math.atan2(p.x-a.bay.x,p.z-a.bay.z)};
+  nativeProfile.initialPose={kind:'QA initial turnout approach only; not a completed journey',pose:{...destinationPose}};
 `:scenario==='forest-circuit'?String.raw`
   const road=county.roads.get('regional-136'),index=120;
   if(!road||index>=road.count-1)throw Error('Forest regression address is unavailable');
@@ -189,7 +196,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===`http://127.0.0.1:${port}`)report.assetErrors.push({url:r.url(),status:r.status()});});
   await page.route('https://**/*',r=>r.fulfill({status:503,body:'External services are outside this local gameplay smoke'}));
   const started=Date.now();console.log('NATIVE_GAME_BOOT',project);
-  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}${process.env.PROFILE_STREAM_TRACE==='1'?'&stream-trace=1':''}${process.env.PROFILE_TEXTURES==='compressed'?'&textures=compressed':''}`,{waitUntil:'domcontentloaded',timeout:30000});
+  await page.goto(`http://127.0.0.1:${port}/?qa=1&menu=1${process.env.PROFILE_RENDER_BREAKDOWN==='1'?'&render-breakdown=1':''}${process.env.PROFILE_STREAM_TRACE==='1'?'&stream-trace=1':''}${process.env.PROFILE_TEXTURES==='compressed'?'&textures=compressed':''}${scenario==='june-turnout'?'&encounter=second-bell':''}`,{waitUntil:'domcontentloaded',timeout:30000});
   // GPU/compositor backpressure can delay RAF while JS setup has completed.
   // Poll readiness independently; do not require a displayed frame to see it.
   await bounded(page.waitForFunction(()=>!!window.__everwild||document.body.dataset.uiState==='error',null,{timeout:bootTimeoutMs,polling:250}),bootTimeoutMs+5000,'Native boot');
@@ -219,6 +226,11 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
    }catch(error){attempt.failure=error.message;console.log('NATIVE_GAME_CAPTURE_FAILED',name,error.message);}
    finally{if(style)await bounded(style.evaluate(el=>el.remove()),2000,'Restore DOM overlays').catch(()=>{});report.capturePassed=report.captureAttempts.every(a=>a.passed);save();}
   };
+  if(scenario==='june-turnout'){
+   await page.waitForFunction(()=>__everwild.snapshot().secondBell?.figure?.ready,null,{timeout:30000,polling:250});
+   // Finish the asynchronous figure admission at the unchanged native pose.
+   await page.evaluate(()=>__everwild.look(0,-.08));
+  }
   await capture('town-before-driving');
   if(process.env.PROFILE_MIRROR_AB==='1'){
     report.mirrorComparison=[];

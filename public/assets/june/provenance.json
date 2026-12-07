@@ -1,0 +1,9 @@
+{
+  "sourcePackage": "anonymous-driver",
+  "sourceVersion": "1.0.1",
+  "sourceModelSha256": "f6bc2dfdb27715495b6c2fd7d779be1948eb3f4ef726623c0914cd4bfe3c24f7",
+  "license": "MIT",
+  "modification": "Standing waiting pose baked from existing covered Rocketbox mesh; no live rig or new texture downloads. Character is a stylised reuse, not the generated concept itself.",
+  "concept": "docs/plans/cinematic-quality/evidence/atmosphere-pass/june-concept.png",
+  "triangles": 5414
+}

@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
     'drive-starts', 'road-character', 'local-skin', 'live-texture-slots',
-    'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'world-radio', 'stage-variants',
+    'passing-showers', 'june-asset', 'second-bell', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'world-radio', 'stage-variants',
     'performance-policy', 'county-float-codec', 'adaptive-foliage', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
     'botanical-cancellation', 'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',

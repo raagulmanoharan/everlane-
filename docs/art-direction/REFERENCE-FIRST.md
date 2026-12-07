@@ -283,3 +283,8 @@ Reuses the user's wet-highway reference and the previously inspected [coastal vi
 ## Megascans placement — 7 November 2026
 
 [Coastal stone, woodland debris and service-prop concept](references/megascans-placement-concept-2026-11-07.png), ImageGen original `exec-f0e681f1-b506-4166-808c-501b3da84074.png`, was generated and inspected before placement/material authoring. **Concept, not gameplay.** The linked PNG is unchanged. Targets: partially buried low rock shelves, dark damp moss, decaying timber among established trees, and sparse maintenance objects beside an existing service back. Native game captures and import evidence are recorded in [the import report](MEGASCANS-IMPORT.md).
+
+
+## June — 7 December 2026
+
+[ImageGen standing-figure reference](../plans/cinematic-quality/evidence/atmosphere-pass/june-concept.png), original `exec-f56c1f9c-3a49-47c4-a3b6-92f9c46e645b.png`, is **concept art, not gameplay**. The user explicitly requested a visible, understated hitchhiker at Return Crossing. This is the approved single Second Bell narrative exception to the deserted-world rule, not a population system. The implementation derives a static standing pose from the already sealed MIT anonymous-driver package, preserving its cloth textures and covered face. No provider downloads or unlicensed character models. Runtime character is a restrained stylised reuse, not a promise of the generated face or cloth quality. New package uses 5,414 triangles and 1.42 MB, loaded only near the site. The first export and booth-side placement were rejected; exported sole origin and supported turnout placement are checked separately. Existing overgrowth reference guides reuse of plants; no new foliage meshes/textures were authored.

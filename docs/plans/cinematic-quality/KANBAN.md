@@ -1,12 +1,16 @@
 # Cinematic quality kanban
 
 Updated 7 December 2026. Main rechecked at `783a59e`; branch
-`fix/cinematic-regression-checks`, preserving continuation `d15aa42a`, foundation `60ff8c5` and Dot’s
+`feat/atmosphere-and-visible-world`, preserving continuation `d15aa42a`, foundation `60ff8c5` and Dot’s
 merged work. **The program is incomplete; no merge or game deployment.**
 
 [Open the private review on your phone](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) · [Offline before/after sliders](REVIEW.html) · [Latest repairs](evidence/regression-repairs/README.md) · [Execution](EXECUTION.md) · [Plan](PLAN.md) · [Gates](VALIDATION.md)
 
 The latest batch repairs the eleven failing checks (174/174 broad checks plus the new clutch check pass): authored road support, parking-clutch behaviour, bounded recorded audio, and obsolete test fixtures. Production-car journeys are revalidated. The earlier query, texture and regional-package work is retained. These repairs do not close the full cinematic or performance gates.
+
+## Current atmosphere pass
+
+[Scope and gates](ATMOSPHERE-PASS.md). CQ15, CQ20, CQ21 and CQ25 now have implemented substeps: bounded overgrowth, passing showers, audio variation and an opt-in visible June at the verified turnout. Their full visual/journey gates remain open; the queued table below describes remaining qualification, not absent source code.
 
 ## In progress
 

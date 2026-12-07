@@ -3,7 +3,7 @@
   "updated": "2026-12-07",
   "kind": "active execution; incomplete acceptance gates",
   "baseline": "783a59e274fd8d86f0452752e889669d6964f8cf",
-  "branch": "fix/cinematic-regression-checks",
+  "branch": "feat/atmosphere-and-visible-world",
   "dot_scope_confirmed": true,
   "historical_open_items": {
     "L03": [
@@ -88,7 +88,7 @@
     {
       "id": "CQ03",
       "title": "Diagnose degradation and audit resource ownership",
-      "status": "in_progress",
+      "status": "partial",
       "depends_on": [
         "CQ01"
       ],
@@ -107,7 +107,8 @@
         "Largest single tasks and live allocation growth attributed or explicitly unresolved",
         "Quality ratchet distinguished from allocation leak"
       ],
-      "evidence": "Major ownership review and bounded CPU-slice diagnostics implemented. Terrain slices and glass lifetime defects reproduced; root cause of reported minutes-later degradation remains unproven. See EXECUTION.md."
+      "evidence": "Major ownership review and bounded CPU-slice diagnostics implemented. Terrain slices and glass lifetime defects reproduced; root cause of reported minutes-later degradation remains unproven. See EXECUTION.md.",
+      "atmosphere_pass_progress": "Immutable understory broad phase skips whole distant groups; matching CPU fixture and exact matrix/LOD parity checks. Whole-game degradation gate remains open."
     },
     {
       "id": "CQ04",
@@ -374,7 +375,7 @@
     {
       "id": "CQ15",
       "title": "Improve forest/grass mass and qualify meshlets selectively",
-      "status": "queued",
+      "status": "partial",
       "depends_on": [
         "CQ10",
         "CQ12",
@@ -394,7 +395,8 @@
         "All views/shadows/wind/re-entry correct",
         "Meshlets meet measured benefit and residency gate or remain experimental",
         "No extra world density beyond proven capacity"
-      ]
+      ],
+      "atmosphere_pass_progress": "Bounded thickets reuse existing plant geometry and root caps; mature forest crowns overlap slightly more away from roads, using the same tree identities and triangle counts. Native full-resolution moving validation remains open."
     },
     {
       "id": "CQ16",
@@ -496,7 +498,7 @@
     {
       "id": "CQ20",
       "title": "Connect exterior rain, shelter, ripples and tyre spray",
-      "status": "queued",
+      "status": "partial",
       "depends_on": [
         "CQ09",
         "CQ16",
@@ -516,12 +518,13 @@
         "Varied physically legible rain in practical/headlight pools",
         "Gradual start/stop/snow changes",
         "Sparse nonrepeating lightning with correlated thunder event"
-      ]
+      ],
+      "atmosphere_pass_progress": "Passing showers now reach formerly rainless regional pockets; normal climate evolution, continuous precipitation and sparse storm events tested. Windshield/ripple art gates remain open."
     },
     {
       "id": "CQ21",
       "title": "Finish recorded driving and quiet weather soundscape",
-      "status": "queued",
+      "status": "partial",
       "depends_on": [
         "CQ01",
         "CQ20"
@@ -541,7 +544,8 @@
         "Wind distinct from rain; no harsh cabin mix",
         "Bounded voices, correct pause/resume, failed-stream handling"
       ],
-      "regression_repair_evidence": "Bounded regression repair: retain all 13 default clips, 298309 encoded bytes and 4885436 fixed-rate decoded bytes. Native Chromium checks at 44.1/48/96 kHz pass capacity, lifecycle and failures. Full soundscape listening/weather gates remain open."
+      "regression_repair_evidence": "Bounded regression repair: retain all 13 default clips, 298309 encoded bytes and 4885436 fixed-rate decoded bytes. Native Chromium checks at 44.1/48/96 kHz pass capacity, lifecycle and failures. Full soundscape listening/weather gates remain open.",
+      "atmosphere_pass_progress": "Recorded phases are decorrelated, shift choices avoid immediate repetition, rain has nonperiodic soft contacts. Encoded/decoded budgets and native browser output checks pass; perceptual review remains open."
     },
     {
       "id": "CQ22",
@@ -624,7 +628,7 @@
     {
       "id": "CQ25",
       "title": "Integrate Second Bell as a separately qualified optional encounter",
-      "status": "queued",
+      "status": "partial",
       "depends_on": [
         "CQ21",
         "CQ23",
@@ -646,7 +650,8 @@
         "No upper-deck false trigger or dialogue burst after pause",
         "Audio failure preserves driving and captions",
         "No automatic expansion into new NPC/character production"
-      ]
+      ],
+      "atmosphere_pass_progress": "Second Bell draft integrated opt-in with a static licensed June figure, corrected supported stopping bay, proximity cue and shared driving audio context. Both ordinary-control physics journeys trigger the offer; native full story ride/end/revisit qualification remains open."
     },
     {
       "id": "CQ26",
