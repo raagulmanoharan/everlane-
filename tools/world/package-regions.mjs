@@ -1,0 +1,15 @@
+// Reproducible candidate only: never rewrites the selected atlas or source data.
+import fs from 'node:fs';import path from 'node:path';import {gzipSync,gunzipSync} from 'node:zlib';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+import {COUNTY} from '../../src/county-config.js';import {separateCountyDetail,validateCountyRegion,COUNTY_REGION_FORMAT,COUNTY_REGION_SIZE,COUNTY_REGION_HALO} from '../../src/county-region-package.js';
+const output=process.argv[2];if(!output||process.argv.length!==3)throw Error('Usage: node tools/world/package-regions.mjs NEW_CANDIDATE_DIRECTORY');
+const root=path.resolve(output),publicRoot=fs.realpathSync('public');let parent=root;while(!fs.existsSync(parent))parent=path.dirname(parent);const real=path.join(fs.realpathSync(parent),path.relative(parent,root));
+if(real===publicRoot||real.startsWith(publicRoot+path.sep)||fs.existsSync(root))throw Error('Use a new directory outside public');
+const hash=b=>createHash('sha256').update(b).digest('hex'),source=fs.readFileSync('public'+COUNTY.assetRoot+'/manifest.json.gz'),original=JSON.parse(gunzipSync(source));
+const {core,regions}=separateCountyDetail(original,COUNTY.assetRoot),entries={};fs.mkdirSync(root,{recursive:true});
+const save=(name,data)=>{const decoded=Buffer.from(JSON.stringify(data)),encoded=gzipSync(decoded,{level:9}),sha256=hash(encoded),file=name+'-'+sha256+'.json.gz';fs.writeFileSync(path.join(root,file),encoded);return{file,sha256,encodedBytes:encoded.length,decodedBytes:decoded.length};};
+const coreFile=save('core',core),restored=core.districtLots.map(l=>({...l}));let packets=0,detailBytes=0,maxPacket=0;
+for(const region of regions){validateCountyRegion(region,{release:COUNTY.assetRoot,key:region.key,parcels:core.districtLots});const entry=save('region-'+region.key.replace(',','_'),region);entries[region.key]={...entry,bounds:region.bounds,neighbours:region.neighbours,parcels:region.parcels.length};packets++;detailBytes+=entry.encodedBytes;maxPacket=Math.max(maxPacket,entry.decodedBytes);for(const r of region.parcels)Object.assign(restored[r.ordinal],r.detail);}
+assert.deepEqual({...core,districtLots:restored},original,'Every source value must survive reconstruction');
+const index={version:COUNTY_REGION_FORMAT,release:COUNTY.assetRoot,sourceManifestSha256:hash(source),regionSize:COUNTY_REGION_SIZE,halo:COUNTY_REGION_HALO,core:coreFile,entries};const indexFile=save('index',index);
+const receipt={kind:'Unselected spatial detail candidate; all original global road/terrain/pavement and parcel safety values remain required',sourceRelease:COUNTY.assetRoot,sourceManifestSha256:hash(source),index:indexFile,core:coreFile,regions:packets,parcels:restored.length,detailBytes,maxDecodedPacket:maxPacket,originalManifestBytes:source.length,manifestCoreSavingBytes:source.length-coreFile.encodedBytes,parity:'All manifest values deep-equal after reassembly; exact ordinal IDs and numeric values',runtimeSelected:false};
+fs.writeFileSync(path.join(root,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
