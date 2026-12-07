@@ -3,8 +3,9 @@ import {countyReleaseForRequest, COUNTY_ASSET_ROOT, COUNTY_CURVED_QA_ROOT} from 
 import {loadCountyAtlas} from '../src/county-atlas.js';
 const url=q=>new URLSearchParams(q);
 assert.notEqual(COUNTY_ASSET_ROOT,COUNTY_CURVED_QA_ROOT);
-for (const q of ['','roads=curved','qa','qa&roads=bogus','qa&roads=%2Fmalicious']) assert.equal(countyReleaseForRequest(url(q)),COUNTY_ASSET_ROOT);
+for (const q of ['','playtest=other','roads=curved','qa','qa&roads=bogus','qa&roads=%2Fmalicious']) assert.equal(countyReleaseForRequest(url(q)),COUNTY_ASSET_ROOT);
 assert.equal(countyReleaseForRequest(url('qa=1&roads=curved')),COUNTY_CURVED_QA_ROOT);
+assert.equal(countyReleaseForRequest(url('playtest=elsewhere')),COUNTY_CURVED_QA_ROOT);
 const requests=[];
 await assert.rejects(loadCountyAtlas(async path=>{requests.push(path);return new Response(null,{status:404});},COUNTY_CURVED_QA_ROOT),/County map unavailable/);
 assert.equal(requests.length,4);
