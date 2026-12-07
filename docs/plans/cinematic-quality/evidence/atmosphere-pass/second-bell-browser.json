@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "errors": [],
+  "result": {
+    "contexts": 1,
+    "ready": {
+      "riding": false,
+      "nearby": true,
+      "offer": true,
+      "parked": true,
+      "clue": false,
+      "asked": false,
+      "first": false,
+      "second": false,
+      "quiet": false,
+      "phase": "unheard",
+      "figure": {
+        "ready": true,
+        "visible": true,
+        "position": [
+          -3513.4468420010353,
+          58.04646303783239,
+          -21386.4
+        ],
+        "triangles": 5414,
+        "error": null
+      },
+      "decodedBytes": 2831360,
+      "sharedAudio": true,
+      "bellDecoded": true,
+      "afterimage": false,
+      "voiceClips": 6,
+      "audioState": "running",
+      "speaking": false
+    },
+    "offerVisible": true,
+    "riding": {
+      "riding": true,
+      "nearby": false,
+      "offer": false,
+      "parked": true,
+      "clue": false,
+      "asked": false,
+      "first": false,
+      "second": false,
+      "quiet": false,
+      "phase": "unheard",
+      "figure": {
+        "ready": true,
+        "visible": false,
+        "position": [
+          -3513.4468420010353,
+          58.04646303783239,
+          -21386.4
+        ],
+        "triangles": 5414,
+        "error": null
+      },
+      "decodedBytes": 2831360,
+      "sharedAudio": true,
+      "bellDecoded": true,
+      "afterimage": false,
+      "voiceClips": 6,
+      "audioState": "running",
+      "speaking": true
+    },
+    "suspended": {
+      "riding": true,
+      "nearby": false,
+      "offer": false,
+      "parked": false,
+      "clue": false,
+      "asked": false,
+      "first": false,
+      "second": false,
+      "quiet": false,
+      "phase": "unheard",
+      "figure": {
+        "ready": true,
+        "visible": false,
+        "position": [
+          -3513.4468420010353,
+          58.04646303783239,
+          -21386.4
+        ],
+        "triangles": 5414,
+        "error": null
+      },
+      "decodedBytes": 2831360,
+      "sharedAudio": true,
+      "bellDecoded": true,
+      "afterimage": false,
+      "voiceClips": 6,
+      "audioState": "running",
+      "speaking": false
+    },
+    "visibleButtons": 0,
+    "drivingStillRunning": true,
+    "sceneChildrenAfterDispose": 0,
+    "uiDisposed": true
+  }
+}

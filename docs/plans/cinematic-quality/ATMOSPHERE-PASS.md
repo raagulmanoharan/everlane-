@@ -31,10 +31,19 @@ No merge or deployment is part of this pass.
 
 ## Evidence discipline
 
-The baseline audit was incomplete. Current observations: Second Bell is absent
-from this branch and the draft has no character; a sampled county pocket at
+The baseline audit was incomplete. Pre-change observations at `bfebfd1`:
+Second Bell was absent from that checkout and the draft had no character; a sampled county pocket at
 (10000,10000) has no rainfall for a twenty-minute interval, whereas the sampled
 forest start stays rainy; understory scans all resident root groups before
 distance rejection. Existing per-tree frustum culling and LODs already exist.
 No claim is made that all spawning is fixed or that all devices meet a target.
 Record new checks, failures, captures and remaining gates in the evidence folder.
+
+## Implemented review
+
+[Evidence and visual critique](evidence/atmosphere-pass/README.md) records the
+bounded changes, exact-matrix CPU comparison, weather/audio checks, supported
+June interaction drives and actual native cockpit/third-person captures.
+The evidence deliberately separates physics journeys from rendered journeys.
+June remains opt-in, and seamless streaming, hardware FPS, long-session
+stability and AAA fidelity are not accepted by this pass.

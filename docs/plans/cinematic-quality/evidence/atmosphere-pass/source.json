@@ -1,0 +1,8 @@
+{
+  "commit": "9a555befdec0406bfd22684eec154f022080a720",
+  "branch": "feat/atmosphere-and-visible-world",
+  "main": "783a59e274fd8d86f0452752e889669d6964f8cf",
+  "sourceTreeSha256": "0c55a511d01dba12b16c7908c7085533aef3fcabc2611a4334c7d810cefb4117",
+  "note": "Native reports fingerprint src independently at start/end. Early WIP captures predate the implementation commit; June rejected capture explicitly has sourceUnchanged:false.",
+  "juneModelSha256": "4dbc559065a6684031df7481fac9a316d84a6b4dc2eccc3ba86c49011e421536"
+}

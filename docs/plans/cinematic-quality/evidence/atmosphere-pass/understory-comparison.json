@@ -1,0 +1,29 @@
+{
+  "scope": "CPU understory subsystem only; not GPU or whole-game FPS",
+  "sourceBefore": "bfebfd12e63f10619d51e0eb74c4e1827c28f2ad",
+  "sourceAfter": "9a555befdec0406bfd22684eec154f022080a720",
+  "fixture": {
+    "groups": 121,
+    "rootsPerGroup": 128,
+    "warmup": 200,
+    "frames": 1000
+  },
+  "identicalSelectedMatrices": true,
+  "selectedMatricesSha256": "6602299a736823262216769677ea524fe247a1d5df8565c066df7d9aeabd7a65",
+  "before": {
+    "p50Ms": 0.38319400000000314,
+    "p95Ms": 0.46701099999995677,
+    "p99Ms": 0.8373309999999492
+  },
+  "after": {
+    "p50Ms": 0.27174700000000485,
+    "p95Ms": 0.34781800000001795,
+    "p99Ms": 0.3994250000000079
+  },
+  "p95ReductionPercent": 25.522525165349396,
+  "limitations": [
+    "Single sequential pair on shared cloud CPU; not an isolated hardware measurement.",
+    "Full regression suite was running in parallel.",
+    "No whole-game FPS or pixel-shading claim."
+  ]
+}

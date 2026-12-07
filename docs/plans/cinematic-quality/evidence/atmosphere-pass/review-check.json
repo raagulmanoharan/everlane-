@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "width": 390,
+      "scroll": 390,
+      "clip": "inset(0px 20% 0px 0px)",
+      "images": 3
+    },
+    {
+      "width": 1440,
+      "scroll": 1440,
+      "clip": "inset(0px 20% 0px 0px)",
+      "images": 3
+    }
+  ]
+}

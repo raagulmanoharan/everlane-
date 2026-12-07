@@ -1,0 +1,138 @@
+{
+  "passed": true,
+  "seed": -379914100,
+  "sites": [
+    "echo_underpass"
+  ],
+  "atlasRoot": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "vehicleMass": 1350,
+  "evidenceKind": "New browser-driver controller tested with full production physics; no rendered-journey claim",
+  "results": [
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 473.5333333332313,
+      "course": {
+        "siteId": "echo_underpass",
+        "direction": 1,
+        "service": false,
+        "length": 2480.103571374831,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 634.3788740890064,
+          "progress": 633.5888332665617,
+          "maxError": 0.6629527667831863,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 76.43643296845059,
+          "progress": 75.6448589547642,
+          "maxError": 0.75390625,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "main"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 1769.2882643173741,
+          "progress": 1768.4992096858293,
+          "maxError": 0.24381086911884944,
+          "visitedEdges": [
+            "main",
+            "exit",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0,
+      "encounterOfferSeen": true
+    },
+    {
+      "started": true,
+      "finished": true,
+      "failed": null,
+      "failureContext": null,
+      "awaitingPhoto": false,
+      "photographs": [],
+      "phase": 3,
+      "elapsed": 473.8499999998977,
+      "course": {
+        "siteId": "echo_underpass",
+        "direction": -1,
+        "service": false,
+        "length": 2481.2157017919544,
+        "scope": "complete location journey",
+        "riverRange": null
+      },
+      "results": [
+        {
+          "name": "receiving-road-to-photo",
+          "reverse": false,
+          "length": 1750.3322300130708,
+          "progress": 1749.5489060888576,
+          "maxError": 0.6508882246142873,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "main",
+            "photo-manoeuvre"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "reverse-out-of-photo",
+          "reverse": true,
+          "length": 76.99249817701511,
+          "progress": 76.19784439688928,
+          "maxError": 0.734375,
+          "visitedEdges": [
+            "photo-manoeuvre",
+            "main"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        },
+        {
+          "name": "continue-to-receiving-road",
+          "reverse": false,
+          "length": 653.8909736018684,
+          "progress": 653.1139890475903,
+          "maxError": 0.21513036059441898,
+          "visitedEdges": [
+            "main",
+            "highway"
+          ],
+          "stopped": true,
+          "stoppedSpeed": 0
+        }
+      ],
+      "recoveryCount": 0,
+      "encounterOfferSeen": true
+    }
+  ]
+}
