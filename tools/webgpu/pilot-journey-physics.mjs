@@ -3,6 +3,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {World} from '../../src/world.js';
 import {readAtlas} from '../world/read-atlas.mjs';
+import {COUNTY} from '../../src/county-config.js';
 import {createCountyRoute} from '../../src/county-route.js';
 const atlas=readAtlas();
 import {createPhysics} from '../../src/physics.js';
@@ -16,12 +17,12 @@ const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const seed=atlas.manifest.seedNumber,config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const world=Object.assign(Object.create(World.prototype),{county:atlas,route:createCountyRoute(atlas),seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
-const results=[],report={passed:false,seed,sites:['keeper_pier','mere-council-court'],atlasRoot:process.env.COUNTY_ATLAS_ROOT||'public/world/mere-v2',evidenceKind:'Continuous production physics and ordinary analogue controls; not native browser visual acceptance',results};
+const siteIds=(process.env.DRIVER_SITES||'keeper_pier,hollow_grove').split(','),results=[],report={passed:false,seed,sites:siteIds,atlasRoot:process.env.COUNTY_ATLAS_ROOT||COUNTY.assetRoot,evidenceKind:'Continuous production physics and ordinary analogue controls; not native browser visual acceptance',results};
 
 
 const {pilotCourse,createPilotDriver}=await import('./pilot-journey.js');
 try{
- for(const siteId of ['keeper_pier','mere-council-court'])for(const direction of [1,-1]){
+ for(const siteId of siteIds)for(const direction of [1,-1]){
   const course=pilotCourse(world,{siteId,direction}),first=course.phases[0].points[0],next=course.phases[0].points[1];
   const car=await createPhysics(world,first.x,first.z,config,{deferRecovery:true});
   try{

@@ -150,6 +150,16 @@ export function createAuthoredSites(world){
   let weight=0;
   for(const p of near(z,40)){
    const l=localPoint(p,x,z),lane=nearestRoadSurface(p,l.x,l.z,{structure:'ground'});
+   // Return Crossing's existing concrete apron is a vehicle surface too.
+   // County-wide interchange cut/fill was applied after its foundation, leaving
+   // a 2.7 m drop as soon as the car left the central lane. Protect this proven
+   // footprint, with a feathered edge; other sites keep their existing policy
+   // until their complete approach/parking journeys have been reviewed.
+   if(p.id==='echo_underpass'){
+    const f=p.gradedFoundations[0];
+    const edge=Math.max(Math.abs(l.x-f.x)-f.width/2,Math.abs(l.z-f.z)-f.depth/2,0);
+    weight=Math.max(weight,1-smooth(0,12,edge));
+   }
    if(lane){
     // Regional terrain is graded to its baked roads after site grading. Keep
     // that receiving-road support through the merge: suppressing it with the

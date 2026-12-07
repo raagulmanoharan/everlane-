@@ -24,7 +24,11 @@ for(const x of [0,7.6,8.35]){
  try{
   for(let i=0;i<240;i++)physics.step(1/60,new Set());
   for(let i=0;i<4;i++)if(physics.vehicle.wheelIsInContact(i)){
-   const point=physics.vehicle.wheelContactPoint(i),expected=Math.abs(point.x)<8.38?highwaySurfaceAt(flat,point.x,point.z):0;
+   const point=physics.vehicle.wheelContactPoint(i),section=highwayCrossSection(flat,point.z);
+   // The authored road edge is ragged in Z. A fixed 8.38 m cutoff incorrectly
+   // calls a supported wheel 'off road' when the actual bevel extends farther.
+   const onProfile=point.x>=section[0][0]&&point.x<=section.at(-1)[0];
+   const expected=onProfile?highwaySurfaceAt(flat,point.x,point.z):0;
    assert(Math.abs(point.y-expected)<.025,`real tyre contact follows the raised surface at ${x}`);
   }
   assert(physics.audioState().wheels.filter(w=>w.contact).length>=3,'car stays supported across bevel');

@@ -17,6 +17,17 @@ module.exports=async function renderedJourney(page,output){
    if(report.observations.length>3600)report.observations.shift();save();
    if(Number.isFinite(sample.motion.streaming.maximum)&&sample.motion.streaming.loaded>sample.motion.streaming.maximum)throw Error('Resident chunk cap exceeded');
    if(sample.driver.failed)throw Error(sample.driver.failed);
+   if(sample.driver.awaitingPhoto){
+    await page.evaluate(()=>__everwild.stopNativeLoop());
+    const previous=await page.evaluate(()=>__everwild.snapshot().photography.shots);
+    await page.keyboard.press('p');await page.locator('#photography').waitFor({state:'visible'});
+    await page.locator('.photo-shutter').click();
+    await page.waitForFunction(count=>{const p=__everwild.snapshot().photography;return !p.capturing&&p.shots>count&&p.lastCapture?.saved;},previous,{timeout:600000});
+    const photo=await page.evaluate(()=>__everwild.snapshot().photography.lastCapture);
+    await page.keyboard.press('Escape');
+    await page.evaluate(receipt=>{__pilotDriver.completePhotoStop(receipt);__everwild.startNativeLoop();},photo);
+    (report.photographs||=[]).push(photo);save();
+   }
    if(sample.renderer.errors.length||sample.renderer.lost)throw Error('Native GPU validation or device loss');
    // Camera choice stays native. Stopping at an observed phase boundary does
    // not move or reset the car; only the animation loop is paused for readback.
@@ -26,8 +37,9 @@ module.exports=async function renderedJourney(page,output){
     report.captures.push({file:name,frame:sample.motion.frame,phase:sample.driver.phase,simulationSeconds:sample.driver.elapsed,position:sample.motion.position});save();
     if(!sample.driver.finished)await page.evaluate(()=>__everwild.startNativeLoop());
    }
-   if(sample.driver.finished){report.completeCourse=true;report.completeJourney=report.scope==='complete location journey';report.passed=true;break;}
+   if(sample.driver.finished){report.completeCourse=true;report.completeJourney=report.scope==='complete location journey'&&(report.photographs?.length||0)>0;report.passed=report.completeJourney||report.scope==='bounded road segment';break;}
   }
+  if(report.completeCourse&&!report.passed)throw Error('Course ended without the required native photograph');
   if(!report.completeCourse)throw Error('Rendered course exceeded wall limit; incomplete, not an acceptance pass');
   return report;
  }catch(error){report.failure=error.stack;throw error;}
