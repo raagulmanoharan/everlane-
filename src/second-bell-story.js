@@ -1,11 +1,12 @@
 import {localRoadPoint,worldRoadPoint} from './destination-road-network.js';
 
 export const JUNE_LINES=Object.freeze({
- pickup:'Are you going past the crossing? Anywhere the other side will do.',
+ pickup:'Thanks. I’m in no rush, if you’re going the long way.',
  seat:'Sorry about the seat. I thought the bus still ran on Sundays.',
- clue:'We used to turn the radio off down there. There was the bell above the road, and one underneath. Same note. A little late.',
- father:'He went down to help a driver. I was still waiting at the bus stop when it got dark.',
- answer:'I’d forgotten how long the gap was.',
+ thought:'You can stop going somewhere and still know every turn. I think that’s a kind of homesickness.',
+ memory:'There was a bell up at the crossing. Just when I thought it was done, I’d hear it again, down by the water.',
+ father:'He used to work at the crossing. For years I took the long way round. Then one day I couldn’t remember why.',
+ parting:'Here’s fine. It was nice not having to fill the silence.',
 });
 export function secondBellAnchors(plan){
  if(plan?.id!=='echo_underpass')return null;
@@ -19,35 +20,54 @@ export function secondBellAnchors(plan){
   reply:{x:under.x+14,z:under.z-12,y:under.floor-2}};
 }
 const planar=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
-export function createSecondBell(anchors,emit=()=>{}){
- let riding=false,first=false,second=false,shown=false,left=false,clue=false,ask=false;
- let active=false,offer=false,parked=false,rideTime=0,clock=0,echoAt=Infinity,replyAt=Infinity;
+// Timings count settled driving, not the clock on the wall. These are
+// earliest opportunities, not deadlines. A missed beat does not stack.
+const rideBeats=[['seat',13],['thought',55],['memory',125]];
+export function createSecondBell(anchors,emit=()=>{},{saved,persist=()=>{}}={}){
+ let phase=saved==='spent'?'spent':saved==='heard'||saved==='ready'?'ready':'unheard';
+ let riding=false,above=false,second=phase==='spent',left=false,ask=false;
+ let active=false,offer=false,parked=false,rideTime=0,clock=0,nextLine=0,finishMemoryAt=Infinity,echoAt=Infinity;
+ let armed=false,beat=0;
  const said=new Set();
- const line=(id)=>{if(said.has(id))return;said.add(id);emit({type:'line',id,text:JUNE_LINES[id]});};
+ const unfinishedMemory=()=>{if(finishMemoryAt!==Infinity){finishMemoryAt=Infinity;said.delete('memory');beat=Math.min(beat,2);nextLine=clock+8;}};
+ const save=next=>{phase=next;persist(next);};
+ const line=(id,hold=8)=>{if(said.has(id))return false;said.add(id);nextLine=clock+hold;emit({type:'line',id,text:JUNE_LINES[id]});return true;};
  return {
-  offerLift(){if(!active||!offer||riding||left||first)return false;riding=true;offer=false;line('pickup');return true;},
-  askFather(){if(!active||!parked||!riding||!clue||ask)return false;ask=true;line('father');return true;},
-  quiet(){if(!active||!parked||!riding)return false;riding=false;left=true;emit({type:'quiet'});return true;},
-  update(dt,p,speed,{enabled=true,grounded=true}={}){
+  offerLift(){if(!active||!offer||riding||left)return false;riding=true;offer=false;line('pickup');return true;},
+  askFather(){if(!active||!parked||!riding||!said.has('memory')||ask||clock<nextLine)return false;ask=true;line('father');return true;},
+  quiet(){if(!active||!parked||!riding)return false;riding=false;left=true;offer=false;finishMemoryAt=Infinity;
+   if(phase==='heard')save('ready');emit({type:'quiet'});line('parting');return true;
+  },
+  suspend(){unfinishedMemory();},
+  update(dt,p,speed,{enabled=true,grounded=true,calm=true}={}){
    active=enabled;if(!enabled){offer=false;parked=false;return;}
    const step=Math.max(0,Math.min(.1,dt));clock+=step;
    const atBay=(anchors.bay.inApron?.(p)??(planar(p,anchors.bay)<=2))&&Math.abs(p.y-anchors.bay.y)<2.8;
    parked=atBay&&Math.abs(speed)<.5&&grounded;
-   offer=parked&&!riding&&!left&&!first;
+   offer=parked&&!riding&&!left;
    const range=planar(p,anchors.under);
-   if(riding){rideTime+=step;if(rideTime>12&&range>105)line('seat');
-    if(!clue&&range<210){clue=true;line('clue');}
+   if(range>42&&grounded)armed=true;
+   if(riding){
+    const settled=grounded&&calm&&Math.abs(speed)>4&&Math.abs(speed)<31&&range>185;
+    if(settled)rideTime+=step;
+    if(clock>=finishMemoryAt){finishMemoryAt=Infinity;if(phase==='unheard')save('heard');}
+    if(settled&&clock>=nextLine&&rideBeats[beat]&&rideTime>=rideBeats[beat][1]){
+     const id=rideBeats[beat++][0];line(id,id==='memory'?10:8);
+     if(id==='memory')finishMemoryAt=clock+10;
+    }
    }
-   // The highway deck shares this horizontal coordinate. Only the
-   // physical lane beneath it can ring the bell.
-   if(!first&&range<11&&Math.abs(p.y-anchors.under.y)<4&&p.y<anchors.under.deck-3&&grounded){
-    first=true;if(riding&&!clue){clue=true;}
+   // An ordinary visit never closes the lift. The highway deck shares
+   // the horizontal coordinate and must not count as the lower drive.
+   if(armed&&range<11&&Math.abs(p.y-anchors.under.y)<4&&p.y<anchors.under.deck-3&&grounded){
+    armed=false;above=true;unfinishedMemory();
     emit({type:'bell',id:'above',position:{...anchors.under,y:anchors.under.deck+1}});
-    if(riding){echoAt=clock+1.1;shown=true;}
+    if(!riding&&phase==='ready')echoAt=clock+1.1;
    }
-   if(shown&&!second&&clock>=echoAt){second=true;replyAt=clock+3;emit({type:'bell',id:'below',position:anchors.reply});}
-   if(riding&&second&&clock>=replyAt){replyAt=Infinity;line('answer');}
+   if(clock>=echoAt){
+    echoAt=Infinity;
+    if(!riding&&phase==='ready'&&range<85){second=true;save('spent');emit({type:'bell',id:'below',position:anchors.reply});}
+   }
   },
-  get state(){return {riding,offer,parked,clue,asked:ask,first,second,quiet:left};},
+  get state(){return {riding,offer,parked,clue:said.has('memory'),asked:ask,first:above,second,quiet:left,phase};},
  };
 }

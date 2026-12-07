@@ -28,29 +28,31 @@ export function installSecondBell({world,params}){
  };
  const caption=(value,seconds)=>{text.textContent=value;text.style.display='block';captionUntil=t+seconds;};
  const clear=()=>{if(voice){speechSynthesis.cancel();voice=null;}text.style.display='none';};
+ const saveKey='elsewhere.second-bell.v1';
+ let saved;try{saved=window.localStorage.getItem(saveKey);}catch{}
  const story=createSecondBell(a,e=>{
-  if(e.type==='bell'){audible(e);caption(e.id==='above'?'[A bell rings overhead.]':'[A bell answers from below.]',2.5);return;}
+  if(e.type==='bell'){if(voice){speechSynthesis.cancel();voice=null;}audible(e);caption(e.id==='above'?'[A bell rings overhead.]':'[A bell answers from below.]',2.5);return;}
   if(e.type==='quiet'){clear();return;}
-  caption('June: '+e.text,e.id==='clue'?9:6);
+  caption('June: '+e.text,e.id==='memory'?10:7);
   if(params.get('speech')==='device'&&globalThis.speechSynthesis&&globalThis.SpeechSynthesisUtterance){
    if(voice)speechSynthesis.cancel();voice=new SpeechSynthesisUtterance(e.text);voice.lang='en-GB';voice.rate=.91;voice.volume=.62;
    voice.onend=()=>{voice=null;};speechSynthesis.speak(voice);
   }
- });
+ },{saved,persist:phase=>{try{window.localStorage.setItem(saveKey,phase);}catch{}}});
  const lift=button('Offer a lift',()=>{unlocked();story.offerLift();lift.hidden=true;});
  const ask=button('Ask about her father',()=>story.askFather());
  const quiet=button('End the ride here',()=>story.quiet());
  const early=(e)=>{if(e.isTrusted)unlocked();};
- const suspend=()=>{clear();context?.suspend().catch(()=>{});};
+ const suspend=()=>{story.suspend();clear();context?.suspend().catch(()=>{});};
  // Stay locked until the first genuine input; load only in this opt-in build.
  window.addEventListener('pointerdown',early,{once:true,capture:true});
  window.addEventListener('keydown',early,{once:true,capture:true});
  const close=()=>{disposed=true;suspend();context?.close().catch(()=>{});root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
  window.addEventListener('pagehide',close,{once:true});document.body.append(root);
- return {anchors:a,suspend,resume:unlocked,update(dt,p,speed,cam,f,enabled,grounded){
+ return {anchors:a,suspend,resume:unlocked,update(dt,p,speed,cam,f,enabled,grounded,calm){
    if(enabled){t+=Math.max(0,Math.min(.1,dt));lastCamera={x:cam.x,z:cam.z,fx:f.x,fz:f.z};}
    if(t>captionUntil||!enabled)text.style.display='none';
-   story.update(dt,p,speed,{enabled,grounded});
+   story.update(dt,p,speed,{enabled,grounded,calm});
    const s=story.state;lift.hidden=!enabled||!s.offer;ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
   },get state(){return {...story.state,bellDecoded:!!buffer};}};
 }
