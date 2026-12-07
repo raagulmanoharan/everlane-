@@ -37,7 +37,7 @@ export function createRoadAudio(context,destination,{seed=1,recordedSurfaces=fal
       if(disposed)return;
       if(contact.epoch!==epoch){epoch=contact.epoch;foley.reset();node?.port.postMessage({type:'reset'});lastUpdate=-Infinity;}
       const motion=foley.update(contact);
-      if(context.currentTime-lastUpdate>=1/30){lastUpdate=context.currentTime;values=roadAudioValues(contact,weather,spatial);values.flex=motion.flex;if(recordedSurfaces){values.asphalt=values.concrete=values.gravel=values.dirt=values.rock=values.slip=0;}node?.port.postMessage({type:'surface',values});}
+      if(context.currentTime-lastUpdate>=1/30){lastUpdate=context.currentTime;values=roadAudioValues(contact,weather,spatial);values.flex=motion.flex;if(recordedSurfaces){values.asphalt=values.concrete=values.gravel=values.dirt=values.rock=values.grass=values.slip=0;}node?.port.postMessage({type:'surface',values});}
       if(!node||status!=='running')return;
       for(const event of contact.impacts||[]){node.port.postMessage({type:'impact',event});impactCount++;lastImpact={...event};}
       if(motion.event){node.port.postMessage({type:'foley',event:motion.event});foleyCount++;lastFoley={...motion.event};}

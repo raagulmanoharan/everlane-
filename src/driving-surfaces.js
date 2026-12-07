@@ -1,7 +1,7 @@
 import {nearestJourney} from './authored-journeys.js';
 import {roadContactSurface} from './road-endings.js';
 
-export const CONTACT_MATERIALS = ['terrain','asphalt','concrete','metal','rock','wood','dirt'];
+export const CONTACT_MATERIALS = ['terrain','asphalt','concrete','metal','rock','wood','dirt','gravel','grass','mud','snow'];
 export const contactMaterialId = name => Math.max(0, CONTACT_MATERIALS.indexOf(name));
 
 /** Acoustic surface at an actual wheel contact. Reuses road/lot/journey bounds;

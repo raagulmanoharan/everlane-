@@ -153,8 +153,20 @@
       "author": "DeVern",
       "source": "https://freesound.org/people/DeVern/sounds/349922/",
       "derivation": "CC0 MP3 preview downmixed to mono; no synthesized signal"
+    },
+    {
+      "file": "loop-wet-road.ogg",
+      "bytes": 39795,
+      "sha256": "b392f3bd386870edcecaa8b66657f9a946615ca745ce3bf175a1c5c4fef16c09",
+      "duration": 6,
+      "sampleRate": 44100,
+      "channels": 1,
+      "license": "CC0-1.0",
+      "author": "bmacphail",
+      "source": "https://freesound.org/people/bmacphail/sounds/795866/",
+      "derivation": "6.35 s from steady-speed section beginning at 43.5 s; 220 Hz high pass to reduce donor drivetrain rumble, mono downmix, 350 ms equal-power loop seam"
     }
   ],
-  "totalBytes": 306681,
-  "decodedMonoBytesAt48k": 6178292
+  "totalBytes": 346476,
+  "decodedMonoBytesAt48k": 7330292
 }

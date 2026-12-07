@@ -201,7 +201,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
     acousticWait-=dt;
-    if(acousticWait<=0){acousticWait=.05;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,suspensionLength:w.suspensionLength,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin}));}
+    if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,suspensionLength:w.suspensionLength,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
   }
   return {body,vehicle,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

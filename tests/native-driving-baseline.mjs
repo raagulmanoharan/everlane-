@@ -38,14 +38,14 @@ async function run(op,surface){
   const h=drivetrain.state.handling;
   peakSlip=Math.max(peakSlip,Math.abs(h.slipAngle));
   if(op==='drift'&&i<.45/dt&&h.assists.absActive)brakeTorque=true;
-  if(i%2===0)trace.push({t:trace.at(-1).t+1/30,speed:mag(body.linvel()),op,slip:Math.abs(h.slipAngle),wheels:p.wheelAudio().map(w=>({contact:w.contact,surface:w.material,slip:w.slip})),...Object.fromEntries(['rpm','load','gear','shiftId','shifting'].map(k=>[k,drivetrain.state[k]]))});
+  if(i%2===0)trace.push({t:trace.at(-1).t+1/30,speed:mag(body.linvel()),op,slip:Math.abs(h.slipAngle),wheels:p.wheelAudio().map(w=>({contact:w.contact,surface:w.material,slip:w.slip,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare,normalY:w.normalY})),...Object.fromEntries(['rpm','load','gear','shiftId','shifting'].map(k=>[k,drivetrain.state[k]]))});
   for(const w of p.wheelAudio())surfaceSlip=Math.max(surfaceSlip,w.slip);
   if(mag(body.linvel())<.5&&stopAt===null){stopAt={metres:Math.hypot(body.translation().x-start.x,body.translation().z-start.z),s:i*dt};if(op==='stop')break;}
  }
  return {op,surface,shifts,at50,s100,peakSpeed,peakSlip,startPace,stopAt,brakeTorque,surfaceSlip,trace};
  }finally{p.sim.free();}
 }
-const runs=await Promise.all([run('launch','dry'),run('stop','dry'),run('stop','wet'),run('bend','wet'),run('drift','wet')]);
+const runs=await Promise.all([run('launch','dry'),run('stop','dry'),run('stop','wet'),run('bend','wet'),run('drift','wet'),run('drift','dry')]);
 const [launch,stopDry,stopWet,bend,drift]=runs;
 if(process.env.DRIVE_DIAGNOSTICS)console.error(JSON.stringify(runs.map(({trace,...r})=>r),null,2));
 assert(launch.shifts>1&&launch.s100>=10&&launch.s100<17);
