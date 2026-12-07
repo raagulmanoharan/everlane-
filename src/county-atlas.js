@@ -194,7 +194,7 @@ export function createCountyAtlas({
       }
   }
   const queryIndexes=new Map();let queryIndexBytes=0,queryIndexBuilds=0;
-  function indexedSegments(k,x,z,range=0){
+  function indexedSegmentSource(k){
     const items=grid.get(k)||[];
     if(items.length<=16)return items;
     let index=queryIndexes.get(k);
@@ -216,7 +216,10 @@ export function createCountyAtlas({
       }
       queryIndexes.set(k,index);queryIndexBytes+=index.bytes;
     }
-    return index.query(x,z,range);
+    return index;
+  }
+  function indexedSegments(k,x,z,range=0){
+    const source=indexedSegmentSource(k);return Array.isArray(source)?source:source.query(x,z,range);
   }
   function segments(x, z, radius = 72, membership = false) {
     const out = new Set();
@@ -279,6 +282,28 @@ export function createCountyAtlas({
     let best = -1,
       distance = radius * radius;
     const range={padding:radius+1e-7};
+    const consider=i=>{
+      const a = i * stride,
+        c = a + stride;
+      if (ground && points[a + 6] & 4) return;
+      const boxX=Math.max(0,Math.min(points[a],points[c])-x,x-Math.max(points[a],points[c])),
+        boxZ=Math.max(0,Math.min(points[a+2],points[c+2])-z,z-Math.max(points[a+2],points[c+2]));
+      if(boxX*boxX+boxZ*boxZ>distance+1e-9)return;
+      const dx = points[c] - points[a],
+        dz = points[c + 2] - points[a + 2],
+        t = clamp(
+          ((x - points[a]) * dx + (z - points[a + 2]) * dz) /
+            (dx * dx + dz * dz || 1),
+        ),
+        qx = x - points[a] - dx * t,
+        qz = z - points[a + 2] - dz * t,
+        d = qx * qx + qz * qz;
+      if (d < distance) {
+        distance = d;
+        best = i;
+        range.padding=Math.sqrt(distance)+1e-7;
+      }
+    };
     for (
       let ix = Math.floor((x - radius) / 128);
       ix <= Math.floor((x + radius) / 128);
@@ -289,28 +314,7 @@ export function createCountyAtlas({
         iz <= Math.floor((z + radius) / 128);
         iz++
       )
-        for (const i of indexedSegments(key(ix,iz),x,z,range)) {
-          const a = i * stride,
-            c = a + stride;
-          if (ground && points[a + 6] & 4) continue;
-          const boxX=Math.max(0,Math.min(points[a],points[c])-x,x-Math.max(points[a],points[c])),
-            boxZ=Math.max(0,Math.min(points[a+2],points[c+2])-z,z-Math.max(points[a+2],points[c+2]));
-          if(boxX*boxX+boxZ*boxZ>distance+1e-9)continue;
-          const dx = points[c] - points[a],
-            dz = points[c + 2] - points[a + 2],
-            t = clamp(
-              ((x - points[a]) * dx + (z - points[a + 2]) * dz) /
-                (dx * dx + dz * dz || 1),
-            ),
-            qx = x - points[a] - dx * t,
-            qz = z - points[a + 2] - dz * t,
-            d = qx * qx + qz * qz;
-          if (d < distance) {
-            distance = d;
-            best = i;
-            range.padding=Math.sqrt(distance)+1e-7;
-          }
-        }
+        {const source=indexedSegmentSource(key(ix,iz));if(Array.isArray(source)){for(const i of source)consider(i);}else source.visit(x,z,range,consider);}
     return best < 0 ? null : project(best, x, z);
   }
   function candidates(x, z) {

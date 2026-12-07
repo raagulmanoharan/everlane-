@@ -146,23 +146,24 @@ export function createCountySurfaceContext(county, {
   function clearance(x, z, { height = 1, groundY, margin = 0, includeSupports = true } = {}) {
     const b = bucket(x,z);
     let result = Infinity, base = groundY;const range={padding:radius+1e-8};
-    for (const r of b.index?b.index.query(x,z,range):b.records) {
+    const consider=r=>{
       // The immutable segment's envelope supplies a lower bound. Only compute
       // a projection when it could improve the best actual clearance so far.
       const reach=r.width/2+Math.min(result,radius)+1e-8;
-      if(reach<0||x<r.minX-reach||x>r.maxX+reach||z<r.minZ-reach||z>r.maxZ+reach)continue;
+      if(reach<0||x<r.minX-reach||x>r.maxX+reach||z<r.minZ-reach||z>r.maxZ+reach)return;
       const {dx,dz,length2}=r;
       const t = clamp(((x-r.ax)*dx+(z-r.az)*dz)/(length2||1));
       const distance = Math.hypot(x-r.ax-dx*t,z-r.az-dz*t)-r.width/2;
-      if (distance >= result || distance > radius) continue;
+      if (distance >= result || distance > radius) return;
       if (r.structure === 'deck') {
         const top = mix(r.ay,r.by,t)+.055;
         base ??= groundAt(x,z);
-        if (base>top+.35 || base+height<top-1.2-.35) continue;
+        if (base>top+.35 || base+height<top-1.2-.35) return;
       }
       result = distance;
       range.padding=Math.min(result,radius)+1e-8;
-    }
+    };
+    if(b.index)b.index.visit(x,z,range,consider);else for(const r of b.records)consider(r);
     // Most county plants are kilometres from the historic trunk. Avoid making
     // a projected trunk object (and three height lookups) for every such blade.
     if(county.trunkAt && (!county.trunkActive || county.trunkActive(z))){

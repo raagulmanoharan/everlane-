@@ -20,6 +20,7 @@ for(let z=-340;z<=400;z+=13.1)for(let x=-260;x<=330;x+=11.3){
   assert(r.id>last,'original record order is preserved');last=r.id;visits++;
   const d=clearance(r,x,z);if(d<actual&&d<=64){actual=d;actualId=r.id;range.padding=actual+1e-8;}
  }
+ let visited=Infinity,visitedId=null;const visitRange={padding:64};index.visit(x,z,visitRange,r=>{const d=clearance(r,x,z);if(d<visited&&d<=64){visited=d;visitedId=r.id;visitRange.padding=d+1e-8;}});assert.equal(visited,expected);assert.equal(visitedId,expectedId);
  assert.equal(actual,expected);assert.equal(actualId,expectedId,'equal distances retain original identity');queries++;
 }
 assert(visits<queries*records.length*.15,'sparse queries reject most unrelated segments without thinning records');
@@ -32,3 +33,5 @@ assert.deepEqual([...createOrderedBoundsIndex(precise,r=>r.bounds).query(100000.
 assert.deepEqual([...createOrderedBoundsIndex([],bounds).query(0,0)],[]);
 assert.throws(()=>createOrderedBoundsIndex([],bounds,0),RangeError);
 console.log(JSON.stringify({passed:true,queries,visitedFraction:visits/(queries*records.length),indexBytes:index.bytes,checks:['original tie order','negative clearance','dynamic search contraction','large coordinates','empty index','bounded storage']}));
+
+const nested=[];index.visit(0,0,2,r=>{const inner=[];index.visit(17,21,0,q=>inner.push(q.id));nested.push(r.id);assert.deepEqual(inner,[...index.query(17,21,0)].map(q=>q.id));});assert.deepEqual(nested,[...index.query(0,0,2)].map(q=>q.id),'nested visitors keep independent traversal state');

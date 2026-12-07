@@ -22,6 +22,16 @@ export function createOrderedBoundsIndex(items,boundsFor,leafSize=8){
  if(items.length)build(0,items.length);
  const bounds=new Float64Array(boxes),ranges=new Uint32Array(spans),nodes=ranges.length/3;
  return {bytes:bounds.byteLength+ranges.byteLength,nodes,
+  // Hot clearance/proximity queries do not need one IteratorResult allocation
+  // per accepted record. Keep exactly the same order and live range contraction.
+  visit(x,z,range,visitor){
+   for(let node=0;node<nodes;){
+    const b=node*4,r=node*3,padding=typeof range==='number'?range:range.padding;
+    if(x<bounds[b]-padding||x>bounds[b+1]+padding||z<bounds[b+2]-padding||z>bounds[b+3]+padding){node=ranges[r+2];continue;}
+    const start=ranges[r],end=ranges[r+1];node++;
+    if(end-start<=leafSize)for(let i=start;i<end;i++)visitor(items[i]);
+   }
+  },
   *query(x,z,range=0){
    for(let node=0;node<nodes;){
     const b=node*4,r=node*3,padding=typeof range==='number'?range:range.padding;
