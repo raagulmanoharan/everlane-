@@ -4,15 +4,18 @@ import {botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
 import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
+const MiB=1024*1024;
+export const TREE_PAGE_RESIDENCY=Object.freeze({limit:320*MiB,closeReserve:48*MiB,closeDistance:64,retryTravel:24});
 export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,release:55});
 const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 
 /** Unique EZ Tree genomes, generated in workers and retained independently of view direction. */
 export class Vegetation{
- constructor(scene,{seed=0}={}){
+ constructor(scene,{seed=0,pageResidency=TREE_PAGE_RESIDENCY}={}){
+  this.pageResidency=pageResidency;
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
   this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
-  this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0};
+  this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0,deferredToCards:0,uncoveredAdmissions:0,peakPageBytes:0,peakNewPageBytesPerFlush:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures().then(textures=>{this.textures=textures;this.loaded=true;return this;});
  }
  setDetailRange(range){
@@ -44,9 +47,19 @@ export class Vegetation{
   this.shader(m,{leaves,high,evergreen,plant,plantHeight:10,species:data.leafType});
   this.materials.set(key,m);return m;
  }
+ hasBudgetFallback(record,detail){return !!(record.budgetHolds?.[detail]&&this.impostors?.hasCoverage(record.plan.id));}
+ detailHeld(record,detail){
+  const hold=record.budgetHolds?.[detail];if(!hold)return false;
+  const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z), policy=this.pageResidency;
+  if(!this.hasBudgetFallback(record,detail)||!policy)return false;
+  // Retry a tree that enters the close reserve immediately. Otherwise require
+  // both reusable space and real movement, avoiding regeneration on every tick.
+  if(detail==='full'&&hold.distance>=policy.closeDistance&&d<policy.closeDistance)return false;
+  return hold.revision===this.batches.reuseRevision||Math.hypot(this.anchor.x-hold.x,this.anchor.z-hold.z)<policy.retryTravel;
+ }
  request(record,detail){
   const details=detail==='both'?['full','far']:[detail];
-  if(this.disposed||details.some(level=>record[level]||record.waiting.has(level)))return;
+  if(this.disposed||details.some(level=>record[level]||record.waiting.has(level)||this.detailHeld(record,level)))return;
   for(const level of details)record.waiting.add(level);
   const distance=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
   const request=this.generator.generate(record.plan.options,detail,distance+(detail==='full'?0:10));
@@ -82,24 +95,43 @@ export class Vegetation{
   this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0),record.fullBorn,record.farBorn);
  }
  flushUploads(budget=1.5,limit=1){
-  const start=performance.now();let completed=0;
+  const start=performance.now();let completed=0,newPageBytes=0;
   while(this.uploads.length&&completed<limit&&performance.now()-start<budget){
    const job=this.uploads.shift(),{record,detail,data}=job,t=record.t;
    const distance=Math.hypot(t.wx-this.anchor.x,t.wz-this.anchor.z);
    if(this.disposed||this.records.get(record.plan.id)!==record||distance>this.fadeEnd+45||(detail==='full'&&distance>this.highEnd+TREE_DETAIL.prefetch)){this.uploadStats.discarded++;job.resolve();continue;}
    try{
+    const high=detail==='full',barkMat=this.material(data,false,high),leafMat=this.material(data,true,high);
+    const barkPlan=this.batches.plan(data.bark,barkMat),leafPlan=this.batches.plan(data.foliage,leafMat);
+    const added=barkPlan.pageBytes+leafPlan.pageBytes,policy=this.pageResidency;
+    const cap=policy&&(high&&distance<policy.closeDistance?policy.limit:policy.limit-policy.closeReserve);
+    if(policy&&added&&this.batches.bytes+added>cap){
+     if(this.impostors?.hasCoverage(record.plan.id)){
+      (record.budgetHolds??={})[detail]={revision:this.batches.reuseRevision,distance,x:this.anchor.x,z:this.anchor.z};
+      this.uploadStats.deferredToCards++;job.resolve();continue;
+     }
+     // Never trade a missing tree for a prettier memory graph.
+     this.uploadStats.uncoveredAdmissions++;
+    }
     const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale/plan.width));
-    // Startup already hides loading; during driving, reveal a newly uploaded
-    // level gradually while its matching impostor fills the remaining pixels.
-    const born=this.settling?-1000000:performance.now()/1000;record[detail+'Born']=born;
-    record[detail+'Bark']=this.batches.add(data.bark,this.material(data,false,detail==='full'),matrix,detail==='full',born);
-    record[detail]=this.batches.add(data.foliage,this.material(data,true,detail==='full'),matrix,detail==='full',born);
+    // Same existing fade from the already-resident card to its native mesh.
+    const born=this.settling?-1000000:performance.now()/1000;
+    const bark=this.batches.add(data.bark,barkMat,matrix,high,born,barkPlan);
+    try{record[detail]=this.batches.add(data.foliage,leafMat,matrix,high,born,leafMat===barkMat?undefined:leafPlan);}
+    catch(error){this.batches.remove(bark);throw error;}
+    record[detail+'Bark']=bark;record[detail+'Born']=born;
+    if(record.budgetHolds)delete record.budgetHolds[detail];
+    newPageBytes+=added;
+    this.uploadStats.peakPageBytes=Math.max(this.uploadStats.peakPageBytes??0,this.batches.bytes);
     record[detail+'Bark'].pool.mesh.layers.set(NATIVE_TREE_LAYER);record[detail].pool.mesh.layers.set(NATIVE_TREE_LAYER);
     record.leafCount=data.leafCount;this.applyVisibility(record);this.poolVersion++;completed++;this.uploadStats.completed++;job.resolve();
    }catch(error){job.reject(error);}
   }
   if(this.uploads.length<4)this.generator.setPaused(false);
-  if(Number.isFinite(budget))this.uploadStats.maxSliceMs=Math.max(this.uploadStats.maxSliceMs,performance.now()-start);
+  if(Number.isFinite(budget)){
+   this.uploadStats.maxSliceMs=Math.max(this.uploadStats.maxSliceMs,performance.now()-start);
+   this.uploadStats.peakNewPageBytesPerFlush=Math.max(this.uploadStats.peakNewPageBytesPerFlush??0,newPageBytes);
+  }
   return completed;
  }
  async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
