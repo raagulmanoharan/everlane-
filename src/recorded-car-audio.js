@@ -51,8 +51,14 @@ export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
  out.pan=panMass?clamp(pan/panMass,-1,1)*.50:0;
  return out;
 }
+// From the driver's seat, tyre/water sound overtakes the motor at cruise.
+export function quietCabinMix(load,pace){
+ const throttle=clamp(load),speed=clamp(pace);
+ return {engine:.038+.055*throttle-.012*speed*(1-throttle),
+  cutoff:640+460*throttle, tyreCutoff:1150+300*speed};
+}
 export function createRecordedCarAudio(context,destination,{fetcher=globalThis.fetch?.bind(globalThis),bank='original'}={}){
- const matched=bank==='matched-car';
+ const quiet=bank==='quiet-cabin',matched=quiet||bank==='matched-car';
  const anchors=matched?matchedRPM:rpms;
  const engineVoices=new Map(matched?['cabin','exterior'].flatMap(p=>anchors.map((rpm,i)=>[matchedFile(p,i),{anchor:i,rpm,p}])):engineFiles.map((file,i)=>[file,{anchor:i,rpm:rpms[i],p:null}]));
  const soundClips=matched?[tyreTake]:gears;
@@ -94,10 +100,11 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    if(disposed||context.state!=='running')return;
    const now=context.currentTime;if(now-lastUpdate<1/30)return;lastUpdate=now;
    values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);values.inside=spatial.cockpit===false?0:1;
-   const inside=values.inside,pace=clamp(((contact.speed||0)-.3)/32);
+   const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
    tyreRecordingMix(contact,weather,inside,levels);
-   levels.engine=(.105+.065*values.load)*(inside?.8:1);
-   ramp(engineBus.frequency,(inside?900:1700)+values.load*(inside?1800:4200),.12);ramp(surfaceBus.frequency,inside?1700:5200,.15);
+   const cabin=quietInside?quietCabinMix(values.load,pace):null;
+   levels.engine=cabin?.engine??(.105+.065*values.load)*(inside?.8:1);
+   ramp(engineBus.frequency,cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200)),.12);ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1700:5200),.15);
    if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
    const audibleRPM=matched?matchedRecordingRPM(values.rpm):values.rpm;
    if(matched)rpmBlend(audibleRPM,anchors,weights);else engineBlend(values.rpm,weights);
@@ -107,7 +114,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     const spec=engineVoices.get(v.file),surface=surfaces[v.file];
     const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
     let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
-    if(matched&&surface==='squeal')level*=.42; // natural attack is a separate recording, not a repeating shriek
+    if(matched&&surface==='squeal')level*=quietInside?.10:.42; // natural attack is a separate recording, not a repeating shriek
     ramp(v.gain.gain,level);
     if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
     const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4):.8+pace*.42;
@@ -116,9 +123,9 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    const shift=drivetrain.shiftId??0;
    if(!matched&&lastShift!==null&&shift!==lastShift)playShot(gears[gearIndex++%gears.length],inside?.045:.025,engineBus);
    if(matched){
-    const trigger=levels.squeal>(inside?.014:.02);
-    if(trigger&&!scrubOn&&now-lastTyre>.65&&playShot(tyreTake,Math.min(.14,levels.squeal*2.2),surfaceBus))lastTyre=now;
-    scrubOn=trigger||(scrubOn&&levels.squeal>.006);
+    const trigger=levels.squeal>(quietInside?.026:inside?.014:.02);
+    if(trigger&&!scrubOn&&now-lastTyre>(quietInside?1.1:.65)&&playShot(tyreTake,Math.min(quietInside?.046:.14,levels.squeal*(quietInside?.9:2.2)),surfaceBus))lastTyre=now;
+    scrubOn=trigger||(scrubOn&&levels.squeal>(quietInside?.012:.006));
    }
    lastShift=shift;
   },reset,horn:()=>playShot(hornFile,.24,destination),
