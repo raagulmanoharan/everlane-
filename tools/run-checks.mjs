@@ -20,7 +20,7 @@ const suites = {
     'tree-detail-policy', 'tree-groves', 'tree-upload-queue', 'foliage-realism', 'overgrowth', 'understory-batches', 'forest-reserve', 'forest-stream-progress', 'world-lifecycle', 'world-state', 'light-fixture-cache',
     'local-lighting', 'practical-lighting', 'light-dust', 'road-grit-materials', 'campus-red-fill', 'authored-material-weathering', 'campus-lighting-details', 'campus-access-details', 'mirrors',
     'gpu-frame-queue', 'mirror-clearing', 'webgpu-frame-timing', 'webgpu-render-counters', 'webgpu-meshlet-foliage', 'render-motion', 'vehicle-controls', 'vehicle-handling', 'vehicle-assists', 'vehicle-foley', 'recorded-car-assets', 'collision-staging', 'postprocessing', 'wet-reflections',
-    'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
+    'handbrake-clutch', 'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   world: [

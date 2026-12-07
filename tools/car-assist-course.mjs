@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {createJoltVehicle,ColliderDesc} from '../src/vehicle-jolt.js';
-const config=JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
+import {roadSedanConfig} from '../src/vehicle-handling.js';
+const config=roadSedanConfig(JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig);
 const speed=v=>{const q=v.body.rotation(),s=v.body.linvel();return -(s.x*2*(q.x*q.z+q.w*q.y)+s.y*2*(q.y*q.z-q.w*q.x)+s.z*(1-2*(q.x*q.x+q.y*q.y)));};
 export async function assistCourse(enabled,kind){
  const v=await createJoltVehicle({...config,drivingAssists:enabled},0,1.2,0,{surfaceAt:()=>kind==='traction'?'mud':'asphalt',wetness:()=>1,snow:()=>kind==='braking'?.75:0});

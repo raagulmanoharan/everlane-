@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createPhysics } from "../../src/physics.js";
-import {HANDLING} from '../../src/vehicle-handling.js';
+import {HANDLING,roadSedanConfig} from '../../src/vehicle-handling.js';
 export function createCountyDriver(world,vehicleConfig) {
-  const config = vehicleConfig||JSON.parse(
+  const config = vehicleConfig||roadSedanConfig(JSON.parse(
     fs.readFileSync("public/assets/uploaded-car-surfaces.json"),
-  ).vehicleConfig;
+  ).vehicleConfig);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   return async function drive(name, path, targetSpeed = 5, {allowFlight=false}={}) {
     let length = 0;
@@ -42,7 +42,9 @@ export function createCountyDriver(world,vehicleConfig) {
         { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) },
         true,
       );
-      for (let i = 0; i < 120; i++) car.step(1 / 60, new Set());
+      // Settle on slopes with the ordinary parking brake held. An unbraked
+      // setup can roll behind station zero before the driving check starts.
+      for (let i = 0; i < 120; i++) car.step(1 / 60, new Set(["handbrake"]));
       car.collisionStreaming.maxSliceMs = 0;
       car.collisionStreaming.emergencyBuilds = 0;
       let progress = 0,

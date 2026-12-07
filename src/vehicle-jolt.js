@@ -66,6 +66,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?HANDLING.frontAntiRoll:HANDLING.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
+ const nominalClutchStrength=cs.mTransmission.mClutchStrength;
  const wheels=Array.from({length:4},(_,i)=>J.castObject(vehicle.GetWheel(i),J.WheelWV));
  const wheelbase=Math.abs(wheelDefinitions[0].z-wheelDefinitions[2].z),track=Math.abs(wheelDefinitions[1].x-wheelDefinitions[0].x),controls=createHandlingInput(wheelbase,tune),force=vec();
  const surfaces=wheelDefinitions.map(()=>({material:'terrain',body:-1,shape:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
@@ -90,8 +91,8 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   return tire*cache.grip;
  };
  tyreContacts.SetVehicleConstraint(vehicle);
- function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';}updateState();}
- function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction(),shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
+ function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.mClutchStrength=nominalClutchStrength;transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';}updateState();}
+ function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction()*transmission.mClutchStrength/nominalClutchStrength,shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
  function input(dt,speed,keys){
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
   const vx=velocity.GetX(),vy=velocity.GetY(),vz=velocity.GetZ(),lateral=vx*(1-2*(qy*qy+qz*qz))+vy*2*(qx*qy+qw*qz)+vz*2*(qx*qz-qw*qy);
@@ -114,6 +115,11 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   }
   const assisted=assists.update(dt,input,assistWheels);
   for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i]*assisted.brakeScales[i];
+  // Disengage the clutch progressively while the rear parking brake is held.
+  // Otherwise the automatic idle governor drives through the differential
+  // against a locked wheel, keeping the car rolling even at zero throttle.
+  // Jolt still solves all wheel braking, tyre slip and chassis impulses.
+  transmission.mClutchStrength=nominalClutchStrength*(1-input.handbrake)**2;
   controller.SetDriverInput(input.throttle*(1-assisted.tractionCut),steer,input.brake,input.handbrake);body.wakeUp();
  }
  const wheelRight=vec(1,0,0),wheelUp=vec(0,1,0);

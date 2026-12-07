@@ -7,6 +7,7 @@ import {COUNTY} from '../../src/county-config.js';
 import {createCountyRoute} from '../../src/county-route.js';
 const atlas=readAtlas();
 import {createPhysics} from '../../src/physics.js';
+import {roadSedanConfig} from '../../src/vehicle-handling.js';
 import {createAuthoredDiscoveryRenderer} from '../../src/authored-discovery-renderer.js';
 
 // One continuous production-car drive through every transition. A new car is
@@ -14,10 +15,10 @@ import {createAuthoredDiscoveryRenderer} from '../../src/authored-discovery-rend
 const context=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>context})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
-const seed=atlas.manifest.seedNumber,config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
+const seed=atlas.manifest.seedNumber,config=roadSedanConfig(JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig);
 const world=Object.assign(Object.create(World.prototype),{county:atlas,route:createCountyRoute(atlas),seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
-const siteIds=(process.env.DRIVER_SITES||'keeper_pier,hollow_grove').split(','),results=[],report={passed:false,seed,sites:siteIds,atlasRoot:process.env.COUNTY_ATLAS_ROOT||COUNTY.assetRoot,evidenceKind:'Continuous production physics and ordinary analogue controls; not native browser visual acceptance',results};
+const siteIds=(process.env.DRIVER_SITES||'keeper_pier,hollow_grove').split(','),results=[],report={passed:false,seed,sites:siteIds,atlasRoot:process.env.COUNTY_ATLAS_ROOT||COUNTY.assetRoot,vehicleMass:config.mass,evidenceKind:'Continuous production physics and ordinary analogue controls; not native browser visual acceptance',results};
 
 
 const {pilotCourse,createPilotDriver}=await import('./pilot-journey.js');

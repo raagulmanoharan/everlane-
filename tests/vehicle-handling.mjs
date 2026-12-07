@@ -3,6 +3,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {createJoltVehicle,ColliderDesc} from '../src/vehicle-jolt.js';
 import {createPhysics} from '../src/physics.js';
 import {runHandlingCourse} from '../tools/handling-course.mjs';
+import {roadSedanConfig} from '../src/vehicle-handling.js';
 
 // Native Jolt trajectories and recovery integration, not a rendering/FPS test.
 const output='artifacts/handling/regression-course.json';
@@ -14,8 +15,13 @@ assert(coasting.find(p=>p.t===14.8).speed<coasting.find(p=>p.t===10).speed,'rele
 assert(Math.abs(cases['coast-brake'].speed)<.03,'service braking must stop without reversing');
 for(const name of ['gravel','grass','dirt'])assert(cases['grip-'+name].speed<cases['grip-asphalt'].speed-1,'loose surfaces must change the actual driven trajectory: '+name);
 for(const side of [-1,1]){
- const r=cases['slide-'+side];
- assert(r.maxSlipDegrees>12&&r.maxSlipDegrees<55,'handbrake turn must produce a recoverable slide');
+ const r=cases['slide-'+side],turn=cases['turn-'+side];
+ assert.equal(r.manoeuvreStart,turn.manoeuvreStart,'compare the same car at the same 72 km/h entry speed');
+ // Compare against an actual ordinary turn rather than a degree target
+ // calibrated for the old 750 kg fixture. Keep the sustained >8-degree slide,
+ // spinout, countersteer recovery, symmetry and contact gates below.
+ assert(r.maxSlipDegrees>turn.maxSlipDegrees*2&&r.maxSlipDegrees<55,'handbrake must more than double slip relative to ordinary steering, without a spinout');
+ assert.equal(turn.slidingSeconds,0,'the control turn must not already be a sustained slide');
  assert(r.slidingSeconds>.4,'slide must persist beyond a single contact glitch');
  assert(Math.abs(r.finalSlipDegrees)<2&&r.contacts===4&&r.minUp>.95,'countersteering must recover the car without a pose override');
 }
@@ -28,7 +34,7 @@ assert(jump.maxFlight>.3&&jump.maxFlight<2&&jump.maxY>2,'ramp must launch the ca
 assert(jump.contacts===4&&jump.minUp>.8&&Math.abs(jump.finalSlipDegrees)<2,'jump must land and regain traction');
 for(const r of report.results)assert(r.handling.surfaceQueries<(r.seconds+2)*100,'wheel surface classification must remain bounded');
 
-const config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
+const config=roadSedanConfig(JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig);
 let wetness=0,snow=0,queries=0;
 const v=await createJoltVehicle(config,0,1.2,0,{surfaceAt:()=>{queries++;return 'asphalt';},wetness:()=>wetness,snow:()=>snow});
 const idle={gas:0,reverse:0,brake:0,handbrake:0,steering:0};

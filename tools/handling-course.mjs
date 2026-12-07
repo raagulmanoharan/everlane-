@@ -3,7 +3,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.env.HANDLING_ROOT||'.');
 const {createJoltVehicle,ColliderDesc}=await import(pathToFileURL(process.env.VEHICLE_MODULE||path.join(root,'src/vehicle-jolt.js')));
-const config=JSON.parse(fs.readFileSync(path.join(root,'public/assets/uploaded-car-surfaces.json'))).vehicleConfig;
+const {roadSedanConfig}=await import(pathToFileURL(path.join(root,'src/vehicle-handling.js')));
+const config=roadSedanConfig(JSON.parse(fs.readFileSync(path.join(root,'public/assets/uploaded-car-surfaces.json'))).vehicleConfig);
 const output=process.env.HANDLING_OUTPUT||'artifacts/handling/course.json';
 const axes=(gas=0,steering=0,handbrake=0)=>({gas,steering,handbrake,brake:0,reverse:0});
 const forwardSpeed=v=>{const q=v.body.rotation(),s=v.body.linvel();return -(s.x*2*(q.x*q.z+q.w*q.y)+s.y*2*(q.y*q.z-q.w*q.x)+s.z*(1-2*(q.x*q.x+q.y*q.y)));};
@@ -11,12 +12,16 @@ const slipAngle=v=>{const q=v.body.rotation(),s=v.body.linvel();return Math.atan
 async function drive(name,{surface='asphalt',wetness=.85,seconds=16,input,setup,assists=true}={}){
  const v=await createJoltVehicle({...config,drivingAssists:assists},0,1.2,0,{surfaceAt:()=>surface,wetness:()=>wetness}),trace=[],timings=[];
  v.sim.createCollider(ColliderDesc.cuboid(600,1,1200).setTranslation(0,-1,-500).setMaterial('terrain'));
- setup?.(v);let timeTo50=null,maxSlip=0,airtime=0,flight=0,maxFlight=0,minUp=1,maxY=0,minSuspension=Infinity,maxSuspension=0,slidingSeconds=0,turnStart=null;
+ setup?.(v);let timeTo50=null,maxSlip=0,airtime=0,flight=0,maxFlight=0,minUp=1,maxY=0,minSuspension=Infinity,maxSuspension=0,slidingSeconds=0,turnStart=null,manoeuvreStart=null;
  try{
   for(let i=0;i<120;i++){v.input(1/60,forwardSpeed(v),axes());v.sim.step();}
   const start=v.body.translation();
   for(let i=0;i<seconds*60;i++){
-   const t=i/60,speed=forwardSpeed(v),slip=slipAngle(v),controls=input?.(t,{speed,slip,v})||axes(1),begin=performance.now();
+   const t=i/60,speed=forwardSpeed(v),slip=slipAngle(v);
+   const manoeuvre=name.startsWith('slide-')||name.startsWith('turn-');
+   if(manoeuvre&&manoeuvreStart===null&&speed>=20)manoeuvreStart=t;
+   const controlTime=manoeuvre?(manoeuvreStart===null?-1:t-manoeuvreStart):t;
+   const controls=input?.(controlTime,{speed,slip,v})||axes(1),begin=performance.now();
    if(!turnStart&&Math.abs(controls.steering)>.01){const q=v.body.rotation();turnStart={...v.body.translation(),rightX:1-2*(q.y*q.y+q.z*q.z),rightZ:2*(q.x*q.z-q.w*q.y)};}
    v.input(1/60,speed,controls);v.sim.step();timings.push(performance.now()-begin);
    const p=v.body.translation(),q=v.body.rotation(),w=v.wheelState().wheels,contact=w.filter(w=>w.contact).length;
@@ -29,7 +34,7 @@ async function drive(name,{surface='asphalt',wetness=.85,seconds=16,input,setup,
    if(!Object.values(p).every(Number.isFinite))throw Error('Non-finite pose: '+name);
   }
   const end=v.body.translation(),speed=forwardSpeed(v),sorted=timings.slice(120).sort((a,b)=>a-b);
-  return {name,surface,wetness,seconds,turnStart,turnLateral:turnStart?(end.x-turnStart.x)*turnStart.rightX+(end.z-turnStart.z)*turnStart.rightZ:null,timeTo50,maxSlipDegrees:maxSlip,slidingSeconds,airtime,maxFlight,minUp,maxY,suspension:{min:minSuspension,max:maxSuspension},end,speed,finalSlipDegrees:slipAngle(v)*180/Math.PI,distance:Math.hypot(end.x-start.x,end.z-start.z),contacts:v.wheelState().wheels.filter(w=>w.contact).length,handling:v.drivetrain.state.handling||null,timing:{scope:'Node/container raw Jolt input+step; no rendering or streamed collision construction',p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)],p99:sorted[Math.floor(sorted.length*.99)]},trace};
+  return {name,surface,wetness,seconds,manoeuvreStart,turnStart,turnLateral:turnStart?(end.x-turnStart.x)*turnStart.rightX+(end.z-turnStart.z)*turnStart.rightZ:null,timeTo50,maxSlipDegrees:maxSlip,slidingSeconds,airtime,maxFlight,minUp,maxY,suspension:{min:minSuspension,max:maxSuspension},end,speed,finalSlipDegrees:slipAngle(v)*180/Math.PI,distance:Math.hypot(end.x-start.x,end.z-start.z),contacts:v.wheelState().wheels.filter(w=>w.contact).length,handling:v.drivetrain.state.handling||null,timing:{scope:'Node/container raw Jolt input+step; no rendering or streamed collision construction',p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)],p99:sorted[Math.floor(sorted.length*.99)]},trace};
  }finally{v.sim.free();}
 }
 const cases=[
@@ -37,13 +42,16 @@ const cases=[
  ['coast-brake',{seconds:20,input:t=>t<10?axes(1):t<15?axes():{...axes(),brake:1}}],
  // Isolate the underlying tyre/surface model here. Traction-control efficacy
  // has its own paired native drives; otherwise it confounds the grip check.
- ...['asphalt','gravel','grass','dirt'].map(surface=>['grip-'+surface,{surface,assists:false,seconds:10,input:t=>axes(t<5?1:.38,t<5?0:.42)}]),
- ...[-1,1].map(side=>['slide-'+side,{seconds:15,input:(t,{speed,slip})=>t<6?axes(1):t<6.65?axes(.65,side*.8,1):t<9?axes(.55,Math.max(-1,Math.min(1,slip*2.3))):t<11?axes(.28,Math.max(-1,Math.min(1,slip*3))):{...axes(),brake:.65}}]),
+ ...['asphalt','gravel','grass','dirt'].map(surface=>['grip-'+surface,{surface,assists:false,seconds:12,input:t=>axes(t<5?1:.38,t<5?0:.42)}]),
+ // A paired 72 km/h manoeuvre on the production sedan. The former six-second
+ // launch entered at different speeds for the obsolete 750 kg asset tune.
+ // Lift, steer/pull, release/countersteer, then stop using ordinary pedals.
+ ...[0,1].flatMap(hand=>[-1,1].map(side=>[(hand?'slide-':'turn-')+side,{seconds:22,input:(t,{slip})=>t<0?axes(1):t<1.5?axes(0,side*.8,hand):t<3?axes(.55,Math.max(-1,Math.min(1,slip*2.3))):t<5?axes(.28,Math.max(-1,Math.min(1,slip*3))):{...axes(),brake:.65}}])),
  ['bump',{seconds:12,setup:v=>v.sim.createCollider(ColliderDesc.cuboid(4,.09,.35).setTranslation(0,.09,-35)),input:(t,{speed})=>axes(speed<12?.6:0)}],
  ['jump',{seconds:14,setup:v=>v.sim.createCollider(ColliderDesc.cuboid(5,.15,10).setTranslation(0,1.35,-40).setRotation({x:Math.sin(.14/2),y:0,z:0,w:Math.cos(.14/2)})),input:(t,{speed})=>axes(speed<18?1:0)}],
 ];
 export async function runHandlingCourse({destination=output,selected,quiet=false}={}){
- const report={source:process.env.VEHICLE_MODULE||'src/vehicle-jolt.js',scope:'Actual native Jolt simulation with ordinary analogue inputs on diagnostic colliders; not rendered gameplay or calibrated vehicle data',results:[]};
+ const report={source:process.env.VEHICLE_MODULE||'src/vehicle-jolt.js',vehicleMass:config.mass,scope:'Actual native Jolt simulation with ordinary analogue inputs on diagnostic colliders; not rendered gameplay or calibrated vehicle data',results:[]};
  for(const [name,options]of cases){if(selected&&!selected.includes(name))continue;const r=await drive(name,options);report.results.push(r);if(!quiet)console.log(JSON.stringify({...r,trace:undefined}));}
  fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,JSON.stringify(report,null,2));return report;
 }
