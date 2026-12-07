@@ -80,6 +80,16 @@ post.setOcclusion(false);post.setVolumeEnabled(false);post.setReflections(false)
 post.setQualityTier(0);post.update(0,{wetness:1});assert(!post.ao.enabled&&!post.volume.enabled&&!post.reflections.requested);
 post.setQualityTier(3);assert.deepEqual(post.state.softOcclusion.resolution,[200,100]);
 post.setQualityTier(0);assert.deepEqual(post.state.softOcclusion.resolution,[400,200]);
+// Presentation may be denser than the scene, without raising world/effect work.
+ratio=2;post.setScenePixelRatio(1.5);post.resize(960,540);
+assert.deepEqual(post.state.presentation.scenePixels,[1440,810]);assert.deepEqual(post.state.presentation.outputPixels,[1920,1080]);
+assert.equal(post.state.presentation.method,'FSR1 EASU + restrained RCAS');
+assert.equal(post.targets.display.width,1440);assert.equal(post.targets.antialiased.width,1440);
+assert(1920*post.bloom.getResolutionScale()<=640,'bloom remains capped at output DPR');
+post.setScenePixelRatio(1.25);assert.equal(post.targets.scene.width,1200,'adaptation changes world pixels, not the presentation canvas');
+ratio=1;post.resize(2048,1536,{nativePixels:true});assert.equal(post.targets.scene.width,2048);assert.equal(post.state.presentation.method,'native','photographs bypass reconstruction');
+ratio=2;post.resize(960,540);assert.equal(post.targets.scene.width,1200,'restore adaptive scene after photograph');
+post.setScenePixelRatio(2);assert.equal(post.state.presentation.method,'native','no reconstruction overhead when pixels match');
 let disposedTargets=0,maskDisposed=0;
 for(const target of [post.ao.raw,post.ao.filtered,...Object.values(post.targets)])target.addEventListener('dispose',()=>disposedTargets++);
 film.uniforms.lensDirt.value.addEventListener('dispose',()=>maskDisposed++);

@@ -1,0 +1,79 @@
+{
+  "baselineCommit": "00b352cce2af664e6ee425d2d96af3864fc0bc8f",
+  "branch": "feat/atmosphere-and-visible-world",
+  "date": "2026-12-07",
+  "scope": "Dissolve, contextual dialogue and voice integration, presentation reconstruction. No merge/deploy.",
+  "limitations": [
+    "Hosted voice/dialogue not configured; provider tests mocked.",
+    "Cloud software GPU; no hardware FPS or complete journey claim.",
+    "Baseline initial still succeeded, later capture timed out.",
+    "AAA visual gate not passed; scene fidelity needs further work."
+  ],
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 2211,
+      "sha256": "2c08ce1c8fa5f4d207e3cc57d2b6c7e625d9bd2b39f5aee2627218f473077d3d"
+    },
+    {
+      "file": "after.png",
+      "bytes": 2233753,
+      "sha256": "bf1ff2c6701837490ac12f4dbb3a72d770a1f85ae5626f39f592fa636c0895e7"
+    },
+    {
+      "file": "before.png",
+      "bytes": 1351867,
+      "sha256": "e42d965918c1fa4f0a63d99c4f6f3fb592890c4c30a4f7a77623e16c584a294a"
+    },
+    {
+      "file": "build.txt",
+      "bytes": 3702,
+      "sha256": "451887e542b9920073b58d743061e1c9ec82e7b2ceddee0ba24e77d5b4ef7f70"
+    },
+    {
+      "file": "conversation-browser.txt",
+      "bytes": 107,
+      "sha256": "4b74a4c35fa88b849d0830ab7f3256223dd21a9d68f33a96798ac2630a989a4f"
+    },
+    {
+      "file": "dissolve.mp4",
+      "bytes": 421912,
+      "sha256": "f38bbf8082225e42dfd513f3113cb86e97909f64584f6509cc16ce95ce373a82"
+    },
+    {
+      "file": "encounter-checks.txt",
+      "bytes": 6368,
+      "sha256": "96d79fdc548fd34559af445ff1d594a296cbcfd59cd6208a2cf78edac0c1b6d2"
+    },
+    {
+      "file": "motion.json",
+      "bytes": 3269,
+      "sha256": "01a44e76353a56b3e2991396a20d1a4f10672c20d4bc20101256ce56fc6b3ea1"
+    },
+    {
+      "file": "native-after.json",
+      "bytes": 291183,
+      "sha256": "dda197dc4b113b6354056b33ee48c4d428527f5897c2703ee22d8bde198531de"
+    },
+    {
+      "file": "native-before.json",
+      "bytes": 291970,
+      "sha256": "ce3e2d6e0cbfc0ba12e57b2bd4657ca342e5848d8d48ba5e5d7cbe6c09e84b50"
+    },
+    {
+      "file": "neural-browser.txt",
+      "bytes": 3769,
+      "sha256": "8f3c68effe6246b98ebc310e1f00f36bace96ceeab4fe3255f21264d53634cf5"
+    },
+    {
+      "file": "presentation-checks.txt",
+      "bytes": 625,
+      "sha256": "5c73601dc8f87a5374134f806699a7a1c77b8eabe10cea7c6fa52e9361fed8b1"
+    },
+    {
+      "file": "presentation-gpu.json",
+      "bytes": 12570,
+      "sha256": "936e8d4fc17698efe3dde4bb05545232dfce4bf1916de19771ec3ff914b692a0"
+    }
+  ]
+}

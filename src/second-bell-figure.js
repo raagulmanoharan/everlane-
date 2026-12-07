@@ -7,7 +7,7 @@ import {localizeSkin} from './local-skin.js';
 import {configureLocalView} from './render/local-view.js';
 
 // One sealed rigged character. Seven baked clips, nearby animation.
-export function createSecondBellFigure(scene,world,anchors,{cabin=null,door=null}={}){
+export function createSecondBellFigure(scene,world,anchors,{cabin=null,door=null,onOpacity=()=>{}}={}){
  let root=null,pending=null,disposed=false,error=null,mixer=null,head=null,action=null,poseTime=0,poseUpdates=0,clips={},triangles=0,boarding=null,speechPose=null,speechData=null;
  const behaviour=createJuneBehaviour(anchors),headRest=new Quaternion(),headTurn=new Quaternion(),parentRotation=new Quaternion(),gaze=new Quaternion(),up=new Vector3(0,1,0);
  const release=asset=>{const geometries=new Set(),materials=new Set(),textures=new Set(),skeletons=new Set();asset.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.skeleton)skeletons.add(o.skeleton);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});asset.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());skeletons.forEach(s=>s.dispose());};
@@ -16,7 +16,6 @@ export function createSecondBellFigure(scene,world,anchors,{cabin=null,door=null
   next.reset();next.timeScale=1;next.paused=false;next.setLoop(loop?LoopRepeat:LoopOnce,loop?Infinity:1);next.clampWhenFinished=true;next.play();
   if(action&&action!==next)next.crossFadeFrom(action,fade,false);action=next;
  }
- function sample(name,time){const next=clips[name];if(next!==action)play(name,.1,false);action.paused=true;action.time=time;mixer.update(0);}
  function prepare(){
   if(pending||disposed)return;
   pending=new GLTFLoader().loadAsync('/assets/june/model.glb?v=5.0.0').then(asset=>{
@@ -28,17 +27,18 @@ export function createSecondBellFigure(scene,world,anchors,{cabin=null,door=null
    mixer=new AnimationMixer(root);for(const clip of asset.animations)clips[clip.name]=mixer.clipAction(clip);
    play('June_Idle',0,true);mixer.update(0);
    if(head)headRest.copy(head.quaternion);
-   if(cabin&&door)boarding=createJuneBoarding({root,cabin,door,groundHeightAt:(x,z)=>world.groundHeightAt(x,z),play,sample,setWalkRate:rate=>{if(action)action.timeScale=rate;}});
+   if(cabin&&door)boarding=createJuneBoarding({root,cabin,door,groundHeightAt:(x,z)=>world.groundHeightAt(x,z),play,onOpacity});
    root.updateMatrixWorld(true);localizeSkin(root,root);configureLocalView(root);root.visible=false;scene.add(root);
   }).catch(e=>{error=e.message;});
  }
  return {setSpeechData(data){speechData=data;speechPose?.setData(data);},
- speak(id,clock){speechPose?.start(id,clock);},stopSpeech(){speechPose?.stop();},get busy(){return !!boarding?.busy;},
+ speak(id,clock){speechPose?.start(id,clock);},speakEnvelope(envelope,clock){speechPose?.startEnvelope(envelope,clock);},stopSpeech(){speechPose?.stop();},get busy(){return !!boarding?.busy;},
  beginBoarding(callback){return boarding?.begin(callback)??false;},
  beginExit(callback){return boarding?.exit(callback)??false;},
- cancelBoarding(){if(root&&boarding?.cancel()){const p=anchors.figure;root.position.set(p.x,world.groundHeightAt(p.x,p.z),p.z);root.rotation.set(0,behaviour.yaw,0);play('June_Idle');}},
+ cancelBoarding(){boarding?.cancel();},
  update(position,story,dt=0,{enabled=true,speed=0}={}){
-  const distance=Math.hypot(position.x-anchors.bay.x,position.z-anchors.bay.z);
+  const anchor=boarding?.phase==='departed'&&root?root.position:anchors.bay;
+  const distance=Math.hypot(position.x-anchor.x,position.z-anchor.z);
   if(distance<650&&!story.riding&&!story.quiet)prepare();
   const passenger=story.riding||boarding?.busy;
   if(root)root.visible=passenger||distance<360&&(!story.quiet||boarding?.phase==='departed');
@@ -55,5 +55,5 @@ export function createSecondBellFigure(scene,world,anchors,{cabin=null,door=null
   if(head){root.updateMatrixWorld(true);head.parent.getWorldQuaternion(parentRotation).invert();head.getWorldQuaternion(gaze).premultiply(headTurn.setFromAxisAngle(up,behaviour.headYaw));head.quaternion.copy(parentRotation).multiply(gaze);}
   speechPose?.update(poseTime);poseTime=0;poseUpdates++;
  },get state(){return {ready:!!root,visible:!!root?.visible,position:root?.position.toArray()??null,triangles,rigged:true,clips:Object.keys(clips),behaviour:behaviour.state,boarding:boarding?.state??null,poseUpdates,speech:!!speechPose?.active,facialBones:speechPose?.bones??0,error};},
- dispose(){disposed=true;speechPose?.stop();mixer?.stopAllAction();if(root){mixer?.uncacheRoot(root);release(root);}mixer=null;root=null;clips={};}};
+ dispose(){disposed=true;boarding?.dispose();speechPose?.stop();mixer?.stopAllAction();if(root){mixer?.uncacheRoot(root);release(root);}mixer=null;root=null;clips={};}};
 }

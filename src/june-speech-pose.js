@@ -20,11 +20,12 @@ export function createJuneSpeechPose(root){
  return {
   setData(value){data=value;},
   start(id,time){clock=data?.[id]?{cues:data[id].mouthCues,time}:null;active=!!clock;},
+  startEnvelope(envelope,time){clock={envelope,time};active=true;},
   stop(){clock=null;active=false;open=wide=0;restore();},
   restore,
   update(dt){
    restore();if(!clock||!left||!right||!head||!jaw)return;
-   const time=clock.time(),target=sampleMouth(clock.cues,time),blend=1-Math.exp(-Math.min(.1,Math.max(0,dt))*32);
+   const time=clock.time(),target=clock.envelope?[clock.envelope.values[Math.floor(time*clock.envelope.hz)]||0,0]:sampleMouth(clock.cues,time),blend=1-Math.exp(-Math.min(.1,Math.max(0,dt))*32);
    open+=(target[0]-open)*blend;wide+=(target[1]-wide)*blend;
    if(!open&&!wide)return;
    root.updateMatrixWorld(true);

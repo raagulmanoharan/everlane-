@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "bounded, finite effect targets including invalid inputs and extreme climates",
+    "native target ownership, shared depth, bounded effects, DPR, smooth transitions, retained toggles, highlight-only lens dust and disposal"
+  ]
+}
+PASS adaptive scene/pixel budgets: resolutions through 8K/3x DPR, persistent CPU/GPU/mixed load, isolated hitches, pause, recovery and failed probes. Synthetic policy checks, not hardware FPS.
+Render budget: 18 ms target, active-time hysteresis, bounded DPR floor, CPU and hitch rejection, stable effect tiers, failed-probe recovery and pause resets passed.

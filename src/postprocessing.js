@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import {Fn,texture,convertToTexture,vec4,vec3,max,min,smoothstep,dot,renderOutput} from 'three/tsl';
 import {bloom as bloomNode} from 'three/addons/tsl/display/BloomNode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
+import {fsr1} from 'three/addons/tsl/display/FSR1Node.js';
 import {TextureStage} from './render/stage.js';
 import {focusStage} from './render/focus-stage.js';
 import {photoStage} from './render/photo-stage.js';
@@ -35,7 +36,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   const reflections=new WetReflectionPass(camera,{depthTexture:target.depthTexture,colorTexture:target.texture});
   const volume=new VolumetricFogPass(camera,{densityMap,sun,depthTexture:target.depthTexture});
   let aoRequested=true,reflectionsRequested=true,volumeRequested=!!densityMap,enabled=true,photoActive=false,dustEnabled=true;
-  let qualityTier=0;
+  let qualityTier=0,sceneRatio=null,upscaling=false,capturePixels=false;
   ao.enabled=true;volume.enabled=volumeRequested;
   const focus={uniforms:focusUniforms()},photo={uniforms:photoUniforms()},grade={uniforms:gradeUniforms()},film={uniforms:filmUniforms()};
   for(const pass of [focus,photo]){
@@ -52,8 +53,12 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   const screenTarget={depthBuffer:false,stencilBuffer:false};
   const display=convertToTexture(renderOutput(graded,renderer.toneMapping,renderer.outputColorSpace),null,null,screenTarget);
   const antialiased=convertToTexture(fxaa(display),null,null,screenTarget);
+  const reconstruction=fsr1(antialiased,1.4,true);
+  // FSR receives tone-mapped SDR, so its two bounded targets need no HDR storage.
+  for(const t of [reconstruction._easuRT,reconstruction._rcasRT])t.texture.type=THREE.UnsignedByteType;
   const lensDust=createLensDustTexture();film.uniforms.tDiffuse.node=antialiased;film.uniforms.lensDirt.value=lensDust;film.uniforms.lightBloom.node=bloom.getTextureNode();
   const presentation=new THREE.RenderPipeline(renderer);presentation.outputColorTransform=false;const filmOutput=filmStage(film.uniforms);presentation.outputNode=filmOutput;
+  const reconstructedFilm=filmStage({...film.uniforms,tDiffuse:{node:reconstruction.getTextureNode()}});
   let time=0,initialized=false,motionValid=false,motionAmount=0,current=deriveFilmSettings({});
   const previousViewProjection=new THREE.Matrix4(),viewProjection=new THREE.Matrix4(),lastCameraPosition=new THREE.Vector3();
   const timing=renderer.userData?.runtime?.timing;
@@ -78,14 +83,18 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     for(const key of ['saturation','exposure','mood','warmth','contrast'])grade.uniforms[key].value=current[key];
     for(const key of ['halation','chromatic','grain','vignette'])film.uniforms[key].value=current[key];film.uniforms.grainFrame.value=Math.floor(time*24)%65536;
   }
-  function resize(w,h){
+  function resize(w,h,{nativePixels=false}={}){
     width=Math.max(1,w);height=Math.max(1,h);motionValid=false;
-    const ratio=renderer.getPixelRatio(),pw=Math.round(width*ratio),ph=Math.round(height*ratio);
+    capturePixels=nativePixels;
+    const outputRatio=renderer.getPixelRatio(),ratio=nativePixels?outputRatio:Math.min(outputRatio,sceneRatio??outputRatio),pw=Math.round(width*ratio),ph=Math.round(height*ratio);
     target.setSize(pw,ph);optics.setSize(pw,ph);ao.setSize(pw,ph);reflections.setSize(pw,ph);volume.setSize(pw,ph);
-    bloom.setResolutionScale(Math.min(.35,640/pw,360/ph));
-    film.uniforms.resolution.value.set(pw,ph);focus.uniforms.resolution.value.set(pw,ph);
+    display.setSize(pw,ph);antialiased.setSize(pw,ph);
+    const next=outputRatio/ratio>1.05;
+    if(next!==upscaling){upscaling=next;setEnabled(enabled);if(!next)reconstruction.setSize(1,1);}
+    bloom.setResolutionScale(Math.min(.35,640/pw,360/ph)*ratio/outputRatio);
+    film.uniforms.resolution.value.set(Math.round(width*outputRatio),Math.round(height*outputRatio));focus.uniforms.resolution.value.set(pw,ph);
   }
-  function setEnabled(value){enabled=!!value;ao.enabled=enabled&&aoRequested;volume.enabled=enabled&&volumeRequested;reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;presentation.outputNode=enabled?filmOutput:renderOutput(texture(target.texture),renderer.toneMapping,renderer.outputColorSpace);presentation.needsUpdate=true;}
+  function setEnabled(value){enabled=!!value;ao.enabled=enabled&&aoRequested;volume.enabled=enabled&&volumeRequested;reflections.requested=enabled&&reflectionsRequested&&SCENE_TIERS[qualityTier].reflection!==false;presentation.outputNode=enabled?(upscaling?reconstructedFilm:filmOutput):renderOutput(texture(target.texture),renderer.toneMapping,renderer.outputColorSpace);presentation.needsUpdate=true;}
   function setQualityTier(tier,{reducedPixels=false}={}){
     const profile=SCENE_TIERS[tier];if(!profile)throw Error('Invalid post quality');qualityTier=tier;
     reflections.requested=enabled&&reflectionsRequested&&profile.reflection!==false;
@@ -100,6 +109,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   resize(width,height);
   return {
     ao,bloom,volume,reflections,update,resize,setEnabled,setPhoto,setQualityTier,
+    setScenePixelRatio(value){if(!Number.isFinite(value)||value<=0)throw Error('Invalid scene ratio');sceneRatio=value;resize(width,height,{nativePixels:capturePixels});},
     targets:{scene:target,optics:optics.target,display:display.renderTarget,antialiased:antialiased.renderTarget},
     async debugCaptures(){
       const copy=new THREE.RenderPipeline(renderer),images={};
@@ -130,7 +140,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
     setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.beamStrength.value=strength;},
-    get state(){return {backend:'WebGPU',enabled,qualityTier,fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
-    dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,presentation,lensDust])resource.dispose();},
+    get state(){return {backend:'WebGPU',enabled,qualityTier,presentation:{method:upscaling?'FSR1 EASU + restrained RCAS':'native',scenePixels:[target.width,target.height],outputPixels:[Math.round(width*renderer.getPixelRatio()),Math.round(height*renderer.getPixelRatio())],extraTargetBytes:upscaling?reconstruction._easuRT.width*reconstruction._easuRT.height*8:0},fullResolutionTargets:{color:4,depth:1,bytesPerPixel:36,estimatedBytes:target.width*target.height*36,scope:'main post chain only; excludes effects, mirrors, shadows, textures and swapchain'},...current,gpuTiming:timing?.state||{available:false,reason:'Native runtime timing unavailable'},grainFrame:film.uniforms.grainFrame.value,bloomResolution:[bloom._renderTargetBright.width,bloom._renderTargetBright.height],bloomRadianceLimit:BLOOM_RADIANCE_LIMIT,volumetricFog:volume.state,wetReflections:reflections.state,lightDust:{enabled:dustEnabled,lensAmount:film.uniforms.dirtAmount.value},motionBlur:{enabled:enabled&&!photoActive,amount:focus.uniforms.motionAmount.value,maxPixels:4.2},ao:ao.enabled,softOcclusion:ao.state,pixelRatio:renderer.getPixelRatio(),depthOfField:{enabled:photoActive,photo:photoActive,focusDistance:photo.uniforms.focusDistance.value},order:['scene','soft-contact-occlusion','wet-reflections','volumetric-air',photoActive?'photo-optics':'focus-motion','hdr-bloom','linear-grade','agx-srgb','fxaa','halation-fringe-grain']};},
+    dispose(){for(const resource of [target,optics,ao,reflections,volume,bloom,display,antialiased,reconstruction,presentation,lensDust])resource.dispose();},
   };
 }

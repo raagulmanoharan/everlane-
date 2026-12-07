@@ -15,6 +15,12 @@ export function renderPixelLimits(width,height,dpr=1){
  return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*5/6,Math.sqrt(1600*900/area)))};
 }
 
+// Keep costly world passes at their existing 1080p cap. Only the final image
+// may reach 1440p, with spatial reconstruction instead of CSS magnification.
+export function presentationPixelRatio(width,height,dpr=1){
+ return Math.min(Math.max(.1,dpr),2,Math.sqrt(2560*1440/(Math.max(1,width)*Math.max(1,height))));
+}
+
 /** Active-frame feedback, independent of GPU brand/OS. Short streaming hitches
  * do not lower the scene tier. Persistent CPU, GPU or mixed load can do so;
  * pixels alone cannot remove draw submission or vertex work. */

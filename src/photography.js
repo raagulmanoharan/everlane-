@@ -65,7 +65,7 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         await ready();
         // Render genuine sensor pixels; CSS layout, quality adaptation and world state stay intact.
-        renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height);
+        renderer.setPixelRatio(1);renderer.setSize(dimensions.width,dimensions.height,false);post.resize(dimensions.width,dimensions.height,{nativePixels:true});
         camera.aspect=4/3;camera.fov=photoFov(focalLength);camera.updateProjectionMatrix();
         post.setPhoto({focusDistance,focalLength,fStop,finder:0,frame:{x:0,y:0,width:1,height:1}});post.render(0);
         await renderer.backend.device.queue.onSubmittedWorkDone();

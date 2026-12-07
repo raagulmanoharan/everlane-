@@ -1,0 +1,142 @@
+{
+  "kind": "Production dissolve and seated animation in native WebGPU diagnostic studio. Not full-world gameplay or realtime hardware performance.",
+  "fps": 24,
+  "frames": 283,
+  "errors": [],
+  "passed": true,
+  "finalState": {
+    "kind": "Production rig and original sedan diagnostic, not gameplay",
+    "name": "Dissolve boarding and exit review",
+    "figure": {
+      "ready": true,
+      "visible": true,
+      "position": [
+        -2.2,
+        0,
+        0.9
+      ],
+      "triangles": 10804,
+      "rigged": true,
+      "clips": [
+        "June_Idle",
+        "June_Hail",
+        "June_Acknowledge",
+        "June_Walk",
+        "June_Fold",
+        "June_Board",
+        "June_Seated"
+      ],
+      "behaviour": {
+        "mode": "hidden",
+        "headYaw": 0,
+        "clock": 5.04166666666667
+      },
+      "boarding": {
+        "phase": "departed",
+        "time": 0.8749999999999997,
+        "opacity": 0,
+        "swapped": true,
+        "exiting": true,
+        "door": 0
+      },
+      "poseUpdates": 303,
+      "speech": false,
+      "facialBones": 5,
+      "error": null
+    },
+    "door": 0,
+    "closedDoorVertexError": 1.2954380798003324e-8,
+    "originalTrianglesPreserved": true,
+    "memory": {
+      "attributes": 73,
+      "attributesSize": 2047464,
+      "geometries": 20,
+      "indexAttributes": 20,
+      "indexAttributesSize": 165084,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 19,
+      "programsSize": 132268,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 1,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 18,
+      "texturesSize": 63596356,
+      "uniformBuffers": 35,
+      "uniformBuffersSize": 53888,
+      "total": 65995060
+    }
+  },
+  "renderer": {
+    "backend": "WebGPU",
+    "threeRevision": "187",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "timestampQueries": true,
+    "maxTextureSize": 8192,
+    "maxStorageBufferBindingSize": 134217728,
+    "maxBufferSize": 268435456,
+    "lost": null,
+    "errors": [],
+    "disposed": false,
+    "frameQueue": {
+      "limit": 2,
+      "pending": 0,
+      "submitted": 0,
+      "completed": 0,
+      "skipped": 0,
+      "peak": 0,
+      "failed": null
+    }
+  },
+  "cycle": {
+    "time": 11.791666666666634,
+    "label": "exit departed",
+    "events": [
+      {
+        "name": "pickup waiting",
+        "time": 0
+      },
+      {
+        "name": "pickup fade-out",
+        "time": 2.0000000000000013
+      },
+      {
+        "name": "pickup black",
+        "time": 2.624999999999999
+      },
+      {
+        "name": "pickup fade-in",
+        "time": 2.9583333333333313
+      },
+      {
+        "name": "pickup seated",
+        "time": 3.833333333333328
+      },
+      {
+        "name": "exit fade-out",
+        "time": 7.875000000000021
+      },
+      {
+        "name": "exit black",
+        "time": 8.500000000000014
+      },
+      {
+        "name": "exit fade-in",
+        "time": 8.833333333333343
+      },
+      {
+        "name": "exit departed",
+        "time": 9.70833333333333
+      }
+    ],
+    "done": true
+  }
+}

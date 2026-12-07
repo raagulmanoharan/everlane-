@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {createSceneBudget,renderPixelLimits,SCENE_TIERS} from '../src/performance-policy.js';
+import {createSceneBudget,renderPixelLimits,presentationPixelRatio,SCENE_TIERS} from '../src/performance-policy.js';
 import {createRenderBudget} from '../src/render-budget.js';
 const step=(b,seconds,ms,options={})=>{for(let t=0;t<seconds*1000;t+=ms)b.update(ms,options);};
 for(const [w,h] of [[480,270],[1366,768],[1920,1080],[2560,1440],[3840,2160],[7680,4320]])for(const dpr of [1,1.25,2,3]){
  const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr);
+ const output=presentationPixelRatio(w,h,dpr);assert(output>=baseRatio&&output<=dpr);assert(w*h*output**2<=2560*1440+1);
  assert(baseRatio<=dpr&&baseRatio<=1.5&&minRatio>0&&minRatio<=baseRatio);
  assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2>=Math.min(w*h*baseRatio**2,1600*900)-1);
  assert(minRatio>=baseRatio*5/6);

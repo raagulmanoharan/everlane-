@@ -1,0 +1,360 @@
+{
+  "kind": "Diagnostic primitives using existing game material maps; not gameplay",
+  "backend": "native WebGPU",
+  "softwareAdapter": true,
+  "viewport": [
+    960,
+    540
+  ],
+  "errors": [],
+  "shots": [
+    {
+      "file": "upscale.png",
+      "pixels": {
+        "mean": 19.80889917695452,
+        "visibleFraction": 0.9373070987654321
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Post-processing diagnostic, not gameplay",
+        "name": "Native FSR1 composition",
+        "presentation": {
+          "method": "FSR1 EASU + restrained RCAS",
+          "scenePixels": [
+            720,
+            405
+          ],
+          "outputPixels": [
+            960,
+            540
+          ],
+          "extraTargetBytes": 4147200
+        },
+        "bloom": [
+          251,
+          141
+        ],
+        "resources": {
+          "attributes": 8,
+          "attributesSize": 1304,
+          "geometries": 4,
+          "indexAttributes": 3,
+          "indexAttributesSize": 156,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 24,
+          "programsSize": 103830,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 21,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 25,
+          "texturesSize": 45128405,
+          "uniformBuffers": 20,
+          "uniformBuffersSize": 2240,
+          "total": 45235935
+        }
+      }
+    },
+    {
+      "file": "photo.png",
+      "pixels": {
+        "mean": 18.369984567901117,
+        "visibleFraction": 0.8825231481481481
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Post-processing diagnostic, not gameplay",
+        "name": "Real photo pixels, FSR bypassed",
+        "presentation": {
+          "method": "native",
+          "scenePixels": [
+            800,
+            600
+          ],
+          "outputPixels": [
+            800,
+            600
+          ],
+          "extraTargetBytes": 0
+        },
+        "bloom": [
+          280,
+          210
+        ],
+        "resources": {
+          "attributes": 8,
+          "attributesSize": 1304,
+          "geometries": 4,
+          "indexAttributes": 3,
+          "indexAttributesSize": 156,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 25,
+          "programsSize": 120695,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 19,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 23,
+          "texturesSize": 45513325,
+          "uniformBuffers": 21,
+          "uniformBuffersSize": 2560,
+          "total": 45638040
+        }
+      }
+    },
+    {
+      "file": "restored.png",
+      "pixels": {
+        "mean": 19.80889917695452,
+        "visibleFraction": 0.9373070987654321
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Post-processing diagnostic, not gameplay",
+        "name": "Restored presentation after photo",
+        "presentation": {
+          "method": "FSR1 EASU + restrained RCAS",
+          "scenePixels": [
+            720,
+            405
+          ],
+          "outputPixels": [
+            960,
+            540
+          ],
+          "extraTargetBytes": 4147200
+        },
+        "bloom": [
+          251,
+          141
+        ],
+        "resources": {
+          "attributes": 8,
+          "attributesSize": 1304,
+          "geometries": 4,
+          "indexAttributes": 3,
+          "indexAttributesSize": 156,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 25,
+          "programsSize": 120200,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 21,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 25,
+          "texturesSize": 45128405,
+          "uniformBuffers": 21,
+          "uniformBuffersSize": 2544,
+          "total": 45252609
+        }
+      }
+    },
+    {
+      "file": "native.png",
+      "pixels": {
+        "mean": 20.15258487654324,
+        "visibleFraction": 0.9606481481481481
+      },
+      "renderer": {
+        "backend": "WebGPU",
+        "threeRevision": "187",
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": true
+        },
+        "timestampQueries": true,
+        "maxTextureSize": 8192,
+        "maxStorageBufferBindingSize": 134217728,
+        "maxBufferSize": 268435456,
+        "lost": null,
+        "errors": [],
+        "disposed": false,
+        "frameQueue": {
+          "limit": 2,
+          "pending": 0,
+          "submitted": 0,
+          "completed": 0,
+          "skipped": 0,
+          "peak": 0,
+          "failed": null
+        }
+      },
+      "state": {
+        "kind": "Post-processing diagnostic, not gameplay",
+        "name": "Native resolution bypass",
+        "presentation": {
+          "method": "native",
+          "scenePixels": [
+            480,
+            270
+          ],
+          "outputPixels": [
+            480,
+            270
+          ],
+          "extraTargetBytes": 0
+        },
+        "bloom": [
+          168,
+          94
+        ],
+        "resources": {
+          "attributes": 8,
+          "attributesSize": 1304,
+          "geometries": 4,
+          "indexAttributes": 3,
+          "indexAttributesSize": 156,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 25,
+          "programsSize": 120695,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 19,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 23,
+          "texturesSize": 28660397,
+          "uniformBuffers": 21,
+          "uniformBuffersSize": 2560,
+          "total": 28785112
+        }
+      }
+    }
+  ],
+  "sourceModules": {
+    "src/render/runtime.js": "a8d9a84b9695d74e921979515e58f542fefa07baf6a7f916cca640e4ca0b214d",
+    "src/postprocessing.js": "d9dbd179239c8173931e0923db7eb5853ad6508f7e982d6e2f0d87243ef0399b",
+    "src/render/frame-timing.js": "6152066de126ffc63300d6c6a2e83b04cdd5b1cafc36dbbd52e41a856f0400bb",
+    "src/render/frame-queue.js": "91759868ce66e73e2bc19d40200ac3534c2e75d9184634a4dd7fbb36fcb4a7a1",
+    "src/render/stage.js": "efb7919eed85ecfd2e50bd62ac7856fe81f0f43bd723081475cafe247abcb206",
+    "src/render/focus-stage.js": "f1978ca00bf94a92564c64bd6e787ce3a0cb51464284f1f508b7b39a4fa3ca06",
+    "src/render/photo-stage.js": "19952de9badf6d715a75f476b73512c9780b7ddb8c1181252ade3a353eade022",
+    "src/render/grade-stage.js": "1312fb5bb4271ca9470d2dbdcd9fae835d446374a48ec26d75827835134eadba",
+    "src/render/film-stage.js": "4ba23248673aebc3d9f6914f1e9bf536e6a81f36c3f7927d65c9ce76b5eb1342",
+    "src/render/optics-uniforms.js": "7f079c781aca86c88e30f9644421bcdbfb6217bba60aedc3866a26708c63cae3",
+    "src/soft-occlusion.js": "5a9041d09f9e12043c7efeadebc6c4337e37f36db4a476b4af58015d3544c352",
+    "src/wet-reflections.js": "93b4cedd0afc2d78a6c18be4ad2f0aa1af5fcbd6efc4ec3ce20913f01b0d0df1",
+    "src/volumetric-fog.js": "de08bc59eadf18df316d7c411c9c2a15093ca1fa63eeab73853e91ebba8ffbf4",
+    "src/atmosphere.js": "fd24aefa1218daadbb668b48fb564dbc66105b84a501f685a0ebc813b44075c7",
+    "src/light-dust.js": "072a8085daab21e8edd64c40b3a4ae08b1a7db418f646d0d40e909217e668b4d",
+    "src/film-settings.js": "326bf2095cb94c057327c3a03f0aeaa9828e6e3286f8d580d8fa7655a59134fa",
+    "src/performance-policy.js": "a69ef703baa2a0ecfd7471879c9f6b7509baf2522bd8f1400f91ec327bd73771",
+    "src/render/optical-compositors.js": "78c9e2ad8daed65ee3c1cb254daa220f4742d375ecd4e486000e8376725bb388",
+    "src/render/ao-stage.js": "436575cb4697b864dfb2d0f4b9ffa67e9b9cf85128da37c15b048c58011ca4e7",
+    "src/wet-road-mask.js": "c121e7e86b4cdefd3880b5db4389cc3d819e00a7d16ce29b53431d13da785c03",
+    "src/render/reflection-stage.js": "40f15f18104ab393619e18959505fcb1b3705385ffc65bc2ab253d3e5f9ec1a8",
+    "src/volume-medium.js": "17c9506a69798b1848d09ef15289082b637a28f5115b604743fe148f4cf0c722",
+    "src/gust-medium.js": "4a8fb39bce21240c728820de96a16ebd099edc823b6f684e0e0176af3d0b49a5",
+    "src/render/volume-stage.js": "e06f0fed3673a773b5de47933345a2daeabe30e5f63da2c54c0ea49ba5a1be4d",
+    "src/render/volumeBlur-stage.js": "df1a8103c67c7e7d4a8016b0102971d5bc1d96887c513129655f4e30ff64677a",
+    "src/xz-fog.js": "d1891b66b421a78d23694e6494a190f42bd8021b78acf7eedcafb1af2974c480",
+    "src/render/aoBlur-stage.js": "3529498d279cc4fe9dd2439e41bcc01eb28dea45b5de1cc3803492c7d6b649e6",
+    "src/render/xz-fog-nodes.js": "4aa76523f81720317ceff981ad1335f869a2dfc7ba55fd3fe9315c2df41e3ac2",
+    "src/render/surface-nodes.js": "ec6d930e1e2f8c3ab520a853b355f5acb42fabcd816e76625c9931be10a3969d",
+    "src/render/weather-nodes.js": "b26fc4063152f8d90424ab00908b7750aec6f2ec5b30dbab0f432f182972e872",
+    "src/headlamps.js": "b86d7392c82f6a3319e4528b9fe8fcb50e83a8b9b104b6585f49fa4ebcdaf8c4",
+    "src/road-profile.js": "8168a12044bdf98c52ef0ede7c9961b68ddf73c4aac9bb35e1849eb2ae18741e",
+    "src/county-road-profile.js": "29e0676fcdc20cfaf88495d2358bd07a86648dc57112481245995d8f2e228e77",
+    "src/authored-road-surfaces.js": "03cb78fdecfd1bcc4cc3579a9b849c7a05c6a78081720b2170b4e564befb21b0",
+    "src/render/material-inputs.js": "9e539963b886673340795f5d3447261336ebdb1d58b4aec4350999f5764ae1d3",
+    "src/render/materials.js": "eed170a7baf2a634b784f2b112fea3cfe915c24b589b6ec3785af817ca0d2db3",
+    "src/road-paving.js": "f7f86c380ace3df4a14ba92a87b66d7d0b790f8a7ec6e1932cf156f682f18b0a",
+    "src/site-receiving-road.js": "6f7b289cca56068aa619be9619e5b86af324b70a8d898f5b36a6687f4f1e9c00",
+    "src/destination-road-network.js": "839a777fd02f41bfcd5df174d7c493874290114eec5646a479841c3898076804",
+    "src/material-patina.js": "b0333ae982940ce659530fc5e83be1260fb2a28e08ec1c1d0c98921ec86ee477",
+    "src/cooperative.js": "1ddb8515de744f4d4e46541d2b59d07cea8b548227e7e483f1b1d8a6ad2baed1",
+    "src/road-guardrails.js": "93fdb8e24c4445beaa4cca772b7d5587cd819e90e8bff0289946ffad84421fed",
+    "src/road-endings.js": "b966223767595554650fc4fcfcd380cfbeae8d0fcd89886a285fc835b6f5f100",
+    "src/render/terrain-sampling.js": "1687a11196565fb9dc9e3736d568684efd11c4b6b8ae54b63b15e6b24f794406"
+  },
+  "browser": "156.0.8078.79",
+  "passed": true
+}

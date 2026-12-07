@@ -22,6 +22,7 @@ const width=Number(process.env.PROFILE_WIDTH||640),height=Number(process.env.PRO
 const dpr=Number(process.env.PROFILE_DPR||(process.platform==='darwin'?2:1));
 const bootTimeoutMs=Number(process.env.PROFILE_BOOT_TIMEOUT_MS||180000);
 const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
+const initialCaptureOnly=process.env.PROFILE_CAPTURE_INITIAL_ONLY==='1';
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 const scenario=process.env.PROFILE_SCENARIO||'town';
 const weatherOverride=process.env.PROFILE_WEATHER===undefined?null:Number(process.env.PROFILE_WEATHER);
@@ -256,7 +257,7 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
    }),{first:start.frames,target:targetFrames}),65000,'Native drive');
   }finally{await page.keyboard.up('w');if(cpuTrace){const {profile}=await cpuTrace.send('Profiler.stop');fs.writeFileSync(path.join(output,'drive.cpuprofile'),JSON.stringify(profile));await cpuTrace.detach();}}
   console.log('NATIVE_GAME_DRIVE',report.drive.reason,report.drive.trace.frames.length);save();
-  await capture('town-after-driving');
+  if(initialCaptureOnly){report.captureScope='Initial native view only; later frames driven without another still';save();}else await capture('town-after-driving');
   if(process.env.PROFILE_UI==='1'){
    await page.keyboard.press('Escape');
    if(!await page.evaluate(()=>__everwild.snapshot().paused))throw Error('Escape did not pause');

@@ -1,0 +1,55 @@
+
+> infinite-world@0.1.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "/workspace/infinite-world/node_modules/jolt-physics/dist/jolt-physics.wasm.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 451 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/cloud-noise.worker-b-9epmqt.js           1.37 kB
+dist/controller.html                                 2.96 kB │ gzip:   1.19 kB
+dist/assets/weather-synthesis-1QeLGrP7.js            7.02 kB
+dist/index.html                                      7.85 kB │ gzip:   2.38 kB
+dist/assets/road-synthesis-BLpXQRxo.js               8.48 kB
+dist/assets/basis_transcoder-o4Hde_L7.js            57.53 kB
+dist/assets/botanical-worker-B4AXIwHb.js           165.58 kB
+dist/assets/basis_transcoder-VXdx5NbI.wasm         527.33 kB │ gzip: 247.62 kB
+dist/assets/jolt-physics.wasm-CJw0GgDc.wasm      2,024.22 kB │ gzip: 752.69 kB
+dist/assets/phone-host-Dr57Dw43.css                  1.34 kB │ gzip:   0.64 kB
+dist/assets/game-CytFOFQo.css                        2.96 kB │ gzip:   1.14 kB
+dist/assets/controller-C9Lo48hn.css                  5.40 kB │ gzip:   1.83 kB
+dist/assets/main-zcm0Iuqi.css                       15.60 kB │ gzip:   3.68 kB
+dist/assets/style-BpmqnkZf.css                      17.53 kB │ gzip:   4.79 kB
+dist/assets/jolt-physics.wasm-qy164BKv.js            0.07 kB │ gzip:   0.09 kB
+dist/assets/three.module-BUI8vNrU.js                 0.13 kB │ gzip:   0.10 kB
+dist/assets/__vite-browser-external-B5Qt9EMX.js      0.71 kB │ gzip:   0.40 kB
+dist/assets/qa-scene-picking-BlJ42RPQ.js             0.88 kB │ gzip:   0.50 kB
+dist/assets/rear-passenger-door-CoqbKJKH.js          0.95 kB │ gzip:   0.57 kB
+dist/assets/qa-planted-details-BVVVVBmP.js           1.06 kB │ gzip:   0.59 kB
+dist/assets/preload-helper-BXl3LOEh.js               1.11 kB │ gzip:   0.65 kB
+dist/assets/remote-input-DPZggSGv.js                 1.63 kB │ gzip:   0.90 kB
+dist/assets/game-CiHtjYGC.js                         1.87 kB │ gzip:   0.91 kB
+dist/assets/qa-groundcover-layers-NmigRYUE.js        3.34 kB │ gzip:   1.58 kB
+dist/assets/usage-analytics-prWA2Ddq.js              3.72 kB │ gzip:   1.80 kB
+dist/assets/material-review-BccUSxM0.js              3.82 kB │ gzip:   1.93 kB
+dist/assets/controller-DoGpBAv5.js                   9.33 kB │ gzip:   3.89 kB
+dist/assets/second-bell-browser-BHIRMqyk.js         23.83 kB │ gzip:  10.42 kB
+dist/assets/phone-host-jA2z9YGZ.js                  29.03 kB │ gzip:  11.24 kB
+dist/assets/KTX2Loader-DgNrM5Uh.js                  60.22 kB │ gzip:  24.48 kB
+dist/assets/remote-connection-Cx61Nx_H.js           94.41 kB │ gzip:  26.27 kB
+dist/assets/local-view-DE5c-lgc.js                 279.74 kB │ gzip:  84.61 kB
+dist/assets/three.core-Cv0J2S-b.js                 313.08 kB │ gzip:  83.75 kB
+dist/assets/main-CBxPvBwr.js                     2,525.14 kB │ gzip: 690.02 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 30.37s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
