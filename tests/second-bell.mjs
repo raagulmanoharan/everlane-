@@ -39,12 +39,6 @@ advance(reload.s,3,a.under,8);assert.deepEqual(reload.e.map(x=>x.id),['above','b
 const spent=fixture('spent');advance(spent.s,1,approach,8);advance(spent.s,3,a.under,8);assert.deepEqual(spent.e.map(x=>x.id),['above']);
 console.log('PASS: solo first, authentic parking, unforced cruise, pause, completed memory, bypass, later crossing, reload, deck rejection, one rare answer.');
 
-const voiceIds=['pickup','seat','thought','memory','father','parting'];
-const voiceFiles=await Promise.all(voiceIds.map(id=>readFile(new URL('../public/assets/second-bell/voice/'+id+'.ogg',import.meta.url))));
-assert(voiceFiles.every(file=>file.subarray(0,4).toString()==='OggS'));
-assert(voiceFiles.reduce((total,file)=>total+file.length,0)<200*1024,'Keep pre-rendered scratch voice bank below 200 KiB.');
-console.log('PASS: all six packaged speech assets are Ogg and within the byte cap.');
-
 const {amberLightPose,createSecondBellLights}=await import('../src/second-bell-lights.js');
 const {Scene}=await import('three');
 const lightStage=new Scene(),lights=createSecondBellLights(lightStage,a.under);

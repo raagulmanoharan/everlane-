@@ -1,0 +1,70 @@
+{
+  "kind": "Actual packaged Pocket TTS recordings with production low-pass/gain, isolated listening review. No live AI replies. Human naturalness/acting approval pending.",
+  "gapSeconds": 1.5,
+  "durationSeconds": 62.364000000000004,
+  "lines": [
+    {
+      "id": "pickup-0",
+      "text": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+      "startSeconds": 0,
+      "durationSeconds": 4.728,
+      "file": "pickup-0.mp3"
+    },
+    {
+      "id": "memory-0",
+      "text": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
+      "startSeconds": 6.228,
+      "durationSeconds": 4.824,
+      "file": "memory-0.mp3"
+    },
+    {
+      "id": "windows-0",
+      "text": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
+      "startSeconds": 12.552,
+      "durationSeconds": 5.448,
+      "file": "windows-0.mp3"
+    },
+    {
+      "id": "windows-1",
+      "text": "I think she just wanted to know which marks were hers. I understand that a little better now.",
+      "startSeconds": 19.5,
+      "durationSeconds": 4.728,
+      "file": "windows-1.mp3"
+    },
+    {
+      "id": "apology-0",
+      "text": "I wrote someone an apology once. Took me days to get it right. Then I realised most of it was asking them to make me feel better.",
+      "startSeconds": 25.728,
+      "durationSeconds": 7.056,
+      "file": "apology-0.mp3"
+    },
+    {
+      "id": "apology-1",
+      "text": "I sent a much shorter letter. I still do not know whether that was kinder, or just another way to get it right.",
+      "startSeconds": 34.284,
+      "durationSeconds": 5.784,
+      "file": "apology-1.mp3"
+    },
+    {
+      "id": "good-0",
+      "text": "There was a man at work who always said he was a good person. Usually just before he explained why something was not his responsibility.",
+      "startSeconds": 41.568,
+      "durationSeconds": 6.888,
+      "file": "good-0.mp3"
+    },
+    {
+      "id": "good-1",
+      "text": "I used to laugh about him. Then I caught myself doing it. Almost the same words.",
+      "startSeconds": 49.956,
+      "durationSeconds": 5.064,
+      "file": "good-1.mp3"
+    },
+    {
+      "id": "parting-0",
+      "text": "Here is fine. Thank you. It was nice not having to fill every silence.",
+      "startSeconds": 56.52,
+      "durationSeconds": 4.344,
+      "file": "parting-0.mp3"
+    }
+  ]
+}

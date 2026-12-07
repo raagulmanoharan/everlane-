@@ -1,0 +1,361 @@
+{
+  "tool": "whisper.cpp v1.8.2, Whisper base.en; local CPU, no inference provider",
+  "scope": "Automated intelligibility check, not naturalness/acting approval",
+  "clips": 44,
+  "wordErrorRate": 0.004624277456647399,
+  "passed": true,
+  "results": [
+    {
+      "id": "pickup-0",
+      "expected": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+      "transcribed": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+      "wordErrors": 0,
+      "referenceWords": 16,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "pickup-1",
+      "expected": "Thanks. No, the back is fine. You can go whichever way you were going.",
+      "transcribed": "Thanks.\n No, the back is fine.\n You can go whichever way you were going.",
+      "wordErrors": 0,
+      "referenceWords": 14,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "pickup-2",
+      "expected": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
+      "transcribed": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
+      "wordErrors": 0,
+      "referenceWords": 16,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "seat-0",
+      "expected": "Sorry about the seat. I thought the bus still ran on Sundays.",
+      "transcribed": "Sorry about the seat. I thought the bus still ran on Sundays.",
+      "wordErrors": 0,
+      "referenceWords": 12,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "seat-1",
+      "expected": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that does not mean very much.",
+      "transcribed": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that does not mean very much.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "seat-2",
+      "expected": "It is warmer in here. Funny what you stop noticing when you have somewhere dry to sit.",
+      "transcribed": "It is warmer in here. Funny what you stop noticing when you have somewhere dry to sit.",
+      "wordErrors": 0,
+      "referenceWords": 17,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "thought-0",
+      "expected": "You can stop going somewhere and still know every turn. I think that is a kind of homesickness.",
+      "transcribed": "You can stop going somewhere and still know every turn.\n I think that is a kind of homesickness.",
+      "wordErrors": 0,
+      "referenceWords": 18,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "thought-1",
+      "expected": "I used to know this journey without looking. Now I look at everything. I am not sure which of those is worse.",
+      "transcribed": "I used to know this journey without looking. Now I look at everything. I am not sure which\n of those is worse.",
+      "wordErrors": 0,
+      "referenceWords": 22,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "thought-2",
+      "expected": "You do not have to make conversation. I have spent enough time with people who were only waiting for their turn to speak.",
+      "transcribed": "You do not have to make conversation. I have spent enough time with people who are only waiting\n for their turn to speak.",
+      "wordErrors": 1,
+      "referenceWords": 23,
+      "wordErrorRate": 0.043478260869565216
+    },
+    {
+      "id": "memory-0",
+      "expected": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
+      "transcribed": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
+      "wordErrors": 0,
+      "referenceWords": 17,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "memory-1",
+      "expected": "My father worked at the crossing. I remember a bell overhead. Then an answer, down by the water.",
+      "transcribed": "My father worked at the crossing. I remember a bell overhead. Then an answer, down by the water.",
+      "wordErrors": 0,
+      "referenceWords": 18,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "father-0",
+      "expected": "He worked there for years. I kept taking the long way round. Eventually I forgot what I was avoiding.",
+      "transcribed": "He worked there for years. I kept taking the long way around. Eventually, I forgot what I was avoiding.",
+      "wordErrors": 1,
+      "referenceWords": 19,
+      "wordErrorRate": 0.05263157894736842
+    },
+    {
+      "id": "father-1",
+      "expected": "My father, I mean. He always came home at the same time. After he stopped, I still listened for his key.",
+      "transcribed": "My father, I mean, he always came home at the same time.\n After he stopped, I still listened for his key.",
+      "wordErrors": 0,
+      "referenceWords": 21,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "parting-0",
+      "expected": "Here is fine. Thank you. It was nice not having to fill every silence.",
+      "transcribed": "Here is fine. Thank you. It was nice not having to fill every silence.",
+      "wordErrors": 0,
+      "referenceWords": 14,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "parting-1",
+      "expected": "You can leave me here. I liked the long way. There is no need to wait.",
+      "transcribed": "You can leave me here. I liked the long way. There is no need to wait.",
+      "wordErrors": 0,
+      "referenceWords": 16,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "parting-2",
+      "expected": "This will do. Thank you for the lift. I hope you get where you meant to go.",
+      "transcribed": "This will do. Thank you for the lift. I hope you get where you meant to go.",
+      "wordErrors": 0,
+      "referenceWords": 17,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "windows-0",
+      "expected": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
+      "transcribed": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
+      "wordErrors": 0,
+      "referenceWords": 21,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "windows-1",
+      "expected": "I think she just wanted to know which marks were hers. I understand that a little better now.",
+      "transcribed": "I think she just wanted to know which marks were hers.\n I understand that a little better now.",
+      "wordErrors": 0,
+      "referenceWords": 18,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "coat-0",
+      "expected": "There was a coat left on the office hook for months. Everyone knew who it belonged to. Nobody wanted to be the one to take it down.",
+      "transcribed": "There was a coat left on the office hook for months. Everyone knew who it belonged to.\n Nobody wanted to be the one to take it down.",
+      "wordErrors": 0,
+      "referenceWords": 27,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "coat-1",
+      "expected": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
+      "transcribed": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
+      "wordErrors": 0,
+      "referenceWords": 16,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "porch-0",
+      "expected": "Our neighbour left his porch light on every night. Even after the street lamps were fixed. I never asked him who it was for.",
+      "transcribed": "Our neighbor left his porch light on every night.\n Even after the street lamps were fixed, I never asked him who it was for.",
+      "wordErrors": 1,
+      "referenceWords": 24,
+      "wordErrorRate": 0.041666666666666664
+    },
+    {
+      "id": "porch-1",
+      "expected": "It is strange. I remember that light more clearly than his face. I wish I had asked.",
+      "transcribed": "\"It is strange. I remember that light more clearly than his face. I wish I had asked.\"",
+      "wordErrors": 0,
+      "referenceWords": 17,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "awake-0",
+      "expected": "I used to be embarrassed when somebody saw my kitchen light on this late. As if being awake meant I had done something.",
+      "transcribed": "I used to be embarrassed when somebody saw my kitchen light on this late,\n as if being awake meant I had done something.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "awake-1",
+      "expected": "There was never anything to explain. A cup in the sink. The radio. Just a person who could not sleep.",
+      "transcribed": "There was never anything to explain, a cup in the sink, the radio, just a person who could not sleep.",
+      "wordErrors": 0,
+      "referenceWords": 20,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "fog-0",
+      "expected": "When I was little, I thought the fog was where the road finished. My father would tell me it was all still there.",
+      "transcribed": "When I was little, I thought the fog was where the road finished.\n My father would tell me it was all still there.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "fog-1",
+      "expected": "He sounded so certain. I think that is what I miss. Somebody saying a thing as though they had checked.",
+      "transcribed": "He sounded so certain. I think that is what I miss. Somebody saying a thing as though they had checked.",
+      "wordErrors": 0,
+      "referenceWords": 20,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "snow-0",
+      "expected": "The first snow used to make our street look cared for. For a morning, anyway. Then the bins would show through.",
+      "transcribed": "The first snow used to make our street look cared for. For a morning anyway,\n then the bins would show through.",
+      "wordErrors": 0,
+      "referenceWords": 21,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "snow-1",
+      "expected": "We always took the photographs before that. I did too.",
+      "transcribed": "We always took the photographs before that. I did too.",
+      "wordErrors": 0,
+      "referenceWords": 10,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "waiting-0",
+      "expected": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
+      "transcribed": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
+      "wordErrors": 0,
+      "referenceWords": 19,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "waiting-1",
+      "expected": "I started inventing appointments. It seemed easier than telling them I was already where I wanted to be.",
+      "transcribed": "I started inventing appointments.\n It seemed easier than telling them I was already where I wanted to be.",
+      "wordErrors": 0,
+      "referenceWords": 18,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "longway-0",
+      "expected": "I once drove past my own turning three times. Nothing had happened at home. I just could not face the small things waiting there.",
+      "transcribed": "I once drove past my own turning three times. Nothing had happened at home. I just could not\n face the small things waiting there.",
+      "wordErrors": 0,
+      "referenceWords": 24,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "longway-1",
+      "expected": "The washing. A letter I had not opened. I kept thinking that if I went a little further I would come back different.",
+      "transcribed": "The washing. A letter I had not opened. I kept thinking that if I went a little further, I would come back different.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "receipt-0",
+      "expected": "I found a receipt in an old coat. Two coffees. I spent most of the afternoon trying to remember who the other one was for.",
+      "transcribed": "I found a receipt in an old coat, two coffees.\n I spent most of the afternoon trying to remember\n who the other one was for.",
+      "wordErrors": 0,
+      "referenceWords": 25,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "receipt-1",
+      "expected": "I could remember the argument I had that week almost word for word. But not who sat with me. That bothered me.",
+      "transcribed": "I could remember the argument I had that week almost word for word, but not who sat\n with me.\n That bothered me.",
+      "wordErrors": 0,
+      "referenceWords": 22,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "apology-0",
+      "expected": "I wrote someone an apology once. Took me days to get it right. Then I realised most of it was asking them to make me feel better.",
+      "transcribed": "I wrote someone an apology once, took me days to get it right, then I realized most of it was\n asking them to make me feel better.",
+      "wordErrors": 1,
+      "referenceWords": 27,
+      "wordErrorRate": 0.037037037037037035
+    },
+    {
+      "id": "apology-1",
+      "expected": "I sent a much shorter letter. I still do not know whether that was kinder, or just another way to get it right.",
+      "transcribed": "I sent a much shorter letter.\n I still do not know whether that was kinder or just another way to get it right.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "good-0",
+      "expected": "There was a man at work who always said he was a good person. Usually just before he explained why something was not his responsibility.",
+      "transcribed": "There was a man at work who always said he was a good person,\n usually just before he explained why something was not his responsibility.",
+      "wordErrors": 0,
+      "referenceWords": 25,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "good-1",
+      "expected": "I used to laugh about him. Then I caught myself doing it. Almost the same words.",
+      "transcribed": "I used to laugh about him, then I caught myself doing it, almost the same words.",
+      "wordErrors": 0,
+      "referenceWords": 16,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "keys-0",
+      "expected": "I still carry a key that opens nothing. I know that sounds sentimental. Mostly I just forget to take it off the ring.",
+      "transcribed": "I still carry a key that opens nothing.\n I know that sounds sentimental, mostly I just forget to take it off the ring.",
+      "wordErrors": 0,
+      "referenceWords": 23,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "keys-1",
+      "expected": "Some days I think that is all a memory is. Something you have not got round to putting down.",
+      "transcribed": "Some days I think that is all a memory is, something you have not got round to putting down.",
+      "wordErrors": 0,
+      "referenceWords": 19,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "table-0",
+      "expected": "We had a mark on the kitchen table. A hot pan, years ago. When we moved, the new owners asked if we could leave the table.",
+      "transcribed": "We had a mark on the kitchen table, a hot pan years ago, when we moved the new owners\n asked if we could leave the table.",
+      "wordErrors": 0,
+      "referenceWords": 26,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "table-1",
+      "expected": "I nearly told them about the mark. As if they needed to know whose mistake it was.",
+      "transcribed": "I nearly told them about the mark, as if they needed to know whose mistake it was.",
+      "wordErrors": 0,
+      "referenceWords": 17,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "silence-0",
+      "expected": "There is a difference between nobody listening and not being interrupted. It took me an embarrassingly long time to notice.",
+      "transcribed": "There is a difference between nobody listening and not being interrupted.\n It took me an embarrassingly long time to notice.",
+      "wordErrors": 0,
+      "referenceWords": 20,
+      "wordErrorRate": 0.0
+    },
+    {
+      "id": "silence-1",
+      "expected": "Anyway. You do not need to answer that. I am quite all right back here.",
+      "transcribed": "Anyway, you do not need to answer that.\n I am quite all right back here.",
+      "wordErrors": 0,
+      "referenceWords": 15,
+      "wordErrorRate": 0.0
+    }
+  ]
+}

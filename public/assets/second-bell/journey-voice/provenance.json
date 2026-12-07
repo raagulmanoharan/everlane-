@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/kyutai-labs/pocket-tts/releases/tag/v4.0.1",
+  "binaryVersion": "3.3.0",
+  "modelSource": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english",
+  "voiceSource": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/blob/a3055dcb533cf2ec90458008a01e7cef550bae2a/languages/english/embeddings/alba.safetensors",
+  "voiceCredit": "Alba MacKenna, casual preset, CC BY 4.0; https://huggingface.co/kyutai/tts-voices",
+  "modelLicense": "CC-BY-4.0",
+  "inferenceLicense": "MIT",
+  "authorship": "Original fictional one-sided dialogue; synthesized, not a recording of the voice contributor delivering these words. No celebrity voice reference or cloning.",
+  "runtime": "Only MP3 files ship. No provider key, external inference or browser speech/model download.",
+  "inputs": {
+    "binary archive": {
+      "bytes": 8641335,
+      "sha256": "9abff0aa138a804e44052952d8c3bdaae247fb267ca8f4b83fe178897d1a0559"
+    },
+    "config": {
+      "bytes": 1652,
+      "sha256": "8d0995b68708db77558b1a385df1fca7fd2f3d240da7619f864a9d37a7154af6"
+    },
+    "model": {
+      "bytes": 219029196,
+      "sha256": "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d"
+    },
+    "voice": {
+      "bytes": 6244152,
+      "sha256": "4206b7194018c7e345e5cfd99f147caad36285df858ea153d0188c40d9f261e5"
+    }
+  }
+}

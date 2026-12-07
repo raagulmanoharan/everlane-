@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
     'drive-starts', 'road-character', 'local-skin', 'live-texture-slots',
-    'passing-showers', 'june-asset', 'june-behaviour', 'june-boarding', 'june-dialogue', 'june-chat', 'june-natural-voice', 'june-voice', 'second-bell', 'storm-budget', 'mobile-weather', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'occupant-posture', 'world-radio', 'stage-variants',
+    'passing-showers', 'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'storm-budget', 'mobile-weather', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'occupant-posture', 'world-radio', 'stage-variants',
     'performance-policy', 'county-float-codec', 'adaptive-foliage', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
     'botanical-cancellation', 'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
@@ -24,7 +24,7 @@ const suites = {
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   encounter: [
-    'june-asset', 'june-behaviour', 'june-boarding', 'june-dialogue', 'june-chat', 'june-natural-voice', 'june-voice', 'second-bell', 'local-skin',
+    'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'local-skin',
     'vehicle-fit', 'driver-asset', 'driver-pose-cache', 'occupant-posture', 'vehicle-controls', 'camera-transitions', 'photography',
     'phone-controller', 'weather-glass-lifecycle', 'precipitation-transitions',
     'storm-budget', 'mobile-weather', 'passing-showers', 'pre-rain-dust',

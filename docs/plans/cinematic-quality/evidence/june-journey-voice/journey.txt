@@ -1,0 +1,1 @@
+PASS: 44 original lines, linked contextual threads, 60-minute no-repeat trace, silent driver, pause/hazard/bell gates, bounded recent memory and no dialogue backlog.

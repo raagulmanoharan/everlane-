@@ -1,0 +1,114 @@
+{
+  "baseline": "979e49042e1f48c189f5eeeb54b1eddf49c38ed2",
+  "date": "2026-12-07",
+  "branch": "feat/atmosphere-and-visible-world",
+  "reviewScope": "Actual local synthesized speech; isolated reel, not gameplay recording. Voice naturalness awaits user listening review. No merge/deploy.",
+  "files": [
+    {
+      "file": "TRANSCRIPT.md",
+      "bytes": 5212,
+      "sha256": "4251b9446c94964b4f48018df0cecd46fea4cb85449e869bff0d63b93000f80d"
+    },
+    {
+      "file": "apology-0.mp3",
+      "bytes": 56684,
+      "sha256": "824574976108f7e755c2ee6a347b30e2abe2d44debcf783e58e8029034435293"
+    },
+    {
+      "file": "apology-1.mp3",
+      "bytes": 46508,
+      "sha256": "2d958f00d0ae615db4d1da782b14fdac05386bc863cf9c3e8eb688cee576b8ae"
+    },
+    {
+      "file": "authoring.txt",
+      "bytes": 1888,
+      "sha256": "4053f3af3fdd8f4a5f782a25f6f08c6d937caf1d426b5de851b66ea21086c4e7"
+    },
+    {
+      "file": "browser.json",
+      "bytes": 7500,
+      "sha256": "bd5ce95f4098b288a3db36f03c2b63a0b38c19de341f62c16d14c4f560cc9679"
+    },
+    {
+      "file": "browser.txt",
+      "bytes": 4455,
+      "sha256": "7580553ee9324a4380992909d6d271493be345033b7f4c712769bd1d181e616d"
+    },
+    {
+      "file": "build.txt",
+      "bytes": 3493,
+      "sha256": "47d4e60b5d95c81b797d875679934c5f5e960f74ac9c1e0d79806d6078abd0ea"
+    },
+    {
+      "file": "checks.txt",
+      "bytes": 6034,
+      "sha256": "a1dd625e4de6117750cf6840ff3c8ed6c29fc6bd192a53aea1801e96fa4db7bd"
+    },
+    {
+      "file": "dialogue.json",
+      "bytes": 2471,
+      "sha256": "286d88ed753f998da21009eb04e91f0d934df86d550b89774a109e504201899b"
+    },
+    {
+      "file": "good-0.mp3",
+      "bytes": 55340,
+      "sha256": "3e646238a5171bfb4959976ab2044de4ecb9fac9419515e213458a7a75e97da4"
+    },
+    {
+      "file": "good-1.mp3",
+      "bytes": 40748,
+      "sha256": "64456e7b321288d35f4fa4d6aee037d482d964c3eb4532ee60ab11664fa35932"
+    },
+    {
+      "file": "journey.txt",
+      "bytes": 166,
+      "sha256": "48804a2aebfe971174f0d3da975079a70f36180e17f8f6091f5008464574619f"
+    },
+    {
+      "file": "june-listening-review.mp3",
+      "bytes": 743372,
+      "sha256": "b3fc2d75c1ea9b40fdb9dda0bcbf45fc6938db759ffb2a5295b76b7bcfbf97f7"
+    },
+    {
+      "file": "memory-0.mp3",
+      "bytes": 38828,
+      "sha256": "6fa9f5620a980db49b861f9c34845a81be9cf232b75b7f06299fb9ef698a0160"
+    },
+    {
+      "file": "parting-0.mp3",
+      "bytes": 34988,
+      "sha256": "53b8be984d9b42ca1018ff91b52b0663c955fb3eb75be341ba0b246605bbef6c"
+    },
+    {
+      "file": "photo-persistence.txt",
+      "bytes": 173,
+      "sha256": "c039958c5845f6b1a659caa227fa75ac76869b14a11e300c9cdf17b8e6e240ae"
+    },
+    {
+      "file": "pickup-0.mp3",
+      "bytes": 38060,
+      "sha256": "0eea0a9c3f7a51c004455738adfe8a4ee015f8499752e69fc847541c2f079dfe"
+    },
+    {
+      "file": "transcription-check.json",
+      "bytes": 16276,
+      "sha256": "e4356d88290dd63ce9067501541c8e6a92795cf14499c2f14ad745a96ee25b35"
+    },
+    {
+      "file": "voice-bank.txt",
+      "bytes": 135,
+      "sha256": "a81938e1d134320d8560983f9c2d4e1449a71056b21fabbe6c322767b2769d63"
+    },
+    {
+      "file": "windows-0.mp3",
+      "bytes": 43820,
+      "sha256": "5f58a7b03f93e67cf722133c0bd3c4c2da5ba415b8a40a473df6903f68439b0d"
+    },
+    {
+      "file": "windows-1.mp3",
+      "bytes": 38060,
+      "sha256": "fa186bc26fbd855b3f93e32f9d9adea1091b65344ced624effd8c53e41927fd1"
+    }
+  ],
+  "voiceAssetsRepositoryPath": "public/assets/second-bell/journey-voice/manifest.json"
+}

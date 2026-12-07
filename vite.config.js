@@ -1,19 +1,12 @@
 import {cpSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
-import {defineConfig,loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
 // The normal build publishes every review gallery. The optional game build
 // keeps the public files and the reviews linked from the in-game credits.
 export default defineConfig(({command, mode}) => {
-  const conversationDev={name:'june-conversation-dev',configureServer(server){
-    let handler;
-    server.middlewares.use('/api/june-chat',async(req,res,next)=>{
-      if(!handler){const {createJuneChatHandler}=await import('./api/june-chat.js');handler=createJuneChatHandler({env:{...loadEnv(mode,process.cwd(),''),...process.env}});}
-      return handler(req,res);
-    });
-  }};
   const entries={rollupOptions:{input:{game:resolve('index.html'),controller:resolve('controller.html')}}};
-  if (command !== 'build' || mode !== 'game') return {build:entries,plugins:command==='serve'?[conversationDev]:[]};
+  if (command !== 'build' || mode !== 'game') return {build:entries};
   return {
     publicDir: false,
     build: {...entries,outDir: 'dist-game'},

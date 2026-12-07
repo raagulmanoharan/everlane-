@@ -1,0 +1,106 @@
+
+Checking june-asset
+{"passed":true,"triangles":10804,"bytes":5468728,"license":"MIT","rigged":true,"animations":["June_Idle","June_Hail","June_Acknowledge","June_Walk","June_Fold","June_Board","June_Seated"]}
+
+Checking june-behaviour
+PASS: June approaches, hails, acknowledges, pauses and rejects upper-deck presence.
+
+Checking june-boarding
+PASS: fade coverage, no visible relocation, six approach/headings, pause, following vehicle, local exit and cancellation before/after hidden pose change
+
+Checking june-journey
+PASS: 44 original lines, linked contextual threads, 60-minute no-repeat trace, silent driver, pause/hazard/bell gates, bounded recent memory and no dialogue backlog.
+
+Checking june-voice-bank
+PASS: one decoder/fetch, two-clip LRU under 2 MiB, bounded queue, byte/duration limits, missing assets, silence envelope and disposal.
+
+Checking june-voice
+{"passed":true,"bytes":1978000,"clips":44,"facialBones":5,"method":"offline Pocket TTS; original dialogue; local bounded playback"}
+
+Checking second-bell
+PASS: solo first, authentic parking, unforced cruise, pause, completed memory, bypass, later crossing, reload, deck rejection, one rare answer.
+PASS: shoulder-local amber points fade, never cast light, and dispose after use.
+
+Checking local-skin
+{"passed":true,"cases":5424,"maxWorldError":2.623459265033287e-11,"maxGpuError":1.52854791735791e-8,"maxPaletteTranslation":0.5}
+
+Checking vehicle-fit
+{
+  passed: true,
+  mirrorClearance: 0.012390783683470949,
+  evidence: [
+    { slope: [Array], clearances: [Array] },
+    { slope: [Array], clearances: [Array] },
+    { slope: [Array], clearances: [Array] }
+  ]
+}
+
+Checking driver-asset
+{
+  passed: true,
+  bytes: 1512332,
+  triangles: 5414,
+  bones: 52,
+  license: 'MIT',
+  sourceFaceRemoved: true
+}
+
+Checking driver-pose-cache
+{"passed":true,"bones":52,"rigidCases":60,"maximumMatrixError":4.848297976423055e-7,"maximumQuaternionError":0.0000010416669351809293,"maximumGripErrorDifference":2.9446480848424913e-7,"checks":["exact-angle cache","real rig fresh-solve parity","immediate world matrices","live grip error","live head visibility","non-rigid fallback and invalidation"],"hardwareFpsMeasured":false}
+
+Checking occupant-posture
+{"passed":true,"driver":[{"side":"L","soleClearance":0.004899501959135744,"kneeAngle":135.33233277902738},{"side":"R","soleClearance":0.0048992241487246235,"kneeAngle":139.08477327357642}],"maxFingerGap":0.011549846460321748,"june":[{"time":0,"side":"L","soleClearance":-0.004559129785231653,"kneeAngle":108.37626546634},{"time":0,"side":"R","soleClearance":-0.005159046197218409,"kneeAngle":113.06594835115123},{"time":2,"side":"L","soleClearance":-0.004559126548510317,"kneeAngle":108.389862831745},{"time":2,"side":"R","soleClearance":-0.005159359741130243,"kneeAngle":113.05164387975539},{"time":4,"side":"L","soleClearance":-0.004558826908121927,"kneeAngle":108.36628353664094},{"time":4,"side":"R","soleClearance":-0.005158922806615451,"kneeAngle":113.07702182405261},{"time":6,"side":"L","soleClearance":-0.004558441378081812,"kneeAngle":108.3624699337824},{"time":6,"side":"R","soleClearance":-0.005159199078508592,"kneeAngle":113.08128974840078},{"time":8,"side":"L","soleClearance":-0.004558847640339758,"kneeAngle":108.39010398532209},{"time":8,"side":"R","soleClearance":-0.005159170989538109,"kneeAngle":113.05130713020236},{"time":10,"side":"L","soleClearance":-0.004558742108382807,"kneeAngle":108.37352745289604},{"time":10,"side":"R","soleClearance":-0.005159473782556656,"kneeAngle":113.06894811964797},{"time":11.9,"side":"L","soleClearance":-0.004559406188070825,"kneeAngle":108.37851075105418},{"time":11.9,"side":"R","soleClearance":-0.005159828831761026,"kneeAngle":113.06599518979974}],"scope":"Real skinned soles, knee angles, lap wrists and wheel triangles; native visual review still required"}
+
+Checking vehicle-controls
+{"passed":true,"checks":["reverse","brake holds","forward acceleration","handbrake","Ackermann steering","wheel spin","suspension"]}
+
+Checking camera-transitions
+{
+  passed: true,
+  maxRelativeStep: 0.30244487397741315,
+  checks: [
+    'smooth position, rotation and FOV',
+    'moving vehicle attachment',
+    'rapid reversal',
+    'same-mode stability',
+    'mirrors only at the eye',
+    'recovery and scripted snaps'
+  ]
+}
+
+Checking photography
+Photography: matching optical framing, hardware-bounded 11 MP export, repeated entry/exit and target reuse passed.
+
+Checking phone-controller
+Phone controller: packet validation, neutral arming, stale input, pause, takeover, disconnect, horn, heartbeat jitter, portrait/landscape tilt, analogue Jolt throttle/steering/reverse and braking passed.
+
+Checking weather-glass-lifecycle
+✔ all cabin panes sample one pre-glass scene per render, including later renders within the same RAF (10.089184ms)
+✔ format changes and photo resize retire the previous source and return to the driving budget (3.721409ms)
+✔ material disposal releases the final copy and only its own bindings, never borrowed textures or geometry (3.031224ms)
+✔ a failed copy cannot mark the source ready; renderers without serials refresh conservatively (1.738887ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.489646
+
+Checking precipitation-transitions
+PASS: continuous seasonal precipitation, gradual onset, independent fall speeds, matching audio and bounded buffers.
+
+Checking storm-budget
+Storm budget passed: 2,400 instanced exposure ribbons, immutable GPU inputs, brighter heavy rain, no per-frame buffers or scene objects.
+
+Checking mobile-weather
+Weather representation passed: bounded varied ribbons, continuous intensity, independent winter snow and disposal.
+
+Checking passing-showers
+PASS: ordinary passing rain, continuous onset, saturated ground and sparse natural storm events.
+
+Checking pre-rain-dust
+PASS: dry terrain exclusions, four-query cap, stationary zero-work cache, stable world roots, fixed buffers, inactive draw suppression and disposal.
+
+22/22 encounter checks passed.

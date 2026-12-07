@@ -1,0 +1,1 @@
+PASS: one decoder/fetch, two-clip LRU under 2 MiB, bounded queue, byte/duration limits, missing assets, silence envelope and disposal.

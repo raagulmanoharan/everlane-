@@ -34,7 +34,39 @@ The ImageGen waiting and boarding studies are concepts. Production WebGPU
 captures, contact review and test limitations belong in
 `docs/plans/cinematic-quality/evidence/june-rain-revision`.
 
-## Natural motion and voice revision
+## Current one-sided passenger voice
+
+June no longer expects driver replies. `src/june-lines.js` contains 44 original
+lines: six story beats with variants, plus fourteen linked two-part reflections.
+`src/june-journey.js` selects and schedules whole recordings using actual rain,
+snow, mist, night and motion state. It preserves the crossing story and bounded
+recent-line memory. The bank is finite, not live generative conversation.
+
+Speech is authored offline with the official Pocket TTS Rust binary 3.3.0 from
+release v4.0.1, `english_2026-10` without-voice-cloning weights and the licensed
+Alba MacKenna casual preset. Input hashes, source URLs and licences are in
+`public/assets/second-bell/journey-voice/provenance.json`; output hashes/text are
+in its `manifest.json`. Model weights and binaries stay outside Git/public.
+Use local model/config/preset paths so batch authoring makes no API calls:
+
+```sh
+python3 tools/june/author-journey-voice.py BINARY LOCAL_CONFIG LOCAL_PRESET STAGING_DIRECTORY
+node tests/june-voice.mjs
+node tests/june-journey.mjs
+node tests/june-voice-bank.mjs
+python3 tools/june/package-review.py artifacts/june-journey-review
+```
+
+Only validated MP3s and attribution enter the public bank. One fetch/decode at
+a time, two cached clips and a 2 MiB PCM cache; no full bank preload. Original
+pitch/timing remain intact. The existing mouth bones follow an amplitude
+envelope, not phoneme-accurate lip sync. Review the actual recordings before
+claiming natural acting quality. The old API routes and typed-chat UI are retired.
+
+## Historical motion and voice revision
+
+The choreography and Kokoro workflow below were superseded by the black dissolve
+and current Pocket TTS bank. They document earlier work, not current instructions.
 
 The side-entry sit transition is sourced from Rocketbox, then root-motion warped
 in Blender to the actual sedan. Source torso/hip timing remains; two-bone leg IK

@@ -2,16 +2,19 @@ Bell Ring, Dalesome, Freesound 352927, CC0 1.0.
 https://freesound.org/people/Dalesome/sounds/352927/
 Mono 24 kHz Ogg conversion of the published preview.
 
-June's fictional dialogue is synthesized offline with Kokoro 82M v1.0,
-stock bf_emma voice, kokoro-onnx 0.6.1. No voice cloning, celebrity imitation,
-model weights or inference runtime is included in the game.
-Model card and Apache-2.0 license: https://huggingface.co/hexgrad/Kokoro-82M
-Inference tool (MIT): https://github.com/thewh1teagle/kokoro-onnx
-Voice catalogue: https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
-Modifications: original dialogue, individual pace and pauses, -23 LUFS,
-70 Hz high-pass / 9 kHz low-pass, mono 24 kHz Vorbis. No pitch shifting.
+June: original fictional dialogue, AI-synthesized offline with Kyutai Pocket TTS.
+Voice: Alba MacKenna, licensed casual preset (CC BY 4.0).
+https://huggingface.co/kyutai/tts-voices
+Model: english_2026-10, official without-voice-cloning weights, CC BY 4.0.
+https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+License: https://creativecommons.org/licenses/by/4.0/
+Inference runtime: Pocket TTS (MIT), Rust binary 3.3.0, release v4.0.1.
+https://github.com/kyutai-labs/pocket-tts
+Original dialogue and context-based sequencing. Normalized to -22 LUFS,
+65 Hz high-pass, -3 dBTP, 24 kHz mono MP3 64 kbps. No pitch or tempo change.
+Synthetic voice; the contributor did not record these lines or endorse the game.
+No actor imitation, provider key, voice model or inference runtime ships.
+Sources, input and output hashes: journey-voice/provenance.json and manifest.json.
 
-Offline phoneme timing: Rhubarb Lip Sync 1.14.0 (MIT), Daniel Wolf.
-https://github.com/DanielSWolf/rhubarb-lip-sync
-Only generated mouth-cue JSON ships. No lip-sync binary runs in the browser.
-Source URLs, immutable model hashes and output hashes: voice/provenance.json
+The previous Kokoro / Rhubarb voice review is historical and no longer shipped.
+Its provenance and authoring tools are retained in Git history and review docs.

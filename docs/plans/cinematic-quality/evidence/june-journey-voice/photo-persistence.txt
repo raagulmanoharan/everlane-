@@ -1,0 +1,1 @@
+Photo storage passed: reload, original bytes, 6 MB print, full/corrupt localStorage, atomic duplicate rollback, deletion, unavailable storage, baked film border and colour.
