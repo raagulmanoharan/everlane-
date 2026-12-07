@@ -45,6 +45,46 @@ async function run(op,surface){
  return {op,surface,shifts,at50,s100,peakSpeed,peakSlip,startPace,stopAt,brakeTorque,surfaceSlip,trace};
  }finally{p.sim.free();}
 }
+// Same real sedan, same road and digital inputs, different control tune.
+async function steeringPass(tune,speed,wetness,handbrake=false){
+ const config={...roadSedanConfig(asset),drivingTune:tune};
+ const p=await createJoltVehicle(config,0,1.2,0,{wetness:()=>wetness});
+ try{
+  p.sim.createCollider(ColliderDesc.cuboid(90,.5,180).setTranslation(0,-.5,0).setMaterial('asphalt'));
+  function step(input){
+   const v=p.body.linvel(),q=p.body.rotation();
+   const pace=-(v.x*2*(q.x*q.z+q.w*q.y)+v.y*2*(q.y*q.z-q.w*q.x)+v.z*(1-2*(q.x*q.x+q.y*q.y)));
+   p.input(dt,pace,input);p.sim.timestep=dt;p.sim.step();
+   return p.drivetrain.state.handling;
+  }
+  for(let i=0;i<180;i++)step(keys());
+  p.body.setLinvel({x:0,y:0,z:-speed});
+  for(let i=0;i<45;i++)step(keys());
+  let firstYaw=0,peakYaw=0,crossMs=null,peakSlip=0,endSlip=0,grounded=4;
+  for(let i=0;i<120;i++){
+   const h=step(i<24?(handbrake?keys('right','handbrake'):keys('right')):i<39?keys('left'):keys());
+   const yaw=Math.abs(p.body.angvel().y);
+   if(i===8)firstYaw=yaw;
+   if(i<24)peakYaw=Math.max(peakYaw,yaw);
+   if(i>=24&&i<39&&h.steer<0&&crossMs===null)crossMs=(i-23)*dt*1000;
+   peakSlip=Math.max(peakSlip,Math.abs(h.slipAngle));
+   grounded=Math.min(grounded,h.groundedWheels);
+   endSlip=Math.abs(h.slipAngle);
+  }
+  return {firstYaw,peakYaw,crossMs,peakSlip,endSlip,grounded};
+ }finally{p.sim.free();}
+}
+const comparisons={};
+for(const [name,speed,wet,slide] of [['backroad',12,0,false],['motorway',30,1,false],['wetSlide',17,1,true]]){
+ const before=await steeringPass('baseline-road',speed,wet,slide),after=await steeringPass(undefined,speed,wet,slide);
+ assert.equal(after.grounded,4);
+ comparisons[name]={before,after};
+}
+const {backroad,motorway,wetSlide}=comparisons;
+assert(backroad.after.firstYaw>backroad.before.firstYaw*1.12,JSON.stringify(backroad));
+assert(motorway.after.peakYaw<motorway.before.peakYaw*.95,JSON.stringify(motorway));
+assert(wetSlide.after.crossMs<wetSlide.before.crossMs&&wetSlide.after.endSlip<.035,JSON.stringify(wetSlide));
+if(process.env.DRIVE_DIAGNOSTICS)console.error(JSON.stringify(comparisons,null,2));
 const runs=await Promise.all([run('launch','dry'),run('stop','dry'),run('stop','wet'),run('bend','wet'),run('drift','wet'),run('drift','dry')]);
 const [launch,stopDry,stopWet,bend,drift]=runs;
 if(process.env.DRIVE_DIAGNOSTICS)console.error(JSON.stringify(runs.map(({trace,...r})=>r),null,2));
