@@ -1,0 +1,13 @@
+Bell Ring, Dalesome, Freesound 352927, CC0 1.0.
+https://freesound.org/people/Dalesome/sounds/352927/
+Mono 24 kHz Ogg conversion of the published preview.
+
+June's temporary synthetic dialogue: generated offline with Piper (OHF-Voice,
+piper-tts 1.9.0) and the stock en_GB-cori-medium model. No model or Piper
+runtime is bundled. These are fictional lines, not a human performance.
+Model card: https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_GB/cori/medium/MODEL_CARD
+Voice dataset: Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA Corporation,
+CC BY 4.0, https://www.openslr.org/109/, https://creativecommons.org/licenses/by/4.0/
+Source reader: Cori Samuel (LibriVox, public-domain audiobook recordings).
+Modifications: synthesized original dialogue; high-pass/low-pass, level
+normalization, and mono 24 kHz Ogg encoding.
