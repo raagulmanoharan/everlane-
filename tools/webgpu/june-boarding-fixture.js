@@ -26,7 +26,44 @@ figure.update(position,story,.05);for(let i=0;i<1000&&!figure.state.ready&&!figu
 function advance(seconds){for(let i=0;i<Math.round(seconds*60);i++)figure.update(position,story,1/60);}
 advance(1);const target=new THREE.RenderTarget(960,540,{type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace,depthBuffer:true});
 async function capture(name){renderer.setRenderTarget(target);renderer.render(scene,camera);const pixels=await renderer.readRenderTargetPixelsAsync(target,0,0,960,540);renderer.setRenderTarget(null);const c=document.createElement('canvas');c.width=960;c.height=540;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),960,540),0,0);return{image:c.toDataURL(),renderer:rendererDiagnostics(renderer),state:{kind:'Production rig and original sedan diagnostic, not gameplay',name,figure:figure.state,door:door.openness,closedDoorVertexError:closedError,originalTrianglesPreserved:true,memory:{...renderer.info.memory}}};}
+// Deterministic review playback changes only the diagnostic camera/player
+// position. Production clips, crossfades, controller and exit are untouched.
+let reviewTime=0,seatedAt=null,departedAt=null,reviewExiting=false;
+const reviewEvents=[];
+function reviewView(eye,look){camera.position.set(...eye);camera.lookAt(...look);}
 window.__materials={
+ reviewStart:async()=>{
+  figure.setSpeechData(await fetch('/assets/second-bell/voice/mouth-cues.json').then(r=>r.json()));
+  position.set(-3.4,0,100);for(let i=0;i<180;i++)figure.update(position,story,1/60);
+  reviewView([-1.1,1.5,-1.3],[-3.4,1.08,1.4]);
+ },
+ reviewFrame:async()=>{
+  const dt=1/24;
+  if(reviewTime<3)position.set(-3.4,0,100);
+  else if(reviewTime<6)position.set(-3.4,0,30);
+  else position.set(0,0,0);
+  if(reviewTime>=8&&figure.state.boarding.phase==='waiting'){
+   reviewView([-4.4,1.85,3.6],[-1.35,.95,.85]);
+   if(!figure.beginBoarding(()=>story.riding=true))throw Error('Review boarding refused');
+  }
+  if(story.riding&&seatedAt===null){
+   seatedAt=reviewTime;reviewView([.32,1.12,.07],[-.39,1.02,.9]);
+   figure.speak('pickup',()=>Math.max(0,reviewTime-seatedAt-.5));
+   reviewEvents.push({name:'pickup voice',time:reviewTime+.5});
+  }
+  if(seatedAt!==null&&reviewTime-seatedAt>=8&&!reviewExiting){
+   figure.stopSpeech();reviewExiting=true;
+   reviewView([-4.4,1.85,3.6],[-1.35,.95,.85]);
+   if(!figure.beginExit(()=>story.quiet=true))throw Error('Review exit refused');
+  }
+  figure.update(position,story,dt);reviewTime+=dt;
+  const phase=figure.state.boarding.phase;
+  const label=phase==='waiting'?figure.state.behaviour.mode:phase;
+  if(reviewEvents.at(-1)?.name!==label&&!reviewEvents.some(e=>e.name===label))reviewEvents.push({name:label,time:reviewTime-dt});
+  if(phase==='departed'&&departedAt===null)departedAt=reviewTime;
+  const result=await capture('Complete current animation review');
+  return {...result,review:{time:reviewTime,label,events:reviewEvents,done:departedAt!==null&&reviewTime-departedAt>2}};
+ },
  movieStart:()=>{camera.position.set(-5.6,2.25,5.4);camera.lookAt(-1.15,.95,.7);if(!figure.beginBoarding(()=>story.riding=true))throw Error('Boarding refused');},
  movieFrame:async()=>{advance(1/12);return capture('Continuous native WebGPU boarding animation');},
  waiting:()=>capture('Waiting'),

@@ -1,0 +1,50 @@
+{
+  "implementationCommit": "3587ecf595fb658283571f5aa62005d9a3b03a6b",
+  "kind": "Review-only artifacts. No production src/public changes.",
+  "files": {
+    "father.mp3": {
+      "bytes": 106412,
+      "sha256": "b59b613bd6929de52b07c2428e40a1c605548432e44f8964d0d8ee5df15de656"
+    },
+    "all-dialogue.mp3": {
+      "bytes": 623276,
+      "sha256": "2f2acc930e38bc448beec40dc75d1f066b074c9e7947065f5301bb8fa0742597"
+    },
+    "dialogue.json": {
+      "bytes": 1733,
+      "sha256": "dd2bfd084ed07127e9ffa383e525a64aeb855938e0f4220ae80c8e781a80353f"
+    },
+    "parting.mp3": {
+      "bytes": 64172,
+      "sha256": "e312a686cd20d57fd9aa017f523fb97646841a566b09785fbe6b67f242037781"
+    },
+    "full-cycle.mp4": {
+      "bytes": 996979,
+      "sha256": "cfea14cddf17dd41ce3d53c2fe963f282f24727fe24072eb0f17a40f1b335a6a"
+    },
+    "thought.mp3": {
+      "bytes": 89516,
+      "sha256": "65a9e1f57df4595f45b9a82e38d3d9c96a033bed3250ae6b7a757b48d60435f0"
+    },
+    "cycle-dialogue.srt": {
+      "bytes": 91,
+      "sha256": "4fbd79c67a28afca77017b38f1837edfd32ed407e4499d2a3cae751b150dbcc4"
+    },
+    "pickup.mp3": {
+      "bytes": 58028,
+      "sha256": "e7846f8f793b7bd42a7564dd3d1c90bf315cfb80e223cc0cb90db939f98b9c43"
+    },
+    "memory.mp3": {
+      "bytes": 99884,
+      "sha256": "094d665998581ee177cbc8715c13bf71f164396f6efed748b50ed69393a058a4"
+    },
+    "report.json": {
+      "bytes": 3456,
+      "sha256": "2aa18a5b2ec61d6a7f83653ac74e83b53cf14fd4ad14574bf50a9e92dcbb7b60"
+    },
+    "seat.mp3": {
+      "bytes": 66092,
+      "sha256": "1d3b0f2a64a3ffaa3e505a6a86554b4a04dde5f649214a15bcc8b1e3af5c5c09"
+    }
+  }
+}

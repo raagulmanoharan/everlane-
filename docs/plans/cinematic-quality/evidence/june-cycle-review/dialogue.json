@@ -1,0 +1,55 @@
+{
+  "kind": "Existing game voice clips, production low-pass/gain, isolated audition; no live AI responses.",
+  "gapSeconds": 1.5,
+  "durationSeconds": 38.895875000000004,
+  "lines": [
+    {
+      "id": "pickup",
+      "title": "Pickup",
+      "text": "Thanks. I\u2019m in no rush, if you\u2019re going the long way.",
+      "startSeconds": 0,
+      "durationSeconds": 3.566667,
+      "file": "pickup.mp3"
+    },
+    {
+      "id": "seat",
+      "title": "Settling into the seat",
+      "text": "Sorry about the seat. I thought the bus still ran on Sundays.",
+      "startSeconds": 5.067,
+      "durationSeconds": 4.066,
+      "file": "seat.mp3"
+    },
+    {
+      "id": "thought",
+      "title": "Homesickness",
+      "text": "You can stop going somewhere and still know every turn. I think that\u2019s a kind of homesickness.",
+      "startSeconds": 10.633,
+      "durationSeconds": 5.54,
+      "file": "thought.mp3"
+    },
+    {
+      "id": "memory",
+      "title": "The bell",
+      "text": "There was a bell up at the crossing. Just when I thought it was done, I\u2019d hear it again, down by the water.",
+      "startSeconds": 17.673,
+      "durationSeconds": 6.186583,
+      "file": "memory.mp3"
+    },
+    {
+      "id": "father",
+      "title": "Her father",
+      "text": "He used to work at the crossing. For years I took the long way round. Then one day I couldn\u2019t remember why.",
+      "startSeconds": 25.359,
+      "durationSeconds": 6.583292,
+      "file": "father.mp3"
+    },
+    {
+      "id": "parting",
+      "title": "Parting",
+      "text": "Here\u2019s fine. It was nice not having to fill the silence.",
+      "startSeconds": 33.443,
+      "durationSeconds": 3.953333,
+      "file": "parting.mp3"
+    }
+  ]
+}

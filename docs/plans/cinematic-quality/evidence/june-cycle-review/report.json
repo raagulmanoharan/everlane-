@@ -1,0 +1,152 @@
+{
+  "kind": "Continuous production character/door animation in native WebGPU diagnostic studio. Not full-world gameplay or realtime hardware performance.",
+  "fps": 24,
+  "frames": 1209,
+  "errors": [],
+  "passed": true,
+  "finalState": {
+    "kind": "Production rig and original sedan diagnostic, not gameplay",
+    "name": "Complete current animation review",
+    "figure": {
+      "ready": true,
+      "visible": true,
+      "position": [
+        -3.4,
+        0,
+        1.4
+      ],
+      "triangles": 10804,
+      "rigged": true,
+      "clips": [
+        "June_Idle",
+        "June_Hail",
+        "June_Acknowledge",
+        "June_Walk",
+        "June_Fold",
+        "June_Board",
+        "June_Seated"
+      ],
+      "behaviour": {
+        "mode": "acknowledge",
+        "headYaw": -0.003198146370494347,
+        "clock": 11.999999999999961
+      },
+      "boarding": {
+        "phase": "departed",
+        "time": 3.2083333333333304,
+        "walkTime": 5.762330924974618,
+        "door": 0
+      },
+      "poseUpdates": 1206,
+      "speech": false,
+      "facialBones": 5,
+      "error": null
+    },
+    "door": 0,
+    "closedDoorVertexError": 1.2954380798003324e-8,
+    "originalTrianglesPreserved": true,
+    "memory": {
+      "attributes": 73,
+      "attributesSize": 2047464,
+      "geometries": 20,
+      "indexAttributes": 20,
+      "indexAttributesSize": 165084,
+      "indirectStorageAttributes": 0,
+      "indirectStorageAttributesSize": 0,
+      "programs": 19,
+      "programsSize": 132268,
+      "readbackBuffers": 0,
+      "readbackBuffersSize": 0,
+      "renderTargets": 1,
+      "storageAttributes": 0,
+      "storageAttributesSize": 0,
+      "textures": 18,
+      "texturesSize": 63596356,
+      "uniformBuffers": 35,
+      "uniformBuffersSize": 53888,
+      "total": 65995060
+    }
+  },
+  "renderer": {
+    "backend": "WebGPU",
+    "threeRevision": "187",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": true
+    },
+    "timestampQueries": true,
+    "maxTextureSize": 8192,
+    "maxStorageBufferBindingSize": 134217728,
+    "maxBufferSize": 268435456,
+    "lost": null,
+    "errors": [],
+    "disposed": false,
+    "frameQueue": {
+      "limit": 2,
+      "pending": 0,
+      "submitted": 0,
+      "completed": 0,
+      "skipped": 0,
+      "peak": 0,
+      "failed": null
+    }
+  },
+  "cycle": {
+    "time": 50.37499999999932,
+    "label": "departed",
+    "events": [
+      {
+        "name": "idle",
+        "time": 0
+      },
+      {
+        "name": "hail",
+        "time": 3.0416666666666643
+      },
+      {
+        "name": "acknowledge",
+        "time": 6.000000000000008
+      },
+      {
+        "name": "folding",
+        "time": 8.000000000000021
+      },
+      {
+        "name": "walking",
+        "time": 11.166666666666643
+      },
+      {
+        "name": "boarding",
+        "time": 15.916666666666575
+      },
+      {
+        "name": "seated",
+        "time": 24.250000000000142
+      },
+      {
+        "name": "pickup voice",
+        "time": 24.79166666666681
+      },
+      {
+        "name": "exiting",
+        "time": 32.29166666666701
+      },
+      {
+        "name": "returning",
+        "time": 40.58333333333321
+      },
+      {
+        "name": "unfolding",
+        "time": 45.08333333333295
+      },
+      {
+        "name": "departed",
+        "time": 48.2916666666661
+      }
+    ],
+    "done": true
+  }
+}
