@@ -8,6 +8,7 @@ import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
 import {nearestRoadSurface,indexRoadNetwork} from './destination-road-network.js';
 import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
+import {returnCrossingPreview} from './return-crossing-clue.js';
 import {COUNTY} from './county-config.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
@@ -276,11 +277,11 @@ export function createAuthoredSites(world){
   clueCache=[];
   const plans=AUTHORED_DISCOVERIES.map(s=>plan(s.id)),roadAt=createClueRoadQuery(world,plans);
   if(world.county?.manifest.clues){
-   clueCache=clearBillboardRoads(world.county.manifest.clues,{
-    widthFor:c=>c.billboardWidth||plan(c.siteId).billboard.width,roadAt,
-    heightAt:(x,z)=>world.heightAt(x,z,true),
-    validPoint:(x,z)=>world.county.inside(x,z)&&world.county.waterLevelAt(x,z)===null,
-   });return clueCache;
+   const base=world.county.manifest.clues,heightAt=(x,z)=>world.heightAt(x,z,true);
+   const validPoint=(x,z)=>world.county.inside(x,z)&&world.county.waterLevelAt(x,z)===null;
+   const ns09=plans.find(p=>p.id==='echo_underpass');
+   const local=ns09?base.map(c=>returnCrossingPreview(c,ns09,{world,roadAt,heightAt,validPoint,otherClues:base})):base;
+   clueCache=clearBillboardRoads(local,{widthFor:c=>c.billboardWidth||plan(c.siteId).billboard.width,roadAt,heightAt,validPoint});return clueCache;
   }
   for(const [index,p]of plans.entries())for(const kind of ['billboard','map']){
    const entrance=surveyEntrance(p);

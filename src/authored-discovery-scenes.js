@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {buildOldGrowthGrove} from './old-growth-grove.js';
 import {buildSadHill} from './sad-hill.js';
-import {buildKeeperPierDetails} from './keeper-pier-details.js';
+import {buildKeeperPierDetails,keeperLanternGeometry,KEEPER_LANTERN} from './keeper-pier-details.js';
 import catalog from './landmark-catalog.js';
 import {buildCampusDetailsSteps} from './authored-campus-details.js';
 import {finishBuild} from './cooperative.js';
@@ -70,8 +70,13 @@ export function* buildAuthoredSceneSteps(spec,t){
   box(14,-.70,76,46,2,42,concrete,true);for(const x of [-9,37])rail(x,56,x,96,.3);rail(-9,96,37,96,.3);
   const x=14,z=79;light(x,59.1,z,{kind:'beacon'});cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
   for(const y of [7,15,23,31,39,47]){cylinder(x,y+.7,z,7.3-y*.045,7.3-y*.045,.17,metal,36);for(const s of [-1,1]){box(x+s*2.3,y,z-(7.2-y*.043),.95,2.2,.18,metal);panel(x+s*2.3,y,z-(7.3-y*.043),.70,1.95,y===31&&s===1?amber:glass);}}
-  cylinder(x,56.2,z,6.6,6.6,1.2,metal,40);cylinder(x,59.1,z,3.8,3.8,4.4,amber,32);
-  for(let i=0;i<20;i++){const a=i*TAU/20;beam([x+Math.sin(a)*3.95,56.8,z+Math.cos(a)*3.95],[x+Math.sin(a)*3.95,61.5,z+Math.cos(a)*3.95],.10,metal);beam([x+Math.sin(a)*6.1,56.8,z+Math.cos(a)*6.1],[x+Math.sin(a)*6.1,58,z+Math.cos(a)*6.1],.05,metal);}
+  cylinder(x,56.2,z,6.6,6.6,1.2,metal,40);
+  // The lantern reads as glowing lenses seated in a metal sill and head,
+  // not as a solid piece of glowing plastic. All use existing batches.
+  deferGeometry(()=>keeperLanternGeometry(x,z,false),metal);
+  deferGeometry(()=>keeperLanternGeometry(x,z,true),amber);
+  const {panes,radius,sill,roof:lanternRoof}=KEEPER_LANTERN;
+  for(let i=0;i<panes;i++){const a=i*TAU/panes;beam([x+Math.sin(a)*radius,sill,z+Math.cos(a)*radius],[x+Math.sin(a)*radius,lanternRoof,z+Math.cos(a)*radius],.10,metal);beam([x+Math.sin(a)*6.1,56.8,z+Math.cos(a)*6.1],[x+Math.sin(a)*6.1,58,z+Math.cos(a)*6.1],.05,metal);}
   ring(x,58,z,6.1);const roof=new THREE.ConeGeometry(5.2,3.2,32);roof.translate(x,63.1,z);add(roof,metal);beam([x,64.7,z],[x,68,z],.12,metal);
   box(-1,2.8,67,14,5.6,11,pale,true);gable(-1,5.6,67,15.5,12.5,3.4);door(-1,61.4);windowRow(-5,3.1,61.4,3,4,1.4,1.9,1);box(3,8.3,69,1,2,1.1,concrete);pipes(5.5,69,5.5);
   bed(-82,-90,10,20,16);bed(82,-90,10,20,16);bench(-30,-33);bench(30,-33);rubble(-51,-30,20);break;
@@ -156,7 +161,9 @@ export function* buildAuthoredSceneSteps(spec,t){
  }
  case 'departure_court':{
   footprint(186,127,0,10,pavement);box(0,9.5,61,142,19,34,concrete,true);gridRoof(0,19.3,61,146,38);wallPanels(0,43.8,135,18,5);
-  for(const x of [-54,-27,0,27,54]){door(x,43.7);box(x,3.2,43.6,11,5.8,.16,red);for(const dx of [-4,-2,0,2,4])box(x+dx,3.2,43.47,.07,5.7,.07,metal);}
+  // Use the red panel as destination-bay trim ABOVE each door. The old
+  // plate and its mullions sat in front of the handle and glazing at eye level.
+  for(const x of [-54,-27,0,27,54]){door(x,43.7);box(x,3.43,43.6,11,.96,.16,red);for(const dx of [-4,-2,0,2,4])box(x+dx,3.43,43.47,.07,.90,.07,metal);}
   // A deep column/truss rhythm gives the canopy its civic scale; no giant doors.
   for(const x of [-70,-50,-30,-10,10,30,50,70]){
    for(const z of [-30,29]){box(x,5.5,z,.95,11,1.15,concrete,true);box(x,.2,z,1.6,.4,1.8,concrete);}

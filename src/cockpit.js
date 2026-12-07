@@ -22,7 +22,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
   ]);
   const {fits:mirrorFits,anchor:mirrorAnchor}=fitVehicleMirrors(metadata);
   const cabin=new THREE.Group();cabin.name='Uploaded weathered sedan';scene.add(cabin);
-  const glazing=createWeatherGlass({renderer,camera});let viewMode='cockpit',sourceBodyMap;
+  const glazing=createWeatherGlass({renderer,camera});let viewMode='cockpit',sourceBodyMap;const wheelYawInverse=new THREE.Quaternion();
   const actualWheel=new THREE.Group();actualWheel.name='Authored sedan steering wheel';actualWheel.position.fromArray(metadata.steering.pivot);cabin.add(actualWheel);
   const steeringAxis=new THREE.Vector3().fromArray(metadata.steering.axis).normalize(),wheel=new THREE.Object3D();
   const lever=new THREE.Group();lever.name='Authored transmission selector';lever.position.fromArray(metadata.selector.pivot);cabin.add(lever);
@@ -128,7 +128,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false}={}) 
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
-      for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;rig.steer.position.set(w.connection.x,w.connection.y-w.suspensionLength-metadata.bodyToModelY,w.connection.z);rig.steer.rotation.y=w.steering;rig.spin.rotation.x=w.rotation;rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
+      for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.y=w.steering;if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       cabin.updateMatrixWorld(true);
       driver.update(wheel.rotation.z);
       headlamps.updateWorld();

@@ -54,27 +54,29 @@ export function botanicalGeometry(data,{alignedNormals=false}={}){
  return g;
 }
 
+function geometryStride(data){
+ const aligned=(array,normalized)=>array.BYTES_PER_ELEMENT*(normalized&&(3*array.BYTES_PER_ELEMENT)%4?4:3);
+ return 3*data.position.BYTES_PER_ELEMENT+aligned(data.normal,data.normal instanceof Int16Array)+2*data.uv.BYTES_PER_ELEMENT+(data.canopy?4:0)+(data.snowNormal?aligned(data.snowNormal,true):0);
+}
+
 /** Fixed-size multi-draw pages. Retired geometry slots are overwritten in place;
  * a streamed tree never compacts or resizes all the already-visible trees. */
 export const BOTANICAL_PAGE_BUDGET=Object.freeze({bytes:8*1024*1024,trees:32,vertices:524288,indices:1048576});
 
-function pageCapacity(geometry,reservedV,reservedI){
+function pageCapacity(stride,reservedV,reservedI){
  // A tree used to reserve up to 32 copies regardless of their byte size.
  // Sparse species/LODs then allocated and uploaded ~22 MiB on their first draw.
  // Budget the actual aligned layout, including uint32 indices, instead. A
  // single oversized genome still fits intact; no live page is ever resized.
- const stride=Object.values(geometry.attributes).reduce((n,a)=>n+a.itemSize*a.array.BYTES_PER_ELEMENT,0);
  const copies=Math.max(1,Math.min(BOTANICAL_PAGE_BUDGET.trees,Math.floor(BOTANICAL_PAGE_BUDGET.bytes/(reservedV*stride+reservedI*4))));
  return {vertices:Math.max(reservedV,Math.min(BOTANICAL_PAGE_BUDGET.vertices,reservedV*copies)),
   indices:Math.max(reservedI,Math.min(BOTANICAL_PAGE_BUDGET.indices,reservedI*copies))};
 }
 
 export class BotanicalBatches{
- constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();}
- add(data,material,matrix,shadows,revealStart){
-  // Align only mutable multi-draw pages. Static prototypes and experimental
-  // meshlet consumers keep the canonical compact geometry contract.
-  const g=botanicalGeometry(data,{alignedNormals:true}),v=g.attributes.position.count,i=g.index.count;
+ constructor(scene){this.scene=scene;this.pools=new Map();this.materialPools=new Map();this.serial=0;this.reusedSlots=0;this.revealColor=new THREE.Color();this.pageBytes=0;this.reuseRevision=0;}
+ plan(data,material){
+  const v=data.position.length/3,i=data.index.length;
   const pages=this.materialPools.get(material.uuid)||[];
   let pool=null,slot=null,waste=Infinity;
   for(const page of pages)for(const free of page.free){
@@ -84,11 +86,17 @@ export class BotanicalBatches{
   }
   const reservedV=Math.ceil(v/256)*256,reservedI=Math.ceil(i/512)*512;
   if(!pool)pool=pages.find(p=>p.mesh.unusedVertexCount>=reservedV&&p.mesh.unusedIndexCount>=reservedI&&p.mesh.instanceCount<p.mesh.maxInstanceCount);
+  if(pool)return {pool,slot,pages,reservedV,reservedI,pageBytes:0};
+  const stride=geometryStride(data),{vertices,indices}=pageCapacity(stride,reservedV,reservedI);
+  return {pool,slot,pages,reservedV,reservedI,vertices,indices,pageBytes:vertices*stride+indices*(vertices>65535?4:2)};
+ }
+ add(data,material,matrix,shadows,revealStart,planned){
+  const g=botanicalGeometry(data,{alignedNormals:true}),i=g.index.count;
+  let {pool,slot,pages,reservedV,reservedI,vertices,indices,pageBytes}=planned??this.plan(data,material);
   if(!pool){
-   const {vertices,indices}=pageCapacity(g,reservedV,reservedI);
    const mesh=new THREE.BatchedMesh(128,vertices,indices,material);
    mesh.sortObjects=false;mesh.frustumCulled=false;mesh.perObjectFrustumCulled=true;mesh.castShadow=shadows;mesh.receiveShadow=true;mesh.name='Unique EZ Tree multi-draw';
-   pool={id:++this.serial,mesh,vertices,indices,free:[],live:0};pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);
+   pool={id:++this.serial,mesh,vertices,indices,free:[],live:0,pageBytes};this.pageBytes+=pageBytes;pages.push(pool);this.materialPools.set(material.uuid,pages);this.pools.set(pool.id,pool);this.scene.add(mesh);
   }
   const m=pool.mesh;
   if(slot){pool.free.splice(pool.free.indexOf(slot),1);m.setGeometryAt(slot.geometry,g);this.reusedSlots++;}
@@ -103,14 +111,15 @@ export class BotanicalBatches{
  visible(handle,value){if(handle&&!handle.released&&handle.visible!==value){handle.visible=value;handle.pool.mesh.setVisibleAt(handle.instance,value);}}
  remove(handle){
   if(!handle||handle.released)return;handle.released=true;handle.visible=false;
-  const p=handle.pool;p.mesh.deleteInstance(handle.instance);p.free.push(handle.slot);p.live--;
+  const p=handle.pool;p.mesh.deleteInstance(handle.instance);p.free.push(handle.slot);p.live--;this.reuseRevision++;
   if(!p.live){
+   this.pageBytes-=p.pageBytes;
    this.scene.remove(p.mesh);p.mesh.dispose();this.pools.delete(p.id);
    const pages=this.materialPools.get(p.mesh.material.uuid);pages.splice(pages.indexOf(p),1);if(!pages.length)this.materialPools.delete(p.mesh.material.uuid);
   }
  }
- get bytes(){let bytes=0;for(const p of this.pools.values()){bytes+=p.mesh.geometry.index?.array.byteLength||0;for(const a of Object.values(p.mesh.geometry.attributes))bytes+=a.array.byteLength;}return bytes;}
- dispose(){for(const p of this.pools.values()){this.scene.remove(p.mesh);p.mesh.dispose();}this.pools.clear();this.materialPools.clear();}
+ get bytes(){return this.pageBytes;}
+ dispose(){for(const p of this.pools.values()){this.scene.remove(p.mesh);p.mesh.dispose();}this.pools.clear();this.materialPools.clear();this.pageBytes=0;}
 }
 
 export async function loadBotanicalTextures(){

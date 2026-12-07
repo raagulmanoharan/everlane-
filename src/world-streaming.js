@@ -112,7 +112,8 @@ export function isWorldReady(world,position,radius=180,{detail=true}={}){
     return Math.hypot(dx,dz)<radius&&!world.chunks.has(c.key);
   }))return false;
   if(detail)for(const record of world.vegetation.records.values()){
-    if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!world.vegetation.error)return false;
+    if(Math.hypot(record.t.wx-position.x,record.t.wz-position.z)<100&&!record.full&&!world.vegetation.error
+      &&!world.vegetation.hasBudgetFallback?.(record,'full'))return false;
   }
   return true;
 }
@@ -331,3 +332,4 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   });
   work.finish();
 }
+
