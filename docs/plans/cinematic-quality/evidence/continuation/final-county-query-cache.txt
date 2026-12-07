@@ -1,0 +1,1 @@
+{"passed":true,"probes":180,"membershipQueries":672,"apronHits":4989,"rejections":131247,"evictionQueries":5000,"renderCells":347,"cacheLimit":4096}

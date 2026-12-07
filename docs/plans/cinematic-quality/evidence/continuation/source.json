@@ -1,0 +1,25 @@
+{
+  "main": "783a59e274fd8d86f0452752e889669d6964f8cf",
+  "foundation": "60ff8c5e7011dd47e73086f09f90e1f4be77598a",
+  "implementationHead": "c8465d7382a7422767f6acfca09f84adbc3a431c",
+  "branch": "feat/cinematic-quality-continuation",
+  "files": {
+    "package-lock.json": "431a188b6c253f40616220e9a319efbb85932a4ffcae0fa3f7405e422984ecfe",
+    "package.json": "3d3f810fd78bab6ddf6b3a13dfc07c608a6e053ff5a4b25495a51b74bd162b8e",
+    "src/county-release.js": "45b1abf9bc62c0b847963231a48e40666b92e505085764ffef6a6a5b17b5a40a",
+    "src/render/compressed-textures.json": "e6375da22e645f5d47dd2334c948198ff3a6fe14d7ed6846050582b7bb1f9c70"
+  },
+  "sourceTreeSha256": "1aed7a1fbcb2aa95a87c7b5cc6847a6be0dd945df076621f3ac121c9904a3c25",
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "seconds": 17.47,
+    "warnings": [
+      "Vite reports minified chunks over 500 kB; warning retained."
+    ],
+    "mainChunk": {
+      "path": "dist/assets/main-CtN3CDbM.js",
+      "sha256": "ae60cc1d02dece92bffa7a8f94ad8c57bb6654830584bbaef53790d86969b24e"
+    }
+  }
+}

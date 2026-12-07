@@ -1,0 +1,6 @@
+{
+  "check": "county-atlas",
+  "status": "duplicate rerun stopped",
+  "reason": "Passed in completed 172-check quick sweep; remaining county-specific checks run separately. Targeted final apron support passes.",
+  "source": "/tmp/cq-checks.json"
+}

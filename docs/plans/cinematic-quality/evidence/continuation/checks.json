@@ -1,0 +1,1483 @@
+{
+  "releaseQualified": false,
+  "build": {
+    "command": "npm run build",
+    "passed": true,
+    "warning": "Vite minified chunk size warning retained",
+    "source": "source.json"
+  },
+  "quickSweep": {
+    "suite": "quick",
+    "passed": false,
+    "complete": true,
+    "results": [
+      {
+        "name": "drive-starts",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 11289
+      },
+      {
+        "name": "road-character",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 11149
+      },
+      {
+        "name": "local-skin",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 389
+      },
+      {
+        "name": "live-texture-slots",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 152
+      },
+      {
+        "name": "environment-weather-input",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 411
+      },
+      {
+        "name": "volume-light-selection",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 418
+      },
+      {
+        "name": "cabin-displays",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 126
+      },
+      {
+        "name": "driver-pose-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 268
+      },
+      {
+        "name": "world-radio",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 147
+      },
+      {
+        "name": "stage-variants",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 169
+      },
+      {
+        "name": "performance-policy",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 112
+      },
+      {
+        "name": "county-float-codec",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 242
+      },
+      {
+        "name": "adaptive-foliage",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 245
+      },
+      {
+        "name": "render-budget",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 98
+      },
+      {
+        "name": "stream-work-budget",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1048
+      },
+      {
+        "name": "stream-arrival-budget",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 45
+      },
+      {
+        "name": "stream-publication-budget",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 223
+      },
+      {
+        "name": "startup-reserve",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 418
+      },
+      {
+        "name": "opening-frame",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 193
+      },
+      {
+        "name": "opening-textures",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 56
+      },
+      {
+        "name": "distant-template-laziness",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 20351
+      },
+      {
+        "name": "cooperative-plan-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 47
+      },
+      {
+        "name": "county-cooperative-planning",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 416
+      },
+      {
+        "name": "pavement-clearance-reuse",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 459
+      },
+      {
+        "name": "residential-cooperative-planning",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 393
+      },
+      {
+        "name": "authored-template-staging",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1801
+      },
+      {
+        "name": "authored-site-streaming",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 323
+      },
+      {
+        "name": "cooperative-paving",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 76
+      },
+      {
+        "name": "botanical-cancellation",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 583
+      },
+      {
+        "name": "botanical-upload-layout",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 188
+      },
+      {
+        "name": "botanical-batches",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 324
+      },
+      {
+        "name": "mirror-shadow-reuse",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 116
+      },
+      {
+        "name": "vegetation-upload-ranges",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3024
+      },
+      {
+        "name": "ordered-bounds-index",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 568
+      },
+      {
+        "name": "surface-index-parity",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 518
+      },
+      {
+        "name": "county-query-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 5335
+      },
+      {
+        "name": "county-envelope-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 170
+      },
+      {
+        "name": "county-water-gate",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 472
+      },
+      {
+        "name": "groundcover-clearance-reuse",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 584
+      },
+      {
+        "name": "architecture-materials",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 695
+      },
+      {
+        "name": "architectural-glass",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 437
+      },
+      {
+        "name": "county-landforms",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 6133
+      },
+      {
+        "name": "county-landform-shading",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3755
+      },
+      {
+        "name": "regional-cutting",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 59
+      },
+      {
+        "name": "county-junction-guidance",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3558
+      },
+      {
+        "name": "groundcover-colonies",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 363
+      },
+      {
+        "name": "groundcover-height",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 457
+      },
+      {
+        "name": "grass-blade-profile",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 219
+      },
+      {
+        "name": "sad-hill-woodland",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 82
+      },
+      {
+        "name": "qa-groundcover-layers",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 137
+      },
+      {
+        "name": "reclaimed-settlements",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 7089
+      },
+      {
+        "name": "highway-strip-owner",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 76
+      },
+      {
+        "name": "county-surface-context",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3363
+      },
+      {
+        "name": "county-silhouettes",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 5311
+      },
+      {
+        "name": "county-junction-readability",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 5995
+      },
+      {
+        "name": "county-settlements",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 5590
+      },
+      {
+        "name": "county-street-lighting",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3563
+      },
+      {
+        "name": "county-material-lighting",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 807
+      },
+      {
+        "name": "county-summits",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 6036
+      },
+      {
+        "name": "county-rail-safety",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 4347
+      },
+      {
+        "name": "county-water-ownership",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 4400
+      },
+      {
+        "name": "grass-cover",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 10934
+      },
+      {
+        "name": "groundcover-detail",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 439
+      },
+      {
+        "name": "tree-fidelity",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 2067
+      },
+      {
+        "name": "surface-details-streaming",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 11829
+      },
+      {
+        "name": "landmark-fidelity",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 6158
+      },
+      {
+        "name": "fidelity-terrain",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 20564
+      },
+      {
+        "name": "cloud-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 953
+      },
+      {
+        "name": "water-material",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 441
+      },
+      {
+        "name": "qa-replay-contract",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 316
+      },
+      {
+        "name": "county-atlas",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 653454
+      },
+      {
+        "name": "river-of-hills",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 12313
+      },
+      {
+        "name": "river-road-visibility",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 4981
+      },
+      {
+        "name": "river-road-backdrop",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 5326
+      },
+      {
+        "name": "road-engineering",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 4061
+      },
+      {
+        "name": "county-masterplan",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3365
+      },
+      {
+        "name": "county-districts",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 19290
+      },
+      {
+        "name": "coastal-county",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 23323
+      },
+      {
+        "name": "county-streaming",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 9696
+      },
+      {
+        "name": "entry-device",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 76
+      },
+      {
+        "name": "volumetric-fog",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 267
+      },
+      {
+        "name": "xz-fog",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 215
+      },
+      {
+        "name": "fog-streaming-cover",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 811
+      },
+      {
+        "name": "cloud-volume",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 2754
+      },
+      {
+        "name": "mountain-field",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 106
+      },
+      {
+        "name": "mountain-detail",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 404
+      },
+      {
+        "name": "realism-completion",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 200
+      },
+      {
+        "name": "usage-analytics",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 75
+      },
+      {
+        "name": "precipitation-transitions",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 643
+      },
+      {
+        "name": "persistent-wet-weather",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1199
+      },
+      {
+        "name": "gust-front",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 988
+      },
+      {
+        "name": "pre-rain-dust",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 277
+      },
+      {
+        "name": "driving-surfaces",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 104
+      },
+      {
+        "name": "road-contact-physics",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1582
+      },
+      {
+        "name": "road-synthesis",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 12003
+      },
+      {
+        "name": "road-profile",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 794
+      },
+      {
+        "name": "road-paving",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 190
+      },
+      {
+        "name": "material-relief",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 194
+      },
+      {
+        "name": "old-growth-grove",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 55212
+      },
+      {
+        "name": "sad-hill",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 25737
+      },
+      {
+        "name": "sad-hill-arena",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 18257
+      },
+      {
+        "name": "sign-orientation",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 19484
+      },
+      {
+        "name": "wayfinding-arrow",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 56
+      },
+      {
+        "name": "billboard-navigation",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3931
+      },
+      {
+        "name": "billboard-road-clearance",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 19279
+      },
+      {
+        "name": "road-material-junctions",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 2662
+      },
+      {
+        "name": "road-marking-geometry",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 99
+      },
+      {
+        "name": "county-highlands",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3767
+      },
+      {
+        "name": "county-badlands",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3832
+      },
+      {
+        "name": "badlands-ecology",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 3423
+      },
+      {
+        "name": "meadow-grass",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 18739
+      },
+      {
+        "name": "vegetation-viewer-anchor",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 554
+      },
+      {
+        "name": "regions",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 412
+      },
+      {
+        "name": "route-generation",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 337
+      },
+      {
+        "name": "journey-registry",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 55
+      },
+      {
+        "name": "road-end-treatments",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 17614
+      },
+      {
+        "name": "building-skyline",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 7628
+      },
+      {
+        "name": "terrain-seams",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 46424
+      },
+      {
+        "name": "botanical-paired",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1112
+      },
+      {
+        "name": "tree-detail-policy",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 285
+      },
+      {
+        "name": "tree-groves",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3851
+      },
+      {
+        "name": "tree-upload-queue",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 211
+      },
+      {
+        "name": "foliage-realism",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 423
+      },
+      {
+        "name": "overgrowth",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 7237
+      },
+      {
+        "name": "understory-batches",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 653
+      },
+      {
+        "name": "forest-reserve",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 18596
+      },
+      {
+        "name": "forest-stream-progress",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 504
+      },
+      {
+        "name": "world-lifecycle",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 587
+      },
+      {
+        "name": "world-state",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 828
+      },
+      {
+        "name": "light-fixture-cache",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 261
+      },
+      {
+        "name": "local-lighting",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 271
+      },
+      {
+        "name": "practical-lighting",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 273
+      },
+      {
+        "name": "light-dust",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 321
+      },
+      {
+        "name": "road-grit-materials",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1828
+      },
+      {
+        "name": "campus-red-fill",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 9873
+      },
+      {
+        "name": "authored-material-weathering",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 325
+      },
+      {
+        "name": "campus-lighting-details",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 8370
+      },
+      {
+        "name": "campus-access-details",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 9317
+      },
+      {
+        "name": "mirrors",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 256
+      },
+      {
+        "name": "gpu-frame-queue",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 55
+      },
+      {
+        "name": "mirror-clearing",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 239
+      },
+      {
+        "name": "webgpu-frame-timing",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 59
+      },
+      {
+        "name": "webgpu-render-counters",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 160
+      },
+      {
+        "name": "webgpu-meshlet-foliage",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 207
+      },
+      {
+        "name": "render-motion",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 153
+      },
+      {
+        "name": "vehicle-controls",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 591
+      },
+      {
+        "name": "vehicle-handling",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 2250
+      },
+      {
+        "name": "vehicle-assists",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 1619
+      },
+      {
+        "name": "vehicle-foley",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 1928
+      },
+      {
+        "name": "recorded-car-assets",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 79
+      },
+      {
+        "name": "collision-staging",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 310
+      },
+      {
+        "name": "postprocessing",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 229
+      },
+      {
+        "name": "wet-reflections",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 192
+      },
+      {
+        "name": "camera-transitions",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 111
+      },
+      {
+        "name": "driving-cameras",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 119
+      },
+      {
+        "name": "campus-navigation",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 259
+      },
+      {
+        "name": "authored-road-integration",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 652
+      },
+      {
+        "name": "recovery-transition",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 53
+      },
+      {
+        "name": "recovery-readiness",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 396
+      },
+      {
+        "name": "vehicle-fit",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 539
+      },
+      {
+        "name": "driver-asset",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 83
+      },
+      {
+        "name": "headlamps",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 377
+      },
+      {
+        "name": "phone-controller",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 891
+      },
+      {
+        "name": "interface-settings",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 73
+      },
+      {
+        "name": "photography",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 245
+      },
+      {
+        "name": "weather-glass-lifecycle",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 207
+      },
+      {
+        "name": "stream-diagnostics",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 46
+      },
+      {
+        "name": "terrain-streaming-slices",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 431
+      },
+      {
+        "name": "opening-transfer",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 53
+      },
+      {
+        "name": "texture-delivery",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 105
+      },
+      {
+        "name": "compressed-textures",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 133
+      },
+      {
+        "name": "county-region-delivery",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 267
+      }
+    ]
+  },
+  "worldSweep": {
+    "suite": "world",
+    "passed": false,
+    "complete": true,
+    "results": [
+      {
+        "name": "authored-sites",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 43526
+      },
+      {
+        "name": "meadow-relief",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 22343
+      },
+      {
+        "name": "discovery-journeys",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 31005
+      },
+      {
+        "name": "discovery-detours",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 341706
+      },
+      {
+        "name": "authored-discovery-renderer",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 8925
+      },
+      {
+        "name": "connected-destination-roads",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 60795
+      },
+      {
+        "name": "connected-highway-access",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 9919
+      },
+      {
+        "name": "connected-campus-driving",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 37163
+      },
+      {
+        "name": "road-safety",
+        "passed": false,
+        "status": 1,
+        "signal": null,
+        "wallMs": 19570
+      },
+      {
+        "name": "lake-bridge-driving",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 7723
+      },
+      {
+        "name": "scenery-streaming",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 13530
+      }
+    ]
+  },
+  "countyChecks": {
+    "suite": "county-with-existing-quick-results",
+    "sourceCommit": "c8465d7",
+    "results": [
+      {
+        "name": "county-atlas",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 653454,
+        "reusedFrom": "quick sweep; duplicate rerun stopped"
+      },
+      {
+        "name": "county-districts",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 19290,
+        "reusedFrom": "quick sweep; no relevant source change since pass"
+      },
+      {
+        "name": "county-driving",
+        "passed": true,
+        "status": 0,
+        "wallMs": 71281
+      },
+      {
+        "name": "county-district-driving",
+        "passed": false,
+        "status": 1,
+        "wallMs": 16454
+      },
+      {
+        "name": "coastal-county",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 23323,
+        "reusedFrom": "quick sweep; no relevant source change since pass"
+      },
+      {
+        "name": "coastal-driving",
+        "passed": true,
+        "status": 0,
+        "wallMs": 31151
+      },
+      {
+        "name": "county-masterplan",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 3365,
+        "reusedFrom": "quick sweep; no relevant source change since pass"
+      },
+      {
+        "name": "county-masterplan-driving",
+        "passed": true,
+        "status": 0,
+        "wallMs": 89647
+      },
+      {
+        "name": "road-engineering",
+        "passed": true,
+        "status": 0,
+        "signal": null,
+        "wallMs": 4061,
+        "reusedFrom": "quick sweep; no relevant source change since pass"
+      },
+      {
+        "name": "road-engineering-driving",
+        "passed": true,
+        "status": 0,
+        "wallMs": 29299
+      }
+    ],
+    "complete": true,
+    "passed": false
+  },
+  "targetedFinalSource": {
+    "suite": "changed-source-targets",
+    "sourceCommit": "5097296",
+    "results": [
+      {
+        "name": "ordered-bounds-index",
+        "passed": true,
+        "status": 0,
+        "wallMs": 391
+      },
+      {
+        "name": "surface-index-parity",
+        "passed": true,
+        "status": 0,
+        "wallMs": 465
+      },
+      {
+        "name": "county-query-cache",
+        "passed": true,
+        "status": 0,
+        "wallMs": 4792
+      },
+      {
+        "name": "texture-delivery",
+        "passed": true,
+        "status": 0,
+        "wallMs": 118
+      },
+      {
+        "name": "compressed-textures",
+        "passed": true,
+        "status": 0,
+        "wallMs": 138
+      },
+      {
+        "name": "county-region-delivery",
+        "passed": true,
+        "status": 0,
+        "wallMs": 139
+      },
+      {
+        "name": "pilot-photo-stop",
+        "passed": true,
+        "status": 0,
+        "wallMs": 134
+      },
+      {
+        "name": "return-apron-support",
+        "passed": true,
+        "status": 0,
+        "wallMs": 3588
+      },
+      {
+        "name": "road-profile",
+        "passed": true,
+        "status": 0,
+        "wallMs": 574
+      },
+      {
+        "name": "recovery-transition",
+        "passed": true,
+        "status": 0,
+        "wallMs": 55
+      }
+    ],
+    "complete": true,
+    "passed": true
+  },
+  "correctedFixtureReruns": [
+    {
+      "name": "road-profile",
+      "passed": true,
+      "detail": "Actual ragged cross-section bounds, unchanged .025 m tolerance. Included in targeted final-source run."
+    },
+    {
+      "name": "road-safety",
+      "passed": true,
+      "detail": "Measure unchanged 1.2 s rollover threshold from chassis ground contact; reject airborne/early recovery."
+    }
+  ],
+  "remainingFailures": [
+    "road-character",
+    "county-rail-safety",
+    "landmark-fidelity",
+    "river-of-hills",
+    "river-road-visibility",
+    "badlands-ecology",
+    "vehicle-controls",
+    "vehicle-handling",
+    "vehicle-assists",
+    "recorded-car-assets",
+    "county-district-driving"
+  ],
+  "baselineClassification": "Every remaining assertion failure was reproduced on unchanged main; county-rail-safety and badlands-ecology require missing ignored historical captures. No fixture or budget silently weakened.",
+  "provenance": "Quick began before final Return Crossing repair; targeted 513-point support and complete both-direction production-physics drives validate final site fix. World broad run partially overlaps that source change. County reuses 5 prior passing static checks with explicit receipts; duplicate atlas rerun stopped. No claim of a clean final whole-suite run.",
+  "limitations": [
+    "SwiftShader only; no hardware FPS or high-resolution motion/soak approval.",
+    "Only city and rainy-forest native smoke pairs were captured; three complete site visits are physics-only.",
+    "External radio, analytics and peer services unavailable in the isolated native harness.",
+    "Regional runtime, GPU-ready publication, city stopping circuit and later visual/audio work remain unfinished."
+  ]
+}

@@ -1,44 +1,38 @@
 # Cinematic quality kanban
 
-Updated 7 December 2026. Main verified at `783a59e`; execution branch
-`feat/cinematic-quality-foundation` preserves the planning commit `b9f3f68`.
+Updated 7 December 2026. Main rechecked at `783a59e`; branch
+`feat/cinematic-quality-continuation`, preserving foundation `60ff8c5` and Dot’s
+merged work. **The program is incomplete; no merge or game deployment.**
 
-**Implementation in progress.** The first batch fixes glass ownership and terrain
-construction slices, adds bounded diagnostics and records actual native captures.
-No merge, deployment or visual-quality gate is complete.
+[Open the private review on your phone](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) · [Offline before/after sliders](REVIEW.html) · [Latest evidence](evidence/continuation/README.md) · [Execution](EXECUTION.md) · [Plan](PLAN.md) · [Gates](VALIDATION.md)
 
-[Execution and evidence](EXECUTION.md) · [Full plan](PLAN.md) · [Acceptance gates](VALIDATION.md) · [Backlog](BACKLOG.json)
-
-Dot's merged driving/audio, landmark and tree-memory work is preserved. The
-curved-atlas and Second Bell drafts remain separately gated.
-
+The new batch implements ordered query allocation reduction, an opt-in original-size
+compressed texture path, a bounded regional-package prototype, stricter complete
+journey validation and Return Crossing’s demonstrated apron support repair.
+Measured substeps do not close their whole acceptance task.
 
 ## In progress
 
 | ID | Item | Gate | Depends on |
 | --- | --- | --- | --- |
 | CQ01 | Capture fresh startup, frame-time and long-session baseline | G0 | CQ00 |
+| CQ02 | Freeze noir shot deck and four pilot journeys | G0 | CQ00 |
 | CQ03 | Diagnose degradation and audit resource ownership | G1 | CQ01 |
 | CQ04 | Repair demonstrated lifetime and queue failures | G1 | CQ03 |
-
-## Ready
-
-| ID | Item | Gate | Depends on |
-| --- | --- | --- | --- |
-| CQ02 | Freeze noir shot deck and four pilot journeys | G0 | CQ00 |
+| CQ05 | Design and validate spatial package format | G2 | CQ01 |
+| CQ06 | Implement complete local opening and safe regional delivery | G2 | CQ04, CQ05 |
+| CQ12 | Deliver mipmapped GPU-compressed texture tiers | G3 | CQ06, CQ11 |
+| CQ28 | Deliver accessible before/after evidence and release decision | G6 | CQ27 |
 
 ## Queued by dependency
 
 | ID | Item | Gate | Depends on |
 | --- | --- | --- | --- |
-| CQ05 | Design and validate spatial package format | G2 | CQ01 |
-| CQ06 | Implement complete local opening and safe regional delivery | G2 | CQ04, CQ05 |
 | CQ07 | Move expensive deterministic preparation offline or to workers | G2 | CQ03, CQ05 |
 | CQ08 | Stage GPU resources before publishing visible objects | G2 | CQ04, CQ07 |
 | CQ09 | Predict approaches, forks and reversals within budgets | G2 | CQ06, CQ08 |
 | CQ10 | Make silhouettes, LOD and atmospheric visibility agree | G2 | CQ09, CQ02 |
 | CQ11 | Protect sharp presentation and stable quality recovery | G3 | CQ04, CQ10 |
-| CQ12 | Deliver mipmapped GPU-compressed texture tiers | G3 | CQ06, CQ11 |
 | CQ13 | Calibrate shared PBR material families and weathering | G4 | CQ02, CQ12 |
 | CQ14 | Ground terrain, roads and sparse volumetric props | G4 | CQ10, CQ13 |
 | CQ15 | Improve forest/grass mass and qualify meshlets selectively | G4 | CQ10, CQ12, CQ13 |
@@ -54,7 +48,6 @@ curved-atlas and Second Bell drafts remain separately gated.
 | CQ25 | Integrate Second Bell as a separately qualified optional encounter | G5 | CQ21, CQ23, CQ24 |
 | CQ26 | Consolidate ownership and remove verified dead paths | G6 | CQ25, CQ29 |
 | CQ27 | Qualify hardware, 60-minute soak and native feature regression | G6 | CQ26 |
-| CQ28 | Deliver accessible before/after evidence and release decision | G6 | CQ27 |
 | CQ29 | Expand proven quality across the county and all twelve sites | G5 | CQ23, CQ24 |
 
 ## Done
@@ -65,23 +58,30 @@ curved-atlas and Second Bell drafts remain separately gated.
 
 ## Open acceptance gates
 
-- G0: baseline and references are partial; hardware and 45–60 minute native
-  rendered evidence are unavailable in the current software-GPU environment.
-- G1: isolated lifetime fixes pass; long-session plateau and remaining hitches
-  are unresolved. No claim that the reported deterioration is fixed.
-- G2: road/ground coverage passes the short CPU route, but visibility, regional
-  delivery, GPU publication and complete journeys are not qualified.
-- G3–G6: sharp presentation, cinematic pilots, weather/audio/handling integration,
-  all-site journeys and final release validation remain queued.
+- G0: four exact pilot addresses and shot direction are frozen; Mere City still
+  lacks a verified off-lane photo circuit. Hardware/long-session baseline is open.
+- G1: isolated lifetime/query fixes pass, but recurring CPU hitches remain and
+  minutes-later deterioration has not been reproduced or resolved.
+- G2: the regional candidate preserves 33,370 parcel identities and all physical
+  data, but the conservative split saves only 0.41 MiB of its manifest. Runtime
+  regional opening, GPU-ready publication and predictive visibility remain work.
+- G3: 16 opt-in compressed maps retain original dimensions and lower tracked city
+  texture allocation by 106.6 MiB. Network transfer increases; no startup or
+  hardware performance win is claimed. Motion and adapter qualification are open.
+- G4–G6: about 12.8 km of complete production-physics visits across three pilots
+  pass both directions, without recovery. These are not rendered journey passes.
+  Cinematic materials/weather/audio, handling, all-site expansion and final
+  release qualification remain gated. The curved atlas and Second Bell are not
+  selected by this branch.
 
-Actual gameplay images in the evidence folder are correctness captures. They
-are not concept art, high-resolution quality approval or an AAA after shot.
+## Evidence and access
 
-## Historical open-item mapping
+The private Page uses persistent, access-confirmed image files. The offline review
+embeds its four images; 1440 px and 390 px responsive checks passed. This does not
+prove manual phone-client rendering or a live game deployment. Captures are raw
+640×360 software-WebGPU correctness frames, not AAA after shots or hardware FPS.
 
-- L03 hardware qualification → CQ01 and CQ27.
-- L04 spatial regional delivery → CQ05–CQ09.
-- E01 Keeper support tolerance → reproduce on the current atlas in CQ23.
-
-Completed status requires the stated evidence. An implemented subtask does not
-close its full task or gate. CQ29 expansion follows CQ24 pilots and CQ23 access.
+All broad test failures and targeted reruns are retained in the continuation
+report; pre-existing failures are distinguished from missing historical fixtures.
+Existing L03 hardware work maps to CQ01/CQ27, L04 regional delivery to CQ05–CQ09,
+and E01 Keeper tolerance reproduction to CQ23. No tolerance is silently weakened.

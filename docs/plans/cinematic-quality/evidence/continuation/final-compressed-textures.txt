@@ -1,0 +1,1 @@
+compressed texture catalog: 16 immutable original-size files, source hashes, full mips and transfer functions verified

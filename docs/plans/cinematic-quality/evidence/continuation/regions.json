@@ -1,0 +1,25 @@
+{
+  "kind": "Unselected spatial detail candidate; all original global road/terrain/pavement and parcel safety values remain required",
+  "sourceRelease": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "sourceManifestSha256": "91b4e41139924f709c68d04a3b0cc1a260babe2687dc5e14d89d49eeb9b99fbe",
+  "index": {
+    "file": "index-985452f742ab590dd1e7eb0e3a1471c69bad6b793afbc4c927e0226d35dbd84f.json.gz",
+    "sha256": "985452f742ab590dd1e7eb0e3a1471c69bad6b793afbc4c927e0226d35dbd84f",
+    "encodedBytes": 23701,
+    "decodedBytes": 110176
+  },
+  "core": {
+    "file": "core-6dc69210b74f88aeae24708d1928e5d5b32c8d2ab445e23e7af0c2bc54c78579.json.gz",
+    "sha256": "6dc69210b74f88aeae24708d1928e5d5b32c8d2ab445e23e7af0c2bc54c78579",
+    "encodedBytes": 10087401,
+    "decodedBytes": 65381269
+  },
+  "regions": 300,
+  "parcels": 33370,
+  "detailBytes": 651702,
+  "maxDecodedPacket": 30877,
+  "originalManifestBytes": 10514104,
+  "manifestCoreSavingBytes": 426703,
+  "parity": "All manifest values deep-equal after reassembly; exact ordinal IDs and numeric values",
+  "runtimeSelected": false
+}

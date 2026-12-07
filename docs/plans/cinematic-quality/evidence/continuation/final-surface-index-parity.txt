@@ -1,0 +1,1 @@
+{"passed":true,"queries":6800,"checks":["multi-leaf pruning","exact signed clearance","mixed heights","above/below deck","apron membership","rotated footings","eviction/rebuild"]}

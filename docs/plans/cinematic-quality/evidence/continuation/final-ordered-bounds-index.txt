@@ -1,0 +1,1 @@
+{"passed":true,"queries":3021,"visitedFraction":0.037244496855345914,"indexBytes":11220,"checks":["original tie order","negative clearance","dynamic search contraction","large coordinates","empty index","bounded storage"]}

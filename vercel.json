@@ -3,6 +3,7 @@
   "headers": [{"source":"/world/releases/:path*","headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]}],
   "git": {
     "deploymentEnabled": {
+      "feat/cinematic-quality-continuation": false,
       "fix/sustained-driving-2026-11-14": false,
       "feature/pattern-language-pilots-2026-11-05": false,
       "feature/webgpu-mere-court": false,

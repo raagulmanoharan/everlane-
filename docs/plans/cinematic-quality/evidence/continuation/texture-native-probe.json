@@ -1,0 +1,187 @@
+{
+  "kind": "Fresh native WebGPU texture probe, 512px view; software graphics, no hardware FPS qualification",
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true
+  },
+  "delivery": {
+    "disposed": false,
+    "active": 0,
+    "queued": 0,
+    "completed": 16,
+    "compressed": 16,
+    "fallbacks": 0,
+    "peakActive": 1,
+    "failures": [],
+    "concurrency": 3,
+    "decoders": 2,
+    "maximumQueued": 96,
+    "decodeTimeoutMs": 20000
+  },
+  "results": [
+    {
+      "url": "/assets/road-pbr/surface.webp",
+      "format": 37808,
+      "compressed": true,
+      "levels": 12,
+      "presentationPSNR": 45.75586638574099,
+      "maxError": 18,
+      "before": "0-before.png",
+      "after": "0-after.png"
+    },
+    {
+      "url": "/assets/architecture-pbr/concrete-color.jpg",
+      "format": 37492,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 40.60196722344472,
+      "maxError": 18,
+      "before": "1-before.png",
+      "after": "1-after.png"
+    },
+    {
+      "url": "/assets/architecture-pbr/concrete-normal.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 48.33924705949283,
+      "maxError": 18,
+      "before": "2-before.png",
+      "after": "2-after.png"
+    },
+    {
+      "url": "/assets/architecture-pbr/concrete-surface.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 34.03318708879943,
+      "maxError": 34,
+      "before": "3-before.png",
+      "after": "3-after.png"
+    },
+    {
+      "url": "/assets/architecture-pbr/plaster-normal.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 48.34970015253835,
+      "maxError": 23,
+      "before": "4-before.png",
+      "after": "4-after.png"
+    },
+    {
+      "url": "/assets/architecture-pbr/plaster-surface.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 34.28867417842274,
+      "maxError": 42,
+      "before": "5-before.png",
+      "after": "5-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/Bark001_1K-JPG_Roughness.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 51.267031870718746,
+      "maxError": 9,
+      "before": "6-before.png",
+      "after": "6-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/Bark002_1K-JPG_Roughness.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 52.45045592805957,
+      "maxError": 10,
+      "before": "7-before.png",
+      "after": "7-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/Bark003_1K-JPG_Roughness.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 53.066556282999635,
+      "maxError": 10,
+      "before": "8-before.png",
+      "after": "8-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/ash.png",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 39.61750787582713,
+      "maxError": 54,
+      "before": "9-before.png",
+      "after": "9-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/aspen.png",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 38.90763552933332,
+      "maxError": 103,
+      "before": "10-before.png",
+      "after": "10-after.png"
+    },
+    {
+      "url": "/assets/ez-tree-v2/oak.png",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 39.675764607919774,
+      "maxError": 57,
+      "before": "11-before.png",
+      "after": "11-after.png"
+    },
+    {
+      "url": "/assets/shrub-standins.png",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 42.91942816091356,
+      "maxError": 23,
+      "before": "12-before.png",
+      "after": "12-after.png"
+    },
+    {
+      "url": "/assets/forest-impostors.png",
+      "format": 37808,
+      "compressed": true,
+      "levels": 12,
+      "presentationPSNR": 43.541502623232375,
+      "maxError": 25,
+      "before": "13-before.png",
+      "after": "13-after.png"
+    },
+    {
+      "url": "/assets/sad-hill/stone-roughness.jpg",
+      "format": 37808,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 50.12641257068972,
+      "maxError": 4,
+      "before": "14-before.png",
+      "after": "14-after.png"
+    },
+    {
+      "url": "/assets/sad-hill/wood-color.jpg",
+      "format": 37492,
+      "compressed": true,
+      "levels": 11,
+      "presentationPSNR": 38.271473742358786,
+      "maxError": 25,
+      "before": "15-before.png",
+      "after": "15-after.png"
+    }
+  ],
+  "passed": true
+}

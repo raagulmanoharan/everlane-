@@ -3,7 +3,7 @@
   "updated": "2026-12-07",
   "kind": "active execution; incomplete acceptance gates",
   "baseline": "783a59e274fd8d86f0452752e889669d6964f8cf",
-  "branch": "feat/cinematic-quality-foundation",
+  "branch": "feat/cinematic-quality-continuation",
   "dot_scope_confirmed": true,
   "historical_open_items": {
     "L03": [
@@ -68,7 +68,7 @@
     {
       "id": "CQ02",
       "title": "Freeze noir shot deck and four pilot journeys",
-      "status": "ready",
+      "status": "in_progress",
       "depends_on": [
         "CQ00"
       ],
@@ -82,7 +82,8 @@
         "Day/dusk/night look targets and rejection examples",
         "Concepts separate from actual baseline images",
         "Complete arrival/photo/exit routes defined without mid-drive teleport"
-      ]
+      ],
+      "evidence": "PILOT-SHOT-DECK.md and hashed pilots.json freeze four actual released addresses and nonwinter day/dusk/night framing. Keeper/Grove/Return Crossing complete ordinary-control physics drives pass both directions. City off-lane circuit remains unresolved; native rendered journeys are not passed."
     },
     {
       "id": "CQ03",
@@ -131,12 +132,12 @@
         "Photo/resize/camera teardown restores driving allocation",
         "Existing caps retained"
       ],
-      "evidence": "Glass framebuffer ownership/resize/disposal repaired; terrain queries split into four-vertex slices with bit-exact fixture geometry. Full session plateau and hitch acceptance remain open. See EXECUTION.md."
+      "evidence": "Foundation lifetime/slicing fixes retained. Ordered spatial queries now avoid per-record generator allocation; 6,800 surface parity cases and 3,021 ordered-bound queries pass. Matched 301 m CPU drives: update p95/p99 10.0/19.6 \u2192 9.8/17.9 ms; queue drain 16.7 \u2192 11.0 s, but two >50 ms driving events and 102.8 ms maximum drain event remain. An exact-coordinate cache was rejected after regression and removed."
     },
     {
       "id": "CQ05",
       "title": "Design and validate spatial package format",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ01"
       ],
@@ -154,12 +155,12 @@
         "Wrong-hash/version packages refused",
         "No ordinal gzip chunk masquerades as a spatial region"
       ],
-      "preparation": "Read-only current-release inventory complete: 56,544,710 encoded bytes, 33,370 parcel identities. Spatial format implementation not yet started."
+      "evidence": "Candidate immutable 1,024 m spatial format with 160 m neighbor halos generated outside public. Exact reassembly preserves 33,370 parcel ordinals/identities and all safety fields. 300 region files; wrong hash/version/size, missing ownership and safety replacement refused. Only 426,703 compressed manifest bytes can be deferred using this conservative detail split; global safety data still dominates. Candidate is not selected or runtime integrated."
     },
     {
       "id": "CQ06",
       "title": "Implement complete local opening and safe regional delivery",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ04",
         "CQ05"
@@ -177,7 +178,8 @@
         "First GPU frame complete before Ready",
         "Failed optional download cannot remove pavement or support",
         "Random starts and old links remain correct"
-      ]
+      ],
+      "evidence": "Candidate-only delivery owner implemented with 2 requests, 24 regions, 12 MiB resident serialized-detail budget, 15 s timeout, verified hashes, streamed byte bounds, stale cancellation, retry and retirement. No runtime wiring or complete regional opening/startup gain claimed. Full 220 m opening and selected safety atlas remain unchanged."
     },
     {
       "id": "CQ07",
@@ -301,7 +303,7 @@
     {
       "id": "CQ12",
       "title": "Deliver mipmapped GPU-compressed texture tiers",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ06",
         "CQ11"
@@ -319,7 +321,8 @@
         "Correct colour-space and mips",
         "No visible quality loss in near-field materials/leaves",
         "No permanent duplicate full-resolution copies"
-      ]
+      ],
+      "evidence": "Opt-in textures=compressed delivers 16 original-size mipmapped KTX2 textures. Offline colour/normal/alpha admission and native WebGPU probe pass with zero fallbacks. Native city texture allocation estimate drops 111,820,127 bytes (~106.6 MiB); same texture count/pixels. Source transfer grows 708,842 bytes plus decoder. Actual city and rainy forest captures retained; moving hardware quality, decode timing and BC/ASTC/ETC adapter matrix remain open. Default remains original textures."
     },
     {
       "id": "CQ13",
@@ -611,7 +614,8 @@
         "Nonwinter day/dusk/night native footage",
         "Complete both-direction arrival/photo/exit journeys on the selected atlas",
         "Saved IDs, clues, addresses and photos preserved"
-      ]
+      ],
+      "evidence": "Prepared stricter native journey harness: correct selected atlas/site receiving road, actual photo spur, stop/reverse/exit, saved-photo barrier. Keeper, Grove and Return Crossing cover ~12.8 km with production physics, zero recoveries. This does not satisfy G1\u2013G3, actual photo capture, rendered journeys or all four pilots. Return Crossing previously lost support leaving its lane; targeted existing-foundation protection fixes the demonstrated failure without moving any site or road."
     },
     {
       "id": "CQ25",
@@ -690,7 +694,7 @@
     {
       "id": "CQ28",
       "title": "Deliver accessible before/after evidence and release decision",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "CQ27"
       ],
@@ -707,7 +711,8 @@
         "Before/after provenance and measured quality/FPS disclosed",
         "Current release can be restored without save loss",
         "No claim that planning or staged code is deployed"
-      ]
+      ],
+      "evidence": "Private ChatGPT review Page contains four actual native captures and the full task board; linked files are access-confirmed. Self-contained REVIEW.html provides two offline before/after sliders; verified at 1440 and 390 px. Actual phone-client rendering has not been manually tested. Hardware/soak/motion and release gates remain open. No merge or game deployment."
     },
     {
       "id": "CQ29",
@@ -735,5 +740,7 @@
     }
   ],
   "planning_branch": "docs/cinematic-quality-program",
-  "execution_journal": "EXECUTION.md"
+  "execution_journal": "EXECUTION.md",
+  "continuation_evidence": "evidence/continuation/README.md",
+  "review_url": "https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d"
 }

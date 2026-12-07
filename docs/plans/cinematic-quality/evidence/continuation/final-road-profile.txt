@@ -1,0 +1,1 @@
+Road profiles: crown, tapered edge, shared chunk seams, bridge transitions, bounded batches and actual Jolt tyre contacts passed.

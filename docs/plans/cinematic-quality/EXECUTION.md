@@ -1,4 +1,40 @@
-# Execution journal — foundation
+# Execution journal
+
+## Continuation — 7 December 2026
+
+Branch `feat/cinematic-quality-continuation` follows the preserved foundation.
+Main was freshly fetched at `783a59e`. The full CQ00–CQ29 program remains
+incomplete, and no merge, deployment or draft-atlas promotion was performed.
+
+- `3354634`: ordered road-query visitors reduce per-record allocation with exact
+  surface parity. Matched CPU p95/p99 10.0/19.6 → 9.8/17.9 ms, but recurring
+  hitches still fail the gate. A slower coordinate cache was rejected and removed.
+- `3d2275a`: repairs Return Crossing’s existing apron after real continuous
+  drives demonstrated a support drop; adds actual photo-stop and saved-photo
+  requirements. Three pilots now total about 12.8 km of complete physics drives
+  in both directions, with no recovery. Native rendered journeys remain open.
+- `981a9a0`: opt-in mipmapped compressed textures retain original dimensions;
+  tracked city texture allocation is 106.6 MiB lower. Sixteen native transcodes
+  pass without fallbacks. Transfer grows by 708,842 bytes plus the decoder, so
+  this is not a startup saving. Default texture delivery is unchanged.
+- `5097296`: bounded immutable regional detail protocol and exact reconstruction
+  across 33,370 parcels. The conservative 0.41 MiB manifest saving is insufficient;
+  the prototype is not wired into play or selected as a release.
+- Broad test receipts retain all failures. Road-profile edge and rollover-timing
+  fixtures were corrected against actual geometry/contact, without changing
+  their runtime tolerance or recovery behaviour. Baseline failures remain visible.
+
+[Detailed continuation evidence and remaining work](evidence/continuation/README.md) ·
+[Private phone-accessible review](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) ·
+[Offline before/after sliders and full board](REVIEW.html).
+
+All images are actual game output. The only available adapter is SwiftShader;
+no hardware FPS, hour-long stability, 1080p art approval or complete native
+journey claim follows from these diagnostics. Regional opening, GPU publication,
+city circulation and the visual/weather/audio work remain implementation tasks
+as well as acceptance gates.
+
+## Foundation — retained historical execution record
 
 Started 7 December 2026 on `feat/cinematic-quality-foundation`, based on planning
 commit `b9f3f68` and main `783a59e`. The original source is preserved in a detached

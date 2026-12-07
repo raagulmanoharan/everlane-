@@ -1,0 +1,10 @@
+{
+  passed: true,
+  checks: [
+    'terrain remains mandatory',
+    'stalled trees cannot trap reset',
+    'duplicate requests ignored',
+    'six resets relocate once and reveal',
+    'ready scenery reveals promptly'
+  ]
+}

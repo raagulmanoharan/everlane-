@@ -1,0 +1,1 @@
+{"passed":true,"site":"echo_underpass","samples":513,"maximumGap":0,"underpassClearance":8.999904765310518}

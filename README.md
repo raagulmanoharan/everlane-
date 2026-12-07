@@ -1,12 +1,12 @@
 # Everwild
 
-A desktop WebGL2 driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 887 km of connected roads, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Two city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
+A desktop WebGPU driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 887 km of connected roads, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Two city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
 [Play](https://everwild-exploration.vercel.app) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
 
 ## Run
 
-Use Node.js 24 (or a version supported by Vite 7), npm and a WebGL2 browser.
+Use Node.js 24 (or a version supported by Vite 7), npm and a desktop browser with native WebGPU enabled.
 
 ```sh
 npm ci
@@ -41,12 +41,12 @@ Wet-road reflections follow the asphalt aggregate and irregular water film. Two 
 
 ## Implementation
 
-- Three.js WebGL2, Jolt Physics fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
+- Three.js 0.187 native WebGPU/TSL, Jolt Physics 1.1.1 fixed-step vehicle dynamics and streamed terrain with a 121-chunk retention cap.
 - Terrain-aware road networks, lake bridges, destination-connected flyovers, grounded shoulders and barriers.
 - Native EZ Tree geometry, instanced botanical undergrowth, pooled grass and distant forest impostors.
 - Procedural villages, residential blocks, service yards and licensed offline Building Tools landmark assets.
 - Gloomy rain/mist/night lighting, existing-light headlamp scattering, restrained bloom, halation, grain and motion blur. Screen-space ambient occlusion is disabled.
-- Continuous combustion AudioWorklet with a muffled exhaust rumble; synthesized wind, rain, thunder, neon and radio-tuning sounds, plus verified-at-curation-time public radio sources.
+- Recorded motor, shift, horn and road-surface audio over Web Audio, with separate collision Foley and synthesized wind, rain, thunder, neon and radio tuning; verified-at-curation-time public radio sources. The original recording bank remains the default; `?audio=matched-car` and `?audio=quiet-cabin` select candidates.
 - Twelve fixed authored sites, a shared billboard atlas, bounded discovery notebook and versioned county links.
 
 Source is in `src/`; runtime models, textures and review images are in `public/`. Asset provenance is recorded in [ASSET-CREDITS.md](ASSET-CREDITS.md) and adjacent license files. Runtime dependencies are pinned by `package-lock.json`. Generated builds, local evidence and caches are ignored by Git.
@@ -77,6 +77,6 @@ node tests/mood-weather.mjs
 node tests/storm-budget.mjs
 ```
 
-Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Software WebGL captures validate geometry, shaders and placement, not hardware frame rate.
+Browser capture scripts in `tests/` use Playwright and Chromium; their current paths target the managed development workspace and local preview port 5402. `?qa=1` enables their deterministic inspection controls. Historical WebGL captures and fresh software-WebGPU captures are separate evidence; neither establishes hardware frame rate.
 
 The game is desktop-focused. Designated research halls, service arcades and campus streets are drivable; personnel rooms, stairs, machinery, pools and narrow piers remain outside vehicle routes. Stations are operated by third parties and can change availability. Local photos and finds stay in the browser profile unless exported/shared.

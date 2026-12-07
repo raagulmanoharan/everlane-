@@ -1,0 +1,479 @@
+{
+  "kind": "Frozen route/shot contract, not gameplay acceptance",
+  "release": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "roadSha256": "75668220ad0563a82a77dece7acc39f69d9e9162510a076eff25ca6a9e9960aa",
+  "sourceCommit": "60ff8c5",
+  "weather": {
+    "snowBlend": 0,
+    "mist": 0.58,
+    "weatherAmount": 0.2,
+    "wetness": 0.78,
+    "cloudCover": 0.9,
+    "mood": 0.72,
+    "wind": 0.12,
+    "elapsed": 0
+  },
+  "lightStates": {
+    "day": {
+      "solarElapsed": 13590
+    },
+    "dusk": {
+      "solarElapsed": 13932
+    },
+    "night": {
+      "solarElapsed": 14256
+    }
+  },
+  "cameras": [
+    "native cockpit",
+    "native third person"
+  ],
+  "visualQualification": {
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1,
+    "sceneTier": 0,
+    "allowLowerDiagnosticCaptures": true,
+    "diagnosticCaptureIsQualityAcceptance": false
+  },
+  "controls": "Ordinary keyboard/analogue vehicle input only after one initial placement. No transform rewriting, teleports or recovery between route segments.",
+  "pilots": [
+    {
+      "id": "mere-city",
+      "name": "Mere City dense street arrival",
+      "anchorParcel": "mere-city:lot:22841",
+      "roadId": "mere-south:north:13",
+      "parent": "mere-south:north:13",
+      "index": 345558,
+      "pose": {
+        "x": -7274.04087908864,
+        "z": -23520.936411821844,
+        "yaw": 1.998567277356298
+      },
+      "parcelsWithin180M": 37,
+      "requiredJourney": [
+        "released receiving street",
+        "junction",
+        "dense frontage",
+        "stop safely off the through lane and take a photo",
+        "exit junction",
+        "receiving street"
+      ],
+      "directions": [
+        1,
+        -1
+      ],
+      "unresolved": "A safe off-lane stopping manoeuvre and a complete connected circuit still need native driving validation; the QA street spawn is not a completed civic-centre route."
+    },
+    {
+      "id": "hollow_grove",
+      "name": "The Old-Growth Grove",
+      "address": {
+        "x": -21643.91075880384,
+        "y": 124.3107468942219,
+        "z": -28454.42578125,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "regional-92",
+      "entrances": [
+        {
+          "x": -22210.571667427444,
+          "y": 116.99479953754586,
+          "z": -28174.42578125,
+          "side": 1,
+          "routeZ": -28174.42578125,
+          "node": "hollow_grove:road:0",
+          "edge": "main"
+        },
+        {
+          "x": -22210.46588244239,
+          "y": 135.19695885330972,
+          "z": -28864.42578125,
+          "side": 1,
+          "routeZ": -28864.42578125,
+          "node": "hollow_grove:road:3",
+          "edge": "exit"
+        }
+      ],
+      "route": [
+        {
+          "id": "main",
+          "direction": 1,
+          "length": 651.4203874855286
+        },
+        {
+          "id": "campus",
+          "direction": 1,
+          "length": 441.78236735097653
+        },
+        {
+          "id": "exit",
+          "direction": 1,
+          "length": 662.0896076926936
+        }
+      ],
+      "photo": {
+        "edge": "photo",
+        "length": 22,
+        "points": [
+          {
+            "x": 35,
+            "z": 80,
+            "y": 124.3107468942219,
+            "s": 0,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 77.25,
+            "s": 2.75,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 74.5,
+            "s": 5.5,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 71.75,
+            "s": 8.25,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 69,
+            "s": 11,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 66.25,
+            "s": 13.75,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 63.5,
+            "s": 16.5,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 60.75,
+            "s": 19.25,
+            "structure": "ground"
+          },
+          {
+            "x": 35,
+            "y": 124.3107468942219,
+            "z": 58,
+            "s": 22,
+            "structure": "ground"
+          }
+        ]
+      },
+      "stops": [
+        {
+          "x": 35,
+          "z": 58,
+          "name": "Canopy clearing",
+          "y": 124.3107468942219
+        },
+        {
+          "name": "Arrival viewpoint",
+          "x": 0,
+          "z": -100,
+          "y": 124.3107468942219
+        }
+      ],
+      "directions": [
+        1,
+        -1
+      ],
+      "requiredJourney": [
+        "receiving road 60m before entrance",
+        "entrance",
+        "full primary itinerary to photo junction",
+        "photo spur, stopped shutter, reverse to circulation",
+        "remaining primary itinerary",
+        "receiving road 60m after exit"
+      ],
+      "captureStations": [
+        {
+          "edge": "main",
+          "fraction": 0.12,
+          "label": "threshold"
+        },
+        {
+          "edge": "campus",
+          "fraction": 0.45,
+          "label": "arrival"
+        },
+        {
+          "edge": "photo",
+          "turnout": null,
+          "fraction": 1,
+          "label": "stopped-photo"
+        },
+        {
+          "edge": "exit",
+          "fraction": 0.85,
+          "label": "return"
+        }
+      ]
+    },
+    {
+      "id": "keeper_pier",
+      "name": "Mere Lantern Wharf",
+      "address": {
+        "x": -24786.422112409353,
+        "y": 146.08866684933406,
+        "z": -58687.6796875,
+        "angle": -1.5707963267948966
+      },
+      "receivingRoad": "belt--24-5",
+      "entrances": [
+        {
+          "x": -24180.46328686873,
+          "y": 128.90327142646422,
+          "z": -58392.6796875,
+          "side": -1,
+          "routeZ": -58392.6796875,
+          "node": "keeper_pier:road:0",
+          "edge": "main"
+        },
+        {
+          "x": -24575.39913474291,
+          "y": 141.4433474966002,
+          "z": -59037.6796875,
+          "side": -1,
+          "routeZ": -59037.6796875,
+          "node": "keeper_pier:road:5",
+          "edge": "exit"
+        }
+      ],
+      "route": [
+        {
+          "id": "main",
+          "direction": 1,
+          "length": 1156.8676782794148
+        },
+        {
+          "id": "campus",
+          "direction": 1,
+          "length": 166.01125980625946
+        },
+        {
+          "id": "exit",
+          "direction": 1,
+          "length": 354.5053180265491
+        }
+      ],
+      "photo": {
+        "edge": "photo",
+        "length": 11,
+        "points": [
+          {
+            "x": 24,
+            "z": -65,
+            "y": 146.08866684933406,
+            "s": 0,
+            "structure": "ground"
+          },
+          {
+            "x": 24,
+            "y": 146.08866684933406,
+            "z": -62.25,
+            "s": 2.75,
+            "structure": "ground"
+          },
+          {
+            "x": 24,
+            "y": 146.08866684933406,
+            "z": -59.5,
+            "s": 5.5,
+            "structure": "ground"
+          },
+          {
+            "x": 24,
+            "y": 146.08866684933406,
+            "z": -56.75,
+            "s": 8.25,
+            "structure": "ground"
+          },
+          {
+            "x": 24,
+            "y": 146.08866684933406,
+            "z": -54,
+            "s": 11,
+            "structure": "ground"
+          }
+        ]
+      },
+      "stops": [
+        {
+          "name": "Upper harbour outlook",
+          "x": 281.9966493136088,
+          "z": -167.51646369713797,
+          "y": 146.08601604461097
+        },
+        {
+          "x": 24,
+          "z": -54,
+          "name": "Lantern quay",
+          "y": 146.08866684933406
+        },
+        {
+          "name": "Arrival viewpoint",
+          "x": 0,
+          "z": -65,
+          "y": 146.08866684933406
+        }
+      ],
+      "directions": [
+        1,
+        -1
+      ],
+      "requiredJourney": [
+        "receiving road 60m before entrance",
+        "entrance",
+        "full primary itinerary to photo junction",
+        "photo spur, stopped shutter, reverse to circulation",
+        "remaining primary itinerary",
+        "receiving road 60m after exit"
+      ],
+      "captureStations": [
+        {
+          "edge": "main",
+          "fraction": 0.12,
+          "label": "threshold"
+        },
+        {
+          "edge": "campus",
+          "fraction": 0.45,
+          "label": "arrival"
+        },
+        {
+          "edge": "photo",
+          "turnout": null,
+          "fraction": 1,
+          "label": "stopped-photo"
+        },
+        {
+          "edge": "exit",
+          "fraction": 0.85,
+          "label": "return"
+        }
+      ]
+    },
+    {
+      "id": "echo_underpass",
+      "name": "Return Crossing",
+      "address": {
+        "x": -3462.2468420010355,
+        "y": 58.04646303783239,
+        "z": -21342,
+        "angle": 1.5707963267948966
+      },
+      "receivingRoad": "legacy-trunk",
+      "entrances": [
+        {
+          "x": -3898.383025315456,
+          "y": 46.57933747612969,
+          "z": -21072,
+          "side": 1,
+          "routeZ": -21072,
+          "node": "echo_underpass:road:0",
+          "edge": "main"
+        },
+        {
+          "x": -3756.9347181640787,
+          "y": 46.72439279832461,
+          "z": -22342,
+          "side": -1,
+          "routeZ": -22342,
+          "node": "echo_underpass:road:2",
+          "edge": "exit"
+        }
+      ],
+      "route": [
+        {
+          "id": "main",
+          "direction": 1,
+          "length": 679.6354384093016
+        },
+        {
+          "id": "exit",
+          "direction": 1,
+          "length": 1523.7767083338374
+        }
+      ],
+      "photo": {
+        "turnout": {
+          "x": 40,
+          "z": -50,
+          "y": 58.04646303783239,
+          "name": "Existing supported front apron"
+        },
+        "physics": "Both directions passed after protecting the existing foundation from county grading; native rendered journey remains unqualified."
+      },
+      "stops": [
+        {
+          "name": "Booth photograph turnout",
+          "x": 0,
+          "z": -78,
+          "y": 58.04646303783239
+        }
+      ],
+      "directions": [
+        1,
+        -1
+      ],
+      "requiredJourney": [
+        "receiving road 60m before entrance",
+        "entrance",
+        "full primary itinerary to photo junction",
+        "photo spur, stopped shutter, reverse to circulation",
+        "remaining primary itinerary",
+        "receiving road 60m after exit"
+      ],
+      "captureStations": [
+        {
+          "edge": "main",
+          "fraction": 0.12,
+          "label": "threshold"
+        },
+        {
+          "edge": "main",
+          "fraction": 0.45,
+          "label": "arrival"
+        },
+        {
+          "edge": null,
+          "turnout": {
+            "x": 40,
+            "z": -50,
+            "y": 58.04646303783239
+          },
+          "fraction": 1,
+          "label": "stopped-photo"
+        },
+        {
+          "edge": "exit",
+          "fraction": 0.85,
+          "label": "return"
+        }
+      ]
+    }
+  ],
+  "contractSha256": "4e5a53df258db2d1a2a2854b40f7217e79dbbcb8abc0dbc9f77d0c15362e8e13"
+}

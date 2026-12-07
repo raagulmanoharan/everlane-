@@ -1,12 +1,12 @@
 # Contributing to Everwild
 
-Everwild is a desktop WebGL2 driving game with a fixed, streamed county. Read
+Everwild is a desktop WebGPU driving game with a fixed, streamed county. Read
 [World architecture](docs/WORLD-ARCHITECTURE.md) before changing world
 generation, placement or resource ownership.
 
 ## Setup
 
-Use Node.js 24, npm and a desktop WebGL2 browser:
+Use Node.js 24, npm and a desktop browser with native WebGPU enabled:
 
 ```sh
 npm ci
@@ -28,6 +28,13 @@ npm run test:county      # fixed graph, merge audit and continuous Jolt drives
 npm run build
 npm run build:game && node tests/game-build.mjs  # optional smaller build
 ```
+
+To retain all failures instead of stopping at the first one, run
+`CHECKS_CONTINUE=1 CHECKS_REPORT=/tmp/everwild-checks.json npm test`.
+The same options work with `npm run test:world`. The report preserves each exit
+status; continuing does not convert failures into passes. See the current
+[cinematic quality evidence](docs/plans/cinematic-quality/evidence/continuation/README.md)
+for known baseline failures and missing historical fixtures.
 
 Choose additional checks from `tests/` for the subsystem changed. Many browser
 capture scripts currently rely on managed-environment Playwright/Chromium paths;

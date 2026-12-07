@@ -1,0 +1,1 @@
+texture delivery: bounded concurrency, identity/samplers, compressed fallback, cancellation and ownership passed

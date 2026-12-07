@@ -1,0 +1,1 @@
+{"passed":true,"worstAbove":0.004211252939199994,"worstBelow":-0.004207270974653454,"bridgeCells":800,"minimumUp":0.9999081827392162,"fade":"out / black hold / in","blackBridgeNormals":"unit normals"}

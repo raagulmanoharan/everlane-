@@ -1,0 +1,2 @@
+regional package: exact parcel reconstruction, seam ownership, corrupt/hash/version refusal, bounded requests, stale/dispose cleanup and retry passed
+regional transport: streamed encoded limits, early cancellation, truncated body and missing parcel refusal passed

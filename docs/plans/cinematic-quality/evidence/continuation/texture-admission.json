@@ -1,0 +1,115 @@
+{
+  "kind": "Offline admission thresholds; native presentation acceptance is separate",
+  "accepted": 16,
+  "rejected": {
+    "/assets/road-pbr/color.webp": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/road-pbr/normal.webp": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/architecture-pbr/brick-color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/architecture-pbr/brick-normal.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees",
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/architecture-pbr/brick-surface.jpg": [
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/architecture-pbr/metal-color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/architecture-pbr/metal-normal.jpg": [
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/architecture-pbr/metal-surface.jpg": [
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/architecture-pbr/plaster-color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/architecture-pbr/slate-color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/architecture-pbr/slate-normal.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/architecture-pbr/slate-surface.jpg": [
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/ez-tree-v2/Bark001_1K-JPG_Color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/ez-tree-v2/Bark001_1K-JPG_NormalGL.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/ez-tree-v2/Bark002_1K-JPG_Color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/ez-tree-v2/Bark002_1K-JPG_NormalGL.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/ez-tree-v2/Bark003_1K-JPG_Color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/ez-tree-v2/Bark003_1K-JPG_NormalGL.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/ez-tree-v2/dirt_color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/ez-tree-v2/dirt_normal.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees",
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/ez-tree-v2/pine.png": [
+      "RGB PSNR below 38 dB",
+      "Alpha coverage changed over 0.25 percent"
+    ],
+    "/assets/meadow-turf.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/stone.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/asphalt.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/rock-face.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/road-gravel.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/forest-floor.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/sad-hill/cobble-color.jpg": [
+      "RGB PSNR below 38 dB"
+    ],
+    "/assets/sad-hill/cobble-normal.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ],
+    "/assets/sad-hill/cobble-roughness.jpg": [
+      "Per-map download growth above 80 percent"
+    ],
+    "/assets/sad-hill/stone-normal.jpg": [
+      "RGB PSNR below 38 dB",
+      "Normal p95 angular error above 2 degrees"
+    ]
+  },
+  "sourceBytes": 12947594,
+  "encodedBytes": 13656436,
+  "rgbaBytesWithMips": 117440476,
+  "estimatedBC7BytesWithMips": 29360672
+}
