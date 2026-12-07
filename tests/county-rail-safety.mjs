@@ -15,9 +15,9 @@ assert(!countyRailSideRequired({urban:true,dropFar:8}),'ordinary city streets re
 const atlas=readAtlas(),p=atlas.points;
 const point=i=>({x:p[i*8],y:p[i*8+1],z:p[i*8+2]});
 const at=(r,i,profiled=false)=>atlas.cellsNear(p[i*8],p[i*8+2],4,false,{profiled}).find(c=>c.edge===r.id&&c.index===i-r.start);
-const plans=JSON.parse(fs.readFileSync('artifacts/fidelity-execution-2026-11-04/replay-inputs.json'));
-const shot=plans.inputs.find(s=>s.id==='08-wet-badlands');
-const q=atlas.nearest(shot.vehicle.position[0],shot.vehicle.position[2],{ground:true,radius:32});
+const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/badlands-regression.json',import.meta.url)));
+const q=atlas.nearest(fixture.position[0],fixture.position[2],{ground:true,radius:32});
+assert.equal(q.edge,fixture.road,'fixture remains on its declared badlands road');
 const near=atlas.cellsNear(q.x,q.z,170,false,{profiled:false}).filter(c=>c.edge===q.edge);
 assert(near.length>=30,'test a substantial length of the actual straight badland road');
 assert(near.every(c=>c.rails.every(v=>!v)),'grade-only rails must be removed from the actual flat badland sides');
@@ -86,4 +86,5 @@ const result={passed:true,atlas:atlas.manifest.sha256,nearBadlandCells:near.leng
  decodeCost:{deckBendQueries:summarize(probes),straightGroundQueries:summarize(straight),iteratorSteps:summarize(steps),iteratorTerrainSteps:summarize(steps.filter(s=>s.terrainProbes>0)),maximumStepProbes},
  note:'Process CPU includes V8 background threads; thread CPU isolates this JS thread. Both timings include spatial query/raw pavement decode as well as rail classification. No browser frame-rate claim'};
 console.log(JSON.stringify(result,null,2));
-fs.writeFileSync('artifacts/fidelity-execution-2026-11-04/terrain-rail-tests.json',JSON.stringify(result,null,2));
+fs.mkdirSync('artifacts/regression',{recursive:true});
+fs.writeFileSync('artifacts/regression/county-rail-safety.json',JSON.stringify(result,null,2));

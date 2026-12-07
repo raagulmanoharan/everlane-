@@ -9,7 +9,8 @@ import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 
-const artifact='artifacts/fidelity-execution-2026-11-04/';
+const artifact='artifacts/regression/badlands-ecology/';
+fs.mkdirSync(artifact,{recursive:true});
 function stencil(fn,ox=0,oz=0){return Float32Array.from({length:81},(_,i)=>fn(ox+(i%9-4)*16,oz+(Math.floor(i/9)-4)*16));}
 function habitat(fn){return sampleBadlandsEcology(deriveBadlandsEcology(stencil(fn),0,0),0,0,[]);}
 const crest=habitat((x,z)=>-.012*(x*x+z*z)),channel=habitat((x,z)=>.012*x*x-z*.04),flat=habitat(()=>0);
@@ -49,11 +50,11 @@ assert(receiving.length<=UNDERGROWTH_LIMIT&&receiving.filter(p=>p.kind==='shrub'
 const elsewhere={...planner,county:{districts:{at:()=>({kind:'village',weight:1}),localLots:()=>[]}}};
 assert.deepEqual(finishBuild(planUndergrowth(elsewhere,64,0,[],wetField)),finishBuild(planUndergrowth(elsewhere,64,0)),'other districts remain byte-for-byte unchanged');
 
-// Actual finite-county 08 evidence: final rendered terrain, real masks and
-// real colony planner, without a browser or a simplified mock landscape.
+// Fresh finite-county geometry fixture. This does not reconstruct the missing
+// historical View 08 captures, and does not claim browser visual acceptance.
 const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{county,route:createCountyRoute(county),seed:county.manifest.seedNumber,size:64});
-const shot=JSON.parse(fs.readFileSync(artifact+'captures/final5-matched/capture-07-08-09-10.json')).shots.find(s=>s.id==='08-wet-badlands');
-const [x,,z]=shot.snapshot.position,cx=Math.round(x/64),cz=Math.round(z/64),tiles=[],contacts=[];let maximumContactError=0;
+const shot=JSON.parse(fs.readFileSync(new URL('./fixtures/badlands-regression.json',import.meta.url)));
+const [x,,z]=shot.position,cx=Math.round(x/64),cz=Math.round(z/64),tiles=[],contacts=[];let maximumContactError=0;
 const heightAt=world.heightAt.bind(world),normalSurface={y:0,normal:new THREE.Vector3()};
 for(let dz=0;dz<2;dz++)for(let dx=0;dx<3;dx++){
  const ox=(cx+dx)*64,oz=(cz+dz)*64,geometry=world.terrainGeometry(ox,oz,64,16),start=performance.now();let calls=0;
@@ -71,8 +72,8 @@ for(let dz=0;dz<2;dz++)for(let dx=0;dx<3;dx++){
  tiles.push({ox,oz,extraReads:calls,constructionMs:elapsed,bytes:field.values.byteLength,values:Array.from(field.values),planned:plants.length,accepted,species:plants.reduce((out,p)=>(out[p.kind]=(out[p.kind]||0)+1,out),{}),plants});geometry.dispose();
 }
 const result={passed:true,proxy:'one-hop local D8 convergence and prevailing-wind terrain horizon; not watershed hydrology',synthetic:{crest,channel,flat,upwind,downwind},maxReadsPerYield,bytesPerTile:200,actualView:shot.id,maximumContactError,unchangedRootPositions:true,unchangedOtherDistricts:true,tiles,contacts};
-fs.writeFileSync(artifact+'agent-06-badlands-ecology.json',JSON.stringify(result,null,2));
-const map=[];map.push('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="510" viewBox="0 0 1080 510"><rect width="1080" height="510" fill="#172028"/><g font-family="sans-serif" fill="#e2e8ed"><text x="24" y="30" font-size="18">View 08 — construction habitat masks and unchanged colony roots</text><text x="24" y="52" font-size="12">Diagnostic map, not a game render. Local runoff proxy and stable prevailing-wind shelter; no watershed simulation.</text>');
+fs.writeFileSync(artifact+'ecology.json',JSON.stringify(result,null,2));
+const map=[];map.push('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="510" viewBox="0 0 1080 510"><rect width="1080" height="510" fill="#172028"/><g font-family="sans-serif" fill="#e2e8ed"><text x="24" y="30" font-size="18">Ash Basin regression — construction habitat masks and unchanged colony roots</text><text x="24" y="52" font-size="12">Diagnostic map, not a game render. Local runoff proxy and stable prevailing-wind shelter; no watershed simulation.</text>');
 for(let channel=0;channel<2;channel++){
  const left=24+channel*530,top=100,scale=2.5,minX=cx*64-32,minZ=cz*64-32;
  map.push(`<text x="${left}" y="84" font-size="14">${channel?'Upwind terrain shelter':'Local rainfall convergence'} (dark = low; bright = high)</text>`);
@@ -85,6 +86,6 @@ for(let channel=0;channel<2;channel++){
   for(const p of tile.plants)map.push(`<circle cx="${left+(p.x-minX)*scale}" cy="${top+(p.z-minZ)*scale}" r="${p.kind==='shrub'?2.3:p.kind==='fern'?2:1.2}" fill="${p.kind==='shrub'?'#e6a9e4':p.kind==='fern'?'#f4d275':'#becbac'}"/>`);
  }
 }
-map.push('<text x="24" y="449" font-size="12">Dots: pale = grass, gold = fern, pink = existing shrub. Each square is 64 m. Sampling field: 16 m.</text><text x="24" y="472" font-size="12">Root positions/caps/masks unchanged. Contact samples and exact values: agent-06-badlands-ecology.json</text></g></svg>');
-fs.writeFileSync(artifact+'agent-06-badlands-ecology-mask.svg',map.join('\n'));
+map.push('<text x="24" y="449" font-size="12">Dots: pale = grass, gold = fern, pink = existing shrub. Each square is 64 m. Sampling field: 16 m.</text><text x="24" y="472" font-size="12">Root positions/caps/masks unchanged. Contact samples and exact values: ecology.json</text></g></svg>');
+fs.writeFileSync(artifact+'ecology-mask.svg',map.join('\n'));
 console.log(JSON.stringify({passed:true,synthetic:result.synthetic,maxReadsPerYield,maximumContactError,actualTiles:tiles.map(({ox,oz,constructionMs,planned,accepted,species})=>({ox,oz,constructionMs,planned,accepted,species})),contacts:contacts.length}));

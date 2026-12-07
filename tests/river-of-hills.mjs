@@ -10,9 +10,20 @@ assert(p,'Candidate profile required');
 const baseline=readAtlas('public/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912');
 const road=atlas.roads.get(p.roadId),old=baseline.roads.get(p.roadId);
 assert.deepEqual(atlas.sites,baseline.sites,'All twelve discoveries, photographs and frozen addresses retain their IDs/poses');
-for(const key of ['graph','nodes','districtLots','access','clues','lakes','rivers'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
-assert.deepEqual(atlas.points.subarray(0,baseline.points.length),baseline.points,'Baseline point bytes retained');
-for(const r of atlas.manifest.roads)if(r.id!==road.id)assert.deepEqual(r,baseline.roads.get(r.id));
+assert.deepEqual(atlas.manifest.graph.map(({length,...edge})=>edge),baseline.manifest.graph.map(({length,...edge})=>edge),'graph topology preserved across later regional curve refinements');
+for(const key of ['nodes','districtLots','access','clues','lakes','rivers'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
+// Regional refits intentionally changed other roads after the measured-route
+// bake. Verify the full original authoring contract on that immutable parent,
+// then prove this corridor survived the later refit byte for byte. The regional
+// refit's other changes are independently checked by road-character.mjs.
+const measuredAtlas=atlas.manifest.roadCharacter?readAtlas('public'+atlas.manifest.roadCharacter.baseline):atlas;
+assert(measuredAtlas.manifest.riverOfHills,'refit parent contains the measured road');
+assert.deepEqual(measuredAtlas.points.subarray(0,baseline.points.length),baseline.points,'original measured bake retained all earlier point bytes');
+for(const r of measuredAtlas.manifest.roads)if(r.id!==road.id)assert.deepEqual(r,baseline.roads.get(r.id));
+const measuredRoad=measuredAtlas.roads.get(road.id);
+assert.deepEqual(road,measuredRoad,'later refits preserve the measured road descriptor');
+assert.deepEqual(atlas.manifest.riverOfHills,measuredAtlas.manifest.riverOfHills,'survey provenance and banking survive refits');
+assert.deepEqual(atlas.points.subarray(road.start*8,(road.start+road.count)*8),measuredAtlas.points.subarray(measuredRoad.start*8,(measuredRoad.start+measuredRoad.count)*8),'measured corridor samples remain exact');
 assert.deepEqual(road.connections,old.connections);assert.equal(road.length,old.length);assert.equal(road.centerMarking,'double-yellow');
 assert.equal(road.railPolicy,'historic-open-verge');
 assert(road.count<1300,'Bounded added geometry');assert.equal(p.core[1]-p.core[0],2000);

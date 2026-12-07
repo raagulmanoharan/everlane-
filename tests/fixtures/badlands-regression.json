@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "ash-basin-road-regression",
+  "kind": "Fresh deterministic geometry fixture, not historical capture metadata or a gameplay screenshot",
+  "recorded": "2026-12-07",
+  "atlasRoot": "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800",
+  "road": "detour-5-1",
+  "cell": 189,
+  "position": [20271.2734375, 141.06063049316407, -60849.109375],
+  "selection": "Centre of the longest existing unguarded ground-road run on the Ash Basin detour; 248 consecutive cells in this atlas. Separate ecology checks sample the six adjacent actual terrain tiles."
+}

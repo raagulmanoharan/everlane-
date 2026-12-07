@@ -164,7 +164,14 @@ export function createAuthoredSites(world){
     // Regional terrain is graded to its baked roads after site grading. Keep
     // that receiving-road support through the merge: suppressing it with the
     // broad driveway mask resurrected raw hills/lake beds under the pavement.
-    const road=siteReceivingRoad(world,p),receiving=p.receivingRoad?smooth(road.roadHalfWidth(z)+2,road.roadHalfWidth(z)+12,Math.abs(x-road.roadCenter(z))):1;
+    const road=siteReceivingRoad(world,p),distance=Math.abs(x-road.roadCenter(z)),half=road.roadHalfWidth(z);
+    // Preserve the receiving road's own grading across its footprint. Outside
+    // that footprint, the actual authored lane and its 4 m terrain support
+    // shelf must own the ground; the wider verge still uses the old feather.
+    // Applying the broad 12 m receiving-road fade to the lane itself depressed
+    // entry/exit support by up to 13 cm after the lane had already been graded.
+    const shelf=1-smooth(2,5,lane.distance-lane.width/2);
+    const receiving=p.receivingRoad?Math.max(smooth(half+2,half+12,distance),shelf*smooth(half+1.5,half+3,distance)):1;
     weight=Math.max(weight,(1-smooth(6,18,lane.distance-lane.width/2))*receiving);
    }
   }

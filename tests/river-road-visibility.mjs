@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
-import {createCountySilhouettes,countyProxyOwner} from '../src/county-silhouettes.js';
+import {createCountySilhouettes,countyProxyOwner,countyProxyTiles,COUNTY_SILHOUETTES} from '../src/county-silhouettes.js';
 import {riverRoadRecognition} from '../src/river-road-recognition.js';
 import {countyRoadSurfaceAt} from '../src/county-road-profile.js';
 
@@ -17,11 +17,17 @@ const world={county:atlas,scene:new THREE.Scene(),gridSize:11,
 world.paintMaterial.depthWrite=false;world.centerPaintMaterial.depthWrite=false;
 const reserve=createCountySilhouettes(world),measurements=[];
 const pose=f=>{const k=(road.start+Math.round((road.count-1)*f))*8;return {x:atlas.points[k],z:atlas.points[k+2]};};
+let retained=new Set();
 try{
  for(const fraction of [.43,.90,.43]){
   const at=pose(fraction),start=performance.now(),slices=[];
+  const step=COUNTY_SILHOUETTES.rebuildStep,wanted=countyProxyTiles(Math.round(at.x/step)*step,Math.round(at.z/step)*step);
+  const expectedReused=wanted.filter(t=>retained.has(t.key)).length;
   do{const tick=performance.now();reserve.update(at);slices.push(performance.now()-tick);}while(reserve.state.pending&&slices.length<5000);
   assert(!reserve.state.pending,'Cooperative scenery build completes');
+  assert.equal(reserve.state.reusedTiles,expectedReused,'every surviving spatial/ground-detail record is reused');
+  assert.equal(reserve.state.builtTiles,wanted.length-expectedReused,'build only newly needed records');
+  retained=new Set(wanted.map(t=>t.key));
   const meshes=world.scene.children[0].children;
   assert(reserve.state.groundRoads>600,'The next hills must exist beyond the 288 m detailed reserve');
   assert(reserve.state.triangles<40000&&reserve.state.bytes<7e6,'A road reserve must not load a new detailed district');
@@ -42,7 +48,7 @@ try{
   slices.sort((a,b)=>a-b);
   measurements.push({fraction,elapsedMs:performance.now()-start,updateP95Ms:slices[Math.floor((slices.length-1)*.95)],updateMaxMs:slices.at(-1),...reserve.state});
  }
- assert(measurements[2].reusedTiles>100,'Returning to the route reuses surviving tile records');
+ assert(measurements[2].reusedTiles>0,'the selected return path must exercise actual retained overlap');
  // No new vertical profile: compare the recognition pavement and paint with
  // the same crown/contact function used by the detailed road and physics.
  let checked=0,maxError=0;
