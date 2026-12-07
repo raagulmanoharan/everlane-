@@ -16,7 +16,8 @@ export function secondBellAnchors(plan){
  // Use the open apron at the authored stop, offset from the primary through line.
  const bay={...worldRoadPoint(plan,stop.x+6.2,stop.z-1),y:stop.y,
   inApron:p=>{const local=localRoadPoint(plan,p.x,p.z);return local.x>=stop.x+5&&local.x<=stop.x+7.8&&Math.abs(local.z-(stop.z-1))<=2.6;}};
- return {bay,under:{x:under.x,z:under.z,y:under.floor,deck:under.y},
+ const bench={...worldRoadPoint(plan,stop.x+6,stop.z+3),y:stop.y+.249,yaw:plan.angle+Math.PI};
+ return {bay,bench,under:{x:under.x,z:under.z,y:under.floor,deck:under.y},
   reply:{x:under.x+14,z:under.z-12,y:under.floor-2}};
 }
 const planar=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);

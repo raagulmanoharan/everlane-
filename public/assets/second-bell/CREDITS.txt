@@ -11,3 +11,10 @@ CC BY 4.0, https://www.openslr.org/109/, https://creativecommons.org/licenses/by
 Source reader: Cori Samuel (LibriVox, public-domain audiobook recordings).
 Modifications: synthesized original dialogue; high-pass/low-pass, level
 normalization, and mono 24 kHz Ogg encoding.
+
+June visual: “Old Lady” by CDmir, OpenGameArt, CC0.
+https://opengameart.org/content/old-lady
+Original costume and rig. Two meshes and the first ten seconds of the
+published Sitting action, baked to portable GLB; original diffuse and normal
+textures resized. No new mesh, rig, or hand-authored motion. The same stock
+seated animation is used at the waiting bench and the left rear car seat.

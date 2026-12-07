@@ -1,15 +1,26 @@
 import {createSecondBell,secondBellAnchors,JUNE_LINES} from './second-bell-story.js';
 import {createSecondBellLights} from './second-bell-lights.js';
+import {createJunePassenger,JUNE_SEAT} from './second-bell-passenger.js';
 const sample='/assets/second-bell/bell.ogg';
 const speechRoot='/assets/second-bell/voice/';
 
-export function installSecondBell({world,params,scene,driverX=.4}){
+export function installSecondBell({world,params,scene,cabin,poseSource,driverX=.4,onRearView}){
  const a=secondBellAnchors(world.authored().plan('echo_underpass'));if(!a)return null;
  const lights=scene?createSecondBellLights(scene,a.under):null;
+ const actor=scene&&cabin&&poseSource&&a.bench?createJunePassenger({scene,cabin,poseSource,bench:a.bench}):null;
  const root=document.createElement('aside');root.setAttribute('aria-label','Return Crossing encounter');
  root.style.cssText='position:fixed;z-index:12;bottom:18%;left:0;right:0;text-align:center;color:#eee;pointer-events:none;font:14px system-ui';
  const text=document.createElement('p');text.setAttribute('aria-live','polite');text.style.cssText='display:none;background:#121612e8;color:#f6f6f2;max-width:min(80vw,450px);margin:0 auto 9px;padding:10px 14px;border-radius:5px;line-height:1.45';
  root.append(text);
+ const shade=document.createElement('div');shade.setAttribute('aria-hidden','true');
+ shade.style.cssText='position:fixed;inset:0;z-index:12;background:#0b0e0d;pointer-events:none;opacity:0;transition:opacity 150ms linear';
+ let cut=0,rearLook=false;
+ const releaseLook=()=>{if(rearLook){rearLook=false;onRearView?.(null);}};
+ const cutTo=fn=>{
+  if(cut||!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches){fn();return;}
+  shade.style.opacity='1';
+  cut=window.setTimeout(()=>{cut=0;try{fn();}finally{shade.style.opacity='0';}},165);
+ };
  const buttons=[];
  const button=(label,click)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.hidden=true;b.style.cssText='pointer-events:auto;margin:4px;padding:9px 14px;background:#171b18e8;color:#f0f0eb;border:1px solid #656b64;border-radius:5px';b.addEventListener('click',click);root.append(b);buttons.push(b);return b;};
  const speechMode=params.get('speech')||'recorded',clips=new Map();
@@ -68,22 +79,31 @@ export function installSecondBell({world,params,scene,driverX=.4}){
    voice.onend=()=>{voice=null;};speechSynthesis.speak(voice);
   }
  },{saved,persist:phase=>{try{window.localStorage.setItem(saveKey,phase);}catch{}}});
- const lift=button('Offer a lift',()=>{unlocked();story.offerLift();lift.hidden=true;});
+ const lift=button('Offer a lift',()=>{unlocked();if(actor&&!actor.state.ready)return;cutTo(()=>story.offerLift());lift.hidden=true;});
  const ask=button('Ask about her father',()=>story.askFather());
- const quiet=button('End the ride here',()=>story.quiet());
+ const quiet=button('End the ride here',()=>{releaseLook();cutTo(()=>story.quiet());});
+ const look=button('Look in the back seat',()=>{if(!story.state.parked||!story.state.riding)return;
+  if(rearLook){releaseLook();return;}
+  rearLook=onRearView?.({yaw:JUNE_SEAT.lookYaw,pitch:JUNE_SEAT.lookPitch})===true;
+ });
  const early=(e)=>{if(e.isTrusted)unlocked();};
- const suspend=()=>{story.suspend();clear();context?.suspend().catch(()=>{});};
+ const suspend=()=>{if(cut){window.clearTimeout(cut);cut=0;}shade.style.opacity='0';releaseLook();story.suspend();clear();context?.suspend().catch(()=>{});};
  // Stay locked until the first genuine input; load only in this opt-in build.
  window.addEventListener('pointerdown',early,{once:true,capture:true});
  window.addEventListener('keydown',early,{once:true,capture:true});
- const close=()=>{disposed=true;suspend();context?.close().catch(()=>{});lights?.dispose();root.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
- window.addEventListener('pagehide',close,{once:true});document.body.append(root);
+ const close=()=>{disposed=true;suspend();context?.close().catch(()=>{});lights?.dispose();actor?.dispose();root.remove();shade.remove();window.removeEventListener('pointerdown',early,true);window.removeEventListener('keydown',early,true);};
+ window.addEventListener('pagehide',close,{once:true});document.body.append(shade,root);
  return {anchors:a,suspend,resume:unlocked,
   setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(output)output.gain.setTargetAtTime(volume,context.currentTime,.06);},
   update(dt,p,speed,cam,f,enabled,grounded,calm){
    if(enabled){t+=Math.max(0,Math.min(.1,dt));lastCamera={x:cam.x,z:cam.z,fx:f.x,fz:f.z};}
    if(t>captionUntil||!enabled)text.style.display='none';
    story.update(dt,p,speed,{enabled,grounded,calm});if(enabled)lights?.update(dt);
-   const s=story.state;lift.hidden=!enabled||!s.offer;ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
-  },get state(){return {...story.state,bellDecoded:!!buffer,afterimage:lights?.active??false,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
+   const s=story.state,close=Math.hypot(p.x-a.bay.x,p.z-a.bay.z)<145;
+   actor?.update(enabled?dt:0,{riding:s.riding,close,left:s.quiet});
+   if(rearLook&&(!enabled||!s.parked||!s.riding))releaseLook();
+   look.hidden=!enabled||!s.parked||!s.riding||!actor?.state.ready;
+   look.textContent=rearLook?'Look ahead':'Look in the back seat';
+   lift.hidden=!enabled||!s.offer||cut!==0||Boolean(actor&&!actor.state.ready);ask.hidden=!enabled||!s.parked||!s.riding||!s.clue||s.asked;quiet.hidden=!enabled||!s.parked||!s.riding;
+  },get state(){return {...story.state,passenger:actor?.state??null,bellDecoded:!!buffer,afterimage:lights?.active??false,voiceClips:clips.size,audioState:context?.state??'locked',speaking:!!activeClip||!!voice};}};
 }
