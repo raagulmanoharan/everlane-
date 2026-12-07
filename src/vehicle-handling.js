@@ -1,15 +1,16 @@
 // A forgiving road sedan, not a calibrated replica of a particular real car.
 // Forces remain in Jolt. These values shape tyres, springs and driver inputs.
-export const HANDLING=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,centreOfMassDrop:.18,
+const BASELINE_ROAD=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,centreOfMassDrop:.18,
  frontFrequency:1.65,rearFrequency:1.52,frontDamping:.78,rearDamping:.76,
  frontAntiRoll:4300,rearAntiRoll:3400,torquePer1100kg:225,airDrag:.43,finalDrive:3.72});
+export const HANDLING=Object.freeze({...BASELINE_ROAD, progressiveSteering:true});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
-export const CREST_TEST_HANDLING=Object.freeze({...HANDLING,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
+export const CREST_TEST_HANDLING=Object.freeze({...BASELINE_ROAD,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
 // Mesh wheelbase and suspension mounts stay authoritative. The authored
 // 750 kg comes from an old gameplay tune, not the weight of this saloon.
 export const roadSedanConfig=asset=>({...asset,mass:1350});
-export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:HANDLING;
+export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:config?.drivingTune==='baseline-road'?BASELINE_ROAD:HANDLING;
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
  frontLateral:[[0,0],[4,.86],[8,1.08],[15,.96],[30,.79],[90,.65]],
@@ -26,6 +27,13 @@ export function surfaceResponse(surface,wetness=0,snow=0,out={}){
  const p=SURFACES[surface]||SURFACES.dirt,w=clamp(wetness,0,1),s=clamp(snow,0,1);
  out.grip=(p[0]+(p[1]-p[0])*w)*(1-s)+.29*s;out.rolling=p[2]+s*.018;return out;
 }
+// Blend from parking and back-road control to smaller motorway inputs.
+function roadSteeringAuthority(wheelbase,pace,hand){
+ const mix=clamp((pace-13)/17,0,1),ease=mix*mix*(3-2*mix);
+ return Math.min(HANDLING.maxSteer,
+  Math.atan(wheelbase*(10.2-3.9*ease)/Math.max(1,pace*pace))+
+  hand*(.155-.095*ease));
+}
 export function createHandlingInput(wheelbase,profile=HANDLING){
  let steering=0,pedal=0,hand=0;
  const state={throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false};
@@ -36,7 +44,7 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    state.directionBrake=requested*speed<-.25;
    const drive=state.directionBrake||axes.brake?0:requested;
    // Fast pedal release; slower tip-in avoids a binary keyboard torque spike.
-   pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:9)));
+   pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:profile.progressiveSteering?11:9)));
    if(state.directionBrake||axes.brake)pedal=0;
    const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
    state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?1:3),0,1);
@@ -44,9 +52,12 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const pace=Math.abs(speed);
    // Limit binary-key steering for lane changes, but never steer on the
    // player's behalf. Skids develop and recover in the Jolt tyre solver.
-   const authority=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
+   const authority=profile.progressiveSteering?roadSteeringAuthority(wheelbase,pace,hand):Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
    const target=axes.steering*authority;
-   steering+=(target-steering)*(1-Math.exp(-dt*(steering*target<0?14:10)));
+   // Rate changes follow the driver's hands, not the direction of the skid.
+   // A deliberate opposite input gets there faster; neutral still eases out.
+   const rate=profile.progressiveSteering?(steering*target<0?21:target===0?12:pace<15?14:10):(steering*target<0?14:10);
+   steering+=(target-steering)*(1-Math.exp(-dt*rate));
    state.steering=steering/HANDLING.maxSteer;state.handbrake=hand;
    // Independent service and parking brake circuits. No handbrake input is
    // translated into front braking, even with the wheel straight.
