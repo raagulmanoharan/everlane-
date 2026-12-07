@@ -131,7 +131,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:params.get('audio')==='matched-car'?'matched-car':'original'}),nightLighting=createNightLighting(scene,world);
+  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'original'}),nightLighting=createNightLighting(scene,world);
   let cemeteryPreparation;
   function prepareNearbyCemetery(p){
     if(cemeteryPreparation)return cemeteryPreparation;
