@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08",
+  "status": "blocked-external-service",
+  "baseline": "95671d5",
+  "intent": "Deeper, more mysterious June while retaining natural modulation",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "endpoint": "https://qwen-qwen3-tts.hf.space/gradio_api/call/generate_voice_design",
+  "attempts": 2,
+  "result": "Both SSE streams terminated with event: error and data: null; neither returned audio",
+  "serviceStatus": "RUNNING / READY at time checked",
+  "showError": false,
+  "cause": "Not exposed by service; quota/authentication/model failure not established",
+  "paidCalls": 0,
+  "runtimeChanges": false,
+  "previousAuditionPreserved": true,
+  "requestSha256": "6ae211b8fa89fb306dcc7ddda323ce5a5c7a4b5ffd266ade233d1189eb95e6b6"
+}

@@ -1,0 +1,20 @@
+{
+  "stage": "RUNNING",
+  "hardware": {
+    "current": "zero-a10g",
+    "requested": "zero-a10g"
+  },
+  "gcTimeout": 172800,
+  "replicas": {
+    "current": 1,
+    "requested": "auto"
+  },
+  "devMode": false,
+  "domains": [
+    {
+      "domain": "qwen-qwen3-tts.hf.space",
+      "stage": "READY"
+    }
+  ],
+  "sha": "6ae5dfa536c7109b33606b2332b8f0545d45f228"
+}
