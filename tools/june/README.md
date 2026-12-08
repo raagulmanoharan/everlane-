@@ -36,6 +36,36 @@ captures, contact review and test limitations belong in
 
 ## Current one-sided passenger voice
 
+### Offline Qwen audition authoring
+
+`author-qwen-audition.py` uses Qwen3-TTS VoiceDesign on CPU with local, verified
+weights. It writes one raw float WAV and a generation receipt into staging,
+never the public voice bank. It checks the model receipt before loading, disables
+Hub access for inference, preserves the request/seed identity and refuses to
+overwrite an earlier recording. There is no runtime speech-model dependency.
+
+The authoring environment uses Python 3.12, `torch==2.8.0+cpu`,
+`torchaudio==2.8.0+cpu`, and `qwen-tts==0.1.1`. Install CPU PyTorch from its
+official CPU index first, then Qwen from PyPI in a separate virtual environment.
+Weights belong outside the repository. The selected VoiceDesign snapshot is
+`5ecdb67327fd37bb2e042aab12ff7391903235d3`; its model card and code are Apache-2.0.
+The full dependency lock and weight hashes accompany the local audition evidence.
+
+```sh
+python tools/june/author-qwen-audition.py \
+  --model-dir /tmp/june-qwen-local/model \
+  --model-receipt /tmp/june-qwen-local/model-receipt.json \
+  --request docs/plans/cinematic-quality/evidence/june-qwen-deeper/request.json \
+  --output /tmp/june-qwen-new-take --seed 2819
+```
+
+Listen and check the generated take before adopting it. Package with the same
+65 Hz high-pass, -22 LUFS / -3 dBTP and 24 kHz mono / 64 kbps settings as the
+existing bank, without pitch shifting. A complete replacement still needs a
+consistent generated-voice reference, full-bank review and runtime validation.
+
+### Current Pocket bank
+
 The user rejected this voice's acting. A real Qwen3-TTS VoiceDesign replacement
 audition and production route are in
 [`june-qwen-audition`](../../docs/plans/cinematic-quality/evidence/june-qwen-audition/README.md).

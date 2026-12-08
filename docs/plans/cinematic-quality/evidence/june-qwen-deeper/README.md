@@ -1,5 +1,9 @@
 # June: deeper, more mysterious delivery
 
+**Resolved through local inference:** the [local Qwen audition](../june-qwen-local/README.md)
+now includes a successfully generated lower-register take and comparison audio.
+The service failures below remain historical receipts, not the current blocker.
+
 2026-12-08. User liked the Qwen modulation and asked for a deeper, more
 mysterious voice. Keep the previous audition intact. No new audio was produced.
 

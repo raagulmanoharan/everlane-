@@ -1,0 +1,29 @@
+{
+  "status": "generated audition; not listening-approved or deployed",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "modelRevision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "modelReceiptSha256": "a431291d6365a71f17ead550c3cd0ab417bd7bb9e3bd2b688a5760a91518ecd1",
+  "requestSha256": "6ae211b8fa89fb306dcc7ddda323ce5a5c7a4b5ffd266ade233d1189eb95e6b6",
+  "seed": 2819,
+  "device": "cpu",
+  "dtype": "float32",
+  "attention": "sdpa",
+  "maxNewTokens": 384,
+  "otherSampling": "pinned checkpoint defaults",
+  "versions": {
+    "qwen-tts": "0.1.1",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.3",
+    "soundfile": "0.14.0"
+  },
+  "loadSeconds": 7.216818704997422,
+  "generationSeconds": 88.59625633899122,
+  "sampleRate": 24000,
+  "channels": 1,
+  "durationSeconds": 8.96,
+  "peakAbsoluteFloat": 0.6431122422218323,
+  "rawFile": "june-deeper-raw.wav",
+  "rawSha256": "8bf05b391c0b121c75ab699f693cccbcab951087b19a62d581a29c9a17de00c3",
+  "withinRuntimeDurationLimit": true,
+  "networkInference": false
+}

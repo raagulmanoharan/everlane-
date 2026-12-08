@@ -1,0 +1,8 @@
+{
+  "method": "librosa.pyin; voiced probability >= 0.5; 60-400 Hz; 2048 sample window; 240 sample hop",
+  "voicedFrames": 324,
+  "medianHz": 229.16198493849998,
+  "p10Hz": 162.0419935401828,
+  "p90Hz": 297.0654282867658,
+  "meaning": "Estimated register and variation only; not a naturalness or acting score."
+}

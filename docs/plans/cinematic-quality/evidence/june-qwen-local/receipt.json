@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-08",
+  "baseline": "1003e92",
+  "status": "New lower-register audition generated and packaged; human casting review pending; runtime bank unchanged",
+  "engine": "Qwen3-TTS VoiceDesign 1.7B, CPU float32",
+  "inferenceNetwork": false,
+  "providerCreditsUsed": 0,
+  "liveGameChanges": false,
+  "firstLocalTake": "Passed text check but not lower in estimated pitch (235.9 Hz median); not chosen",
+  "selectedTake": "Same seed, simpler explicit low-pitched contralto direction",
+  "pitchComparison": {
+    "previousMedianHz": 229.16198493849998,
+    "candidateMedianHz": 160.18078250040412,
+    "differenceSemitones": -6.200000000000002,
+    "limit": "Estimate from confident voiced frames; not a listening, naturalness or character-consistency score"
+  },
+  "validation": "All recorded words match after punctuation/case and realised/realized normalization; source is finite mono 24 kHz; output clip fits current byte/duration limits; all audio decodes",
+  "processing": "Same 65 Hz highpass, -22 LUFS / -3 dBTP, 24 kHz mono MP3 64 kbps. Review applies production 9.5 kHz lowpass and gain 0.78. No pitch or time manipulation.",
+  "comparisonOrder": [
+    "previous hosted Qwen audition",
+    "1.5-second silence",
+    "new local lower-register Qwen audition"
+  ],
+  "files": {
+    "june-deeper-raw.wav": {
+      "bytes": 798800,
+      "sha256": "591ebf2b583ea870e963eda1bf23734475646ce8a932152c736635172379f48e",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "8.320000"
+        }
+      }
+    },
+    "june-previous-then-deeper.mp3": {
+      "bytes": 231020,
+      "sha256": "daecf8bbf2373b18ad92fd4b712d3927d59432f7f7217f66e9d7ab8bcab5468b",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "19.224000"
+        }
+      }
+    },
+    "request.json": {
+      "bytes": 561,
+      "sha256": "016a4ea50dd2982a4eaceb2d39b4c6c7681f68abb17498410b87ea56a54bcdd2"
+    },
+    "requirements-installed.txt": {
+      "bytes": 1500,
+      "sha256": "3f57d08c0944cab63aafd05b51fed4397d67c3e3117f147cc575d33e77ec5063"
+    },
+    "previous-pitch.json": {
+      "bytes": 312,
+      "sha256": "d74e2592fa5275ae26501b777283664a1347afa53891ec30712832bb3ac428f3"
+    },
+    "first-local-generation-receipt.json": {
+      "bytes": 1020,
+      "sha256": "c25567a11cb6a6a2d8081ca3340ad7272eb0d8c805e32e78f7213cbad14e724d"
+    },
+    "model-card.md": {
+      "bytes": 3214,
+      "sha256": "acfaf6c0d433866cb5e2bb73e7915ea3767f5a2e3abca413b485635a2c72b5e6"
+    },
+    "pitch.json": {
+      "bytes": 313,
+      "sha256": "5dc68a3624b920243d1b780c805d0606dcecf552fb6a315a8883161f6bab8000"
+    },
+    "june-deeper-candidate.mp3": {
+      "bytes": 67244,
+      "sha256": "6dd9ee176f855ef98533737b221cbf85bc88ecd139bd404a1dd85dfdc88864ff",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "8.376000"
+        }
+      }
+    },
+    "generation-receipt.json": {
+      "bytes": 1020,
+      "sha256": "0b2f10ecf3dcc618c793e2d7141f6f1260ba932520dd686a861432fa4538048f"
+    },
+    "june-deeper-listen.mp3": {
+      "bytes": 100844,
+      "sha256": "47e6ce62bdb71586d1649d05628347aec5200763428ce081ee63b3cb7469dce9",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "8.376000"
+        }
+      }
+    },
+    "first-local-pitch.json": {
+      "bytes": 314,
+      "sha256": "31fdfe7da3db67120bfb89b0f2aba4a553d0088029be3f17b61102a4a47bddb4"
+    },
+    "model-receipt.json": {
+      "bytes": 2569,
+      "sha256": "a431291d6365a71f17ead550c3cd0ab417bd7bb9e3bd2b688a5760a91518ecd1"
+    },
+    "transcription.txt": {
+      "bytes": 134,
+      "sha256": "e05096a5221fb6186c562ea243a4557376b93f84d5d84fb59c8a0335ac922421"
+    },
+    "code-license.txt": {
+      "bytes": 11343,
+      "sha256": "a44a6081c73ad75f0255bb2bb5cab74ef1829565a895a24e53a4f11290ab7655"
+    }
+  },
+  "authoringScriptSha256": "1f0023db14d14c02911a5a005722ac71f39f24e8c47f0da6593d04ff93a9e553"
+}

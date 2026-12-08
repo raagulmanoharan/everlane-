@@ -9,6 +9,11 @@ No merge/deployment. The existing `?encounter=second-bell` review gate is retain
 for listening review. The implementation below remains in place; the new full
 bank is not generated, accepted or deployed yet.
 
+Later on 2026-12-08, hosted retries failed and the model was run locally on CPU.
+The [deeper local audition](evidence/june-qwen-local/README.md) is generated,
+checked and available for listening without a provider key or paid credits.
+The complete runtime bank is still unchanged.
+
 ## User direction
 
 The driver is silent. June speaks naturally without questions the player must
