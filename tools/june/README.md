@@ -36,6 +36,21 @@ captures, contact review and test limitations belong in
 
 ## Current one-sided passenger voice
 
+### Latest casting review: retain the original Qwen performance
+
+The CPU-generated voice was rejected despite its lower estimated pitch. The
+user prefers the earlier hosted Qwen take. The current review uses two clearly
+labelled, formant-preserving edits of that original recording:
+
+```sh
+python3 tools/june/deepen-preferred-audition.py --output /tmp/june-preferred-review-new
+```
+
+It writes a gentle version, a lower version and an original/A/B comparison into
+staging. These are processed audio, not fresh neural voices. See
+[`june-preferred-deeper`](../../docs/plans/cinematic-quality/evidence/june-preferred-deeper/README.md)
+for the actual recordings and checks. The runtime bank remains unchanged.
+
 ### Offline Qwen audition authoring
 
 `author-qwen-audition.py` uses Qwen3-TTS VoiceDesign on CPU with local, verified

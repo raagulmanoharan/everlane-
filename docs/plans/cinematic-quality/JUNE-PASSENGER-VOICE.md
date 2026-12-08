@@ -14,6 +14,11 @@ The [deeper local audition](evidence/june-qwen-local/README.md) is generated,
 checked and available for listening without a provider key or paid credits.
 The complete runtime bank is still unchanged.
 
+Latest listening feedback preferred the original hosted Qwen performance over
+the CPU-generated candidate. The [original-performance comparison](evidence/june-preferred-deeper/README.md)
+now offers two modest, formant-preserving pitch edits of that preferred source.
+These are clearly labelled processed auditions, with the runtime bank unchanged.
+
 ## User direction
 
 The driver is silent. June speaks naturally without questions the player must

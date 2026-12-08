@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-08",
+  "baseline": "8db363c",
+  "status": "Two processed versions of the preferred original Qwen take; user listening choice pending",
+  "sourceText": "I wrote someone an apology once. Took me days to get it right. Then I realised most of it was asking them to make me feel better.",
+  "newNeuralSynthesis": false,
+  "runtimeChanges": false,
+  "providerCalls": 0,
+  "pitchSelectionPolicy": "Pitch statistics are not used to rank naturalness or acting. User feedback preferred the earlier performance.",
+  "checks": {
+    "a-gentle": {
+      "transcriptionMatches": true,
+      "rawAudio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.336875"
+        }
+      },
+      "originalTimingPreservedWithinSeconds": 0.002
+    },
+    "b-lower": {
+      "transcriptionMatches": true,
+      "rawAudio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.336875"
+        }
+      },
+      "originalTimingPreservedWithinSeconds": 0.002
+    }
+  },
+  "files": {
+    "b-lower-listen.mp3": {
+      "bytes": 113228,
+      "sha256": "7b723a2bcb95b2a1558cc54124b983afe43d22249d21b4ca53147fe68f9af5ac",
+      "duration": 9.408
+    },
+    "processing-receipt.json": {
+      "bytes": 1646,
+      "sha256": "68aaa121df623b44d4ae6bf1c600568cfb2b4cea59fe6aea8a7509bb25f561b2"
+    },
+    "a-gentle-transcription.txt": {
+      "bytes": 134,
+      "sha256": "e05096a5221fb6186c562ea243a4557376b93f84d5d84fb59c8a0335ac922421"
+    },
+    "a-gentle-candidate.mp3": {
+      "bytes": 75500,
+      "sha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+      "duration": 9.408
+    },
+    "a-gentle-listen.mp3": {
+      "bytes": 113228,
+      "sha256": "73cbdecbc5bd7d6f32e2d9d2fe77c74253d7d70fe43c26741c7990c624a8b549",
+      "duration": 9.408
+    },
+    "original-a-b.mp3": {
+      "bytes": 373292,
+      "sha256": "8e4249c32a28fb40c5a8faad7de7e09b7300ad5f32ec904228068e564b07af7e",
+      "duration": 31.08
+    },
+    "b-lower-transcription.txt": {
+      "bytes": 132,
+      "sha256": "65fe0a6eb330bd0349c5c9011b6f9fce0a50b9ddc5490ef19032432cdb5b46c6"
+    },
+    "b-lower-candidate.mp3": {
+      "bytes": 75500,
+      "sha256": "f9de1624a419094f43d56efeb08cd15ac1a3995b113702399e16a5b3c915960f",
+      "duration": 9.408
+    }
+  },
+  "scriptSha256": "fc0240c6cecf88d70b7f06ba50e37b9019e237ac8eb3a0e9753190f7bd90fa2d"
+}

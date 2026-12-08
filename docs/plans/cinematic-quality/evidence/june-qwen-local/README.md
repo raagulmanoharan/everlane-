@@ -1,5 +1,10 @@
 # June: deeper voice generated locally
 
+**Listening outcome:** the user rejected this voice's delivery and preferred the
+earlier hosted Qwen take. The [preferred-performance variations](../june-preferred-deeper/README.md)
+retain that earlier recording. The pitch measurements below do not override
+the user's listening judgment.
+
 2026-12-08. Actual Qwen3-TTS recordings made on the authoring machine's CPU.
 No synthesis API, provider credit, token or subscription was used. This is an
 isolated voice audition; the runtime bank remains unchanged. No merge/deploy.

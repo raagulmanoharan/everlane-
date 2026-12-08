@@ -1,0 +1,40 @@
+{
+  "status": "Processed audition; human listening review pending; no runtime change",
+  "source": "docs/plans/cinematic-quality/evidence/june-qwen-audition/qwen-june-audition.wav",
+  "sourceSha256": "f0d352121a331d5108659b7e6de6dadd59592a98f53521538b6668470f0b1b4c",
+  "sourceModel": "Qwen3-TTS VoiceDesign, original hosted audition",
+  "newNeuralSynthesis": false,
+  "providerCalls": 0,
+  "order": [
+    "original preferred Qwen take",
+    "A gentle",
+    "B lower"
+  ],
+  "gapSeconds": 1.5,
+  "variants": [
+    {
+      "id": "a-gentle",
+      "semitones": -1.5,
+      "tempo": 1,
+      "formant": "preserved",
+      "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed",
+      "duration": 9.408,
+      "rawSha256": "0671fd5736396fe2c6f1e90ff4bb686c8137c4d57688428917f1a5713ae9e467",
+      "candidateSha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+      "candidateBytes": 75500
+    },
+    {
+      "id": "b-lower",
+      "semitones": -2.5,
+      "tempo": 1,
+      "formant": "preserved",
+      "filter": "rubberband=tempo=1:pitch=0.865536561006:formant=preserved:pitchq=quality:transients=mixed",
+      "duration": 9.408,
+      "rawSha256": "115c42dd3e06516d6e7866541ff0f521a109ed21d894f0c95d5602d32caddebc",
+      "candidateSha256": "f9de1624a419094f43d56efeb08cd15ac1a3995b113702399e16a5b3c915960f",
+      "candidateBytes": 75500
+    }
+  ],
+  "ffmpegVersion": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "limitations": "Pitch processing may introduce artifacts; transcription and file checks do not establish natural acting."
+}
