@@ -5,13 +5,25 @@
   "intent": "Deeper, more mysterious June while retaining natural modulation",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "endpoint": "https://qwen-qwen3-tts.hf.space/gradio_api/call/generate_voice_design",
-  "attempts": 2,
-  "result": "Both SSE streams terminated with event: error and data: null; neither returned audio",
+  "attempts": 3,
+  "result": "All three SSE streams terminated with event: error and data: null; no audio returned. Third attempt explicitly requested by user.",
   "serviceStatus": "RUNNING / READY at time checked",
   "showError": false,
   "cause": "Not exposed by service; quota/authentication/model failure not established",
   "paidCalls": 0,
   "runtimeChanges": false,
   "previousAuditionPreserved": true,
-  "requestSha256": "6ae211b8fa89fb306dcc7ddda323ce5a5c7a4b5ffd266ade233d1189eb95e6b6"
+  "requestSha256": "6ae211b8fa89fb306dcc7ddda323ce5a5c7a4b5ffd266ade233d1189eb95e6b6",
+  "supportedAlternative": {
+    "url": "https://modelscope.cn/studios/Qwen/Qwen3-TTS",
+    "officialRepositoryLink": true,
+    "publicPageNeedLogin": true,
+    "generationAttempted": false
+  },
+  "freeHostingDocs": {
+    "url": "https://huggingface.co/docs/hub/en/spaces-zerogpu",
+    "anonymousDailyGpuMinutes": 2,
+    "freeAccountDailyGpuMinutes": 5,
+    "quotaIsCause": "Unverified; generation service hides errors"
+  }
 }

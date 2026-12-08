@@ -18,3 +18,13 @@ Next action: resubmit this saved request when the official service is available,
 or use the same model on configured authoring infrastructure. Then check the
 actual recording, compare the same sentence against the preceding Qwen take,
 and publish the audio audition. Do not mark this take complete without audio.
+
+## User-requested retry
+
+A third attempt, explicitly requested by the user, failed with the same hidden
+error and returned no audio. The official repository also links the ModelScope
+demo; its published metadata requires login, so no unauthenticated generation
+was attempted there. Hugging Face documents a free signed-in GPU quota higher
+than the anonymous quota. Authenticated access is a supported next attempt, but
+quota exhaustion is not established as the cause and success is not guaranteed.
+Credentials must be configured in environment settings, never pasted in chat.
