@@ -1,429 +1,1315 @@
 ---
-license: cc-by-4.0
-language:
-- en
-- fr
-- de
-- pt
-- it
-- es
-extra_gated_prompt: "Prohibited use: Use of our model must comply with all applicable laws and regulations and must not result in, involve, or facilitate any illegal, harmful, deceptive, fraudulent, or unauthorized activity. Prohibited uses include, without limitation, voice impersonation or cloning without explicit and lawful consent; misinformation, disinformation, or deception (including fake news, fraudulent calls, or presenting generated content as genuine recordings of real people or events); and the generation of unlawful, harmful, libelous, abusive, harassing, discriminatory, hateful, or privacy-invasive content. We disclaim all liability for any non-compliant use."
-extra_gated_fields:
-  Company or university if applicable: text
-  I want to use this model for:
-    type: select
-    options:
-      - Work
-      - Studies
-      - Fun
-library_name: pocket-tts
+license: apache-2.0
 ---
-# Pocket TTS
 
-<img width="1446" height="622" alt="pocket-tts-logo-v2-transparent" src="https://github.com/user-attachments/assets/637b5ed6-831f-4023-9b4c-741be21ab238" />
+# Qwen3-TTS
 
-A lightweight text-to-speech (TTS) application designed to run efficiently on CPUs.
-Forget about the hassle of using GPUs and web APIs serving TTS models. With Kyutai's Pocket TTS, generating audio is just a pip install and a function call away.
+## Overview
+### Introduction
 
-Supports Python 3.10, 3.11, 3.12, 3.13 and 3.14. Requires PyTorch 2.5+. Does not require the gpu version of PyTorch.
+<p align="center">
+    <img src="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/qwen3_tts_introduction.png" width="90%"/>
+<p>
 
-[🔊 Demo](https://kyutai.org/pocket-tts) |
-[🐱‍💻GitHub Repository](https://github.com/kyutai-labs/pocket-tts) |
-[🤗 Hugging Face Model Card](https://huggingface.co/kyutai/pocket-tts) |
-[⚙️ Tech report](https://kyutai.org/blog/2026-01-13-pocket-tts) |
-[📄 Paper](https://arxiv.org/abs/2509.06926) |
-[📚 Documentation](https://kyutai-labs.github.io/pocket-tts/)
+Qwen3-TTS covers 10 major languages (Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, and Italian) as well as multiple dialectal voice profiles to meet global application needs. In addition, the models feature strong contextual understanding, enabling adaptive control of tone, speaking rate, and emotional expression based on instructions and text semantics, and they show markedly improved robustness to noisy input text. Key features:
 
-> [!NOTE]
-> **New (August 2026):** We've released the training code! Check out [`training/`](https://github.com/kyutai-labs/pocket-tts/blob/main/training/README.md) to start training your own models.
-> Open a PR to add your model to the [Models trained by the community](#models-trained-by-the-community) section.
+* **Powerful Speech Representation**: Powered by the self-developed Qwen3-TTS-Tokenizer-12Hz, it achieves efficient acoustic compression and high-dimensional semantic modeling of speech signals. It fully preserves paralinguistic information and acoustic environmental features, enabling high-speed, high-fidelity speech reconstruction through a lightweight non-DiT architecture.
+* **Universal End-to-End Architecture**: Utilizing a discrete multi-codebook LM architecture, it realizes full-information end-to-end speech modeling. This completely bypasses the information bottlenecks and cascading errors inherent in traditional LM+DiT schemes, significantly enhancing the model’s versatility, generation efficiency, and performance ceiling.
+* **Extreme Low-Latency Streaming Generation**: Based on the innovative Dual-Track hybrid streaming generation architecture, a single model supports both streaming and non-streaming generation. It can output the first audio packet immediately after a single character is input, with end-to-end synthesis latency as low as 97ms, meeting the rigorous demands of real-time interactive scenarios.
+* **Intelligent Text Understanding and Voice Control**: Supports speech generation driven by natural language instructions, allowing for flexible control over multi-dimensional acoustic attributes such as timbre, emotion, and prosody. By deeply integrating text semantic understanding, the model adaptively adjusts tone, rhythm, and emotional expression, achieving lifelike “what you imagine is what you hear” output.
 
 
-## Main takeaways
-* Runs on CPU
-* Small model size, 100M parameters
-* Audio streaming
-* Low latency, ~200ms to get the first audio chunk
-* Faster than real-time, ~6x real-time on a CPU of MacBook Air M4
-* Uses only 2 CPU cores
-* Python API and CLI
-* Voice cloning
-* Multi-language support: english, french, german, portuguese, italian, spanish
-* Can handle infinitely long text inputs
-* [Can run on client-side in the browser](#in-browser-implementations)
+### Model Architecture
 
-Additional languages may be added in the future.
+<p align="center">
+    <img src="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/overview.png" width="80%"/>
+<p>
 
-## Trying it from the website, without installing anything
+### Released Models Description and Download
 
-Navigate to the [Kyutai website](https://kyutai.org/pocket-tts) to try it out directly in your browser. You can input text, select different voices, and generate speech without any installation.
+Below is an introduction and download information for the Qwen3-TTS models that have already been released. Other models mentioned in the technical report will be released in the near future. Please select and download the model that fits your needs.
 
-## Trying it with the CLI
+| Tokenizer Name                      | Description |
+|---------------------------------|-------------|
+| Qwen3-TTS-Tokenizer-12Hz        | The Qwen3-TTS-Tokenizer-12Hz model which can encode the input speech into codes and decode them back into speech. |
 
-### The `generate` command
-You can use pocket-tts directly from the command line. We recommend using
-`uv` as it installs any dependencies on the fly in an isolated environment (uv installation instructions [here](https://docs.astral.sh/uv/getting-started/installation/#standalone-installer)).
-You can also use `pip install pocket-tts` to install it manually.
-On Linux, see [CPU-only installation](#cpu-only-installation) to avoid pulling in the CUDA build of PyTorch.
 
-This will generate a wav file `./tts_output.wav` saying the default text with the default voice, and display some speed statistics.
+| Model | Features | Language Support | Streaming | Instruction Control |
+|---|---|---|---|---|
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | Performs voice design based on user-provided descriptions. | Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian | ✅ | ✅ |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | Provides style control over target timbres via user instructions; supports 9 premium timbres covering various combinations of gender, age, language, and dialect. | Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian | ✅ | ✅ |
+| Qwen3-TTS-12Hz-1.7B-Base | Base model capable of 3-second rapid voice clone from user audio input; can be used for fine-tuning (FT) other models. | Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian | ✅ |  |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | Supports 9 premium timbres covering various combinations of gender, age, language, and dialect. | Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian | ✅ |  |
+| Qwen3-TTS-12Hz-0.6B-Base | Base model capable of 3-second rapid voice clone from user audio input; can be used for fine-tuning (FT) other models. | Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian | ✅ |  |
+
+During model loading in the qwen-tts package or vLLM, model weights will be automatically downloaded based on the model name. However, if your runtime environment is not conducive to downloading weights during execution, you can refer to the following commands to manually download the model weights to a local directory:
+
 ```bash
-uvx pocket-tts generate
-# or if you installed it manually with pip:
-pocket-tts generate
+# Download through ModelScope (recommended for users in Mainland China)
+pip install -U modelscope
+modelscope download --model Qwen/Qwen3-TTS-Tokenizer-12Hz  --local_dir ./Qwen3-TTS-Tokenizer-12Hz
+modelscope download --model Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice --local_dir ./Qwen3-TTS-12Hz-1.7B-CustomVoice
+modelscope download --model Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign --local_dir ./Qwen3-TTS-12Hz-1.7B-VoiceDesign
+modelscope download --model Qwen/Qwen3-TTS-12Hz-1.7B-Base --local_dir ./Qwen3-TTS-12Hz-1.7B-Base
+modelscope download --model Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice --local_dir ./Qwen3-TTS-12Hz-0.6B-CustomVoice
+modelscope download --model Qwen/Qwen3-TTS-12Hz-0.6B-Base --local_dir ./Qwen3-TTS-12Hz-0.6B-Base
+
+# Download through Hugging Face
+pip install -U "huggingface_hub[cli]"
+huggingface-cli download Qwen/Qwen3-TTS-Tokenizer-12Hz --local-dir ./Qwen3-TTS-Tokenizer-12Hz
+huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice --local-dir ./Qwen3-TTS-12Hz-1.7B-CustomVoice
+huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign --local-dir ./Qwen3-TTS-12Hz-1.7B-VoiceDesign
+huggingface-cli download Qwen/Qwen3-TTS-12Hz-1.7B-Base --local-dir ./Qwen3-TTS-12Hz-1.7B-Base
+huggingface-cli download Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice --local-dir ./Qwen3-TTS-12Hz-0.6B-CustomVoice
+huggingface-cli download Qwen/Qwen3-TTS-12Hz-0.6B-Base --local-dir ./Qwen3-TTS-12Hz-0.6B-Base
 ```
-Modify the voice with `--voice` and the text with `--text`. We provide a small catalog of voices.
-Choose a pretrained language model with `--language` when running `generate`, `export-voice`, or `serve` (default: `english`). Non-english languages have also biggers 24 layers variants that are higher quality but slower. You can select them by using for example `--language italian_24l`.
-The `--config` option accepts a local YAML path, an `https://` URL, or an `hf://` path (e.g. `hf://<repo_id>/<path>[@revision]`) for custom weights.
 
-You can take a look at [this page](https://huggingface.co/kyutai/tts-voices) which details the licenses
-for each voice.
 
-* [alba](https://huggingface.co/kyutai/tts-voices/blob/main/alba-mackenna/casual.wav) (en)
-* [giovanni](https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/common_voice_it_36520747-enhanced-v2.mp3) (it)
-* [lola](https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/common_voice_es_19762977-enhanced-v2.mp3) (es)
-* [juergen](https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/de-DE-juergen.mp3) (de)
-* [rafael](https://huggingface.co/kyutai/pocket-tts/blob/add_lang_not_documented/g-Vi8PgmSY0-enhanced-v2.wav) (pt)
-* [estelle](https://huggingface.co/kyutai/tts-voices/blob/main/unmute-prod-website/developpeuse-3.wav) (fr)
-* [anna](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p228_023_enhanced.wav) (en)
-* [azelma](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p303_023_enhanced.wav) (en)
-* [bill_boerst](https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/bill_boerst.wav) (en)
-* [caro_davy](https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/caro_davy.wav) (en)
-* [charles](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p254_023_enhanced.wav) (en)
-* [cosette](https://huggingface.co/kyutai/tts-voices/blob/main/expresso/ex04-ex02_confused_001_channel1_499s.wav) (en)
-* [eponine](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p262_023_enhanced.wav) (en)
-* [eve](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p361_023_enhanced.wav) (en)
-* [fantine](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p244_023_enhanced.wav) (en)
-* [george](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p315_023_enhanced.wav) (en)
-* [jane](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p339_023_enhanced.wav) (en)
-* [jean](https://huggingface.co/kyutai/tts-voices/blob/main/ears/p010/freeform_speech_01_enhanced.wav) (en)
-* [javert](https://huggingface.co/kyutai/tts-voices/blob/main/voice-donations/Butter.wav) (en)
-* [marius](https://huggingface.co/kyutai/tts-voices/blob/main/voice-donations/Selfie.wav) (en)
-* [mary](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p333_023_enhanced.wav) (en)
-* [michael](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p360_023_enhanced.wav) (en)
-* [paul](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p259_023_enhanced.wav) (en)
-* [peter_yearsley](https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/peter_yearsley.wav) (en)
-* [stuart_bell](https://huggingface.co/kyutai/tts-voices/blob/main/voice-zero/stuart_bell.wav) (en)
-* [vera](https://huggingface.co/kyutai/tts-voices/blob/main/vctk/p229_023_enhanced.wav) (en)
+## Quickstart
 
-The `--voice` argument can also take a plain wav file as input for voice cloning.
-You can use your own or check out our [voice repository](https://huggingface.co/kyutai/tts-voices).
-We recommend [cleaning the sample](https://podcast.adobe.com/en/enhance) before using it with Pocket TTS, because the audio quality of the sample is also reproduced.
+### Environment Setup
 
-Feel free to check out the [generate documentation](https://kyutai-labs.github.io/pocket-tts/CLI%20Commands/generate/) for more details and examples.
-For trying multiple voices and prompts quickly, prefer using the `serve` command.
+The easiest way to quickly use Qwen3-TTS is to install the `qwen-tts` Python package from PyPI. This will pull in the required runtime dependencies and allow you to load any released Qwen3-TTS model. We recommend using a **fresh, isolated environment** to avoid dependency conflicts with existing packages. You can create a clean Python 3.12 environment like this:
 
-### The `serve` command
-
-You can also run a local server to generate audio via HTTP requests.
 ```bash
-uvx pocket-tts serve
-# or if you installed it manually with pip:
-pocket-tts serve
+conda create -n qwen3-tts python=3.12 -y
+conda activate qwen3-tts
 ```
-Navigate to `http://localhost:8000` to try the web interface, it's faster than the command line as the model is kept in memory between requests.
 
-You can check out the [serve documentation](https://kyutai-labs.github.io/pocket-tts/CLI%20Commands/serve/) for more details and examples.
+then run:
 
-### The `export-voice` command
-
-Processing an audio file (e.g., a .wav or .mp3) for voice cloning is relatively slow, but loading a safetensors file -- a voice embedding converted from an audio file -- is very fast. You can use the `export-voice` command to do this conversion. See the [export-voice documentation](https://kyutai-labs.github.io/pocket-tts/CLI%20Commands/export_voice/) for more details and examples.
-
-
-## Using it as a Python library
-
-You can try out the Python library on Colab [here](https://colab.research.google.com/github/kyutai-labs/pocket-tts/blob/main/docs/pocket-tts-example.ipynb).
-
-Install the package with
 ```bash
-pip install pocket-tts
-# or
-uv add pocket-tts
+pip install -U qwen-tts
 ```
 
-### CPU-only installation
+If you want to develop or modify the code locally, install from source in editable mode.
 
-On Linux, PyPI serves the CUDA build of PyTorch by default, so `pip install pocket-tts` also
-downloads the `nvidia-*` CUDA runtime wheels, even though pocket-tts runs on CPU. This adds
-several gigabytes to the install (with torch 2.13, roughly 3 GB instead of 200 MB). Installing
-from the PyTorch CPU index pulls the CPU build and no NVIDIA packages:
 ```bash
-pip install pocket-tts --extra-index-url https://download.pytorch.org/whl/cpu
+git clone https://github.com/QwenLM/Qwen3-TTS.git
+cd Qwen3-TTS
+pip install -e .
 ```
 
-To run the CLI without installing, pass the same index to `uvx`:
+Additionally, we recommend using FlashAttention 2 to reduce GPU memory usage.
+
 ```bash
-uvx --index https://download.pytorch.org/whl/cpu pocket-tts generate
+pip install -U flash-attn --no-build-isolation
 ```
 
-With `uv`, declare the index explicitly in your project:
-```toml
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
+If your machine has less than 96GB of RAM and lots of CPU cores, run:
 
-[tool.uv.sources]
-torch = [{ index = "pytorch-cpu" }]
+```bash
+MAX_JOBS=4 pip install -U flash-attn --no-build-isolation
 ```
 
-This is not needed on macOS or Windows, where the default PyTorch wheels are already CPU-only.
+Also, you should have hardware that is compatible with FlashAttention 2. Read more about it in the official documentation of the [FlashAttention repository](https://github.com/Dao-AILab/flash-attention). FlashAttention 2 can only be used when a model is loaded in `torch.float16` or `torch.bfloat16`.
 
-You can use this package as a simple Python library to generate audio from text.
+
+### Python Package Usage
+
+After installation, you can import `Qwen3TTSModel` to run custom voice TTS, voice design, and voice clone. The model weights can be specified either as a Hugging Face model id (recommended) or as a local directory path you downloaded. For all the `generate_*` functions below, besides the parameters shown and explicitly documented, you can also pass generation kwargs supported by Hugging Face Transformers `model.generate`, e.g., `max_new_tokens`, `top_p`, etc.
+
+#### Custom Voice Generate
+
+For custom voice models (`Qwen3-TTS-12Hz-1.7B/0.6B-CustomVoice`), you just need to call `generate_custom_voice`, passing a single string or a batch list, along with `language`, `speaker`, and optional `instruct`. You can also call `model.get_supported_speakers()` and `model.get_supported_languages()` to see which speakers and languages the current model supports.
+
 ```python
-from pocket_tts import TTSModel
-import scipy.io.wavfile
+import torch
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
 
-tts_model = TTSModel.load_model()
-voice_state = tts_model.get_state_for_audio_prompt(
-    "alba"  # One of the pre-made voices, see above
-    # You can also use any voice file you have locally or from Hugging Face:
-    # "./some_audio.wav"
-    # or "hf://kyutai/tts-voices/expresso/ex01-ex02_default_001_channel2_198s.wav"
+model = Qwen3TTSModel.from_pretrained(
+    "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    device_map="cuda:0",
+    dtype=torch.bfloat16,
+    attn_implementation="flash_attention_2",
 )
-audio = tts_model.generate_audio(voice_state, "Hello world, this is a test.")
-# Audio is a 1D torch tensor containing PCM data.
-scipy.io.wavfile.write("output.wav", tts_model.sample_rate, audio.numpy())
+
+# single inference
+wavs, sr = model.generate_custom_voice(
+    text="其实我真的有发现，我是一个特别善于观察别人情绪的人。",
+    language="Chinese", # Pass `Auto` (or omit) for auto language adaptive; if the target language is known, set it explicitly.
+    speaker="Vivian",
+    instruct="用特别愤怒的语气说", # Omit if not needed.
+)
+sf.write("output_custom_voice.wav", wavs[0], sr)
+
+# batch inference
+wavs, sr = model.generate_custom_voice(
+    text=[
+        "其实我真的有发现，我是一个特别善于观察别人情绪的人。",
+        "She said she would be here by noon."
+    ],
+    language=["Chinese", "English"],
+    speaker=["Vivian", "Ryan"],
+    instruct=["", "Very happy."]
+)
+sf.write("output_custom_voice_1.wav", wavs[0], sr)
+sf.write("output_custom_voice_2.wav", wavs[1], sr)
 ```
 
-You can have multiple voice states around if
-you have multiple voices you want to use. `load_model()`
-and `get_state_for_audio_prompt()` are relatively slow operations,
-so we recommend to keep the model and voice states in memory if you can.
+For `Qwen3-TTS-12Hz-1.7B/0.6B-CustomVoice` models, the supported speaker list and speaker descriptions are provided below. We recommend using each speaker’s native language for the best quality. Of course, each speaker can speak any language supported by the model.
 
-For faster voice loading, you can export voice states to safetensors files:
+| Speaker | Voice Description  |  Native language |
+| --- | --- | --- |
+| Vivian | Bright, slightly edgy young female voice. | Chinese |
+| Serena | Warm, gentle young female voice. | Chinese |
+| Uncle_Fu | Seasoned male voice with a low, mellow timbre. | Chinese |
+| Dylan | Youthful Beijing male voice with a clear, natural timbre. | Chinese (Beijing Dialect) |
+| Eric | Lively Chengdu male voice with a slightly husky brightness. | Chinese (Sichuan Dialect) |
+| Ryan | Dynamic male voice with strong rhythmic drive. | English |
+| Aiden | Sunny American male voice with a clear midrange. | English |
+| Ono_Anna | Playful Japanese female voice with a light, nimble timbre. | Japanese |
+| Sohee | Warm Korean female voice with rich emotion. | Korean |
+
+#### Voice Design
+
+For the voice design model (`Qwen3-TTS-12Hz-1.7B-VoiceDesign`), you can use `generate_voice_design` to provide the target text and a natural-language `instruct` description.
+
 ```python
-from pocket_tts import TTSModel, export_model_state
+import torch
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
 
-model = TTSModel.load_model()
+model = Qwen3TTSModel.from_pretrained(
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    device_map="cuda:0",
+    dtype=torch.bfloat16,
+    attn_implementation="flash_attention_2",
+)
 
-# Export a voice state for fast loading later
-model_state = model.get_state_for_audio_prompt("some_voice.wav")
-export_model_state(model_state, "./some_voice.safetensors")
+# single inference
+wavs, sr = model.generate_voice_design(
+    text="哥哥，你回来啦，人家等了你好久好久了，要抱抱！",
+    language="Chinese",
+    instruct="体现撒娇稚嫩的萝莉女声，音调偏高且起伏明显，营造出黏人、做作又刻意卖萌的听觉效果。",
+)
+sf.write("output_voice_design.wav", wavs[0], sr)
 
-# Later, load it quickly, this is quite fast as it's just reading the kvcache
-# from disk and doesn't do any others computations.
-model_state_copy = model.get_state_for_audio_prompt("./some_voice.safetensors")
-
-audio = model.generate_audio(model_state_copy, "Hello world!")
+# batch inference
+wavs, sr = model.generate_voice_design(
+    text=[
+      "哥哥，你回来啦，人家等了你好久好久了，要抱抱！",
+      "It's in the top drawer... wait, it's empty? No way, that's impossible! I'm sure I put it there!"
+    ],
+    language=["Chinese", "English"],
+    instruct=[
+      "体现撒娇稚嫩的萝莉女声，音调偏高且起伏明显，营造出黏人、做作又刻意卖萌的听觉效果。",
+      "Speak in an incredulous tone, but with a hint of panic beginning to creep into your voice."
+    ]
+)
+sf.write("output_voice_design_1.wav", wavs[0], sr)
+sf.write("output_voice_design_2.wav", wavs[1], sr)
 ```
 
-You can check out the [Python API documentation](https://kyutai-labs.github.io/pocket-tts/API%20Reference/python-api/) for more details and examples.
+#### Voice Clone
 
-## Running on GPU
-
-Pocket TTS is designed to run on CPU, and on hardware with strong single-thread CPU performance
-(e.g. Apple Silicon) we did not observe a GPU speedup, notably because we use a batch size of 1
-and a very small model. However, this turns out to be hardware-dependent: measured on a cloud x86
-VM (4 vCPUs) with a Tesla T4, moving the model to GPU gave a consistent ~2.6x speedup over CPU
-(RTF ~2.3-2.5x on CPU vs. ~6.28x on GPU, for both short and long input text). If your CPU is
-thread-limited or otherwise weaker than a modern laptop chip, it's worth trying the GPU.
-
-This is not officially supported (there is no `device` argument on `TTSModel.load_model()`), but
-since `TTSModel` is a regular `nn.Module` you can move it yourself:
+For the voice clone model (`Qwen3-TTS-12Hz-1.7B/0.6B-Base`), to clone a voice and synthesize new content, you just need to provide a reference audio clip (`ref_audio`) along with its transcript (`ref_text`). `ref_audio` can be a local file path, a URL, a base64 string, or a `(numpy_array, sample_rate)` tuple. If you set `x_vector_only_mode=True`, only the speaker embedding is used so `ref_text` is not required, but cloning quality may be reduced.
 
 ```python
-tts_model = TTSModel.load_model()
-tts_model.to("cuda")
-...
-audio = tts_model.generate_audio(voice_state, "Hello world, this is a test.")
-# generate_audio() returns a tensor on the same device as the model, so on GPU you need
-# to move it back to CPU before calling .numpy():
-scipy.io.wavfile.write("output.wav", tts_model.sample_rate, audio.detach().cpu().numpy())
+import torch
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
+
+model = Qwen3TTSModel.from_pretrained(
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    device_map="cuda:0",
+    dtype=torch.bfloat16,
+    attn_implementation="flash_attention_2",
+)
+
+ref_audio = "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/clone.wav"
+ref_text  = "Okay. Yeah. I resent you. I love you. I respect you. But you know what? You blew it! And thanks to you."
+
+wavs, sr = model.generate_voice_clone(
+    text="I am solving the equation: x = [-b ± √(b²-4ac)] / 2a? Nobody can — it's a disaster (◍•͈⌔•͈◍), very sad!",
+    language="English",
+    ref_audio=ref_audio,
+    ref_text=ref_text,
+)
+sf.write("output_voice_clone.wav", wavs[0], sr)
 ```
 
-A few things to be aware of if you want to use the GPU:
-- The `generate` CLI command has a `--device` option (defaults to `cpu`, documented in the
-  [CLI reference](https://kyutai-labs.github.io/pocket-tts/CLI%20Commands/generate/) — note that page's own description ("you may not
-  get a speedup by using a gpu since it's a small model") is what this section is correcting, based
-  on the T4 measurements above); the `serve` command and the Docker image do not expose any device
-  option and will always run on CPU.
-- `pip install pocket-tts` / `uv add pocket-tts` install whatever `torch` build is current on
-  PyPI, which may require a newer CUDA version than your driver supports. In that case
-  `torch.cuda.is_available()` silently returns `False` (you'll only see a `UserWarning` about an
-  outdated driver, not an error). If this happens, install a `torch` build matching your driver's
-  CUDA version explicitly, e.g. `pip install torch --index-url https://download.pytorch.org/whl/cu121`.
-- `quantize=True` (int8 dynamic quantization) only works on CPU; calling it on a model moved to
-  CUDA raises `NotImplementedError: Could not run 'quantized::linear_dynamic' ... 'CUDA' backend`.
-  Separately, the optional `torchao` backend (`pip install pocket-tts[quantize]`) declares
-  `torch>=2.11` — fine with a fresh install (torch 2.11+ is on PyPI as of this writing), but if
-  you've pinned an older `torch` (e.g. to match an older GPU driver's CUDA build, per the point
-  above), adding this extra can pull in a `torchao` that's incompatible with your pinned `torch`
-  and break `quantize=True` even on CPU. Match `torchao`'s `torch` requirement to whatever `torch`
-  you actually have installed.
+If you need to reuse the same reference prompt across multiple generations (to avoid recomputing prompt features), build it once with `create_voice_clone_prompt` and pass it via `voice_clone_prompt`.
 
-## Unsupported features
+```python
+prompt_items = model.create_voice_clone_prompt(
+    ref_audio=ref_audio,
+    ref_text=ref_text,
+    x_vector_only_mode=False,
+)
+wavs, sr = model.generate_voice_clone(
+    text=["Sentence A.", "Sentence B."],
+    language=["English", "English"],
+    voice_clone_prompt=prompt_items,
+)
+sf.write("output_voice_clone_1.wav", wavs[0], sr)
+sf.write("output_voice_clone_2.wav", wavs[1], sr)
+```
 
-At the moment, we do not support (but would love pull requests adding):
+For more examples of reusable voice clone prompts, batch cloning, and batch inference, please refer to the [example codes](https://github.com/QwenLM/Qwen3-TTS/blob/main/examples/test_model_12hz_base.py). With those examples and the `generate_voice_clone` function description, you can explore more advanced usage patterns.
 
-- [Adding silence in the text input to generate pauses.](https://github.com/kyutai-labs/pocket-tts/issues/6)
+#### Voice Design then Clone
 
-We tried running this TTS model on the GPU but did not observe a speedup compared to CPU execution
-on hardware with very strong single-thread CPU performance, notably because we use a batch size of
-1 and a very small model. See the ["Running on GPU"](#running-on-gpu) section above for measurements
-on other hardware and caveats if you want to try it yourself.
+If you want a designed voice that you can reuse like a cloned speaker, a practical workflow is: (1) use the **VoiceDesign** model to synthesize a short reference clip that matches your target persona, (2) feed that clip into `create_voice_clone_prompt` to build a reusable prompt, and then (3) call `generate_voice_clone` with `voice_clone_prompt` to generate new content without re-extracting features every time. This is especially useful when you want a consistent character voice across many lines.
 
-## Development and local setup
+```python
+import torch
+import soundfile as sf
+from qwen_tts import Qwen3TTSModel
 
-We accept contributions! Feel free to open issues or pull requests on GitHub.
+# create a reference audio in the target style using the VoiceDesign model
+design_model = Qwen3TTSModel.from_pretrained(
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    device_map="cuda:0",
+    dtype=torch.bfloat16,
+    attn_implementation="flash_attention_2",
+)
 
-You can find development instructions in the [CONTRIBUTING.md](https://github.com/kyutai-labs/pocket-tts/tree/main/CONTRIBUTING.md) file. You'll also find there how to have an editable install of the package for local development.
+ref_text = "H-hey! You dropped your... uh... calculus notebook? I mean, I think it's yours? Maybe?"
+ref_instruct = "Male, 17 years old, tenor range, gaining confidence - deeper breath support now, though vowels still tighten when nervous"
+ref_wavs, sr = design_model.generate_voice_design(
+    text=ref_text,
+    language="English",
+    instruct=ref_instruct
+)
+sf.write("voice_design_reference.wav", ref_wavs[0], sr)
 
-## In-browser implementations
+# build a reusable clone prompt from the voice design reference
+clone_model = Qwen3TTSModel.from_pretrained(
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    device_map="cuda:0",
+    dtype=torch.bfloat16,
+    attn_implementation="flash_attention_2",
+)
 
-Pocket TTS is small enough to run directly in your browser in WebAssembly/JavaScript.
-We don't have official support for this yet, but you can try out one of these community implementations:
-- [wasm-pocket-tts](https://github.com/LaurentMazare/xn/tree/main/wasm-pocket-tts) by @LaurentMazare: Rust port of pocket TTS with XN. Demo [here](https://laurentmazare.github.io/pocket-tts/)
-- [pocket-tts-onnx-export](https://github.com/KevinAHM/pocket-tts-onnx-export) by @KevinAHM: Model exported to .onnx and run using [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/). Demo [here](https://huggingface.co/spaces/KevinAHM/pocket-tts-web)
-- [pocket-tts](https://github.com/babybirdprd/pocket-tts) by @babybirdprd: Candle version (Rust) with WebAssembly and PyO3 bindings, meaning it can run on the web too.
-- [jax-js](https://github.com/ekzhang/jax-js/tree/main/website/src/routes/tts) by @ekzhang: Using jax-js, a ML library for the web. Demo [here](https://jax-js.com/tts)
+voice_clone_prompt = clone_model.create_voice_clone_prompt(
+    ref_audio=(ref_wavs[0], sr),   # or "voice_design_reference.wav"
+    ref_text=ref_text,
+)
 
+sentences = [
+    "No problem! I actually... kinda finished those already? If you want to compare answers or something...",
+    "What? No! I mean yes but not like... I just think you're... your titration technique is really precise!",
+]
 
-## Alterative implementations
-- [pocket-tts-mlx](https://github.com/jishnuvenugopal/pocket-tts-mlx) by @jishnuvenugopal - MLX backend optimized for Apple Silicon
-- [pocket-tts-xn](https://github.com/LaurentMazare/xn/tree/main/pocket-tts) by @LaurentMazare - A Rust port of Pocket TTS implemented with XN.
-- [pocket-tts-candle](https://github.com/babybirdprd/pocket-tts) by @babybirdprd - Candle version (Rust) with WebAssembly and PyO3 bindings.
-- [PocketTTS.cpp](https://github.com/VolgaGerm/PocketTTS.cpp) by @VolgaGerm - Single-file C++ runtime using ONNX Runtime, with CLI, HTTP server, and FFI C API.
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) by @csukuangfj - Run PocketTTS on **Windows, macOS, Linux**, and embedded boards (Raspberry Pi, Jetson, RK3588, etc.) with bindings for 12 programming languages: **C++, C, Python, JavaScript, Java, C#, Kotlin, Swift, Go, Dart, Rust, Pascal**, plus [WebAssembly](https://huggingface.co/spaces/k2-fsa/web-assembly-en-tts-pocket).
-- [pocket-tts-csharp](https://github.com/TheAjaykrishnanR/pocket-tts-csharp) by @TheAjaykrishnanR - A C# port of Pocket TTS implemented using [TorchSharp](https://github.com/dotnet/TorchSharp) and [TorchSharp.PyBridge](https://github.com/shaltielshmid/TorchSharp.PyBridge) for ease of use as a library in .NET projects.
-- [pocket-tts-timestamped](https://github.com/dpm63/pocket-tts-timestamped) by @dpm63 - A fork that adds support for word-level timestamps.
-- [Pocket-TTS-LiteRT](https://huggingface.co/mlboydaisuke/Pocket-TTS-LiteRT) by @john-rocky - LiteRT (.tflite) graphs that run on Android phone GPUs through the LiteRT CompiledModel API, ~1x real-time on a Pixel 8a, with Python and Kotlin usage snippets.
+# reuse it for multiple single calls
+wavs, sr = clone_model.generate_voice_clone(
+    text=sentences[0],
+    language="English",
+    voice_clone_prompt=voice_clone_prompt,
+)
+sf.write("clone_single_1.wav", wavs[0], sr)
 
-## Models trained by the community
+wavs, sr = clone_model.generate_voice_clone(
+    text=sentences[1],
+    language="English",
+    voice_clone_prompt=voice_clone_prompt,
+)
+sf.write("clone_single_2.wav", wavs[0], sr)
 
-To use a community model, just use the `--config` argument and point it to the url of the model's yaml file. For example:
+# or batch generate in one call
+wavs, sr = clone_model.generate_voice_clone(
+    text=sentences,
+    language=["English", "English"],
+    voice_clone_prompt=voice_clone_prompt,
+)
+for i, w in enumerate(wavs):
+    sf.write(f"clone_batch_{i}.wav", w, sr)
+```
+
+#### Tokenizer Encode and Decode
+
+If you only want to encode and decode audio for transport or training and so on, `Qwen3TTSTokenizer` supports encode/decode with paths, URLs, numpy waveforms, and dict/list payloads, for example:
+
+```python
+import soundfile as sf
+from qwen_tts import Qwen3TTSTokenizer
+
+tokenizer = Qwen3TTSTokenizer.from_pretrained(
+    "Qwen/Qwen3-TTS-Tokenizer-12Hz",
+    device_map="cuda:0",
+)
+
+enc = tokenizer.encode("https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/tokenizer_demo_1.wav")
+wavs, sr = tokenizer.decode(enc)
+sf.write("decode_output.wav", wavs[0], sr)
+```
+
+For more tokenizer examples (including different input formats and batch usage), please refer to the [example codes](https://github.com/QwenLM/Qwen3-TTS/blob/main/examples/test_tokenizer_12hz.py). With those examples and the description for `Qwen3TTSTokenizer`, you can explore more advanced usage patterns.
+
+### Launch Local Web UI Demo
+
+To launch the Qwen3-TTS web ui demo, simply install the `qwen-tts` package and run `qwen-tts-demo`. Use the command below for help:
+
 ```bash
-uvx pocket-tts generate --config https://raw.githubusercontent.com/kyutai-labs/pocket-tts/refs/heads/main/pocket_tts/config/english_2026-04.yaml
+qwen-tts-demo --help
 ```
 
-It also works with huggingface urls like `hf://kyutai/pocket-tts/config/english_2026-04.yaml` or local paths like `./english_2026-04.yaml`.
-
-The pre-made voices listed above are embeddings precomputed with our released weights, so they are not available for community models. With `--config`, `--voice` defaults to [alba's audio file](https://huggingface.co/kyutai/tts-voices/blob/main/alba-mackenna/casual.wav), which any model can clone. Pass your own audio file to `--voice` to use another voice.
-
-We recommend inserting the commit hash somehow in the url to avoid breaking changes by the model authors. For example:
+To launch the demo, you can use the following commands:
 
 ```bash
-uvx pocket-tts generate --config https://raw.githubusercontent.com/kyutai-labs/pocket-tts/891886a61a1ed45fd429a0a63bd96181e6cff637/pocket_tts/config/english_2026-04.yaml
-```
-or with `hf://...`
-```bash
-uvx pocket-tts generate --config hf://user/repo/config_file.yaml@commit_hash
+# CustomVoice model
+qwen-tts-demo Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice --ip 0.0.0.0 --port 8000
+# VoiceDesign model
+qwen-tts-demo Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign --ip 0.0.0.0 --port 8000
+# Base model
+qwen-tts-demo Qwen/Qwen3-TTS-12Hz-1.7B-Base --ip 0.0.0.0 --port 8000
 ```
 
-### List of community-trained models
+And then open `http://<your-ip>:8000`, or access it via port forwarding in tools like VS Code.
+
+#### Base Model HTTPS Notes
+
+To avoid browser microphone permission issues after deploying the server, for Base model deployments, it is recommended/required to run the gradio service over **HTTPS** (especially when accessed remotely or behind modern browsers/gateways). Use `--ssl-certfile` and `--ssl-keyfile` to enable HTTPS. First we need to generate a private key and a self-signed cert (valid for 365 days):
+
+```bash
+openssl req -x509 -newkey rsa:2048 \
+  -keyout key.pem -out cert.pem \
+  -days 365 -nodes \
+  -subj "/CN=localhost"
+```
+
+Then run the demo with HTTPS:
+
+```bash
+qwen-tts-demo Qwen/Qwen3-TTS-12Hz-1.7B-Base \
+  --ip 0.0.0.0 --port 8000 \
+  --ssl-certfile cert.pem \
+  --ssl-keyfile key.pem \
+  --no-ssl-verify
+```
+
+And open `https://<your-ip>:8000` to experience it. If your browser shows a warning, it’s expected for self-signed certificates. For production, use a real certificate.
+
+### DashScope API Usage
+
+To further explore Qwen3-TTS, we encourage you to try our DashScope API for a faster and more efficient experience. For detailed API information and documentation, please refer to the following:
+
+| API Description | API Documentation (Mainland China) | API Documentation (International) |
+|------------------|-----------------------------------|------------------------------------|
+| Real-time API for Qwen3-TTS of custom voice model. | [https://help.aliyun.com/zh/model-studio/qwen-tts-realtime](https://help.aliyun.com/zh/model-studio/qwen-tts-realtime) | [https://www.alibabacloud.com/help/en/model-studio/qwen-tts-realtime](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-realtime) |
+| Real-time API for Qwen3-TTS of voice clone model. | [https://help.aliyun.com/zh/model-studio/qwen-tts-voice-cloning](https://help.aliyun.com/zh/model-studio/qwen-tts-voice-cloning) | [https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-cloning](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-cloning) |
+| Real-time API for Qwen3-TTS of voice design model. | [https://help.aliyun.com/zh/model-studio/qwen-tts-voice-design](https://help.aliyun.com/zh/model-studio/qwen-tts-voice-design) | [https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-design](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-design) |
+
+
+## vLLM Usage
+
+vLLM officially provides day-0 support for Qwen3-TTS! Welcome to use vLLM-Omni for Qwen3-TTS deployment and inference. For installation and more details, please check [vLLM-Omni official documentation](https://docs.vllm.ai/projects/vllm-omni/en/latest/getting_started/quickstart/#installation). Now only offline inference is supported. Online serving will be supported later, and vLLM-Omni will continue to offer support and optimization for Qwen3-TTS in areas such as inference speed and streaming capabilities.
+
+### Offline Inference
+You can use vLLM-Omni to inference Qwen3-TTS locally, we provide examples in [vLLM-Omni repo](https://github.com/vllm-project/vllm-omni/tree/main/examples/offline_inference/qwen3_tts) which can generate audio output:
+```bash
+# git clone https://github.com/vllm-project/vllm-omni.git
+
+# cd vllm-omni/examples/offline_inference/qwen3_tts
+
+# Run a single sample with CustomVoice task
+python end2end.py --query-type CustomVoice
+
+# Batch sample (multiple prompts in one run) with CustomVoice task:
+python end2end.py --query-type CustomVoice --use-batch-sample
+
+# Run a single sample with VoiceDesign task
+python end2end.py --query-type VoiceDesign
+
+# Batch sample (multiple prompts in one run) with VoiceDesign task:
+python end2end.py --query-type VoiceDesign --use-batch-sample
+
+# Run a single sample with Base task in icl mode-tag
+python end2end.py --query-type Base --mode-tag icl
+```
+
+## Evaluation
+
+During evaluation, we ran inference for all models with `dtype=torch.bfloat16` and set `max_new_tokens=2048`. All other sampling parameters used the defaults from the checkpoint’s `generate_config.json`. For the Seed-Test and InstructTTS-Eval test sets, we set `language="auto"`, while for all other test sets we explicitly passed the corresponding `language`. The detailed results are shown below.
+
 
 <details>
-<summary><a href="https://huggingface.co/vvolhejn/pocket-tts-czech">Pocket TTS Czech</a> by @vvolhejn</summary>
+<summary>Speech Generation Benchmarks</summary>
 
-```bash
-uvx pocket-tts generate \
-  --config hf://vvolhejn/pocket-tts-czech/czech.yaml@7b7760dd0fe994a0800f2fdbc837dc4b8f219d1c \
-  --text "Dnešek je velmi dobrý den"
-```
+*Zero-shot speech generation on the Seed-TTS test set. Performance is measured by Word Error Rate (WER, ↓), where lower is better.*
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center;">Datasets</th>
+      <th style="text-align: left;">Model</th>
+      <th colspan="2" style="text-align: center;">Performance</th>
+    </tr>
+    <tr style="border-bottom: 1px solid #ddd; border-top: 1px solid #ddd;">
+      <td colspan="4" style="text-align: center;"><em>Content Consistency</em></td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="14" style="text-align: center; vertical-align: middle;">SEED<br><em>test-zh</em> | <em>test-en</em></td>
+      <td style="text-align: left;">Seed-TTS (Anastassiou et al., 2024)</td>
+      <td style="text-align: center;">1.12</td>
+      <td style="text-align: center;">2.25</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">MaskGCT (Wang et al., 2024)</td>
+      <td style="text-align: center;">2.27</td>
+      <td style="text-align: center;">2.62</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">E2 TTS (Eskimez et al., 2024)</td>
+      <td style="text-align: center;">1.97</td>
+      <td style="text-align: center;">2.19</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">F5-TTS (Chen et al., 2024)</td>
+      <td style="text-align: center;">1.56</td>
+      <td style="text-align: center;">1.83</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Spark TTS (Wang et al., 2025)</td>
+      <td style="text-align: center;">1.20</td>
+      <td style="text-align: center;">1.98</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Llasa-8B (Ye et al., 2025b)</td>
+      <td style="text-align: center;">1.59</td>
+      <td style="text-align: center;">2.97</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">KALL-E (Xia et al., 2024)</td>
+      <td style="text-align: center;">0.96</td>
+      <td style="text-align: center;">1.94</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">FireRedTTS 2 (Xie et al., 2025)</td>
+      <td style="text-align: center;">1.14</td>
+      <td style="text-align: center;">1.95</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">CosyVoice 3 (Du et al., 2025)</td>
+      <td style="text-align: center;"><strong>0.71</strong></td>
+      <td style="text-align: center;">1.45</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">MiniMax-Speech (Zhang et al., 2025a)</td>
+      <td style="text-align: center;">0.83</td>
+      <td style="text-align: center;">1.65</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-25Hz-0.6B-Base</td>
+      <td style="text-align: center;">1.18</td>
+      <td style="text-align: center;">1.64</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-25Hz-1.7B-Base</td>
+      <td style="text-align: center;">1.10</td>
+      <td style="text-align: center;">1.49</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-12Hz-0.6B-Base</td>
+      <td style="text-align: center;">0.92</td>
+      <td style="text-align: center;">1.32</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-12Hz-1.7B-Base</td>
+      <td style="text-align: center;">0.77</td>
+      <td style="text-align: center;"><strong>1.24</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Multilingual speech generation on the TTS multilingual test set. Performance is measured by Word Error Rate (WER, ↓) for content consistency and Cosine Similarity (SIM, ↑) for speaker similarity.*
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" style="text-align: left; vertical-align: bottom;">Language</th>
+      <th colspan="2" style="text-align: center;">Qwen3-TTS-25Hz</th>
+      <th colspan="2" style="text-align: center;">Qwen3-TTS-12Hz</th>
+      <th rowspan="2" style="text-align: center; vertical-align: bottom;">MiniMax</th>
+      <th rowspan="2" style="text-align: center; vertical-align: bottom;">ElevenLabs</th>
+    </tr>
+    <tr>
+      <th style="text-align: center;">0.6B-Base</th>
+      <th style="text-align: center;">1.7B-Base</th>
+      <th style="text-align: center;">0.6B-Base</th>
+      <th style="text-align: center;">1.7B-Base</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="7" style="text-align: center; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd;"><em>Content Consistency</em></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Chinese</td>
+      <td style="text-align: center;">1.108</td>
+      <td style="text-align: center;"><strong>0.777</strong></td>
+      <td style="text-align: center;">1.145</td>
+      <td style="text-align: center;">0.928</td>
+      <td style="text-align: center;">2.252</td>
+      <td style="text-align: center;">16.026</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">English</td>
+      <td style="text-align: center;">1.048</td>
+      <td style="text-align: center;">1.014</td>
+      <td style="text-align: center;"><strong>0.836</strong></td>
+      <td style="text-align: center;">0.934</td>
+      <td style="text-align: center;">2.164</td>
+      <td style="text-align: center;">2.339</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">German</td>
+      <td style="text-align: center;">1.501</td>
+      <td style="text-align: center;">0.960</td>
+      <td style="text-align: center;">1.089</td>
+      <td style="text-align: center;">1.235</td>
+      <td style="text-align: center;">1.906</td>
+      <td style="text-align: center;"><strong>0.572</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Italian</td>
+      <td style="text-align: center;">1.169</td>
+      <td style="text-align: center;">1.105</td>
+      <td style="text-align: center;">1.534</td>
+      <td style="text-align: center;"><strong>0.948</strong></td>
+      <td style="text-align: center;">1.543</td>
+      <td style="text-align: center;">1.743</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Portuguese</td>
+      <td style="text-align: center;">2.046</td>
+      <td style="text-align: center;">1.778</td>
+      <td style="text-align: center;">2.254</td>
+      <td style="text-align: center;">1.526</td>
+      <td style="text-align: center;">1.877</td>
+      <td style="text-align: center;"><strong>1.331</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Spanish</td>
+      <td style="text-align: center;">2.031</td>
+      <td style="text-align: center;">1.491</td>
+      <td style="text-align: center;">1.491</td>
+      <td style="text-align: center;">1.126</td>
+      <td style="text-align: center;"><strong>1.029</strong></td>
+      <td style="text-align: center;">1.084</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Japanese</td>
+      <td style="text-align: center;">4.189</td>
+      <td style="text-align: center;">5.121</td>
+      <td style="text-align: center;">6.404</td>
+      <td style="text-align: center;">3.823</td>
+      <td style="text-align: center;"><strong>3.519</strong></td>
+      <td style="text-align: center;">10.646</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Korean</td>
+      <td style="text-align: center;">2.852</td>
+      <td style="text-align: center;">2.631</td>
+      <td style="text-align: center;"><strong>1.741</strong></td>
+      <td style="text-align: center;">1.755</td>
+      <td style="text-align: center;">1.747</td>
+      <td style="text-align: center;">1.865</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">French</td>
+      <td style="text-align: center;">2.852</td>
+      <td style="text-align: center;"><strong>2.631</strong></td>
+      <td style="text-align: center;">2.931</td>
+      <td style="text-align: center;">2.858</td>
+      <td style="text-align: center;">4.099</td>
+      <td style="text-align: center;">5.216</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Russian</td>
+      <td style="text-align: center;">5.957</td>
+      <td style="text-align: center;">4.535</td>
+      <td style="text-align: center;">4.458</td>
+      <td style="text-align: center;"><strong>3.212</strong></td>
+      <td style="text-align: center;">4.281</td>
+      <td style="text-align: center;">3.878</td>
+    </tr>
+    <tr style="border-top: 1px solid #ddd;">
+      <td colspan="7" style="text-align: center; border-bottom: 1px solid #ddd;"><em>Speaker Similarity</em></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Chinese</td>
+      <td style="text-align: center;">0.797</td>
+      <td style="text-align: center;">0.796</td>
+      <td style="text-align: center;"><strong>0.811</strong></td>
+      <td style="text-align: center;">0.799</td>
+      <td style="text-align: center;">0.780</td>
+      <td style="text-align: center;">0.677</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">English</td>
+      <td style="text-align: center;">0.811</td>
+      <td style="text-align: center;">0.815</td>
+      <td style="text-align: center;"><strong>0.829</strong></td>
+      <td style="text-align: center;">0.775</td>
+      <td style="text-align: center;">0.756</td>
+      <td style="text-align: center;">0.613</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">German</td>
+      <td style="text-align: center;">0.749</td>
+      <td style="text-align: center;">0.737</td>
+      <td style="text-align: center;">0.769</td>
+      <td style="text-align: center;"><strong>0.775</strong></td>
+      <td style="text-align: center;">0.733</td>
+      <td style="text-align: center;">0.614</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Italian</td>
+      <td style="text-align: center;">0.722</td>
+      <td style="text-align: center;">0.718</td>
+      <td style="text-align: center;">0.792</td>
+      <td style="text-align: center;"><strong>0.817</strong></td>
+      <td style="text-align: center;">0.699</td>
+      <td style="text-align: center;">0.579</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Portuguese</td>
+      <td style="text-align: center;">0.790</td>
+      <td style="text-align: center;">0.783</td>
+      <td style="text-align: center;">0.794</td>
+      <td style="text-align: center;"><strong>0.817</strong></td>
+      <td style="text-align: center;">0.805</td>
+      <td style="text-align: center;">0.711</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Spanish</td>
+      <td style="text-align: center;">0.732</td>
+      <td style="text-align: center;">0.731</td>
+      <td style="text-align: center;">0.812</td>
+      <td style="text-align: center;"><strong>0.814</strong></td>
+      <td style="text-align: center;">0.762</td>
+      <td style="text-align: center;">0.615</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Japanese</td>
+      <td style="text-align: center;"><strong>0.810</strong></td>
+      <td style="text-align: center;">0.807</td>
+      <td style="text-align: center;">0.798</td>
+      <td style="text-align: center;">0.788</td>
+      <td style="text-align: center;">0.776</td>
+      <td style="text-align: center;">0.738</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Korean</td>
+      <td style="text-align: center;"><strong>0.824</strong></td>
+      <td style="text-align: center;">0.814</td>
+      <td style="text-align: center;">0.812</td>
+      <td style="text-align: center;">0.799</td>
+      <td style="text-align: center;">0.779</td>
+      <td style="text-align: center;">0.700</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">French</td>
+      <td style="text-align: center;">0.698</td>
+      <td style="text-align: center;">0.703</td>
+      <td style="text-align: center;">0.700</td>
+      <td style="text-align: center;"><strong>0.714</strong></td>
+      <td style="text-align: center;">0.628</td>
+      <td style="text-align: center;">0.535</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Russian</td>
+      <td style="text-align: center;">0.734</td>
+      <td style="text-align: center;">0.744</td>
+      <td style="text-align: center;">0.781</td>
+      <td style="text-align: center;"><strong>0.792</strong></td>
+      <td style="text-align: center;">0.761</td>
+      <td style="text-align: center;">0.676</td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Cross-lingual speech generation on the Cross-Lingual benchmark. Performance is measured by Mixed Error Rate (WER for English, CER for others, ↓).*
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left;">Task</th>
+      <th style="text-align: center;">Qwen3-TTS-25Hz-1.7B-Base</th>
+      <th style="text-align: center;">Qwen3-TTS-12Hz-1.7B-Base</th>
+      <th style="text-align: center;">CosyVoice3</th>
+      <th style="text-align: center;">CosyVoice2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left;">en-to-zh</td>
+      <td style="text-align: center;">5.66</td>
+      <td style="text-align: center;"><strong>4.77</strong></td>
+      <td style="text-align: center;">5.09</td>
+      <td style="text-align: center;">13.5</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ja-to-zh</td>
+      <td style="text-align: center;">3.92</td>
+      <td style="text-align: center;">3.43</td>
+      <td style="text-align: center;"><strong>3.05</strong></td>
+      <td style="text-align: center;">48.1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ko-to-zh</td>
+      <td style="text-align: center;">1.14</td>
+      <td style="text-align: center;">1.08</td>
+      <td style="text-align: center;"><strong>1.06</strong></td>
+      <td style="text-align: center;">7.70</td>
+    </tr>
+    <tr style="border-top: 1px solid #ddd;">
+      <td style="text-align: left;">zh-to-en</td>
+      <td style="text-align: center;">2.91</td>
+      <td style="text-align: center;"><strong>2.77</strong></td>
+      <td style="text-align: center;">2.98</td>
+      <td style="text-align: center;">6.47</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ja-to-en</td>
+      <td style="text-align: center;">3.95</td>
+      <td style="text-align: center;"><strong>3.04</strong></td>
+      <td style="text-align: center;">4.20</td>
+      <td style="text-align: center;">17.1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ko-to-en</td>
+      <td style="text-align: center;">3.48</td>
+      <td style="text-align: center;"><strong>3.09</strong></td>
+      <td style="text-align: center;">4.19</td>
+      <td style="text-align: center;">11.2</td>
+    </tr>
+    <tr style="border-top: 1px solid #ddd;">
+      <td style="text-align: left;">zh-to-ja</td>
+      <td style="text-align: center;">9.29</td>
+      <td style="text-align: center;">8.40</td>
+      <td style="text-align: center;"><strong>7.08</strong></td>
+      <td style="text-align: center;">13.1</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">en-to-ja</td>
+      <td style="text-align: center;">7.74</td>
+      <td style="text-align: center;">7.21</td>
+      <td style="text-align: center;"><strong>6.80</strong></td>
+      <td style="text-align: center;">14.9</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ko-to-ja</td>
+      <td style="text-align: center;">4.17</td>
+      <td style="text-align: center;"><strong>3.67</strong></td>
+      <td style="text-align: center;">3.93</td>
+      <td style="text-align: center;">5.86</td>
+    </tr>
+    <tr style="border-top: 1px solid #ddd;">
+      <td style="text-align: left;">zh-to-ko</td>
+      <td style="text-align: center;">8.12</td>
+      <td style="text-align: center;"><strong>4.82</strong></td>
+      <td style="text-align: center;">14.4</td>
+      <td style="text-align: center;">24.8</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">en-to-ko</td>
+      <td style="text-align: center;">6.83</td>
+      <td style="text-align: center;"><strong>5.14</strong></td>
+      <td style="text-align: center;">5.87</td>
+      <td style="text-align: center;">21.9</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">ja-to-ko</td>
+      <td style="text-align: center;">6.86</td>
+      <td style="text-align: center;"><strong>5.59</strong></td>
+      <td style="text-align: center;">7.92</td>
+      <td style="text-align: center;">21.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Controllable speech generation on InstructTTSEval. Performance is measured by Attribute Perception and Synthesis accuracy (APS), Description-Speech Consistency (DSD), and Response Precision (RP).*
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" style="text-align: left; vertical-align: bottom;">Type</th>
+      <th rowspan="2" style="text-align: left; vertical-align: bottom;">Model</th>
+      <th colspan="3" style="text-align: center;">InstructTTSEval-ZH</th>
+      <th colspan="3" style="text-align: center;">InstructTTSEval-EN</th>
+    </tr>
+    <tr>
+      <th style="text-align: center;">APS (↑)</th>
+      <th style="text-align: center;">DSD (↑)</th>
+      <th style="text-align: center;">RP (↑)</th>
+      <th style="text-align: center;">APS (↑)</th>
+      <th style="text-align: center;">DSD (↑)</th>
+      <th style="text-align: center;">RP (↑)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="5" style="text-align: left; vertical-align: middle;"><em>Target<br>Speaker</em></td>
+      <td style="text-align: left;">Gemini-flash</td>
+      <td style="text-align: center;">88.2</td>
+      <td style="text-align: center;"><strong>90.9</strong></td>
+      <td style="text-align: center;"><strong>77.3</strong></td>
+      <td style="text-align: center;"><strong>92.3</strong></td>
+      <td style="text-align: center;"><strong>93.8</strong></td>
+      <td style="text-align: center;"><strong>80.1</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Gemini-pro</td>
+      <td style="text-align: center;"><strong>89.0</strong></td>
+      <td style="text-align: center;">90.1</td>
+      <td style="text-align: center;">75.5</td>
+      <td style="text-align: center;">87.6</td>
+      <td style="text-align: center;">86.0</td>
+      <td style="text-align: center;">67.2</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3TTS-25Hz-1.7B-CustomVoice</td>
+      <td style="text-align: center;">83.1</td>
+      <td style="text-align: center;">75.0</td>
+      <td style="text-align: center;">63.0</td>
+      <td style="text-align: center;">79.0</td>
+      <td style="text-align: center;">82.8</td>
+      <td style="text-align: center;">69.3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3TTS-12Hz-1.7B-CustomVoice</td>
+      <td style="text-align: center;">83.0</td>
+      <td style="text-align: center;">77.8</td>
+      <td style="text-align: center;">61.2</td>
+      <td style="text-align: center;">77.3</td>
+      <td style="text-align: center;">77.1</td>
+      <td style="text-align: center;">63.7</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">GPT-4o-mini-tts</td>
+      <td style="text-align: center;">54.9</td>
+      <td style="text-align: center;">52.3</td>
+      <td style="text-align: center;">46.0</td>
+      <td style="text-align: center;">76.4</td>
+      <td style="text-align: center;">74.3</td>
+      <td style="text-align: center;">54.8</td>
+    </tr>
+    <tr style="border-top: 1px solid #ddd;">
+      <td rowspan="9" style="text-align: left; vertical-align: middle;"><em>Voice<br>Design</em></td>
+      <td style="text-align: left;">Qwen3TTS-12Hz-1.7B-VD</td>
+      <td style="text-align: center;"><strong>85.2</strong></td>
+      <td style="text-align: center;"><strong>81.1</strong></td>
+      <td style="text-align: center;"><strong>65.1</strong></td>
+      <td style="text-align: center;">82.9</td>
+      <td style="text-align: center;"><strong>82.4</strong></td>
+      <td style="text-align: center;"><strong>68.4</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Mimo-Audio-7B-Instruct (Zhang et al., 2025b)</td>
+      <td style="text-align: center;">75.7</td>
+      <td style="text-align: center;">74.3</td>
+      <td style="text-align: center;">61.5</td>
+      <td style="text-align: center;">80.6</td>
+      <td style="text-align: center;">77.6</td>
+      <td style="text-align: center;">59.5</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">VoiceSculptor (Hu et al., 2026)</td>
+      <td style="text-align: center;">75.7</td>
+      <td style="text-align: center;">64.7</td>
+      <td style="text-align: center;">61.5</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Hume</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;"><strong>83.0</strong></td>
+      <td style="text-align: center;">75.3</td>
+      <td style="text-align: center;">54.3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">VoxInstruct (Zhou et al., 2024)</td>
+      <td style="text-align: center;">47.5</td>
+      <td style="text-align: center;">52.3</td>
+      <td style="text-align: center;">42.6</td>
+      <td style="text-align: center;">54.9</td>
+      <td style="text-align: center;">57.0</td>
+      <td style="text-align: center;">39.3</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Parler-tts-mini (Lyth & King, 2024)</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">63.4</td>
+      <td style="text-align: center;">48.7</td>
+      <td style="text-align: center;">28.6</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Parler-tts-large (Lyth & King, 2024)</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">60.0</td>
+      <td style="text-align: center;">45.9</td>
+      <td style="text-align: center;">31.2</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">PromptTTS (Guo et al., 2023)</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">64.3</td>
+      <td style="text-align: center;">47.2</td>
+      <td style="text-align: center;">31.4</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">PromptStyle (Liu et al., 2023)</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">57.4</td>
+      <td style="text-align: center;">46.4</td>
+      <td style="text-align: center;">30.9</td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Target-Speaker Multilingual Speech Generation on the TTS multilingual test set. Performance is measured by Word Error Rate (WER, ↓).*
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" style="text-align: left; vertical-align: bottom;">Language</th>
+      <th colspan="2" style="text-align: center;">Qwen3-TTS-25Hz</th>
+      <th colspan="2" style="text-align: center;">Qwen3-TTS-12Hz</th>
+      <th rowspan="2" style="text-align: center; vertical-align: bottom;">GPT-4o-Audio<br>Preview</th>
+    </tr>
+    <tr>
+      <th style="text-align: center;">0.6B-CustomVoice</th>
+      <th style="text-align: center;">1.7B-CustomVoice</th>
+      <th style="text-align: center;">0.6B-CustomVoice</th>
+      <th style="text-align: center;">1.7B-CustomVoice</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left;">Chinese</td>
+      <td style="text-align: center;">0.874</td>
+      <td style="text-align: center;"><strong>0.708</strong></td>
+      <td style="text-align: center;">0.944</td>
+      <td style="text-align: center;">0.903</td>
+      <td style="text-align: center;">3.519</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">English</td>
+      <td style="text-align: center;">1.332</td>
+      <td style="text-align: center;">0.936</td>
+      <td style="text-align: center;">1.188</td>
+      <td style="text-align: center;"><strong>0.899</strong></td>
+      <td style="text-align: center;">2.197</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">German</td>
+      <td style="text-align: center;">0.990</td>
+      <td style="text-align: center;"><strong>0.634</strong></td>
+      <td style="text-align: center;">2.722</td>
+      <td style="text-align: center;">1.057</td>
+      <td style="text-align: center;">1.161</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Italian</td>
+      <td style="text-align: center;">1.861</td>
+      <td style="text-align: center;">1.271</td>
+      <td style="text-align: center;">2.545</td>
+      <td style="text-align: center;">1.362</td>
+      <td style="text-align: center;"><strong>1.194</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Portuguese</td>
+      <td style="text-align: center;">1.728</td>
+      <td style="text-align: center;">1.854</td>
+      <td style="text-align: center;">3.219</td>
+      <td style="text-align: center;">2.681</td>
+      <td style="text-align: center;"><strong>1.504</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Spanish</td>
+      <td style="text-align: center;">1.309</td>
+      <td style="text-align: center;">1.284</td>
+      <td style="text-align: center;"><strong>1.154</strong></td>
+      <td style="text-align: center;">1.330</td>
+      <td style="text-align: center;">4.000</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Japanese</td>
+      <td style="text-align: center;"><strong>3.875</strong></td>
+      <td style="text-align: center;">4.518</td>
+      <td style="text-align: center;">6.877</td>
+      <td style="text-align: center;">4.924</td>
+      <td style="text-align: center;">5.001</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Korean</td>
+      <td style="text-align: center;">2.202</td>
+      <td style="text-align: center;">2.274</td>
+      <td style="text-align: center;">3.053</td>
+      <td style="text-align: center;"><strong>1.741</strong></td>
+      <td style="text-align: center;">2.763</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">French</td>
+      <td style="text-align: center;">3.865</td>
+      <td style="text-align: center;"><strong>3.080</strong></td>
+      <td style="text-align: center;">3.841</td>
+      <td style="text-align: center;">3.781</td>
+      <td style="text-align: center;">3.605</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Russian</td>
+      <td style="text-align: center;">6.529</td>
+      <td style="text-align: center;"><strong>4.444</strong></td>
+      <td style="text-align: center;">5.809</td>
+      <td style="text-align: center;">4.734</td>
+      <td style="text-align: center;">5.250</td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Long speech generation results. Performance is measured by Word Error Rate (WER, ↓).*
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: center;">Datasets</th>
+      <th style="text-align: left;">Model</th>
+      <th colspan="2" style="text-align: center;">Performance</th>
+    </tr>
+    <tr style="border-bottom: 1px solid #ddd; border-top: 1px solid #ddd;">
+      <td colspan="4" style="text-align: center;"><em>Content Consistency</em></td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="5" style="text-align: center; vertical-align: middle;"><em>long-zh</em> | <em>long-en</em></td>
+      <td style="text-align: left;">Higgs-Audio-v2 (chunk) (Boson AI, 2025)</td>
+      <td style="text-align: center;">5.505</td>
+      <td style="text-align: center;">6.917</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">VibeVoice (Peng et al., 2025)</td>
+      <td style="text-align: center;">22.619</td>
+      <td style="text-align: center;">1.780</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">VoxCPM (Zhou et al., 2025)</td>
+      <td style="text-align: center;">4.835</td>
+      <td style="text-align: center;">7.474</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-25Hz-1.7B-CustomVoice</td>
+      <td style="text-align: center;"><strong>1.517</strong></td>
+      <td style="text-align: center;"><strong>1.225</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen3-TTS-12Hz-1.7B-CustomVoice</td>
+      <td style="text-align: center;">2.356</td>
+      <td style="text-align: center;">2.812</td>
+    </tr>
+  </tbody>
+</table>
 </details>
+
 
 <details>
-<summary><a href="https://huggingface.co/saryps-labs/pocket-tts-hindi">Pocket TTS Hindi</a> by <a href="https://huggingface.co/saryps-labs">Saryps Labs</a></summary>
+<summary>Speech Tokenizer Benchmarks</summary>
 
-```bash
-uvx pocket-tts generate \
-  --config hf://saryps-labs/pocket-tts-hindi/config.yaml@dbaa326069d20bfbdaeb625613736773741a24ea \
-  --text "आज का दिन बहुत अच्छा है"
-```
+*Comparison between different supervised semantic speech tokenizers on ASR Task.*
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left;">Model</th>
+      <th style="text-align: center;">Codebook Size</th>
+      <th style="text-align: center;">FPS</th>
+      <th style="text-align: center;">C.V. EN</th>
+      <th style="text-align: center;">C.V. CN</th>
+      <th style="text-align: center;">Fluers EN</th>
+      <th style="text-align: center;">Fluers CN</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left;">S3 Tokenizer(VQ) (Du et al., 2024a)</td>
+      <td style="text-align: center;">4096</td>
+      <td style="text-align: center;">50</td>
+      <td style="text-align: center;">12.06</td>
+      <td style="text-align: center;">15.38</td>
+      <td style="text-align: center;">-</td>
+      <td style="text-align: center;">-</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">S3 Tokenizer(VQ) (Du et al., 2024a)</td>
+      <td style="text-align: center;">4096</td>
+      <td style="text-align: center;">25</td>
+      <td style="text-align: center;">11.56</td>
+      <td style="text-align: center;">18.26</td>
+      <td style="text-align: center;">7.65</td>
+      <td style="text-align: center;">5.03</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">S3 Tokenizer(FSQ) (Du et al., 2024a)</td>
+      <td style="text-align: center;">6561</td>
+      <td style="text-align: center;">25</td>
+      <td style="text-align: center;">10.67</td>
+      <td style="text-align: center;"><strong>7.29</strong></td>
+      <td style="text-align: center;">6.58</td>
+      <td style="text-align: center;">4.43</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen-TTS-Tokenizer-25Hz (Stage 1)</td>
+      <td style="text-align: center;">32768</td>
+      <td style="text-align: center;">25</td>
+      <td style="text-align: center;"><strong>7.51</strong></td>
+      <td style="text-align: center;">10.73</td>
+      <td style="text-align: center;"><strong>3.07</strong></td>
+      <td style="text-align: center;"><strong>4.23</strong></td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen-TTS-Tokenizer-25Hz (Stage 2)</td>
+      <td style="text-align: center;">32768</td>
+      <td style="text-align: center;">25</td>
+      <td style="text-align: center;">10.40</td>
+      <td style="text-align: center;">14.99</td>
+      <td style="text-align: center;">4.14</td>
+      <td style="text-align: center;">4.67</td>
+    </tr>
+  </tbody>
+</table>
+
+<br>
+
+*Comparison between different semantic-related speech tokenizers.*
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left;">Model</th>
+      <th style="text-align: center;">NQ</th>
+      <th style="text-align: center;">Codebook Size</th>
+      <th style="text-align: center;">FPS</th>
+      <th style="text-align: center;">PESQ_WB</th>
+      <th style="text-align: center;">PESQ_NB</th>
+      <th style="text-align: center;">STOI</th>
+      <th style="text-align: center;">UTMOS</th>
+      <th style="text-align: center;">SIM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left;">SpeechTokenizer (Zhang et al., 2023a)</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">1024</td>
+      <td style="text-align: center;">50</td>
+      <td style="text-align: center;">2.60</td>
+      <td style="text-align: center;">3.05</td>
+      <td style="text-align: center;">0.92</td>
+      <td style="text-align: center;">3.90</td>
+      <td style="text-align: center;">0.85</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">X-codec (Ye et al., 2025a)</td>
+      <td style="text-align: center;">2</td>
+      <td style="text-align: center;">1024</td>
+      <td style="text-align: center;">50</td>
+      <td style="text-align: center;">2.68</td>
+      <td style="text-align: center;">3.27</td>
+      <td style="text-align: center;">0.86</td>
+      <td style="text-align: center;">4.11</td>
+      <td style="text-align: center;">0.84</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">X-codec 2 (Ye et al., 2025b)</td>
+      <td style="text-align: center;">1</td>
+      <td style="text-align: center;">65536</td>
+      <td style="text-align: center;">50</td>
+      <td style="text-align: center;">2.43</td>
+      <td style="text-align: center;">3.04</td>
+      <td style="text-align: center;">0.92</td>
+      <td style="text-align: center;">4.13</td>
+      <td style="text-align: center;">0.82</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">XY-Tokenizer (Gong et al., 2025)</td>
+      <td style="text-align: center;">8</td>
+      <td style="text-align: center;">1024</td>
+      <td style="text-align: center;">12.5</td>
+      <td style="text-align: center;">2.41</td>
+      <td style="text-align: center;">3.00</td>
+      <td style="text-align: center;">0.91</td>
+      <td style="text-align: center;">3.98</td>
+      <td style="text-align: center;">0.83</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Mimi (Défossez et al., 2024)</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">2048</td>
+      <td style="text-align: center;">12.5</td>
+      <td style="text-align: center;">2.88</td>
+      <td style="text-align: center;">3.42</td>
+      <td style="text-align: center;">0.94</td>
+      <td style="text-align: center;">3.87</td>
+      <td style="text-align: center;">0.87</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">FireredTTS 2 Tokenizer (Xie et al., 2025)</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">2048</td>
+      <td style="text-align: center;">12.5</td>
+      <td style="text-align: center;">2.73</td>
+      <td style="text-align: center;">3.28</td>
+      <td style="text-align: center;">0.94</td>
+      <td style="text-align: center;">3.88</td>
+      <td style="text-align: center;">0.87</td>
+    </tr>
+    <tr>
+      <td style="text-align: left;">Qwen-TTS-Tokenizer-12Hz</td>
+      <td style="text-align: center;">16</td>
+      <td style="text-align: center;">2048</td>
+      <td style="text-align: center;">12.5</td>
+      <td style="text-align: center;"><strong>3.21</strong></td>
+      <td style="text-align: center;"><strong>3.68</strong></td>
+      <td style="text-align: center;"><strong>0.96</strong></td>
+      <td style="text-align: center;"><strong>4.16</strong></td>
+      <td style="text-align: center;"><strong>0.95</strong></td>
+    </tr>
+  </tbody>
+</table>
+
 </details>
 
-<details>
-<summary><a href="https://huggingface.co/seastar105/pocket-tts-korean-300m">Pocket TTS Korean 300M</a> by <a href="https://huggingface.co/seastar105">@seastar105</a></summary>
 
-```bash
-uvx pocket-tts generate \
-  --config hf://seastar105/pocket-tts-korean-300m/korean.yaml@df328c817a02866f20a6f74e5183e0a1fc6f6435 \
-  --text "안녕하세요. 한국어 음성 합성 모델입니다."
+## Citation
+
+If you find our paper and code useful in your research, please consider giving a star :star: and citation :pencil: :)
+
+```BibTeX
+@article{Qwen3-TTS,
+  title={Qwen3-TTS Technical Report},
+  author={Hangrui Hu and Xinfa Zhu and Ting He and Dake Guo and Bin Zhang and Xiong Wang and Zhifang Guo and Ziyue Jiang and Hongkun Hao and Zishan Guo and Xinyu Zhang and Pei Zhang and Baosong Yang and Jin Xu and Jingren Zhou and Junyang Lin},
+  journal={arXiv preprint arXiv:2601.15621},
+  year={2026}
+}
 ```
-</details>
 
-<details>
-<summary><a href="https://huggingface.co/mehdi-hf/pocket-tts-farsi">Pocket TTS Persian (Farsi)</a> by @mallahyari</summary>
-
-```bash
-uvx --with soundfile pocket-tts generate --config hf://mehdi-hf/pocket-tts-farsi/farsi.yaml@3c59d06b3177b21c5cd0df9e9e3e899f4d361c1c \
-    --voice hf://mehdi-hf/pocket-tts-farsi/example_voice.wav --text "سلام، حال شما چطور است؟"
-```
-</details>
-
-<details>
-<summary><a href="https://huggingface.co/anak10thn/pocket-tts-indonesian">Pocket TTS Indonesian</a> by <a href="https://huggingface.co/anak10thn">@anak10thn</a>, 6 layers</summary>
-
-```bash
-uvx pocket-tts generate \
-  --config hf://anak10thn/pocket-tts-indonesian/indonesian_6l.yaml@6196fe14c6c2108332c16d33c864c8901c044aaa \
-  --text "Selamat pagi. Ini model sintesis suara bahasa Indonesia."
-```
-</details>
-
-<details>
-<summary><a href="https://huggingface.co/cbentes/pocket-tts-estonian">Pocket TTS Estonian</a> by @cbentes</summary>
-
-```bash
-uvx pocket-tts generate \
-  --config hf://cbentes/pocket-tts-estonian/estonian.yaml@8934022f1befb3dc568351e3b88e48a9edb94d7d \
-  --voice hf://cbentes/pocket-tts-estonian/voices/et_f_reporter.wav@8934022f1befb3dc568351e3b88e48a9edb94d7d \
-  --text "Tere! Mina olen eesti keele kõnesüntesaator ja töötan tavalises arvutis kiiremini kui reaalajas."
-```
-</details>
-
-<details>
-<summary><a href="https://huggingface.co/EryriLabs/pocket-tts-cymraeg">Pocket TTS Cymraeg (Welsh)</a> by <a href="https://huggingface.co/EryriLabs">EryriLabs</a>, 24 layers</summary>
-
-```bash
-uvx pocket-tts generate \
-  --config hf://EryriLabs/pocket-tts-cymraeg/config.yaml@1f23b3a8d1706b24a2faf3c77075a223ed69f57c \
-  --text "Mae'r tywydd yn braf yng Nghymru heddiw."
-```
-</details>
-
-<details>
-<summary><a href="https://huggingface.co/shefowl/pocket-tts-polish-6l">Pocket TTS Polish</a> by <a href="https://huggingface.co/shefowl">@shefowl</a>, 6 layers</summary>
-
-```bash
-uvx pocket-tts generate \
-  --config hf://shefowl/pocket-tts-polish-6l/config.yaml@a8630f2a39055d3e5a91acb7922e31bd0c506cfe \
-  --voice hf://shefowl/pocket-tts-polish-6l/reference.wav@a8630f2a39055d3e5a91acb7922e31bd0c506cfe \
-  --text "Dzień dobry. Nazywam się Krzysztof Wiśniewski i mówię po polsku."
-```
-</details>
-
-Want your model here? Head to the [training Readme](https://github.com/kyutai-labs/pocket-tts/blob/main/training/README.md) to get started!
-
-## Projects using Pocket TTS
-
-- [pocket-reader](https://github.com/lukasmwerner/pocket-reader) by @lukasmwerner- Browser screen reader
-- [pocket-tts-wyoming](https://github.com/ikidd/pocket-tts-wyoming) by @ikidd - Docker container for pocket-tts using Wyoming protocol, ready for Home Assistant Voice use.
-- [Sonorus](https://www.nexusmods.com/hogwartslegacy/mods/2409) by @KevinAHM - Talk to any named character in Hogwarts Legacy with their original voice.
-- [Native macOS App](https://github.com/slaughters85j/pocket-tts-macos) by @slaughters85j - Native macOS app, Python-free. Runs Pocket-TTS via Core ML, fully on-device. Includes signed and notarized .app releases.
-- [Electron macOS App](https://github.com/slaughters85j/pocket-tts) by @slaughters85j - Electron Mac Desktop App + macOS Quick Action
-- [pocket-tts-openai_streaming_server](https://github.com/teddybear082/pocket-tts-openai_streaming_server) by @teddybear082 - OpenAI-compatible streaming server, dockerized and with an `.exe` release
-- [pocket-tts-unity](https://github.com/lookbe/pocket-tts-unity) by @lookbe - A Unity 6 integration for Pocket-TTS.
-- [ComfyUI-Pocket-TTS](https://github.com/ai-joe-git/ComfyUI-Pocket-TTS) by @ai-joe-git Lightweight CPU-based Text-to-Speech for ComfyUI
-- [pocket-tts-server](https://github.com/ai-joe-git/pocket-tts-server) by @ai-joe-git A lightweight, real-time voice cloning and chat server with OpenAI-compatible API. Clone any voice with just 20 seconds of audio and chat with AI using that voice instantly.
-- [discord-tts](https://github.com/alkmei/discord-tts) by @alkmei - Multivoice Discord text-to-speech bot that uses Pocket TTS.
-- [cursed-codex](https://github.com/dooart/cursed-codex) by @dooart - AI coding agent with unhinged live football commentary
-- [pocket-tts-deno](https://github.com/ohmstone/pocket-tts-deno) Port of [pocket-tts-server](https://github.com/ai-joe-git/pocket-tts-server) as a wasm + onnx deno server with voice TTS API.
-- [FrontPocket](https://github.com/markd89/FrontPocket) by @markd89 - Front-end for Pocket-TTS to speak text from clipboard, file, CLI (hotkeys) & GUI toolbar. Change playback speed, voice, and move forward/backward between sentences instantaneously.
-- [openclaw-pockettts](https://github.com/dodgyrabbit/openclaw-pockettts) by @dodgyrabbit - A Docker container with the Python implementation but exposed as an OpenAI TTS API for easy integration with OpenClaw.
-- [openclaw-pocketts.cpp](https://github.com/dodgyrabbit/openclaw-pockettts.cpp) by @dodgyrabbit - A Docker container with the PocketTTS.cpp version, packaged for easy integration with OpenClaw.
-- [tts-audiobook-tool](https://github.com/zeropointnine/tts-audiobook-tool) by @zeropointnine - Multi-model audiobook generator with automatic error detection, 48khz upscaling, synced browser reader, stand-alone server-mode.
-- [seshat-tts](https://github.com/scriptriva/seshat-tts) by @scriptriva - Accessibility tool that provides real-time audio synthesis for games and apps. It also features a voice manager capable of cloning voices based on user presets.
-- [LocalVocal.ai](https://localvocal.ai) by @joshwhiton - Fully local conversational voice-harness for Macs with Apple Silicon. Includes voice-activity & turn detection, dictation, voice cloning, CLI to talk to Claude, Codex... and more.
-
-
-## Prohibited use
-
-Use of our model must comply with all applicable laws and regulations and must not result in, involve, or facilitate any illegal, harmful, deceptive, fraudulent, or unauthorized activity. Prohibited uses include, without limitation, voice impersonation or cloning without explicit and lawful consent; misinformation, disinformation, or deception (including fake news, fraudulent calls, or presenting generated content as genuine recordings of real people or events); and the generation of unlawful, harmful, libelous, abusive, harassing, discriminatory, hateful, or privacy-invasive content. We disclaim all liability for any non-compliant use.
-
-
-## Authors
-
-Manu Orsini*, Simon Rouard*, Gabriel De Marmiesse*, Václav Volhejn, Neil Zeghidour, Alexandre Défossez
-
-*equal contribution
+<br>

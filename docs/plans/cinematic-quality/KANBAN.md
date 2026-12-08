@@ -2,7 +2,11 @@
 
 Updated 7 December 2026. Main rechecked at `783a59e`; branch
 `feat/atmosphere-and-visible-world`, preserving continuation `d15aa42a`, foundation `60ff8c5` and Dot’s
-merged work. **The program is incomplete; no merge or game deployment.**
+merged work. **The program is incomplete; no main merge or production promotion.**
+
+8 December: [approved June voice A and small yellow subtitles](evidence/june-a-app/README.md)
+are integrated for a playable preview of the implemented branch work.
+This preview is not acceptance of the remaining cinematic or hardware gates.
 
 [Open the private review on your phone](https://chatgpt.com/space/page_bdf78c60276c81919f5122f3f2e8858d) · [Offline before/after sliders](REVIEW.html) · [Latest repairs](evidence/regression-repairs/README.md) · [Execution](EXECUTION.md) · [Plan](PLAN.md) · [Gates](VALIDATION.md)
 

@@ -1,29 +1,142 @@
 {
-  "source": "https://github.com/kyutai-labs/pocket-tts/releases/tag/v4.0.1",
-  "binaryVersion": "3.3.0",
-  "modelSource": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/a7056f505a4a8ca72d8b5fb1440071d6f1a35739/languages/english",
-  "voiceSource": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/blob/a3055dcb533cf2ec90458008a01e7cef550bae2a/languages/english/embeddings/alba.safetensors",
-  "voiceCredit": "Alba MacKenna, casual preset, CC BY 4.0; https://huggingface.co/kyutai/tts-voices",
-  "modelLicense": "CC-BY-4.0",
-  "inferenceLicense": "MIT",
-  "authorship": "Original fictional one-sided dialogue; synthesized, not a recording of the voice contributor delivering these words. No celebrity voice reference or cloning.",
-  "runtime": "Only MP3 files ship. No provider key, external inference or browser speech/model download.",
-  "inputs": {
-    "binary archive": {
-      "bytes": 8641335,
-      "sha256": "9abff0aa138a804e44052952d8c3bdaae247fb267ca8f4b83fe178897d1a0559"
+  "engine": "Qwen3-TTS",
+  "inferencePackage": "qwen-tts==0.1.1",
+  "model": {
+    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "path": "README.md",
+        "bytes": 57817,
+        "sha256": "621b7e88f1867bc03d817176fc1f7f55f4b5a70654b2a07fdcda1e169efb024b",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "config.json",
+        "bytes": 4494,
+        "sha256": "b4f01752d15a488abde3e1ab44723ae4f4b9e68a4037257b098b3737893cc1f9",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "generation_config.json",
+        "bytes": 245,
+        "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "merges.txt",
+        "bytes": 1671839,
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "model.safetensors",
+        "bytes": 3857413744,
+        "sha256": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+        "expectedLfsSha256": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 127,
+        "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "speech_tokenizer/config.json",
+        "bytes": 2336,
+        "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "speech_tokenizer/configuration.json",
+        "bytes": 76,
+        "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "speech_tokenizer/model.safetensors",
+        "bytes": 682293092,
+        "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+        "expectedLfsSha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+      },
+      {
+        "path": "speech_tokenizer/preprocessor_config.json",
+        "bytes": 234,
+        "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 7344,
+        "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+        "expectedLfsSha256": null
+      },
+      {
+        "path": "vocab.json",
+        "bytes": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "expectedLfsSha256": null
+      }
+    ]
+  },
+  "source": "https://github.com/QwenLM/Qwen3-TTS",
+  "modelSource": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3",
+  "codeLicense": "Apache-2.0",
+  "reference": {
+    "kind": "fictional synthetic speaker, no real person reference",
+    "source": "original hosted Qwen VoiceDesign audition",
+    "sha256": "f0d352121a331d5108659b7e6de6dadd59592a98f53521538b6668470f0b1b4c",
+    "transcriptId": "apology-0",
+    "originalAuthoringRecord": "docs/plans/cinematic-quality/evidence/june-qwen-audition/receipt.json",
+    "hostedModelWeightRevision": "not exposed by original demo"
+  },
+  "approval": {
+    "selection": "Gently lower A",
+    "sha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+    "clip": "apology-0.mp3",
+    "reusedWithoutReencoding": true
+  },
+  "processing": {
+    "semitones": -1.5,
+    "tempo": 1,
+    "formants": "preserved",
+    "highpassHz": 65,
+    "integratedLUFS": -22,
+    "truePeakDb": -3,
+    "sampleRate": 24000,
+    "channels": 1,
+    "bitrateKbps": 64,
+    "normalization": "Measured two-pass loudnorm for new recordings; approved A copied unchanged"
+  },
+  "authoring": {
+    "device": "CPU",
+    "dtype": "float32",
+    "attention": "sdpa",
+    "referenceMode": "full transcript + reference audio",
+    "recipe": {
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "referenceSha256": "f0d352121a331d5108659b7e6de6dadd59592a98f53521538b6668470f0b1b4c",
+      "approvedASha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+      "textSha256": "d869715e776f76c845ef5138d0ebb1bc2182a728796c18ff2125547d11730851",
+      "pitchSemitones": -1.5,
+      "formant": "preserved",
+      "tempo": 1,
+      "batchSize": 2,
+      "nonStreaming": true,
+      "maxNewTokens": 256
     },
-    "config": {
-      "bytes": 1652,
-      "sha256": "8d0995b68708db77558b1a385df1fca7fd2f3d240da7619f864a9d37a7154af6"
-    },
-    "model": {
-      "bytes": 219029196,
-      "sha256": "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d"
-    },
-    "voice": {
-      "bytes": 6244152,
-      "sha256": "4206b7194018c7e345e5cfd99f147caad36285df858ea153d0188c40d9f261e5"
-    }
-  }
+    "runtimeInference": false,
+    "providerCalls": 0,
+    "ffmpegVersion": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "limits": {
+    "bankBytes": 3145728,
+    "clipBytes": 160000,
+    "clipSeconds": 20,
+    "cachedClips": 2,
+    "decodedCacheBytes": 2097152
+  },
+  "publicModelCardFormatting": "Trailing whitespace removed; original source bytes are verified by the model receipt."
 }

@@ -1,5 +1,21 @@
 # June's one-sided passenger conversation
 
+## Current revision: approved A
+
+On 8 December 2026 the user selected **Gently lower A** and requested small
+yellow subtitles and a playable preview with the implemented cinematic work.
+The replacement bank reuses the original fictional Qwen voice as a fixed
+reference, then applies the approved -1.5-semitone, formant-preserving treatment.
+The approved apology recording itself is retained byte-for-byte. No speech
+model or API service runs in the browser; existing bounded clip loading stays.
+
+See [the current implementation and verification record](evidence/june-a-app/README.md).
+The earlier casting notes, Pocket measurements and verification below are
+**historical**, not measurements of this replacement bank. A playable preview
+does not close the wider cinematic program's hardware or long-session gates.
+
+## Historical implementation and casting record
+
 2026-12-07. Baseline `979e490`, branch `feat/atmosphere-and-visible-world`.
 Fetched main remains `783a59e`; this branch contains it. Existing work preserved.
 No merge/deployment. The existing `?encounter=second-bell` review gate is retained.

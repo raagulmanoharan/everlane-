@@ -12,8 +12,9 @@ export function installSecondBell({world,params,scene,audio,cockpit,onTransition
  const curtain=createJuneCurtain();
  const figure=scene?createSecondBellFigure(scene,world,a,{cabin:cockpit?.cabin,door:cockpit?.passengerDoor,onOpacity:curtain.set}):null;
  const root=document.createElement('aside');root.setAttribute('aria-label','Return Crossing encounter');
- root.style.cssText='position:fixed;z-index:12;bottom:18%;left:0;right:0;text-align:center;color:#eee;pointer-events:none;font:14px system-ui';
- const text=document.createElement('p');text.setAttribute('aria-live','polite');text.style.cssText='display:none;background:#121612e8;color:#f6f6f2;max-width:min(80vw,450px);margin:0 auto 9px;padding:10px 14px;border-radius:5px;line-height:1.45';
+ root.style.cssText='position:fixed;z-index:12;bottom:clamp(36px,8vh,86px);left:0;right:0;text-align:center;pointer-events:none;font:14px system-ui';
+ const text=document.createElement('p');text.dataset.juneSubtitle='';text.setAttribute('aria-live','polite');text.setAttribute('aria-atomic','true');
+ text.style.cssText='display:none;color:#f3d778;max-width:min(80vw,64ch);margin:0 auto 9px;padding:3px 12px;font:500 clamp(12px,1vw,14px)/1.5 system-ui;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px #0009;text-wrap:pretty';
  root.append(text);
  const buttons=[];
  const button=(label,click)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.hidden=true;b.style.cssText='pointer-events:auto;margin:4px;padding:9px 14px;background:#171b18e8;color:#f0f0eb;border:1px solid #656b64;border-radius:5px';b.addEventListener('click',click);root.append(b);buttons.push(b);return b;};

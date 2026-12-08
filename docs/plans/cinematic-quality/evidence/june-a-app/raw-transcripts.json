@@ -1,0 +1,260 @@
+{
+  "pickup-0": {
+    "expected": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+    "transcript": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+    "similarity": 1.0,
+    "sha256": "1a4ee8ff427aaa73da98d73a92c6b4e8895258639eaaebcce309b893eb53ec40"
+  },
+  "pickup-1": {
+    "expected": "Thanks. No, the back is fine. You can go whichever way you were going.",
+    "transcript": "Thanks. No, the back is fine. You can go whichever way you are going.",
+    "similarity": 0.9286,
+    "sha256": "adf6fa58c43a2696961bd960a32d477d19922a312b32a25685f104c480a35d35"
+  },
+  "pickup-2": {
+    "expected": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
+    "transcript": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
+    "similarity": 1.0,
+    "sha256": "ad75d096266c82b677f9cfa85ef5256b788a845cb7d5b31f71cd4925464b30a0"
+  },
+  "seat-0": {
+    "expected": "Sorry about the seat. I thought the bus still ran on Sundays.",
+    "transcript": "Sorry about the seat. I thought the bus still ran on Sundays.",
+    "similarity": 1.0,
+    "sha256": "969759a15eac581dd9d6a5511fe63990e116cecd4ae9b7e9ae991c142f623b9f"
+  },
+  "seat-1": {
+    "expected": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that does not mean very much.",
+    "transcript": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that\n does not mean very much.",
+    "similarity": 1.0,
+    "sha256": "ec9ac3739a72b1b75499caf8baf821f01036b32012e11aa50284ba7f03264215"
+  },
+  "seat-2": {
+    "expected": "It is warmer in here. Funny what you stop noticing when you have somewhere dry to sit.",
+    "transcript": "It is warmer in here, funny what you stop noticing when you have somewhere dry to sit.",
+    "similarity": 1.0,
+    "sha256": "8cd83592683139a513825204bca6ea9f663cc52a5b1f1cbe253900ed2771b63d"
+  },
+  "thought-0": {
+    "expected": "You can stop going somewhere and still know every turn. I think that is a kind of homesickness.",
+    "transcript": "You can stop going somewhere and still know every turn.\n I think that is a kind of homesickness.",
+    "similarity": 1.0,
+    "sha256": "516d71a7a1c8de6658d6850ed5b69396cf047f329b11d9a3d377e1711ad3e1f2"
+  },
+  "thought-1": {
+    "expected": "I used to know this journey without looking. Now I look at everything. I am not sure which of those is worse.",
+    "transcript": "I used to know this journey without looking.\n Now I look at everything.\n I'm not sure which of those is worse.",
+    "similarity": 0.9302,
+    "sha256": "fabd939ca4b65892f05ec230644a2a482be6bd9db299792077a21b383801dcde"
+  },
+  "thought-2": {
+    "expected": "You do not have to make conversation. I have spent enough time with people who were only waiting for their turn to speak.",
+    "transcript": "You do not have to make conversation.\n I have spent enough time with people who were only waiting for their turn to speak.",
+    "similarity": 1.0,
+    "sha256": "6110e0899ac06b3f57815dac1b3fc36853c6b7fab4e05a0fa43dff561fbd2ba7"
+  },
+  "memory-0": {
+    "expected": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
+    "transcript": "There was a bell at the crossing, when it stopped another would answer down by the water.",
+    "similarity": 1.0,
+    "sha256": "3cbde6adba3d8f7835ca34d1bb8d508c69ed480d409d61b5c1e93e599f5d39a9"
+  },
+  "memory-1": {
+    "expected": "My father worked at the crossing. I remember a bell overhead. Then an answer, down by the water.",
+    "transcript": "My father worked at the crossing. I remember a bell overhead, then an answer down by the water.",
+    "similarity": 1.0,
+    "sha256": "3b4353bb805f95b2a88809d6bee4e3ba5fabec3866982b55d820898794b51c2b"
+  },
+  "father-0": {
+    "expected": "He worked there for years. I kept taking the long way round. Eventually I forgot what I was avoiding.",
+    "transcript": "He worked there for years. I kept taking the long way around. Eventually, I forgot what I was avoiding.",
+    "similarity": 0.9474,
+    "sha256": "f602ab0c7d0277e6d23a9ec5244b512433eb17c2fcea5d8d6cc95efff9770351"
+  },
+  "father-1": {
+    "expected": "My father, I mean. He always came home at the same time. After he stopped, I still listened for his key.",
+    "transcript": "My father, I mean, he always came home at the same time.\n After he stopped, I still listened for his key.",
+    "similarity": 1.0,
+    "sha256": "703ded6a77c6a406a9624026dc1baf07f02db781ce092723aa33cce3a0f8f21a"
+  },
+  "parting-0": {
+    "expected": "Here is fine. Thank you. It was nice not having to fill every silence.",
+    "transcript": "Here's fine. Thank you. It was nice not having to fill every silence.",
+    "similarity": 0.8889,
+    "sha256": "49d27418588dfc587760aafa4a2025c595683841e1e33c92ef3801edf17df9ef"
+  },
+  "parting-1": {
+    "expected": "You can leave me here. I liked the long way. There is no need to wait.",
+    "transcript": "You can leave me here. I liked the long way. There is no need to wait.",
+    "similarity": 1.0,
+    "sha256": "b859102f4ce6b5c9def3e0973415b90665af00c15bace5630a987100145ee3c8"
+  },
+  "parting-2": {
+    "expected": "This will do. Thank you for the lift. I hope you get where you meant to go.",
+    "transcript": "This will do. Thank you for the lift. I hope you get where you meant to go.",
+    "similarity": 1.0,
+    "sha256": "86be82c7e0bb03c5f06e5ba8f92a9fc950004c698868b92d2e42ad9de52f2cd1"
+  },
+  "windows-0": {
+    "expected": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
+    "transcript": "My mother used to clean the windows before a storm.\n I would ask what the point was she would keep cleaning.",
+    "similarity": 1.0,
+    "sha256": "a1d72c656150f0c19ed15ae5c3c7e2abb2a4050553ff60bdc74030090bcfd881"
+  },
+  "windows-1": {
+    "expected": "I think she just wanted to know which marks were hers. I understand that a little better now.",
+    "transcript": "I think she just wanted to know which marks were hers.\n I understand that a little better now.",
+    "similarity": 1.0,
+    "sha256": "32202e06f79ff41dcd200ae39371323a6047887a4bfdd3ed559ecd4d917daef4"
+  },
+  "coat-0": {
+    "expected": "There was a coat left on the office hook for months. Everyone knew who it belonged to. Nobody wanted to be the one to take it down.",
+    "transcript": "There was a coat left on the office hook for months everyone knew who it belonged to nobody wanted to be the one to take it down",
+    "similarity": 1.0,
+    "sha256": "68b2b66575189b4d07a8f6d2b73a90ab7b91fddbf585b1b00fd4cedd4d6210f7"
+  },
+  "coat-1": {
+    "expected": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
+    "transcript": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
+    "similarity": 1.0,
+    "sha256": "9b40f5a9068ce0e9201785a719c6ec3a1bd8a88a3800d69c53b94088044e46b0"
+  },
+  "porch-0": {
+    "expected": "Our neighbour left his porch light on every night. Even after the street lamps were fixed. I never asked him who it was for.",
+    "transcript": "Our neighbor left his porch light on every night, even after the street lamps were fixed.\n I never asked him who it was for.",
+    "similarity": 1.0,
+    "sha256": "c6d5b2bd484d5755916ec6caa94309a7f1481dcae9855b8c6418578e52c34677"
+  },
+  "porch-1": {
+    "expected": "It is strange. I remember that light more clearly than his face. I wish I had asked.",
+    "transcript": "\"It is strange. I remember that light more clearly than his face. I wish I had asked.\"",
+    "similarity": 1.0,
+    "sha256": "7e19f3903667797eeab43afb25958b0e297d3e17eba35fe976d89ad2b5e16e5a"
+  },
+  "awake-0": {
+    "expected": "I used to be embarrassed when somebody saw my kitchen light on this late. As if being awake meant I had done something.",
+    "transcript": "I used to be embarrassed when somebody saw my kitchen light on this late, as if being\n awake meant I had done something.",
+    "similarity": 1.0,
+    "sha256": "e4b73a90a1fb09c5dca8a01cfc1f116eadb7b243134d196696ddf5dc61466e69"
+  },
+  "awake-1": {
+    "expected": "There was never anything to explain. A cup in the sink. The radio. Just a person who could not sleep.",
+    "transcript": "There was never anything to explain. A cup in the sink, the radio, just a person who could not sleep.",
+    "similarity": 1.0,
+    "sha256": "63442a1f69aab4fe2d225368f157ec51bc91dcc13536aee9c0c6e68bba831be0"
+  },
+  "fog-0": {
+    "expected": "When I was little, I thought the fog was where the road finished. My father would tell me it was all still there.",
+    "transcript": "When I was little, I thought the fog was where the road finished.\n My father would tell me it was all still there.",
+    "similarity": 1.0,
+    "sha256": "0d4beec6368129190666218544f9aed89250d3fa7469cb491c115428dc084732"
+  },
+  "fog-1": {
+    "expected": "He sounded so certain. I think that is what I miss. Somebody saying a thing as though they had checked.",
+    "transcript": "He sounded so certain. I think that is what I miss somebody saying a thing as though they had checked",
+    "similarity": 1.0,
+    "sha256": "2a83801f522c6d0ae4bfbd18f63703d1d988a5bf1f13b16d8977eab9c758cf87"
+  },
+  "snow-0": {
+    "expected": "The first snow used to make our street look cared for. For a morning, anyway. Then the bins would show through.",
+    "transcript": "The first snow used to make our street look cared for, for a morning anyway, then the bins would show through.",
+    "similarity": 1.0,
+    "sha256": "80629244f4a1bcad7717c2ebfb1e5c0275335275ccc8f060c87bf4c759a8d45e"
+  },
+  "snow-1": {
+    "expected": "We always took the photographs before that. I did too.",
+    "transcript": "We always took the photographs before that.\n I did too.",
+    "similarity": 1.0,
+    "sha256": "20a178cfb690688989ab0b3cced2b72ed8d13f381c16688b4f7488c8b1b7b733"
+  },
+  "waiting-0": {
+    "expected": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
+    "transcript": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
+    "similarity": 1.0,
+    "sha256": "86f872e2fdf15d705e0b41acdc53a2f3245bb8de5bb061a2170ca7bef4bc9f8a"
+  },
+  "waiting-1": {
+    "expected": "I started inventing appointments. It seemed easier than telling them I was already where I wanted to be.",
+    "transcript": "I started inventing appointments. It seemed easier than telling them I was already where I wanted to be.",
+    "similarity": 1.0,
+    "sha256": "627ef74a56959e347f6d4bbacf3f0321ece343d04c92babf1432d045f695c729"
+  },
+  "longway-0": {
+    "expected": "I once drove past my own turning three times. Nothing had happened at home. I just could not face the small things waiting there.",
+    "transcript": "I once drove past my own turning three times. Nothing had happened at home. I just could not face the small things waiting there.",
+    "similarity": 1.0,
+    "sha256": "da205b6e99d23b8be86de8213343c1790a6729e4f84eeaf503ef51272390d1bd"
+  },
+  "longway-1": {
+    "expected": "The washing. A letter I had not opened. I kept thinking that if I went a little further I would come back different.",
+    "transcript": "The washing. A letter I had not opened. I kept thinking that if I went a little further I would come back different.",
+    "similarity": 1.0,
+    "sha256": "65d0fd1cc0a8d40bc9f8420478cbc1e32ab53fd4f5e8857ef620e4a0a3f12783"
+  },
+  "receipt-0": {
+    "expected": "I found a receipt in an old coat. Two coffees. I spent most of the afternoon trying to remember who the other one was for.",
+    "transcript": "I found a receipt in an old coat, two coffees.\n I spent most of the afternoon trying to remember who the other one was for.",
+    "similarity": 1.0,
+    "sha256": "701fb7de78894dbf304d0a4e7619ab40ccd348f742b07cc588446ff717a0f431"
+  },
+  "receipt-1": {
+    "expected": "I could remember the argument I had that week almost word for word. But not who sat with me. That bothered me.",
+    "transcript": "I could remember the argument I had that week, almost word for word, but not who sat with me, that bothered me.",
+    "similarity": 1.0,
+    "sha256": "0e280f486bb4901ec40170de126690f63a3c0de0e65808403eff2a2f055d3e07"
+  },
+  "apology-1": {
+    "expected": "I sent a much shorter letter. I still do not know whether that was kinder, or just another way to get it right.",
+    "transcript": "I sent a much shorter letter, I still do not know whether that was kinder or just another way to get it right.",
+    "similarity": 1.0,
+    "sha256": "44b5c5d7694e48a82dd5eaf4ccda39beafc0241ae8058d28517192ad657789ad"
+  },
+  "good-0": {
+    "expected": "There was a man at work who always said he was a good person. Usually just before he explained why something was not his responsibility.",
+    "transcript": "There was a man at work who always said he was a good person.\n Usually just before he explained why something was not his responsibility.",
+    "similarity": 1.0,
+    "sha256": "d0d6049744061a0af2392d0f36dd77e159b7a555d053f84d97dbe961375dbe41"
+  },
+  "good-1": {
+    "expected": "I used to laugh about him. Then I caught myself doing it. Almost the same words.",
+    "transcript": "I used to laugh about him, then I caught myself doing it, almost the same words.",
+    "similarity": 1.0,
+    "sha256": "9e62bc841aa108f069c3639a5665b6e09d4c721bdaaf31dc367763aab99020e0"
+  },
+  "keys-0": {
+    "expected": "I still carry a key that opens nothing. I know that sounds sentimental. Mostly I just forget to take it off the ring.",
+    "transcript": "\"I still carry a key that opens nothing. I know that sounds sentimental. Mostly I just\n forget to take it off the ring.\"",
+    "similarity": 1.0,
+    "sha256": "78b71474d99fd838d41e95e6a5ac30bcf9bc1451d150e4e7427bc7315fc5f339"
+  },
+  "keys-1": {
+    "expected": "Some days I think that is all a memory is. Something you have not got round to putting down.",
+    "transcript": "\"Some days I think that is all a memory is. Something you have not got round to putting down.\"",
+    "similarity": 1.0,
+    "sha256": "c0edd2d848f2d59e9788f122730be25160c7db5c2187a2b21eb455a5e8c46ec7"
+  },
+  "table-0": {
+    "expected": "We had a mark on the kitchen table. A hot pan, years ago. When we moved, the new owners asked if we could leave the table.",
+    "transcript": "We had a mark on the kitchen table, a hot pan, years ago when we moved the new owners asked if we could leave the table.",
+    "similarity": 1.0,
+    "sha256": "131a6c8223a5eb6db62aade59aa151b0c78546d23f40e025c2b799a125a1cc36"
+  },
+  "table-1": {
+    "expected": "I nearly told them about the mark. As if they needed to know whose mistake it was.",
+    "transcript": "I nearly told them about the mark as if they needed to know whose mistake it was.",
+    "similarity": 1.0,
+    "sha256": "b47423c4f059ed3470d271de6c4e263bc8c28a5f504c1ae89fb7d0d5f3371c24"
+  },
+  "silence-0": {
+    "expected": "There is a difference between nobody listening and not being interrupted. It took me an embarrassingly long time to notice.",
+    "transcript": "There is a difference between nobody listening and not being interrupted; it took me an embarrassingly long time to notice.",
+    "similarity": 1.0,
+    "sha256": "f86198fbb3cc09a308f2bdaa85b57a21e39cc5333a2670d7bca1ab962a57984f"
+  },
+  "silence-1": {
+    "expected": "Anyway. You do not need to answer that. I am quite all right back here.",
+    "transcript": "Anyway, you do not need to answer that. I am quite all right back here.",
+    "similarity": 1.0,
+    "sha256": "bf7f0312040dbe9b6c3edf408b5283a1550ca2a2ec56190e5299ec92a78d2451"
+  }
+}

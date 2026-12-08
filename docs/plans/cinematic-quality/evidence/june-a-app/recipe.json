@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "referenceSha256": "f0d352121a331d5108659b7e6de6dadd59592a98f53521538b6668470f0b1b4c",
+  "approvedASha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+  "textSha256": "d869715e776f76c845ef5138d0ebb1bc2182a728796c18ff2125547d11730851",
+  "pitchSemitones": -1.5,
+  "formant": "preserved",
+  "tempo": 1,
+  "batchSize": 2,
+  "nonStreaming": true,
+  "maxNewTokens": 256
+}

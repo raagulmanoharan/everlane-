@@ -3,8 +3,13 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Group,Bone} from 'three';
 import {sampleMouth,createJuneSpeechPose} from '../src/june-speech-pose.js';
+import {JUNE_VOICE_VERSION} from '../src/june-voice-bank.js';
 const base=new URL('../public/assets/second-bell/journey-voice/',import.meta.url);
 const receipt=JSON.parse(readFileSync(new URL('manifest.json',base)));
+assert.equal(receipt.version,JUNE_VOICE_VERSION,'asset revision and browser cache key agree');
+assert.equal(receipt.complete,true,'only a complete voice bank may ship');
+const approved=readFileSync(new URL('../docs/plans/cinematic-quality/evidence/june-preferred-deeper/a-gentle-candidate.mp3',import.meta.url));
+assert.equal(receipt.files['apology-0'].sha256,createHash('sha256').update(approved).digest('hex'),'retain the exact user-approved A recording');
 const {JUNE_SPEECH}=await import('../src/june-lines.js');
 let bytes=0;
 assert.deepEqual(Object.keys(receipt.files),Object.keys(JUNE_SPEECH));
@@ -22,4 +27,4 @@ root.updateMatrixWorld(true);const face=createJuneSpeechPose(root),original=pare
 face.setData({test:{mouthCues:[{start:0,end:3,value:'D'}]}});face.start('test',()=>.6);
 for(let i=0;i<600;i++){face.restore();face.update(1/60);assert(parent.children.every((b,n)=>b.position.distanceTo(original[n])<1),'bounded centimetre-scale facial pose');}
 assert(parent.children.some((b,n)=>!b.position.equals(original[n])));face.stop();assert(parent.children.every((b,n)=>b.position.equals(original[n])));
-console.log(JSON.stringify({passed:true,bytes,clips:Object.keys(receipt.files).length,facialBones:face.bones,method:'offline Pocket TTS; original dialogue; local bounded playback'}));
+console.log(JSON.stringify({passed:true,bytes,clips:Object.keys(receipt.files).length,facialBones:face.bones,method:'offline Qwen fixed-reference voice A; original dialogue; local bounded playback'}));

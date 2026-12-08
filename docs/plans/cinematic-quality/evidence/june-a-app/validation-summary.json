@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "quickChecks": 186,
+  "quickPassedBeforePromotion": 185,
+  "resolved": [
+    {
+      "name": "june-voice",
+      "reason": "Old Pocket manifest was intentionally retained while Qwen recordings were authored in staging. New complete bank and cache version now agree.",
+      "resolution": "encounter-checks.json and browser-playback.json"
+    }
+  ],
+  "encounterChecks": 22,
+  "scope": "Combined regression coverage, not a single uninterrupted all-green suite. No hardware FPS claim."
+}

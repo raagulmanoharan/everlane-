@@ -1,273 +1,275 @@
 {
-  "version": "pocket-alba-1",
-  "engine": "Pocket TTS Rust 3.3.0 (release v4.0.1)",
-  "model": "english_2026-10, official without-voice-cloning weights",
-  "voice": "alba, licensed casual preset",
-  "processing": "24 kHz mono MP3 64 kbps; 65 Hz highpass; -22 LUFS / -3 dBTP. No pitch or tempo change.",
+  "version": "qwen-june-a-1",
+  "engine": "Qwen3-TTS Base 1.7B, CPU float32",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "voice": "Approved original Qwen fictional speaker; gentle A treatment",
+  "processing": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65, two-pass loudnorm=I=-22:TP=-3:LRA=9",
+  "complete": true,
   "files": {
     "pickup-0": {
       "text": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
-      "duration": 4.728,
-      "bytes": 38060,
-      "sha256": "0eea0a9c3f7a51c004455738adfe8a4ee015f8499752e69fc847541c2f079dfe"
+      "duration": 6.384,
+      "bytes": 51308,
+      "sha256": "bf370b74840a498f75a179b81863ae9a64a8629eafa0a965bf9821098a95b92c"
     },
     "pickup-1": {
       "text": "Thanks. No, the back is fine. You can go whichever way you were going.",
-      "duration": 4.248,
-      "bytes": 34220,
-      "sha256": "7934f6e0cc42facfdcced5ab915e8fe6e25b93622e3e75195acb43ef15080094"
+      "duration": 5.568,
+      "bytes": 44780,
+      "sha256": "33ed5c17b55fd5a03eef37c2af0ac9191486def668ba4915e11640b38ae40309"
     },
     "pickup-2": {
       "text": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
-      "duration": 4.584,
-      "bytes": 36908,
-      "sha256": "c54e669714692cca8468a090dc70e607333295e668023daf558e7664adfd720c"
+      "duration": 5.976,
+      "bytes": 48044,
+      "sha256": "cdd796ffc517669f78c4d823eaf13a64fe698288e2094cb03cf1f9075bb3220a"
     },
     "seat-0": {
       "text": "Sorry about the seat. I thought the bus still ran on Sundays.",
-      "duration": 3.768,
-      "bytes": 30380,
-      "sha256": "1983c686569c87b65e36aff95d641697641a4c26e4759a495c081f4eaee5938d"
+      "duration": 4.848,
+      "bytes": 39020,
+      "sha256": "4c80614a018779705750c5a6fd2bcbe929203c86af1529366e4b669b2cf13881"
     },
     "seat-1": {
       "text": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that does not mean very much.",
-      "duration": 6.264,
-      "bytes": 50348,
-      "sha256": "55a692e53440ae5e4bc12c353b00331641df81be2a2ba4accef53707ab3fb8cb"
+      "duration": 7.656,
+      "bytes": 61484,
+      "sha256": "5b8358001b52d3cf5ccbacf82bb9b0184dd7d7ae63450e5767859894431866e0"
     },
     "seat-2": {
       "text": "It is warmer in here. Funny what you stop noticing when you have somewhere dry to sit.",
-      "duration": 5.064,
-      "bytes": 40748,
-      "sha256": "6f7fe63495aa0c1e544643f2ca58403237f03c09a287d02954cd994778bcfd62"
+      "duration": 6.048,
+      "bytes": 48620,
+      "sha256": "1c21955c7d8fbd599da7c07d8a3e6c01543931848579f18c9448a591bf1e1758"
     },
     "thought-0": {
       "text": "You can stop going somewhere and still know every turn. I think that is a kind of homesickness.",
-      "duration": 5.616,
-      "bytes": 45164,
-      "sha256": "00f94946952ee79fa4692f18e50277332a1b2de4b6a96ebd7742000cf8cc9850"
+      "duration": 6.696,
+      "bytes": 53804,
+      "sha256": "ba24c66571e2b131a64e224f70914dee83a6ce00df75b63b7cd475cce0fd9854"
     },
     "thought-1": {
       "text": "I used to know this journey without looking. Now I look at everything. I am not sure which of those is worse.",
-      "duration": 5.928,
-      "bytes": 47660,
-      "sha256": "759437bfbde874cb7f04268e37ce4473a3ecac727ea806c26203f97d46984a7d"
+      "duration": 7.416,
+      "bytes": 59564,
+      "sha256": "38b3f19cd9c7fcb4b8ca0b7ec56d3cc650e57f507920e956d81f8679210212e3"
     },
     "thought-2": {
       "text": "You do not have to make conversation. I have spent enough time with people who were only waiting for their turn to speak.",
-      "duration": 6.096,
-      "bytes": 49004,
-      "sha256": "b2b5f24fa9642bc78fea01b2f25e4f182f373b7f8937a66e7f42e340533df6b7"
+      "duration": 7.824,
+      "bytes": 62828,
+      "sha256": "52a2aa240bcc41d909dbfbe5b6c269dabfe4f453368c24d7b04366d3680c9ae7"
     },
     "memory-0": {
       "text": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
-      "duration": 4.824,
-      "bytes": 38828,
-      "sha256": "6fa9f5620a980db49b861f9c34845a81be9cf232b75b7f06299fb9ef698a0160"
+      "duration": 6.384,
+      "bytes": 51308,
+      "sha256": "9e9cb240bb59b4fe4508b2d5778be0acf9b4cb739957c35d36d05dcb811895f3"
     },
     "memory-1": {
       "text": "My father worked at the crossing. I remember a bell overhead. Then an answer, down by the water.",
-      "duration": 6.096,
-      "bytes": 49004,
-      "sha256": "ad621f616f2d2735f10c1b2d25d7e7d6e2d1b79be8d42b21eb28db15c3892366"
+      "duration": 7.992,
+      "bytes": 64172,
+      "sha256": "d800cec3685fcb87b7ae1f3af1c65d5d94581e3f239dff74464af48bda0da694"
     },
     "father-0": {
       "text": "He worked there for years. I kept taking the long way round. Eventually I forgot what I was avoiding.",
-      "duration": 5.856,
-      "bytes": 47084,
-      "sha256": "be992f0b68988921f693a999c2eecf0941f9728ebac310ce148c9429a8a6de76"
+      "duration": 7.992,
+      "bytes": 64172,
+      "sha256": "53f53e01ffefaeaa3b2ff4850f9ed5edfddf978755e2e25c7c7c9f0f0c3e9688"
     },
     "father-1": {
       "text": "My father, I mean. He always came home at the same time. After he stopped, I still listened for his key.",
-      "duration": 6.816,
-      "bytes": 54764,
-      "sha256": "30bb0767215bcd595951b8f406e28f48b2a4e5ecde8039200b2d418c0a46216d"
+      "duration": 8.136,
+      "bytes": 65324,
+      "sha256": "7ed73c4797349f16d9261230de940f7a33248bf55a14ed60731b8fe2ca5b14a1"
     },
     "parting-0": {
       "text": "Here is fine. Thank you. It was nice not having to fill every silence.",
-      "duration": 4.344,
-      "bytes": 34988,
-      "sha256": "53b8be984d9b42ca1018ff91b52b0663c955fb3eb75be341ba0b246605bbef6c"
+      "duration": 5.664,
+      "bytes": 45548,
+      "sha256": "f0998b593f748946e920f1a4bd7c5d53d7138e82fae36955f96f0e592ca7f31c"
     },
     "parting-1": {
       "text": "You can leave me here. I liked the long way. There is no need to wait.",
-      "duration": 4.824,
-      "bytes": 38828,
-      "sha256": "5bcd7c783472455f39f38daeb925ce5e22624000bbdc657baafa36186a7a99b7"
+      "duration": 6.528,
+      "bytes": 52460,
+      "sha256": "16ec6edb146b18d327e7d6d77b2502455ecf35b13c541c5c2aae8ebc2c7a303b"
     },
     "parting-2": {
       "text": "This will do. Thank you for the lift. I hope you get where you meant to go.",
-      "duration": 4.176,
-      "bytes": 33644,
-      "sha256": "e756dd3452e97d4982eb0f5df8ff7405d0d3db0d277e5a87e7141389a461deb0"
+      "duration": 5.496,
+      "bytes": 44204,
+      "sha256": "15da37378cc11c9676b9a309ea26d2e8e4843dae7ce09c192607c9b63c2c0b4d"
     },
     "windows-0": {
       "text": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
-      "duration": 5.448,
-      "bytes": 43820,
-      "sha256": "5f58a7b03f93e67cf722133c0bd3c4c2da5ba415b8a40a473df6903f68439b0d"
+      "duration": 7.272,
+      "bytes": 58412,
+      "sha256": "3094f04303bb9b56693f6615141b657d649690a9a4aad38fb45e69478a880dc8"
     },
     "windows-1": {
       "text": "I think she just wanted to know which marks were hers. I understand that a little better now.",
-      "duration": 4.728,
-      "bytes": 38060,
-      "sha256": "fa186bc26fbd855b3f93e32f9d9adea1091b65344ced624effd8c53e41927fd1"
+      "duration": 6.384,
+      "bytes": 51308,
+      "sha256": "30ec28b5fc40b712cafd9c156d66565aef48c92529d72467388f415623ebd15f"
     },
     "coat-0": {
       "text": "There was a coat left on the office hook for months. Everyone knew who it belonged to. Nobody wanted to be the one to take it down.",
-      "duration": 6.816,
-      "bytes": 54764,
-      "sha256": "a7a97d0c33726e88a1c19838fdd0bccffb7a5b92493f570244c3d4d3c9fead27"
+      "duration": 7.896,
+      "bytes": 63404,
+      "sha256": "a8064f5bcd8705a51661cf314ad2278146687b0bd20b9107b3098ed3a8313b73"
     },
     "coat-1": {
       "text": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
-      "duration": 4.968,
-      "bytes": 39980,
-      "sha256": "8120f73bbb9caa52bf7d40db971dc019235083baf60101cad482268d0345a388"
+      "duration": 6.384,
+      "bytes": 51308,
+      "sha256": "087074fdce3e81d3483ebb3f650c3aff53e3b5e9d535bab19b922f1159ef87e5"
     },
     "porch-0": {
       "text": "Our neighbour left his porch light on every night. Even after the street lamps were fixed. I never asked him who it was for.",
-      "duration": 6.888,
-      "bytes": 55340,
-      "sha256": "50b86733597288db2289c778a971d65f8d6f7efed651fe080b4b4535d71f790e"
+      "duration": 8.616,
+      "bytes": 69164,
+      "sha256": "bac4bc3ee58018bcf73fee6eb614d79c77209ee37e927790163dadfe5400fc97"
     },
     "porch-1": {
       "text": "It is strange. I remember that light more clearly than his face. I wish I had asked.",
-      "duration": 5.448,
-      "bytes": 43820,
-      "sha256": "21618a474e8c6d3029accac7bf484f3c6a1c79bb065ec434be514836ad2291df"
+      "duration": 7.032,
+      "bytes": 56492,
+      "sha256": "cf466545e5bd98e7a140250086420ed81ffb45fd7dfecd014c7842129039e59a"
     },
     "awake-0": {
       "text": "I used to be embarrassed when somebody saw my kitchen light on this late. As if being awake meant I had done something.",
-      "duration": 6.024,
-      "bytes": 48428,
-      "sha256": "2b818242fd8171db2e202bd08065f4e5cfc940f08de5e46e37bbf9f00a6e28c8"
+      "duration": 7.416,
+      "bytes": 59564,
+      "sha256": "fe55e3600e2889aa9b36795aca3ca51a5e8c470ff7ffd6efe3f297eabfa49687"
     },
     "awake-1": {
       "text": "There was never anything to explain. A cup in the sink. The radio. Just a person who could not sleep.",
-      "duration": 6.264,
-      "bytes": 50348,
-      "sha256": "2b30245eb23db8e4a5bae3fc439f4bb5647e429a6e3e24b187e78d205e006cab"
+      "duration": 8.304,
+      "bytes": 66668,
+      "sha256": "b479b9a3c2dcabda95a0f5185cbc2871c87358b885072c1e10a0f9a711e57e8e"
     },
     "fog-0": {
       "text": "When I was little, I thought the fog was where the road finished. My father would tell me it was all still there.",
-      "duration": 5.688,
-      "bytes": 45740,
-      "sha256": "42976f7b7f47723e9fd7ec0c463c2f510b222c8bef0d7c5ab9d40432bc913c6d"
+      "duration": 7.104,
+      "bytes": 57068,
+      "sha256": "c99684f0dad17800c5043c105b8a66383bd43f82c16ba9a449ca075254c1a3fa"
     },
     "fog-1": {
       "text": "He sounded so certain. I think that is what I miss. Somebody saying a thing as though they had checked.",
-      "duration": 5.448,
-      "bytes": 43820,
-      "sha256": "cd1f889bbe2f24ed31154f05410989f7d0cdcce553cf58d20d29afa2fb7d26bd"
+      "duration": 7.032,
+      "bytes": 56492,
+      "sha256": "e62609442c8058e8631f75ab26c0d9127efd059529c65674a6db93dbe1bd6eb8"
     },
     "snow-0": {
       "text": "The first snow used to make our street look cared for. For a morning, anyway. Then the bins would show through.",
-      "duration": 5.784,
-      "bytes": 46508,
-      "sha256": "7fd2fa2c374393271e51f28fb26766189494c2b8eeb7ffd49e44540d056066ea"
+      "duration": 8.208,
+      "bytes": 65900,
+      "sha256": "24e86e27aad673eda403593c4b39c83522f04e7cdf7879a63804da85b4d581e9"
     },
     "snow-1": {
       "text": "We always took the photographs before that. I did too.",
-      "duration": 3.528,
-      "bytes": 28460,
-      "sha256": "610835994dd9956c15493b27c22a13bff5511f4dde99f537f84f634e9a3e72ff"
+      "duration": 4.776,
+      "bytes": 38444,
+      "sha256": "0493d0abfa45a93dfa5c5111bc31f818acc9da660a497f0814590a03d9d4192d"
     },
     "waiting-0": {
       "text": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
-      "duration": 4.896,
-      "bytes": 39404,
-      "sha256": "4032ac90f201547c7749fd91400e738b111b41bd61ade10822363b391f347ae3"
+      "duration": 6.216,
+      "bytes": 49964,
+      "sha256": "0d0c048c7ef4527da9941f119d5c6ddef2bdefe70ecfcbaca906fa590716e047"
     },
     "waiting-1": {
       "text": "I started inventing appointments. It seemed easier than telling them I was already where I wanted to be.",
-      "duration": 5.136,
-      "bytes": 41324,
-      "sha256": "ff0e23b5d020d4daf4e469b62dba5323086d54cd71eae5c2bdc2f8b3cf74cc28"
+      "duration": 7.584,
+      "bytes": 60908,
+      "sha256": "1ad26f18f91cb1d8d196d0c96041ab6e92358e3474a992a1077fc08a22d29331"
     },
     "longway-0": {
       "text": "I once drove past my own turning three times. Nothing had happened at home. I just could not face the small things waiting there.",
-      "duration": 7.128,
-      "bytes": 57260,
-      "sha256": "83556e18931e7345c68c64d58e934331d82857f8ce0defa81b82a30b7d9538fc"
+      "duration": 8.928,
+      "bytes": 71660,
+      "sha256": "30ef580720f9a174e346a4535681d63f2e62bb06bbecfc71326bb5fde1bea264"
     },
     "longway-1": {
       "text": "The washing. A letter I had not opened. I kept thinking that if I went a little further I would come back different.",
-      "duration": 6.264,
-      "bytes": 50348,
-      "sha256": "5c6304766c47fa180146d0989d9fe4ceefc0e61f004f7d94d1df325445eba3f0"
+      "duration": 7.104,
+      "bytes": 57068,
+      "sha256": "5f1f5f0c7e4ada48c47033312a5223428b7914ce340edfdf4b08553e46b0346f"
     },
     "receipt-0": {
       "text": "I found a receipt in an old coat. Two coffees. I spent most of the afternoon trying to remember who the other one was for.",
-      "duration": 6.264,
-      "bytes": 50348,
-      "sha256": "197dc7a6fedd3a4a78c1f017eedc8dda8d738d9cf1a6e9576eda1fed88a9079d"
+      "duration": 8.952,
+      "bytes": 71852,
+      "sha256": "b5f5f27d5808cbd139367abaf615c1e933f84400a60c40329d3c560ae5986854"
     },
     "receipt-1": {
       "text": "I could remember the argument I had that week almost word for word. But not who sat with me. That bothered me.",
-      "duration": 6.888,
-      "bytes": 55340,
-      "sha256": "5e529883b6dd5f3022673324dced084cbcebc6b4e32a059e1bcd914caf070678"
+      "duration": 8.688,
+      "bytes": 69740,
+      "sha256": "8816d2ddb149e40aa6fdecb0297ad9d9f53323c8c14c0c868a34e0ebfdd9ebe8"
     },
     "apology-0": {
       "text": "I wrote someone an apology once. Took me days to get it right. Then I realised most of it was asking them to make me feel better.",
-      "duration": 7.056,
-      "bytes": 56684,
-      "sha256": "824574976108f7e755c2ee6a347b30e2abe2d44debcf783e58e8029034435293"
+      "duration": 9.408,
+      "bytes": 75500,
+      "sha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c"
     },
     "apology-1": {
       "text": "I sent a much shorter letter. I still do not know whether that was kinder, or just another way to get it right.",
-      "duration": 5.784,
-      "bytes": 46508,
-      "sha256": "2d958f00d0ae615db4d1da782b14fdac05386bc863cf9c3e8eb688cee576b8ae"
+      "duration": 6.696,
+      "bytes": 53804,
+      "sha256": "08771382f5aa4989702e17c1ab327864df9e6bdcb07473106327d7e841f09ee8"
     },
     "good-0": {
       "text": "There was a man at work who always said he was a good person. Usually just before he explained why something was not his responsibility.",
-      "duration": 6.888,
-      "bytes": 55340,
-      "sha256": "3e646238a5171bfb4959976ab2044de4ecb9fac9419515e213458a7a75e97da4"
+      "duration": 8.688,
+      "bytes": 69740,
+      "sha256": "d89302964e57370d90be725e9293b9768d44a6d27ec28c34865b25602b88fee5"
     },
     "good-1": {
       "text": "I used to laugh about him. Then I caught myself doing it. Almost the same words.",
-      "duration": 5.064,
-      "bytes": 40748,
-      "sha256": "64456e7b321288d35f4fa4d6aee037d482d964c3eb4532ee60ab11664fa35932"
+      "duration": 6.144,
+      "bytes": 49388,
+      "sha256": "97533d7cb99aabdf018f3163f7e48c855df76782e2205681c3d89b45db9803b8"
     },
     "keys-0": {
       "text": "I still carry a key that opens nothing. I know that sounds sentimental. Mostly I just forget to take it off the ring.",
-      "duration": 6.888,
-      "bytes": 55340,
-      "sha256": "3478cb6a8d3856f466f2f3bb18f25dc0cc4b4b43951dc70f378b9c00275c783f"
+      "duration": 8.472,
+      "bytes": 68012,
+      "sha256": "47e10da798b10de8dec2eed8c21bffada14d3cbd394170882d3b6c61fdeffa0e"
     },
     "keys-1": {
       "text": "Some days I think that is all a memory is. Something you have not got round to putting down.",
-      "duration": 4.896,
-      "bytes": 39404,
-      "sha256": "d15363857a1926d2b32be8f3f25e637c691510430cad301a774f43ac637c5df9"
+      "duration": 6.936,
+      "bytes": 55724,
+      "sha256": "ac545513bcfa25f06811faf88020801a21e84dcde9ffc3f75bc586628280bfad"
     },
     "table-0": {
       "text": "We had a mark on the kitchen table. A hot pan, years ago. When we moved, the new owners asked if we could leave the table.",
-      "duration": 6.648,
-      "bytes": 53420,
-      "sha256": "b15d0c95dc4b154e14e0040cd9a47114e7b09923b01ad13adb1f4d9ec2874ef8"
+      "duration": 9.264,
+      "bytes": 74348,
+      "sha256": "3f4a86e97b36fb95ecdd5678094f11cda5d78c71d4a580b4c8fb2680976bc08f"
     },
     "table-1": {
       "text": "I nearly told them about the mark. As if they needed to know whose mistake it was.",
-      "duration": 4.896,
-      "bytes": 39404,
-      "sha256": "4d41cf753b2caac74747583bce66f9347376a894bc9b8e022c6ef4592a89ed34"
+      "duration": 5.424,
+      "bytes": 43628,
+      "sha256": "30273bbe95009c94fac0526f29a1fc37572eefac5c76858e7bb7b31ba98e3966"
     },
     "silence-0": {
       "text": "There is a difference between nobody listening and not being interrupted. It took me an embarrassingly long time to notice.",
-      "duration": 6.504,
-      "bytes": 52268,
-      "sha256": "d86b807cda452d385915c431870f0a4f28743741ce4b146c559318815370e0dc"
+      "duration": 7.824,
+      "bytes": 62828,
+      "sha256": "7de936bbd64618497664d025a2478ba3b036cea2a6d48d1eac173a4b1dce6516"
     },
     "silence-1": {
       "text": "Anyway. You do not need to answer that. I am quite all right back here.",
-      "duration": 4.488,
-      "bytes": 36140,
-      "sha256": "3844927dbcbac6f549a7eea606b8a58776eada1508f0aede9bfc4a0907a05cbf"
+      "duration": 5.568,
+      "bytes": 44780,
+      "sha256": "b33cf557f7d54bc24159f047c83385ae5d27a439326c789d0cfcff224a283326"
     }
   }
 }

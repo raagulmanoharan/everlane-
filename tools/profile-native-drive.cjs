@@ -25,6 +25,10 @@ const captureMode=process.env.PROFILE_CAPTURE||(software?'compositor':'none');
 const initialCaptureOnly=process.env.PROFILE_CAPTURE_INITIAL_ONLY==='1';
 const validationContext=process.env.PROFILE_VALIDATION_CONTEXT||'standalone';
 const scenario=process.env.PROFILE_SCENARIO||'town';
+// A parked presentation check only: advance the encounter clock without driving.
+// This must never be counted as an approach, boarding-animation or FPS pass.
+const seatedJuneReview=process.env.PROFILE_JUNE_SEATED==='1';
+if(seatedJuneReview&&scenario!=='june-turnout')throw Error('June subtitle review requires the turnout scenario');
 const weatherOverride=process.env.PROFILE_WEATHER===undefined?null:Number(process.env.PROFILE_WEATHER);
 const moodOverride=process.env.PROFILE_MOOD||null;
 if(weatherOverride!==null&&(!Number.isFinite(weatherOverride)||weatherOverride<0||weatherOverride>1))throw Error('Weather override must be 0–1');
@@ -148,9 +152,10 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   const {secondBellAnchors}=await import('/src/second-bell-story.js');
   const {worldRoadPoint}=await import('/src/destination-road-network.js');
   const plan=world.authored().plan('echo_underpass'),a=secondBellAnchors(plan);
-  const p=worldRoadPoint(plan,a.bay.local.x,a.bay.local.z+18);
-  destinationPose={x:p.x,z:p.z,y:a.bay.y,yaw:Math.atan2(p.x-a.bay.x,p.z-a.bay.z)};
-  nativeProfile.initialPose={kind:'QA initial turnout approach only; not a completed journey',pose:{...destinationPose}};
+  const p=worldRoadPoint(plan,a.bay.local.x,a.bay.local.z+${seatedJuneReview?0:18});
+  destinationPose={x:p.x,z:p.z,y:a.bay.y,yaw:${seatedJuneReview?'plan.angle||0':'Math.atan2(p.x-a.bay.x,p.z-a.bay.z)'}};
+  nativeProfile.initialPose={kind:${JSON.stringify(seatedJuneReview?'QA parked subtitle presentation only; encounter clock advanced; not a driving journey':'QA initial turnout approach only; not a completed journey')},pose:{...destinationPose}};
+  ${seatedJuneReview?`window.__reviewJune=()=>{for(let i=0;i<80;i++)secondBell.update(.05,position,0,camera.position,audioForward,true,true,true,environment.state);render(0);};`:''}
 `:scenario==='forest-circuit'?String.raw`
   const road=county.roads.get('regional-136'),index=120;
   if(!road||index>=road.count-1)throw Error('Forest regression address is unavailable');
@@ -231,6 +236,16 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
    await page.waitForFunction(()=>__everwild.snapshot().secondBell?.figure?.ready,null,{timeout:30000,polling:250});
    // Finish the asynchronous figure admission at the unchanged native pose.
    await page.evaluate(()=>__everwild.look(0,-.08));
+  }
+  if(seatedJuneReview){
+   report.performanceComparisonEligible=false;
+   report.encounterClockAdvancedForPresentation=true;
+   await page.evaluate(()=>__reviewJune());
+   await page.getByRole('button',{name:'Offer a lift',exact:true}).click();
+   await page.evaluate(()=>__reviewJune());
+   await page.waitForFunction(()=>__everwild.snapshot().secondBell?.speaking,null,{timeout:15000,polling:100});
+   report.juneSubtitle=await page.evaluate(()=>{const el=document.querySelector('[data-june-subtitle]'),s=getComputedStyle(el);return{text:el.textContent,color:s.color,fontSize:s.fontSize,display:s.display,state:__everwild.snapshot().secondBell,scope:'Parked native cockpit presentation; encounter clock advanced without vehicle travel'};});
+   if(report.juneSubtitle.color!=='rgb(243, 215, 120)'||report.juneSubtitle.display==='none')throw Error('Native June subtitle is missing');
   }
   await capture('town-before-driving');
   if(process.env.PROFILE_MIRROR_AB==='1'){

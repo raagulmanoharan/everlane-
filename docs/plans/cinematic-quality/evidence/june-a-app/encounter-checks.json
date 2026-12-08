@@ -1,0 +1,161 @@
+{
+  "suite": "encounter",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "june-asset",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 380
+    },
+    {
+      "name": "june-behaviour",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 54
+    },
+    {
+      "name": "june-boarding",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 167
+    },
+    {
+      "name": "june-journey",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 129
+    },
+    {
+      "name": "june-voice-bank",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 301
+    },
+    {
+      "name": "june-voice",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 288
+    },
+    {
+      "name": "second-bell",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 5176
+    },
+    {
+      "name": "local-skin",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 704
+    },
+    {
+      "name": "vehicle-fit",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 708
+    },
+    {
+      "name": "driver-asset",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 70
+    },
+    {
+      "name": "driver-pose-cache",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 385
+    },
+    {
+      "name": "occupant-posture",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 818
+    },
+    {
+      "name": "vehicle-controls",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 1106
+    },
+    {
+      "name": "camera-transitions",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 93
+    },
+    {
+      "name": "photography",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 442
+    },
+    {
+      "name": "phone-controller",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 766
+    },
+    {
+      "name": "weather-glass-lifecycle",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 218
+    },
+    {
+      "name": "precipitation-transitions",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 691
+    },
+    {
+      "name": "storm-budget",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 254
+    },
+    {
+      "name": "mobile-weather",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 385
+    },
+    {
+      "name": "passing-showers",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 951
+    },
+    {
+      "name": "pre-rain-dust",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 302
+    }
+  ]
+}

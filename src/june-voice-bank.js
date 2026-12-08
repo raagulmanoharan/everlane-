@@ -1,6 +1,7 @@
 import {JUNE_SPEECH} from './june-lines.js';
 
 export const JUNE_AUDIO_LIMITS=Object.freeze({compressed:160000,seconds:20,cacheBytes:2*1024*1024,cacheClips:2,queue:3,timeoutMs:8000});
+export const JUNE_VOICE_VERSION='qwen-june-a-1';
 const root='/assets/second-bell/journey-voice/';
 
 /** One fetch/decode at a time and two LRU clips. Never loads the whole bank. */
@@ -12,7 +13,7 @@ export function createJuneVoiceBank({fetchImpl=fetch,decoderFactory=()=>new Offl
   const job=queue.shift(),abort=new AbortController();active={abort,job};
   const timer=setTimeout(()=>abort.abort(),JUNE_AUDIO_LIMITS.timeoutMs);let result=null;
   try{
-   const response=await fetchImpl(root+job.id+'.mp3?v=pocket-alba-1',{signal:abort.signal});
+   const response=await fetchImpl(root+job.id+'.mp3?v='+JUNE_VOICE_VERSION,{signal:abort.signal});
    if(!response.ok)throw Error('Voice asset unavailable');
    if(Number(response.headers.get('content-length'))>JUNE_AUDIO_LIMITS.compressed)throw Error('Voice byte limit');
    const reader=response.body.getReader(),chunks=[];let total=0;

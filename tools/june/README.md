@@ -36,7 +36,32 @@ captures, contact review and test limitations belong in
 
 ## Current one-sided passenger voice
 
-### Latest casting review: retain the original Qwen performance
+The user selected **Gently lower A**. `author-qwen-bank.py` creates the complete
+bank in staging from the original hosted synthetic voice, using pinned local
+Qwen3-TTS Base weights. It never independently redesigns the voice per line.
+The original unshifted reference is cloned; A's -1.5-semitone treatment is then
+applied once, with unchanged tempo and preserved formants. `apology-0.mp3` is
+the exact approved A recording, copied unchanged.
+
+```sh
+python tools/june/author-qwen-bank.py \
+  --model-dir /tmp/june-qwen-base/model \
+  --model-receipt /tmp/june-qwen-base/model-receipt.json \
+  --output /tmp/june-approved-a-bank
+```
+
+The Base revision is `fd4b254389122332181a7c3db7f27e918eec64e3` (Apache-2.0).
+Use the CPU environment versions below. The recipe pins the reference and
+dialogue hashes; completed raw files are hash-checked on resume. Check the full
+manifest, transcripts, actual packaged playback and budgets before promotion.
+Only MP3s, attribution and receipts enter public; weights stay outside Git.
+Update `JUNE_VOICE_VERSION` and the complete bank together. Runtime remains one
+fetch/decode at a time, two cached clips and a 2 MiB PCM cache.
+
+Current evidence: [approved A in the app](../../docs/plans/cinematic-quality/evidence/june-a-app/README.md).
+The casting notes below retain the earlier sequence and rejected voices.
+
+### Historical casting review: retain the original Qwen performance
 
 The CPU-generated voice was rejected despite its lower estimated pitch. The
 user prefers the earlier hosted Qwen take. The current review uses two clearly

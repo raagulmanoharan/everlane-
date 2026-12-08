@@ -1,0 +1,647 @@
+{
+  "pickup-0": {
+    "measurements": {
+      "input_i": "-21.52",
+      "input_tp": "-6.57",
+      "input_lra": "2.20",
+      "input_thresh": "-32.37",
+      "output_i": "-22.13",
+      "output_tp": "-7.17",
+      "output_lra": "1.50",
+      "output_thresh": "-33.01",
+      "normalization_type": "dynamic",
+      "target_offset": "0.13"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.52:measured_TP=-6.57:measured_LRA=2.20:measured_thresh=-32.37:offset=0.13:linear=true"
+  },
+  "pickup-1": {
+    "measurements": {
+      "input_i": "-20.44",
+      "input_tp": "-4.71",
+      "input_lra": "0.50",
+      "input_thresh": "-31.00",
+      "output_i": "-20.72",
+      "output_tp": "-4.41",
+      "output_lra": "1.60",
+      "output_thresh": "-31.32",
+      "normalization_type": "dynamic",
+      "target_offset": "-1.28"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.44:measured_TP=-4.71:measured_LRA=0.50:measured_thresh=-31.00:offset=-1.28:linear=true"
+  },
+  "pickup-2": {
+    "measurements": {
+      "input_i": "-18.70",
+      "input_tp": "-3.70",
+      "input_lra": "6.40",
+      "input_thresh": "-29.32",
+      "output_i": "-18.28",
+      "output_tp": "-3.00",
+      "output_lra": "4.90",
+      "output_thresh": "-28.88",
+      "normalization_type": "dynamic",
+      "target_offset": "-3.72"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-18.70:measured_TP=-3.70:measured_LRA=6.40:measured_thresh=-29.32:offset=-3.72:linear=true"
+  },
+  "seat-0": {
+    "measurements": {
+      "input_i": "-21.35",
+      "input_tp": "-3.69",
+      "input_lra": "0.40",
+      "input_thresh": "-32.09",
+      "output_i": "-21.29",
+      "output_tp": "-3.80",
+      "output_lra": "0.10",
+      "output_thresh": "-32.11",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.71"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.35:measured_TP=-3.69:measured_LRA=0.40:measured_thresh=-32.09:offset=-0.71:linear=true"
+  },
+  "seat-1": {
+    "measurements": {
+      "input_i": "-22.52",
+      "input_tp": "-5.50",
+      "input_lra": "1.00",
+      "input_thresh": "-33.06",
+      "output_i": "-21.75",
+      "output_tp": "-4.23",
+      "output_lra": "1.60",
+      "output_thresh": "-32.38",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.25"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.52:measured_TP=-5.50:measured_LRA=1.00:measured_thresh=-33.06:offset=-0.25:linear=true"
+  },
+  "seat-2": {
+    "measurements": {
+      "input_i": "-21.20",
+      "input_tp": "-3.34",
+      "input_lra": "1.60",
+      "input_thresh": "-31.57",
+      "output_i": "-22.10",
+      "output_tp": "-4.61",
+      "output_lra": "1.60",
+      "output_thresh": "-32.43",
+      "normalization_type": "dynamic",
+      "target_offset": "0.10"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.20:measured_TP=-3.34:measured_LRA=1.60:measured_thresh=-31.57:offset=0.10:linear=true"
+  },
+  "thought-0": {
+    "measurements": {
+      "input_i": "-21.94",
+      "input_tp": "-5.83",
+      "input_lra": "5.40",
+      "input_thresh": "-32.66",
+      "output_i": "-23.06",
+      "output_tp": "-7.50",
+      "output_lra": "3.60",
+      "output_thresh": "-33.58",
+      "normalization_type": "dynamic",
+      "target_offset": "1.06"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.94:measured_TP=-5.83:measured_LRA=5.40:measured_thresh=-32.66:offset=1.06:linear=true"
+  },
+  "thought-1": {
+    "measurements": {
+      "input_i": "-22.34",
+      "input_tp": "-6.62",
+      "input_lra": "2.30",
+      "input_thresh": "-32.86",
+      "output_i": "-21.89",
+      "output_tp": "-6.42",
+      "output_lra": "3.80",
+      "output_thresh": "-32.50",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.11"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.34:measured_TP=-6.62:measured_LRA=2.30:measured_thresh=-32.86:offset=-0.11:linear=true"
+  },
+  "thought-2": {
+    "measurements": {
+      "input_i": "-20.58",
+      "input_tp": "-4.99",
+      "input_lra": "2.50",
+      "input_thresh": "-31.12",
+      "output_i": "-21.86",
+      "output_tp": "-5.68",
+      "output_lra": "2.40",
+      "output_thresh": "-32.36",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.14"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.58:measured_TP=-4.99:measured_LRA=2.50:measured_thresh=-31.12:offset=-0.14:linear=true"
+  },
+  "memory-0": {
+    "measurements": {
+      "input_i": "-20.82",
+      "input_tp": "-5.74",
+      "input_lra": "1.00",
+      "input_thresh": "-31.45",
+      "output_i": "-21.43",
+      "output_tp": "-4.89",
+      "output_lra": "1.20",
+      "output_thresh": "-32.15",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.57"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.82:measured_TP=-5.74:measured_LRA=1.00:measured_thresh=-31.45:offset=-0.57:linear=true"
+  },
+  "memory-1": {
+    "measurements": {
+      "input_i": "-19.94",
+      "input_tp": "-3.29",
+      "input_lra": "3.20",
+      "input_thresh": "-30.85",
+      "output_i": "-21.32",
+      "output_tp": "-3.16",
+      "output_lra": "3.20",
+      "output_thresh": "-32.27",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.68"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-19.94:measured_TP=-3.29:measured_LRA=3.20:measured_thresh=-30.85:offset=-0.68:linear=true"
+  },
+  "father-0": {
+    "measurements": {
+      "input_i": "-20.92",
+      "input_tp": "-6.40",
+      "input_lra": "1.60",
+      "input_thresh": "-31.73",
+      "output_i": "-21.03",
+      "output_tp": "-5.77",
+      "output_lra": "1.40",
+      "output_thresh": "-31.76",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.97"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.92:measured_TP=-6.40:measured_LRA=1.60:measured_thresh=-31.73:offset=-0.97:linear=true"
+  },
+  "father-1": {
+    "measurements": {
+      "input_i": "-23.17",
+      "input_tp": "-5.46",
+      "input_lra": "2.90",
+      "input_thresh": "-33.59",
+      "output_i": "-22.73",
+      "output_tp": "-5.54",
+      "output_lra": "1.90",
+      "output_thresh": "-33.20",
+      "normalization_type": "dynamic",
+      "target_offset": "0.73"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-23.17:measured_TP=-5.46:measured_LRA=2.90:measured_thresh=-33.59:offset=0.73:linear=true"
+  },
+  "parting-0": {
+    "measurements": {
+      "input_i": "-22.20",
+      "input_tp": "-4.64",
+      "input_lra": "0.30",
+      "input_thresh": "-32.83",
+      "output_i": "-21.25",
+      "output_tp": "-3.00",
+      "output_lra": "1.80",
+      "output_thresh": "-32.06",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.75"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.20:measured_TP=-4.64:measured_LRA=0.30:measured_thresh=-32.83:offset=-0.75:linear=true"
+  },
+  "parting-1": {
+    "measurements": {
+      "input_i": "-20.47",
+      "input_tp": "-6.47",
+      "input_lra": "1.30",
+      "input_thresh": "-31.11",
+      "output_i": "-20.82",
+      "output_tp": "-7.25",
+      "output_lra": "2.90",
+      "output_thresh": "-31.43",
+      "normalization_type": "dynamic",
+      "target_offset": "-1.18"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.47:measured_TP=-6.47:measured_LRA=1.30:measured_thresh=-31.11:offset=-1.18:linear=true"
+  },
+  "parting-2": {
+    "measurements": {
+      "input_i": "-23.13",
+      "input_tp": "-5.32",
+      "input_lra": "0.50",
+      "input_thresh": "-33.68",
+      "output_i": "-21.41",
+      "output_tp": "-3.48",
+      "output_lra": "1.20",
+      "output_thresh": "-31.98",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.59"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-23.13:measured_TP=-5.32:measured_LRA=0.50:measured_thresh=-33.68:offset=-0.59:linear=true"
+  },
+  "windows-0": {
+    "measurements": {
+      "input_i": "-22.65",
+      "input_tp": "-5.32",
+      "input_lra": "7.30",
+      "input_thresh": "-33.45",
+      "output_i": "-23.31",
+      "output_tp": "-7.10",
+      "output_lra": "4.50",
+      "output_thresh": "-34.05",
+      "normalization_type": "dynamic",
+      "target_offset": "1.31"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.65:measured_TP=-5.32:measured_LRA=7.30:measured_thresh=-33.45:offset=1.31:linear=true"
+  },
+  "windows-1": {
+    "measurements": {
+      "input_i": "-21.35",
+      "input_tp": "-3.65",
+      "input_lra": "1.60",
+      "input_thresh": "-32.24",
+      "output_i": "-22.04",
+      "output_tp": "-4.17",
+      "output_lra": "1.50",
+      "output_thresh": "-32.61",
+      "normalization_type": "dynamic",
+      "target_offset": "0.04"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.35:measured_TP=-3.65:measured_LRA=1.60:measured_thresh=-32.24:offset=0.04:linear=true"
+  },
+  "coat-0": {
+    "measurements": {
+      "input_i": "-21.90",
+      "input_tp": "-3.39",
+      "input_lra": "2.40",
+      "input_thresh": "-32.41",
+      "output_i": "-21.21",
+      "output_tp": "-3.31",
+      "output_lra": "1.80",
+      "output_thresh": "-31.61",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.79"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.90:measured_TP=-3.39:measured_LRA=2.40:measured_thresh=-32.41:offset=-0.79:linear=true"
+  },
+  "coat-1": {
+    "measurements": {
+      "input_i": "-21.63",
+      "input_tp": "-5.53",
+      "input_lra": "2.40",
+      "input_thresh": "-32.72",
+      "output_i": "-20.61",
+      "output_tp": "-4.29",
+      "output_lra": "1.40",
+      "output_thresh": "-31.67",
+      "normalization_type": "dynamic",
+      "target_offset": "-1.39"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.63:measured_TP=-5.53:measured_LRA=2.40:measured_thresh=-32.72:offset=-1.39:linear=true"
+  },
+  "porch-0": {
+    "measurements": {
+      "input_i": "-22.07",
+      "input_tp": "-4.91",
+      "input_lra": "4.50",
+      "input_thresh": "-33.03",
+      "output_i": "-22.93",
+      "output_tp": "-6.35",
+      "output_lra": "3.70",
+      "output_thresh": "-33.76",
+      "normalization_type": "dynamic",
+      "target_offset": "0.93"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.07:measured_TP=-4.91:measured_LRA=4.50:measured_thresh=-33.03:offset=0.93:linear=true"
+  },
+  "porch-1": {
+    "measurements": {
+      "input_i": "-21.00",
+      "input_tp": "-4.68",
+      "input_lra": "5.80",
+      "input_thresh": "-31.63",
+      "output_i": "-23.30",
+      "output_tp": "-8.24",
+      "output_lra": "4.20",
+      "output_thresh": "-33.83",
+      "normalization_type": "dynamic",
+      "target_offset": "1.30"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.00:measured_TP=-4.68:measured_LRA=5.80:measured_thresh=-31.63:offset=1.30:linear=true"
+  },
+  "awake-0": {
+    "measurements": {
+      "input_i": "-20.96",
+      "input_tp": "-3.68",
+      "input_lra": "1.70",
+      "input_thresh": "-31.47",
+      "output_i": "-21.58",
+      "output_tp": "-3.74",
+      "output_lra": "3.70",
+      "output_thresh": "-31.97",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.42"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.96:measured_TP=-3.68:measured_LRA=1.70:measured_thresh=-31.47:offset=-0.42:linear=true"
+  },
+  "awake-1": {
+    "measurements": {
+      "input_i": "-20.71",
+      "input_tp": "-4.29",
+      "input_lra": "5.20",
+      "input_thresh": "-31.51",
+      "output_i": "-22.76",
+      "output_tp": "-7.10",
+      "output_lra": "4.50",
+      "output_thresh": "-33.53",
+      "normalization_type": "dynamic",
+      "target_offset": "0.76"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.71:measured_TP=-4.29:measured_LRA=5.20:measured_thresh=-31.51:offset=0.76:linear=true"
+  },
+  "fog-0": {
+    "measurements": {
+      "input_i": "-20.78",
+      "input_tp": "-4.70",
+      "input_lra": "1.40",
+      "input_thresh": "-31.31",
+      "output_i": "-22.36",
+      "output_tp": "-6.77",
+      "output_lra": "1.60",
+      "output_thresh": "-32.90",
+      "normalization_type": "dynamic",
+      "target_offset": "0.36"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.78:measured_TP=-4.70:measured_LRA=1.40:measured_thresh=-31.31:offset=0.36:linear=true"
+  },
+  "fog-1": {
+    "measurements": {
+      "input_i": "-20.22",
+      "input_tp": "-4.41",
+      "input_lra": "2.60",
+      "input_thresh": "-30.80",
+      "output_i": "-21.42",
+      "output_tp": "-6.19",
+      "output_lra": "1.70",
+      "output_thresh": "-31.90",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.58"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.22:measured_TP=-4.41:measured_LRA=2.60:measured_thresh=-30.80:offset=-0.58:linear=true"
+  },
+  "snow-0": {
+    "measurements": {
+      "input_i": "-21.25",
+      "input_tp": "-5.99",
+      "input_lra": "5.10",
+      "input_thresh": "-31.83",
+      "output_i": "-20.46",
+      "output_tp": "-5.40",
+      "output_lra": "2.80",
+      "output_thresh": "-31.00",
+      "normalization_type": "dynamic",
+      "target_offset": "-1.54"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.25:measured_TP=-5.99:measured_LRA=5.10:measured_thresh=-31.83:offset=-1.54:linear=true"
+  },
+  "snow-1": {
+    "measurements": {
+      "input_i": "-23.54",
+      "input_tp": "-5.56",
+      "input_lra": "2.70",
+      "input_thresh": "-34.13",
+      "output_i": "-21.65",
+      "output_tp": "-4.31",
+      "output_lra": "0.40",
+      "output_thresh": "-32.30",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.35"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-23.54:measured_TP=-5.56:measured_LRA=2.70:measured_thresh=-34.13:offset=-0.35:linear=true"
+  },
+  "waiting-0": {
+    "measurements": {
+      "input_i": "-21.31",
+      "input_tp": "-5.19",
+      "input_lra": "1.50",
+      "input_thresh": "-31.63",
+      "output_i": "-21.98",
+      "output_tp": "-5.05",
+      "output_lra": "1.50",
+      "output_thresh": "-32.47",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.02"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.31:measured_TP=-5.19:measured_LRA=1.50:measured_thresh=-31.63:offset=-0.02:linear=true"
+  },
+  "waiting-1": {
+    "measurements": {
+      "input_i": "-22.32",
+      "input_tp": "-6.66",
+      "input_lra": "3.80",
+      "input_thresh": "-33.22",
+      "output_i": "-22.25",
+      "output_tp": "-6.45",
+      "output_lra": "2.80",
+      "output_thresh": "-33.06",
+      "normalization_type": "dynamic",
+      "target_offset": "0.25"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.32:measured_TP=-6.66:measured_LRA=3.80:measured_thresh=-33.22:offset=0.25:linear=true"
+  },
+  "longway-0": {
+    "measurements": {
+      "input_i": "-21.79",
+      "input_tp": "-3.38",
+      "input_lra": "2.10",
+      "input_thresh": "-32.14",
+      "output_i": "-22.34",
+      "output_tp": "-3.99",
+      "output_lra": "2.40",
+      "output_thresh": "-32.77",
+      "normalization_type": "dynamic",
+      "target_offset": "0.34"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.79:measured_TP=-3.38:measured_LRA=2.10:measured_thresh=-32.14:offset=0.34:linear=true"
+  },
+  "longway-1": {
+    "measurements": {
+      "input_i": "-20.80",
+      "input_tp": "-3.81",
+      "input_lra": "0.70",
+      "input_thresh": "-31.32",
+      "output_i": "-22.05",
+      "output_tp": "-4.78",
+      "output_lra": "1.00",
+      "output_thresh": "-32.75",
+      "normalization_type": "dynamic",
+      "target_offset": "0.05"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.80:measured_TP=-3.81:measured_LRA=0.70:measured_thresh=-31.32:offset=0.05:linear=true"
+  },
+  "receipt-0": {
+    "measurements": {
+      "input_i": "-20.68",
+      "input_tp": "-4.32",
+      "input_lra": "5.20",
+      "input_thresh": "-31.32",
+      "output_i": "-21.78",
+      "output_tp": "-4.58",
+      "output_lra": "3.70",
+      "output_thresh": "-32.54",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.22"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.68:measured_TP=-4.32:measured_LRA=5.20:measured_thresh=-31.32:offset=-0.22:linear=true"
+  },
+  "receipt-1": {
+    "measurements": {
+      "input_i": "-22.05",
+      "input_tp": "-7.04",
+      "input_lra": "3.00",
+      "input_thresh": "-32.79",
+      "output_i": "-22.32",
+      "output_tp": "-7.03",
+      "output_lra": "3.10",
+      "output_thresh": "-32.97",
+      "normalization_type": "dynamic",
+      "target_offset": "0.32"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.05:measured_TP=-7.04:measured_LRA=3.00:measured_thresh=-32.79:offset=0.32:linear=true"
+  },
+  "apology-1": {
+    "measurements": {
+      "input_i": "-21.49",
+      "input_tp": "-6.21",
+      "input_lra": "2.10",
+      "input_thresh": "-31.82",
+      "output_i": "-22.05",
+      "output_tp": "-7.54",
+      "output_lra": "0.60",
+      "output_thresh": "-32.40",
+      "normalization_type": "dynamic",
+      "target_offset": "0.05"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.49:measured_TP=-6.21:measured_LRA=2.10:measured_thresh=-31.82:offset=0.05:linear=true"
+  },
+  "good-0": {
+    "measurements": {
+      "input_i": "-22.11",
+      "input_tp": "-4.85",
+      "input_lra": "5.10",
+      "input_thresh": "-32.59",
+      "output_i": "-23.21",
+      "output_tp": "-6.47",
+      "output_lra": "2.90",
+      "output_thresh": "-33.70",
+      "normalization_type": "dynamic",
+      "target_offset": "1.21"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.11:measured_TP=-4.85:measured_LRA=5.10:measured_thresh=-32.59:offset=1.21:linear=true"
+  },
+  "good-1": {
+    "measurements": {
+      "input_i": "-22.15",
+      "input_tp": "-3.44",
+      "input_lra": "2.50",
+      "input_thresh": "-32.69",
+      "output_i": "-22.44",
+      "output_tp": "-3.96",
+      "output_lra": "2.40",
+      "output_thresh": "-32.93",
+      "normalization_type": "dynamic",
+      "target_offset": "0.44"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.15:measured_TP=-3.44:measured_LRA=2.50:measured_thresh=-32.69:offset=0.44:linear=true"
+  },
+  "keys-0": {
+    "measurements": {
+      "input_i": "-22.46",
+      "input_tp": "-5.40",
+      "input_lra": "0.90",
+      "input_thresh": "-33.07",
+      "output_i": "-21.74",
+      "output_tp": "-4.88",
+      "output_lra": "0.60",
+      "output_thresh": "-32.26",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.26"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-22.46:measured_TP=-5.40:measured_LRA=0.90:measured_thresh=-33.07:offset=-0.26:linear=true"
+  },
+  "keys-1": {
+    "measurements": {
+      "input_i": "-20.15",
+      "input_tp": "-3.05",
+      "input_lra": "2.10",
+      "input_thresh": "-30.43",
+      "output_i": "-22.68",
+      "output_tp": "-5.86",
+      "output_lra": "3.40",
+      "output_thresh": "-33.09",
+      "normalization_type": "dynamic",
+      "target_offset": "0.68"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-20.15:measured_TP=-3.05:measured_LRA=2.10:measured_thresh=-30.43:offset=0.68:linear=true"
+  },
+  "table-0": {
+    "measurements": {
+      "input_i": "-19.86",
+      "input_tp": "-4.17",
+      "input_lra": "4.60",
+      "input_thresh": "-30.65",
+      "output_i": "-21.95",
+      "output_tp": "-5.59",
+      "output_lra": "3.70",
+      "output_thresh": "-32.74",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.05"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-19.86:measured_TP=-4.17:measured_LRA=4.60:measured_thresh=-30.65:offset=-0.05:linear=true"
+  },
+  "table-1": {
+    "measurements": {
+      "input_i": "-21.67",
+      "input_tp": "-7.60",
+      "input_lra": "1.40",
+      "input_thresh": "-32.33",
+      "output_i": "-21.85",
+      "output_tp": "-7.71",
+      "output_lra": "1.80",
+      "output_thresh": "-32.33",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.15"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.67:measured_TP=-7.60:measured_LRA=1.40:measured_thresh=-32.33:offset=-0.15:linear=true"
+  },
+  "silence-0": {
+    "measurements": {
+      "input_i": "-21.63",
+      "input_tp": "-3.62",
+      "input_lra": "2.20",
+      "input_thresh": "-32.03",
+      "output_i": "-21.30",
+      "output_tp": "-3.28",
+      "output_lra": "2.20",
+      "output_thresh": "-31.80",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.70"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-21.63:measured_TP=-3.62:measured_LRA=2.20:measured_thresh=-32.03:offset=-0.70:linear=true"
+  },
+  "silence-1": {
+    "measurements": {
+      "input_i": "-19.89",
+      "input_tp": "-4.03",
+      "input_lra": "1.80",
+      "input_thresh": "-30.88",
+      "output_i": "-21.41",
+      "output_tp": "-6.16",
+      "output_lra": "1.10",
+      "output_thresh": "-32.41",
+      "normalization_type": "dynamic",
+      "target_offset": "-0.59"
+    },
+    "filter": "rubberband=tempo=1:pitch=0.917004043205:formant=preserved:pitchq=quality:transients=mixed,highpass=f=65,loudnorm=I=-22:TP=-3:LRA=9:measured_I=-19.89:measured_TP=-4.03:measured_LRA=1.80:measured_thresh=-30.88:offset=-0.59:linear=true"
+  }
+}

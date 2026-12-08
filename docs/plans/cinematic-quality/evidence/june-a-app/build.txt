@@ -1,0 +1,56 @@
+
+> infinite-world@0.1.0 build:game
+> vite build --mode game
+
+vite v7.3.7 building client environment for game...
+transforming...
+
+/assets/ui/fonts/cormorant-garamond-latin.woff2 referenced in /assets/ui/fonts/cormorant-garamond-latin.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/ui/fonts/manrope-latin.woff2 referenced in /assets/ui/fonts/manrope-latin.woff2 didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+/assets/ui/title-road.jpg referenced in /assets/ui/title-road.jpg didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "/workspace/infinite-world/node_modules/jolt-physics/dist/jolt-physics.wasm.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 452 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-game/assets/cloud-noise.worker-b-9epmqt.js           1.37 kB
+dist-game/controller.html                                 2.96 kB │ gzip:   1.19 kB
+dist-game/assets/weather-synthesis-1QeLGrP7.js            7.02 kB
+dist-game/index.html                                      7.85 kB │ gzip:   2.38 kB
+dist-game/assets/road-synthesis-BLpXQRxo.js               8.48 kB
+dist-game/assets/basis_transcoder-o4Hde_L7.js            57.53 kB
+dist-game/assets/botanical-worker-B4AXIwHb.js           165.58 kB
+dist-game/assets/basis_transcoder-VXdx5NbI.wasm         527.33 kB │ gzip: 247.62 kB
+dist-game/assets/jolt-physics.wasm-CJw0GgDc.wasm      2,024.22 kB │ gzip: 752.69 kB
+dist-game/assets/phone-host-Dr57Dw43.css                  1.34 kB │ gzip:   0.64 kB
+dist-game/assets/game-CytFOFQo.css                        2.96 kB │ gzip:   1.14 kB
+dist-game/assets/controller-C9Lo48hn.css                  5.40 kB │ gzip:   1.83 kB
+dist-game/assets/main-zcm0Iuqi.css                       15.60 kB │ gzip:   3.68 kB
+dist-game/assets/style-BpmqnkZf.css                      17.53 kB │ gzip:   4.79 kB
+dist-game/assets/jolt-physics.wasm-qy164BKv.js            0.07 kB │ gzip:   0.09 kB
+dist-game/assets/three.module-BUI8vNrU.js                 0.13 kB │ gzip:   0.10 kB
+dist-game/assets/__vite-browser-external-B5Qt9EMX.js      0.71 kB │ gzip:   0.40 kB
+dist-game/assets/qa-scene-picking-BlJ42RPQ.js             0.88 kB │ gzip:   0.50 kB
+dist-game/assets/rear-passenger-door-CoqbKJKH.js          0.95 kB │ gzip:   0.57 kB
+dist-game/assets/qa-planted-details-BVVVVBmP.js           1.06 kB │ gzip:   0.59 kB
+dist-game/assets/preload-helper-BXl3LOEh.js               1.11 kB │ gzip:   0.65 kB
+dist-game/assets/remote-input-DPZggSGv.js                 1.63 kB │ gzip:   0.90 kB
+dist-game/assets/game-C_vMF1F5.js                         1.87 kB │ gzip:   0.91 kB
+dist-game/assets/qa-groundcover-layers-NmigRYUE.js        3.34 kB │ gzip:   1.58 kB
+dist-game/assets/usage-analytics-prWA2Ddq.js              3.72 kB │ gzip:   1.80 kB
+dist-game/assets/material-review-BccUSxM0.js              3.82 kB │ gzip:   1.93 kB
+dist-game/assets/controller-DaqxnvKS.js                   9.33 kB │ gzip:   3.89 kB
+dist-game/assets/second-bell-browser-CN3BYBsX.js         27.27 kB │ gzip:  12.20 kB
+dist-game/assets/phone-host-28JMOCg5.js                  29.03 kB │ gzip:  11.24 kB
+dist-game/assets/KTX2Loader-DgNrM5Uh.js                  60.22 kB │ gzip:  24.48 kB
+dist-game/assets/remote-connection-AJJ-JavW.js           94.40 kB │ gzip:  26.27 kB
+dist-game/assets/local-view-DE5c-lgc.js                 279.74 kB │ gzip:  84.61 kB
+dist-game/assets/three.core-Cv0J2S-b.js                 313.08 kB │ gzip:  83.75 kB
+dist-game/assets/main-CX6w-G7H.js                     2,525.13 kB │ gzip: 690.01 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 26.47s

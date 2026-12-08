@@ -1,0 +1,317 @@
+{
+  "passed": true,
+  "scope": "Packaged MP3 decode, format, level, text-manifest, hashes and budgets; not acting approval",
+  "approvedAUnchanged": true,
+  "files": {
+    "pickup-0": {
+      "sha256": "bf370b74840a498f75a179b81863ae9a64a8629eafa0a965bf9821098a95b92c",
+      "duration": 6.384,
+      "bytes": 51308,
+      "LUFS": -22.45,
+      "truePeakDb": -7.27
+    },
+    "pickup-1": {
+      "sha256": "33ed5c17b55fd5a03eef37c2af0ac9191486def668ba4915e11640b38ae40309",
+      "duration": 5.568,
+      "bytes": 44780,
+      "LUFS": -22.44,
+      "truePeakDb": -6.62
+    },
+    "pickup-2": {
+      "sha256": "cdd796ffc517669f78c4d823eaf13a64fe698288e2094cb03cf1f9075bb3220a",
+      "duration": 5.976,
+      "bytes": 48044,
+      "LUFS": -22.45,
+      "truePeakDb": -7.45
+    },
+    "seat-0": {
+      "sha256": "4c80614a018779705750c5a6fd2bcbe929203c86af1529366e4b669b2cf13881",
+      "duration": 4.848,
+      "bytes": 39020,
+      "LUFS": -22.44,
+      "truePeakDb": -4.72
+    },
+    "seat-1": {
+      "sha256": "5b8358001b52d3cf5ccbacf82bb9b0184dd7d7ae63450e5767859894431866e0",
+      "duration": 7.656,
+      "bytes": 61484,
+      "LUFS": -22.44,
+      "truePeakDb": -5.38
+    },
+    "seat-2": {
+      "sha256": "1c21955c7d8fbd599da7c07d8a3e6c01543931848579f18c9448a591bf1e1758",
+      "duration": 6.048,
+      "bytes": 48620,
+      "LUFS": -22.45,
+      "truePeakDb": -4.58
+    },
+    "thought-0": {
+      "sha256": "ba24c66571e2b131a64e224f70914dee83a6ce00df75b63b7cd475cce0fd9854",
+      "duration": 6.696,
+      "bytes": 53804,
+      "LUFS": -22.44,
+      "truePeakDb": -6.27
+    },
+    "thought-1": {
+      "sha256": "38b3f19cd9c7fcb4b8ca0b7ec56d3cc650e57f507920e956d81f8679210212e3",
+      "duration": 7.416,
+      "bytes": 59564,
+      "LUFS": -22.44,
+      "truePeakDb": -6.78
+    },
+    "thought-2": {
+      "sha256": "52a2aa240bcc41d909dbfbe5b6c269dabfe4f453368c24d7b04366d3680c9ae7",
+      "duration": 7.824,
+      "bytes": 62828,
+      "LUFS": -22.5,
+      "truePeakDb": -6.85
+    },
+    "memory-0": {
+      "sha256": "9e9cb240bb59b4fe4508b2d5778be0acf9b4cb739957c35d36d05dcb811895f3",
+      "duration": 6.384,
+      "bytes": 51308,
+      "LUFS": -22.45,
+      "truePeakDb": -7.36
+    },
+    "memory-1": {
+      "sha256": "d800cec3685fcb87b7ae1f3af1c65d5d94581e3f239dff74464af48bda0da694",
+      "duration": 7.992,
+      "bytes": 64172,
+      "LUFS": -22.45,
+      "truePeakDb": -5.76
+    },
+    "father-0": {
+      "sha256": "53f53e01ffefaeaa3b2ff4850f9ed5edfddf978755e2e25c7c7c9f0f0c3e9688",
+      "duration": 7.992,
+      "bytes": 64172,
+      "LUFS": -22.5,
+      "truePeakDb": -7.93
+    },
+    "father-1": {
+      "sha256": "7ed73c4797349f16d9261230de940f7a33248bf55a14ed60731b8fe2ca5b14a1",
+      "duration": 8.136,
+      "bytes": 65324,
+      "LUFS": -22.43,
+      "truePeakDb": -4.79
+    },
+    "parting-0": {
+      "sha256": "f0998b593f748946e920f1a4bd7c5d53d7138e82fae36955f96f0e592ca7f31c",
+      "duration": 5.664,
+      "bytes": 45548,
+      "LUFS": -22.44,
+      "truePeakDb": -4.83
+    },
+    "parting-1": {
+      "sha256": "16ec6edb146b18d327e7d6d77b2502455ecf35b13c541c5c2aae8ebc2c7a303b",
+      "duration": 6.528,
+      "bytes": 52460,
+      "LUFS": -22.44,
+      "truePeakDb": -8.42
+    },
+    "parting-2": {
+      "sha256": "15da37378cc11c9676b9a309ea26d2e8e4843dae7ce09c192607c9b63c2c0b4d",
+      "duration": 5.496,
+      "bytes": 44204,
+      "LUFS": -22.44,
+      "truePeakDb": -4.62
+    },
+    "windows-0": {
+      "sha256": "3094f04303bb9b56693f6615141b657d649690a9a4aad38fb45e69478a880dc8",
+      "duration": 7.272,
+      "bytes": 58412,
+      "LUFS": -22.45,
+      "truePeakDb": -5.22
+    },
+    "windows-1": {
+      "sha256": "30ec28b5fc40b712cafd9c156d66565aef48c92529d72467388f415623ebd15f",
+      "duration": 6.384,
+      "bytes": 51308,
+      "LUFS": -22.44,
+      "truePeakDb": -4.76
+    },
+    "coat-0": {
+      "sha256": "a8064f5bcd8705a51661cf314ad2278146687b0bd20b9107b3098ed3a8313b73",
+      "duration": 7.896,
+      "bytes": 63404,
+      "LUFS": -22.44,
+      "truePeakDb": -3.96
+    },
+    "coat-1": {
+      "sha256": "087074fdce3e81d3483ebb3f650c3aff53e3b5e9d535bab19b922f1159ef87e5",
+      "duration": 6.384,
+      "bytes": 51308,
+      "LUFS": -22.45,
+      "truePeakDb": -6.19
+    },
+    "porch-0": {
+      "sha256": "bac4bc3ee58018bcf73fee6eb614d79c77209ee37e927790163dadfe5400fc97",
+      "duration": 8.616,
+      "bytes": 69164,
+      "LUFS": -22.44,
+      "truePeakDb": -5.42
+    },
+    "porch-1": {
+      "sha256": "cf466545e5bd98e7a140250086420ed81ffb45fd7dfecd014c7842129039e59a",
+      "duration": 7.032,
+      "bytes": 56492,
+      "LUFS": -22.43,
+      "truePeakDb": -6.13
+    },
+    "awake-0": {
+      "sha256": "fe55e3600e2889aa9b36795aca3ca51a5e8c470ff7ffd6efe3f297eabfa49687",
+      "duration": 7.416,
+      "bytes": 59564,
+      "LUFS": -22.46,
+      "truePeakDb": -5.79
+    },
+    "awake-1": {
+      "sha256": "b479b9a3c2dcabda95a0f5185cbc2871c87358b885072c1e10a0f9a711e57e8e",
+      "duration": 8.304,
+      "bytes": 66668,
+      "LUFS": -22.44,
+      "truePeakDb": -6.05
+    },
+    "fog-0": {
+      "sha256": "c99684f0dad17800c5043c105b8a66383bd43f82c16ba9a449ca075254c1a3fa",
+      "duration": 7.104,
+      "bytes": 57068,
+      "LUFS": -22.44,
+      "truePeakDb": -6.38
+    },
+    "fog-1": {
+      "sha256": "e62609442c8058e8631f75ab26c0d9127efd059529c65674a6db93dbe1bd6eb8",
+      "duration": 7.032,
+      "bytes": 56492,
+      "LUFS": -22.44,
+      "truePeakDb": -6.73
+    },
+    "snow-0": {
+      "sha256": "24e86e27aad673eda403593c4b39c83522f04e7cdf7879a63804da85b4d581e9",
+      "duration": 8.208,
+      "bytes": 65900,
+      "LUFS": -22.43,
+      "truePeakDb": -7.0
+    },
+    "snow-1": {
+      "sha256": "0493d0abfa45a93dfa5c5111bc31f818acc9da660a497f0814590a03d9d4192d",
+      "duration": 4.776,
+      "bytes": 38444,
+      "LUFS": -22.44,
+      "truePeakDb": -4.48
+    },
+    "waiting-0": {
+      "sha256": "0d0c048c7ef4527da9941f119d5c6ddef2bdefe70ecfcbaca906fa590716e047",
+      "duration": 6.216,
+      "bytes": 49964,
+      "LUFS": -22.44,
+      "truePeakDb": -6.29
+    },
+    "waiting-1": {
+      "sha256": "1ad26f18f91cb1d8d196d0c96041ab6e92358e3474a992a1077fc08a22d29331",
+      "duration": 7.584,
+      "bytes": 60908,
+      "LUFS": -22.44,
+      "truePeakDb": -6.83
+    },
+    "longway-0": {
+      "sha256": "30ef580720f9a174e346a4535681d63f2e62bb06bbecfc71326bb5fde1bea264",
+      "duration": 8.928,
+      "bytes": 71660,
+      "LUFS": -22.44,
+      "truePeakDb": -3.97
+    },
+    "longway-1": {
+      "sha256": "5f1f5f0c7e4ada48c47033312a5223428b7914ce340edfdf4b08553e46b0346f",
+      "duration": 7.104,
+      "bytes": 57068,
+      "LUFS": -22.44,
+      "truePeakDb": -5.32
+    },
+    "receipt-0": {
+      "sha256": "b5f5f27d5808cbd139367abaf615c1e933f84400a60c40329d3c560ae5986854",
+      "duration": 8.952,
+      "bytes": 71852,
+      "LUFS": -22.44,
+      "truePeakDb": -6.07
+    },
+    "receipt-1": {
+      "sha256": "8816d2ddb149e40aa6fdecb0297ad9d9f53323c8c14c0c868a34e0ebfdd9ebe8",
+      "duration": 8.688,
+      "bytes": 69740,
+      "LUFS": -22.45,
+      "truePeakDb": -7.49
+    },
+    "apology-0": {
+      "sha256": "870ebc56fcb9f1c3717439d710c38d4a57647903b4e4055552b797ac4a93712c",
+      "duration": 9.408,
+      "bytes": 75500,
+      "LUFS": -23.02,
+      "truePeakDb": -5.76
+    },
+    "apology-1": {
+      "sha256": "08771382f5aa4989702e17c1ab327864df9e6bdcb07473106327d7e841f09ee8",
+      "duration": 6.696,
+      "bytes": 53804,
+      "LUFS": -22.43,
+      "truePeakDb": -7.22
+    },
+    "good-0": {
+      "sha256": "d89302964e57370d90be725e9293b9768d44a6d27ec28c34865b25602b88fee5",
+      "duration": 8.688,
+      "bytes": 69740,
+      "LUFS": -22.43,
+      "truePeakDb": -5.26
+    },
+    "good-1": {
+      "sha256": "97533d7cb99aabdf018f3163f7e48c855df76782e2205681c3d89b45db9803b8",
+      "duration": 6.144,
+      "bytes": 49388,
+      "LUFS": -22.45,
+      "truePeakDb": -3.78
+    },
+    "keys-0": {
+      "sha256": "47e10da798b10de8dec2eed8c21bffada14d3cbd394170882d3b6c61fdeffa0e",
+      "duration": 8.472,
+      "bytes": 68012,
+      "LUFS": -22.43,
+      "truePeakDb": -5.35
+    },
+    "keys-1": {
+      "sha256": "ac545513bcfa25f06811faf88020801a21e84dcde9ffc3f75bc586628280bfad",
+      "duration": 6.936,
+      "bytes": 55724,
+      "LUFS": -22.45,
+      "truePeakDb": -5.37
+    },
+    "table-0": {
+      "sha256": "3f4a86e97b36fb95ecdd5678094f11cda5d78c71d4a580b4c8fb2680976bc08f",
+      "duration": 9.264,
+      "bytes": 74348,
+      "LUFS": -22.45,
+      "truePeakDb": -6.7
+    },
+    "table-1": {
+      "sha256": "30273bbe95009c94fac0526f29a1fc37572eefac5c76858e7bb7b31ba98e3966",
+      "duration": 5.424,
+      "bytes": 43628,
+      "LUFS": -22.44,
+      "truePeakDb": -8.5
+    },
+    "silence-0": {
+      "sha256": "7de936bbd64618497664d025a2478ba3b036cea2a6d48d1eac173a4b1dce6516",
+      "duration": 7.824,
+      "bytes": 62828,
+      "LUFS": -22.45,
+      "truePeakDb": -4.46
+    },
+    "silence-1": {
+      "sha256": "b33cf557f7d54bc24159f047c83385ae5d27a439326c789d0cfcff224a283326",
+      "duration": 5.568,
+      "bytes": 44780,
+      "LUFS": -22.43,
+      "truePeakDb": -6.52
+    }
+  },
+  "bytes": 2529808,
+  "seconds": 314.928
+}

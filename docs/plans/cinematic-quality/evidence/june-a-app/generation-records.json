@@ -1,0 +1,561 @@
+{
+  "pickup-0": {
+    "text": "Thank you for stopping. I was beginning to think everyone had somewhere more important to be.",
+    "seed": 45835776,
+    "batch": [
+      "pickup-0",
+      "pickup-1"
+    ],
+    "seconds": 6.32,
+    "sampleRate": 24000,
+    "rawSha256": "1a4ee8ff427aaa73da98d73a92c6b4e8895258639eaaebcce309b893eb53ec40",
+    "peak": 0.6511375308036804,
+    "batchGenerationSeconds": 80.91524367200327
+  },
+  "pickup-1": {
+    "text": "Thanks. No, the back is fine. You can go whichever way you were going.",
+    "seed": 22289114,
+    "batch": [
+      "pickup-1",
+      "pickup-2"
+    ],
+    "seconds": 5.52,
+    "sampleRate": 24000,
+    "rawSha256": "adf6fa58c43a2696961bd960a32d477d19922a312b32a25685f104c480a35d35",
+    "peak": 0.717224657535553,
+    "batchGenerationSeconds": 78.0314124860015
+  },
+  "pickup-2": {
+    "text": "I appreciate this. Take your time. There is nobody waiting for me at the other end.",
+    "seed": 22289114,
+    "batch": [
+      "pickup-1",
+      "pickup-2"
+    ],
+    "seconds": 5.92,
+    "sampleRate": 24000,
+    "rawSha256": "ad75d096266c82b677f9cfa85ef5256b788a845cb7d5b31f71cd4925464b30a0",
+    "peak": 0.7910587787628174,
+    "batchGenerationSeconds": 78.0365815289988
+  },
+  "seat-0": {
+    "text": "Sorry about the seat. I thought the bus still ran on Sundays.",
+    "seed": 56138951,
+    "batch": [
+      "seat-0",
+      "seat-1"
+    ],
+    "seconds": 4.8,
+    "sampleRate": 24000,
+    "rawSha256": "969759a15eac581dd9d6a5511fe63990e116cecd4ae9b7e9ae991c142f623b9f",
+    "peak": 0.7976491451263428,
+    "batchGenerationSeconds": 91.90394642899628
+  },
+  "seat-1": {
+    "text": "I tried to keep the rain off your seat. The bus timetable was still there. I suppose that does not mean very much.",
+    "seed": 56138951,
+    "batch": [
+      "seat-0",
+      "seat-1"
+    ],
+    "seconds": 7.6,
+    "sampleRate": 24000,
+    "rawSha256": "ec9ac3739a72b1b75499caf8baf821f01036b32012e11aa50284ba7f03264215",
+    "peak": 0.7196373343467712,
+    "batchGenerationSeconds": 91.90983937299461
+  },
+  "seat-2": {
+    "text": "It is warmer in here. Funny what you stop noticing when you have somewhere dry to sit.",
+    "seed": 19295294,
+    "batch": [
+      "seat-2",
+      "thought-0"
+    ],
+    "seconds": 6.0,
+    "sampleRate": 24000,
+    "rawSha256": "8cd83592683139a513825204bca6ea9f663cc52a5b1f1cbe253900ed2771b63d",
+    "peak": 0.832433819770813,
+    "batchGenerationSeconds": 82.0039803039981
+  },
+  "thought-0": {
+    "text": "You can stop going somewhere and still know every turn. I think that is a kind of homesickness.",
+    "seed": 19295294,
+    "batch": [
+      "seat-2",
+      "thought-0"
+    ],
+    "seconds": 6.64,
+    "sampleRate": 24000,
+    "rawSha256": "516d71a7a1c8de6658d6850ed5b69396cf047f329b11d9a3d377e1711ad3e1f2",
+    "peak": 0.8040390610694885,
+    "batchGenerationSeconds": 82.01058664500306
+  },
+  "thought-1": {
+    "text": "I used to know this journey without looking. Now I look at everything. I am not sure which of those is worse.",
+    "seed": 205200477,
+    "batch": [
+      "thought-1",
+      "thought-2"
+    ],
+    "seconds": 7.36,
+    "sampleRate": 24000,
+    "rawSha256": "fabd939ca4b65892f05ec230644a2a482be6bd9db299792077a21b383801dcde",
+    "peak": 0.6471251845359802,
+    "batchGenerationSeconds": 93.06428828599746
+  },
+  "thought-2": {
+    "text": "You do not have to make conversation. I have spent enough time with people who were only waiting for their turn to speak.",
+    "seed": 205200477,
+    "batch": [
+      "thought-1",
+      "thought-2"
+    ],
+    "seconds": 7.76,
+    "sampleRate": 24000,
+    "rawSha256": "6110e0899ac06b3f57815dac1b3fc36853c6b7fab4e05a0fa43dff561fbd2ba7",
+    "peak": 0.6449616551399231,
+    "batchGenerationSeconds": 93.07226485999126
+  },
+  "memory-0": {
+    "text": "There was a bell at the crossing. When it stopped, another would answer down by the water.",
+    "seed": 118953981,
+    "batch": [
+      "memory-0",
+      "memory-1"
+    ],
+    "seconds": 6.32,
+    "sampleRate": 24000,
+    "rawSha256": "3cbde6adba3d8f7835ca34d1bb8d508c69ed480d409d61b5c1e93e599f5d39a9",
+    "peak": 0.6838068962097168,
+    "batchGenerationSeconds": 116.78551701801189
+  },
+  "memory-1": {
+    "text": "My father worked at the crossing. I remember a bell overhead. Then an answer, down by the water.",
+    "seed": 118953981,
+    "batch": [
+      "memory-0",
+      "memory-1"
+    ],
+    "seconds": 7.920041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "3b4353bb805f95b2a88809d6bee4e3ba5fabec3866982b55d820898794b51c2b",
+    "peak": 0.7297940850257874,
+    "batchGenerationSeconds": 116.79408126600902
+  },
+  "father-0": {
+    "text": "He worked there for years. I kept taking the long way round. Eventually I forgot what I was avoiding.",
+    "seed": 236206386,
+    "batch": [
+      "father-0",
+      "father-1"
+    ],
+    "seconds": 7.920041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "f602ab0c7d0277e6d23a9ec5244b512433eb17c2fcea5d8d6cc95efff9770351",
+    "peak": 0.6036035418510437,
+    "batchGenerationSeconds": 113.29612798499875
+  },
+  "father-1": {
+    "text": "My father, I mean. He always came home at the same time. After he stopped, I still listened for his key.",
+    "seed": 236206386,
+    "batch": [
+      "father-0",
+      "father-1"
+    ],
+    "seconds": 8.08,
+    "sampleRate": 24000,
+    "rawSha256": "703ded6a77c6a406a9624026dc1baf07f02db781ce092723aa33cce3a0f8f21a",
+    "peak": 0.7354967594146729,
+    "batchGenerationSeconds": 113.30215549199784
+  },
+  "parting-0": {
+    "text": "Here is fine. Thank you. It was nice not having to fill every silence.",
+    "seed": 206440972,
+    "batch": [
+      "parting-0",
+      "parting-1"
+    ],
+    "seconds": 5.600041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "49d27418588dfc587760aafa4a2025c595683841e1e33c92ef3801edf17df9ef",
+    "peak": 0.7183962464332581,
+    "batchGenerationSeconds": 96.60825441298948
+  },
+  "parting-1": {
+    "text": "You can leave me here. I liked the long way. There is no need to wait.",
+    "seed": 206440972,
+    "batch": [
+      "parting-0",
+      "parting-1"
+    ],
+    "seconds": 6.48,
+    "sampleRate": 24000,
+    "rawSha256": "b859102f4ce6b5c9def3e0973415b90665af00c15bace5630a987100145ee3c8",
+    "peak": 0.6472640037536621,
+    "batchGenerationSeconds": 96.61450863999198
+  },
+  "parting-2": {
+    "text": "This will do. Thank you for the lift. I hope you get where you meant to go.",
+    "seed": 232337829,
+    "batch": [
+      "parting-2",
+      "windows-0"
+    ],
+    "seconds": 5.44,
+    "sampleRate": 24000,
+    "rawSha256": "86be82c7e0bb03c5f06e5ba8f92a9fc950004c698868b92d2e42ad9de52f2cd1",
+    "peak": 0.6662060022354126,
+    "batchGenerationSeconds": 97.33609448700736
+  },
+  "windows-0": {
+    "text": "My mother used to clean the windows before a storm. I would ask what the point was. She would keep cleaning.",
+    "seed": 232337829,
+    "batch": [
+      "parting-2",
+      "windows-0"
+    ],
+    "seconds": 7.2000416666666665,
+    "sampleRate": 24000,
+    "rawSha256": "a1d72c656150f0c19ed15ae5c3c7e2abb2a4050553ff60bdc74030090bcfd881",
+    "peak": 0.660981297492981,
+    "batchGenerationSeconds": 97.34256901600747
+  },
+  "windows-1": {
+    "text": "I think she just wanted to know which marks were hers. I understand that a little better now.",
+    "seed": 37049399,
+    "batch": [
+      "windows-1",
+      "coat-0"
+    ],
+    "seconds": 6.4,
+    "sampleRate": 24000,
+    "rawSha256": "32202e06f79ff41dcd200ae39371323a6047887a4bfdd3ed559ecd4d917daef4",
+    "peak": 0.6615949273109436,
+    "batchGenerationSeconds": 101.1987701170001
+  },
+  "coat-0": {
+    "text": "There was a coat left on the office hook for months. Everyone knew who it belonged to. Nobody wanted to be the one to take it down.",
+    "seed": 37049399,
+    "batch": [
+      "windows-1",
+      "coat-0"
+    ],
+    "seconds": 7.84,
+    "sampleRate": 24000,
+    "rawSha256": "68b2b66575189b4d07a8f6d2b73a90ab7b91fddbf585b1b00fd4cedd4d6210f7",
+    "peak": 0.7352452278137207,
+    "batchGenerationSeconds": 101.20659833500395
+  },
+  "coat-1": {
+    "text": "We called that respect. Perhaps it was. It was also a very easy thing to do.",
+    "seed": 40917004,
+    "batch": [
+      "coat-1",
+      "porch-0"
+    ],
+    "seconds": 6.32,
+    "sampleRate": 24000,
+    "rawSha256": "9b40f5a9068ce0e9201785a719c6ec3a1bd8a88a3800d69c53b94088044e46b0",
+    "peak": 0.7769449353218079,
+    "batchGenerationSeconds": 106.59425029499107
+  },
+  "porch-0": {
+    "text": "Our neighbour left his porch light on every night. Even after the street lamps were fixed. I never asked him who it was for.",
+    "seed": 40917004,
+    "batch": [
+      "coat-1",
+      "porch-0"
+    ],
+    "seconds": 8.56,
+    "sampleRate": 24000,
+    "rawSha256": "c6d5b2bd484d5755916ec6caa94309a7f1481dcae9855b8c6418578e52c34677",
+    "peak": 0.7449283003807068,
+    "batchGenerationSeconds": 106.60286451999855
+  },
+  "porch-1": {
+    "text": "It is strange. I remember that light more clearly than his face. I wish I had asked.",
+    "seed": 53590826,
+    "batch": [
+      "porch-1",
+      "awake-0"
+    ],
+    "seconds": 6.960041666666666,
+    "sampleRate": 24000,
+    "rawSha256": "7e19f3903667797eeab43afb25958b0e297d3e17eba35fe976d89ad2b5e16e5a",
+    "peak": 0.7897021770477295,
+    "batchGenerationSeconds": 131.12393508499372
+  },
+  "awake-0": {
+    "text": "I used to be embarrassed when somebody saw my kitchen light on this late. As if being awake meant I had done something.",
+    "seed": 53590826,
+    "batch": [
+      "porch-1",
+      "awake-0"
+    ],
+    "seconds": 7.36,
+    "sampleRate": 24000,
+    "rawSha256": "e4b73a90a1fb09c5dca8a01cfc1f116eadb7b243134d196696ddf5dc61466e69",
+    "peak": 0.7271203994750977,
+    "batchGenerationSeconds": 131.12929018698924
+  },
+  "awake-1": {
+    "text": "There was never anything to explain. A cup in the sink. The radio. Just a person who could not sleep.",
+    "seed": 116389920,
+    "batch": [
+      "awake-1",
+      "fog-0"
+    ],
+    "seconds": 8.24,
+    "sampleRate": 24000,
+    "rawSha256": "63442a1f69aab4fe2d225368f157ec51bc91dcc13536aee9c0c6e68bba831be0",
+    "peak": 0.9366013407707214,
+    "batchGenerationSeconds": 162.4031857749942
+  },
+  "fog-0": {
+    "text": "When I was little, I thought the fog was where the road finished. My father would tell me it was all still there.",
+    "seed": 116389920,
+    "batch": [
+      "awake-1",
+      "fog-0"
+    ],
+    "seconds": 7.040041666666666,
+    "sampleRate": 24000,
+    "rawSha256": "0d4beec6368129190666218544f9aed89250d3fa7469cb491c115428dc084732",
+    "peak": 0.7738723754882812,
+    "batchGenerationSeconds": 162.40729601199564
+  },
+  "fog-1": {
+    "text": "He sounded so certain. I think that is what I miss. Somebody saying a thing as though they had checked.",
+    "seed": 125239455,
+    "batch": [
+      "fog-1",
+      "snow-0"
+    ],
+    "seconds": 6.960041666666666,
+    "sampleRate": 24000,
+    "rawSha256": "2a83801f522c6d0ae4bfbd18f63703d1d988a5bf1f13b16d8977eab9c758cf87",
+    "peak": 0.763615608215332,
+    "batchGenerationSeconds": 129.69166929699713
+  },
+  "snow-0": {
+    "text": "The first snow used to make our street look cared for. For a morning, anyway. Then the bins would show through.",
+    "seed": 125239455,
+    "batch": [
+      "fog-1",
+      "snow-0"
+    ],
+    "seconds": 8.16,
+    "sampleRate": 24000,
+    "rawSha256": "80629244f4a1bcad7717c2ebfb1e5c0275335275ccc8f060c87bf4c759a8d45e",
+    "peak": 0.6427182555198669,
+    "batchGenerationSeconds": 129.69660123500216
+  },
+  "snow-1": {
+    "text": "We always took the photographs before that. I did too.",
+    "seed": 246028148,
+    "batch": [
+      "snow-1",
+      "waiting-0"
+    ],
+    "seconds": 4.72,
+    "sampleRate": 24000,
+    "rawSha256": "20a178cfb690688989ab0b3cced2b72ed8d13f381c16688b4f7488c8b1b7b733",
+    "peak": 0.6923590898513794,
+    "batchGenerationSeconds": 85.19869699499395
+  },
+  "waiting-0": {
+    "text": "We can stay a minute. People used to ask what I was waiting for whenever I sat somewhere alone.",
+    "seed": 246028148,
+    "batch": [
+      "snow-1",
+      "waiting-0"
+    ],
+    "seconds": 6.16,
+    "sampleRate": 24000,
+    "rawSha256": "86f872e2fdf15d705e0b41acdc53a2f3245bb8de5bb061a2170ca7bef4bc9f8a",
+    "peak": 0.6409742832183838,
+    "batchGenerationSeconds": 85.20441023999592
+  },
+  "waiting-1": {
+    "text": "I started inventing appointments. It seemed easier than telling them I was already where I wanted to be.",
+    "seed": 219557503,
+    "batch": [
+      "waiting-1",
+      "longway-0"
+    ],
+    "seconds": 7.520041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "627ef74a56959e347f6d4bbacf3f0321ece343d04c92babf1432d045f695c729",
+    "peak": 0.6410657167434692,
+    "batchGenerationSeconds": 104.8058705279982
+  },
+  "longway-0": {
+    "text": "I once drove past my own turning three times. Nothing had happened at home. I just could not face the small things waiting there.",
+    "seed": 219557503,
+    "batch": [
+      "waiting-1",
+      "longway-0"
+    ],
+    "seconds": 8.88,
+    "sampleRate": 24000,
+    "rawSha256": "da205b6e99d23b8be86de8213343c1790a6729e4f84eeaf503ef51272390d1bd",
+    "peak": 0.7782544493675232,
+    "batchGenerationSeconds": 104.81346721400041
+  },
+  "longway-1": {
+    "text": "The washing. A letter I had not opened. I kept thinking that if I went a little further I would come back different.",
+    "seed": 186175332,
+    "batch": [
+      "longway-1",
+      "receipt-0"
+    ],
+    "seconds": 7.040041666666666,
+    "sampleRate": 24000,
+    "rawSha256": "65d0fd1cc0a8d40bc9f8420478cbc1e32ab53fd4f5e8857ef620e4a0a3f12783",
+    "peak": 0.7583600282669067,
+    "batchGenerationSeconds": 121.29664139800298
+  },
+  "receipt-0": {
+    "text": "I found a receipt in an old coat. Two coffees. I spent most of the afternoon trying to remember who the other one was for.",
+    "seed": 186175332,
+    "batch": [
+      "longway-1",
+      "receipt-0"
+    ],
+    "seconds": 8.96,
+    "sampleRate": 24000,
+    "rawSha256": "701fb7de78894dbf304d0a4e7619ab40ccd348f742b07cc588446ff717a0f431",
+    "peak": 0.6683824062347412,
+    "batchGenerationSeconds": 121.30257987900404
+  },
+  "receipt-1": {
+    "text": "I could remember the argument I had that week almost word for word. But not who sat with me. That bothered me.",
+    "seed": 258276735,
+    "batch": [
+      "receipt-1",
+      "apology-1"
+    ],
+    "seconds": 8.64,
+    "sampleRate": 24000,
+    "rawSha256": "0e280f486bb4901ec40170de126690f63a3c0de0e65808403eff2a2f055d3e07",
+    "peak": 0.5595023036003113,
+    "batchGenerationSeconds": 115.63622415500868
+  },
+  "apology-1": {
+    "text": "I sent a much shorter letter. I still do not know whether that was kinder, or just another way to get it right.",
+    "seed": 258276735,
+    "batch": [
+      "receipt-1",
+      "apology-1"
+    ],
+    "seconds": 6.64,
+    "sampleRate": 24000,
+    "rawSha256": "44b5c5d7694e48a82dd5eaf4ccda39beafc0241ae8058d28517192ad657789ad",
+    "peak": 0.6275652050971985,
+    "batchGenerationSeconds": 115.64190293301363
+  },
+  "good-0": {
+    "text": "There was a man at work who always said he was a good person. Usually just before he explained why something was not his responsibility.",
+    "seed": 14903538,
+    "batch": [
+      "good-0",
+      "good-1"
+    ],
+    "seconds": 8.64,
+    "sampleRate": 24000,
+    "rawSha256": "d0d6049744061a0af2392d0f36dd77e159b7a555d053f84d97dbe961375dbe41",
+    "peak": 0.6433541774749756,
+    "batchGenerationSeconds": 116.85696210600145
+  },
+  "good-1": {
+    "text": "I used to laugh about him. Then I caught myself doing it. Almost the same words.",
+    "seed": 14903538,
+    "batch": [
+      "good-0",
+      "good-1"
+    ],
+    "seconds": 6.08,
+    "sampleRate": 24000,
+    "rawSha256": "9e62bc841aa108f069c3639a5665b6e09d4c721bdaaf31dc367763aab99020e0",
+    "peak": 0.6939294338226318,
+    "batchGenerationSeconds": 116.86175465300039
+  },
+  "keys-0": {
+    "text": "I still carry a key that opens nothing. I know that sounds sentimental. Mostly I just forget to take it off the ring.",
+    "seed": 230038334,
+    "batch": [
+      "keys-0",
+      "keys-1"
+    ],
+    "seconds": 8.400041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "78b71474d99fd838d41e95e6a5ac30bcf9bc1451d150e4e7427bc7315fc5f339",
+    "peak": 0.7700852155685425,
+    "batchGenerationSeconds": 114.41957091000222
+  },
+  "keys-1": {
+    "text": "Some days I think that is all a memory is. Something you have not got round to putting down.",
+    "seed": 230038334,
+    "batch": [
+      "keys-0",
+      "keys-1"
+    ],
+    "seconds": 6.880041666666667,
+    "sampleRate": 24000,
+    "rawSha256": "c0edd2d848f2d59e9788f122730be25160c7db5c2187a2b21eb455a5e8c46ec7",
+    "peak": 0.7970544695854187,
+    "batchGenerationSeconds": 114.42502299899934
+  },
+  "table-0": {
+    "text": "We had a mark on the kitchen table. A hot pan, years ago. When we moved, the new owners asked if we could leave the table.",
+    "seed": 51930971,
+    "batch": [
+      "table-0",
+      "table-1"
+    ],
+    "seconds": 9.2,
+    "sampleRate": 24000,
+    "rawSha256": "131a6c8223a5eb6db62aade59aa151b0c78546d23f40e025c2b799a125a1cc36",
+    "peak": 0.768710732460022,
+    "batchGenerationSeconds": 150.46036929200636
+  },
+  "table-1": {
+    "text": "I nearly told them about the mark. As if they needed to know whose mistake it was.",
+    "seed": 51930971,
+    "batch": [
+      "table-0",
+      "table-1"
+    ],
+    "seconds": 5.36,
+    "sampleRate": 24000,
+    "rawSha256": "b47423c4f059ed3470d271de6c4e263bc8c28a5f504c1ae89fb7d0d5f3371c24",
+    "peak": 0.6792123913764954,
+    "batchGenerationSeconds": 150.46597900800407
+  },
+  "silence-0": {
+    "text": "There is a difference between nobody listening and not being interrupted. It took me an embarrassingly long time to notice.",
+    "seed": 88510342,
+    "batch": [
+      "silence-0",
+      "silence-1"
+    ],
+    "seconds": 7.76,
+    "sampleRate": 24000,
+    "rawSha256": "f86198fbb3cc09a308f2bdaa85b57a21e39cc5333a2670d7bca1ab962a57984f",
+    "peak": 0.6858918070793152,
+    "batchGenerationSeconds": 387.06887756499054
+  },
+  "silence-1": {
+    "text": "Anyway. You do not need to answer that. I am quite all right back here.",
+    "seed": 88510342,
+    "batch": [
+      "silence-0",
+      "silence-1"
+    ],
+    "seconds": 5.52,
+    "sampleRate": 24000,
+    "rawSha256": "bf7f0312040dbe9b6c3edf408b5283a1550ca2a2ec56190e5299ec92a78d2451",
+    "peak": 0.7583070993423462,
+    "batchGenerationSeconds": 387.0780731459963
+  }
+}

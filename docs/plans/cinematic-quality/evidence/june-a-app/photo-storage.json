@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "first": {
+    "duplicate": true,
+    "bytes": 28291,
+    "expected": 28291,
+    "unchangedDate": 1700000000000,
+    "width": 558,
+    "height": 468,
+    "paper": [
+      236,
+      230,
+      216,
+      255
+    ],
+    "center": [
+      42,
+      61,
+      76,
+      255
+    ]
+  },
+  "reloaded": {
+    "count": 2,
+    "order": [
+      "two",
+      "one"
+    ],
+    "large": 6291456,
+    "cacheCount": 2,
+    "remaining": [
+      "two"
+    ],
+    "removed": null,
+    "blocked": true
+  }
+}
