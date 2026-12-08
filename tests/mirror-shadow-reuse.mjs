@@ -5,8 +5,12 @@ import {createMirrorShadowReuse,shadowCasterLayersMatch} from '../src/render/mir
 const scene=new Scene(),sun=new DirectionalLight(),manual=new DirectionalLight(),headlamp=new SpotLight();
 sun.castShadow=manual.castShadow=true;headlamp.castShadow=false;
 manual.shadow.autoUpdate=false;manual.shadow.needsUpdate=true;
-scene.add(sun,manual,headlamp);
 const reuse=createMirrorShadowReuse(scene);
+// Production starts the cockpit fetch before loading the county/environment.
+// A warm car cache can finish before any world lights have been constructed.
+scene.add(sun,manual,headlamp);
+let discoveries=0;const traverse=scene.traverse.bind(scene);
+scene.traverse=visitor=>{discoveries++;return traverse(visitor);};
 reuse.begin();
 assert.equal(sun.shadow.needsUpdate,true,'new world/sun pose must request its own shadow');
 assert.equal(manual.shadow.needsUpdate,true,'an explicit caller request must survive');
@@ -64,3 +68,4 @@ assert(!shadowCasterLayersMatch(scene,1,3),'a shadow-camera LOD can activate a c
 lod.visible=false;assert(shadowCasterLayersMatch(scene,1,3),'a hidden LOD ancestor still hides all levels');
 lod.visible=true;lod.autoUpdate=false;assert(shadowCasterLayersMatch(scene,1,3),'manual LOD levels keep their explicit visibility');
 console.log('Main shadow reuse: effective layer membership, visibility, pending requests, explicit shadow masks and fresh-frame ownership passed.');
+assert.equal(discoveries,1,'discover the initialized light pool once, never walk scenery every frame');

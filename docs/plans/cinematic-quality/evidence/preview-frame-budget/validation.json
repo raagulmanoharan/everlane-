@@ -1,0 +1,1789 @@
+{
+  "baselineCommit": "fd8049d67a3eb2d5ee11d807ad201787da5f0583",
+  "scope": "Native WebGPU work counts and pixel readback on SwiftShader; not hardware FPS or a long journey.",
+  "native": {
+    "baseline": {
+      "sourceSha256": "7d46d398d490214c561eab47e8dfe9de5fc1ad820d6a203c0964c9c9a102451f",
+      "harnessSha256": "7ca66318877a48c2a96162a5de0f95b1a6e1e73c865acf415464acee371f7a01",
+      "sourceUnchanged": true,
+      "passed": true,
+      "profileCompleted": true,
+      "viewport": [
+        960,
+        540
+      ],
+      "dpr": 1,
+      "targetFrames": 2,
+      "errors": [],
+      "assetErrors": [],
+      "render": {
+        "calls": 631,
+        "frameCalls": 28,
+        "drawCalls": 631,
+        "triangles": 4307724,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 73
+      },
+      "passes": [
+        {
+          "uid": "r:2:2:f761",
+          "target": "",
+          "draws": 79,
+          "triangles": 729463
+        },
+        {
+          "uid": "r:3:4:f761",
+          "target": "ShadowMap",
+          "draws": 42,
+          "triangles": 313716
+        },
+        {
+          "uid": "r:4:2:f761",
+          "target": "",
+          "draws": 65,
+          "triangles": 730089
+        },
+        {
+          "uid": "r:5:4:f761",
+          "target": "ShadowMap",
+          "draws": 42,
+          "triangles": 313716
+        },
+        {
+          "uid": "r:6:2:f761",
+          "target": "MainSceneHDR",
+          "draws": 339,
+          "triangles": 1907002
+        },
+        {
+          "uid": "r:7:4:f761",
+          "target": "ShadowMap",
+          "draws": 42,
+          "triangles": 313716
+        }
+      ],
+      "captureSha256": "45aaad00fd3f0165eef6029576a96f51e161d5eb5b83b4068e064023747bbb4f"
+    },
+    "shadow-fix": {
+      "sourceSha256": "7876857cd226e2f80f585ffde13d2026885777b637c15c9e76544554c928c81f",
+      "harnessSha256": "2983d0b26d28c09b3d743259f556665cbde21b72775fe55441ce86fa390f4c0d",
+      "sourceUnchanged": true,
+      "passed": true,
+      "profileCompleted": true,
+      "viewport": [
+        960,
+        540
+      ],
+      "dpr": 1,
+      "targetFrames": 2,
+      "errors": [],
+      "assetErrors": [],
+      "render": {
+        "calls": 547,
+        "frameCalls": 26,
+        "drawCalls": 547,
+        "triangles": 3680292,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 71
+      },
+      "passes": [
+        {
+          "uid": "r:2:2:f816",
+          "target": "",
+          "draws": 79,
+          "triangles": 729463
+        },
+        {
+          "uid": "r:3:4:f816",
+          "target": "ShadowMap",
+          "draws": 42,
+          "triangles": 313716
+        },
+        {
+          "uid": "r:4:2:f816",
+          "target": "",
+          "draws": 65,
+          "triangles": 730089
+        },
+        {
+          "uid": "r:5:2:f816",
+          "target": "MainSceneHDR",
+          "draws": 339,
+          "triangles": 1907002
+        }
+      ],
+      "captureSha256": "45aaad00fd3f0165eef6029576a96f51e161d5eb5b83b4068e064023747bbb4f"
+    }
+  },
+  "presentation": {
+    "presentation-baseline": {
+      "passed": true,
+      "errors": [],
+      "shots": [
+        {
+          "file": "upscale.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Native FSR1 composition",
+            "presentation": {
+              "method": "FSR1 EASU + restrained RCAS",
+              "scenePixels": [
+                720,
+                405
+              ],
+              "outputPixels": [
+                960,
+                540
+              ],
+              "extraTargetBytes": 4147200
+            },
+            "renderedTargets": {
+              "scene": [
+                720,
+                405
+              ],
+              "optics": [
+                720,
+                405
+              ],
+              "display": [
+                960,
+                540
+              ],
+              "antialiased": [
+                960,
+                540
+              ]
+            },
+            "bloom": [
+              251,
+              141
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 24,
+              "programsSize": 103830,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 21,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 25,
+              "texturesSize": 45128405,
+              "uniformBuffers": 20,
+              "uniformBuffersSize": 2240,
+              "total": 45235935
+            }
+          }
+        },
+        {
+          "file": "photo.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Real photo pixels, FSR bypassed",
+            "presentation": {
+              "method": "native",
+              "scenePixels": [
+                800,
+                600
+              ],
+              "outputPixels": [
+                800,
+                600
+              ],
+              "extraTargetBytes": 0
+            },
+            "renderedTargets": {
+              "scene": [
+                800,
+                600
+              ],
+              "optics": [
+                800,
+                600
+              ],
+              "display": [
+                800,
+                600
+              ],
+              "antialiased": [
+                800,
+                600
+              ]
+            },
+            "bloom": [
+              280,
+              210
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120695,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 19,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 23,
+              "texturesSize": 45513325,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2560,
+              "total": 45638040
+            }
+          }
+        },
+        {
+          "file": "restored.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Restored presentation after photo",
+            "presentation": {
+              "method": "FSR1 EASU + restrained RCAS",
+              "scenePixels": [
+                720,
+                405
+              ],
+              "outputPixels": [
+                960,
+                540
+              ],
+              "extraTargetBytes": 4147200
+            },
+            "renderedTargets": {
+              "scene": [
+                720,
+                405
+              ],
+              "optics": [
+                720,
+                405
+              ],
+              "display": [
+                960,
+                540
+              ],
+              "antialiased": [
+                960,
+                540
+              ]
+            },
+            "bloom": [
+              251,
+              141
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120200,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 21,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 25,
+              "texturesSize": 45128405,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2544,
+              "total": 45252609
+            }
+          }
+        },
+        {
+          "file": "native.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Native resolution bypass",
+            "presentation": {
+              "method": "native",
+              "scenePixels": [
+                480,
+                270
+              ],
+              "outputPixels": [
+                480,
+                270
+              ],
+              "extraTargetBytes": 0
+            },
+            "renderedTargets": {
+              "scene": [
+                480,
+                270
+              ],
+              "optics": [
+                480,
+                270
+              ],
+              "display": [
+                480,
+                270
+              ],
+              "antialiased": [
+                480,
+                270
+              ]
+            },
+            "bloom": [
+              168,
+              94
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120695,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 19,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 23,
+              "texturesSize": 28660397,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2560,
+              "total": 28785112
+            }
+          }
+        }
+      ]
+    },
+    "presentation-gate": {
+      "passed": true,
+      "errors": [],
+      "shots": [
+        {
+          "file": "upscale.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Native FSR1 composition",
+            "presentation": {
+              "method": "FSR1 EASU + restrained RCAS",
+              "scenePixels": [
+                720,
+                405
+              ],
+              "outputPixels": [
+                960,
+                540
+              ],
+              "extraTargetBytes": 4147200
+            },
+            "renderedTargets": {
+              "scene": [
+                720,
+                405
+              ],
+              "optics": [
+                720,
+                405
+              ],
+              "display": [
+                720,
+                405
+              ],
+              "antialiased": [
+                720,
+                405
+              ]
+            },
+            "bloom": [
+              251,
+              141
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 24,
+              "programsSize": 103830,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 21,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 25,
+              "texturesSize": 41499605,
+              "uniformBuffers": 20,
+              "uniformBuffersSize": 2240,
+              "total": 41607135
+            }
+          }
+        },
+        {
+          "file": "photo.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Real photo pixels, FSR bypassed",
+            "presentation": {
+              "method": "native",
+              "scenePixels": [
+                800,
+                600
+              ],
+              "outputPixels": [
+                800,
+                600
+              ],
+              "extraTargetBytes": 0
+            },
+            "renderedTargets": {
+              "scene": [
+                800,
+                600
+              ],
+              "optics": [
+                800,
+                600
+              ],
+              "display": [
+                800,
+                600
+              ],
+              "antialiased": [
+                800,
+                600
+              ]
+            },
+            "bloom": [
+              280,
+              210
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120695,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 19,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 23,
+              "texturesSize": 45513325,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2560,
+              "total": 45638040
+            }
+          }
+        },
+        {
+          "file": "restored.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Restored presentation after photo",
+            "presentation": {
+              "method": "FSR1 EASU + restrained RCAS",
+              "scenePixels": [
+                720,
+                405
+              ],
+              "outputPixels": [
+                960,
+                540
+              ],
+              "extraTargetBytes": 4147200
+            },
+            "renderedTargets": {
+              "scene": [
+                720,
+                405
+              ],
+              "optics": [
+                720,
+                405
+              ],
+              "display": [
+                720,
+                405
+              ],
+              "antialiased": [
+                720,
+                405
+              ]
+            },
+            "bloom": [
+              251,
+              141
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120200,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 21,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 25,
+              "texturesSize": 41499605,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2544,
+              "total": 41623809
+            }
+          }
+        },
+        {
+          "file": "native.png",
+          "state": {
+            "kind": "Post-processing diagnostic, not gameplay",
+            "name": "Native resolution bypass",
+            "presentation": {
+              "method": "native",
+              "scenePixels": [
+                480,
+                270
+              ],
+              "outputPixels": [
+                480,
+                270
+              ],
+              "extraTargetBytes": 0
+            },
+            "renderedTargets": {
+              "scene": [
+                480,
+                270
+              ],
+              "optics": [
+                480,
+                270
+              ],
+              "display": [
+                480,
+                270
+              ],
+              "antialiased": [
+                480,
+                270
+              ]
+            },
+            "bloom": [
+              168,
+              94
+            ],
+            "resources": {
+              "attributes": 8,
+              "attributesSize": 1304,
+              "geometries": 4,
+              "indexAttributes": 3,
+              "indexAttributesSize": 156,
+              "indirectStorageAttributes": 0,
+              "indirectStorageAttributesSize": 0,
+              "programs": 25,
+              "programsSize": 120695,
+              "readbackBuffers": 0,
+              "readbackBuffersSize": 0,
+              "renderTargets": 19,
+              "storageAttributes": 0,
+              "storageAttributesSize": 0,
+              "textures": 23,
+              "texturesSize": 28660397,
+              "uniformBuffers": 21,
+              "uniformBuffersSize": 2560,
+              "total": 28785112
+            }
+          }
+        }
+      ]
+    }
+  },
+  "shadowGate": {
+    "passed": true,
+    "errors": [],
+    "cases": [
+      {
+        "name": "cold",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "8ae05ff2b5a7fd2956fd287fb8d62b2ffb4729af89dc50d38622d2e968af0116"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "8f85ea78a5c8ed1ba1299c5d8104bb79306a8569e30f943c036e40e4b22055b8"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "f8b9c4660624bbb3e90be02a82c0ce86fa046f539c3ab728466510482893fe97"
+          }
+        ],
+        "mainImageHash": "7be51339f10af5bfa89662cee8c26285e61e9f9bfd47b5bb7dfd59ee9501f42f"
+      },
+      {
+        "name": "shadow-off-cold",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "46535c4af1b3ba0e8850bbb5e7ceb0420f3d39dcf9a9c2856df308572c50ab79"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "8f85ea78a5c8ed1ba1299c5d8104bb79306a8569e30f943c036e40e4b22055b8"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "f8b9c4660624bbb3e90be02a82c0ce86fa046f539c3ab728466510482893fe97"
+          }
+        ],
+        "mainImageHash": "50d8fc7efc694a47c27dff71efc4383c51b8523491d10335d14250d1c12edd9b"
+      },
+      {
+        "name": "moved",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "layer-noncaster",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "different-casters",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 2,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": true,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "auto-lod-caster",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 2,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 0
+          },
+          {
+            "view": "mirror1",
+            "level": 0
+          },
+          {
+            "view": "mirror2",
+            "level": 0
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": true,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "hidden-caster",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": true,
+        "extraHidden": true,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "matching-layers",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": true,
+        "extraHidden": false,
+        "matchingLayers": true,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "lazy-first",
+        "lazyFirst": true,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "b6de037c41f648fdc7e226f8b3b251344816e7d46ef8b2046fd825d5e10744ea"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "2cd7ba664d0339e578fbdba35a364b9fbe4accecf3c80f82e03abb3a0ab59a9e"
+      },
+      {
+        "name": "manual-explicit",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "manual-cached",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 0,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "error",
+        "lazyFirst": false,
+        "injectError": true,
+        "mirrorSubmissions": 2,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 0,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": "Injected mirror submission failure",
+        "mainCallbacks": 0,
+        "mainInScope": false,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true
+      },
+      {
+        "name": "main-error",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 0,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": "Injected main submission failure",
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true
+      },
+      {
+        "name": "after-error",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "d330212de91ea1198c71cdcf9cbb9c978be205e9c470fc6e899413c2250f6a89"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "e35ebdc148b740089b7e5f7b96e92b76283810aef59a0afc370414535406a1a7"
+      },
+      {
+        "name": "shadow-off",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 3,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "mirror",
+          "mirror",
+          "mirror",
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "mirror0",
+            "level": 1
+          },
+          {
+            "view": "mirror1",
+            "level": 1
+          },
+          {
+            "view": "mirror2",
+            "level": 1
+          },
+          {
+            "view": "main",
+            "level": 0
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": true,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [
+          {
+            "index": 0,
+            "size": [
+              512,
+              120
+            ],
+            "hash": "98a7f97367c4338d9d49d2965baee938eab7224ca765dd2ab5001e6f4f45429a"
+          },
+          {
+            "index": 1,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "833c71aead0a4b0b528c76593ff45b1f441f2c5b43eb880e7c346cbfe96fab75"
+          },
+          {
+            "index": 2,
+            "size": [
+              256,
+              134
+            ],
+            "hash": "5c9a4da1385ff2cb579c9ab7af91a0ed0149e211559aa8c5d32d14544d3b69e7"
+          }
+        ],
+        "mainImageHash": "650a2a3e1e437300f0acb8d6c4cca86cdc7b9ac781481d4c75b6917038f27569"
+      },
+      {
+        "name": "empty-aperture-cull",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 0,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "main",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": false,
+        "mainOnly": false,
+        "noMirrors": true,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [],
+        "mainImageHash": "0615c9bde1ab910249f086b7a73af2d9e0de019e0e7e88f8c67a1d03f4b39adb"
+      },
+      {
+        "name": "third-person",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 0,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "main",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": false,
+        "mainOnly": false,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": true,
+        "extraHidden": false,
+        "matchingLayers": true,
+        "mode": "third-person",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [],
+        "mainImageHash": "e08609603892646d1e307a49c113b1a514930778c5ab4a5e7add33531142d74d"
+      },
+      {
+        "name": "standalone-photo",
+        "lazyFirst": false,
+        "injectError": false,
+        "mirrorSubmissions": 0,
+        "shadowSubmissions": 1,
+        "mainSubmissions": 1,
+        "matrixUpdates": 1,
+        "floorCallbacks": [
+          "main"
+        ],
+        "lodLevels": [
+          {
+            "view": "main",
+            "level": 1
+          }
+        ],
+        "lodDraws": [],
+        "error": null,
+        "mainCallbacks": 1,
+        "mainInScope": false,
+        "mainOnly": true,
+        "noMirrors": false,
+        "lodLayerCaster": false,
+        "extraCaster": false,
+        "extraHidden": false,
+        "matchingLayers": false,
+        "mode": "cockpit",
+        "shadowAutoRestored": true,
+        "targetRestored": true,
+        "sceneAutoRestored": true,
+        "mirrorsVisible": true,
+        "mirrors": [],
+        "mainImageHash": "650a2a3e1e437300f0acb8d6c4cca86cdc7b9ac781481d4c75b6917038f27569"
+      }
+    ]
+  }
+}

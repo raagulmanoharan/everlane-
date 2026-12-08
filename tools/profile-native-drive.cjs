@@ -67,10 +67,15 @@ const instrument=String.raw`
     backend.draw=function(object,info){
       const uid=this.getTimestampUID(object.context),key=String(uid);
       let entry=passWork.get(key);
-      if(!entry){if(passWork.size>=512)passWork.delete(passWork.keys().next().value);entry={uid:key,target:object.context.renderTarget?.texture?.name||'',materials:[],draws:0,triangles:0};passWork.set(key,entry);}
+      if(!entry){if(passWork.size>=512)passWork.delete(passWork.keys().next().value);entry={uid:key,target:object.context.renderTarget?.texture?.name||'',materials:[],draws:0,triangles:0,objects:{}};passWork.set(key,entry);}
       const before={draws:info.render.drawCalls,triangles:info.render.triangles};
       const label=object.material.name||object.material.type;if(!entry.materials.includes(label)&&entry.materials.length<10)entry.materials.push(label);
-      try{return draw.call(this,object,info);}finally{entry.draws+=info.render.drawCalls-before.draws;entry.triangles+=info.render.triangles-before.triangles;}
+      try{return draw.call(this,object,info);}finally{
+        const draws=info.render.drawCalls-before.draws,triangles=info.render.triangles-before.triangles;
+        entry.draws+=draws;entry.triangles+=triangles;
+        const key=(object.object.name||object.object.type)+' / '+label;
+        const item=entry.objects[key]??(entry.objects[key]={draws:0,triangles:0});item.draws+=draws;item.triangles+=triangles;
+      }
     };
   }
   const device=renderer.backend.device;

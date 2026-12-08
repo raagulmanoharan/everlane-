@@ -51,8 +51,12 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
   // avoid quantizing dark fog before the final film/dither treatment.
   const graded=gradeStage(grade.uniforms,vec4(color.rgb.add(bloom.rgb),1));
   const screenTarget={depthBuffer:false,stencilBuffer:false};
-  const display=convertToTexture(renderOutput(graded,renderer.toneMapping,renderer.outputColorSpace),null,null,screenTarget);
-  const antialiased=convertToTexture(fxaa(display),null,null,screenTarget);
+  // r187 RTTNode.setSize() does NOT disable auto-resize. Null constructor
+  // dimensions made these silently expand to canvas size on every render,
+  // after resize() had sized them to the scene. FXAA then saw enlarged pixels
+  // and FSR received an already-upscaled image. Own both sizes explicitly.
+  const display=convertToTexture(renderOutput(graded,renderer.toneMapping,renderer.outputColorSpace),1,1,screenTarget);
+  const antialiased=convertToTexture(fxaa(display),1,1,screenTarget);
   const reconstruction=fsr1(antialiased,1.4,true);
   // FSR receives tone-mapped SDR, so its two bounded targets need no HDR storage.
   for(const t of [reconstruction._easuRT,reconstruction._rcasRT])t.texture.type=THREE.UnsignedByteType;

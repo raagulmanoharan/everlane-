@@ -26,11 +26,17 @@ const effectiveMask=(shadow,camera)=>
  * An ordinary one-argument mirror update still restores before the main view.
  */
 export function createMirrorShadowReuse(scene){
-  const entries=[];
-  // The game owns a fixed light pool; discover it once, outside the driving loop.
-  scene.traverse(light=>{if(light.isLight&&light.shadow)entries.push({light,shadow:light.shadow,active:false,autoUpdate:false,pending:false,consumed:false,mask:0});});
+  const entries=[];let initialized=false;
+  // The cockpit loads concurrently with the county. Its mirrors can exist
+  // before Environment creates the sun. Discover the fixed pool at the first
+  // rendered frame, after world initialization, not at cockpit construction.
+  function initialize(){
+    if(initialized)return;initialized=true;
+    scene.traverse(light=>{if(light.isLight&&light.shadow)entries.push({light,shadow:light.shadow,active:false,autoUpdate:false,pending:false,consumed:false,mask:0});});
+  }
   return {
     begin(){
+      initialize();
       for(const entry of entries){
         entry.active=entry.light.castShadow;
         if(!entry.active)continue;

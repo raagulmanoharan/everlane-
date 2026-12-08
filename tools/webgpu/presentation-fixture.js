@@ -13,7 +13,15 @@ for(const x of [-4,4]){const m=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,100)
 const post=createPostProcessing(renderer,scene,camera,{width:480,height:270});post.setReflections(false);post.setOcclusion(false);post.setScenePixelRatio(1.5);post.update(0,{daylight:.6,mood:1,mist:.6});
 async function capture(name){
  const size=renderer.getDrawingBufferSize(new THREE.Vector2()),target=new THREE.RenderTarget(size.x,size.y,{type:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
- try{renderer.setRenderTarget(target);post.render(0);const data=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y),c=document.createElement('canvas');c.width=size.x;c.height=size.y;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data),size.x,size.y),0,0);return{image:c.toDataURL(),renderer:rendererDiagnostics(renderer),state:{kind:'Post-processing diagnostic, not gameplay',name,presentation:post.state.presentation,bloom:post.state.bloomResolution,resources:{...renderer.info.memory}}};}
+ try{
+  renderer.setRenderTarget(target);post.render(0);
+  // Inspect AFTER native rendering: RTTNode can silently resize itself during
+  // updateBefore(). Constructor-only tests previously missed that regression.
+  const renderedTargets=Object.fromEntries(Object.entries(post.targets).map(([key,t])=>[key,[t.width,t.height]]));
+  for(const [key,pixels]of Object.entries(renderedTargets))if(pixels.some((v,i)=>v!==post.state.presentation.scenePixels[i]))throw Error(key+' escaped the scene pixel budget during rendering');
+  const data=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y),c=document.createElement('canvas');c.width=size.x;c.height=size.y;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data),size.x,size.y),0,0);
+  return{image:c.toDataURL(),renderer:rendererDiagnostics(renderer),state:{kind:'Post-processing diagnostic, not gameplay',name,presentation:post.state.presentation,renderedTargets,bloom:post.state.bloomResolution,resources:{...renderer.info.memory}}};
+ }
  finally{renderer.setRenderTarget(null);target.dispose();}
 }
 window.__materials={
