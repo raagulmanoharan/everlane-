@@ -1,0 +1,3 @@
+event: complete
+data: [{"path": "/tmp/gradio/45ed82268c26abbaddec8f09c81164b2ae880b676d422d2d2fdfd433fff035e2/audio.wav", "url": "https://qwen-qwen3-tts.hf.space/gradio_api/file=/tmp/gradio/45ed82268c26abbaddec8f09c81164b2ae880b676d422d2d2fdfd433fff035e2/audio.wav", "size": null, "orig_name": "audio.wav", "mime_type": null, "is_stream": false, "meta": {"_type": "gradio.FileData"}}, "Voice design generation completed successfully!"]
+

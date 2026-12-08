@@ -1,0 +1,126 @@
+{
+  "status": "Audition only; runtime Pocket bank unchanged; human casting review pending",
+  "date": "2026-12-08",
+  "baseline": "f4ec0b7c01136a21a92215368bf9a61eb305264d",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "modelLicense": "Apache-2.0 per official model card",
+  "codeLicense": "Apache-2.0",
+  "modelWeightsRevision": "Not exposed by hosted demo; not claimed pinned or reproducible",
+  "demo": "https://huggingface.co/spaces/Qwen/Qwen3-TTS",
+  "demoCommit": "6ae5dfa536c7109b33606b2332b8f0545d45f228",
+  "demoAppSha256": "fc17c9774aabe1584178eb84b2ee6d6221c793771df00bfa5b64303e2c79eb2f",
+  "modelCardUrl": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/raw/main/README.md",
+  "codeLicenseUrl": "https://github.com/QwenLM/Qwen3-TTS/blob/main/LICENSE",
+  "api": "generate_voice_design",
+  "paidCalls": 0,
+  "credentialsUsed": false,
+  "rawAudioCheck": {
+    "seconds": 9.336875,
+    "sampleRate": 24000,
+    "channels": 1,
+    "peakAbsolutePcm16": 32767,
+    "clippedPcm16Samples": 1
+  },
+  "comparison": {
+    "first": "Pocket TTS current apology-0.mp3",
+    "firstSha256": "824574976108f7e755c2ee6a347b30e2abe2d44debcf783e58e8029034435293",
+    "second": "Qwen candidate, same text",
+    "gapSeconds": 1.5,
+    "processing": "Both use 65 Hz highpass and -22 LUFS / -3 dBTP authoring; comparison uses production 9.5 kHz lowpass and 0.78 gain. No pitch/tempo changes."
+  },
+  "transcriptionCheck": "Local Whisper base.en reproduces complete text; realised/realized spelling differs. This does not establish natural acting.",
+  "files": {
+    "qwen-model-card.md": {
+      "bytes": 3214,
+      "sha256": "acfaf6c0d433866cb5e2bb73e7915ea3767f5a2e3abca413b485635a2c72b5e6"
+    },
+    "june-qwen-listen.mp3": {
+      "bytes": 113228,
+      "sha256": "2f83c32fa6fb2a088b733406775f709b6ad2a594209af87ba61daea1364141b3",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.408000"
+        }
+      }
+    },
+    "request.json": {
+      "bytes": 588,
+      "sha256": "c3d20f41b173349799bc25b96fdbdfd206a7e107c2229a6176d3c8f4f7949649"
+    },
+    "qwen-june-audition.wav": {
+      "bytes": 448214,
+      "sha256": "f0d352121a331d5108659b7e6de6dadd59592a98f53521538b6668470f0b1b4c",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.336875"
+        }
+      }
+    },
+    "qwen-june-candidate.mp3": {
+      "bytes": 75500,
+      "sha256": "3db366a44a419986fe72c761f9f22ee079c93e8081a615e8c9b0232bea3fc5c0",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "9.408000"
+        }
+      }
+    },
+    "events.txt": {
+      "bytes": 437,
+      "sha256": "4a3036e28be2ab27518cbf2d71e771903b6e8d047a549c103b9a8e1b963b65b4"
+    },
+    "submission.json": {
+      "bytes": 48,
+      "sha256": "8add7182ddc22a088b6d2bd6c885eb176aa32e4ec7ba04aaf135cb9b2f1c233c"
+    },
+    "qwen-code-license.txt": {
+      "bytes": 11343,
+      "sha256": "a44a6081c73ad75f0255bb2bb5cab74ef1829565a895a24e53a4f11290ab7655"
+    },
+    "transcription.txt": {
+      "bytes": 134,
+      "sha256": "e05096a5221fb6186c562ea243a4557376b93f84d5d84fb59c8a0335ac922421"
+    },
+    "june-before-after.mp3": {
+      "bytes": 215180,
+      "sha256": "62d20b81372c0ffec46954808597b7c59ea764aa9f4a0b004e2a0f7a3159a58a",
+      "audio": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "sample_rate": "24000",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "17.904000"
+        }
+      }
+    }
+  }
+}

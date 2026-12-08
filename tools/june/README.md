@@ -36,6 +36,12 @@ captures, contact review and test limitations belong in
 
 ## Current one-sided passenger voice
 
+The user rejected this voice's acting. A real Qwen3-TTS VoiceDesign replacement
+audition and production route are in
+[`june-qwen-audition`](../../docs/plans/cinematic-quality/evidence/june-qwen-audition/README.md).
+The Pocket bank below remains the runtime implementation until the new casting
+and complete-bank checks pass; the audition is not deployed.
+
 June no longer expects driver replies. `src/june-lines.js` contains 44 original
 lines: six story beats with variants, plus fourteen linked two-part reflections.
 `src/june-journey.js` selects and schedules whole recordings using actual rain,

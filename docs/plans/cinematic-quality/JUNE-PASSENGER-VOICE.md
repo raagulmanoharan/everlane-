@@ -4,6 +4,11 @@
 Fetched main remains `783a59e`; this branch contains it. Existing work preserved.
 No merge/deployment. The existing `?encounter=second-bell` review gate is retained.
 
+2026-12-08 update: the user rejected the Pocket voice's naturalness. A real
+[Qwen3-TTS replacement audition](evidence/june-qwen-audition/README.md) is ready
+for listening review. The implementation below remains in place; the new full
+bank is not generated, accepted or deployed yet.
+
 ## User direction
 
 The driver is silent. June speaks naturally without questions the player must
