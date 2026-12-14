@@ -25,6 +25,17 @@ gameplay or increase FPS. Preview it locally with
 
 Drive forward with W/Up, reverse with S/Down, and steer with A/D or Left/Right. Space applies the handbrake. Holding reverse while moving forward slows the car before engaging reverse. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
 
+For the storm-break view, open `/?route=storm-break&view=chase` on the game
+server. Press C to switch between chase and cockpit. The default game keeps
+the cockpit and rotating drive starts. The [visual review](docs/art-direction/STORM-BREAK.md)
+includes gameplay captures and performance measurements.
+
+In the pause menu, open **Places** and expand **County map**. Click a road
+to plan a drive from your car. With the map focused, use the arrow keys to
+pan and Enter to route to its centre. The line follows real junctions and
+shows the distance to the nearest road at your pin. Reopen the map after
+driving to update the route. Clear route removes it.
+
 Day and night progress over a 30-minute cycle, with gradual dawn and dusk. A faint blue night sky gently illuminates unlit scenery while local lamps and red research bays remain distinct. See the [night-sky lighting comparison](public/review/night-sky-fill.html) and [validation notes](docs/qa/NIGHT-SKY-FILL.md).
 
 To drive from your phone, choose **Phone** in the desktop toolbar and scan the QR code. The desktop pairing panel closes automatically. The phone is a landscape controller with **DRIVE**, **BRAKE** and **HORN**, and tilt steering enabled by default (allow motion if prompted). Disable tilt or adjust it in **Settings**; steering arrows appear when tilt is off. Interrupted connections retry automatically, and lost input brakes the car. Release held buttons before resuming after an interruption. Desktop driving keys take priority. Use HTTPS and preferably the same Wi-Fi. See [phone controller setup, hosting and checks](docs/PHONE-CONTROLLER.md).

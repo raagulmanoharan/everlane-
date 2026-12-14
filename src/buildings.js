@@ -1,3 +1,4 @@
+import {finishBuild} from './cooperative.js';
 import {yardFeather} from './render/detail-nodes.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {createArchitecturalGlass} from './architectural-glass.js';
@@ -159,10 +160,11 @@ export class BuildingKit{
   }
 
   *build(lot){
-    if(lot.landmark)return this.create(lot);
+    if(lot.landmark)return this.landmarks.create(lot);
     if(lot.housing){const group=yield* buildHousing(this,lot);yield;addBuildingReclamation(this,lot,group);return group;}
     if(lot.fogTown)return yield* buildFogTownBuilding(this,lot);
-    return this.create(lot);
+    if(lot.settlement)return yield* this.buildVillage(lot);
+    return yield* this.buildCommercial(lot);
   }
 
   create(lot){
@@ -170,6 +172,10 @@ export class BuildingKit{
     if(lot.housing){const group=createHousing(this,lot);addBuildingReclamation(this,lot,group);return group;}
     if(lot.fogTown)return createFogTownBuilding(this,lot);
     if(lot.settlement)return this.createVillageBuilding(lot);
+    return finishBuild(this.buildCommercial(lot));
+  }
+
+  *buildCommercial(lot){
     const group=new THREE.Group();group.name=`${lot.type} ${lot.index}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
     const batches=new Map(),wall=this.commercialWalls[lot.commercialStyle]||this.plaster;
     const textured=new Set([wall,this.roof,this.brick,this.wood,this.asphalt]);
@@ -204,6 +210,7 @@ export class BuildingKit{
     openings.sort((a,b)=>a.x-b.x);
     let cursor=-w/2;
     for(const o of openings){
+      yield;
       const left=o.x-o.w/2,right=o.x+o.w/2;
       if(left>cursor)box((left+cursor)/2,h/2,front,left-cursor,h,.24,wall);
       if(o.b>0)box(o.x,o.b/2,front,o.w,o.b,.24,wall);
@@ -324,6 +331,7 @@ export class BuildingKit{
         }
       }
     }
+    yield;
     this.neonSigns.add(lot,add,box,label);
     // Readable close-up notice; no floating navigation labels in the scenery.
     label(0,1.72,front-.14,.60,.30,this.notice);
@@ -331,13 +339,15 @@ export class BuildingKit{
     for(const x of [-w/2+1.2,w/2-1.2]){box(x,2.50,front-.22,.23,.10,.26,this.trim);box(x,2.44,front-.23,.18,.018,.18,this.fixture);}
     box(w/2-.8,.60,d/2+.30,.85,1.0,.45,this.trim);
     group.userData.ownedGeometries=[];
-    for(const [m,list] of batches){const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+    for(const [m,list] of batches){yield;const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,m);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
     addBuildingReclamation(this,lot,group);
     group.userData.colliderBoxes=lot.colliders;
     return group;
   }
 
-  createVillageBuilding(lot){
+  createVillageBuilding(lot){return finishBuild(this.buildVillage(lot));}
+
+  *buildVillage(lot){
     const group=new THREE.Group();group.name=`${lot.type} ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
     const batches=new Map(),textured=new Set([this.houseStone,this.plaster,this.roof,this.brick,this.wood,this.asphalt]);
     const add=(g,m,metric=true)=>{
@@ -384,6 +394,7 @@ export class BuildingKit{
     const openings=[{x:0,b:.08,t:doorHeight,w:doorWidth,door:true},...windows.map(o=>({x:o.x,b:o.y-o.h/2,t:o.y+o.h/2,w:o.w}))];
     const levels=[0,h,...openings.flatMap(o=>[o.b,o.t])].filter(v=>v>=0&&v<=h).sort((a,b)=>a-b);
     for(let row=0;row<levels.length-1;row++){
+      yield;
       const bottom=levels[row],top=levels[row+1];if(top-bottom<.001)continue;
       const active=openings.filter(o=>o.b<(bottom+top)/2&&o.t>(bottom+top)/2).sort((a,b)=>a.x-b.x);let cursor=-w/2;
       for(const o of active){const left=o.x-o.w/2,right=o.x+o.w/2;if(left>cursor)box((cursor+left)/2,(bottom+top)/2,front,left-cursor,top-bottom,.30,wall);cursor=Math.max(cursor,right);}
@@ -391,6 +402,7 @@ export class BuildingKit{
     }
     windows.forEach((o,i)=>window(o.x,o.y,o.w,o.h,i));
     box(0,doorHeight/2,front+.03,doorWidth-.08,doorHeight-.08,.09,lot.type==='barn'?this.wood:this.trim);
+    yield;
     for(const x of [-doorWidth/2,doorWidth/2])box(x,doorHeight/2,front-.09,.10,doorHeight+.12,.14,this.pale);
     box(0,doorHeight+.05,front-.09,doorWidth+.2,.13,.15,this.pale);
     cylinder(doorWidth*.32,1.08,front-.06,.018,.15,this.metal);
@@ -430,7 +442,7 @@ export class BuildingKit{
     }
     if(lot.litWindows){box(0,2.45,front-.2,.20,.08,.18,this.trim);box(0,2.40,front-.23,.15,.015,.13,this.fixture);}
     group.userData.ownedGeometries=[];
-    for(const [material,list] of batches){const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
+    for(const [material,list] of batches){yield;const geometry=mergeGeometries(list,false);list.forEach(g=>g.dispose());const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);group.userData.ownedGeometries.push(geometry);}
     addBuildingReclamation(this,lot,group);
     group.userData.colliderBoxes=lot.colliders;return group;
   }

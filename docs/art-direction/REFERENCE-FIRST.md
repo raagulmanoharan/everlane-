@@ -1,5 +1,15 @@
 # Reference-first asset workflow
 
+## Storm break in Mere County
+
+The [ImageGen concept](references/mere-storm-break-concept.webp) was generated
+before this pass on the sustained driving branch. It guided the low sun under
+a bank of clouds, the wet wheel paths, the utility line and the ochre sedan.
+The concept is an art reference. The [implementation review](STORM-BREAK.md)
+links the native WebGPU captures and documents which details survived the
+comparison. The runtime uses a CC0 sky photograph, the existing county
+and sedan assets, and original mesh and material work.
+
 June's rigged umbrella and sedan boarding revision follows the generated
 [waiting reference](../plans/cinematic-quality/evidence/june-rain-revision/concept.png)
 and [boarding contact sheet](../plans/cinematic-quality/evidence/june-rain-revision/boarding-concept.png),

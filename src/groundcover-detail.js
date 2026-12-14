@@ -75,6 +75,9 @@ export function createGroundcoverDetail(scene){
    if(!record.attached)continue;
    const {group,grass}=record,ox=group.position.x,oz=group.position.z;
    if(Math.hypot(Math.max(0,Math.abs(ox-position.x)-32),Math.max(0,Math.abs(oz-position.z)-32))>GROUND_DETAIL.reserve)continue;
+   // Each CPU scan uses the same conservative bounds as the rendered patch.
+   const bounds=grass.boundingSphere;
+   if(bounds&&(bounds.center.x+ox-position.x)**2+(bounds.center.z+oz-position.z)**2>(GROUND_DETAIL.reserve+bounds.radius)**2)continue;
    const data=grass.instanceMatrix.array,colors=grass.instanceColor?.array;
    for(let i=0;i<grass.count;i++){
     if(scans++%128===0)yield;
@@ -135,7 +138,7 @@ export function createGroundcoverDetail(scene){
   if(!force)maximumUpdateMs=Math.max(maximumUpdateMs,performance.now()-start);
  }
  return{
-  add(world,group){if(!group.userData.grass)return;prepare(world);records.add({group,grass:group.userData.grass,attached:false});dirty=true;revision++;},
+  add(world,group){if(!group.userData.grass)return;prepare(world);const batch=group.userData.grass;for(const grass of batch.isGroup?batch.children:[batch])records.add({group,grass,attached:false});dirty=true;revision++;},
   update,release(group){for(const r of records)if(r.group===group)records.delete(r);job?.task.return();job=null;dirty=true;revision++;},
   get state(){return{forms:pools.length,capacityPerForm:GROUND_DETAIL.capacity,detailRange:[GROUND_DETAIL.full,GROUND_DETAIL.end],instances:pools.reduce((n,p)=>n+p.count,0),triangles:pools.reduce((n,p)=>n+p.count*p.triangles,0),maximumTriangles:pools.reduce((n,p)=>n+p.triangles*GROUND_DETAIL.capacity,0),scannedRoots:scanned,dropped,maximumUpdateMs,cooperativeBudgetMs:1,pending:!!job,published,anchor:published?last.toArray():null};},
   dispose(){job?.task.return();job=null;for(const {mesh}of pools){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose();}pools.length=0;records.clear();}

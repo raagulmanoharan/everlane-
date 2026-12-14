@@ -2,7 +2,7 @@ import {Fn, Loop, If, Break, vec3, vec4, float, uv, sin, cos, sqrt, abs, max, mi
 import {live} from './surface-nodes.js';
 
 // The same linear radiance is used by the visible sky and water reflections.
-export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,lightningDirection])=>{
+export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,lightningDirection,plate,hasPlate])=>{
   const daylight=smoothstep(-.13,.22,s.y),opacity=float(1).sub(field.r);
   const upper=fogColor.mul(mix(.88,3.5,daylight)).mul(float(1).sub(field.a.mul(.12)));
   const bodyLight=mix(.40,.38,daylight).add(field.g.div(max(opacity,.001)).mul(mix(.22,3.1,daylight))).add(field.b.div(max(opacity,.001)).mul(mix(.20,.38,daylight)));
@@ -10,8 +10,20 @@ export const scenicSkyRadiance=Fn(([d,s,fogColor,field,weather,mist,lightning,li
   const col=mix(upper,cloud,opacity).toVar();
   const lightDir=mix(normalize(vec3(s.x.negate(),.55,s.z.negate())),s,daylight),halo=pow(max(dot(d,lightDir),0),12);
   col.addAssign(fogColor.mul(halo).mul(field.r.mul(.10).add(field.g.mul(.06))));
-  const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.020).add(.018))));
-  col.assign(mix(fogColor,col,visibility));
+  // The low gap in the cloud deck admits warm light after a squall.
+  // Use the solar vector shared with the shadow camera and the water BRDF.
+  const clear=float(1).sub(smoothstep(.30,.93,weather));
+  const breakLight=clear.mul(smoothstep(-.05,.16,s.y));
+  const facing=max(0,dot(d,s)),glow=pow(facing,14);
+  const detail=dot(plate,vec3(.2126,.7152,.0722));
+  const density=opacity.mul(.48).add(.5);
+  const stratus=vec3(.28,.49,.71).mul(detail.mul(detail).mul(3.1).add(.025));
+  col.assign(mix(col,stratus.mul(density).add(col.mul(.18)),daylight.mul(hasPlate).mul(clear.mul(.42).add(.42))));
+  const opening=smoothstep(.17,.48,detail).mul(hasPlate).add(.105);
+  col.addAssign(vec3(1,.395,.105).mul(glow.mul(1.6).add(pow(facing,180).mul(7)).add(pow(facing,2800).mul(18))).mul(breakLight).mul(opening));
+  const horizon=fogColor.add(vec3(.41,.19,.074).mul(breakLight).mul(glow));
+  const visibility=float(1).sub(exp(max(d.y,0).pow(2).negate().div(mist.mul(.003).add(.001))));
+  col.assign(mix(horizon,col,visibility));
   const flashSpread=pow(max(dot(d,normalize(lightningDirection)),0),5);
   col.addAssign(vec3(.48,.56,.72).mul(lightning).mul(flashSpread.mul(.9).add(.12)).mul(opacity.mul(.65).add(.35)).mul(smoothstep(-.04,.18,d.y)));
   return col;

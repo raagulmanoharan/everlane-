@@ -14,3 +14,15 @@ for(const [i,args] of terrainCases.entries()){
   r.value.dispose();
   console.log(JSON.stringify({passed:true,vertices:f.samples,maxQueriesPerSlice:max,slices,bitExact:true}));
 }
+
+// Entering/exiting the old edge changes damp and normals. Recompute both,
+// and never publish data from an unfinished overlap scan.
+const moving=terrainFixture(World);
+for(const [x,z,expected] of [[0,0,16641],[256,0,2064],[0,-256,3872],[4096,0,16641],[4097,0,16641]]){
+ const before=moving.samples;
+ const actual=moving.world.terrainGeometry(x,z,2048,128,true);
+ const cold=terrainFixture(World).world.terrainGeometry(x,z,2048,128,true);
+ assert.equal(geometryDigest(actual),geometryDigest(cold));
+ assert.equal(moving.samples-before,expected,'only sample newly exposed ground');
+ actual.dispose();cold.dispose();
+}

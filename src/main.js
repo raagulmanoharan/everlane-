@@ -96,19 +96,16 @@ try {
     if(state.storm?.event){const e=state.storm.event;u.lightningDirection.value.set(e.x,e.y,e.z);if(origin)u.lightningDirection.value.sub(origin);}
   }
   syncSky(environment.state);
-  // Keep the single reflection bake neutral so dawn can follow a night launch.
-  sky.material.uniforms.sun.value.set(180,250,80);sky.material.uniforms.fogColor.value.set(0x9ea9a7);
-  sky.userData.updateClouds(true);
   const pmrem=new PMREMGenerator(renderer),environmentSize=mobile?128:256;
   // Real overcast radiance gives wet surfaces broad, structured highlights.
   // The procedural sky remains visible; this probe is convolved only once.
   let envTarget,environmentSource='overcast-hdr';
   try{const hdr=await overcastReady;envTarget=pmrem.fromEquirectangular(hdr);hdr.dispose();}
-  catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
+  catch(error){console.warn('Overcast probe unavailable, using procedural sky',error);sky.material.uniforms.sun.value.set(180,250,80);sky.material.uniforms.fogColor.value.set(0x9ea9a7);sky.userData.updateClouds(true);const fallback=new THREE.Scene();fallback.add(sky.clone());envTarget=pmrem.fromScene(fallback,.05,.1,1900,{size:environmentSize});environmentSource='procedural-sky';}
   scene.environment=envTarget.texture;scene.environmentRotation.y=3.8;
   pmrem.dispose();syncSky(environment.state);
   function refreshSkyLighting(state){
-    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.28-state.weatherAmount*.06)+(state.storm?.flash||0)*.10:.085+state.daylight*(.51-state.cloudCover*.10-state.weatherAmount*.08);
+    scene.environmentIntensity=environmentSource==='overcast-hdr'?.012+state.daylight*(.42-state.weatherAmount*.19)+(state.storm?.flash||0)*.10:.085+state.daylight*(.51-state.cloudCover*.10-state.weatherAmount*.08);
   }
   environment.sun.castShadow=!mobile;environment.sun.shadow.mapSize.set(2048,2048);Object.assign(environment.sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:650});environment.sun.shadow.bias=-.0004;environment.sun.shadow.normalBias=.05;
   foliageShadowView(environment.sun.shadow.camera);
@@ -204,10 +201,10 @@ try {
   $('fullscreen').addEventListener('click',()=>{if(!paused)void toggleFullscreen();});
   let lookYaw=0,lookPitch=COCKPIT_VIEW.pitch,drag=null;
   function toggleCamera(requested){
-    if(paused||photography.active)return cameras.mode;
+    if((paused&&!requested)||photography.active)return cameras.mode;
     const mode=cameras.setMode(requested||(cameras.mode==='cockpit'?'third-person':'cockpit'),{immediate:!!requested});
     post.resetMotion();
-    lookYaw=0;lookPitch=mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;
+    lookYaw=0;lookPitch=mode==='cockpit'?COCKPIT_VIEW.pitch:.025;
     $('view').classList.toggle('active',mode==='third-person');$('view').setAttribute('aria-pressed',String(mode==='third-person'));
     $('view').setAttribute('aria-label',mode==='cockpit'?'Switch to third-person view':'Switch to cockpit view');
     $('view').title=(mode==='cockpit'?'Third-person':'Cockpit')+' · C';
@@ -247,7 +244,7 @@ try {
     drag.x=e.clientX;drag.y=e.clientY;
   });
   renderer.domElement.addEventListener('pointerup',e=>{if(!paused&&!photography.galleryOpen&&cameras.mode==='cockpit'&&drag&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8){const portrait=innerWidth<innerHeight,x=portrait?e.clientY:e.clientX,y=portrait?innerWidth-e.clientX:e.clientY;const ndc=new THREE.Vector2(x/viewport().width*2-1,1-y/viewport().height*2);if(!photography.click(ndc))cockpit.click(ndc);}drag=null;});
-  renderer.domElement.addEventListener('dblclick',()=>{if(paused)return;if(photography.active){void photography.capture();return;}lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;});
+  renderer.domElement.addEventListener('dblclick',()=>{if(paused)return;if(photography.active){void photography.capture();return;}lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:.025;});
   for(const ev of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>{drag=null;});
   let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
@@ -267,7 +264,7 @@ try {
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
     onOpacity:value=>{recoveryCurtain.style.opacity=String(value);recoveryCurtain.style.pointerEvents=value>0?'auto':'none';},
-    relocate(){secondBell?.cancelBoarding();remoteInput.setBlocked(true);physics.completeRecovery();keys.clear();accumulator=0;lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:-.08;cameras.reset();poses.reset();post.resetMotion();syncPose(0);world.update(position);},
+    relocate(){secondBell?.cancelBoarding();remoteInput.setBlocked(true);physics.completeRecovery();keys.clear();accumulator=0;lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:.025;cameras.reset();poses.reset();post.resetMotion();syncPose(0);world.update(position);},
     // Resident forest impostors cover unfinished tree jobs. A slow/stalled
     // worker must not trap the driver behind black once the ground is ready.
     ready:()=>world.readyAround(position,180,{detail:false}),
@@ -294,7 +291,7 @@ try {
     if(qaReplayController?.active){const pose=qaReplayController.apply();position.copy(car.position);lastVelocity=pose.speed;renderWheels=pose.wheels;return;}
     const pose=poses.sample(alpha),p=pose.position,q=pose.rotation;positionVehicleModel(position,p,q,cockpit.bodyToModelY);
     car.position.copy(position);car.quaternion.copy(q);lastVelocity=physics.speed();renderWheels={wheels:pose.wheels,drivetrain:physics.drivetrain};
-    cameras.update(dt,car,position,lookYaw,lookPitch);
+    cameras.update(dt,car,position,lookYaw,lookPitch,lastVelocity,pose.wheels[0]?.steering||0);
     photography.updateView();
     const steer=pose.wheels[0]?.steering||0;cockpit.wheel.rotation.z=THREE.MathUtils.damp(cockpit.wheel.rotation.z,THREE.MathUtils.clamp(steer*5.5,-1.6,1.6),8,dt);
   }
@@ -327,6 +324,9 @@ try {
     journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
+  // Keep the seated view for interactive cockpit and passenger play.
+  // An explicit link can start directly on the exterior driving rig.
+  if(params.get('view')==='chase')toggleCamera('third-person');
   await ui.progress('Checking the view…',96);
   for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);
   await post.settleReflections();render(0);await finishOpeningFrame(renderer);

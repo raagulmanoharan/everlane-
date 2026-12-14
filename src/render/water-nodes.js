@@ -44,7 +44,7 @@ export function applyWaterSky(material,u){
     const d=normalize(builder.context.getUV()),s=normalize(live(u.waterSkySun,'vec3'));
     const coords=vec2(atan(d.x,d.z.negate()).div(Math.PI*2).add(.5),asin(d.y.clamp(0,1)).div(Math.PI/2));
     const field=mix(sampleLive(u.waterSkyPrevious,coords),sampleLive(u.waterSkyCurrent,coords),live(u.waterSkyBlend));
-    return scenicSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),field,live(u.waterSkyWeather),live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'));
+    return scenicSkyRadiance(d,s,live(u.waterSkyFogColor,'color'),field,live(u.waterSkyWeather),live(u.waterSkyMist),live(u.waterSkyLightning),live(u.waterSkyLightningDirection,'vec3'),u.panorama?texture(u.panorama,coords.add(vec2(.018,0))).level(2).rgb:field.rgb,u.panorama?1:0);
   })();
   material.needsUpdate=true;
 }

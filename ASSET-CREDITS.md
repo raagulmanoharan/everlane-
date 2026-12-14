@@ -1,5 +1,11 @@
 # Asset credits
 
+## Storm break
+
+- [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) from Poly Haven, [CC0](https://polyhaven.com/license). Photography by Dimitrios Savva, processing by Greg Zaal and sky edits by Jarod Guest. The upper hemisphere of the tonemapped panorama was resampled to 4096 × 1024 and encoded as WebP. The same texture supplies structure to the daylight sky and reflected sky on water.
+- The line poles and electrical hardware are original Blender meshes. Run `blender -b -t 2 -P tools/art/bake-line-pole.py -- src/line-pole.json` with Blender 4.3 to regenerate the compact, Y-up indexed asset.
+- [TinyQueue 3.0.0](https://github.com/mourner/tinyqueue), by Vladimir Agafonkin, provides the route planner's priority queue. See the [ISC license](public/assets/tinyqueue-LICENSE.txt).
+
 ## Offline road authoring
 
 [scenariogeneration 0.16.3](https://github.com/pyoscx/scenariogeneration), MPL-2.0, by the pyoscx contributors. Used unmodified as an offline Python dependency to write OpenDRIVE parametric road geometry. The bake tool reads back that geometry and creates the browser atlas. Python and the library are not bundled in the game. [Upstream license](https://github.com/pyoscx/scenariogeneration/blob/main/LICENSE). The county connectivity, elevations, pavement ownership and runtime renderer are project code.

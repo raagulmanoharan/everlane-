@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {Environment} from '../src/environment.js';
 import {createStorm} from '../src/storm.js';
@@ -28,5 +28,6 @@ for(const [x,z] of [[0,180],[-23927,-28895],[10000,10000]]){
   results.push({x,z,rainSeconds,maxStep,strikes});
  }finally{e.dispose();}
 }
+mkdirSync('artifacts/atmosphere-pass',{recursive:true});
 writeFileSync('artifacts/atmosphere-pass/passing-showers.json',JSON.stringify({passed:true,results},null,2));
 console.log('PASS: ordinary passing rain, continuous onset, saturated ground and sparse natural storm events.');

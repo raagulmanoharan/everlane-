@@ -1,0 +1,148 @@
+{
+  "description": "CPU world updates on a paced town drive. Native Jolt, no GPU frame rate measurement.",
+  "source": "tools/profile-county-streaming.cjs",
+  "scenario": "town",
+  "distance": 600,
+  "paceHz": 60,
+  "drainUpdates": 300,
+  "runs": [
+    {
+      "name": "town-stock",
+      "browserVersion": "156.0.8078.79",
+      "sourceSha256": "22b64f7d265900055f76c13e6a80b7b82aaf57545287d7695b652625a40ec736",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "sourceUnchanged": true,
+      "passed": true,
+      "coverageCheckPassed": true,
+      "continuousDrivePassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "drainCompleted": false,
+      "remaining": {
+        "chunks": 0,
+        "treeJobs": 0,
+        "uploads": 0,
+        "authored": false,
+        "target": false,
+        "farTerrain": true,
+        "silhouettes": false,
+        "forest": false
+      },
+      "worldUpdateMs": {
+        "count": 4386,
+        "totalMs": 19495.40000003716,
+        "p50Ms": 5,
+        "p95Ms": 8.199999999953434,
+        "p99Ms": 13,
+        "maxMs": 83.70000000018626,
+        "over16Ms": 21,
+        "over50Ms": 5
+      },
+      "distantTerrain": {
+        "count": 11663,
+        "totalMs": 2702.100000055274,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.6000000000931323,
+        "p99Ms": 1.2999999998137355,
+        "maxMs": 18.699999999953434,
+        "over16Ms": 1,
+        "over50Ms": 0
+      }
+    },
+    {
+      "name": "town-new",
+      "browserVersion": "156.0.8078.79",
+      "sourceSha256": "f03380f55970c2189d45c9720988b9205eda8bcc04f5b64eb1b62005fe415913",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "sourceUnchanged": true,
+      "passed": true,
+      "coverageCheckPassed": true,
+      "continuousDrivePassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "drainCompleted": false,
+      "remaining": {
+        "chunks": 0,
+        "treeJobs": 0,
+        "uploads": 0,
+        "authored": false,
+        "target": false,
+        "farTerrain": true,
+        "silhouettes": false,
+        "forest": false
+      },
+      "worldUpdateMs": {
+        "count": 4386,
+        "totalMs": 19417.000000030734,
+        "p50Ms": 5,
+        "p95Ms": 8.399999999906868,
+        "p99Ms": 13.5,
+        "maxMs": 55.8000000002794,
+        "over16Ms": 25,
+        "over50Ms": 2
+      },
+      "distantTerrain": {
+        "count": 11229,
+        "totalMs": 2614.9000000488013,
+        "p50Ms": 0.10000000009313226,
+        "p95Ms": 0.6000000000931323,
+        "p99Ms": 1.1000000000931323,
+        "maxMs": 33.8000000002794,
+        "over16Ms": 2,
+        "over50Ms": 0
+      }
+    },
+    {
+      "name": "town-final",
+      "browserVersion": "156.0.8078.79",
+      "sourceSha256": "b6be1be178029b29b66703724aed84699f14238578e09cd01eba0035048222bd",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "sourceUnchanged": true,
+      "passed": true,
+      "coverageCheckPassed": true,
+      "continuousDrivePassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "roadMissingUpdates": 0,
+      "carMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "drainCompleted": true,
+      "remaining": {
+        "chunks": 0,
+        "treeJobs": 0,
+        "uploads": 0,
+        "authored": false,
+        "target": false,
+        "farTerrain": false,
+        "silhouettes": false,
+        "forest": false
+      },
+      "worldUpdateMs": {
+        "count": 4386,
+        "totalMs": 16696.000000040047,
+        "p50Ms": 4.2999999998137355,
+        "p95Ms": 7.7999999998137355,
+        "p99Ms": 13,
+        "maxMs": 81.39999999990687,
+        "over16Ms": 21,
+        "over50Ms": 4
+      },
+      "distantTerrain": {
+        "count": 13383,
+        "totalMs": 488.8000000095926,
+        "p50Ms": 0,
+        "p95Ms": 0.20000000018626451,
+        "p99Ms": 0.5,
+        "maxMs": 73.79999999981374,
+        "over16Ms": 1,
+        "over50Ms": 1
+      }
+    }
+  ]
+}

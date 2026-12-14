@@ -131,6 +131,7 @@ export class World {
     this.concreteMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0x8b9188,roughness:.92});
     this.roadsideMetal=new MeshStandardNodeMaterial({color:0x45544f,metalness:.65,roughness:.43});
     this.roadsideRoof=new MeshStandardNodeMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
+    this.utilityMaterial=new MeshStandardNodeMaterial({vertexColors:true,roughness:.76,flatShading:true});
     this.roadsideDark=new MeshStandardNodeMaterial({color:0x353e36,roughness:.88});
     this.roadsideLamp=new MeshStandardNodeMaterial({color:0xf2dfb1,emissive:0xffd7a0,emissiveIntensity:1.6,roughness:.35});
     // A single shared radial sprite gives practical lamps visible scatter on
@@ -145,7 +146,7 @@ export class World {
     this.wetness=0;this.buildingCache=new Map();
     this.surfaceUniforms={surfaceWetness:{value:0},surfaceAutumn:{value:0},surfaceSnow:{value:0},surfaceSummer:{value:0}};
     this.roadsideGlass=createArchitecturalGlass({wetness:this.surfaceUniforms.surfaceWetness});
-    for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
+    for(const material of [this.roadsideMetal,this.roadsideRoof,this.roadsideDark,this.utilityMaterial])configureSnowMaterial(material,this.surfaceUniforms.surfaceSnow);
     this.pavements=createPavementMaterials(this.surfaceUniforms,{asphaltMaps:this.roadPBR,concreteMaps:this.architecture.surfaces.concrete});this.concreteMaterial.dispose();this.concreteMaterial=this.pavements.concrete;this.concreteMaterial.side=THREE.DoubleSide;this.residentialLaneMaterial.dispose();
     for(const m of [this.wallMaterial,this.capMaterial])this.architecture.apply(m,'stone');
     for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])this.architecture.apply(m,'metal');
@@ -824,13 +825,39 @@ export class World {
     // publication. Keep colour intermediates in double precision until the
     // cavity pass, preserving the original final Float32 values exactly.
     const colors=new Float64Array(p.count*3),treeCover=new Float32Array(p.count),fieldMask=new Float32Array(p.count),aridity=new Float32Array(p.count),surfaceRoad=new Float32Array(p.count*2);
+    // The far grid advances in exact 16 m cells. Reuse only raw samples,
+    // before river fitting, neighbour damping and normal generation. This
+    // leaves newly exposed edges identical to a completely cold build.
+    const cacheable=far&&this.county&&size===2048&&segments===128;
+    const previous=cacheable&&this.farSamples;
+    const offsetX=(ox-previous?.ox)/16,offsetZ=(oz-previous?.oz)/16;
+    const reuse=previous&&previous.atlas===this.county&&previous.seed===this.seed&&
+      Number.isInteger(offsetX)&&Number.isInteger(offsetZ);
+    const heights=cacheable?new Float32Array(p.count):null;
     const surrounding=[];if(!far){const cx=Math.round(ox/this.size),cz=Math.round(oz/this.size);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){surrounding.push(...(yield* this.buildTreePlacements(cx+dx,cz+dz)));yield;}}
     for(let i=0;i<p.count;i++) {
       // Dense junction grading can be expensive per vertex. Four queries per
       // slice let the shared deadline regain control before a whole row runs.
       if(i%4===0)yield;
-      const x=ox+p.getX(i),z=oz+p.getZ(i),y=this.heightAt(x,z),m=noise(x/31,z/31,this.seed+33)*.5+.5;
-      p.setY(i,y-(far?.04:0));g.attributes.uv.setXY(i,x/9,z/9);
+      const x=ox+p.getX(i),z=oz+p.getZ(i);
+      g.attributes.uv.setXY(i,x/9,z/9);
+      if(reuse){
+        const col=i%(segments+1)+offsetX,row=Math.floor(i/(segments+1))+offsetZ;
+        if(col>=0&&col<=segments&&row>=0&&row<=segments){
+          const j=row*(segments+1)+col;
+          p.setY(i,heights[i]=previous.heights[j]);
+          treeCover[i]=previous.treeCover[j];
+          fieldMask[i]=previous.fieldMask[j];
+          aridity[i]=previous.aridity[j];
+          surfaceRoad[2*i]=previous.surfaceRoad[2*j];
+          surfaceRoad[2*i+1]=previous.surfaceRoad[2*j+1];
+          for(let k=0;k<3;k++)colors[3*i+k]=previous.colors[3*j+k];
+          continue;
+        }
+      }
+      const y=this.heightAt(x,z),m=noise(x/31,z/31,this.seed+33)*.5+.5;
+      p.setY(i,y-(far?.04:0));
+      if(heights)heights[i]=p.getY(i);
       const roadParameters=groundSurfaceParameters(this,x,z);surfaceRoad[i*2]=roadParameters[0];surfaceRoad[i*2+1]=roadParameters[1];
       const district=this.county?.districts.at(x,z);aridity[i]=district?.kind==='desert'?district.weight:0;
       // Low-frequency grass/heather patches, rather than unrelated per-vertex noise.
@@ -839,6 +866,10 @@ export class World {
       const groundShade=Math.max(.69,canopy);
       colors[i*3]=(.94+verge*.03)*shade*groundShade;colors[i*3+1]=shade*groundShade;colors[i*3+2]=(.91-verge*.01)*shade*groundShade;
       const field=this.ruralFieldAt(z);treeCover[i]=Math.max(1-canopy,this.forestAt(x,z,field)*THREE.MathUtils.smoothstep(d,5.5,12)*.72);fieldMask[i]=field?.type==='farmland'?field.weight*THREE.MathUtils.smoothstep(d,12,30):field?.type==='barren'?-field.weight*THREE.MathUtils.smoothstep(d,12,30):0;
+    }
+    if(cacheable){
+      yield;
+      this.farSamples={atlas:this.county,seed:this.seed,ox,oz,heights,treeCover,fieldMask,aridity,surfaceRoad,colors:colors.slice()};
     }
     if(far)yield* conformRiverRoadBackdrop(g,{atlas:this.county,ox,oz,size,segments});
     // A restrained soil-darkening term in concave ground. Read the finished
@@ -875,7 +906,7 @@ export class World {
     for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,side*.14-.045,side*.14+.045,this.centerPaintMaterial,group,.078,undefined,this.size,2,false,true));
     // Extra broken lane markings appear only on sufficiently broad highway sections.
     const laneOffset=this.county?.50:.52,laneThreshold=this.county?6.5:9.05;
-    for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,z=>side*half(z)*laneOffset-.05,z=>side*half(z)*laneOffset+.05,this.paintMaterial,group,.076,z=>half(z)<laneThreshold||((Math.floor(z/6)%2+2)%2)!==0,this.size,2,false,true));
+    for(const side of [-1,1])(yield* this.buildRibbon(oz,ox,z=>side*half(z)*laneOffset-.05,z=>side*half(z)*laneOffset+.05,this.paintMaterial,group,.076,z=>half(z)<laneThreshold||((z%12+12)%12)>=4,this.size,2,false,true));
     yield;this.createLakeBridge(ox,oz,group);
     yield;this.createBranchRoad(ox,oz,group);
     yield;createBarriers(this,ox,oz,group);yield;addVillagePavement(this,ox,oz,group);yield;addVillageSpaces(this,ox,oz,group);yield;addFogTownStreets(this,ox,oz,group);

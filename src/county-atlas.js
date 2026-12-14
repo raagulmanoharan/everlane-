@@ -752,9 +752,15 @@ export function createCountyAtlas({
     if (river) return river.level;
     return null;
   }
+  // Grass samples introduce thousands of unique z coordinates per tile.
+  // A fresh Map.keys() iterator on every eviction skips an increasing number
+  // of deleted entries. Track the same FIFO order in fixed storage instead.
+  const regionOrder = new Float64Array(1024);
+  let regionCursor=0;
   const regionKeys = new WeakMap();
   function regionAt(z) {
-    if (sampleCache.has(z)) return sampleCache.get(z);
+    const cached=sampleCache.get(z);
+    if(cached)return cached;
     const u = clamp(
         (z - regions.minZ) / regions.step,
         0,
@@ -773,8 +779,9 @@ export function createCountyAtlas({
     for (const k of keys.numeric) r[k] = mix(a[k], c[k], t);
     for (const k of keys.weights)
       r.weights[k] = mix(a.weights[k], c.weights[k], t);
-    if (sampleCache.size >= 1024)
-      sampleCache.delete(sampleCache.keys().next().value);
+    if(sampleCache.size===regionOrder.length)sampleCache.delete(regionOrder[regionCursor]);
+    regionOrder[regionCursor]=z;
+    regionCursor=(regionCursor+1)%regionOrder.length;
     sampleCache.set(z, r);
     return r;
   }
@@ -877,7 +884,7 @@ export function createCountyAtlas({
     get queryIndexState(){return {buckets:queryIndexes.size,bytes:queryIndexBytes,builds:queryIndexBuilds,maximumBuckets:COUNTY_QUERY_INDEX_BUDGET.buckets,maximumBytes:COUNTY_QUERY_INDEX_BUDGET.bytes};},
     clear() {
       cellCache.clear();
-      sampleCache.clear();
+      sampleCache.clear();regionCursor=0;
       queryIndexes.clear();queryIndexBytes=0;
     },
   };

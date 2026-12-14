@@ -35,3 +35,26 @@ export function ensureMarkingAttributes(geometry){
  for(const [name,size] of [['stripeSpan',2],['stripeAcross',3]])if(!geometry.hasAttribute(name))geometry.setAttribute(name,new Float32BufferAttribute(new Float32Array(geometry.attributes.position.count*size),size));
  return geometry;
 }
+
+// Clip a four-metre dash every twelve metres in road station space. A cell
+// boundary (or the boundary between streamed tiles) cannot stretch the paint.
+export function* laneDashes(start, end) {
+ const length=end-start;
+ if(!(length>0))return;
+ for(let s=Math.floor(start/12)*12;s<end;s+=12){
+   const a=Math.max(start,s),b=Math.min(end,s+4);
+   if(b-a>.001)yield [(a-start)/length,(b-start)/length];
+ }
+}
+
+export function noPassingZone(cell) {
+ if(cell.centerMarking==='double-yellow')return true;
+ if(!cell.county||cell.width<7.5||cell.laneLayout==='slip'||cell.role==='fork')return false;
+ // Keep passing clear of bridges, blind bends and sharp curves.
+ if(cell.structure==='deck')return true;
+ if(!['county','coast','arterial','highway'].includes(cell.role))return false;
+ const [a,b,c,d]=cell.markingPoints||cell.points;
+ const dx=a[0]-b[0],dz=a[2]-b[2],ex=c[0]-d[0],ez=c[2]-d[2];
+ const angle=Math.abs(Math.atan2(dx*ez-dz*ex,dx*ex+dz*ez));
+ return angle*155>cell.toS-cell.fromS;
+}

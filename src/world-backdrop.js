@@ -1,3 +1,4 @@
+import {terrainSectors} from './terrain-sectors.js';
 import {configureBackdrop} from './render/backdrop-nodes.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 
@@ -26,6 +27,7 @@ export function createWorldBackdrop(world){
   configureBackdrop(m,{cutout:{value:cutouts[index]},rock:world.rockTexture,grass:world.grassTexture,snow,weathering});return m;
  }
  const materials=levels.map((_,i)=>material(i));
+ const sectors=new WeakMap();
  const ownsWaterUniforms=!world.waterUniforms,waterUniforms=world.waterUniforms||createWaterUniforms();
  const waterMaterial=createWaterMaterial(waterUniforms,{persistent:true});
  function syncWater(z){
@@ -98,7 +100,9 @@ export function createWorldBackdrop(world){
   }
   g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5000,0),Math.hypot(settings.size*.72,15000));
   p.needsUpdate=true;n.needsUpdate=true;cavity.needsUpdate=true;
-  const mesh=new THREE.Mesh(g,materials[index]);mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
+  if(!sectors.has(g))sectors.set(g,terrainSectors(g,materials[index]));
+  const sector=sectors.get(g);yield* sector.updateBounds();
+  const mesh=sector.group;mesh.position.set(ox,0,oz);mesh.name=['Foothills and middle ridges','Middle mountain ranges','Distant massifs'][index];mesh.userData.mountainLOD=index;return {mesh,index,key,ox,oz};
  }
  function syncFarTerrain(){
   const f=world.farTerrain?.position;if(f)cutouts[0].set(f.x-1008,f.z-1008,f.x+1008,f.z+1008);

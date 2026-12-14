@@ -13,6 +13,9 @@ export function createDrivingCameras(camera,world,cockpit){
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
   const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
+  // Camera springs read the simulated axle and speed. Yaw and grade still
+  // come from the interpolated pose, so no steering is applied to the car.
+  let pace=0,lead=0,load=0,lastSpeed=0,rest=0;
   let solidCache={key:null,boxes:[]};
   const insideBox=(p,x,y,z,h,angle=0)=>{
     const c=Math.cos(angle),s=Math.sin(angle),dx=p.x-x,dz=p.z-z;
@@ -47,8 +50,20 @@ export function createDrivingCameras(camera,world,cockpit){
     setViewMode(transition?'third-person':mode);
     return mode;
   }
-  function update(dt,car,position,yaw,pitch){
+  function update(dt,car,position,yaw,pitch,speed=0,wheelAngle=0){
     dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
+    const {smoothstep,damp,clamp}=THREE.MathUtils;
+    const velocity=Math.abs(speed);
+    if(snap){pace=smoothstep(velocity,4,37);lead=load=0;lastSpeed=velocity;}
+    else if(dt>0){
+      const acceleration=clamp((velocity-lastSpeed)/dt,-10,6);
+      lastSpeed=velocity;
+      pace=damp(pace,smoothstep(velocity,4,37),3.1,dt);
+      if(velocity<=4&&pace<.002)pace=0;
+      const lateral=clamp(wheelAngle*velocity*velocity/2.8,-8,8);
+      lead=damp(lead,lateral*.089,5.3,dt);
+      load=damp(load,acceleration,4.4,dt);
+    }
     if(mode==='cockpit'){
       offset.copy(eye).applyQuaternion(car.quaternion);camera.position.copy(position).add(offset);
       lookEuler.set(pitch,yaw,0);lookRotation.setFromEuler(lookEuler);camera.quaternion.copy(car.quaternion).multiply(lookRotation);
@@ -58,19 +73,27 @@ export function createDrivingCameras(camera,world,cockpit){
       heading.y=0;heading.normalize();
       if(snap){followHeading.copy(heading);mountY=position.y;followGrade=grade;}
       else if(dt>0){followHeading.lerp(heading,1-Math.exp(-dt*6)).normalize();mountY=THREE.MathUtils.damp(mountY,position.y,5,dt);followGrade=THREE.MathUtils.damp(followGrade,grade,2.5,dt);}
-      const direction=Math.atan2(-followHeading.x,-followHeading.z)+yaw;
-      const distance=6.6, height=THREE.MathUtils.clamp(2.18-pitch*4,1.7,5.4);
+      // Rest just off the centreline, easing behind the axle as the car
+      // rolls away. Give a manual orbit the full range of motion.
+      const solids=nearbySolids(position);
+      const parked=solids.length?0:1-smoothstep(velocity,.5,11);
+      rest=snap?parked:damp(rest,parked,4,dt);
+      const direction=Math.atan2(-followHeading.x,-followHeading.z)+yaw-.21*rest*(1-smoothstep(Math.abs(yaw),.05,.75));
+      const distance=6.6+.82*pace+.023*load;
+      const height=clamp(2.18-pitch*4+.23*pace-.015*load,1.7,5.4);
       // Follow the road's vertical attitude, not suspension chatter. The
       // bounded, damped chassis pitch also works on elevated roads and jumps;
       // no expensive terrain probes or route-specific camera overrides.
       const slope=Math.tan(followGrade)*Math.cos(yaw);
       offset.set(Math.sin(direction)*distance,height-slope*distance,Math.cos(direction)*distance);
       desired.copy(position).add(offset);
-      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.0+Math.tan(followGrade)*1.5;
+      target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.44+Math.tan(followGrade)*1.5;
+      // Preview the turn at speed and respect a deliberate orbit.
+      const look=lead*(1-smoothstep(Math.abs(yaw),.08,.9));
+      target.x+=followHeading.z*look;target.z-=followHeading.x*look;
       desired.y+=mountY-position.y;
       desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+1.1);
       const lots=world.nearbyLotsAt?.(position.z)||world.buildingLotsNear?.(position.z,32)||[];
-      const solids=nearbySolids(position);
       function obstructed(p){
         if(p.y<world.heightAt(p.x,p.z)+.45)return true;
         if(world.cameraStructureObstructed?.(p,.3))return true;
@@ -90,7 +113,7 @@ export function createDrivingCameras(camera,world,cockpit){
       boom=snap||dt<=0?safeBoom:safeBoom<boom?safeBoom:THREE.MathUtils.damp(boom,safeBoom,3,dt);
       desired.lerpVectors(target,desired,boom);
       offset.copy(desired).sub(position);
-      if(snap||dt<=0)followOffset.copy(offset);else followOffset.lerp(offset,1-Math.exp(-dt*9));
+      if(snap)followOffset.copy(offset);else followOffset.lerp(offset,1-Math.exp(-dt*9));
       // Follow translation immediately; smooth only the mount/orbit relative to the car.
       camera.position.copy(position).add(followOffset);
       camera.position.y=desired.y; // Suspension bounce must not feed back through the relative offset filter.
@@ -98,7 +121,7 @@ export function createDrivingCameras(camera,world,cockpit){
       camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);
       camera.up.set(0,1,0);camera.lookAt(target);
     }
-    const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58;
+    const destinationFov=mode==='cockpit'?COCKPIT_VIEW.fov:58+pace*5;
     let fov=destinationFov;
     if(transition){
       transition.elapsed+=dt;
@@ -111,7 +134,7 @@ export function createDrivingCameras(camera,world,cockpit){
       fov=THREE.MathUtils.lerp(transition.fov,destinationFov,blend);
       if(t>=1){transition=null;setViewMode(mode);}
     }
-    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+    if(camera.fov!==fov&&(transition||snap||Math.abs(camera.fov-fov)>.01||fov===58||fov===COCKPIT_VIEW.fov)){camera.fov=fov;camera.updateProjectionMatrix();}
     lastPosition.copy(position);lastRotation.copy(car.quaternion);initialized=true;
     snap=false;camera.updateMatrixWorld(true);
   }

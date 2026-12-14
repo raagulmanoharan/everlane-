@@ -3,6 +3,7 @@ import {MeshBasicNodeMaterial} from 'three/webgpu';
 import {createCabinDisplayPainter} from './cabin-displays.js';
 import * as THREE from 'three';
 import {createWorldRadio} from './world-radio.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createWeatherGlass } from './glass.js';
@@ -12,6 +13,50 @@ import {createDriver,loadDriverAsset} from './driver.js';
 import {createHeadlamps} from './headlamps.js';
 import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
+
+// One small linear lens map for both clusters. Two reflector cups, a gasket
+// and the ridges in the diffuser stay stable at distance through mipmapping.
+function tailLenses(cabin){
+  const width=128,height=48,data=new Uint8Array(width*height*4);
+  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+    const x=(i+.5)/width,y=(j+.5)/height;
+    const rim=Math.min(x,1-x,y*.38,(1-y)*.38,Math.abs(x-.5)*2);
+    const bulb=Math.exp(-(((x%0.5)-.25)**2*48+(y-.5)**2*8));
+    const prism=.86+.08*Math.sin(j*1.4)+.06*Math.cos(i*1.27);
+    const red=(.14+bulb*.86)*prism*THREE.MathUtils.smoothstep(rim,.012,.036);
+    data.set([red*255,red*(4+bulb*15),red*(1+bulb*4),255],(j*width+i)*4);
+  }
+  const map=new THREE.DataTexture(data,width,height);
+  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
+  const running=new MeshStandardNodeMaterial({color:0x6c130c,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.88,roughness:.24});
+  const reverse=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.31});
+  const pair=(material,x,w,h)=>{
+    const halves=[-x,x].map(cx=>new THREE.PlaneGeometry(w,h).translate(cx,.736,2.47));
+    cabin.add(new THREE.Mesh(mergeGeometries(halves),material));
+    halves.forEach(g=>g.dispose());
+  };
+  pair(running,.64,.326,.115);
+  pair(reverse,.4,.084,.068);
+  // Fit the plate to the recess above the bumper, preserving the source trim.
+  const plate=document.createElement('canvas');
+  plate.width=384;plate.height=132;
+  const ctx=plate.getContext('2d');
+  ctx.fillStyle='#514d41';ctx.fillRect(0,0,384,132);
+  ctx.fillStyle='#c6b99a';ctx.fillRect(6,6,372,120);
+  ctx.fillStyle='#26302b';ctx.textAlign='center';
+  ctx.font='bold 20px sans-serif';ctx.fillText('M E R E   C O U N T Y',192,31);
+  ctx.font='bold 80px monospace';ctx.fillText('EW 417',192,105);
+  for(const x of [23,361])for(const y of [22,110]){
+    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();
+  }
+  const registration=new THREE.CanvasTexture(plate);
+  registration.colorSpace=THREE.SRGBColorSpace;registration.anisotropy=4;
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(.428,.147),
+    new MeshStandardNodeMaterial({map:registration,roughness:.46,metalness:.18}));
+  badge.position.set(0,.715,2.411);badge.rotation.x=-.068;
+  cabin.add(badge);
+  return {running,reverse};
+}
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
 export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false}={}) {
@@ -67,13 +112,9 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     passengerDoor=createRearPassengerDoor(cabin,cabin.getObjectByName('Vehicle_Body'),definition);bodyMeshes.push(passengerDoor.mesh);
   }
   const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
-  // Small emissive lenses sit on the original rear lamp cluster; they add no shadow maps.
-  const rearLampMaterial=new MeshStandardNodeMaterial({color:0x7b1711,emissive:0xd81808,emissiveIntensity:.16,roughness:.48});
-  for(const x of [-.64,.64]){const lens=new THREE.Mesh(new THREE.PlaneGeometry(.34,.07),rearLampMaterial);lens.position.set(x,.73,2.47);cabin.add(lens);}
+  const {running:rearLampMaterial,reverse:reverseLampMaterial}=tailLenses(cabin);
   const fill=new THREE.PointLight(0xd8d1bc,.42,2.4,1);fill.position.set(.1,1.35,.04);cabin.add(fill);
   const charcoal=new MeshStandardNodeMaterial({color:0x242925,roughness:.8});
-  const reverseLampMaterial=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.4});
-  for(const x of [-.40,.40]){const lens=new THREE.Mesh(new THREE.PlaneGeometry(.085,.065),reverseLampMaterial);lens.position.set(x,.73,2.474);cabin.add(lens);}
   let displayGear='D1',engineRpm=850,shiftPulse=0;
 
   const surfaces=metadata.surfaces;
@@ -128,7 +169,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       const selectorTarget=displayGear==='R'?-.23:displayGear==='N'?0:.16;
       lever.rotation.x=THREE.MathUtils.damp(lever.rotation.x,selectorTarget+shiftPulse*.035,12,Math.min(dt,.1));
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?1.7:0;
-      rearLampMaterial.emissiveIntensity=braking?1.4:.16;
+      rearLampMaterial.emissiveIntensity=braking?5.6:.88;
       if(displayGear!==previousGear)paintDisplays();
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);

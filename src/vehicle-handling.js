@@ -53,10 +53,15 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    // Limit binary-key steering for lane changes, but never steer on the
    // player's behalf. Skids develop and recover in the Jolt tyre solver.
    const authority=profile.progressiveSteering?roadSteeringAuthority(wheelbase,pace,hand):Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
-   const target=axes.steering*authority;
+   // Give small analogue corrections more range around centre. Limit
+   // the slew of a highway key tap without delaying opposite lock.
+   const input=axes.steering;
+   const demand=profile.progressiveSteering?input*(1-.24*(1-input*input)*clamp((pace-21)/10,0,1)):input;
+   const target=demand*authority;
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
-   const rate=profile.progressiveSteering?(steering*target<0?21:target===0?12:pace<15?14:10):(steering*target<0?14:10);
+   const turnRate=(pace<15?14:10)-1.6*clamp((pace-21)/12,0,1);
+   const rate=profile.progressiveSteering?(steering*target<0?21:target===0?12:turnRate):(steering*target<0?14:10);
    steering+=(target-steering)*(1-Math.exp(-dt*rate));
    state.steering=steering/HANDLING.maxSteer;state.handbrake=hand;
    // Independent service and parking brake circuits. No handbrake input is

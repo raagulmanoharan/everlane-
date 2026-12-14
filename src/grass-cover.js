@@ -38,13 +38,24 @@ export function* buildGrassCover(world,geometry,cx,cz){
   // Keep detail bounded around the playable road landscape; distant vegetation
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
-  const grass=world.acquireGrass(GRASS_CAPACITY),q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
+  // Split the visible batch at build time, with exactly the old capacity.
+  // The same native frustum tests then work in the main, mirror and photo views.
+  const split=!!world.county, capacity=split?GRASS_CAPACITY/4:GRASS_CAPACITY;
+  const acquirePatch=()=>{
+    const mesh=world.acquireGrass(capacity);
+    mesh.userData.detailVariants ||= new Uint8Array(capacity);
+    mesh.count=0;
+    return {mesh,minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity};
+  };
+  const patches=[acquirePatch()];
+  const q=new THREE.Quaternion(),turn=new THREE.Quaternion(),point=new THREE.Vector3(),scale=new THREE.Vector3(),tint=new THREE.Color();
   let transferred=false;
   try{
   const pavement=yield* buildCountyPavementGrowthClearance(world,ox,oz);
-  grass.userData.detailVariants ||= new Uint8Array(GRASS_CAPACITY);
-  grass.userData.badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
-  const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;let used=0;
+
+  const badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
+  if(split)for(let i=1;i<4;i++){yield;patches.push(acquirePatch());}
+  const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   if(cemeteries[0])world.grassCemetery?.value.set(cemeteries[0].x,cemeteries[0].z,156);
   for(let i=0;i<GRASS_CAPACITY;i++){
@@ -57,7 +68,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     if(shoulderDistance<.25||(!world.county&&d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
     terrainGrassSample(geometry,size,x,z,surface);
     if(surface.normal.y<.68)continue;
-    const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field),patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);
+    const patch=meadowPatchAt(wx,wz,ecologySeed),random=hash(sx,sz,seed+617);
     const arid=surface.aridity||0;
     // Wet badlands retain low hardy cover; their aridity shapes height/species,
     // not huge empty patches among a few isolated identical grass cards.
@@ -65,7 +76,9 @@ export function* buildGrassCover(world,geometry,cx,cz){
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
     if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
-    const site=world.siteAt(wz);if(d<11.5&&site.active&&Math.abs(wz-site.z)<15)continue;
+    if(d<11.5){const site=world.siteAt(wz);if(site.active&&Math.abs(wz-site.z)<15)continue;}
+    // Forest and field queries have no effect on rejected roots.
+    const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field);
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
     const thicket=THREE.MathUtils.smoothstep(patch,.48,.88)*Math.max(.35,woodland);
@@ -83,12 +96,35 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // edge; formerly its 2m cards projected from a root merely .15m away.
     if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavementDistance,.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
-    grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used++,tint);
+    const patchData=patches[split?Number(ix>=GRASS_GRID/2)+2*Number(iz>=GRASS_GRID/2):0];
+    const grass=patchData.mesh,used=grass.count++;
+    patchData.minX=Math.min(x,patchData.minX);patchData.maxX=Math.max(x,patchData.maxX);
+    patchData.minY=Math.min(surface.y,patchData.minY);patchData.maxY=Math.max(surface.y,patchData.maxY);
+    patchData.minZ=Math.min(z,patchData.minZ);patchData.maxZ=Math.max(z,patchData.maxZ);
+    grass.setMatrixAt(used,world.matrix);grass.userData.detailVariants[used]=groundDetailVariant(wx,wz);ecologyAt(wx,wz,ecologySeed,ecology);tint.setRGB(...ecology);if(arid)tint.lerp(aridTint,arid*.75);grass.setColorAt(used,tint);
   }
-  grass.count=used;
-  if(!used)return null;
-  grass.instanceMatrix.needsUpdate=true;grass.instanceColor.needsUpdate=true;grass.computeBoundingSphere();transferred=true;return grass;
-  }finally{if(!transferred)world.recycleGrass(grass);}
+  const batch=split?new THREE.Group():patches[0].mesh;
+  if(split)batch.count=0;
+  batch.userData.badlandsEcology=badlandsEcology;
+  for(const {mesh,minX,maxX,minY,maxY,minZ,maxZ} of patches){
+    if(!mesh.count)continue;
+    // Cover the full jittered root box, wind, slope and tallest tuft. Avoid
+    // Three's second O(roots) matrix pass at the end of a cooperative build.
+    const sphere=mesh.boundingSphere ||= new THREE.Sphere();
+    sphere.center.set((minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2);
+    sphere.radius=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ)/2+4;
+    for(const attribute of [mesh.instanceMatrix,mesh.instanceColor]){
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0,mesh.count*attribute.itemSize);
+      attribute.needsUpdate=true;
+    }
+    if(split){batch.add(mesh);batch.count+=mesh.count;}
+  }
+  transferred=batch.count>0;
+  return transferred?batch:null;
+  }finally{
+    for(const {mesh} of patches)if(!transferred||!mesh.count)world.recycleGrass(mesh);
+  }
 }
 
 export function configureGrassCover(world,{material=world.grass.material,detail=false,detailVariant=0}={}){

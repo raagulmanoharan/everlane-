@@ -55,3 +55,6 @@
   outline: 2px solid #d0ae6d;
   outline-offset: 3px;
 }
+
+.county-map .route-status { color: #92e6d4; font-weight: 600; }
+.county-map .route-status:empty, .county-map-controls button[hidden] { display: none; }

@@ -59,7 +59,7 @@ export class VolumetricFogPass{
    }
    u.shadowEnabled.value=0;
    if(this.sun){
-     this.sun.getWorldPosition(this.position);this.sun.target.getWorldPosition(this.target);u.sunDirection.value.subVectors(this.position,this.target).normalize();u.sunColor.value.copy(this.sun.color).multiplyScalar(this.sun.intensity);
+     this.sun.getWorldPosition(this.position);this.sun.target.getWorldPosition(this.target);u.sunDirection.value.subVectors(this.position,this.target).normalize();u.sunColor.value.copy(this.sun.color).multiplyScalar(Math.min(this.sun.intensity,1.12));
      if(this.sun.castShadow&&this.sun.shadow.map){u.sunShadow.value=this.sun.shadow.map.depthTexture;u.shadowMatrix.value.copy(this.sun.shadow.matrix);u.shadowEnabled.value=1;}
    }
    this.quad.material=this.material;renderer.setRenderTarget(this.targetBuffer);this.quad.render(renderer);

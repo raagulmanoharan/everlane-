@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
 import {updateWorld,preloadWorld} from '../src/world-streaming.js';
 import {chunkWindow} from '../src/streaming.js';
@@ -59,4 +59,5 @@ assert.equal(detail.state.pending,false);assert(detail.state.published>0);assert
 equal('treeViewer',viewer);equal('understoryViewer',viewer);equal('vehicleInteraction',moved);
 const settledDetail=detail.state;detail.dispose();grass.dispose();geometry.dispose();material.dispose();
 const result={passed:true,remoteViews:viewers.map(p=>p.toArray()),residentChunks:world.chunks.size,cameraMotionAddsChunks:false,carStillOwnsResidencyCullingInteractionAndRecovery:true,defaultViewerPreserved:true,settledDetail};
+mkdirSync('artifacts/fidelity-execution-2026-11-04',{recursive:true});
 writeFileSync('artifacts/fidelity-execution-2026-11-04/agent-06-viewer-anchor.json',JSON.stringify(result,null,2));console.log(result);

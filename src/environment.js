@@ -50,13 +50,13 @@ export class Environment {
     // public diagnostic/weather snapshot independent and fresh for callers.
     this._dustWeather={gustFront:null,wind:0,daylight:1,snowBlend:0,rainIntensity:0};
     this._anchor = new THREE.Vector3();
-    this._day = new THREE.Color('#647080');
+    this._day = new THREE.Color('#75929e');
     this._night = new THREE.Color('#34465c');
     this._hemiNight = new THREE.Color('#a4bdd5');
     this._dusk = new THREE.Color('#626b79');
     this._storm = new THREE.Color('#525e70');
     this._sunDay = new THREE.Color('#e8e1cf');
-    this._sunDusk = new THREE.Color('#e3bd94');
+    this._sunDusk = new THREE.Color('#ffad69');
     this._hemiDay = new THREE.Color('#bfccce');
     this._hemiStorm = new THREE.Color('#a8b8bd');
     this.scene.background = new THREE.Color();
@@ -204,7 +204,8 @@ export class Environment {
     this._wetness=damp(this._wetness,wetTarget,wetTarget>this._wetness?10:150,dt);
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
-    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001;
+    const clearing = daylight*(1-THREE.MathUtils.smoothstep(this._weather,.30,.93))*(1-this._townFog);
+    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
     // Weather owns density. The old survey clarity override also ran during
     // ordinary destination arrivals, clearing up to 68% of the streaming cover.
     this.scene.fog.density=this._applyFogImmediately?fogBase:damp(this.scene.fog.density,fogBase,5,dt);
@@ -214,9 +215,9 @@ export class Environment {
     // AgX preserves the dark end of the range. Calibrate sky fill against the
     // shared PMREM so their combined diffuse energy does not bleach foliage.
     this.ambient.intensity = (1-daylight)*.36 + daylight*(.17-this._cloudCover*.04-this._weather*.025);
-    this.sun.intensity = this._sunStrength * 4.8;
-    this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + this._warmth * .55, 0, 1));
-    this.sun.position.set(this._anchor.x + Math.cos(angle) * 300, this._anchor.y + elevation * 300, this._anchor.z - 180);
+    this.sun.intensity = this._sunStrength * (4.8+clearing*14.5);
+    this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + clearing*.79 + this._warmth * .55, 0, 1));
+    this.sun.position.set(this._anchor.x + Math.cos(angle) * 151, this._anchor.y + elevation * 86, this._anchor.z - 295);
     this.sun.target.position.copy(this._anchor);
     this.sun.target.updateMatrixWorld();
 

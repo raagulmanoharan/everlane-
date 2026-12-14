@@ -1,5 +1,5 @@
 import {updateGrass} from 'three.terrain.js';
-import {GRASS_CULL} from './grass-cover.js';
+import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
 import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
@@ -260,7 +260,14 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   for(const chunk of world.chunks.values()){
     const distance=Math.hypot(chunk.group.position.x-position.x,chunk.group.position.z-position.z);
     const grass=chunk.group.userData.grass;
-    if(grass)grass.visible=distance<GRASS_CULL;
+    if(grass){
+      const dx=chunk.group.position.x-viewer.x,dz=chunk.group.position.z-viewer.z;
+      grass.visible=distance<GRASS_CULL;
+      if(grass.visible&&grass.isGroup)for(const patch of grass.children){
+        const {center,radius}=patch.boundingSphere;
+        patch.visible=(dx+center.x)**2+(dz+center.z)**2<(GRASS_FADE[1]+radius)**2;
+      }
+    }
     for(const mesh of chunk.group.userData.undergrowthMeshes||[])mesh.visible=distance<188;
   }
   // Work yields inside height sampling, ribbons and grass placement, not just

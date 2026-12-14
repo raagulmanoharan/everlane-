@@ -16,7 +16,7 @@ export function gradeStage(uniforms,inputColor=null){
 
 		// A slight cool shadow bias and amber highlights, without flattening the scene.
 
-		color.mulAssign( mix( vec3( 1. ), vec3( .97, .995, 1.025 ), shadows.mul( mood ) ) );
+		color.mulAssign( mix( vec3( 1. ), vec3( .91, 1.01, 1.06 ), shadows.mul( mood ) ) );
 
 		// Contrast acts on luminance, preserving neutral fog and material hues.
 		// Protect the dark toe and HDR highlights: raising the curve must not

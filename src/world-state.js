@@ -17,7 +17,10 @@ export function getWorldState(world){
     residentialBatches.batched+=data.buildingBatches?.batches||0;
     neighborhoodServices+=data.neighborhoodWear?.services||0;
     grassInstances+=data.grass?.count||0;
-    visibleGrassInstances+=data.grass?.visible?data.grass.count:0;
+    if(data.grass?.visible){
+      if(data.grass.isGroup){for(const patch of data.grass.children)if(patch.visible)visibleGrassInstances+=patch.count;}
+      else visibleGrassInstances+=data.grass.count;
+    }
   }
   for(const instance of world.authoredSiteInstances?.values()||[])loaded.push(...(instance.group.userData.authoredSites||[]));
   let pooledGrassBuffers=0;

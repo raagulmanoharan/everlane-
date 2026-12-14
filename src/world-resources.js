@@ -27,7 +27,7 @@ export function recycleGrass(world,mesh){
   let pool=world.grassPool.get(capacity);
   if(!pool){pool=[];world.grassPool.set(capacity,pool);}
   mesh.removeFromParent();mesh.count=0;mesh.boundingSphere=null;
-  if(pool.length<8)pool.push(mesh);else mesh.dispose();
+  if(pool.length<(capacity===1600?32:8))pool.push(mesh);else mesh.dispose();
 }
 
 export function releaseChunk(world,chunk){
@@ -90,6 +90,7 @@ export function disposeWorld(world){
   if(world.farTerrain)world.release({group:world.farTerrain});
   for(const pool of world.grassPool?.values()||[])for(const mesh of pool)mesh.dispose();
   world.grassPool?.clear();
+  world.farSamples=null;
   for(const value of Object.values(world))if(value?.isMaterial||value?.isBufferGeometry||value?.isTexture)value.dispose();
   world.grass.geometry.dispose();world.grass.material.dispose();
   disposeWaterUniforms(world.waterUniforms);
