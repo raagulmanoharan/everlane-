@@ -20,9 +20,11 @@ export function botanicalPlan(t,worldSeed){
    // Keep the broad upper crown. Thin interior wood and overlapping sprays
    // before generating either LOD so the branch silhouettes still line up.
    const {branch,leaves}=options;
-   branch.start[1]=.41+(p.seed%13)*.008;
+   const mature=p.height>12;
+   branch.start[1]=mature?.29+(p.seed%13)*.012:.43+(p.seed%7)*.013;
+   p.lean=(p.seed%23-11)*.0065;
    branch.radius[0]*=.51+(p.seed%12)*.012;
-   branch.gnarliness[0]=.057+(p.seed%9)*.004;
+   branch.gnarliness[0]=.075+(p.seed%9)*.008;
    branch.children[0]=7+p.seed%2;
    branch.children[1]=4;
    branch.twist[0]+=(p.seed%17-8)*.045;

@@ -1,3 +1,4 @@
+import Alea from 'alea';
 import {WEST,avenueAt,ease} from './crosstown.js';
 import {civicLocal,civicWorld} from './civic-spaces.js';
 
@@ -34,7 +35,7 @@ export function avenueTrees(county,ox,oz){
     const {id,seed,height,x:wx,z:wz}=p;
     roots.push({id,wx,wz,x:wx-ox,z:wz-oz,y:p.y-.23,streetTree:true,
       preset:seed%4?'Oak Large':'Ash Large',rotation:seed*2.12,height,
-      scale:height/10,conifers:0,forest:.4,canopySpread:1.23});
+      scale:height/10,conifers:0,forest:.4,canopySpread:1.18+.16*Math.sin(seed*41.5)});
   }
   return roots;
 }
@@ -60,15 +61,20 @@ export function crosstownStreet(county){
     const p=at(s,d);
     return data.centres.every(c=>Math.abs(p.x-c.x)>margin)&&!worksSurface(county,p.x,p.z,2);
   };
-  // Paired pollards in cast grilles, broken runs at entrances and sightlines.
+  const gradeAt=s=>(avenueAt(county,s+1).y-avenueAt(county,s-1).y)*.5;
+  const nearStop=(s,sign,margin)=>(sign>0?[24,574]:[179,822]).some(t=>Math.abs(s-t)<margin);
+  // The old tree line has survivors of different ages. Keep roots in the
+  // pavement strip and reserve entrances, road mouths and sightlines.
   for(const sign of [-1,1]){
     for(let i=0;i<89;i++){
-      const s=4+11.4*i+(sign===1?6:0)+Math.sin(i*17.13)*1.87;
-      if(s>1000||!clear(s,sign*8.55,17)||(sign>0?[24,574]:[179,822]).some(a=>Math.abs(s-a)<3.75))continue;
+      const s=4+11.4*i+(sign===1?6:0)+Math.sin(i*17.13+sign*.86)*2.65;
+      if(s>1000||!clear(s,sign*8.55,17)||nearStop(s,sign,3.75))continue;
       if(sign===1&&s>675&&s<847&&i%3)continue;
       if(sign===1&&s>881&&s<975)continue;
       if(sign===-1&&s>917)continue;
-      add('tree',at(s,8.58*sign),[.32,5,.32],{height:10.8+2.5*(1+Math.sin(i*123+sign)),seed:i*2+(sign>0?1:0)});
+      const seed=i*2+(sign>0?1:0),offset=8.93+.49*Math.cos(seed*3.72);
+      const height=seed%11===5?9.3:13.54+2.76*Math.sin(i*123+sign);
+      add('tree',at(s,offset*sign),[.32,5,.32],{height,seed,slope:sign*gradeAt(s)});
     }
   }
   for(const [s,d] of [[24,9.38],[179,-9.45],[574,9.35],[822,-9.37]]){
@@ -115,6 +121,22 @@ export function crosstownStreet(county){
       }
       add('foot',pos,[1.25,15,1.25]);
       for(let i=0;i<15;i++)add('Fence',station(-30+i*3,15),[3,2,.10]);
+    }
+  }
+  // Accumulations belong to the pavement tile, not the camera or a frame.
+  // Keep all non-solid dressing after the physics IDs, and leave the yard,
+  // crosswalks and bus stop boarding zones open.
+  for(const sign of [-1,1]){
+    const r=Alea('crosstown-runoff',sign);
+    for(let s=2;s<998;s+=2.1+r()*3.8){
+      if(!clear(s,sign*8.9,17))continue;
+      const saturation=.5+.29*Math.sin(s*.21+sign)+.21*Math.sin(s*.073-sign);
+      const setback=8.17+r()*.24;
+      const mouth=nearStop(s,sign,4.5);
+      const a=avenueAt(county,s),road=county.roads.get(a.road);
+      if(road.width<15||road.junction)continue;
+      const grade=gradeAt(s);
+      add('gutter',at(s,sign*setback),null,{sign,setback,saturation,grade,road,station:a.station,seed:Math.floor(r()*65536),mouth});
     }
   }
   const result={at:(ox,oz)=>tiles.get(tile(ox,oz))||[],solids};

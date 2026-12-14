@@ -44,7 +44,7 @@ export function configureForestCards(material,u){
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
     const exposure=smoothstep(.12,.94,uv().y).mul(.63).add(traits.b.mul(.37)).clamp();
     const leafColor=foliageReflectance(color).mul(mix(vec3(.73,.84,.89),vec3(1.25,1.18,.92),exposure));
-    color.assign(mix(color,leafColor,traits.g));
+    color.assign(mix(color.mul(vec3(.46,.36,.275)),leafColor,traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));

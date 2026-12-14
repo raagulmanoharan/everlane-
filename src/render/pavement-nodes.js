@@ -16,6 +16,10 @@ export function configurePavement(m,kind,u){
   moss=float(1).sub(smoothstep(.015,age.mul(.14).add(.11),distance)).mul(smoothstep(.44,.70,noise2(p.mul(.77).add(21)))).mul(up);
   moss=max(moss,smoothstep(.42,.66,noise2(p.mul(.37))).mul(smoothstep(.30,.60,age)).mul(.78).mul(up));
   deposits=smoothstep(.39,.67,noise2(p.mul(.53).add(vec2(61,17)))).mul(age.mul(.65).add(.35)).mul(up);
+  // Dark silt spreads out from broken joints into the low parts of the
+  // walkway. Use the same degree of neglect for reflection and snow.
+  const crust=smoothstep(.36,.66,age.mul(.35).add(damp.mul(.25)).add(meso.mul(.24)).add(chip.mul(3.2)));
+  deposits=max(deposits,crust.mul(up));
   organic=smoothstep(.12,.62,max(moss,deposits.mul(.9)));water=water.mul(float(1).sub(organic.mul(.94)));
  }
  const edge=select(span.y.greaterThan(.01),float(1).sub(smoothstep(.015,noise2(p.mul(3.1)).mul(.16).add(.20),min(span.x,span.y.sub(span.x)))),0),dirt=edge.mul(noise2(p.mul(1.1)).mul(.42).add(.22));
@@ -26,6 +30,7 @@ export function configurePavement(m,kind,u){
  surfaceLayer(m,'pavement-weather',22,s=>{
   let color=s.color.mul(mix(.74,1.12,age)).mul(float(1).sub(joint.mul(.38))).mul(float(1).add(meso.sub(.5).mul(.14).mul(mesoAA)).add(grain.sub(.5).mul(.18).mul(fineAA))).mul(float(1).sub(rift.mul(.66)));
   color=mix(color,color.mul(vec3(.31,.40,.21)),moss.mul(.74));color=mix(color,color.mul(vec3(.28,.235,.175)),deposits.mul(.78));color=mix(color,vec3(.075,.09,.052),joint.mul(smoothstep(.5,.85,age)).mul(.33));color=mix(color,color.mul(vec3(.35,.38,.25)),dirt).mul(float(1).sub(wet.mul(damp.mul(.19).add(.10))));
+  if(concrete)color=color.mul(mix(vec3(1),mix(vec3(.61,.57,.44),vec3(.29,.25,.16),organic),up));
   let rough=s.roughness.add(meso.sub(.5).mul(.16).mul(mesoAA)).add(grain.sub(.5).mul(.12).mul(fineAA)).clamp(.48,1);rough=mix(rough,meso.mul(.08).add(.15),water);rough=mix(rough,max(rough,.84),edge);if(concrete)rough=mix(rough,max(rough,meso.mul(.06).add(.90)),organic);
   // Keep scanned crack relief on top of aggregate normal maps. Three's
   // default normal input selects one map, while the original pavement used both.

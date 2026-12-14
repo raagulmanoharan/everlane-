@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {STREETS} from './crosstown.js';
 import {crosstownStreet,nearHill} from './crosstown-street.js';
+import {dressFront,coloniseTree,bankGutter,weatherStreetMaterial} from './crosstown-overgrowth.js';
 import pole from './line-pole.json' with {type:'json'};
 
 const path='/assets/crosstown/';
@@ -20,9 +21,9 @@ const surface=(map,properties={})=>new MeshStandardNodeMaterial({
 });
 export async function loadHill(world){
   if(!world.county?.manifest.crosstown||typeof document==='undefined')return;
-  const [model,brick,shops]=await Promise.all([
+  const [model,brick,shops,succession]=await Promise.all([
     new GLTFLoader().loadAsync(path+'fixtures.glb'),
-    ...['sash','shops'].map(id=>world.textureLoader.loadAsync(path+id+'.webp'))
+    ...['sash','shops','succession'].map(id=>world.textureLoader.loadAsync(path+id+'.webp'))
   ]);
   const labels=canvasMap(512,640,ctx=>{
     signs.forEach((name,i)=>{
@@ -41,18 +42,22 @@ export async function loadHill(world){
   for(const t of [brick,shops,labels,links]){
     t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
   }
+  succession.colorSpace=THREE.SRGBColorSpace;
+  succession.anisotropy=4;
   const parts={};
   model.scene.traverse(o=>{if(o.isMesh){parts[o.name]=o.geometry;o.material.dispose();}});
   const materials={
-    brick:surface(brick),shop:surface(shops,{roughness:.54}),
+    brick:surface(brick),shop:surface(shops,{roughness:.84}),
+    growth:surface(succession,{side:THREE.DoubleSide,alphaTest:.34,roughness:.94,forceSinglePass:true}),
     steel:surface(null,{roughness:.56,metalness:.21}),
     glass:surface(null,{roughness:.18,metalness:.48}),
     sign:surface(labels,{roughness:.5}),fence:surface(links,{side:THREE.DoubleSide,alphaTest:.35}),
     concrete:world.concreteMaterial
   };
+  weatherStreetMaterial(materials,world.surfaceUniforms);
   world.hill={parts,materials,plan:crosstownStreet(world.county),dispose(){
     for(const g of Object.values(parts))g.dispose();
-    for(const t of [brick,shops,labels,links])t.dispose();
+    for(const t of [brick,shops,labels,links,succession])t.dispose();
     for(const [id,m] of Object.entries(materials))if(id!=='concrete')m.dispose();
   }};
 }
@@ -164,6 +169,7 @@ function* facade(batch,lot){
     }
     yield;
   }
+  yield* dressFront(batch('growth'),trim,lot);
   if(lot.crosstown==='pump')trim.asset('Awning',0,3.88,front,2.6);
 }
 function cable(b,p){
@@ -207,9 +213,15 @@ export function* buildHill(world,group,ox,oz,lots){
     pose=p;
     const b=batch('steel');
     switch(p.kind){
+      case 'gutter':
+        bankGutter(batch('growth'),p,world.groundHeightAt(p.x,p.z));break;
       case 'tree':{
-        b.box(0,-.052,0,1.14,.217,1.22,iron);
-        for(let k=-4;k<=4;k++)b.box(k*.12,.059,0,.052,.014,1.21,black);
+        const floor=world.groundHeightAt(p.x,p.z)+.085-p.y;
+        if(p.seed%4!==2){
+          b.box(0,floor-.062,0,1.14,.167,1.22,0x393329);
+          for(let k=-4;k<=4;k++)if((k+p.seed)%7)b.box(k*.12,floor+.029,0,.052,.014,1.21,black);
+        }
+        coloniseTree(batch('growth'),p,floor);
         break;
       }
       case 'drain':

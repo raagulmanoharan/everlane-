@@ -67,6 +67,9 @@ class BotanicalLightingModel extends PhysicalLightingModel{
   indirect(builder){
     super.indirect(builder);const {reflectedLight,irradiance,iblIrradiance}=builder.context,m=this.model;if(!m)return;
     if(m.baseOcclusion)reflectedLight.indirectDiffuse.mulAssign(m.baseOcclusion);
+    // Rough wet bark beneath a canopy reflects little of the open sky.
+    // The environment lobe is independent of the sampled bark albedo.
+    if(m.woodSky)reflectedLight.indirectSpecular.mulAssign(m.woodSky);
     if(m.canopy){
       reflectedLight.indirectDiffuse.mulAssign(mix(.17,1.12,pow(m.canopy,1.18)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
@@ -126,6 +129,8 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   // Ordinary WebGPU shadow overrides still require the explicit shadow mask.
   material.maskShadowNode=meshlet?null:mask;
   const canopy=leaves&&!plant?attribute('canopy','float'):null,wet=live(u.vegWetness),snow=live(u.vegSnow),autumn=live(u.vegAutumn);
+  const wood=!plant&&!leaves;
+  const opening=wood?smoothstep(.10,6.2,local.y):null;
   let snowCover=snow.mul(leaves?smoothstep(.12,.70,normalize(leaves&&!plant?snowNormal:worldNormal).y.mul(faceDirection)):smoothstep(.18,.82,normalize(worldNormal).y));
   if(canopy)snowCover=snowCover.mul(mix(.18,1,canopy));
   snowCover=snowCover.mul(sin(local.x.mul(7.1).add(sin(local.z.mul(5.3)))).mul(sin(local.y.mul(9.2))).mul(.15).add(.85)).mul(leaves?(evergreen?.96:.62):.80);
@@ -133,11 +138,15 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
     if(leaves)color=foliageReflectance(color);
     else if(!plant){
-      // Rain darkens the porous base and exposed heartwood differently.
-      const foot=smoothstep(.06,1.85,local.y);
-      const grain=sin(local.x.mul(14).add(local.z.mul(11))).mul(.038);
-      color=color.mul(mix(.36,.72,foot).add(grain)).mul(vec3(.92,.96,.89))
-        .mul(float(1).sub(wet.mul(.36)));
+      // Retain the photographed furrows. Damp moss hugs the shaded side
+      // of the root flare and breaks up at a different height on each tree.
+      const pores=dot(color,vec3(.26,.61,.13));
+      const side=sin(local.x.mul(14).add(local.z.mul(9)).add(seed.mul(28)));
+      const moss=smoothstep(.24,.72,side.mul(.39).add(pores.mul(1.9)).add(seed.mul(.35)))
+        .mul(float(1).sub(smoothstep(.03,seed.mul(1.6).add(.52),local.y.add(pores.mul(1.1)))));
+      const umber=mix(vec3(.47,.34,.25),vec3(.36,.31,.275),seed);
+      color=color.mul(mix(umber,vec3(.27,.38,.122),moss))
+        .mul(mix(.57,1,opening)).mul(float(1).sub(wet.mul(.32)));
     }
     color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
     if(leaves){
@@ -150,9 +159,11 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
         .mul(cluster.mul(.12).add(.98));
     }
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
-    return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
+    return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:wood?max(.84,s.roughness):mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });
-  material.botanicalLighting={canopy,snow:snowCover,evergreen,baseOcclusion:plant?mix(.36,1,smoothstep(.03,.65,local.y)):null};
+  material.botanicalLighting={canopy,snow:snowCover,evergreen,
+    woodSky:wood?mix(mix(.14,.48,opening),1,snowCover):null,
+    baseOcclusion:wood?mix(.58,1,smoothstep(.04,2.2,local.y)):plant?mix(.36,1,smoothstep(.03,.65,local.y)):null};
   material.userData.surfaceFamily=plant?'understory':'ez-tree';
   return material;
 }
