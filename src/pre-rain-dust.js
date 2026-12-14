@@ -1,5 +1,6 @@
 import {particleSprite,preRainMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three/webgpu';
+import {createWindfall} from './windfall.js';
 import {gustUniforms} from './gust-medium.js';
 
 export const GUST_DUST_BUDGET=Object.freeze({side:16,cell:6,queries:4,particles:256});
@@ -7,9 +8,16 @@ const clamp=THREE.MathUtils.clamp;
 function hash(x,z,s=0){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^s;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
 
 export function gustGroundAt(world,x,z){
-  if(world.waterAt?.(x,z)||world.buildingInfluence?.(x,z)||world.authoredExcludes?.(x,z))return [0,0,0];
+  if(world.waterAt?.(x,z))return [0,0,0];
+  // County avenues can run at any heading. Never sample a parallel highway
+  // as the floor or emit grit out of the asphalt in the middle of the street.
+  const road=world.county?.nearest(x,z,{ground:true,radius:15});
+  if(road&&road.distance<road.width*.5+.3)return [road.surfaceY,0,1];
+  // The county's general exclusion also covers the road itself. Only use
+  // it after admitting real pavement as a receiving surface.
+  if(world.authoredExcludes?.(x,z)||world.buildingInfluence?.(x,z))return [0,0,0];
   if(world.authored?.().underpassAt?.(z)&&Math.abs(x-world.roadCenter(z))<world.roadHalfWidth(z)+4)return [0,0,0];
-  const d=Math.abs(x-world.roadCenter(z))-world.roadHalfWidth(z),field=world.ruralFieldAt?.(z),woodland=world.forestAt?.(x,z,field)||0;
+  const d=road?road.distance-road.width*.5:Math.abs(x-world.roadCenter(z))-world.roadHalfWidth(z),field=world.ruralFieldAt?.(z),woodland=world.forestAt?.(x,z,field)||0;
   const height=d<.4?world.roadSurfaceAt(x,z):world.groundHeightAt(x,z);
   if(!Number.isFinite(height))return [0,0,0];
   const paved=d<.4||world.branchExcludes?.(x,z,.5)||world.neighborhoodLaneAt?.(x,z)>0;
@@ -33,6 +41,20 @@ export function createPreRainDust(scene,world){
   const mesh=particleSprite(geometry,material);mesh.name='Pre-rain loose grit and dead leaves';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   let lastX=Infinity,lastZ=Infinity,lastTime=null,dirty=true,complete=false,queries=0,maxQueries=0,totalQueries=0;
   const ring=(x,z)=>((z%side+side)%side)*side+(x%side+side)%side;
+  // Read the existing rolling height cache. Ignore missing neighbours and
+  // water instead of interpolating across a valley to zero metres elevation.
+  function ground(x,z){
+    const a=x/cell-.5,b=z/cell-.5,i=Math.floor(a),j=Math.floor(b);
+    let y=0,weight=0;
+    for(let v=j;v<=j+1;v++)for(let u=i;u<=i+1;u++){
+      const k=ring(u,v);
+      if(keysX[k]!==u||keysZ[k]!==v||!cache[k*3+2])continue;
+      const w=(1-Math.abs(a-u))*(1-Math.abs(b-v));
+      weight+=w;y+=w*cache[k*3];
+    }
+    return weight>.52?y/weight:NaN;
+  }
+  const litter=world.windAtlas?createWindfall(scene,world.windAtlas,ground,world.seed):null;
   return {uniforms,mesh,texture,geometry,material,
     async prewarm(renderer,camera){
       renderer.initTexture(texture);
@@ -51,8 +73,16 @@ export function createPreRainDust(scene,world){
       const front=weather.gustFront||{},wind=weather.wind??.3;
       uniforms.gustTime.value=time;uniforms.gustDaylight.value=weather.daylight??1;
       uniforms.gustFlow.value.x+=dt*(.85+wind*3.6);uniforms.gustFlow.value.y+=dt*(.37+wind*1.58);
-      uniforms.gustAmounts.value.set(front.dust||0,front.mist||0);
-      uniforms.gustEnergy.value=(front.intensity||0)*(1-(weather.snowBlend||0))*(1-THREE.MathUtils.smoothstep(weather.rainIntensity||0,.06,.25));
+      // Dry grit under awnings and on the verge can still lift while the road
+      // holds a film of water. Saturation and falling rain wash it out.
+      const wet=weather.wetness??1;
+      const dry=(1-.86*THREE.MathUtils.smoothstep(wet,.19,.62))*(1-THREE.MathUtils.smoothstep(wet,.78,.96));
+      const wash=(1-(weather.snowBlend||0))*(1-THREE.MathUtils.smoothstep(weather.rainIntensity||0,.015,.13));
+      // Leave the volume shader's fast path active for imperceptible gusts.
+      const breeze=Math.max(0,THREE.MathUtils.smoothstep(wind,.22,.82)*dry*wash*(.48+.28*Math.sin(time*.84))-.005);
+      uniforms.gustAmounts.value.set(Math.max(front.dust||0,breeze*.37),front.mist||0);
+      uniforms.gustEnergy.value=Math.max(breeze,(front.intensity||0)*wash);
+      litter?.update(dt,anchor,weather);
       mesh.visible=uniforms.gustEnergy.value>.005;
       const cx=Math.floor(anchor.x/cell),cz=Math.floor(anchor.z/cell);queries=0;
       if(cx!==lastX||cz!==lastZ){lastX=cx;lastZ=cz;dirty=true;complete=false;}
@@ -72,7 +102,7 @@ export function createPreRainDust(scene,world){
       totalQueries+=queries;maxQueries=Math.max(maxQueries,queries);complete=missing===0;
       if(dirty){texture.needsUpdate=true;geometry.attributes.position.needsUpdate=true;dirty=false;}
     },
-    get state(){return {capacity:particles,textureSize:side,queries,maxQueries,totalQueries,complete,drawCalls:mesh.visible?1:0,dust:uniforms.gustAmounts.value.x,mist:uniforms.gustAmounts.value.y};},
-    dispose(){scene.remove(mesh);mesh.geometry.dispose();geometry.dispose();material.dispose();texture.dispose();},
+    get state(){return {capacity:particles,textureSize:side,queries,maxQueries,totalQueries,complete,drawCalls:(mesh.visible?1:0)+(litter?.mesh.visible?1:0),litter:litter?.state,dust:uniforms.gustAmounts.value.x,mist:uniforms.gustAmounts.value.y};},
+    dispose(){litter?.dispose();scene.remove(mesh);mesh.geometry.dispose();geometry.dispose();material.dispose();texture.dispose();},
   };
 }

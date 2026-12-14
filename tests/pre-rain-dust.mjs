@@ -25,4 +25,30 @@ const flow=field.uniforms.gustFlow.value.clone();field.update(499/60,anchor,{...
 assert(flow.equals(field.uniforms.gustFlow.value),'wind changes without time do not teleport wisps');
 field.update(500/60,anchor,{});assert(!field.mesh.visible);assert.equal(field.state.drawCalls,0);
 field.dispose();assert.equal(scene.children.length,0);
-console.log('PASS: dry terrain exclusions, four-query cap, stationary zero-work cache, stable world roots, fixed buffers, inactive draw suppression and disposal.');
+// County exclusion includes every road. Admit rolling leaves on asphalt, but
+// never turn it into a source of dust or grass.
+const avenue={...world,windAtlas:new THREE.Texture(),authoredExcludes:()=>true,
+  county:{nearest:()=>({width:15.4,distance:0,surfaceY:2})}};
+assert.deepEqual(gustGroundAt(avenue,0,0),[2,0,1]);
+const breeze=createPreRainDust(scene,avenue),dry={wind:.92,daylight:1,wetness:.08};
+anchor.set(0,2,0);
+for(let i=0;i<=80;i++)breeze.update(i/60,anchor,dry);
+const leaf=scene.getObjectByName('Windblown litter'),matrices=leaf.instanceMatrix.array;
+const poses=matrices.slice();
+assert(leaf.isInstancedMesh&&breeze.state.litter.count>0&&breeze.state.litter.count<=256);
+assert(breeze.state.litter.airborne>0&&breeze.state.dust>0);
+assert.equal(breeze.state.drawCalls,2);
+breeze.update(81/60,anchor,dry);
+assert.equal(breeze.state.queries,0);assert.notDeepEqual(poses,matrices);
+for(let i=82;i<140;i++){
+  anchor.x+=.3;
+  breeze.update(i/60,anchor,dry);
+  assert(breeze.state.queries<=4);assert.equal(leaf.instanceMatrix.array,matrices);
+}
+breeze.update(140/60,anchor,{...dry,wetness:.83});
+assert(breeze.state.dust>0&&breeze.state.litter.count>0,'loose grit can move while the road is damp');
+for(const bad of [{rainIntensity:1,wetness:1},{snowBlend:1},{wind:0}]){
+  breeze.update(141/60,anchor,{...dry,...bad});assert.equal(breeze.state.drawCalls,0);
+}
+breeze.dispose();avenue.windAtlas.dispose();assert.equal(scene.children.length,0);
+console.log('PASS: terrain exclusions, four-query cap, stable world roots, moving litter, storm suppression and disposal.');

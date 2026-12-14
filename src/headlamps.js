@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // Keep the visible fog beam concentrated. Real sealed-beam optics also send a
 // small amount of light into a broad near-road skirt; a single cone has none.
-export const HEADLAMP_PROFILE=Object.freeze({range:155,coneAngle:.60,penumbra:.94,spillAngle:1.22,spillWeight:.045,peakIntensity:1750,lensIntensity:6,aimDrop:.025,extraShadowMaps:0});
+export const HEADLAMP_PROFILE=Object.freeze({range:155,coneAngle:.60,penumbra:.94,spillAngle:1.22,spillWeight:.045,peakIntensity:1750,lensIntensity:24,aimDrop:.025,extraShadowMaps:0});
 // Physical inverse-square falloff is now native, with a dedicated light node.
 const coreCos=Math.cos(HEADLAMP_PROFILE.coneAngle),corePenumbraCos=Math.cos(HEADLAMP_PROFILE.coneAngle*(1-HEADLAMP_PROFILE.penumbra)),spillCos=Math.cos(HEADLAMP_PROFILE.spillAngle);
 export function headlampAngularResponse(angleCos){
@@ -63,9 +63,9 @@ export function createHeadlamps(cabin,bodyGeometry,bodyTexture){
   installHeadlampPhotometry();
   const lenses=fittings.map(fit=>({...fit,...clippedLens(bodyGeometry,fit)}));
   const points=[],normals=[],uvs=[];
-  for(const lens of lenses)for(const v of lens.vertices){points.push(...v.p.clone().addScaledVector(lens.outward,.0015).toArray());normals.push(...v.n.toArray());uvs.push(...v.uv.toArray());}
+  for(const lens of lenses)for(const v of lens.vertices){points.push(...v.p.clone().addScaledVector(lens.outward,.004).toArray());normals.push(...v.n.toArray());uvs.push(...v.uv.toArray());}
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.computeBoundingSphere();
-  const material=new MeshStandardNodeMaterial({name:'Original halogen lens glass',map:bodyTexture,color:0x555555,emissive:0xffe2b5,emissiveMap:bodyTexture,emissiveIntensity:0,roughness:.28,metalness:.05,depthWrite:false});
+  const material=new MeshStandardNodeMaterial({name:'Original halogen lens glass',map:bodyTexture,color:0x555555,emissive:0xffe2b5,emissiveMap:bodyTexture,emissiveIntensity:0,roughness:.28,metalness:.05,depthWrite:true});
   // The car atlas records unlit, dirty glass; multiplying emission directly by
   // those dark texels extinguished the bulb even while its SpotLight was on.
   // Retain the glass detail but give the lit diffuser an HDR transmission floor,

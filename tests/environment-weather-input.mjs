@@ -20,7 +20,7 @@ for(const scenario of [
   assert.equal(stateReads,0,'updating weather must not build a public diagnostic snapshot');
   if(inputIdentity)assert.strictEqual(input,inputIdentity,'reuse only the private synchronous dust input');else inputIdentity=input;
   const expected=snapshot.call(a);
-  assert.deepEqual(input,{gustFront:expected.gustFront,wind:expected.wind,daylight:expected.daylight,snowBlend:expected.snowBlend,rainIntensity:expected.rainIntensity});
+  assert.deepEqual(input,{wetness:expected.wetness,gustFront:expected.gustFront,wind:expected.wind,daylight:expected.daylight,snowBlend:expected.snowBlend,rainIntensity:expected.rainIntensity});
   maximumFront=Math.max(maximumFront,input.gustFront.intensity);dustCalls++;
   return actual.call(this,time,position,input);
  };

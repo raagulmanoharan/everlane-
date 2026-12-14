@@ -70,7 +70,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Vegetation } from './vegetation.js';
 import { createUndergrowth } from './undergrowth.js';
 import { createSurfaceDetails, buildRocksNear } from './surface-details.js';
-import { configureGround, configureRoad, configureAuxiliarySurfaces, updateSurfaceWeather, addVillagePavement, groundSurfaceParameters } from './surfaces.js';
+import { AsphaltMaterial, configureGround, configureRoad, configureAuxiliarySurfaces, updateSurfaceWeather, addVillagePavement, groundSurfaceParameters } from './surfaces.js';
 import {loadEZGrass} from './ez-grass.js';
 import { createGrass } from 'three.terrain.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -113,6 +113,7 @@ export class World {
     // than charging the first streamed junction with their footprint queries.
     if(county)countyJunctionGuidance(county);
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=textureLoader.load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
+    this.windAtlas=load('crosstown/windfall.webp');
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
     this.mossMap=load('upland/moss.webp');
     this.mossNormals=load('upland/moss-normal.webp');
@@ -129,7 +130,7 @@ export class World {
     this.rockWeatheringTexture.anisotropy=2;
     this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
-    this.roadMaterial=new MeshPhysicalNodeMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
+    this.roadMaterial=new AsphaltMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
     this.residentialLaneMaterial=new MeshStandardNodeMaterial({map:this.asphaltTexture,color:0x777b75,roughness:.95});
     this.waterUniforms=createWaterUniforms();this.lakeMaterial=createWaterMaterial(this.waterUniforms);
     this.vergeMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
@@ -143,7 +144,7 @@ export class World {
     this.roadsideRoof=new MeshStandardNodeMaterial({color:0xb0b8b3,metalness:.32,roughness:.56});
     this.utilityMaterial=new MeshStandardNodeMaterial({vertexColors:true,roughness:.76,flatShading:true});
     this.roadsideDark=new MeshStandardNodeMaterial({color:0x353e36,roughness:.88});
-    this.roadsideLamp=new MeshStandardNodeMaterial({color:0xf2dfb1,emissive:0xffd7a0,emissiveIntensity:1.6,roughness:.35});
+    this.roadsideLamp=new MeshStandardNodeMaterial({color:0x676e70,emissive:0xffaf62,emissiveIntensity:0,roughness:.35});
     // A single shared radial sprite gives practical lamps visible scatter on
     // mobile without adding dynamic lights or another post-processing pass.
     const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
@@ -697,9 +698,9 @@ export class World {
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
     const streetNight=practicalLightLevel(state);
     this.streetLens.color.setHex(0x747c80).lerp(this.streetLens.emissive,streetNight);
-    this.streetLens.emissiveIntensity=streetNight*3.2;
+    this.streetLens.emissiveIntensity=streetNight*14;
     this.streetGlow.opacity=streetNight*(.10+(state?.mist??0)*.12);
-    this.roadsideLamp.emissiveIntensity=streetNight*3.25;
+    this.roadsideLamp.emissiveIntensity=streetNight*16;
     this.roadsideLamp.color.setHex(0x676e70).lerp(this.roadsideLamp.emissive,streetNight);
     this.roadsideGlow.opacity=streetNight*(.135+(state?.mist??0)*.08);
     this.buildingKit.updateWeather(state);

@@ -65,12 +65,18 @@ export async function loadHill(world){
 // One indexed draw per material and owner tile. Bake directly in tile space,
 // so even dozens of lintels and grilles never become individual scene nodes.
 class Batch {
-  p=[];c=[];uv=[];indices=[];
+  p=[];c=[];uv=[];indices=[];plants=[];
   constructor(kit,ox,oz){this.kit=kit;this.ox=ox;this.oz=oz;}
   frame(p){
     this.x=p.x-this.ox;this.y=p.y;this.z=p.z-this.oz;
     this.s=Math.sin(p.angle);this.r=Math.cos(p.angle);
     return this;
+  }
+  plant(x,y,z,size,kind){
+    this.plants.push({
+      x:this.ox+this.x+x*this.r+z*this.s,
+      y:this.y+y,z:this.oz+this.z-x*this.s+z*this.r,size,kind
+    });
   }
   point(x,y,z){
     this.p.push(this.x+x*this.r+z*this.s,y+this.y,this.z-x*this.s+z*this.r);
@@ -274,6 +280,9 @@ export function* buildHill(world,group,ox,oz,lots){
       default:b.asset(p.kind);
     }
     yield;
+  }
+  if(batches.growth?.plants.length){
+    yield* world.undergrowth.buildStreet(world,group,batches.growth.plants);
   }
   for(const [id,b] of Object.entries(batches)){b.finish(group,id);yield;}
 }

@@ -133,35 +133,19 @@ export function* buildCountyStreets(world, group, ox, oz) {
     const lx=lamp.x,lz=lamp.z,h=lamp.height,c=Math.cos(lamp.angle),s=Math.sin(lamp.angle),
       groundY=world.groundHeightAt(lx,lz);
     box(lx, groundY + h / 2-.06, lz, 0.13, h+.12, 0.13, 0, world.roadsideMetal);
-    box(
-      lx - s * 0.45,
-      groundY + h,
-      lz - c * 0.45,
-      0.12,
-      0.12,
-      1.1,
-      lamp.angle,
-      world.roadsideMetal,
-    );
-    box(
-      lx - s * 0.9,
-      groundY + h - 0.1,
-      lz - c * 0.9,
-      0.38,
-      0.13,
-      0.65,
-      lamp.angle,
-      world.roadsideLamp,
-    );
+    // Put the lens out over the gutter and below the opaque housing.
+    // Use that same optical centre for the light pool and scattering.
+    const reach=h>6?2.28:.94,headX=lx-s*reach,headZ=lz-c*reach,headY=groundY+h-.16;
+    box(lx-s*reach*.5,groundY+h,lz-c*reach*.5,.085,.085,reach,lamp.angle,world.roadsideMetal);
+    box(headX,headY+.105,headZ,.41,.14,.79,lamp.angle,world.roadsideMetal);
+    box(headX,headY,headZ,.32,.09,.63,lamp.angle,world.roadsideLamp);
     (group.userData.streetLamps ||= []).push({
       id: lamp.id,
       x: lx,
       z: lz,
       y: groundY,
       height: h,
-      headX: lx - s * 0.9,
-      headY: groundY + h - 0.1,
-      headZ: lz - c * 0.9,
+      headX,headY,headZ,
     });
   }
   for (const p of district.barriersNear(ox, oz, 48)) {

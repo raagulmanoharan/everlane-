@@ -28,7 +28,7 @@ function tailLenses(cabin){
   }
   const map=new THREE.DataTexture(data,width,height);
   map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
-  const running=new MeshStandardNodeMaterial({color:0x6c130c,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.88,roughness:.24});
+  const running=new MeshStandardNodeMaterial({name:'Twin red reflectors',color:0x6c130c,emissive:0xff9384,emissiveMap:map,emissiveIntensity:0,roughness:.24});
   const reverse=new MeshStandardNodeMaterial({color:0xaca98f,emissive:0xffefc5,emissiveIntensity:0,roughness:.31});
   const pair=(material,x,w,h)=>{
     const halves=[-x,x].map(cx=>new THREE.PlaneGeometry(w,h).translate(cx,.736,2.47));
@@ -113,6 +113,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   }
   const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
   const {running:rearLampMaterial,reverse:reverseLampMaterial}=tailLenses(cabin);
+  let brakeLamps=false;
   const fill=new THREE.PointLight(0xd8d1bc,.42,2.4,1);fill.position.set(.1,1.35,.04);cabin.add(fill);
   const charcoal=new MeshStandardNodeMaterial({color:0x242925,roughness:.8});
   let displayGear='D1',engineRpm=850,shiftPulse=0;
@@ -161,15 +162,18 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       mirrors.setMode(viewMode);for(const mesh of bodyMeshes){mesh.castShadow=viewMode==='third-person';mesh.receiveShadow=viewMode==='third-person';}
     },
     targets(){cabin.updateMatrixWorld(true);return Object.fromEntries([['radio',radioScreen.mesh],['power',radioScreen.mesh]].map(([name,m])=>{const p=m.getWorldPosition(new THREE.Vector3()).project(camera);return[name,[p.x,p.y]];}));},
-    get state(){const radioState=radio.state;return{glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps:rearLampMaterial.emissiveIntensity>1,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radioState.station.name,radioOn:radioState.enabled,radio:radioState,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
+    get state(){const radioState=radio.state;return{glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps,tailIntensity:rearLampMaterial.emissiveIntensity,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radioState.station.name,radioOn:radioState.enabled,radio:radioState,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
     update(speed,dt,car,position,weather={},vehicleState={},braking=false,renderMain=null){
       const drivetrain=vehicleState.drivetrain||{};
       const previousGear=displayGear;displayGear=drivetrain.displayGear||'D1';engineRpm=drivetrain.rpm??850;
       shiftPulse=drivetrain.shifting?Math.sin((drivetrain.shiftProgress||0)*Math.PI):0;
       const selectorTarget=displayGear==='R'?-.23:displayGear==='N'?0:.16;
       lever.rotation.x=THREE.MathUtils.damp(lever.rotation.x,selectorTarget+shiftPulse*.035,12,Math.min(dt,.1));
-      reverseLampMaterial.emissiveIntensity=displayGear==='R'?1.7:0;
-      rearLampMaterial.emissiveIntensity=braking?5.6:.88;
+      // Preserve the ribbed glass and dark gasket. Only the reflector cups
+      // cross the HDR bloom threshold. Braking is independent of the low beams.
+      brakeLamps=!!braking;
+      reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
+      rearLampMaterial.emissiveIntensity=brakeLamps?15:2.15+3.6*headlamps.level;
       if(displayGear!==previousGear)paintDisplays();
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);

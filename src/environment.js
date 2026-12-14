@@ -48,7 +48,7 @@ export class Environment {
     this._daylight = 1;
     // The dust field consumes only these live values synchronously. Keep the
     // public diagnostic/weather snapshot independent and fresh for callers.
-    this._dustWeather={gustFront:null,wind:0,daylight:1,snowBlend:0,rainIntensity:0};
+    this._dustWeather={wetness:0,gustFront:null,wind:0,daylight:1,snowBlend:0,rainIntensity:0};
     this._anchor = new THREE.Vector3();
     this._day = new THREE.Color('#75929e');
     this._night = new THREE.Color('#34465c');
@@ -255,7 +255,7 @@ export class Environment {
     this.splashes?.update(this.elapsed,this._anchor,this._rainIntensity);
     if(this.preRainDust){
       const dust=this._dustWeather;
-      dust.gustFront=front;dust.wind=wind;dust.daylight=this._daylight;
+      dust.gustFront=front;dust.wetness=this._wetness;dust.wind=wind;dust.daylight=this._daylight;
       dust.snowBlend=this._snowBlend;dust.rainIntensity=this._rainIntensity;
       this.preRainDust.update(this.elapsed,this._anchor,dust);
     }

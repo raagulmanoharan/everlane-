@@ -153,7 +153,8 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       // Cool dead shade underneath, yellow-green edges on exposed sprays.
       // Seed lives in the vertex stream, independent of the screen or wind.
       const hue=mix(vec3(.74,.89,.91),vec3(1.17,1.12,.78),seed);
-      const light=plant?smoothstep(.04,.85,local.y):canopy;
+      const light=plant?smoothstep(.04,.85,local.y.div(plantHeight)):canopy;
+      if(plant)color=color.mul(mix(vec3(.36,.46,.27),vec3(.68,.64,.41),seed));
       const cluster=sin(local.x.mul(1.78).add(seed.mul(13))).mul(sin(local.z.mul(2.31).add(local.y.mul(1.6))));
       color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.22,1.15,.87),light))
         .mul(cluster.mul(.12).add(.98));
@@ -163,7 +164,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   });
   material.botanicalLighting={canopy,snow:snowCover,evergreen,
     woodSky:wood?mix(mix(.14,.48,opening),1,snowCover):null,
-    baseOcclusion:wood?mix(.58,1,smoothstep(.04,2.2,local.y)):plant?mix(.36,1,smoothstep(.03,.65,local.y)):null};
+    baseOcclusion:wood?mix(.58,1,smoothstep(.04,2.2,local.y)):plant?mix(.36,1,smoothstep(.03,.65,local.y.div(plantHeight))):null};
   material.userData.surfaceFamily=plant?'understory':'ez-tree';
   return material;
 }

@@ -169,7 +169,7 @@ try {
   if(onCrosstown){
     const rain=params.get('weather')==='rain',night=params.get('time')==='night';
     environment.setState({elapsed:1800*(night?7.92:7.31),weatherAmount:rain?.95:.26,
-      cloudCover:rain?.99:.90,wetness:rain?1:.90,mist:rain?.84:.66,wind:.26});
+      cloudCover:rain?.99:.90,wetness:rain?1:.62,mist:rain?.84:.66,wind:.26});
     forceCloudUpdate=true;
   }
   let paused=true;
@@ -321,7 +321,8 @@ try {
     if(recoveryTransition.state.opacity>=1){frames++;return;}
     renderer.userData.runtime.timing.begin();
     try{
-    nightLighting.update(dt,position,state);post.setBeacon(nightLighting.atmosphere);
+    const braking=renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake;
+    nightLighting.update(dt,position,state,car.quaternion,braking);post.setBeacon(nightLighting.atmosphere);
     headlampLevel=THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     headlamps.setLevel(headlampLevel);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
@@ -332,7 +333,7 @@ try {
     secondBell?.update(dt,position,lastVelocity,camera.position,audioForward,!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending,physics.vehicle.hasGroundContact(),!renderControls.has('left')&&!renderControls.has('right')&&!renderControls.has('brake')&&!renderControls.has('handbrake')&&Math.abs(physics.drivetrain.handling?.steer??0)<.08,state);
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
-    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt,state);});photography.render();
+    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt,state);});photography.render();
     }finally{renderer.userData.runtime.timing.end();}
     journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}

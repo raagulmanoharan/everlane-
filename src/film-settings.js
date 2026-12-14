@@ -16,9 +16,9 @@ export function deriveFilmSettings(weather = {}) {
     halation:.012+night*.008, chromatic:.08,
     saturation: .96 - mood * (.022 + night*.038),
     exposure: 1, // Exposure is calibrated once by the renderer's AgX output.
-    bloomStrength: .14 + mist * .035 + night*.045,
-    bloomRadius: .44 + mist * .045,
-    bloomThreshold: 1.15,
+    bloomStrength: .145 + mist*.027 + night*.057,
+    bloomRadius: .31 + mist*.09 + night*.055,
+    bloomThreshold: 1.15 - night*.125,
     grain: .0025 + mood * .001,
     vignette: .04 + mood * .02,
   };

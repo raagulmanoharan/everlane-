@@ -22,6 +22,21 @@ lighting.update(0,position,{daylight:0});assert(lighting.state.frontageSources.s
 const rear=streetBouncePlan({...group.userData.buildings[0],angle:Math.PI},[{id:'behind',kind:'street',position:[15,18,-20],target:[15,12,-20]}]);assert.equal(rear.target[2],-14,'bounce must reach the lamp-facing back wall, not pass through to the front');
 assert.equal(streetBouncePlan(group.userData.buildings[0],[{kind:'street',position:[15,18,-10],target:[15,12,-10]}]),null,'reject a source inside the footprint');
 const end=streetBouncePlan({x:0,y:0,z:0,width:16,depth:12,angle:0,housing:{}},[{id:'end',kind:'street',position:[14,6,0],target:[14,0,0]}]);assert.deepEqual(end.target,[8,2.7,0],'nearest end wall must receive spill rather than a front-wall target');
+// Reuse two vacant point-light slots behind the actual car, including yaw.
+const turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.7);
+const tail=()=>originalLights.filter(l=>l.isPointLight&&l.distance===3.9&&l.intensity>0);
+lighting.update(0,position,{daylight:0},turn);
+assert.equal(tail().length,2);
+const normal=tail()[0].intensity;
+position.x+=3;lighting.update(.04,position,{daylight:0},turn,true);
+assert(tail()[0].intensity>normal);
+assert(tail()[0].position.distanceTo(new THREE.Vector3(-.64,.73,2.56).applyQuaternion(turn).add(position))<.001);
+lighting.update(0,position,{daylight:1},turn,true);assert.equal(tail().length,0);
+group.userData.localLights=Array.from({length:4},(_,i)=>({id:'sign'+i,x:10+i,y:12,z:-20}));
+lighting.update(0,position,{daylight:0},turn);
+assert.equal(tail().length,0);assert.equal(lighting.state.spillActive,4);
+assert(originalLights.filter(l=>l.isPointLight).every(l=>l.distance===24));
+group.userData.localLights=[];
 // Evicted chunks must not leave lights behind or allocate replacements.
 group.userData.practicalLights=[];group.userData.streetLamps=[];group.userData.buildings=[];
 for(let i=0;i<30;i++)lighting.update(.1,position,{daylight:0});

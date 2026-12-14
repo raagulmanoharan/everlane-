@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Group,MeshStandardMaterial} from 'three';
+import {Vector3,Group,MeshStandardMaterial,Texture,Matrix4,Quaternion,Euler} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {createCountyRoute} from '../src/county-route.js';
 import {World} from '../src/world.js';
+import {avenueAt} from '../src/crosstown.js';
+import {createPreRainDust,GUST_DUST_BUDGET} from '../src/pre-rain-dust.js';
+import {LITTER_CAPACITY} from '../src/windfall.js';
 import {buildHill} from '../src/crosstown-renderer.js';
-import {CT_LIMITS,crosstownStreet,worksSurface} from '../src/crosstown-street.js';
+import {generateBotanical} from '../src/botanical-geometry.js';
+import {botanicalPlan} from '../src/botanical-plan.js';
+import {botanicalGeometry} from '../src/botanical-runtime.js';
+import {createShrubStandin} from '../src/shrub-standins.js';
+import shrubAtlas from '../src/shrub-standin-atlas.json' with {type:'json'};
+import {buildStreetPlants,streetPlants,streetBushOptions} from '../src/undergrowth.js';
+import {CT_LIMITS,crosstownStreet,worksSurface,avenueTrees} from '../src/crosstown-street.js';
 
 const county=readAtlas(),m=county.manifest,plan=crosstownStreet(county);
 const world=Object.assign(Object.create(World.prototype),{county,seed:m.seedNumber,route:createCountyRoute(county),size:64});
@@ -15,6 +24,45 @@ const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset
 const parts={};
 gltf.scene.traverse(o=>{if(o.isMesh)parts[o.name]=o.geometry;});
 world.hill={parts,plan,materials:{growth:new MeshStandardMaterial()}};
+const bush=generateBotanical(streetBushOptions(),'understory').far;
+assert((bush.foliage.index.length+bush.bark.index.length)/3<=200,'street bushes stay below 200 triangles per near instance');
+const shrub={kind:'shrub',variant:6,stages:[
+  {high:true,parts:[bush.foliage,bush.bark].map(g=>({geometry:botanicalGeometry(g)}))},
+  {high:false,parts:[{geometry:createShrubStandin(shrubAtlas.entries[2])}]}
+]};
+const plants=streetPlants(shrub,(_,oats)=>new MeshStandardMaterial({map:oats?new Texture():null}));
+const leaf=plants[0].stages[0].parts[0].geometry;
+assert(leaf.attributes.color&&leaf.index.count>200,'native tapered blade geometry');
+const far=plants[0].stages[1].parts[0].geometry;
+assert.equal(far.index.count/3,6,'only the shared tuft survives in the distance');
+assert(far.attributes.uv.array.every((v,i)=>i%2?v>.5:v<.5),'only the wild oat tile');
+const counts={grass:0,shrub:0},seen=new Map(),v=new Vector3();
+let margin=Infinity;
+const batchesForTest={
+  add(group,prototype,roots,matrices){
+    // Include both detail levels, wind deflection and the vehicle brush.
+    for(const [n,root] of roots.entries()){
+      const transform=matrices[n],key=root.x+':'+root.z;
+      if(seen.has(key)){
+        assert.deepEqual(transform.elements,seen.get(key),'reloaded roots retain their placement');continue;
+      }
+      seen.set(key,transform.elements);counts[prototype.kind]++;
+      let r=0,h=0;
+      for(const stage of prototype.stages)for(const part of stage.parts){
+        const pos=part.geometry.attributes.position;
+        for(let i=0;i<pos.count;i++){
+          v.fromBufferAttribute(pos,i).applyMatrix4(transform);
+          r=Math.max(r,Math.hypot(v.x-root.x,v.z-root.z));h=Math.max(h,v.y-root.y);
+        }
+      }
+      for(const road of county.candidates(root.x,root.z))if(road.structure==='ground'){
+        const space=road.distance-road.width*.5-r-h*.45-.12;
+        assert(space>=.04,'the plant can move without overhanging the asphalt');margin=Math.min(margin,space);
+      }
+    }
+  }
+};
+world.undergrowth={buildStreet:(world,group,points)=>buildStreetPlants(world,group,points,plants,batchesForTest)};
 const tile=x=>64*Math.round(x/64);
 const lots=m.districtLots.filter(l=>l.crosstown&&l.crosstown!=='side');
 const localLots=(ox,oz)=>lots.filter(l=>tile(l.x)===ox&&tile(l.z)===oz);
@@ -35,8 +83,31 @@ function sample(ox,oz){
 }
 
 const {west,east,north,south}=CT_LIMITS;
-let gutters=0,trees=0,batches=0,triangles=0;
+let gutters=0,trees=0,batches=0,triangles=0,canopies=0,clearance=Infinity;
+// Inspect the actual EZ Tree vertices in both detail levels. A clear root
+// position does not stop a low branch appearing to grow out of the road.
+function checkCanopy(tree){
+  const p=botanicalPlan(tree,m.seedNumber),scale=p.height/10;
+  const transform=new Matrix4().compose(new Vector3(tree.wx,tree.y,tree.wz),
+    new Quaternion().setFromEuler(new Euler(p.lean,tree.rotation,0)),
+    new Vector3(scale*p.width,scale,scale*p.width));
+  const levels=generateBotanical(p.options,'both');
+  for(const level of Object.values(levels))for(const {position} of [level.bark,level.foliage]){
+    for(let i=0;i<position.length;i+=3){
+      v.fromArray(position,i).applyMatrix4(transform);
+      if(v.y-tree.y>6.6)continue;
+      for(const q of county.candidates(v.x,v.z)){
+        if(!q.road.crosstown||q.distance>=q.width*.5+.06)continue;
+        const height=v.y-q.surfaceY;
+        assert(height>=4.2,tree.id+' has only '+height+' m above the road');
+        clearance=Math.min(clearance,height);
+      }
+    }
+  }
+  canopies++;
+}
 for(let x=tile(west);x<=east;x+=64)for(let z=tile(north);z<=south;z+=64){
+  for(const tree of avenueTrees(county,x,z))checkCanopy(tree);
   for(const p of plan.at(x,z)){
     if(p.kind==='tree')trees++;
     if(p.kind!=='gutter')continue;
@@ -53,4 +124,27 @@ for(let x=tile(west);x<=east;x+=64)for(let z=tile(north);z<=south;z+=64){
   }
 }
 assert(trees>100&&gutters>250&&triangles>0);
-console.log(JSON.stringify({gutters,trees,batches,triangles}));
+assert(counts.grass>800&&counts.shrub>400,'mixed street understory');
+assert.equal(canopies,trees);assert(Number.isFinite(clearance));
+// Sweep the actual avenue at 15 m/s. A mock road alone cannot catch the
+// county's broad pavement exclusion swallowing every moving leaf.
+world.windAtlas=new Texture();
+const scene=new Group(),field=createPreRainDust(scene,world),weather={wind:.83,daylight:1,wetness:.62};
+const litter=scene.getObjectByName('Windblown litter'),poses=litter.instanceMatrix.array;
+let pieces=0,airborne=0,peak=0,frames=0;
+for(let i=-80;i<=4000;i++){
+  const r=avenueAt(county,Math.max(i,0)*.25);
+  v.set(r.x+r.tz*1.925,r.y,r.z-r.tx*1.925);
+  field.update((80+i)/60,v,weather);
+  const state=field.state;
+  assert(state.queries<=GUST_DUST_BUDGET.queries&&state.drawCalls<=2);
+  if(i<0)continue;
+  assert.equal(litter.instanceMatrix.array,poses);
+  assert(poses.subarray(0,litter.count*16).every(Number.isFinite));
+  pieces+=litter.count;airborne+=state.litter.airborne;
+  peak=Math.max(peak,litter.count);frames++;
+}
+assert(peak<=LITTER_CAPACITY&&airborne>frames,'the wind moves debris across the avenue');
+const wind={frames,peak,meanPieces:pieces/frames,meanAirborne:airborne/frames,maxQueries:field.state.maxQueries};
+field.dispose();world.windAtlas.dispose();assert.equal(scene.children.length,0);
+console.log(JSON.stringify({gutters,trees,batches,triangles,...counts,margin,clearance,wind}));

@@ -15,13 +15,19 @@ assert(nightSky.b>nightSky.g&&nightSky.g>nightSky.r);
 assert(nightSky.g>.05&&nightSky.g<.1,'night sky should stay faint but above the old near-black floor');
 assert.equal(night.sun.intensity,0,'night readability must not depend on an underground sun');
 const nightFog=scene.fog.density,nightBloom=deriveFilmSettings(night.state).bloomStrength;
-night.setState({elapsed:1800*7.5});
+night.setState({elapsed:1800*7.5,weatherAmount:.30});
 assert.equal(night.state.daylight,1);assert(scene.fog.density<nightFog);assert(deriveFilmSettings(night.state).bloomStrength<nightBloom);
 // Native overcast illumination includes the HDR probe. The old .4–.6
 // hemisphere-only expectation would lift the foliage into a pale grey wash.
 assert(night.ambient.intensity>.08&&night.ambient.intensity<.18&&night.ambient.intensity<nightAmbient*.5,'overcast fill must leave room for PMREM illumination');
 const dayColor=new THREE.Color('#bfccce').lerp(new THREE.Color('#a8b8bd'),night.state.mood*.6);
 assert(colorDistance(night.ambient.color,dayColor)<1e-12,'daytime sky illumination retains its original color');
+// Rain adds diffuse fill for the darker storm sky. Check it separately
+// from the overcast, rain-free exposure above.
+const overcast=night.ambient.intensity;
+night.setState({elapsed:1800*7.5,weatherAmount:.60});
+assert(night.state.rainIntensity>0&&night.ambient.intensity>overcast);
+assert(night.ambient.intensity<nightAmbient,'storm bounce stays restrained');
 let maxJump=0,maxAmbientJump=0,maxColorJump=0,last=night.state.daylight;
 night.setState({elapsed:1800*7.72});last=night.state.daylight;
 let lastAmbient=night.ambient.intensity,lastColor=night.ambient.color.clone();

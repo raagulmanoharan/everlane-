@@ -20,17 +20,22 @@ export function botanicalPlan(t,worldSeed){
    // Keep the broad upper crown. Thin interior wood and overlapping sprays
    // before generating either LOD so the branch silhouettes still line up.
    const {branch,leaves}=options;
-   const mature=p.height>12;
-   branch.start[1]=mature?.29+(p.seed%13)*.012:.43+(p.seed%7)*.013;
-   p.lean=(p.seed%23-11)*.0065;
+   // Grow a clear trunk with EZ Tree's native parameters. The shorter
+   // street trees need a larger share of their height below the first fork.
+   branch.start[1]=.56+1.25/p.height+(p.seed%17-8)*.005;
+   branch.length[0]*=Math.max(1.48,2.82-(p.height-10)*.26);
+   branch.force.strength=.10;
+   branch.force.direction.x*=.4;
+   branch.force.direction.z*=.4;
+   p.lean=(p.seed%23-11)*.0035;
    branch.radius[0]*=.51+(p.seed%12)*.012;
-   branch.gnarliness[0]=.075+(p.seed%9)*.008;
+   branch.gnarliness[0]=.05+(p.seed%11)*.004;
    branch.children[0]=7+p.seed%2;
    branch.children[1]=4;
    branch.twist[0]+=(p.seed%17-8)*.045;
    branch.length[1]*=1.22;
-   branch.angle[1]=57+p.seed%11;
-   branch.angle[2]*=.94;
+   branch.angle[1]=49+p.seed%11;
+   branch.angle[2]*=.83;
    leaves.size*=1.3;
    leaves.sizeVariance=.39;
    leaves.start=.06;

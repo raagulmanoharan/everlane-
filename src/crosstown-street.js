@@ -35,7 +35,7 @@ export function avenueTrees(county,ox,oz){
     const {id,seed,height,x:wx,z:wz}=p;
     roots.push({id,wx,wz,x:wx-ox,z:wz-oz,y:p.y-.23,streetTree:true,
       preset:seed%4?'Oak Large':'Ash Large',rotation:seed*2.12,height,
-      scale:height/10,conifers:0,forest:.4,canopySpread:1.18+.16*Math.sin(seed*41.5)});
+      scale:height/10,conifers:0,forest:.4,canopySpread:1.54+.215*Math.sin(seed*41.5)});
   }
   return roots;
 }

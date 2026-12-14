@@ -115,7 +115,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// crowns even at angles where a specular lobe would miss the eye.
 		const run=p.mul(vec2(2.8,8.4)).add(vec2(surfaceTime.mul(.83),surfaceTime.mul(-.43)));
 		const spatter=smoothstep(.72,.91,wetNoise(run)).mul(surfaceRain).mul(roadWater).mul(reliefFade);
-		road.addAssign(vec3(.13,.15,.16).mul(spatter));
+		road.addAssign(vec3(.014,.017,.019).mul(spatter));
 		road.mulAssign( mix( mix( .78, 1., smoothstep( .24, .72, roadData.r ) ), 1., worn ) );
 		const drift = (wetNoise( p.mul( vec2( .23, .065 ) ) ).mul( .65 ).add( wetNoise( p.mul( vec2( .75, .28 ) ) ).mul( .35 ) )).toVar();
 		const brokenSurface = (smoothstep( .52, .79, wetNoise( p.mul( .61 ).add( 23. ) ).mul( .65 ).add( wetNoise( p.mul( 2.8 ).add( 9. ) ).mul( .35 ) ) )).toVar();
@@ -166,7 +166,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
 		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .57 ).add( polish.mul( .16 ) ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .24, .61, roadWater ).add( polish.mul( .16 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
+		material.get('clearcoat').assign( surfaceWetness.mul( mix( .23, .47, roadWater ).add( polish.mul( .11 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
 		material.get('clearcoatRoughness').assign( clamp( mix( add( .14, roadData.g.mul( .11 ) ), add( .065, roadData.g.mul( .08 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );

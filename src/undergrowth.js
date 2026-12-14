@@ -1,3 +1,4 @@
+import {createGrass} from 'three.terrain.js';
 import {rootedOnPass} from './mountain-ecology.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {vec3,min,max,texture,uv,normalViewGeometry} from 'three/tsl';
@@ -26,7 +27,66 @@ export function configureGrassStandinLighting(material){
  return material;
 }
 
+// The street has hundreds of closely spaced shrubs. Spend the geometry on
+// seven spreading stems with leafy sprays, skipping hidden secondary twigs.
+export function streetBushOptions(){
+ const options=variation('Bush 2',5713+2*137);
+ options.branch.levels=1;
+ options.branch.children[0]=7;
+ options.leaves.count=22;
+ options.leaves.start=.24;
+ options.leaves.size*=1.12;
+ return options;
+}
+export function streetPlants(shrub,grassMaterial){
+ // A short, dense heart of dry oats at both distances. Use Three.Terrain's
+ // textured tuft for the fine strands and its individual blades up close.
+ const stages=[true,false].map(high=>{
+   const oat=grassMaterial(high,true);
+   const tuft=createGrass({width:.92,height:.73,material:oat}).geometry;
+   const uv=tuft.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,.009+uv.getX(i)*.482,.514+uv.getY(i)*.48);
+   const parts=[{geometry:tuft,material:oat}];
+   if(high){
+     const material=grassMaterial(high,false);
+     const {geometry}=createGrass({width:1.28,height:1.04,bladeCount:9,material});
+     parts.unshift({geometry,material});
+   }
+   return {high,parts};
+ });
+ return [{kind:'grass',variant:3,stages},shrub];
+}
+
+const vertical=new THREE.Vector3(0,1,0),fitScale=new THREE.Vector3();
+export function* buildStreetPlants(world,group,points,plants,batches){
+ let scanned=0;
+ for(const prototype of plants){
+   const placed=[],matrices=[];
+   for(const p of points){
+     if(p.kind!==prototype.kind)continue;
+     if(scanned++%10===0)yield;
+     // Check the full moving silhouette against the survey, including
+     // side streets. Keep the vehicle-brush allowance after scaling.
+     let gap=Infinity;
+     for(const q of world.county.candidates(p.x,p.z)){
+       if(q.structure==='ground')gap=Math.min(gap,q.distance-q.width*.5);
+     }
+     const bounds=nativePlantFootprint(prototype,p,vertical);
+     const fit=Math.min(1,(gap-.18)/(bounds.radius-.12));
+     if(fit<.38)continue;
+     const m=nativePlantMatrix(p,prototype.kind,vertical,p.y);
+     if(fit<1)m.scale(fitScale.setScalar(fit));
+     placed.push(p);matrices.push(m);
+   }
+   if(placed.length){
+     batches.add(group,prototype,placed,matrices,{staticTransforms:true});
+     group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+placed.length;
+   }
+ }
+}
+
 export function createUndergrowth(vegetation){
+ let streetBush,street;
  const prototypes=[],batches=createUnderstoryBatches(vegetation.scene),groundDetail=createGroundcoverDetail(vegetation.scene),ownedGeometries=[],ownedMaterials=[],ownedTextures=[],viewer=new THREE.Vector3();let planted=0;
  const ready=vegetation.ready.then(async()=>{
   const standinMap=await (vegetation.textureLoader||new THREE.TextureLoader()).loadAsync('/assets/shrub-standins.png');standinMap.colorSpace=THREE.SRGBColorSpace;standinMap.anisotropy=4;ownedTextures.push(standinMap);
@@ -38,6 +98,14 @@ export function createUndergrowth(vegetation){
    const parts=[];for(const [key,leaves]of [['bark',false],['foliage',true]]){const geometry=botanicalGeometry(pair.full[key]);ownedGeometries.push(geometry);parts.push({geometry,material:vegetation.material(pair.full,leaves,true,true)});}stages.push({high:true,parts});
    const card=createShrubStandin(shrubAtlas.entries[variant]);ownedGeometries.push(card);stages.push({high:false,parts:[{geometry:card,material:standinMaterial}]});
    prototypes.push({kind:'shrub',variant,stages});
+   if(variant===2){
+    const streetForm=await vegetation.generator.generate(streetBushOptions(),'understory',-20);
+    const parts=['bark','foliage'].map((key,index)=>{
+     const geometry=botanicalGeometry(streetForm.far[key]);ownedGeometries.push(geometry);
+     return {geometry,material:stages[0].parts[index].material};
+    });
+    streetBush={kind:'shrub',variant:6,stages:[{high:true,parts},stages[1]]};
+   }
   }
   function plantMaterial({high,fern=false,map=null,variant=0}){
    const m=new BotanicalMaterial({map,alphaTest:map?.35:0,forceSinglePass:true,color:fern?0xffffff:[0x647d39,0x82904a,0x5b7436][variant],vertexColors:fern,roughness:fern?.81:.88,envMapIntensity:.12,side:THREE.DoubleSide});
@@ -80,5 +148,18 @@ export function createUndergrowth(vegetation){
   const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[],group.userData.grass?.userData.badlandsEcology);
   yield* buildPlants(world,group,points,ox,oz);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
  }
- return {ready,build,buildGarden:buildPlants,footprintFor(world,p,ox,oz){const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed);return nativePlantFootprint(prototypes.find(q=>q.kind===kind&&q.variant===variant),p,world.groundNormalAt(p.x,p.z));},populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position,weather,{deferDetail=false,deadline=Infinity}={}){viewer.copy(position);batches.update(viewer);if(!deferDetail)groundDetail.update(viewer,deadline);},advanceDetail(position,deadline=Infinity){groundDetail.update(position,deadline);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
+ function* buildStreet(world,group,points){
+  if(!street){
+   street=streetPlants(streetBush,(high,oats)=>{
+    const m=new BotanicalMaterial({map:oats?world.hill.materials.growth.map:null,
+      alphaTest:oats?.30:0,vertexColors:!oats,side:THREE.DoubleSide,forceSinglePass:true,
+      roughness:.91,envMapIntensity:.16,color:oats?0xb7aa83:0xc69a80});
+    vegetation.shader(m,{leaves:false,high,plant:true,plantHeight:1});
+    ownedMaterials.push(m);return m;
+   });
+   for(const stage of street[0].stages)for(const part of stage.parts)ownedGeometries.push(part.geometry);
+  }
+  yield* buildStreetPlants(world,group,points,street,batches);
+ }
+ return {ready,build,buildStreet,buildGarden:buildPlants,footprintFor(world,p,ox,oz){const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed);return nativePlantFootprint(prototypes.find(q=>q.kind===kind&&q.variant===variant),p,world.groundNormalAt(p.x,p.z));},populate(...args){return finishBuild(build(...args));},populateGarden(...args){return finishBuild(buildPlants(...args));},update(position,weather,{deferDetail=false,deadline=Infinity}={}){viewer.copy(position);batches.update(viewer);if(!deferDetail)groundDetail.update(viewer,deadline);},advanceDetail(position,deadline=Infinity){groundDetail.update(position,deadline);},release(group){batches.release(group);groundDetail.release(group);},get state(){return{bushPresets:BUSH_PRESETS,seededBushForms:6,standinForms:6,standinTriangles:12,groundcoverForms:3,grassForms:3,...batches.state,groundDetail:groundDetail.state,planted};},dispose(){groundDetail.dispose();batches.dispose();ownedGeometries.forEach(g=>g.dispose());ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());}};
 }
