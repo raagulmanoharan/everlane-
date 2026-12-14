@@ -11,9 +11,15 @@ try{
  assert(gears.has(2)&&gears.has(3),'native automatic transmission must shift through forward gears');assert(disengaged,'native clutch must disengage during shifting');
  const cruise=-p.speed();assert(cruise>28&&cruise<36.2);tick(120);const coast=-p.speed();assert(coast<cruise-.5,'coasting must dissipate energy');
  tick(300,['brake']);assert.equal(p.speed(),0);assert(p.drivetrain.gear>=0,'service braking must not select reverse');
- tick(180,['gas']);assert(p.speed()<-1);let interlock=false;
- for(let i=0;i<300;i++){p.step(1/60,new Set(['reverse']));interlock||=p.drivetrain.directionBrake;if(p.speed()<-.3)assert(p.drivetrain.gear>=0,'reverse must wait until forward motion stops');}
- assert(interlock);assert.equal(p.drivetrain.displayGear,'R');assert(p.speed()>1&&p.speed()<7.2);
+ tick(180,['gas']);assert(p.speed()<-1);let interlock=false,peakReverse=0;
+ for(let i=0;i<300;i++){
+   p.step(1/60,new Set(['reverse']));
+   interlock||=p.drivetrain.directionBrake;
+   if(p.speed()<-.3)assert(p.drivetrain.gear>=0,'reverse must wait until forward motion stops');
+   peakReverse=Math.max(peakReverse,p.speed());
+ }
+ assert(interlock);assert.equal(p.drivetrain.displayGear,'R');assert(p.speed()>1);
+ assert(peakReverse<7.2,'reverse speed must stay below the limit throughout the shift');
  tick(180,['brake']);tick(90,['left','brake']);const left=p.wheelState().wheels.map(w=>w.steering);assert(left[0]>.5&&left[1]>.5);assert.deepEqual(left.slice(2),[0,0]);tick(120,['right','brake']);assert(p.wheelState().wheels[0].steering<-.5);
  // Drop the chassis without custom stabilizing forces: suspension must recover.
  const pos=p.body.translation();p.body.setTranslation({...pos,y:pos.y+.5});p.body.setLinvel({x:0,y:0,z:0});let min=1,max=0;

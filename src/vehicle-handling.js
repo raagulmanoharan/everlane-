@@ -51,7 +51,10 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:profile.progressiveSteering?11:9)));
    if(state.directionBrake||axes.brake)pedal=0;
    const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
-   state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?2.8:3),0,1);
+   // In the short reverse gear the rotating wheels keep driving the car
+   // after lift-off. Roll out of the throttle earlier and let Jolt coast.
+   const taper=pedal<0?4:3;
+   state.throttle=pedal*clamp((cap-Math.abs(speed))/taper,0,1);
    hand+=(axes.handbrake-hand)*(1-Math.exp(-dt*18));
    const pace=Math.abs(speed);
    // Limit binary-key steering for lane changes, but never steer on the
