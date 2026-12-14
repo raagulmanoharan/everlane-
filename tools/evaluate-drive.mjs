@@ -50,7 +50,7 @@ if(!quick){
  report.drive={metres:r.driving.length,recoveries:r.driving.recoveries,steps:r.driving.steps,missingRoad:r.roadMissingUpdates,
   missingGround:r.carMissingUpdates,missingNearSamples:r.nearCoverageMissingSamples,lateTiles:r.latePublications.length,
   tilesPublished:r.publications.length,closestTileM:Math.min(...r.publications.map(p=>p.nearestDistanceM)),
-  drainUpdates:r.drain.updates,drained:r.drain.completed};
+  peakTreeJobs:r.maxima.treeJobs,drainUpdates:r.drain.updates,drained:r.drain.completed};
  report.worldUpdateCpuMs={median:t.p50Ms,p95:t.p95Ms,p99:t.p99Ms,worst:t.maxMs,over16_67:t.over16Ms,over50:t.over50Ms};
  gate(trace.passed&&trace.continuousDrivePassed&&trace.drainCompleted&&trace.coverageCheckPassed&&trace.detailedGroundCoveragePassed,'Route completion or ground coverage');
  gate(r.publications.length>0&&r.latePublications.length===0,'Tile arrived inside 150 m');
@@ -73,6 +73,8 @@ if(!quick){
    gate(report.native.frameMs.p95Ms<=base.native.frameMs.p95Ms*1.1,'Hardware frame p95 rose over 10%');
   }
   gate(t.p95Ms<=base.worldUpdateCpuMs.p95*1.1,'CPU p95 rose over 10%');
+  gate(r.maxima.treeJobs<=base.drive.peakTreeJobs*1.35,'Tree queue grew over 35%');
+  gate(t.over50Ms<=base.worldUpdateCpuMs.over50+1,'More than one additional 50 ms stall');
   gate(t.over16Ms<=base.worldUpdateCpuMs.over16_67*1.1,'Slow world updates rose over 10%');
   for(const f of report.checkpoints){
    const b=base.checkpoints.find(b=>b.name===f.name);
