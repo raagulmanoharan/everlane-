@@ -1,8 +1,8 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn,vec2,max,min,length,mix,smoothstep,add,sub,mul,dFdx,dFdy,struct,positionWorld,positionView} from 'three/tsl';
-import {live, noise2, pooledWater, reliefNormal} from './surface-nodes.js';
+import {live, pooledWater, reliefNormal} from './surface-nodes.js';
 import {markingCoverage} from './road-marking-nodes.js';
-import {geometryAttribute, surfaceNoise} from './terrain-sampling.js';
+import {geometryAttribute, ecologyNoise} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
@@ -21,17 +21,19 @@ export function paintSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNo
 		const material = (Coat( 0., .2 )).toVar();
 		const paintFootprint = (max( length( dFdx( vSurfaceWorld.xz ) ), length( dFdy( vSurfaceWorld.xz ) ) )).toVar();
 		const paintAA = (sub( 1., smoothstep( .02, .12, paintFootprint ) )).toVar();
-		const wear = (mix( .5, surfaceNoise( vSurfaceWorld.xz.mul( 38. ) ), paintAA )).toVar();
-		const paintPatch = (surfaceNoise( vSurfaceWorld.xz.mul( vec2( 1.2, .7 ) ).add( 27. ) )).toVar(), paintChips = (mix( .5, surfaceNoise( vSurfaceWorld.xz.mul( vec2( 17., 6. ) ) ), paintAA )).toVar();
+		// The route is 21 km from the origin. Integer lattice keys avoid losing
+        // neighbouring chips to the large arguments of the sine hash.
+        const wear = (mix( .5, ecologyNoise( vSurfaceWorld.xz.mul( 38. ) ), paintAA )).toVar();
+		const paintPatch = (ecologyNoise( vSurfaceWorld.xz.mul( vec2( 1.2, .7 ) ).add( 27. ) )).toVar(), paintChips = (mix( .5, ecologyNoise( vSurfaceWorld.xz.mul( vec2( 17., 6. ) ) ), paintAA )).toVar();
 		const paintEdge = (min( vStripeSpan.x, vStripeSpan.y.sub( vStripeSpan.x ) )).toVar();
         // A worn stripe loses pigment and chips at its edges. A hard clip of
         // low frequency wear used to erase both centre lines across a lane.
         // Filter subpixel chips before applying the strip's geometric coverage.
-        const flakes=noise2(vSurfaceWorld.xz.mul(5.4).add(3.7)).mul(.68).add(wear.mul(.32));
-        const wearMask=smoothstep(.51,.78,flakes.mul(.63).add(paintPatch.mul(.37)));
+        const flakes=paintChips.mul(.54).add(wear.mul(.46));
+        const wearMask=smoothstep(.43,.74,flakes.mul(.78).add(paintPatch.mul(.22)));
         const chipMask=smoothstep(.58,.82,paintChips).mul(smoothstep(.35,.72,paintPatch));
-        const edge=vStripeSpan.y.greaterThan(0).select(sub(1.,smoothstep(.001,.021,paintEdge)),0.);
-        const paintMissing=max(wearMask,chipMask).mul(.76).add(edge.mul(.24)).mul(paintAA).toVar();
+        const edge=vStripeSpan.y.greaterThan(0).select(sub(1.,smoothstep(.002,.028,paintEdge)),0.);
+        const paintMissing=max(wearMask,chipMask).mul(.73).add(edge.mul(.27)).mul(paintAA).toVar();
 
 		const paintWater = (pooledWater( vSurfaceWorld.xz, surfaceWetness, surfaceSnow )).toVar();
 		diffuseColor.rgb.mulAssign( add( .47, mul( .29, paintPatch ) ).mul( add( .84, mul( .16, wear ) ) ).mul( sub( 1., paintMissing.mul( .45 ) ) ) );

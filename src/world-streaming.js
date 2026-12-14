@@ -291,7 +291,9 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
-  const streamBudget=recovery?12:missingDistance<3*world.size?4:3;
+  // Give the nearest unfinished block more of the same six milliseconds
+  // while the outer reserve is thin, without extending the frame deadline.
+  const streamBudget=recovery?12:missingDistance<3*world.size?4.5:3.5;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
