@@ -7,7 +7,7 @@ export const COUNTY_PROFILE_COLUMNS=Object.freeze([-1,-.92,-.5,0,.5,.92,1]);
 /** A small physical crown, shared by render meshes, tyre queries and collision.
  * Junctions and shared tapers stay coplanar: no material-only displacement. */
 export function countyProfileWeight(road,s){
- if(road.junction)return 0;
+ if(road.junction||road.junctionFlat)return 0;
  let distance=Math.min(s,road.length-s);
  for(const connection of road.connections||[])distance=Math.min(distance,Math.abs(s-connection.s));
  let weight=smooth(5,32,distance);

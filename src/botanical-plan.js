@@ -14,7 +14,27 @@ export function botanicalAppearance(t,worldSeed){
  // so genome, height, lean and colour identities never change.
  return {id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.82+r()*.34};
 }
-export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSeed);return {...p,options:variation(p.preset,p.seed)};}
+export function botanicalPlan(t,worldSeed){
+ const p=botanicalAppearance(t,worldSeed),options=variation(p.preset,p.seed);
+ if(t.streetTree){
+   // Keep the broad upper crown. Thin interior wood and overlapping sprays
+   // before generating either LOD so the branch silhouettes still line up.
+   const {branch,leaves}=options;
+   branch.start[1]=.41+(p.seed%13)*.008;
+   branch.radius[0]*=.51+(p.seed%12)*.012;
+   branch.gnarliness[0]=.057+(p.seed%9)*.004;
+   branch.children[0]=7+p.seed%2;
+   branch.children[1]=4;
+   branch.twist[0]+=(p.seed%17-8)*.045;
+   branch.length[1]*=1.22;
+   branch.angle[1]=57+p.seed%11;
+   branch.angle[2]*=.94;
+   leaves.size*=1.3;
+   leaves.sizeVariance=.39;
+   leaves.start=.06;
+ }
+ return {...p,options};
+}
 export function variation(preset,seed){
  const o=structuredClone(TreePreset[preset]),r=Alea('ez-genetics-v3',String(seed));o.seed=seed;
  // Retain the original recursive branching/leaf density and all native textures.

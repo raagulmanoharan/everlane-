@@ -111,8 +111,9 @@ export function* buildCountyStreets(world, group, ox, oz) {
       // Pedestrian slabs use their own weathered paving response. The asphalt
       // road material also carries lane/snow tyre masks, which do not belong on
       // a narrow front-door path or drainage gutter.
-      ribbon(point(i/count),point((i+1)/count),path.width,world.pavements.concrete,.035,.11);
+      ribbon(point(i/count),point((i+1)/count),path.width,world.pavements.concrete,path.kind==='forecourt'?.071:.035,.11);
     }
+    if(path.kind==='forecourt')continue;
     for(const station of reclaimedEntranceStations(path)){yield;if(accepted(station))plant(station.x,station.z,station.id,.025,station.direction);}
   }
   const lamps=countyStreetLights(plan).filter(l=>owns(l.x,l.z));

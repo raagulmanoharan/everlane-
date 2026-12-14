@@ -28,20 +28,24 @@ export function rainMaterial(u){
   const center=p.add(anchor),toEye=cameraPosition.sub(center),view=normalize(toEye);
   const velocity=vec3(wind.mul(4),motion.x.mul(-9),wind.mul(1.8)).sub(live(u.observerSpeed,'vec3'));
   const side=normalize(cross(velocity,view).add(vec3(.00001,0,0)));
-  const exposure=mix(.014,.032,motion.y),mass=motion.z.mul(motion.z);
-  const width=mix(.007,.024,mass).add(toEye.length().mul(.0016));
-  m.positionNode=center.add(side.mul(positionGeometry.x).mul(width)).add(velocity.mul(positionGeometry.y).mul(exposure));
+  // A short shutter, narrower drops and flashes of reflected sky. Vary
+  // the fall angle in coherent gusts instead of making parallel white bars.
+  const gust=sin(center.x.mul(.28).add(center.z.mul(.17)).add(time.mul(1.71)));
+  const exposure=mix(.006,.019,motion.y),mass=motion.z.mul(motion.z);
+  const width=mix(.002,.008,mass).add(toEye.length().mul(.00205));
+  m.positionNode=center.add(side.mul(positionGeometry.x).mul(width)).add(velocity.add(vec3(gust.mul(1.65),0,gust.mul(.9))).mul(positionGeometry.y).mul(exposure));
   const edge=max(max(abs(p.x),abs(p.z)).div(15),abs(p.y).div(9));
-  const fade=smoothstep(1.75,3.1,toEye.length()).mul(float(1).sub(smoothstep(.78,1,edge)));
+  const fade=smoothstep(1.35,2.7,toEye.length()).mul(float(1).sub(smoothstep(.78,1,edge)));
   const q=uv().sub(.5),softWidth=exp(q.x.mul(q.x).mul(-15));
   const ends=smoothstep(0,.18,uv().y).mul(float(1).sub(smoothstep(.48,1,uv().y)));
-  const glint=mix(.23,.92,motion.w.pow(2)).mul(mix(.6,1,mass));
+  const glint=mix(.34,.89,motion.w.pow(3)).mul(mix(.68,1,mass));
+  m.colorNode=vec3(.72,.81,.85).mul(varying(mix(.75,1.3,motion.y)));
   m.opacityNode=materialOpacity.mul(varying(fade.mul(glint))).mul(softWidth).mul(ends);
   return m;
 }
 export function splashMaterial(geometry,u){
-  const m=new PointsNodeMaterial({color:0xb9c5cc,size:.045,transparent:true,opacity:.52,depthWrite:false}),p=particle(geometry),motion=particle(geometry,'splashMotion'),time=live(u.splashTime),anchor=live(u.splashAnchor,'vec3');
-  const phase=fract(time.mul(motion.x.mul(.45).add(.55)).add(motion.x.mul(17))),age=phase.div(.26),radius=age.mul(motion.x.mul(.055).add(.025));
+  const m=new PointsNodeMaterial({color:0xb9c5cc,size:.025,transparent:true,opacity:.67,depthWrite:false}),p=particle(geometry),motion=particle(geometry,'splashMotion'),time=live(u.splashTime),anchor=live(u.splashAnchor,'vec3');
+  const phase=fract(time.mul(motion.x.mul(1.15).add(1.61)).add(motion.x.mul(17))),age=phase.div(.26),radius=age.mul(motion.x.mul(.055).add(.025));
   m.positionNode=p.add(vec3(cos(motion.y).mul(radius),sin(age.clamp(0,1).mul(Math.PI)).mul(motion.x.mul(.04).add(.035)),sin(motion.y).mul(radius)));
   const distance=p.xz.sub(anchor.xz).length(),fade=motion.z.mul(live(u.splashAmount)).mul(smoothstep(2.7,3.6,distance)).mul(float(1).sub(smoothstep(8,12,distance))).mul(float(1).sub(smoothstep(2,4,abs(p.y.sub(anchor.y))))).mul(smoothstep(0,.08,age)).mul(float(1).sub(smoothstep(.4,1,age)));
   m.opacityNode=materialOpacity.mul(varying(fade)).mul(float(1).sub(smoothstep(.12,.5,uv().sub(.5).length())));m.alphaTest=.003;return m;

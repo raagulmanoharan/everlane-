@@ -132,13 +132,22 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   surfaceLayer(material,'botanical-weather',50,s=>{
     let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
     if(leaves)color=foliageReflectance(color);
+    else if(!plant){
+      // Rain darkens the porous base and exposed heartwood differently.
+      const foot=smoothstep(.06,1.85,local.y);
+      const grain=sin(local.x.mul(14).add(local.z.mul(11))).mul(.038);
+      color=color.mul(mix(.36,.72,foot).add(grain)).mul(vec3(.92,.96,.89))
+        .mul(float(1).sub(wet.mul(.36)));
+    }
     color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
     if(leaves){
       // Cool dead shade underneath, yellow-green edges on exposed sprays.
       // Seed lives in the vertex stream, independent of the screen or wind.
       const hue=mix(vec3(.74,.89,.91),vec3(1.17,1.12,.78),seed);
       const light=plant?smoothstep(.04,.85,local.y):canopy;
-      color=color.mul(hue).mul(mix(vec3(.76,.82,.87),vec3(1.18,1.13,.91),light));
+      const cluster=sin(local.x.mul(1.78).add(seed.mul(13))).mul(sin(local.z.mul(2.31).add(local.y.mul(1.6))));
+      color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.22,1.15,.87),light))
+        .mul(cluster.mul(.12).add(.98));
     }
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};

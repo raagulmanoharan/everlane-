@@ -1,0 +1,56 @@
+import {traceRoute} from './county-route-planner.js';
+
+export const distanceLabel=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(Math.max(0,d)/5)*5+' m';
+
+export function mapPin(planner,atlas,target,scale){
+  const limit=Math.min(150,14/scale),hit=planner.nearest(target,limit);
+  const wet=atlas.waterLevelAt(target.x,target.z)!==null;
+  if(wet){
+    const onBridge=hit&&hit.offset<9&&atlas.candidates(target.x,target.z).some(q=>q.structure==='deck'&&q.edge===hit.section.id);
+    if(!onBridge)return {error:'Open water. Choose a bridge or a road on land.'};
+  }
+  if(!hit)return {error:'No road within '+Math.round(limit)+' m. Zoom in and choose a road.'};
+  return {hit,confirm:hit.offset>Math.min(25,6/scale)};
+}
+
+// Keep the exact route polyline, but turn a multi-piece junction into a single
+// instruction at its entrance. A bend on the same street never cues a turn.
+export function routeGuide(route){
+  const points=[],turns=[];
+  let distance=0,previous;
+  function push(x,y){
+    const last=points.at(-1),gap=last?Math.hypot(last.x-x,last.z+y):0;
+    if(last&&gap<.01)return;
+    distance+=gap;
+    points.push({x,z:-y,s:distance});
+  }
+  for(const leg of route.legs){
+    const {arc}=leg;
+    if(!arc.section.turn&&Math.abs(leg.to.s-leg.from.s)>.1){
+      if(previous&&previous.arc.section.parent!==arc.section.parent){
+        const a=previous.arc.exit,b=arc.enter;
+        const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
+        if(Math.abs(angle)>.46)turns.push({s:previous.end,arrow:angle>0?'↱':'↰',name:arc.section.name});
+      }
+      previous={arc};
+    }
+    traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
+    if(previous?.arc===arc)previous.end=distance;
+  }
+  turns.push({s:distance,arrow:'●',name:route.name});
+  let cursor=1;
+  return function locate(pos){
+    let best=Infinity,progress=0,next=cursor;
+    for(let i=Math.max(1,cursor-20);i<Math.min(points.length,cursor+48);i++){
+      const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
+      const t=Math.max(0,Math.min(1,((pos.x-a.x)*dx+(pos.z-a.z)*dz)/(dx*dx+dz*dz)));
+      const gap=Math.hypot(pos.x-a.x-t*dx,pos.z-a.z-t*dz);
+      if(gap<best){best=gap;next=i;progress=a.s+t*(b.s-a.s);}
+    }
+    cursor=next;
+    if(Math.hypot(pos.x-route.x,pos.z-route.z)<14&&distance-progress<25)return {arrived:true};
+    if(best>30)return {lost:true};
+    const turn=turns.find(t=>t.s>progress-7)||turns.at(-1);
+    return {...turn,metres:Math.max(0,turn.s-progress)};
+  };
+}

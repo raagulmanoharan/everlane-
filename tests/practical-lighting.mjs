@@ -10,8 +10,10 @@ const scene=new THREE.Scene(),lighting=createNightLighting(scene,{chunks:new Map
 const originalLights=scene.children.filter(o=>o.isLight);
 assert.equal(originalLights.length,12);
 lighting.update(0,position,{daylight:1,mist:.8,cloudCover:.95});
-assert(practicalLightLevel({daylight:1,mist:.8,cloudCover:.95})>.35,'gloomy daytime lamps should illuminate their surroundings');
-assert.equal(lighting.state.streetActive,2);assert(lighting.state.sources.every(s=>s.intensity>75));
+assert.equal(practicalLightLevel({daylight:1,mist:1,cloudCover:1}),0,'no street light in daytime mist');
+assert.equal(lighting.state.streetActive,0);
+assert(lighting.state.sources.every(s=>s.intensity===0));
+assert(practicalLightLevel({daylight:.3})>0&&practicalLightLevel({daylight:.3})<1,'twilight fades smoothly');
 lighting.update(0,position,{daylight:0});assert(lighting.state.sources.find(s=>s.kind==='billboard').intensity>2000);
 lighting.setEnabled(false);lighting.update(0,position,{daylight:0});assert.equal(lighting.state.streetActive,0);
 lighting.setEnabled(true);lighting.update(0,position,{daylight:0});
@@ -25,4 +27,4 @@ group.userData.practicalLights=[];group.userData.streetLamps=[];group.userData.b
 for(let i=0;i<30;i++)lighting.update(.1,position,{daylight:0});
 assert.equal(lighting.state.streetActive,0);assert.deepEqual(scene.children.filter(o=>o.isLight),originalLights);
 assert(originalLights.every(l=>!l.castShadow));lighting.dispose();assert.equal(scene.children.length,0);
-console.log('PASS: rotated world targets, overcast photocells, real illumination, fixed twelve-light pool, eviction and disposal.');
+console.log('PASS: rotated world targets, twilight photocells, real illumination, fixed twelve-light pool, eviction and disposal.');

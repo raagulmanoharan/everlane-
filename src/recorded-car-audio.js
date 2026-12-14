@@ -38,7 +38,7 @@ export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
    dry+=effort*(1-wet);
    // Slip pushes a sheet of water out from the loaded contact patch.
    // Preserve the mechanical tread sound in the two dry wheel tracks.
-   water+=(effort+(.31*scrub+.44*side)*share*roll)*wet;
+   water+=(effort+(.31*scrub+.44*side)*share*roll)*wet*(1+.87*(w.retention||0));
    // A brake chirp is shorter/quieter than sustained sideways scrub.
    squeal+=share*clamp(side*.96+scrub*.23)*clamp(((w.roll??contact.speed??0)-2)/7);
   }else if(['gravel','dirt','rock','mud','grass'].includes(w.surface)){

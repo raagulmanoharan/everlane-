@@ -66,19 +66,21 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		ground.assign( mix( ground, farmSoil, max( 0., vFieldMask ).mul( add( .10, exposedEarth.mul( .32 ) ) ) ) );
 		ground.assign( mix( ground, grit, gravelBand ) );
 
-		// Project cliff stone along the dominant side of steep surfaces. A second
-		// top-down sample keeps gradual shoulders seamless and limits texture cost.
+		// Blend the two side projections over a narrow normal interval. The
+		// albedo and bedding follow continuous coordinates around buttresses.
 
 		const terrainNormal = (abs( normalize( vSurfaceNormal ) )).toVar();
 		const slope = (sub( 1., terrainNormal.y )).toVar();
-		const cliffUV = (select( terrainNormal.x.greaterThan( terrainNormal.z ), vec2( vSurfaceWorld.z, vSurfaceWorld.y ), vec2( vSurfaceWorld.x, vSurfaceWorld.y ) )).toVar();
+		const flank=smoothstep(-.12,.12,terrainNormal.x.sub(terrainNormal.z)).toVar();
+		const cliffUV=vec2(vSurfaceWorld.x.mul(.64).add(vSurfaceWorld.z.mul(.77)),vSurfaceWorld.y).toVar();
 
 		// World-anchored, non-periodic offsets and rotated scales break the stone
 		// tile grid. Implicit texture derivatives retain mip filtering across the smooth warp.
 
 		const stoneWarp = (vec2( surfaceNoise( p.mul( .019 ) ), surfaceNoise( p.mul( .023 ).add( vec2( 31., 17. ) ) ) ).mul( 5. )).toVar();
-		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (cliffUV.mul(.058).add(stoneWarp.mul(.19))).toVar();
-		const rockTop = (terrainSample( uGroundRock, stoneUV )).toVar(), rockFace = (terrainSample( uGroundRock, faceUV )).toVar();
+		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (vSurfaceWorld.xy.mul(.058).add(stoneWarp.mul(.19))).toVar();
+		const sideUV=vSurfaceWorld.zy.mul(.058).add(stoneWarp.mul(.19));
+		const rockTop = (terrainSample( uGroundRock, stoneUV )).toVar(), rockFace = mix(terrainSample(uGroundRock,faceUV),terrainSample(uGroundRock,sideUV),flank).toVar();
 		rockTop.mulAssign( add( .87, mul( .19, surfaceNoise( p.mul( .011 ) ) ) ) );
 		rockFace.mulAssign( add( .87, mul( .19, surfaceNoise( vec2( cliffUV.x.mul( .013 ), cliffUV.y.mul( .021 ) ) ) ) ) );
 		const rock = (mix( rockTop, rockFace, smoothstep( .08, .38, slope ) )).toVar();

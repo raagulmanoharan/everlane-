@@ -150,7 +150,7 @@ const spawn=String.raw`
 const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.raw`
   const {DRIVE_STARTS,driveStartPose}=await import('/src/drive-starts.js');
   const start=DRIVE_STARTS.find(s=>s.id===${JSON.stringify(startId)});
-  destinationPose=start&&driveStartPose(county,start,${startDirection});
+  destinationPose=${startId==='crosstown'?"(await import('/src/crosstown.js')).avenuePose(county,":"start&&driveStartPose(county,start,"}${startDirection});
   if(!destinationPose)throw Error('Unavailable drive-start address');
   nativeProfile.initialPose={kind:'QA initial qualified road address only',pose:{...destinationPose}};
 `:scenario==='june-turnout'?String.raw`
@@ -169,15 +169,17 @@ const comparisonSpawn=scenario==='town'?spawn:(scenario==='drive-start'?String.r
   nativeProfile.initialPose={kind:'QA initial forest road address only',roadId:road.id,index,pose:{...destinationPose}};
 `:String.raw`
   nativeProfile.initialPose={kind:'Unchanged game opening, no QA relocation',z:startZ};
-`)+String.raw`
+`);
+const comparisonWeather=String.raw`
   environment.setState({snowBlend:0,elapsed:0,solarElapsed:1800*7.55,mist:.78,weatherAmount:.2,wetness:.78,cloudCover:.9,mood:.72,wind:.12});
 `+`\n  environment.setState(${JSON.stringify({...weatherOverride!==null?{weatherAmount:weatherOverride}:{},...moodOverride?{solarElapsed:1800*({day:7.55,dusk:7.74,night:7.92}[moodOverride])}:{}})});\n`;
 (async()=>{
  const {createServer}=await import(pathToFileURL(path.join(project,'node_modules/vite/dist/node/index.js')).href);
  const server=await createServer({root:project,cacheDir:path.join(output,'vite-cache'),server:{host:'127.0.0.1',port:Number(process.env.PROFILE_PORT||5473),strictPort:true,hmr:false,watch:null},plugins:[candidateAtlas.plugin,{name:'native-performance-observer',enforce:'pre',transform(code,id){if(photoLimit&&id.split('?')[0].endsWith('/src/render/runtime.js'))return code.replace('return {texture: limit, renderbuffer: limit};', 'return {texture: Math.min(limit,'+photoLimit+'), renderbuffer: Math.min(limit,'+photoLimit+')};');if(!id.split('?')[0].endsWith('/src/main.js'))return;
-  const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=destination?',pauseAnchor='  let paused=true;';
+  const gpuAnchor="  $('game').appendChild(renderer.domElement);",poseAnchor='  const destinationPose=',pauseAnchor='  let paused=true;';
+  const spawnAnchor=code.includes('  const onCrosstown=')?'  const onCrosstown=':pauseAnchor;
   for(const marker of [gpuAnchor,poseAnchor,pauseAnchor])if(!code.includes(marker))throw Error('Native profile source anchor changed: '+marker);
-  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=destination?').replace(pauseAnchor,comparisonSpawn+'\n'+pauseAnchor);
+  let observed=code.replace(gpuAnchor,gpuAnchor+'\n'+instrument).replace(poseAnchor,'  let destinationPose=').replace(spawnAnchor,comparisonSpawn+'\n'+spawnAnchor).replace(pauseAnchor,comparisonWeather+'\n'+pauseAnchor);
   if(initialSceneTier!==null){if(!observed.includes('createSceneBudget();'))throw Error('No scene budget anchor');observed=observed.replace('createSceneBudget();',`createSceneBudget({initialTier:${initialSceneTier}});`);}
   const mark=name=>`console.log('NATIVE_BOOT_STAGE',JSON.stringify({name:${JSON.stringify(name)},ms:performance.now()}));`;
   observed=observed.replace(/ui\.progress\('[^']+',(\d+)\);/g,(match,n)=>match+mark('loading-'+n));

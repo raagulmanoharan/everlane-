@@ -42,7 +42,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  // their own geometry before merging.
  const plain=new Map();
  const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null,markingFrame=null)=>{
-  const materialParameters=surfaceCell?.markingPoints?points.map(([x,,z])=>junctionMaterialParameters(world.county,surfaceCell,x,z)):null;
+  const materialParameters=surfaceCell?.crosstown&&surfaceCell.markingPoints?points.map(()=>({road:[1.9,4]})):surfaceCell?.markingPoints?points.map(([x,,z])=>junctionMaterialParameters(world.county,surfaceCell,x,z)):null;
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
   const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   if(!finishCell&&!trackCell&&!markingFrame&&material!==world.paintMaterial&&material!==world.centerPaintMaterial&&material!==world.journeyGravel){
@@ -107,7 +107,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  };
  const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.junctionNodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
-  if(cell.markingPoints)yield* prepareJunctionMaterialChart(world.county,cell);
+  if(cell.markingPoints&&!cell.crosstown)yield* prepareJunctionMaterialChart(world.county,cell);
   if(++work%16===0||cell.markingPoints)yield;
   const {points}=cell;
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
@@ -140,7 +140,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       quad([p,[p[0],py-.12,p[2]],q,[q[0],qy-.12,q[2]]],materials.concrete);
     }
    }
-  }else if(!unpaved){
+  }else if(!unpaved&&!cell.crosstown){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025,true);
@@ -190,8 +190,24 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   }else for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
   if(!cell.county&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
-  const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
+  const atJunction=cell.crosstown?cell.role==='fork'||world.county.manifest.crosstown.centres.some(j=>Math.hypot(cell.center.x-j.x,cell.center.z-j.z)<(cell.laneLayout==='four-lane'?13:14)):junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
+  if(cell.crosstown&&cell.role!=='fork'){
+   const [a,b]=cell.centers,len=Math.hypot(b[0]-a[0],b[2]-a[2]),tx=(b[0]-a[0])/len,tz=(b[2]-a[2])/len;
+   // Place transverse paint in the road chart, including at chunk boundaries.
+   for(const j of world.county.manifest.crosstown.centres){
+    if(Math.hypot(cell.center.x-j.x,cell.center.z-j.z)>18)continue;
+    for(const side of [-1,1]){
+     const avenue=cell.laneLayout==='four-lane',distance=avenue?10.7:12.5;
+     const at=(j.x-a[0])*tx+(j.z-a[2])*tz+side*distance;
+     if(at<0||at>=len)continue;
+     const corner=(d,s)=>[a[0]+tx*(at+s)+tz*d,j.y+.074,a[2]+tz*(at+s)-tx*d];
+     const stripe=(l,r,start,end)=>quad([corner(l,start),corner(r,start),corner(l,end),corner(r,end)],world.paintMaterial);
+     if(avenue&&j.side===0)for(let d=-6.9;d<6.9;d+=1.04)stripe(d,d+.54,-1.42,1.42);
+     if(!avenue)stripe(side<0?.18:-cell.width/2+.25,side<0?cell.width/2-.25:-.18,-.20,.20);
+    }
+   }
+  }
   if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
    const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
    for(const side of [-1,1])if(!urbanLocal&&cell.edgePaint?.[side===1?0:1]!==false)strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.13,world.paintMaterial||materials.concrete,.025,cell.structure!=='deck');

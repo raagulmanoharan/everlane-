@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import Alea from 'alea';
 import { createClimate,weatherWind,winterBlend,countySnowPotential,WET_CLIMATE } from './climate.js';
 import { districtAt } from './county-districts.js';
-import { updateHeightFog,setAtmosphereDaylight } from './atmosphere.js';
+import { updateHeightFog,setAtmosphereDaylight,setRainVeil } from './atmosphere.js';
 
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
@@ -117,6 +117,7 @@ export class Environment {
       wind: clamp(weatherWind(this._wind,this._weather,this.elapsed)+this.gustFront.state.intensity*.38,0,1),
       gustFront:{...this.gustFront.state},preRainDust:this.preRainDust?.state??null,
       sunStrength: this._sunStrength,
+      hillLight:this.hillLight||0,
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
       rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
@@ -205,6 +206,7 @@ export class Environment {
     // Fronts thicken the distance fog smoothly, especially in snowfall. Keep
     // nearby road markings legible while letting the horizon fall away.
     const clearing = daylight*(1-THREE.MathUtils.smoothstep(this._weather,.30,.93))*(1-this._townFog);
+    setRainVeil(this._rainIntensity*this._rainIntensity);
     const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
     // Weather owns density. The old survey clarity override also ran during
     // ordinary destination arrivals, clearing up to 68% of the streaming cover.
@@ -217,7 +219,17 @@ export class Environment {
     this.ambient.intensity = (1-daylight)*.36 + daylight*(.17-this._cloudCover*.04-this._weather*.025);
     this.sun.intensity = this._sunStrength * (4.8+clearing*14.5);
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + clearing*.79 + this._warmth * .55, 0, 1));
-    this.sun.position.set(this._anchor.x + Math.cos(angle) * 151, this._anchor.y + elevation * 86, this._anchor.z - 295);
+    // Morning light down the street canyon after rain. Feather over several
+    // blocks and keep sky, shadow map and reflected light on the same bearing.
+    const district=this.world?.county?.manifest?.crosstown;
+    const radius=district?Math.hypot(this._anchor.x+7790,(this._anchor.z+21400)*2):Infinity;
+    const light=this.hillLight=(1-THREE.MathUtils.smoothstep(radius,600,1430))*daylight;
+    const opening=light*clearing;
+    this.scene.fog.color.lerp(this._sunDay,.28*opening);
+    this.ambient.intensity+=light*.29+this._rainIntensity*.18*daylight;
+    this.sun.intensity*=(1+.53*opening)*(1-.89*this._rainIntensity);
+    const east=Math.cos(angle);
+    this.sun.position.set(this._anchor.x+east*(151+172*light),this._anchor.y+elevation*(86+40*light),this._anchor.z-295+221*light);
     this.sun.target.position.copy(this._anchor);
     this.sun.target.updateMatrixWorld();
 

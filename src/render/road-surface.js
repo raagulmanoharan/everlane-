@@ -103,6 +103,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// lobes, not by lifting the diffuse colour into a grey puddle decal.
 
 		road.mulAssign( sub( 1., surfaceWetness.mul( mix( .60, .28, worn ) ) ).sub( roadWater.mul( .08 ) ) );
+		// Wind shears the water film. Daylight catches scattered impact
+		// crowns even at angles where a specular lobe would miss the eye.
+		const run=p.mul(vec2(2.8,8.4)).add(vec2(surfaceTime.mul(.83),surfaceTime.mul(-.43)));
+		const spatter=smoothstep(.72,.91,wetNoise(run)).mul(surfaceRain).mul(roadWater).mul(reliefFade);
+		road.addAssign(vec3(.13,.15,.16).mul(spatter));
 		road.mulAssign( mix( mix( .78, 1., smoothstep( .24, .72, roadData.r ) ), 1., worn ) );
 		const drift = (wetNoise( p.mul( vec2( .23, .065 ) ) ).mul( .65 ).add( wetNoise( p.mul( vec2( .75, .28 ) ) ).mul( .35 ) )).toVar();
 		const brokenSurface = (smoothstep( .52, .79, wetNoise( p.mul( .61 ).add( 23. ) ).mul( .65 ).add( wetNoise( p.mul( 2.8 ).add( 9. ) ).mul( .35 ) ) )).toVar();
@@ -140,7 +145,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		const stoneNormal = (asphaltRead( roadNormal, roadA, roadB, roadBlend, roadDx, roadDy ).mul( 2. ).sub( 1. )).toVar();
 		stoneNormal.xy.mulAssign( normalScale.mul( mix( 1., .22, roadWater ) ).mul( sub( 1., slush.mul( .52 ) ) ) );
 		normal.assign( nativeRoadNormal( stoneNormal ) );
-		const rippleHeight = (rainRipple( p, surfaceTime ).mul( roadWater ).mul( surfaceRain )).toVar();
+		const rippleHeight = (rainRipple( p, surfaceTime ).mul( roadWater ).mul( surfaceRain ).mul(reliefFade).add(spatter.mul(.0015))).toVar();
 
 		// Broad wear stays around a centimetre: the former 35 mm noise bent the
 		// reflected sky into soft grey waves. Scanned aggregate disappears into mips

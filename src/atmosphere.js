@@ -3,8 +3,9 @@ import {Fn,fog,vec3,vec4,float,positionWorld,cameraPosition,reference,mix,exp,ma
 import {live,noise2} from './render/surface-nodes.js';
 import {xzFogLayer} from './render/xz-fog-nodes.js';
 import {XZ_FOG_PROFILE} from './xz-fog.js';
-const drift={value:new Vector2()},surfaceMist={value:new Vector3(1,4.5,0)},volumeFogState={value:new Vector2(0,1)},horizontalAnchor={value:new Vector2()};
+const rainfall={value:0},drift={value:new Vector2()},surfaceMist={value:new Vector3(1,4.5,0)},volumeFogState={value:new Vector2(0,1)},horizontalAnchor={value:new Vector2()};
 export const atmosphereUniforms={clock:{value:0},daylight:{value:1},surfaceMist,horizontalAnchor};
+export function setRainVeil(value){rainfall.value=value;}
 export function setFogPlayerPosition(x,z){if(Number.isFinite(x)&&Number.isFinite(z))horizontalAnchor.value.set(x,z);}
 export function setAtmosphereDaylight(value){atmosphereUniforms.daylight.value=MathUtils.clamp(value,0,1);volumeFogState.value.y=atmosphereUniforms.daylight.value;}
 export function setVolumetricFogActive(enabled){volumeFogState.value.x=enabled?1:0;}
@@ -31,7 +32,16 @@ export function installHeightFog(scene){
     const farColor=color.mul(mix(vec3(.78),vec3(.98,1.02,1.06),distant)).mul(mix(1,.56,shadow)),localColor=color.mul(mix(mix(.68,.38,state.y),.78,smoothstep(2,65,height)));
     const xzColor=color.mul(mix(.68,.38,state.y)),factor=float(1).sub(farT.mul(xzT).mul(localT));
     const scattered=farColor.mul(float(1).sub(farT)).mul(xzT).add(xzColor.mul(float(1).sub(xzT))).mul(localT).add(localColor.mul(float(1).sub(localT)));
-    return vec4(scattered.div(max(factor,.000001)),factor);
+    // Rain is a shallow moving veil over the road plus finer suspended water
+    // along the sightline. Integrate it against existing air transmission once.
+    const rain=live(rainfall);
+    const splash=exp(abs(height).mul(-.54)).mul(1.35);
+    const optical=span.mul(rain.mul(.0074)).mul(bank).mul(splash.add(.83)).mul(smoothstep(1.8,15,range));
+    const clear=exp(optical.negate());
+    const combined=float(1).sub(float(1).sub(factor).mul(clear));
+    const silver=mix(vec3(.014,.021,.035),vec3(.34,.405,.46),state.y);
+    const light=scattered.mul(clear).add(silver.mul(float(1).sub(clear)));
+    return vec4(light.div(max(combined,.000001)),combined);
   })();
   scene.fogNode=fog(field.rgb,field.a);
 }

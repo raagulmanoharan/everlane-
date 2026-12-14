@@ -1,3 +1,4 @@
+import {retention} from './street-drainage.js';
 import initJolt from './jolt-runtime.js';
 import {readVehicleInput} from './vehicle-input.js';
 import {HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
@@ -84,6 +85,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    const point=wheels[i].GetContactPosition();cache.point.x=point.GetX();cache.point.y=point.GetY();cache.point.z=point.GetZ();
    let material=entry?.mesh?CONTACT_MATERIALS[entry.mesh.GetTriangleUserData(subShape)]||'terrain':entry?.material||'terrain';
    if(material==='terrain')material=surfaceAt?.(cache.point,wheels[i].GetContactNormal().GetY())||'dirt';
+   cache.retention=material==='asphalt'?retention(cache.point.x,cache.point.z):0;
    cache.material=material;cache.body=bodyID;cache.shape=shape;cache.until=simulationTime+.05;handling.surfaceQueries++;handling.surfaces[i]=material;
   }
   // Native slip curves and brake torque create the slide. The park brake
@@ -101,7 +103,12 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   const steer=input.steering,angle=Math.abs(steer)*HANDLING.maxSteer;
   for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
   let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);
-  for(let i=0;i<4;i++){const cache=surfaces[i],surface=surfaceResponse(cache.material,wet,cover,cache.response);cache.grip+=(surface.grip-cache.grip)*blend;cache.rolling=surface.rolling;handling.grip[i]=cache.grip;if(wheels[i].HasContact())rolling+=surface.rolling*.25;}
+  for(let i=0;i<4;i++){const cache=surfaces[i],surface=surfaceResponse(cache.material,wet,cover,cache.response);
+   // A loaded tyre sheds water in the gutter and recovers progressively on
+   // the crown. Limit the change on ice, at low speed and on dry asphalt.
+   const water=(cache.retention||0)*wet*wet*(1-cover)*Math.min(1,Math.abs(speed)/18);
+   cache.grip+=(surface.grip*(1-.082*water)-cache.grip)*blend;
+   cache.rolling=surface.rolling+Math.max(water,0)*.006;handling.grip[i]=cache.grip;if(wheels[i].HasContact())rolling+=cache.rolling*.25;}
   const horizontal=Math.hypot(vx,vz),magnitude=Math.hypot(vx,vy,vz);
   if(magnitude>.05){const air=HANDLING.airDrag*magnitude,ground=horizontal>.05?mass*9.81*rolling/horizontal:0;force.Set(-vx*(air+ground),-vy*air,-vz*(air+ground));raw.AddForce(force);}
   state.throttle=input.throttle;state.directionBrake=input.directionBrake;handling.steer=steer;handling.handbrake=input.handbrake;

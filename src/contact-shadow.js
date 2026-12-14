@@ -7,7 +7,7 @@ import {live} from './render/surface-nodes.js';
 export function createContactShadow(scene,world){
   const geometry=new THREE.PlaneGeometry(2.4,5.2,4,8);geometry.rotateX(-Math.PI/2);
   const original=geometry.attributes.position.array.slice();
-  const uniforms={strength:{value:.43},tyres:{value:Array.from({length:4},()=>new THREE.Vector3(0,0,0))}};
+  const uniforms={strength:{value:.61},tyres:{value:Array.from({length:4},()=>new THREE.Vector3(0,0,0))}};
   const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   material.uniforms=uniforms;
   material.colorNode=Fn(()=>{
@@ -16,9 +16,9 @@ export function createContactShadow(scene,world){
     const alpha=float(1).sub(smoothstep(-.08,.40,bodyDistance)).mul(live(uniforms.strength)).mul(.82).toVar();
     for(let i=0;i<4;i++){
       const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.27,.40));
-      alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.38).mul(tyre.z));
+      alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.54).mul(tyre.z));
     }
-    return vec4(0,0,0,min(.67,alpha));
+    return vec4(0,0,0,min(.86,alpha));
   })();
   const mesh=new THREE.Mesh(geometry,material);mesh.name='Vehicle ground contact';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   const forward=new THREE.Vector3(),contacts=Array.from({length:4},()=>new THREE.Vector3());let contactCount=0;
@@ -43,7 +43,7 @@ export function createContactShadow(scene,world){
     const centerY=cy+slopeX*(position.x-cx)+slopeZ*(position.z-cz);
     const road=contactCount?world.driveSurfaceAt?.(position.x,position.z,centerY+.35):null;
     const lift=road&&Math.abs(road.surfaceY-centerY)<.14?Math.max(0,road.surfaceY-centerY):0;
-    material.uniforms.strength.value=.43*(vehicle?Math.min(1,contactCount/3):1);
+    material.uniforms.strength.value=.61*(vehicle?Math.min(1,contactCount/3):1);
     for(let i=0;i<p.count;i++){const x=original[i*3],z=original[i*3+2],wx=position.x+c*x+s*z,wz=position.z-s*x+c*z;p.setXYZ(i,wx,cy+slopeX*(wx-cx)+slopeZ*(wz-cz)+lift+.012,wz);}
     p.needsUpdate=true;
   },dispose(){scene.remove(mesh);geometry.dispose();material.dispose();}};

@@ -1,5 +1,6 @@
 import {cpSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
+import {COUNTY_ASSET_ROOT} from './src/county-release.js';
 import {defineConfig} from 'vite';
 
 // The normal build publishes every review gallery. The optional game build
@@ -14,6 +15,9 @@ export default defineConfig(({command, mode}) => {
       name: 'copy-game-public-files',
       writeBundle(options) {
         const publicDir = resolve('public');
+        // Older map releases remain in Git and in the normal distribution.
+        // Only copy the selected immutable release into the portable game.
+        const releases=resolve(publicDir,'world/releases'),selected=resolve(publicDir,'.'+COUNTY_ASSET_ROOT);
         const reviewDir = resolve(publicDir, 'review');
         const linkedReviews = new Set();
         for (const page of ['credits.html', 'reference-study.html', 'liminal-notes.html']) {
@@ -30,8 +34,11 @@ export default defineConfig(({command, mode}) => {
         }
         cpSync(publicDir, options.dir, {
           recursive: true,
-          filter: source => !source.startsWith(reviewDir + sep) || linkedReviews.has(source)
-            || [...linkedReviews].some(path => path.startsWith(source + sep)),
+          filter: source => {
+            if (source.startsWith(releases + sep)) return source===selected || source.startsWith(selected+sep);
+            return !source.startsWith(reviewDir + sep) || linkedReviews.has(source)
+              || [...linkedReviews].some(path => path.startsWith(source + sep));
+          },
         });
       },
     }],

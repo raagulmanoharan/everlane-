@@ -77,7 +77,7 @@ export function disposeWorld(world){
   world.chunks.clear();world.treeCache.clear();world.groveCache?.clear();world.farGroveCache?.clear();
   for(const instance of world.authoredSiteInstances?.values()||[])world.release(instance);
   world.authoredSiteInstances?.clear();
-  world.pavements.dispose();world.buildingKit.dispose();world.liminalKit.dispose();
+  world.hill?.dispose();world.pavements.dispose();world.buildingKit.dispose();world.liminalKit.dispose();
   world.discoveryRenderer.dispose();world.discoverySilhouettes?.dispose();
   world.authoredRenderer.dispose();world.authoredWayfinding.dispose();world.roadSignRenderer.dispose();
   world.buildingCache.clear();world.settlementCache?.clear();world.lotCellCache?.clear();

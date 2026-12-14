@@ -1,3 +1,4 @@
+import {worksSurface} from './crosstown-street.js';
 import {nearestJourney} from './authored-journeys.js';
 import {roadContactSurface} from './road-endings.js';
 
@@ -14,6 +15,7 @@ export function drivingSurfaceAt(world, point, normalY=1, colliderMaterial='terr
   if((!world.highwayActive||world.highwayActive(z))&&distance<=half&&Math.abs(y-roadY)<.8)return 'asphalt';
   const countyRoad=world.county?.candidates(x,z).find(q=>Math.abs(y-q.surfaceY)<.8);
   if(countyRoad)return countyRoad.road.surface||'asphalt';
+  if(worksSurface(world.county,x,z))return 'concrete';
   const branch=world.branchAt?.(z);
   if(branch&&Math.abs(x-center-branch.signedOffset)<branch.halfWidth&&Math.abs(y-roadY-branch.rise)<.8)return 'asphalt';
   for(const site of world.authored?.().near(z,64)||[]) {

@@ -1,3 +1,4 @@
+import {drainageMap,WATER_GRID} from '../street-drainage.js';
 import {Fn, vec2, vec3, vec4, float, fract, floor, mix, smoothstep, dot, sin, abs, max, min, length, exp, sign, normalize, cross, dFdx, dFdy, select, reference, uniformArray, uniformTexture, texture, positionWorld, positionLocal, positionView, normalWorldGeometry, normalViewGeometry} from 'three/tsl';
 import {sourceColor as materialColor,sourceOpacity as materialOpacity,sourceRoughness as materialRoughness,sourceMetalness as materialMetalness,sourceNormal as materialNormal,sourceClearcoat as materialClearcoat,sourceClearcoatRoughness as materialClearcoatRoughness,sourceClearcoatNormal as materialClearcoatNormal,sourceReference as materialReference} from './material-inputs.js';
 
@@ -176,7 +177,10 @@ export const pooledWater=Fn(([p,wetness,snow])=>{
   // markings and SSR. No second independently tuned reflection puddle field.
   const depression=noise2(q.mul(vec2(.16,.11))).mul(.46).add(noise2(q.mul(.61).add(31)).mul(.36)).add(noise2(q.mul(3.7).add(7)).mul(.18));
   const fill=smoothstep(.30,.95,wetness);
-  return smoothstep(float(.72).sub(fill.mul(.20)),float(.84).sub(fill.mul(.16)),depression).mul(fill).mul(float(1).sub(snow));
+  const grid=WATER_GRID;
+  const sample=p.sub(vec2(grid.x,grid.z)).div(vec2(grid.width,grid.height*.5));
+  const retention=texture(drainageMap,sample).level(0).r.sub(128/255).mul(.56);
+  return smoothstep(float(.72).sub(fill.mul(.20)),float(.84).sub(fill.mul(.16)),depression.add(retention)).mul(fill).mul(float(1).sub(snow));
 });
 export const roadRepair=Fn(([p])=>{
   const q=p.div(vec2(5.7,8.3)),cell=floor(q),seed=noiseHash(cell.add(71));
@@ -186,10 +190,12 @@ export const roadRepair=Fn(([p])=>{
   return float(1).sub(smoothstep(-.018,.018,edge.add(jagged))).mul(select(seed.greaterThanEqual(.77),1,0));
 });
 export const rainRipple=Fn(([p,seconds])=>{
-  const q=p.mul(1.8),cell=floor(q),seed=noiseHash(cell),age=fract(seconds.mul(seed.mul(.3).add(.7)).add(seed.mul(17)));
+  const q=p.mul(3.85),cell=floor(q),seed=noiseHash(cell),age=fract(seconds.mul(seed.mul(.78).add(1.35)).add(seed.mul(17)));
   const f=fract(q).sub(.5).sub(vec2(noiseHash(cell.add(9)),noiseHash(cell.add(37))).mul(.32).sub(.16));
   const r=length(f),ring=r.sub(age.mul(.43)),fade=float(1).sub(smoothstep(.65,1,age)).mul(float(1).sub(smoothstep(.32,.48,r)));
-  return sin(ring.mul(85)).mul(exp(abs(ring).mul(-32))).mul(fade).mul(.00053);
+  // Twin capillary rings, then decay. Keep the trough in the same
+  // physical puddle as the reflected sky.
+  return sin(ring.mul(62)).mul(exp(abs(ring).mul(-16))).mul(fade).mul(.00072);
 });
 
 export const authoredProfiles=Object.freeze({

@@ -52,7 +52,9 @@ export function countyBuildingMassing(lot) {
   const masses = [], roofs = [], family = lot.fogTown ? countyBuildingFamily(lot) : "village";
   const box = (x, base, z, width, height, depth) => masses.push({x,y:base+height/2,z,w:width,h:height,d:depth,role:"wall"});
   const roof = (m, rise) => roofs.push({x:m.x,y:m.y+m.h/2,z:m.z,w:m.w,d:m.d,rise,role:"roof"});
-  if (!lot.fogTown) {
+  if (lot.crosstown && lot.crosstown !== 'side') {
+    box(0,0,0,w,h,d);
+  } else if (!lot.fogTown) {
     box(0,0,0,w,h,d); roof(masses[0],lot.roofRise || 1.7);
   } else if (family === "terrace") {
     const split = w*.5, lower = h > storey*3 ? h-storey : h;

@@ -50,7 +50,7 @@ export function createDrivingCameras(camera,world,cockpit){
     setViewMode(transition?'third-person':mode);
     return mode;
   }
-  function update(dt,car,position,yaw,pitch,speed=0,wheelAngle=0){
+  function update(dt,car,position,yaw,pitch,speed=0,wheelAngle=0,motion=null){
     dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
     const {smoothstep,damp,clamp}=THREE.MathUtils;
     const velocity=Math.abs(speed);
@@ -61,7 +61,11 @@ export function createDrivingCameras(camera,world,cockpit){
       pace=damp(pace,smoothstep(velocity,4,37),3.1,dt);
       if(velocity<=4&&pace<.002)pace=0;
       const lateral=clamp(wheelAngle*velocity*velocity/2.8,-8,8);
-      lead=damp(lead,lateral*.089,5.3,dt);
+      // Ease from axle preview into the actual travel vector during a drift.
+      // Countersteer must not pull the camera away from the slide.
+      const q=car.quaternion,side=motion?motion.x*(1-2*(q.y*q.y+q.z*q.z))+motion.z*2*(q.x*q.z-q.w*q.y):0;
+      const slip=smoothstep(Math.abs(side),.9,4.2)*smoothstep(velocity,4,10);
+      lead=damp(lead,lateral*.089*(1-slip)-clamp(side*.22,-1.05,1.05)*slip,5.3,dt);
       load=damp(load,acceleration,4.4,dt);
     }
     if(mode==='cockpit'){

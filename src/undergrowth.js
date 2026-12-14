@@ -1,3 +1,4 @@
+import {rootedOnPass} from './mountain-ecology.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {vec3,min,max,texture,uv,normalViewGeometry} from 'three/tsl';
 import {surfaceLayer} from './render/surface-nodes.js';
@@ -69,7 +70,7 @@ export function createUndergrowth(vegetation){
   for(const p of points){if(processed++%16===0)yield;const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed),key=kind+':'+variant;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(p);}
   for(const [key,points]of buckets){const [kind,variant]=key.split(':'),prototype=prototypes.find(p=>p.kind===kind&&p.variant===+variant);if(!prototype)throw new Error('Understory not prepared');
    const matrices=[],placed=[];
-   for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68)continue;placed.push(p);matrices.push(nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z)));}
+   for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68||!rootedOnPass(world,p.x,p.z,normal))continue;placed.push(p);matrices.push(nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z)));}
    if(!placed.length)continue;accepted+=placed.length;
    yield;batches.add(group,prototype,placed,matrices,{staticTransforms:true});
   }planted+=accepted;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+accepted;

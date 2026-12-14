@@ -9,7 +9,7 @@ const sat=n=>Math.max(0,Math.min(1,n));
 export function sprayStrength(wheel,speed,weather){
   if(!wheel?.contact||wheel.normalY<.5||!(wheel.surface==='asphalt'||wheel.surface==='concrete'))return 0;
   const water=sat((weather.wetness-.60)*2.5)*(1-sat(weather.snowBlend||0));
-  return water*sat((speed-4)/17)*sat(wheel.loadShare*6)*(.54+.31*weather.rainIntensity+.15*sat(wheel.sideSlip/4));
+  return sat(water*(1+.91*(wheel.retention||0))*sat((speed-4)/17)*sat(wheel.loadShare*6)*(.54+.31*weather.rainIntensity+.15*sat(wheel.sideSlip/4)));
 }
 
 export function createTyreSpray(scene){
@@ -26,15 +26,16 @@ export function createTyreSpray(scene){
   const time=uniform(0),light=uniform(0),origin=attribute('sprayRoot','vec4'),jet=attribute('sprayJet','vec4');
   const age=time.sub(origin.w).div(LIFETIME).clamp();
   const opacity=varying(float(1).sub(age).pow(2).mul(jet.w));
-  const width=age.mul(1.36).add(.37);
+  const width=age.mul(2.72).add(.68);
   const p=origin.xyz.add(jet.xyz.mul(age)).add(vec3(0,age.mul(float(1).sub(age)).mul(.32),0));
   material.positionNode=p.add(cameraWorldMatrix.element(0).xyz.mul(positionGeometry.x).mul(width))
-    .add(cameraWorldMatrix.element(1).xyz.mul(positionGeometry.y).mul(width).mul(.63));
+    .add(cameraWorldMatrix.element(1).xyz.mul(positionGeometry.y).mul(width).mul(.39));
   const q=uv().sub(.5);
   const grain=noise2(q.mul(6).add(vec2(varying(origin.w),varying(age).mul(2))));
+  const droplets=noise2(q.mul(vec2(73,32)).add(vec2(varying(age).mul(4),varying(origin.w).mul(41))));
   material.colorNode=mix(vec3(.12,.15,.18),vec3(.52,.59,.62),light);
   material.opacityNode=exp(q.dot(q).mul(-15)).mul(float(1).sub(smoothstep(.32,.5,q.length())))
-    .mul(grain.mul(.59).add(.28)).mul(opacity).mul(.55);
+    .mul(grain.mul(.82).add(.25)).mul(droplets.mul(1.48).add(.28)).mul(opacity).mul(.56);
   const mesh=new Mesh(g,material);
   mesh.name='Rear tyre spray';
   mesh.frustumCulled=false;
@@ -56,9 +57,9 @@ export function createTyreSpray(scene){
         const w=contact.wheels[i],amount=sprayStrength(w,contact.speed,weather);
         if(!(amount>.01))continue;
         const other=contact.wheels[5-i];
-        const across=other?.contact?.26:0;
+        const across=other?.contact?.49:0;
         roots.setXYZW(cursor,w.x,w.y+.09,w.z,time.value);
-        jets.setXYZW(cursor,across?(w.x-other.x)*across:0,.3+amount*.38,across?(w.z-other.z)*across:0,amount);
+        jets.setXYZW(cursor,across?(w.x-other.x)*across:0,.11+amount*.28,across?(w.z-other.z)*across:0,amount);
         roots.needsUpdate=jets.needsUpdate=true;
         cursor=(cursor+1)%CAPACITY;
         expires=time.value+LIFETIME;

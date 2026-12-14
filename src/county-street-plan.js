@@ -1,4 +1,5 @@
 import {createCooperativePlanCache} from './cooperative-plan-cache.js';
+import {worksSurface} from './crosstown-street.js';
 import {civicSurface,civicAt,civicLanePolygons} from './civic-spaces.js';
 import {countyBuildingMassing} from './county-building-massing.js';
 import {roadPolygon,polygonArea,subtractRoadPolygon} from './road-paving.js';
@@ -87,11 +88,15 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
   for(const cell of cells){
     if(processed++%16===0)yield;
     const road=county.roads.get(cell.edge),district=county.districts.at(cell.center.x,cell.center.z);
-    if(!road?.urban||cell.structure==='deck'||['fork','bend','ramp'].includes(road.kind)||district?.kind!=='city'||district.weight<.45)continue;
+    const corner=road?.crosstown&&road.kind==='fork';
+    if(!road?.urban||cell.structure==='deck'||(!corner&&['fork','bend','ramp'].includes(road.kind))||district?.kind!=='city'||district.weight<.45)continue;
     const [ca,cb]=cell.centers,dx=cb[0]-ca[0],dz=cb[2]-ca[2],run=Math.hypot(dx,dz)||1,nx=dz/run,nz=-dx/run;
-    const normal=(a,b)=>{const dx=a[0]-b[0],dz=a[2]-b[2],l=Math.hypot(dx,dz)||1;return {nx:dx/l,nz:dz/l};},na=normal(cell.points[0],cell.points[1]),nb=normal(cell.points[2],cell.points[3]);
+    const normal=(a,b)=>{const dx=a[0]-b[0],dz=a[2]-b[2],l=Math.hypot(dx,dz)||1;return {nx:dx/l,nz:dz/l};},frame=cell.markingPoints||cell.points,na=normal(frame[0],frame[1]),nb=normal(frame[2],frame[3]);
     const shifted=(p,n,offset)=>({x:p[0]+n.nx*offset,z:p[2]+n.nz*offset,...n});
     for(const side of [-1,1]){
+      if(corner&&cell.points[side>0?0:1][0]===cell.points[side>0?2:3][0]&&cell.points[side>0?0:1][2]===cell.points[side>0?2:3][2])continue;
+      const works=road.crosstown&&county.manifest.crosstown.works;
+      if(works&&side===1&&Math.abs(cell.center.x-works.x)<7&&Math.abs(cell.center.z-works.z)<12)continue;
       const offset=side*(cell.width/2+STREET_WALK.inner+STREET_WALK.width/2),a=shifted(ca,na,offset),b=shifted(cb,nb,offset);
       const polygon=countyWalkPolygon(a,b,STREET_WALK.width),area=bounds(polygon);
       if(area.maxX<cx*64-35||area.minX>cx*64+35||area.maxZ<cz*64-35||area.minZ>cz*64+35)continue;
@@ -104,7 +109,15 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
   for(const lot of county.districts.within(cx*64,cz*64,70)){
     if(processed++%64===0)yield;
     const road=county.roads.get(lot.countyRoad);if(!road)continue;
-    paths.push(...countyEntrancePaths(lot,road.width));
+    if(lot.crosstown==='shops'){
+      // Narrow strips follow the stepped frontage even on the 5.8% hill.
+      const width=lot.width/12;
+      for(let i=0;i<12;i++){
+        const u=width*(i-5.5);
+        paths.push({a:point(lot,u,road.width/2+2.45-lot.offset),b:point(lot,u,-lot.depth/2+.16),
+          width,kind:'forecourt',lot:lot.id});
+      }
+    }else if(!lot.crosstown||lot.crosstown==='side')paths.push(...countyEntrancePaths(lot,road.width));
   }
   // Vehicle mouths cross the pavement with dropped curbs; no lamp or shrub
   // should occupy the same opening. Only candidate civic records add cuts.
@@ -117,13 +130,13 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */
 export function countyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
   if(!world.county)return false;
-  if(civicSurface(world.county,x,z,margin))return true;
+  if(worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
   if(margin>=0&&knownPavementDistance>margin)return false;
   return streetPlanExcludes(countyStreetPlan(world,Math.floor((x+32)/64)*64,Math.floor((z+32)/64)*64),x,z,margin);
 }
 export function* buildCountyStreetExcludes(world,x,z,margin=.15,knownPavementDistance){
   if(!world.county)return false;
-  if(civicSurface(world.county,x,z,margin))return true;
+  if(worksSurface(world.county,x,z,margin)||civicSurface(world.county,x,z,margin))return true;
   // Only a matching immutable plan/point can prove the walk/path scan false.
   if(margin>=0&&knownPavementDistance>margin)return false;
   const ox=Math.floor((x+32)/64)*64,oz=Math.floor((z+32)/64)*64,plan=yield* buildCountyStreetPlan(world,ox,oz);

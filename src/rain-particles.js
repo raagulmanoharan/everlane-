@@ -8,7 +8,7 @@ export function createRainParticles(seed,count=2400){
  const random=Alea('everwild-gpu-rain',seed),roots=new Float32Array(count*3),motion=new Float32Array(count*4);
  for(let i=0;i<count;i++){
   roots.set([random()*30,random()*18,random()*30],i*3);
-  motion.set([.65+random()*.65,random(),random(),random()],i*4);
+  motion.set([.55+random()*.65,random(),random(),random()],i*4);
  }
  // Instanced ribbons give physical widths and tapered exposure profiles instead
  // of one-pixel hardware lines. Two triangles per drop; no CPU particle loop.
@@ -33,6 +33,6 @@ export function createRainParticles(seed,count=2400){
    }else if(dt!==0)speed.set(0,0,0);
    if(dt<0||dt>.5)uniforms.rainDrift.value.set((time*.9)%30,(time*.4)%30);
    else{const d=uniforms.rainDrift.value;d.x=(d.x+dt*wind*4)%30;d.y=(d.y+dt*wind*1.8)%30;}
-   uniforms.rainTime.value=time;uniforms.rainAnchor.value.copy(anchor);uniforms.rainWind.value=wind;material.opacity=(.37+.50*light)*amount;mesh.visible=amount>.0001;
+   uniforms.rainTime.value=time;uniforms.rainAnchor.value.copy(anchor);uniforms.rainWind.value=wind;material.opacity=(.42+.51*light)*amount;mesh.visible=amount>.0001;
  },dispose(){geometry.dispose();material.dispose();}};
 }

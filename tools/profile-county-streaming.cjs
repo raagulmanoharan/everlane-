@@ -86,6 +86,14 @@ try{
    const support=county.nearest(p.x,p.z,{radius:24});if(!support||support.distance>support.width/2+.1)throw Error('Town sweep leaves real released pavement at '+s);path.push(p);
   }
   town={district,targetSpeed:Math.min(opt.targetSpeed,...roads.map(r=>r.speed||opt.targetSpeed)),anchorParcel:court.id,roadParent:parent,roadIds:[...new Set(path.map(p=>p.id))],nearbyParcels:density,anchor:{x:court.x,z:court.z}};
+ }else if(opt.scenario==='drive-start'&&opt.startId==='crosstown'){
+  const {avenueAt}=await import('/src/crosstown.js');
+  const d=opt.reverse?-1:1;
+  for(let s=0;s<=Math.min(1000,opt.distance);s+=opt.step){
+   const a=avenueAt(county,s);
+   path.push({x:a.x+a.tz*d*1.925,y:a.y+1.2,z:a.z-a.tx*d*1.925,s});
+  }
+  town={targetSpeed:60/3.6,district:'mere-city',roadParent:'mere-city:east:8'};
  }else if(opt.scenario==='drive-start'){
   const {DRIVE_STARTS,driveStartPose}=await import('/src/drive-starts.js');
   const selected=DRIVE_STARTS.find(s=>s.id===opt.startId),start=selected&&{...selected,...(opt.startIndex===null?{}:{index:opt.startIndex})},pose=start&&driveStartPose(county,start);

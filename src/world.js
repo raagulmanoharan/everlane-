@@ -3,6 +3,9 @@ import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
 
+import {prepareDrainage} from './street-drainage.js';
+import {loadHill,buildHill} from './crosstown-renderer.js';
+import {avenueTrees,crosstownStreet,worksGrade,worksSurface} from './crosstown-street.js';
 import {civicGrade,civicSurface} from './civic-spaces.js';
 import {meadowRelief} from './meadow-relief.js';
 import {createWaterUniforms,createWaterMaterial,updateWaterWeather,createBasinWaterGeometry} from './water-material.js';
@@ -104,6 +107,7 @@ export class World {
   constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader()}={}) {
     this.textureLoader=textureLoader;
     this.scene=scene;this.seed=seedNumber(seed);this.size=64;this.radius=4;this.retentionRadius=5;this.gridSize=11;this.chunks=new Map();this.matrix=new THREE.Matrix4();this.lastCell='';this.pendingChunks=[];this.streamCursor=0;this.streamRevision=0;this.lastPosition=new THREE.Vector3();this.weather={};this.maxResidentChunks=121;
+    prepareDrainage(county);
     this.county=county;if(county){this.seed=county.manifest.seedNumber;this.route=createCountyRoute(county);}
     // Safety-tested split plans are finite; prepare them during loading rather
     // than charging the first streamed junction with their footprint queries.
@@ -194,7 +198,7 @@ export class World {
     this.forestImpostors=createForestImpostors(this);this.vegetation.impostors=this.forestImpostors;
     // Detailed destination templates use the existing approach preparation
     // generator. A distant cemetery/grove/pier must not hold up every new drive.
-    this.ready=Promise.all([...textureLoads,grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
+    this.ready=Promise.all([...textureLoads,loadHill(this),grassReady,this.vegetation.ready,this.forestImpostors.ready,this.undergrowth.ready,this.buildingKit.landmarks.ready,new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/polyhaven-painted-bench.glb').then(model=>{this.benchModel=model.scene;})]).then(()=>this.discoverySilhouettes.prepare());
   }
 
 
@@ -205,7 +209,10 @@ export class World {
   *buildTreePlacements(cx,cz,cache=true){
     if(this.county?!this.county.inside(cx*(this.size||64),cz*(this.size||64)):Math.abs(this.boundary().offset(cx*(this.size||64),cz*(this.size||64)))>2248)return [];
     this.treeCache ||= new Map();const key=`${cx},${cz}`;if(this.treeCache.has(key))return this.treeCache.get(key);
-    const size=this.size||64,trees=[],ox=cx*size,oz=cz*size;
+    // The resident forest reserve already validates these immutable roots.
+    const resident=this.forestImpostors?.placements?.(key);
+    if(resident){if(cache)this.treeCache.set(key,resident);return resident;}
+    const size=this.size||64,ox=cx*size,oz=cz*size,trees=avenueTrees(this.county,ox,oz);
     const {step,radius}=GROVES.near,halo=radius+step*.07;
     for(let gz=Math.floor((oz-size/2-halo)/step);gz<=Math.floor((oz+size/2+halo)/step);gz++)for(let gx=Math.floor((ox-size/2-halo)/step);gx<=Math.floor((ox+size/2+halo)/step);gx++){
       const grove=yield* buildNaturalGrove(this,gx,gz);
@@ -341,7 +348,7 @@ export class World {
   roadSurfaceAt(x,z) { return this.bridgeAt(z)||(this.authored().underpassAt(z)&&Math.abs(x-this.roadCenter(z))<this.roadHalfWidth(z)+2)?this.roadHeight(z):this.heightAt(x,z); }
   highwaySurfaceAt(x,z) { return highwaySurfaceAt(this,x,z); }
   driveSurfaceAt(x,z,y) {
-    const candidates=authoredSurfaceCandidates(this,x,z),civic=civicSurface(this.county,x,z);
+    const candidates=authoredSurfaceCandidates(this,x,z),civic=worksSurface(this.county,x,z)||civicSurface(this.county,x,z);
     if(civic){const {p,q}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
     if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
@@ -395,7 +402,8 @@ export class World {
     // County cut/fill may pass close to an authored driveway. Preserve the
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
-    return civicGrade(this.county,x,z,THREE.MathUtils.lerp(this.county.grade(x,z,h),h,this.authored().groundRoadWeight(x,z)));
+    const base=THREE.MathUtils.lerp(this.county.grade(x,z,h),h,this.authored().groundRoadWeight(x,z));
+    return worksGrade(this.county,x,z,civicGrade(this.county,x,z,base));
   }
   legacyHeightAt(x,z,natural=false) {
     const rx=this.roadCenter(z),d=Math.abs(x-rx)-(this.roadHalfWidth(z)-8.1),s=this.seed,roadY=this.roadHeight(z);
@@ -573,6 +581,8 @@ export class World {
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
     result.push(...countyJunctionGuidanceColliders(this,z,radius));
+    if(this.county?.manifest?.crosstown&&Math.abs(z+21400)<radius+120)
+      for(const box of crosstownStreet(this.county).solids)if(Math.abs(box.z-z)<radius+6)result.push(box);
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));
     for(const p of this.roadSigns().near(z,radius)){result.push({id:p.id+':post',x:p.x,y:p.y+.7,z:p.z,halfExtents:[.07,.7,.07]},{id:p.id+':panel',x:p.x,y:p.y+1.4+p.height/2,z:p.z,halfExtents:[p.width/2,p.height/2,.05],rotationY:p.heading});}
     for(const place of this.placesNear(z,radius))for(const e of place.elements){
@@ -608,9 +618,10 @@ export class World {
   createBuildings(ox,oz,group) {return finishBuild(this.buildBuildings(ox,oz,group));}
   updateAuthoredSites(position) {return updateAuthoredSites(this,position);}
   *buildBuildings(ox,oz,group) {
-    const gardenPoints=[],buildings=[];
+    const gardenPoints=[],buildings=[],terraces=[];
     for(const lot of this.buildingLotsNear(oz,64,ox)){
       if(Math.floor((lot.x+32)/64)!==Math.round(ox/64)||Math.floor((lot.z+32)/64)!==Math.round(oz/64))continue;
+      if(this.hill&&lot.crosstown&&lot.crosstown!=='side'){terraces.push(lot);continue;}
       const building=yield* this.buildingKit.build(lot);building.position.x-=ox;building.position.z-=oz;buildings.push(building);
       if(lot.landmark){
         // Preserve LOD levels; flattening these through batchBuildings would render both levels.
@@ -632,6 +643,7 @@ export class World {
     const filler=yield* buildNeighborhoodPlantings(this.buildingLotsNear(oz,90,ox),this.seed,ox,oz,z=>this.roadCenter(z),z=>this.roadHalfWidth(z),this.neighborhoodLanesNear(oz,40),function*(p){return (yield* valid(p))&&!world.discoveryExcludes(p.x,p.z,2.8);});
     for(const p of filler.plants)if(yield* valid(p))gardenPoints.push(p);group.userData.trees ||= [];
     for(const t of filler.trees)group.userData.trees.push({id:t.id,wx:t.x,wz:t.z,x:t.x-ox,z:t.z-oz,y:this.groundHeightAt(t.x,t.z)-.04,scale:t.scale,rotation:t.rotation,conifers:t.conifers,forest:.4});
+    yield* buildHill(this,group,ox,oz,terraces);
     yield* buildBuildingBatches(buildings,group);yield;addResidentialLanes(this,ox,oz,group);addResidentialLamps(this,ox,oz,group);
     const planted=[],soil=new ReclaimedGeometry(),review={candidates:gardenPoints.length,accepted:0,pavedOrObstructed:0,soilPockets:0,rootSamples:[]};
     let processedGardens=0;
@@ -683,10 +695,14 @@ export class World {
     this.roadMaterial.color.setHex(0xbabcc0).multiplyScalar(1-this.wetness*.16);
     this.branchMaterial.color.copy(this.roadMaterial.color);
     this.wallMaterial.roughness=THREE.MathUtils.lerp(1,.72,this.wetness);
-    const daylight=state?.timeOfDay===undefined?1:Math.max(0,Math.sin(state.timeOfDay*Math.PI*2-Math.PI/2));
-    const dimness=THREE.MathUtils.clamp((1-daylight)*.7+(state?.cloudCover??0)*.38+(state?.mist??0)*.20,0,1);
-    const streetNight=practicalLightLevel(state);this.streetLens.emissiveIntensity=streetNight*3.2;this.streetGlow.opacity=streetNight*(.10+(state?.mist??0)*.12);
-    this.roadsideLamp.emissiveIntensity=.55+dimness*2.7;this.roadsideGlow.opacity=.025+dimness*.11+(state?.mist??0)*.08;this.buildingKit.updateWeather(state);
+    const streetNight=practicalLightLevel(state);
+    this.streetLens.color.setHex(0x747c80).lerp(this.streetLens.emissive,streetNight);
+    this.streetLens.emissiveIntensity=streetNight*3.2;
+    this.streetGlow.opacity=streetNight*(.10+(state?.mist??0)*.12);
+    this.roadsideLamp.emissiveIntensity=streetNight*3.25;
+    this.roadsideLamp.color.setHex(0x676e70).lerp(this.roadsideLamp.emissive,streetNight);
+    this.roadsideGlow.opacity=streetNight*(.135+(state?.mist??0)*.08);
+    this.buildingKit.updateWeather(state);
   }
   createLiminalRoadside(ox,oz,group) {
     // Merge procedural architecture by material so a shelter is a handful of

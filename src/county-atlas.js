@@ -1,3 +1,4 @@
+import {hillGround} from './crosstown.js';
 import { decodePavement } from "./county-pavement.js";
 import { coastDistance, coastHeight } from "./county-coast.js";
 import { COUNTY, insideCounty } from "./county-config.js";
@@ -464,6 +465,7 @@ export function createCountyAtlas({
         width: r.width,
         role: r.kind,
         laneLayout: r.laneLayout,
+        crosstown:r.crosstown,
         centerMarking: r.centerMarking,
         accessTransition: r.accessTransition,
         roadLength: r.length,
@@ -509,7 +511,9 @@ export function createCountyAtlas({
         [soil(v.toS), 1],
       ];
     }
-    const cuts = decodePavement(pavement, manifest.pavementOffsets?.[i]);
+    const offset=manifest.pavementOffsets?.[i],origin=manifest.crosstown?.origin;
+    const cuts = offset>=origin ? decodePavement(pavement.subarray(origin),offset-origin)
+      : decodePavement(pavement,offset);
     if (cuts) {
       v.pavement = cuts.faces;
       v.pavementCuts = cuts.cutters;
@@ -625,7 +629,7 @@ export function createCountyAtlas({
       dx=mix(mix(terrainSample(ix+1,iz)-terrainSample(ix-1,iz),terrainSample(ix+2,iz)-terrainSample(ix,iz),tx),mix(terrainSample(ix+1,iz+1)-terrainSample(ix-1,iz+1),terrainSample(ix+2,iz+1)-terrainSample(ix,iz+1),tx),tz)/(2*step),
       dz=mix(mix(terrainSample(ix,iz+1)-terrainSample(ix,iz-1),terrainSample(ix+1,iz+1)-terrainSample(ix+1,iz-1),tx),mix(terrainSample(ix,iz+2)-terrainSample(ix,iz),terrainSample(ix+1,iz+2)-terrainSample(ix+1,iz),tx),tz)/(2*step);
     const slope=Math.hypot(dx,dz);
-    return riverHills(x,z,measuredLand(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height))));
+    return (manifest.crosstown?hillGround(x,z):0)+riverHills(x,z,measuredLand(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height))));
   }
   function grade(x, z, base) {
     if (manifest.coast && coastDistance(x, z) < 0)

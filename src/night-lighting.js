@@ -6,9 +6,8 @@ import * as THREE from 'three';
 
 // Photocell response shared by visible lenses and their actual surface lights.
 export function practicalLightLevel(state={}){
- const night=1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.65);
- const overcast=THREE.MathUtils.smoothstep(state.cloudCover??0,.65,.98)*.30+THREE.MathUtils.clamp(state.mist??0,0,1)*.14;
- return THREE.MathUtils.clamp(Math.max(night,overcast),0,1);
+ // The photocell follows twilight. A bank of mist must not power a street.
+ return 1-THREE.MathUtils.smoothstep(state.daylight??1,.08,.65);
 }
 
 /** Attach local-space fixture descriptions to a streamed world chunk. No lights

@@ -1,3 +1,4 @@
+import {STREETS,AVENUE} from './crosstown.js';
 import TinyQueue from 'tinyqueue';
 
 // Use the same tangent limit as the Jolt route audit. At a junction the
@@ -30,8 +31,16 @@ function point(section, i) {
   return {x:p[i], z:p[i+2], s:p[i+3]};
 }
 
-// Called only from the paused county map. Reuse map bounds to reject most
-// roads before projecting the pin onto the actual curves, including flyovers.
+export function roadLabel(road){
+  const key=road.parent||road.id;
+  if(key===AVENUE&&road.crosstown)return 'Crosstown Hill';
+  if(key?.startsWith('mere-city:north:')&&road.crosstown)return STREETS[Number(key.split(':')[2])-10]||road.name;
+  if(road.urban&&key?.includes(':north:'))return road.name+' N–S';
+  if(road.urban&&key?.includes(':east:'))return road.name+' E–W';
+  return road.name;
+}
+
+// Reuse map bounds before projecting the pin onto the surveyed curves.
 export function createRoutePlanner(atlas, paths) {
   const nodes = new Map(atlas.manifest.nodes.map(n => [n.id, n]));
   const bounds = new Map(paths.map(({r, bounds}) => [r.id, bounds]));
@@ -43,7 +52,7 @@ export function createRoutePlanner(atlas, paths) {
     const start = road.start * 8, end = start + (road.count - 1) * 8;
     const length = points[end + 3];
     if (!(length > 0)) continue;
-    const section = {id:edge.road, name:road.name, bounds:bounds.get(edge.road), points, start, end, length};
+    const section = {id:edge.road, name:roadLabel(road), parent:road.parent||edge.road, turn:!!road.junction, bounds:bounds.get(edge.road), points, start, end, length};
     sections.push(section);
     const head = tangent(points, start), tail = tangent(points, end - 8);
     const forward = {section, from:edge.from, to:edge.to, reverse:false, enter:head, exit:tail};
@@ -56,8 +65,8 @@ export function createRoutePlanner(atlas, paths) {
     }
   }
 
-  function nearest({x, z, y}) {
-    let best = Infinity, match;
+  function nearest({x, z, y},limit=Infinity) {
+    let best = limit*limit, match;
     for (const section of sections) {
       const b = section.bounds, p = section.points;
       if (b && (Math.max(0, b[0]-x, x-b[2])**2 + Math.max(0, b[1]-z, z-b[3])**2 > best)) continue;
@@ -69,15 +78,15 @@ export function createRoutePlanner(atlas, paths) {
         const distance = (px-x)**2 + (pz-z)**2 + dy*dy;
         if (distance < best) {
           best = distance;
-          match = {x:px, z:pz, s:p[i+3]+f*(p[i+11]-p[i+3]), section};
+          match = {x:px, z:pz,offset:Math.sqrt(distance), s:p[i+3]+f*(p[i+11]-p[i+3]), section};
         }
       }
     }
     return match;
   }
 
-  function plan(origin, destination) {
-    const start = nearest(origin), goal = nearest(destination);
+  function* search(origin, destination, limit=Infinity) {
+    const start = nearest(origin,limit), goal = destination.section?destination:nearest(destination);
     if (!start || !goal) return null;
     const frontier = new TinyQueue([], (a,b) => a.cost - b.cost), seen = new Set();
     function enqueue(arc, previous = null) {
@@ -89,7 +98,9 @@ export function createRoutePlanner(atlas, paths) {
       frontier.push({arc, from, to, cost, previous, finish});
     }
     for (const arc of start.section.directions) enqueue(arc);
+    let visited=0;
     while (frontier.length) {
+      if(++visited%128===0)yield;
       const step = frontier.pop();
       if (step.finish) {
         const legs = [];
@@ -106,6 +117,14 @@ export function createRoutePlanner(atlas, paths) {
     }
     return null;
   }
+  function plan(origin,destination){
+    const job=search(origin,destination);
+    let result;
+    do result=job.next();while(!result.done);
+    return result.value;
+  }
+  plan.nearest=nearest;
+  plan.search=search;
   return plan;
 }
 

@@ -1,3 +1,4 @@
+import {avenuePose} from './crosstown.js';
 import {HIGH_PASS} from './upland-passes.js';
 
 // Fixed addresses in the authored county; only the session's arrival changes.
@@ -27,7 +28,21 @@ export function driveStartPose(county,start,direction=1){
   return {x,z,y:surface.surfaceY,yaw:Math.atan2(-tx,-tz),id:start.id,roadId:road.id,index:start.index,direction};
 }
 
+const INTRO_KEY='everwild.crosstown.v1';
+// First-drive state is committed on Play, never at page load or for a shared
+// address. Existing random-start history also identifies returning players.
+export function crosstownIntro(county,params,storage){
+  if(!county.manifest?.crosstown||['destination','route','mood','qa','seed','encounter'].some(k=>params.has(k)))return null;
+  try{
+    if(storage?.getItem(INTRO_KEY)||storage?.getItem(DRIVE_HISTORY_KEY))return null;
+  }catch{return null;}
+  const pose=avenuePose(county);
+  if(!pose)return null;
+  return {pose,play(){try{storage?.setItem(INTRO_KEY,'played');}catch{/* private browser */}}};
+}
+
 export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
+  if(params.get('route')==='crosstown')return avenuePose(county,params.get('direction')==='return'?-1:1);
   if(params.get('route')==='high-pass')return driveStartPose(county,HIGH_PASS,params.get('direction')==='return'?-1:1);
   // Shared locations and reproducible QA/weather/seed links keep their starts.
   if(['destination','route','mood','qa','seed'].some(key=>params.has(key)))return null;

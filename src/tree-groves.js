@@ -1,5 +1,5 @@
 import Alea from 'alea';
-import {mountainWoodland} from './mountain-ecology.js';
+import {mountainWoodland,rootedOnPass} from './mountain-ecology.js';
 import {botanicalAppearance} from './botanical-plan.js';
 import {buildSadHillWoodlandWeight} from './sad-hill-woodland.js';
 
@@ -65,7 +65,7 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    const exposure=Math.max(Math.abs(l-y),Math.abs(r-y),Math.abs(b-y),Math.abs(f-y))/e;
    if(slope>.76||exposure>.91||convexity>.17)continue;
    // Broad terrain probes miss the individual rock ledges at root scale.
-   if(pass&&!far&&world.groundNormalAt(x,z).y<.79)continue;
+   if(pass&&!rootedOnPass(world,x,z))continue;
    const relativeHeight=y-world.roadHeight(z);
    // Stand age varies coherently. A few dominant trees break the crown
    // line, with younger stems beneath, at the same geometry budget.

@@ -9,12 +9,15 @@ export function* refineRidges(world,g,ox,oz,previous){
   const p=g.attributes.position,base=g.index.array,edges=new Map(),samples=[];
   const index=[];
   function midpoint(a,b){
-    if(Math.abs(p.getY(a)-p.getY(b))<13)return -1;
+    const rise=Math.abs(p.getY(a)-p.getY(b));
+    // Break long angular skyline runs on the shoulders too, but leave flat
+    // valley floors and low relief at the original sampling density.
+    if(rise<8.5)return -1;
     const key=Math.min(a,b)*p.count+Math.max(a,b);
     const known=edges.get(key);
     if(known!==undefined)return known;
     const x=ox+.5*(p.getX(a)+p.getX(b)),z=oz+.5*(p.getZ(a)+p.getZ(b));
-    if(Math.abs(habitat(x,z))<.6)return -1;
+    if(Math.abs(habitat(x,z))<(rise<13?.87:.55))return -1;
     const id=p.count+samples.length;
     edges.set(key,id);
     samples.push({a,b,x,z});
