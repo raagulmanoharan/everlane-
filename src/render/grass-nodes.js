@@ -50,6 +50,10 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
     grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));
     let color=materialReference('color','color').mul(texel.rgb).mul(grass).mul(detail?.6:1.14).mul(float(1).sub(wet.mul(.23).mul(float(1).sub(snow))));
     color=foliageReflectance(color);
+    // Straw and old seed heads persist through rain. The underlying ground
+    // ecology provides continuous patches shared by the close and far tufts.
+    const cured=ecology.r.mul(.53).add(ecology.g.mul(.21)).add(height.mul(.34)).add(.29).sub(ecology.b.mul(.38)).clamp();
+    color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(1.38,.98,.53)),cured);
     if(detail){const rib=max(0,float(1).sub(abs(bladeUv.x.mul(2).sub(1)))).pow(5),vein=sin(bladeUv.x.mul(36).add(bladeUv.y.mul(2))).mul(.11).add(.89);color=color.mul(mix(.74,1.12,bladeUv.y)).mul(vein).mul(rib.mul(.09).add(.91));}
     const dormant=snow.mul(.82).add(autumn.mul(.28)).add(summer.mul(.12));color=mix(color,vec3(.25,.245,.19),min(.9,dormant));
     const ripple=sin(bladeUv.x.mul(9).add(bladeUv.y.mul(5))),crest=smoothstep(detail?.62:.40,detail?.92:.88,detail?bladeUv.y:height).mul(ripple.mul(ripple).mul(.35).add(.65));

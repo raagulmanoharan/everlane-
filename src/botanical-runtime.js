@@ -63,11 +63,11 @@ function geometryStride(data){
 
 /** Fixed-size multi-draw pages. Retired geometry slots are overwritten in place;
  * a streamed tree never compacts or resizes all the already-visible trees. */
-export const BOTANICAL_PAGE_BUDGET=Object.freeze({bytes:8*1024*1024,trees:32,vertices:524288,indices:1048576});
+export const BOTANICAL_PAGE_BUDGET=Object.freeze({bytes:4*1024*1024,trees:32,vertices:524288,indices:1048576});
 
 function pageCapacity(stride,reservedV,reservedI){
  // A tree used to reserve up to 32 copies regardless of their byte size.
- // Sparse species/LODs then allocated and uploaded ~22 MiB on their first draw.
+ // Keep each ordinary upload within 4 MiB, including sparse first draws.
  // Budget the actual aligned layout, including uint32 indices, instead. A
  // single oversized genome still fits intact; no live page is ever resized.
  const copies=Math.max(1,Math.min(BOTANICAL_PAGE_BUDGET.trees,Math.floor(BOTANICAL_PAGE_BUDGET.bytes/(reservedV*stride+reservedI*4))));

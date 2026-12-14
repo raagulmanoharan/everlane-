@@ -34,7 +34,9 @@ export function detailFade(p, near=.012, far=.07) { return float(1).sub(smoothst
 // Do not recolour the atmosphere or compensate by lifting global saturation.
 export const foliageReflectance=Fn(([color])=>{
   const luma=dot(color,vec3(.2126,.7152,.0722));
-  return max(mix(vec3(luma),color,1.20),vec3(0)).mul(vec3(.78,.94,.76));
+  // Apply the same weathered olive response to native leaves, backup
+  // crowns and the soil tint so the colour stays consistent at a handoff.
+  return mix(vec3(luma),color,.94).mul(vec3(1.01,.82,.62));
 });
 export function projectedUV(p=positionWorld,n=normalWorldGeometry) {
   const a=abs(n);

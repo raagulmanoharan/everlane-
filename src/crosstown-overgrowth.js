@@ -6,7 +6,8 @@ import {countyCrossSectionRise,countyProfileWeight} from './county-road-profile.
 
 // Reserve decals for ivy on walls and fallen leaves along the gutter.
 const IVY=2,LEAVES=3;
-const plantTints=[0xefe9be,0xeaddb4,0xc7d398,0xfff0d4,0xe1eac0];
+// Smoke-stained ivy on the shutters, with isolated amber tips.
+const plantTints=[0xc6af83,0xcf9c66,0x98905f,0xddd1ac,0xabaf87];
 const litterTints=[0xc2ac82,0xa09477,0xc7b99c,0x948367,0xc4ab91];
 const pick=(r,palette)=>palette[Math.floor(r()*palette.length)];
 function patch(b,kind,points,r,tone,occlusion=1){

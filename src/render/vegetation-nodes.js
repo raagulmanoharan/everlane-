@@ -158,12 +158,17 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     if(leaves){
       // Cool dead shade underneath, yellow-green edges on exposed sprays.
       // Seed lives in the vertex stream, independent of the screen or wind.
-      const hue=mix(vec3(.74,1.01,.86),vec3(1.30,1.21,.65),seed);
+      const hue=mix(vec3(.78,.94,.87),vec3(1.36,1.05,.71),seed);
       const light=plant?smoothstep(.04,.85,local.y.div(plantHeight)):canopy;
-      if(plant)color=color.mul(mix(vec3(.51,.72,.33),vec3(.88,.87,.46),seed));
+      if(plant)color=color.mul(mix(vec3(.59,.63,.40),vec3(1.02,.76,.47),seed));
       const cluster=sin(local.x.mul(1.78).add(seed.mul(13))).mul(sin(local.z.mul(2.31).add(local.y.mul(1.6))));
-      color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.34,1.36,.73),light))
+      color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.29,1.24,.81),light))
         .mul(cluster.mul(.12).add(.98));
+      // Dried clusters follow a limb in local space, including in the wind.
+      if(!evergreen){
+        const dry=smoothstep(.36,.92,cluster.add(seed.mul(.36))).mul(light).mul(.65);
+        color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(1.44,.84,.38)),dry);
+      }
     }
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:wood?max(.84,s.roughness):mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};

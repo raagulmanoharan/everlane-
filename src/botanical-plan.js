@@ -25,7 +25,11 @@ export function botanicalPlan(t,worldSeed){
    const column=p.species==='Aspen',young=p.preset==='Oak Medium';
    branch.start[1]=(young?.61:column?.48:.53)+1.48/p.height+(p.seed%17-8)*.006;
    branch.length[0]*=Math.max(1.22,1.97-(p.height-10)*.18);
-   branch.force.strength=.10;
+   // Older survivors spread sideways into the light above the avenue.
+   // Vary the lateral growth without adding forks, leaves or trunks.
+   const mature=column||young?0:Math.min(1,Math.max(0,(p.height-12.5)/2.4))*(.52+(p.seed%13)*.04);
+   branch.start[1]+=.088*mature;
+   branch.force.strength=.10-.027*mature;
    branch.force.direction.x*=.4;
    branch.force.direction.z*=.4;
    p.lean=(p.seed%23-11)*.0035;
@@ -33,8 +37,8 @@ export function botanicalPlan(t,worldSeed){
    branch.gnarliness[0]=.05+(p.seed%11)*.004;
    branch.children[0]=Math.max(6,branch.children[0]-1+p.seed%3);
    branch.twist[0]+=(p.seed%17-8)*.045;
-   branch.length[1]*=1.08;
-   branch.angle[1]=(column?27:41)+p.seed%21;
+   branch.length[1]*=1.08+.19*mature;
+   branch.angle[1]=(column?27:41)+p.seed%21+9*mature;
    branch.angle[2]*=.83;
    leaves.size*=column?1.04:.98;
    leaves.sizeVariance=.66;
