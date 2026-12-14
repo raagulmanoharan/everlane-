@@ -76,7 +76,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         // samples that drive the wet film for the same wear in reflection.
         const stone = smoothstep(.32,.77,roadData.r.mul(.70).add(gritLuma.mul(.3)));
         road.mulAssign( mix( .49, .84, age ).mul(mix(.78,1.27,stone)) );
-		road.mulAssign( sub( 1., repair.mul( .24 ) ).sub( repairEdge.mul( .13 ) ) );
+		road.mulAssign( sub( 1., repair.mul( .34 ) ).sub( repairEdge.mul( .31 ) ) );
 		road.assign( mix( road, grit, worn ) );
 		const laneWidth = (select( rw.greaterThan( 0. ), rw.div( select( rw.greaterThan( 6.5 ), 2., 1. ) ), 3.7 )).toVar();
 
@@ -84,11 +84,15 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// tracks periodically outside the retained physical lane footprint.
 
 		const laneCenter = (min( floor( across.div( laneWidth ) ), select( rw.greaterThan( 6.5 ), 1., 0. ) ).add( .5 ).mul( laneWidth )).toVar();
-		const tyre = (exp( pow( abs( abs( across.sub( laneCenter ) ).sub( .80 ) ).div( .38 ), 2. ).negate() ).mul( step( .001, rw ) ).mul( sub( 1., smoothstep( rw.sub( .18 ), rw.add( .18 ), across ) ) )).toVar();
+		// A broad wandering wheel path and its intermittent darker centre share
+        // the lane chart. Use the existing weathering samples for worn edges.
+        const wheelOffset=across.sub(laneCenter).add(age.sub(.5).mul(.43)).add(irregular.sub(.5).mul(.09));
+        const trackWidth=irregular.mul(.20).add(.27);
+        const tyre = (exp( pow( abs( abs( wheelOffset ).sub( .81 ) ).div( trackWidth ), 2. ).negate() ).mul( step( .001, rw ) ).mul( sub( 1., smoothstep( rw.sub( .18 ), rw.add( .18 ), across ) ) )).toVar();
 		// Densely polished wheel paths shed water differently from the crown.
 		// Break them with the same aggregate and repairs as the asphalt.
-		const polish = tyre.mul( irregular.mul( .40 ).add( .60 ) ).mul( sub( 1., repair.mul( .72 ) ) ).toVar();
-		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .21 ).add( .13 ) ) ) );
+		const polish = tyre.mul( irregular.mul( .36 ).add( .64 ) ).mul(stone.mul(.42).add(.74)).mul( sub( 1., repair.mul( .72 ) ) ).toVar();
+		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .21 ).add( .19 ) ) ) );
         // A rough silt line retreats under the tyre tracks. Reuse aggregate
         // and wetness detail for broken cracks instead of sampling a decal.
         const shoulder=smoothstep(5.68,7.9,edgeAcross.add(irregular.mul(.83))).mul(step(.01,rw));
@@ -96,8 +100,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         const gritShift=wetNoise(p.mul(13.9)).sub(.5).mul(.007);
         const seam=dot(p,vec2(.16,-.122)).add(age.mul(.91)).add(irregular.mul(.087))
           .add(wetNoise(p.mul(.83)).mul(.17)).add(roadData.r.mul(.027)).add(gritShift);
-        const split=sub(1.,smoothstep(.001,.007,abs(fract(seam).sub(.5))))
-          .mul(smoothstep(.21,.51,age)).mul(reliefFade).mul(shoulder.mul(.42).add(.51));
+        // Broken tar lines follow the repair boundary and change width with
+        // aggregate exposure. Fade fine fractures before they start aliasing.
+        const fracture=sub(1.,smoothstep(.001,stone.mul(.006).add(.004),abs(fract(seam).sub(.5))))
+          .mul(smoothstep(.21,.51,age)).mul(shoulder.mul(.42).add(.51));
+        const split=max(fracture,repairEdge.mul(.59)).mul(reliefFade);
         road.assign(mix(road,grit.mul(vec3(.33,.22,.094)),debris.mul(.82)));
         road.mulAssign(sub(1.,split.mul(.97)));
 		const roadWater = (pooledWater( p, surfaceWetness, surfaceSnow ).mul( sub( 1., worn ) )).toVar();
@@ -142,7 +149,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		diffuseColor.rgb.mulAssign( road );
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
 		roughnessFactor.assign( mix( roughnessFactor, add( .26, roadData.g.mul( .29 ) ).sub( polish.mul( .07 ) ), surfaceWetness ) );
-		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .86 ), repair ) );
+		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .78 ), repair ) );
 		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );

@@ -41,6 +41,7 @@ import {createDrivingCameras} from '/src/cameras.js';
 import {createRouteDriver} from '/tools/world/route-driver.js';
 import {loadCountyAtlas} from '/src/county-atlas.js';
 import {COUNTY} from '/src/county-config.js';
+import {avenueTrees,CT_LIMITS} from '/src/crosstown-street.js';
 import {sampleJourney} from '/src/authored-journeys.js';
 import {sitePoint,localPoint} from '/src/authored-sites.js';
 import {warmAuthoredRoads} from '/src/authored-road-surfaces.js';
@@ -153,6 +154,36 @@ try{
  const preparation=()=>{const p=world.authoredSitePreparation;return p?{id:p.plan.id,ready:!!p.ready,hasInstance:!!p.instance,distanceToBoundsM:boundsDistance(p.plan,position)}:null;};
  const targetState=()=>plan?{id:plan.id,distanceToBoundsM:boundsDistance(plan,position),resident:!!world.authoredSiteInstances?.has(plan.id),preparation:preparation()}:null;
  const counters=()=>({resident:world.chunks.size,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),revision:world.streamRevision,treeJobs:world.vegetation.pending.size,workerJobs:world.vegetation.generator.jobs.size,workerQueue:world.vegetation.generator.queue.length,uploadsQueued:world.vegetation.uploads.length,uploadsCompleted:world.vegetation.uploadStats.completed,uploadsDiscarded:world.vegetation.uploadStats.discarded,treeRecords:world.vegetation.records.size,poolVersion:world.vegetation.poolVersion,authoredSites:world.authoredSiteInstances?.size||0});
+ // Compare independently planned roadside roots to the actual resident
+ // meshes and backup atlas. Sample after timing, without issuing a draw.
+ const street=[],forward=new THREE.Vector3(),seen=new Set(),native=new Set();
+ const treeCoverage={samples:0,roots:0,missing:0,proxyOnly:0,lostNative:0,mediumRescues:0};
+ if(camera&&opt.startId==='crosstown'){
+  for(let x=Math.round(CT_LIMITS.west/64)*64;x<=CT_LIMITS.east;x+=64)
+   for(let z=Math.round(CT_LIMITS.north/64)*64;z<=CT_LIMITS.south;z+=64)
+    street.push(...avenueTrees(county,x,z));
+ }
+ const sampleTrees=()=>{
+  camera.getWorldDirection(forward);
+  const v=world.vegetation;
+  for(const t of street){
+   const x=t.wx-camera.position.x,z=t.wz-camera.position.z,d=Math.hypot(x,z);
+   if(d>110||x*forward.x+z*forward.z<d*.6)continue;
+   const r=v.records.get(t.id);
+   treeCoverage.samples++;seen.add(t.id);
+   const full=r?.full?.visible&&r.fullBark?.visible&&d<v.highEnd;
+   const far=r?.far?.visible&&r.farBark?.visible&&d<v.fadeEnd&&(d>v.highStart||r.far.fullBorn===1e9);
+   if(full||far){
+    native.add(t.id);
+    if(!full&&far&&d<=v.highStart)treeCoverage.mediumRescues++;
+   }else{
+    if(!world.forestImpostors.hasCoverage(t.id))treeCoverage.missing++;
+    else treeCoverage.proxyOnly++;
+    if(native.delete(t.id))treeCoverage.lostNative++;
+   }
+  }
+  treeCoverage.roots=seen.size;
+ };
  const cameraChecks=[],roadChecks=[];let roadMissingUpdates=0,carMissingUpdates=0;
  const initial=counters(),initialVegetation=world.vegetation.state,known=new Map(world.chunks),knownSites=new Set(world.authoredSiteInstances?.keys()),publications=[],sitePublications=[],coverage=[],frames=[],spikes=[],maxima={},preparationTransitions=[],readinessCheckpoints=[];
  let lastPreparationKey='',admissionCheckpoint=null,lateTargetUpdates=0,lateTargetDrainUpdates=0;
@@ -198,6 +229,7 @@ try{
     roadChecks.push({step:i,station:p.s,position:position.toArray(),visibleRoad:!!hit,representation:detailed?'detail':backup?'reserve':null,roadY:hit?.point.y??null});
    }
    frames.push({step:i,s:p.s,position:position.toArray(),ms,streamBudget:world.streamWorkBudget.state,scheduledStartMs,scheduleLatenessMs,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
+   if(street.length&&i%6===0)sampleTrees();
    if(ms>16.67)spikes.push({step:i,s:p.s,ms,phases:{...perFrame},...c});sampleEvents(i);if(i%64===0)sampleCoverage(i);
    if(world.vegetation.error)throw world.vegetation.error;
    if(i%opt.yieldEvery===0&&(!period||performance.now()>=wallStart+(i+1)*period)){workerYields++;await tick();}if(i%256===0){probe.step=i;console.log('COUNTY_PROFILE_SWEEP',i,driver?Math.round(driver.state.progress)+' / '+Math.round(driver.state.length)+' m':path.length);}
@@ -218,7 +250,7 @@ try{
    if(drainState().completed)break;const t=performance.now();world.update(position,{viewer:position});drain.push(performance.now()-t);sampleEvents(frames.length+i,true);await tick();
   }
   sampleCoverage(frames.length+drain.length);const end=counters(),atlas={id:county.manifest.id,version:county.manifest.version,assetRoot:COUNTY.assetRoot,roadSha256:county.manifest.sha256,roads:county.manifest.roads.length,seedNumber:county.manifest.seedNumber};
-  const result={readyTemplates,driving:driver?{...driver.state,simulationSeconds:driver.state.steps/60,cameraChecks,collision:{...physics.collisionStreaming},initialCollision}:null,roadChecks,roadMissingUpdates,carMissingUpdates,atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:frames.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},pacing:{enabled:!!period,hz:opt.paceHz,periodMs:period||null,nominalDurationMs:period?(frames.length-1)*period:null,actualSweepWallMs:sweepWallMs,completionDriftMs:period?sweepWallMs-(frames.length-1)*period:null,startLatenessMs:stats(lateness),overdueStarts:lateness.filter(ms=>ms>period).length,pacingWaits,pacingSleepCalls,workerYields,scope:'Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost.'},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),...drainState()},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};
+  const result={readyTemplates,driving:driver?{...driver.state,simulationSeconds:driver.state.steps/60,cameraChecks,collision:{...physics.collisionStreaming},initialCollision}:null,treeCoverage,roadChecks,roadMissingUpdates,carMissingUpdates,atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:frames.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},pacing:{enabled:!!period,hz:opt.paceHz,periodMs:period||null,nominalDurationMs:period?(frames.length-1)*period:null,actualSweepWallMs:sweepWallMs,completionDriftMs:period?sweepWallMs-(frames.length-1)*period:null,startLatenessMs:stats(lateness),overdueStarts:lateness.filter(ms=>ms>period).length,pacingWaits,pacingSleepCalls,workerYields,scope:'Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost.'},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),...drainState()},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};
   for(const restore of restores.reverse())restore();probe.result=result;probe.stage='complete';return result;
  };
  probe.dispose=()=>{physics?.dispose();world.dispose();};

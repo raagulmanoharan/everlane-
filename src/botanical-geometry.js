@@ -2,16 +2,21 @@ import {Tree} from './vendor/ez-tree/tree.js';
 import {canopyExposure} from './canopy-exposure.js';
 
 // Native EZ Tree skeleton/meshing API: no DOM, materials, or flattened normals.
-export function generateBotanical(options,detail='full'){
+export function generateBotanical(options,detail='full',{webgpu=false}={}){
  const tree=new Tree();tree.options.copy(options);
  const full=tree.createGeometry();
  let height=.01;
  for(const g of Object.values(full))for(let i=1;i<g.attributes.position.array.length;i+=3)height=Math.max(height,g.attributes.position.array[i]);
  // Normalize both detail levels against the COMPLETE crown so their roots,
  // branches and surviving leaf placements remain exactly aligned.
- // Keep half the native sprays with the library's natural-size compensation.
- // The old third-of-leaves/1.15 scale kept only ~44% of projected leaf area.
- const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({sectionStride:6,segmentFactor:.4,leafStride:detail==='understory'?6:2,leafScale:detail==='understory'?2.25:1.3});
+ // In dense crowns, preserve projected leaf area (scale² / stride) while
+ // sending one fewer spray per six to the distant mesh. Sparse crowns
+ // retain the finer sampling, as do all trees close enough to drive under.
+ const dense=tree.skeleton.leaves.length>=700;
+ const unit=10/height,geometry=detail==='full'?full:tree.createGeometry({
+  sectionStride:6,segmentFactor:.4,leafStride:detail==='understory'?6:dense?3:2,
+  leafScale:detail==='understory'?2.25:dense?1.3*Math.sqrt(1.5):1.3
+ });
  const exposure=canopyExposure(full.leaves);
  // Native ring UVs alternate 0/1; dividing those by textureScale stretched one
  // narrow bark strip over every section. Use actual branch arc length instead,
@@ -31,14 +36,17 @@ export function generateBotanical(options,detail='full'){
   // TypedArray.from with a callback materializes an intermediate list for
   // every mesh in the worker. Pack while collecting the final float bounds.
   const input=g.attributes.position.array,normals=g.attributes.normal.array;
-  const position=new Float32Array(input.length),normal=new Int16Array(normals.length);
+  // Write the final vertex layout once in the worker. WebGPU packs both
+  // normalized XYZ attributes into four lanes and needs a float canopy.
+  const lanes=webgpu?4:3;
+  const position=new Float32Array(input.length),normal=new Int16Array(normals.length/3*lanes);
   const uv=bark?barkUVs(g):g.attributes.uv.array.slice();
   // Bounds travel with the worker result; the render thread must not rescan
   // every vertex twice when a completed tree is installed.
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
   for(let i=0;i<input.length;i++){
    position[i]=input[i]*unit;
-   normal[i]=Math.round(Math.max(-1,Math.min(1,normals[i]))*32767);
+   normal[webgpu?i+Math.floor(i/3):i]=Math.round(Math.max(-1,Math.min(1,normals[i]))*32767);
    const axis=i%3;
    min[axis]=Math.min(min[axis],position[i]);
    max[axis]=Math.max(max[axis],position[i]);
@@ -47,9 +55,12 @@ export function generateBotanical(options,detail='full'){
   const center=min.map((v,i)=>(v+max[i])*.5);let radiusSq=0;
   for(let i=0;i<position.length;i+=3)radiusSq=Math.max(radiusSq,(position[i]-center[0])**2+(position[i+1]-center[1])**2+(position[i+2]-center[2])**2);
   const radius=Math.sqrt(radiusSq)+.8;
-  const canopy=bark?null:new Uint8Array(position.length/3),snowNormal=bark?null:new Int8Array(position.length);
+  const canopy=bark?null:new (webgpu?Float32Array:Uint8Array)(position.length/3),snowNormal=bark?null:new Int8Array(normal.length);
   if(canopy){
-   for(let i=0;i<canopy.length;i++)canopy[i]=Math.round(exposure(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i))*255);
+   for(let i=0;i<canopy.length;i++){
+    const sample=Math.round(exposure(g.attributes.position.getX(i),g.attributes.position.getY(i),g.attributes.position.getZ(i))*255);
+    canopy[i]=webgpu?sample/255:sample;
+   }
    // Rounded lighting normals describe the crown volume. Snow needs the real
    // leaf plane, including its underside, not that rounded outward direction.
    // EZ leaves are independent four-vertex sprays with a stable winding.
@@ -57,10 +68,13 @@ export function generateBotanical(options,detail='full'){
     const ax=position[i+3]-position[i],ay=position[i+4]-position[i+1],az=position[i+5]-position[i+2];
     const bx=position[i+6]-position[i],by=position[i+7]-position[i+1],bz=position[i+8]-position[i+2];
     const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,length=Math.hypot(nx,ny,nz)||1;
-    for(let v=0;v<4;v++){snowNormal[i+v*3]=Math.round(nx/length*127);snowNormal[i+v*3+1]=Math.round(ny/length*127);snowNormal[i+v*3+2]=Math.round(nz/length*127);}
+    for(let v=0;v<4;v++){
+     const j=(i/3+v)*lanes;
+     snowNormal[j]=Math.round(nx/length*127);snowNormal[j+1]=Math.round(ny/length*127);snowNormal[j+2]=Math.round(nz/length*127);
+    }
    }
   }
-  return {position,normal,uv,...(canopy?{canopy,snowNormal}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
+  return {position,normal,uv,...(webgpu?{webgpu:true}:{}),...(canopy?{canopy,snowNormal}:{}),index:g.index.array.slice(),bounds:{min,max,center,radius}};
  };
  const leafCount=tree.skeleton.leaves.length;
  const packLevel=(g,branches=g.branches)=>({bark:pack(branches,true),foliage:pack(g.leaves),barkType:options.bark.type,leafType:options.leaves.type,barkScale:options.bark.textureScale,leafCount,height:10});

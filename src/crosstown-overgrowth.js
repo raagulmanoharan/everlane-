@@ -35,9 +35,12 @@ export function coloniseTree(b,p,floor){
   mat(b,r,0,0,1.94,1.34,()=>floor+.046);
   mat(b,r,.65,.19,2.7,1.36,(x)=>floor+.018+x*p.slope);
   mat(b,r,-.84,.06,1.96,1.28,(x)=>floor+.016+x*p.slope);
-  for(let i=0;i<6;i++){
-    const a=i*2.4+p.seed,d=.18+r()*.73;
-    b.plant(Math.cos(a)*d,floor,Math.sin(a)*d*.53,(.49+r()*.88)*size,i%3===0?'shrub':'grass');
+  // Some pits are scoured bare on the kerb side, others have a dense
+  // crescent of seedlings. Keep the same envelope for pedestrian clearance.
+  const colony=Alea('tree-pit',p.seed),count=2+Math.floor(colony()*9),arc=1.8+colony()*4.48;
+  for(let i=0;i<count;i++){
+    const a=p.rotation+colony()*arc,d=.18+colony()*.73;
+    b.plant(Math.cos(a)*d,floor,Math.sin(a)*d*.53,(.33+colony()*1.04)*size,colony()<.33?'shrub':'grass');
   }
   // Leave a portion of the dark bark visible. A broken collar of climbing
   // vines is carried by the tree's tile, even where grilles have disappeared.

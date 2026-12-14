@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {grassSource} from './ez-grass-source.mjs';
 import {shapeEZGrass} from '../src/ez-grass.js';
 import {createGroundcoverBlades,GROUND_DETAIL} from '../src/groundcover-detail.js';
 import {buildGrassCover,GRASS_CAPACITY} from '../src/grass-cover.js';
 
 // Fuller silhouettes are achieved by distributing the existing geometry budget,
 // never by silently raising roots, pools or the distant draw/triangle budget.
-const source=new THREE.PlaneGeometry(),standin=shapeEZGrass(source);
+const source=grassSource(),standin=shapeEZGrass(source);
 assert.equal(standin.index.count/3,12);
 assert.equal(standin.attributes.grassRibbonId.array.byteLength,96,'ribbon variation uses one tiny shared attribute, not per-instance storage');
 assert.deepEqual([...new Set(standin.attributes.grassRibbonId.array)],[0,1,2,3,4,5]);

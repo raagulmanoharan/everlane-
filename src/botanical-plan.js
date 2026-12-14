@@ -17,28 +17,27 @@ export function botanicalAppearance(t,worldSeed){
 export function botanicalPlan(t,worldSeed){
  const p=botanicalAppearance(t,worldSeed),options=variation(p.preset,p.seed);
  if(t.streetTree){
-   // Keep the broad upper crown. Thin interior wood and overlapping sprays
-   // before generating either LOD so the branch silhouettes still line up.
+   // Retain the preset forks and smaller leaf sprays. Only lift the crown
+   // as much as the planted height needs for vehicle clearance.
    const {branch,leaves}=options;
    // Grow a clear trunk with EZ Tree's native parameters. The shorter
    // street trees need a larger share of their height below the first fork.
-   branch.start[1]=.56+1.25/p.height+(p.seed%17-8)*.005;
-   branch.length[0]*=Math.max(1.48,2.82-(p.height-10)*.26);
+   const column=p.species==='Aspen',young=p.preset==='Oak Medium';
+   branch.start[1]=(young?.61:column?.48:.53)+1.48/p.height+(p.seed%17-8)*.006;
+   branch.length[0]*=Math.max(1.22,1.97-(p.height-10)*.18);
    branch.force.strength=.10;
    branch.force.direction.x*=.4;
    branch.force.direction.z*=.4;
    p.lean=(p.seed%23-11)*.0035;
-   branch.radius[0]*=.51+(p.seed%12)*.012;
+   branch.radius[0]*=.50+(p.seed%12)*.009;
    branch.gnarliness[0]=.05+(p.seed%11)*.004;
-   branch.children[0]=7+p.seed%2;
-   branch.children[1]=4;
+   branch.children[0]=Math.max(6,branch.children[0]-1+p.seed%3);
    branch.twist[0]+=(p.seed%17-8)*.045;
-   branch.length[1]*=1.22;
-   branch.angle[1]=49+p.seed%11;
+   branch.length[1]*=1.08;
+   branch.angle[1]=(column?27:41)+p.seed%21;
    branch.angle[2]*=.83;
-   leaves.size*=1.3;
-   leaves.sizeVariance=.39;
-   leaves.start=.06;
+   leaves.size*=column?1.04:.98;
+   leaves.sizeVariance=.66;
  }
  return {...p,options};
 }

@@ -37,7 +37,17 @@ const checkpoint=`
    // Readback renders a second time. Freeze counts from the actual drive pass.
    const batches=Array.from(draws.values(),batch=>({...batch})).sort((a,b)=>b.triangles-a.triangles);
    const {wetness,rainIntensity,fogDensity}=weather;
-   return {frame,seed,speed,location,eye,stats,batches,wetness,rainIntensity,fogDensity,recoveries:recovery.count,
+   const foreground=[];
+   for(const r of world.vegetation.records.values()){
+     if(!r.t.streetTree)continue;
+     const {wx,y,wz,id}=r.t;
+     const pt=new THREE.Vector3(wx,y+1.5,wz),distance=camera.position.distanceTo(pt);
+     pt.project(camera);
+     if(distance<80&&Math.max(Math.abs(pt.x),Math.abs(pt.y),Math.abs(pt.z))<=1)
+       foreground.push({id,distance:Math.round(distance),x:Math.round(544*(1+pt.x)),y:Math.round(306*(1-pt.y)),
+         form:r.plan.preset,full:!!r.full?.visible,far:!!r.far?.visible,card:world.forestImpostors.hasCoverage(id)});
+   }
+   return {frame,seed,speed,location,eye,stats,batches,foreground,wetness,rainIntensity,fogDensity,recoveries:recovery.count,
      image:await readDrivingFrame(renderer,post)};
  };
 `;
@@ -61,12 +71,27 @@ const checkpoint=`
      env:{...process.env,...(fs.existsSync(icd)?{VK_ICD_FILENAMES:icd}:{})},
      args:['--disable-gpu-watchdog','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--enable-features=Vulkan','--use-angle=swiftshader','--use-vulkan=swiftshader','--disable-vulkan-surface']});
    const page=await browser.newPage({viewport:{width:1088,height:612}});
+   await page.addInitScript(()=>{
+     const tasks=[],stages=[];
+     window.openingPerf={tasks,stages};
+     new PerformanceObserver(entries=>{
+       for(const t of entries.getEntries())tasks.push({ms:Math.round(t.duration),at:Math.round(t.startTime),stage:stages.findLast(s=>s.at<=t.startTime)?.label});
+     }).observe({type:'longtask',buffered:true});
+     new MutationObserver(()=>{
+       const label=document.querySelector('.loading-stage')?.textContent;
+       if(label&&label!==stages.at(-1)?.label){
+         stages.push({at:Math.round(performance.now()),label});
+         if(!label.includes('landscape… '))console.log('OPENING',label);
+       }
+     }).observe(document,{childList:true,subtree:true});
+   });
    const error=m=>{report.errors.push(m);console.error(m.slice(0,400));};
    page.on('pageerror',e=>error(e.message));
-   page.on('console',m=>{if(m.type()==='error')error(m.text());});
+   page.on('console',m=>{if(m.type()==='error')error(m.text());else if(m.text().startsWith('OPENING'))console.log(m.text());});
    await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?qa=1&route=crosstown&view=chase',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>!!window.evaluateView||!!document.querySelector('#error')?.offsetHeight,null,{timeout:520000});
-   console.log('Ready for checkpoints');
+   report.opening=await page.evaluate(()=>window.openingPerf);
+   console.log('Ready for checkpoints',report.opening.tasks.sort((a,b)=>b.ms-a.ms).slice(0,4));
    for(const [name,step,view] of [['start',0,'third-person'],['approach',436,'third-person'],['windscreen',436,'cockpit']]){
      const {image,...data}=await page.evaluate(args=>window.evaluateView(...args),[step,view]);
      fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(image.split(',')[1],'base64'));

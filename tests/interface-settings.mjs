@@ -35,6 +35,14 @@ meter.reset();for(let i=0;i<40;i++)meter.update(25);
 assert.equal(meter.update(NaN),40);
 meter.reset();meter.update(400);for(let i=0;i<6;i++)meter.update(100);
 assert.equal(meter.update(-1),7,'hitches count against the actual frame rate');
+assert.equal(meter.peakMs,400);
+assert.equal(meter.stalls,7);
+meter.reset();
+assert.equal(meter.peakMs,0);
+assert.equal(meter.stalls,0);
+for(let i=0;i<20;i++)meter.update(50);
+assert.equal(meter.stalls,0,'only intervals above 50 ms count as stalls');
+assert.equal(meter.peakMs,50);
 meter.reset();assert.equal(meter.update(0),null,'paused/invalid time cannot retain a stale result');
 assert.equal(
   readUISettings({

@@ -8,6 +8,8 @@ import {buildCountyPavementGrowthClearance,fitGrassClumpToPavement} from './pave
 
 // One shared tuft/material and one capacity class, recycled with terrain chunks.
 export const GRASS_GRID=80;
+const COUNTY_GRID=60;
+export const COUNTY_PATCH_CAPACITY=(COUNTY_GRID/2)**2;
 export const GRASS_CAPACITY=GRASS_GRID*GRASS_GRID;
 export const GRASS_FADE=[78,132];
 export const GRASS_CULL=GRASS_FADE[1]+Math.SQRT2*32+2;
@@ -35,14 +37,14 @@ export function terrainGrassSample(geometry,size,x,z,out){
 
 export function* buildGrassCover(world,geometry,cx,cz){
   const size=world.size,ox=cx*size,oz=cz*size,seed=world.seed;
-  // Preserve the common pool sizes while spending fewer blades per county tile.
-  const grid=world.county?68:GRASS_GRID,step=size/grid;
+  // Keep the same total tuft footprint with fewer independently sampled
+  // roots. The final pavement fit still bounds each clump along a road.
+  const grid=world.county?COUNTY_GRID:GRASS_GRID,step=size/grid;
   // Keep detail bounded around the playable road landscape; distant vegetation
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
-  // Split the visible batch at build time, with exactly the old capacity.
-  // The same native frustum tests then work in the main, mirror and photo views.
-  const split=!!world.county, capacity=split?GRASS_CAPACITY/4:GRASS_CAPACITY;
+  // Each quadrant owns exactly one slot per possible cell.
+  const split=!!world.county, capacity=split?COUNTY_PATCH_CAPACITY:GRASS_CAPACITY;
   const acquirePatch=()=>{
     const mesh=world.acquireGrass(capacity);
     mesh.userData.detailVariants ||= new Uint8Array(capacity);
@@ -84,10 +86,13 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
     const thicket=THREE.MathUtils.smoothstep(patch,.48,.88)*Math.max(.35,woodland);
-    const width=(2.22+variation*.72)*shoulderScale*(1+thicket*.10);
+    const width=(2.22+variation*.72)*shoulderScale*(1+thicket*.10)*(split?68/grid:1);
     // Matted low growth beneath irregular tall colonies; no mown field interior.
     const basal=(.32+patch*patch*.45+variation*.19)*(1-woodland*.25)*(1-arid*.35);
-    const height=(accent<.73-patch*.40?basal:basal+(.24+patch*.73+tall*.32)*(1-woodland*.30)*(1-arid*.35))*(1+thicket*.30);
+    // Adjacent stems share moisture and shelter. Matted pockets and long
+    // seed heads follow the same nine-metre field as the ground material.
+    const vigour=split?THREE.MathUtils.smoothstep(patch,.22,.77):.5;
+    const height=(accent<.73-patch*.40?basal:basal+(.24+patch*.73+tall*.32)*(1-woodland*.30)*(1-arid*.35))*(1+thicket*.30)*(.69+vigour*.62);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
     // Grave fields need connected low growth. The old compounded footprint

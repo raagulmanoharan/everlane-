@@ -8,7 +8,7 @@ frame(40,60);assert.equal(work.state.budgetMs,3,'a first-draw CPU stall reduces 
 for(let i=0;i<6;i++)frame(6,60);
 assert.equal(work.state.budgetMs,3,'GPU backpressure cannot starve streaming below its progress floor');
 let frames=0;while(work.state.budgetMs<STREAM_WORK.budgetMs){frame(6,1000/60);assert(++frames<=20);}
-assert.equal(frames,12,'budget recovers gently rather than alternating between load bursts');
+assert.equal(frames,8,'budget recovers gently rather than alternating between load bursts');
 frame(40,60);assert(work.state.pressureFrames>0);work.observeFrame({active:false});assert.equal(work.state.budgetMs,STREAM_WORK.budgetMs);
 for(const invalid of [NaN,Infinity,-1])work.observeFrame({cpuMs:invalid,frameMs:16.7});assert.equal(work.state.budgetMs,STREAM_WORK.budgetMs);
 work.begin({force:true});assert.equal(work.limit(.1),Infinity,'startup keeps its complete reserve');

@@ -110,6 +110,23 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     const next=!!settings;if(next!==photoActive){photoActive=next;optics.setVariant(next?'photo':'default');}motionValid=false;
     if(!settings)return;for(const key of ['focusDistance','focalLength','fStop','finder'])if(settings[key]!==undefined)photo.uniforms[key].value=settings[key];if(settings.frame){const r=settings.frame;photo.uniforms.frame.value.set(r.x,r.y,r.width,r.height);}
   }
+  function* draw(dt,opening=false){
+      const previous=renderer.getRenderTarget();camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      const u=focus.uniforms;u.eye.value.copy(camera.position);u.inverseViewProjection.value.copy(viewProjection).invert();u.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);u.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
+      ao.occlusion.uniforms.fogDensity.value=Math.max(0,scene.fog?.density||0);
+      setVolumetricFogActive(volume.enabled);
+      try{
+        renderer.setRenderTarget(target);renderer.render(scene,camera);
+        if(opening)yield;
+        if(ao.enabled){ao.render(renderer,null,target);if(opening)yield;}
+        if(reflections.enabled){reflections.render(renderer,null,target);if(opening)yield;}
+        if(volume.enabled){volume.render(renderer,null,target);if(opening)yield;}
+        bindDepth(photoActive?photo:focus);if(enabled)optics.render(renderer);
+        if(opening)yield;
+        renderer.setRenderTarget(previous);presentation.render();
+      }finally{renderer.setRenderTarget(previous);setVolumetricFogActive(false);}
+      previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
+    }
   resize(width,height);
   return {
     ao,bloom,volume,reflections,update,resize,setEnabled,setPhoto,setQualityTier,
@@ -128,19 +145,12 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     setGpuTiming(value){if(timing)timing.enabled=!!value;},setReflections(value){reflectionsRequested=!!value;setEnabled(enabled);},setReflectionBudget(ms){return reflections.setBudget(ms);},setReflectionTier(tier){return reflections.setTier(tier);},
     setVolumeLights(lights){volume.setLights(lights);},setVolumeEnabled(value){volumeRequested=!!value;volume.enabled=enabled&&volumeRequested;},setGustField(u){volume.setGustField(u);},
     setOcclusion(value){aoRequested=!!value;ao.enabled=enabled&&aoRequested;},resetMotion(){motionValid=false;motionAmount=0;},
-    render(dt=0){
-      const previous=renderer.getRenderTarget();camera.updateMatrixWorld();viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-      const u=focus.uniforms;u.eye.value.copy(camera.position);u.inverseViewProjection.value.copy(viewProjection).invert();u.previousViewProjection.value.copy(motionValid?previousViewProjection:viewProjection);u.motionAmount.value=motionValid&&dt>0&&camera.position.distanceTo(lastCameraPosition)<8?motionAmount:0;
-      ao.occlusion.uniforms.fogDensity.value=Math.max(0,scene.fog?.density||0);
-      setVolumetricFogActive(volume.enabled);
-      try{
-        renderer.setRenderTarget(target);renderer.render(scene,camera);
-        if(ao.enabled)ao.render(renderer,null,target);if(reflections.enabled)reflections.render(renderer,null,target);if(volume.enabled)volume.render(renderer,null,target);
-        bindDepth(photoActive?photo:focus);if(enabled)optics.render(renderer);
-        renderer.setRenderTarget(previous);presentation.render();
-      }finally{renderer.setRenderTarget(previous);setVolumetricFogActive(false);}
-      previousViewProjection.copy(viewProjection);lastCameraPosition.copy(camera.position);motionValid=true;
+    // Yield between the actual first draws. This preserves the bindings
+    // created from the live depth texture and avoids a second warm-up draw.
+    async renderOpening(yieldTask){
+      for(const _ of draw(0,true))await yieldTask();
     },
+    render(dt=0){draw(dt).next();},
     setLightDust(value){dustEnabled=!!value;focus.uniforms.dustTextureAmount.value=dustEnabled?1:0;if(!dustEnabled)film.uniforms.dirtAmount.value=0;},
     setBeacon(a){focus.uniforms.beaconOrigin.value.copy(a.origin);focus.uniforms.beaconDirection.value.copy(a.direction);focus.uniforms.beaconStrength.value=a.strength;},
     setHeadlamps(beams,strength){for(let i=0;i<2;i++){focus.uniforms.beamOrigin.value[i].copy(beams[i].origin);focus.uniforms.beamDirection.value[i].copy(beams[i].direction);}focus.uniforms.beamStrength.value=strength;},

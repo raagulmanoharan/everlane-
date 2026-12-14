@@ -32,7 +32,7 @@ export function configureForestCards(material,u){
     const fullReveal=clock.sub(born.x).div(.65).clamp(),farReveal=clock.sub(born.y).div(.65).clamp();
     const revealPixel=select(fullReveal.greaterThanEqual(1).and(farReveal.greaterThanEqual(1)),0,grain(screenCoordinate.xy.add(vec2(11.7,53.3))));
     const geometryVisible=full.and(pixel.lessThan(nearWeight)).and(revealPixel.lessThan(fullReveal))
-      .or(medium.and(pixel.greaterThanEqual(nearWeight)).and(revealPixel.lessThan(farReveal)))
+      .or(medium.and(revealPixel.lessThan(farReveal)))
       .and(rangePixel.lessThan(float(1).sub(smoothstep(fade.x,fade.y,dist)))).and(proxyView.lessThan(.5));
     const band=smoothstep(560,650,dist),coverage=select(tier.greaterThan(.5),band.mul(float(1).sub(smoothstep(1550,1750,dist))),float(1).sub(band));
     If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
@@ -43,12 +43,12 @@ export function configureForestCards(material,u){
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
     const exposure=smoothstep(.12,.94,uv().y).mul(.63).add(traits.b.mul(.37)).clamp();
-    const leafColor=foliageReflectance(color).mul(mix(vec3(.73,.84,.89),vec3(1.25,1.18,.92),exposure));
+    const leafColor=foliageReflectance(color).mul(mix(vec3(.73,.84,.89),vec3(1.40,1.52,.81),exposure));
     color.assign(mix(color.mul(vec3(.46,.36,.275)),leafColor,traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));
-    const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.20,.32,traits.g)).mul(float(1).sub(snow))));
+    const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.20,.18,traits.g)).mul(float(1).sub(snow))));
     color.assign(mix(color,vec3(.96,1,1.04).mul(traits.b),snow.mul(traits.r)));
     color.mulAssign(tint.mul(live(u.vegDaylight).mul(.965).add(.035)));
     return vec4(color,1);

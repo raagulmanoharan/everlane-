@@ -4,13 +4,14 @@ const STORAGE = "everwild.interface.v1";
 // Count completed gameplay frames over their actual elapsed time, including
 // loading hitches. Paused/photo frames are not submitted by the game loop.
 export function createFrameRateMeter() {
-  let elapsed=0,frames=0,value=null;
+  let elapsed=0,frames=0,value=null,peak=0,slow=0,peakMs=0,stalls=0;
   return {update(ms){
     if(!Number.isFinite(ms)||ms<=0)return value;
-    elapsed+=ms;frames++;
-    if(elapsed>=1000){value=Math.round(frames*1000/elapsed);elapsed=frames=0;}
+    elapsed+=ms;frames++;peak=Math.max(peak,ms);if(ms>50)slow++;
+    if(elapsed>=1000){value=Math.round(frames*1000/elapsed);peakMs=Math.round(peak);stalls=slow;elapsed=frames=peak=slow=0;}
     return value;
-  },reset(){elapsed=frames=0;value=null;}};
+  },get peakMs(){return peakMs;},get stalls(){return stalls;},
+   reset(){elapsed=frames=peak=slow=peakMs=stalls=0;value=null;}};
 }
 // Keep trackpad gestures inside the game without breaking its photo strip.
 export function handleHorizontalNavigation(event) {
@@ -57,6 +58,9 @@ export function createGameUI() {
   const app = document.getElementById("app"),
     hud = document.getElementById("game-hud");
   const game = document.getElementById("game");
+  // Optional local display for checking frame pacing on a real device.
+  // The URL never overwrites the player's saved HUD preference.
+  const timings=new URLSearchParams(location.search).get('stats')==='1';
   const frameRate=createFrameRateMeter(),fpsOutput=document.createElement("output");
   fpsOutput.className="fps-meter";fpsOutput.hidden=true;fpsOutput.setAttribute("aria-live","off");hud.append(fpsOutput);
   game.tabIndex = -1;
@@ -151,7 +155,7 @@ export function createGameUI() {
             : String(settings[key]);
     }
     document.body.classList.toggle("minimal-hud", settings.minimal);
-    fpsOutput.hidden=!settings.fps;fpsOutput.textContent="— FPS";frameRate.reset();
+    fpsOutput.hidden=!settings.fps&&!timings;fpsOutput.textContent="— FPS";frameRate.reset();
     hud.inert = settings.minimal || document.body.dataset.uiState !== "playing";
     if (settings.minimal) closeInfo();
     document.body.classList.toggle("reduce-ui-motion", settings.motion);
@@ -353,8 +357,8 @@ export function createGameUI() {
     menu,
     settings,
     recordFrame(ms){
-      if(!settings.fps||settings.minimal)return;
-      const value=frameRate.update(ms),label=value===null?"— FPS":`${value} FPS`;
+      if((!settings.fps&&!timings)||settings.minimal)return;
+      const value=frameRate.update(ms),label=value===null?"— FPS":`${value} FPS`+(timings?` · ${frameRate.peakMs} ms peak · ${frameRate.stalls} over 50 ms`:"");
       if(fpsOutput.textContent!==label)fpsOutput.textContent=label;
     },
     key,

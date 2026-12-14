@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {Vegetation} from '../src/vegetation.js';
 import {SCENE_TIERS} from '../src/performance-policy.js';
+import {grassSource} from './ez-grass-source.mjs';
 import {shapeEZGrass} from '../src/ez-grass.js';
 import {TUFT_LOD,GROUND_DETAIL} from '../src/groundcover-profile.js';
 import * as THREE from 'three';
@@ -28,7 +29,32 @@ for(const {name,trees:[highStart,highEnd,,fadeEnd]} of SCENE_TIERS){
   }
  }
 }
-const tuft=shapeEZGrass(new THREE.PlaneGeometry());
+// One ordinary sweep per half metre. A cut or a change of tier must not
+// leave any record using a stale band until the driver starts moving.
+{
+ const seen=[],ids=Array.from({length:6},(_,i)=>i);
+ const v=Object.assign(Object.create(Vegetation.prototype),{
+  anchor:new THREE.Vector3(),lastPosition:new THREE.Vector3(),
+  sweeps:ids.map(i=>new Set([i])),nextSweep:0,records:new Map(ids.map(i=>[i,i])),
+  schedule(i){seen.push(i);}
+ });
+ for(const id of ids){
+  v.anchor.x+=.5;
+  v.refreshDistanceBands(false);
+  assert.equal(seen.length,id+1);
+ }
+ assert.deepEqual(seen.splice(0),ids);
+ v.refreshDistanceBands(false);
+ assert.equal(seen.length,0);
+ v.anchor.z=-15;
+ v.refreshDistanceBands(false);
+ assert.deepEqual(seen.splice(0),ids);
+ assert.equal(v.travel,null);
+ v.refreshDistanceBands(true);
+ assert.deepEqual(seen,ids);
+}
+
+const tuft=shapeEZGrass(grassSource());
 assert(TUFT_LOD.start>GROUND_DETAIL.end&&TUFT_LOD.end>TUFT_LOD.start);
 assert.equal(tuft.index.count,2*TUFT_LOD.indices);
 for(let i=0;i<tuft.index.count;i++){

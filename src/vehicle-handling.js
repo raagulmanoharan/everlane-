@@ -3,7 +3,11 @@
 const BASELINE_ROAD=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,centreOfMassDrop:.18,
  frontFrequency:1.65,rearFrequency:1.52,frontDamping:.78,rearDamping:.76,
  frontAntiRoll:4300,rearAntiRoll:3400,torquePer1100kg:225,airDrag:.43,finalDrive:3.72});
-export const HANDLING=Object.freeze({...BASELINE_ROAD, progressiveSteering:true});
+// A softer road spring allows the suspended body to pitch under braking.
+// Jolt solves all four spring forces, axle bars and the reaction at each tyre.
+export const HANDLING=Object.freeze({...BASELINE_ROAD,progressiveSteering:true,
+ frontFrequency:1.47,rearFrequency:1.41,frontDamping:.70,rearDamping:.72,
+ frontAntiRoll:3900,rearAntiRoll:2900,centreOfMassDrop:.14});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
 export const CREST_TEST_HANDLING=Object.freeze({...BASELINE_ROAD,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
@@ -35,10 +39,10 @@ function roadSteeringAuthority(wheelbase,pace,hand){
   hand*(.175-.10*ease));
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
- let steering=0,pedal=0,hand=0;
+ let steering=0,pedal=0,hand=0,pressure=0;
  const state={throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false};
  return {
-  reset(){steering=0;pedal=0;hand=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
+  reset(){steering=0;pedal=0;hand=0;pressure=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
   update(dt,axes,speed,slipAngle=0){
    const requested=axes.gas||-axes.reverse;
    state.directionBrake=requested*speed<-.25;
@@ -47,7 +51,7 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    pedal+=(drive-pedal)*(1-Math.exp(-dt*(Math.abs(drive)<Math.abs(pedal)||drive*pedal<0?24:profile.progressiveSteering?11:9)));
    if(state.directionBrake||axes.brake)pedal=0;
    const cap=pedal<0?profile.reverseSpeed:profile.maxSpeed;
-   state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?1:3),0,1);
+   state.throttle=pedal*clamp((cap-Math.abs(speed))/(pedal<0?2.8:3),0,1);
    hand+=(axes.handbrake-hand)*(1-Math.exp(-dt*18));
    const pace=Math.abs(speed);
    // Limit binary-key steering for lane changes, but never steer on the
@@ -65,13 +69,21 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const target=demand*Math.min(profile.maxSteer,authority+catchAngle);
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
-   const turnRate=(pace<15?14:10)-1.6*clamp((pace-21)/12,0,1);
+   const turnRate=10.5-3.8*clamp((pace-6)/20,0,1);
    const rate=profile.progressiveSteering?(steering*target<0?21:target===0?12:turnRate):(steering*target<0?14:10);
-   steering+=(target-steering)*(1-Math.exp(-dt*rate));
+   // Integrate the slew-limited rack exactly. Once the remaining travel
+   // falls below speed/rate, finish this same step with exponential decay.
+   const error=target-steering,velocity=steering*target<0?2.5:2;
+   const linear=profile.progressiveSteering?clamp(Math.abs(error)/velocity-1/rate,0,dt):0;
+   steering+=Math.sign(error)*velocity*linear;
+   steering+=(target-steering)*(1-Math.exp(-(dt-linear)*rate));
    state.steering=steering/HANDLING.maxSteer;state.handbrake=hand;
    // Independent service and parking brake circuits. No handbrake input is
    // translated into front braking, even with the wheel straight.
-   state.brake=state.directionBrake?1:Math.max(axes.brake,!requested&&pace<.15?.3:0);
+   const brake=state.directionBrake?1:Math.max(axes.brake,!requested&&pace<.15?.3:0);
+   // Pressure builds over the first few steps, before Jolt and ABS act.
+   pressure+=clamp(brake-pressure,-dt*17,dt*10);
+   state.brake=profile.progressiveSteering?pressure:brake;
    return state;
   },
  };

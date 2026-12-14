@@ -23,7 +23,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const mass=config.mass||1100,half=config.chassisHalfExtents||[.85,.35,1.7];
  const curve=(target,points)=>{target.Clear();for(const [x,y]of points)target.AddPoint(x,y);};
  let simulationTime=0,lastBodyGroundContact=-Infinity;
- const box=own(new J.BoxShapeSettings(vec(...half)));box.AddRef();const offset=own(new J.OffsetCenterOfMassShapeSettings(vec(0,-HANDLING.centreOfMassDrop,0),box));
+ const box=own(new J.BoxShapeSettings(vec(...half)));box.AddRef();const offset=own(new J.OffsetCenterOfMassShapeSettings(vec(0,-tune.centreOfMassDrop,0),box));
  const shapeResult=own(offset.Create()),creation=own(new J.BodyCreationSettings(shapeResult.Get(),setP({x,y,z}),setQ({x:0,y:0,z:0,w:1}),J.EMotionType_Dynamic,1));
  creation.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;creation.mMassPropertiesOverride.mMass=mass;creation.mAllowSleeping=false;creation.mMotionQuality=J.EMotionQuality_LinearCast;creation.mLinearDamping=.005;creation.mAngularDamping=.10;
  const raw=bi.CreateBody(creation),id=raw.GetID();bi.AddBody(id,J.EActivation_Activate);
@@ -56,15 +56,15 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   const d=wheelDefinitions[i],front=i<2,w=new J.WheelSettingsWV();
   w.mPosition=vec(d.x,config.connectionY??-.2,d.z);w.mWheelForward=vec(0,0,-1);w.mWheelUp=vec(0,1,0);w.mRadius=d.radius;w.mWidth=.205;
   w.mSuspensionMinLength=.16;w.mSuspensionMaxLength=Math.max(.38,(config.suspensionRest??.5)+.05);
-  w.mSuspensionSpring.mFrequency=front?HANDLING.frontFrequency:HANDLING.rearFrequency;w.mSuspensionSpring.mDamping=front?HANDLING.frontDamping:HANDLING.rearDamping;
-  w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(front?1150:740)*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
+  w.mSuspensionSpring.mFrequency=front?tune.frontFrequency:tune.rearFrequency;w.mSuspensionSpring.mDamping=front?tune.frontDamping:tune.rearDamping;
+  w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(tune.progressiveSteering?(front?1350:800):(front?1150:740))*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
   curve(w.mLongitudinalFriction,TYRE_CURVES.longitudinal);curve(w.mLateralFriction,front?TYRE_CURVES.frontLateral:TYRE_CURVES.rearLateral);vs.mWheels.push_back(w);
  }
  const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
  cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
  cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=tune.progressiveSteering?1.9:1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
- for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?HANDLING.frontAntiRoll:HANDLING.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
+ for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?tune.frontAntiRoll:tune.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
  const nominalClutchStrength=cs.mTransmission.mClutchStrength;

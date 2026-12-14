@@ -97,7 +97,10 @@ export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,
 		const h0 = (max( volumeEye.y.sub( volumeGround ), 0. ).div( 52. )).toVar();
 		const h1 = (max( volumeEye.y.add( delta.y.mul( span ).div( max( distance, .001 ) ) ).sub( volumeGround ), 0. ).div( 52. )).toVar();
 		const d = (h1.sub( h0 )).toVar(), integral = (select( abs( d ).lessThan( .001 ), exp( h0.add(h1).mul(-.5) ), exp( h0.negate() ).sub( exp( h1.negate() ) ).div( abs(d).max(.001).mul(d.lessThan(0).select(-1,1)) ) )).toVar();
-		const trans = (exp( span.negate().mul( volumeDensity ).mul( .78 ).mul( integral ) )).toVar();
+		// Integrate the same near-air ramp as the volume at two points.
+		// The old fallback was much denser than the march on a thin branch.
+		const ramp = smoothstep( 8., 115., span.mul( .25 ) ).add( smoothstep( 8., 115., span.mul( .75 ) ) ).mul( .34 ).add( .29 );
+		const trans = (exp( span.negate().mul( volumeDensity ).mul( .49 ).mul( ramp ).mul( integral ) )).toVar();
 		const skyAccess = (smoothstep( 2., 65., volumeEye.y.add( delta.y.mul( span ).div( max( distance, .001 ) ).mul( .5 ) ).sub( volumeGround ) )).toVar();
 		const cosine = (dot( normalize( delta ), volumeSunDirection )).toVar();
 		const phase = (div( .9375, pow( max( .04, sub( 1.0625, mul( .5, cosine ) ) ), 1.5 ) )).toVar();
@@ -141,15 +144,14 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 		// sample. Use continuous analytical air at its own depth, never unfogged
 		// black pixels or fog borrowed from the background behind a car pillar.
 
-		If( total.lessThan( .0001 ), () => {
-
-			return thinSurfaceFog( color, uv );
-
+		const fog = (sum.div( max( total, .00001 ) )).toVar();
+		const result = color.mul( clamp( fog.a, 0., 1. ) ).add( fog.rgb ).toVar();
+		// As a silhouette moves between depth taps, confidence changes
+		// continuously instead of flipping between two unrelated fog values.
+		If( total.lessThan( .22 ), () => {
+			result.assign( mix( thinSurfaceFog( color, uv ), result, smoothstep( .002, .22, total ) ) );
 		} );
-
-		const fog = (sum.div( total )).toVar();
-
-		return color.mul( clamp( fog.a, 0., 1. ) ).add( fog.rgb );
+		return result;
 
 	}, { color: 'vec3', uv: 'vec2', z: 'float', return: 'vec3' } );
 }

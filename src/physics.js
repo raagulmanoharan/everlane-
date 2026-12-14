@@ -14,7 +14,7 @@ function intersectsPatch(item,x,z,radius=96){
   return Math.abs(item.x-x)<=radius+h[0]*c+h[2]*s&&Math.abs(item.z-z)<=radius+h[0]*s+h[2]*c;
 }
 
-export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false}={}) {
+export async function createPhysics(terrain, x, z, config={}, {deferRecovery=false,yieldOpening}={}) {
   let collisionBarriers=[];
   function contactSurfaceAt(point,normalY){
     // Jolt's cylinder wheel cast exposes a body ID, but not the mesh subshape.
@@ -165,7 +165,18 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     do{const result=preparing.next();if(result.done){installGround(result.value);preparing=null;break;}}while(urgent||performance.now()<deadline);
     collisionStreaming.maxSliceMs=Math.max(collisionStreaming.maxSliceMs,performance.now()-started);
   }
-  updateGround(x,z);
+  if(yieldOpening){
+    // The first patch is required before suspension settling. Advance the
+    // same generator in short tasks, with no partially installed colliders.
+    const task=prepareCollision(Math.round(x/32)*32,Math.round(z/32)*32);
+    let next;
+    do{
+      const until=performance.now()+6;
+      do{next=task.next();}while(!next.done&&performance.now()<until);
+      if(!next.done)await yieldOpening();
+    }while(!next.done);
+    installGround(next.value);
+  }else updateGround(x,z);
   // Chassis-axis speed excludes suspension bounce and does not return a cached pre-step velocity after the rigid body has settled.
   function speed() {
     const v=body.linvel(),q=body.rotation();

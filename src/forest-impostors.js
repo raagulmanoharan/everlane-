@@ -9,6 +9,9 @@ import {markDirtyPrefix} from './render/upload-ranges.js';
 export const FOREST_LIMITS=Object.freeze({capacity:65536,radius:10,fadeStart:560,fadeEnd:650,handoffSeconds:.65});
 /** A bounded reserve of four-view EZ Tree renders, sharing real tree identities. */
 export function createForestImpostors(world){
+ // A retained tree keeps the same genome across successive 128 m windows.
+ // Weak keys let retired tiles take their appearance records with them.
+ const appearances=new WeakMap();
  const {scene,vegetation}=world,readyIds=new Map(),buffers=[],tileCache=new Map();let active=0,job=null,wanted=null,current='',rebuilds=0,maxSliceMs=0,disposed=false,retiring=null,handoffStart=0;
  const uniforms={vegRetention:{value:1},...vegetation.uniforms,atlas:{value:null},forestTraits:{value:null},forestBlend:{value:1}};
  const material=new MeshBasicNodeMaterial({fog:true,side:THREE.DoubleSide});
@@ -41,7 +44,9 @@ export function createForestImpostors(world){
  }
  function* build(cx,cz,key){
   const b=buffers[1-active],previous=buffers[active];b.ids.clear();b.count=0;const a=b.geometry.attributes;let additions=0;
-  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');const p=botanicalAppearance(t,world.seed),ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
+  const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');let p=appearances.get(t);
+   if(!p){p=botanicalAppearance(t,world.seed);appearances.set(t,p);}
+   const ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
   for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
    // Retain overlapping immutable tile roots independently of the smaller
    // near-geometry cache. Keep the reserve bounded on long trips and teleports.

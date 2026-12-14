@@ -27,7 +27,8 @@
     "qrcode": "1.5.4",
     "three": "0.187.0",
     "three.terrain.js": "^3.1.1",
-    "tinyqueue": "3.0.0"
+    "tinyqueue": "3.0.0",
+    "tone": "15.1.22"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "1.1.0",

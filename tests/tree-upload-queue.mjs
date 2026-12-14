@@ -22,5 +22,24 @@ v.flushUploads(Infinity,Infinity);await Promise.all([...v.pending]);
 assert(!adaptive.full);assert.equal(adaptive.waiting.size,0);
 v.highEnd=100;v.highStart=70;v.request(adaptive,'full');await v.settled();
 assert(adaptive.full);assert(adaptive.full.pool.mesh.layers.isEnabled(2));v.release(adaptive);
+// Simulate a late close LOD. The original 3D mesh must cover the full
+// reveal window even after entering the inner band, for leaves AND wood.
+const delayed=make(12);
+v.records.set(delayed.plan.id,delayed);
+v.uniforms={vegRevealTime:{value:0}};
+v.request(delayed,'far');
+await v.settleOpening(()=>Promise.resolve());
+assert(delayed.far.visible&&delayed.farBark.visible);
+assert.equal(delayed.far.fullBorn,1e9);
+v.request(delayed,'full');
+await v.settleOpening(()=>Promise.resolve());
+v.uniforms.vegRevealTime.value=delayed.fullBorn+.61;
+v.applyVisibility(delayed);
+assert(delayed.full.visible&&delayed.far.visible&&delayed.farBark.visible);
+assert.equal(delayed.far.fullBorn,delayed.fullBorn);
+v.uniforms.vegRevealTime.value=delayed.fullBorn+.75;
+v.applyVisibility(delayed);
+assert(!delayed.far.visible&&!delayed.farBark.visible&&delayed.full.visible);
+v.release(delayed);
 for(const r of records)v.release(r);assert.equal(scene.children.length,0);assert.equal(v.batches.bytes,0);v.batches.dispose();g.dispose();material.dispose();
 console.log('PASS: deferred uploads, one tree per frame, worker backpressure, stale-result discard, startup drain and complete release.');

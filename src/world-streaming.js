@@ -291,7 +291,12 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
-  const streamBudget=recovery?12:missingDistance<3*world.size?4:3;
+  // Under load the terrain slice could starve all eight completed meshes
+  // and leave both tree workers paused. Give one upload first refusal within
+  // the same deadline, then skip its ordinary turn to prevent double uploads.
+  const earlyUpload=!immediate&&world.vegetation.uploads?.length>=4&&performance.now()<work.limit(1.5);
+  if(earlyUpload)world.vegetation.flushUploads(1.5,1);
+  const streamBudget=recovery?12:missingDistance<3*world.size?3.65:2.55;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.
@@ -350,6 +355,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // first access so a busy terrain queue cannot always deprive the same horizon
   // or detail builder of the remaining time. All share one absolute deadline.
   work.queues((queue,end)=>{
+    if(queue===2&&earlyUpload)return;
     if(trace&&queue!==0)trace.measure(backgroundStages[queue],cell,()=>advanceBackground(world,queue,end,immediate,position,viewer));
     else advanceBackground(world,queue,end,immediate,position,viewer);
   });

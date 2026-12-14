@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {grassSource} from './ez-grass-source.mjs';
 import {shapeEZGrass} from '../src/ez-grass.js';
 import {createGroundcoverBlades} from '../src/groundcover-detail.js';
 import {createPavementGrowthClearance,fitGrassClumpToPavement,PAVEMENT_GROWTH_REACH} from '../src/pavement-growth-clearance.js';
 
 const rotate=(x,z,a)=>[Math.cos(a)*x+Math.sin(a)*z,0,-Math.sin(a)*x+Math.cos(a)*z];
-const geometry=shapeEZGrass(new THREE.PlaneGeometry()),near=[0,1,2].map(createGroundcoverBlades),up=new THREE.Vector3(0,1,0);
+const geometry=shapeEZGrass(grassSource()),near=[0,1,2].map(createGroundcoverBlades),up=new THREE.Vector3(0,1,0);
 let vertices=0,rootCases=0,untouched=0;
 for(const angle of [0,.37,1.21,2.3]){
  const polygon=[[-10,-1],[10,-1],[10,1],[-10,1]].map(p=>rotate(...p,angle)),plan={walks:[{polygons:[polygon]}],paths:[]},index=createPavementGrowthClearance(plan);

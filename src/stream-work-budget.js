@@ -1,6 +1,6 @@
 // One deadline for scenery preparation. CPU generation shares the animation
 // frame with first-time GPU uploads/compilation, physics, mirrors and the HUD.
-export const STREAM_WORK=Object.freeze({budgetMs:6,minBudgetMs:3,recoveryMs:16,reserveMs:1.25,queues:6,targetFrameMs:1000/55,frameHeadroomMs:1,recoverStepMs:.25});
+export const STREAM_WORK=Object.freeze({budgetMs:5,minBudgetMs:3,recoveryMs:16,reserveMs:1.25,queues:6,targetFrameMs:1000/55,frameHeadroomMs:1,recoverStepMs:.25});
 
 export function createStreamWorkBudget({now=()=>performance.now()}={}){
  let started=0,deadline=Infinity,immediate=false,turn=0,elapsed=0,budget=STREAM_WORK.budgetMs,pressureFrames=0;

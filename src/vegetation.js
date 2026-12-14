@@ -4,6 +4,7 @@ import {botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
 import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
+const SWEEP_GROUPS=6,SWEEP_STEP=.5;
 const MiB=1024*1024;
 export const TREE_PAGE_RESIDENCY=Object.freeze({limit:320*MiB,closeReserve:48*MiB,closeDistance:64,retryTravel:24});
 export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,farPrefetch:32,release:55});
@@ -14,6 +15,8 @@ export class Vegetation{
  constructor(scene,{seed=0,pageResidency=TREE_PAGE_RESIDENCY,textureLoader}={}){
   this.textureLoader=textureLoader;
   this.pageResidency=pageResidency;
+  this.sweeps=Array.from({length:SWEEP_GROUPS},()=>new Set());
+  this.nextSweep=0;this.nextGroup=0;
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
   this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0,deferredToCards:0,uncoveredAdmissions:0,peakPageBytes:0,peakNewPageBytesPerFlush:0};
@@ -40,7 +43,7 @@ export class Vegetation{
   if(this.materials.has(key))return this.materials.get(key);
   // Native pine textures have fine needles and use a .3 cutoff in EZ Tree.
   // Applying the broadleaf cutoff was clipping those needles even at LOD0.
-  const alphaTest=evergreen&&!plant?.30:.38;
+  const alphaTest=plant?.38:evergreen?.30:.45;
   const m=new BotanicalMaterial(leaves?{map:this.textures[data.leafType+':leaf'],color:0xffffff,side:THREE.DoubleSide,roughness:.85,alphaTest,forceSinglePass:true}:{map:this.textures[data.barkType+':color'],normalMap:this.textures[data.barkType+':normal'],normalScale:new THREE.Vector2(.75,.75),roughnessMap:this.textures[data.barkType+':roughness'],roughness:.96,color:0xffffff});
   // Native trees and their always-resident impostors share exactly the same
   // atmospheric response. Their own LOD coverage already handles streaming.
@@ -82,8 +85,9 @@ export class Vegetation{
   // Chunk trees are immutable. Keep resident identities instead of cloning
   // the entire forest and rescheduling it whenever one distant tile arrives.
   this.trees=trees.map(t=>t.id===undefined?{...t,id:`${t.wx},${t.wz}`}:t);const ids=new Set(this.trees.map(t=>t.id));
-  for(const [id,record]of this.records)if(!ids.has(id)){this.release(record);this.records.delete(id);}
-  for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);this.schedule(record,pairDetails);}
+  for(const [id,record]of this.records)if(!ids.has(id)){this.release(record);record.group?.delete(record);this.records.delete(id);}
+  for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};if(this.sweeps){record.group=this.sweeps[this.nextGroup++%SWEEP_GROUPS];record.group.add(record);}
+   this.records.set(t.id,record);this.schedule(record,pairDetails);}
   this.membershipVersion++;
  }
  schedule(record,pairDetails=false){
@@ -98,21 +102,37 @@ export class Vegetation{
   }
   // Keep the outer reserve as four-view crowns until it is approaching
   // the fade. The separate release distance avoids churn on reversals.
-  const near=d<this.highEnd+TREE_DETAIL.prefetch;
-  // Allow for worker latency, 3 m between sweeps and the .65 s reveal.
-  const far=d>this.highStart-28&&(d<this.fadeEnd+TREE_DETAIL.farPrefetch||!this.impostors);
+  // Avoid requesting out-of-sight detail behind a moving car when a
+  // persistent matching card is already present. Keep a reversal sleeve.
+  const receding=this.travel&&(record.t.wx-this.anchor.x)*this.travel.x+
+    (record.t.wz-this.anchor.z)*this.travel.z<0&&this.impostors?.hasCoverage?.(record.plan.id);
+  const near=d<this.highEnd+(receding?12:TREE_DETAIL.prefetch);
+  const far=d>this.highStart-28&&(d<this.fadeEnd+(receding?12:TREE_DETAIL.farPrefetch)||!this.impostors);
   if(pairDetails&&near&&far)this.request(record,'both');
   if(near&&!record.full&&!record.waiting.has('full'))this.request(record,'full');
   if(far&&!record.far&&!record.waiting.has('far'))this.request(record,'far');
   this.applyVisibility(record,d);
  }
  applyVisibility(record,d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z)){
-  const full=d<this.highEnd+5,far=d>this.highStart-5&&d<this.fadeEnd+5;
+  const now=this.uniforms?.vegRevealTime?.value??Infinity;
+  const replacement=record.full?record.fullBorn??-1000000:1e9;
+  const full=d<this.highEnd+5;
+  // Retain the actual 3D crown when the detailed mesh is waiting on a
+  // worker, held for memory, or still in the 650 ms reveal.
+  const far=d<this.fadeEnd+5&&(d>this.highStart-5||!record.full||now-replacement<.65);
+  if(record.far){
+   this.batches.setSuccessor?.(record.far,record.farBorn,replacement);
+   this.batches.setSuccessor?.(record.farBark,record.farBorn,replacement);
+  }
   this.batches.visible(record.fullBark,full);
   this.batches.visible(record.farBark,far);
   this.batches.visible(record.full,full);
   this.batches.visible(record.far,far);
-  this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0),record.fullBorn,record.farBorn);
+  const flags=(full&&record.full?1:0)+(far&&record.far?2:0);
+  if(record.flags!==flags){
+   this.impostors?.setReady(record.plan.id,flags,record.fullBorn,record.farBorn);
+   record.flags=flags;
+  }
  }
  flushUploads(budget=1.5,limit=1){
   const start=performance.now();let completed=0,newPageBytes=0;
@@ -135,7 +155,7 @@ export class Vegetation{
     }
     const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale*plan.width));
     // Same existing fade from the already-resident card to its native mesh.
-    const born=this.settling?-1000000:performance.now()/1000;
+    const born=this.settling||this.opening?-1000000:performance.now()/1000;
     const bark=this.batches.add(data.bark,barkMat,matrix,high,born,barkPlan);
     try{record[detail]=this.batches.add(data.foliage,leafMat,matrix,high,born,leafMat===barkMat?undefined:leafPlan);}
     catch(error){this.batches.remove(bark);throw error;}
@@ -154,8 +174,21 @@ export class Vegetation{
   }
   return completed;
  }
+ // The general QA path may drain synchronously. Opening a drive must keep
+ // the browser available while both workers deliver their remaining trees.
+ async settleOpening(yieldTask){
+  while(!this.disposed&&this.pending.size){
+   if(this.error)throw this.error;
+   this.flushUploads(4,3);
+   // A chain of high-priority scheduler.yield continuations can starve
+   // incoming worker messages. Sleep between batches when waiting for work.
+   if(this.uploads.length)await yieldTask();
+   else if(this.pending.size)await new Promise(resolve=>setTimeout(resolve,4));
+  }
+  if(this.error)throw this.error;
+ }
  async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
- release(record){for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}this.impostors?.setReady(record.plan.id,0);}
+ release(record){for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}record.flags=0;this.impostors?.setReady(record.plan.id,0);}
  setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
   shader(material,options){return configureBotanicalMaterial(material,this.uniforms,options);}
 
@@ -169,11 +202,29 @@ export class Vegetation{
   const winterLeafLoss=THREE.MathUtils.smoothstep(snowBlend,.45,.95);
   this.uniforms.vegSeason.value.copy(palettes[0]).lerp(palettes[1],weather.gloomy?0:weight(1.5));const retention=[1,1,.72,.07];this.uniforms.vegRetention.value=weather.gloomy?1-winterLeafLoss*.86:THREE.MathUtils.lerp(retention[season],retention[next],progress);this.uniforms.vegAutumn.value=weather.gloomy?0:Math.max(weight(2.5),weight(3.5)*.82);this.uniforms.vegSnow.value=snowBlend*.92;
   const detailChanged=this.updateDetailRange();
-  if(detailChanged||this.anchor.distanceToSquared(this.lastPosition)>9){for(const record of this.records.values())this.schedule(record);this.lastPosition.copy(this.anchor);}
+  this.refreshDistanceBands(detailChanged);
   if(!deferUploads)this.flushUploads(deadline===Infinity?1.5:Math.max(0,Math.min(1.5,deadline-performance.now())));
+ }
+ // Replace the 3 m all-tree pass with staggered half-metre steps.
+ // Round up on fast travel. Cuts and quality changes refresh everything.
+ refreshDistanceBands(detailChanged){
+  const distance=this.anchor.distanceTo(this.lastPosition);
+  if(!detailChanged&&distance<SWEEP_STEP)return;
+  const steps=Math.ceil(distance/SWEEP_STEP);
+  if(detailChanged||steps>=SWEEP_GROUPS||!this.sweeps){
+   this.travel=null;
+   for(const record of this.records.values())this.schedule(record);
+  }else{
+   this.travel=(this.travel||new THREE.Vector3()).subVectors(this.anchor,this.lastPosition);
+   for(let n=0;n<steps;n++){
+    for(const record of this.sweeps[this.nextSweep])this.schedule(record);
+    this.nextSweep=(this.nextSweep+1)%SWEEP_GROUPS;
+   }
+  }
+  this.lastPosition.copy(this.anchor);
  }
  get state(){const records=[...this.records.values()],species={},presets={},geometries=[];for(const r of records){species[r.plan.species]=(species[r.plan.species]||0)+1;presets[r.plan.preset]=(presets[r.plan.preset]||0)+1;for(const g of [r.full,r.far,r.fullBark,r.farBark])if(g)geometries.push(g);}
   return {ready:this.loaded,representation:'individually seeded EZ Tree release/v2.0.0 native geometry',trees:this.trees.length,wholeTreeSprites:this.impostors?.state.instances||0,membershipVersion:this.membershipVersion,poolVersion:this.poolVersion,nearInstances:records.filter(r=>r.full?.visible).length,middleInstances:records.filter(r=>r.far?.visible).length,pending:this.pending.size,workerCount:2,error:this.error?.message??null,species,presets,availablePresets:TREE_PRESETS,uniqueGenomes:new Set(records.map(r=>r.plan.seed)).size,wind:this.wind,time:this.time,leafRetention:this.uniforms.vegRetention.value,autumnWeight:this.uniforms.vegAutumn.value,snowWeight:this.uniforms.vegSnow.value,evergreenTrees:species.Pine||0,lodRange:[this.highStart,this.highEnd],fadeRange:this.uniforms.vegFadeRange.value.toArray(),renderedTriangles:geometries.filter(m=>m.visible).reduce((n,m)=>n+m.triangles,0),geometryBytes:this.batches.bytes,uploads:{...this.uploadStats,queued:this.uploads.length,reusedSlots:this.batches.reusedSlots},drawBatches:this.batches.pools.size,sample:records.slice(0,12).map(r=>({id:r.plan.id,preset:r.plan.preset,seed:r.plan.seed,x:r.t.wx,y:r.t.y,z:r.t.wz,height:r.plan.height,width:r.plan.width,leafSprays:r.leafCount,detail:!!r.full}))};
  }
- dispose(){this.disposed=true;for(const job of this.uploads.splice(0))job.resolve();for(const r of this.records.values())this.release(r);this.records.clear();this.batches.dispose();this.generator.dispose();for(const m of this.materials.values()){m.dispose();}for(const t of Object.values(this.textures||{}))t.dispose();this.materials.clear();}
+ dispose(){this.disposed=true;for(const job of this.uploads.splice(0))job.resolve();for(const r of this.records.values())this.release(r);this.records.clear();for(const group of this.sweeps||[])group.clear();this.batches.dispose();this.generator.dispose();for(const m of this.materials.values()){m.dispose();}for(const t of Object.values(this.textures||{}))t.dispose();this.materials.clear();}
 }

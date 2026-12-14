@@ -39,16 +39,18 @@ function normalAttribute(array,normalized,aligned){
 }
 
 export function botanicalGeometry(data,{alignedNormals=false}={}){
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(data.position,3));g.setAttribute('normal',normalAttribute(data.normal,data.normal instanceof Int16Array,alignedNormals));g.setAttribute('uv',new THREE.BufferAttribute(data.uv,2));g.setIndex(new THREE.BufferAttribute(data.index,1));
+ const packed=(a,normalized)=>data.webgpu?new THREE.BufferAttribute(a,4,true):normalAttribute(a,normalized,alignedNormals);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(data.position,3));g.setAttribute('normal',packed(data.normal,data.normal instanceof Int16Array));g.setAttribute('uv',new THREE.BufferAttribute(data.uv,2));g.setIndex(new THREE.BufferAttribute(data.index,1));
  // WebGPU has no scalar unorm8 vertex format. Decode only this scalar;
- if(data.canopy){
+ if(data.webgpu&&data.canopy)g.setAttribute('canopy',new THREE.BufferAttribute(data.canopy,1));
+ else if(data.canopy){
   // TypedArray.from(callback) creates an iterator/callback per leaf. Decode
   // directly into the same GPU scalar layout without changing worker data.
   const canopy=new Float32Array(data.canopy.length);
   for(let i=0;i<canopy.length;i++)canopy[i]=data.canopy[i]/255;
   g.setAttribute('canopy',new THREE.BufferAttribute(canopy,1));
  }
- if(data.snowNormal)g.setAttribute('snowNormal',normalAttribute(data.snowNormal,true,alignedNormals));
+ if(data.snowNormal)g.setAttribute('snowNormal',packed(data.snowNormal,true));
  if(data.bounds){g.boundingBox=new THREE.Box3(new THREE.Vector3(...data.bounds.min),new THREE.Vector3(...data.bounds.max));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(...data.bounds.center),data.bounds.radius);}
  else{g.computeBoundingBox();g.computeBoundingSphere();g.boundingSphere.radius+=.8;}
  return g;
@@ -107,6 +109,13 @@ export class BotanicalBatches{
   if(revealStart!==undefined)m.setColorAt(instance,this.revealColor.setRGB(revealStart,1,1));
   g.dispose();pool.live++;
   return {pool,slot,geometry:slot.geometry,instance,visible:true,triangles:i/3,bytes:Object.values(data).reduce((n,a)=>n+(a?.byteLength||0),0)};
+ }
+ // The far mesh covers the near band until its own replacement has faded
+ // in. Keep both timestamps on the instance, even when a page is recycled.
+ setSuccessor(handle,born,fullBorn){
+  if(!handle||handle.released||handle.fullBorn===fullBorn)return;
+  handle.fullBorn=fullBorn;
+  handle.pool.mesh.setColorAt(handle.instance,this.revealColor.setRGB(born,fullBorn,1));
  }
  visible(handle,value){if(handle&&!handle.released&&handle.visible!==value){handle.visible=value;handle.pool.mesh.setVisibleAt(handle.instance,value);}}
  remove(handle){

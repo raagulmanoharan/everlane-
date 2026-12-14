@@ -71,9 +71,9 @@ class BotanicalLightingModel extends PhysicalLightingModel{
     // The environment lobe is independent of the sampled bark albedo.
     if(m.woodSky)reflectedLight.indirectSpecular.mulAssign(m.woodSky);
     if(m.canopy){
-      reflectedLight.indirectDiffuse.mulAssign(mix(.17,1.12,pow(m.canopy,1.18)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
+      reflectedLight.indirectDiffuse.mulAssign(mix(.24,1.36,pow(m.canopy,1.26)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
-      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(m.evergreen?.027:.055).mul(float(1).sub(m.snow)));
+      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(m.evergreen?.027:.075).mul(float(1).sub(m.snow)));
     }
   }
 }
@@ -88,6 +88,8 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
   const root=modelWorldMatrix.element(3).xyz;
   const distance=meshlet?varying(length(root.xz.sub(anchor.xz))):varyingProperty('float');
   const seed=meshlet?varying(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453))):varyingProperty('float');
+  const paired=!plant&&!meshlet&&high===false;
+  const successor=paired?varyingProperty('float'):null;
   const born=meshlet?attribute('botanicalBorn','float'):varyingProperty('float');
   const snowNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute(leaves?'snowNormal':'normal','vec3'))):varyingProperty('vec3');
   const worldNormal=meshlet?varying(transformedNormal(modelWorldMatrix,attribute('normal','vec3'))):varyingProperty('vec3');
@@ -115,13 +117,17 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     }
     normalLocal.assign(transformedNormal(instance,bentNormal));worldNormal.assign(transformedNormal(frame,bentNormal));snowNormal.assign(transformedNormal(frame,rawSnow));
     distance.assign(length(root.xz.sub(anchor.xz)));seed.assign(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)));
-    if(!plant&&builder.object.isBatchedMesh&&builder.object._colorsTexture){born.assign(batchColor.r);batchColor.assign(vec4(1));}else born.assign(-1000000);
+    if(!plant&&builder.object.isBatchedMesh&&builder.object._colorsTexture){born.assign(batchColor.r);if(paired)successor.assign(batchColor.g);batchColor.assign(vec4(1));}else born.assign(-1000000);
     return instance.mul(vec4(p,1)).xyz;
   })();
   if(leaves)material.normalNode=normalViewGeometry;
   const lod=live(u.vegLodRange,'vec2'),range=live(u.vegFadeRange,'vec2'),nearWeight=float(1).sub(smoothstep(plant?22:lod.x,plant?38:lod.y,distance)),pixel=vegetationHash(screenCoordinate.xy);
   let mask=high===null?float(1).greaterThan(0):high?pixel.lessThan(nearWeight):pixel.greaterThanEqual(nearWeight);
-  if(!plant){const reveal=live(u.vegRevealTime).sub(born).div(.65).clamp();mask=mask.and(vegetationHash(screenCoordinate.xy.add(vec2(11.7,53.3))).lessThan(reveal));}
+  if(!plant){
+    const clock=live(u.vegRevealTime),test=vegetationHash(screenCoordinate.xy.add(vec2(11.7,53.3)));
+    if(paired)mask=mask.or(test.greaterThanEqual(clock.sub(successor).div(.65).clamp()));
+    mask=mask.and(test.lessThan(clock.sub(born).div(.65).clamp()));
+  }
   mask=mask.and(vegetationHash(screenCoordinate.yx.add(vec2(33,17))).lessThan(float(1).sub(smoothstep(plant?95:range.x,plant?140:range.y,distance))));
   if(leaves&&!evergreen)mask=mask.and(vegetationHash(floor(local.xz.mul(3)).add(floor(local.y.mul(5)).mul(vec2(13,7))).add(seed.mul(73))).lessThanEqual(live(u.vegRetention)));
   material.maskNode=mask;
@@ -148,15 +154,15 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       color=color.mul(mix(umber,vec3(.27,.38,.122),moss))
         .mul(mix(.57,1,opening)).mul(float(1).sub(wet.mul(.32)));
     }
-    color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
+    color=color.mul(float(1).sub(wet.mul(leaves?.18:.20).mul(float(1).sub(snow))));
     if(leaves){
       // Cool dead shade underneath, yellow-green edges on exposed sprays.
       // Seed lives in the vertex stream, independent of the screen or wind.
-      const hue=mix(vec3(.74,.89,.91),vec3(1.17,1.12,.78),seed);
+      const hue=mix(vec3(.74,1.01,.86),vec3(1.30,1.21,.65),seed);
       const light=plant?smoothstep(.04,.85,local.y.div(plantHeight)):canopy;
-      if(plant)color=color.mul(mix(vec3(.36,.46,.27),vec3(.68,.64,.41),seed));
+      if(plant)color=color.mul(mix(vec3(.51,.72,.33),vec3(.88,.87,.46),seed));
       const cluster=sin(local.x.mul(1.78).add(seed.mul(13))).mul(sin(local.z.mul(2.31).add(local.y.mul(1.6))));
-      color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.22,1.15,.87),light))
+      color=color.mul(hue).mul(mix(vec3(.56,.65,.68),vec3(1.34,1.36,.73),light))
         .mul(cluster.mul(.12).add(.98));
     }
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}

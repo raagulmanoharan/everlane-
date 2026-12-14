@@ -146,7 +146,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'original'}),nightLighting=createNightLighting(scene,world);
+  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);
@@ -181,7 +181,8 @@ try {
   await world.scannedProps.prepare(position);
   await ui.progress('Preparing the drive…',68);
   const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
-  const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true});
+  const yieldOpening=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+  const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true,yieldOpening});
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
@@ -189,9 +190,12 @@ try {
   await ui.progress('Loading nearby terrain…',72);
   // Every tile touching the 220 m view is complete, including at cell edges.
   // Distant corners of the square reserve can stream after the opening view.
+  world.vegetation.opening=true;
   await world.preloadAsync(position,{initialDistance:220,onProgress:({completed,total})=>ui.progress(`Preparing the landscape… ${completed}/${total}`,72+12*completed/total,{paint:false})});
   await ui.progress('Filling the forest…',84);
-  await world.vegetation.settled();await ui.progress('Finishing the scene…',90);
+  await world.vegetation.settleOpening(yieldOpening);
+  world.vegetation.opening=false;
+  await ui.progress('Finishing the scene…',90);
   const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen||secondBell?.inputActive)&&on)return;on?keys.add(name):keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
   for(const button of document.querySelectorAll('[data-control]')){
     const key=button.dataset.control;
@@ -307,7 +311,8 @@ try {
     photography.updateView();
     const steer=pose.wheels[0]?.steering||0;cockpit.wheel.rotation.z=THREE.MathUtils.damp(cockpit.wheel.rotation.z,THREE.MathUtils.clamp(steer*5.5,-1.6,1.6),8,dt);
   }
-  function render(dt,alpha=1){
+  let openingPass;
+  function render(dt,alpha=1,opening=false){
     if(photography.capturing)return;
     if(physics.recovery.pending&&!recoveryTransition.active){keys.clear();accumulator=0;recoveryTransition.request(physics.recovery.reason);}
     recoveryTransition.update(dt);
@@ -335,7 +340,7 @@ try {
     secondBell?.update(dt,position,lastVelocity,camera.position,audioForward,!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending,physics.vehicle.hasGroundContact(),!renderControls.has('left')&&!renderControls.has('right')&&!renderControls.has('brake')&&!renderControls.has('handbrake')&&Math.abs(physics.drivetrain.handling?.steer??0)<.08,state);
     sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
-    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));post.render(dt,state);});photography.render();
+    cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));if(opening)openingPass=post.renderOpening(yieldOpening);else post.render(dt);});photography.render();
     }finally{renderer.userData.runtime.timing.end();}
     journal.update(dt,position);frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
@@ -343,9 +348,27 @@ try {
   // Keep the seated view for interactive cockpit and passenger play.
   // An explicit link can start directly on the exterior driving rig.
   if(params.get('view')==='chase'||onCrosstown&&params.get('view')!=='cockpit')toggleCamera('third-person');
-  await ui.progress('Checking the view…',96);
-  for(let i=0;i<90;i++)physics.step(1/60,keys);poses.reset();syncPose(0);
-  await post.settleReflections();render(0);await finishOpeningFrame(renderer);
+  await ui.progress('Settling the suspension…',92);
+  for(let i=0;i<90;i++){
+    physics.step(1/60,keys);
+    if(i%10===9)await yieldOpening();
+  }
+  poses.reset();syncPose(0);
+  await post.settleReflections();
+  // Warm the exact HDR target and active camera. Three's WebGPU compiler
+  // yields between shader builds and bounds concurrent GPU pipeline work.
+  await ui.progress('Preparing the view…',94);
+  const previousTarget=renderer.getRenderTarget();
+  try{
+    renderer.setRenderTarget(post.targets.scene);
+    let progress=94;
+    await renderer.compileAsync(scene,camera,null,({loaded,total})=>{
+      const stage=94+Math.floor(4*loaded/Math.max(total,1));
+      if(stage>progress){progress=stage;ui.progress('Preparing the view…',stage,{paint:false});}
+    });
+  }finally{renderer.setRenderTarget(previousTarget);}
+  await ui.progress('Checking the view…',99);
+  render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
   const animateGame=now=>{
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);

@@ -1,5 +1,5 @@
 import {sourceReference as materialReference} from './material-inputs.js';
-import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalViewGeometry,positionGeometry,uv,instanceColor,varyingProperty,faceDirection,texture,fract,sin,dot,floor,length,mix,smoothstep,abs,max,min,select,normalize} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalViewGeometry,positionGeometry,uv,instanceColor,varyingProperty,faceDirection,texture,fract,sin,dot,length,mix,smoothstep,abs,max,min,select,normalize} from 'three/tsl';
 import {botanicalFrame,grassWind,transformedNormal} from './vegetation-nodes.js';
 import {geometryAttribute} from './terrain-sampling.js';
 import {live,surfaceLayer,foliageReflectance} from './surface-nodes.js';
@@ -26,8 +26,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
     height.assign(positionGeometry.y.clamp());bladeUv.assign(uv());distance.assign(length(root.xz.sub(viewer.xz)));
     const surfaceNormal=detail?normalize(bent.normalFrame.mul(attribute('grassSnowNormal','vec3'))):bent.normal;
     up.assign(transformedNormal(frame,surfaceNormal).y);
-    const variant=detail?floor(fract(sin(dot(root.xz,vec2(12.9898,78.233))).mul(43758.5453)).mul(4)):floor(variation.x.mul(4));
-    mapUv.assign(vec2(uv().x.add(variant).mul(.25),uv().y));
+    mapUv.assign(uv());
     if(detail)p.y.mulAssign(float(1).sub(smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)));
     else p.y.mulAssign(mix(live(baseNear),1,smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)).mul(float(1).sub(smoothstep(fade[0],fade[1],distance))));
     if(!detail){
@@ -44,10 +43,10 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   })();
   material.normalNode=normalViewGeometry;material.maskNode=distance.lessThanEqual(detail?GROUND_DETAIL.end:fade[1]);material.maskShadowNode=material.maskNode;
   // Map may arrive after configureGrassCover; defer its node creation until
-  // build so the admitted atlas and alpha mask remain the authoritative asset.
+  // build so the native glTF texture and alpha mask remain the authoritative asset.
   const texel=Fn(([],builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
   surfaceLayer(material,'groundcover',50,s=>{
-    let grass=mix(vec3(.12,.19,.095),vec3(.43,.62,.27),height),straw=mix(vec3(.20,.20,.12),vec3(.70,.51,.24),height),heath=mix(vec3(.15,.20,.13),vec3(.34,.39,.24),height);
+    let grass=mix(vec3(.18,.26,.095),vec3(.76,.95,.42),height),straw=mix(vec3(.24,.20,.10),vec3(.94,.73,.33),height),heath=mix(vec3(.19,.24,.13),vec3(.50,.64,.29),height);
     grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));
     let color=materialReference('color','color').mul(texel.rgb).mul(grass).mul(detail?.6:1.14).mul(float(1).sub(wet.mul(.23).mul(float(1).sub(snow))));
     color=foliageReflectance(color);

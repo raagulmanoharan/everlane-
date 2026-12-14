@@ -110,7 +110,10 @@ export function volumeStage(uniforms){
 		const density = valley.mul( broken.mul( .33 ).add( .17 ) )
 			.add( ribbon.mul( broken.mul( .38 ).add( .078 ) ) )
 			.add( smoothstep( 0., 32., h.negate() ).mul( .36 ) );
-		return fogDensity.mul( density ).mul( exp( distance.mul( -1 / 310 ) ) )
+		// Keep the first few car lengths clear. The distant valley still
+		// carries the weather, while dust and headlight scatter stay local.
+		const air = smoothstep( 8., 115., distance ).mul( .68 ).add( .29 );
+		return fogDensity.mul( density ).mul( air ).mul( exp( distance.mul( -1 / 310 ) ) )
 			.add( gustMedium( p, eye, bank ) );
 
 	}, { p: 'vec3', distance: 'float', return: 'float' } );
@@ -190,7 +193,7 @@ export function volumeStage(uniforms){
 
 		// Fixed spatial jitter avoids bands without temporal noise/ghosting.
 
-		const jitter = (add( .25, mul( .5, fract( mul( 52.9829189, fract( dot( frameCoordinate, vec2( .06711056, .00583715 ) ) ) ) ) ) )).toVar();
+		const jitter = (add( .40, mul( .20, fract( mul( 52.9829189, fract( dot( frameCoordinate, vec2( .06711056, .00583715 ) ) ) ) ) ) )).toVar();
 
 		Loop( 24, ( { i } ) => {
 

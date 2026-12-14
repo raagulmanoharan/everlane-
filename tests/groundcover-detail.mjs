@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import * as THREE from 'three';
+import {grassSource} from './ez-grass-source.mjs';
 import {shapeEZGrass} from '../src/ez-grass.js';
 import {createGroundcoverBlades,createGroundcoverDetail,GROUND_DETAIL} from '../src/groundcover-detail.js';
 import {GRASS_CAPACITY,configureGrassCover} from '../src/grass-cover.js';
 import {groundDetailVariant} from '../src/groundcover-profile.js';
 import {lotVegetationExcludes} from '../src/overgrowth.js';
 
-const source=new THREE.PlaneGeometry(),standin=shapeEZGrass(source),forms=[0,1,2].map(createGroundcoverBlades);
+const source=grassSource(),standin=shapeEZGrass(source),forms=[0,1,2].map(createGroundcoverBlades);
 const standinTriangles=standin.index.count/3;
 assert(standinTriangles<=18,'stand-in geometry must stay within the accepted per-root budget');
 assert(GRASS_CAPACITY*standinTriangles<9216*12*1.05,'background grass triangle budget may not increase by more than5%');

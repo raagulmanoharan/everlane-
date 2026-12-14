@@ -32,10 +32,10 @@ export function avenueTrees(county,ox,oz){
   if(!nearHill(ox,oz))return roots;
   for(const p of crosstownStreet(county)?.at(ox,oz)||[]){
     if(p.kind!=='tree')continue;
-    const {id,seed,height,x:wx,z:wz}=p;
+    const {id,height,preset,spread,rotation,x:wx,z:wz}=p;
     roots.push({id,wx,wz,x:wx-ox,z:wz-oz,y:p.y-.23,streetTree:true,
-      preset:seed%4?'Oak Large':'Ash Large',rotation:seed*2.12,height,
-      scale:height/10,conifers:0,forest:.4,canopySpread:1.54+.215*Math.sin(seed*41.5)});
+      preset,rotation,height,
+      scale:height/10,conifers:0,forest:.4,canopySpread:spread});
   }
   return roots;
 }
@@ -73,8 +73,15 @@ export function crosstownStreet(county){
       if(sign===1&&s>881&&s<975)continue;
       if(sign===-1&&s>917)continue;
       const seed=i*2+(sign>0?1:0),offset=8.93+.49*Math.cos(seed*3.72);
-      const height=seed%11===5?9.3:13.54+2.76*Math.sin(i*123+sign);
-      add('tree',at(s,offset*sign),[.32,5,.32],{height,seed,slope:sign*gradeAt(s)});
+      // Original planting runs, interrupted by younger replacements. Use
+      // independent streams so the side of the road never picks the species.
+      const cohort=Alea('alder-block',Math.floor(s/74),sign);
+      const r=Alea('alder-tree',seed),species=['Oak Large','Ash Large','Aspen Large','Oak Medium'];
+      const age=r(),kind=age<.23?3:Math.floor((r()<.53?cohort():r())*3);
+      const height=kind===3?9.9+2.1*r():kind===2?14.4+4.7*r():12.1+5.1*r();
+      const spread=kind===2?1.18+r()*.42:1.23+r()*.53;
+      add('tree',at(s,offset*sign),[.32,5,.32],{height,seed,preset:species[kind],
+        spread,rotation:r()*Math.PI*2,slope:sign*gradeAt(s)});
     }
   }
   for(const [s,d] of [[24,9.38],[179,-9.45],[574,9.35],[822,-9.37]]){

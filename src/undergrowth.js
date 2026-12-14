@@ -122,7 +122,7 @@ export function createUndergrowth(vegetation){
   for(let variant=0;variant<3;variant++){const kind='grass';
    const stages=[];for(const high of [true,false]){
     const geometry=high?createMeadowGrassGeometry({seed:variant*71,bladeCount:24,rootSpread:.42}):nativeGrass.geometry.clone();ownedGeometries.push(geometry);
-    if(!high){geometry.deleteAttribute('grassRibbonOffset');const uv=geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(uv.getX(i)+variant)*.25);}
+    if(!high)geometry.deleteAttribute('grassRibbonOffset');
     const m=plantMaterial({high,map:high?null:nativeGrass.map,variant});stages.push({high,parts:[{geometry,material:m}]});
    }prototypes.push({kind,variant,stages});
   }

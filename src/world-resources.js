@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {COUNTY_PATCH_CAPACITY} from './grass-cover.js';
 import {finishBuild} from './cooperative.js';
 import {disposeWaterUniforms} from './water-material.js';
 import {cancelAuthoredSitePreparation} from './authored-site-streaming.js';
@@ -27,7 +28,7 @@ export function recycleGrass(world,mesh){
   let pool=world.grassPool.get(capacity);
   if(!pool){pool=[];world.grassPool.set(capacity,pool);}
   mesh.removeFromParent();mesh.count=0;mesh.boundingSphere=null;
-  if(pool.length<(capacity===1600?32:8))pool.push(mesh);else mesh.dispose();
+  if(pool.length<(capacity===COUNTY_PATCH_CAPACITY?32:8))pool.push(mesh);else mesh.dispose();
 }
 
 export function releaseChunk(world,chunk){
