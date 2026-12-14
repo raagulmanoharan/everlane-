@@ -1,0 +1,102 @@
+{
+  "label": "ride-base",
+  "camera": {
+    "motion": [
+      {
+        "hz": 30,
+        "fovRangeDeg": 4.5477,
+        "yawRangeDeg": 13.3335,
+        "sideTravelM": 1.3861,
+        "zoomTravelM": 1.1002,
+        "cockpitRmsDegPerSec": 46.2437
+      },
+      {
+        "hz": 60,
+        "fovRangeDeg": 4.5398,
+        "yawRangeDeg": 13.3393,
+        "sideTravelM": 1.3865,
+        "zoomTravelM": 1.097,
+        "cockpitRmsDegPerSec": 47.4168
+      },
+      {
+        "hz": 120,
+        "fovRangeDeg": 4.5419,
+        "yawRangeDeg": 13.3403,
+        "sideTravelM": 1.3867,
+        "zoomTravelM": 1.0955,
+        "cockpitRmsDegPerSec": 47.7614
+      }
+    ],
+    "obstructions": {
+      "orbitSamples": 300,
+      "blocked": 4,
+      "shops": 9,
+      "shopClips": 9
+    }
+  },
+  "road": {
+    "tiles": 28,
+    "samples": 6638,
+    "missingPavement": 0,
+    "missingStripe": 0,
+    "buried": 0,
+    "minPaintGapMm": 25,
+    "maxPaintGapMm": 25
+  },
+  "failures": [
+    "Camera obstruction sweep",
+    "Camera motion",
+    "Marking coverage and clearance",
+    "Yellow paint missing from the rendered road"
+  ],
+  "sourceSha256": "d441e04bbbe5d1c1a2752adc94e2d40ee14648bc4bc51e33600716685266db4f",
+  "drive": {
+    "metres": 1000.0638,
+    "recoveries": 0,
+    "steps": 3738,
+    "missingRoad": 0,
+    "missingGround": 0,
+    "missingNearSamples": 0,
+    "lateTiles": 0,
+    "tilesPublished": 161,
+    "closestTileM": 187.9151,
+    "drainUpdates": 552,
+    "drained": true
+  },
+  "worldUpdateCpuMs": {
+    "median": 7.2,
+    "p95": 9.4,
+    "p99": 15.2,
+    "worst": 142.1,
+    "over16_67": 30,
+    "over50": 6
+  },
+  "paintPixels": {
+    "rows": 190,
+    "empty": 51,
+    "longestGap": 39
+  },
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "kmh": 0,
+      "draws": 639,
+      "triangles": 1839258
+    },
+    {
+      "name": "approach",
+      "step": 436,
+      "kmh": 57.8583,
+      "draws": 618,
+      "triangles": 1937810
+    },
+    {
+      "name": "windscreen",
+      "step": 436,
+      "kmh": 57.8583,
+      "draws": 885,
+      "triangles": 3475866
+    }
+  ]
+}

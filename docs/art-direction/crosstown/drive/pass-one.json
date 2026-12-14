@@ -1,0 +1,97 @@
+{
+  "label": "ride-current",
+  "camera": {
+    "motion": [
+      {
+        "hz": 30,
+        "fovRangeDeg": 1.1281,
+        "yawRangeDeg": 1.5219,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7265
+      },
+      {
+        "hz": 60,
+        "fovRangeDeg": 1.1332,
+        "yawRangeDeg": 1.5194,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7335
+      },
+      {
+        "hz": 120,
+        "fovRangeDeg": 1.137,
+        "yawRangeDeg": 1.5196,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7362
+      }
+    ],
+    "obstructions": {
+      "orbitSamples": 300,
+      "blocked": 0,
+      "shops": 9,
+      "shopClips": 0
+    }
+  },
+  "road": {
+    "tiles": 28,
+    "samples": 6638,
+    "missingPavement": 0,
+    "missingStripe": 0,
+    "buried": 0,
+    "minPaintGapMm": 5,
+    "maxPaintGapMm": 5
+  },
+  "failures": [],
+  "sourceSha256": "3af890f810f63d4b902eca23717ea5f84d120285123c92592e14abbb44590159",
+  "drive": {
+    "metres": 1000.0638,
+    "recoveries": 0,
+    "steps": 3738,
+    "missingRoad": 0,
+    "missingGround": 0,
+    "missingNearSamples": 0,
+    "lateTiles": 0,
+    "tilesPublished": 146,
+    "closestTileM": 178.7378,
+    "drainUpdates": 919,
+    "drained": true
+  },
+  "worldUpdateCpuMs": {
+    "median": 6.1,
+    "p95": 8.3,
+    "p99": 14.1,
+    "worst": 76.1,
+    "over16_67": 20,
+    "over50": 4
+  },
+  "paintPixels": {
+    "rows": 190,
+    "empty": 0,
+    "longestGap": 0
+  },
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "kmh": 0,
+      "draws": 639,
+      "triangles": 1751390
+    },
+    {
+      "name": "approach",
+      "step": 436,
+      "kmh": 57.8678,
+      "draws": 620,
+      "triangles": 1868138
+    },
+    {
+      "name": "windscreen",
+      "step": 436,
+      "kmh": 57.8678,
+      "draws": 859,
+      "triangles": 3068047
+    }
+  ]
+}

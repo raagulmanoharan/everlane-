@@ -9,7 +9,7 @@ const suites = {
     'highway-steering', 'tyre-spray', 'upland-passes', 'ridge-detail', 'collision-heights', 'county-route-planner', 'terrain-sectors', 'county-grass-patches',
     'drive-starts', 'crosstown-navigation', 'crosstown', 'crosstown-overgrowth', 'snow-material', 'road-character', 'local-skin', 'live-texture-slots',
     'passing-showers', 'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'storm-budget', 'mobile-weather', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'occupant-posture', 'world-radio', 'stage-variants',
-    'performance-policy', 'county-float-codec', 'adaptive-foliage', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
+    'performance-policy', 'county-float-codec', 'adaptive-foliage', 'driving-handoff', 'render-budget', 'stream-work-budget', 'stream-arrival-budget', 'stream-publication-budget', 'startup-reserve', 'opening-frame', 'opening-textures', 'distant-template-laziness', 'cooperative-plan-cache', 'county-cooperative-planning', 'pavement-clearance-reuse', 'residential-cooperative-planning',
     'authored-template-staging', 'authored-site-streaming', 'cooperative-paving',
     'botanical-cancellation', 'botanical-upload-layout', 'botanical-batches', 'mirror-shadow-reuse', 'vegetation-upload-ranges',
     'ordered-bounds-index', 'surface-index-parity', 'county-query-cache', 'county-envelope-cache', 'county-water-gate', 'groundcover-clearance-reuse',
