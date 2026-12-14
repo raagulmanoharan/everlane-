@@ -3,7 +3,7 @@ import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalVie
 import {botanicalFrame,grassWind,transformedNormal} from './vegetation-nodes.js';
 import {geometryAttribute} from './terrain-sampling.js';
 import {live,surfaceLayer,foliageReflectance} from './surface-nodes.js';
-import {GROUND_DETAIL} from '../groundcover-profile.js';
+import {GROUND_DETAIL,TUFT_LOD} from '../groundcover-profile.js';
 
 export function configureGrassNodes(world,material,{detail=false,detailVariant=0,fade=[78,132]}={}){
   const u=material.userData.grassUniforms,weather=world.surfaceUniforms;
@@ -30,6 +30,14 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
     mapUv.assign(vec2(uv().x.add(variant).mul(.25),uv().y));
     if(detail)p.y.mulAssign(float(1).sub(smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)));
     else p.y.mulAssign(mix(live(baseNear),1,smoothstep(GROUND_DETAIL.full,GROUND_DETAIL.end,distance)).mul(float(1).sub(smoothstep(fade[0],fade[1],distance))));
+    if(!detail){
+      const thin=smoothstep(TUFT_LOD.start,TUFT_LOD.end,distance);
+      // Beyond the mesh-blade ring, broaden the three surviving photographs
+      // as the other three collapse to their roots. Wind must collapse too.
+      const companion=ribbonId.greaterThanEqual(3);
+      p.xz.addAssign(offset.mul(thin.mul(.31)));
+      p.mulAssign(select(companion,float(1).sub(thin),1));
+    }
     p.y.mulAssign(float(1).sub(snow.mul(compression)));
     if(builder.object.instanceColor){ecology.assign(instanceColor);instanceColor.assign(vec3(1));}else ecology.assign(vec3(0));
     return instance.mul(vec4(p,1)).xyz;

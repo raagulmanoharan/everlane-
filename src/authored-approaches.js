@@ -91,6 +91,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  const exteriorCuts=new Map();
  const strip=(cell,offset,width,material,raise=.02,exterior=false,start=0,end=1)=>{
   const points=[],lane=cell.markingPoints||cell.points;
+  // These markings already follow the clipped, graded road surface.
+  const lift=cell.crosstown&&(material===world.paintMaterial||material===world.centerPaintMaterial)? .005:raise;
   for(const s of [start,end])for(const d of [offset-width/2,offset+width/2]){
    const t=.5-d/cell.width;
    const coord=k=>{
@@ -99,7 +101,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     return a+(b-a)*s;
    };
    const x=coord(0),z=coord(2);
-   points.push([x,(cell.county?countyRoadSurfaceAt(cell,x,z):coord(1))+raise,z]);
+   points.push([x,(cell.county?countyRoadSurfaceAt(cell,x,z):coord(1))+lift,z]);
   }
   let faces=cell.pavementCuts?pavementTriangles(cell,points,{weld:false}):[points];
   if(exterior&&cell.county)faces=clipCountyExterior(world,cell,faces,exteriorCuts);
@@ -218,7 +220,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      const [a,b]=cell.centers,dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz)||1,tx=dx/run,tz=dz/run;
      for(const direction of [-1,1])for(const lane of [1,3]){
       const offset=direction*cell.width*lane/8,
-        p=(x,s)=>{const wx=a[0]+tz*(offset+x)+tx*s*direction,wz=a[2]-tx*(offset+x)+tz*s*direction;return [wx,countyRoadSurfaceAt(cell,wx,wz)+.026,wz];};
+        p=(x,s)=>{const wx=a[0]+tz*(offset+x)+tx*s*direction,wz=a[2]-tx*(offset+x)+tz*s*direction;return [wx,countyRoadSurfaceAt(cell,wx,wz)+(cell.crosstown?.006:.026),wz];};
       quad([p(-.12,-2),p(.12,-2),p(-.12,.5),p(.12,.5)],world.paintMaterial||materials.concrete);
       quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
      }

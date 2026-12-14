@@ -84,11 +84,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// tracks periodically outside the retained physical lane footprint.
 
 		const laneCenter = (min( floor( across.div( laneWidth ) ), select( rw.greaterThan( 6.5 ), 1., 0. ) ).add( .5 ).mul( laneWidth )).toVar();
-		const tyre = (exp( pow( abs( abs( across.sub( laneCenter ) ).sub( .80 ) ).div( .30 ), 2. ).negate() ).mul( step( .001, rw ) ).mul( sub( 1., smoothstep( rw.sub( .18 ), rw.add( .18 ), across ) ) )).toVar();
+		const tyre = (exp( pow( abs( abs( across.sub( laneCenter ) ).sub( .80 ) ).div( .38 ), 2. ).negate() ).mul( step( .001, rw ) ).mul( sub( 1., smoothstep( rw.sub( .18 ), rw.add( .18 ), across ) ) )).toVar();
 		// Densely polished wheel paths shed water differently from the crown.
 		// Break them with the same aggregate and repairs as the asphalt.
 		const polish = tyre.mul( irregular.mul( .40 ).add( .60 ) ).mul( sub( 1., repair.mul( .72 ) ) ).toVar();
-		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .17 ).add( .11 ) ) ) );
+		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .21 ).add( .13 ) ) ) );
         // A rough silt line retreats under the tyre tracks. Reuse aggregate
         // and wetness detail for broken cracks instead of sampling a decal.
         const shoulder=smoothstep(5.68,7.9,edgeAcross.add(irregular.mul(.83))).mul(step(.01,rw));
@@ -141,7 +141,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         }
 		diffuseColor.rgb.mulAssign( road );
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
-		roughnessFactor.assign( mix( roughnessFactor, add( .16, roadData.g.mul( .28 ) ).sub( polish.mul( .09 ) ), surfaceWetness ) );
+		roughnessFactor.assign( mix( roughnessFactor, add( .26, roadData.g.mul( .29 ) ).sub( polish.mul( .07 ) ), surfaceWetness ) );
 		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .86 ), repair ) );
 		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
@@ -166,8 +166,8 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
 		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .57 ).add( polish.mul( .16 ) ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .23, .47, roadWater ).add( polish.mul( .11 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
-		material.get('clearcoatRoughness').assign( clamp( mix( add( .14, roadData.g.mul( .11 ) ), add( .065, roadData.g.mul( .08 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
+		material.get('clearcoat').assign( surfaceWetness.mul( mix( .08, .40, roadWater ).add( polish.mul( .06 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
+		material.get('clearcoatRoughness').assign( clamp( mix( add( .24, roadData.g.mul( .13 ) ), add( .065, roadData.g.mul( .08 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 

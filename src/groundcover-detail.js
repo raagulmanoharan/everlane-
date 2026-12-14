@@ -1,3 +1,4 @@
+import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import * as THREE from 'three';
 import {configureGrassCover} from './grass-cover.js';
@@ -63,6 +64,8 @@ export function createGroundcoverDetail(scene){
    // publish() swaps the staging arrays and marks their dirty ranges. Static
    // usage keeps WebGPU uploads versioned instead of repeating whole buffers
    // on every view/pass while the wind animates entirely in the shader.
+   // Mirrors keep the matching, persistent base grass at the same roots.
+   mesh.layers.set(NATIVE_TREE_LAYER);
    mesh.name='Ground cover individual blades '+variant;mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.count=0;mesh.visible=false;mesh.receiveShadow=true;
    mesh.setColorAt(0,color);mesh.instanceColor.setUsage(THREE.StaticDrawUsage);
    mesh.boundingSphere=new THREE.Sphere();scene.add(mesh);pools.push({mesh,count:0,triangles:geometry.index.count/3,stageMatrices:new Float32Array(GROUND_DETAIL.capacity*16),stageColors:new Float32Array(GROUND_DETAIL.capacity*3)});

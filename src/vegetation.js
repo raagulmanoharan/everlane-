@@ -6,7 +6,7 @@ import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
 const MiB=1024*1024;
 export const TREE_PAGE_RESIDENCY=Object.freeze({limit:320*MiB,closeReserve:48*MiB,closeDistance:64,retryTravel:24});
-export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,release:55});
+export const TREE_DETAIL=Object.freeze({fullStart:110,fullEnd:150,fadeStart:170,fadeEnd:210,prefetch:35,farPrefetch:32,release:55});
 const palettes=[new THREE.Color('#ffffff'),new THREE.Color('#eaf0d9')];
 
 /** Unique EZ Tree genomes, generated in workers and retained independently of view direction. */
@@ -30,7 +30,7 @@ export class Vegetation{
   const lod=this.uniforms.vegLodRange.value,fade=this.uniforms.vegFadeRange.value,move=(v,t)=>v+Math.sign(t-v)*Math.min(Math.abs(t-v),step);
   lod.set(move(lod.x,this.detailTarget[0]),move(lod.y,this.detailTarget[1]));fade.set(move(fade.x,this.detailTarget[2]),move(fade.y,this.detailTarget[3]));
   this.highStart=lod.x;this.highEnd=lod.y;this.fadeEnd=fade.y;
-  // Keep CPU visibility's two-metre sleeve ahead of the continuous shader fade.
+  // Visibility sleeves cover up to 3 m of movement plus a metre of LOD drift.
   const last=this.scheduledDetail;
   if(!last||Math.max(Math.abs(lod.x-last[0]),Math.abs(lod.y-last[1]),Math.abs(fade.x-last[2]),Math.abs(fade.y-last[3]))>=1){this.scheduledDetail=[lod.x,lod.y,fade.x,fade.y];return true;}
   return false;
@@ -88,7 +88,10 @@ export class Vegetation{
  }
  schedule(record,pairDetails=false){
   const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
-  if(d>this.fadeEnd+45){this.release(record);return;}
+  if(d>this.fadeEnd+45){
+   if(record.full||record.far||record.waiting.size)this.release(record);
+   return;
+  }
   if(d>this.highEnd+TREE_DETAIL.release&&record.full){
    this.batches.remove(record.full);record.full=null;
    if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}
@@ -96,18 +99,19 @@ export class Vegetation{
   // Keep the outer reserve as four-view crowns until it is approaching
   // the fade. The separate release distance avoids churn on reversals.
   const near=d<this.highEnd+TREE_DETAIL.prefetch;
-  const far=d>this.highStart-20&&(d<this.fadeEnd+16||!this.impostors);
+  // Allow for worker latency, 3 m between sweeps and the .65 s reveal.
+  const far=d>this.highStart-28&&(d<this.fadeEnd+TREE_DETAIL.farPrefetch||!this.impostors);
   if(pairDetails&&near&&far)this.request(record,'both');
-  if(near)this.request(record,'full');
-  if(far)this.request(record,'far');
-  this.applyVisibility(record);
+  if(near&&!record.full&&!record.waiting.has('full'))this.request(record,'full');
+  if(far&&!record.far&&!record.waiting.has('far'))this.request(record,'far');
+  this.applyVisibility(record,d);
  }
- applyVisibility(record){
-  const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
-  this.batches.visible(record.fullBark,d<this.highEnd+2);
-  this.batches.visible(record.farBark,d>this.highStart-2&&d<this.fadeEnd+5);
-  this.batches.visible(record.full,d<this.highEnd+2);
-  this.batches.visible(record.far,d>this.highStart-2&&d<this.fadeEnd+5);
+ applyVisibility(record,d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z)){
+  const full=d<this.highEnd+5,far=d>this.highStart-5&&d<this.fadeEnd+5;
+  this.batches.visible(record.fullBark,full);
+  this.batches.visible(record.farBark,far);
+  this.batches.visible(record.full,full);
+  this.batches.visible(record.far,far);
   this.impostors?.setReady(record.plan.id,(record.full?1:0)+(record.far?2:0),record.fullBorn,record.farBorn);
  }
  flushUploads(budget=1.5,limit=1){

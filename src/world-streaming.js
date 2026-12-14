@@ -1,4 +1,5 @@
 import {updateGrass} from 'three.terrain.js';
+import {TUFT_LOD} from './groundcover-profile.js';
 import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
 import {chunkWindow} from './streaming.js';
 import {localPoint,sitePoint} from './authored-sites.js';
@@ -269,10 +270,14 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
     if(outcrops)outcrops.visible=distance<205;
     if(grass){
       const dx=chunk.group.position.x-viewer.x,dz=chunk.group.position.z-viewer.z;
-      grass.visible=distance<GRASS_CULL;
+      grass.visible=dx*dx+dz*dz<GRASS_CULL*GRASS_CULL;
       if(grass.visible&&grass.isGroup)for(const patch of grass.children){
         const {center,radius}=patch.boundingSphere;
-        patch.visible=(dx+center.x)**2+(dz+center.z)**2<(GRASS_FADE[1]+radius)**2;
+        const d2=(dx+center.x)**2+(dz+center.z)**2;
+        patch.visible=d2<(GRASS_FADE[1]+radius)**2;
+        if(patch.visible&&world.grass.farGeometry){
+          patch.geometry=d2>(TUFT_LOD.end+radius)**2?world.grass.farGeometry:world.grass.geometry;
+        }
       }
     }
     for(const mesh of chunk.group.userData.undergrowthMeshes||[])mesh.visible=distance<188;
@@ -286,7 +291,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
-  const streamBudget=recovery?12:missingDistance<3*world.size?5:4;
+  const streamBudget=recovery?12:missingDistance<3*world.size?4:3;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.

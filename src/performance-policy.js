@@ -2,17 +2,17 @@
 // Only render resolution, reflection cadence and existing detail levels scale.
 export const SCENE_TIERS=Object.freeze([
  {name:'full',mirrorHz:60,shadowSize:2048,reflection:'full',aoScale:.5,volumeScale:1,trees:[69,104,143,181]},
- {name:'balanced',mirrorHz:30,shadowSize:1024,reflection:'reduced',aoScale:.4,volumeScale:.85,trees:[48,78,114,152]},
- {name:'lean',mirrorHz:20,shadowSize:1024,reflection:false,aoScale:.3,volumeScale:.65,trees:[37,65,95,130]},
- {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[28,49,74,104]},
+ {name:'balanced',mirrorHz:30,shadowSize:1024,reflection:'reduced',aoScale:.4,volumeScale:.85,trees:[44,66,114,152]},
+ {name:'lean',mirrorHz:20,shadowSize:1024,reflection:false,aoScale:.3,volumeScale:.65,trees:[35,55,95,130]},
+ {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[28,46,74,104]},
 ].map(v=>Object.freeze({...v,trees:Object.freeze(v.trees)})));
 
 export function renderPixelLimits(width,height,dpr=1){
  const area=Math.max(1,width)*Math.max(1,height);
  const baseRatio=Math.min(Math.max(.1,dpr),1.5,Math.sqrt(1920*1080/area));
- // Keep at least a 900p-equivalent image on large displays, and native pixels
- // on smaller ones. Scene cost is reduced before touching this final reserve.
- return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*5/6,Math.sqrt(1600*900/area)))};
+ // Keep tiny surfaces at full scale. Give 720p laptops and larger devices
+ // a last GPU reserve only after the minimum scene tier has settled.
+ return {baseRatio,minRatio:Math.min(baseRatio,Math.max(baseRatio*.75,Math.sqrt(960*540/area)))};
 }
 
 // Keep costly world passes at their existing 1080p cap. Only the final image

@@ -6,8 +6,8 @@ for(const [w,h] of [[480,270],[1366,768],[1920,1080],[2560,1440],[3840,2160],[76
  const {baseRatio,minRatio}=renderPixelLimits(w,h,dpr);
  const output=presentationPixelRatio(w,h,dpr);assert(output>=baseRatio&&output<=dpr);assert(w*h*output**2<=2560*1440+1);
  assert(baseRatio<=dpr&&baseRatio<=1.5&&minRatio>0&&minRatio<=baseRatio);
- assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2>=Math.min(w*h*baseRatio**2,1600*900)-1);
- assert(minRatio>=baseRatio*5/6);
+ assert(w*h*baseRatio**2<=1920*1080+1);assert(w*h*minRatio**2>=Math.min(w*h*baseRatio**2,960*540)-1);
+ assert(minRatio>=baseRatio*.75);
  const b=createRenderBudget(baseRatio,()=>{},{minRatio});step(b,40,47.6,{cpuMs:4});assert.equal(b.state.ratio,minRatio);
  const small=renderPixelLimits(480,270,1);b.setViewportLimits(small.baseRatio,small.minRatio);
  assert(b.state.ratio>=small.minRatio&&b.state.ratio<=small.baseRatio);
@@ -47,4 +47,5 @@ for(let elapsed=0;elapsed<30000;elapsed+=40){
 assert(firstPixelChange>=minimumSettled+3000,'scene reductions must settle before pixels');
 assert.equal(pixels.state.ratio,5/6);
 // Small native viewports must never become coarse thumbnails under pressure.
-for(const [w,h] of [[640,360],[1280,720],[1366,768]])assert.equal(renderPixelLimits(w,h,1).minRatio,1);
+assert.equal(renderPixelLimits(640,360,1).minRatio,1);
+for(const [w,h] of [[1280,720],[1366,768],[1920,1080]])assert.equal(renderPixelLimits(w,h,1).minRatio,.75);

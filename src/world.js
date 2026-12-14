@@ -71,6 +71,7 @@ import { Vegetation } from './vegetation.js';
 import { createUndergrowth } from './undergrowth.js';
 import { createSurfaceDetails, buildRocksNear } from './surface-details.js';
 import { AsphaltMaterial, configureGround, configureRoad, configureAuxiliarySurfaces, updateSurfaceWeather, addVillagePavement, groundSurfaceParameters } from './surfaces.js';
+import {TUFT_LOD} from './groundcover-profile.js';
 import {loadEZGrass} from './ez-grass.js';
 import { createGrass } from 'three.terrain.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -178,7 +179,9 @@ export class World {
     this.grass.material=new BotanicalMaterial({color:0xffffff,vertexColors:true,roughness:.88,envMapIntensity:.12,side:THREE.DoubleSide});
     this.grass.material.userData.grassUniforms=grassLambert.userData.grassUniforms;
     this.grass.userData.grassMaterial=this.grass.material;grassLambert.dispose();
-    const grassReady=loadEZGrass().then(({geometry,map})=>{this.grass.geometry.dispose();this.grass.geometry=geometry.clone();Object.assign(this.grass.material,{map,alphaTest:.38,side:THREE.DoubleSide,forceSinglePass:true});this.grass.material.needsUpdate=true;});
+    const grassReady=loadEZGrass().then(({geometry,map})=>{this.grass.geometry.dispose();this.grass.geometry=geometry.clone();
+      this.grass.farGeometry=geometry.clone().setIndex(new THREE.BufferAttribute(geometry.index.array.slice(0,TUFT_LOD.indices),1));
+      Object.assign(this.grass.material,{map,alphaTest:.38,side:THREE.DoubleSide,forceSinglePass:true});this.grass.material.needsUpdate=true;});
     this.farTerrain=null;this.farCell='';this.treeCache=new Map();
     this.roadSamples=new Float32Array(513*4);this.roadLookup=new THREE.DataTexture(this.roadSamples,513,1,THREE.RGBAFormat,THREE.FloatType);this.roadLookup.minFilter=this.roadLookup.magFilter=THREE.NearestFilter;this.roadRange=new THREE.Vector2(-1024,4);
     this.nearCoverageData=new Uint8Array(this.gridSize*this.gridSize*4);

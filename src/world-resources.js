@@ -15,7 +15,7 @@ export function acquireGrass(world,capacity){
     // buildGrassCover already marks that write with needsUpdate.
     mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   }else world.reusedGrassBuffers=(world.reusedGrassBuffers||0)+1;
-  mesh.count=capacity;mesh.visible=true;
+  mesh.geometry=world.grass.geometry;mesh.count=capacity;mesh.visible=true;
   mesh.receiveShadow=true;
   return mesh;
 }
@@ -92,6 +92,6 @@ export function disposeWorld(world){
   world.grassPool?.clear();
   world.farSamples=null;
   for(const value of Object.values(world))if(value?.isMaterial||value?.isBufferGeometry||value?.isTexture)value.dispose();
-  world.grass.geometry.dispose();world.grass.material.dispose();
+  world.grass.geometry.dispose();world.grass.farGeometry?.dispose();world.grass.material.dispose();
   disposeWaterUniforms(world.waterUniforms);
 }

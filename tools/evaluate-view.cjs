@@ -34,7 +34,8 @@ const checkpoint=`
    }
    post.resetMotion();draws.clear();render(0);
    const {speed,position:location,render:stats,camera:eye,weather,recovery,seed}=window.__everwild.snapshot();
-   const batches=[...draws.values()].sort((a,b)=>b.triangles-a.triangles);
+   // Readback renders a second time. Freeze counts from the actual drive pass.
+   const batches=Array.from(draws.values(),batch=>({...batch})).sort((a,b)=>b.triangles-a.triangles);
    const {wetness,rainIntensity,fogDensity}=weather;
    return {frame,seed,speed,location,eye,stats,batches,wetness,rainIntensity,fogDensity,recoveries:recovery.count,
      image:await readDrivingFrame(renderer,post)};
