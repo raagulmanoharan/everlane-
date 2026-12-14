@@ -49,7 +49,9 @@ export function createUnderstoryBatches(scene){
    rootBox={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity};
    for(const p of points){rootBox.minX=Math.min(rootBox.minX,p.x);rootBox.maxX=Math.max(rootBox.maxX,p.x);rootBox.minZ=Math.min(rootBox.minZ,p.z);rootBox.maxZ=Math.max(rootBox.maxZ,p.z);}
   }
-  records.add({group,points,matrices,stages,bounds,rootBox,attached:false});dirty=true;
+  // Staging a chunk can take many frames. Only a transition into the scene
+  // contributes roots, so leave the live instance buffers untouched until then.
+  records.add({group,points,matrices,stages,bounds,rootBox,attached:false});
  }
  function update(viewer){
   for(const r of records){const attached=!!r.group.parent&&r.group.visible;if(attached!==r.attached){r.attached=attached;dirty=true;}}
@@ -85,7 +87,7 @@ export function createUnderstoryBatches(scene){
   }
   dirty=false;last.copy(viewer);
  }
- return {add,update,release(group){for(const r of records)if(r.group===group)records.delete(r);dirty=true;},
+ return {add,update,release(group){for(const r of records)if(r.group===group){if(r.attached)dirty=true;records.delete(r);}},
   get state(){return {residentBatches:pools.size,residentGroups:records.size,activeInstances:[...pools.values()].reduce((n,p)=>n+p.count,0),fullInstances:[...pools.values()].filter(p=>p.high).reduce((n,p)=>n+p.count,0),capacityPerBatch:UNDERSTORY_POOL_CAPACITY,dropped,visitedRoots,skippedGroups};},
   dispose(){for(const {mesh}of pools.values()){mesh.removeFromParent();mesh.dispose();}pools.clear();records.clear();}
  };

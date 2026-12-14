@@ -18,6 +18,8 @@ function fixture(){
 try{
  const ranked=prioritizeGroundedTiles([{x:0,z:-2,distance:-.8},{x:0,z:-1,distance:-1.4},{x:0,z:0,distance:0}],new THREE.Vector3(0,0,-31));
  assert.deepEqual(ranked.map(t=>t.z),[0,-1,-2],'road under the car wins over lookahead when both are missing');
+ const sideStreet=prioritizeGroundedTiles([{x:4,z:0,distance:1},{x:0,z:3,distance:8}],new THREE.Vector3(1,0,8));
+ assert.equal(sideStreet[0].z,3,'a tile edge 152 m away outranks a more distant lookahead target');
  const a=fixture();
  for(let frame=0;frame<3;frame++){updateWorld(a.w,new THREE.Vector3());assert.equal(a.built,frame+1);assert.equal(a.w.chunks.size,frame+2);clock+=17;}
  assert.equal(a.w.streamRevision,3);assert.equal(a.w.scene.children.length,4);

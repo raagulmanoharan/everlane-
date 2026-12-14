@@ -184,12 +184,14 @@ export function prioritizeJourney(world,tiles,position){
   }
   return prioritizeGroundedTiles(tiles,position,size);
 }
-// Lookahead can otherwise rank the next street ahead of a missing tile under
-// the car. Keep the immediate driving surface first when a town falls behind;
-// retain route priorities for the rest of the unchanged reserve.
+// Rank by the closest point of a tile in the detailed reserve. Looking at the
+// tile centre alone leaves side streets up to half a diagonal closer than
+// expected. Outside the reserve keep the heading and junction priorities.
+function nearestEdge(tile,position,size){
+ return Math.hypot(Math.max(0,Math.abs(tile.x*size-position.x)-size/2),Math.max(0,Math.abs(tile.z*size-position.z)-size/2));
+}
 export function prioritizeGroundedTiles(tiles,position,size=64){
- const near=tile=>Math.hypot(Math.max(0,Math.abs(tile.x*size-position.x)-size/2),Math.max(0,Math.abs(tile.z*size-position.z)-size/2));
- const urgency=tile=>{const d=near(tile);return d<size/2?d:Infinity;};
+ const urgency=tile=>{const d=nearestEdge(tile,position,size);return d<3*size?d:Infinity;};
  return tiles.sort((a,b)=>{
   const aa=urgency(a),bb=urgency(b);
   return (aa===bb?0:aa<bb?-1:1)||a.distance-b.distance||a.z-b.z||a.x-b.x;
@@ -280,11 +282,11 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // A black recovery frame has no scene draw; spend that budget preparing
   // the return location without a synchronous preload or a visible stall.
   const nextTile=world.chunkJob||world.pendingChunks[world.streamCursor];
-  const missingDistance=nextTile?Math.hypot(nextTile.x*world.size-position.x,nextTile.z*world.size-position.z):Infinity;
+  const missingDistance=nextTile?nearestEdge(nextTile,position,world.size):Infinity;
   // Prepare the reserve while it is still out of view, within the unchanged
   // shared deadline. Waiting for the 215 m threshold caused a growing backlog
   // at highway speeds even when foreground CPU work had spare time.
-  const streamBudget=recovery?12:missingDistance<155?5:4;
+  const streamBudget=recovery?12:missingDistance<3*world.size?5:4;
   const deadline=work.limit(streamBudget,{reserveBackground:true});
   // Destination preparation consumes part of the same cooperative deadline;
   // it cannot append a complete cold template or garden to a driving frame.

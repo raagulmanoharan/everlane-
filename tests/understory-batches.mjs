@@ -12,6 +12,10 @@ const viewer=new THREE.Vector3(),group=new THREE.Group(),points=[{x:5,z:0},{x:30
 batches.add(group,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);assert.equal(batches.state.activeInstances,0,'staged chunks must not reveal plants early');
 scene.add(group);batches.update(viewer);assert.equal(batches.state.activeInstances,4);assert.equal(batches.state.fullInstances,2);
 const meshes=scene.children.filter(o=>o.isInstancedMesh);assert.equal(meshes.length,2);assert(meshes.every(m=>m.instanceMatrix.count===UNDERSTORY_POOL_CAPACITY));
+const pending=new THREE.Group(),versions=meshes.map(m=>m.instanceMatrix.version);
+batches.add(pending,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
+batches.release(pending);batches.update(viewer);
+assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'staging and cancelling an invisible tile must not upload every live shrub again');
 const samePool=meshes.map(m=>m.uuid),other=new THREE.Group();scene.add(other);batches.add(other,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 assert.equal(batches.state.residentBatches,2,'another tile must reuse the same draw batches');assert.equal(batches.state.activeInstances,8);assert.equal(batches.state.dropped,0);
 batches.release(group);group.removeFromParent();batches.update(viewer);assert.equal(batches.state.activeInstances,4,'retired roots disappear without waiting for movement');
