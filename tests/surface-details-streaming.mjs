@@ -25,7 +25,16 @@ export function detailFixture(seed=731){
   },
  };
 }
-export function detailSignature(world){return createHash('sha256').update(JSON.stringify([[1,0],[2,1],[-1,2],[3,-1],[0,0],[0,1]].map(([x,z])=>surfaceDetailsAt(world,x,z)))).digest('hex');}
+export function detailSignature(world){
+ // Keep the original rocks/puddles signature independent of the later fern
+ // field. Verify the dry fixture still has no river-bank plants separately.
+ const cells=[[1,0],[2,1],[-1,2],[3,-1],[0,0],[0,1]].map(([x,z])=>{
+  const {rocks,puddles,ferns}=surfaceDetailsAt(world,x,z);
+  assert.deepEqual(ferns,[]);
+  return {rocks,puddles};
+ });
+ return createHash('sha256').update(JSON.stringify(cells)).digest('hex');
+}
 
 function run(){
  const cancelled=detailFixture(),task=buildSurfaceDetails(cancelled,2,1);
@@ -44,7 +53,7 @@ function run(){
  assert.deepEqual(rocks,expected,'collision iterator retains original cell order and identical visible stones');
  const display=detailFixture(),details=createSurfaceDetails(display),group=new THREE.Group();group.userData.ownedGeometries=[];
  const build=details.build(group,2,1);build.next();assert.equal(group.children.length,0,'a partial tile has no published draw instances');build.return();assert.equal(group.children.length,0);
- finishBuild(details.build(group,2,1));const result=surfaceDetailsAt(display,2,1);assert.deepEqual(group.userData.surfaceDetails,{rocks:result.rocks.length,puddles:result.puddles.length});
+ finishBuild(details.build(group,2,1));const result=surfaceDetailsAt(display,2,1);assert.deepEqual(group.userData.surfaceDetails,{rocks:result.rocks.length,ferns:result.ferns.length,puddles:result.puddles.length});
  const rockMesh=group.children.find(o=>o.isInstancedMesh);assert.equal(rockMesh?.count||0,result.rocks.length);details.dispose();for(const g of group.userData.ownedGeometries)g.dispose();
  const bounded=detailFixture();for(let x=1;x<=180;x++)surfaceDetailsAt(bounded,x,0);assert(bounded.detailCache.size<=161,'retain the existing bounded detail cache');
  const signature=detailSignature(detailFixture());
