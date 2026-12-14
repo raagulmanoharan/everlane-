@@ -1,5 +1,5 @@
 {
-  "captureNotes": "Chromium software WebGPU. The shopfront series starts at 22 m and the Pump Street series at 857 m. Moving frames use 436 fixed steps of throttle. The screenshot pass preceded the final queue scheduling change.",
+  "captureNotes": "Historical series before the final scheduling change. Shot with software WebGPU in Chromium at 22 and 857 metres. See abandonment for the current review.",
   "release": {
     "assetRoot": "/world/releases/b3d406261ae18f23895fc33fe0d1862efa112001d65976c0bdd6696fd0e0e86c",
     "roadPointHash": "6c940626fcade5dad1d416969db6be84aaa9d6986ff324b33a4629e4c7c03143",
@@ -348,6 +348,124 @@
       "maxMs": 109.6,
       "over16Ms": 35,
       "over50Ms": 6
+    }
+  },
+  "abandonment": {
+    "source": "354096b8a281a51ebbfe2b0bf35edf80352623bf",
+    "notes": "Software WebGPU chase camera at the earlier daylight pose. Geometry and visibility include render passes. Streaming uses the same road with Jolt and no scene rendering. CPU timings measure World.update only.",
+    "samples": {
+      "bark.png": {
+        "width": 1088,
+        "height": 612,
+        "streetlights": 0,
+        "daylight": 1,
+        "rain": 0,
+        "kph": 0,
+        "draws": 586,
+        "triangles": 1839737
+      },
+      "first-growth.png": {
+        "width": 1088,
+        "height": 612,
+        "streetlights": 0,
+        "daylight": 1,
+        "rain": 0,
+        "kph": 0,
+        "draws": 597,
+        "triangles": 1848173
+      },
+      "abandoned-day.png": {
+        "width": 1088,
+        "height": 612,
+        "streetlights": 0,
+        "daylight": 1,
+        "rain": 0,
+        "kph": 0,
+        "draws": 597,
+        "triangles": 1854637
+      },
+      "abandoned-rain.png": {
+        "width": 1088,
+        "height": 612,
+        "streetlights": 0,
+        "daylight": 1,
+        "rain": 1,
+        "kph": 0,
+        "draws": 600,
+        "triangles": 1860590
+      }
+    },
+    "layout": {
+      "gutters": 410,
+      "trees": 124,
+      "batches": 30,
+      "triangles": 33466
+    },
+    "tests": [
+      "crosstown",
+      "crosstown-overgrowth",
+      "pavement-clearance-reuse",
+      "pavement-growth-clearance",
+      "pavement-physics",
+      "crosstown-navigation",
+      "road-material-junctions",
+      "road-marking-geometry",
+      "botanical-diversity",
+      "botanical-batches",
+      "botanical-grounding",
+      "botanical-paired",
+      "tree-fidelity",
+      "tree-groves",
+      "tree-detail-policy",
+      "forest-reserve",
+      "forest-stream-progress",
+      "county-street-lighting",
+      "practical-lighting",
+      "reclaimed-settlements",
+      "persistent-wet-weather",
+      "wet-reflections",
+      "snow-material",
+      "surface-details-streaming"
+    ],
+    "drives": {
+      "completed": 38,
+      "recoveries": 0,
+      "straight": {
+        "count": 6,
+        "maxDeviationMetres": 0.11864,
+        "maxFlightSeconds": 0
+      },
+      "corners": {
+        "count": 32,
+        "maxDeviationMetres": 0.56985,
+        "maxFlightSeconds": 0
+      }
+    },
+    "streaming": {
+      "sourceSha256": "c4e1dcc9016d88afb8adf868666a71b22f6e79013ccf385ac20e8794f1a03e85",
+      "stableSource": true,
+      "drivePassed": true,
+      "roadCoverage": true,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "updates": {
+        "count": 3738,
+        "totalMs": 28123.2,
+        "p50Ms": 7.1,
+        "p95Ms": 10.1,
+        "p99Ms": 19.3,
+        "maxMs": 146.8,
+        "over16Ms": 43,
+        "over50Ms": 11
+      },
+      "drainCompleted": true,
+      "drainUpdates": 470,
+      "recoveries": 0,
+      "collision": {
+        "rebuilds": 35,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 23.7
+      }
     }
   }
 }

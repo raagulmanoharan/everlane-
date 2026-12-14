@@ -1,10 +1,20 @@
 # Old Crosstown Hill
 
-One kilometre of Mere City, from the shops on Alder Avenue to the water tower on Pump Street. These are in-game WebGPU frames and county map captures. The [street](../references/crosstown.webp) and [rain](../references/crosstown-rain.webp) studies are separate ImageGen references. [Asset sources](sources.json) · [Street audit](../../audits/high-pass/README.md) · [Test results](checks.json)
+One kilometre of Mere City, from the shops on Alder Avenue to the water tower on Pump Street. These are in-game WebGPU frames and county map captures. The [street](../references/crosstown.webp), [rain](../references/crosstown-rain.webp) and [abandonment](../references/crosstown-abandoned.webp) studies are separate ImageGen references. [Asset sources](sources.json) · [Street audit](../../audits/high-pass/README.md) · [Test results](checks.json)
 
-![Overcast daylight, 22 metres into the avenue](day.png)
+## A decade without upkeep
 
-![Heavy rain from the same chase camera](rain.png)
+![Dark, damp trunks and weeds claiming the pavement at the western shops](abandoned-day.png)
+
+The brightest parts of the bark used to reflect too much sky. Both tree detail levels now use warmer wood tones, with the least reflected light at the roots. Uneven crowns leave gaps for the light to reach the shopfronts. Blackberries and ivy spread from the shutters and the tree pits, while seed heads grow through the joints.
+
+![Heavy rain from the same chase camera](abandoned-rain.png)
+
+Leaf banks follow the slope of the road. The 124 street trees share the avenue with 410 patches of debris and growth. One atlas holds the four cutouts. They share a single indexed batch in each occupied tile. In the daylight view, the overgrown street took 597 draw calls and 1,854,637 triangles across all passes, up from 583 and 1,826,101 at the same camera position. Both daylight captures above had zero active streetlights.
+
+Compare the same view 22 metres into the avenue in [earlier daylight](day.png), [earlier rain](rain.png), [the bark pass](bark.png) and [the first planting pass](first-growth.png). The moving and water tower shots below show the earlier driving and weather work.
+
+## Wet driving
 
 ![Tyre spray approaching Alder Avenue](moving.png)
 
@@ -57,24 +67,25 @@ The first dense canopy submitted 2,045,197 triangles across render passes. Pruni
 
 Six full passes covered both directions at target speeds of 30, 50 and 60 km/h on dry, damp and wet roads respectively. All 32 corner runs finished without recovery. The map passed 130 start-to-district routing checks. A separate browser check kept the same 37.4 km route and identical map pixels after a click on open water.
 
-The following numbers come from one headless Chromium run per revision on the same kilometre. Each run used 3,738 steps with Jolt enabled. These times cover `World.update` only. Other work on the host can affect results.
+The following numbers cover the scheduling changes and the new foliage. They come from one headless Chromium run per revision on the same kilometre. Each run used 3,738 steps with Jolt enabled. These times cover `World.update` only. Other work on the host can affect results.
 
-| Measured during the drive | First dense release | After scheduling changes |
-| --- | ---: | ---: |
-| Median CPU update | 7.4 ms | 7.0 ms |
-| 95th percentile | 10.8 ms | 9.9 ms |
-| 99th percentile | 23.8 ms | 15.7 ms |
-| Slowest update | 133.0 ms | 109.6 ms |
-| Updates over 50 ms | 14 | 6 |
-| Tiles first visible inside 150 m | 1 | 0 |
+| Measured during the drive | First dense release | After scheduling changes | Overgrown street |
+| --- | ---: | ---: | ---: |
+| Median CPU update | 7.4 ms | 7.0 ms | 7.1 ms |
+| 95th percentile | 10.8 ms | 9.9 ms | 10.1 ms |
+| 99th percentile | 23.8 ms | 15.7 ms | 19.3 ms |
+| Slowest update | 133.0 ms | 109.6 ms | 146.8 ms |
+| Updates over 50 ms | 14 | 6 | 11 |
+| Tiles first visible inside 150 m | 1 | 0 | 0 |
 
-The final run had no missing near-ground samples, no missing road and no recoveries. All pending work finished within 450 further updates at rest. A tile build near 565 metres still caused a long frame. The normal Vite build is 811 MiB. The game-only build is 263 MiB and includes all 24 files of the active county release. Both figures describe files on disk.
+The final run had no missing near-ground samples, no missing road and no recoveries. All pending work finished within 470 further updates at rest. The latest run had more long updates than the preceding run. This can cause visible hitches. The normal Vite build is 812 MiB. The game-only build is 264 MiB and includes all 24 files of the active county release. Both figures describe files on disk.
 
 ## Reproduce the checks
 
 ```sh
 node tests/crosstown.mjs
 node tests/crosstown-navigation.mjs
+node tests/crosstown-overgrowth.mjs
 node tests/practical-lighting.mjs
 node docs/audits/high-pass/measure.mjs
 PROFILE_SCENARIO=drive-start PROFILE_START_ID=crosstown PROFILE_DISTANCE=1000 PROFILE_PHYSICS=1 PROFILE_PACE_HZ=60 PROFILE_SCENE_TIER=1 PROFILE_DRAIN_UPDATES=4000 node tools/profile-county-streaming.cjs crosstown
