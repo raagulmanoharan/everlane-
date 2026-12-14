@@ -1,0 +1,68 @@
+{
+  "samples": [
+    {
+      "name": "drift",
+      "at": 0,
+      "hits": 0,
+      "peakDrift": 0.44309939725417546,
+      "peakScrape": 0,
+      "peakVoices": 0,
+      "clip": null,
+      "wrecked": false
+    },
+    {
+      "name": "rail",
+      "at": 2.7,
+      "hits": 1,
+      "peakDrift": 1,
+      "peakScrape": 0.47,
+      "peakVoices": 1,
+      "clip": "metal-light-0",
+      "wrecked": false
+    },
+    {
+      "name": "bump",
+      "at": 4.55,
+      "hits": 1,
+      "peakDrift": 0,
+      "peakScrape": 0,
+      "peakVoices": 2,
+      "clip": "metal-heavy-3",
+      "wrecked": false
+    },
+    {
+      "name": "tree",
+      "at": 6.75,
+      "hits": 1,
+      "peakDrift": 0.41926082670007186,
+      "peakScrape": 0.03269696320406222,
+      "peakVoices": 3,
+      "clip": "metal-heavy-0",
+      "wrecked": false
+    },
+    {
+      "name": "wall",
+      "at": 9.233333333333333,
+      "hits": 1,
+      "peakDrift": 0,
+      "peakScrape": 0,
+      "peakVoices": 3,
+      "clip": "metal-heavy-1",
+      "wrecked": true
+    }
+  ],
+  "peak": 0.25427889823913574,
+  "bank": {
+    "clips": 10,
+    "failures": 0,
+    "bytes": 111768,
+    "decodedBytes": 1131444,
+    "plays": 9,
+    "lastClip": "metal-heavy-1",
+    "voices": 0,
+    "limit": 6,
+    "scrapeLevel": 0
+  },
+  "paused": 0,
+  "errors": []
+}

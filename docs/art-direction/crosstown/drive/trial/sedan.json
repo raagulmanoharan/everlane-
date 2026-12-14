@@ -1,0 +1,84 @@
+{
+  "rev": "187",
+  "backend": "WebGPU",
+  "liteCard": {
+    "length": 4.681,
+    "width": 1.934,
+    "height": 1.467,
+    "driverEye": null,
+    "hasContext": false,
+    "drawCalls": 6,
+    "triangles": 21106,
+    "buildMs": 440.70000000298023
+  },
+  "lite": {
+    "calls": 125,
+    "triangles": 45270
+  },
+  "highCard": {
+    "length": 4.682,
+    "width": 1.934,
+    "height": 1.467,
+    "driverEye": [
+      0.36,
+      0.96,
+      -0.41
+    ],
+    "hasContext": true,
+    "drawCalls": 362,
+    "triangles": 214109,
+    "buildMs": 1087.3999999985099
+  },
+  "high": {
+    "calls": 737,
+    "triangles": 429468
+  },
+  "contact": {
+    "ms": 138.79999999701977,
+    "energy": 226800,
+    "eventCount": 54,
+    "detached": [
+      "bumper_front",
+      "hood",
+      "fender_front_left",
+      "headlight_left",
+      "tyre_front_left",
+      "lamp_front_left"
+    ],
+    "report": {
+      "tyres": [
+        {
+          "x": 1.3,
+          "z": 0.7691030423862337,
+          "health": 1,
+          "rim": false
+        },
+        {
+          "x": 1.3,
+          "z": -0.7691030423862337,
+          "health": 0.1,
+          "rim": false
+        },
+        {
+          "x": -1.4,
+          "z": 0.7691030423862337,
+          "health": 1,
+          "rim": false
+        },
+        {
+          "x": -1.4,
+          "z": -0.7691030423862337,
+          "health": 1,
+          "rim": false
+        }
+      ],
+      "brakes": 0.8695652173913044,
+      "engine": 0,
+      "suspension": 1
+    }
+  },
+  "crash": {
+    "calls": 761,
+    "triangles": 407409
+  }
+}

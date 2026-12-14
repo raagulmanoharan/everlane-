@@ -1,0 +1,10 @@
+{
+  "lengthMetres": 1000,
+  "lanes": 4,
+  "roadWidthMetres": 15.4,
+  "endRunoffMetres": 8,
+  "fixtures": 192,
+  "triangles": 38376,
+  "laneProbes": 796,
+  "maxHeightErrorMm": 1.38
+}
