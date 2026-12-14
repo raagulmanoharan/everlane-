@@ -1,0 +1,363 @@
+{
+  "notes": [
+    "WebGPU renderer counters include multiple passes. The junction frame uses a raised inspection camera.",
+    "Map samples cover synchronous JS and Canvas submission after atlas load. Nine consecutive calls per zoom, without waiting for presentation.",
+    "Timing uses earlier world.update traces. Rendering excluded. Phase timings can nest. They must not be summed.",
+    "Handling results use the native Jolt test course."
+  ],
+  "renders": {
+    "town": {
+      "width": 960,
+      "height": 540,
+      "car": [
+        322.062502276208,
+        29.538708833781232,
+        -1380.3766307712126
+      ],
+      "camera": [
+        321.6909489943942,
+        31.61869872475237,
+        -1373.787097543527
+      ],
+      "fov": 58,
+      "weatherAmount": 0.3,
+      "wetness": 0.86,
+      "mist": 0.94,
+      "tier": "balanced",
+      "drawCalls": 873,
+      "triangles": 5026907,
+      "backend": "WebGPU"
+    },
+    "crosstown": {
+      "width": 960,
+      "height": 540,
+      "car": [
+        -7989.816662126684,
+        35.82616370791173,
+        -21397.101439479
+      ],
+      "camera": [
+        -7996.328702494878,
+        37.86451000902195,
+        -21398.175371619785
+      ],
+      "fov": 58,
+      "weatherAmount": 0.3,
+      "wetness": 0.86,
+      "mist": 0.78,
+      "tier": "balanced",
+      "drawCalls": 688,
+      "triangles": 2047211,
+      "backend": "WebGPU"
+    },
+    "junction": {
+      "width": 960,
+      "height": 540,
+      "car": [
+        -7989.816662126684,
+        35.82616370791173,
+        -21397.101439479
+      ],
+      "camera": [
+        -8013.816662126684,
+        131.82616370791175,
+        -21369.101439479
+      ],
+      "fov": 58,
+      "weatherAmount": 0.3,
+      "wetness": 0.86,
+      "mist": 0.78,
+      "tier": "balanced",
+      "drawCalls": 779,
+      "triangles": 2437271,
+      "backend": "WebGPU"
+    },
+    "return": {
+      "width": 1152,
+      "height": 648,
+      "car": [
+        11529.326937797607,
+        129.51692562115818,
+        -6083.2060701604505
+      ],
+      "camera": [
+        11531.211454602137,
+        131.8499682933008,
+        -6089.531305050432
+      ],
+      "fov": 58,
+      "weatherAmount": 0.3,
+      "wetness": 0.86,
+      "mist": 0.78,
+      "tier": "balanced",
+      "drawCalls": 455,
+      "triangles": 2580818,
+      "backend": "WebGPU"
+    },
+    "rain": {
+      "width": 1152,
+      "height": 648,
+      "car": [
+        11529.326937797607,
+        129.51692562115818,
+        -6083.2060701604505
+      ],
+      "camera": [
+        11531.211454602137,
+        131.8499682933008,
+        -6089.531305050432
+      ],
+      "fov": 58,
+      "weatherAmount": 0.95,
+      "wetness": 1,
+      "mist": 0.78,
+      "tier": "balanced",
+      "drawCalls": 458,
+      "triangles": 2586771,
+      "backend": "WebGPU"
+    }
+  },
+  "map": {
+    "firstDrawMs": 1075.4,
+    "countyMsSorted": [
+      85.6,
+      90,
+      103.5,
+      112.9,
+      114.5,
+      116.3,
+      189.2,
+      190.4,
+      269.5
+    ],
+    "city24xMsSorted": [
+      0.7,
+      0.8,
+      0.8,
+      0.9,
+      0.9,
+      0.9,
+      1,
+      1.2,
+      212.2
+    ],
+    "pass24xMsSorted": [
+      0.1,
+      0.1,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ]
+  },
+  "timing": {
+    "pass-before": {
+      "roadSha256": "75668220ad0563a82a77dece7acc39f69d9e9162510a076eff25ca6a9e9960aa",
+      "samples": 4386,
+      "over16_67ms": 27,
+      "over33_33ms": 6,
+      "slowest": [
+        {
+          "step": 2397,
+          "metres": 322.3,
+          "updateMs": 69.5,
+          "largestPhaseMs": {
+            "buildChunk.next": 57.6,
+            "understory.update": 5.5
+          }
+        },
+        {
+          "step": 767,
+          "metres": 96.8,
+          "updateMs": 58.1,
+          "largestPhaseMs": {
+            "understory.update": 5.1,
+            "backdrop.update": 1.5
+          }
+        },
+        {
+          "step": 145,
+          "metres": 11.2,
+          "updateMs": 52.3,
+          "largestPhaseMs": {
+            "understory.update": 4.8,
+            "backdrop.update": 4.2
+          }
+        }
+      ]
+    },
+    "pass-after": {
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "samples": 4387,
+      "over16_67ms": 37,
+      "over33_33ms": 11,
+      "slowest": [
+        {
+          "step": 3448,
+          "metres": 467.7,
+          "updateMs": 156.7,
+          "largestPhaseMs": {
+            "buildChunk.next": 138.4,
+            "understory.update": 8.5
+          }
+        },
+        {
+          "step": 614,
+          "metres": 75.6,
+          "updateMs": 75.2,
+          "largestPhaseMs": {
+            "understory.update": 9.3,
+            "backdrop.update": 1.9
+          }
+        },
+        {
+          "step": 739,
+          "metres": 92.8,
+          "updateMs": 66.1,
+          "largestPhaseMs": {
+            "buildChunk.next": 45.9,
+            "understory.update": 8.3
+          }
+        }
+      ]
+    },
+    "pass-repeat": {
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "samples": 4387,
+      "over16_67ms": 32,
+      "over33_33ms": 8,
+      "slowest": [
+        {
+          "step": 1385,
+          "metres": 181.7,
+          "updateMs": 106.8,
+          "largestPhaseMs": {
+            "buildChunk.next": 85.8,
+            "buildBuildings.next": 85.5
+          }
+        },
+        {
+          "step": 242,
+          "metres": 24.5,
+          "updateMs": 73.7,
+          "largestPhaseMs": {
+            "vegetation.flushUploads": 73.3,
+            "treeBatches.add": 73.2
+          }
+        },
+        {
+          "step": 3469,
+          "metres": 470.6,
+          "updateMs": 48,
+          "largestPhaseMs": {
+            "understory.update": 17.2,
+            "buildChunk.next": 10.8
+          }
+        }
+      ]
+    },
+    "pass-live": {
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "samples": 1993,
+      "over16_67ms": 16,
+      "over33_33ms": 3,
+      "slowest": [
+        {
+          "step": 1481,
+          "metres": 431.7,
+          "updateMs": 59.2,
+          "largestPhaseMs": {
+            "vegetation.update": 49.9,
+            "buildChunk.next": 3.8
+          }
+        },
+        {
+          "step": 1854,
+          "metres": 555.3,
+          "updateMs": 38.5,
+          "largestPhaseMs": {
+            "backdrop.update": 25.1,
+            "buildChunk.next": 4.4
+          }
+        },
+        {
+          "step": 1607,
+          "metres": 473.4,
+          "updateMs": 38.1,
+          "largestPhaseMs": {
+            "buildChunk.next": 20.1,
+            "understory.update": 10.7
+          }
+        }
+      ]
+    },
+    "pass-settled": {
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "samples": 1993,
+      "over16_67ms": 12,
+      "over33_33ms": 8,
+      "slowest": [
+        {
+          "step": 1424,
+          "metres": 412.8,
+          "updateMs": 132.3,
+          "largestPhaseMs": {
+            "backdrop.update": 123,
+            "buildChunk.next": 3.9
+          }
+        },
+        {
+          "step": 798,
+          "metres": 205.8,
+          "updateMs": 68.5,
+          "largestPhaseMs": {
+            "backdrop.update": 43.9,
+            "buildChunk.next": 3.9
+          }
+        },
+        {
+          "step": 1806,
+          "metres": 539.3,
+          "updateMs": 60.1,
+          "largestPhaseMs": {
+            "buildChunk.next": 25.1,
+            "understory.update": 13.7
+          }
+        }
+      ]
+    }
+  },
+  "handling": [
+    {
+      "name": "turn--1",
+      "maxSlipDegrees": 3.7452212958732076,
+      "finalSlipDegrees": -0.012564713329005545,
+      "slidingSeconds": 0,
+      "contacts": 4
+    },
+    {
+      "name": "turn-1",
+      "maxSlipDegrees": 3.748598742281169,
+      "finalSlipDegrees": -0.16603265292194985,
+      "slidingSeconds": 0,
+      "contacts": 4
+    },
+    {
+      "name": "slide--1",
+      "maxSlipDegrees": 19.170014999056885,
+      "finalSlipDegrees": -0.09926502202239651,
+      "slidingSeconds": 1.35,
+      "contacts": 4
+    },
+    {
+      "name": "slide-1",
+      "maxSlipDegrees": 18.712991892607242,
+      "finalSlipDegrees": -0.0230089265299806,
+      "slidingSeconds": 1.3333333333333335,
+      "contacts": 4
+    }
+  ]
+}

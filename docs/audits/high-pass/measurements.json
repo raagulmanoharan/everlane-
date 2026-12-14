@@ -1,0 +1,213 @@
+{
+  "assetRoot": "/world/releases/d7413db66ac2032e747e72dd9b61d7c7654bbf19a6eb4b93189265a8bc03e332",
+  "roadPointHash": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+  "mapRoadPaths": 25767,
+  "graphEdges": 25776,
+  "namedMereCountyRoad": 1087,
+  "urban": {
+    "pieces": 13247,
+    "km": 1119.36,
+    "belowPointOnePercentGradeByLength": 94.95,
+    "width7_2or10_2metresByLength": 99.12
+  },
+  "regional": {
+    "pieces": 2313,
+    "km": 1686.93,
+    "belowPointOnePercentGradeByLength": 10.44,
+    "width7_2or10_2metresByLength": 0
+  },
+  "cities": {
+    "mere-city": {
+      "allRoadPieces": 11270,
+      "junctionPieces": 4542,
+      "allSurfaceStreets": {
+        "pieces": 6713,
+        "km": 558.96,
+        "belowPointOnePercentGradeByLength": 98.06,
+        "width7_2or10_2metresByLength": 99.04
+      },
+      "coreStreets": {
+        "pieces": 2419,
+        "km": 209.49,
+        "belowPointOnePercentGradeByLength": 99.64,
+        "width7_2or10_2metresByLength": 97.43
+      },
+      "coreBlockJunctionCount": 424,
+      "mostCommonHeightMetresToCm": 35.72,
+      "junctionsAtThatHeight": 424,
+      "namesSharedByBothAxes": [
+        "Mere Avenue 1",
+        "Mere Street 2",
+        "Mere Street 3",
+        "Mere Street 4",
+        "Mere Street 5",
+        "Mere Avenue 6",
+        "Mere Street 7",
+        "Mere Street 8",
+        "Mere Street 10",
+        "Mere Avenue 11",
+        "Mere Street 12",
+        "Mere Street 13",
+        "Mere Street 14",
+        "Mere Street 15",
+        "Mere Avenue 16",
+        "Mere Street 17",
+        "Mere Street 18",
+        "Mere Street 19",
+        "Mere Street 20"
+      ],
+      "lots": 15967,
+      "buildingHeightRangeMetres": [
+        9.2,
+        58.5
+      ]
+    },
+    "dunwich": {
+      "allRoadPieces": 6205,
+      "junctionPieces": 2505,
+      "allSurfaceStreets": {
+        "pieces": 3687,
+        "km": 320.18,
+        "belowPointOnePercentGradeByLength": 93.32,
+        "width7_2or10_2metresByLength": 98.59
+      },
+      "coreStreets": {
+        "pieces": 1539,
+        "km": 139.12,
+        "belowPointOnePercentGradeByLength": 96.61,
+        "width7_2or10_2metresByLength": 96.76
+      },
+      "coreBlockJunctionCount": 262,
+      "mostCommonHeightMetresToCm": 57.15,
+      "junctionsAtThatHeight": 259,
+      "namesSharedByBothAxes": [
+        "Dunwich Avenue 1",
+        "Dunwich Street 2",
+        "Dunwich Street 3",
+        "Dunwich Street 4",
+        "Dunwich Street 5",
+        "Dunwich Avenue 6",
+        "Dunwich Street 8",
+        "Dunwich Street 9",
+        "Dunwich Street 10",
+        "Dunwich Avenue 11",
+        "Dunwich Street 12",
+        "Dunwich Street 13",
+        "Dunwich Street 14",
+        "Dunwich Street 15",
+        "Dunwich Avenue 16"
+      ],
+      "lots": 8610,
+      "buildingHeightRangeMetres": [
+        9.2,
+        64.3
+      ]
+    },
+    "greyhaven": {
+      "allRoadPieces": 4148,
+      "junctionPieces": 1555,
+      "allSurfaceStreets": {
+        "pieces": 2593,
+        "km": 225.21,
+        "belowPointOnePercentGradeByLength": 89.89,
+        "width7_2or10_2metresByLength": 100
+      },
+      "lots": 8124,
+      "buildingHeightRangeMetres": [
+        6.3,
+        15
+      ]
+    }
+  },
+  "junction": {
+    "id": "mere-city:block:11:8",
+    "approachSetbacksMetres": [
+      45,
+      45,
+      45,
+      45
+    ],
+    "turnPieces": [
+      {
+        "kind": "fork",
+        "width": 7.2,
+        "length": 67.43
+      },
+      {
+        "kind": "fork",
+        "width": 7.2,
+        "length": 73.74
+      },
+      {
+        "kind": "fork",
+        "width": 7.2,
+        "length": 73.68
+      },
+      {
+        "kind": "fork",
+        "width": 7.2,
+        "length": 67.22
+      }
+    ]
+  },
+  "bends": [
+    {
+      "road": "regional-148/part-1-1",
+      "index": 111,
+      "stationMetres": 216.53,
+      "centrelineXZMetres": 217.95,
+      "differenceMetres": 1.42
+    },
+    {
+      "road": "belt-24-2",
+      "index": 471,
+      "stationMetres": 212.88,
+      "centrelineXZMetres": 216.3,
+      "differenceMetres": 3.42
+    },
+    {
+      "road": "regional-90",
+      "index": 83,
+      "stationMetres": 218.32,
+      "centrelineXZMetres": 218.62,
+      "differenceMetres": 0.31
+    },
+    {
+      "road": "regional-120",
+      "index": 135,
+      "stationMetres": 209.59,
+      "centrelineXZMetres": 210.19,
+      "differenceMetres": 0.6
+    }
+  ],
+  "starts": 10,
+  "districts": 13,
+  "routeChecks": 130,
+  "failures": [],
+  "pins": [
+    {
+      "u": 90,
+      "v": 500,
+      "target": {
+        "x": -39830.58823529412,
+        "z": -34000
+      },
+      "name": "Greywater Coast Road",
+      "routeMetres": 57314.74,
+      "snapMetres": 5976.21
+    },
+    {
+      "u": 460,
+      "v": 500,
+      "target": {
+        "x": -6400,
+        "z": -34000
+      },
+      "name": "Mere County Road",
+      "routeMetres": 37409.77,
+      "snapMetres": 149.53
+    }
+  ],
+  "metresPerCountyCanvasPixel": 90.35,
+  "pixelsPer200mReliefCellAtMaxZoom": 53.13
+}
