@@ -1,15 +1,19 @@
 import {InstancedBufferAttribute,InstancedBufferGeometry,PlaneGeometry,MeshBasicNodeMaterial,Mesh,DoubleSide} from 'three/webgpu';
-import {attribute,cameraWorldMatrix,positionGeometry,uniform,varying,vec2,vec3,uv,mix,smoothstep,float,exp} from 'three/tsl';
+import {attribute,cameraWorldMatrix,positionGeometry,uniform,varying,vec2,vec3,uv,mix,smoothstep,float} from 'three/tsl';
 import {noise2} from './render/surface-nodes.js';
 
 // Two rear tyres at 30 contact samples/s. World-space wakes stay behind the
 // vehicle during a slide. No emitting off a crest or onto a dry surface.
-const CAPACITY=40,LIFETIME=.54;
+const LIFETIME=.18;
+const CAPACITY=2*Math.ceil(30*LIFETIME);
 const sat=n=>Math.max(0,Math.min(1,n));
 export function sprayStrength(wheel,speed,weather){
   if(!wheel?.contact||wheel.normalY<.5||!(wheel.surface==='asphalt'||wheel.surface==='concrete'))return 0;
-  const water=sat((weather.wetness-.60)*2.5)*(1-sat(weather.snowBlend||0));
-  return sat(water*(1+.91*(wheel.retention||0))*sat((speed-4)/17)*sat(wheel.loadShare*6)*(.54+.31*weather.rainIntensity+.15*sat(wheel.sideSlip/4)));
+  // Only a film deep enough to displace should throw water off the tread.
+  const film=sat(((weather.wetness??0)-.8)*5);
+  const water=film*film*(1-sat(weather.snowBlend||0))*(1+.75*(wheel.retention||0));
+  const ejection=.18+.74*sat(weather.rainIntensity||0)+.08*sat(wheel.sideSlip/4);
+  return sat(water*sat((speed-6)/15)*sat(wheel.loadShare*6)*ejection);
 }
 
 export function createTyreSpray(scene){
@@ -25,17 +29,20 @@ export function createTyreSpray(scene){
   const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:DoubleSide,forceSinglePass:true});
   const time=uniform(0),light=uniform(0),origin=attribute('sprayRoot','vec4'),jet=attribute('sprayJet','vec4');
   const age=time.sub(origin.w).div(LIFETIME).clamp();
-  const opacity=varying(float(1).sub(age).pow(2).mul(jet.w));
-  const width=age.mul(2.72).add(.68);
-  const p=origin.xyz.add(jet.xyz.mul(age)).add(vec3(0,age.mul(float(1).sub(age)).mul(.32),0));
+  const remaining=float(1).sub(age);
+  const opacity=remaining.mul(remaining).mul(jet.w);
+  // A short outward arc returns to the contact height. Collapse expired and
+  // unused quads so they don't shade any fragments while another tyre sprays.
+  const width=opacity.greaterThan(0).select(age.mul(.58).add(.24),0);
+  const p=origin.xyz.add(vec3(jet.x,jet.y.mul(remaining).mul(4),jet.z).mul(age));
   material.positionNode=p.add(cameraWorldMatrix.element(0).xyz.mul(positionGeometry.x).mul(width))
-    .add(cameraWorldMatrix.element(1).xyz.mul(positionGeometry.y).mul(width).mul(.39));
+    .add(cameraWorldMatrix.element(1).xyz.mul(positionGeometry.y).mul(width).mul(.32));
   const q=uv().sub(.5);
-  const grain=noise2(q.mul(6).add(vec2(varying(origin.w),varying(age).mul(2))));
-  const droplets=noise2(q.mul(vec2(73,32)).add(vec2(varying(age).mul(4),varying(origin.w).mul(41))));
-  material.colorNode=mix(vec3(.12,.15,.18),vec3(.52,.59,.62),light);
-  material.opacityNode=exp(q.dot(q).mul(-15)).mul(float(1).sub(smoothstep(.32,.5,q.length())))
-    .mul(grain.mul(.82).add(.25)).mul(droplets.mul(1.48).add(.28)).mul(opacity).mul(.56);
+  // Leave gaps between the flecks. Each contact carries its own pattern.
+  const flecks=noise2(q.mul(vec2(19,7)).add(varying(origin.xz).mul(13)));
+  const edge=float(1).sub(smoothstep(.06,.25,q.dot(q)));
+  material.colorNode=mix(vec3(.07,.09,.11),vec3(.39,.44,.46),light);
+  material.opacityNode=smoothstep(.51,.85,flecks).mul(edge).mul(varying(opacity)).mul(.28);
   const mesh=new Mesh(g,material);
   mesh.name='Rear tyre spray';
   mesh.frustumCulled=false;
@@ -55,11 +62,13 @@ export function createTyreSpray(scene){
       lastSample=contact.sampleTime;
       for(let i=2;i<4;i++){
         const w=contact.wheels[i],amount=sprayStrength(w,contact.speed,weather);
-        if(!(amount>.01))continue;
+        // Skip the whole draw on the normally damp road. Below this
+        // threshold even the brightest new fleck would be under 1.4% opaque.
+        if(!(amount>.05))continue;
         const other=contact.wheels[5-i];
-        const across=other?.contact?.49:0;
-        roots.setXYZW(cursor,w.x,w.y+.09,w.z,time.value);
-        jets.setXYZW(cursor,across?(w.x-other.x)*across:0,.11+amount*.28,across?(w.z-other.z)*across:0,amount);
+        const across=other?.contact ? .18 : 0;
+        roots.setXYZW(cursor,w.x,w.y+.035,w.z,time.value);
+        jets.setXYZW(cursor,across?(w.x-other.x)*across:0,.035+amount*.075,across?(w.z-other.z)*across:0,amount);
         roots.needsUpdate=jets.needsUpdate=true;
         cursor=(cursor+1)%CAPACITY;
         expires=time.value+LIFETIME;
