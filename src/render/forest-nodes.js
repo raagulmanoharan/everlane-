@@ -1,4 +1,4 @@
-import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,length,distance,sin,cos,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
+import {Fn,If,Discard,vec2,vec3,vec4,float,attribute,positionGeometry,uv,cameraPosition,screenCoordinate,normalize,distance,sin,atan,fract,floor,mix,smoothstep,dot,max,texture,select,uniform} from 'three/tsl';
 import {live,foliageReflectance} from './surface-nodes.js';
 import {vegetationHash as grain} from './vegetation-nodes.js';
 
@@ -9,7 +9,7 @@ export function configureForestCards(material,u){
   const facing=normalize(cameraPosition.xz.sub(root.xz).add(.0001)),angle=atan(facing.x,facing.y).sub(shape.w),viewAngle=angle.div(Math.PI*2).mul(4).add(8).mod(4);
   const dist=distance(root.xz,live(u.vegAnchor,'vec3').xz);
   material.positionNode=Fn(()=>{
-    const right=vec3(facing.y,0,facing.x.negate()),stretch=length(vec2(cos(angle).mul(shape.y),sin(angle).div(shape.y))),scale=shape.x.div(10);
+    const right=vec3(facing.y,0,facing.x.negate()),stretch=shape.y,scale=shape.x.div(10);
     const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch)).toVar();
     p.y.addAssign(positionGeometry.y.mul(12).add(5).mul(scale));
     const flex=max(0,positionGeometry.y.add(.5)).pow(2),wave=sin(live(u.vegTime).mul(.92).add(root.x.mul(.037)).add(root.z.mul(.029)));
@@ -38,11 +38,13 @@ export function configureForestCards(material,u){
     If(tier.lessThan(.5).and(geometryVisible).or(grain(screenCoordinate.xy.add(19)).greaterThanEqual(coverage)),()=>Discard());
     const aUv=treeUv(floor(viewAngle)),bUv=treeUv(floor(viewAngle).add(1));
     const a=texture(u.atlas.value,aUv),b=texture(u.atlas.value,bUv),viewBlend=fract(viewAngle),alpha=mix(a.a,b.a,viewBlend);
-    If(alpha.lessThan(.34),()=>Discard());
+    If(alpha.lessThan(.29),()=>Discard());
     const traitA=texture(u.forestTraits.value,aUv),traitB=texture(u.forestTraits.value,bUv);
     const color=mix(a.rgb.mul(a.a),b.rgb.mul(b.a),viewBlend).div(max(alpha,.001)).toVar();
     const traits=mix(traitA.rgb.mul(a.a),traitB.rgb.mul(b.a),viewBlend).div(max(alpha,.001)),evergreen=shape.z.greaterThan(17.5);
-    color.assign(mix(color,foliageReflectance(color),traits.g));
+    const exposure=smoothstep(.12,.94,uv().y).mul(.63).add(traits.b.mul(.37)).clamp();
+    const leafColor=foliageReflectance(color).mul(mix(vec3(.73,.84,.89),vec3(1.25,1.18,.92),exposure));
+    color.assign(mix(color,leafColor,traits.g));
     If(evergreen.not().and(traits.g.greaterThan(.5)).and(grain(floor(uv().mul(vec2(31,43))).add(tint.mul(71))).greaterThan(live(u.vegRetention))),()=>Discard());
     const luma=dot(color,vec3(.2126,.7152,.0722));
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));

@@ -34,7 +34,9 @@ export function terrainGrassSample(geometry,size,x,z,out){
 }
 
 export function* buildGrassCover(world,geometry,cx,cz){
-  const size=world.size,ox=cx*size,oz=cz*size,seed=world.seed,step=size/GRASS_GRID;
+  const size=world.size,ox=cx*size,oz=cz*size,seed=world.seed;
+  // Preserve the common pool sizes while spending fewer blades per county tile.
+  const grid=world.county?68:GRASS_GRID,step=size/grid;
   // Keep detail bounded around the playable road landscape; distant vegetation
   // remains a ground material, not millions of offscreen grass instances.
   if(!world.county&&Math.abs(world.boundary().offset(ox,oz))>192+size&&!world.authored?.().detailAllowed(ox,oz,32))return null;
@@ -58,11 +60,11 @@ export function* buildGrassCover(world,geometry,cx,cz){
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   if(cemeteries[0])world.grassCemetery?.value.set(cemeteries[0].x,cemeteries[0].z,156);
-  for(let i=0;i<GRASS_CAPACITY;i++){
+  for(let i=0;i<grid*grid;i++){
     if(i%8===0)yield;
     // Jittered cells preserve organic placement without random large empty holes.
-    const ix=i%GRASS_GRID,iz=Math.floor(i/GRASS_GRID),sx=cx*GRASS_GRID+ix,sz=cz*GRASS_GRID+iz;
-    const x=(ix+.12+hash(sx,sz,seed+411)*.76)*step-size/2,z=(iz+.12+hash(sx,sz,seed+427)*.76)*step-size/2;
+    const ix=i%grid,iz=Math.floor(i/grid),sx=cx*grid+ix,sz=cz*grid+iz;
+    const x=(ix+.31+hash(sx,sz,seed+411)*.38)*step-size/2,z=(iz+.31+hash(sx,sz,seed+427)*.38)*step-size/2;
     const wx=ox+x,wz=oz+z,d=Math.abs(wx-world.roadCenter(wz));
     const shoulderDistance=world.county?world.roadClearance(wx,wz):d-world.roadHalfWidth(wz);
     if(shoulderDistance<.25||(!world.county&&d>192&&!world.authored?.().detailAllowed(wx,wz)))continue;
@@ -82,10 +84,10 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const variation=hash(sx,sz,seed+433),accent=hash(sx,sz,seed+434),tall=field?.tall??(field?.type==='wild_field'?field.weight:0);
     const shoulderScale=THREE.MathUtils.lerp(.42,1,THREE.MathUtils.smoothstep(shoulderDistance,.25,1.7));
     const thicket=THREE.MathUtils.smoothstep(patch,.48,.88)*Math.max(.35,woodland);
-    const width=(2.18+variation*.58)*shoulderScale*(1+thicket*.10);
+    const width=(2.22+variation*.72)*shoulderScale*(1+thicket*.10);
     // Matted low growth beneath irregular tall colonies; no mown field interior.
-    const basal=(.43+patch*patch*.34+variation*.15)*(1-woodland*.25)*(1-arid*.35);
-    const height=(accent<.62-patch*.33?basal:basal+(.22+patch*.65+tall*.38)*(1-woodland*.30)*(1-arid*.35))*(1+thicket*.30);
+    const basal=(.32+patch*patch*.45+variation*.19)*(1-woodland*.25)*(1-arid*.35);
+    const height=(accent<.73-patch*.40?basal:basal+(.24+patch*.73+tall*.32)*(1-woodland*.30)*(1-arid*.35))*(1+thicket*.30);
     q.setFromUnitVectors(up,surface.normal);q.multiply(turn.setFromAxisAngle(up,hash(sx,sz,seed+435)*Math.PI*2));
     const cemetery=cemeteries.some(p=>Math.hypot(wx-p.x,wz-p.z)<156);
     // Grave fields need connected low growth. The old compounded footprint
@@ -96,7 +98,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // edge; formerly its 2m cards projected from a root merely .15m away.
     if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavementDistance,.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
-    const patchData=patches[split?Number(ix>=GRASS_GRID/2)+2*Number(iz>=GRASS_GRID/2):0];
+    const patchData=patches[split?Number(ix>=grid/2)+2*Number(iz>=grid/2):0];
     const grass=patchData.mesh,used=grass.count++;
     patchData.minX=Math.min(x,patchData.minX);patchData.maxX=Math.max(x,patchData.maxX);
     patchData.minY=Math.min(surface.y,patchData.minY);patchData.maxY=Math.max(surface.y,patchData.maxY);

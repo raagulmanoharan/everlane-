@@ -56,5 +56,5 @@ export function noPassingZone(cell) {
  const [a,b,c,d]=cell.markingPoints||cell.points;
  const dx=a[0]-b[0],dz=a[2]-b[2],ex=c[0]-d[0],ez=c[2]-d[2];
  const angle=Math.abs(Math.atan2(dx*ez-dz*ex,dx*ex+dz*ez));
- return angle*155>cell.toS-cell.fromS;
+ return angle*325>cell.toS-cell.fromS;
 }

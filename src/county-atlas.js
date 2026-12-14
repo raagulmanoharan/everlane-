@@ -7,6 +7,7 @@ import { createRiverField } from "./county-rivers.js";
 import { junctionApron, containsRoadPolygon } from "./junction-apron.js";
 import { roadHeightOn } from "./road-paving.js";
 import {countyProfileWeight, countyCrossSectionRise, profileCountyPavement} from './county-road-profile.js';
+import {createPassRelief} from './upland-passes.js';
 import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS,COUNTY_ROAD_SUPPORT_MARGIN} from './county-terrain-detail.js';
 import {countyRailSideRequired,COUNTY_RAIL_PROBES,COUNTY_RAIL_RUNOUT} from './county-rail-safety.js';
 import {roadCurvature} from './road-guardrails.js';
@@ -107,7 +108,6 @@ export function createCountyAtlas({
   const districts = createDistrictIndex(manifest),
     riverField = createRiverField(manifest.rivers),
     streaming = createCountyStreamingIndex(manifest),
-    terrainDetail=createCountyTerrainDetail(manifest.seedNumber),
     highlands=createCountyHighlands(manifest.seedNumber,manifest.bounds),
     badlands=createCountyBadlandRelief(manifest.seedNumber,badlandRoadClearance),
     landforms=createCountyLandforms(manifest.seedNumber,badlandRoadClearance),
@@ -117,6 +117,8 @@ export function createCountyAtlas({
     grid = new Map(),
     apronGrid = new Map(),
     roads = new Map(manifest.roads.map((r) => [r.id, r])),
+    passes=createPassRelief(roads,points,manifest.seedNumber),
+    terrainDetail=createCountyTerrainDetail(manifest.seedNumber,passes.relief),
     cellCache = new Map(),
     sampleCache = new Map(),
     b = COUNTY.bounds;
@@ -862,12 +864,21 @@ export function createCountyAtlas({
     points,
     trunkAt,
     terrainAt,
+    passHabitat:passes.habitat,
     nearest,
     candidates,
     surfacesNear,
     cellsNear,
     cellItemsNear,
     cellItemsForRoad,
+    // Terminals depend on the actual hazard runout and junction mask.
+    // The baked edge flags alone would cap every panel on a steep slope.
+    railContinues(road,index,side){
+      const r=roads.get(road);
+      if(!r||index<0||index>=r.count-1)return false;
+      const i=r.start+index;
+      return cellRails(i,r,points[i*stride+6])[side];
+    },
     grade,
     access,
     excludes,

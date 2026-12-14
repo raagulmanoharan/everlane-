@@ -2,7 +2,7 @@
 
 A desktop WebGPU driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with about 887 km of connected roads, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Two city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
-[Play](https://everwild-exploration.vercel.app) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
+[Play](https://everwild-exploration.vercel.app) · [High Pass screenshots](docs/art-direction/high-pass/README.md) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
 
 ## Run
 
@@ -24,6 +24,11 @@ gameplay or increase FPS. Preview it locally with
 `npm run preview -- --outDir dist-game`.
 
 Drive forward with W/Up, reverse with S/Down, and steer with A/D or Left/Right. Space applies the handbrake. Holding reverse while moving forward slows the car before engaging reverse. C changes camera; move the mouse to look around. ESC pauses and opens the Night Survey notebook. R requests a soft-fade return to the road. The dashboard radio streams a curated selection of stations; browser interaction is required before audio starts. The passenger-seat instant camera opens photo mode, with a local gallery.
+
+For the forest road, open `/?route=high-pass&view=chase` on this build.
+Add `&direction=return` to face the opposite direction or press C to see the road from inside
+the car. The [High Pass gallery](docs/art-direction/high-pass/README.md) includes
+the road before and after the change, with a separate link to the concept.
 
 For the storm-break view, open `/?route=storm-break&view=chase` on the game
 server. Press C to switch between chase and cockpit. The default game keeps

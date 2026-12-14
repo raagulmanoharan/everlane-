@@ -35,7 +35,10 @@ export function initialiseCandidate(workspace){
  const p=candidatePaths(['--workspace',workspace]);
  if(fs.existsSync(p.root))throw Error('Candidate directory already exists');
  fs.mkdirSync(p.inputs,{recursive:true});fs.cpSync('public'+COUNTY.assetRoot,p.atlas,{recursive:true});
- for(const name of ['county-layout.json.gz','county-clues.json','plan-view.json','mere-county.xodr.gz'])fs.copyFileSync('tools/world/'+name,path.join(p.inputs,name));
+ for(const name of ['county-layout.json.gz','county-clues.json','mere-county.xodr.gz'])fs.copyFileSync('tools/world/'+name,path.join(p.inputs,name));
+ // plan-view.json is a generated intermediate omitted in source checkouts.
+ // A complete rebake regenerates it from the layout before bake-atlas runs.
+ if(fs.existsSync('tools/world/plan-view.json'))fs.copyFileSync('tools/world/plan-view.json',path.join(p.inputs,'plan-view.json'));
  json(path.join(p.inputs,'parcel-registry.json'),migrateParcels(JSON.parse(gunzipSync(fs.readFileSync(path.join(p.atlas,'manifest.json.gz'))))));
  json(path.join(p.inputs,'parcel-edits.json'),{remove:[],replace:[],add:[]});
  json(path.join(p.root,'origin.json'),{assetRoot:COUNTY.assetRoot,files:fileHashes(p.atlas),createdAt:new Date().toISOString()});

@@ -18,7 +18,7 @@ export function groveBlueprint(gx,gz,seed,tier='near'){
  for(let attempt=0;attempt<count*24&&trees.length<count;attempt++){
   const a=r()*Math.PI*2,d=trees.length?Math.sqrt(r()):0,u=Math.cos(a)*rx*d,v=Math.sin(a)*rz*d;
   const wx=x+u*Math.cos(angle)-v*Math.sin(angle),wz=z+u*Math.sin(angle)+v*Math.cos(angle);
-  if(trees.some(t=>Math.hypot(t.wx-wx,t.wz-wz)<p.spacing)||trees.length&&!trees.some(t=>Math.hypot(t.wx-wx,t.wz-wz)<p.link))continue;
+  if(trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.spacing*p.spacing)||trees.length&&!trees.some(t=>(t.wx-wx)**2+(t.wz-wz)**2<p.link*p.link))continue;
   trees.push({id:`${tier}-grove:${gx}:${gz}:${trees.length}`,wx,wz,scale:.95+r()*1.35,rotation:r()*Math.PI*2});
  }
  return {x,z,probability,habitatProbability,trees};
@@ -31,7 +31,7 @@ export function connectedTrees(trees,link=9,minimum=3,x='wx',z='wz'){
   if(seen.has(i))continue;const component=[i];seen.add(i);
   for(let j=0;j<component.length;j++)for(let k=0;k<trees.length;k++){
    if(seen.has(k))continue;const a=trees[component[j]],b=trees[k];
-   if(Math.hypot(a[x]-b[x],a[z]-b[z])<=link){seen.add(k);component.push(k);}
+   if((a[x]-b[x])**2+(a[z]-b[z])**2<=link*link){seen.add(k);component.push(k);}
   }
   if(component.length>=minimum)for(const k of component)kept.add(k);
  }
@@ -43,21 +43,37 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
  const cache=tier==='near'?(world.groveCache ||= new Map()):(world.farGroveCache ||= new Map()),key=`${gx},${gz}`;
  if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
  const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),woodedHill=yield* buildSadHillWoodlandWeight(world,gx,gz,tier,GROVES[tier].step),forest=Math.max(world.forestAt(grove.x,grove.z),woodedHill*.90),far=tier==='far',trees=[];
- const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0))**3;
+ const bank=world.county?.passHabitat?.(grove.x,grove.z)??0,pass=Math.abs(bank);
+ const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0)*(1-pass))**3;
  if(grove.probability<density&&(world.county?world.county.inside(grove.x,grove.z):Math.abs(world.boundary().offset(grove.x,grove.z))<2220)){
-  for(const t of grove.trees){
+  // Leave the downhill sightline open, with small wind-shaped groups.
+  const stems=pass&&!far ? Math.round(grove.trees.length*(1-pass*(bank<0?.27:.17))) : grove.trees.length;
+  for(let i=0;i<stems;i++){
+   const t=grove.trees[i];
    yield;
    const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z,x);
-   if((place.grassland||0)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
+   if((place.grassland||0)*(1-pass)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
    // These immutable county parcels exclude the root regardless of height or
    // signage. Reject them before terrain probes and cooperative street plans;
    // city reserves otherwise build sidewalks for trees that cannot exist.
    if(world.county&&(far?world.county.districts.influence(x,z):world.buildingInfluence(x,z)))continue;
    const y=(far?world.heightAt(x,z):world.groundHeightAt(x,z))-.06;if(y<1||y>1450||world.waterAt(x,z))continue;
    const upland=far?1:smooth(160,320,d),e=upland?28:3,l=world.heightAt(x-e,z),r=world.heightAt(x+e,z),b=world.heightAt(x,z-e),f=world.heightAt(x,z+e),slope=Math.hypot(r-l,f-b)/(2*e);
-   if(slope>1.25)continue;
+   const convexity=(y-(l+r+b+f)*.25)/e;
+   // A centred difference can be zero on the very tip of a rock spur.
+   // Reject those roots as well as both faces of a steep exposed slope.
+   const exposure=Math.max(Math.abs(l-y),Math.abs(r-y),Math.abs(b-y),Math.abs(f-y))/e;
+   if(slope>.76||exposure>.91||convexity>.17)continue;
+   // Broad terrain probes miss the individual rock ledges at root scale.
+   if(pass&&!far&&world.groundNormalAt(x,z).y<.79)continue;
    const relativeHeight=y-world.roadHeight(z);
-   const candidate={...t,y:far?y-.44:y,forest,conifers:far?.65+place.weights.mountain*.3:place.conifers,scale:far?(t.scale*.62+.2)*(.7+.3*(1-smooth(350,1000,relativeHeight))):t.scale};
+   // Stand age varies coherently. A few dominant trees break the crown
+   // line, with younger stems beneath, at the same geometry budget.
+   const maturity=(.83+.38*grove.habitatProbability)*(bank<0?1-.14*pass:1);
+   const stature=maturity*(.72+.43*smooth(1.12,2.24,t.scale));
+   const scale=far?(t.scale*.76+.16)*(1-.30*smooth(350,1000,relativeHeight)):t.scale;
+   const conifers=far?.65+place.weights.mountain*.3:place.conifers;
+   const candidate={...t,y:far?y-.44:y,forest,conifers:conifers+pass*(.36+.45*grove.probability-conifers),scale:scale*stature};
    const height=botanicalAppearance(candidate,world.seed).height;
    // Use the complete root-to-crown envelope. A bridge footprint alone does
    // not remove a fitting tree, but a canopy cannot intersect a low deck.
@@ -65,10 +81,11 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    if(world.county&&roadClearance<(far?14:5.4))continue;
    // Existing mature forest roots form overlapping crowns away from the
    // roadway. No extra trees, leaf geometry, worker requests or texture pages.
-   candidate.canopySpread=1+smooth(.60,.90,forest)*smooth(12,24,roadClearance)*.12;
-   if(upland){const habitat=Math.max(mountainWoodland(x,z,relativeHeight,slope,(y-(l+r+b+f)*.25)/e,world.seed),woodedHill*.72*(1-smooth(.42,.78,slope)));
+   candidate.canopySpread=1+smooth(.35,.86,forest)*smooth(10,24,roadClearance)*.16;
+   if(upland){const habitat=Math.max(mountainWoodland(x,z,relativeHeight,slope,convexity,world.seed),woodedHill*.72*(1-smooth(.42,.78,slope)));
     // One ecological threshold per stand keeps treeline patches coherent.
-    if(grove.habitatProbability>1-upland+habitat*upland*(far?.72:1))continue;
+    const forestEdge=Math.max(habitat,pass*.96*(1-smooth(.44,.78,slope))*(1-smooth(.045,.17,convexity)));
+    if(grove.habitatProbability>1-upland+forestEdge*upland*(far?.82:1))continue;
    }
    if(far){
     if(world.surfaceContext?.()?.excludes(x,z,{height,margin:12})||world.authored?.().treeExcludes(x,z,8)||d<300&&(world.buildingInfluence(x,z)||world.branchExcludes(x,z,10)||world.liminalExcludes(x,z)))continue;

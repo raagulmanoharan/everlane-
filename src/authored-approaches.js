@@ -156,19 +156,39 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(cell.county&&cell.structure!=='deck'){
    // Formed steel catches real headlight highlights instead of a flat black
    // ribbon. Keep the collision-shared barrier plane and traffic clearance.
-   const profile=[[.015,.55],[-.035,.61],[.04,.70],[-.025,.79],[.04,.89],[-.035,.99],[.015,1.05]];
+   const steel=world.guardrailMaterial||materials.metal;
+   // Two rolled flanges and a folded centre. All faces, brackets and legs
+   // go into the existing metal batches with independent face normals.
+   const profile=[[.045,.55],[-.042,.58],[-.048,.67],[.037,.76],[-.048,.85],[-.042,.94],[.045,.97],[.07,.95]];
    for(const side of [0,1])if(cell.rails?.[side]){
-    const p=points[side],q=points[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1,nx=dz/run*sign,nz=-dx/run*sign;
-    const at=(p,v)=>[p[0]+nx*v[0],p[1]+v[1],p[2]+nz*v[0]];
-    for(let i=1;i<profile.length;i++)quad([at(p,profile[i-1]),at(p,profile[i]),at(q,profile[i-1]),at(q,profile[i])],world.guardrailMaterial||materials.metal);
-    const index=Number(cell.id.split(':')[1]),mask=1<<side,previous=cell.index>0?world.county.points[(index-1)*8+6]:mask,next=world.county.points[(index+1)*8+6];
-    for(const end of [!(previous&mask)?p:null,!(next&mask)?q:null].filter(Boolean)){
-     const angle=Math.atan2(dx,dz);box(end[0]+nx*.11,end[1]+.80,end[2]+nz*.11,.26,.48,.20,materials.metal,angle);
-     box(end[0]+nx*.11,end[1]+.82,end[2]+nz*.11,.11,.19,.225,world.roadsideReflector||materials.concrete,angle);
+    const p=points[side],q=points[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1;
+    const nx=dz/run*sign,nz=-dx/run*sign,yaw=Math.atan2(dx,dz);
+    const at=(p,[w,h])=>[p[0]+nx*w,p[1]+h,p[2]+nz*w];
+    for(let i=1;i<profile.length;i++)quad([at(p,profile[i-1]),at(p,profile[i]),at(q,profile[i-1]),at(q,profile[i])],steel);
+    // Station-based spacing avoids double posts where two chunks meet.
+    for(let s=Math.ceil(cell.fromS/4)*4;s<cell.toS;s+=4){
+     const t=(s-cell.fromS)/(cell.toS-cell.fromS);
+     const x=p[0]+dx*t,y=p[1]+(q[1]-p[1])*t,z=p[2]+dz*t;
+     const post=(w,h,l)=>[x+nx*w+dx/run*l,y+h,z+nz*w+dz/run*l];
+     for(const face of [[.10,-.065,.10,.065],[.10,.065,.23,.065],[.23,-.065,.10,-.065]]){
+      const [a,b,c,d]=face;
+      quad([post(a,-.13,b),post(a,.95,b),post(c,-.13,d),post(c,.95,d)],steel);
+     }
+     box(x+nx*.065,y+.76,z+nz*.065,.12,.115,.15,materials.metal,yaw);
+     if(s%16===0){
+      box(x+nx*.15,y+1.02,z+nz*.15,.135,.19,.048,materials.metal,yaw);
+      box(x+nx*.15,y+1.028,z+nz*.15,.085,.107,.058,world.roadsideReflector||materials.concrete,yaw);
+     }
+    }
+    for(const dir of [-1,1]){
+     if(world.county.railContinues?.(cell.edge,cell.index+dir,side))continue;
+     const end=dir<0?p:q;
+     box(end[0]+nx*.11,end[1]+.77,end[2]+nz*.11,.26,.48,.20,materials.metal,yaw);
+     box(end[0]+nx*.11,end[1]+.79,end[2]+nz*.11,.11,.19,.225,world.roadsideReflector||materials.concrete,yaw);
     }
    }
   }else for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
-  if(!(cell.county&&cell.structure==='deck')&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
+  if(!cell.county&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);

@@ -239,7 +239,7 @@ export class Environment {
       movePrecipitation(attr.array,this.velocities,dt,3,wind,2.5);
       attr.needsUpdate = true;
     }
-    this.gpuRain.update(this.elapsed,this._anchor,wind,this._rainIntensity);
+    this.gpuRain.update(this.elapsed,this._anchor,wind,this._rainIntensity,Math.min(1,daylight+flash));
     this.splashes?.update(this.elapsed,this._anchor,this._rainIntensity);
     if(this.preRainDust){
       const dust=this._dustWeather;

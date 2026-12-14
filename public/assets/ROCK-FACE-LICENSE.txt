@@ -5,3 +5,14 @@ Asset: https://polyhaven.com/a/rock_face_03
 Source: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg
 Usage: original1k diffuse texture, world-space blended terrain rock.
 SHA256: ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d
+
+The same Rock Face 03 scan supplies the linear data in rock-face-pbr.webp.
+tools/art/pack-rock.sh packs the OpenGL normal XY, displacement and roughness
+channels into a single 512 px RGBA texture. Source JPGs and SHA-256 hashes follow.
+
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg
+c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_disp_1k.jpg
+fb053bfd46cef976da9cfee67f045367469cddd69469dcacd67d3fca4bd41545
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_rough_1k.jpg
+9e3d9a2fd75244892e7acb6bab2eaed1279299510a7970672c0ee27ff1c19fea

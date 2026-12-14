@@ -77,7 +77,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		// tile grid. Implicit texture derivatives retain mip filtering across the smooth warp.
 
 		const stoneWarp = (vec2( surfaceNoise( p.mul( .019 ) ), surfaceNoise( p.mul( .023 ).add( vec2( 31., 17. ) ) ) ).mul( 5. )).toVar();
-		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (cliffUV.mul( .24 ).add( stoneWarp )).toVar();
+		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (cliffUV.mul(.058).add(stoneWarp.mul(.19))).toVar();
 		const rockTop = (terrainSample( uGroundRock, stoneUV )).toVar(), rockFace = (terrainSample( uGroundRock, faceUV )).toVar();
 		rockTop.mulAssign( add( .87, mul( .19, surfaceNoise( p.mul( .011 ) ) ) ) );
 		rockFace.mulAssign( add( .87, mul( .19, surfaceNoise( vec2( cliffUV.x.mul( .013 ), cliffUV.y.mul( .021 ) ) ) ) ) );
@@ -87,9 +87,17 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const mappedRockNormal = (property( 'vec3' )).toVar();
 		const mappedRockHeight = (property( 'float' )).toVar(), mappedRockRoughness = (property( 'float' )).toVar();
 		const rockSample=weatheredRock(rockWeathering,vSurfaceWorld,vSurfaceNormal);mappedRockNormal.assign(rockSample.normal);mappedRockHeight.assign(rockSample.height);mappedRockRoughness.assign(rockSample.roughness);
-		rock.mulAssign( add( .70, mappedRockHeight.mul( .58 ) ) );
+		// Dark fractures, warmer freshly exposed stone and broken moss on
+        // ledges. The cliff albedo uses a larger scale across the valley.
+        const seams=smoothstep(.45,.66,mappedRockHeight);
+        // On a distant face the normal map still describes light-catching
+        // shelves. Recesses receive less skylight than the raised stone.
+        const shelves=smoothstep(-.19,.78,mappedRockNormal.y.add(mappedRockNormal.x.mul(.34)));
+        const ledges=smoothstep(.18,.45,slope).mul(smoothstep(60,176,dist));
+        rock.mulAssign(mix(float(1),shelves.mul(1.89).add(.61),ledges));
+        rock.mulAssign(mix(vec3(.34,.38,.40),vec3(1.89,1.76,1.54),seams));
 		const moss = (smoothstep( .48, .72, surfaceNoise( p.mul( .065 ).add( vSurfaceWorld.y.mul( .018 ) ) ) ).mul( .32 )).toVar();
-		rock.assign( mix( rock, grass.mul( vec3( .70, .78, .61 ) ), moss ) );
+		rock.assign( mix( rock, grass.mul( vec3( .70, .78, .61 ) ), moss.mul(smoothstep(.32,.85,terrainNormal.y)) ) );
 		ground.assign( mix( ground, rock, max( 0., vFieldMask.negate() ).mul( add( .28, exposedEarth.mul( .38 ) ) ) ) );
 		const exposed = (smoothstep( .10, .36, slope.add( surfaceNoise( p.mul( .08 ) ).mul( .10 ) ) )).toVar();
 		const mountainRock = (regionalMountain.mul( smoothstep( 9., 35., dist ) ).mul( add( .45, surfaceNoise( p.mul( .037 ) ).mul( .42 ) ) )).toVar();
@@ -101,7 +109,13 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const mottling = (surfaceNoise( p.add( soilWarp ).mul( .045 ) ).mul( .68 ).add( surfaceNoise( p.mul( .42 ) ).mul( .32 ) )).toVar();
 		ground.mulAssign( mix( .94, 1.04, smoothstep( .22, .78, mottling ) ) );
 		const weatheredStrata = (sin( vSurfaceWorld.y.mul( .64 ).add( surfaceNoise( cliffUV.mul( .07 ) ).mul( 7. ) ) ).mul( .5 ).add( .5 )).toVar();
-		ground.mulAssign( sub( 1., slope.mul( weatheredStrata ).mul( .10 ) ) );
+		const drainage = smoothstep(.35,.64,mottling.add(seams.mul(.15)));
+        const stain = mix(vec3(.51,.59,.57),vec3(1.18,1.12,1.06),drainage);
+        ground.mulAssign(mix(vec3(1),stain.mul(sub(1.,weatheredStrata.mul(.20))),rockCoverage));
+        // A distant forest floor should still have crown-scale occlusion
+        // in gaps between the geometry and the final stand of tree cards.
+        const duff=vTreeCover.mul(float(1).sub(rockCoverage)).clamp();
+        ground.mulAssign(mix(vec3(1),vec3(.52,.71,.46).mul(broad.mul(.66).add(.60)),duff));
 
 		// Local short limestone-valley turf: weathered soil between clumps rather than
 		// enormous photographed blades stretched over the entire grave field.
@@ -127,9 +141,12 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const windwardSnow = (smoothstep( - .12, .55, dot( normalize( vSurfaceNormal ).xz, vec2( .92, .39 ) ) )).toVar();
 		const snowScour = (snowTreatment.mul( add( .30, mul( .55, windwardSnow ) ) ).mul( smoothstep( .25, .72, mappedRockHeight ) )).toVar();
 		snowMask.mulAssign( sub( 1., snowScour ) );
-		const exposedGround = (diffuseColor.rgb.mul( ground )).toVar();
+		// A rock wall cannot inherit the deep turf tint and AO of the
+        // underlying forest tile. Keep the large mineral bands in shadow.
+        const mineralTint=mix(diffuseColor.rgb,vec3(.78,.80,.83),rockCoverage.mul(.84));
+        const exposedGround = (mineralTint.mul( ground )).toVar();
 		ground.assign( mix( ground, vec3( .85, .88, .87 ).mul( add( .96, mul( .04, fine ) ) ), snowMask ) );
-		diffuseColor.rgb.mulAssign( ground );
+		diffuseColor.rgb.assign( exposedGround );
 
 		// Snow covers the colored grass material too; otherwise its green base tint
 		// turns the entire winter landscape pale green instead of snow.

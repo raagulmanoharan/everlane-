@@ -1,3 +1,4 @@
+import {refineRidges} from './ridge-detail.js';
 import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
@@ -42,7 +43,6 @@ import {createForestImpostors} from './forest-impostors.js';
 import {GROVES,buildNaturalGrove,connectedTrees} from './tree-groves.js';
 import {buildOldGrowthPlacements} from './old-growth-grove.js';
 import {buildSadHillPlacements} from './sad-hill-trees.js';
-import {createRockWeatheringTexture} from './rock-weathering.js';
 import {createLandmarkPlanner} from './landmark-plan.js';
 import {foundationPlantings} from './landmark-grounds.js';
 import {sparseFoundationCandidate,buildNativeGardenFits} from './settlement-gardens.js';
@@ -110,13 +110,19 @@ export class World {
     if(county)countyJunctionGuidance(county);
     const textureLoads=[];const load=(name)=>{let complete,failed;textureLoads.push(new Promise((resolve,reject)=>{complete=resolve;failed=reject;}));const t=textureLoader.load(`/assets/${name}`,complete,undefined,failed);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;};
     this.grassTexture=load('meadow-turf.jpg');this.stoneTexture=load('stone.jpg');this.asphaltTexture=load('asphalt.jpg');this.rockTexture=load('rock-face.jpg');this.gravelTexture=load('road-gravel.jpg');this.forestTexture=load('forest-floor.jpg');this.discoveryAtlas=load('mere-county-atlas.png');this.discoveryArt=createDiscoveryArt(this.discoveryAtlas);
+    this.mossMap=load('upland/moss.webp');
+    this.mossNormals=load('upland/moss-normal.webp');
+    this.mossNormals.colorSpace=THREE.NoColorSpace;
+    this.fernMap=load('upland/fronds.webp');
     this.roadPBR=loadRoadMaterial({loader:textureLoader});textureLoads.push(this.roadPBR.ready);
     for(const [property,file]of Object.entries({sadStoneNormal:'stone-normal',sadStoneRoughness:'stone-roughness',sadWoodColor:'wood-color',sadWoodNormal:'wood-normal',sadWoodRoughness:'wood-roughness'})){
       this[property]=load(`sad-hill/${file}.jpg`);if(!property.endsWith('Color'))this[property].colorSpace=THREE.NoColorSpace;
     }
     this.architecture=loadArchitectureMaterials({loader:textureLoader,wood:{color:this.sadWoodColor,normal:this.sadWoodNormal,roughness:this.sadWoodRoughness},stone:{color:this.rockTexture,normal:this.sadStoneNormal,roughness:this.sadStoneRoughness}});textureLoads.push(this.architecture.ready);
     this.botanicalSoilTexture=load('ez-tree-v2/dirt_color.jpg');this.botanicalSoilNormal=load('ez-tree-v2/dirt_normal.jpg');this.botanicalSoilNormal.colorSpace=THREE.NoColorSpace;this.botanicalSoilNormal.repeat.set(4.5,4.5);
-    this.rockWeatheringTexture=createRockWeatheringTexture(this.seed);
+    this.rockWeatheringTexture=load('rock-face-pbr.webp');
+    this.rockWeatheringTexture.colorSpace=THREE.NoColorSpace;
+    this.rockWeatheringTexture.anisotropy=2;
     this.terrainMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,normalMap:this.botanicalSoilNormal,normalScale:new THREE.Vector2(.35,.35),color:0xe1e3d8,vertexColors:true,roughness:.94});
     this.farMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xbbc7bb,vertexColors:true,roughness:1});
     this.roadMaterial=new MeshPhysicalNodeMaterial({map:this.asphaltTexture,color:0xbabcc0,roughness:.88,clearcoat:.55,clearcoatRoughness:.16});
@@ -175,7 +181,7 @@ export class World {
     this.nearCoverage.minFilter=THREE.NearestFilter;this.nearCoverage.magFilter=THREE.NearestFilter;
     this.nearCoverageOrigin=new THREE.Vector2();this.coverageKey='';
     this.configureGround(this.terrainMaterial);this.configureGround(this.farMaterial);this.branchMaterial=this.roadMaterial.clone();this.configureRoad();configureRoad(this,this.branchMaterial);configureRoad(this,this.residentialLaneMaterial);configureAuxiliarySurfaces(this);
-    this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xbda15b);
+    this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xe1ad4a);
     for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);
     for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])configureMaterialRelief(m,'metal',this.surfaceUniforms.surfaceWetness);
     this.configureGrass();
@@ -255,14 +261,20 @@ export class World {
 
   forestAt(x,z,fieldOverride=undefined) {
     const place=this.regionAt(z,x),d=Math.abs(x-this.roadCenter(z));
-    if(place.grassland===1)return 0;
+    // A single north-south biome cannot describe both a meadow by the
+    // main highway and a wooded pass several kilometres to its east.
+    const pass=this.county?.passHabitat?.(x,z)??0;
+    if(place.grassland===1&&!pass)return 0;
     const patch=noise(x/150,z/280,this.seed+1901)*.5+.5;
     // Long forest reaches open naturally into village cores and occasional meadows.
     const woodland=THREE.MathUtils.smoothstep(patch,.32,.68);
     const villageEdge=1-place.weights.village*.85;
     const field=fieldOverride===undefined?this.ruralFieldAt(z):fieldOverride,openField=field?1-.86*field.weight:1;
     const uplandWoodland=Math.max(place.weights.mountain,THREE.MathUtils.smoothstep(d,180,550))*(.15+.65*woodland);
-    return Math.min(1,Math.max(uplandWoodland,Math.max(.02,woodland)*(place.woodland??1)))*villageEdge*openField*(.72+.28*THREE.MathUtils.smoothstep(d,8,20));
+    const cover=Math.min(1,Math.max(uplandWoodland,Math.max(.02,woodland)*(place.woodland??1)))*villageEdge*openField*(.72+.28*THREE.MathUtils.smoothstep(d,8,20));
+    if(!pass)return cover;
+    const upland=pass>0?.57+.32*woodland:.41+.35*woodland;
+    return cover+(upland-cover)*Math.abs(pass);
   }
   liminalNear(z,radius=80){
     const plan=this.placeModules().ruralAt(Math.round((z-96)/640));
@@ -421,6 +433,14 @@ export class World {
     land=roadY+(land-roadY)*place.relief;
     const cragWeight=Math.max(mountain,THREE.MathUtils.smoothstep(d,300,650)*.8);
     if(cragWeight&&place.grassland!==1)land+=this.boundary().foothillRelief(x,z,d)*cragWeight;
+    // Broken spurs above the highway. Preserve the shelf, settlement
+    // pads and pasture, and fade into the existing boundary terrain.
+    if(this.county&&(place.grassland||0)<1&&village<1&&d>20){
+      const spur=noise(x/96,z/148,s+1153),spurFace=1-Math.abs(spur);
+      const banks=THREE.MathUtils.smoothstep(d,20,63)*(6+spur*5);
+      const folds=THREE.MathUtils.smoothstep(d,55,280)*(36+spurFace*54);
+      land+=(1-village)*(1-(place.grassland||0))*(banks+folds)*(uphill*1.15-.19);
+    }
     const rollingField=roadY+noise(x/180,z/260,s+2101)*9+noise(x/70,z/110,s+2111)*2.2;
     land=THREE.MathUtils.lerp(land,rollingField,place.grassland||0);
     const villageField=roadY+noise(x/110,z/170,s+119)*3+d*.018;
@@ -882,7 +902,10 @@ export class World {
       for(let c=0;c<3;c++)colors[i*3+c]*=damp;
     }
     yield;
-    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.BufferAttribute(fieldMask,1));g.setAttribute('aridity',new THREE.BufferAttribute(aridity,1));g.setAttribute('surfaceRoad',new THREE.BufferAttribute(surfaceRoad,2));g.computeVertexNormals();return g;
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('treeCover',new THREE.BufferAttribute(treeCover,1));g.setAttribute('fieldMask',new THREE.BufferAttribute(fieldMask,1));g.setAttribute('aridity',new THREE.BufferAttribute(aridity,1));g.setAttribute('surfaceRoad',new THREE.BufferAttribute(surfaceRoad,2));
+    if(cacheable)this.farSamples.ridges=yield* refineRidges(this,g,ox,oz,reuse?previous.ridges:null);
+    yield;
+    g.computeVertexNormals();return g;
   }
   ribbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {return finishBuild(this.buildRibbon(oz,ox,inner,outer,material,group,raise,skip,length,step,useGround,roadSurface));}
   *buildRibbon(oz,ox,inner,outer,material,group,raise=.06,skip,length=this.size,step=2,useGround=false,roadSurface=false) {

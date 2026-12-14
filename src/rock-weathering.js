@@ -22,26 +22,3 @@ export function createRockWeatheringTexture(seed=0,size=256){
  }
  const texture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=true;texture.anisotropy=4;texture.needsUpdate=true;texture.name='Procedural fractured rock normal-height-roughness';return texture;
 }
-export const rockWeatheringGLSL=`
-uniform sampler2D rockWeathering;
-vec3 weatheredReliefNormal(vec3 n,vec3 eye,float height){
- vec3 dx=dFdx(eye),dy=dFdy(eye),a=cross(dy,n),b=cross(n,dx);float det=dot(dx,a);
- vec3 perturbed=abs(det)*n-sign(det)*(dFdx(height)*a+dFdy(height)*b);
- return dot(perturbed,perturbed)>1.e-12?normalize(perturbed):n;
-}
-void weatheredRock(vec3 p,vec3 geometricNormal,out vec3 rockNormal,out float rockHeight,out float rockRoughness){
- vec3 n=normalize(geometricNormal),w=pow(abs(n),vec3(4.));w/=max(dot(w,vec3(1.)),.0001);
- // Different projection orientations and slow world-space warp avoid a tile grid.
- vec3 q=p*.075+sin(p.zxy*.013+sin(p.yzx*.007))*.43;
- vec4 a=texture2D(rockWeathering,q.yz),b=texture2D(rockWeathering,q.xz+vec2(7.3,2.1)),c=texture2D(rockWeathering,q.xy+vec2(3.7,11.4));
- vec3 perturb=vec3(0.,a.rg*2.-1.)*w.x+vec3(b.r*2.-1.,0.,b.g*2.-1.)*w.y+vec3(c.rg*2.-1.,0.)*w.z;
- // Fade unresolved microfractures in the distance. The macro strata remain;
- // tiny normal ridges must not turn into noisy glitter on distant silhouettes.
- float footprint=max(length(dFdx(p)),length(dFdy(p)));
- float micro=1.-smoothstep(3.,18.,footprint);
- rockNormal=normalize(n+(perturb-dot(perturb,n)*n)*micro);
- vec3 macro=p*.0045+sin(p.zxy*.0017)*.23;
- vec4 large=texture2D(rockWeathering,macro.yz)*w.x+texture2D(rockWeathering,macro.xz+vec2(3.1,7.7))*w.y+texture2D(rockWeathering,macro.xy+vec2(5.3,1.9))*w.z;
- vec4 mixed=a*w.x+b*w.y+c*w.z;rockHeight=large.b;rockRoughness=mix(mixed.a,large.a,.4);
-}
-`;

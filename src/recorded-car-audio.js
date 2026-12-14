@@ -36,14 +36,16 @@ export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
   const hard=w.surface==='asphalt'||w.surface==='concrete';
   if(hard){
    dry+=effort*(1-wet);
-   water+=(effort+.2*scrub*share*roll)*wet;
+   // Slip pushes a sheet of water out from the loaded contact patch.
+   // Preserve the mechanical tread sound in the two dry wheel tracks.
+   water+=(effort+(.31*scrub+.44*side)*share*roll)*wet;
    // A brake chirp is shorter/quieter than sustained sideways scrub.
    squeal+=share*clamp(side*.96+scrub*.23)*clamp(((w.roll??contact.speed??0)-2)/7);
   }else if(['gravel','dirt','rock','mud','grass'].includes(w.surface)){
    const mm=w.surface==='grass'?.26:w.surface==='mud'?.56:1;
    rough+=(effort+.4*scrub*share*roll)*mm;
   }else continue;
-  const balance=share*(roll+scrub*.4);
+  const balance=share*(roll+scrub*.4+side*.58);
   panMass+=balance;pan+=balance*(i%2?1:-1);
  }
  out.road=.11*clamp(dry)*cabin*cover;
@@ -120,6 +122,8 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    levels.engine=cabin?.engine??(.105+.065*values.load)*(inside?.8:1);
    ramp(engineBus.frequency,cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200)),.12);ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1700:5200),.15);
    if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
+   const lateral=clamp(levels.squeal/.115);
+   const spray=clamp(levels.wetRoad/.135);
    const audibleRPM=matched?matchedRecordingRPM(values.rpm):values.rpm;
    if(matched)rpmBlend(audibleRPM,anchors,weights);else engineBlend(values.rpm,weights);
    let nearest=null;
@@ -132,9 +136,13 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     // Irregular, slowly interpolated timbral movement; never wobble the RPM
     // pitch or modulate every layer with a shared periodic LFO.
     if(now>=v.nextColour){v.colour=1+(random()*2-1)*(spec?.035:.10);v.nextColour=now+1.7+random()*4.3;}
-    ramp(v.gain.gain,level*v.colour,spec?.12:.24);
+    // Tread rumble follows road speed. A slide has a much faster
+    // attack and pitch follows the scrub energy at the tyres.
+    const skid=surface==='squeal',water=surface==='wetRoad';
+    ramp(v.gain.gain,level*v.colour,spec?.12:skid?.055:water?.14:.24);
     if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
-    const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4):.8+pace*.42;
+    const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4)
+      :skid?.77+.25*lateral+.13*pace:water?.76+.34*pace+.15*spray:.8+pace*.42;
     ramp(v.source.playbackRate,rate,.06);
    }
    const shift=drivetrain.shiftId??0;

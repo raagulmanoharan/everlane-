@@ -17,22 +17,30 @@ export function snowMaterial(geometry){
   m.positionNode=particle(geometry);m.opacityNode=materialOpacity.mul(float(1).sub(smoothstep(.15,.50,uv().sub(.5).length())));return m;
 }
 export function rainMaterial(u){
-  const m=new MeshBasicNodeMaterial({color:0x9eacb9,transparent:true,opacity:0,depthWrite:false,side:DoubleSide}),time=live(u.rainTime),wind=live(u.rainWind),drift=live(u.rainDrift,'vec2'),anchor=live(u.rainAnchor,'vec3'),motion=attribute('rainMotion','vec4'),root=attribute('rainRoot','vec3');
-  const p=mod(root.add(vec3(drift.x,time.mul(-9).mul(motion.x),drift.y)).sub(anchor).add(vec3(20,14,20)),vec3(40,28,40)).sub(vec3(20,14,20));
-  const center=p.add(anchor),velocity=vec3(wind.mul(4),motion.x.mul(-9),wind.mul(1.8));
-  const direction=normalize(velocity),view=normalize(cameraPosition.sub(center));
-  const side=normalize(cross(direction,view).add(vec3(.00001,0,0)));
-  // A short photographic exposure, with varied droplet mass/brightness. Most
-  // drops are fine; occasional large drops read without a uniform white lattice.
-  const exposure=mix(.009,.026,motion.y),width=mix(.006,.022,motion.z.mul(motion.z));
+  const m=new MeshBasicNodeMaterial({color:0xd1dce1,transparent:true,opacity:0,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+  const time=live(u.rainTime),wind=live(u.rainWind),drift=live(u.rainDrift,'vec2'),anchor=live(u.rainAnchor,'vec3');
+  const motion=attribute('rainMotion','vec4'),root=attribute('rainRoot','vec3');
+  // Wrap in metres around the car, keeping the near field populous without
+  // spawning extra drops. Floor-based fract also works south of world zero.
+  const period=vec3(30,18,30);
+  const world=root.add(vec3(drift.x,time.mul(-9).mul(motion.x),drift.y));
+  const p=fract(world.sub(anchor).div(period).add(.5)).sub(.5).mul(period);
+  const center=p.add(anchor),toEye=cameraPosition.sub(center),view=normalize(toEye);
+  const velocity=vec3(wind.mul(4),motion.x.mul(-9),wind.mul(1.8)).sub(live(u.observerSpeed,'vec3'));
+  const side=normalize(cross(velocity,view).add(vec3(.00001,0,0)));
+  const exposure=mix(.014,.032,motion.y),mass=motion.z.mul(motion.z);
+  const width=mix(.007,.024,mass).add(toEye.length().mul(.0016));
   m.positionNode=center.add(side.mul(positionGeometry.x).mul(width)).add(velocity.mul(positionGeometry.y).mul(exposure));
-  const radial=p.xz.length(),fade=smoothstep(2.5,3.6,radial).mul(float(1).sub(smoothstep(13,20,radial))).mul(float(1).sub(smoothstep(10,14,abs(p.y))));
-  const q=uv().sub(.5),softWidth=exp(q.x.mul(q.x).mul(-18)),ends=smoothstep(0,.22,uv().y).mul(float(1).sub(smoothstep(.62,1,uv().y)));
-  const glint=mix(.18,1,motion.w.pow(3));
-  m.opacityNode=materialOpacity.mul(varying(fade.mul(glint))).mul(softWidth).mul(ends);return m;
+  const edge=max(max(abs(p.x),abs(p.z)).div(15),abs(p.y).div(9));
+  const fade=smoothstep(1.75,3.1,toEye.length()).mul(float(1).sub(smoothstep(.78,1,edge)));
+  const q=uv().sub(.5),softWidth=exp(q.x.mul(q.x).mul(-15));
+  const ends=smoothstep(0,.18,uv().y).mul(float(1).sub(smoothstep(.48,1,uv().y)));
+  const glint=mix(.23,.92,motion.w.pow(2)).mul(mix(.6,1,mass));
+  m.opacityNode=materialOpacity.mul(varying(fade.mul(glint))).mul(softWidth).mul(ends);
+  return m;
 }
 export function splashMaterial(geometry,u){
-  const m=new PointsNodeMaterial({color:0xb9c5cc,size:.026,transparent:true,opacity:.36,depthWrite:false}),p=particle(geometry),motion=particle(geometry,'splashMotion'),time=live(u.splashTime),anchor=live(u.splashAnchor,'vec3');
+  const m=new PointsNodeMaterial({color:0xb9c5cc,size:.045,transparent:true,opacity:.52,depthWrite:false}),p=particle(geometry),motion=particle(geometry,'splashMotion'),time=live(u.splashTime),anchor=live(u.splashAnchor,'vec3');
   const phase=fract(time.mul(motion.x.mul(.45).add(.55)).add(motion.x.mul(17))),age=phase.div(.26),radius=age.mul(motion.x.mul(.055).add(.025));
   m.positionNode=p.add(vec3(cos(motion.y).mul(radius),sin(age.clamp(0,1).mul(Math.PI)).mul(motion.x.mul(.04).add(.035)),sin(motion.y).mul(radius)));
   const distance=p.xz.sub(anchor.xz).length(),fade=motion.z.mul(live(u.splashAmount)).mul(smoothstep(2.7,3.6,distance)).mul(float(1).sub(smoothstep(8,12,distance))).mul(float(1).sub(smoothstep(2,4,abs(p.y.sub(anchor.y))))).mul(smoothstep(0,.08,age)).mul(float(1).sub(smoothstep(.4,1,age)));

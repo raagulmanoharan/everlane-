@@ -1,3 +1,4 @@
+import {buildCollisionHeights} from './collision-heights.js';
 import {createJoltVehicle,ColliderDesc} from './vehicle-jolt.js';
 import {contactMaterialId,drivingSurfaceAt} from './driving-surfaces.js';
 import {recoveryReason} from './world-boundary.js';
@@ -26,13 +27,13 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     return drivingSurfaceAt(terrain,point,normalY);
   }
   const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
-  let ground,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
+  let ground,heightGrid,stagedX,stagedZ,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
     const descriptors=[],barriers=[];
     const size=128, steps=32, verts=[], faces=[],tags=[];
     const tagFaces=material=>{const tag=contactMaterialId(material);while(tags.length<faces.length/3)tags.push(tag);};
-    for(let iz=0;iz<=steps;iz++) for(let ix=0;ix<=steps;ix++){const px=centerX-size/2+ix*size/steps,pz=centerZ-size/2+iz*size/steps;verts.push(px,terrain.heightAt(px,pz),pz);if((iz*(steps+1)+ix)%8===7)yield;}
+    const grid=yield* buildCollisionHeights(terrain,centerX,centerZ,verts,heightGrid);
     for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){const a=iz*(steps+1)+ix,b=a+steps+1;faces.push(a,b,a+1,b,b+1,a+1);}
     tagFaces('terrain');
     // Actual crowned asphalt and tapered edges, using the visible 2 m stations.
@@ -118,7 +119,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       }
     }
     yield;
-    return{centerX,centerZ,vertices:new Float32Array(verts),indices:new Uint32Array(faces),tags:new Uint32Array(tags),descriptors,barriers};
+    return{centerX,centerZ,grid,vertices:new Float32Array(verts),indices:new Uint32Array(faces),tags:new Uint32Array(tags),descriptors,barriers};
   }
   function* prepareCollision(centerX,centerZ){
     const data=yield* prepareGround(centerX,centerZ),prepared=[];let complete=false;
@@ -134,23 +135,32 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     // Publish between physics steps: never simulate a half-built replacement.
     if(ground)sim.removeCollider(ground,true);
     for(const collider of buildingColliders)sim.removeCollider(collider,true);
-    ground=next;buildingColliders=nextBuildings;collisionBarriers=data.barriers;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
+    heightGrid=data.grid;ground=next;buildingColliders=nextBuildings;collisionBarriers=data.barriers;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
   }
   function updateGround(x,z){
     const distance=Math.max(Math.abs(x-lastX),Math.abs(z-lastZ));
-    // The optional proving-road tune can cover a collision cell in half a
-    // second. Lead the same bounded 128 m patch along actual velocity rather
-    // than enlarging meshes or waiting for a synchronous emergency rebuild.
-    const velocity=body.linvel(),pace=Math.hypot(velocity.x,velocity.z),lead=Math.min(.24,Math.max(0,(pace-35)/80));
+    // Give busy junctions a head start along the actual velocity. Cap
+    // the prediction to keep the current car inside both patches.
+    const velocity=body.linvel(),pace=Math.hypot(velocity.x,velocity.z),lead=Math.min(.34,14/Math.max(1,pace))*Math.min(1,pace/6);
     const nextX=Math.round((x+velocity.x*lead)/32)*32,nextZ=Math.round((z+velocity.z*lead)/32)*32;
-    if(!preparing&&(nextX!==lastX||nextZ!==lastZ))preparing=prepareCollision(nextX,nextZ);
+    if(!preparing&&(nextX!==lastX||nextZ!==lastZ)){
+      stagedX=nextX;stagedZ=nextZ;
+      preparing=prepareCollision(nextX,nextZ);
+    }
     if(!preparing)return;
-    // The old fixed1ms allowance could let a large but now cooperative rock
-    // query fall behind and force a synchronous rebuild. Spend at most3ms as
-    // coverage runs low, before reaching the unchanged safety boundary.
-    const budget=distance>40?3:distance>28?1.75:1;
+    // Hold the usual 1 ms slice near centre. As coverage runs low,
+    // ramp up to 3 ms before reaching the 48 m safety boundary.
+    const budget=1+2*Math.min(1,Math.max(0,(distance-22)/16));
     const urgent=!ground||distance>48,started=performance.now(),deadline=started+budget;
-    if(urgent){preparing.return();preparing=prepareCollision(nextX,nextZ);collisionStreaming.emergencyBuilds++;}
+    if(urgent){
+      // Finish a valid staged patch instead of throwing away several
+      // frames of work. A recovery may require a different patch.
+      if(nextX!==stagedX||nextZ!==stagedZ){
+        preparing.return();
+        preparing=prepareCollision(nextX,nextZ);
+      }
+      collisionStreaming.emergencyBuilds++;
+    }
     do{const result=preparing.next();if(result.done){installGround(result.value);preparing=null;break;}}while(urgent||performance.now()<deadline);
     collisionStreaming.maxSliceMs=Math.max(collisionStreaming.maxSliceMs,performance.now()-started);
   }
@@ -201,7 +211,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     input(dt,-speed(),controls);
     sim.timestep=dt;sim.step();
     acousticWait-=dt;
-    if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({contact:w.contact,suspensionLength:w.suspensionLength,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
+    if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({x:w.point.x,y:w.point.y,z:w.point.z,normalY:w.normalY,contact:w.contact,suspensionLength:w.suspensionLength,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
   }
   return {body,vehicle,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

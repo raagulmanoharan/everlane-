@@ -14,7 +14,7 @@ export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_H
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
  frontLateral:[[0,0],[4,.86],[8,1.08],[15,.96],[30,.79],[90,.65]],
- rearLateral:[[0,0],[4,.84],[7.5,1.06],[16,.88],[32,.72],[90,.60]],
+ rearLateral:[[0,0],[4,.84],[7.5,1.06],[16,.80],[32,.66],[90,.58]],
  torque:[[0,.62],[.2,.77],[.45,.96],[.62,1],[.82,.93],[1,.72]],
 });
 const SURFACES=Object.freeze({
@@ -32,14 +32,14 @@ function roadSteeringAuthority(wheelbase,pace,hand){
  const mix=clamp((pace-13)/17,0,1),ease=mix*mix*(3-2*mix);
  return Math.min(HANDLING.maxSteer,
   Math.atan(wheelbase*(10.2-3.9*ease)/Math.max(1,pace*pace))+
-  hand*(.155-.095*ease));
+  hand*(.175-.10*ease));
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
  let steering=0,pedal=0,hand=0;
  const state={throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false};
  return {
   reset(){steering=0;pedal=0;hand=0;Object.assign(state,{throttle:0,steering:0,brake:0,handbrake:0,directionBrake:false});},
-  update(dt,axes,speed){
+  update(dt,axes,speed,slipAngle=0){
    const requested=axes.gas||-axes.reverse;
    state.directionBrake=requested*speed<-.25;
    const drive=state.directionBrake||axes.brake?0:requested;
@@ -57,7 +57,12 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    // the slew of a highway key tap without delaying opposite lock.
    const input=axes.steering;
    const demand=profile.progressiveSteering?input*(1-.24*(1-input*input)*clamp((pace-21)/10,0,1)):input;
-   const target=demand*authority;
+   // Let the driver unwind a slide even after releasing the parking
+   // brake. Only an input pointing along the measured local velocity
+   // gets extra lock. Neutral and normal lane changes are unaffected.
+   const catchAngle=profile.progressiveSteering&&speed>5&&input*slipAngle>0
+     ? clamp((Math.abs(slipAngle)-.068)*.65,0,.17)*clamp((pace-5)/7,0,1) : 0;
+   const target=demand*Math.min(profile.maxSteer,authority+catchAngle);
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
    const turnRate=(pace<15?14:10)-1.6*clamp((pace-21)/12,0,1);

@@ -68,9 +68,9 @@ class BotanicalLightingModel extends PhysicalLightingModel{
     super.indirect(builder);const {reflectedLight,irradiance,iblIrradiance}=builder.context,m=this.model;if(!m)return;
     if(m.baseOcclusion)reflectedLight.indirectDiffuse.mulAssign(m.baseOcclusion);
     if(m.canopy){
-      reflectedLight.indirectDiffuse.mulAssign(mix(.20,1,pow(m.canopy,1.3)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
+      reflectedLight.indirectDiffuse.mulAssign(mix(.17,1.12,pow(m.canopy,1.18)));reflectedLight.indirectSpecular.mulAssign(mix(.45,1,m.canopy));
       const through=float(1).sub(abs(dot(normalView,positionViewDirection))).mul(m.canopy);
-      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.72,.88,.45)).mul(through).mul(m.evergreen?.012:.026).mul(float(1).sub(m.snow)));
+      reflectedLight.indirectDiffuse.addAssign(irradiance.add(iblIrradiance).mul(diffuseColor.rgb).mul(vec3(.92,1,.52)).mul(through).mul(m.evergreen?.027:.055).mul(float(1).sub(m.snow)));
     }
   }
 }
@@ -133,7 +133,13 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     let color=s.color;if(leaves&&species==='aspen')color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(vec3(.74,1.06,.56)),.70);
     if(leaves)color=foliageReflectance(color);
     color=color.mul(float(1).sub(wet.mul(leaves?.32:.20).mul(float(1).sub(snow))));
-    if(leaves)color=color.mul(mix(vec3(.88,.94,.86),vec3(1.05,1.035,.96),seed));
+    if(leaves){
+      // Cool dead shade underneath, yellow-green edges on exposed sprays.
+      // Seed lives in the vertex stream, independent of the screen or wind.
+      const hue=mix(vec3(.74,.89,.91),vec3(1.17,1.12,.78),seed);
+      const light=plant?smoothstep(.04,.85,local.y):canopy;
+      color=color.mul(hue).mul(mix(vec3(.76,.82,.87),vec3(1.18,1.13,.91),light));
+    }
     if(leaves&&!evergreen){color=color.mul(live(u.vegSeason,'color'));color=mix(color,dot(color,vec3(.2126,.7152,.0722)).mul(autumnHue(seed)),autumn);}
     return {color:mix(color,vec3(.83,.87,.87),snowCover),roughness:mix(s.roughness,max(leaves?.66:.48,s.roughness.mul(.86)),wet.mul(float(1).sub(snow)))};
   });

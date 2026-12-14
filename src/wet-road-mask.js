@@ -129,30 +129,3 @@ export function createWetRoadMask(world,{diagnostics=null}={}){
     dispose(){disposed=true;job?.task.return();job=null;profileCache.clear();texture.dispose();},
   };
 }
-
-export const wetRoadMaskGLSL=/* glsl */`
- uniform sampler2D roadMask;
- uniform vec4 roadMaskRange;
- uniform float useRoadMask;
- float roadMaskMatch(vec3 world,vec2 cell,float layer){
-  vec2 uv=(cell+.5)/${side}.;
-  if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
-  vec4 plane=texture2D(roadMask,vec2(uv.x,(uv.y+layer)*.5));
-  vec2 center=roadMaskRange.xy+(cell+.5)*roadMaskRange.w;
-  float y=plane.x+dot(plane.yz,world.xz-center);
-  return plane.w*(1.-step(.13,abs(world.y-y)));
- }
- float countyReflectionSurface(vec3 world){
-  vec2 grid=(world.xz-roadMaskRange.xy)/roadMaskRange.w-.5,cell=floor(grid);
-  float coverage=0.;
-  for(int layer=0;layer<2;layer++){
-   float k=float(layer);
-   // Four agreeing neighbours conservatively erode a sub-metre border. This
-   // prevents the one-metre mask grid from reflecting grass beside the asphalt.
-   float a=roadMaskMatch(world,cell,k)*roadMaskMatch(world,cell+vec2(1.,0.),k);
-   a*=roadMaskMatch(world,cell+vec2(0.,1.),k)*roadMaskMatch(world,cell+vec2(1.),k);
-   coverage=max(coverage,a);
-  }
-  return coverage;
- }
-`;

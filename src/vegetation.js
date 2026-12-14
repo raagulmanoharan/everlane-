@@ -86,7 +86,22 @@ export class Vegetation{
   for(const t of this.trees)if(!this.records.has(t.id)){const record={t,plan:botanicalPlan(t,this.seed),waiting:new Set()};this.records.set(t.id,record);this.schedule(record,pairDetails);}
   this.membershipVersion++;
  }
- schedule(record,pairDetails=false){const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);if(d>this.fadeEnd+45){this.release(record);return;}if(d>this.highEnd+TREE_DETAIL.release&&record.full){this.batches.remove(record.full);record.full=null;if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}}const near=d<this.highEnd+TREE_DETAIL.prefetch,far=d>this.highStart-20;if(pairDetails&&near&&far)this.request(record,'both');if(near)this.request(record,'full');if(far)this.request(record,'far');this.applyVisibility(record);}
+ schedule(record,pairDetails=false){
+  const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
+  if(d>this.fadeEnd+45){this.release(record);return;}
+  if(d>this.highEnd+TREE_DETAIL.release&&record.full){
+   this.batches.remove(record.full);record.full=null;
+   if(record.fullBark){this.batches.remove(record.fullBark);record.fullBark=null;}
+  }
+  // Keep the outer reserve as four-view crowns until it is approaching
+  // the fade. The separate release distance avoids churn on reversals.
+  const near=d<this.highEnd+TREE_DETAIL.prefetch;
+  const far=d>this.highStart-20&&(d<this.fadeEnd+16||!this.impostors);
+  if(pairDetails&&near&&far)this.request(record,'both');
+  if(near)this.request(record,'full');
+  if(far)this.request(record,'far');
+  this.applyVisibility(record);
+ }
  applyVisibility(record){
   const d=Math.hypot(record.t.wx-this.anchor.x,record.t.wz-this.anchor.z);
   this.batches.visible(record.fullBark,d<this.highEnd+2);
@@ -114,7 +129,7 @@ export class Vegetation{
      // Never trade a missing tree for a prettier memory graph.
      this.uploadStats.uncoveredAdmissions++;
     }
-    const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale/plan.width));
+    const plan=record.plan,scale=plan.height/10,matrix=new THREE.Matrix4().compose(new THREE.Vector3(t.wx,t.y,t.wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(plan.lean,t.rotation,0)),new THREE.Vector3(scale*plan.width,scale,scale*plan.width));
     // Same existing fade from the already-resident card to its native mesh.
     const born=this.settling?-1000000:performance.now()/1000;
     const bark=this.batches.add(data.bark,barkMat,matrix,high,born,barkPlan);

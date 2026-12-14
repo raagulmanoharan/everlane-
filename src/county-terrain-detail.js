@@ -1,5 +1,8 @@
 import {mountainNoise} from './mountain-field.js';
 
+import {COUNTY_DISTRICTS,districtWeight} from './county-districts.js';
+
+const basin=COUNTY_DISTRICTS.find(d=>d.id==='ash-basin');
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 // Terrain and its collider use a 4 m grid. Every triangle touching the road
@@ -29,7 +32,7 @@ export function createCountySummitDetail(seed){
 /** Bounded point-evaluable erosion appearance below the baked terrain scale.
  * This is geometry, sampled identically by visible terrain and collision. It
  * is not a hydraulic simulation and does not grow a cache during exploration. */
-export function createCountyTerrainDetail(seed){
+export function createCountyTerrainDetail(seed,passRelief){
  const n=new Float64Array(3),summit=createCountySummitDetail(seed);
  return function relief(x,z,height,slope){
   if(height<-.8)return 0;
@@ -43,7 +46,14 @@ export function createCountyTerrainDetail(seed){
   const channel=Math.exp(-Math.abs(n[0])*12),talus=n[0];
   mountainNoise(x/13.7+31,z/19.1-17,seed+4829,n);
   const soil=n[0];
-  return shore*(ridge*(1.8+rock*10.5)-channel*rock*3.4+talus*(.35+rock*.9)+soil*(.16+rock*.28))+summit(x,z,height);
+  // Undulate low country too. Reuse the existing four noise octaves,
+  // keeping the coastline and the measured highlands free of extra folds.
+  const foothill=smooth(14,72,height)*(1-smooth(320,600,height));
+  // Ash Basin has its own sculpted gullies and engineered road setbacks.
+  const ordinary=Math.abs(z-basin.z)>1.1*basin.rz?1:1-districtWeight(basin,x,z);
+  const rolling=ordinary*foothill*(warp*13+ridge*5.4+talus*1.8-channel*1.1);
+  const detail=shore*(ridge*(1.8+rock*10.5)-channel*rock*3.4+talus*(.35+rock*.9)+soil*(.16+rock*.28))+summit(x,z,height)+rolling;
+  return passRelief&&foothill ? passRelief(x,z,height+detail,warp,ridge,talus)-height : detail;
  };
 }
 

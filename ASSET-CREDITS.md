@@ -1,5 +1,11 @@
 # Asset credits
 
+## High Pass
+
+- [Rock Face 03](https://polyhaven.com/a/rock_face_03) by Dario Barresi and Rico Cilliers. The new normal, displacement and roughness maps share one texture. [Source and checksums](public/assets/ROCK-FACE-LICENSE.txt).
+- [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) by Kless Gyzen and [Fern 02](https://polyhaven.com/a/fern_02) by Rob Tuytel and Rico Cilliers. Two boulders and one fern were simplified in Blender and repacked for instancing. [Source files and reproduction notes](public/assets/upland/LICENSE.txt).
+- All three scans come from Poly Haven under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The ImageGen concept is a development reference in the repository, separate from the game assets.
+
 ## Storm break
 
 - [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) from Poly Haven, [CC0](https://polyhaven.com/license). Photography by Dimitrios Savva, processing by Greg Zaal and sky edits by Jarod Guest. The upper hemisphere of the tonemapped panorama was resampled to 4096 × 1024 and encoded as WebP. The same texture supplies structure to the daylight sky and reflected sky on water.

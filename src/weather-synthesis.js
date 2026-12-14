@@ -1,5 +1,5 @@
 // Original procedural weather DSP. Shared by the AudioWorklet and offline tests.
-// No recordings, runtime buffers, impact resonators or per-block allocations.
+// No recordings or per-block allocations. Each channel owns two roof modes.
 const TAU=Math.PI*2;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 class Noise {
@@ -10,7 +10,7 @@ class BandPass {
  constructor(rate,hz,q){const w=TAU*hz/rate,alpha=Math.sin(w)/(2*q),a0=1+alpha;this.b=alpha/a0;this.a1=-2*Math.cos(w)/a0;this.a2=(1-alpha)/a0;this.x1=this.x2=this.y1=this.y2=0;}
  sample(x){const y=this.b*(x-this.x2)-this.a1*this.y1-this.a2*this.y2;this.x2=this.x1;this.x1=x;this.y2=this.y1;this.y1=y;return y;}
 }
-const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51a703),drops:new Noise(seed^0x712eb9),dropEnergy:0,dropBody:0,windLow:0,windBody:0,sub:0,rainLow:0,rainSoft:0,rainBass:0,canopy:0,cabin:0,dcIn:0,dcOut:0,rainBand:new BandPass(rate,700,.6)});
+const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51a703),drops:new Noise(seed^0x712eb9),dropEnergy:0,dropBody:0,roof:new BandPass(rate,385,6.4),glass:new BandPass(rate,1380,4.6),windLow:0,windBody:0,sub:0,rainLow:0,rainSoft:0,rainBass:0,canopy:0,cabin:0,dcIn:0,dcOut:0,rainBand:new BandPass(rate,700,.6)});
 export class WeatherSynth {
  constructor(rate=48000,seed=1){
   this.rate=rate;this.frame=0;this.random=new Noise(seed);this.channels=[channel(rate,seed^0x61732),channel(rate,seed^0x31ef91)];
@@ -41,7 +41,7 @@ export class WeatherSynth {
   this.swellWait-=dt;if(this.swellWait<=0){this.swellTarget=this.random.next();this.swellWait=8+this.random.next()*14;}
   this.gust+=(this.gustTarget-this.gust)*(1-Math.exp(-dt/1.8));this.swell+=(this.swellTarget-this.swell)*(1-Math.exp(-dt/5));
   const gust=.42+this.gust*.8,wind=m.wind*gust,wet=m.rain*(1-m.shelter*.88),inside=m.inside;
-  const lowGain=(.004+wind*.028+m.front*.006)*(1-m.shelter*.55),leafGain=.0012*wind*m.canopy;
+  const lowGain=(.004+wind*.028+m.front*.006)*(1-m.shelter*.55),leafGain=.0021*wind*m.canopy;
   const rainGain=.065*Math.pow(wet,.82),voidGain=.006*m.gloom*(.25+this.swell*.75);
   for(let i=0;i<n;i++){
    let thunderL=0,thunderR=0;
@@ -63,12 +63,20 @@ export class WeatherSynth {
     // Sparse soft water contacts under the continuous rain bed. A Poisson
     // process gives each channel fresh timing, with an 8 ms rounded attack and
     // 42 ms tail rather than a repeating sample or a sharp metallic tick.
-    if(s.drops.next()<(3+wet*24)/rate)s.dropEnergy=Math.min(1,s.dropEnergy+.2+s.drops.next()*.65);
+    let strike=0;
+    if(s.drops.next()<(3+wet*24)/rate){
+      const mass=s.drops.next();
+      s.dropEnergy=Math.min(1,s.dropEnergy+.2+mass*.65);
+      // Rare large drops excite both the roof and windshield. The wet
+      // factor also gates the release when entering a sheltered area.
+      strike=mass*mass*wet;
+    }
+    const taps=s.roof.sample(strike)*.064+s.glass.sample(strike)*.034;
     s.dropEnergy*=this.dropDecay;s.dropBody+=(s.dropEnergy-s.dropBody)*this.dropSmooth;
     const wash=(s.rainSoft-s.rainBass)*rainGain*(.84+this.gust*.2+s.dropBody*.42);
     const atmosphere=rumble*(lowGain+voidGain)+rustle*leafGain+(ch===0?thunderL:thunderR);
     s.cabin+=c.cabin*(atmosphere-s.cabin);
-    const cabinRain=s.rainBand.sample(wash)*.18;
+    const cabinRain=s.rainBand.sample(wash)*.18+taps;
     const sample=(atmosphere+wash)*(1-inside)+(s.cabin*.48+cabinRain)*inside;
     // Remove inaudible DC/subsonics and softly catch exceptional overlapping peaks.
     const dc=sample-s.dcIn+c.dc*s.dcOut;s.dcIn=sample;s.dcOut=dc;

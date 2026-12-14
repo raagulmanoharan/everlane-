@@ -1,3 +1,5 @@
+import {HIGH_PASS} from './upland-passes.js';
+
 // Fixed addresses in the authored county; only the session's arrival changes.
 // Keep selection small and local: never scan the full road graph at startup.
 // Offline startup census excludes the unusually heavy forest/city approaches.
@@ -7,6 +9,7 @@ export const DRIVE_STARTS=Object.freeze([
   {id:'west-reach',road:'cross-4-1/part-2-1',index:391},
   {id:'mere-downs',road:'regional-149/part-0-2',index:173},
   {id:'pine-highway',road:'belt-8-3',index:526},
+  HIGH_PASS,
 ].map(Object.freeze));
 export const DRIVE_HISTORY_KEY='everwild.drive-starts.v1';
 export const DRIVE_HISTORY_LENGTH=2;
@@ -25,6 +28,7 @@ export function driveStartPose(county,start,direction=1){
 }
 
 export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
+  if(params.get('route')==='high-pass')return driveStartPose(county,HIGH_PASS,params.get('direction')==='return'?-1:1);
   // Shared locations and reproducible QA/weather/seed links keep their starts.
   if(['destination','route','mood','qa','seed'].some(key=>params.has(key)))return null;
   let history=[];

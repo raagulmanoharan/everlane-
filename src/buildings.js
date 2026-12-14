@@ -377,6 +377,14 @@ export class BuildingKit{
       if(!boarded){box(x,y,front-.035,ww-.08,hh-.08,.018,this.glass);box(x,y,front-.075,.055,hh,.08,this.trim);box(x,y,front-.075,ww,.055,.08,this.trim);}
       for(const dx of [-ww/2,ww/2])box(x+dx,y,front-.09,.085,hh+.12,.14,this.trim);
       for(const dy of [-hh/2,hh/2])box(x,y+dy,front-.09,ww+.10,.085,.14,this.trim);
+      // A projecting lintel casts a real shadow on the recessed glazing.
+      // Vary the state of the casements without extra materials or lights.
+      box(x,y+hh/2+.11,front-.12,ww+.32,.115,.40,this.brick);
+      if(!boarded&&ww>1.25){
+        for(const side of [-1,1])box(x+side*ww*.29,y,front-.07,.031,hh-.04,.055,this.trim);
+      }
+      if(!boarded&&lot.decay>.38&&(index+lot.variant)%2===0)
+        box(x,y-hh*.19,front-.18,ww+.22,.135,.044,this.wood,0,-.11);
       if(boarded){for(const dy of [-.25,0,.25])box(x,y+dy,front-.16,ww+.16,.18,.045,this.wood,0,(index%2?1:-1)*.035);box(x,y,front-.19,ww*.88,.13,.035,this.wood,0,.35);}
     };
     const windows=[];
@@ -431,6 +439,13 @@ export class BuildingKit{
       cylinder(0,h-.08,side*(d/2+.20),.055,w+.7,this.metal,'x');
     }
     for(const x of [-w/2+.12,w/2-.12])cylinder(x,h/2,front-.24,.037,h,this.metal);
+    // Ridge flashing, gutter brackets and a damp course break the
+    // silhouette without changing the traversable ground footprint.
+    for(const side of [-1,1]){
+      box(side*(w*.5+.08),.29,0,.20,.38,d+.25,this.brick);
+      for(const y of [.53,h*.56,h-.23])box(side*(w*.5-.12),y,front-.24,.17,.053,.12,this.trim);
+      box(0,h-.15,side*(d*.5+.11),w+.47,.14,.13,this.wood);
+    }
     if(lot.type!=='barn'){
       box(-w*.29,h+rise*.75+.35,.25,.58,1.15,.65,this.brick);box(-w*.29,h+rise*.75+.93,.25,.74,.12,.80,this.pale);
       for(const x of [-.13,.13])cylinder(-w*.29+x,h+rise*.75+1.13,.25,.065,.32,this.wood);

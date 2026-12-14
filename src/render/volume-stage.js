@@ -4,8 +4,6 @@ import {stageBindings} from './stage.js';
 export function volumeStage(uniforms){
  const {vUv,gl_FragCoord,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
 
-	// Polyfills
-
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
@@ -20,9 +18,9 @@ export function volumeStage(uniforms){
 		const q = (positionRay.add( wind ).mul( scale )).toVar();
 		const a = (densityMap.sample( q ).level(0).r.add( .5 )).toVar();
 		const b = (densityMap.sample( q.mul( .5 ).add( vec3( .31, .07, .73 ) ) ).level(0).r.add( .5 )).toVar();
-		const c = (densityMap.sample( positionRay.add( wind.mul( 1.7 ) ).mul( scale ).mul( .2 ).add( vec3( .17, .41, .23 ) ) ).level(0).r.add( .5 )).toVar();
 
-		return a.mul( b ).mul( c );
+
+		return a.mul( b );
 
 	}, { positionRay: 'vec3', scale: 'vec3', return: 'float' } );
 
@@ -101,19 +99,19 @@ export function volumeStage(uniforms){
 
 	const fogMedium = /*@__PURE__*/ Fn( ( [ p, distance ] ) => {
 
-		// Broad height falloff has no camera-radius clearing or stepped ceiling.
-
-		const relativeHeight = (p.y.sub( surfaceMist.z )).toVar();
-		const valley = (exp( max( relativeHeight, 0. ).negate().div( 52. ) )).toVar();
-		const bank = (volumeGrain( p, vec3( .0045, .014, .006 ) )).toVar();
-		const wisps = (smoothstep( .65, 1.30, bank )).toVar();
-		const low = (exp( abs( relativeHeight.sub( 2. ) ).negate().div( 13. ) ).mul( surfaceMist.x )).toVar();
-
-		// The finite local weather bank blends into kilometre-scale aerial haze.
-		// Exponential taper reaches the bounded ray end with negligible density.
-
-
-		return fogDensity.mul( add( .53, mul( .75, wisps ) ) ).mul( mul( .78, valley ).add( mul( .22, low ) ) ).mul( exp( distance.negate().div( 310. ) ) ).add( gustMedium( p, eye, bank ) );
+		// An advected inversion layer pools in hollows. Use the same volume
+		// noise for its altitude, density and the gust ribbons below it.
+		const bank = volumeGrain( p, vec3( .0032, .009, .0046 ) ).toVar();
+		const h = p.y.sub( surfaceMist.z ).toVar();
+		const inversion = bank.sub( 1. ).mul( 22. ).add( 4. ).toVar();
+		const valley = exp( max( h, 0. ).mul( -1 / 33 ) ).toVar();
+		const ribbon = exp( abs( h.sub( inversion ) ).mul( -1 / 6.5 ) ).mul( surfaceMist.x );
+		const broken = smoothstep( .68, 1.33, bank );
+		const density = valley.mul( broken.mul( .33 ).add( .17 ) )
+			.add( ribbon.mul( broken.mul( .38 ).add( .078 ) ) )
+			.add( smoothstep( 0., 32., h.negate() ).mul( .36 ) );
+		return fogDensity.mul( density ).mul( exp( distance.mul( -1 / 310 ) ) )
+			.add( gustMedium( p, eye, bank ) );
 
 	}, { p: 'vec3', distance: 'float', return: 'float' } );
 
@@ -144,21 +142,24 @@ export function volumeStage(uniforms){
 
 		const visibility = (sunVisibility( p )).toVar();
 		const skyAccess = (smoothstep( 2., 65., p.y.sub( surfaceMist.z ) )).toVar();
-		const result = (fogColor.mul( mix( mix( .68, .38, daylight ), .78, skyAccess ).mul( add( .72, mul( .28, visibility ) ) ).add( flash.mul( .24 ) ) )).toVar();
-		result.addAssign( sunColor.mul( visibility ).mul( volumePhase( dot( ray, sunDirection ), .25 ) ).mul( .035 ) );
+		const result = (fogColor.mul( mix( vec3( 1. ), vec3( .79, .92, 1.10 ), daylight ) ).mul( mix( mix( .68, .46, daylight ), .80, skyAccess ).mul( add( .72, mul( .28, visibility ) ) ).add( flash.mul( .24 ) ) )).toVar();
+		result.addAssign( sunColor.mul( visibility ).mul( volumePhase( dot( ray, sunDirection ), .43 ) ).mul( .026 ) );
 
 		Loop( { start: 0, end: 6, name: 'j' }, ( { j } ) => {
 
 			const source = (lampPosition.element( j )).toVar();
 
+			// The CPU packs active lights into the leading slots.
 			If( source.w.lessThanEqual( 0. ), () => {
 
-				Continue();
+				Break();
 
 			} );
 
 			const delta = (p.sub( source.xyz )).toVar();
-			const r = (max( length( delta ), .05 )).toVar();
+			const r2 = dot( delta, delta ).toVar();
+			If( r2.greaterThanEqual( source.w.mul( source.w ) ), () => { Continue(); } );
+			const r = max( r2, .0025 ).sqrt().toVar();
 			const cutoff = (pow( max( 0., sub( 1., pow( r.div( source.w ), 4. ) ) ), 2. )).toVar();
 			const cone = (select( lampDirection.element( j ).w.lessThan( 0. ), 1., smoothstep( lampDirection.element( j ).w, lampColor.element( j ).w, dot( delta.div( r ), lampDirection.element( j ).xyz ) ) )).toVar();
 

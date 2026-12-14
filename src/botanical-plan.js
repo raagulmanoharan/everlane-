@@ -12,7 +12,7 @@ export function botanicalAppearance(t,worldSeed){
  // Dense mature stands may overlap their existing crowns a little more.
  // Placement supplies the bounded spread; consume the same random sequence
  // so genome, height, lean and colour identities never change.
- return {id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.91+r()*.14};
+ return {id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.82+r()*.34};
 }
 export function botanicalPlan(t,worldSeed){const p=botanicalAppearance(t,worldSeed);return {...p,options:variation(p.preset,p.seed)};}
 export function variation(preset,seed){

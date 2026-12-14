@@ -1,5 +1,14 @@
 # Reference-first asset workflow
 
+## High Pass
+
+The [ImageGen concept](references/high-pass-concept.webp) set the direction for
+a wet road cut, broken ridgelines, moss at the base of the slope and varied
+crowns against a bright opening in the clouds. The [game frames](high-pass/README.md)
+show the rendered county, including the same location before the terrain work.
+The reference house was omitted to keep this section of the road uninhabited
+and preserve the existing parcel plan.
+
 ## Storm break in Mere County
 
 The [ImageGen concept](references/mere-storm-break-concept.webp) was generated

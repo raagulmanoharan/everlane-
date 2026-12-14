@@ -154,10 +154,19 @@ export function applyRelief(material,kind,wetness){
     let color=s.color.mul(grain.sub(.5).mul(profile.print?.04:.12).mul(fineAA).add(1).add(blotch.sub(.5).mul(.08)).sub(stain.mul(profile.stain)));
     if(!profile.print)color=color.mul(exposure.sub(.5).mul(.26).add(.98).sub(stain.mul(.10)).sub(damp.mul(.19)));
     if(profile.print)color=mix(color,vec3(.34,.32,.27),loss.mul(.14));
-    if(profile.metal)color=mix(color,vec3(.10,.06,.035),loss.mul(.24));
+    // Rain carries oxide down from failed galvanising. Reuse the same
+    // stains for the dark mineral runs and damp mortar on old walls.
+    const corrosion=profile.metal?loss.mul(.75).add(stain.mul(.32)).clamp():float(0);
+    if(profile.metal)color=mix(color,vec3(.18,.064,.022),corrosion);
+    if(kind==='masonry'||kind==='plaster'){
+      const tide=damp.mul(.42).add(stain.mul(.29)).add(loss.mul(.28)).clamp();
+      color=mix(color,color.mul(vec3(.39,.44,.28)),tide);
+      color=color.mul(mix(vec3(.87,.84,.79),vec3(1.10,1.06,1.01),blotch));
+    }
     if(profile.wood)color=color.mul(fibres.sub(.5).mul(.18).mul(fineAA).add(.96));
     return {color:color.mul(float(1).sub(wet.mul(profile.metal||profile.print?.035:.10).mul(blotch.mul(.5).add(.5)))),
-      roughness:s.roughness.add(pits.sub(.5).mul(.17).mul(mesoAA)).add(loss.mul(.12)).sub(wet.mul(.07)).add(exposure.sub(.5).mul(.08)).clamp(.22,1),normal:reliefNormal(s.normal,height)};
+      metalness:profile.metal?s.metalness.mul(float(1).sub(corrosion)):s.metalness,
+      roughness:s.roughness.add(corrosion.mul(.38)).add(pits.sub(.5).mul(.17).mul(mesoAA)).add(loss.mul(.12)).sub(wet.mul(.07)).add(exposure.sub(.5).mul(.08)).clamp(.22,1),normal:reliefNormal(s.normal,height)};
   });
 }
 
@@ -180,7 +189,7 @@ export const rainRipple=Fn(([p,seconds])=>{
   const q=p.mul(1.8),cell=floor(q),seed=noiseHash(cell),age=fract(seconds.mul(seed.mul(.3).add(.7)).add(seed.mul(17)));
   const f=fract(q).sub(.5).sub(vec2(noiseHash(cell.add(9)),noiseHash(cell.add(37))).mul(.32).sub(.16));
   const r=length(f),ring=r.sub(age.mul(.43)),fade=float(1).sub(smoothstep(.65,1,age)).mul(float(1).sub(smoothstep(.32,.48,r)));
-  return sin(ring.mul(85)).mul(exp(abs(ring).mul(-32))).mul(fade).mul(.00016);
+  return sin(ring.mul(85)).mul(exp(abs(ring).mul(-32))).mul(fade).mul(.00053);
 });
 
 export const authoredProfiles=Object.freeze({

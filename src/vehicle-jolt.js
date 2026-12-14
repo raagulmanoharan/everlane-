@@ -62,7 +62,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const cs=new J.WheeledVehicleControllerSettings();cs.mEngine.mMaxTorque=config.drivingTune==='crest-test'?tune.torquePer1100kg*mass/1100:tune.torquePer1100kg;cs.mEngine.mMinRPM=850;cs.mEngine.mMaxRPM=5800;curve(cs.mEngine.mNormalizedTorque,TYRE_CURVES.torque);
  cs.mTransmission.mShiftUpRPM=4700;cs.mTransmission.mShiftDownRPM=1750;cs.mTransmission.mSwitchTime=.24;cs.mTransmission.mClutchReleaseTime=.20;cs.mTransmission.mClutchStrength=6;
  cs.mTransmission.mGearRatios.clear();for(const r of [3.45,2.12,1.43,1.05,.82])cs.mTransmission.mGearRatios.push_back(r);
- cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
+ cs.mDifferentials.clear();const diff=own(new J.VehicleDifferentialSettings());diff.mLeftWheel=2;diff.mRightWheel=3;diff.mDifferentialRatio=tune.finalDrive;diff.mLimitedSlipRatio=tune.progressiveSteering?1.9:1.65;cs.mDifferentials.push_back(diff);vs.mController=cs;
  for(const [left,right] of [[0,1],[2,3]]){const bar=own(new J.VehicleAntiRollBar());bar.mLeftWheel=left;bar.mRightWheel=right;bar.mStiffness=(left===0?HANDLING.frontAntiRoll:HANDLING.rearAntiRoll)*mass/1100;vs.mAntiRollBars.push_back(bar);}
  const vehicle=new J.VehicleConstraint(raw,vs);vehicle.AddRef();vehicle.SetVehicleCollisionTester(new J.VehicleCollisionTesterCastCylinder(1,.05));system.AddConstraint(vehicle);const listener=new J.VehicleConstraintStepListener(vehicle);system.AddStepListener(listener);
  const controller=J.castObject(vehicle.GetController(),J.WheeledVehicleController),engine=controller.GetEngine(),transmission=controller.GetTransmission();
@@ -97,7 +97,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
   const vx=velocity.GetX(),vy=velocity.GetY(),vz=velocity.GetZ(),lateral=vx*(1-2*(qy*qy+qz*qz))+vy*2*(qx*qy+qw*qz)+vz*2*(qx*qz-qw*qy);
   handling.slipAngle=Math.atan2(lateral,Math.max(2,Math.abs(speed)));
-  const input=controls.update(dt,readVehicleInput(keys),speed);
+  const input=controls.update(dt,readVehicleInput(keys),speed,handling.slipAngle);
   const steer=input.steering,angle=Math.abs(steer)*HANDLING.maxSteer;
   for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
   let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);

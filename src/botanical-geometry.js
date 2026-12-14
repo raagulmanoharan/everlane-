@@ -28,13 +28,21 @@ export function generateBotanical(options,detail='full'){
   return uv;
  }
  const pack=(g,bark=false)=>{
-  const position=Float32Array.from(g.attributes.position.array,v=>v*unit);
-  const normal=Int16Array.from(g.attributes.normal.array,n=>Math.round(Math.max(-1,Math.min(1,n))*32767));
+  // TypedArray.from with a callback materializes an intermediate list for
+  // every mesh in the worker. Pack while collecting the final float bounds.
+  const input=g.attributes.position.array,normals=g.attributes.normal.array;
+  const position=new Float32Array(input.length),normal=new Int16Array(normals.length);
   const uv=bark?barkUVs(g):g.attributes.uv.array.slice();
   // Bounds travel with the worker result; the render thread must not rescan
   // every vertex twice when a completed tree is installed.
   const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
-  for(let i=0;i<position.length;i++) {const axis=i%3;min[axis]=Math.min(min[axis],position[i]);max[axis]=Math.max(max[axis],position[i]);}
+  for(let i=0;i<input.length;i++){
+   position[i]=input[i]*unit;
+   normal[i]=Math.round(Math.max(-1,Math.min(1,normals[i]))*32767);
+   const axis=i%3;
+   min[axis]=Math.min(min[axis],position[i]);
+   max[axis]=Math.max(max[axis],position[i]);
+  }
   if(!position.length){min.fill(0);max.fill(0);}
   const center=min.map((v,i)=>(v+max[i])*.5);let radiusSq=0;
   for(let i=0;i<position.length;i+=3)radiusSq=Math.max(radiusSq,(position[i]-center[0])**2+(position[i+1]-center[1])**2+(position[i+2]-center[2])**2);

@@ -1,2 +1,2 @@
 // Complete immutable county release.
-export const COUNTY_ASSET_ROOT = "/world/releases/269e4d3dd6e0f087daaca5751985195c6e099e3d076385f783816d3592b26800";
+export const COUNTY_ASSET_ROOT = "/world/releases/d7413db66ac2032e747e72dd9b61d7c7654bbf19a6eb4b93189265a8bc03e332";

@@ -1,0 +1,455 @@
+{
+  "measurement": "Elapsed main-thread time inside world.update on a paced Chromium and Jolt drive. Excludes rendering. The High Pass runs use balanced tree detail. Check postDrive separately for work still queued at the end of the sampling window. Times in milliseconds.",
+  "runs": {
+    "pass-before": {
+      "postDrive": {
+        "updates": 222,
+        "wallMs": 2054.7,
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 0,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": false
+        },
+        "end": {
+          "resident": 81,
+          "pendingChunks": 0,
+          "revision": 291,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 882,
+          "uploadsDiscarded": 2,
+          "treeRecords": 571,
+          "poolVersion": 882,
+          "authoredSites": 0
+        }
+      },
+      "roadSha256": "75668220ad0563a82a77dece7acc39f69d9e9162510a076eff25ca6a9e9960aa",
+      "passed": true,
+      "sourceSha256": "0f4ca1f93e119f03a7e363dba0b2f753f2843b9dfbd27c285dfc28ca101d4636",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "browserVersion": "156.0.8078.79",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "town",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 600,
+        "yieldEvery": 4,
+        "drainUpdates": 300,
+        "paceHz": 60,
+        "phaseTimings": true,
+        "sceneTier": null,
+        "startId": null,
+        "startIndex": null
+      },
+      "sourceUnchanged": true,
+      "coverageCheckPassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "continuousDrivePassed": true,
+      "drainCompleted": true,
+      "driving": {
+        "maxError": 1.283,
+        "steps": 4386,
+        "progress": 597.652,
+        "simulationSeconds": 73.1,
+        "recoveries": 0,
+        "completed": true,
+        "collision": {
+          "rebuilds": 25,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 22.9
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 111.7
+        }
+      },
+      "roadMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "worldUpdateMs": {
+        "count": 4386,
+        "totalMs": 18446.5,
+        "p50Ms": 4.4,
+        "p95Ms": 8.2,
+        "p99Ms": 13.2,
+        "maxMs": 69.5,
+        "over16Ms": 27,
+        "over50Ms": 3
+      }
+    },
+    "pass-after": {
+      "postDrive": {
+        "updates": 67,
+        "wallMs": 395.6,
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 0,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": false
+        },
+        "end": {
+          "resident": 81,
+          "pendingChunks": 0,
+          "revision": 291,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 840,
+          "uploadsDiscarded": 0,
+          "treeRecords": 567,
+          "poolVersion": 840,
+          "authoredSites": 0
+        }
+      },
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "passed": true,
+      "sourceSha256": "87ba0f502e38f7253e9c4e168bffcc86b36d264776b8842fcade35343eb23d16",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "browserVersion": "156.0.8078.79",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "town",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 600,
+        "yieldEvery": 4,
+        "drainUpdates": 300,
+        "paceHz": 60,
+        "phaseTimings": true,
+        "sceneTier": null,
+        "startId": null,
+        "startIndex": null
+      },
+      "sourceUnchanged": true,
+      "coverageCheckPassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "continuousDrivePassed": true,
+      "drainCompleted": true,
+      "driving": {
+        "maxError": 1.281,
+        "steps": 4387,
+        "progress": 597.659,
+        "simulationSeconds": 73.117,
+        "recoveries": 0,
+        "completed": true,
+        "collision": {
+          "rebuilds": 25,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 23.2
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 76.3
+        }
+      },
+      "roadMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "worldUpdateMs": {
+        "count": 4387,
+        "totalMs": 16856.5,
+        "p50Ms": 4.3,
+        "p95Ms": 8.1,
+        "p99Ms": 15.2,
+        "maxMs": 156.7,
+        "over16Ms": 37,
+        "over50Ms": 5
+      }
+    },
+    "pass-repeat": {
+      "postDrive": {
+        "updates": 109,
+        "wallMs": 642.9,
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 0,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": false
+        },
+        "end": {
+          "resident": 81,
+          "pendingChunks": 0,
+          "revision": 293,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 840,
+          "uploadsDiscarded": 0,
+          "treeRecords": 567,
+          "poolVersion": 840,
+          "authoredSites": 0
+        }
+      },
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "passed": true,
+      "sourceSha256": "87ba0f502e38f7253e9c4e168bffcc86b36d264776b8842fcade35343eb23d16",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "browserVersion": "156.0.8078.79",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "town",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 600,
+        "yieldEvery": 4,
+        "drainUpdates": 300,
+        "paceHz": 60,
+        "phaseTimings": true,
+        "sceneTier": null,
+        "startId": null,
+        "startIndex": null
+      },
+      "sourceUnchanged": true,
+      "coverageCheckPassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "continuousDrivePassed": true,
+      "drainCompleted": true,
+      "driving": {
+        "maxError": 1.281,
+        "steps": 4387,
+        "progress": 597.659,
+        "simulationSeconds": 73.117,
+        "recoveries": 0,
+        "completed": true,
+        "collision": {
+          "rebuilds": 25,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 24.1
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 82
+        }
+      },
+      "roadMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "worldUpdateMs": {
+        "count": 4387,
+        "totalMs": 16039.8,
+        "p50Ms": 4.2,
+        "p95Ms": 7.9,
+        "p99Ms": 14.3,
+        "maxMs": 106.8,
+        "over16Ms": 32,
+        "over50Ms": 2
+      }
+    },
+    "pass-live": {
+      "postDrive": {
+        "updates": 300,
+        "wallMs": 3285.1,
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 133,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": true
+        },
+        "end": {
+          "resident": 81,
+          "pendingChunks": 0,
+          "revision": 237,
+          "treeJobs": 133,
+          "workerJobs": 133,
+          "workerQueue": 131,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 1528,
+          "uploadsDiscarded": 19,
+          "treeRecords": 833,
+          "poolVersion": 1528,
+          "authoredSites": 0
+        }
+      },
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "passed": true,
+      "sourceSha256": "87ba0f502e38f7253e9c4e168bffcc86b36d264776b8842fcade35343eb23d16",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "browserVersion": "156.0.8078.79",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "drive-start",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 600,
+        "yieldEvery": 4,
+        "drainUpdates": 300,
+        "paceHz": 60,
+        "phaseTimings": true,
+        "sceneTier": 1,
+        "startId": "high-pass",
+        "startIndex": null
+      },
+      "sourceUnchanged": true,
+      "coverageCheckPassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "continuousDrivePassed": true,
+      "drainCompleted": false,
+      "driving": {
+        "maxError": 0.966,
+        "steps": 1993,
+        "progress": 601.459,
+        "simulationSeconds": 33.217,
+        "recoveries": 0,
+        "completed": true,
+        "collision": {
+          "rebuilds": 23,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 27.6
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 80.1
+        }
+      },
+      "roadMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "worldUpdateMs": {
+        "count": 1993,
+        "totalMs": 13800.7,
+        "p50Ms": 7.1,
+        "p95Ms": 9,
+        "p99Ms": 13.8,
+        "maxMs": 59.2,
+        "over16Ms": 16,
+        "over50Ms": 1
+      }
+    },
+    "pass-settled": {
+      "postDrive": {
+        "updates": 812,
+        "wallMs": 7245.9,
+        "remaining": {
+          "chunks": 0,
+          "treeJobs": 0,
+          "uploads": 0,
+          "authored": false,
+          "target": false,
+          "farTerrain": false,
+          "silhouettes": false,
+          "forest": false
+        },
+        "end": {
+          "resident": 81,
+          "pendingChunks": 0,
+          "revision": 241,
+          "treeJobs": 0,
+          "workerJobs": 0,
+          "workerQueue": 0,
+          "uploadsQueued": 0,
+          "uploadsCompleted": 1533,
+          "uploadsDiscarded": 30,
+          "treeRecords": 833,
+          "poolVersion": 1533,
+          "authoredSites": 0
+        }
+      },
+      "roadSha256": "bf9b27d1d700904afc2ef4e419f19f9b5b59485e28efc7b43373b4cf546548b4",
+      "passed": true,
+      "sourceSha256": "87ba0f502e38f7253e9c4e168bffcc86b36d264776b8842fcade35343eb23d16",
+      "harnessSha256": "e3a0c2bfacefc66793f9e644a7a82dff27f2a883aa36087547119331edddb8c9",
+      "browserVersion": "156.0.8078.79",
+      "scenario": {
+        "physics": true,
+        "reverse": false,
+        "targetSpeed": 20,
+        "framePressureMs": 0,
+        "scenario": "drive-start",
+        "siteId": "north_observatory",
+        "roadParent": null,
+        "step": 0.5,
+        "distance": 600,
+        "yieldEvery": 4,
+        "drainUpdates": 1800,
+        "paceHz": 60,
+        "phaseTimings": true,
+        "sceneTier": 1,
+        "startId": "high-pass",
+        "startIndex": null
+      },
+      "sourceUnchanged": true,
+      "coverageCheckPassed": true,
+      "roadCoveragePassed": true,
+      "detailedGroundCoveragePassed": true,
+      "continuousDrivePassed": true,
+      "drainCompleted": true,
+      "driving": {
+        "maxError": 0.966,
+        "steps": 1993,
+        "progress": 601.457,
+        "simulationSeconds": 33.217,
+        "recoveries": 0,
+        "completed": true,
+        "collision": {
+          "rebuilds": 23,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 24.4
+        },
+        "initialCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 76.9
+        }
+      },
+      "roadMissingUpdates": 0,
+      "nearCoverageMissingSamples": 0,
+      "latePublications": [],
+      "worldUpdateMs": {
+        "count": 1993,
+        "totalMs": 14077.9,
+        "p50Ms": 7.1,
+        "p95Ms": 9.6,
+        "p99Ms": 14.1,
+        "maxMs": 132.3,
+        "over16Ms": 12,
+        "over50Ms": 3
+      }
+    }
+  }
+}

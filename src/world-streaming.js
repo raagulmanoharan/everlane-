@@ -29,7 +29,9 @@ function updateCoverage(world,cx,cz){
 function updateTreeMembership(world){
   const trees=[];
   for(const chunk of world.chunks.values())trees.push(...chunk.group.userData.trees);
-  world.vegetation.setTrees(trees,{pairDetails:!!world.preloading});
+  // New county tiles can enter inside the LOD overlap at speed. Both
+  // meshes then share one skeleton build and keep separate upload slices.
+  world.vegetation.setTrees(trees,{pairDetails:!!world.preloading||!!world.county});
   world.residentTreeCount=trees.length;
 }
 
@@ -208,7 +210,6 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // and photo views; otherwise their foreground is treated as far grass.
   world.vegetation.anchor.copy(viewer);world.vegetation.setVehicle(position);
   world.grassViewer.value.copy(viewer);
-  world.surfaceDetails?.update(position);
   const time=world.weather.elapsed??performance.now()/1000;
   updateGrass(world.grass,time);
   const cx=Math.floor((position.x+world.size/2)/world.size),cz=Math.floor((position.z+world.size/2)/world.size);
@@ -259,7 +260,11 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // Width stays fixed while grass settles into the distant ground texture.
   for(const chunk of world.chunks.values()){
     const distance=Math.hypot(chunk.group.position.x-position.x,chunk.group.position.z-position.z);
-    const grass=chunk.group.userData.grass;
+    const {grass,bankFerns,outcrops}=chunk.group.userData;
+    // Reuse the grass visibility walk. The near corner can be 46 m
+    // closer than the tile origin. Keep the large boulders longer.
+    if(bankFerns)bankFerns.visible=distance<108;
+    if(outcrops)outcrops.visible=distance<205;
     if(grass){
       const dx=chunk.group.position.x-viewer.x,dz=chunk.group.position.z-viewer.z;
       grass.visible=distance<GRASS_CULL;

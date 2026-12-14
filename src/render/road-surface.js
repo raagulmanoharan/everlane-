@@ -71,7 +71,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// Dark bitumen stays dark under a bright overcast environment. Local repairs
 		// and exposed aggregate remain differentiated; no global exposure adjustment.
 
-		road.mulAssign( mix( .55, .77, age ) );
+		// Fresh scars, lighter exposed stone and bitumen patches have
+        // different values even in flat overcast light. Reuse the PBR
+        // samples that drive the wet film for the same wear in reflection.
+        const stone = smoothstep(.32,.77,roadData.r.mul(.70).add(gritLuma.mul(.3)));
+        road.mulAssign( mix( .49, .84, age ).mul(mix(.78,1.27,stone)) );
 		road.mulAssign( sub( 1., repair.mul( .24 ) ).sub( repairEdge.mul( .13 ) ) );
 		road.assign( mix( road, grit, worn ) );
 		const laneWidth = (select( rw.greaterThan( 0. ), rw.div( select( rw.greaterThan( 6.5 ), 2., 1. ) ), 3.7 )).toVar();
@@ -84,7 +88,10 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// Densely polished wheel paths shed water differently from the crown.
 		// Break them with the same aggregate and repairs as the asphalt.
 		const polish = tyre.mul( irregular.mul( .40 ).add( .60 ) ).mul( sub( 1., repair.mul( .72 ) ) ).toVar();
-		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .13 ).add( .08 ) ) ) );
+		road.mulAssign( sub( 1., polish.mul( surfaceWetness.mul( .17 ).add( .11 ) ) ) );
+        const debris=smoothstep(6.97,8.08,edgeAcross.add(irregular.mul(.45)))
+          .mul(smoothstep(.38,.74,gritLuma.mul(.6).add(irregular.mul(.4))));
+        road.assign(mix(road,grit.mul(vec3(.45,.36,.25)),debris.mul(.56)));
 		const roadWater = (pooledWater( p, surfaceWetness, surfaceSnow ).mul( sub( 1., worn ) )).toVar();
 
 		// Water enters low parts of the actual scanned aggregate first. Soft edges and

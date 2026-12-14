@@ -1,10 +1,10 @@
 // The atmosphere, tree identities, roads and simulation never change tier.
 // Only render resolution, reflection cadence and existing detail levels scale.
 export const SCENE_TIERS=Object.freeze([
- {name:'full',mirrorHz:60,shadowSize:2048,reflection:'full',aoScale:.5,volumeScale:1,trees:[110,150,170,210]},
- {name:'balanced',mirrorHz:30,shadowSize:1024,reflection:'reduced',aoScale:.4,volumeScale:.85,trees:[80,115,145,180]},
- {name:'lean',mirrorHz:20,shadowSize:1024,reflection:false,aoScale:.3,volumeScale:.65,trees:[55,85,110,145]},
- {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[35,60,85,115]},
+ {name:'full',mirrorHz:60,shadowSize:2048,reflection:'full',aoScale:.5,volumeScale:1,trees:[69,104,143,181]},
+ {name:'balanced',mirrorHz:30,shadowSize:1024,reflection:'reduced',aoScale:.4,volumeScale:.85,trees:[48,78,114,152]},
+ {name:'lean',mirrorHz:20,shadowSize:1024,reflection:false,aoScale:.3,volumeScale:.65,trees:[37,65,95,130]},
+ {name:'minimum',mirrorHz:12,shadowSize:512,reflection:false,aoScale:.25,volumeScale:.5,trees:[28,49,74,104]},
 ].map(v=>Object.freeze({...v,trees:Object.freeze(v.trees)})));
 
 export function renderPixelLimits(width,height,dpr=1){

@@ -43,12 +43,20 @@ export function asphaltCoordinates(p){
 export function asphaltRead(map,a,b,blend,dx,dy){return mix(texture(map,a).grad(dx,dy).rgb,texture(map,b).grad(dx,dy).rgb,blend);}
 export function weatheredRock(map,p,geometricNormal){
   const n=normalize(geometricNormal),weights=pow(abs(n),vec3(4)),w=weights.div(max(dot(weights,vec3(1)),.0001));
-  const q=p.mul(.075).add(sin(p.zxy.mul(.013).add(sin(p.yzx.mul(.007)))).mul(.43));
-  const a=texture(map,q.yz),b=texture(map,q.xz.add(vec2(7.3,2.1))),c=texture(map,q.xy.add(vec2(3.7,11.4)));
-  const perturb=vec3(0,a.rg.mul(2).sub(1)).mul(w.x).add(vec3(b.r.mul(2).sub(1),0,b.g.mul(2).sub(1)).mul(w.y)).add(vec3(c.rg.mul(2).sub(1),0).mul(w.z));
-  const rockNormal=normalize(n.add(perturb.sub(dot(perturb,n).mul(n)).mul(detailFade(p,3,18))));
-  const macro=p.mul(.0045).add(sin(p.zxy.mul(.0017)).mul(.23));
-  const large=texture(map,macro.yz).mul(w.x).add(texture(map,macro.xz.add(vec2(3.1,7.7))).mul(w.y)).add(texture(map,macro.xy.add(vec2(5.3,1.9))).mul(w.z));
-  const fine=a.mul(w.x).add(b.mul(w.y)).add(c.mul(w.z));
-  return {normal:rockNormal,height:large.b,roughness:mix(fine.a,large.a,.4)};
+  // Two triplanar scales of one packed photogrammetry scan. Retain
+  // coarse relief when the small normals disappear into the mip chain.
+  const warp=sin(p.zxy.mul(.013).add(sin(p.yzx.mul(.007))));
+  const scan=(q)=>{
+    const a=texture(map,q.yz),b=texture(map,q.xz.add(vec2(7.3,2.1))),c=texture(map,q.xy.add(vec2(3.7,11.4)));
+    const slope=vec3(0,a.rg.mul(2).sub(1)).mul(w.x)
+      .add(vec3(b.r.mul(2).sub(1),0,b.g.mul(2).sub(1)).mul(w.y))
+      .add(vec3(c.rg.mul(2).sub(1),0).mul(w.z));
+    return {slope,data:a.mul(w.x).add(b.mul(w.y)).add(c.mul(w.z))};
+  };
+  const fine=scan(p.mul(.114).add(warp.mul(.38)));
+  const crag=scan(p.mul(.013).add(warp.mul(.19)));
+  const perturb=crag.slope.mul(1.23).add(fine.slope.mul(.74));
+  const rockNormal=normalize(n.add(perturb.sub(dot(perturb,n).mul(n)).mul(detailFade(p,6,32))));
+  const height=mix(crag.data.b,fine.data.b,.26);
+  return {normal:rockNormal,height,roughness:mix(fine.data.a,crag.data.a,.42)};
 }
