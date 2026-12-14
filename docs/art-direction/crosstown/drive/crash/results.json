@@ -1,0 +1,81 @@
+{
+  "strikes": [
+    {
+      "options": {
+        "speed": 1
+      },
+      "lamps": 0,
+      "engine": 0,
+      "peak": 0
+    },
+    {
+      "options": {
+        "speed": 5
+      },
+      "face": "front",
+      "depth": 0.1670720167035734,
+      "lamps": 0,
+      "engine": 0.03842113543223219,
+      "peak": 0
+    },
+    {
+      "options": {
+        "speed": 18,
+        "side": -1
+      },
+      "face": "front",
+      "depth": 0.7350976644328739,
+      "lamps": 1,
+      "engine": 0.5025854178921776,
+      "peak": 12
+    },
+    {
+      "options": {
+        "speed": 18,
+        "side": -1,
+        "yaw": 1.3
+      },
+      "face": "front",
+      "depth": 0.735277371464749,
+      "lamps": 1,
+      "engine": 0.5028155254943543,
+      "peak": 12
+    },
+    {
+      "options": {
+        "speed": 19,
+        "rear": true,
+        "side": 1
+      },
+      "face": "rear",
+      "depth": 0.7789211923007034,
+      "lamps": 8,
+      "engine": 0,
+      "peak": 13
+    },
+    {
+      "options": {
+        "glance": true,
+        "speed": 18,
+        "material": "metal"
+      },
+      "face": "left",
+      "depth": 0.0787834669825815,
+      "lamps": 0,
+      "engine": 0,
+      "peak": 0
+    },
+    {
+      "options": {
+        "speed": 27,
+        "side": 0
+      },
+      "face": "front",
+      "depth": 1,
+      "lamps": 3,
+      "engine": 1,
+      "peak": 14
+    }
+  ],
+  "bent": 1213
+}

@@ -1,0 +1,57 @@
+{
+  "software": true,
+  "errors": [],
+  "frames": [
+    {
+      "eye": {
+        "mode": "third-person",
+        "transitioning": false,
+        "position": [
+          -8293.535687563113,
+          37.83877116551968,
+          -21379.290372343105
+        ],
+        "fov": 58
+      },
+      "frame": 0,
+      "speed": 0,
+      "recoveries": 0,
+      "drawCalls": 639,
+      "triangles": 1609916
+    },
+    {
+      "eye": {
+        "mode": "third-person",
+        "transitioning": false,
+        "position": [
+          -8228.893126538069,
+          37.756813139767,
+          -21383.885886035674
+        ],
+        "fov": 58.37771750351634
+      },
+      "frame": 436,
+      "speed": 60.48799172944872,
+      "recoveries": 0,
+      "drawCalls": 608,
+      "triangles": 1729795
+    },
+    {
+      "eye": {
+        "mode": "cockpit",
+        "transitioning": false,
+        "position": [
+          -8222.082589410784,
+          37.06640459336257,
+          -21383.99772315374
+        ],
+        "fov": 76
+      },
+      "frame": 436,
+      "speed": 60.48799172944872,
+      "recoveries": 0,
+      "drawCalls": 918,
+      "triangles": 3031303
+    }
+  ]
+}

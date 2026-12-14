@@ -2,7 +2,7 @@
 
 Keep the playable browser build while testing **Unreal Engine 5 and Epic’s City Sample** for a desktop version. The priority is a convincing view from the seat, predictable cornering, crash damage and responsive sound in the same vehicle. A switch to Unity for the free BoneCracker car would still leave us looking for an interior.
 
-[Download the 1 km FBX](SM_Crosstown.fbx) · [Blender verification](course.json) · [Browser driving tests](../crash/README.md)
+[Download the 1 km FBX](https://raw.githubusercontent.com/raagulmanoharan/everlane-/0cb26b0a40aa3bc2214bfe04c2958b121580da76/docs/art-direction/crosstown/drive/trial/SM_Crosstown.fbx) · [Blender verification](course.json) · [Browser driving tests](../crash/README.md)
 
 ## What the alternatives actually provide
 
@@ -37,7 +37,7 @@ Versions tested were game-vehicles 0.14.6, game-vehicles-three 0.20.1, game-vehi
 
 This FBX is a static physics course. It contains a four-lane, 15.4 m wide roadway with the surveyed camber, hill, bend and 192 roadside collider shapes. Each end extends 8 m beyond the measured kilometre. There are no vehicle assets, side streets, buildings or tree crowns. Blender 4.3 re-imported the mesh and ray-tested all four lanes every five metres against the browser atlas. All 796 probes hit, with a maximum height error of 1.38 mm. The Unreal Editor and Epic assets were unavailable here, so the following engine steps remain unverified.
 
-1. Use an empty test level in Epic’s City Sample project. Import `SM_Crosstown.fbx` as one static mesh. Keep the FBX units, confirm the road is 1,540 cm wide, disable automatic convex collision and set **Collision Complexity** to **Use Complex Collision As Simple** on the static road. Keep it stationary. A single convex hull would bridge the hill and close off the bend.
+1. Use an empty test level in [Epic’s free City Sample project](https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68). Import `SM_Crosstown.fbx` as one static mesh. Keep the FBX units, confirm the road is 1,540 cm wide, disable automatic convex collision and set **Collision Complexity** to **Use Complex Collision As Simple** on the static road. Keep it stationary. A single convex hull would bridge the hill and close off the bend.
 2. Place the mesh at the origin in a level without a competing floor. The pivot is the start of the first lane next to the centre line. Drop in a drivable vehicle Blueprint from Epic’s project, such as `BP_vehCar_vehicle02_Sandbox`. Start over the pivot facing along the long section of road. Use the supplied vehicle, camera, controls and audio. Check that the Blueprint is possessed and the tyres contact the road.
 3. Compare the seated view and rear tracking on the crest, steering recovery through the downhill bend, a glancing wall scrape, and a front-corner strike at about 65 km/h. Verify that the camera clears the body, the steering wheel and dashboard are legible, and the hit changes the struck side. Measure frame times during the first impact on target hardware.
 4. Only commit to a wider port once the vehicle passes those checks and there is a practical delivery path. Keep Epic content inside an appropriately licensed Unreal project.
