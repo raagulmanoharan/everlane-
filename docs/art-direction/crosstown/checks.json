@@ -1,0 +1,353 @@
+{
+  "captureNotes": "Chromium software WebGPU. The shopfront series starts at 22 m and the Pump Street series at 857 m. Moving frames use 436 fixed steps of throttle. The screenshot pass preceded the final queue scheduling change.",
+  "release": {
+    "assetRoot": "/world/releases/b3d406261ae18f23895fc33fe0d1862efa112001d65976c0bdd6696fd0e0e86c",
+    "roadPointHash": "6c940626fcade5dad1d416969db6be84aaa9d6986ff324b33a4629e4c7c03143",
+    "acceptance": [
+      {
+        "name": "county-atlas",
+        "passed": true
+      },
+      {
+        "name": "county-districts",
+        "passed": true
+      },
+      {
+        "name": "road-engineering",
+        "passed": true
+      },
+      {
+        "name": "road-engineering-driving",
+        "passed": true
+      }
+    ]
+  },
+  "route": {
+    "crestMetres": 8.49578,
+    "maxGradeFraction": 0.05804,
+    "testedSolids": 261,
+    "straight": {
+      "count": 6,
+      "completed": 6,
+      "recoveries": 0,
+      "maxDeviationMetres": 0.11573,
+      "maxFlightSeconds": 0
+    },
+    "corners": {
+      "count": 32,
+      "completed": 32,
+      "recoveries": 0,
+      "maxDeviationMetres": 0.56985,
+      "maxFlightSeconds": 0
+    },
+    "routeChecks": 130,
+    "failedRoutes": [],
+    "navigation": "Map pins, hill progress, arrival, off-route, Foundry Street and four consecutive turns passed."
+  },
+  "captures": {
+    "daybreak.png": {
+      "width": 1088,
+      "height": 612,
+      "daylight": 1,
+      "streetlights": 4,
+      "rain": 0,
+      "kph": 0,
+      "draws": 546,
+      "triangles": 1647667
+    },
+    "canopy.png": {
+      "width": 1088,
+      "height": 612,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 0,
+      "kph": 0,
+      "draws": 585,
+      "triangles": 2045197
+    },
+    "day.png": {
+      "width": 1088,
+      "height": 612,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 0,
+      "kph": 0,
+      "draws": 583,
+      "triangles": 1826101
+    },
+    "rain.png": {
+      "width": 1088,
+      "height": 612,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 1,
+      "kph": 0,
+      "draws": 586,
+      "triangles": 1832915
+    },
+    "moving.png": {
+      "width": 1088,
+      "height": 612,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 0.9541,
+      "kph": 61.5283,
+      "draws": 341,
+      "triangles": 1208711
+    },
+    "tower.png": {
+      "width": 960,
+      "height": 540,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 1,
+      "kph": 0,
+      "draws": 494,
+      "triangles": 1675261
+    },
+    "wake.png": {
+      "width": 960,
+      "height": 540,
+      "daylight": 1,
+      "streetlights": 0,
+      "rain": 0.99901,
+      "kph": 59.56923,
+      "draws": 235,
+      "triangles": 863214
+    },
+    "night.png": {
+      "width": 960,
+      "height": 540,
+      "daylight": 0,
+      "streetlights": 4,
+      "rain": 0.38,
+      "kph": 59.56923,
+      "draws": 368,
+      "triangles": 1101719
+    }
+  },
+  "tests": [
+    "practical-lighting",
+    "local-lighting",
+    "county-material-lighting",
+    "tyre-spray",
+    "weather-glass-lifecycle",
+    "precipitation-transitions",
+    "persistent-wet-weather",
+    "passing-showers",
+    "cloud-volume",
+    "cloud-cache",
+    "gloomy-weather",
+    "volumetric-fog",
+    "xz-fog",
+    "pre-rain-dust",
+    "storm-budget",
+    "drive-starts",
+    "driving-cameras",
+    "camera-transitions",
+    "vehicle-handling",
+    "handbrake-clutch",
+    "tyre-contact-surfaces",
+    "driving-surfaces",
+    "pavement-physics",
+    "tree-groves",
+    "forest-stream-progress",
+    "forest-reserve",
+    "botanical-diversity",
+    "ridge-detail",
+    "mountain-detail",
+    "upland-passes",
+    "county-route-planner",
+    "county-junction-readability",
+    "county-street-lighting",
+    "stream-work-budget",
+    "stream-arrival-budget",
+    "stream-publication-budget",
+    "understory-batches"
+  ],
+  "builds": [
+    "npm run build",
+    "npm run build:game"
+  ],
+  "previousStreaming": {
+    "source": "7bcb6390d1c4c0b7d2bd05ef9dae9ee5d6aa4adb",
+    "worldUpdateMs": {
+      "count": 3738,
+      "totalMs": 29307.1,
+      "p50Ms": 7.4,
+      "p95Ms": 10.8,
+      "p99Ms": 23.8,
+      "maxMs": 133,
+      "over16Ms": 55,
+      "over50Ms": 14
+    },
+    "latePublications": [
+      {
+        "step": 1961,
+        "key": "-120,-337",
+        "nearestDistanceM": 147.80988,
+        "trees": 0,
+        "buildings": 2
+      }
+    ],
+    "remaining": {
+      "chunks": 0,
+      "treeJobs": 0,
+      "uploads": 0,
+      "authored": false,
+      "target": false,
+      "farTerrain": false,
+      "silhouettes": false,
+      "forest": false
+    }
+  },
+  "streaming": {
+    "source": "d5d80c23c5ba0e0d1d44e8c329faa383517787f3",
+    "method": "Headless Chromium world and Jolt. Target 60 Hz simulation pacing, scene tier 1. CPU updates only. Frame rate requires separate hardware profiling.",
+    "browser": "156.0.8078.79",
+    "sourceSha256": "4c6e9511e54a7b98a92dace1e887db3bff6f18d14bc3fe4e2a80aa0f8516bd47",
+    "stableSource": true,
+    "driving": {
+      "completed": true,
+      "targetSpeed": 16.66667,
+      "steps": 3738,
+      "length": 1000.06382,
+      "progress": 996.06457,
+      "maxError": 0.07851,
+      "maxSpeed": 16.73804,
+      "recoveries": 0,
+      "simulationSeconds": 62.3,
+      "cameraChecks": [
+        {
+          "step": 60,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -8291.58571,
+            39.18395,
+            -21379.44552
+          ],
+          "fov": 58
+        },
+        {
+          "step": 660,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -8138.80541,
+            37.91392,
+            -21389.62871
+          ],
+          "fov": 72
+        },
+        {
+          "step": 1260,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7980.66429,
+            42.28363,
+            -21397.57403
+          ],
+          "fov": 58
+        },
+        {
+          "step": 1860,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7809.5438,
+            45.66248,
+            -21404.81437
+          ],
+          "fov": 72
+        },
+        {
+          "step": 2460,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7650.49577,
+            42.67696,
+            -21410.00105
+          ],
+          "fov": 58
+        },
+        {
+          "step": 3060,
+          "mode": "cockpit",
+          "transitioning": false,
+          "position": [
+            -7479.87826,
+            38.41313,
+            -21418.82344
+          ],
+          "fov": 72
+        },
+        {
+          "step": 3660,
+          "mode": "third-person",
+          "transitioning": false,
+          "position": [
+            -7321.27168,
+            39.28003,
+            -21420.85559
+          ],
+          "fov": 58
+        }
+      ],
+      "collision": {
+        "rebuilds": 35,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 18.2
+      },
+      "initialCollision": {
+        "rebuilds": 1,
+        "emergencyBuilds": 1,
+        "maxSliceMs": 131.1
+      }
+    },
+    "latePublications": 0,
+    "roadMissingUpdates": 0,
+    "carMissingUpdates": 0,
+    "nearCoverageMissingSamples": 0,
+    "continuousDrivePassed": true,
+    "roadCoveragePassed": true,
+    "detailedGroundCoveragePassed": true,
+    "drain": {
+      "updates": 450,
+      "wallMs": 3537.6,
+      "updateMs": {
+        "count": 450,
+        "totalMs": 1514.7,
+        "p50Ms": 2.2,
+        "p95Ms": 7.9,
+        "p99Ms": 13.5,
+        "maxMs": 33.4,
+        "over16Ms": 3,
+        "over50Ms": 0
+      },
+      "remaining": {
+        "chunks": 0,
+        "treeJobs": 0,
+        "uploads": 0,
+        "authored": false,
+        "target": false,
+        "farTerrain": false,
+        "silhouettes": false,
+        "forest": false
+      },
+      "completed": true
+    },
+    "worldUpdateMs": {
+      "count": 3738,
+      "totalMs": 27441,
+      "p50Ms": 7,
+      "p95Ms": 9.9,
+      "p99Ms": 15.7,
+      "maxMs": 109.6,
+      "over16Ms": 35,
+      "over50Ms": 6
+    }
+  }
+}
