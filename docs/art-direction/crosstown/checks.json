@@ -948,6 +948,19 @@
     "builds": [
       "npm run build",
       "npm run build:game"
-    ]
+    ],
+    "streamedDrive": {
+      "image": "rain-drive.png",
+      "camera": "third-person",
+      "speedKmh": 61.79577,
+      "note": "Separate Jolt drive with the scenery and weather updated on each physics step. Pending vegetation finished loading before the capture.",
+      "rainIntensity": 0.95464,
+      "roadWetness": 1,
+      "glassWetness": 0.97648,
+      "wipersActive": true,
+      "sprayActive": true,
+      "drawCalls": 821,
+      "triangles": 3001205
+    }
   }
 }

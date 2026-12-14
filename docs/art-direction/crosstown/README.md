@@ -6,7 +6,7 @@ One kilometre of Mere City, from the shops on Alder Avenue to the water tower on
 
 ![Looking down Alder Avenue through the dry windscreen](windscreen.png)
 
-The rain has stopped and the road is still wet. In the [earlier frame](windscreen-before.png) the game put water on the glass whenever the asphalt was wet. The glass now collects water from rain and dries faster as the car picks up speed. Dirt catches the light near the seals. The centre stays clear between drops.
+The road is wet, with no rain falling. In the [earlier frame](windscreen-before.png) the game put water on the glass whenever the asphalt was wet. The glass now collects water from rain and dries faster as the car picks up speed. Dirt catches the light near the seals. The centre stays clear between drops.
 
 | View | Before | After |
 | --- | --- | --- |
@@ -17,7 +17,11 @@ The rain has stopped and the road is still wet. In the [earlier frame](windscree
 
 The three stationary views match exactly in camera position and weather. In the driving pair, the car reached 61.47 and 61.54 km/h. The cameras finished 1.1 cm apart. Some scenery was still loading as the simulation advanced between frames.
 
-The game now throws small flecks from each rear tyre in standing water. They fall back in 0.18 seconds, down from 0.54. Dry glass skips the droplet calculations. The shader takes one scene sample per pixel, down from three, and the spray uses at most 12 instances, down from 40.
+![A separate drive at 61.8 km/h with a few flecks behind the rear tyres](rain-drive.png)
+
+In this last drive, the game updated the scenery and weather on every physics step. At 61.8 km/h, each rear tyre threw a few flecks of water. They fall back in 0.18 seconds, down from 0.54. The game skips spray altogether on the default overcast road.
+
+Dry glass skips the droplet calculations. The shader takes one scene sample per pixel, down from three, and the spray uses at most 12 instances, down from 40. The four comparisons added no draw calls. These captures used software WebGPU. Hardware FPS remains unmeasured.
 
 ## Light and wind on Alder Avenue
 
