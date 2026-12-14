@@ -1,5 +1,5 @@
 {
-  "captureNotes": "Historical series before the final scheduling change. Shot with software WebGPU in Chromium at 22 and 857 metres. See abandonment for the current review.",
+  "captureNotes": "Historical series before the scheduling change. See lightingWind for the latest WebGPU frames and checks.",
   "release": {
     "assetRoot": "/world/releases/b3d406261ae18f23895fc33fe0d1862efa112001d65976c0bdd6696fd0e0e86c",
     "roadPointHash": "6c940626fcade5dad1d416969db6be84aaa9d6986ff324b33a4629e4c7c03143",
@@ -466,6 +466,372 @@
         "emergencyBuilds": 1,
         "maxSliceMs": 23.7
       }
+    }
+  },
+  "lightingWind": {
+    "source": "d4ad5d67c085ae42df5add3fba0e221061682643",
+    "notes": "Chromium with software WebGPU at 1088 × 612. Shots from 22 m on Alder Avenue with controls hidden. Night, wind and rain use distinct weather settings. Counts include every render pass in a sampled frame. Hardware FPS remains unmeasured.",
+    "samples": {
+      "lamps-before.png": {
+        "drawCalls": 558,
+        "triangles": 2021219,
+        "streetLights": 4,
+        "headlamps": 1,
+        "brakes": false,
+        "wetness": 0.9,
+        "daylight": 0,
+        "rain": 0,
+        "wind": 0.26,
+        "dust": 0,
+        "activeUnderstoryInstances": 2414,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "night before shrub optimization": {
+        "drawCalls": 564,
+        "triangles": 2349421,
+        "streetLights": 4,
+        "headlamps": 1,
+        "brakes": false,
+        "tailIntensity": 6.800000000000001,
+        "wetness": 0.62,
+        "daylight": 0,
+        "rain": 0,
+        "wind": 0.26,
+        "dust": 0,
+        "activeUnderstoryInstances": 3522,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "abandoned-day.png": {
+        "drawCalls": 597,
+        "triangles": 1854637,
+        "streetLights": 0,
+        "headlamps": 0.25,
+        "brakes": false,
+        "wetness": 0.9,
+        "daylight": 1,
+        "rain": 0,
+        "wind": 0.26,
+        "dust": 0,
+        "activeUnderstoryInstances": 2414,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "avenue-day.png": {
+        "drawCalls": 608,
+        "triangles": 1957290,
+        "streetLights": 0,
+        "headlamps": 0.25251679161601653,
+        "brakes": false,
+        "tailIntensity": 3.0590604498176592,
+        "wetness": 0.6662762358204211,
+        "daylight": 1,
+        "rain": 0,
+        "wind": 0.27291442622818446,
+        "litter": {
+          "count": 19,
+          "airborne": 4,
+          "paper": 1,
+          "drawCalls": 1
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3706,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "avenue-verge.png": {
+        "drawCalls": 581,
+        "triangles": 2032424,
+        "streetLights": 0,
+        "headlamps": 0.2553899520983162,
+        "brakes": false,
+        "tailIntensity": 3.0694038275539386,
+        "wetness": 0.7049441250849714,
+        "daylight": 1,
+        "rain": 0,
+        "wind": 0.28576917609165847,
+        "litter": {
+          "count": 14,
+          "airborne": 4,
+          "paper": 2,
+          "drawCalls": 1
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3601,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8261.655240721977,
+          37.062104924017895,
+          -21386.35591216799
+        ]
+      },
+      "avenue-wind.png": {
+        "drawCalls": 607,
+        "triangles": 1958043,
+        "streetLights": 0,
+        "headlamps": 0.23996143365991807,
+        "brakes": false,
+        "tailIntensity": 3.013861161175705,
+        "wetness": 0.23176215100202646,
+        "daylight": 1,
+        "rain": 0,
+        "wind": 0.8381327829545611,
+        "litter": {
+          "count": 51,
+          "airborne": 15,
+          "paper": 3,
+          "drawCalls": 1
+        },
+        "dust": 0.07052523760958704,
+        "activeUnderstoryInstances": 3706,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "avenue-rain.png": {
+        "drawCalls": 608,
+        "triangles": 1963076,
+        "streetLights": 0,
+        "headlamps": 0.442,
+        "brakes": false,
+        "tailIntensity": 3.7412,
+        "wetness": 1,
+        "daylight": 1,
+        "rain": 1,
+        "wind": 0.9195991767827398,
+        "litter": {
+          "count": 0,
+          "airborne": 0,
+          "paper": 0,
+          "drawCalls": 0
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3706,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "running-lights.png": {
+        "drawCalls": 568,
+        "triangles": 2119252,
+        "streetLights": 4,
+        "headlamps": 1,
+        "brakes": false,
+        "tailIntensity": 5.75,
+        "wetness": 0.6675817268073031,
+        "daylight": 0,
+        "rain": 0,
+        "wind": 0.2801840873986318,
+        "litter": {
+          "count": 22,
+          "airborne": 3,
+          "paper": 3,
+          "drawCalls": 1
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3706,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "brake-lights.png": {
+        "drawCalls": 568,
+        "triangles": 2119268,
+        "streetLights": 4,
+        "headlamps": 1,
+        "brakes": true,
+        "tailIntensity": 15,
+        "wetness": 0.7066194430559474,
+        "daylight": 0,
+        "rain": 0,
+        "wind": 0.29766976573889914,
+        "litter": {
+          "count": 24,
+          "airborne": 3,
+          "paper": 3,
+          "drawCalls": 1
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3706,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8271.586277040169,
+          37.85286115735487,
+          -21380.839135919476
+        ]
+      },
+      "headlights.png": {
+        "drawCalls": 590,
+        "triangles": 2065605,
+        "streetLights": 4,
+        "headlamps": 1,
+        "brakes": false,
+        "tailIntensity": 5.75,
+        "wetness": 0.7385814395020117,
+        "daylight": 0,
+        "rain": 0,
+        "wind": 0.312673078755955,
+        "litter": {
+          "count": 26,
+          "airborne": 8,
+          "paper": 2,
+          "drawCalls": 1
+        },
+        "dust": 0,
+        "activeUnderstoryInstances": 3672,
+        "droppedUnderstoryInstances": 0,
+        "camera": [
+          -8257.38317557978,
+          37.39622240002664,
+          -21378.93739311544
+        ]
+      }
+    },
+    "layout": {
+      "gutters": 410,
+      "trees": 124,
+      "batches": 30,
+      "triangles": 7096,
+      "grass": 2421,
+      "shrub": 1960,
+      "margin": 0.14815732074080745,
+      "clearance": 4.325676775588391,
+      "wind": {
+        "frames": 4001,
+        "peak": 84,
+        "meanPieces": 45.85028742814296,
+        "meanAirborne": 18.6895776055986,
+        "maxQueries": 4
+      }
+    },
+    "windSweep": {
+      "distanceMetres": 1000,
+      "sampleIntervalMetres": 0.25,
+      "hz": 60,
+      "wind": 0.83,
+      "wetness": 0.62
+    },
+    "builds": [
+      "npm run build",
+      "npm run build:game"
+    ],
+    "checks": [
+      "crosstown",
+      "crosstown-navigation",
+      "crosstown-overgrowth",
+      "road-character",
+      "headlamps",
+      "county-street-lighting",
+      "night-scene",
+      "practical-lighting",
+      "street-lamps",
+      "postprocessing",
+      "light-dust",
+      "pre-rain-dust",
+      "environment-weather-input",
+      "wet-reflections",
+      "foliage-realism",
+      "botanical-diversity",
+      "botanical-grounding",
+      "botanical-paired",
+      "understory-batches",
+      "pavement-growth-clearance",
+      "county-atlas",
+      "county-masterplan",
+      "river-of-hills",
+      "vegetation-viewer-anchor"
+    ],
+    "streaming": [
+      {
+        "sourceSha256": "3b7a8405dbd76394e1d3b617c3705035a67b53d22ac5991c7dbe169e4e90244e",
+        "stableSource": true,
+        "drivePassed": true,
+        "roadCoverage": true,
+        "nearCoverageMissingSamples": 0,
+        "latePublications": [],
+        "updates": {
+          "count": 3738,
+          "totalMs": 30335.4,
+          "p50Ms": 7.8,
+          "p95Ms": 10.9,
+          "p99Ms": 19.6,
+          "maxMs": 138.9,
+          "over16Ms": 53,
+          "over50Ms": 17
+        },
+        "drainCompleted": true,
+        "drainUpdates": 729,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 35,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 18.299999997019768
+        }
+      },
+      {
+        "sourceSha256": "3b7a8405dbd76394e1d3b617c3705035a67b53d22ac5991c7dbe169e4e90244e",
+        "stableSource": true,
+        "drivePassed": true,
+        "roadCoverage": true,
+        "nearCoverageMissingSamples": 0,
+        "latePublications": [],
+        "updates": {
+          "count": 3738,
+          "totalMs": 29506.3,
+          "p50Ms": 7.8,
+          "p95Ms": 11.1,
+          "p99Ms": 17.1,
+          "maxMs": 112.5,
+          "over16Ms": 40,
+          "over50Ms": 8
+        },
+        "drainCompleted": true,
+        "drainUpdates": 447,
+        "recoveries": 0,
+        "collision": {
+          "rebuilds": 35,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 15.100000001490116
+        }
+      }
+    ],
+    "quickSuite": {
+      "total": 198,
+      "initialPasses": 193,
+      "passedOnRerun": [
+        "road-character",
+        "environment-weather-input",
+        "river-of-hills",
+        "county-masterplan",
+        "vegetation-viewer-anchor"
+      ],
+      "unresolved": []
     }
   }
 }
