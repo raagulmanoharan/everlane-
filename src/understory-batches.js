@@ -27,7 +27,7 @@ export function createUnderstoryBatches(scene){
      mesh.userData.botanicalPlant=true;scene.add(mesh);
      mesh.boundingSphere=new THREE.Sphere();
      if(!part.geometry.boundingSphere)part.geometry.computeBoundingSphere();
-     pool={mesh,count:0,high:stage.high,instances:[],changed:false};pools.set(key,pool);
+     pool={mesh,count:0,high:stage.high};pools.set(key,pool);
     }
     stagePools.push(pool);
    }
@@ -56,44 +56,32 @@ export function createUnderstoryBatches(scene){
  function update(viewer){
   for(const r of records){const attached=!!r.group.parent&&r.group.visible;if(attached!==r.attached){r.attached=attached;dirty=true;}}
   if(!dirty&&last.distanceToSquared(viewer)<4)return;
-  for(const p of pools.values()){p.count=0;p.dynamic=false;p.changed=false;}dropped=0;visitedRoots=0;skippedGroups=0;
+  for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;visitedRoots=0;skippedGroups=0;
   for(const r of records){
    if(!r.attached)continue;
    if(r.rootBox){
     const b=r.rootBox,dx=Math.max(b.minX-viewer.x,0,viewer.x-b.maxX),dz=Math.max(b.minZ-viewer.z,0,viewer.z-b.maxZ);
-    // The shader fades at 22/38/140 m. Allow for movement of up to
-    // two metres between CPU sweeps, in either direction.
-    if(dx*dx+dz*dz>142*142){skippedGroups++;continue;}
+    if(dx*dx+dz*dz>141*141){skippedGroups++;continue;}
    }
    for(let i=0;i<r.points.length;i++){
     visitedRoots++;
-    const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>142*142)continue;
+    const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>141*141)continue;
     for(let si=0;si<r.stages.length;si++){
-     const stage=r.stages[si];if(stage.high?d2>40*40:d2<20*20)continue;
+     const stage=r.stages[si];if(stage.high?d2>39*39:d2<21*21)continue;
      for(let pi=0;pi<stage.pools.length;pi++){
       const pool=stage.pools[pi];if(pool.count===UNDERSTORY_POOL_CAPACITY){dropped++;continue;}
-      // A static sphere uniquely identifies this immutable placement and
-      // part. The same slot can keep its GPU matrix across camera movement.
-      const index=pool.count++,bound=r.bounds?.[si][pi][i];
-      if(bound&&bound===pool.instances[index])continue;
-      pool.instances[index]=bound;
-      pool.changed=true;
-      if(!bound)pool.dynamic=true;
-      pool.mesh.setMatrixAt(index,r.matrices[i]);
+      pool.mesh.setMatrixAt(pool.count++,r.matrices[i]);
+      if(!r.bounds){pool.dynamic=true;continue;}
+      pool.mesh.boundingSphere.union(r.bounds[si][pi][i]);
      }
     }
    }
   }
   for(const p of pools.values()){
-   const m=p.mesh;
-   if(!p.changed&&p.count===m.count)continue;
-   p.instances.length=p.count;
-   m.count=p.count;m.visible=!!p.count;m.castShadow=p.high&&!!p.count;
-   m.boundingSphere.makeEmpty();
+   const m=p.mesh;m.count=p.count;m.visible=!!p.count;m.castShadow=p.high&&!!p.count;
    if(p.count){
-    if(p.changed)markDirtyPrefix(m.instanceMatrix,p.count*16);
+    markDirtyPrefix(m.instanceMatrix,p.count*16);
     if(p.dynamic)m.computeBoundingSphere();
-    else for(const bound of p.instances)m.boundingSphere.union(bound);
     m.boundingSphere.radius+=1;
    }
   }

@@ -31,13 +31,8 @@ export function createForestImpostors(world){
  const loader=world.textureLoader||new THREE.TextureLoader();
  const ready=Promise.all([loader.loadAsync('/assets/forest-impostors.png'),loader.loadAsync('/assets/forest-impostor-traits.png')]).then(([color,traits])=>{color.colorSpace=THREE.SRGBColorSpace;traits.colorSpace=THREE.NoColorSpace;color.anisotropy=traits.anisotropy=4;uniforms.atlas.value=color;uniforms.forestTraits.value=traits;});
  function setReady(id,flags,fullBorn=-1000000,farBorn=-1000000){
-  // New reserves initialise from this map. A viewer move alone cannot
-  // change the availability or reveal time of either native tree mesh.
-  const previous=readyIds.get(id);
-  if(flags){
-   if(previous?.flags===flags&&previous.fullBorn===fullBorn&&previous.farBorn===farBorn)return;
-   readyIds.set(id,{flags,fullBorn,farBorn});
-  }else if(!readyIds.delete(id))return;
+  if(flags){const previous=readyIds.get(id);if(!previous||previous.flags!==flags||previous.fullBorn!==fullBorn||previous.farBorn!==farBorn)readyIds.set(id,{flags,fullBorn,farBorn});}
+  else readyIds.delete(id);
   for(const b of buffers){const i=b.ids.get(id);if(i===undefined)continue;
    const a=b.geometry.attributes.treeReady,born=b.geometry.attributes.treeBorn;
    if(a.getX(i)!==flags){a.setX(i,flags);a.addUpdateRange(i,1);a.needsUpdate=true;}

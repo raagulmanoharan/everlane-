@@ -35,7 +35,7 @@ for(const viewer of viewers){
  assert.deepEqual(world.lastPosition.toArray(),vehicle.toArray());
  assert.equal(world.lastCell,'0,0');assert.equal(world.streamRevision,revision);assert.deepEqual([...world.chunks.keys()],membership);assert.deepEqual(world.nearCoverageData,coverage);assert.equal(observed.treeMembership,treeMembership);
  assert.equal(world.streamVelocityX,0);assert.equal(world.streamVelocityZ,0,'a camera pan is not vehicle travel');
- for(const chunk of world.chunks.values())assert.equal(chunk.group.userData.grass.visible,Math.hypot(chunk.group.position.x,chunk.group.position.z)<GRASS_CULL,'chunk culling remains tied to the car');
+ for(const chunk of world.chunks.values())assert.equal(chunk.group.userData.grass.visible,Math.hypot(chunk.group.position.x-viewer.x,chunk.group.position.z-viewer.z)<GRASS_CULL,'resident grass culling follows the same eye as its shader');
 }
 // Omitting the option preserves the former API for preload and other callers.
 world.update(vehicle);equal('treeViewer',vehicle);equal('understoryViewer',vehicle);assert.deepEqual(world.grassViewer.value.toArray(),vehicle.toArray());
@@ -58,6 +58,6 @@ const beforePreload=[...world.chunks.keys()];preloadWorld(world,moved,{viewer});
 assert.equal(detail.state.pending,false);assert(detail.state.published>0);assert(detail.state.instances>0);assert.deepEqual(detail.state.anchor,viewer.toArray());assert.deepEqual([...world.chunks.keys()],beforePreload);assert.equal(world.preloading,false);
 equal('treeViewer',viewer);equal('understoryViewer',viewer);equal('vehicleInteraction',moved);
 const settledDetail=detail.state;detail.dispose();grass.dispose();geometry.dispose();material.dispose();
-const result={passed:true,remoteViews:viewers.map(p=>p.toArray()),residentChunks:world.chunks.size,cameraMotionAddsChunks:false,carStillOwnsResidencyCullingInteractionAndRecovery:true,defaultViewerPreserved:true,settledDetail};
+const result={passed:true,remoteViews:viewers.map(p=>p.toArray()),residentChunks:world.chunks.size,cameraMotionAddsChunks:false,carStillOwnsResidencyInteractionAndRecovery:true,grassVisibilityFollowsViewer:true,defaultViewerPreserved:true,settledDetail};
 mkdirSync('artifacts/fidelity-execution-2026-11-04',{recursive:true});
 writeFileSync('artifacts/fidelity-execution-2026-11-04/agent-06-viewer-anchor.json',JSON.stringify(result,null,2));console.log(result);

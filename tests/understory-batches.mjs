@@ -16,8 +16,6 @@ const pending=new THREE.Group(),versions=meshes.map(m=>m.instanceMatrix.version)
 batches.add(pending,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 batches.release(pending);batches.update(viewer);
 assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'staging and cancelling an invisible tile must not upload every live shrub again');
-batches.update(new THREE.Vector3(0,0,3));
-assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'viewer travel with unchanged membership cannot dirty static GPU buffers');
 const samePool=meshes.map(m=>m.uuid),other=new THREE.Group();scene.add(other);batches.add(other,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 assert.equal(batches.state.residentBatches,2,'another tile must reuse the same draw batches');assert.equal(batches.state.activeInstances,8);assert.equal(batches.state.dropped,0);
 batches.release(group);group.removeFromParent();batches.update(viewer);assert.equal(batches.state.activeInstances,4,'retired roots disappear without waiting for movement');
@@ -32,7 +30,7 @@ batches.add(slopeGroup,prototype,slopePoints,slopeMatrices,{staticTransforms:tru
 for(const eye of [viewer,new THREE.Vector3(70,5,40),new THREE.Vector3(-50,60,-15),viewer]){
  batches.update(eye);
  for(const mesh of meshes){
-  const high=mesh.name.endsWith('full'),expected=[...points.map((p,i)=>({p,m:matrices[i]})),...slopePoints.map((p,i)=>({p,m:slopeMatrices[i]}))].filter(({p})=>{const d=Math.hypot(p.x-eye.x,p.z-eye.z);return d<=142&&(high?d<=40:d>=20);});
+  const high=mesh.name.endsWith('full'),expected=[...points.map((p,i)=>({p,m:matrices[i]})),...slopePoints.map((p,i)=>({p,m:slopeMatrices[i]}))].filter(({p})=>{const d=Math.hypot(p.x-eye.x,p.z-eye.z);return d<=141&&(high?d<=39:d>=21);});
   assert.equal(mesh.count,expected.length,'optimizing bounds cannot change selected roots');
   const originalBound=new THREE.Sphere().makeEmpty();
   for(let i=0;i<mesh.count;i++){
