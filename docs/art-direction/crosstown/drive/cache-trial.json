@@ -1,0 +1,103 @@
+{
+  "label": "release",
+  "camera": {
+    "motion": [
+      {
+        "hz": 30,
+        "fovRangeDeg": 1.1281,
+        "yawRangeDeg": 1.5219,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7265
+      },
+      {
+        "hz": 60,
+        "fovRangeDeg": 1.1332,
+        "yawRangeDeg": 1.5194,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7335
+      },
+      {
+        "hz": 120,
+        "fovRangeDeg": 1.137,
+        "yawRangeDeg": 1.5196,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7362
+      }
+    ],
+    "obstructions": {
+      "orbitSamples": 300,
+      "blocked": 0,
+      "shops": 9,
+      "shopClips": 0
+    }
+  },
+  "road": {
+    "tiles": 28,
+    "samples": 6638,
+    "missingPavement": 0,
+    "missingStripe": 0,
+    "buried": 0,
+    "minPaintGapMm": 5,
+    "maxPaintGapMm": 5
+  },
+  "failures": [
+    "Tree queue grew over 35%",
+    "Slow world updates rose over 10%",
+    "Unmatched approach",
+    "Unmatched windscreen"
+  ],
+  "sourceSha256": "ff0e5a3452c8c1bc3826c3332d385f592177a31489e6ff6e376a3a507b702cbf",
+  "drive": {
+    "metres": 1000.0638,
+    "recoveries": 0,
+    "steps": 3739,
+    "missingRoad": 0,
+    "missingGround": 0,
+    "missingNearSamples": 0,
+    "lateTiles": 0,
+    "tilesPublished": 144,
+    "closestTileM": 167.6582,
+    "peakTreeJobs": 91,
+    "drainUpdates": 1248,
+    "drained": true
+  },
+  "worldUpdateCpuMs": {
+    "median": 6.2,
+    "p95": 9.3,
+    "p99": 17.5,
+    "worst": 229.2,
+    "over16_67": 43,
+    "over50": 6
+  },
+  "paintPixels": {
+    "rows": 190,
+    "empty": 0,
+    "longestGap": 0
+  },
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "kmh": 0,
+      "draws": 639,
+      "triangles": 1762452
+    },
+    {
+      "name": "approach",
+      "step": 436,
+      "kmh": 63.5104,
+      "draws": 608,
+      "triangles": 1829320
+    },
+    {
+      "name": "windscreen",
+      "step": 436,
+      "kmh": 63.5104,
+      "draws": 868,
+      "triangles": 3127292
+    }
+  ]
+}

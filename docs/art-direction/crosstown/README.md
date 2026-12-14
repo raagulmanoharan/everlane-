@@ -2,6 +2,8 @@
 
 One kilometre of Mere City, from the shops on Alder Avenue to the water tower on Pump Street. These are in-game WebGPU frames and county map captures. The [street](../references/crosstown.webp), [rain](../references/crosstown-rain.webp) and [abandonment](../references/crosstown-abandoned.webp) studies are separate ImageGen references. [Asset sources](sources.json) · [Street audit](../../audits/high-pass/README.md) · [Test results](checks.json)
 
+[Driving evaluation, before and after frames and reproducible checks](drive/README.md)
+
 ## Clear glass and tyre spray
 
 ![Looking down Alder Avenue through the dry windscreen](windscreen.png)

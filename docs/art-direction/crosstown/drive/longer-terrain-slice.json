@@ -1,0 +1,101 @@
+{
+  "label": "final",
+  "camera": {
+    "motion": [
+      {
+        "hz": 30,
+        "fovRangeDeg": 1.1281,
+        "yawRangeDeg": 1.5219,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7265
+      },
+      {
+        "hz": 60,
+        "fovRangeDeg": 1.1332,
+        "yawRangeDeg": 1.5194,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7335
+      },
+      {
+        "hz": 120,
+        "fovRangeDeg": 1.137,
+        "yawRangeDeg": 1.5196,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7362
+      }
+    ],
+    "obstructions": {
+      "orbitSamples": 300,
+      "blocked": 0,
+      "shops": 9,
+      "shopClips": 0
+    }
+  },
+  "road": {
+    "tiles": 28,
+    "samples": 6638,
+    "missingPavement": 0,
+    "missingStripe": 0,
+    "buried": 0,
+    "minPaintGapMm": 5,
+    "maxPaintGapMm": 5
+  },
+  "failures": [
+    "Tree queue grew over 35%",
+    "More than one additional 50 ms stall"
+  ],
+  "sourceSha256": "dfda95fb55e938be6603e2dc24c9cb3e8b4bc49d6cb87f1cdc7ea7b656befa72",
+  "drive": {
+    "metres": 1000.0638,
+    "recoveries": 0,
+    "steps": 3738,
+    "missingRoad": 0,
+    "missingGround": 0,
+    "missingNearSamples": 0,
+    "lateTiles": 0,
+    "tilesPublished": 147,
+    "closestTileM": 170.7848,
+    "peakTreeJobs": 103,
+    "drainUpdates": 1361,
+    "drained": true
+  },
+  "worldUpdateCpuMs": {
+    "median": 6.2,
+    "p95": 9.4,
+    "p99": 15.4,
+    "worst": 184.6,
+    "over16_67": 33,
+    "over50": 8
+  },
+  "paintPixels": {
+    "rows": 190,
+    "empty": 0,
+    "longestGap": 0
+  },
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "kmh": 0,
+      "draws": 639,
+      "triangles": 1762452
+    },
+    {
+      "name": "approach",
+      "step": 436,
+      "kmh": 58.0583,
+      "draws": 622,
+      "triangles": 1878329
+    },
+    {
+      "name": "windscreen",
+      "step": 436,
+      "kmh": 58.0583,
+      "draws": 860,
+      "triangles": 3075422
+    }
+  ]
+}
