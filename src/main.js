@@ -212,7 +212,9 @@ try {
   let lookYaw=0,lookPitch=COCKPIT_VIEW.pitch,drag=null;
   function toggleCamera(requested){
     if((paused&&!requested)||photography.active)return cameras.mode;
-    const mode=cameras.setMode(requested||(cameras.mode==='cockpit'?'third-person':'cockpit'),{immediate:!!requested});
+    // A continuous path between these mounts passes through the seat, roof
+    // and rear window. Switch at the frame boundary and discard motion history.
+    const mode=cameras.setMode(requested||(cameras.mode==='cockpit'?'third-person':'cockpit'),{immediate:true});
     post.resetMotion();
     lookYaw=0;lookPitch=mode==='cockpit'?COCKPIT_VIEW.pitch:.025;
     $('view').classList.toggle('active',mode==='third-person');$('view').setAttribute('aria-pressed',String(mode==='third-person'));

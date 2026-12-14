@@ -47,18 +47,7 @@ function digest(){const h=crypto.createHash('sha256');function walk(dir){for(con
 const report={label,project,candidateAtlas:candidateAtlas.provenance,sourceCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:project,encoding:'utf8'}).trim(),sourceSha256:digest(),harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),scenario,weatherOverride,moodOverride,initialSceneTier,kind:'Actual full game, native WebGPU and real RAF+keyboard. Initial '+scenario+' scenario and fixed nonwinter weather; no scene trimming.',validationContext,performanceComparisonEligible:validationContext==='standalone',passedMeaning:'Frame target, stable source and no recorded runtime/device/recovery failure. Capture status is independent; no hardware FPS qualification.',softwareRequested:software,photoTestLimit:photoLimit||null,headless,hardwarePerformance:false,viewport:[width,height],dpr,targetFrames,bootTimeoutMs,captureMode,capturePassed:null,captureAttempts:[],stages:[],errors:[],assetErrors:[],captures:[],passed:false};
 const save=()=>fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');save();
 const instrument=String.raw`
-  const capturePresentedTarget=async()=>{
-    const size=renderer.getDrawingBufferSize(new THREE.Vector2()),previous=renderer.getRenderTarget();
-    const target=new THREE.RenderTarget(size.x,size.y,{type:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
-    target.texture.name='QA final presentation readback';
-    try{
-      renderer.setRenderTarget(target);post.render(0);
-      const pixels=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y);
-      const canvas=document.createElement('canvas');canvas.width=size.x;canvas.height=size.y;
-      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer,pixels.byteOffset,pixels.byteLength),size.x,size.y),0,0);
-      return canvas.toDataURL('image/png');
-    }finally{renderer.setRenderTarget(previous);target.dispose();}
-  };
+  const capturePresentedTarget=()=>readDrivingFrame(renderer,post);
   const nativeProfile={queue:{bufferAllocations:0,mappedBufferBytes:0,bufferAllocationMs:0,syncPipelines:0,asyncPipelines:0,pipelineCreationMs:0,bufferWrites:0,bufferPayloadBytes:0,textureWrites:0,texturePayloadBytes:0,externalTextureCopies:0,submissions:0,commandBuffers:0},instrumentationErrors:[],pipelineLabels:{}};
   const largeWrites=new Map();
   const passWork=new Map();
@@ -192,7 +181,7 @@ const comparisonWeather=String.raw`
     const currentUploads={...nativeProfile.queue},previousUploads=nativeProfile.lastFrameQueue||currentUploads;
     const uploads=Object.fromEntries(Object.entries(currentUploads).map(([key,value])=>[key,value-previousUploads[key]]));
     nativeProfile.lastFrameQueue=currentUploads;`).replace('qaNativeFrames.push({frame:frames,','qaNativeFrames.push({uploads,frame:frames,');
-  return observed;
+  return "import {readDrivingFrame} from '/tools/driving-readback.js';\n"+observed;
  }}]});
  let browser,page;
  const bounded=(promise,ms,label)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' exceeded '+ms+' ms')),ms);})]).finally(()=>clearTimeout(timer));};

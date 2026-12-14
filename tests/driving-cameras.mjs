@@ -39,19 +39,19 @@ const expected=hillCar.quaternion.clone().multiply(new THREE.Quaternion().setFro
 assert(expected.angleTo(hillCamera.quaternion)<1e-7,'manual cockpit and photography framing remain exact');
 console.log({sustainedHillPitch:true,highFrequencyPitchRange:Math.max(...angles)-Math.min(...angles),manualLook:true});
 
-// The offset at rest recentres during a drive and is suppressed near walls.
+// Starting and stopping never orbit the vehicle. Preserve modest turn preview.
 const lens=new THREE.PerspectiveCamera(58,2,.045,48000);
 const sedan=new THREE.Group(),drive=createDrivingCameras(lens,hillWorld,{});
 drive.setMode('third-person',{immediate:true});
 drive.update(0,sedan,hillPosition,0,.025);
-assert(lens.position.x < -1,'parked angle should reveal the flank');
+assert.equal(lens.position.x,0,'parked rig stays on the centreline');
 for(let i=0;i<150;i++)drive.update(1/60,sedan,hillPosition,0,.025,37,.02);
-assert(lens.fov>62.9 && lens.fov<=63);
+assert(lens.fov>59.2&&lens.fov<=59.25,'cap automatic zoom at 1.25 degrees');
 assert(Math.abs(lens.position.x)<.01);
 const turnDirection=lens.getWorldDirection(new THREE.Vector3());
-assert(turnDirection.x<-.04,'look into the turn');
+assert(turnDirection.x<-.01&&turnDirection.x>-.03,'look a little into the turn');
 const stopped=lens.quaternion.clone();
 drive.update(0,sedan,hillPosition,0,.025,37,.02);
 assert(stopped.angleTo(lens.quaternion)<1e-7);
 for(let i=0;i<180;i++)drive.update(1/60,sedan,hillPosition,0,.025,0,0);
-assert(lens.fov===58 && lens.position.x < -1);
+assert(lens.fov===58&&Math.abs(lens.position.x)<.001,'no automatic orbit on stopping');
