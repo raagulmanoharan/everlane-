@@ -8,7 +8,7 @@ import {createGroundcoverDetail} from '../src/groundcover-detail.js';
 
 // Exercise the real scheduler, replacing only GPU generation and botanical
 // work. A remote camera must not move collision/residency/recovery decisions.
-const observed={},record=name=>p=>{observed[name]=p.clone();},equal=(name,p)=>assert.deepEqual(observed[name].toArray(),p.toArray(),name);
+const observed={},record=name=>p=>{observed[name]=p.clone();},equal=(name,p)=>assert.deepEqual(observed[name]?.toArray(),p.toArray(),name);
 const world={
  size:64,radius:4,retentionRadius:5,gridSize:11,scene:new THREE.Scene(),
  chunks:new Map(),treeCache:new Map(),buildingCache:new Map(),pendingChunks:[],streamCursor:0,streamRevision:0,lastCell:'',
@@ -18,7 +18,7 @@ const world={
  boundary:()=>({outside:(x,z)=>Math.abs(x)>1000||Math.abs(z)>1000}),
  vegetation:{anchor:new THREE.Vector3(),setVehicle:record('vehicleInteraction'),setTrees:trees=>{observed.treeMembership=trees.length;},update:record('treeViewer')},
  undergrowth:{update:record('understoryViewer')},updateAuthoredSites:record('authoredResidency'),
- discoverySilhouettes:{update:record('discoveryResidency')},surfaceDetails:{update:record('surfaceResidency')},
+ discoverySilhouettes:{update:record('discoveryResidency')},scannedProps:{update(p,eye){observed.propResidency=p.clone();observed.propViewer=eye.clone();}},
  countySilhouettes:{update:record('countyResidency')},backdrop:{update:record('backdropResidency')},forestImpostors:{update:record('forestResidency')},
  updateDistant(){},prioritizeJourney:tiles=>tiles,release:chunk=>chunk.group.removeFromParent(),
  *buildChunk(x,z){const group=new THREE.Group();group.position.set(x*64,0,z*64);group.userData={trees:[{id:x+','+z}],grass:{visible:true}};return{group};},
@@ -29,8 +29,8 @@ preloadWorld(world,vehicle);assert.equal(world.chunks.size,81);
 const membership=[...world.chunks.keys()],revision=world.streamRevision,coverage=world.nearCoverageData.slice(),treeMembership=observed.treeMembership;
 for(const viewer of viewers){
  world.update(vehicle,{viewer});
- for(const name of ['vehicleInteraction','authoredResidency','discoveryResidency','surfaceResidency','countyResidency','backdropResidency','forestResidency'])equal(name,vehicle);
- for(const name of ['treeViewer','understoryViewer'])equal(name,viewer);
+ for(const name of ['vehicleInteraction','authoredResidency','discoveryResidency','propResidency','countyResidency','backdropResidency','forestResidency'])equal(name,vehicle);
+ for(const name of ['treeViewer','understoryViewer','propViewer'])equal(name,viewer);
  assert.deepEqual(world.vegetation.anchor.toArray(),viewer.toArray());assert.deepEqual(world.grassViewer.value.toArray(),viewer.toArray());
  assert.deepEqual(world.lastPosition.toArray(),vehicle.toArray());
  assert.equal(world.lastCell,'0,0');assert.equal(world.streamRevision,revision);assert.deepEqual([...world.chunks.keys()],membership);assert.deepEqual(world.nearCoverageData,coverage);assert.equal(observed.treeMembership,treeMembership);
