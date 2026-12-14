@@ -24,7 +24,7 @@ export async function createDriver({cabin,camera,steering,asset}){
   // viewpoint inside its covered face, at eye height, in cabin coordinates.
   const head=bones.get('Bip01_Head');
   if(!head)throw Error('Driver head rig is incomplete');
-  const eye=cabin.worldToLocal(head.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,.075,-.075));
+  const eye=new THREE.Vector3();
   const pivot=new THREE.Vector3().fromArray(steering.pivot),axis=new THREE.Vector3().fromArray(steering.axis).normalize();
   const turn=new THREE.Quaternion(),cabinRotation=new THREE.Quaternion(),parentRotation=new THREE.Quaternion(),rotation=new THREE.Quaternion(),delta=new THREE.Quaternion();
   const headPosition=new THREE.Vector3(),eyePosition=new THREE.Vector3();
@@ -39,7 +39,7 @@ export async function createDriver({cabin,camera,steering,asset}){
     delta.setFromAxisAngle(new THREE.Vector3(0,1,0).transformDirection(cabin.matrixWorld),sign*.26);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
     delta.setFromAxisAngle(new THREE.Vector3(0,0,1).transformDirection(cabin.matrixWorld),-sign*.035);rotateBone(bones.get(`Bip01_${side}_Clavicle`),delta);
   }
-  eye.copy(cabin.worldToLocal(head.getWorldPosition(headPosition))).add(new THREE.Vector3(0,.075,-.075));
+  eye.copy(cabin.worldToLocal(head.getWorldPosition(headPosition))).add(new THREE.Vector3(0,.053,-.005));
   const arms=['L','R'].map(side=>{
     const upper=bones.get(`Bip01_${side}_UpperArm`),lower=bones.get(`Bip01_${side}_Forearm`),hand=bones.get(`Bip01_${side}_Hand`);
     if(!upper||!lower||!hand)throw Error('Driver arm rig is incomplete');

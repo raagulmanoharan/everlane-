@@ -876,6 +876,26 @@ body[data-control-hints="off"] #hint {
   font-size: 11px;
   color: var(--ui-muted);
 }
+#wreck-notice {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f1e8d6;
+  font: 600 14px Manrope, sans-serif;
+  letter-spacing: .02em;
+  background: rgb(18 17 15 / 86%);
+  border-left: 3px solid #c78348;
+  padding: .85em 1.3em;
+  white-space: nowrap;
+}
+#wreck-notice kbd {
+  margin: 0 .4em 0 1.4em;
+  padding: .1em .45em;
+  border: 1px solid #c5b79d;
+  border-radius: .25em;
+}
+
 .recovery-curtain {
   position: fixed;
   inset: 0;

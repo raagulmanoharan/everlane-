@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import {easing} from 'maath';
 
 // Look through the windscreen toward the next crest, while keeping the wheel
 // in the lower frame. Mouse look still reveals the seated body and pedal box.
-export const COCKPIT_VIEW=Object.freeze({fov:72,pitch:-.12});
+export const COCKPIT_VIEW=Object.freeze({fov:76,pitch:-.197});
 
 // Swept near plane against a box in its local axes. Return a fraction of
 // the boom, including room for the camera at wide aspect ratios.
@@ -30,7 +31,8 @@ export function createDrivingCameras(camera,world,cockpit){
   let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
-  const followOffset=new THREE.Vector3(),followHeading=new THREE.Vector3(0,0,-1);let mountY=0,boom=1,followGrade=0;
+  const followHeading=new THREE.Vector3(0,0,-1);
+  let mountY=0,boom=1,followGrade=0,tracking;
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
   const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
@@ -88,11 +90,15 @@ export function createDrivingCameras(camera,world,cockpit){
     setViewMode(transition?'third-person':mode);
     return mode;
   }
-  function update(dt,car,position,yaw,pitch,speed=0,wheelAngle=0,motion=null){
+  function update(dt,car,position,yaw,pitch,speed=0,wheelAngle=0,motion=null,loads=null){
     dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
     const {smoothstep,damp,clamp}=THREE.MathUtils;
     const velocity=Math.abs(speed);
-    if(snap){pace=smoothstep(velocity,4,37);lead=0;}
+    if(snap){
+      pace=smoothstep(velocity,4,37);lead=0;
+      // Each cut gets fresh springs, including a reset during a spin.
+      tracking={yaw:0,orbit:yaw,fore:0,side:0};
+    }
     else if(dt>0){
       pace=damp(pace,smoothstep(velocity,4,37),3.1,dt);
       if(velocity<=4&&pace<.002)pace=0;
@@ -104,7 +110,19 @@ export function createDrivingCameras(camera,world,cockpit){
       lead=damp(lead,lateral*.022*(1-slip)-clamp(side*.06,-.3,.3)*slip,3.8,dt);
     }
     if(mode==='cockpit'){
-      offset.copy(eye).applyQuaternion(car.quaternion);camera.position.copy(position).add(offset);
+      // Seated travel is driven by acceleration measured at the Jolt fixed
+      // step. A parked steering wheel, free fall or a cut generates no kick.
+      const planted=loads?.groundedWheels>=2 && velocity>.25;
+      if(!snap && dt>0){
+        easing.damp(tracking,'fore',planted?loads.forwardG:0,.145,dt);
+        easing.damp(tracking,'side',planted?loads.rightG:0,.16,dt);
+      }
+      const fore=tracking.fore,side=tracking.side;
+      offset.copy(eye);
+      offset.x-=side*.018;
+      offset.z+=fore*(fore<0?.035:.027);
+      offset.applyQuaternion(car.quaternion);
+      camera.position.copy(position).add(offset);
       // The eye stays seated. Only high-frequency body pitch and roll are
       // isolated from the view. Heading and deliberate head motion are direct.
       bodyAngles.setFromQuaternion(car.quaternion,'YXZ');
@@ -114,21 +132,34 @@ export function createDrivingCameras(camera,world,cockpit){
         eyeAngles.z=damp(eyeAngles.z,bodyAngles.z,3.8,dt);
         eyeAngles.y=bodyAngles.y;
       }
-      lookEuler.set(pitch,yaw,0);lookRotation.setFromEuler(lookEuler);
+      lookEuler.set(pitch+fore*(fore<0?.021:.014),yaw,side*.012);lookRotation.setFromEuler(lookEuler);
       camera.quaternion.setFromEuler(eyeAngles).multiply(lookRotation);
     }else{
       heading.set(0,0,-1).applyQuaternion(car.quaternion);
       const grade=THREE.MathUtils.clamp(Math.atan2(heading.y,Math.hypot(heading.x,heading.z)),-.16,.16);
       heading.y=0;heading.normalize();
-      if(snap){followHeading.copy(heading);mountY=position.y;followGrade=grade;}
-      else if(dt>0){followHeading.lerp(heading,1-Math.exp(-dt*6)).normalize();mountY=THREE.MathUtils.damp(mountY,position.y,5,dt);followGrade=THREE.MathUtils.damp(followGrade,grade,2.5,dt);}
-      const direction=Math.atan2(-followHeading.x,-followHeading.z)+yaw;
+      // Follow the velocity through a slide without orbiting to the front
+      // when reversing. A single angular spring preserves the orbit radius
+      // through a spin, including a 180 degree heading change.
+      const bearing=Math.atan2(-heading.x,-heading.z);
+      if(snap){tracking.yaw=bearing;mountY=position.y;followGrade=grade;}
+      else if(dt>0){
+        const forward=motion?motion.x*heading.x+motion.z*heading.z:0;
+        const side=motion?motion.z*heading.x-motion.x*heading.z:0;
+        const drift=clamp(Math.atan2(side,Math.max(4,forward)),-.72,.72)*smoothstep(forward,2,9);
+        easing.dampAngle(tracking,'yaw',bearing-.52*drift,.18+.045*pace,dt,4.5,undefined,.00001);
+        easing.dampAngle(tracking,'orbit',yaw,.082,dt,Infinity,undefined,.00001);
+        mountY=damp(mountY,position.y,5,dt);
+        followGrade=damp(followGrade,grade,2.5,dt);
+      }
+      followHeading.set(-Math.sin(tracking.yaw),0,-Math.cos(tracking.yaw));
+      const direction=tracking.yaw+tracking.orbit;
       const distance=6.6+.22*pace;
       const height=clamp(2.18-pitch*4+.08*pace,1.7,5.4);
       // Follow the road's vertical attitude, not suspension chatter. The
       // bounded, damped chassis pitch also works on elevated roads and jumps;
       // no expensive terrain probes or route-specific camera overrides.
-      const slope=Math.tan(followGrade)*Math.cos(yaw);
+      const slope=Math.tan(followGrade)*Math.cos(tracking.orbit);
       offset.set(Math.sin(direction)*distance,height-slope*distance,Math.cos(direction)*distance);
       desired.copy(position).add(offset);
       target.copy(position).addScaledVector(followHeading,1.5);target.y=mountY+1.44+Math.tan(followGrade)*1.5;
@@ -139,10 +170,6 @@ export function createDrivingCameras(camera,world,cockpit){
       desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+1.1);
       // Resolve against the *displayed* orbit. Testing before damping lets
       // the interpolated boom pass through a wall even when both ends are clear.
-      offset.copy(desired).sub(position);
-      if(snap)followOffset.copy(offset);else followOffset.lerp(offset,1-Math.exp(-dt*9));
-      desired.x=position.x+followOffset.x;desired.z=position.z+followOffset.z;
-      desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+.6);
       let safe=1;
       // The aim point sits ahead of the roof. Protect the view to the
       // centre of the car as well during a sideways orbit.

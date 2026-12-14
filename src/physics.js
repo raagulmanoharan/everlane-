@@ -27,7 +27,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     return drivingSurfaceAt(terrain,point,normalY);
   }
-  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
+  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,damage,debris,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
   let ground,heightGrid,stagedX,stagedZ,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
@@ -198,6 +198,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const y=safe?.y??(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,yaw=safe?.yaw??Math.atan((terrain.roadCenter(z+1)-terrain.roadCenter(z-1))/2);
     body.setTranslation({x,y,z},true);body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
     drivetrain.reset();
+    if(reason==='manual')damage.repair();
     recovery.count++;recovery.reason=reason;recovery.pending=false;recovery.tiltSeconds=0;updateGround(x,z);
   }
   function requestRecovery(reason='manual'){
@@ -225,5 +226,5 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     acousticWait-=dt;
     if(acousticWait<=0){acousticWait=1/30;acoustics.sampleTime=contacts.state.time;acoustics.wheels=wheelAudio().map(w=>({x:w.point.x,y:w.point.y,z:w.point.z,normalY:w.normalY,contact:w.contact,suspensionLength:w.suspensionLength,retention:w.contact?retention(w.point.x,w.point.z):0,surface:w.contact?drivingSurfaceAt(terrain,w.point,w.normalY,w.material):'grass',slip:w.slip,spin:w.spin,roll:w.roll,scrub:w.scrub,sideSlip:w.sideSlip,loadShare:w.loadShare}));}
   }
-  return {body,vehicle,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
+  return {body,vehicle,debris,damage:damage.state,step,speed,wheelState,audioState,collisionStreaming,recovery,requestRecovery,completeRecovery:()=>{if(recovery.pending)recover(recovery.reason);},drivetrain:drivetrain.state,resetDrivetrain:drivetrain.reset,dispose:()=>{if(preparing){preparing.return();preparing=null;}sim.free();}};
 }

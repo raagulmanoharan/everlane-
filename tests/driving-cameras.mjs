@@ -55,3 +55,38 @@ drive.update(0,sedan,hillPosition,0,.025,37,.02);
 assert(stopped.angleTo(lens.quaternion)<1e-7);
 for(let i=0;i<180;i++)drive.update(1/60,sedan,hillPosition,0,.025,0,0);
 assert(lens.fov===58&&Math.abs(lens.position.x)<.001,'no automatic orbit on stopping');
+
+// The car can rotate through an exact half-turn on impact. Interpolating
+// opposed unit vectors leaves the chase camera stuck in front of the car.
+const crashCam=new THREE.PerspectiveCamera(58,1.78,.045,2000);
+const crashCar=new THREE.Group(),origin=new THREE.Vector3(0,1,0);
+const tracking=createDrivingCameras(crashCam,hillWorld,{driverEye:new THREE.Vector3(.4,1.28,-.15)});
+tracking.setMode('third-person',{immediate:true});
+tracking.update(0,crashCar,origin,0,.025);
+crashCar.rotation.y=Math.PI;
+for(let i=0;i<140;i++){
+  const last=crashCam.position.clone();
+  tracking.update(1/60,crashCar,origin,0,.025);
+  assert(crashCam.position.distanceTo(last)<.54,'orbit speed is bounded');
+  assert(Math.abs(Math.hypot(crashCam.position.x,crashCam.position.z)-6.6)<.001);
+}
+assert(crashCam.position.z< -6.59);
+crashCar.rotation.y=0;
+tracking.reset();
+const moving=(v,z=-17)=>tracking.update(1/60,crashCar,origin,0,.025,17,0,{x:v,y:0,z});
+for(let i=0;i<100;i++)moving(7);
+assert(crashCam.position.x<-.95,'tracks the heading of a slide');
+for(let i=0;i<100;i++)moving(0,7);
+assert(Math.abs(crashCam.position.x)<.002&&crashCam.position.z>6,'reverse remains behind');
+tracking.setMode('cockpit',{immediate:true});
+const load=(dt,groundedWheels=4)=>tracking.update(dt,crashCar,origin,0,COCKPIT_VIEW.pitch,15,0,null,{groundedWheels,forwardG:-1,rightG:.75});
+load(0);
+const rest=crashCam.position.clone();
+for(let i=0;i<90;i++)load(1/60);
+assert(Math.abs(crashCam.position.z-rest.z+.035)<.0001);
+assert(crashCam.position.x<rest.x-.013);
+const braking=crashCam.position.clone();
+load(0,0);assert(braking.equals(crashCam.position),'zero-time exposure retains spring state');
+for(let i=0;i<90;i++)load(1/60,0);
+assert(crashCam.position.distanceTo(rest)<.0001,'free fall releases the mount');
+tracking.reset();load(0);assert(crashCam.position.equals(rest));

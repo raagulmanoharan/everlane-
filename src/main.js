@@ -1,4 +1,5 @@
 import {destinationStart} from './site-receiving-road.js';
+import {createCrashVisuals} from './crash-visuals.js';
 import {createTyreSpray} from './tyre-spray.js';
 import {chooseDriveStart,crosstownIntro} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
@@ -183,6 +184,8 @@ try {
   const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
   const yieldOpening=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
   const physics=await createPhysics(world,position.x,position.z,drivingConfig,{deferRecovery:true,yieldOpening});
+  const crashVisuals=createCrashVisuals(scene,cockpit);
+  const wreckNotice=$('wreck-notice');
   const poses=createVehiclePose(physics),tyreSpray=createTyreSpray(scene);
   const cameras=createDrivingCameras(camera,world,cockpit),contactShadow=createContactShadow(scene,world);
   const initialYaw=destinationPose?.yaw??Math.atan((world.roadCenter(startZ+1)-world.roadCenter(startZ-1))/2);physics.body.setRotation({x:0,y:Math.sin(initialYaw/2),z:0,w:Math.cos(initialYaw/2)},true);
@@ -307,7 +310,7 @@ try {
     if(qaReplayController?.active){const pose=qaReplayController.apply();position.copy(car.position);lastVelocity=pose.speed;renderWheels=pose.wheels;return;}
     const pose=poses.sample(alpha),p=pose.position,q=pose.rotation;positionVehicleModel(position,p,q,cockpit.bodyToModelY);
     car.position.copy(position);car.quaternion.copy(q);lastVelocity=physics.speed();renderWheels={wheels:pose.wheels,drivetrain:physics.drivetrain};
-    cameras.update(dt,car,position,lookYaw,lookPitch,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel());
+    cameras.update(dt,car,position,lookYaw,lookPitch,lastVelocity,pose.wheels[0]?.steering||0,physics.body.linvel(),physics.drivetrain.handling);
     photography.updateView();
     const steer=pose.wheels[0]?.steering||0;cockpit.wheel.rotation.z=THREE.MathUtils.damp(cockpit.wheel.rotation.z,THREE.MathUtils.clamp(steer*5.5,-1.6,1.6),8,dt);
   }
@@ -329,7 +332,9 @@ try {
     renderer.userData.runtime.timing.begin();
     try{
     const braking=renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake;
-    nightLighting.update(dt,position,state,car.quaternion,braking);post.setBeacon(nightLighting.atmosphere);
+    crashVisuals(dt,physics,camera,Math.abs(lastVelocity));
+    if(wreckNotice.hidden===physics.damage.wrecked)wreckNotice.hidden=!physics.damage.wrecked;
+    nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps);post.setBeacon(nightLighting.atmosphere);
     headlampLevel=THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     headlamps.setLevel(headlampLevel);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
@@ -404,7 +409,7 @@ try {
   renderer.setAnimationLoop(animateGame);
   window.addEventListener('resize',()=>{if(photography.capturing)return;const v=viewport();camera.aspect=v.width/v.height;camera.updateProjectionMatrix();const limits=renderPixelLimits(v.width,v.height,devicePixelRatio);renderer.setPixelRatio(presentationPixelRatio(v.width,v.height,devicePixelRatio));quality.setViewportLimits(limits.baseRatio,limits.minRatio);renderer.setSize(v.width,v.height);post.resize(v.width,v.height);photography.resize(v.width,v.height);quality.reset();sceneBudget.reset();previousCpuMs=null;});
   document.addEventListener('visibilitychange',()=>{remoteInput.setBlocked(document.hidden||remoteBlocked());keys.clear();drag=null;accumulator=0;post.resetMotion?.();quality.reset();sceneBudget.reset();previousCpuMs=null;if(document.hidden){secondBell?.suspend();void drivingAudio.pause();}else{previous=performance.now();if(!paused)void drivingAudio.unlock();}});
-  window.__everwild={snapshot:()=>({secondBell:secondBell?.state,renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
+  window.__everwild={snapshot:()=>({damage:physics.damage,debrisCount:physics.debris.pieces.length,secondBell:secondBell?.state,renderProfile:'desktop',clouds:{...sky.userData.clouds},phoneController:remoteInput.state,journal:journal.state,paused,photography:photography.state,seed:worldSeed,frames,recovery:{...physics.recovery,transition:recoveryTransition.state},boundary:{...world.backdrop.state,limit:world.boundary().limit(position.z,position.x<world.roadCenter(position.z)?-1:1),distance:Math.abs(world.boundary().offset(position.x,position.z)),lakeCache:world.boundary().cacheSize},speed:Math.abs(lastVelocity)*3.6,drivetrain:{...physics.drivetrain},position:position.toArray(),look:[lookYaw,lookPitch],cockpit:cockpit.state,camera:cameras.state,wheels:physics.wheelState().wheels,audio:drivingAudio.state,weather:environment.state,driverEye:driverEye.toArray(),chunks:world.chunks.size,scenery:world.state,buildings:world.loadedBuildings(),place:world.regionAt(position.z,position.x),road:{...world.roadSection(position.z),character:world.route.characterAt(position.z).kind},branch:world.branchAt(position.z),roadside:world.roadsideNear(position.z),memory:{...renderer.info.memory},render:renderCounters(renderer),frameMs,quality:quality.state,sceneQuality:sceneBudget.state,interpolation:accumulator*60,viewport:viewport(),ao:ao.enabled,post:post.state,lighting:{dust:lightDust.state,probeBakes:1,runtimeProbeBakes:0,environmentSource,intensity:scene.environmentIntensity,night:nightLighting.state,headlightPreset:HEADLAMP_PROFILE,headlights:headlamps.state},headlamps:headlampLevel})};
   Object.assign(window.__everwild,{county:()=>({id:COUNTY.id,version:COUNTY.version,...county.manifest.statistics,roads:county.manifest.roads.length,roadCache:county.cacheSize})});
   if(params.has('qa')){
     qaReplayController=createReplayController({world,environment,renderer,camera,car,cockpit,physics,render,setView:toggleCamera,post,refreshClouds(){forceCloudUpdate=true;},resetPose(){poses.reset();accumulator=0;cameras.reset();}});

@@ -50,7 +50,7 @@ export function crosstownStreet(county){
     if(!tiles.has(key))tiles.set(key,[]);
     const entry={id,kind,x,y,z,angle,...details};
     tiles.get(key).push(entry);
-    if(size)solids.push({id,x,y:y+size[1]/2,z,halfExtents:size.map(v=>v/2),rotationY:angle});
+    if(size)solids.push({id,material:kind==='tree'?'wood':kind==='pole'||kind==='blade'||kind==='Basket'?'metal':'concrete',x,y:y+size[1]/2,z,halfExtents:size.map(v=>v/2),rotationY:angle});
     return entry;
   }
   function at(s,d){

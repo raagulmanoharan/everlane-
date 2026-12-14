@@ -55,6 +55,18 @@ export function tyreRecordingMix(contact={},weather={},inside=1,out={}){
  out.pan=panMass?clamp(pan/panMass,-1,1)*.50:0;
  return out;
 }
+// Load-weighted lateral work separates a sustained drift from a brief
+// straight-line lock. Wheel speed alone cannot tell the two apart.
+export function driftIntensity(contact,weather={}){
+ let drift=0;
+ for(const w of contact.wheels||[]){
+  if(!w.contact||w.normalY<.5||(w.surface!=='asphalt'&&w.surface!=='concrete'))continue;
+  const slide=clamp(((w.sideSlip||0)-.95)/4.6);
+  const pace=clamp(((w.roll??contact.speed??0)-3)/8);
+  drift+=clamp(w.loadShare??.25,0,.38)*slide*pace;
+ }
+ return clamp(drift*1.38)*(1-.58*clamp(weather.wetness))*(1-clamp(weather.snowBlend));
+}
 // From the driver's seat, tyre/water sound overtakes the motor at cruise.
 export function quietCabinMix(load,pace){
  const throttle=clamp(load),speed=clamp(pace);
@@ -76,7 +88,7 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
  const engineBus=context.createBiquadFilter(),surfaceBus=context.createBiquadFilter(),tyrePan=context.createStereoPanner?.();engineBus.type=surfaceBus.type='lowpass';
  engineBus.connect(destination);surfaceBus.connect(tyrePan||destination);tyrePan?.connect(destination);
  let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
- const levels={engine:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
+ const levels={engine:0,drift:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
  function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);
   // Independent sample phases avoid the entire road/engine bank restarting
@@ -127,8 +139,10 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);values.inside=spatial.cockpit===false?0:1;
    const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
    tyreRecordingMix(contact,weather,inside,levels);
+   levels.drift=driftIntensity(contact,weather);
    const cabin=quietInside||touring&&inside?quietCabinMix(values.load,pace):null;
    levels.engine=cabin?.engine??(.105+.065*values.load)*(inside?.8:1);
+   if(drivetrain.damage?.wrecked)levels.engine=0;
    ramp(engineBus.frequency,cabin?.cutoff??((inside?900:1700)+values.load*(inside?1800:4200)),.12);ramp(surfaceBus.frequency,cabin?.tyreCutoff??(inside?1700:5200),.15);
    if(tyrePan)ramp(tyrePan.pan,levels.pan,.09);
    const lateral=clamp(levels.squeal/.115);
@@ -140,14 +154,19 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    if(instrument){
     const coupled=clamp(drivetrain.clutch??1);
     const effort=values.load*(.45+.55*coupled);
-    levels.engine=(inside?.084:.108)+effort*(inside?.096:.106)+.015*clamp((values.rpm-900)/3000);
+    levels.engine=drivetrain.damage?.wrecked?0:(inside?.084:.108)+effort*(inside?.096:.106)+.015*clamp((values.rpm-900)/3000);
     instrument.update(audibleRPM,weights,inside,levels.engine,drivetrain.shifting,engineVoices.get(nearest));
    }
    for(const v of loops){
     const spec=engineVoices.get(v.file),surface=surfaces[v.file];
     const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
     let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
-    if(matched&&surface==='squeal')level*=quietInside?.10:.42; // natural attack is a separate recording, not a repeating shriek
+    if(surface==='squeal'){
+     if(matched)level*=quietInside?.10:.42;
+     // The tyre recording follows actual sliding load through the entire
+     // corner. Ease off on wet tarmac where water takes over from scrub.
+     level+=levels.drift*(quietInside?.08:inside?.24:.39);
+    }
     // Irregular, slowly interpolated timbral movement; never wobble the RPM
     // pitch or modulate every layer with a shared periodic LFO.
     if(now>=v.nextColour){v.colour=1+(random()*2-1)*(spec?.035:.10);v.nextColour=now+1.7+random()*4.3;}
@@ -157,13 +176,13 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
     ramp(v.gain.gain,level*v.colour,spec?.12:skid?.055:water?.14:.24);
     if(!spec)v.gain.gain.setTargetAtTime(0,now+.6,.12);
     const rate=spec?clamp(audibleRPM/spec.rpm,matched?.66:.4,matched?1.55:2.4)
-      :skid?.77+.25*lateral+.13*pace:water?.76+.34*pace+.15*spray:.8+pace*.42;
+      :skid?.75+.17*lateral+.12*pace+.19*levels.drift:water?.76+.34*pace+.15*spray:.8+pace*.42;
     ramp(v.source.playbackRate,rate,.06);
    }
    const shift=drivetrain.shiftId??0;
    if(!matched&&lastShift!==null&&shift!==lastShift){gearIndex=(gearIndex+1+Math.floor(random()*(gears.length-1)))%gears.length;playShot(gears[gearIndex],inside?.045:.025,engineBus);}
    if(matched){
-    const trigger=levels.squeal>(quietInside?.026:inside?.014:.02);
+    const trigger=levels.drift<.08&&levels.squeal>(quietInside?.026:inside?.014:.02);
     if(trigger&&!scrubOn&&now-lastTyre>(quietInside?1.1:.65)&&playShot(tyreTake,Math.min(quietInside?.046:.14,levels.squeal*(quietInside?.9:2.2)),surfaceBus))lastTyre=now;
     scrubOn=trigger||(scrubOn&&levels.squeal>(quietInside?.012:.006));
    }

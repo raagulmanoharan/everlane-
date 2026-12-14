@@ -2,7 +2,7 @@
 // speed. Only checkpoints draw, so none of these durations measure frame rate.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const label=process.argv[2]||'candidate';
+const label=process.argv[2]||'candidate',crash=process.argv.includes('--crash');
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Use a simple label');
 const root=process.cwd(),output=path.resolve('artifacts/performance/views-'+label);
 const checkpoint=`
@@ -59,6 +59,8 @@ const checkpoint=`
      if(id!==root+'/src/main.js')return;
      const hook="usageEvent('game_loaded');";
      if(!code.includes(hook))throw Error('Game load hook missing');
+     if(crash)return "import {installCrashTest} from '/tools/crash-checkpoint.js';\n"+code.replace(hook,
+       "renderer.setAnimationLoop(null);window.evaluateView=installCrashTest({world,physics,car,camera,renderer,post,poses,cameras,render,toggleCamera});"+hook);
      return "import {readDrivingFrame} from '/tools/driving-readback.js';\n"+code.replace(hook,checkpoint);
    }
  }]});
@@ -92,7 +94,13 @@ const checkpoint=`
    await page.waitForFunction(()=>!!window.evaluateView||!!document.querySelector('#error')?.offsetHeight,null,{timeout:520000});
    report.opening=await page.evaluate(()=>window.openingPerf);
    console.log('Ready for checkpoints',report.opening.tasks.sort((a,b)=>b.ms-a.ms).slice(0,4));
-   for(const [name,step,view] of [['start',0,'third-person'],['approach',436,'third-person'],['windscreen',436,'cockpit']]){
+   if(crash)for(const name of ['impact','driver']){
+     const {image,...data}=await page.evaluate(n=>window.evaluateView(n),name);
+     fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(image.split(',')[1],'base64'));
+     report.frames.push({name,...data});
+     console.log(name,data.damage.last,data.particles);
+   }
+   else for(const [name,step,view] of [['start',0,'third-person'],['approach',436,'third-person'],['windscreen',436,'cockpit']]){
      const {image,...data}=await page.evaluate(args=>window.evaluateView(...args),[step,view]);
      fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(image.split(',')[1],'base64'));
      report.frames.push({name,...data});

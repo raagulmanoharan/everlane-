@@ -22,6 +22,8 @@ const contacts=createVehicleContacts();contacts.observe({normalSpeed:10});assert
 contacts.beginStep(1);for(let i=0;i<25;i++)contacts.observe({material:'metal',normalSpeed:4,tangentSpeed:8,pan:.6});
 assert.equal(contacts.drain().length,1,'many contact triangles become one impact');assert.equal(contacts.state.scrape.speed,8);
 contacts.beginStep(.02);contacts.observe({material:'metal',normalSpeed:.1,tangentSpeed:6});assert.equal(contacts.drain().length,0,'resting/pushing does not re-trigger');
+contacts.beginStep(.04);assert.equal(contacts.state.scrape.speed,8,'preserve scrape between mixer ticks');
+contacts.beginStep(.04);assert.equal(contacts.state.scrape.speed,0,'release scrape after leaving rail');
 contacts.beginStep(.3);contacts.observe({material:'rock',normalSpeed:5});contacts.beginStep(.3);assert.equal(contacts.drain().length,0,'stale impacts are discarded');
 contacts.reset();assert.equal(contacts.state.scrape.speed,0);contacts.observe({normalSpeed:20});assert.equal(contacts.drain().length,0,'teleports are silent');
 console.log('Driving surface classification, mixed wheel contacts, snow/wetness, impacts and reset guards passed.');

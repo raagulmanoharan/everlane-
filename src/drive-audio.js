@@ -43,8 +43,9 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   function update(speedKmh,dt,weather={},drivetrain={},spatial={}) {
     speed=Math.min(140,Math.max(0,Number.isFinite(speedKmh)?Math.abs(speedKmh):0));
     const rain=rainfall(weather);
-    motor.rpm=drivetrain.rpm??850;motor.gear=drivetrain.displayGear||'D1';motor.load=drivetrain.load||0;motor.shifting=!!drivetrain.shifting;motor.rate=motor.rpm/1080;
-    levels.engine=.075+motor.load*.035;
+    const stalled=drivetrain.damage?.wrecked;
+    motor.rpm=stalled?0:drivetrain.rpm??850;motor.gear=drivetrain.displayGear||'D1';motor.load=drivetrain.load||0;motor.shifting=!!drivetrain.shifting;motor.rate=motor.rpm/1080;
+    levels.engine=stalled?0:.075+motor.load*.035;
     levels.idle=0;
     levels.intake=levels.reverse=0;
     levels.wind=Math.pow(Math.min(1,speed/100),1.5)*.055*(spatial.cockpit===false?1:.45);

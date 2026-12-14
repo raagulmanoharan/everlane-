@@ -4,6 +4,7 @@ import {Fn,vec2,vec3,float,fract,floor,sin,dot,abs,max,select,step,smoothstep,mi
 import {live,footprint,reliefNormal,surfaceLayer,noise2} from './render/surface-nodes.js';
 const paintHash=Fn(([p])=>fract(sin(dot(p,vec2(127.1,311.7))).mul(43758.5453)));
 import * as THREE from 'three';
+import {geometryAttribute} from './render/terrain-sampling.js';
 
 /** Enhance the admitted sedan atlas in place: keep its paint, dirt, normal and
  * metal/rough maps. One shared body material, no mesh split or extra draw call. */
@@ -38,9 +39,20 @@ export function createVehicleFinish(source){
    const exterior=max(body,smoothstep(1.25,1.36,positionLocal.y));
    const paint=mask.mul(exterior);
    const enamel=mix(vec3(1.18,.47,.063),vec3(1.39,.68,.177),oxidation);
-   return {color:s.color.mul(mix(vec3(1),enamel,paint)).mul(float(1).sub(mask.mul(dirt.mul(.35).add(oxidation.mul(.12))))),
+   const base=s.color.mul(mix(vec3(1),enamel,paint)).mul(float(1).sub(mask.mul(dirt.mul(.35).add(oxidation.mul(.12)))));
+   // A single per-vertex wear field on the impacted shell. The gear lever,
+   // wipers and steering wheel use this finish too and stay untouched.
+   const wear=geometryAttribute('impactWear','float',float(0));
+   // Stretch the abrasion along the length of a panel. The paint darkens
+   // at a fold and wears through only at a few high spots.
+   const rub=noise2(panelUV.mul(vec2(4.6,46)).add(patina.mul(3)));
+   const cut=wear.mul(rub.mul(.61).add(.58).add(grit.sub(.5).mul(.17).mul(resolved)));
+   const chips=smoothstep(.76,1.05,cut);
+   const steel=mix(vec3(.021,.018,.014),vec3(.14,.126,.109),smoothstep(.98,1.18,cut));
+   const bruised=base.mul(float(1).sub(smoothstep(.22,1,cut).mul(.49)));
+   return {color:mix(bruised,steel,chips),metalness:mix(s.metalness,.57,chips),
      normal:normalize(mix(s.normal,wetNormal,.45)),roughness:mix(s.roughness,max(.28,s.roughness.mul(.75)),mask.mul(wetNode).mul(float(1).sub(sillDirt.mul(.7)))).add(oxidation.mul(mask).mul(.08)).clamp(0,1),
-     clearcoat:paint.mul(wetNode.mul(.51).add(.25)).mul(float(1).sub(sillDirt.mul(.75))),
+     clearcoat:paint.mul(float(1).sub(chips)).mul(wetNode.mul(.51).add(.25)).mul(float(1).sub(sillDirt.mul(.75))),
      clearcoatRoughness:mix(.26,.11,wetNode).add(sillDirt.mul(.18)).add(patina.mul(.06)).add(beads.mul(.055)),clearcoatNormal:normalize(mix(wetNormal,normalViewGeometry,.15))};
  });
  return {material,update(weather){wet.value=THREE.MathUtils.clamp(weather.wetness||0,0,1)*(1-(weather.snowBlend||0));clock.value=weather.elapsed||0;}};

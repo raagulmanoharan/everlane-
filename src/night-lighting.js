@@ -71,7 +71,7 @@ export function createNightLighting(scene,world){
     atmosphere,enabled:true,
     setEnabled(value){this.enabled=!!value;},
     get dustSources(){return dustSources;},
-    update(dt,position,state,vehicleRotation=null,braking=false){
+    update(dt,position,state,vehicleRotation=null,braking=false,broken=0){
       timer+=dt;
       if(timer>=.2||dt===0||revision!==world.streamRevision||position.distanceToSquared(lastPosition)>64){
         timer=0;revision=world.streamRevision;lastPosition.copy(position);
@@ -138,7 +138,7 @@ export function createNightLighting(scene,world){
       spill.forEach((l,i)=>{const s=emitters[i];
         if(rear&&i>=2){
           l.position.set(i===2?-.64:.64,.73,2.56).applyQuaternion(vehicleRotation).add(position);
-          l.color.setHex(0xff1206);l.distance=3.9;l.intensity=night*(braking?5.25:1.65);return;
+          l.color.setHex(0xff1206);l.distance=3.9;l.intensity=(broken&(1<<i))?0:night*(braking?5.25:1.65);return;
         }
         l.distance=24;
         if(!s){l.intensity=0;return;}l.position.set(s.x,s.y,s.z);l.color.setHex(s.color||0xffce8b);l.intensity=night*(s.power||180)*fade(l.position.distanceTo(position),110,160)*(s.seed===undefined?1:neonPower(s.seed,elapsed));});

@@ -1,0 +1,97 @@
+{
+  "library": "https://git.patch.gg/patch/car.git",
+  "revision": "96d732c21f3c084b806d93334b5d872a8986d9dc",
+  "directory": "public/audio",
+  "files": [
+    {
+      "file": "metal-light-0.ogg",
+      "title": "MTLimpt_Metal Impact Medium Bang Resonate x17",
+      "author": "harrisonlace",
+      "source": "https://freesound.org/people/harrisonlace/sounds/798843/",
+      "license": "CC0-1.0",
+      "sha256": "4e84644307e1a8b261ad5e1201416c05d95adf86f79d8b3b8b68499d1b891add",
+      "bytes": 9917
+    },
+    {
+      "file": "metal-light-6.ogg",
+      "title": "metal_collision.wav",
+      "author": "RichieMcMullen",
+      "source": "https://freesound.org/people/RichieMcMullen/sounds/386798/",
+      "license": "CC0-1.0",
+      "sha256": "b391fed80b60b98b18bfbf359e65b72b612182a63167d1f53019ce2acd2623da",
+      "bytes": 5056
+    },
+    {
+      "file": "metal-heavy-0.ogg",
+      "title": "Car Crash_EXT.wav",
+      "author": "PauliusI",
+      "source": "https://freesound.org/people/PauliusI/sounds/346299/",
+      "license": "CC0-1.0",
+      "sha256": "b5cb472a5f428f95542ae80d74c7667fbf0032389756c6b9531610574dd3b53c",
+      "bytes": 13418
+    },
+    {
+      "file": "metal-heavy-1.ogg",
+      "title": "Car Crash",
+      "author": "squareal",
+      "source": "https://freesound.org/people/squareal/sounds/237375/",
+      "license": "CC0-1.0",
+      "sha256": "150056dba4fd13206a5bbeb953093d86ced14bfa6fe7fa0b2aa0482a245873c6",
+      "bytes": 24418
+    },
+    {
+      "file": "metal-heavy-2.ogg",
+      "title": "Hood Impact",
+      "author": "LPA134",
+      "source": "https://freesound.org/people/LPA134/sounds/329516/",
+      "license": "CC0-1.0",
+      "sha256": "d227e8008dc706848179bb4b122f9c757919c22389b30e3b2432d1e198257eb0",
+      "bytes": 13180
+    },
+    {
+      "file": "metal-heavy-3.ogg",
+      "title": "Hood Impact",
+      "author": "LPA134",
+      "source": "https://freesound.org/people/LPA134/sounds/329516/",
+      "license": "CC0-1.0",
+      "sha256": "77efa7484988ffdcef47d44a689247e7a0acfcd1d22e029a6b1acf2775b020f6",
+      "bytes": 4687
+    },
+    {
+      "file": "wood-heavy-2.ogg",
+      "title": "FXSaSc Wood Tree Trunk Impact Ground Forest 5 Variants",
+      "author": "Profispiesser",
+      "source": "https://freesound.org/people/Profispiesser/sounds/550918/",
+      "license": "CC0-1.0",
+      "sha256": "600f2547f326e16b63a2f2c2f002c912192decf6a860a17c4fea0f09ef3b9ab2",
+      "bytes": 5897
+    },
+    {
+      "file": "rock-heavy-0.ogg",
+      "title": "impact-stone-heavy.wav",
+      "author": "kasparsj",
+      "source": "https://freesound.org/people/kasparsj/sounds/513694/",
+      "license": "CC0-1.0",
+      "sha256": "92da91776d380f3771062dd34e9043d3fe6cf6b112043c7bfcd4d2b68185da36",
+      "bytes": 5679
+    },
+    {
+      "file": "snap-heavy-1.ogg",
+      "title": "Wood Crack 1",
+      "author": "utsuru",
+      "source": "https://freesound.org/people/utsuru/sounds/183453/",
+      "license": "CC0-1.0",
+      "sha256": "1166953c4cbd54a86531c73a1af31bcf48f19d983d226c50bed1e767bef4ba81",
+      "bytes": 6595
+    },
+    {
+      "file": "loop-scrape.ogg",
+      "title": "Metal Scraping on Concrete",
+      "author": "deleted_user_7146007",
+      "source": "https://freesound.org/people/deleted_user_7146007/sounds/383794/",
+      "license": "CC0-1.0",
+      "sha256": "7dc869ae7bfd5ed345a86d02128dcf16645247bd5082a15c01758a0e6467f960",
+      "bytes": 22921
+    }
+  ]
+}

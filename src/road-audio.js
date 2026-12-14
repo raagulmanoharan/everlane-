@@ -1,3 +1,4 @@
+import {createImpactAudio} from './impact-audio.js';
 import {ROAD_SURFACES} from './road-synthesis.js';
 import {createVehicleFoley} from './vehicle-foley.js';
 const clamp=(n,a=0,b=1)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):a;
@@ -25,25 +26,28 @@ export function createRoadAudio(context,destination,{seed=1,recordedSurfaces=fal
   let node,disposed=false,status='loading',error=null,lastUpdate=-Infinity,epoch=-1,impactCount=0,lastImpact=null;
   const foley=createVehicleFoley();let foleyCount=0,lastFoley=null;
   let values=roadAudioValues();
-  const ready=(async()=>{try{
+  const recordings=recordedSurfaces?createImpactAudio(context,destination,seed):null;
+  const worklet=(async()=>{try{
     if(!context.audioWorklet)throw Error('Surface audio requires AudioWorklet');
     await context.audioWorklet.addModule(new URL('./road-synthesis.js',import.meta.url));if(disposed)return;
     node=new AudioWorkletNode(context,'everwild-road',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{seed}});
     node.connect(destination);status='running';node.onprocessorerror=()=>{status='error';error='Surface audio processor stopped';};
   }catch(e){if(!disposed){status='unavailable';error=e.message;}}})();
   return {
-    ready,
+    ready:Promise.all([worklet,recordings?.ready]),
     update(contact={},weather={},spatial={}){
       if(disposed)return;
       if(contact.epoch!==epoch){epoch=contact.epoch;foley.reset();node?.port.postMessage({type:'reset'});lastUpdate=-Infinity;}
-      const motion=foley.update(contact);
-      if(context.currentTime-lastUpdate>=1/30){lastUpdate=context.currentTime;values=roadAudioValues(contact,weather,spatial);values.flex=motion.flex;if(recordedSurfaces){values.asphalt=values.concrete=values.gravel=values.dirt=values.rock=values.grass=values.slip=0;}node?.port.postMessage({type:'surface',values});}
-      if(!node||status!=='running')return;
-      for(const event of contact.impacts||[]){node.port.postMessage({type:'impact',event});impactCount++;lastImpact={...event};}
-      if(motion.event){node.port.postMessage({type:'foley',event:motion.event});foleyCount++;lastFoley={...motion.event};}
+      const motion=foley.update(contact),inside=spatial.cockpit!==false;
+      if(context.currentTime-lastUpdate>=1/30){lastUpdate=context.currentTime;values=roadAudioValues(contact,weather,spatial);values.flex=motion.flex;if(recordings?.update(contact,inside))values.scrape=0;if(recordedSurfaces){values.asphalt=values.concrete=values.gravel=values.dirt=values.rock=values.grass=values.slip=0;}node?.port.postMessage({type:'surface',values});}
+      for(const event of contact.impacts||[]){
+        if(!recordings?.hit(event,inside))node?.port.postMessage({type:'impact',event});
+        impactCount++;lastImpact={...event};
+      }
+      if(node&&motion.event){node.port.postMessage({type:'foley',event:motion.event});foleyCount++;lastFoley={...motion.event};}
     },
-    reset(){lastUpdate=-Infinity;foley.reset();node?.port.postMessage({type:'reset'});},
-    get state(){return {status,error,thread:'AudioWorklet',impactCapacity:6,impactCount,lastImpact,foleyCount,lastFoley,foleyCapacity:2,values:{...values}};},
-    dispose(){disposed=true;node?.port.postMessage({type:'dispose'});node?.disconnect();node?.port.close();status='disposed';},
+    reset(){lastUpdate=-Infinity;recordings?.reset();foley.reset();node?.port.postMessage({type:'reset'});},
+    get state(){return {status,error,recordings:recordings?.state,thread:'AudioWorklet',impactCapacity:6,impactCount,lastImpact,foleyCount,lastFoley,foleyCapacity:2,values:{...values}};},
+    dispose(){disposed=true;recordings?.dispose();node?.port.postMessage({type:'dispose'});node?.disconnect();node?.port.close();status='disposed';},
   };
 }
