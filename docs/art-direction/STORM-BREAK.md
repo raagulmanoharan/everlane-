@@ -1,5 +1,7 @@
 # Storm break in Mere County
 
+[View the gameplay gallery and compare the two builds](storm-break/README.md)
+
 Open `/?route=storm-break&view=chase` on the game server for the highway view under a break in the clouds. Press C to see the same light from the cabin.
 
 ## Visual plan

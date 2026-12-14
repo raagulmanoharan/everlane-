@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Everwild • Storm break</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#ebe9dd;font:16px/1.5 system-ui,sans-serif}main{max-width:1192px;margin:auto;padding:4vw 4vw 8vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,6vw,66px);font-weight:450;letter-spacing:-.05em;margin:4px 0 16px;line-height:1.1}h2{font-weight:470;font-size:24px}p{color:#bbc7c3;max-width:72ch;margin:.6rem 0 1.2rem}small,figcaption{color:#e1b783;letter-spacing:.13em;font-weight:600;text-transform:uppercase;font-size:11px}
+button{cursor:pointer;border-radius:24px;padding:10px 20px;font:inherit;color:#e5e6dc;background:transparent;border:1px solid #465351}
+button[aria-pressed=true]{color:#111e1a;background:#dce9d9;border-color:#dce9d9}
+.stage{--pos:36%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#182226}
+.stage img,.stage input{position:absolute;inset:0;width:100%;height:100%;margin:0}.stage img{pointer-events:none}.stage input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage:focus-within{outline:3px solid #e4b67f;outline-offset:4px}#after{clip-path:inset(0 0 0 var(--pos))}.handle{position:absolute;height:100%;width:2px;background:#fef5dd;left:var(--pos);pointer-events:none}
+.handle span{position:absolute;left:50%;top:52%;width:38px;height:38px;background:#fff3db;transform:translate(-50%,-50%);border-radius:32px;color:#151a1b;font-size:19px;text-align:center;line-height:36px}
+.tag{position:absolute;top:14px;left:14px;padding:5px 12px;font-size:12px;background:#10181bd9;border-radius:4px;pointer-events:none}.tag.new{left:auto;right:14px}
+figure{margin:24px 0 0}figure img{width:100%;display:block;border-radius:4px}section{margin-top:38px;padding-top:18px;border-top:1px solid #323e3b}
+small{display:block}nav{gap:7px}figcaption{margin:0 0 9px}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px}strong{color:#e8ede0}code{color:#ffcf9b;overflow-wrap:anywhere}
+.stats{display:flex;gap:14px;flex-wrap:wrap;padding-top:1rem}article{flex:1 1 200px;background:#1c2829;border-radius:5px;padding:18px}article b{font-weight:450;display:block;font-size:25px;margin:6px 0}article p{margin:0;font-size:14px}@media(max-width:650px){.grid{display:block}nav{margin-bottom:10px}.tag{top:8px;left:8px}.tag.new{right:8px}}
+</style></head>
+<body><main><header><div><small>Everwild &nbsp; / &nbsp; Mere County</small><h1>Storm break</h1></div><nav aria-label="Camera"><button id="chase" aria-pressed="true">Chase</button><button id="cabin" aria-pressed="false">Cockpit</button></nav></header>
+<p>Drag the divider to compare WebGPU gameplay captures at the same location. Switch to cockpit for a fixed camera comparison.</p>
+<div class="stage" id="stage"><img id="before" alt="Original game"><img id="after" alt="Revised game"><div class="handle"><span>↔</span></div><div class="tag">Original</div><div class="tag new">Revised</div><input id="divider" type="range" min="0" max="100" value="36" aria-label="Amount of original gameplay visible"></div>
+<p id="work" aria-live="polite"></p>
+<div class="stats"><article><small>Median update</small><b>5.0 → 4.3 ms</b><p>4,386 Jolt town updates</p></article><article><small>95th percentile</small><b>8.2 → 7.8 ms</b><p>World update time on CPU</p></article><article><small>Distant terrain</small><b>2.70 → 0.49 s</b><p>Total work over the drive</p></article></div>
+<p>The 600 m town run kept full road coverage and cleared all queues. The longest update still took 81.4 ms. These are CPU timings. The browser used a software WebGPU adapter, so real GPU frame rates remain unverified.</p>
+<section><h2>From concept to gameplay</h2><p>The low sun, glints of amber light, weathered car and timber utility line guided the new materials and lighting. The roads and terrain come from the existing county.</p><figure><figcaption>ImageGen concept art</figcaption><img src="../references/mere-storm-break-concept.webp" alt="Stormy mountain interchange and suspension bridge in an imagined landscape"></figure>
+<div class="grid"><div><figure><figcaption>Gameplay · After dark</figcaption><img src="after-night.webp" alt="Headlights on the county highway"></figure><p>Use <code>/?route=storm-break&amp;view=chase</code> on the game server. Press C to switch cameras.</p><p>Open <strong>Places → County map</strong> in the pause menu. Choose a road by clicking or press Enter to select the centre of the map. The route follows the road network and updates when you reopen the map.</p></div>
+<figure><figcaption>In-game map · Greywater Coast Road</figcaption><img src="map.webp" alt="A plotted route to the coast"></figure></div></section>
+</main><script>
+const photos=["before-third-person.webp","after-third-person.webp","before-cockpit.webp","after-cockpit.webp"],el=id=>document.getElementById(id);
+function show(index){
+ el('before').src=photos[index];el('after').src=photos[index+1];
+ el('chase').setAttribute('aria-pressed',String(!index));el('cabin').setAttribute('aria-pressed',String(!!index));
+ el('work').textContent=index?'Cockpit • 4.88M to 3.43M triangles, 567 to 720 draws.':'Chase • 2.34M to 1.96M triangles, 405 to 520 draws. The new mount sits lower and slightly to the left.';
+}
+el('chase').onclick=()=>show(0);el('cabin').onclick=()=>show(2);
+el('divider').oninput=e=>el('stage').style.setProperty('--pos',e.target.value+'%');show(0);
+</script></body></html>
