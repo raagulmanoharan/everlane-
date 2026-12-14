@@ -9,14 +9,46 @@ const candidate=readAtlas(),m=candidate.manifest;
 assert(m.roadCharacter,'run against a re-aligned candidate');
 const baselineRoot=process.env.ROAD_BASELINE_ROOT||'public'+m.roadCharacter.baseline,baseline=readAtlas(baselineRoot),old=baseline.manifest;
 const changed=new Map(m.roadCharacter.changed.map(r=>[r.id,r]));
-assert.equal(m.pointFloats,old.pointFloats,'no added road samples');
+// The later Crosstown bake split Pump Street into two junctions joined by
+// three short links. Keep the original invariants everywhere outside that edit.
+const town=new Set(m.roads.filter(r=>m.crosstown&&r.crosstown).map(r=>r.id));
+const pump='mere-city:block:13:8';
+const added=m.crosstown?[0,1,2].map(i=>pump+'/through-'+i):[];
+assert.equal(m.pointFloats,old.pointFloats+added.length*10*8,'only the three ten-sample links may add points');
+assert.deepEqual(m.roads.map(r=>r.id),[...old.roads.map(r=>r.id),...added]);
+for(const [i,id] of added.entries()){
+ const r=candidate.roads.get(id);
+ assert(town.has(id));assert.equal(r.count,10);assert.equal(r.start,old.pointFloats/8+i*10);
+}
 assert.deepEqual(candidate.sites,baseline.sites,'all frozen site data survives');
-for(const k of ['nodes','districtLots','clues','pavementOffsets','roadworks','discoveryMigration','riverOfHills','measuredTerrain','discoveryReserves','bridges','overpasses','access'])assert.deepEqual(m[k],old[k],k+' preserved');
-assert.deepEqual(m.graph.map(({length,...edge})=>edge),old.graph.map(({length,...edge})=>edge),'same connected topology');
-assert.deepEqual(m.roads.map(r=>r.id),old.roads.map(r=>r.id));
+for(const k of ['clues','roadworks','discoveryMigration','riverOfHills','measuredTerrain','discoveryReserves','bridges','overpasses','access'])assert.deepEqual(m[k],old[k],k+' preserved');
+const nodeIds=m.crosstown?[pump+'-east',pump+'/link-west',pump+'-east/link-east']:[];
+assert.deepEqual(m.nodes.map(n=>n.id),[...old.nodes.map(n=>n.id),...nodeIds]);
+const outside=n=>!m.crosstown||!/^mere-city:block:1[0-3]:8(?:$|\/arm-[0-3]$)/.test(n.id)&&!nodeIds.includes(n.id);
+assert.deepEqual(m.nodes.filter(outside),old.nodes.filter(outside),'all other junctions preserved');
+assert.deepEqual(m.districtLots.map(l=>l.id),old.districtLots.map(l=>l.id),'no parcels lost');
+for(const [i,lot] of m.districtLots.entries())if(!m.crosstown||!lot.crosstown)assert.deepEqual(lot,old.districtLots[i]);
+const newFrom=new Map(m.crosstown?[
+ ['mere-city:east:8/part-13-1',nodeIds[0]],['mere-city:north:13/part-8-1',nodeIds[0]],
+ [pump+'/turn-0-3',nodeIds[2]],[pump+'/turn-1-2',nodeIds[1]],
+]:[]);
+const topology=old.graph.map(({length,...edge})=>newFrom.has(edge.road)?{...edge,from:newFrom.get(edge.road)}:edge);
+const chain=[pump,nodeIds[1],nodeIds[2],nodeIds[0]];
+for(const [i,road] of added.entries())topology.push({id:road+':1',road,from:chain[i],to:chain[i+1]});
+assert.deepEqual(m.graph.map(({length,...edge})=>edge),topology,'only Pump Street topology changes');
+const local=new Uint8Array(m.pointFloats/8);
+for(const id of town){
+ const r=candidate.roads.get(id);local.fill(1,r.start,r.start+r.count);
+}
+for(const offsets of [m.pavementOffsets,old.pavementOffsets])for(const k in offsets){
+ if(!local[k])assert.equal(m.pavementOffsets[k],old.pavementOffsets[k],'paving preserved at '+k);
+}
 const world=Object.assign(Object.create(World.prototype),{county:candidate,seed:m.seedNumber,route:createCountyRoute(candidate),size:64});
 let moved=0,checks=0,maxSupportError=0;
-for(const r of m.roads){const prior=baseline.roads.get(r.id);assert.equal(r.start,prior.start);assert.equal(r.count,prior.count);
+for(const r of m.roads){
+ if(added.includes(r.id))continue;
+ const prior=baseline.roads.get(r.id);assert.equal(r.start,prior.start);assert.equal(r.count,prior.count);
+ if(town.has(r.id))continue; // Geometry and all corner drives are checked in crosstown.mjs.
  for(let j=0;j<r.count;j++){
   const k=(r.start+j)*8,was=baseline.points.subarray(k,k+8),now=candidate.points.subarray(k,k+8);
   if(!changed.has(r.id)){assert.deepEqual(now,was);continue;}
@@ -38,5 +70,5 @@ for(let z=COUNTY.trunk.minZ;z<=COUNTY.trunk.maxZ;z+=16){const p=baseline.trunkAt
 const before=roadMetrics(a),after=roadMetrics(b);assert(after.nearStraightPercent<before.nearStraightPercent*.65,'driver-scale bend improvement');assert(after.minimumRadius>=240,'highway radius supports 23 m/s at less than 0.23 g lateral acceleration');
 assert(after.driverView.curvedPercent>55,'visible bends occupy most of the valley drive');
 assert(changed.size>=20&&moved>3000,'meaningful regional scope');
-const report={passed:true,atlasRoot:process.env.COUNTY_ATLAS_ROOT||COUNTY.assetRoot,changedRoads:changed.size,movedSamples:moved,physicalSupportChecks:checks,maxSupportError,trunk:{before,after},roadSamplesUnchanged:m.pointFloats/8};
+const report={passed:true,atlasRoot:process.env.COUNTY_ATLAS_ROOT||COUNTY.assetRoot,changedRoads:changed.size,movedSamples:moved,physicalSupportChecks:checks,maxSupportError,trunk:{before,after},originalRoadSamples:old.pointFloats/8,addedLinkSamples:added.length*10};
 fs.mkdirSync('artifacts/road-character',{recursive:true});fs.writeFileSync('artifacts/road-character/'+(process.env.COUNTY_ATLAS_ROOT?'candidate-geometry.json':'geometry.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
