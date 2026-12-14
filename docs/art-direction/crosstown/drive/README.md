@@ -1,5 +1,7 @@
 # Old Crosstown Hill driving evaluation
 
+[Latest foliage, engine audio and driving tests](wear/README.md)
+
 [Baseline data](before.json) · [Selected build](after.json) · [Longer terrain slice](longer-terrain-slice.json) · [Cache trial](cache-trial.json)
 
 The chase camera starts outside the shops on Alder Avenue. The moving views show the same car after 436 physics steps under throttle, about 58 km/h. Select a frame to inspect the asphalt, paint, roadside and camera position at 1088 × 612.
