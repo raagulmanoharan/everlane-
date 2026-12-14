@@ -1,0 +1,122 @@
+{
+  "label": "grove",
+  "camera": {
+    "motion": [
+      {
+        "hz": 30,
+        "fovRangeDeg": 1.1281,
+        "yawRangeDeg": 1.5219,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7265
+      },
+      {
+        "hz": 60,
+        "fovRangeDeg": 1.1332,
+        "yawRangeDeg": 1.5194,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7335
+      },
+      {
+        "hz": 120,
+        "fovRangeDeg": 1.137,
+        "yawRangeDeg": 1.5196,
+        "sideTravelM": 0,
+        "zoomTravelM": 0.1999,
+        "cockpitRmsDegPerSec": 7.7362
+      }
+    ],
+    "obstructions": {
+      "orbitSamples": 300,
+      "blocked": 0,
+      "shops": 9,
+      "shopClips": 0
+    }
+  },
+  "road": {
+    "tiles": 28,
+    "samples": 6638,
+    "missingPavement": 0,
+    "missingStripe": 0,
+    "buried": 0,
+    "minPaintGapMm": 5,
+    "maxPaintGapMm": 5
+  },
+  "failures": [],
+  "sourceSha256": "ec450a5f14597e23d93ded4118a4fb9f3678c7c910b2279968bb444192bc198a",
+  "drive": {
+    "metres": 1000.0638,
+    "recoveries": 0,
+    "steps": 3737,
+    "missingRoad": 0,
+    "missingGround": 0,
+    "missingNearSamples": 0,
+    "lateTiles": 0,
+    "tilesPublished": 143,
+    "closestTileM": 162.4587,
+    "peakTreeJobs": 27,
+    "drainUpdates": 1142,
+    "drained": true
+  },
+  "profiling": {
+    "trace": false,
+    "phaseTimers": false
+  },
+  "residency": {
+    "peakTreeMiB": 318.2266,
+    "deferred": 180
+  },
+  "trees": {
+    "samples": 7448,
+    "roots": 124,
+    "missing": 0,
+    "proxyOnly": 151,
+    "lostNative": 0,
+    "mediumRescues": 0
+  },
+  "startup": {
+    "longTasks": 83,
+    "largestMs": 1944,
+    "firstDrawMs": 1944,
+    "readyAtMs": 106518
+  },
+  "worldUpdateCpuMs": {
+    "median": 5.2,
+    "p95": 8.6,
+    "p99": 21.4,
+    "worst": 179.1,
+    "over16_67": 56,
+    "over50": 10
+  },
+  "paintPixels": {
+    "rows": 190,
+    "empty": 0,
+    "longestGap": 0,
+    "paintRedP10": 131,
+    "paintRedP90": 146
+  },
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "kmh": 0,
+      "draws": 639,
+      "triangles": 1609916
+    },
+    {
+      "name": "approach",
+      "step": 436,
+      "kmh": 59.0803,
+      "draws": 605,
+      "triangles": 1739365
+    },
+    {
+      "name": "windscreen",
+      "step": 436,
+      "kmh": 59.0803,
+      "draws": 855,
+      "triangles": 2922158
+    }
+  ]
+}
