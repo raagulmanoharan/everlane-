@@ -1,3 +1,4 @@
+import {assertDistrictTopology,pumpLinks} from './helpers/district-topology.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
@@ -12,8 +13,7 @@ const changed=new Map(m.roadCharacter.changed.map(r=>[r.id,r]));
 // The later Crosstown bake split Pump Street into two junctions joined by
 // three short links. Keep the original invariants everywhere outside that edit.
 const town=new Set(m.roads.filter(r=>m.crosstown&&r.crosstown).map(r=>r.id));
-const pump='mere-city:block:13:8';
-const added=m.crosstown?[0,1,2].map(i=>pump+'/through-'+i):[];
+const added=pumpLinks(m);
 assert.equal(m.pointFloats,old.pointFloats+added.length*10*8,'only the three ten-sample links may add points');
 assert.deepEqual(m.roads.map(r=>r.id),[...old.roads.map(r=>r.id),...added]);
 for(const [i,id] of added.entries()){
@@ -22,20 +22,7 @@ for(const [i,id] of added.entries()){
 }
 assert.deepEqual(candidate.sites,baseline.sites,'all frozen site data survives');
 for(const k of ['clues','roadworks','discoveryMigration','riverOfHills','measuredTerrain','discoveryReserves','bridges','overpasses','access'])assert.deepEqual(m[k],old[k],k+' preserved');
-const nodeIds=m.crosstown?[pump+'-east',pump+'/link-west',pump+'-east/link-east']:[];
-assert.deepEqual(m.nodes.map(n=>n.id),[...old.nodes.map(n=>n.id),...nodeIds]);
-const outside=n=>!m.crosstown||!/^mere-city:block:1[0-3]:8(?:$|\/arm-[0-3]$)/.test(n.id)&&!nodeIds.includes(n.id);
-assert.deepEqual(m.nodes.filter(outside),old.nodes.filter(outside),'all other junctions preserved');
-assert.deepEqual(m.districtLots.map(l=>l.id),old.districtLots.map(l=>l.id),'no parcels lost');
-for(const [i,lot] of m.districtLots.entries())if(!m.crosstown||!lot.crosstown)assert.deepEqual(lot,old.districtLots[i]);
-const newFrom=new Map(m.crosstown?[
- ['mere-city:east:8/part-13-1',nodeIds[0]],['mere-city:north:13/part-8-1',nodeIds[0]],
- [pump+'/turn-0-3',nodeIds[2]],[pump+'/turn-1-2',nodeIds[1]],
-]:[]);
-const topology=old.graph.map(({length,...edge})=>newFrom.has(edge.road)?{...edge,from:newFrom.get(edge.road)}:edge);
-const chain=[pump,nodeIds[1],nodeIds[2],nodeIds[0]];
-for(const [i,road] of added.entries())topology.push({id:road+':1',road,from:chain[i],to:chain[i+1]});
-assert.deepEqual(m.graph.map(({length,...edge})=>edge),topology,'only Pump Street topology changes');
+assertDistrictTopology(m,old);
 const local=new Uint8Array(m.pointFloats/8);
 for(const id of town){
  const r=candidate.roads.get(id);local.fill(1,r.start,r.start+r.count);

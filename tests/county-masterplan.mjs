@@ -96,7 +96,17 @@ assert(riverDecks > 20, "multiple real river crossings");
 let flyovers = 0,
   minClearance = Infinity;
 for (const p of m.overpasses) {
-  const found = atlas.candidates(p.x, p.z, { radius: 30 });
+  // At Pump Street the new staggered junction shifted the lower centreline
+  // 6.08 m under the existing flyover. Project the recorded point onto its
+  // named street, still inside the original deck, before checking both roads.
+  let crossing = p;
+  if (m.crosstown && p.under === "mere-city:north:13") {
+    const lower = atlas.nearest(p.x, p.z, { ground: true, radius: 8 });
+    assert(lower?.road.crosstown && lower.road.parent === p.under);
+    assert(lower.distance < 7.7, "lower street still passes under the deck");
+    crossing = lower;
+  }
+  const found = atlas.candidates(crossing.x, crossing.z);
   const decks = found.filter(
       (q) => q.structure === "deck" && q.distance < q.width / 2,
     ),
@@ -112,7 +122,7 @@ for (const p of m.overpasses) {
     Math.max(...ground.map((q) => q.surfaceY));
   assert(clearance > 6, `flyover clearance ${clearance}`);
   minClearance = Math.min(minClearance, clearance);
-  for (const pier of atlas.supportsNear(p.x, p.z, 60, (x, z) =>
+  for (const pier of atlas.supportsNear(crossing.x, crossing.z, 60, (x, z) =>
     world.groundHeightAt(x, z),
   )) {
     const lower = atlas.nearest(pier.x, pier.z, { ground: true, radius: 18 });

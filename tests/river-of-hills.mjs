@@ -1,3 +1,4 @@
+import {assertDistrictTopology} from './helpers/district-topology.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -10,8 +11,8 @@ assert(p,'Candidate profile required');
 const baseline=readAtlas('public/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdcf9fa3a930b821d865d85256e2dc6c912');
 const road=atlas.roads.get(p.roadId),old=baseline.roads.get(p.roadId);
 assert.deepEqual(atlas.sites,baseline.sites,'All twelve discoveries, photographs and frozen addresses retain their IDs/poses');
-assert.deepEqual(atlas.manifest.graph.map(({length,...edge})=>edge),baseline.manifest.graph.map(({length,...edge})=>edge),'graph topology preserved across later regional curve refinements');
-for(const key of ['nodes','districtLots','access','clues','lakes','rivers'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
+assertDistrictTopology(atlas.manifest,baseline.manifest);
+for(const key of ['access','clues','lakes','rivers'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
 // Regional refits intentionally changed other roads after the measured-route
 // bake. Verify the full original authoring contract on that immutable parent,
 // then prove this corridor survived the later refit byte for byte. The regional
