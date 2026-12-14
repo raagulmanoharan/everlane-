@@ -1,5 +1,5 @@
 {
-  "captureNotes": "Historical series before the scheduling change. See lightingWind for the latest WebGPU frames and checks.",
+  "captureNotes": "See glassAndSpray for the latest WebGPU captures. Previous drive measurements are retained for comparison.",
   "release": {
     "assetRoot": "/world/releases/b3d406261ae18f23895fc33fe0d1862efa112001d65976c0bdd6696fd0e0e86c",
     "roadPointHash": "6c940626fcade5dad1d416969db6be84aaa9d6986ff324b33a4629e4c7c03143",
@@ -833,5 +833,121 @@
       ],
       "unresolved": []
     }
+  },
+  "glassAndSpray": {
+    "renderer": "Chromium with software WebGPU, 1088 × 612. Stationary pairs use identical camera and weather settings. The driving pair uses the same controls and seed with small differences in the physics simulation. Counts cover all rendering passes. Hardware FPS was not measured.",
+    "baseline": "e1fe746d147a5b51c037b17e3e76f8a055ecd9bc",
+    "route": "Crosstown, 22 metres from the start. The last view follows 436 Jolt steps at 60 Hz under throttle.",
+    "views": {
+      "clear": {
+        "camera": "cockpit",
+        "speedKmh": 0,
+        "roadWetness": 0.87915,
+        "rainIntensity": 0,
+        "fogDensity": 0.00971,
+        "wipersActive": false,
+        "before": {
+          "image": "windscreen-before.png",
+          "glassWetness": 0.83302,
+          "drawCalls": 894,
+          "triangles": 3346784
+        },
+        "after": {
+          "image": "windscreen.png",
+          "glassWetness": 0,
+          "drawCalls": 894,
+          "triangles": 3346784
+        }
+      },
+      "rear": {
+        "camera": "third-person",
+        "speedKmh": 0,
+        "roadWetness": 0.88254,
+        "rainIntensity": 0,
+        "fogDensity": 0.00983,
+        "wipersActive": false,
+        "before": {
+          "image": "rear-window-before.png",
+          "glassWetness": 0.87694,
+          "drawCalls": 608,
+          "triangles": 1957306
+        },
+        "after": {
+          "image": "rear-window.png",
+          "glassWetness": 0,
+          "drawCalls": 608,
+          "triangles": 1957306
+        }
+      },
+      "wet": {
+        "camera": "cockpit",
+        "speedKmh": 0,
+        "roadWetness": 1,
+        "rainIntensity": 1,
+        "fogDensity": 0.01268,
+        "wipersActive": true,
+        "before": {
+          "image": "windscreen-rain-before.png",
+          "glassWetness": 0.95694,
+          "drawCalls": 901,
+          "triangles": 3375386
+        },
+        "after": {
+          "image": "windscreen-rain.png",
+          "glassWetness": 0.82623,
+          "drawCalls": 901,
+          "triangles": 3375386
+        }
+      },
+      "spray": {
+        "camera": "third-person",
+        "roadWetness": 1,
+        "rainIntensity": 0.99628,
+        "fogDensity": 0.01277,
+        "wipersActive": true,
+        "before": {
+          "image": "tyre-spray-before.png",
+          "glassWetness": 0.99886,
+          "drawCalls": 524,
+          "triangles": 1774921,
+          "speedKmh": 61.46961,
+          "sprayCapacity": 40,
+          "sprayActive": true
+        },
+        "after": {
+          "image": "tyre-spray.png",
+          "glassWetness": 0.99867,
+          "drawCalls": 524,
+          "triangles": 1774865,
+          "speedKmh": 61.5367,
+          "sprayCapacity": 12,
+          "sprayActive": true
+        },
+        "cameraSeparationMetres": 0.01091,
+        "note": "These comparisons advance the simulation between frames. Some scenery is still loading. The final cutoff for faint spray in overcast weather was added afterward. All 12 recorded samples in this rain frame were above the cutoff."
+      }
+    },
+    "testFiles": [
+      "tests/architectural-glass.mjs",
+      "tests/driving-surfaces.mjs",
+      "tests/environment-weather-input.mjs",
+      "tests/headlamps.mjs",
+      "tests/persistent-wet-weather.mjs",
+      "tests/photography.mjs",
+      "tests/postprocessing.mjs",
+      "tests/pre-rain-dust.mjs",
+      "tests/precipitation-transitions.mjs",
+      "tests/tyre-contact-surfaces.mjs",
+      "tests/tyre-pose-interpolation.mjs",
+      "tests/tyre-spray.mjs",
+      "tests/vehicle-fit.mjs",
+      "tests/vehicle-foley.mjs",
+      "tests/weather-glass-lifecycle.mjs",
+      "tests/wet-reflections.mjs"
+    ],
+    "builds": [
+      "npm run build",
+      "npm run build:game"
+    ]
   }
 }

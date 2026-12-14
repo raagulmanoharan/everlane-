@@ -2,6 +2,23 @@
 
 One kilometre of Mere City, from the shops on Alder Avenue to the water tower on Pump Street. These are in-game WebGPU frames and county map captures. The [street](../references/crosstown.webp), [rain](../references/crosstown-rain.webp) and [abandonment](../references/crosstown-abandoned.webp) studies are separate ImageGen references. [Asset sources](sources.json) · [Street audit](../../audits/high-pass/README.md) · [Test results](checks.json)
 
+## Clear glass and tyre spray
+
+![Looking down Alder Avenue through the dry windscreen](windscreen.png)
+
+The rain has stopped and the road is still wet. In the [earlier frame](windscreen-before.png) the game put water on the glass whenever the asphalt was wet. The glass now collects water from rain and dries faster as the car picks up speed. Dirt catches the light near the seals. The centre stays clear between drops.
+
+| View | Before | After |
+| --- | --- | --- |
+| Windscreen, no rain | [Original](windscreen-before.png) | [Clear view](windscreen.png) |
+| Rear window | [Original](rear-window-before.png) | [Tint and heater lines](rear-window.png) |
+| Windscreen in heavy rain | [Original](windscreen-rain-before.png) | [Wipers and beads](windscreen-rain.png) |
+| Tyre spray at 61.5 km/h | [Original](tyre-spray-before.png) | [Short spray](tyre-spray.png) |
+
+The three stationary views match exactly in camera position and weather. In the driving pair, the car reached 61.47 and 61.54 km/h. The cameras finished 1.1 cm apart. Some scenery was still loading as the simulation advanced between frames.
+
+The game now throws small flecks from each rear tyre in standing water. They fall back in 0.18 seconds, down from 0.54. Dry glass skips the droplet calculations. The shader takes one scene sample per pixel, down from three, and the spray uses at most 12 instances, down from 40.
+
 ## Light and wind on Alder Avenue
 
 ![The car’s red running lights and warm streetlamps in the evening mist](running-lights.png)
@@ -64,13 +81,13 @@ In this earlier version, 124 street trees shared the avenue with 410 patches of 
 
 Compare the same view 22 metres into the avenue in [earlier daylight](day.png), [earlier rain](rain.png), [the bark pass](bark.png) and [the first planting pass](first-growth.png). The moving and water tower shots below show the earlier driving and weather work.
 
-## Wet driving
+## Earlier wet driving study
 
 ![Tyre spray approaching Alder Avenue](moving.png)
 
 The streetlights follow the time of day. The crown of the road sheds water, shallow ruts hold it and the gutter drains at the corners. The tyres, road shader, wet contact sound and spray all sample the same drainage field. The moving shot uses a short scripted throttle input with Jolt physics and the chase camera turned slightly to the side.
 
-## The water tower
+## Earlier water tower study
 
 ![Rain near Pump Street](tower.png)
 
@@ -132,7 +149,9 @@ The overgrown street run had no missing near-ground samples, no missing road and
 
 ## Reproduce the checks
 
-The latest suite passed 193 checks on the first run. Five more passed after updating the weather inputs, the camera fixture and the expected geometry of the split Pump Street junction. The [report](checks.json) identifies those reruns. Both production builds include the wind texture.
+The glass and spray changes passed 16 focused test files and both production builds. The [report](checks.json) lists the files and capture settings. For the two direct checks, run `node --test tests/weather-glass-lifecycle.mjs tests/tyre-spray.mjs`.
+
+The previous full suite passed 193 checks on the first run. Five more passed after updating the weather inputs, the camera fixture and the expected geometry of the split Pump Street junction. The [report](checks.json) identifies those reruns. Both production builds include the wind texture.
 
 ```sh
 node tests/crosstown.mjs
