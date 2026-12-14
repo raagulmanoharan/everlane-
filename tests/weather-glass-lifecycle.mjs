@@ -17,6 +17,39 @@ function fixture() {
     close(){glass.material.dispose();for(const pane of panes)pane.geometry.dispose();}};
 }
 
+test('glass follows precipitation and dries independently of standing water',()=>{
+  const parked=fixture(),moving=fixture();
+  try{
+    const road={wetness:1,rainIntensity:0};
+    for(const {glass} of [parked,moving]){
+      glass.update(0,60,road);
+      assert.equal(glass.state.wetness,0,'a wet road cannot put drops on dry glass');
+      glass.update(0,2,{wetness:0,rainIntensity:1});
+      assert(glass.state.wetness>.7,'the first shower wets the glass before the road fills');
+    }
+    parked.glass.update(0,7,road);
+    moving.glass.update(75,7,road);
+    const resting=parked.glass.state.wetness,driving=moving.glass.state.wetness;
+    assert(driving>0&&driving<resting&&resting<.7,'residual drops clear faster in the airflow');
+    moving.glass.update(75,60,road);
+    assert.equal(moving.glass.state.wetness,0,'dry glass returns to the dry shader path');
+  }finally{parked.close();moving.close();}
+});
+
+test('rain advances both wipers and they park even while the road stays wet',()=>{
+  const f=fixture();
+  try{
+    const blades=[0,.3].map(x=>({group:new THREE.Group(),axis:[0,0,1],pivot:[x,0,0]}));
+    f.glass.attachWipers(blades,{center:[0,0,0],u:[1,0,0],v:[0,1,0],normalOut:[0,0,1],width:1.5,height:.8});
+    f.glass.update(0,.75,{weatherAmount:.95,wetness:0});
+    const sweeping=f.glass.state;
+    assert(sweeping.wipersActive&&sweeping.wiperMeshAngles.every(angle=>angle<-.1));
+    f.glass.update(0,2,{weatherAmount:.95,snowBlend:1,wetness:1});
+    assert(!f.glass.state.wipersActive&&f.glass.state.wiperMeshAngles.every(angle=>angle===0));
+    assert(f.glass.state.wetness<sweeping.wetness);
+  }finally{f.close();}
+});
+
 test('all cabin panes sample one pre-glass scene per render, including later renders within the same RAF',()=>{
   const f=fixture();try{
     f.bind();f.draw();assert.equal(f.copies.length,1,'later panes must not copy already refracted glass');

@@ -1,4 +1,4 @@
-import {atan, length, smoothstep, sub, mul, clamp, acos, mod, min, mix, Fn, vec2, dot, sin, fract, floor, add, pow, abs, step, dFdx, dFdy, max, vec3, struct, normalize, cross, sign} from 'three/tsl';
+import {atan, length, smoothstep, sub, mul, clamp, acos, mod, min, mix, Fn, If, vec2, dot, sin, fract, floor, add, pow, abs, step, dFdx, dFdy, max, vec3, struct, normalize, cross, sign} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function glassSurfaceGraph(uniforms){
 const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSourceDust,glassWiperOrigin,glassWiperU,glassWiperV,glassWiperNormal,glassWiperPivotA,glassWiperPivotB,glassWiperSize,glassWiperRadii,glassWiperBase,glassWiperPhase,glassWiperEnabled}=stageBindings(uniforms,{"glassMin":"vec3","glassMax":"vec3","glassTime":"float","glassRain":"float","glassWetness":"float","glassSpeed":"float","glassSourceDust":"float","glassWiperOrigin":"vec3","glassWiperU":"vec3","glassWiperV":"vec3","glassWiperNormal":"vec3","glassWiperPivotA":"vec2","glassWiperPivotB":"vec2","glassWiperSize":"vec2","glassWiperRadii":"vec2","glassWiperBase":"vec2","glassWiperPhase":"float","glassWiperEnabled":"float"});
@@ -70,54 +70,53 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSource
 		normal: 'vec3',
 		roughness: 'float',
 		height: 'float',
-		edge: 'float',
-		coords: 'vec2',
-		dirt: 'float',
-		dust: 'float',
-		rim: 'float',
-		speck: 'float'
+		coating: 'float',
+		fresnel: 'float'
 	}, 'GlassState' );
 
 	const glassSurface = /*@__PURE__*/ Fn( ( [ baseColor, baseNormal, baseRoughness, opacity, vGlassPosition, vGlassSurfaceNormal, vViewPosition ] ) => {
 
 		const diffuseColor = (baseColor).toVar();
-		diffuseColor.a.mulAssign( opacity );
+		const uploadedDust = diffuseColor.a.mul( glassSourceDust ).toVar();
 		const normal = (baseNormal).toVar();
 		const roughnessFactor = (baseRoughness).toVar();
-		const uploadedDust = (clamp( diffuseColor.a.div( max( opacity, .001 ) ), 0., 1. ).mul( glassSourceDust )).toVar();
 		const glassExtent = (max( glassMax.sub( glassMin ), vec3( .01 ) )).toVar();
 		const glassSide = (step( abs( vGlassSurfaceNormal.z ), abs( vGlassSurfaceNormal.x ) )).toVar();
 		const glassUV = (mix( vGlassPosition.xy, vGlassPosition.zy, glassSide )).toVar();
 		const glassY = (vGlassPosition.y.sub( glassMin.y ).div( glassExtent.y )).toVar();
 		const glassEdge = (pow( sub( 1., smoothstep( .025, .22, glassY ) ), 2. ).mul( .85 ).add( pow( smoothstep( .83, .99, glassY ), 2. ).mul( .35 ) )).toVar();
 		const glassMottle = (glassNoise( glassUV.mul( 27. ) ).mul( glassNoise( glassUV.mul( 6.1 ).add( 19. ) ) )).toVar();
-		const glassSmudge = (pow( glassNoise( glassUV.mul( vec2( 6.2, 18.7 ) ).add( 5. ) ), 4. ).mul( .38 )).toVar();
-		const glassDirt = (clamp( glassEdge.mul( add( .4, glassMottle.mul( .7 ) ) ).add( glassSmudge ), 0., 1. )).toVar();
+		const glassDirt = (clamp( glassEdge.mul( add( .4, glassMottle.mul( .7 ) ) ), 0., 1. )).toVar();
 
 		// Tiny isolated mineral specks, deliberately sparse across the clear area.
 
-		const glassSpeck = (smoothstep( .88, .98, glassNoise( glassUV.mul( 320. ) ) ).mul( .14 )).toVar();
-		const glassBeads = (glassDrops( glassUV, 0., 25., .38 ).add( glassDrops( glassUV.add( vec2( 1.7, 6.4 ) ), 0., 67., .19 ).mul( .38 ) ).mul( glassWetness )).toVar();
-		const glassMoving = (glassDrops( glassUV.add( vec2( 3.6, 2.1 ) ), 1., 19., .23 ).mul( glassRain )).toVar();
+		const glassSpeck = (smoothstep( .88, .98, glassNoise( glassUV.mul( 320. ) ) ).mul( .025 )).toVar();
 		const glassLocal = (vGlassPosition.sub( glassWiperOrigin )).toVar();
 		const glassPlane = (vec2( dot( glassLocal, glassWiperU ), dot( glassLocal, glassWiperV ) )).toVar();
 		const glassOnWindshield = (sub( 1., smoothstep( .05, .085, abs( dot( glassLocal, glassWiperNormal ) ) ) ).mul( smoothstep( .55, .75, abs( dot( normalize( vGlassSurfaceNormal ), glassWiperNormal ) ) ) )).toVar();
 		glassOnWindshield.mulAssign( sub( 1., smoothstep( glassWiperSize.x.mul( .5 ), glassWiperSize.x.mul( .5 ).add( .02 ), abs( glassPlane.x ) ) ) );
 		glassOnWindshield.mulAssign( sub( 1., smoothstep( glassWiperSize.y.mul( .5 ), glassWiperSize.y.mul( .5 ).add( .02 ), abs( glassPlane.y ) ) ) );
-		const glassCleared = (min( sweptGlass( glassPlane, glassWiperPivotA, glassWiperBase.x, glassWiperRadii.x ), sweptGlass( glassPlane, glassWiperPivotB, glassWiperBase.y, glassWiperRadii.y ) )).toVar();
-		const glassWipeMask = (mix( 1., glassCleared, glassOnWindshield.mul( glassWiperEnabled ) )).toVar();
-
 		// Edge deposits follow the actual windshield frame, including its sides.
 
 		const frameEdge = (pow( clamp( max( abs( glassPlane.x ).div( glassWiperSize.x.mul( .5 ) ), abs( glassPlane.y ).div( glassWiperSize.y.mul( .5 ) ) ), 0., 1. ), 9. )).toVar();
 		glassDirt.assign( clamp( glassDirt.add( glassOnWindshield.mul( frameEdge ).mul( add( .25, glassMottle.mul( .5 ) ) ) ), 0., 1. ) );
-		glassBeads.mulAssign( glassWipeMask );
-		glassMoving.mulAssign( glassWipeMask );
+		// Skip all three bead fields and the swept arcs on a dry window.
+		const glassBeads = vec3( 0. ).toVar(), glassMoving = vec3( 0. ).toVar();
+		If( glassWetness.greaterThan( 0. ).or( glassRain.greaterThan( 0. ) ), () => {
+			const glassCleared = (min( sweptGlass( glassPlane, glassWiperPivotA, glassWiperBase.x, glassWiperRadii.x ), sweptGlass( glassPlane, glassWiperPivotB, glassWiperBase.y, glassWiperRadii.y ) )).toVar();
+			const glassWipeMask = (mix( 1., glassCleared, glassOnWindshield.mul( glassWiperEnabled ) )).toVar();
+
+			glassBeads.assign( glassDrops( glassUV, 0., 25., .38 ).add( glassDrops( glassUV.add( vec2( 1.7, 6.4 ) ), 0., 67., .19 ).mul( .38 ) ).mul( glassWetness ).mul( glassWipeMask ) );
+			glassMoving.assign( glassDrops( glassUV.add( vec2( 3.6, 2.1 ) ), 1., 19., .23 ).mul( glassRain ).mul( glassWipeMask ) );
+		} );
 		const glassHeight = (glassBeads.x.add( glassMoving.x ).mul( .00028 ).add( glassBeads.z.add( glassMoving.z ).mul( .00006 ) )).toVar();
 		const glassRim = (glassBeads.y.add( glassMoving.y )).toVar();
 		diffuseColor.rgb.assign( mix( diffuseColor.rgb, vec3( .23, .25, .19 ), glassDirt.mul( .40 ) ) );
-		diffuseColor.a.assign( clamp( opacity.add( uploadedDust.mul( .13 ) ).add( glassDirt.mul( .11 ) ).add( glassSpeck ).add( glassRim.mul( .065 ) ).add( glassMoving.z.mul( .055 ) ), .0, .5 ) );
-		roughnessFactor.assign( clamp( roughnessFactor.add( glassDirt.mul( .20 ) ).add( glassSmudge.mul( .25 ) ), .025, .29 ) );
+		// The source atlas includes opaque texels. Let these catch light along
+		// the seals without laying an opaque film across the driver's view.
+		const coating = glassDirt.mul( uploadedDust.mul( .025 ).add( .05 ) )
+			.add( glassSpeck ).add( glassRim.mul( .055 ) ).clamp( 0., .10 ).toVar();
+		roughnessFactor.assign( clamp( roughnessFactor.add( glassDirt.mul( .12 ) ), .025, .20 ) );
 		const glassQx = (dFdx( vViewPosition.negate() )).toVar(), glassQy = (dFdy( vViewPosition.negate() )).toVar();
 		const glassRx = (cross( glassQy, normal )).toVar(), glassRy = (cross( normal, glassQx )).toVar();
 		const glassDet = (dot( glassQx, glassRx )).toVar();
@@ -126,10 +125,10 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSource
 
 		// Grazing angles catch the sky while straight-ahead vision stays clear.
 
-		const glassFresnel = (pow( sub( 1., abs( dot( normal, normalize( vViewPosition ) ) ) ), 4. )).toVar();
-		diffuseColor.a.assign( min( .57, diffuseColor.a.add( glassFresnel.mul( .13 ) ) ) );
+		const glassFresnel = sub( 1., abs( dot( normal, normalize( vViewPosition ) ) ) ).clamp().pow( 5. ).toVar();
+		diffuseColor.a.assign( opacity.add( coating ).add( glassFresnel.mul( .13 ) ) );
 
-		return GlassState( diffuseColor, normal, roughnessFactor, glassHeight, frameEdge, glassUV, glassDirt, uploadedDust, glassRim, glassSpeck );
+		return GlassState( diffuseColor, normal, roughnessFactor, glassHeight, coating, glassFresnel );
 
 	});
 return glassSurface;

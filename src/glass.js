@@ -20,8 +20,8 @@ export function createWeatherGlass({renderer,camera}={}) {
   const wiperRotation=new THREE.Quaternion();
   const wipers=[];
   const material=new WeatherGlassMaterial({
-    name:'Weathered laminated glass',color:0xa4b3bb,metalness:0,roughness:.055,
-    transparent:true,opacity:.095,side:THREE.DoubleSide,depthWrite:false,
+    name:'Weathered laminated glass',color:0xa4b3bb,metalness:0,roughness:.03,
+    transparent:true,opacity:.04,side:THREE.DoubleSide,depthWrite:false,
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });
   configureGlass(material,uniforms);
@@ -108,20 +108,23 @@ export function createWeatherGlass({renderer,camera}={}) {
     },
     update(speed,dt,weather={}){
       const amount=Number.isFinite(weather.weatherAmount)?weather.weatherAmount:0;
-      lastRain=Number.isFinite(weather.rainIntensity)?weather.rainIntensity:THREE.MathUtils.clamp((amount-.42)/.5,0,1)*(1-(weather.snowBlend||0));
-      // Residual droplets evaporate more slowly than rain starts; the initial
-      // overcast view has clean, dry central glass with quiet edge wear.
-      const target=Number.isFinite(weather.wetness)?weather.wetness:lastRain;
-      wetness+= (target-wetness)*(1-Math.exp(-Math.max(dt,0)/(target>wetness?2:35)));
-      uniforms.glassTime.value+=Math.max(dt,0);
+      const rain=Number.isFinite(weather.rainIntensity)?weather.rainIntensity:THREE.MathUtils.clamp((amount-.42)/.5,0,1)*(1-(weather.snowBlend||0));
+      lastRain=THREE.MathUtils.clamp(rain,0,1);
+      // Road water persists long after the rain. Only precipitation replenishes
+      // the beads on the glass, and airflow sheds them faster at speed (km/h).
+      const seconds=lastRain>wetness?1.2:14/(1+Math.min(Math.abs(speed),120)/50);
+      const elapsed=Math.max(dt,0);
+      wetness+=(lastRain-wetness)*(1-Math.exp(-elapsed/seconds));
+      if(lastRain===0&&wetness<.001)wetness=0;
+      uniforms.glassTime.value+=elapsed;
       uniforms.glassRain.value=lastRain;uniforms.glassWetness.value=wetness;
       uniforms.glassSpeed.value=Math.abs(speed);
       if(wipers.length){
         if(lastRain>.015){
-          wiperPhase=(wiperPhase+Math.max(dt,0)*(.9+lastRain*2.3))%(Math.PI*2);
+          wiperPhase=(wiperPhase+elapsed*(.9+lastRain*2.3))%(Math.PI*2);
           wiperAngle=(.5-.5*Math.cos(wiperPhase))*THREE.MathUtils.degToRad(68);
         }else{
-          wiperAngle*=Math.exp(-Math.max(dt,0)*7);
+          wiperAngle*=Math.exp(-elapsed*7);
           if(wiperAngle<.001){wiperAngle=0;wiperPhase=0;}
         }
         for(const wiper of wipers)wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));
