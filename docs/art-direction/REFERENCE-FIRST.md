@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Rain on Alder Avenue
+
+The [ImageGen reference](crosstown/drive/storm/concept.webp) guided the leather gloves, worn jacket, shoulder belt and water on the glass. The [browser captures](crosstown/drive/storm/README.md) show the licensed Rocketbox rig fitted in Blender to the existing right-hand-drive sedan. The first side view exposed a floating belt end and glove material above the wrists. The finished belt anchors inside the measured door pillar and the gloves follow the hand texture seams. The dashboard still has less detail than the reference.
+
 ## High Pass
 
 The [ImageGen concept](references/high-pass-concept.webp) set the direction for

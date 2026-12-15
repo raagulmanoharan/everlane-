@@ -1,0 +1,683 @@
+{
+  "gameCommit": "b7ef935cfe6bf2769b9543eeec87164e9f622534",
+  "frameConditions": "Chromium software WebGPU. 436 fixed steps at 60 Hz. The baseline did not advance the glass clock during skipped frames. Capture preceded the final road query cache. Heights, speed, vegetation scheduling and camera framing may differ.",
+  "baselineCommit": "ab340a5f0c1e947734bc3ecd6b2311e6cac5caa4",
+  "baseline": [
+    {
+      "camera": "approach",
+      "speedKmh": 66.1488,
+      "recoveries": 0,
+      "fov": 58.469552,
+      "drawCalls": 626,
+      "triangles": 1775056,
+      "wetness": 1,
+      "rainIntensity": 0.933748,
+      "imageSha256": "72fa94a477e6f656cbf817c757ee7523b4e3f9f497e478aa2576372df6bc8b46"
+    },
+    {
+      "camera": "windscreen",
+      "speedKmh": 66.1488,
+      "recoveries": 0,
+      "fov": 76,
+      "drawCalls": 964,
+      "triangles": 3202752,
+      "wetness": 1,
+      "rainIntensity": 0.933748,
+      "imageSha256": "eccb01af2f697e8658a32f6169df82e50337ae8e0117f08e27e4949381dad5b6"
+    }
+  ],
+  "frames": [
+    {
+      "camera": "occupant",
+      "speedKmh": 66.51962,
+      "recoveries": 0,
+      "fov": 41,
+      "drawCalls": 606,
+      "triangles": 1854489,
+      "wiperAngle": 0.707759,
+      "wetness": 1,
+      "rainIntensity": 0.933845,
+      "imageSha256": "8f28f9ab935f80ef3b81b6ad69988f3e547862647eb69c72e85506f6eb9df280"
+    },
+    {
+      "camera": "approach",
+      "speedKmh": 66.51962,
+      "recoveries": 0,
+      "fov": 58.51067,
+      "drawCalls": 617,
+      "triangles": 1819652,
+      "wiperAngle": 0.707759,
+      "wetness": 1,
+      "rainIntensity": 0.933845,
+      "imageSha256": "bec28d6544aaeb063e0e1fb3af0637c4d6bcf2611dc7f30d23b046fc2ee5b117"
+    },
+    {
+      "camera": "windscreen",
+      "speedKmh": 66.51962,
+      "recoveries": 0,
+      "fov": 76,
+      "drawCalls": 876,
+      "triangles": 2768753,
+      "wiperAngle": 0.707759,
+      "wetness": 1,
+      "rainIntensity": 0.933845,
+      "imageSha256": "81b4aa8b33c8e44bf8a1b7ca08a27070e7f2700a5b8ff82cd98ee1bc6d51105f"
+    },
+    {
+      "camera": "repeat",
+      "speedKmh": 66.51962,
+      "recoveries": 0,
+      "fov": 76,
+      "drawCalls": 794,
+      "triangles": 2524762,
+      "wiperAngle": 0.707759,
+      "wetness": 1,
+      "rainIntensity": 0.933845,
+      "imageSha256": "81b4aa8b33c8e44bf8a1b7ca08a27070e7f2700a5b8ff82cd98ee1bc6d51105f"
+    }
+  ],
+  "driver": {
+    "passed": true,
+    "bytes": 1595068,
+    "triangles": 7588,
+    "bones": 80,
+    "images": [
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ]
+    ],
+    "selfContained": true,
+    "facialRig": true,
+    "hairCutout": true,
+    "feet": [
+      {
+        "side": "L",
+        "soleClearance": 0.002437,
+        "kneeAngle": 135.332365
+      },
+      {
+        "side": "R",
+        "soleClearance": 0.002437,
+        "kneeAngle": 139.084896
+      }
+    ],
+    "maxFingerGapMetres": 0.009552
+  },
+  "plantClearance": {
+    "result": {
+      "groundcover": [
+        2825,
+        0,
+        0,
+        0,
+        0,
+        2825
+      ],
+      "understory": [
+        4742,
+        0,
+        0,
+        0,
+        0,
+        4742
+      ]
+    },
+    "errors": []
+  },
+  "handling": [
+    {
+      "name": "stop-dry",
+      "wetness": 0,
+      "brakeStart": {
+        "x": -0.202431,
+        "y": 0.938046,
+        "z": -123.104897,
+        "speed": 22.233488,
+        "t": 9.833333
+      },
+      "stop": {
+        "distance": 26.134286,
+        "seconds": 2.7
+      },
+      "maxSlipDegrees": 0.43121,
+      "slidingSeconds": 0,
+      "finalSlipDegrees": -0.056604
+    },
+    {
+      "name": "stop-wet",
+      "wetness": 1,
+      "brakeStart": {
+        "x": 0.061422,
+        "y": 0.938049,
+        "z": -126.820427,
+        "speed": 22.227508,
+        "t": 9.95
+      },
+      "stop": {
+        "distance": 34.487791,
+        "seconds": 3.15
+      },
+      "maxSlipDegrees": 0.421443,
+      "slidingSeconds": 0,
+      "finalSlipDegrees": -0.251365
+    },
+    {
+      "name": "turn--1",
+      "wetness": 0.85,
+      "brakeStart": null,
+      "stop": null,
+      "maxSlipDegrees": 3.453161,
+      "slidingSeconds": 0,
+      "finalSlipDegrees": 0.030809
+    },
+    {
+      "name": "turn-1",
+      "wetness": 0.85,
+      "brakeStart": null,
+      "stop": null,
+      "maxSlipDegrees": 3.456527,
+      "slidingSeconds": 0,
+      "finalSlipDegrees": -0.293557
+    },
+    {
+      "name": "slide--1",
+      "wetness": 0.85,
+      "brakeStart": null,
+      "stop": null,
+      "maxSlipDegrees": 16.752762,
+      "slidingSeconds": 1.5,
+      "finalSlipDegrees": 0.02122
+    },
+    {
+      "name": "slide-1",
+      "wetness": 0.85,
+      "brakeStart": null,
+      "stop": null,
+      "maxSlipDegrees": 16.895223,
+      "slidingSeconds": 1.516667,
+      "finalSlipDegrees": 0.044016
+    }
+  ],
+  "streamingScope": "World.update in Chromium at a requested 60 Hz, real Jolt, map and workers, without graphics. Times include scheduling and can vary with host load. The first run also shared the host with the software renderer.",
+  "withConcurrentRendering": {
+    "steps": 3744,
+    "pathMetres": 1000.063818,
+    "progressMetres": 996.194821,
+    "completed": true,
+    "recoveries": 0,
+    "maxErrorMetres": 0.10682,
+    "treeCoverage": {
+      "samples": 7460,
+      "roots": 124,
+      "missing": 0,
+      "proxyOnly": 338,
+      "lostNative": 0,
+      "mediumRescues": 0
+    },
+    "roadChecks": 63,
+    "detailedRoadSamples": 63,
+    "roadMissing": 0,
+    "carTileMissing": 0,
+    "nearCoverageMissing": 0,
+    "browserErrors": [],
+    "assetErrors": [],
+    "worldUpdateMs": {
+      "count": 3744,
+      "totalMs": 27882.8,
+      "p50Ms": 5.3,
+      "p95Ms": 11.2,
+      "p99Ms": 65,
+      "maxMs": 241.2,
+      "over16Ms": 116,
+      "over50Ms": 55
+    },
+    "over50": [
+      {
+        "step": 42,
+        "positionMetres": 0.801425,
+        "ms": 174.8
+      },
+      {
+        "step": 206,
+        "positionMetres": 23.947167,
+        "ms": 90.8
+      },
+      {
+        "step": 208,
+        "positionMetres": 24.396497,
+        "ms": 70.5
+      },
+      {
+        "step": 209,
+        "positionMetres": 24.623598,
+        "ms": 72.4
+      },
+      {
+        "step": 213,
+        "positionMetres": 25.545639,
+        "ms": 87.3
+      },
+      {
+        "step": 430,
+        "positionMetres": 84.689225,
+        "ms": 67.3
+      },
+      {
+        "step": 431,
+        "positionMetres": 84.965304,
+        "ms": 77.1
+      },
+      {
+        "step": 433,
+        "positionMetres": 85.517463,
+        "ms": 241.2
+      },
+      {
+        "step": 434,
+        "positionMetres": 85.793542,
+        "ms": 90.4
+      },
+      {
+        "step": 627,
+        "positionMetres": 138.885056,
+        "ms": 131.6
+      },
+      {
+        "step": 628,
+        "positionMetres": 139.159914,
+        "ms": 207.3
+      },
+      {
+        "step": 629,
+        "positionMetres": 139.434773,
+        "ms": 63.8
+      },
+      {
+        "step": 633,
+        "positionMetres": 140.53421,
+        "ms": 50.7
+      },
+      {
+        "step": 635,
+        "positionMetres": 141.083439,
+        "ms": 65.3
+      },
+      {
+        "step": 812,
+        "positionMetres": 189.723358,
+        "ms": 66.3
+      },
+      {
+        "step": 814,
+        "positionMetres": 190.27307,
+        "ms": 65
+      },
+      {
+        "step": 816,
+        "positionMetres": 190.822783,
+        "ms": 60.7
+      },
+      {
+        "step": 817,
+        "positionMetres": 191.097639,
+        "ms": 182
+      },
+      {
+        "step": 819,
+        "positionMetres": 191.647358,
+        "ms": 75.2
+      },
+      {
+        "step": 823,
+        "positionMetres": 192.74678,
+        "ms": 102.7
+      },
+      {
+        "step": 1000,
+        "positionMetres": 241.386054,
+        "ms": 60.4
+      },
+      {
+        "step": 1001,
+        "positionMetres": 241.660893,
+        "ms": 63.6
+      },
+      {
+        "step": 1002,
+        "positionMetres": 241.935746,
+        "ms": 154.5
+      },
+      {
+        "step": 1003,
+        "positionMetres": 242.210583,
+        "ms": 57.8
+      },
+      {
+        "step": 1004,
+        "positionMetres": 242.485435,
+        "ms": 92.7
+      },
+      {
+        "step": 1192,
+        "positionMetres": 294.133091,
+        "ms": 114.5
+      },
+      {
+        "step": 1194,
+        "positionMetres": 294.682411,
+        "ms": 94.6
+      },
+      {
+        "step": 1195,
+        "positionMetres": 294.95707,
+        "ms": 52.2
+      },
+      {
+        "step": 1196,
+        "positionMetres": 295.231825,
+        "ms": 68.5
+      },
+      {
+        "step": 1365,
+        "positionMetres": 341.666966,
+        "ms": 109.4
+      },
+      {
+        "step": 1366,
+        "positionMetres": 341.941808,
+        "ms": 63.7
+      },
+      {
+        "step": 1374,
+        "positionMetres": 344.140182,
+        "ms": 142.6
+      },
+      {
+        "step": 1375,
+        "positionMetres": 344.414845,
+        "ms": 59.9
+      },
+      {
+        "step": 1527,
+        "positionMetres": 386.163252,
+        "ms": 66.9
+      },
+      {
+        "step": 1529,
+        "positionMetres": 386.712589,
+        "ms": 112.7
+      },
+      {
+        "step": 1689,
+        "positionMetres": 430.487706,
+        "ms": 178.6
+      },
+      {
+        "step": 1846,
+        "positionMetres": 473.29217,
+        "ms": 145.2
+      },
+      {
+        "step": 1848,
+        "positionMetres": 473.837301,
+        "ms": 75.2
+      },
+      {
+        "step": 1850,
+        "positionMetres": 474.382429,
+        "ms": 52.1
+      },
+      {
+        "step": 1851,
+        "positionMetres": 474.654985,
+        "ms": 55.6
+      },
+      {
+        "step": 2007,
+        "positionMetres": 517.459966,
+        "ms": 154.8
+      },
+      {
+        "step": 2008,
+        "positionMetres": 517.73546,
+        "ms": 84.1
+      },
+      {
+        "step": 2163,
+        "positionMetres": 560.598316,
+        "ms": 87.1
+      },
+      {
+        "step": 2169,
+        "positionMetres": 562.257943,
+        "ms": 59.4
+      },
+      {
+        "step": 2171,
+        "positionMetres": 562.811153,
+        "ms": 58.3
+      },
+      {
+        "step": 2317,
+        "positionMetres": 603.170784,
+        "ms": 94.9
+      },
+      {
+        "step": 2460,
+        "positionMetres": 642.569262,
+        "ms": 56.7
+      },
+      {
+        "step": 2614,
+        "positionMetres": 684.951427,
+        "ms": 100.8
+      },
+      {
+        "step": 2773,
+        "positionMetres": 728.773449,
+        "ms": 59.7
+      },
+      {
+        "step": 2917,
+        "positionMetres": 768.440624,
+        "ms": 125.6
+      },
+      {
+        "step": 3326,
+        "positionMetres": 881.11682,
+        "ms": 65.2
+      },
+      {
+        "step": 3461,
+        "positionMetres": 918.31706,
+        "ms": 51
+      },
+      {
+        "step": 3468,
+        "positionMetres": 920.246379,
+        "ms": 158.6
+      },
+      {
+        "step": 3741,
+        "positionMetres": 995.370858,
+        "ms": 121.3
+      },
+      {
+        "step": 3742,
+        "positionMetres": 995.645513,
+        "ms": 63.6
+      }
+    ]
+  },
+  "beforeRoadCache": {
+    "steps": 3744,
+    "pathMetres": 1000.063818,
+    "progressMetres": 996.201506,
+    "completed": true,
+    "recoveries": 0,
+    "maxErrorMetres": 0.104449,
+    "treeCoverage": {
+      "samples": 7461,
+      "roots": 124,
+      "missing": 0,
+      "proxyOnly": 160,
+      "lostNative": 0,
+      "mediumRescues": 0
+    },
+    "roadChecks": 63,
+    "detailedRoadSamples": 63,
+    "roadMissing": 0,
+    "carTileMissing": 0,
+    "nearCoverageMissing": 0,
+    "browserErrors": [],
+    "assetErrors": [],
+    "worldUpdateMs": {
+      "count": 3744,
+      "totalMs": 22668.1,
+      "p50Ms": 5.3,
+      "p95Ms": 9.1,
+      "p99Ms": 17.7,
+      "maxMs": 114.3,
+      "over16Ms": 41,
+      "over50Ms": 9
+    },
+    "over50": [
+      {
+        "step": 890,
+        "positionMetres": 211.16272,
+        "ms": 55.1
+      },
+      {
+        "step": 1811,
+        "positionMetres": 463.751712,
+        "ms": 76.6
+      },
+      {
+        "step": 1948,
+        "positionMetres": 501.210974,
+        "ms": 113.8
+      },
+      {
+        "step": 2083,
+        "positionMetres": 538.480478,
+        "ms": 61.6
+      },
+      {
+        "step": 2217,
+        "positionMetres": 575.53471,
+        "ms": 108
+      },
+      {
+        "step": 2344,
+        "positionMetres": 610.609057,
+        "ms": 114.3
+      },
+      {
+        "step": 2477,
+        "positionMetres": 647.254593,
+        "ms": 67.6
+      },
+      {
+        "step": 2865,
+        "positionMetres": 754.119858,
+        "ms": 74.2
+      },
+      {
+        "step": 3667,
+        "positionMetres": 975.008576,
+        "ms": 77
+      }
+    ]
+  },
+  "release": {
+    "steps": 3744,
+    "pathMetres": 1000.063818,
+    "progressMetres": 996.194748,
+    "completed": true,
+    "recoveries": 0,
+    "maxErrorMetres": 0.104296,
+    "treeCoverage": {
+      "samples": 7459,
+      "roots": 124,
+      "missing": 0,
+      "proxyOnly": 150,
+      "lostNative": 0,
+      "mediumRescues": 0
+    },
+    "roadChecks": 63,
+    "detailedRoadSamples": 63,
+    "roadMissing": 0,
+    "carTileMissing": 0,
+    "nearCoverageMissing": 0,
+    "browserErrors": [],
+    "assetErrors": [],
+    "worldUpdateMs": {
+      "count": 3744,
+      "totalMs": 21228.2,
+      "p50Ms": 5.1,
+      "p95Ms": 7.8,
+      "p99Ms": 15.5,
+      "maxMs": 120.1,
+      "over16Ms": 32,
+      "over50Ms": 7
+    },
+    "over50": [
+      {
+        "step": 156,
+        "positionMetres": 13.989648,
+        "ms": 72.7
+      },
+      {
+        "step": 984,
+        "positionMetres": 236.989377,
+        "ms": 120.1
+      },
+      {
+        "step": 2516,
+        "positionMetres": 657.999051,
+        "ms": 51.9
+      },
+      {
+        "step": 2672,
+        "positionMetres": 700.940961,
+        "ms": 51.9
+      },
+      {
+        "step": 2770,
+        "positionMetres": 727.946795,
+        "ms": 63
+      },
+      {
+        "step": 2896,
+        "positionMetres": 762.651562,
+        "ms": 50.8
+      },
+      {
+        "step": 3390,
+        "positionMetres": 898.749966,
+        "ms": 118.5
+      }
+    ]
+  }
+}
