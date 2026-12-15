@@ -3,7 +3,7 @@ import {easing} from 'maath';
 
 // Look through the windscreen toward the next crest, while keeping the wheel
 // in the lower frame. Mouse look still reveals the seated body and pedal box.
-export const COCKPIT_VIEW=Object.freeze({fov:76,pitch:-.197});
+export const COCKPIT_VIEW=Object.freeze({fov:76,pitch:-.248});
 
 // Swept near plane against a box in its local axes. Return a fraction of
 // the boom, including room for the camera at wide aspect ratios.
@@ -202,7 +202,12 @@ export function createDrivingCameras(camera,world,cockpit){
       fov=THREE.MathUtils.lerp(transition.fov,destinationFov,blend);
       if(t>=1){transition=null;setViewMode(mode);}
     }
-    if(camera.fov!==fov&&(transition||snap||Math.abs(camera.fov-fov)>.01||fov===58||fov===COCKPIT_VIEW.fov)){camera.fov=fov;camera.updateProjectionMatrix();}
+    // 32-bit forward depth: moving the chase near clip out by 6x keeps
+    // coplanar-looking road details distinct on approaches. Inside a tight
+    // obstruction or during a camera cut, preserve near cabin geometry.
+    const near=transition ? .045 : mode==='cockpit' ? .095 : boom<.45 ? .075 : .28;
+    const nearChanged=near!==camera.near;camera.near=near;
+    if(nearChanged||camera.fov!==fov&&(transition||snap||Math.abs(camera.fov-fov)>.01||fov===58||fov===COCKPIT_VIEW.fov)){camera.fov=fov;camera.updateProjectionMatrix();}
     lastPosition.copy(position);lastRotation.copy(car.quaternion);initialized=true;
     snap=false;camera.updateMatrixWorld(true);
   }

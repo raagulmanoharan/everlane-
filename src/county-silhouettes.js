@@ -1,3 +1,4 @@
+import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {attribute,float,texture} from 'three/tsl';
 import {live} from './render/surface-nodes.js';
 import {silhouetteFade} from './render/detail-nodes.js';
@@ -209,6 +210,7 @@ export function createCountySilhouettes(world){
         const vertices=pieces.reduce((n,p)=>n+p.data.positions.length/3,0);if(!vertices)continue;
         const geometry=new THREE.BufferGeometry();
         const mesh=new THREE.Mesh(geometry,getMaterial(source));mesh.name='County recognition '+(source.name||source.type);root.add(mesh);
+        mesh.layers.set(NATIVE_TREE_LAYER);
         // Attach owned geometry before yielding, so cancellation disposes even
         // a partially filled replacement rather than leaking its GPU buffers.
         for(const [key,field,size]of attributes(source)){

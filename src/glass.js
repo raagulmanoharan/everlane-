@@ -8,7 +8,7 @@ import * as THREE from 'three';
  */
 export function createWeatherGlass({renderer,camera}={}) {
   const uniforms={
-    glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassSpeed:{value:0},
+    glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
     glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassWiperPhase:{value:0},glassWiperEnabled:{value:0}
@@ -81,7 +81,9 @@ export function createWeatherGlass({renderer,camera}={}) {
       binding.render=function(r,scene,view,...args){
         binding.previousRender.call(this,r,scene,view,...args);
         uniforms.glassRefraction.value=0;
-        if(disposed||r!==renderer||view!==camera)return;
+        // No offset is possible on dry glass. Let normal alpha blending transmit
+        // the scene and avoid interrupting the render pass for an HDR copy.
+        if(disposed||r!==renderer||view!==camera||(!wetness&&!lastRain))return;
         const target=r.getRenderTarget();
         if(target)bufferSize.set(target.width,target.height);else r.getDrawingBufferSize(bufferSize);
         const type=target?.texture.type??THREE.UnsignedByteType;
@@ -118,10 +120,12 @@ export function createWeatherGlass({renderer,camera}={}) {
       if(lastRain===0&&wetness<.001)wetness=0;
       uniforms.glassTime.value+=elapsed;
       uniforms.glassRain.value=lastRain;uniforms.glassWetness.value=wetness;
-      uniforms.glassSpeed.value=Math.abs(speed);
+      // Integrate flow instead of multiplying the current speed by elapsed
+      // time. The latter jumped entire drop rows under late-run braking.
+      uniforms.glassRunoff.value+=elapsed*(.39+Math.min(Math.abs(speed),140)*.004);
       if(wipers.length){
         if(lastRain>.015){
-          wiperPhase=(wiperPhase+elapsed*(.9+lastRain*2.3))%(Math.PI*2);
+          wiperPhase=(wiperPhase+elapsed*(1.3+lastRain*4.6))%(Math.PI*2);
           wiperAngle=(.5-.5*Math.cos(wiperPhase))*THREE.MathUtils.degToRad(68);
         }else{
           wiperAngle*=Math.exp(-elapsed*7);
@@ -131,6 +135,6 @@ export function createWeatherGlass({renderer,camera}={}) {
         uniforms.glassWiperPhase.value=wiperPhase;uniforms.glassWiperEnabled.value=lastRain>.015?1:0;
       }
     },
-    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&lastRain>.015,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refractionCopyBytes:copyBytes,refractionBytes:sceneCopy?sceneCopy.image.width*sceneCopy.image.height*(sceneCopy.type===THREE.HalfFloatType?8:sceneCopy.type===THREE.FloatType?16:4):0,refraction:uniforms.glassRefraction.value, time:uniforms.glassTime.value};}
+    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&lastRain>.015,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refractionCopyBytes:copyBytes,refractionBytes:sceneCopy?sceneCopy.image.width*sceneCopy.image.height*(sceneCopy.type===THREE.HalfFloatType?8:sceneCopy.type===THREE.FloatType?16:4):0,refraction:uniforms.glassRefraction.value, runoff:uniforms.glassRunoff.value,time:uniforms.glassTime.value};}
   };
 }

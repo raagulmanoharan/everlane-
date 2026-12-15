@@ -10,8 +10,9 @@ class GlassLighting extends PhysicalLightingModel {
     const height=s.get('height'),coating=s.get('coating'),fresnel=s.get('fresnel');
     If(live(u.glassRefraction).greaterThan(.5),()=>{
       // The dry pane samples the original pixel once. Only water can shift
-      // that sample, by at most two pixels per axis at any render scale.
-      const offset=vec2(dFdx(height),dFdy(height)).mul(22000).clamp(-2,2)
+      // that sample, by at most three pixels per axis at any render scale.
+      const slope=vec2(dFdx(height),dFdy(height)).toVar();
+      const offset=slope.mul(15500).clamp(-3,3)
         .mul(smoothstep(0,.00002,height)).div(live(u.glassResolution,'vec2'));
       const transmitted=sampleLive(u.glassScene,screenUV.add(offset).clamp()).rgb;
       const reflectance=fresnel.mul(.96).add(.04);
@@ -26,7 +27,12 @@ class GlassLighting extends PhysicalLightingModel {
       const reflection=light.indirectSpecular.mul(fresnel.mul(.72).add(.2)).add(light.directSpecular.mul(.7));
       const deposits=light.directDiffuse.add(light.indirectDiffuse).mul(coating);
       const view=transmitted.mul(tint).mul(float(1).sub(reflectance)).mul(float(1).sub(coating));
-      builder.context.outgoingLight.assign(view.add(reflection).add(deposits));
+      // A convex drop picks up the bright upper hemisphere on one edge
+      // and shades the opposite edge. Do not brighten the whole window.
+      const edge=smoothstep(.000025,.00027,height);
+      const beadLight=slope.y.mul(2900).clamp(-.44,.93).mul(edge);
+      const water=view.mul(float(1).add(beadLight)).add(vec3(.23,.265,.28).mul(beadLight.max(0)));
+      builder.context.outgoingLight.assign(water.add(reflection).add(deposits));
       diffuseColor.a.assign(1);
     });
   }

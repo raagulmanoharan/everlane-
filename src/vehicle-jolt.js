@@ -4,7 +4,7 @@ import {createCrashDamage} from './crash-damage.js';
 import {retention} from './street-drainage.js';
 import initJolt from './jolt-runtime.js';
 import {readVehicleInput} from './vehicle-input.js';
-import {HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse} from './vehicle-handling.js';
+import {HANDLING,handlingFor,TYRE_CURVES,createHandlingInput,surfaceResponse,tyreLoadFactor} from './vehicle-handling.js';
 import {CONTACT_MATERIALS,createVehicleContacts} from './driving-surfaces.js';
 import {createVehicleAssists} from './vehicle-assists.js';
 let modulePromise;
@@ -73,6 +73,9 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  for(let i=0;i<4;i++){
   const d=wheelDefinitions[i],front=i<2,w=new J.WheelSettingsWV();
   w.mPosition=vec(d.x,config.connectionY??-.2,d.z);w.mWheelForward=vec(0,0,-1);w.mWheelUp=vec(0,1,0);w.mRadius=d.radius;w.mWidth=.205;
+  // I = k m r² for the mounted tyre, rim and hub. The light Jolt default
+  // caused driven-wheel speed to surge several m/s on alternating substeps.
+  if(tune.wheelMass)w.mInertia=tune.rollingMassFraction*tune.wheelMass*d.radius*d.radius;
   w.mSuspensionMinLength=.16;w.mSuspensionMaxLength=Math.max(.38,(config.suspensionRest??.5)+.05);
   w.mSuspensionSpring.mFrequency=front?tune.frontFrequency:tune.rearFrequency;w.mSuspensionSpring.mDamping=front?tune.frontDamping:tune.rearDamping;
   w.mMaxSteerAngle=front?HANDLING.maxSteer:0;w.mMaxBrakeTorque=(tune.progressiveSteering?(front?1350:800):(front?1150:740))*mass/1100;w.mMaxHandBrakeTorque=front?0:1900*mass/1100;
@@ -91,7 +94,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const surfaces=wheelDefinitions.map(()=>({material:'terrain',body:-1,shape:-1,until:0,point:{x:0,y:0,z:0},response:{grip:.9,rolling:.012},grip:.9,rolling:.012}));
  const assists=createVehicleAssists({enabled:config.drivingAssists!==false}),assistWheels=wheelDefinitions.map(()=>({contact:false,rolling:0,spin:0}));
  const brakeTorques=wheels.map(w=>w.GetSettings().mMaxBrakeTorque);
- const handling={forwardG:0,rightG:0,groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9],assists:assists.state};
+ const handling={forwardG:0,rightG:0,groundedWheels:0,airborneSeconds:0,slipAngle:0,surfaceQueries:0,steer:0,handbrake:0,surfaces:surfaces.map(()=> 'asphalt'),grip:[.9,.9,.9,.9],loads:[1,1,1,1],assists:assists.state};
  const state={damage:condition,backend:'Jolt Physics',gear:1,displayGear:'D1',rpm:850,throttle:0,clutch:1,load:0,shifting:false,shiftProgress:1,shiftId:0,directionBrake:false,handling};
  const tyreContacts=new J.VehicleConstraintCallbacksJS();
  tyreContacts.OnPreStepCallback=tyreContacts.OnPostCollideCallback=tyreContacts.OnPostStepCallback=()=>{};
@@ -111,7 +114,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   return tire*cache.grip;
  };
  tyreContacts.SetVehicleConstraint(vehicle);
- function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.mClutchStrength=nominalClutchStrength;transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.forwardG=handling.rightG=0;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';}updateState();}
+ function reset(){contacts.reset();controls.reset();assists.reset();for(let i=0;i<4;i++)wheels[i].GetSettings().mMaxBrakeTorque=brakeTorques[i];lastBodyGroundContact=-Infinity;controller.SetDriverInput(0,0,1,0);transmission.mClutchStrength=nominalClutchStrength;transmission.Set(1,1);engine.SetCurrentRPM(850);state.throttle=0;state.directionBrake=false;handling.forwardG=handling.rightG=0;handling.airborneSeconds=0;handling.slipAngle=0;handling.handbrake=0;handling.groundedWheels=0;for(let i=0;i<4;i++){wheels[i].SetAngularVelocity(0);wheels[i].SetRotationAngle(0);surfaces[i].until=0;surfaces[i].body=-1;surfaces[i].shape=-1;surfaces[i].material='terrain';handling.loads[i]=1;surfaces[i].grip=.9;surfaces[i].retention=0;}updateState();}
  function updateState(){const gear=transmission.GetCurrentGear();if(gear!==state.gear)state.shiftId++;Object.assign(state,{gear,displayGear:gear===0?'N':gear<0?'R':`D${gear}`,rpm:engine.GetCurrentRPM(),clutch:transmission.GetClutchFriction()*transmission.mClutchStrength/nominalClutchStrength,shifting:transmission.IsSwitchingGear(),shiftProgress:transmission.IsSwitchingGear()?.5:1,load:Math.abs(controller.GetForwardInput())});}
  function input(dt,speed,keys){
   const velocity=raw.GetLinearVelocity(),orientation=raw.GetRotation(),qx=orientation.GetX(),qy=orientation.GetY(),qz=orientation.GetZ(),qw=orientation.GetW();
@@ -124,14 +127,22 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   const bias=condition.pull*Math.min(1,Math.abs(speed)/5);
   const steer=Math.max(-1,Math.min(1,input.steering+bias)),angle=Math.abs(steer)*HANDLING.maxSteer;
   for(let i=0;i<2;i++){const settings=wheels[i].GetSettings(),inner=(steer<0&&i===0)||(steer>0&&i===1);settings.mMaxSteerAngle=angle>.0001?Math.atan(wheelbase/(wheelbase/Math.tan(angle)+(inner?-track/2:track/2)))/Math.abs(steer):HANDLING.maxSteer;}
-  let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12);
+  let rolling=0;const wet=wetness(),cover=snow(),blend=1-Math.exp(-dt*12),horizontalSpeed=Math.hypot(vx,vz);
   for(let i=0;i<4;i++){const cache=surfaces[i],surface=surfaceResponse(cache.material,wet,cover,cache.response);
    // A loaded tyre sheds water in the gutter and recovers progressively on
    // the crown. Limit the change on ice, at low speed and on dry asphalt.
    const water=(cache.retention||0)*wet*wet*(1-cover)*Math.min(1,Math.abs(speed)/18);
-   cache.grip+=(surface.grip*(1-.082*water)-cache.grip)*blend;
-   cache.rolling=surface.rolling+Math.max(water,0)*.006;handling.grip[i]=cache.grip;if(wheels[i].HasContact())rolling+=cache.rolling*.25;}
-  const horizontal=Math.hypot(vx,vz),magnitude=Math.hypot(vx,vy,vz);
+   // Impulses are from the last Jolt substep (two per tick). Smooth
+   // road seams for 65 ms. The native solver still releases airborne tyres.
+   const load=dt>0&&wheels[i].HasContact()?wheels[i].GetSuspensionLambda()*8/(mass*9.81*dt):1;
+   handling.loads[i]+=(Math.min(load,3)-handling.loads[i])*(1-Math.exp(-dt/.065));
+   const normal=tune.progressiveSteering?tyreLoadFactor(handling.loads[i]):1;
+   const standing=cache.material==='asphalt'?wet*wet*(1-cover)*Math.min(1,horizontalSpeed/26)**2:0;
+   const friction=surface.grip*normal*(1-.10*water-.058*standing);
+   cache.grip+=(friction-cache.grip)*blend;
+   // Displacing a film of water costs energy even without a loss of grip.
+   cache.rolling=surface.rolling+(cache.material==='asphalt'?.006*wet*(1-cover):0)+Math.max(water,0)*.006;handling.grip[i]=cache.grip;if(wheels[i].HasContact())rolling+=cache.rolling*.25;}
+  const horizontal=horizontalSpeed,magnitude=Math.hypot(vx,vy,vz);
   if(magnitude>.05){const air=HANDLING.airDrag*magnitude,ground=horizontal>.05?mass*9.81*rolling/horizontal:0;force.Set(-vx*(air+ground),-vy*air,-vz*(air+ground));raw.AddForce(force);}
   state.throttle=input.throttle;state.directionBrake=input.directionBrake;handling.steer=steer;handling.handbrake=input.handbrake;
   const angular=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();

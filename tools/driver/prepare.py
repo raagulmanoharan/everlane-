@@ -1,49 +1,55 @@
-"""Fit the MIT Rocketbox Male_Adult_18 mesh to the uploaded sedan.
+"""Fit the MIT Rocketbox Male_Adult_07 mesh to the uploaded sedan.
 
 Run with Blender --background --python prepare.py -- SOURCE_DIR OUTPUT_DIR.
 The downloaded source is never modified.
 """
-import bpy, bmesh, json, math, sys
+import bpy, bmesh, json, math, sys, struct
 from pathlib import Path
 from mathutils import Vector, Matrix
+from bpy_extras.mesh_utils import mesh_linked_uv_islands
 
 args=sys.argv[sys.argv.index('--')+1:]
 source,output=map(Path,args)
 output.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=str(source/'Export/Male_Adult_18.fbx'),use_anim=False)
+bpy.ops.import_scene.fbx(filepath=str(source/'Export/Male_Adult_07.fbx'),use_anim=False)
 arm=bpy.data.objects['Bip01']
 body=next(o for o in bpy.data.objects if o.type=='MESH')
 for obj in list(bpy.data.objects):
     if obj.type=='EMPTY':bpy.data.objects.remove(obj,do_unlink=True)
 
-def cloth(name,color):
+def surface(name,albedo,roughness,detail=None,cutout=False):
     m=bpy.data.materials.new(name);m.use_nodes=True
-    p=m.node_tree.nodes.get('Principled BSDF')
-    p.inputs['Base Color'].default_value=(*color,1)
-    p.inputs['Roughness'].default_value=.96
-    p.inputs['Specular IOR Level'].default_value=.05
+    nodes=m.node_tree.nodes;links=m.node_tree.links;p=nodes.get('Principled BSDF')
+    p.inputs['Roughness'].default_value=roughness
+    color=nodes.new('ShaderNodeTexImage');color.image=bpy.data.images.load(str(output/albedo),check_existing=True)
+    links.new(color.outputs['Color'],p.inputs['Base Color'])
+    if cutout:
+        m.blend_method='CLIP';m.alpha_threshold=.43
+        links.new(color.outputs['Alpha'],p.inputs['Alpha'])
+    if detail:
+        normal=nodes.new('ShaderNodeTexImage');normal.image=bpy.data.images.load(str(output/detail),check_existing=True)
+        normal.image.colorspace_settings.name='Non-Color'
+        bump=nodes.new('ShaderNodeNormalMap');bump.inputs['Strength'].default_value=.62
+        links.new(normal.outputs['Color'],bump.inputs['Color']);links.new(bump.outputs['Normal'],p.inputs['Normal'])
     return m
 
-fabric=cloth('Black hoodie and trousers',(.004,.004,.004))
-nodes=fabric.node_tree.nodes;links=fabric.node_tree.links;p=nodes.get('Principled BSDF')
-color=nodes.new('ShaderNodeTexImage');color.image=bpy.data.images.load(str(output/'driver-cloth.jpg'))
-links.new(color.outputs['Color'],p.inputs['Base Color'])
-normal=nodes.new('ShaderNodeTexImage');normal.image=bpy.data.images.load(str(output/'driver-cloth-normal.png'));normal.image.colorspace_settings.name='Non-Color'
-bump=nodes.new('ShaderNodeNormalMap');bump.inputs['Strength'].default_value=.48
-links.new(normal.outputs['Color'],bump.inputs['Color']);links.new(bump.outputs['Normal'],p.inputs['Normal'])
-covered=cloth('Opaque black gloves and full-face mask',(.003,.003,.003))
-
-# Remove the source face, eyes, mouth and neck polygons completely. Neither
-# their geometry nor their texture is included in the exported character.
-bm=bmesh.new();bm.from_mesh(body.data)
-bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index==1],context='FACES')
-bm.to_mesh(body.data);bm.free()
-body.data.materials.clear();body.data.materials.append(fabric);body.data.materials.append(covered)
+# Keep the original clothing, face, hairline and finger weights.
+body.data.materials[0]=surface('Charcoal jacket','body-color.jpg',.84,'body-normal.jpg')
+body.data.materials[1]=surface('Face and eyes','head-color.jpg',.54,'head-normal.jpg')
+body.data.materials[2]=surface('Cropped hair','hair.png',.78,cutout=True)
+body.data.materials.append(surface('Worn leather gloves','gloves.jpg',.48,'body-normal.jpg'))
 hand_groups={g.index for g in body.vertex_groups if 'Hand' in g.name or 'Finger' in g.name}
-for poly in body.data.polygons:
-    skin=sum(sum(g.weight for g in body.data.vertices[i].groups if g.group in hand_groups) for i in poly.vertices)/len(poly.vertices)
-    poly.material_index=1 if skin>.08 else 0
+# The wrist also drives the jacket cuff. Select entire hand UV islands so
+# the seam stays at the cuff during pronation, including the thumb patch.
+glove_faces=0
+for island in mesh_linked_uv_islands(body.data):
+    faces=[body.data.polygons[i] for i in island if body.data.polygons[i].material_index==0]
+    vertices={i for face in faces for i in face.vertices}
+    if vertices and all(sum(g.weight for g in body.data.vertices[i].groups if g.group in hand_groups)>.70 for i in vertices):
+        for face in faces: face.material_index=3
+        glove_faces+=len(faces)
+assert glove_faces==1590,glove_faces
 
 # Source faces -Y. Rotate it to the sedan's forward +Y (glTF -Z), and place
 # the pelvis on the right-hand driver's seat, below the 1.46 m roof.
@@ -100,13 +106,8 @@ bpy.ops.object.mode_set(mode='POSE');bpy.ops.pose.armature_apply(selected=False)
 modifier=body.modifiers.new('Driver skeleton','ARMATURE');modifier.object=arm
 bpy.context.view_layer.update()
 
-# Separate the hood for first-person camera layers. It remains in mirrors
-# and exterior views, while the camera can occupy its own driver's eye.
-head_groups={g.index for g in body.vertex_groups if g.name in ['Bip01 Head','Bip01 Neck']}
-head_faces=[]
-for poly in body.data.polygons:
-    weights=sum(sum(g.weight for g in body.data.vertices[i].groups if g.group in head_groups) for i in poly.vertices)/len(poly.vertices)
-    if weights>.40:head_faces.append(poly.index)
+# Keep the head and hair on one camera layer so the seat has no inside-out face.
+head_faces=[p.index for p in body.data.polygons if p.material_index in (1,2)]
 bpy.ops.object.select_all(action='DESELECT');body.select_set(True);bpy.context.view_layer.objects.active=body
 bpy.context.tool_settings.mesh_select_mode=(False,False,True)
 bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='DESELECT')
@@ -114,40 +115,33 @@ bm=bmesh.from_edit_mesh(body.data);bm.faces.ensure_lookup_table()
 for i in head_faces:bm.faces[i].select_set(True)
 bmesh.update_edit_mesh(body.data)
 bpy.ops.mesh.separate(type='SELECTED');bpy.ops.object.mode_set(mode='OBJECT')
-hood=next(o for o in bpy.context.selected_objects if o!=body);hood.name='Driver_Hood';body.name='Driver_Body'
-assert len(body.data.polygons)>2000 and len(hood.data.polygons)>20,'Head/body partition failed'
+face=next(o for o in bpy.context.selected_objects if o!=body);face.name='Driver_Head';body.name='Driver_Body'
+assert len(body.data.polygons)>2000 and len(face.data.polygons)>20,'Head/body partition failed'
 
-# The opaque sewn covering has no eye openings or anatomical face surface.
-# It replaces the removed head inside the existing, authored raised hood.
-head=world_pos('Bip01 Head')
-center=head+Vector((0,.060,.034))
-bpy.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=20,location=center)
-mask=bpy.context.object;mask.name='Driver_FaceCover';mask.scale=(.085,.080,.145)
-bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-world=mask.matrix_world.copy();mask.parent=arm;mask.matrix_world=world
-mask.data.materials.append(covered)
-for poly in mask.data.polygons:poly.use_smooth=True
-group=mask.vertex_groups.new(name='Bip01 Head');group.add(list(range(len(mask.data.vertices))),1,'REPLACE')
-modifier=mask.modifiers.new('Driver skeleton','ARMATURE');modifier.object=arm
-
-# Facial rig controls cannot reveal a face: none of its polygons survive.
-bpy.context.view_layer.objects.active=arm;bpy.ops.object.mode_set(mode='EDIT')
-for bone in list(arm.data.edit_bones):
-    if any(word in bone.name for word in ['Eye','Jaw','Lip','lip','Tongue','Mouth','Masseter','Caninus','Cheek','Nose']):arm.data.edit_bones.remove(bone)
-bpy.ops.object.mode_set(mode='OBJECT')
-for obj in [body,hood,mask]:
+# Keep the complete facial hierarchy. Removing controls would orphan weights.
+for obj in [body,face]:
     for poly in obj.data.polygons:poly.use_smooth=True
     obj.data.update()
 bpy.context.view_layer.update()
-
-objects=[arm,body,hood,mask]
+objects=[arm,body,face]
 bpy.ops.object.select_all(action='DESELECT')
 for obj in objects:obj.select_set(True)
 bpy.context.view_layer.objects.active=arm
 bpy.ops.export_scene.gltf(filepath=str(output/'model.glb'),export_format='GLB',use_selection=True,export_animations=False,export_image_format='AUTO',export_yup=True,export_skins=True,export_all_influences=False)
+# Blender 4.3 writes alpha-linked hair as BLEND. A cutout is stable from
+# both sides of the glass and requires no transparent sorting with the cabin.
+path=output/'model.glb'
+data=path.read_bytes()
+n=struct.unpack_from('<I',data,12)[0]
+doc=json.loads(data[20:20+n])
+hair=next(m for m in doc['materials'] if m['name']=='Cropped hair')
+hair.update(alphaMode='MASK',alphaCutoff=.43,doubleSided=True)
+chunk=json.dumps(doc,separators=(',',':')).encode()
+chunk+=b' '*(-len(chunk)%4)
+path.write_bytes(data[:8]+struct.pack('<II',len(data)-n+len(chunk),len(chunk))+data[16:20]+chunk+data[20+n:])
 bpy.ops.wm.save_as_mainfile(filepath=str(output/'driver.blend'))
-report={'source':'Microsoft Rocketbox Male_Adult_18','license':'MIT','seat':[.4,.52,0], 'covered':True,'sourceFaceRemoved':True,'meshes':[], 'wristTargets':[]}
-for obj in [body,hood,mask]:
+report={'source':'Microsoft Rocketbox Male_Adult_07','license':'MIT','seat':[.4,.52,0], 'covered':False,'sourceFaceRemoved':False,'meshes':[], 'wristTargets':[]}
+for obj in [body,face]:
     report['meshes'].append({'name':obj.name,'vertices':len(obj.data.vertices),'triangles':sum(len(p.vertices)-2 for p in obj.data.polygons)})
 for side in ['L','R']:
     p=world_pos('Bip01 '+side+' Hand');report['wristTargets'].append([p.x,p.z,-p.y])

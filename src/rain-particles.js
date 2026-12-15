@@ -2,9 +2,9 @@ import {rainMaterial} from './render/weather-nodes.js';
 import * as THREE from 'three';
 import Alea from 'alea';
 
-/** One draw, static 2,400-drop buffer. Only time/anchor/wind/intensity change.
+/** One draw, static 4,200-drop buffer. Only time/anchor/wind/intensity change.
  * Wrap world-space cells around the viewer: drops no longer follow the car. */
-export function createRainParticles(seed,count=2400){
+export function createRainParticles(seed,count=4200){
  const random=Alea('everwild-gpu-rain',seed),roots=new Float32Array(count*3),motion=new Float32Array(count*4);
  for(let i=0;i<count;i++){
   roots.set([random()*30,random()*18,random()*30],i*3);

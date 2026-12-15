@@ -10,6 +10,13 @@ const output='artifacts/handling/regression-course.json';
 const report=await runHandlingCourse({destination:output,quiet:true}),cases=Object.fromEntries(report.results.map(r=>[r.name,r]));
 assert(cases.acceleration.timeTo50>3&&cases.acceleration.timeTo50<8,'progressive acceleration must reach 50 km/h without an instant launch');
 assert(cases.acceleration.speed>28&&cases.acceleration.speed<36.2,'highway cruise must remain bounded');
+const dryRun=cases['stop-dry'],wetRun=cases['stop-wet'];
+for(const run of [dryRun,wetRun]){
+ assert(Math.abs(run.brakeStart.speed*3.6-80)<.3);
+ assert(run.stop.distance>19&&run.stop.distance<44&&Math.abs(run.speed)<.03);
+}
+assert(dryRun.brakeStart.t<=wetRun.brakeStart.t,'standing water cannot improve the 0-80 launch');
+assert(wetRun.stop.distance>dryRun.stop.distance*1.18,'water must extend the stopping distance');
 const coasting=cases['coast-brake'].trace;
 assert(coasting.find(p=>p.t===14.8).speed<coasting.find(p=>p.t===10).speed,'released throttle must coast down');
 assert(Math.abs(cases['coast-brake'].speed)<.03,'service braking must stop without reversing');

@@ -7,7 +7,8 @@ const BASELINE_ROAD=Object.freeze({maxSpeed:36,reverseSpeed:7,maxSteer:.62,centr
 // Jolt solves all four spring forces, axle bars and the reaction at each tyre.
 export const HANDLING=Object.freeze({...BASELINE_ROAD,progressiveSteering:true,
  frontFrequency:1.47,rearFrequency:1.41,frontDamping:.70,rearDamping:.72,
- frontAntiRoll:3900,rearAntiRoll:2900,centreOfMassDrop:.14});
+ frontAntiRoll:3900,rearAntiRoll:2900,centreOfMassDrop:.14,
+ wheelMass:21,rollingMassFraction:.78});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
 export const CREST_TEST_HANDLING=Object.freeze({...BASELINE_ROAD,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
@@ -31,11 +32,19 @@ export function surfaceResponse(surface,wetness=0,snow=0,out={}){
  const p=SURFACES[surface]||SURFACES.dirt,w=clamp(wetness,0,1),s=clamp(snow,0,1);
  out.grip=(p[0]+(p[1]-p[0])*w)*(1-s)+.29*s;out.rolling=p[2]+s*.018;return out;
 }
+// Empirical load sensitivity. Jolt already multiplies the coefficient by
+// the normal impulse. A loaded outside tyre gains force sublinearly while
+// the unloaded inside tyre loses total force. Do not add any chassis force.
+export function tyreLoadFactor(loadRatio){
+ return Math.pow(clamp(loadRatio,.35,2.2),-.095);
+}
 // Blend from parking and back-road control to smaller motorway inputs.
 function roadSteeringAuthority(wheelbase,pace,hand){
  const mix=clamp((pace-13)/17,0,1),ease=mix*mix*(3-2*mix);
  return Math.min(HANDLING.maxSteer,
-  Math.atan(wheelbase*(10.2-3.9*ease)/Math.max(1,pace*pace))+
+  // Progressive rack. Allow close to full lock for parking, with a
+  // gentler response to a held key at the start of a back-road bend.
+  Math.atan(wheelbase*(9.25-2.7*ease)/Math.max(1,pace*pace))+
   hand*(.175-.10*ease));
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
@@ -72,8 +81,9 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const target=demand*Math.min(profile.maxSteer,authority+catchAngle);
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
-   const turnRate=10.5-3.8*clamp((pace-6)/20,0,1);
-   const rate=profile.progressiveSteering?(steering*target<0?21:target===0?12:turnRate):(steering*target<0?14:10);
+   const turnRate=9.5-3.6*clamp((pace-6)/20,0,1);
+   const returnRate=7.2+6.0*clamp(pace/19,0,1);
+   const rate=profile.progressiveSteering?(steering*target<0?19:target===0?returnRate:turnRate):(steering*target<0?14:10);
    // Integrate the slew-limited rack exactly. Once the remaining travel
    // falls below speed/rate, finish this same step with exponential decay.
    const error=target-steering,velocity=steering*target<0?2.5:2;

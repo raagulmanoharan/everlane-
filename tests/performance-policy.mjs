@@ -49,3 +49,11 @@ assert.equal(pixels.state.ratio,5/6);
 // Small native viewports must never become coarse thumbnails under pressure.
 assert.equal(renderPixelLimits(640,360,1).minRatio,1);
 for(const [w,h] of [[1280,720],[1366,768],[1920,1080]])assert.equal(renderPixelLimits(w,h,1).minRatio,.75);
+
+// Simulate heavy GPU backpressure and ensure the remedy is felt before
+// the first corner, without reacting to a single tab switch or shader upload.
+const blocked=createSceneBudget(),pressure={gpuBackpressure:true,cpuMs:11};
+step(blocked,.8,60,pressure);assert.equal(blocked.state.tier,1);
+step(blocked,1.3,60,pressure);assert.equal(blocked.state.tier,2);
+step(blocked,2.9,60,pressure);assert.equal(blocked.state.tier,3);
+assert(blocked.pixelReductionReady,'sustained sub-20 Hz load must unlock pixel scaling inside five seconds');

@@ -1,3 +1,4 @@
+import {pressPlant} from './plant-clearance.js';
 import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
 import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
 import {live,surfaceLayer,foliageReflectance} from './surface-nodes.js';
@@ -108,10 +109,7 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
     if(plant){
       const bent=grassWind(root,frame,local.div(plantHeight),originalNormal,vec2(.92,.39),time,wind.mul(.55));bentNormal=bent.normal;
       p.addAssign(bent.offset.mul(plantHeight));
-      const flex=local.y.div(plantHeight).clamp().pow(2),wp=frame.mul(vec4(local,1)).xyz,away=wp.xz.sub(live(u.vegVehicle,'vec3').xz);
-      const brush=float(1).sub(smoothstep(.7,3.2,length(away))).mul(flex),push=vec3(normalize(away.add(.001)).x,0,normalize(away.add(.001)).y).mul(brush).mul(.12);
-      const x=frame.element(0).xyz,z=frame.element(2).xyz;
-      p.xz.addAssign(vec2(dot(push,x).div(dot(x,x)),dot(push,z).div(dot(z,z))));
+      pressPlant(p,frame,root,u);
     }else{
       botanicalTreeWind(local,frame,leaves,time,wind,p);
     }

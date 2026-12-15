@@ -14,6 +14,36 @@ import {createHeadlamps} from './headlamps.js';
 import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
 
+// The jacket stays planted in the seat. Fit a 47 mm belt once from the
+// right B-pillar over the shoulder to the inboard buckle. Weave edges and
+// webbing share a single strip, including in the mirrors.
+function shoulderBelt(cabin){
+  const path=new THREE.CatmullRomCurve3([
+    [.689,1.222,.414],[.634,1.189,.129],[.56,1.157,-.092],[.545,1.129,-.158],
+    [.531,1.075,-.206],[.49,1.018,-.226],[.441,.948,-.232],[.39,.873,-.223],
+    [.329,.78,-.211],[.28,.71,-.19],[.221,.64,-.14],[.177,.575,-.09],[.169,.50,-.051]
+  ].map(p=>new THREE.Vector3(...p)));
+  const width=new THREE.Vector3(),across=new THREE.Vector3(.82,-.56,0);
+  const positions=[],colors=[],indices=[];
+  for(let i=0;i<=36;i++){
+    const t=i/36,center=path.getPoint(t),along=path.getTangent(t);
+    width.set(0,-1,0).lerp(across,THREE.MathUtils.smoothstep(t,0,.24));
+    width.addScaledVector(along,-width.dot(along)).normalize();
+    for(const [u,color] of [[-1,.012],[-.87,.035],[-.8,.014],[.8,.014],[.87,.035],[1,.012]]){
+      const index=positions.length/3;
+      positions.push(...center.clone().addScaledVector(width,.0235*u).toArray());
+      colors.push(color,color*.93,color*.86);
+      if(i>0&&u>-1)indices.push(index-7,index-6,index-1,index-1,index-6,index);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const belt=new THREE.Mesh(geometry,new MeshStandardNodeMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.89}));
+  belt.name='Right shoulder belt';belt.layers.set(1);belt.receiveShadow=true;cabin.add(belt);
+}
+
 // One small linear lens map for both clusters. Two reflector cups, a gasket
 // and the ridges in the diffuser stay stable at distance through mipmapping.
 function tailLenses(cabin){
@@ -106,7 +136,8 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     geometry.computeBoundingSphere();mesh.receiveShadow=false;mesh.castShadow=false;if(material!==glazing.material)bodyMeshes.push(mesh);
     if(material===glazing.material)glazing.bindMesh(mesh,cabin);
   });
-  glazing.attachWipers(wipers,metadata.windshield);
+  // Base angles at the rubber blade tips projected onto the sedan's pane.
+  glazing.attachWipers(wipers,{...metadata.windshield,wiperBase:[.186,.225]});
   const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
   let passengerDoor=null;
   if(passenger){
@@ -116,7 +147,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
   const {running:rearLampMaterial,reverse:reverseLampMaterial}=tailLenses(cabin);
   let brakeLamps=false;
-  const fill=new THREE.PointLight(0xd8d1bc,.42,2.4,1);fill.position.set(.1,1.35,.04);cabin.add(fill);
+  const fill=new THREE.PointLight(0xfff0da,.48,1.52,1);fill.position.set(.15,1.36,-.33);cabin.add(fill);
   const charcoal=new MeshStandardNodeMaterial({color:0x242925,roughness:.8});
   let displayGear='D1',engineRpm=850,shiftPulse=0;
 
@@ -152,14 +183,14 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   const paintDisplay=createCabinDisplayPainter(speedScreen,radioScreen);
   function paintDisplays(state){paintDisplay(displayGear,odometer,radio.enabled?(state??radio.state):null);}
   radio.subscribe(paintDisplays);
+  shoulderBelt(cabin);
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
-  return {cabin,passengerDoor,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
+  return {cabin,glazing,passengerDoor,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       // Keep the shader light count stable: toggling visibility recompiles
       // every lit material on the first switch to the exterior view.
-      fill.intensity=viewMode==='cockpit'?.42:0;
       driver.setViewMode(viewMode);
       mirrors.setMode(viewMode);for(const mesh of bodyMeshes){mesh.castShadow=viewMode==='third-person';mesh.receiveShadow=viewMode==='third-person';}
     },
@@ -177,12 +208,15 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       reverseLampMaterial.emissiveIntensity=displayGear==='R'?6:0;
       rearLampMaterial.emissiveIntensity=brakeLamps?15:2.15+3.6*headlamps.level;
       if(displayGear!==previousGear)paintDisplays();
+      // Cool diffuse bounce through the roofline. Keep the same physical
+      // light in both views, fading with available daylight.
+      fill.intensity=(viewMode==='cockpit'?.63:.34)*(.16+.84*(weather.daylight??1));
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
       for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.y=w.steering;if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       cabin.updateMatrixWorld(true);
-      driver.update(wheel.rotation.z);
+      driver.update(wheel.rotation.z,dt,drivetrain.handling);
       headlamps.updateWorld();
       lastSpeed=Math.abs(speed);odometer+=lastSpeed*dt/3600;saveTime+=dt;needle.rotation.z=Math.PI*.75-Math.min(engineRpm/6000,1)*Math.PI*1.5;speedNeedle.rotation.z=Math.PI*.75-Math.min(lastSpeed/220,1)*Math.PI*1.5;
       if(saveTime>5){try{localStorage.setItem('everwild.distance',String(odometer));}catch{}saveTime=0;}

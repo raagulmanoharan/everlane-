@@ -36,7 +36,7 @@ export function installHeightFog(scene){
     // along the sightline. Integrate it against existing air transmission once.
     const rain=live(rainfall);
     const splash=exp(abs(height).mul(-.54)).mul(1.35);
-    const optical=span.mul(rain.mul(.0074)).mul(bank).mul(splash.add(.83)).mul(smoothstep(1.8,15,range));
+    const optical=span.mul(rain.mul(.0045)).mul(bank).mul(splash.add(.74)).mul(smoothstep(4,29,range));
     const clear=exp(optical.negate());
     const combined=float(1).sub(float(1).sub(factor).mul(clear));
     const silver=mix(vec3(.014,.021,.035),vec3(.34,.405,.46),state.y);

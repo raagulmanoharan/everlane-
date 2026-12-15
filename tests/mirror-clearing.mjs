@@ -85,7 +85,7 @@ mirrors.update('cockpit',()=>renderer.render(scene,camera));
 assert(mirrors.state.every(m=>!m.visible));assert.equal(shadowRenders,1,'no visible mirrors leaves main ownership intact');assert.equal(matrixWalks,1);
 matrixWalks=shadowRenders=0;mirrors.update('third-person',()=>renderer.render(scene,camera));
 assert.equal(shadowRenders,1);assert.equal(matrixWalks,1);assert.equal(scene.matrixWorldAutoUpdate,true);
-different.geometry.dispose();different.material.dispose();
+scene.remove(different);different.geometry.dispose();different.material.dispose();
 console.log('Whole-view scope: same/different casters, main failure, no visible mirrors and third-person dispatch passed.');
 
 // Reduced mirror cadence must never skip the main scene or leave shadows stale.
@@ -98,7 +98,15 @@ try{
   clock+=1000/hz*.45;renderCount=shadowRenders=0;
   mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,1);assert.equal(shadowRenders,1);
   clock+=1000/hz*.56;renderCount=0;
-  mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4);
+  const before=mirrors.state.map(m=>m.updates);
+  for(let i=0;i<(hz<=30?3:1);i++){
+    renderCount=shadowRenders=0;
+    mirrors.update('cockpit',()=>renderer.render(scene,camera));
+    assert.equal(renderCount,hz<=30?2:4,'cap steady-state mirror work by profile');
+    assert.equal(shadowRenders,1,'each frame still supplies current shadows');
+    clock+=1000/60;
+  }
+  assert.deepEqual(mirrors.state.map(m=>m.updates),before.map(n=>n+1),'oldest first without starving a mirror');
   camera.rotation.y=Math.PI;mirrors.update('cockpit',()=>renderer.render(scene,camera));
   camera.rotation.y=0;renderCount=0;mirrors.update('cockpit',()=>renderer.render(scene,camera));assert.equal(renderCount,4,'newly visible mirrors refresh immediately');
  }

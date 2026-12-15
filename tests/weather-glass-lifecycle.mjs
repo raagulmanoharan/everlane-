@@ -12,7 +12,7 @@ function fixture() {
   const panes=[new THREE.Mesh(new THREE.PlaneGeometry()),new THREE.Mesh(new THREE.PlaneGeometry())];
   root.add(...panes);
   return {camera,root,renderer,glass,panes,copies,setTarget:value=>{target=value;},
-    bind(){for(const pane of panes)glass.bindMesh(pane,root);},
+    bind(wet=true){if(wet)glass.update(0,1,{rainIntensity:1});for(const pane of panes)glass.bindMesh(pane,root);},
     draw(view=camera){for(const pane of panes)pane.onBeforeRender(renderer,null,view);},
     close(){glass.material.dispose();for(const pane of panes)pane.geometry.dispose();}};
 }
@@ -111,5 +111,16 @@ test('a failed copy cannot mark the source ready; renderers without serials refr
     assert.throws(()=>f.draw(),/copy failed/);assert.equal(f.glass.state.refraction,0);
     f.renderer.copyFramebufferToTexture=copy;f.draw();assert.equal(f.copies.length,1);
     delete f.renderer.info;f.draw();f.draw();assert.equal(f.copies.length,5,'unknown view serial must never freeze refraction');
+  }finally{f.close();}
+});
+
+test('dry glazing skips the HDR copy and late velocity changes cannot jump runoff',()=>{
+  const f=fixture();
+  try{
+    f.bind(false);f.draw();assert.equal(f.copies.length,0);
+    f.glass.update(90,240,{rainIntensity:.95});f.draw();assert.equal(f.copies.length,1);
+    const start=f.glass.state.runoff;
+    f.glass.update(0,1/60,{rainIntensity:.95});
+    assert(Math.abs(f.glass.state.runoff-start-.39/60)<1e-8);
   }finally{f.close();}
 });

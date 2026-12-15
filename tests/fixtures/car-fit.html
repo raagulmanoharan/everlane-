@@ -22,7 +22,7 @@ const render=()=>composer.render(0);
 window.stage='cockpit';console.log('stage',window.stage);
 const cockpit=await createCockpit(camera,renderer,scene);window.stage='physics';console.log('stage',window.stage);
 const physics=await createPhysics({heightAt:()=>0,roadCenter:()=>0},0,0,cockpit.vehicleConfig);
-const driver=cockpit.cabin.getObjectByName('Anonymous hooded driver');
+const driver=cockpit.cabin.getObjectByName('Crosstown driver');
 const cameras=createDrivingCameras(camera,{heightAt:()=>0},cockpit);
 window.stage='settling';console.log('stage',window.stage);
 for(let i=0;i<120;i++)physics.step(1/60,new Set());

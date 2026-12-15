@@ -2,26 +2,21 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {localizeSkin} from './local-skin.js';
 
-/** A fitted, licensed character. Its original face is absent from the asset. */
-export const loadDriverAsset=()=>new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=1.0.1');
+/** A fitted, licensed character. The face stays visible from outside and in mirrors. */
+export const loadDriverAsset=()=>new GLTFLoader().loadAsync('/assets/anonymous-driver/model.glb?v=2.0.0');
 export async function createDriver({cabin,camera,steering,asset}){
   const {scene:root}=asset||await loadDriverAsset();
-  root.name='Anonymous hooded driver';cabin.add(root);
+  root.name='Crosstown driver';cabin.add(root);
   const meshes=[],bones=new Map();let triangles=0,external=false;
   root.traverse(o=>{
     if(o.isBone)bones.set(o.name.replaceAll(' ','_'),o);
-    if(o.name.startsWith('Driver_Hood')||o.name.startsWith('Driver_FaceCover'))o.traverse(part=>part.layers.set(1));
+    if(o.name.startsWith('Driver_Head'))o.traverse(part=>part.layers.set(1));
     if(o.isMesh){
-      // Retain black gloves, with enough grazing reflection to read the grip.
-      if(o.material.name==='Opaque black gloves and full-face mask'&&!o.name.startsWith('Driver_FaceCover')){
-        o.material=o.material.clone();o.material.color.setRGB(.008,.008,.008);o.material.roughness=.76;
-      }
       meshes.push(o);triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;o.frustumCulled=false;o.receiveShadow=true;
     }
   });
   cabin.updateMatrixWorld(true);
-  // The fitted skeleton's head joint is at the base of the skull. Place the
-  // viewpoint inside its covered face, at eye height, in cabin coordinates.
+  // Keep a fixed eye point in cabin space as the visible head turns.
   const head=bones.get('Bip01_Head');
   if(!head)throw Error('Driver head rig is incomplete');
   const eye=new THREE.Vector3();
@@ -94,7 +89,11 @@ export async function createDriver({cabin,camera,steering,asset}){
     }
     arm.wristLocal=cabin.worldToLocal(hand.getWorldPosition(new THREE.Vector3()));
     arm.poleLocal.set(.4+sign*.25,.80,-.17);
-    arm.handRotation.copy(hand.getWorldQuaternion(rotation));
+    // Move the already curled fingers as a single grip around the circular
+    // rim. This raises the wrists without stretching fingers away from it.
+    turn.setFromAxisAngle(axis,sign*.39);
+    arm.wristLocal.sub(pivot).applyQuaternion(turn).add(pivot);
+    arm.handRotation.copy(hand.getWorldQuaternion(rotation)).premultiply(turn);
   }
   // Fit once to the original clutch/accelerator faces (y .40, z -.884).
   // The exported sitting pose had its ankles below the actual cabin floor.
@@ -114,7 +113,34 @@ export async function createDriver({cabin,camera,steering,asset}){
     const roll=Math.atan2(to.dot(from.crossVectors(across,normal)),across.dot(normal));
     delta.setFromAxisAngle(to,roll);rotateBone(foot,delta);
   });
-  // The sealed rig has no animations; steering is its only live pose input.
+  // Turn the gaze into the bend and let the head respond to real tyre loads.
+  // Convert cabin-space yaw/pitch into the authored neck frame once. No roll
+  // or engine vibration is applied to the actual first-person camera here.
+  const rest=head.quaternion.clone(),parentFrame=new THREE.Quaternion();
+  head.parent.getWorldQuaternion(parentFrame);
+  cabin.getWorldQuaternion(cabinRotation).invert();parentFrame.premultiply(cabinRotation);
+  const inverseFrame=parentFrame.clone().invert(),angles=new THREE.Euler(0,0,0,'YXZ');
+  const lids=['L','R'].map(side=>{
+    const upper=bones.get('Bip01_'+side+'EyeBlinkTop'),lower=bones.get('Bip01_'+side+'EyeBlinkBottom');
+    return {upper,lower,a:upper.position.clone(),b:lower.position.clone()};
+  });
+  let clock=0;
+  function moveHead(dt,wheelAngle,loads){
+    if(!(dt>0))return;
+    const {clamp,damp}=THREE.MathUtils;
+    clock=(clock+dt)%11;
+    const phase=Math.min(Math.abs(clock-2.94),Math.abs(clock-7.27));
+    const close=1-THREE.MathUtils.smoothstep(phase,.012,.085);
+    for(const {upper,lower,a,b} of lids){
+      upper.position.lerpVectors(a,b,close*.78);lower.position.lerpVectors(b,a,close*.22);
+    }
+    angles.y=damp(angles.y,clamp(wheelAngle*.31,-.29,.29),5,dt);
+    angles.x=damp(angles.x,clamp(loads?.forwardG||0,-1,1)*.075+Math.sin(clock*1.714)*.006,7,dt);
+    angles.z=damp(angles.z,clamp(loads?.rightG||0,-1,1)*.064,7,dt);
+    head.quaternion.copy(inverseFrame).multiply(rotation.setFromEuler(angles)).multiply(parentFrame).multiply(rest);
+    head.updateMatrixWorld(true);
+  }
+  // The head is on a separate branch, so steering still keys the arm cache.
   // A rigid cabin move changes world matrices, not the solved local arm pose.
   let cachedAngle=NaN,poseReady=false;
   const close=(value,target=0)=>Math.abs(value-target)<1e-10;
@@ -124,7 +150,8 @@ export async function createDriver({cabin,camera,steering,asset}){
       close(e[0]*e[4]+e[1]*e[5]+e[2]*e[6])&&close(e[0]*e[8]+e[1]*e[9]+e[2]*e[10])&&close(e[4]*e[8]+e[5]*e[9]+e[6]*e[10])&&
       e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])>0;
   }
-  function update(wheelAngle){
+  function update(wheelAngle,dt=0,loads){
+    moveHead(dt,wheelAngle,loads);
     // Keep the grip on the circular rim without crossing forearms at full lock.
     // The wheel itself retains the full steering rotation; exact input remains
     // the cache key, including tiny changes. This is not hand-over-hand motion.
@@ -154,8 +181,8 @@ export async function createDriver({cabin,camera,steering,asset}){
   }
   function syncHeadVisibility(){
     bones.get('Bip01_Head').getWorldPosition(headPosition);camera.getWorldPosition(eyePosition);
-    // Avoid flying through the hood during a smooth switch. Reflection cameras
-    // keep their own layer mask and still see the complete covered character.
+    // Avoid flying through the face during a smooth switch. Reflection cameras
+    // keep their own layer mask and still see the complete character.
     if(external&&eyePosition.distanceTo(headPosition)>.42)camera.layers.enable(1);else camera.layers.disable(1);
   }
   function setViewMode(mode){
@@ -163,5 +190,5 @@ export async function createDriver({cabin,camera,steering,asset}){
     for(const mesh of meshes)mesh.castShadow=mode==='third-person';
   }
   setViewMode('cockpit');update(0);localizeSkin(root,cabin);
-  return {root,eye,update,setViewMode,get state(){return {source:'Microsoft Rocketbox Male_Adult_18',license:'MIT',appearance:'all-black',covered:true,sourceFaceRemoved:true,meshes:meshes.length,triangles,bones:bones.size,eyeLocal:eye.toArray(),handErrors:arms.map(a=>a.error),headInMainView:camera.layers.isEnabled(1),headInMirrors:true};}};
+  return {root,eye,update,setViewMode,get state(){return {source:'Microsoft Rocketbox Male_Adult_07',license:'MIT',appearance:'charcoal jacket and leather gloves',covered:false,sourceFaceRemoved:false,meshes:meshes.length,triangles,bones:bones.size,eyeLocal:eye.toArray(),handErrors:arms.map(a=>a.error),headInMainView:camera.layers.isEnabled(1),headInMirrors:true};}};
 }

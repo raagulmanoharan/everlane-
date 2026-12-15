@@ -31,14 +31,17 @@ export function rainMaterial(u){
   // A short shutter, narrower drops and flashes of reflected sky. Vary
   // the fall angle in coherent gusts instead of making parallel white bars.
   const gust=sin(center.x.mul(.28).add(center.z.mul(.17)).add(time.mul(1.71)));
-  const exposure=mix(.006,.019,motion.y),mass=motion.z.mul(motion.z);
-  const width=mix(.002,.008,mass).add(toEye.length().mul(.00205));
+  const exposure=mix(.008,.023,motion.y),mass=motion.z.mul(motion.z);
+  const width=mix(.002,.006,mass).add(toEye.length().mul(.0027));
   m.positionNode=center.add(side.mul(positionGeometry.x).mul(width)).add(velocity.add(vec3(gust.mul(1.65),0,gust.mul(.9))).mul(positionGeometry.y).mul(exposure));
   const edge=max(max(abs(p.x),abs(p.z)).div(15),abs(p.y).div(9));
-  const fade=smoothstep(1.35,2.7,toEye.length()).mul(float(1).sub(smoothstep(.78,1,edge)));
+  // Ribbons in the chase view used to fall through the roof. Exclude
+  // the car volume and its near wake, leaving rain visible over the roof.
+  const cabin=max(p.xz.length().div(2.55),abs(p.y.sub(.67)).div(1.12));
+  const fade=smoothstep(1,1.21,cabin).mul(smoothstep(1.05,2.25,toEye.length())).mul(float(1).sub(smoothstep(.78,1,edge)));
   const q=uv().sub(.5),softWidth=exp(q.x.mul(q.x).mul(-15));
   const ends=smoothstep(0,.18,uv().y).mul(float(1).sub(smoothstep(.48,1,uv().y)));
-  const glint=mix(.34,.89,motion.w.pow(3)).mul(mix(.68,1,mass));
+  const glint=mix(.26,.72,motion.w.pow(3)).mul(mix(.55,1,mass));
   m.colorNode=vec3(.72,.81,.85).mul(varying(mix(.75,1.3,motion.y)));
   m.opacityNode=materialOpacity.mul(varying(fade.mul(glint))).mul(softWidth).mul(ends);
   return m;

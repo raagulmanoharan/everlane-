@@ -29,20 +29,24 @@ export function createSceneBudget({initialTier=1,targetMs=18}={}){
  if(!Number.isInteger(initialTier)||!SCENE_TIERS[initialTier])throw Error('Invalid scene tier');
  let tier=initialTier,clock=0,warm=0,slow=0,fast=0,settleUntil=0,retryUntil=0,probe=null;
  const samples=[],sorted=[],state={tier,name:SCENE_TIERS[tier].name,changes:0,reason:'initial',medianMs:targetMs,atFloor:tier===SCENE_TIERS.length-1};
- function change(next,reason){tier=next;state.tier=tier;state.name=SCENE_TIERS[tier].name;state.reason=reason;state.changes++;state.atFloor=tier===SCENE_TIERS.length-1;slow=fast=0;settleUntil=clock+3000;}
+ function change(next,reason,delay=3000){tier=next;state.tier=tier;state.name=SCENE_TIERS[tier].name;state.reason=reason;state.changes++;state.atFloor=tier===SCENE_TIERS.length-1;slow=fast=0;settleUntil=clock+delay;}
  return {update(ms,{cpuMs=0,gpuBackpressure=false,ratio=1,baseRatio=1}={}){
   if(!Number.isFinite(ms)||ms<=0)return;
   if(ms>1000&&!gpuBackpressure){this.reset();return;}
   const elapsed=Math.min(ms,250);clock+=elapsed;warm+=elapsed;samples.push(Math.min(ms,250));if(samples.length>9)samples.shift();
   sorted.length=0;sorted.push(...samples);sorted.sort((a,b)=>a-b);state.medianMs=sorted[Math.floor(sorted.length/2)];
-  if(warm<1500||clock<settleUntil)return;
+  // A cold GPU can sit below 20 Hz while the original controller waits
+  // over ten seconds to unlock resolution changes. Only shorten the dwell
+  // after a full window of severe pressure. A lone upload cannot trigger it.
+  const severe=!probe&&clock>=retryUntil&&samples.length===9&&state.medianMs>targetMs*2.45;
+  if(warm<(severe?950:1500)||clock<settleUntil)return;
   if(probe&&clock>probe.until)probe=null;
   if(state.medianMs>targetMs*1.15){slow+=elapsed;fast=0;}
   else if(state.medianMs<targetMs*.97&&cpuMs<targetMs*.65&&ratio>=baseRatio*.97){fast+=elapsed;slow=0;}
   else slow=fast=0;
-  if(slow>=1500&&tier<SCENE_TIERS.length-1){
+  if(slow>=(severe?740:1500)&&tier<SCENE_TIERS.length-1){
    const next=probe?probe.tier:tier+1,failed=!!probe;probe=null;if(failed)retryUntil=clock+60000;
-   change(next,failed?'failed-detail-probe':'sustained-frame-cost');
+   change(next,failed?'failed-detail-probe':'sustained-frame-cost',severe?1170:3000);
   }else if(fast>=15000&&tier>0&&clock>=retryUntil){const previous=tier;change(tier-1,'stable-headroom');probe={tier:previous,until:clock+8000};}
  },reset(){samples.length=0;warm=slow=fast=0;probe=null;settleUntil=clock+1500;state.reason='reset';},
  get pixelReductionReady(){return state.atFloor&&clock>=settleUntil&&warm>=1500;},get state(){return state;}};

@@ -14,7 +14,7 @@ const steering=JSON.parse(fs.readFileSync(new URL('../public/assets/uploaded-car
 const load=GLTFLoader.prototype.loadAsync,self=globalThis.self,bitmap=globalThis.createImageBitmap;
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
-GLTFLoader.prototype.loadAsync=function(url){assert.equal(url,'/assets/anonymous-driver/model.glb?v=1.0.1');return this.parseAsync(data,'');};
+GLTFLoader.prototype.loadAsync=function(url){assert.equal(url,'/assets/anonymous-driver/model.glb?v=2.0.0');return this.parseAsync(data,'');};
 const unitVectors=THREE.Quaternion.prototype.setFromUnitVectors;
 let rotations=0;
 THREE.Quaternion.prototype.setFromUnitVectors=function(...args){rotations++;return unitVectors.apply(this,args);};
@@ -23,7 +23,7 @@ async function actor(){
  const scene=new THREE.Scene(),cabin=new THREE.Group(),camera=new THREE.PerspectiveCamera();scene.add(cabin,camera);
  const driver=await createDriver({cabin,camera,steering}),bones=[];
  driver.root.traverse(o=>{if(o.isBone)bones.push(o);});
- assert.equal(bones.length,52);const value={scene,cabin,camera,driver,bones};actors.push(value);return value;
+ assert.equal(bones.length,80);const value={scene,cabin,camera,driver,bones};actors.push(value);return value;
 }
 const matrixError=(a,b)=>Math.max(...a.elements.map((value,i)=>Math.abs(value-b.elements[i])));
 const quaternionError=(a,b)=>Math.min(Math.max(...a.toArray().map((v,i)=>Math.abs(v-b.toArray()[i]))),Math.max(...a.toArray().map((v,i)=>Math.abs(v+b.toArray()[i]))));
@@ -62,7 +62,7 @@ try{
  const expected=worldMatrices(cached.scene);
  for(const bone of cached.bones)assert(matrixError(bone.matrixWorld,expected.get(bone))<1e-8,'standalone repeat refreshes every bone immediately');
  const head=cached.driver.root.getObjectByName('Bip01_Head');
- cached.driver.setViewMode('third-person');cached.camera.position.copy(head.getWorldPosition(new THREE.Vector3()));cached.driver.update(.6);assert(!cached.camera.layers.isEnabled(1),'camera near the hood remains hidden with a cached arm pose');
+ cached.driver.setViewMode('third-person');cached.camera.position.copy(head.getWorldPosition(new THREE.Vector3()));cached.driver.update(.6);assert(!cached.camera.layers.isEnabled(1),'camera near the head remains hidden with a cached arm pose');
  cached.camera.position.x+=2;cached.driver.update(.6);assert(cached.camera.layers.isEnabled(1),'camera movement still updates head visibility');
  cached.driver.setViewMode('cockpit');cached.driver.update(.6);assert(!cached.camera.layers.isEnabled(1));
 
@@ -80,7 +80,20 @@ try{
  cached.cabin.matrixAutoUpdate=false;cached.cabin.matrix.identity();cached.cabin.matrix.elements[4]=.1;cached.cabin.matrixWorldNeedsUpdate=true;rotations=0;cached.driver.update(.6);assert.equal(rotations,4,'a skewed ancestor is not treated as a rigid rotation');
  cached.cabin.matrixAutoUpdate=true;rotations=0;cached.driver.update(.6);assert.equal(rotations,4);rotations=0;cached.driver.update(.6);assert.equal(rotations,0);
  const tiny=.6+Number.EPSILON;rotations=0;cached.driver.update(tiny);assert.equal(rotations,4,'tiny steering changes are not rounded away');
- console.log(JSON.stringify({passed:true,bones:52,rigidCases:cases,maximumMatrixError,maximumQuaternionError,maximumGripErrorDifference,checks:['exact-angle cache','real rig fresh-solve parity','immediate world matrices','live grip error','live head visibility','non-rigid fallback and invalidation'],hardwareFpsMeasured:false}));
+ // The arm cache must not stall the face or let the grip drift in a turn.
+ {
+ const live=await actor(),bone=name=>live.bones.find(b=>b.name.replaceAll(' ','_')==='Bip01_'+name);
+ const head=bone('Head'),lid=bone('REyeBlinkTop'),open=lid.position.clone(),start=head.quaternion.clone();
+ live.driver.update(.5);rotations=0;
+ const hand=bone('R_Hand'),grip=hand.matrixWorld.clone();
+ for(let i=0;i<147;i++)live.driver.update(.5,.02,{forwardG:-.7,rightG:.5});
+ assert(head.quaternion.angleTo(start)>.1,'gaze follows the turn');
+ assert(lid.position.distanceTo(open)>1e-5,'the eyelid closes at 2.94 seconds');
+ live.driver.update(.5,.15);
+ assert(lid.position.distanceTo(open)<1e-8);
+ assert.equal(rotations,0);assert(matrixError(hand.matrixWorld,grip)<1e-8);
+ }
+ console.log(JSON.stringify({passed:true,bones:80,rigidCases:cases,maximumMatrixError,maximumQuaternionError,maximumGripErrorDifference,checks:['exact-angle cache','real rig fresh-solve parity','immediate world matrices','live grip error','live head visibility','gaze, blink and grip','non-rigid fallback and invalidation'],hardwareFpsMeasured:false}));
 }finally{
  GLTFLoader.prototype.loadAsync=load;THREE.Quaternion.prototype.setFromUnitVectors=unitVectors;
  if(self===undefined)delete globalThis.self;else globalThis.self=self;

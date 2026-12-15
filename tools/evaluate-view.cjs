@@ -2,7 +2,7 @@
 // speed. Only checkpoints draw, so none of these durations measure frame rate.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const label=process.argv[2]||'candidate',crash=process.argv.includes('--crash');
+const label=process.argv[2]||'candidate',crash=process.argv.includes('--crash'),rain=process.argv.includes('--rain'),review=process.argv.includes('--review'),steady=process.argv.includes('--steady'),portrait=process.argv.includes('--portrait');
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Use a simple label');
 const root=process.cwd(),output=path.resolve('artifacts/performance/views-'+label);
 const checkpoint=`
@@ -19,8 +19,9 @@ const checkpoint=`
  };
  const gas=new Set(['gas']);
  let frame=0;
- window.evaluateView=async(end,mode)=>{
+ window.evaluateView=async(end,mode,name)=>{
    if(cameras.mode!==mode)toggleCamera(mode);
+   if(name==='approach'&&camera.fov===41)cameras.reset();
    while(frame<end){
      poses.step(1/60,gas);
      syncPose(1/60);
@@ -28,11 +29,20 @@ const checkpoint=`
      environment.townFog=world.fogTownAt(position.z);
      environment.update(1/60,position);
      world.updateWeather(environment.state);
-     world.update(position,{viewer:camera.position});
+     cockpit.glazing.update(Math.abs(lastVelocity)*3.6,1/60,environment.state);
+     world.update(position,{viewer:camera.position,orientation:car.quaternion});
      tyreSpray.update(1/60,physics.audioState(),environment.state);
      if(++frame%12===0)await new Promise(resolve=>setTimeout(resolve,0));
    }
-   post.resetMotion();draws.clear();render(0);
+   post.resetMotion();draws.clear();
+   const follow=cameras.update;
+   if(name==='occupant')cameras.update=(...args)=>{
+     follow(...args);
+     const point=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(car.quaternion).add(position);
+     camera.position.copy(point(1.44,1.19,-.225));camera.near=.08;
+     camera.lookAt(point(.39,1.095,-.19));camera.fov=41;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+   };
+   try{render(0);}finally{cameras.update=follow;}
    const {speed,position:location,render:stats,camera:eye,weather,recovery,seed}=window.__everwild.snapshot();
    // Readback renders a second time. Freeze counts from the actual drive pass.
    const batches=Array.from(draws.values(),batch=>({...batch})).sort((a,b)=>b.triangles-a.triangles);
@@ -47,7 +57,7 @@ const checkpoint=`
        foreground.push({id,distance:Math.round(distance),x:Math.round(544*(1+pt.x)),y:Math.round(306*(1-pt.y)),
          form:r.plan.preset,full:!!r.full?.visible,far:!!r.far?.visible,card:world.forestImpostors.hasCoverage(id)});
    }
-   return {frame,seed,speed,location,eye,stats,batches,foreground,wetness,rainIntensity,fogDensity,recoveries:recovery.count,
+   return {frame,seed,speed,location,eye,glass:cockpit.glazing.state,stats,batches,foreground,wetness,rainIntensity,fogDensity,recoveries:recovery.count,
      image:await readDrivingFrame(renderer,post)};
  };
 `;
@@ -90,7 +100,7 @@ const checkpoint=`
    const error=m=>{report.errors.push(m);console.error(m.slice(0,400));};
    page.on('pageerror',e=>error(e.message));
    page.on('console',m=>{if(m.type()==='error')error(m.text());else if(m.text().startsWith('OPENING'))console.log(m.text());});
-   await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?qa=1&route=crosstown&view=chase',{waitUntil:'domcontentloaded'});
+   await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?qa=1&route=crosstown&view=chase'+(rain?'&weather=rain':''),{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>!!window.evaluateView||!!document.querySelector('#error')?.offsetHeight,null,{timeout:520000});
    report.opening=await page.evaluate(()=>window.openingPerf);
    console.log('Ready for checkpoints',report.opening.tasks.sort((a,b)=>b.ms-a.ms).slice(0,4));
@@ -100,8 +110,12 @@ const checkpoint=`
      report.frames.push({name,...data});
      console.log(name,data.damage.last,data.particles);
    }
-   else for(const [name,step,view] of [['start',0,'third-person'],['approach',436,'third-person'],['windscreen',436,'cockpit']]){
-     const {image,...data}=await page.evaluate(args=>window.evaluateView(...args),[step,view]);
+   else for(const [name,step,view] of portrait?[['occupant',436,'third-person']]:[
+     ...(review?[['occupant',436,'third-person']]:[['start',0,'third-person']]),
+     ['approach',436,'third-person'],['windscreen',436,'cockpit'],
+     ...(steady?[['repeat',436,'cockpit']]:[]),
+   ]){
+     const {image,...data}=await page.evaluate(args=>window.evaluateView(...args),[step,view,name]);
      fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(image.split(',')[1],'base64'));
      report.frames.push({name,...data});
      console.log(name,step,data.speed,data.stats.drawCalls,data.stats.triangles);

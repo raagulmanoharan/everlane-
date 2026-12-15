@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {atSurveyArrival,surveyDirections,surveyMapPath} from '../src/survey-wayfinding.js';
 import {journeyLookahead,prioritizeJourney} from '../src/world-streaming.js';
-import {connectRoadNetwork,indexRoadNetwork} from '../src/destination-road-network.js';
+import {connectRoadNetwork,indexRoadNetwork,nearestRoadSurface,roadSurfaceCandidates} from '../src/destination-road-network.js';
 import {createDrivingCameras} from '../src/cameras.js';
 
 const site={id:'navigation-fixture',x:400,y:40,z:-100,c:0,s:1,side:1,angle:Math.PI/2,width:1800,depth:2000,routeZ:180,forecourt:{x:0,z:-72,width:70,depth:30},arrivalVolumes:[{x:-92,z:4,width:36,depth:100},{x:0,z:-72,width:70,depth:30}]};
@@ -20,6 +20,24 @@ function edge(id,a,b,role=id){
 }
 site.journey={label:'Research district',junctions:[{x:392,z:180,y:40,routeZ:180,side:-1,edge:'main'}],edges:[edge('main',[0,-220],[0,0]),edge('campus',[0,0],[0,180]),edge('view',[0,-80],[100,-80]),edge('upper',[-100,-40,49],[100,-40,49],'exit')]};
 connectRoadNetwork(site,site.journey);indexRoadNetwork(site.journey);
+// The same cell contains two grades. Cache candidates only, leaving height,
+// world transforms and final distance to each individual road sample.
+const raw={...site,journey:{grid:new Map(site.journey.grid)}};
+for(const z of [-220,-129,-64,-40,0,128,640,-40])for(const x of [0,-64,64,512,0]){
+ for(const height of [40,49,null]){
+  const opts={height},point=worldPoint(x,z);
+  assert.deepEqual(nearestRoadSurface(site,x,z,opts),nearestRoadSurface(raw,x,z,opts));
+  assert.deepEqual(nearestRoadSurface(site,point.x,point.z,{...opts,worldSpace:true}),nearestRoadSurface(raw,point.x,point.z,{...opts,worldSpace:true}));
+ }
+ assert.deepEqual(roadSurfaceCandidates(site,x,z),roadSurfaceCandidates(raw,x,z));
+}
+assert.equal(nearestRoadSurface(site,0,-40,{height:49}).edge,'upper');
+assert.equal(nearestRoadSurface(site,0,-40,{height:40}).edge,'main');
+const moving={journey:{edges:[edge('old',[0,-20],[0,20])]}};
+indexRoadNetwork(moving.journey);assert.equal(nearestRoadSurface(moving,0,0).edge,'old');
+moving.journey.edges=[edge('new',[512,-20],[512,20])];indexRoadNetwork(moving.journey);
+assert.equal(nearestRoadSurface(moving,0,0),null);
+assert.equal(nearestRoadSurface(moving,512,0).edge,'new');
 const targets=journeyLookahead(site,{edge:'main',s:80},1);
 assert(targets.some(t=>t.edge==='view'),'prepare the optional fork before the decision');
 assert(targets.some(t=>t.edge==='campus'),'continue preparing across the current edge boundary');

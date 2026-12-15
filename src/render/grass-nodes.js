@@ -1,3 +1,4 @@
+import {pressPlant} from './plant-clearance.js';
 import {sourceReference as materialReference} from './material-inputs.js';
 import {Fn,vec2,vec3,vec4,float,attribute,modelWorldMatrix,normalLocal,normalViewGeometry,positionGeometry,uv,instanceColor,varyingProperty,faceDirection,texture,fract,sin,dot,length,mix,smoothstep,abs,max,min,select,normalize} from 'three/tsl';
 import {botanicalFrame,grassWind,transformedNormal} from './vegetation-nodes.js';
@@ -38,6 +39,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
       p.mulAssign(select(companion,float(1).sub(thin),1));
     }
     p.y.mulAssign(float(1).sub(snow.mul(compression)));
+    pressPlant(p,frame,root,world.vegetation?.uniforms);
     if(builder.object.instanceColor){ecology.assign(instanceColor);instanceColor.assign(vec3(1));}else ecology.assign(vec3(0));
     return instance.mul(vec4(p,1)).xyz;
   })();

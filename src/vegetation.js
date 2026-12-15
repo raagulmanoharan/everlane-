@@ -2,6 +2,7 @@ import {BotanicalMaterial,configureBotanicalMaterial} from './render/vegetation-
 import * as THREE from 'three';
 import {botanicalPlan,TREE_PRESETS} from './botanical-plan.js';
 import {BotanicalGenerator,BotanicalBatches,loadBotanicalTextures} from './botanical-runtime.js';
+import {setVehicleRight} from './render/plant-clearance.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 const CAPACITY=8192;
 const SWEEP_GROUPS=6,SWEEP_STEP=.5;
@@ -18,7 +19,7 @@ export class Vegetation{
   this.sweeps=Array.from({length:SWEEP_GROUPS},()=>new Set());
   this.nextSweep=0;this.nextGroup=0;
   this.scene=scene;this.seed=seed;this.trees=[];this.records=new Map();this.materials=new Map();this.pending=new Set();this.anchor=new THREE.Vector3();this.lastPosition=new THREE.Vector3(Infinity,0,Infinity);this.highStart=TREE_DETAIL.fullStart;this.highEnd=TREE_DETAIL.fullEnd;this.fadeEnd=TREE_DETAIL.fadeEnd;this.membershipVersion=0;this.poolVersion=0;this.time=0;this.wind=.3;this.loaded=false;this.disposed=false;this.error=null;
-  this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
+  this.uniforms={vegTime:{value:0},vegRevealTime:{value:performance.now()/1000},vegWind:{value:.3},vegDaylight:{value:1},vegWetness:{value:0},vegVehicle:{value:new THREE.Vector3()},vegRight:{value:new THREE.Vector2(1,0)},vegAnchor:{value:this.anchor},vegLodRange:{value:new THREE.Vector2(this.highStart,this.highEnd)},vegFadeRange:{value:new THREE.Vector2(TREE_DETAIL.fadeStart,this.fadeEnd)},vegSeason:{value:palettes[0].clone()},vegRetention:{value:1},vegAutumn:{value:0},vegSnow:{value:0}};
   this.uploads=[];this.settling=0;this.uploadStats={completed:0,discarded:0,maxSliceMs:0,peakQueued:0,deferredToCards:0,uncoveredAdmissions:0,peakPageBytes:0,peakNewPageBytesPerFlush:0};
   this.batches=new BotanicalBatches(scene);this.generator=new BotanicalGenerator();this.ready=loadBotanicalTextures(textureLoader).then(textures=>{this.textures=textures;this.loaded=true;return this;});
  }
@@ -189,7 +190,10 @@ export class Vegetation{
  }
  async settled(){this.settling++;try{this.flushUploads(Infinity,Infinity);this.generator.setPaused(false);while(this.pending.size)await Promise.all([...this.pending]);if(this.error)throw this.error;}finally{this.settling--;}}
  release(record){for(const request of record.requests||[])request.cancel?.();for(const key of ['full','far','fullBark','farBark'])if(record[key]){this.batches.remove(record[key]);record[key]=null;}record.flags=0;this.impostors?.setReady(record.plan.id,0);}
- setVehicle(position){this.uniforms.vegVehicle.value.copy(position);}
+ setVehicle(position,orientation){
+  this.uniforms.vegVehicle.value.copy(position);
+  if(orientation)setVehicleRight(this.uniforms.vegRight.value,orientation);
+ }
   shader(material,options){return configureBotanicalMaterial(material,this.uniforms,options);}
 
  update(position,time,weather={},{deferUploads=false,deadline=Infinity}={}){

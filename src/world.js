@@ -192,8 +192,8 @@ export class World {
     this.centerPaintMaterial=this.paintMaterial.clone();this.centerPaintMaterial.color.setHex(0xe1ad4a);
     for(const m of [this.wallMaterial,this.capMaterial,this.concreteMaterial])configureMaterialRelief(m,'masonry',this.surfaceUniforms.surfaceWetness);
     for(const m of [this.guardrailMaterial,this.guardrailPostMaterial,this.roadsideMetal,this.roadsideRoof])configureMaterialRelief(m,'metal',this.surfaceUniforms.surfaceWetness);
-    this.configureGrass();
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false,textureLoader});
+    this.configureGrass();
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.scannedProps=createScannedProps(this);

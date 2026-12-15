@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {COUNTY_PATCH_CAPACITY} from './grass-cover.js';
 import {finishBuild} from './cooperative.js';
 import {disposeWaterUniforms} from './water-material.js';
@@ -10,6 +11,7 @@ export function acquireGrass(world,capacity){
   const pool=world.grassPool.get(capacity);
   const mesh=pool?.pop()||new THREE.InstancedMesh(world.grass.geometry,world.grass.material,capacity);
   if(!mesh.userData.grassPoolCapacity){
+    mesh.layers.set(NATIVE_TREE_LAYER);
     mesh.userData.grassPoolCapacity=capacity;
     // WebGPU treats DynamicDrawUsage as an unconditional upload every render
     // pass (including mirrors/shadows). Roots only change on chunk reuse;

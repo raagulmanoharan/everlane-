@@ -11,6 +11,25 @@ import { createClimate,weatherWind,winterBlend,countySnowPotential,WET_CLIMATE }
 import { districtAt } from './county-districts.js';
 import { updateHeightFog,setAtmosphereDaylight,setRainVeil } from './atmosphere.js';
 
+// Project travel onto the light's image plane. Move by whole shadow texels
+// there so road, leaf and railing shadows do not crawl with the suspension.
+export function createSunStabilizer(){
+  const origin=new THREE.Vector3(),along=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3();
+  const travel=new THREE.Vector3(),offset=new THREE.Vector3();
+  let ready=false;
+  return sun=>{
+    const target=sun.target.position,{camera,mapSize}=sun.shadow;
+    if(!ready||target.distanceToSquared(origin)>10000){origin.copy(target);ready=true;return;}
+    along.subVectors(sun.position,target).normalize();
+    right.crossVectors(sun.up,along).normalize();up.crossVectors(along,right);
+    travel.subVectors(target,origin);
+    const x=(camera.right-camera.left)/mapSize.x,y=(camera.top-camera.bottom)/mapSize.y;
+    const dx=travel.dot(right),dy=travel.dot(up);
+    offset.copy(right).multiplyScalar(Math.round(dx/x)*x-dx).addScaledVector(up,Math.round(dy/y)*y-dy);
+    target.add(offset);sun.position.add(offset);origin.copy(target);
+  };
+}
+
 const DAY_SECONDS = 30 * 60;
 const DAYS_PER_SEASON = 7;
 export const SOLAR_CLOCK_RATE = 1; // Thirty-minute solar cycle; dusk develops over several minutes.
@@ -66,6 +85,7 @@ export class Environment {
     this.sun = new THREE.DirectionalLight(0xe8e1cf, 1.1);
     this.sun.position.set(180, 250, 80);
     this.sun.castShadow = false;
+    this.stabilizeSun=createSunStabilizer();
     this.scene.add(this.ambient, this.sun, this.sun.target);
 
     const count = 2400, random = Alea('everwild-rain', seed);
@@ -89,7 +109,7 @@ export class Environment {
     this.rain.visible = false;
     this.velocities = velocities;
     this.scene.add(this.rain);
-    this.gpuRain=createRainParticles(seed,count);
+    this.gpuRain=createRainParticles(seed);
     this.streakGeometry=this.gpuRain.geometry;this.streakMaterial=this.gpuRain.material;
     this.streaks=this.gpuRain.mesh;this.scene.add(this.streaks);
     this.splashes=world?createRainSplashes(world):null;if(this.splashes)this.scene.add(this.splashes.mesh);
@@ -231,6 +251,7 @@ export class Environment {
     const east=Math.cos(angle);
     this.sun.position.set(this._anchor.x+east*(151+172*light),this._anchor.y+elevation*(86+40*light),this._anchor.z-295+221*light);
     this.sun.target.position.copy(this._anchor);
+    if(this.sun.castShadow)this.stabilizeSun(this.sun);
     this.sun.target.updateMatrixWorld();
 
     this._stormState=this.storm.update(dt,{elapsed:this.elapsed,weatherAmount:this._weather,rainIntensity:this._rainIntensity,cloudCover:this._cloudCover,seasonIndex},this._anchor);

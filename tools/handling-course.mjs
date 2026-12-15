@@ -12,7 +12,7 @@ const slipAngle=v=>{const q=v.body.rotation(),s=v.body.linvel();return Math.atan
 async function drive(name,{surface='asphalt',wetness=.85,seconds=16,input,setup,assists=true}={}){
  const v=await createJoltVehicle({...config,drivingAssists:assists},0,1.2,0,{surfaceAt:()=>surface,wetness:()=>wetness}),trace=[],timings=[];
  v.sim.createCollider(ColliderDesc.cuboid(600,1,1200).setTranslation(0,-1,-500).setMaterial('terrain'));
- setup?.(v);let timeTo50=null,maxSlip=0,airtime=0,flight=0,maxFlight=0,minUp=1,maxY=0,minSuspension=Infinity,maxSuspension=0,slidingSeconds=0,turnStart=null,manoeuvreStart=null;
+ setup?.(v);let timeTo50=null,maxSlip=0,airtime=0,flight=0,maxFlight=0,minUp=1,maxY=0,minSuspension=Infinity,maxSuspension=0,slidingSeconds=0,turnStart=null,manoeuvreStart=null,brakeStart=null,stop=null;
  try{
   for(let i=0;i<120;i++){v.input(1/60,forwardSpeed(v),axes());v.sim.step();}
   const start=v.body.translation();
@@ -22,6 +22,11 @@ async function drive(name,{surface='asphalt',wetness=.85,seconds=16,input,setup,
    if(manoeuvre&&manoeuvreStart===null&&speed>=20)manoeuvreStart=t;
    const controlTime=manoeuvre?(manoeuvreStart===null?-1:t-manoeuvreStart):t;
    const controls=input?.(controlTime,{speed,slip,v})||axes(1),begin=performance.now();
+   if(!brakeStart&&controls.brake>.9&&speed>5)brakeStart={...v.body.translation(),speed,t};
+   if(brakeStart&&!stop&&Math.abs(speed)<.1){
+     const p=v.body.translation();
+     stop={distance:Math.hypot(p.x-brakeStart.x,p.z-brakeStart.z),seconds:t-brakeStart.t};
+   }
    if(!turnStart&&Math.abs(controls.steering)>.01){const q=v.body.rotation();turnStart={...v.body.translation(),rightX:1-2*(q.y*q.y+q.z*q.z),rightZ:2*(q.x*q.z-q.w*q.y)};}
    v.input(1/60,speed,controls);v.sim.step();timings.push(performance.now()-begin);
    const p=v.body.translation(),q=v.body.rotation(),w=v.wheelState().wheels,contact=w.filter(w=>w.contact).length;
@@ -34,11 +39,21 @@ async function drive(name,{surface='asphalt',wetness=.85,seconds=16,input,setup,
    if(!Object.values(p).every(Number.isFinite))throw Error('Non-finite pose: '+name);
   }
   const end=v.body.translation(),speed=forwardSpeed(v),sorted=timings.slice(120).sort((a,b)=>a-b);
-  return {name,surface,wetness,seconds,manoeuvreStart,turnStart,turnLateral:turnStart?(end.x-turnStart.x)*turnStart.rightX+(end.z-turnStart.z)*turnStart.rightZ:null,timeTo50,maxSlipDegrees:maxSlip,slidingSeconds,airtime,maxFlight,minUp,maxY,suspension:{min:minSuspension,max:maxSuspension},end,speed,finalSlipDegrees:slipAngle(v)*180/Math.PI,distance:Math.hypot(end.x-start.x,end.z-start.z),contacts:v.wheelState().wheels.filter(w=>w.contact).length,handling:v.drivetrain.state.handling||null,timing:{scope:'Node/container raw Jolt input+step; no rendering or streamed collision construction',p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)],p99:sorted[Math.floor(sorted.length*.99)]},trace};
+  return {name,surface,wetness,seconds,brakeStart,stop,manoeuvreStart,turnStart,turnLateral:turnStart?(end.x-turnStart.x)*turnStart.rightX+(end.z-turnStart.z)*turnStart.rightZ:null,timeTo50,maxSlipDegrees:maxSlip,slidingSeconds,airtime,maxFlight,minUp,maxY,suspension:{min:minSuspension,max:maxSuspension},end,speed,finalSlipDegrees:slipAngle(v)*180/Math.PI,distance:Math.hypot(end.x-start.x,end.z-start.z),contacts:v.wheelState().wheels.filter(w=>w.contact).length,handling:v.drivetrain.state.handling||null,timing:{scope:'Node/container raw Jolt input+step; no rendering or streamed collision construction',p50:sorted[Math.floor(sorted.length*.5)],p95:sorted[Math.floor(sorted.length*.95)],p99:sorted[Math.floor(sorted.length*.99)]},trace};
  }finally{v.sim.free();}
 }
 const cases=[
  ['acceleration',{seconds:24}],
+ // Reach the same 80 km/h before applying service brakes. Once the test
+ // begins, hold pressure through rest. Compare actual Jolt stopping distances.
+ ...[0,1].map(wetness=>{
+   let braking=false;
+   return ['stop-'+(wetness?'wet':'dry'),{wetness,seconds:19,input:(t,{speed})=>{
+     if(t===0)braking=false;
+     if(speed>=80/3.6)braking=true;
+     return braking?{...axes(),brake:1}:axes(1);
+   }}];
+ }),
  ['coast-brake',{seconds:20,input:t=>t<10?axes(1):t<15?axes():{...axes(),brake:1}}],
  // Isolate the underlying tyre/surface model here. Traction-control efficacy
  // has its own paired native drives; otherwise it confounds the grip check.

@@ -91,7 +91,7 @@ try {
     bindWaterSky(world.waterUniforms,sky.material.uniforms);
   let forceCloudUpdate=false;
   function syncSky(state, origin=null){
-    const u=sky.material.uniforms;u.sun.value.copy(environment.sun.position);if(origin)u.sun.value.sub(origin);
+    const u=sky.material.uniforms;u.sun.value.copy(environment.sun.position);if(origin)u.sun.value.sub(environment.sun.target.position);
     u.weather.value=state.weatherAmount;u.clock.value=state.elapsed;
     for(const key of ['cloudCover','mist','warmth','mood'])u[key].value=state[key];
     u.fogColor.value.copy(scene.fog.color);u.lightning.value=state.storm?.flash||0;
@@ -325,7 +325,7 @@ try {
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
-    if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position});
+    if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position,orientation:car.quaternion});
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}

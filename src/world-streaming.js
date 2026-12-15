@@ -198,7 +198,7 @@ export function prioritizeGroundedTiles(tiles,position,size=64){
   return (aa===bb?0:aa<bb?-1:1)||a.distance-b.distance||a.z-b.z||a.x-b.x;
  });
 }
-export function updateWorld(world,position,{recovery=false,viewer=position}={}) {
+export function updateWorld(world,position,{recovery=false,viewer=position,orientation}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   const immediate=!!world.preloading&&!world.cooperativePreload;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
@@ -211,7 +211,7 @@ export function updateWorld(world,position,{recovery=false,viewer=position}={}) 
   // Residency, travel priorities and vehicle interaction still follow the
   // car. Visible vegetation LOD follows the actual eye, including remote QA
   // and photo views; otherwise their foreground is treated as far grass.
-  world.vegetation.anchor.copy(viewer);world.vegetation.setVehicle(position);
+  world.vegetation.anchor.copy(viewer);world.vegetation.setVehicle(position,orientation);
   world.grassViewer.value.copy(viewer);
   const time=world.weather.elapsed??performance.now()/1000;
   updateGrass(world.grass,time);

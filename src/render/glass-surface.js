@@ -1,18 +1,18 @@
 import {atan, length, smoothstep, sub, mul, clamp, acos, mod, min, mix, Fn, If, vec2, dot, sin, fract, floor, add, pow, abs, step, dFdx, dFdy, max, vec3, struct, normalize, cross, sign} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function glassSurfaceGraph(uniforms){
-const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSourceDust,glassWiperOrigin,glassWiperU,glassWiperV,glassWiperNormal,glassWiperPivotA,glassWiperPivotB,glassWiperSize,glassWiperRadii,glassWiperBase,glassWiperPhase,glassWiperEnabled}=stageBindings(uniforms,{"glassMin":"vec3","glassMax":"vec3","glassTime":"float","glassRain":"float","glassWetness":"float","glassSpeed":"float","glassSourceDust":"float","glassWiperOrigin":"vec3","glassWiperU":"vec3","glassWiperV":"vec3","glassWiperNormal":"vec3","glassWiperPivotA":"vec2","glassWiperPivotB":"vec2","glassWiperSize":"vec2","glassWiperRadii":"vec2","glassWiperBase":"vec2","glassWiperPhase":"float","glassWiperEnabled":"float"});
+const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassRunoff,glassSourceDust,glassWiperOrigin,glassWiperU,glassWiperV,glassWiperNormal,glassWiperPivotA,glassWiperPivotB,glassWiperSize,glassWiperRadii,glassWiperBase,glassWiperPhase,glassWiperEnabled}=stageBindings(uniforms,{"glassMin":"vec3","glassMax":"vec3","glassTime":"float","glassRain":"float","glassWetness":"float","glassRunoff":"float","glassSourceDust":"float","glassWiperOrigin":"vec3","glassWiperU":"vec3","glassWiperV":"vec3","glassWiperNormal":"vec3","glassWiperPivotA":"vec2","glassWiperPivotB":"vec2","glassWiperSize":"vec2","glassWiperRadii":"vec2","glassWiperBase":"vec2","glassWiperPhase":"float","glassWiperEnabled":"float"});
 
 	const sweptGlass = /*@__PURE__*/ Fn( ( [ p, pivot, base, radius ] ) => {
 
 		const d = (p.sub( pivot )).toVar();
 		const a = (atan( d.y, d.x ).sub( base )).toVar(), r = (length( d )).toVar();
-		const region = (smoothstep( .28, .32, r ).mul( sub( 1., smoothstep( radius.sub( .025 ), radius, r ) ) ).mul( smoothstep( - .02, .035, a ) ).mul( sub( 1., smoothstep( 1.15, 1.2, a ) ) )).toVar();
+		const region = (smoothstep( .13, .16, r ).mul( sub( 1., smoothstep( radius.sub( .025 ), radius, r ) ) ).mul( smoothstep( - .02, .035, a ) ).mul( sub( 1., smoothstep( 1.15, 1.2, a ) ) )).toVar();
 		const crossing = (acos( clamp( sub( 1., mul( 2., a ).div( 1.1868 ) ), - 1., 1. ) )).toVar();
 		const age = (min( mod( glassWiperPhase.sub( crossing ).add( 6.283185 ), 6.283185 ), mod( glassWiperPhase.sub( sub( 6.283185, crossing ) ).add( 6.283185 ), 6.283185 ) )).toVar();
-		const regrowth = (smoothstep( .12, 2.4, age )).toVar();
+		const regrowth = (smoothstep( .18, 4.7, age )).toVar();
 
-		return mix( 1., mix( .08, .8, regrowth ), region );
+		return mix( 1., mix( .015, .65, regrowth ), region );
 
 	}, { p: 'vec2', pivot: 'vec2', base: 'float', radius: 'float', return: 'float' } );
 
@@ -40,7 +40,11 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSource
 		// pattern. A long-tailed size distribution leaves a few large beads.
 
 		const grid = (uv.mul( vec2( scale, scale.mul( .81 ) ) )).toVar();
-		grid.y.addAssign( glassTime.mul( moving ).mul( add( .10, glassSpeed.mul( .0007 ) ) ) );
+		// Independent drainage channels. A drop sticks and runs faster than
+        // its neighbour, with the same continuous trajectory under braking.
+        const lane=glassHash(vec2(floor(grid.x),scale));
+        const flow=glassRunoff.mul(mix(.6,2.4,lane));
+        grid.y.addAssign(moving.mul(flow.add(sin(flow.mul(2.8)).mul(.21))));
 		const cell = (floor( grid )).toVar(), f = (fract( grid ).sub( .5 )).toVar();
 		const seed = (glassHash( cell.add( scale ) )).toVar();
 		const centre = (vec2( glassHash( cell.add( 17.3 ) ), glassHash( cell.add( 41.9 ) ) ).sub( .5 )).toVar();
@@ -48,16 +52,19 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSource
 		const d = (f.sub( centre )).toVar();
 		const variance = (glassHash( cell.add( 81.2 ) )).toVar();
 		d.x.mulAssign( mix( .8, 1.22, variance ) );
+        d.x.addAssign(sin(d.y.mul(12).add(variance.mul(11))).mul(.014).mul(moving));
 		d.y.mulAssign( mix( .86, 1.15, seed ).mul( sub( 1., moving.mul( .28 ) ) ) );
 
 		// The small narrowing towards the top breaks perfectly oval beads.
 
 		d.x.mulAssign( add( 1., clamp( d.y.mul( 2. ), - .3, .3 ) ) );
-		const radius = (add( .028, pow( seed, 3. ).mul( .16 ) )).toVar();
+		const life=fract(glassTime.mul(.23).add(variance).add(seed));
+        const growth=smoothstep(0,.09,life).mul(sub(1,smoothstep(.78,1,life)));
+        const radius = add(.049,pow(seed,2.4).mul(.146)).mul(mix(.44,1,growth)).toVar();
 		const dist = (length( d )).toVar();
 		const bead = (sub( 1., smoothstep( radius.mul( .15 ), radius, dist ) )).toVar();
 		const rim = (sub( 1., smoothstep( radius.mul( .72 ), radius.mul( 1.03 ), dist ) ).mul( sub( 1., bead ) )).toVar();
-		const trail = (sub( 1., smoothstep( .004, .014, abs( d.x ) ) ).mul( sub( 1., smoothstep( .025, .25, d.y ) ) ).mul( step( 0., d.y ) ).mul( moving ).mul( .13 )).toVar();
+		const trail = (sub( 1., smoothstep( .009, .029, abs( d.x ) ) ).mul( sub( 1., smoothstep( .045, .37, d.y ) ) ).mul( step( 0., d.y ) ).mul( moving ).mul( .38 )).toVar();
 		const exists = (step( sub( 1., population ), glassHash( cell.add( 127.1 ) ) )).toVar();
 		const footprint = (max( length( dFdx( grid ) ), length( dFdy( grid ) ) )).toVar();
 
@@ -106,10 +113,12 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassSpeed,glassSource
 			const glassCleared = (min( sweptGlass( glassPlane, glassWiperPivotA, glassWiperBase.x, glassWiperRadii.x ), sweptGlass( glassPlane, glassWiperPivotB, glassWiperBase.y, glassWiperRadii.y ) )).toVar();
 			const glassWipeMask = (mix( 1., glassCleared, glassOnWindshield.mul( glassWiperEnabled ) )).toVar();
 
-			glassBeads.assign( glassDrops( glassUV, 0., 25., .38 ).add( glassDrops( glassUV.add( vec2( 1.7, 6.4 ) ), 0., 67., .19 ).mul( .38 ) ).mul( glassWetness ).mul( glassWipeMask ) );
-			glassMoving.assign( glassDrops( glassUV.add( vec2( 3.6, 2.1 ) ), 1., 19., .23 ).mul( glassRain ).mul( glassWipeMask ) );
+			// Use metres along the raked glass rather than squashing drops in world Y.
+            const wetUV=mix(glassUV,glassPlane,glassOnWindshield).toVar();
+            glassBeads.assign( glassDrops( wetUV, 0., 34., .68 ).add( glassDrops( wetUV.add( vec2( 1.7, 6.4 ) ), 0., 81., .53 ).mul( .55 ) ).mul( glassWetness ).mul( glassWipeMask ) );
+			glassMoving.assign( glassDrops( wetUV.add( vec2( 3.6, 2.1 ) ), 1., 22., .31 ).mul( glassRain ).mul( glassWipeMask ) );
 		} );
-		const glassHeight = (glassBeads.x.add( glassMoving.x ).mul( .00028 ).add( glassBeads.z.add( glassMoving.z ).mul( .00006 ) )).toVar();
+		const glassHeight = (glassBeads.x.add( glassMoving.x ).mul( .00068 ).add( glassBeads.z.add( glassMoving.z ).mul( .00019 ) )).toVar();
 		const glassRim = (glassBeads.y.add( glassMoving.y )).toVar();
 		diffuseColor.rgb.assign( mix( diffuseColor.rgb, vec3( .23, .25, .19 ), glassDirt.mul( .40 ) ) );
 		// The source atlas includes opaque texels. Let these catch light along

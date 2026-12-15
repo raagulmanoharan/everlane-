@@ -47,6 +47,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   // but its context key omits depthTexture.type. MainSceneHDR uses depth32float;
   // implicit mirror depth used depth24plus and flipped cached pipelines twice
   // per frame for every shared material. Match the main view's depth format.
+  target.texture.name=name;
   target.depthTexture=new THREE.DepthTexture(target.width,target.height,THREE.FloatType);
   const material=new MeshBasicNodeMaterial({name:'Silvered shaped mirror',fog:false});material.colorNode=mirrorSurface(target.texture,width,height,name==='rearMirror'?.035:.065);
   const result=surface(def,fitted.geometry,material,.0007),virtualCamera=new THREE.PerspectiveCamera();virtualCamera.coordinateSystem=renderer.coordinateSystem;virtualCamera.far=48000;virtualCamera.layers.enable(1);
@@ -58,9 +59,21 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.
   for(const m of mirrors)m.mesh.visible=false;
-  const now=performance.now();
-  try{shadows.begin();for(const m of mirrors){const wasVisible=m.visible;m.visible=frustum.intersectsObject(m.mesh);if(!m.visible||!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height))continue;
-    if(wasVisible&&now-m.updatedAt<1000/refreshHz)continue;
+  const now=performance.now(),interval=1000/refreshHz;
+  // Fill new apertures immediately. Thereafter stagger expensive secondary
+  // views on the balanced and reduced tiers, oldest first. Avoid submitting
+  // all mirrors on one frame followed by an empty frame at 60 Hz.
+  let oldest=null;
+  for(const m of mirrors){
+    const visible=frustum.intersectsObject(m.mesh);
+    m.fresh=visible&&(!m.visible||m.updatedAt===-Infinity);
+    m.visible=visible;
+    m.due=visible&&now-m.updatedAt>=interval-.5;
+    if(m.due&&!m.fresh&&(!oldest||m.updatedAt<oldest.updatedAt))oldest=m;
+  }
+  try{shadows.begin();for(const m of mirrors){
+    if(!m.fresh&&(!m.due||(refreshHz<=30&&m!==oldest)))continue;
+    if(!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height)){m.visible=false;continue;}
     // All apertures observe the same world pose. Per-camera culling, LOD and
     // render callbacks still run; only redundant scene-transform walks stop.
     if(sceneAutoUpdate&&!scenePrepared){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;scenePrepared=true;}

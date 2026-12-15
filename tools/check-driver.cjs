@@ -10,8 +10,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     await page.goto((process.env.CAR_FIT_URL||'http://127.0.0.1:5404')+'/tests/fixtures/car-fit.html');await page.waitForFunction(()=>window.ready);
     for(const view of ['front','face','driver','cockpit','grip','grip-side']){
       const state=await page.evaluate(view=>review.draw(view),view),driver=state.cockpit.driver;
-      assert(driver.covered&&driver.sourceFaceRemoved);assert.equal(driver.triangles,5414);assert.equal(driver.headInMainView,!['cockpit','grip'].includes(view));
-      assert.equal(driver.appearance,'all-black');
+      assert(!driver.covered&&!driver.sourceFaceRemoved);assert.equal(driver.triangles,7588);assert.equal(driver.headInMainView,!['cockpit','grip'].includes(view));
+      assert.equal(driver.appearance,'charcoal jacket and leather gloves');
       assert(driver.handErrors.every(error=>error<.002));
       await page.screenshot({path:`artifacts/driver-model-${view}.png`});poses.push({view,driver});
     }

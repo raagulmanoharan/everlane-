@@ -213,7 +213,7 @@ try{
     if(!camera.position.toArray().every(Number.isFinite))throw Error('Nonfinite driving camera');
     if(i%600===60)cameraChecks.push({step:i,...cameras.state});
    }else{p=path[i];position.set(p.x,p.y,p.z);}
-   perFrame={};const t=performance.now();world.update(position,{viewer:camera?.position||position});const ms=performance.now()-t,c=counters();
+   perFrame={};const t=performance.now();world.update(position,{viewer:camera?.position||position,orientation:car?.quaternion});const ms=performance.now()-t,c=counters();
    if(opt.framePressureMs)world.streamWorkBudget.observeFrame({cpuMs:ms,frameMs:opt.framePressureMs});
    const cx=Math.floor((position.x+32)/64),cz=Math.floor((position.z+32)/64);
    if(!world.chunks.has(cx+','+cz))carMissingUpdates++;
@@ -247,7 +247,7 @@ try{
    return {remaining,completed:Object.values(remaining).every(v=>!v)};
   };
   for(let i=0;i<opt.drainUpdates;i++){
-   if(drainState().completed)break;const t=performance.now();world.update(position,{viewer:position});drain.push(performance.now()-t);sampleEvents(frames.length+i,true);await tick();
+   if(drainState().completed)break;const t=performance.now();world.update(position,{viewer:position,orientation:car?.quaternion});drain.push(performance.now()-t);sampleEvents(frames.length+i,true);await tick();
   }
   sampleCoverage(frames.length+drain.length);const end=counters(),atlas={id:county.manifest.id,version:county.manifest.version,assetRoot:COUNTY.assetRoot,roadSha256:county.manifest.sha256,roads:county.manifest.roads.length,seedNumber:county.manifest.seedNumber};
   const result={readyTemplates,driving:driver?{...driver.state,simulationSeconds:driver.state.steps/60,cameraChecks,collision:{...physics.collisionStreaming},initialCollision}:null,treeCoverage,roadChecks,roadMissingUpdates,carMissingUpdates,atlas,startupMs:probe.startupMs,path:{kind:opt.scenario,siteId:plan?.id||null,town,start:path[0],end:path.at(-1),startDistanceToSiteBoundsM:startDistance,updates:frames.length,zSweepMetres:Math.abs(path.at(-1).z-path[0].z),distanceMetres:path.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-path[i].x,p.z-path[i].z),0),workerYieldEveryUpdates:opt.yieldEvery},pacing:{enabled:!!period,hz:opt.paceHz,periodMs:period||null,nominalDurationMs:period?(frames.length-1)*period:null,actualSweepWallMs:sweepWallMs,completionDriftMs:period?sweepWallMs-(frames.length-1)*period:null,startLatenessMs:stats(lateness),overdueStarts:lateness.filter(ms=>ms>period).length,pacingWaits,pacingSleepCalls,workerYields,scope:'Absolute scheduled starts for fixed CPU-only position updates, not displayed frames or FPS; nominal duration ends at the last scheduled start and excludes its update cost.'},initial,sweepEnd,end,initialVegetation,finalVegetation:world.vegetation.state,forest:world.forestImpostors.state,proxies:world.countySilhouettes.state,maxima,worldUpdateMs:stats(frames.map(f=>f.ms)),phaseMs:Object.fromEntries(Object.entries(phases).map(([name,values])=>[name,stats(values)])),sweepWallMs,drain:{updates:drain.length,wallMs:performance.now()-drainStart,updateMs:stats(drain),...drainState()},authoredPreparation:preparation(),preparationTransitions,readinessCheckpoints,targetReadiness:{admissionCheckpoint,readyAtAdmission:admissionCheckpoint?.resident??null,lateSweepUpdates:lateTargetUpdates,lateDrainUpdates:lateTargetDrainUpdates,final:targetState()},publications,latePublications:publications.filter(p=>p.nearestDistanceM<150),sitePublications,coverage,nearCoverageMissingSamples:coverage.filter(c=>c.missing.length).length,spikes,frames};

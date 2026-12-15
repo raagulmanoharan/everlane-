@@ -20,6 +20,24 @@ function projected(a,b,x,z){
  return{x:qx,z:qz,y:mix(a.y,b.y,t),s:mix(a.s,b.s,t),t,tx:dx/run,tz:dz/run,distance:Math.hypot(x-qx,z-qz),lateral:(x-qx)*dz/run-(z-qz)*dx/run};
 }
 
+// Neighbouring grass roots and terrain vertices repeat the same nine grid
+// lookups. Retain at most 8 x 8 local windows per indexed network. Preserve
+// bucket order (including repeated boundary segments) for tied deck heights.
+// Reindexing creates a new grid and drops its predecessor's windows.
+const windows=new WeakMap();
+function roadWindow(grid,cx,cz){
+ const cache=windows.get(grid),slot=(cx&7)*8+(cz&7),entry=cache?.[slot];
+ if(entry&&entry.cx===cx&&entry.cz===cz)return entry.segments;
+ const segments=entry?.segments||[];
+ segments.length=0;
+ for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){
+  const bucket=grid.get(ix+','+iz);
+  if(bucket)for(const segment of bucket)segments.push(segment);
+ }
+ if(cache)cache[slot]={cx,cz,segments};
+ return segments;
+}
+
 export function indexRoadNetwork(network){
  const grid=new Map();
  for(const edge of network.edges)for(let i=1;i<edge.points.length;i++){
@@ -28,6 +46,7 @@ export function indexRoadNetwork(network){
    const key=x+','+z;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(segment);
   }
  }
+ windows.set(grid,new Array(64));
  Object.defineProperty(network,'grid',{value:grid,configurable:true});return network;
 }
 
@@ -97,7 +116,7 @@ export function roadSurfaceCandidates(p,x,z,{worldSpace=false}={}){
  if(worldSpace)({x,z}=localRoadPoint(p,x,z));
  const grid=p.journey?.grid;if(!grid)return[];
  const cx=Math.floor(x/64),cz=Math.floor(z/64),seen=new Set(),candidates=[];
- for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++)for(const seg of grid.get(ix+','+iz)||[]){
+ for(const seg of roadWindow(grid,cx,cz)){
   const id=seg.edge+':'+seg.index;if(seen.has(id))continue;seen.add(id);
   const q=projected(seg.a,seg.b,x,z),structure=(seg.a.structure==='deck'||seg.b.structure==='deck')?'deck':'ground';
   candidates.push({...q,edge:seg.edge,width:seg.width,structure,deckThickness:seg.deckThickness,surfaceY:q.y+ROAD_SURFACE_OFFSET,underY:q.y+ROAD_SURFACE_OFFSET-seg.deckThickness,cell:id});
@@ -115,9 +134,8 @@ export function nearestRoadSurface(p,x,z,{structure=null,height=null,worldSpace=
  if(worldSpace)({x,z}=localRoadPoint(p,x,z));
  const grid=p.journey?.grid;if(!grid)return null;
  const cx=Math.floor(x/64),cz=Math.floor(z/64);let winner=null,bestDistance=Infinity,bestHeight=Infinity;
- for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){
-  const segments=grid.get(ix+','+iz);if(!segments)continue;
-  for(const seg of segments){
+ let bestT,bestX,bestZ,bestY,bestKind;
+ for(const seg of roadWindow(grid,cx,cz)){
    const kind=(seg.a.structure==='deck'||seg.b.structure==='deck')?'deck':'ground';if(structure&&kind!==structure)continue;
    const {a,b}=seg,dx=b.x-a.x,dz=b.z-a.z,den=dx*dx+dz*dz,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(den||1)),qx=a.x+dx*t,qz=a.z+dz*t,d=Math.hypot(x-qx,z-qz),y=mix(a.y,b.y,t),dy=height===null?0:Math.abs(y-height);
    const inside=d<=seg.width/2+2,previousInside=winner&&bestDistance<=winner.width/2+2;
@@ -127,11 +145,14 @@ export function nearestRoadSurface(p,x,z,{structure=null,height=null,worldSpace=
     else if(inside)better=dy<bestHeight-.001||(Math.abs(dy-bestHeight)<.001&&d<bestDistance);
    }
    if(!better)continue;
-   const run=Math.sqrt(den)||1;
-   winner={distance:d,x:qx,z:qz,y,s:mix(a.s,b.s,t),width:seg.width,edge:seg.edge,tx:dx/run,tz:dz/run,lateral:(x-qx)*dz/run-(z-qz)*dx/run,structure:kind,deckThickness:seg.deckThickness,surfaceY:y+ROAD_SURFACE_OFFSET,underY:y+ROAD_SURFACE_OFFSET-seg.deckThickness,cell:seg.edge+':'+seg.index};bestDistance=d;bestHeight=dy;
-  }
+   winner=seg;bestDistance=d;bestHeight=dy;
+   bestT=t;bestX=qx;bestZ=qz;bestY=y;bestKind=kind;
  }
- return winner;
+ if(!winner)return null;
+ const {a,b,width,edge,deckThickness,index}=winner,dx=b.x-a.x,dz=b.z-a.z,run=Math.sqrt(dx*dx+dz*dz)||1;
+ return {distance:bestDistance,x:bestX,z:bestZ,y:bestY,s:mix(a.s,b.s,bestT),width,edge,
+  tx:dx/run,tz:dz/run,lateral:(x-bestX)*dz/run-(z-bestZ)*dx/run,structure:bestKind,
+  deckThickness,surfaceY:bestY+ROAD_SURFACE_OFFSET,underY:bestY+ROAD_SURFACE_OFFSET-deckThickness,cell:edge+':'+index};
 }
 
 export function roadCells(p,{deckOnly=false}={}){

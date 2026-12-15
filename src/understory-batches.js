@@ -1,3 +1,4 @@
+import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import * as THREE from 'three';
 import {markDirtyPrefix} from './render/upload-ranges.js';
 
@@ -18,6 +19,7 @@ export function createUnderstoryBatches(scene){
     let pool=pools.get(key);
     if(!pool){
      const mesh=new THREE.InstancedMesh(part.geometry,part.material,UNDERSTORY_POOL_CAPACITY);
+     mesh.layers.set(NATIVE_TREE_LAYER);
      // Membership/LOD changes explicitly mark their dirty prefix below. Wind
      // is shader-only; DynamicDrawUsage would re-upload even unchanged roots
      // on every WebGPU shadow/mirror/main pass, ignoring that version gate.
