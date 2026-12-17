@@ -26,6 +26,8 @@ The ivory light marks the driver and faces the direction of travel. A gold ring 
 
 ## The road to the lighthouse
 
+[See the lighthouse drive, the missed turn and the automatic reroute](lighthouse/). The gallery also shows the wharf fork where the turn cue is missing.
+
 ![A continuous cross-county route to Mere Lantern Wharf](lighthouse.webp)
 
 The three map screens above come from [the public WebGPU build](https://github.com/raagulmanoharan/everlane-/commit/9d0e62ee902191630ad96a4f8c337f5d6136ce0d). The relief uses an oblique, fixed camera. Blender Cycles renders the terrain, town plots, trees and landmark geometry. Two generated textures derived from Blender surveys add rock and canopy detail to the county and North Meridian. Roofs have a separate transparent pass so roads can disappear behind them. Heights and landmark sizes are exaggerated for legibility. The scale bar measures horizontal distance in the map plane.
