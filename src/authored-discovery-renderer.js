@@ -280,10 +280,14 @@ export function createAuthoredDiscoveryRenderer(world){
   }
  }
  function templateRecord(plan,billboardOnly=false){
-  const key=(billboardOnly?'billboard:':'site:')+(plan.siteId||plan.kind||plan.id);
+  const collisionKey=(billboardOnly?'billboard:':'site:')+(plan.siteId||plan.kind||plan.id);
+  // Asynchronous model arrival must never invalidate an active physics or
+  // streaming iterator. Fallback and detailed shells share the same solids.
+  const detailed=!billboardOnly&&plan.headland&&world.headlandModels?.has(plan);
+  const key=detailed?collisionKey+':blender':collisionKey;
   if(!templates.has(key)){
    const task=assemble(plan,{billboardOnly}),root=task.next().value;
-   templates.set(key,{key,root,owned:root.userData.ownedGeometries,task,ready:false});
+   templates.set(key,{key,collisionKey,root,owned:root.userData.ownedGeometries,task,ready:false});
   }
   return templates.get(key);
  }
@@ -298,7 +302,7 @@ export function createAuthoredDiscoveryRenderer(world){
   try{
    const result=record.task.next();
    if(result.done){
-    if(result.value!==record.root||!colliderCache.has(record.key))throw new Error(`Incomplete authored template: ${record.key}`);
+    if(result.value!==record.root||!colliderCache.has(record.collisionKey))throw new Error(`Incomplete authored template: ${record.key}`);
     // Object3D.clone serializes userData. Shared geometry ownership stays out
     // of it, so a streamed clone never copies or disposes template buffers.
     record.root.userData.ownedGeometries=[];
@@ -320,8 +324,11 @@ export function createAuthoredDiscoveryRenderer(world){
  }
  function templateFor(plan,billboardOnly=false){return finishBuild(templateSteps(plan,billboardOnly));}
  function cancelBuild(plan){
-  const key='site:'+(plan.siteId||plan.kind||plan.id),record=templates.get(key);
-  if(record&&!record.ready)invalidateTemplate(record,new Error(`Cancelled authored template: ${key}`));
+  const site='site:'+(plan.siteId||plan.kind||plan.id);
+  for(const key of [site,site+':blender']){
+   const record=templates.get(key);
+   if(record&&!record.ready)invalidateTemplate(record,new Error(`Cancelled authored template: ${key}`));
+  }
  }
  function instance(plan,billboardOnly=false){
   const root=templateFor(plan,billboardOnly).root.clone(true);

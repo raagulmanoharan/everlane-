@@ -65,6 +65,7 @@ function disposeModel(model){
 export function disposeWorld(world){
   world.textureLoader?.dispose?.();
   cancelAuthoredSitePreparation(world);
+  world.headlandModels?.dispose();
   world.scannedProps?.dispose();
   world.countySilhouettes?.dispose();
   world.countySurfaceContext?.clear();

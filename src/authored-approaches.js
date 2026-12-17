@@ -155,7 +155,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }
-  if(cell.county&&cell.structure!=='deck'){
+  const valleyRail=cell.headland&&cell.structure==='ground';
+  if((cell.county||valleyRail)&&cell.structure!=='deck'){
    // Formed steel catches real headlight highlights instead of a flat black
    // ribbon. Keep the collision-shared barrier plane and traffic clearance.
    const steel=world.guardrailMaterial||materials.metal;
@@ -182,7 +183,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       box(x+nx*.15,y+1.028,z+nz*.15,.085,.107,.058,world.roadsideReflector||materials.concrete,yaw);
      }
     }
-    for(const dir of [-1,1]){
+    if(!valleyRail)for(const dir of [-1,1]){
      if(world.county.railContinues?.(cell.edge,cell.index+dir,side))continue;
      const end=dir<0?p:q;
      box(end[0]+nx*.11,end[1]+.77,end[2]+nz*.11,.26,.48,.20,materials.metal,yaw);
@@ -190,7 +191,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }else for(const rail of deckRailQuads(cell))quad(rail,cell.county&&cell.structure==='deck'?materials.concrete:world.guardrailMaterial||materials.metal);
-  if(!cell.county&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
+  if(!cell.county&&!valleyRail&&Math.floor(cell.fromS/8)!==Math.floor(cell.toS/8))for(const i of [0,1])if(cell.rails?.[i]??cell.structure==='deck'){const p=points[i];box(p[0],p[1]+.55,p[2],.09,1.1,.09,materials.metal);}
   const mainOverlap=cell.structure==='ground'&&(world.highwayActive?.(cell.center.z)??true)&&Math.abs(cell.center.x-world.roadCenter(cell.center.z))<world.roadHalfWidth(cell.center.z)+2;
   const atJunction=cell.crosstown?cell.role==='fork'||world.county.manifest.crosstown.centres.some(j=>Math.hypot(cell.center.x-j.x,cell.center.z-j.z)<(cell.laneLayout==='four-lane'?13:14)):junctions.some(n=>Math.abs(n.y+.055-cell.center.y)<.3&&Math.hypot(n.worldX-cell.center.x,n.worldZ-cell.center.z)<10);
   const atWorks=world.county?.districts.works.some(w=>w.road===cell.edge&&cell.station>=w.start&&cell.station<=w.start+w.length);
@@ -225,7 +226,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
      }
     }
-   }else if(noPassingZone(cell)){
+   }else if(noPassingZone(cell)||cell.headland&&cell.role==='main'&&cell.station>94){
     for(const side of [-1,1])strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);
    }else if(cell.role!=='fork'&&cell.laneLayout!=='slip'&&cell.width>=7.5){
     const paint=cell.county&&!urbanLocal?world.centerPaintMaterial:world.paintMaterial;

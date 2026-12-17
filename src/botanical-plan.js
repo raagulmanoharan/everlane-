@@ -16,6 +16,18 @@ export function botanicalAppearance(t,worldSeed){
 }
 export function botanicalPlan(t,worldSeed){
  const p=botanicalAppearance(t,worldSeed),options=variation(p.preset,p.seed);
+ if(t.passTree){
+   // Preserve the trunk rings, forks and projected coverage. Small, mostly
+   // occluded branches do not need the trunk's radial or longitudinal detail.
+   const {branch,leaves}=options;
+   for(let i=1;i<=3;i++){
+     branch.sections[i]=Math.min(branch.sections[i],i===1?5:3);
+     branch.segments[i]=Math.min(branch.segments[i],i===1?4:3);
+   }
+   const sprays=Math.ceil(leaves.count*.68);
+   leaves.size*=Math.sqrt(leaves.count/sprays);
+   leaves.count=sprays;
+ }
  if(t.streetTree){
    // Retain the preset forks and smaller leaf sprays. Only lift the crown
    // as much as the planted height needs for vehicle clearance.

@@ -1,3 +1,5 @@
+import {sampleJourney} from './authored-journeys.js';
+import {worldRoadPoint} from './destination-road-network.js';
 import {avenuePose} from './crosstown.js';
 import {HIGH_PASS} from './upland-passes.js';
 
@@ -60,4 +62,17 @@ export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
     return pose;
   }
   return null;
+}
+
+// Scenic links start after the highway decision. Shared ?destination= links
+// continue to start on the regional road, before the signed turn.
+export function scenicDriveStart(world,route){
+  const address=route==='meridian'?'north_observatory':route==='keeper'?'keeper_pier':null;
+  if(!address)return null;
+  const p=world.authored().plan(address);
+  if(!p?.headland)return null;
+  const main=p.journey.edges.find(e=>e.id==='main');
+  const q=sampleJourney(p,'main',(route==='meridian'?626:348)/main.length);
+  const w=worldRoadPoint(p,q.x+q.tz*1.52,q.z-q.tx*1.52);
+  return {...w,y:q.y+.055,yaw:p.angle+Math.atan2(-q.tx,-q.tz),id:route,scenic:true};
 }

@@ -1,3 +1,4 @@
+import {engineerHeadland,headlandHeight,headlandBank} from './headland-routes.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
 import {meadowRelief,meadowRise} from './meadow-relief.js';
 import {sadHillRelief,sadHillFieldWeight,sadHillGraveAt,sadHillArenaEdge,sadHillArenaCell,sadHillFootpath,sadHillExposedEarth,SAD_HILL_LANDSCAPE_RADIUS} from './sad-hill-layout.js';
@@ -19,7 +20,7 @@ export const sitePoint=(p,x,z)=>({x:p.x+x*p.c+z*p.s,z:p.z-x*p.s+z*p.c});
 export function createAuthoredSites(world){
  const cache=new Map(),nearCache=new Map(),clueNearCache=new Map(),accessCache=new Map();let clueCache;
  if(world.county)for(const stored of world.county.sites){
-  const p=structuredClone(stored);p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
+  const p=structuredClone(stored);engineerHeadland(p);p.journey.world=siteReceivingRoad(world,p);indexRoadNetwork(p.journey);cache.set(p.id,p);
  }
  function plan(id){
   if(cache.has(id))return cache.get(id);
@@ -185,7 +186,14 @@ export function createAuthoredSites(world){
    const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);
    if(q&&q.distance<32+margin)return true;
   }
-  for(const p of near(z,140)){if(p.placement.openRadius&&Math.hypot(x-p.x,z-p.z)<p.placement.openRadius)return true;if(p.id==='north_observatory'||p.id==='keeper_pier'||p.id==='last_mile_overlook'){const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);if(q&&q.distance<(p.id==='north_observatory'?105:55))return true;}}
+  for(const p of near(z,140)){
+   const clearing=p.headland==='keeper'?425:p.headland==='meridian'?217:p.placement.openRadius;
+   if(clearing&&Math.hypot(x-p.x,z-p.z)<clearing)return true;
+   if(p.id==='north_observatory'||p.id==='keeper_pier'||p.id==='last_mile_overlook'){
+    const l=localPoint(p,x,z),q=nearestJourney(p,l.x,l.z);
+    if(q&&q.distance<(p.id==='north_observatory'?105:55))return true;
+   }
+  }
   // Keep the crown, not only the trunk, out of the view from the road.
   for(const c of cluesNear(z,115)){
    const sign=c.kind==='map'?mapBoardPose(c):c;
@@ -204,9 +212,12 @@ export function createAuthoredSites(world){
  function height(x,z,natural){
   let height=natural,bestLane=null;
   for(const p of near(z,65)){
+   if(p.headland&&Math.abs(x-p.x)>950&&
+      (x<p.journey.worldBounds.minX-100||x>p.journey.worldBounds.maxX+100))continue;
    const receiving=siteReceivingRoad(world,p);
    const l=localPoint(p,x,z),roadDistance=Math.abs(x-receiving.roadCenter(z)),roadBlend=smooth(receiving.roadHalfWidth(z)+5,receiving.roadHalfWidth(z)+12,roadDistance),laneRoadBlend=smooth(receiving.roadHalfWidth(z)+.25,receiving.roadHalfWidth(z)+1.5,roadDistance);
    if(!laneRoadBlend&&!p.journey.underpass)continue;
+   if(p.headland)height+=(headlandHeight(p,l.x,l.z,height)-height)*roadBlend;
    if(p.id==='sad_hill'){const blend=sadHillFieldWeight(l.x,l.z)*roadBlend;height+=(p.y+sadHillRelief(l.x,l.z)-height)*blend;}
    else if(p.placement.openRadius){const r=p.placement.openRadius,blend=(1-smooth(r*.48,r*1.35,Math.hypot(l.x,l.z)))*roadBlend;const field=p.y+meadowRise(x,z,world.seed)+meadowRelief(x,z,world.seed);height+=(field-height)*blend;}
    // Engineer individual foundations and vehicle courts. The reserved campus
@@ -244,11 +255,13 @@ export function createAuthoredSites(world){
     const drop=smooth(.15,.30,t)*(1-smooth(.82,1,t))*smooth(10,36,cross)*(1-smooth(85,125,cross));
     height+=(lanePoint.y-24-height)*drop;
    }
+   if(p.headland&&foundationClearance>2)height+=(headlandBank(p,l,lanePoint,height)-height)*roadBlend*smooth(2,14,foundationClearance);
    // Shores cut the developed pad last. Dry islands and collision decks are
    // intentional structures in the basin, never a flat dirt island under water.
    const w=p.waterLayout;
    if(w){const b=w.basin,e=Math.hypot((l.x-b.x)/b.rx,(l.z-b.z)/b.rz);
-    const shore=smooth(w.shoreZ,w.shoreZ+w.shoreBlend,l.z)*(1-smooth(.82,1.08,e))*roadBlend;
+    const shoreLine=w.shoreZ+(p.headland==='keeper'?smooth(60,125,Math.abs(l.x))*(6*Math.sin(l.x*.08)+2.2*Math.sin(l.x*.19)):0);
+    const shore=smooth(shoreLine,shoreLine+w.shoreBlend,l.z)*(1-smooth(.82,1.03,e))*roadBlend;
     height+=(Math.min(height,p.y-w.bedDepth)-height)*shore;
     for(const island of w.islands){const r=Math.hypot((l.x-island.x)/island.rx,(l.z-island.z)/island.rz),blend=1-smooth(.72,1.18,r);height+=(p.y+island.top-height)*blend;}
    }

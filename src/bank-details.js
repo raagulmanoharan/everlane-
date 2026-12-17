@@ -2,21 +2,30 @@ import * as THREE from 'three';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import scans from './bank-scans.json' with {type:'json'};
 import Alea from 'alea';
+import {nearestJourney} from './authored-journeys.js';
 
 // The collision builder and renderer consume the same immutable outcrops.
 // A cluster lives entirely in its owner tile. Refuse the whole edge strip
 // near pavement, even for the smaller satellite stones.
 export function* buildBankDetails(world,cx,cz,rocks){
   const ferns=[];
-  if(Math.abs(world.county?.passHabitat?.(cx*64,cz*64)??0)<.32)return ferns;
+  let coast=false,attempts=12;
+  if(Math.abs(world.county?.passHabitat?.(cx*64,cz*64)??0)<.32){
+    const site=world.county&&world.authored?.().near?.(cz*64,70).find(p=>p.headland&&Math.abs(cx*64-p.x)<690&&Math.abs(cz*64-p.z)<685);
+    if(!site)return ferns;
+    const near=nearestJourney(site,cx*64,cz*64,{worldSpace:true});
+    if(!near||near.distance>76)return ferns;
+    attempts=7;
+    coast=site.headland==='keeper';
+  }
   const random=Alea('rockfall',String(world.seed),String(cx),String(cz));
   const allowed=(x,z,r)=>world.roadClearance(x,z,r*2)>r+2&&!world.waterAt(x,z)
     &&!world.authoredExcludes(x,z,r+1)&&!world.buildingInfluence(x,z);
-  for(let i=0;i<12;i++){
+  for(let i=0;i<attempts;i++){
     yield;
     const x=cx*64+(random()-.5)*54,z=cz*64+(random()-.5)*54;
     const slope=world.groundNormalAt(x,z).y;
-    if(slope>.968||slope<.46||!allowed(x,z,2))continue;
+    if(slope>(coast?.998:.968)||slope<.46||!allowed(x,z,2))continue;
     const size=.8+random()**2*2.4;
     for(let j=0;j<4;j++){
       yield;
@@ -27,7 +36,7 @@ export function* buildBankDetails(world,cx,cz,rocks){
       rocks.push({x:u,z:v,y:world.groundHeightAt(u,v)-radius*.17,radius,rotation:random()*Math.PI*2,outcrop:true});
     }
     // A fern only takes root in a damp pocket at the toe of a rock.
-    for(let j=0;j<3&&ferns.length<14;j++){
+    for(let j=0;!coast&&j<3&&ferns.length<14;j++){
       yield;
       const a=random()*Math.PI*2,u=x+Math.cos(a)*(size+.35),v=z+Math.sin(a)*(size+.35);
       if(world.groundNormalAt(u,v).y<.78||!allowed(u,v,.94))continue;

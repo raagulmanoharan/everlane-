@@ -1,5 +1,6 @@
 import { COUNTY } from "./county-config.js";
 import { coastlinePoints } from "./county-coast.js";
+import {traceHeadlandRoads} from './headland-routes.js';
 import {HIGH_PASS} from './upland-passes.js';
 import {AVENUE,avenueAt} from './crosstown.js';
 import {mapPin,distanceLabel,routeGuide} from './route-guidance.js';
@@ -146,6 +147,7 @@ export function createCountyMap({ world, host, position, discovered, heading=()=
           if(i===r.count-1)break;
         }
       }
+      if(level>0)for(const site of world.authored().all())traceHeadlandRoads(layer[2],site);
       layers.set(level,layer);
     }
     const colors=['#818983','#8e997c','#aeb9af','#dfd7be','#e9b970','#f3b979'];

@@ -29,7 +29,11 @@ function updateCoverage(world,cx,cz){
 
 function updateTreeMembership(world){
   const trees=[];
-  for(const chunk of world.chunks.values())trees.push(...chunk.group.userData.trees);
+  for(const chunk of world.chunks.values())for(const t of chunk.group.userData.trees){
+    // On inaccessible slopes the persistent four-view EZ Tree reserve is
+    // sufficient. Never ask workers to also build two full tree meshes.
+    if(!t.coverOnly||!world.forestImpostors)trees.push(t);
+  }
   // New county tiles can enter inside the LOD overlap at speed. Both
   // meshes then share one skeleton build and keep separate upload slices.
   world.vegetation.setTrees(trees,{pairDetails:!!world.preloading||!!world.county});

@@ -1,7 +1,7 @@
 import {destinationStart} from './site-receiving-road.js';
 import {createCrashVisuals} from './crash-visuals.js';
 import {createTyreSpray} from './tyre-spray.js';
-import {chooseDriveStart,crosstownIntro} from './drive-starts.js';
+import {chooseDriveStart,crosstownIntro,scenicDriveStart} from './drive-starts.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
@@ -165,8 +165,15 @@ try {
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   let driveStartStorage;try{driveStartStorage=window.localStorage;}catch{}
   let intro=crosstownIntro(county,params,driveStartStorage);
-  const destinationPose=intro?.pose??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
+  const scenic=destination?null:scenicDriveStart(world,params.get('route'));
+  const destinationPose=intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
+  if(scenic&&!params.has('mood')){
+    const storm=params.get('weather')==='rain';
+    environment.setState({elapsed:1800*(params.get('time')==='night'?7.94:7.31),
+      weatherAmount:storm?.83:.40,cloudCover:.93,wetness:.94,mist:.66,mood:.79,wind:.26});
+    forceCloudUpdate=true;
+  }
   if(onCrosstown){
     const rain=params.get('weather')==='rain',night=params.get('time')==='night';
     environment.setState({elapsed:1800*(night?7.92:7.31),weatherAmount:rain?.95:.26,
@@ -179,7 +186,7 @@ try {
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
   // Only assets near the chosen start, while the loading curtain still covers
   // the view. This is also before the initial physical collision patch.
-  await world.scannedProps.prepare(position);
+  await Promise.all([world.scannedProps.prepare(position),world.headlandModels?.prepare(position)]);
   await ui.progress('Preparing the drive…',68);
   const drivingConfig=params.get('route')==='river-of-hills'&&params.get('tune')==='crest-test'?{...cockpit.vehicleConfig,drivingTune:'crest-test'}:roadSedanConfig(cockpit.vehicleConfig);
   const yieldOpening=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
@@ -352,7 +359,7 @@ try {
   }
   // Keep the seated view for interactive cockpit and passenger play.
   // An explicit link can start directly on the exterior driving rig.
-  if(params.get('view')==='chase'||onCrosstown&&params.get('view')!=='cockpit')toggleCamera('third-person');
+  if(params.get('view')==='chase'||(onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
   await ui.progress('Settling the suspension…',92);
   for(let i=0;i<90;i++){
     physics.step(1/60,keys);
@@ -612,6 +619,6 @@ try {
   if(params.has('qa'))Object.assign(window.__everwild,{
     ui:()=>ui.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
-  ui.ready({autoStart:params.has('qa')&&!params.has('menu')});
+  ui.ready({autoStart:(!!scenic||params.has('qa'))&&!params.has('menu')});
   usageEvent('game_loaded');
 }catch(error){console.error(error);ui.fail();if(error.code==='WEBGPU_UNAVAILABLE'){const detail=document.querySelector('#error p');if(detail)detail.textContent=error.message;}}

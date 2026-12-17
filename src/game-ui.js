@@ -73,9 +73,10 @@ export function createGameUI() {
   menu.setAttribute("aria-labelledby", "menu-title");
   menu.innerHTML = `<div class="menu-backdrop" aria-hidden="true"></div>
     <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
-    <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">EVERWILD</h1></div>
+    <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
       <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
+      <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
       <button type="button" data-menu-action="field-guide" class="menu-item" data-pause-only><span>Places</span></button>
       <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
       <button type="button" id="phone-controller" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog"><span>Phone controller</span></button>
@@ -86,6 +87,14 @@ export function createGameUI() {
     </nav></div>
     <div class="menu-content">
       <section data-menu-panel="overview" aria-hidden="true"></section>
+      <section data-menu-panel="drives" class="menu-panel" hidden>
+        <h2>Scenic drives</h2>
+        <div class="drive-list">
+          <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Observatory road · 1.3 km to the summit</small></a>
+          <a href="?route=keeper&amp;view=chase"><span>Keeper’s Pier</span><small>Greywater Coast · 800 m to the quay</small></a>
+        </div>
+        <p>Choose a road to load a new drive.</p>
+      </section>
       <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
         <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>M</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
       <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
@@ -193,7 +202,7 @@ export function createGameUI() {
     hud.inert = true;
     document.getElementById("game").inert = true;
     menu.querySelector("#menu-title").textContent =
-      context === "home" ? "EVERWILD" : "Paused";
+      context === "home" ? "ELSEWHERE" : "Paused";
     menu.querySelector('[data-menu-action="drive"] span').textContent =
       context === "pause"
         ? "Resume"

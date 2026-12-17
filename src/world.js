@@ -1,3 +1,5 @@
+import {createHeadlandModels} from './headland-models.js';
+import {headlandTrees} from './headland-woods.js';
 import {refineRidges} from './ridge-detail.js';
 import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
@@ -195,6 +197,7 @@ export class World {
     this.vegetation=new Vegetation(scene,{seed:this.seed,mobile:false,textureLoader});
     this.configureGrass();
     this.undergrowth=createUndergrowth(this.vegetation);this.surfaceDetails=createSurfaceDetails(this);this.discoveryRenderer=createDiscoveryRenderer(this);
+    if(county)this.headlandModels=createHeadlandModels(this);
     this.authoredRenderer=createAuthoredDiscoveryRenderer(this);this.authoredWayfinding=createAuthoredWayfinding(this);this.discoverySilhouettes=createDiscoverySilhouettes(this);this.roadSignRenderer=createRoadSignRenderer(this);
     this.scannedProps=createScannedProps(this);
     this.countySilhouettes=createCountySilhouettes(this);
@@ -223,6 +226,7 @@ export class World {
       for(const t of grove)if(Math.floor((t.wx+size/2)/size)===cx&&Math.floor((t.wz+size/2)/size)===cz)trees.push({...t,x:t.wx-ox,z:t.wz-oz});
       yield;
     }
+    for(const stem of headlandTrees(this,cx,cz)){if(stem)trees.push(stem);else yield;}
     trees.push(...(yield* buildOldGrowthPlacements(this,cx,cz)));
     trees.push(...(yield* buildSadHillPlacements(this,cx,cz)));
     if(cache)this.treeCache.set(key,trees);return trees;

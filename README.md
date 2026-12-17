@@ -1,8 +1,12 @@
-# Everwild
+# Elsewhere 2.0
 
 A desktop WebGPU driving and photography game set in a deserted, gloomy county. Mere County is a fixed 64 × 80 km world with a connected road network, sweeping forks, regional loops, lakeside drives and grade-separated interchanges. Two city districts, three villages, forests, countryside, lakes and wet badlands give the routes distinct character. Connected dirt tracks and signed roadwork diversions add slower journeys. Nearby scenery streams around the car. Twelve unique Night Survey destinations give players places to discover, photograph and revisit.
 
-[Play](https://everwild-exploration.vercel.app) · [Crosstown Hill screenshots](docs/art-direction/crosstown/README.md) · [High Pass screenshots](docs/art-direction/high-pass/README.md) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
+[Scenic drives, screenshots and Blender files](docs/art-direction/headlands/README.md) · [Previous release](https://everwild-exploration.vercel.app) · [Crosstown Hill screenshots](docs/art-direction/crosstown/README.md) · [High Pass screenshots](docs/art-direction/high-pass/README.md) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
+
+## Scenic drives
+
+Select **Scenic drives** on the main menu. **North Meridian** climbs through the woods to the observatory. **Keeper’s Pier** follows an exposed inlet to a lighthouse. Both are connected to the same county, so you can keep driving when you reach the destination. Press **C** for the cabin and **Esc** for Settings → Show FPS.
 
 ## Run
 

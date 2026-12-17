@@ -8,6 +8,8 @@ import {createAuthoredDiscoveryRenderer} from '../src/authored-discovery-rendere
 import {sitePoint,localPoint} from '../src/authored-sites.js';
 import {sampleJourney} from '../src/authored-journeys.js';
 import {CAMPUS_LAYOUTS} from '../src/authored-campus-layouts.js';
+import {siteReceivingRoad} from '../src/site-receiving-road.js';
+import {createCountyRoute} from '../src/county-route.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {createScannedProps} from '../src/scanned-props.js';
 
@@ -18,8 +20,10 @@ globalThis.document={createElement:()=>({getContext:()=>context})};
 const texture=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);
 const seed=Number(process.env.DESTINATION_SEED||42),siteId=process.env.DESTINATION_SITE||'north_observatory',config=JSON.parse(readFileSync('public/assets/uploaded-car-surfaces.json')).vehicleConfig;
 const world=Object.assign(Object.create(World.prototype),{seed,size:64,stoneTexture:texture,asphaltTexture:texture,gravelTexture:texture,surfaceUniforms:{surfaceSnow:{value:0}}});
+if(process.env.COUNTY_ATLAS_ROOT){
+ world.county=readAtlas();world.route=createCountyRoute(world.county);world.seed=world.county.manifest.seedNumber;
+}
 const renderer=createAuthoredDiscoveryRenderer(world);world.authoredRenderer=renderer;
-if(process.env.COUNTY_ATLAS_ROOT)world.county=readAtlas();
 if(process.env.SCANNED_PROPS==='1'){
  // Physics fixture uses the admitted metre dimensions and production placement/
  // collider path. Actual maps, decode and appearance are checked by GPU captures.
@@ -49,15 +53,16 @@ function itineraryPoints(p){
   // Enter from an actual highway lane and finish fully merged into the highway.
   // This catches guardrails, pavement discontinuities and bad merge tangents that
   // spawning directly on each separate road cannot reveal.
+  const receiving=siteReceivingRoad(world,p);
   const lead=(end,other,before)=>{
-    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-world.roadCenter(end.z))||1,offset=end.x-world.roadCenter(end.z),points=[];
+    const dz=Math.sign(before?other.z-end.z:end.z-other.z)||-1,side=Math.sign(end.x-receiving.roadCenter(end.z))||1,offset=end.x-receiving.roadCenter(end.z),points=[];
     for(let i=0;i<=30;i++){
       // Join the traffic lane promptly within the existing junction opening.
       // The former smoothstep hugged the shoulder beyond that opening and
       // directed the lighthouse test through its resumed guardrail. This
       // changes only the test driver's path, never roads, collision or poses.
       const t=i/30,z=before?end.z-dz*60*(1-t):end.z+dz*60*t,u=before?t:1-t,ease=u*u*u,lane=side*1.8+(offset-side*1.8)*ease;
-      points.push({x:world.roadCenter(z)+lane,z,y:world.roadHeight(z)+.055,width:world.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
+      points.push({x:receiving.roadCenter(z)+lane,z,y:receiving.roadHeight(z)+.055,width:receiving.roadHalfWidth(z)*2,edge:'highway',targetSpeed:5.8});
     }
     return points;
   };
@@ -117,6 +122,7 @@ async function hallRecovery(plan,hall){
 try{
   const plan=world.authored().plan(siteId),hall=CAMPUS_LAYOUTS[siteId].hall;
   if(CAMPUS_LAYOUTS[siteId].through.length>1)assert(plan.journey.primaryItinerary.some(p=>p.edge==='campus'),'through route must pass through the campus');
+  if(process.env.COUNTY_ATLAS_ROOT)assert(plan.receivingRoad,'Drive the loaded regional address');
   const base=itineraryPoints(plan),directions=process.env.DESTINATION_TRAVEL?.split(',').map(Number)||[1,-1];
   for(const direction of directions){
     const points=stationPath(direction>0?base:[...base].reverse()),first=points[0],next=points[1],total=points.at(-1).s;

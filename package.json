@@ -10,6 +10,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node tools/run-checks.mjs",
     "eval:drive": "node tools/evaluate-drive.mjs",
+    "test:headlands": "node tools/headlands/test-drives.mjs",
     "test:world": "node tools/run-checks.mjs world",
     "test:county": "node tests/county-atlas.mjs && node tests/county-districts.mjs && node tests/county-driving.mjs && node tests/county-district-driving.mjs && node tests/coastal-county.mjs && node tests/coastal-driving.mjs && node tests/county-masterplan.mjs && node tests/county-masterplan-driving.mjs && node tests/road-engineering.mjs && node tests/road-engineering-driving.mjs",
     "world:bake": "node tools/world/candidate-atlas.mjs bake",

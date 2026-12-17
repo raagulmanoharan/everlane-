@@ -68,30 +68,41 @@ export function* buildAuthoredSceneSteps(spec,t){
   buildKeeperPierDetails(t);
   for(const z of [24,48,70])lamp(3.25,z,3.2);
   box(14,-.70,76,46,2,42,concrete,true);for(const x of [-9,37])rail(x,56,x,96,.3);rail(-9,96,37,96,.3);
-  const x=14,z=79;light(x,59.1,z,{kind:'beacon'});cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
-  for(const y of [7,15,23,31,39,47]){cylinder(x,y+.7,z,7.3-y*.045,7.3-y*.045,.17,metal,36);for(const s of [-1,1]){box(x+s*2.3,y,z-(7.2-y*.043),.95,2.2,.18,metal);panel(x+s*2.3,y,z-(7.3-y*.043),.70,1.95,y===31&&s===1?amber:glass);}}
-  cylinder(x,56.2,z,6.6,6.6,1.2,metal,40);
-  // The lantern reads as glowing lenses seated in a metal sill and head,
-  // not as a solid piece of glowing plastic. All use existing batches.
-  deferGeometry(()=>keeperLanternGeometry(x,z,false),metal);
-  deferGeometry(()=>keeperLanternGeometry(x,z,true),amber);
-  const {panes,radius,sill,roof:lanternRoof}=KEEPER_LANTERN;
-  for(let i=0;i<panes;i++){const a=i*TAU/panes;beam([x+Math.sin(a)*radius,sill,z+Math.cos(a)*radius],[x+Math.sin(a)*radius,lanternRoof,z+Math.cos(a)*radius],.10,metal);beam([x+Math.sin(a)*6.1,56.8,z+Math.cos(a)*6.1],[x+Math.sin(a)*6.1,58,z+Math.cos(a)*6.1],.05,metal);}
-  ring(x,58,z,6.1);const roof=new THREE.ConeGeometry(5.2,3.2,32);roof.translate(x,63.1,z);add(roof,metal);beam([x,64.7,z],[x,68,z],.12,metal);
-  box(-1,2.8,67,14,5.6,11,pale,true);gable(-1,5.6,67,15.5,12.5,3.4);door(-1,61.4);windowRow(-5,3.1,61.4,3,4,1.4,1.9,1);box(3,8.3,69,1,2,1.1,concrete);pipes(5.5,69,5.5);
+  const x=14,z=79;light(x,59.1,z,{kind:'beacon'});
+  if(world.headlandModels?.has(t.plan)){
+   root.add(world.headlandModels.instance(t.plan));
+   solid(x,28,z,14.6,55,14.6);solid(-1,2.8,67,14,5.6,11);
+  }else{
+   cylinder(x,28,z,4.8,7.3,55,pale,40,true);cylinder(x,2,z,8.3,8.3,3.4,concrete,36);
+   for(const y of [7,15,23,31,39,47]){cylinder(x,y+.7,z,7.3-y*.045,7.3-y*.045,.17,metal,36);for(const s of [-1,1]){box(x+s*2.3,y,z-(7.2-y*.043),.95,2.2,.18,metal);panel(x+s*2.3,y,z-(7.3-y*.043),.70,1.95,y===31&&s===1?amber:glass);}}
+   cylinder(x,56.2,z,6.6,6.6,1.2,metal,40);
+   // The lantern reads as glowing lenses seated in a metal sill and head,
+   // not as a solid piece of glowing plastic. All use existing batches.
+   deferGeometry(()=>keeperLanternGeometry(x,z,false),metal);
+   deferGeometry(()=>keeperLanternGeometry(x,z,true),amber);
+   const {panes,radius,sill,roof:lanternRoof}=KEEPER_LANTERN;
+   for(let i=0;i<panes;i++){const a=i*TAU/panes;beam([x+Math.sin(a)*radius,sill,z+Math.cos(a)*radius],[x+Math.sin(a)*radius,lanternRoof,z+Math.cos(a)*radius],.10,metal);beam([x+Math.sin(a)*6.1,56.8,z+Math.cos(a)*6.1],[x+Math.sin(a)*6.1,58,z+Math.cos(a)*6.1],.05,metal);}
+   ring(x,58,z,6.1);const roof=new THREE.ConeGeometry(5.2,3.2,32);roof.translate(x,63.1,z);add(roof,metal);beam([x,64.7,z],[x,68,z],.12,metal);
+   box(-1,2.8,67,14,5.6,11,pale,true);gable(-1,5.6,67,15.5,12.5,3.4);door(-1,61.4);windowRow(-5,3.1,61.4,3,4,1.4,1.9,1);box(3,8.3,69,1,2,1.1,concrete);pipes(5.5,69,5.5);
+  }
   bed(-82,-90,10,20,16);bed(82,-90,10,20,16);bench(-30,-33);bench(30,-33);rubble(-51,-30,20);break;
  }
  case 'north_observatory':{
   footprint(28,12,0,-30,concrete);
   if(spec.pilotRevision){footprint(36,21,0,-46.5,concrete);footprint(12,4,23,-43,concrete);footprint(4,10,28,-44,concrete);}
   const z=25;
-  cylinder(0,.6,z,33,33,1.2,concrete,48,true);cylinder(0,11.8,z,28,28,22.4,pale,48,true);cylinder(0,23.1,z,30,30,1.1,metal,48);
-  for(let i=0;i<32;i++){const a=i*TAU/32,x=Math.sin(a)*28.12,q=z+Math.cos(a)*28.12;box(x,11.5,q,.40,22,.40,concrete);for(const y of [4.0,10.8,17.6]){const g=new THREE.BoxGeometry(1.6,2.6,.23);g.rotateY(a);g.translate(x,y,q);add(g,(i+y)%9<1.1?amber:glass);}}
-  for(const y of [1.8,7.1,14,21.5])ring(0,y,z,28.2,concrete,.28,48);
-  dome(0,23.7,z,28,29,copper,40);
-  // An actual broad meridian slit and raised silver guide rails follow the dome.
-  for(let j=0;j<24;j++){const a=j/24*Math.PI/2,b=(j+1)/24*Math.PI/2,p=[-2.5,23.72+29.15*Math.sin(a),z-28.15*Math.cos(a)],q=[2.5,p[1],p[2]],r=[-2.5,23.72+29.15*Math.sin(b),z-28.15*Math.cos(b)],s=[2.5,r[1],r[2]],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p,...r,...q,...q,...r,...s],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,0,1,1,0,1,0,0,1,1,1],2));g.computeVertexNormals();add(g,dark);beam(p,r,.18,silver);beam(q,s,.18,silver);}
-  box(0,4.9,-13,24,9.8,22,concrete,true);gable(0,9.8,-13,25,23,3);for(const x of [-8,0,8])door(x,-24.1);wallPanels(0,-24.2,23,9,2);
+  if(world.headlandModels?.has(t.plan)){
+   root.add(world.headlandModels.instance(t.plan));
+   solid(0,.6,z,66,1.2,66);solid(0,11.8,z,56,22.4,56);solid(0,4.9,-13,24,9.8,22);
+  }else{
+   cylinder(0,.6,z,33,33,1.2,concrete,48,true);cylinder(0,11.8,z,28,28,22.4,pale,48,true);cylinder(0,23.1,z,30,30,1.1,metal,48);
+   for(let i=0;i<32;i++){const a=i*TAU/32,x=Math.sin(a)*28.12,q=z+Math.cos(a)*28.12;box(x,11.5,q,.40,22,.40,concrete);for(const y of [4.0,10.8,17.6]){const g=new THREE.BoxGeometry(1.6,2.6,.23);g.rotateY(a);g.translate(x,y,q);add(g,(i+y)%9<1.1?amber:glass);}}
+   for(const y of [1.8,7.1,14,21.5])ring(0,y,z,28.2,concrete,.28,48);
+   dome(0,23.7,z,28,29,copper,40);
+   // An actual broad meridian slit and raised silver guide rails follow the dome.
+   for(let j=0;j<24;j++){const a=j/24*Math.PI/2,b=(j+1)/24*Math.PI/2,p=[-2.5,23.72+29.15*Math.sin(a),z-28.15*Math.cos(a)],q=[2.5,p[1],p[2]],r=[-2.5,23.72+29.15*Math.sin(b),z-28.15*Math.cos(b)],s=[2.5,r[1],r[2]],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p,...r,...q,...q,...r,...s],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,0,1,1,0,1,0,0,1,1,1],2));g.computeVertexNormals();add(g,dark);beam(p,r,.18,silver);beam(q,s,.18,silver);}
+   box(0,4.9,-13,24,9.8,22,concrete,true);gable(0,9.8,-13,25,23,3);for(const x of [-8,0,8])door(x,-24.1);wallPanels(0,-24.2,23,9,2);
+  }
   annex('records',-45,80);annex('records',57,25,Math.PI);
   for(const s of [-1,1]){box(s*36,3.5,25,17,7,11,concrete,true);wallPanels(s*36,19.4,16,7,2);if(spec.pilotRevision&&s===-1){bed(-60,-46,18,10,8);bed(-60,-19,18,9,8);}else bed(s*60,-38,18,29,22);for(const zz of [-57,-42,-27])bollard(s*6,zz);}
   if(spec.pilotRevision){

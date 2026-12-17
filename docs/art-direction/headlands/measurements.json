@@ -1,0 +1,465 @@
+{
+  "base": "275045f27e7f146957d7013ab7aabf39e7de880e",
+  "renderer": "Chromium WebGPU / SwiftShader, 1152 x 648. Counters include auxiliary passes. No hardware frame times.",
+  "captures": {
+    "first": {
+      "forest": {
+        "id": "north_observatory",
+        "fraction": 0.61,
+        "edge": "main",
+        "model": false,
+        "pos": [
+          12334.248610812163,
+          120.63084504988225,
+          -2454.741204438474
+        ],
+        "station": 1164.443513249635,
+        "y": 120.66794240376184,
+        "stats": {
+          "calls": 389,
+          "frameCalls": 23,
+          "drawCalls": 389,
+          "triangles": 1466497,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 114
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "crest": {
+        "id": "north_observatory",
+        "fraction": 0.9,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          12070.454042908106,
+          144.74220106645598,
+          -2841.7513602500876
+        ],
+        "station": 1718.0314129912651,
+        "y": 144.78010621447112,
+        "stats": {
+          "calls": 342,
+          "frameCalls": 23,
+          "drawCalls": 342,
+          "triangles": 921997,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 169
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "bend": {
+        "id": "north_observatory",
+        "fraction": 0.425,
+        "edge": "main",
+        "model": false,
+        "pos": [
+          12120.735392604884,
+          105.13040702184425,
+          -2378.5189273478195
+        ],
+        "station": 811.2926116903195,
+        "y": 105.16763822918068,
+        "stats": {
+          "calls": 384,
+          "frameCalls": 23,
+          "drawCalls": 384,
+          "triangles": 1495198,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 384
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "rise": {
+        "id": "north_observatory",
+        "fraction": 0.77,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          12093.182065261248,
+          134.03649899175016,
+          -2629.630015019527
+        ],
+        "station": 1469.871320003638,
+        "y": 134.0736108790753,
+        "stats": {
+          "calls": 358,
+          "frameCalls": 23,
+          "drawCalls": 358,
+          "triangles": 1405891,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 439
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "turn": {
+        "id": "keeper_pier",
+        "fraction": 0.745,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          -24883.353569101488,
+          149.67553211935405,
+          -58416.64841626019
+        ],
+        "station": 854.6955530083552,
+        "y": 149.7125891488428,
+        "stats": {
+          "calls": 238,
+          "frameCalls": 8,
+          "drawCalls": 238,
+          "triangles": 332361,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 249
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      }
+    },
+    "revised": {
+      "forest": {
+        "id": "north_observatory",
+        "fraction": 0.61,
+        "edge": "main",
+        "model": false,
+        "pos": [
+          12334.24567868469,
+          120.63084361324165,
+          -2454.74019790743
+        ],
+        "station": 1164.443513249635,
+        "y": 120.66794240376184,
+        "stats": {
+          "calls": 385,
+          "frameCalls": 23,
+          "drawCalls": 385,
+          "triangles": 1115695,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 114
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "crest": {
+        "id": "north_observatory",
+        "fraction": 0.9,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          12070.45503111595,
+          144.74226268466953,
+          -2841.7523451710113
+        ],
+        "station": 1718.0314129912651,
+        "y": 144.78010621447112,
+        "stats": {
+          "calls": 334,
+          "frameCalls": 23,
+          "drawCalls": 334,
+          "triangles": 842672,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 169
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "bend": {
+        "id": "north_observatory",
+        "fraction": 0.425,
+        "edge": "main",
+        "model": false,
+        "pos": [
+          12120.736268082434,
+          105.1304437757813,
+          -2378.5186069815827
+        ],
+        "station": 811.2926116903195,
+        "y": 105.16763822918068,
+        "stats": {
+          "calls": 383,
+          "frameCalls": 23,
+          "drawCalls": 383,
+          "triangles": 1178372,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 304
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "rise": {
+        "id": "north_observatory",
+        "fraction": 0.77,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          12093.183074906437,
+          134.03637629030177,
+          -2629.629061660514
+        ],
+        "station": 1469.871320003638,
+        "y": 134.0736108790753,
+        "stats": {
+          "calls": 348,
+          "frameCalls": 23,
+          "drawCalls": 348,
+          "triangles": 1110764,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 359
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "turn": {
+        "id": "keeper_pier",
+        "fraction": 0.745,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          -24883.35356366656,
+          149.67553211898345,
+          -58416.64842206207
+        ],
+        "station": 854.6955530083552,
+        "y": 149.7125891488428,
+        "stats": {
+          "calls": 238,
+          "frameCalls": 8,
+          "drawCalls": 238,
+          "triangles": 332922,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 249
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      }
+    },
+    "release": {
+      "summit": {
+        "id": "north_observatory",
+        "fraction": 0.951,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          12164.15556155698,
+          146.66362099895787,
+          -2867.5479666312053
+        ],
+        "station": 1815.3865263941034,
+        "y": 146.70128652256753,
+        "stats": {
+          "calls": 313,
+          "frameCalls": 23,
+          "drawCalls": 313,
+          "triangles": 909814,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 114
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      },
+      "turn": {
+        "id": "keeper_pier",
+        "fraction": 0.745,
+        "edge": "main",
+        "model": true,
+        "pos": [
+          -24883.3536600915,
+          149.67553212787428,
+          -58416.648433250906
+        ],
+        "station": 854.6955530083552,
+        "y": 149.7125891488428,
+        "stats": {
+          "calls": 231,
+          "frameCalls": 8,
+          "drawCalls": 231,
+          "triangles": 329467,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0,
+          "rendererCalls": 154
+        },
+        "chunks": 81,
+        "wet": 0.94,
+        "fog": 0.010095793646794403,
+        "recoveries": 0
+      }
+    }
+  },
+  "drives": {
+    "north_observatory": {
+      "passed": true,
+      "siteId": "north_observatory",
+      "results": [
+        {
+          "direction": 1,
+          "passed": true,
+          "length": 4054.632769950193,
+          "progress": 4051.7173630851285,
+          "maxTrackingError": 1.7011450214572055,
+          "minimumRoadClearance": 0.8983741794156686,
+          "maximumRoadClearance": 1.0134750347987733,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "insideHall": true,
+          "steps": 43363,
+          "startupCollision": {
+            "rebuilds": 1,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 507.65822000000026
+          },
+          "collision": {
+            "rebuilds": 157,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 29.959060999999565
+          }
+        },
+        {
+          "direction": -1,
+          "passed": true,
+          "length": 4054.632769950176,
+          "progress": 4051.704405622278,
+          "maxTrackingError": 1.6894445405568044,
+          "minimumRoadClearance": 0.8989887772378609,
+          "maximumRoadClearance": 1.0149305588645348,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "insideHall": true,
+          "steps": 43373,
+          "startupCollision": {
+            "rebuilds": 1,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 79.77473900000041
+          },
+          "collision": {
+            "rebuilds": 156,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 31.227571999996144
+          }
+        }
+      ],
+      "manualHallRecovery": {
+        "siteId": "north_observatory",
+        "edge": "campus",
+        "structure": "ground",
+        "insideHall": true,
+        "manualResetCount": 1
+      }
+    },
+    "keeper_pier": {
+      "passed": true,
+      "siteId": "keeper_pier",
+      "results": [
+        {
+          "direction": 1,
+          "passed": true,
+          "length": 1808.9572365402767,
+          "progress": 1805.980834212933,
+          "maxTrackingError": 1.06315615904671,
+          "minimumRoadClearance": 0.9265068535328282,
+          "maximumRoadClearance": 1.166945221418132,
+          "visitedEdges": [
+            "highway",
+            "main",
+            "campus",
+            "exit"
+          ],
+          "insideHall": false,
+          "steps": 19213,
+          "startupCollision": {
+            "rebuilds": 1,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 518.7949829999998
+          },
+          "collision": {
+            "rebuilds": 76,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 42.9027700000006
+          }
+        },
+        {
+          "direction": -1,
+          "passed": true,
+          "length": 1808.957236540279,
+          "progress": 1806.0451085220502,
+          "maxTrackingError": 0.5640744611104237,
+          "minimumRoadClearance": 0.9275602385377795,
+          "maximumRoadClearance": 1.1610196752943125,
+          "visitedEdges": [
+            "highway",
+            "exit",
+            "campus",
+            "main"
+          ],
+          "insideHall": false,
+          "steps": 19091,
+          "startupCollision": {
+            "rebuilds": 1,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 53.609825999999885
+          },
+          "collision": {
+            "rebuilds": 76,
+            "emergencyBuilds": 1,
+            "maxSliceMs": 35.69973300000129
+          }
+        }
+      ]
+    }
+  }
+}

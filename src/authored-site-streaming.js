@@ -16,6 +16,7 @@ export function authoredSiteDistance(plan,position){
 // the complete instance and its garden can be published together.
 export function updateAuthoredSites(world,position){
  if(!world.authoredRenderer||!world.scene)return;
+ world.headlandModels?.prepare(position);
  world.authoredSiteInstances ||= new Map();
  const candidates=[];
  for(const plan of world.authored().near(position.z,520)){

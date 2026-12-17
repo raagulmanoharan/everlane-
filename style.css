@@ -579,6 +579,29 @@ body[data-control-hints="off"] #hint {
 .game-menu[data-panel]:not([data-panel="overview"]) .menu-backdrop {
   background-color: #0a100ead;
 }
+/* Reference photos here are actual chase-camera frames. Only request them
+   while the drives panel is open. */
+.drive-list { display:grid; gap:14px; }
+.drive-list a {
+  display:grid;
+  align-content:end;
+  gap:5px;
+  min-height:clamp(108px,20vh,190px);
+  padding:20px;
+  background:
+    linear-gradient(70deg, #081112e6, #08111270 43%, transparent 72%),
+    linear-gradient(0deg, #08111283, transparent 60%),
+    var(--road-image) center var(--horizon, 39%) / cover;
+  border:1px solid #d5dfd435;
+  text-decoration:none;
+  color:#fcfcf4;
+  font:400 32px/1.05 var(--font-display);
+}
+[data-panel="drives"] .drive-list a:first-child { --road-image:url("/assets/headlands/pass.webp"); }
+[data-panel="drives"] .drive-list a:last-child { --road-image:url("/assets/headlands/light.webp"); --horizon:22%; }
+.drive-list a:hover,.drive-list a:focus-visible {border-color:#eff2dc;}
+.drive-list small,.drive-list + p {font:400 14px/1.45 var(--font-ui);color:#e5e6dc;}
+
 .menu-panel {
   max-width: 650px;
   min-width: 0;

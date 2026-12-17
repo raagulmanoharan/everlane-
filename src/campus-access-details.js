@@ -64,6 +64,9 @@ export function* buildCampusAccessSteps(spec,t){
  }
  function* gateCandidate(){
   if(!plan.journey){const p=spec.campus.through[0];return{x:p[0],z:p[1]-40,y:plan.y||0,tx:0,tz:1,width:8,halfSpan:6.5};}
+  // The inspection canopy spans the straight east service lane at the
+  // instrument hall. Leave the western summit road open to the rotunda.
+  if(plan.headland==='meridian')return{...road(98,-117),x:98,z:-117,tx:0,tz:1,halfSpan:6.5};
   if(spec.id==='north_observatory')return{...road(0,-112),x:0,z:-112,tx:0,tz:1,halfSpan:6.5};
   const edge=plan.journey.edges.find(e=>e.id==='main'),target=FRONTS[spec.id]-12,candidates=[];
   for(let s=Math.max(15,edge.length-240);s<edge.length-15;s+=3){
