@@ -1195,9 +1195,9 @@ body.reduce-ui-motion *:after {
 
 /* One panel at a time; no repeated navigation beside settings or controls. */
 .game-header{justify-content:flex-end}
-.game-menu:not([data-panel="overview"]) .menu-left{display:none}
-.game-menu:not([data-panel="overview"]) .menu-layout{display:block}
-.game-menu:not([data-panel="overview"]) .menu-content{width:100%;max-width:640px;margin:0 auto;padding-top:34px}
-@media(max-height:650px){.game-menu:not([data-panel="overview"]) .menu-content{padding-top:18px}}
+.game-menu[data-context="home"]:not([data-panel="overview"]) .menu-left{display:none}
+.game-menu[data-context="home"]:not([data-panel="overview"]) .menu-layout{display:block}
+.game-menu[data-context="home"]:not([data-panel="overview"]) .menu-content{width:100%;max-width:640px;margin:0 auto;padding-top:34px}
+@media(max-height:650px){.game-menu[data-context="home"]:not([data-panel="overview"]) .menu-content{padding-top:18px}}
 
 .menu-navigation a{text-decoration:none}

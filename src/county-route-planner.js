@@ -1,5 +1,6 @@
 import {STREETS,AVENUE} from './crosstown.js';
 import TinyQueue from 'tinyqueue';
+import {attachApproaches} from './map-roads.js';
 
 // Use the same tangent limit as the Jolt route audit. At a junction the
 // outgoing turn depends on the arm used to arrive, not just the node id.
@@ -44,7 +45,7 @@ export function roadLabel(road){
 export function createRoutePlanner(atlas, paths) {
   const nodes = new Map(atlas.manifest.nodes.map(n => [n.id, n]));
   const bounds = new Map(paths.map(({r, bounds}) => [r.id, bounds]));
-  const adjacency = new Map(), sections = [];
+  const adjacency = new Map(), county = [];
   for (const edge of atlas.manifest.graph) {
     const trunk = edge.road === 'trunk';
     const road = trunk ? trunkSection(atlas, nodes.get(edge.from), nodes.get(edge.to)) : atlas.roads.get(edge.road);
@@ -52,11 +53,15 @@ export function createRoutePlanner(atlas, paths) {
     const start = road.start * 8, end = start + (road.count - 1) * 8;
     const length = points[end + 3];
     if (!(length > 0)) continue;
-    const section = {id:edge.road, name:roadLabel(road), parent:road.parent||edge.road, turn:!!road.junction, bounds:bounds.get(edge.road), points, start, end, length};
-    sections.push(section);
+    county.push({id:edge.road,name:roadLabel(road),parent:road.parent||edge.road,turn:!!road.junction,
+      bounds:bounds.get(edge.road),points,start,end,length,from:edge.from,to:edge.to,directions:null});
+  }
+  const sections=attachApproaches(county,paths);
+  for(const section of sections){
+    const {points,start,end,from,to}=section;
     const head = tangent(points, start), tail = tangent(points, end - 8);
-    const forward = {section, from:edge.from, to:edge.to, reverse:false, enter:head, exit:tail};
-    const back = {section, from:edge.to, to:edge.from, reverse:true,
+    const forward = {section, from, to, reverse:false, enter:head, exit:tail};
+    const back = {section, from:to, to:from, reverse:true,
       enter:{x:-tail.x,z:-tail.z}, exit:{x:-head.x,z:-head.z}};
     section.directions = [forward, back];
     for (const arc of section.directions) {
@@ -98,20 +103,31 @@ export function createRoutePlanner(atlas, paths) {
       frontier.push({arc, from, to, cost, previous, finish});
     }
     for (const arc of start.section.directions) enqueue(arc);
+    function permitted(arc,next){
+      return arc.section!==next.section&&(arc.section.approach||next.section.approach||
+        arc.exit.x*next.enter.x+arc.exit.z*next.enter.z>=turnLimit);
+    }
     let visited=0;
     while (frontier.length) {
       if(++visited%128===0)yield;
       const step = frontier.pop();
       if (step.finish) {
         const legs = [];
-        for (let s = step; s; s = s.previous) legs.push(s);
+        for (let s = step; s; s = s.previous) {
+          // Count legal alternatives only on the final route. Crossing a
+          // bridge, a road-name change and a hairpin are not decisions.
+          s.choice=adjacency.get(s.arc.to).filter(next=>permitted(s.arc,next)).length>1;
+          legs.push(s);
+        }
         return {legs:legs.reverse(), metres:step.cost, name:goal.section.name, x:goal.x, z:goal.z};
       }
       const {arc} = step;
       if (seen.has(arc)) continue;
       seen.add(arc);
       for (const next of adjacency.get(arc.to) || []) {
-        if (seen.has(next) || arc.exit.x*next.enter.x + arc.exit.z*next.enter.z < turnLimit) continue;
+        if (seen.has(next)||!permitted(arc,next))continue;
+        // County lanes meet through curved slip roads. Private entrances
+        // and service junctions are explicit turns and can be perpendicular.
         enqueue(next, step);
       }
     }

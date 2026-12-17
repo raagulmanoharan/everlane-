@@ -70,23 +70,38 @@ export function createGameUI() {
   menu.tabIndex = -1;
   menu.setAttribute("role", "dialog");
   menu.setAttribute("aria-modal", "true");
-  menu.setAttribute("aria-labelledby", "menu-title");
+  menu.setAttribute("aria-label", "Elsewhere");
   menu.innerHTML = `<div class="menu-backdrop" aria-hidden="true"></div>
+    <header class="pause-bar" data-pause-only hidden>
+      <div class="pause-brand">ELSEWHERE</div>
+      <nav class="pause-tabs" aria-label="Pause menu">
+        <button type="button" data-menu-action="map">Map</button>
+        <button type="button" data-menu-action="field-guide">Places</button>
+        <button type="button" data-menu-action="controls">Controls</button>
+        <button type="button" data-menu-action="settings">Settings</button>
+        <button type="button" data-menu-action="game">Game</button>
+      </nav>
+      <button class="resume-drive" type="button" data-menu-action="drive"><kbd>Esc</kbd> Resume</button>
+    </header>
     <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
       <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
-      <button type="button" data-menu-action="field-guide" class="menu-item" data-pause-only><span>Places</span></button>
       <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
       <button type="button" id="phone-controller" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog"><span>Phone controller</span></button>
       <button type="button" data-menu-action="settings" class="menu-item"><span>Settings</span></button>
       <a href="/credits.html" target="_blank" rel="noopener" data-menu-action="credits" class="menu-item" data-home-only><span>Credits</span></a>
-      <button type="button" data-menu-action="reset" class="menu-item" data-pause-only><span>Repair and reset car</span></button>
-      <button type="button" data-menu-action="title" class="menu-item menu-item-secondary" data-pause-only><span>Main menu</span></button>
     </nav></div>
     <div class="menu-content">
       <section data-menu-panel="overview" aria-hidden="true"></section>
+      <section data-menu-panel="map" hidden aria-label="Mere County map"></section>
+      <section data-menu-panel="game" class="menu-panel" hidden>
+        <h2>Game</h2>
+        <button type="button" data-menu-action="reset" class="menu-item">Repair and reset car</button>
+        <button type="button" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog">Phone controller</button>
+        <button type="button" data-menu-action="title" class="menu-item">Main menu</button>
+      </section>
       <section data-menu-panel="drives" class="menu-panel" hidden>
         <h2>Scenic drives</h2>
         <div class="drive-list">
@@ -98,7 +113,7 @@ export function createGameUI() {
         <p>Choose a road to load a new drive.</p>
       </section>
       <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
-        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>M</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
+        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
       <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
         <label class="setting-row" for="setting-sound"><span>Game volume</span><output for="setting-sound">70</output><input id="setting-sound" data-setting="sound" type="range" min="0" max="100" step="1"></label>
         <label class="setting-row" for="setting-radio"><span>Radio volume</span><output for="setting-radio">70</output><input id="setting-radio" data-setting="radio" type="range" min="0" max="100" step="1"></label></div>
@@ -184,8 +199,10 @@ export function createGameUI() {
       else button.removeAttribute("aria-current");
     }
     menu.querySelector("[data-menu-back]").hidden =
-      next === "overview" && context === "home";
-    if (next !== "overview") {
+      next === "overview" || context === "pause";
+    menu.querySelector(".menu-content").scrollTop = 0;
+    callbacks.onPanel?.(next);
+    if (next !== "overview" && next !== "map") {
       const section = menu.querySelector(`[data-menu-panel="${next}"]`);
       const heading = section.querySelector("h2");
       if (heading) {
@@ -205,33 +222,24 @@ export function createGameUI() {
     document.getElementById("game").inert = true;
     menu.querySelector("#menu-title").textContent =
       context === "home" ? "ELSEWHERE" : "Paused";
-    menu.querySelector('[data-menu-action="drive"] span').textContent =
-      context === "pause"
-        ? "Resume"
-        : started
-          ? "Continue"
-          : "Play";
-    menu
-      .querySelector("nav")
-      .setAttribute(
-        "aria-label",
-        context === "home" ? "Main menu" : "Pause menu",
-      );
+    menu.querySelector('.menu-navigation [data-menu-action="drive"] span').textContent =
+      started ? "Continue" : "Play";
+    menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))
       el.hidden = context !== "pause";
     for (const el of menu.querySelectorAll("[data-home-only]"))
       el.hidden = context !== "home";
-    setPanel("overview");
     callbacks.onPause?.();
-    menu
-      .querySelector('[data-menu-action="drive"]')
-      .focus({ preventScroll: true });
+    menu.scrollTop = 0;
+    setPanel(context === "pause" ? "map" : "overview");
+    if(context === "home")menu.querySelector('.menu-navigation [data-menu-action="drive"]').focus({preventScroll:true});
   }
   function resume() {
     frameRate.reset();fpsOutput.textContent="— FPS";
     if (!ready) return;
     started = true;
     menu.hidden = true;
+    callbacks.onPanel?.(null);
     document.body.dataset.uiState = "playing";
     hud.inert = settings.minimal;
     document.getElementById("game").inert = false;
@@ -239,10 +247,13 @@ export function createGameUI() {
     callbacks.onResume?.();
   }
   function back() {
-    if (panel !== "overview") {
+    if (context === "pause") {
+      if(panel === "map")resume();
+      else setPanel("map");
+    } else if (panel !== "overview") {
       setPanel("overview");
       lastPanelOpener?.focus({ preventScroll: true });
-    } else if (context === "pause") resume();
+    }
   }
   menu.addEventListener("click", (event) => {
     const button = event.target.closest("[data-menu-action]");
@@ -301,9 +312,20 @@ export function createGameUI() {
       }
       return false;
     }
+    if (context==="pause" && event.code==="KeyM" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if(!event.repeat){if(panel==="map")resume();else setPanel("map");}
+      return true;
+    }
     if (event.code === "Escape") {
       event.preventDefault();
       if (!event.repeat) back();
+      return true;
+    }
+    if(context==="pause"&&event.target.closest?.(".pause-tabs")&&["ArrowLeft","ArrowRight"].includes(event.key)){
+      event.preventDefault();
+      const tabs=[...menu.querySelectorAll(".pause-tabs button")];
+      tabs[(tabs.indexOf(event.target)+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].focus();
       return true;
     }
     if (event.key === "Tab") {
@@ -374,6 +396,7 @@ export function createGameUI() {
     },
     key,
     open,
+    showMap(){if(context==="pause"&&!menu.hidden)setPanel("map");},
     resume,
     back,
     closeInfo,

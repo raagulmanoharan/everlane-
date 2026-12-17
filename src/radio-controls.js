@@ -10,7 +10,7 @@ export function bindRadioControls(radio){
   const readout=radioReadout(state.station);
   status.textContent=readout.frequency;status.title='';name.title=state.station.name;
   panel.dataset.tuning=String(['scanning','buffering'].includes(state.status));panel.setAttribute('aria-busy',String(['scanning','buffering'].includes(state.status)));
-  power.title=state.enabled?'Turn radio off · M':'Turn radio on · M';
+  power.title=state.enabled?'Turn radio off · T':'Turn radio on · T';
   previous.title='Previous station · [';next.title='Next station · ]';
  });
 }

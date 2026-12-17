@@ -214,7 +214,23 @@ try {
   }
   function reset(){if(!secondBell?.boarding&&!paused&&!photography.active&&!recoveryTransition.active)physics.requestRecovery('manual');}
   const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
-  window.addEventListener('keydown',e=>{if(['loading','error'].includes(document.body.dataset.uiState))return;if(ui.key(e))return;if(e.code==='Escape'&&!photography.active){e.preventDefault();if(!e.repeat&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);return;}if(paused)return;if(photography.key(e))return;if(e.target.closest?.('input,select,textarea'))return;if(mapping[e.code]){e.preventDefault();setKey(mapping[e.code],true);}if(e.repeat)return;if(e.code==='KeyR')reset();if(e.code==='KeyM')toggleRadio();if(e.code==='BracketLeft'){e.preventDefault();cockpit.radioTune(-1);}if(e.code==='BracketRight'){e.preventDefault();cockpit.radioTune(1);}if(e.code==='KeyC')toggleCamera();});
+  window.addEventListener('keydown',e=>{
+    if(['loading','error'].includes(document.body.dataset.uiState)||e.defaultPrevented||ui.key(e))return;
+    const map=e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea');
+    if((e.code==='Escape'||map)&&!photography.active&&!photography.galleryOpen){
+      e.preventDefault();
+      if(!e.repeat&&!phoneHost?.isOpen&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);
+      return;
+    }
+    if(paused||photography.key(e)||e.target.closest?.('input,select,textarea'))return;
+    if(mapping[e.code]){e.preventDefault();setKey(mapping[e.code],true);}
+    if(e.repeat)return;
+    if(e.code==='KeyR')reset();
+    if(e.code==='KeyT'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleRadio();
+    if(e.code==='BracketLeft'){e.preventDefault();cockpit.radioTune(-1);}
+    if(e.code==='BracketRight'){e.preventDefault();cockpit.radioTune(1);}
+    if(e.code==='KeyC')toggleCamera();
+  });
   window.addEventListener('keyup',e=>{if(mapping[e.code])setKey(mapping[e.code],false);});window.addEventListener('blur',()=>keys.clear());
   $('reset').addEventListener('click',reset);
   window.addEventListener('pagehide',()=>cockpit.radio.dispose());
@@ -282,11 +298,16 @@ try {
     onFullscreen:toggleFullscreen,
     onPhoneController:openPhoneController,
     onReset:reset,
+    onPanel(panel){countyMap.setPanel(panel);},
     onSetting(key,value){if(key==='sound'){drivingAudio.setVolume(value/100);secondBell?.setVolume(value/100);}if(key==='radio')cockpit.radio.setVolume(value/100);}
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=createDiscoveryJournal({world,seed:worldSeed,pauseMenu});
-  const countyMap=createCountyMap({world,heading:()=>{const q=car.quaternion;return Math.atan2(-2*(q.x*q.z+q.w*q.y),2*(q.x*q.x+q.y*q.y)-1);},host:pauseMenu.querySelector('.field-guide-host')||pauseMenu,position,discovered:()=>journal.state.found});
+  const countyMap=createCountyMap({
+    world,position,menu:pauseMenu,hud:$('game-hud'),showMap:ui.showMap,
+    discovered:()=>journal.state.found,
+    heading:()=>{const q=car.quaternion;return Math.atan2(-2*(q.x*q.z+q.w*q.y),2*(q.x*q.x+q.y*q.y)-1);}
+  });
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
     onOpacity:value=>{recoveryCurtain.style.opacity=String(value);recoveryCurtain.style.pointerEvents=value>0?'auto':'none';},
@@ -328,7 +349,7 @@ try {
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
-    countyMap.update(paused||photography.active||recoveryTransition.active);
+    countyMap.update(paused||photography.active||recoveryTransition.active,Math.abs(lastVelocity));
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
@@ -617,7 +638,7 @@ try {
     },
   });
   if(params.has('qa'))Object.assign(window.__everwild,{
-    ui:()=>ui.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
+    ui:()=>ui.state,mapState:()=>countyMap.state,menu:(screen='pause')=>{ui.open(screen);return ui.state;},
     surveyTitle:()=>{toggleCamera('third-person');render(0);camera.position.set(-5.5,2.4,7).applyMatrix4(cockpit.cabin.matrixWorld);camera.lookAt(new THREE.Vector3(-2.5,1.2,-4.5).applyMatrix4(cockpit.cabin.matrixWorld));camera.updateMatrixWorld(true);post.resetMotion();post.render(0);return window.__everwild.snapshot();}});
   ui.ready({autoStart:(!!scenic||params.has('qa'))&&!params.has('menu')});
   usageEvent('game_loaded');

@@ -27,12 +27,12 @@ export function routeGuide(route){
   for(const leg of route.legs){
     const {arc}=leg;
     if(!arc.section.turn&&Math.abs(leg.to.s-leg.from.s)>.1){
-      if(previous&&previous.arc.section.parent!==arc.section.parent){
+      if(previous?.choice&&previous.arc.section.parent!==arc.section.parent){
         const a=previous.arc.exit,b=arc.enter;
         const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
-        if(Math.abs(angle)>.46)turns.push({s:previous.end,arrow:angle>0?'↱':'↰',name:arc.section.name});
+        if(Math.abs(angle)>.29)turns.push({s:previous.end,arrow:angle>0?'↱':'↰',name:arc.section.name});
       }
-      previous={arc};
+      previous={arc,choice:leg.choice};
     }
     traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
     if(previous?.arc===arc)previous.end=distance;
@@ -52,5 +52,20 @@ export function routeGuide(route){
     if(best>30)return {lost:true};
     const turn=turns.find(t=>t.s>progress-7)||turns.at(-1);
     return {...turn,metres:Math.max(0,turn.s-progress)};
+  };
+}
+
+// A single, speed-dependent cue for an actionable fork. Hysteresis keeps
+// braking on approach from hiding it. Expire if the driver stops to look.
+export function turnNudge(){
+  let active=-1,until=0;
+  return (next,speed,now)=>{
+    if(next.arrow!=='↰'&&next.arrow!=='↱')return null;
+    if(active!==next.s){
+      if(next.metres>Math.max(34,Math.min(120,speed*4.1)))return null;
+      active=next.s;until=now+6200;
+    }
+    if(now>=until)return null;
+    return {side:next.arrow==='↱'?'right':'left',distance:next.metres<=8?'':distanceLabel(next.metres)};
   };
 }

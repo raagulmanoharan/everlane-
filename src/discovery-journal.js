@@ -35,7 +35,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
   const plans=[...found].map(id=>world.authored().plan(id)).filter(Boolean);
   if(!plans.length){
    const empty=document.createElement('div');empty.className='guide-empty';
-   const title=document.createElement('h3');title.textContent='No places';
+   const title=document.createElement('h3');title.textContent='Places you visit will appear here.';
    empty.append(title);entries.append(empty);return;
   }
   for(const plan of plans){
@@ -48,7 +48,10 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
     catch{status.textContent=directions.text;status.dataset.state='manual';status.tabIndex=0;status.focus({preventScroll:true});}
     finally{button.disabled=false;}
    });
-   row.append(name,button);entries.append(row);
+   const locate=document.createElement('button');
+   locate.type='button';locate.className='guide-locate';locate.dataset.mapPlace=plan.id;
+   locate.textContent='Set route';locate.setAttribute('aria-label','Set route to '+plan.name);
+   row.append(name,button,locate);entries.append(row);
   }
  }
  render();
