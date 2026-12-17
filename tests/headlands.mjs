@@ -62,7 +62,22 @@ for(const p of [pass,keeper]){
   const cells=journeyRoadCells(p);
   console.log({id:p.id,drift,holes,grade:p.journey.maxGrade,rise:p.y-main.points[0].y,draws:prim.length,tris,bytes:raw.length,deckCells:cells.filter(c=>c.structure==='deck').length});
   if(p===pass){
-    assert(p.y-main.points[0].y>55&&main.length>1800);
+    assert(p.y-main.points[0].y>160&&main.length>2800);
+    assert(Math.abs(main.length-q.s-2140)<1&&p.y-q.y>145);
+    for(let i=1;i<main.points.length;i++){
+      const a=main.points[i-1],b=main.points[i];
+      if(a.s>500)assert(b.y>=a.y,'descending section on the climb');
+    }
+    const crest=sampleJourney(p,'main',1-225/main.length);
+    assert(p.y-crest.y>10);
+    for(const d of [-65,65]){
+      const w=sitePoint(p,crest.x+d*crest.tz,crest.z-d*crest.tx);
+      assert(world.groundHeightAt(w.x,w.z)<crest.y-35,'ridge shoulder should fall away');
+    }
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12,w=sitePoint(p,400*Math.cos(a),400*Math.sin(a));
+      assert(world.groundHeightAt(w.x,w.z)<p.y-12,'summit should stand above its surroundings');
+    }
     assert(cells.filter(c=>c.structure==='deck').every(c=>c.toS<510));
     assert.equal(p.journey.flyover.clearance,old.journey.flyover.clearance);
     for(const q of main.points)if(q.s>510)assert(q.y>=p.journey.flyover.deckY);
@@ -73,8 +88,8 @@ for(const p of [pass,keeper]){
 }
 const roots=new Set();
 let cardCount=0,liveCount=0;
-for(let cx=Math.round(pass.x/64)-11;cx<=Math.round(pass.x/64)+5;cx++){
-  for(let cz=Math.round(pass.z/64)-10;cz<=Math.round(pass.z/64)+11;cz++){
+for(let cx=Math.round(pass.x/64)-13;cx<=Math.round(pass.x/64)+13;cx++){
+  for(let cz=Math.round(pass.z/64)-14;cz<=Math.round(pass.z/64)+14;cz++){
     const trees=Array.from(headlandTrees(world,cx,cz)).filter(Boolean);
     for(const t of trees){
       assert(!roots.has(t.id));roots.add(t.id);

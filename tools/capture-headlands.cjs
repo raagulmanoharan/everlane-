@@ -5,7 +5,11 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const label=process.argv[2]||'review',root=process.cwd();
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Invalid label');
 const output=path.resolve('artifacts/headlands',label);
-const shots={summit:['north_observatory',.951],canopy:['north_observatory',.525],bend:['north_observatory',.425],rise:['north_observatory',.77],spire:['keeper_pier',.76],forest:['north_observatory',.61],crest:['north_observatory',.90],gate:['north_observatory',.975],coast:['keeper_pier',.66],turn:['keeper_pier',.745],light:['keeper_pier',.81],quay:['keeper_pier',.975]};
+const shots={
+  foot:['north_observatory',.243],traverse:['north_observatory',.402],
+  lookout:['north_observatory',.542],shoulder:['north_observatory',.83],
+  ridge:['north_observatory',.926],
+  summit:['north_observatory',.951],canopy:['north_observatory',.525],bend:['north_observatory',.425],rise:['north_observatory',.77],spire:['keeper_pier',.76],forest:['north_observatory',.61],crest:['north_observatory',.90],gate:['north_observatory',.975],coast:['keeper_pier',.66],turn:['keeper_pier',.745],light:['keeper_pier',.81],quay:['keeper_pier',.975]};
 const probe=`
  renderer.setAnimationLoop(null);
  window.inspectDrive=async(id,fraction,edge='main')=>{

@@ -6,7 +6,7 @@ A desktop WebGPU driving and photography game set in a deserted, gloomy county. 
 
 ## Scenic drives
 
-Select **Scenic drives** on the main menu. **North Meridian** climbs through the woods to the observatory. **Keeper’s Pier** follows an exposed inlet to a lighthouse. Both are connected to the same county, so you can keep driving when you reach the destination. Press **C** for the cabin and **Esc** for Settings → Show FPS.
+Select **Scenic drives** on the main menu. **North Meridian** climbs [2.14 km through the woods](docs/art-direction/headlands/ascent.webp) to an observatory 148 m above the scenic start. **Keeper’s Pier** follows an exposed inlet to a lighthouse. Both are connected to the same county, so you can keep driving when you reach the destination. Press **C** for the cabin and **Esc** for Settings → Show FPS.
 
 ## Run
 

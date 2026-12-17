@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {COUNTY_ASSET_ROOT} from '../../src/county-release.js';
 import {resolve} from 'node:path';
 
-for(const [test,id] of [['headlands'],['connected-campus-driving','north_observatory'],['connected-campus-driving','keeper_pier']]){
+for(const [test,id] of [['headlands'],['meridian-ascent'],['connected-campus-driving','north_observatory'],['connected-campus-driving','keeper_pier']]){
   const env={...process.env,COUNTY_ATLAS_ROOT:resolve('public'+COUNTY_ASSET_ROOT)};
   if(id)env.DESTINATION_SITE=id;
   const result=spawnSync(process.execPath,['tests/'+test+'.mjs'],{env,stdio:'inherit'});

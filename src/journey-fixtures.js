@@ -23,7 +23,7 @@ export function journeyFixtures(p){
  // harbour and cliff decorative rails produced a second parallel barrier.
  if(p.headland==='meridian'){
   let previous;
-  for(let s=555;s<main.length-345;s+=49){
+  for(let s=555;s<main.length-585;s+=49){
    const q=at(s,-8.3);pole(q);
    if(previous)wires.push({a:previous,b:q});
    previous=q;

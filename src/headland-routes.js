@@ -41,39 +41,48 @@ function replaceRun(edge,first,last,handles){
   station(edge,head.concat(tail));
   return [a.s,b.s];
 }
-// Constant middle grade with two parabolic vertical curves at the ends.
-function ease(s,start,end){
-  const t=Math.min(1,Math.max(0,(s-start)/(end-start))),e=.115;
-  return t<e?t*t/(2*e*(1-e)):t>1-e?1-(1-t)**2/(2*e*(1-e)):(t-e/2)/(1-e);
+// Vertical transitions keep the chassis level at the bridge and hall doors.
+// The climb holds its grade to the crest. The longer descent eases into the
+// original highway merge on the far side of the mountain.
+function ease(s,start,end,runIn,runOut){
+  const t=Math.min(end-start,Math.max(0,s-start)),remaining=end-start-t;
+  const span=end-start-(runIn+runOut)*.5;
+  if(t<runIn)return t*t/(2*runIn*span);
+  if(remaining<runOut)return 1-remaining*remaining/(2*runOut*span);
+  return (t-runIn*.5)/span;
 }
 function meridian(p){
   const j=p.journey,main=j.edges.find(e=>e.id==='main'),exit=j.edges.find(e=>e.id==='exit');
   const deck=j.flyover.deckY;
-  const [start,finish]=replaceRun(main,490,1125,[
-    [-362,-378,-433,-271,-528,-176],
-    [-623,-81,-503,61,-388,-13],
-    [-273,-87,-291,-237,-176,-292],
-    [-61,-347,0,-275],
+  const [start]=replaceRun(main,490,1125,[
+    [-365,-378,-552,-338,-642,-250],
+    [-732,-162,-765,-8,-658,104],
+    [-551,216,-357,250,-320,142],
+    [-283,34,-546,63,-515,-102],
+    [-484,-267,-345,-300,-204,-355],
+    [-63,-410,-7,-265],
   ]);
-  p.y=deck+52;
+  p.y=deck+159;
   p.placement={...p.placement,context:'wooded_summit',maxGrade:.08,openRadius:0};
-  p.landscapeRadius=780;
+  p.landscapeRadius=940;
   j.structures.find(s=>s.kind==='flyover').toS=start;
-  j.label='North Meridian · High Pass';
-  j.instructions='Cross the highway, climb through the switchbacks and follow the ridge to the dome. Take the instrument hall loop and descend the east shoulder.';
+  j.label='North Meridian · Summit Road';
+  j.instructions='Climb the west switchbacks and follow the exposed ridge to the observatory. Drive through the instrument hall and descend the east shoulder.';
   for(const q of main.points){
     if(q.s<j.flyover.crossEnd)continue;
     q.structure=q.s<start?'deck':'ground';
-    q.y=deck+52*ease(q.s,start+8,finish-10);
+    q.y=deck+(p.y-deck)*ease(q.s,start+8,main.length-20,78,48);
   }
   const [,descentEnd]=replaceRun(exit,62,534,[
-    [98,-246,218,-239,345,-250],
-    [472,-261,513,-388,379,-411],
-    [245,-434,117,-399,105,-486],
-    [99,-529,132,-560],
+    [98,-280,278,-342,361,-233],
+    [444,-124,205,69,335,221],
+    [465,373,684,226,714,12],
+    [744,-202,597,-413,393,-419],
+    [189,-425,51,-360,79,-490],
+    [90,-541,116,-556],
   ]);
   const bottom=exit.points.find(q=>q.s>=descentEnd).y;
-  for(const q of exit.points)if(q.s<descentEnd)q.y=p.y+(bottom-p.y)*ease(q.s,45,descentEnd);
+  for(const q of exit.points)if(q.s<descentEnd)q.y=p.y+(bottom-p.y)*ease(q.s,58,descentEnd,72,145);
   for(const e of j.edges)if(e!==main&&e!==exit)for(const q of e.points)q.y=p.y;
   for(const stop of j.stops)stop.y=p.y;
   p.headland='meridian';
@@ -113,21 +122,65 @@ export function engineerHeadland(p){
   connectRoadNetwork(p,j);markRoadEndings(j);
 }
 
-// Compose the mountain first. Cut the benches into this mass later, before
-// the shared pavement support filter. Avoid an artificial rim at tile edges.
-export function headlandHeight(p,x,z,h){
-  if(p.headland==='meridian'){
-    const r=Math.hypot(x,z);
-    if(r>=760)return h;
-    const shelf=Math.max(Math.abs(x)-119,Math.abs(z-13)-122,0);
-    const ridges=7*Math.sin(x*.029+z*.015)+4.5*Math.sin(z*.058-x*.013)+2.7*Math.cos(x*.092+z*.085);
-    const summit=p.y+(.9*Math.sin(x*.13)*Math.cos(z*.07)+ridges*blend(6,103,shelf)
-                 -Math.min(80,shelf*.34))*blend(0,18,shelf);
-    // A spur below the west switchback, with a rock face on its uphill side.
-    const spur=114+.047*(Math.min(x,-238)+440)+ridges-25*blend(95,238,Math.abs(z+150))-28*blend(-210,205,x);
-    const mountain=Math.max(summit,spur);
-    return h+(mountain-h)*(1-blend(421,760,r));
+// A single coarse height field joins the two sets of contours underneath
+// the road cuts. Keep the grid off the serialised atlas and out of the car
+// loop. The final road support and the building pads are still metre-accurate.
+const mountains=new WeakMap(),step=12,half=80,side=half*2+1;
+function mountainField(p){
+  const height=new Float32Array(side*side),ceiling=new Float32Array(height.length).fill(Infinity);
+  for(let j=0;j<side;j++)for(let i=0;i<side;i++){
+    const x=(i-half)*step,z=(j-half)*step;
+    // Short, rounded cap behind the dome. The west spur and the east spur
+    // anchor the middle contours, leaving a deep bowl below the last bend.
+    const dx=Math.max(0,Math.abs(x)-109),dz=Math.max(0,Math.abs(z-12)-91);
+    height[j*side+i]=Math.max(p.y-.72*Math.hypot(dx,dz),
+      p.y-60-.36*Math.hypot(x+437,z-14),p.y-43-.4*Math.hypot(x-412,z+22));
   }
+  for(const edge of p.journey.edges){
+    if(edge.id!=='main'&&edge.id!=='exit')continue;
+    // Spread a talus slope below each bench and limit the uphill cut. Where
+    // two switchbacks face each other both constraints shape the rock face.
+    for(let k=0;k<edge.points.length;k+=3){
+      const q=edge.points[k];
+      if(q.structure==='deck')continue;
+      const a=q.x/step+half,b=q.z/step+half,u=Math.round(a),v=Math.round(b);
+      for(let j=Math.max(0,v-19);j<=Math.min(side-1,v+19);j++){
+        for(let i=Math.max(0,u-19);i<=Math.min(side-1,u+19);i++){
+          const r=step*Math.sqrt((i-a)**2+(j-b)**2),idx=j*side+i;
+          height[idx]=Math.max(height[idx],q.y-.58*r);
+          ceiling[idx]=Math.min(ceiling[idx],q.y+.69*r);
+        }
+      }
+    }
+  }
+  for(let i=0;i<height.length;i++)height[i]=Math.min(height[i],ceiling[i]);
+  // Round the intersecting ridges without changing the road samples.
+  const tmp=new Float32Array(height.length);
+  for(let pass=0;pass<3;pass++){
+    tmp.set(height);
+    for(let j=1;j<side-1;j++)for(let i=1;i<side-1;i++){
+      const k=j*side+i;
+      height[k]=(4*tmp[k]+tmp[k-1]+tmp[k+1]+tmp[k-side]+tmp[k+side])/8;
+    }
+  }
+  mountains.set(p,height);
+  return height;
+}
+function mountainHeight(p,x,z,h){
+  const r2=x*x+z*z;
+  if(r2>=930**2)return h;
+  const data=mountains.get(p)||mountainField(p);
+  const a=x/step+half,b=z/step+half,i=Math.floor(a),j=Math.floor(b),k=i+j*side;
+  const u=a-i,v=b-j,lo=data[k]*(1-u)+data[k+1]*u,hi=data[k+side]*(1-u)+data[k+side+1]*u;
+  const shelf=Math.max(Math.abs(x)-114,Math.abs(z-12)-94,0);
+  const ridges=5*Math.sin(x*.029+z*.015)+3.2*Math.sin(z*.058-x*.013)+2.1*Math.cos(x*.092+z*.085);
+  const relief=lo+(hi-lo)*v+ridges*blend(8,75,shelf);
+  const rock=p.y+(Math.min(relief,p.y-1)-p.y)*blend(0,20,shelf);
+  return h+Math.max(0,rock-h)*(1-blend(755,930,Math.sqrt(r2)));
+}
+
+export function headlandHeight(p,x,z,h){
+  if(p.headland==='meridian')return mountainHeight(p,x,z,h);
   if(p.headland==='keeper'){
     const r=Math.hypot(x-62,z-42);
     if(r>=510)return h;
@@ -145,8 +198,8 @@ export function headlandBank(p,l,q,h){
   const edge=blend(5,30,d)*(1-blend(30,50,d));
   const wave=Math.sin(l.z*.26+l.x*.12)*.83+Math.sin(l.x*.47-l.z*.06)*.42;
   if(p.headland==='meridian'){
-    const zone=q.edge==='main'?blend(512,618,q.s)*(1-blend(end-340,end-142,q.s)):
-      blend(72,155,q.s)*(1-blend(692,883,q.s));
+    const zone=q.edge==='main'?blend(512,618,q.s)*(1-blend(end-550,end-375,q.s)):
+      blend(130,245,q.s)*(1-blend(2240,2480,q.s));
     // Cross-slope follows summit bearing. Switch from a cut to a drop as
     // the alignment turns, without flipping the bank at the apex.
     const toward=(-l.x*q.tz+l.z*q.tx)/(Math.hypot(l.x,l.z)||1);

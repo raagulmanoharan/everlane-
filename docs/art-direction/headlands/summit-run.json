@@ -1,0 +1,358 @@
+{
+  "measurements": "Distances and heights in metres. Elapsed times in simulation seconds. Velocities in metres per second.",
+  "riseFromHighway": 163.14958819822363,
+  "riseFromScenicStart": 148.45729357056462,
+  "maxGrade": 0.07082886143635395,
+  "timing": {
+    "control": {
+      "engine": "Production Jolt sedan, 60 Hz, normal steering and pedals from rest after settling. Stops timing within 4 m of the campus edge.",
+      "wetness": 0.94,
+      "targetSpeedMps": 21,
+      "cornerAccelerationMps2": 3.5,
+      "brakingMps2": 2.6
+    },
+    "ascent": {
+      "name": "North Meridian from scenic start",
+      "length": 2139.604646053897,
+      "completed": true,
+      "maxError": 0.4536415049429376,
+      "recoveries": 0,
+      "maxSpeed": 20.377815828052086,
+      "minUp": 0.9945016434346006,
+      "flights": [],
+      "maxFlight": 0,
+      "finalContacts": 4,
+      "seconds": 116.75,
+      "collision": {
+        "rebuilds": 89,
+        "emergencyBuilds": 0,
+        "maxSliceMs": 29.170462999999472
+      }
+    },
+    "checkpoints": [
+      {
+        "seconds": 0.0,
+        "distance": 0,
+        "position": {
+          "x": 11994.0654296875,
+          "y": 106.29666900634766,
+          "z": -2359.00048828125
+        },
+        "speed": 0
+      },
+      {
+        "seconds": 30.0,
+        "distance": 514.0853242258689,
+        "position": {
+          "x": 12408.2314453125,
+          "y": 142.88363647460938,
+          "z": -2185.044921875
+        },
+        "speed": -20.360182555232647
+      },
+      {
+        "seconds": 60.0,
+        "distance": 1052.533028048779,
+        "position": {
+          "x": 12398.05078125,
+          "y": 181.4146270751953,
+          "z": -2492.60791015625
+        },
+        "speed": -16.51897816595234
+      },
+      {
+        "seconds": 90.0,
+        "distance": 1642.7900046929672,
+        "position": {
+          "x": 12006.1689453125,
+          "y": 222.972412109375,
+          "z": -2593.039306640625
+        },
+        "speed": -20.37680021750524
+      }
+    ]
+  },
+  "continuousDrives": {
+    "north_observatory": [
+      {
+        "direction": 1,
+        "passed": true,
+        "length": 6473.813229683975,
+        "progress": 6470.828484385753,
+        "maxTrackingError": 1.700708721051693,
+        "minimumRoadClearance": 0.8983995015594815,
+        "maximumRoadClearance": 1.0134750347987733,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "insideHall": true,
+        "steps": 68450,
+        "startupCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 499.3239669999998
+        },
+        "collision": {
+          "rebuilds": 254,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 45.86751699999877
+        }
+      },
+      {
+        "direction": -1,
+        "passed": true,
+        "length": 6473.813229683982,
+        "progress": 6470.906403281882,
+        "maxTrackingError": 1.6884203908122593,
+        "minimumRoadClearance": 0.8989686738592155,
+        "maximumRoadClearance": 1.0149305588645348,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "insideHall": true,
+        "steps": 68454,
+        "startupCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 26.783815999999206
+        },
+        "collision": {
+          "rebuilds": 254,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 42.43809699999838
+        }
+      }
+    ],
+    "keeper_pier": [
+      {
+        "direction": 1,
+        "passed": true,
+        "length": 1808.9572365402767,
+        "progress": 1806.0358980110216,
+        "maxTrackingError": 2.0737290570421436,
+        "minimumRoadClearance": 0.9268033690730988,
+        "maximumRoadClearance": 1.1709880818570753,
+        "visitedEdges": [
+          "highway",
+          "main",
+          "campus",
+          "exit"
+        ],
+        "insideHall": false,
+        "steps": 19210,
+        "startupCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 720.370543
+        },
+        "collision": {
+          "rebuilds": 76,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 30.42988400000104
+        }
+      },
+      {
+        "direction": -1,
+        "passed": true,
+        "length": 1808.957236540279,
+        "progress": 1806.0457995160584,
+        "maxTrackingError": 0.5640744611104237,
+        "minimumRoadClearance": 0.9275602385377795,
+        "maximumRoadClearance": 1.161363660235594,
+        "visitedEdges": [
+          "highway",
+          "exit",
+          "campus",
+          "main"
+        ],
+        "insideHall": false,
+        "steps": 19092,
+        "startupCollision": {
+          "rebuilds": 1,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 18.118184999999357
+        },
+        "collision": {
+          "rebuilds": 76,
+          "emergencyBuilds": 1,
+          "maxSliceMs": 51.13607199999751
+        }
+      }
+    ]
+  },
+  "planting": {
+    "detailed": 391,
+    "reserve": 2191
+  },
+  "renderer": "Chromium WebGPU, SwiftShader at 1152 x 648. Counters include auxiliary passes. No hardware frame times.",
+  "captures": {
+    "traverse": {
+      "id": "north_observatory",
+      "fraction": 0.402,
+      "edge": "main",
+      "model": false,
+      "pos": [
+        12349.908499998155,
+        137.1834367075825,
+        -2155.7787567614923
+      ],
+      "station": 1135.6821174273907,
+      "y": 137.2199560574786,
+      "stats": {
+        "calls": 336,
+        "frameCalls": 23,
+        "drawCalls": 336,
+        "triangles": 962581,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 249
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    },
+    "lookout": {
+      "id": "north_observatory",
+      "fraction": 0.542,
+      "edge": "main",
+      "model": true,
+      "pos": [
+        12539.245600327482,
+        165.1970216203854,
+        -2469.4727315417663
+      ],
+      "station": 1531.1933026011088,
+      "y": 165.23356298866975,
+      "stats": {
+        "calls": 303,
+        "frameCalls": 23,
+        "drawCalls": 303,
+        "triangles": 827025,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 194
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    },
+    "forest": {
+      "id": "north_observatory",
+      "fraction": 0.61,
+      "edge": "main",
+      "model": true,
+      "pos": [
+        12408.5136486612,
+        178.8037975456533,
+        -2512.1205743508945
+      ],
+      "station": 1723.2987353997719,
+      "y": 178.84017206953402,
+      "stats": {
+        "calls": 392,
+        "frameCalls": 23,
+        "drawCalls": 392,
+        "triangles": 1130105,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 359
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    },
+    "shoulder": {
+      "id": "north_observatory",
+      "fraction": 0.83,
+      "edge": "main",
+      "model": true,
+      "pos": [
+        12001.779297910947,
+        222.8246932204086,
+        -2604.763409435354
+      ],
+      "station": 2344.816312101329,
+      "y": 222.86155438997727,
+      "stats": {
+        "calls": 271,
+        "frameCalls": 23,
+        "drawCalls": 271,
+        "triangles": 732285,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 304
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    },
+    "ridge": {
+      "id": "north_observatory",
+      "fraction": 0.926,
+      "edge": "main",
+      "model": true,
+      "pos": [
+        12052.646411669035,
+        242.03346994251874,
+        -2835.971846408037
+      ],
+      "station": 2616.0239819347357,
+      "y": 242.07088485707976,
+      "stats": {
+        "calls": 281,
+        "frameCalls": 8,
+        "drawCalls": 281,
+        "triangles": 746362,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 99
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    },
+    "summit": {
+      "id": "north_observatory",
+      "fraction": 0.951,
+      "edge": "main",
+      "model": true,
+      "pos": [
+        12119.78708969802,
+        247.0358074736308,
+        -2858.4668913351993
+      ],
+      "station": 2686.6509792871852,
+      "y": 247.073314666221,
+      "stats": {
+        "calls": 262,
+        "frameCalls": 8,
+        "drawCalls": 262,
+        "triangles": 767468,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "rendererCalls": 139
+      },
+      "chunks": 81,
+      "wet": 0.94,
+      "fog": 0.010095793646794403,
+      "recoveries": 0
+    }
+  }
+}

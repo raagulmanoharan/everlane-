@@ -9,10 +9,16 @@ function* plant(plan,seed){
   const index=new Map(),rand=Alea('Meridian canopy',String(seed));
   for(const edge of plan.journey.edges){
     if(!['main','exit'].includes(edge.id))continue;
-    const primary=edge.id==='main',lo=primary?554:180,hi=primary?edge.length-285:edge.length-403;
+    const primary=edge.id==='main',lo=primary?554:545,hi=primary?edge.length-496:edge.length-500;
     for(const side of [-1,1])for(let row=0;row<7;row++){
       for(let s=lo+rand()*14;s<hi;s+=7+rand()*9){
         yield;
+        // Leave the outside of the western traverse and the two exposed
+        // bends open. The player can see how far the road has climbed.
+        const exposed=primary
+          ? (side===-1&&s>998&&s<1240)||(s>1440&&s<1650)||(side===1&&s>2000)
+          : side===-1&&s>670&&s<1080;
+        if(exposed&&row<5)continue;
         const coverOnly=row>0;
         const wind=Math.min(1,(s-lo)/100,(hi-s)/150);
         if(rand()>wind*(.86+.17*Math.sin(s*.033+row*.71)))continue;

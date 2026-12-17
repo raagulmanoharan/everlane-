@@ -117,6 +117,7 @@ export function createCountyDriver(world,vehicleConfig) {
         );
         assert(step - lastAdvance < 1000, `${name} stalled at ${progress}`);
         if (progress > length - 4) {
+          report.seconds = step / 60;
           report.completed = true;
           break;
         }
@@ -126,6 +127,7 @@ export function createCountyDriver(world,vehicleConfig) {
         let aim = path.find((v) => v.s >= targetS) || path.at(-1),
           a = path[Math.max(0, path.indexOf(aim) - 1)],
           t = clamp((targetS - a.s) / (aim.s - a.s || 1), 0, 1);
+        const aimSpeed = aim.approachSpeed ?? Infinity;
         aim = { x: a.x + (aim.x - a.x) * t, z: a.z + (aim.z - a.z) * t };
         const q = car.body.rotation(),
           actual = Math.atan2(
@@ -139,9 +141,12 @@ export function createCountyDriver(world,vehicleConfig) {
           ),
           wheelbase = Math.abs(config.wheels[0].z - config.wheels[2].z);
         const steerAngle=Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,speed*speed)));
+        // A test route may specify a slower approach to a bend. Only the
+        // test driver's pedal demand changes. The car remains unrestricted.
+        const requested = Math.min(targetSpeed, aimSpeed);
         car.step(1 / 60, {
-          gas: clamp((targetSpeed - speed) * 0.8 + 0.15, 0, 1),
-          brake: clamp((speed - targetSpeed - 0.2) * 0.4, 0, 1),
+          gas: clamp((requested - speed) * 0.8 + 0.15, 0, 1),
+          brake: clamp((speed - requested - 0.2) * 0.4, 0, 1),
           reverse: 0,
           handbrake: 0,
           steering: clamp(

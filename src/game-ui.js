@@ -90,7 +90,7 @@ export function createGameUI() {
       <section data-menu-panel="drives" class="menu-panel" hidden>
         <h2>Scenic drives</h2>
         <div class="drive-list">
-          <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Observatory road · 1.3 km to the summit</small></a>
+          <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Summit road · 2.14 km uphill</small></a>
           <a href="?route=keeper&amp;view=chase"><span>Keeper’s Pier</span><small>Greywater Coast · 800 m to the quay</small></a>
         </div>
         <p>Choose a road to load a new drive.</p>

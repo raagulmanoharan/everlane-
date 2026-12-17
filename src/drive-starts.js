@@ -72,7 +72,8 @@ export function scenicDriveStart(world,route){
   const p=world.authored().plan(address);
   if(!p?.headland)return null;
   const main=p.journey.edges.find(e=>e.id==='main');
-  const q=sampleJourney(p,'main',(route==='meridian'?626:348)/main.length);
+  const station=route==='meridian'?main.length-2140:348;
+  const q=sampleJourney(p,'main',station/main.length);
   const w=worldRoadPoint(p,q.x+q.tz*1.52,q.z-q.tx*1.52);
   return {...w,y:q.y+.055,yaw:p.angle+Math.atan2(-q.tx,-q.tz),id:route,scenic:true};
 }
