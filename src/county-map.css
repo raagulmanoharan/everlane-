@@ -93,7 +93,7 @@
 .county-map-controls svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .chart-north,.chart-ruler{position:absolute;bottom:var(--inset);color:#fffbea;text-shadow:0 1px 5px #000;pointer-events:none}
 .chart-north{right:var(--inset);bottom:calc(var(--inset) + 34px);display:grid;justify-items:center;gap:3px;width:30px;font:500 12px var(--font-ui)}
-.chart-north i{display:block;background:#fff4d5;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);width:15px;height:23px}
+.chart-north i{display:block;background:#fff4d5;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);width:10px;height:16px}
 .chart-ruler{right:var(--inset);font:500 12px/1 var(--font-ui);padding-bottom:8px;text-align:center;white-space:nowrap;border-bottom:2px solid #f6f2de}
 .chart-ruler:before,.chart-ruler:after{content:"";background:#f6f2de;position:absolute;bottom:0;width:2px;height:5px}
 .chart-ruler:before{left:0}.chart-ruler:after{right:0}

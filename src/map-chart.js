@@ -60,23 +60,31 @@ function roadLayer(paths,level,x,z,w,h,view){
 }
 
 
-function marker(c,x,y,angle,size=1){
-  c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
-  c.fillStyle='#fff9e9';c.strokeStyle='#1a1a18';c.lineWidth=1.6;c.lineJoin='round';
-  c.shadowBlur=9;c.shadowColor='#000';
-  c.beginPath();c.moveTo(0,-18);c.lineTo(-11,11);c.lineTo(0,6);c.lineTo(11,11);c.closePath();
-  c.stroke();c.fill();
-  c.fillStyle='#bcb5a6';c.beginPath();c.moveTo(0,-16);c.lineTo(0,6);c.lineTo(10,10);c.fill();
+// Scale the inlaid marks with the road ink. Both live in projected
+// ground space. Touch and mouse bounds are independent of their ink size.
+function waypoint(c,x,y,weight,tilt){
+  c.save();c.translate(x,y);c.scale(1,Math.max(.70,tilt));
+  c.shadowColor='#eca75480';c.shadowBlur=weight*2;
+  c.beginPath();c.arc(0,0,weight*2.08,0,2*Math.PI);
+  c.fillStyle='#231e15';c.fill();
+  c.strokeStyle='#ffcc7e';c.lineWidth=weight*.78;c.stroke();
   c.restore();
 }
 
-function pin(c,u,v){
-  c.save();c.translate(u,v);
-  c.fillStyle='#ffc36b';c.strokeStyle='#533d23';c.lineWidth=1;
-  c.shadowColor='#0009';c.shadowBlur=7;
-  c.beginPath();c.moveTo(0,1);c.bezierCurveTo(-4,-5,-10,-11,-10,-16);
-  c.arc(0,-16,10,Math.PI,Math.PI*2);c.bezierCurveTo(10,-11,4,-5,0,1);c.fill();c.stroke();
-  c.fillStyle='#342f25';c.beginPath();c.arc(0,-16,4,0,2*Math.PI);c.fill();c.restore();
+function driver(c,x,y,angle,weight,tilt){
+  c.save();c.translate(x,y);c.scale(1,Math.max(.7,tilt));c.rotate(angle);
+  // A small pool of light ahead of the car indicates its heading.
+  const r=Math.max(4.5,weight*1.8);
+  const beam=c.createRadialGradient(0,0,r,0,0,4.6*r);
+  beam.addColorStop(0,'#fff1c79c');beam.addColorStop(.62,'#f8e3a832');beam.addColorStop(1,'#fff1c700');
+  c.beginPath();c.moveTo(0,0);c.arc(0,0,4.6*r,-2.16,-.98);c.closePath();
+  c.fillStyle=beam;c.fill();
+  c.shadowBlur=r*1.5;c.shadowColor='#070806';
+  c.beginPath();c.arc(0,0,r,0,2*Math.PI);
+  c.fillStyle='#fff5db';c.fill();c.lineWidth=1.15;c.strokeStyle='#201e16';c.stroke();
+  c.shadowBlur=0;c.strokeStyle='#fff8e5';c.lineWidth=1.4;
+  c.beginPath();c.arc(0,0,r*1.55,-2.16,-.98);c.stroke();
+  c.restore();
 }
 
 function clouds(c,mist,width,height){
@@ -200,13 +208,14 @@ export function createMapChart(world,paths,redraw){
       const model=image(roof.name+'-roof'),r=roof.r/4;
       if(model.naturalWidth)c.drawImage(model,roof.x-r,-roof.z-r,r*2,r*2);
     }
+    const fit=Math.min(1.1,Math.max(.86,Math.sqrt(Math.min(width/1440,height/790))));
+    const weight=fit*(1.97+1.04*Math.sqrt(scale));
     if(route){
       const line=pathFor(route,view);
-      const weight=Math.max(level?3.8:3.25,3.3*scale);
-      stroke(line,'#372816a0',weight+3);
-      c.shadowColor='#e89535e0';c.shadowBlur=11;
-      stroke(line,'#ffbf60',weight);
-      c.shadowBlur=0;stroke(line,'#ffe3aa',weight*.32);
+      stroke(line,'#23190d99',weight+1.6);
+      c.shadowColor='#efae4eb0';c.shadowBlur=weight*2.25;
+      stroke(line,'#efb95e',weight);
+      c.shadowBlur=0;stroke(line,'#ffe6ad',weight*.34);
     }
     c.restore();
     clouds(c,mist,width,height);
@@ -214,38 +223,46 @@ export function createMapChart(world,paths,redraw){
     const hits=[];
     const [px,py]=project(view,position.x,position.z);
     const small=width<990||height<440;
-    let caption,showPin=!!route;
+    let caption,showEnd=!!route;
     for(const p of places){
       const [u,v]=project(view,p.x,p.z);
       if(u<0||u>width||v<0||v>height)continue;
       const active=route&&Math.hypot(p.x-route.x,p.z-route.z)<10;
       const close=active&&Math.hypot(u-px,v-py)<36;
-      if(close)showPin=false;
+      if(close)showEnd=false;
       const hot=close||(hover||focus)===p.id;
       if(!p.site&&!level&&!hot&&!active)continue;
       // Put the tiny locator below the model. The road end remains
       // selectable even when the model is offset to clear the driver's car.
       const head=p.id==='keeper_pier'||p.id==='north_observatory';
-      const r=view.regional?Math.max(17,scale*1450):17;
-      const fx=u+(head&&view.regional?scale*2450:0);
-      const fy=v+(close&&!head?28:Math.min(view.regional?r*.74:6,21));
+      const r=view.regional?Math.max(17,scale*1130):17;
+      const fx=u+(head&&view.regional?scale*1880:0);
+      const fy=v+(close&&!head?28:Math.min(view.regional?r*.57:5,21));
       hits.push({x:u,y:v,a:r,d:r,place:p});
       if(head&&view.regional)hits.push({x:fx,y:v-r*.42,a:r,d:r*1.35,place:p});
+      if(head&&!view.regional){
+        // The local Blender camera puts the building 56 m from the entrance.
+        // Its actual footprint stays clickable even after a north-up zoom.
+        const yaw=(p.id==='keeper_pier'?108:-122)*Math.PI/180;
+        const [mx,my]=project(view,p.x+56*Math.cos(yaw),p.z+56*Math.sin(yaw));
+        const reach=Math.max(17,34*scale);
+        hits.push({x:mx,y:my-reach*.28,a:reach,d:reach,place:p});
+      }
       hits.push({x:fx,y:fy,a:17,d:17,place:p});
       if(hover===p.id&&p.id!==focus&&!active)caption={p,x:fx,y:fy};
       if(active&&!close)continue;
-      c.save();c.translate(fx,fy);
-      c.globalAlpha=hot?1:route?.54:.91;
-      c.shadowColor='#0a0a0a';c.shadowBlur=4;
-      c.lineWidth=hot?1.7:1.3;
-      c.strokeStyle=hot?'#ffcf78':'#f1e9d6';c.fillStyle='#101412e6';
-      c.beginPath();c.arc(0,0,hot?8:5.5,0,Math.PI*2);c.fill();c.stroke();
-      c.shadowBlur=0;c.fillStyle=hot?'#ffcb69':'#f9edce';
-      c.beginPath();c.arc(0,0,hot?4.2:2.3,0,Math.PI*2);c.fill();
       if(hot){
-        c.strokeStyle='#ffcb6988';c.lineWidth=1;
-        c.beginPath();c.arc(0,0,13,0,Math.PI*2);c.stroke();
+        waypoint(c,fx,fy,Math.max(weight,2.5),tilt);
+        continue;
       }
+      c.save();c.translate(fx,fy);c.scale(1,Math.max(.74,tilt));
+      c.globalAlpha=route?.60:.97;
+      c.shadowColor='#0a0a0a';c.shadowBlur=3;
+      c.lineWidth=1.1;
+      c.strokeStyle='#efdfb9';c.fillStyle='#171a15eb';
+      c.beginPath();c.arc(0,0,fit*4.6,0,Math.PI*2);c.fill();c.stroke();
+      c.shadowBlur=0;c.fillStyle='#f3e6be';
+      c.beginPath();c.arc(0,0,fit*1.48,0,Math.PI*2);c.fill();
       c.restore();
     }
     if(caption){
@@ -261,11 +278,11 @@ export function createMapChart(world,paths,redraw){
     }
     if(proposal){
       c.strokeStyle='#ffcf83';c.lineWidth=2;c.beginPath();
-      c.arc(...project(view,proposal.x,proposal.z),12,0,2*Math.PI);c.stroke();
+      c.arc(...project(view,proposal.x,proposal.z),weight*2.3,0,2*Math.PI);c.stroke();
     }
-    if(showPin)pin(c,...project(view,route.x,route.z));
+    if(showEnd)waypoint(c,...project(view,route.x,route.z),weight,tilt);
     const bearing=heading+angle;
-    marker(c,px,py,Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)),small?.74:.94);
+    driver(c,px,py,Math.atan2(Math.sin(bearing)*Math.max(.7,tilt),tilt*Math.cos(bearing)),weight,tilt);
     return hits;
   }
   return paint;

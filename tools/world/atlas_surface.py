@@ -135,13 +135,13 @@ def plate(name):
             continue
         # Width is deliberately cartographic, like towers on a physical
         # relief table. Foundations and adjoining pads share one datum.
-        diameter={'north_observatory':70,'keeper_pier':68,'sad_hill':62,
-                  'relay_garden':76,'winter_conservatory':65}.get(label,60)
+        diameter={'north_observatory':53,'keeper_pier':53,'sad_hill':48,
+                  'relay_garden':56,'winter_conservatory':52}.get(label,44)
         if not county:
-            diameter=19 if label in ('keeper_pier','north_observatory') else 32
+            diameter=14 if label in ('keeper_pier','north_observatory') else 32
         if label in ('north_observatory','keeper_pier'):
             # Keep the entrance and car clear at the foot of each campus.
-            shift=diameter*(.71 if county else .95)
+            shift=diameter*(.71 if county else .80)
             u+=shift*cs
             v-=shift*sn
         d=np.hypot(x-u,y-v)
