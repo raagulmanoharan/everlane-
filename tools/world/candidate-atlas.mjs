@@ -31,17 +31,21 @@ function validationSourceHash(){
 const run=(cmd,args,env=process.env)=>new Promise((resolve,reject)=>{
  const p=spawn(cmd,args,{stdio:'inherit',env});p.on('error',reject);p.on('close',code=>code===0?resolve():reject(Error(`${cmd} failed (${code})`)));
 });
-export function initialiseCandidate(workspace){
+// Reproduce a layered bake without changing the selected release first.
+export function initialiseCandidate(workspace,revision){
+ if(revision!==undefined&&!/^[a-f0-9]{64}$/.test(revision))throw Error('Expected a release SHA-256 after --from');
+ const assetRoot=revision===undefined?COUNTY.assetRoot:'/world/releases/'+revision;
+ if(revision!==undefined&&hash(JSON.stringify(fileHashes('public'+assetRoot)))!==revision)throw Error('Base release checksum mismatch');
  const p=candidatePaths(['--workspace',workspace]);
  if(fs.existsSync(p.root))throw Error('Candidate directory already exists');
- fs.mkdirSync(p.inputs,{recursive:true});fs.cpSync('public'+COUNTY.assetRoot,p.atlas,{recursive:true});
+ fs.mkdirSync(p.inputs,{recursive:true});fs.cpSync('public'+assetRoot,p.atlas,{recursive:true});
  for(const name of ['county-layout.json.gz','county-clues.json','mere-county.xodr.gz'])fs.copyFileSync('tools/world/'+name,path.join(p.inputs,name));
  // plan-view.json is a generated intermediate omitted in source checkouts.
  // A complete rebake regenerates it from the layout before bake-atlas runs.
  if(fs.existsSync('tools/world/plan-view.json'))fs.copyFileSync('tools/world/plan-view.json',path.join(p.inputs,'plan-view.json'));
  json(path.join(p.inputs,'parcel-registry.json'),migrateParcels(JSON.parse(gunzipSync(fs.readFileSync(path.join(p.atlas,'manifest.json.gz'))))));
  json(path.join(p.inputs,'parcel-edits.json'),{remove:[],replace:[],add:[]});
- json(path.join(p.root,'origin.json'),{assetRoot:COUNTY.assetRoot,files:fileHashes(p.atlas),createdAt:new Date().toISOString()});
+ json(path.join(p.root,'origin.json'),{assetRoot,files:fileHashes(p.atlas),createdAt:new Date().toISOString()});
  return p;
 }
 export function verifyCandidate(workspace){
@@ -97,7 +101,10 @@ export function rollbackCandidate(workspace){
 }
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const command=process.argv[2],p=candidatePaths();
- if(command==='init')initialiseCandidate(p.root);
+ if(command==='init'){
+  const i=process.argv.indexOf('--from');
+  initialiseCandidate(p.root,i<0?undefined:(process.argv[i+1]||''));
+ }
  else if(command==='validate')await validateCandidate(p.root);
  else if(command==='rebuild-sites'){const i=process.argv.indexOf('--sites');if(i<0||!process.argv[i+1])throw Error('Specify --sites ID[,ID]');console.log(rebuildFrozenSites(p.root,process.argv[i+1].split(',')));}
  else if(command==='select')console.log(selectCandidate(p.root));

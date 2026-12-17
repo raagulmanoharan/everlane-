@@ -1,3 +1,4 @@
+import {peninsulaSigns} from './peninsula-signs.js';
 import {interchangeSigns} from './county-interchanges.js';
 // Reuse the weathered county sign model; the fixed graph supplies its content.
 const cache = new WeakMap();
@@ -102,8 +103,10 @@ export function countySigns(atlas) {
     degree.set(e.from, (degree.get(e.from) || 0) + 1);
     degree.set(e.to, (degree.get(e.to) || 0) + 1);
   }
+  const surveyed=peninsulaSigns(atlas,adjacency,result);
   for (const r of atlas.manifest.roads)
     for (const join of r.connections) {
+      if(surveyed.has(join.node))continue;
       if (
         r.length < 400 ||
         r.kind === "fork" ||

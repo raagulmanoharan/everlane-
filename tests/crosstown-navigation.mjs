@@ -15,9 +15,13 @@ const atlas=readAtlas(),paths=atlas.manifest.roads.map(r=>{
 const plan=createRoutePlanner(atlas,paths),base=850/76800;
 const sea=mapPin(plan,atlas,{x:-6400-370/base,z:-34000},base);
 assert.match(sea.error,/water/);
-const far=mapPin(plan,atlas,{x:-6400,z:-34000},base);
+// The former point moved beyond the 150 m catchment when Regional 93
+// was re-graded. Verify that the original limit still rejects it.
+if(atlas.manifest.peninsula)assert(mapPin(plan,atlas,{x:-6400,z:-34000},base).error);
+const verge={x:-6400,z:atlas.manifest.peninsula?-34400:-34000};
+const far=mapPin(plan,atlas,verge,base);
 assert(far.confirm&&far.hit.offset<150);
-assert(mapPin(plan,atlas,{x:-6400,z:-34000},base*60).error);
+assert(mapPin(plan,atlas,verge,base*60).error);
 const origin=avenueAt(atlas,0),end=avenueAt(atlas,983);
 const dest=mapPin(plan,atlas,end,base*60);
 assert(dest.hit&&!dest.confirm);

@@ -39,7 +39,14 @@ export function coastX(z) {
     (t * t * t - 2 * t * t + t) * h * slope(i) +
     (-2 * t * t * t + 3 * t * t) * b[1] +
     (t * t * t - t * t) * h * slope(i + 1);
-  return broad + Math.sin(z / 720 - 1.3) * 150 + Math.sin(z / 195) * 28;
+  // The old inland road bypasses a long point cut by two tidal creeks.
+  // Keep the same section as tools/world/rainshadow/peninsula.py.
+  let point=0;
+  if(z < -7720 && z > -12910){
+    const t=(-z-7720)/5190;
+    point=Math.sin(Math.PI*t)**2*(1430+92*Math.sin(z/244)+36*Math.cos(z/123));
+  }
+  return broad + Math.sin(z / 720 - 1.3) * 150 + Math.sin(z / 195) * 28-point;
 }
 export function coastDistance(x, z) {
   return x - coastX(z);

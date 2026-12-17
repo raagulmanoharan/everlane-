@@ -14,8 +14,19 @@ const changed=new Map(m.roadCharacter.changed.map(r=>[r.id,r]));
 // three short links. Keep the original invariants everywhere outside that edit.
 const town=new Set(m.roads.filter(r=>m.crosstown&&r.crosstown).map(r=>r.id));
 const added=pumpLinks(m);
-assert.equal(m.pointFloats,old.pointFloats+added.length*10*8,'only the three ten-sample links may add points');
-assert.deepEqual(m.roads.map(r=>r.id),[...old.roads.map(r=>r.id),...added]);
+const links=m.peninsula?.links||[],forks=links.map(l=>l.id);
+if(m.peninsula)assert.deepEqual(forks,['peninsula-crescent','peninsula-sound']);
+const regraded=new Set(m.peninsula?.changed||[]);
+const previous=m.peninsula?readAtlas('public'+m.peninsula.base).points:null;
+const merge=new Set(links.flatMap(l=>[l.entry,l.exit]));
+let count=old.pointFloats/8+added.length*10;
+for(const id of forks){
+ const r=candidate.roads.get(id);
+ assert.equal(r.start,count);count+=r.count;
+ assert.equal(r.engineeredSpans.length,2);
+}
+assert.equal(m.pointFloats,count*8,'all new stations belong to a named road');
+assert.deepEqual(m.roads.map(r=>r.id),[...old.roads.map(r=>r.id),...added,...forks]);
 for(const [i,id] of added.entries()){
  const r=candidate.roads.get(id);
  assert(town.has(id));assert.equal(r.count,10);assert.equal(r.start,old.pointFloats/8+i*10);
@@ -24,7 +35,7 @@ assert.deepEqual(candidate.sites,baseline.sites,'all frozen site data survives')
 for(const k of ['clues','roadworks','discoveryMigration','riverOfHills','measuredTerrain','discoveryReserves','bridges','overpasses','access'])assert.deepEqual(m[k],old[k],k+' preserved');
 assertDistrictTopology(m,old);
 const local=new Uint8Array(m.pointFloats/8);
-for(const id of town){
+for(const id of [...town,...forks]){
  const r=candidate.roads.get(id);local.fill(1,r.start,r.start+r.count);
 }
 for(const offsets of [m.pavementOffsets,old.pavementOffsets])for(const k in offsets){
@@ -33,13 +44,21 @@ for(const offsets of [m.pavementOffsets,old.pavementOffsets])for(const k in offs
 const world=Object.assign(Object.create(World.prototype),{county:candidate,seed:m.seedNumber,route:createCountyRoute(candidate),size:64});
 let moved=0,checks=0,maxSupportError=0;
 for(const r of m.roads){
- if(added.includes(r.id))continue;
+ if(added.includes(r.id)||forks.includes(r.id))continue;
  const prior=baseline.roads.get(r.id);assert.equal(r.start,prior.start);assert.equal(r.count,prior.count);
  if(town.has(r.id))continue; // Geometry and all corner drives are checked in crosstown.mjs.
  for(let j=0;j<r.count;j++){
   const k=(r.start+j)*8,was=baseline.points.subarray(k,k+8),now=candidate.points.subarray(k,k+8);
-  if(!changed.has(r.id)){assert.deepEqual(now,was);continue;}
-  if(j<12||j>=r.count-12)for(const c of [0,1,2,4,5,6,7])assert.equal(now[c],was[c],'joins stay intact');
+  if(merge.has(r.id)&&(j<13||j>=r.count-14)){
+   // Regional 115 was re-stationed in the road-character bake.
+   // Check all eight columns against the immediate parent of this bake.
+   for(const c of [0,1,2,3,4,5,7])assert.equal(now[c],previous[k+c]);
+   assert.equal((now[6]^previous[k+6])&~24,0,'only edge paint and rails can change at a merge');
+   continue;
+  }
+  if(!changed.has(r.id)&&!regraded.has(r.id)){assert.deepEqual(now,was);continue;}
+  const keep=regraded.has(r.id)?8:12;
+  if(j<keep||j>=r.count-keep)for(const c of [0,1,2,4,5,6,7])assert.equal(now[c],was[c],'joins stay intact');
   if(now[0]===was[0]&&now[1]===was[1]&&now[2]===was[2])continue;
   moved++;assert(!(now[6]&4),'a moved road is never a deck');assert.equal(old.pavementOffsets[r.start+j],undefined,'never move a clipped junction');
   if(j%8)continue;

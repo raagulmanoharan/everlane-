@@ -4,18 +4,39 @@ import {float,mix} from 'three/tsl';
 import {surfaceLayer,live} from './render/surface-nodes.js';
 import {configureSnowMaterial} from './snow.js';
 
-// At most two immutable models. The streaming owner clones transforms, while
+// At most three immutable models. The streaming owner clones transforms, while
 // the world owns GPU resources. Decode in the approach, outside the reveal.
 export function createHeadlandModels(world){
   const states=new Map(),loader=new GLTFLoader();
   const sites=world.county.sites.filter(p=>p.id==='north_observatory'||p.id==='keeper_pier')
     .map(p=>world.authored().plan(p.id)).filter(p=>p.headland);
-  let disposed=false;
+  // Offshore outcrops use one shared Blender mesh and the existing terrain
+  // texture. Fetch once on the outer approach and retire the instances when
+  // leaving the headland. They are entirely beyond the recovery shoreline.
+  const rocks=[
+    [-31924,-9090,1.04,.96,1.21,.48],
+    [-31776,-9830,.87,.57,.75,2.78],
+    [-30580,-11164,.68,.84,1.26,-1.38],
+  ];
+  const stacks={id:'stacks'};
+  let disposed=false,visible=false;
+  const instances=[];
+  function showStacks(model){
+    if(disposed||!model)return;
+    if(!instances.length)for(const [x,z,sx,sy,sz,angle] of rocks){
+      const instance=model.clone();
+      instance.scale.set(sx,sy,sz);
+      instance.rotation.y=angle;
+      instance.position.set(x,0,z);
+      world.scene.add(instance);instances.push(instance);
+    }
+    for(const rock of instances)rock.visible=visible;
+  }
   function free(model){
     const textures=new Set();
     model?.traverse(o=>{
       if(!o.isMesh)return;
-      if(o.material.map)textures.add(o.material.map);
+      if(o.material.map&&o.material.map!==world.rockTexture)textures.add(o.material.map);
       o.material.dispose();o.geometry.dispose();
     });
     for(const t of textures){t.dispose();t.source.data?.close?.();}
@@ -33,7 +54,7 @@ export function createHeadlandModels(world){
     model.traverse(o=>{
       if(!o.isMesh)return;
       const m=o.material;
-      const next=new MeshStandardNodeMaterial({name:m.name,map:m.map,color:m.color,metalness:m.metalness,
+      const next=new MeshStandardNodeMaterial({name:m.name,map:p===stacks?world.rockTexture:m.map,color:m.color,metalness:m.metalness,
         roughness:m.roughness,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:true});
       if(!m.emissiveIntensity||!m.emissive.getHex()){
         const wet=live(world.surfaceUniforms.surfaceWetness);
@@ -48,6 +69,20 @@ export function createHeadlandModels(world){
   }
   function prepare(pos){
     if(disposed)return;
+    if(world.county.manifest.peninsula){
+      const near=pos.x<-28300&&pos.z<-6820&&pos.z>-13350;
+      if(visible!==near){
+        visible=near;
+        if(near&&!states.has(stacks.id)){
+          const state={};states.set(stacks.id,state);
+          state.ready=read(stacks).then(()=>showStacks(state.model)).catch(err=>{
+            if(!disposed)console.warn('Coastal rock geometry unavailable',err);
+          });
+        }
+        showStacks(states.get(stacks.id)?.model);
+      }
+      if(near)return states.get(stacks.id)?.ready;
+    }
     for(const p of sites){
       if(Math.abs(p.x-pos.x)>1220||Math.abs(p.z-pos.z)>1220)continue;
       if(!states.has(p.id)){
@@ -63,5 +98,5 @@ export function createHeadlandModels(world){
   }
   return {prepare,has:p=>!!states.get(p.id)?.model,
     instance:p=>states.get(p.id)?.model?.clone(),
-    dispose(){disposed=true;for(const s of states.values())free(s.model);states.clear();}};
+    dispose(){disposed=true;for(const rock of instances)rock.removeFromParent();instances.length=0;for(const s of states.values())free(s.model);states.clear();}};
 }

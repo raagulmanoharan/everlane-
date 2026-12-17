@@ -46,6 +46,9 @@ export function createWorldBackdrop(world){
    }
   }
   for(const river of world.county?.manifest.rivers||[]){
+   // Short arms cannot be seen several ridges away. Stream with a full
+   // extra horizon tile of overlap so all near water stays resident.
+   if(river.id!=='mere-river'&&Math.abs(river.points[0].z-z)>10500)continue;
    wanted.add(river.id);if(waterMeshes.has(river.id))continue;
    const vertices=[],indices=[],depth=[],ps=river.points,columns=[-1,-.96,-.65,0,.65,.96,1];
    for(let i=0;i<ps.length;i++){

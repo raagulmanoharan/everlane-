@@ -1,4 +1,5 @@
 import Alea from 'alea';
+import {frontage,frontageWall} from './county-frontages.js';
 import {finishBuild} from './cooperative.js';
 import * as THREE from 'three';
 import {countyBuildingMassing,countyRoofTriangles,countyElevationColumns} from './county-building-massing.js';
@@ -12,7 +13,7 @@ export function createFogTownBuilding(kit,lot){return finishBuild(buildFogTownBu
 export function* buildFogTownBuilding(kit,lot){
   const group=new THREE.Group();group.name=`County ${lot.id}`;group.position.set(lot.x,lot.y,lot.z);group.rotation.y=lot.angle;group.userData.lot=lot;
   const plan=countyBuildingMassing(lot),parts=new Map(),random=Alea(lot.id,'facade-v2');
-  const wall=kit.townWalls[(lot.facadeTone||0)%kit.townWalls.length],glass=kit.townGlass||kit.glass;
+  const period=frontage(lot),wall=frontageWall(kit,lot,period),glass=kit.townGlass||kit.glass;
   group.userData.architectureFamily=plan.family;
   group.userData.architectureTreatment=plan.elevation?.name||plan.family;
   const append=(g,m,metric=true,transform=null)=>{
@@ -53,7 +54,7 @@ export function* buildFogTownBuilding(kit,lot){
       for(const column of columns.columns){
         const x=m.x+column.offset,width=Math.min(elevation?.windowWidth||(ground?2.15:plan.family==='loft'?2.25:1.45),bay-.70),height=ground?2.12:elevation?.windowHeight||1.63;
         if(ground&&Math.abs(x-m.x)<width/2+.65)continue;
-        openings.push({x,b:y-height/2,t:y+height/2,w:width,row,ground,boarded:ground&&random()<.22});
+        openings.push({x,b:y-height/2,t:y+height/2,w:width,row,ground,boarded:ground&&random()<period.closed});
       }
     }
     if(door)openings.push({x:m.x,b:.06,t:2.30,w:1.10,door:true});
@@ -83,6 +84,12 @@ export function* buildFogTownBuilding(kit,lot){
         box(o.x,o.b-.035,face-.12,o.w+.23,.11,.39,kit.townTrim);
       }
       if(o.door){box(o.x,-.025,front-.35,1.45,.35,.80,kit.brick);box(o.x+.35,1.12,front+.20,.045,.22,.045,kit.metal);box(o.x,2.38,front-.32,1.60,.10,.85,kit.roof);}
+      else if(o.boarded&&period.shutters&&o.w>1.4){
+        // Recessed metal security grille. Keep glass out of closed shopfronts.
+        plane(o.x,y,face+.04,o.w-.09,height-.06,kit.metal);
+        for(let j=1;j<9;j++)plane(o.x,o.b+height*j/9,face+.025,o.w-.10,.021,kit.dark);
+        box(o.x,o.b+.06,face-.02,o.w-.06,.09,.09,kit.metal);
+      }
       else if(o.boarded){for(const y of [o.b+.30,o.b+.75,o.b+1.20])box(o.x,y,face-.08,o.w+.04,.22,.055,kit.wood);}
       else{
         if(treatment!=='civic')box(o.x,y,face+.025,.06,height-.08,.065,kit.trim);
@@ -138,7 +145,32 @@ export function* buildFogTownBuilding(kit,lot){
     }
     if(elevation)for(let b=0;b<=bays;b++)box(m.x-m.w/2+b*bay,m.y,m.z+m.d/2+.20,treatment==='civic'?.30:.22,m.h,.18,treatment==='warehouse'?kit.brick:kit.townTrim);
     for(const x of [m.x-m.w/2+.18,m.x+m.w/2-.18])box(x,m.y,front-.22,.08,m.h,.09,kit.metal);
-    if(door){const sign=lot.pilotRole==='civic-front'?kit.townCivic:lot.pilotRole==='closed-cafe'?kit.pilotCafeSign():kit.townSigns[(lot.signVariant||0)%kit.townSigns.length];plane(m.x,treatment==='civic'?3.12:2.72,front-.17,lot.pilotRole==='civic-front'?5.4:treatment==='civic'?2.1:Math.min(7,m.w-.65),treatment==='civic'?.32:.46,sign);box(m.x+m.w*.39,.88,front-.18,.48,.72,.19,kit.metal);}
+    if(door){
+      if(period.shutters&&period.sign<.3&&m.w>7&&m.h>4.5){
+        // Old goods entrances have a cantilevered rain cover. Its drip edge
+        // is above the footway. The brackets attach to the wall, with no
+        // support posts across an entrance or near the driving envelope.
+        const width=Math.min(m.w-.7,lot.decay>.74?11.2:7.4);
+        box(m.x,3.09,front-.54,width,.11,1.49,kit.roof);
+        box(m.x,3.01,front-1.265,width+.08,.15,.08,kit.metal);
+        for(const side of [-1,1]){
+          const x=m.x+side*(width*.5-.34);
+          box(x,2.76,front-.11,.12,.68,.26,kit.metal);
+          box(x,2.96,front-.67,.13,.16,1.18,kit.metal);
+        }
+        if(lot.decay>.7)for(const side of [-1,1]){
+          const x=m.x+side*(width*.5+.04);
+          box(x,1.51,front-.20,.15,3,.15,kit.metal);
+          box(x,.41,front-.20,.24,.76,.26,kit.brick);
+        }
+      }
+      // Repeated shop boards on residential doors obscured district changes.
+      if(period.sign===1||(lot.decay??.5)<period.sign){
+        const sign=lot.pilotRole==='civic-front'?kit.townCivic:lot.pilotRole==='closed-cafe'?kit.pilotCafeSign():kit.townSigns[(lot.signVariant||0)%kit.townSigns.length];
+        plane(m.x,treatment==='civic'?3.12:2.72,front-.17,lot.pilotRole==='civic-front'?5.4:treatment==='civic'?2.1:Math.min(7,m.w-.65),treatment==='civic'?.32:.46,sign);
+      }
+      box(m.x+m.w*.39,.88,front-.18,.48,.72,.19,kit.metal);
+    }
     if(door&&lot.pilotRole){
       plane(m.x,1.7,front-.18,.56,.28,kit.notice);
       // A modest service threshold and rain pipe belong at the back, not in

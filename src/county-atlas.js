@@ -370,6 +370,8 @@ export function createCountyAtlas({
     return out;
   }
 
+  const surveyed=new Set(manifest.peninsula?.changed);
+  for(const link of manifest.peninsula?.links||[])surveyed.add(link.id);
   function sideHazards(i){
     if(railHazards[i]&4)return railHazards[i]&3;
     const r=manifest.roads[roadIndex[i]],k=i*stride,end=r.start+r.count-1,deck=!!(points[k+6]&4);
@@ -378,12 +380,26 @@ export function createCountyAtlas({
     else if(!r.urban){
       const point=n=>({x:points[n*stride],y:points[n*stride+1],z:points[n*stride+2]});
       const a=point(i),b=point(i+1),curvature=Math.max(roadCurvature(point(Math.max(r.start,i-1)),a,b),roadCurvature(a,b,point(Math.min(end,i+2))));
-      if(countyRailSideRequired({curvature}))mask=3;
-      else{
+      if(countyRailSideRequired({curvature})){
+        if(surveyed.has(r.id)){
+          // A bend alone warrants a rail on the outside. Keep the inside
+          // clear unless the drop or the water probes below also require it.
+          const cross=points[k+4]*points[k+stride+5]-points[k+5]*points[k+stride+4];
+          mask=cross>0?1:2;
+        }else mask=3;
+      }
+      if(mask!==3){
         const tx=points[k+4]+points[k+stride+4],tz=points[k+5]+points[k+stride+5],length=Math.hypot(tx,tz)||1;
         const cx=(a.x+b.x)*.5,cz=(a.z+b.z)*.5,y=(a.y+b.y)*.5;
         for(let side=0;side<2;side++){
+          if(mask&(1<<side))continue;
           const sign=side?-1:1,nx=tz/length*sign,nz=-tx/length*sign,drops=[];let water=false;
+          // Shore fills stand above natural terrain and the shared water
+          // level, even where the coarse elevation grid reads flat.
+          if((r.id==='peninsula-sound'&&nx<0)||
+             (r.id==='peninsula-crescent'&&cz<-45000&&cx<8620&&nz>0)){
+            mask|=1<<side;continue;
+          }
           for(const distance of COUNTY_RAIL_PROBES){
             const x=cx+nx*(r.width*.5+distance),z=cz+nz*(r.width*.5+distance);
             drops.push(y-terrainAt(x,z));railStats.terrainProbes++;
@@ -511,7 +527,10 @@ export function createCountyAtlas({
         [soil(v.toS), 1],
       ];
     }
-    const offset=manifest.pavementOffsets?.[i],origin=manifest.crosstown?.origin;
+    const offset=manifest.pavementOffsets?.[i];
+    // Each appended batch has its own local cutter dictionary.
+    const origin=offset>=manifest.peninsula?.pavingOrigin
+      ? manifest.peninsula.pavingOrigin : manifest.crosstown?.origin;
     const cuts = offset>=origin ? decodePavement(pavement.subarray(origin),offset-origin)
       : decodePavement(pavement,offset);
     if (cuts) {

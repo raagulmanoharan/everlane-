@@ -8,14 +8,19 @@ import {HIGH_PASS} from './upland-passes.js';
 // Offline startup census excludes the unusually heavy forest/city approaches.
 // See docs/performance/RESTORED-DRIVES.md; this is not a runtime foliage cap.
 export const DRIVE_STARTS=Object.freeze([
-  {id:'northshore',road:'cross-0-1',index:269},
-  {id:'west-reach',road:'cross-4-1/part-2-1',index:391},
-  {id:'mere-downs',road:'regional-149/part-0-2',index:173},
-  {id:'pine-highway',road:'belt-8-3',index:526},
+  {id:'northshore',road:'cross-0-1',index:272},
+  {id:'west-reach',road:'cross-4-1/part-2-1',index:396},
+  {id:'mere-downs',road:'regional-149/part-0-2',index:174},
+  {id:'pine-highway',road:'belt-8-3',index:530},
   HIGH_PASS,
+  {id:'salt-bluff',road:'peninsula-sound',index:122},
+  {id:'lake-switchbacks',road:'peninsula-crescent',index:690},
+  {id:'black-fell',road:'belt-24-3',index:456},
+  {id:'ash-basin',road:'cross-5-4',index:308},
+  {id:'millstead-uplands',road:'regional-167',index:154},
 ].map(Object.freeze));
 export const DRIVE_HISTORY_KEY='everwild.drive-starts.v1';
-export const DRIVE_HISTORY_LENGTH=2;
+export const DRIVE_HISTORY_LENGTH=7;
 
 export function driveStartPose(county,start,direction=1){
   const road=county.roads.get(start.road);
@@ -67,6 +72,10 @@ export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
 // Scenic links start after the highway decision. Shared ?destination= links
 // continue to start on the regional road, before the signed turn.
 export function scenicDriveStart(world,route){
+  if(route==='sound'||route==='crescent'){
+    const pose=driveStartPose(world.county,{id:route,road:'peninsula-'+route,index:20});
+    return pose?{...pose,scenic:true}:null;
+  }
   const address=route==='meridian'?'north_observatory':route==='keeper'?'keeper_pier':null;
   if(!address)return null;
   const p=world.authored().plan(address);

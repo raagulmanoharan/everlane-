@@ -61,7 +61,18 @@ export function createRiverField(rivers = []) {
       const bed =
         q.level +
         (bank < 0 ? Math.max(-8, bank * 0.12) : Math.min(5, bank * 0.04));
-      return bed + (base - bed) * blend;
+      let h=bed+(base-bed)*blend;
+      // The inlet built up a low gravel bar below the south shore road.
+      // Let the headlands cut the view again between the two bridge spans.
+      if(bank>0&&x>5220&&x<8450&&z<-45000&&z>-46280&&
+         (q.id==='crescent'||q.id==='dawn-burn'||q.id==='otter')){
+        const smooth=t=>{const u=clamp(t);return u*u*(3-2*u);};
+        const open=smooth((-z-45000)/184)*smooth((z+46280)/320)*
+          smooth((x-5220)/285)*smooth((8450-x)/460)*(1-smooth((bank-185)/230));
+        const shelf=q.level+Math.min(4.7,bank*.046)+.78*Math.sin(x*.028+z*.016);
+        h+=open*(Math.min(h,shelf)-h);
+      }
+      return h;
     },
   };
 }

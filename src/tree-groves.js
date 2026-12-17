@@ -1,3 +1,4 @@
+import {standCover} from './peninsula-habitat.js';
 import Alea from 'alea';
 import {mountainWoodland,rootedOnPass} from './mountain-ecology.js';
 import {botanicalAppearance} from './botanical-plan.js';
@@ -44,7 +45,13 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
  if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
  const grove=groveBlueprint(gx,gz,world.seed,tier),region=world.regionAt(grove.z,grove.x),woodedHill=yield* buildSadHillWoodlandWeight(world,gx,gz,tier,GROVES[tier].step),forest=Math.max(world.forestAt(grove.x,grove.z),woodedHill*.90),far=tier==='far',trees=[];
  const bank=world.county?.passHabitat?.(grove.x,grove.z)??0,pass=Math.abs(bank);
- const density=(far?forest*.94:.10+forest*.92)*(1-(region.grassland||0)*(1-pass))**3;
+ const {x:wx,z:wz}=grove;
+ const peninsula=world.county?.manifest?.peninsula&&!pass&&!woodedHill&&region.landUse!=='city'&&region.landUse!=='village';
+ const cover=peninsula?standCover(wx,wz,forest,region.grassland||0):forest;
+ const coastal=peninsula&&wx<-24500;
+ const inland=peninsula&&wx>3300&&wx<11100&&wz<-40900&&wz>-47700;
+ const grass=coastal||inland?0:region.grassland||0;
+ const density=(far?cover*.94:(peninsula?Math.min(.1,cover*.45):.10)+cover*.92)*(1-grass*(1-pass))**3;
  if(grove.probability<density&&(world.county?world.county.inside(grove.x,grove.z):Math.abs(world.boundary().offset(grove.x,grove.z))<2220)){
   // Leave the downhill sightline open, with small wind-shaped groups.
   const stems=pass&&!far ? Math.round(grove.trees.length*(1-pass*(bank<0?.27:.17))) : grove.trees.length;
@@ -52,7 +59,7 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    const t=grove.trees[i];
    yield;
    const {wx:x,wz:z}=t,d=Math.abs(x-world.roadCenter(z)),place=world.regionAt(z,x);
-   if((place.grassland||0)*(1-pass)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
+   if(!coastal&&!inland&&(place.grassland||0)*(1-pass)>.85||!world.county&&d>2200||!world.county&&d<world.roadHalfWidth(z)+(far?14:5.4))continue;
    // These immutable county parcels exclude the root regardless of height or
    // signage. Reject them before terrain probes and cooperative street plans;
    // city reserves otherwise build sidewalks for trees that cannot exist.
@@ -73,7 +80,8 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    const stature=maturity*(.72+.43*smooth(1.12,2.24,t.scale));
    const scale=far?(t.scale*.76+.16)*(1-.30*smooth(350,1000,relativeHeight)):t.scale;
    const conifers=far?.65+place.weights.mountain*.3:place.conifers;
-   const candidate={...t,y:far?y-.44:y,forest,conifers:conifers+pass*(.36+.45*grove.probability-conifers),scale:scale*stature};
+   const windward=coastal||inland;
+   const candidate={...t,y:far?y-.44:y,forest:cover,conifers:windward?.80:conifers+pass*(.36+.45*grove.probability-conifers),scale:scale*stature*(coastal?.85:1)};
    const height=botanicalAppearance(candidate,world.seed).height;
    // Use the complete root-to-crown envelope. A bridge footprint alone does
    // not remove a fitting tree, but a canopy cannot intersect a low deck.
@@ -81,10 +89,10 @@ export function* buildNaturalGrove(world,gx,gz,tier='near'){
    if(world.county&&roadClearance<(far?14:5.4))continue;
    // Existing mature forest roots form overlapping crowns away from the
    // roadway. No extra trees, leaf geometry, worker requests or texture pages.
-   candidate.canopySpread=1+smooth(.35,.86,forest)*smooth(10,24,roadClearance)*.16;
+   candidate.canopySpread=1+smooth(.35,.86,cover)*smooth(10,24,roadClearance)*.16;
    if(upland){const habitat=Math.max(mountainWoodland(x,z,relativeHeight,slope,convexity,world.seed),woodedHill*.72*(1-smooth(.42,.78,slope)));
     // One ecological threshold per stand keeps treeline patches coherent.
-    const forestEdge=Math.max(habitat,pass*.96*(1-smooth(.44,.78,slope))*(1-smooth(.045,.17,convexity)));
+    const forestEdge=Math.max(habitat,windward?cover*.95*(1-smooth(.35,.66,slope)):0,pass*.96*(1-smooth(.44,.78,slope))*(1-smooth(.045,.17,convexity)));
     if(grove.habitatProbability>1-upland+forestEdge*upland*(far?.82:1))continue;
    }
    if(far){

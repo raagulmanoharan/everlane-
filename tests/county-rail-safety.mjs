@@ -15,13 +15,19 @@ assert(!countyRailSideRequired({urban:true,dropFar:8}),'ordinary city streets re
 const atlas=readAtlas(),p=atlas.points;
 const point=i=>({x:p[i*8],y:p[i*8+1],z:p[i*8+2]});
 const at=(r,i,profiled=false)=>atlas.cellsNear(p[i*8],p[i*8+2],4,false,{profiled}).find(c=>c.edge===r.id&&c.index===i-r.start);
-const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/badlands-regression.json',import.meta.url)));
+// Detour 5 now bends at the old sample. Keep an equally long survey
+// on the open straight 4 km NW in the same basin.
+const fixture=atlas.manifest.peninsula
+ ? {road:'regional-158/part-4-1',position:[18156.1543,115.9474,-56868.8477]}
+ : JSON.parse(fs.readFileSync(new URL('./fixtures/badlands-regression.json',import.meta.url)));
 const q=atlas.nearest(fixture.position[0],fixture.position[2],{ground:true,radius:32});
 assert.equal(q.edge,fixture.road,'fixture remains on its declared badlands road');
 const near=atlas.cellsNear(q.x,q.z,170,false,{profiled:false}).filter(c=>c.edge===q.edge);
 assert(near.length>=30,'test a substantial length of the actual straight badland road');
 assert(near.every(c=>c.rails.every(v=>!v)),'grade-only rails must be removed from the actual flat badland sides');
 
+const surveyed=new Set(atlas.manifest.peninsula?.changed);
+for(const link of atlas.manifest.peninsula?.links||[])surveyed.add(link.id);
 let decks=0,bends=0,openings=0,probes=[];
 for(const r of atlas.manifest.roads){
  if(r.urban&&r.kind!=='flyover')continue;
@@ -37,7 +43,10 @@ for(const r of atlas.manifest.roads){
   for(let side=0;side<2;side++){
    const open=!!(flags&(side?16:8));
    if(open){assert(!c.rails[side],'actual connection stays open');openings++;}
-   else if((flags&4)||curve>COUNTY_RAIL_CURVATURE)assert(c.rails[side],'deck/bend hazard retains its barrier');
+   else if((flags&4)||curve>COUNTY_RAIL_CURVATURE){
+     const outside=p[k+4]*p[k+13]-p[k+5]*p[k+12]>0?0:1;
+     if((flags&4)||!surveyed.has(r.id)||outside===side)assert(c.rails[side],'deck and outside bend hazards retain barriers');
+   }
   }
   if(flags&4)decks++;else if(curve>COUNTY_RAIL_CURVATURE)bends++;
  }

@@ -6,6 +6,15 @@ const label=process.argv[2]||'review',root=process.cwd();
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Invalid label');
 const output=path.resolve('artifacts/headlands',label);
 const shots={
+  morrow:['cross-2-4',.258],southMere:['regional-163/part-0-2',.48],
+  coastSign:['peninsula-sound',.028],burn:['peninsula-crescent',.451],
+  valley:['peninsula-crescent',.226],switchback:['peninsula-crescent',.162],
+  bridge:['peninsula-crescent',.456],estuary:['peninsula-crescent',.554],
+  shore:['peninsula-crescent',.489],ridgeRoad:['peninsula-crescent',.813],
+  tidal:['peninsula-sound',.177],strait:['peninsula-sound',.55],
+  headland:['peninsula-sound',.069],jetty:['peninsula-sound',.871],
+  bluff:['peninsula-sound',.378],cliffs:['peninsula-sound',.43],
+  downs:['regional-149/part-0-2',.48],pine:['belt-8-3',.52],
   foot:['north_observatory',.243],traverse:['north_observatory',.402],
   lookout:['north_observatory',.542],shoulder:['north_observatory',.83],
   ridge:['north_observatory',.926],
@@ -13,8 +22,19 @@ const shots={
 const probe=`
  renderer.setAnimationLoop(null);
  window.inspectDrive=async(id,fraction,edge='main')=>{
-   const site=world.authored().plan(id),q=sampleJourney(site,edge,fraction);
-   const w=sitePoint(site,q.x+q.tz*1.5,q.z-q.tx*1.5),angle=site.angle+Math.atan2(-q.tx,-q.tz);
+   const road=world.county.roads.get(id);
+   let q,w,angle;
+   if(road){
+     const p=world.county.points,i=8*(road.start+Math.round(fraction*(road.count-1)));
+     q={x:p[i],y:p[i+1],z:p[i+2],s:p[i+3],tx:p[i+4],tz:p[i+5]};
+     w={x:q.x+q.tz*1.5,z:q.z-q.tx*1.5};
+     angle=Math.atan2(-q.tx,-q.tz);
+   }else{
+     const site=world.authored().plan(id);
+     q=sampleJourney(site,edge,fraction);
+     w=sitePoint(site,q.x+q.tz*1.5,q.z-q.tx*1.5);
+     angle=site.angle+Math.atan2(-q.tx,-q.tz);
+   }
    await world.headlandModels?.prepare(w);
    physics.body.setTranslation({...w,y:q.y+1.15},true);
    physics.body.setRotation({x:0,y:Math.sin(angle/2),z:0,w:Math.cos(angle/2)},true);
@@ -30,7 +50,7 @@ const probe=`
    const stats=window.__everwild.snapshot().render;
    const image=await readDrivingFrame(renderer,post);
    const {position:pos,chunks,weather,quality,recovery}=window.__everwild.snapshot();
-   return {id,fraction,edge,model:!!scene.getObjectByName('Blender / '+id),pos,station:q.s,y:q.y,stats,chunks,wet:weather.wetness,fog:weather.fogDensity,scale:quality.scale,recoveries:recovery.count,image};
+   return {id,fraction,edge,model:!!scene.getObjectByName('Blender / '+(id==='peninsula-sound'?'stacks':id)),pos,station:q.s,y:q.y,stats,chunks,wet:weather.wetness,fog:weather.fogDensity,scale:quality.scale,recoveries:recovery.count,image};
  };
 `;
 (async()=>{
@@ -55,14 +75,16 @@ const probe=`
   const errors=[];
   page.on('pageerror',e=>{console.error(e);errors.push(e.message);});
   page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,250));});
-  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?qa=1&destination=north_observatory&view=chase',{waitUntil:'domcontentloaded'});
+  const first=shots[process.argv[3]]?.[0];
+  const launch=first?.startsWith('peninsula-')?'route='+first.slice(10):'destination=north_observatory';
+  await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/?qa=1&'+launch+'&view=chase',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.inspectDrive||document.body.dataset.uiState==='error',null,{timeout:480000});
   if(!await page.evaluate(()=>!!window.inspectDrive))throw Error('WebGPU session failed to start');
   for(const key of process.argv.length>3?process.argv.slice(3):Object.keys(shots)){
    if(!Object.hasOwn(shots,key))throw Error('Unknown camera '+key);
    const {image,...info}=await page.evaluate(args=>window.inspectDrive(...args),shots[key]);
    if(info.recoveries)throw Error('Vehicle recovered at '+key);
-   if(['crest','summit','turn'].includes(key)&&!info.model)throw Error('Missing Blender model at '+key);
+   if(['crest','summit','turn','tidal','bluff'].includes(key)&&!info.model)throw Error('Missing Blender model at '+key);
    console.log(key,JSON.stringify(info));
    fs.writeFileSync(path.join(output,key+'.png'),Buffer.from(image.split(',')[1],'base64'));
    fs.writeFileSync(path.join(output,key+'.json'),JSON.stringify(info,null,2));

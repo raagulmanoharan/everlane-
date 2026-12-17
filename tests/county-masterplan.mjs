@@ -66,7 +66,8 @@ for (const road of m.roads)
       `road runs into sea: ${road.id} at ${x},${z}`,
     );
   }
-assert.equal(m.rivers.length, 1);
+assert.deepEqual(m.rivers.map(r=>r.id),m.peninsula
+  ? ['mere-river','crescent','dawn-burn','otter','eel','saw'] : ['mere-river']);
 const river = m.rivers[0];
 assert(
   coastDistance(river.points[0].x, river.points[0].z) < 0,

@@ -1,0 +1,557 @@
+{
+  "measurement": "15 shortest legal routes between the six settlements. Same 25 s turn, height or bridge rule. Estimated at 40 km/h urban, 30 on non-urban junction arcs, 60 rural and 90 on the highway. Shared sections count on each trip.",
+  "before": {
+    "km": 650.37,
+    "windows": 1632,
+    "active": 1255,
+    "percent": 76.9
+  },
+  "after": {
+    "km": 652.56,
+    "windows": 1637,
+    "active": 1342,
+    "percent": 81.98
+  },
+  "trips": [
+    {
+      "from": "Greyhaven Port",
+      "to": "Mere City",
+      "before": {
+        "km": 31.42,
+        "windows": 88,
+        "active": 62,
+        "longestQuietSeconds": 250,
+        "quietStart": {
+          "id": "mere-riverside:east:11/part-1-2",
+          "x": -13153,
+          "z": -23787
+        },
+        "quietEnd": {
+          "id": "mere-riverside:east:11",
+          "x": -10690,
+          "z": -23359
+        }
+      },
+      "after": {
+        "km": 31.49,
+        "windows": 88,
+        "active": 66,
+        "longestQuietSeconds": 250,
+        "quietStart": {
+          "id": "mere-riverside:east:11/part-1-2",
+          "x": -13199,
+          "z": -23796
+        },
+        "quietEnd": {
+          "id": "mere-riverside:east:11",
+          "x": -10739,
+          "z": -23371
+        }
+      }
+    },
+    {
+      "from": "Greyhaven Port",
+      "to": "Dunwich",
+      "before": {
+        "km": 53.61,
+        "windows": 123,
+        "active": 100,
+        "longestQuietSeconds": 125,
+        "quietStart": {
+          "id": "town-link:greyhaven:ring:3:12/part-3-3",
+          "x": -31609,
+          "z": -35504
+        },
+        "quietEnd": {
+          "id": "greyhaven-radial-0",
+          "x": -30487,
+          "z": -35500
+        }
+      },
+      "after": {
+        "km": 53.74,
+        "windows": 123,
+        "active": 103,
+        "longestQuietSeconds": 125,
+        "quietStart": {
+          "id": "town-link:greyhaven:ring:3:12/part-3-3",
+          "x": -31609,
+          "z": -35504
+        },
+        "quietEnd": {
+          "id": "greyhaven-radial-0",
+          "x": -30487,
+          "z": -35500
+        }
+      }
+    },
+    {
+      "from": "Greyhaven Port",
+      "to": "Bracken Village",
+      "before": {
+        "km": 33.95,
+        "windows": 90,
+        "active": 72,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "greyhaven-radial-4/part-1-2",
+          "x": -31563,
+          "z": -34512
+        },
+        "quietEnd": {
+          "id": "greyhaven-north:north:1/part-0-2",
+          "x": -31214,
+          "z": -33757
+        }
+      },
+      "after": {
+        "km": 34.12,
+        "windows": 90,
+        "active": 82,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "greyhaven-radial-4/part-1-2",
+          "x": -31563,
+          "z": -34512
+        },
+        "quietEnd": {
+          "id": "greyhaven-north:north:1/part-0-2",
+          "x": -31214,
+          "z": -33757
+        }
+      }
+    },
+    {
+      "from": "Greyhaven Port",
+      "to": "Alder Village",
+      "before": {
+        "km": 57.68,
+        "windows": 157,
+        "active": 113,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "cross-2-4",
+          "x": -2569,
+          "z": -20069
+        },
+        "quietEnd": {
+          "id": "cross-2-4",
+          "x": 2316,
+          "z": -21087
+        }
+      },
+      "after": {
+        "km": 57.85,
+        "windows": 158,
+        "active": 120,
+        "longestQuietSeconds": 300,
+        "quietStart": {
+          "id": "cross-2-4",
+          "x": -2232,
+          "z": -20121
+        },
+        "quietEnd": {
+          "id": "cross-2-4",
+          "x": 2237,
+          "z": -21084
+        }
+      }
+    },
+    {
+      "from": "Greyhaven Port",
+      "to": "Millstead",
+      "before": {
+        "km": 32.11,
+        "windows": 83,
+        "active": 63,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "greyhaven-south:link:0",
+          "x": -30469,
+          "z": -37054
+        },
+        "quietEnd": {
+          "id": "greyhaven-south:east:10/part-3-1",
+          "x": -29658,
+          "z": -37234
+        }
+      },
+      "after": {
+        "km": 32.35,
+        "windows": 84,
+        "active": 72,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "greyhaven-south:link:0",
+          "x": -30469,
+          "z": -37054
+        },
+        "quietEnd": {
+          "id": "greyhaven-south:east:10/part-3-1",
+          "x": -29658,
+          "z": -37234
+        }
+      }
+    },
+    {
+      "from": "Mere City",
+      "to": "Dunwich",
+      "before": {
+        "km": 43.63,
+        "windows": 102,
+        "active": 76,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "mere-south:north:15/part-6-2",
+          "x": -6503,
+          "z": -24141
+        },
+        "quietEnd": {
+          "id": "regional-163",
+          "x": -5383,
+          "z": -28173
+        }
+      },
+      "after": {
+        "km": 43.72,
+        "windows": 102,
+        "active": 79,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "mere-south:north:15/part-6-2",
+          "x": -6503,
+          "z": -24141
+        },
+        "quietEnd": {
+          "id": "regional-163",
+          "x": -5383,
+          "z": -28173
+        }
+      }
+    },
+    {
+      "from": "Mere City",
+      "to": "Bracken Village",
+      "before": {
+        "km": 27.97,
+        "windows": 77,
+        "active": 58,
+        "longestQuietSeconds": 150,
+        "quietStart": {
+          "id": "mere-university:north:10/part-2-2",
+          "x": -10439,
+          "z": -17431
+        },
+        "quietEnd": {
+          "id": "mere-university:north:10",
+          "x": -10198,
+          "z": -16063
+        }
+      },
+      "after": {
+        "km": 27.97,
+        "windows": 77,
+        "active": 58,
+        "longestQuietSeconds": 150,
+        "quietStart": {
+          "id": "mere-university:north:10/part-2-2",
+          "x": -10439,
+          "z": -17431
+        },
+        "quietEnd": {
+          "id": "mere-university:north:10",
+          "x": -10198,
+          "z": -16063
+        }
+      }
+    },
+    {
+      "from": "Mere City",
+      "to": "Alder Village",
+      "before": {
+        "km": 26.29,
+        "windows": 69,
+        "active": 48,
+        "longestQuietSeconds": 300,
+        "quietStart": {
+          "id": "cross-2-4",
+          "x": -2499,
+          "z": -20079
+        },
+        "quietEnd": {
+          "id": "cross-2-4",
+          "x": 1979,
+          "z": -21065
+        }
+      },
+      "after": {
+        "km": 26.39,
+        "windows": 69,
+        "active": 50,
+        "longestQuietSeconds": 300,
+        "quietStart": {
+          "id": "cross-2-4",
+          "x": -2499,
+          "z": -20079
+        },
+        "quietEnd": {
+          "id": "cross-2-4",
+          "x": 1979,
+          "z": -21065
+        }
+      }
+    },
+    {
+      "from": "Mere City",
+      "to": "Millstead",
+      "before": {
+        "km": 31.86,
+        "windows": 85,
+        "active": 63,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "mere-south:north:15/part-6-2",
+          "x": -6503,
+          "z": -24141
+        },
+        "quietEnd": {
+          "id": "regional-163",
+          "x": -5383,
+          "z": -28173
+        }
+      },
+      "after": {
+        "km": 32.02,
+        "windows": 86,
+        "active": 64,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "mere-south:north:15/part-6-2",
+          "x": -6503,
+          "z": -24141
+        },
+        "quietEnd": {
+          "id": "regional-163",
+          "x": -5383,
+          "z": -28173
+        }
+      }
+    },
+    {
+      "from": "Dunwich",
+      "to": "Bracken Village",
+      "before": {
+        "km": 70.53,
+        "windows": 155,
+        "active": 118,
+        "longestQuietSeconds": 200,
+        "quietStart": {
+          "id": "mere-city:east:19/block-2/part-10-2",
+          "x": -6952,
+          "z": -18685
+        },
+        "quietEnd": {
+          "id": "mere-city:east:19/block-2/part-3-2",
+          "x": -8890,
+          "z": -18547
+        }
+      },
+      "after": {
+        "km": 70.53,
+        "windows": 155,
+        "active": 118,
+        "longestQuietSeconds": 200,
+        "quietStart": {
+          "id": "mere-city:east:19/block-2/part-10-2",
+          "x": -6952,
+          "z": -18685
+        },
+        "quietEnd": {
+          "id": "mere-city:east:19/block-2/part-3-2",
+          "x": -8890,
+          "z": -18547
+        }
+      }
+    },
+    {
+      "from": "Dunwich",
+      "to": "Alder Village",
+      "before": {
+        "km": 51.77,
+        "windows": 129,
+        "active": 107,
+        "longestQuietSeconds": 125,
+        "quietStart": {
+          "id": "dunwich:east:8/part-9-2",
+          "x": 8249,
+          "z": -54709
+        },
+        "quietEnd": {
+          "id": "dunwich:east:8/part-13-2",
+          "x": 9322,
+          "z": -54425
+        }
+      },
+      "after": {
+        "km": 51.98,
+        "windows": 130,
+        "active": 115,
+        "longestQuietSeconds": 125,
+        "quietStart": {
+          "id": "dunwich:east:8/part-9-2",
+          "x": 8249,
+          "z": -54709
+        },
+        "quietEnd": {
+          "id": "dunwich:east:8/part-13-2",
+          "x": 9322,
+          "z": -54425
+        }
+      }
+    },
+    {
+      "from": "Dunwich",
+      "to": "Millstead",
+      "before": {
+        "km": 30.7,
+        "windows": 76,
+        "active": 66,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "cross-4-2",
+          "x": 3014,
+          "z": -54044
+        },
+        "quietEnd": {
+          "id": "cross-4-2",
+          "x": 1770,
+          "z": -54134
+        }
+      },
+      "after": {
+        "km": 30.76,
+        "windows": 76,
+        "active": 68,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "cross-4-2",
+          "x": 3014,
+          "z": -54044
+        },
+        "quietEnd": {
+          "id": "cross-4-2",
+          "x": 1770,
+          "z": -54134
+        }
+      }
+    },
+    {
+      "from": "Bracken Village",
+      "to": "Alder Village",
+      "before": {
+        "km": 48.71,
+        "windows": 119,
+        "active": 107,
+        "longestQuietSeconds": 100,
+        "quietStart": {
+          "id": "cross-1-4",
+          "x": 2762,
+          "z": -3599
+        },
+        "quietEnd": {
+          "id": "cross-1-4",
+          "x": 4010,
+          "z": -3636
+        }
+      },
+      "after": {
+        "km": 48.97,
+        "windows": 119,
+        "active": 116,
+        "longestQuietSeconds": 25,
+        "quietStart": {
+          "id": "cross-1-1/part-3-3",
+          "x": -10972,
+          "z": -5945
+        },
+        "quietEnd": {
+          "id": "cross-1-1/part-3-3",
+          "x": -10972,
+          "z": -5945
+        }
+      }
+    },
+    {
+      "from": "Bracken Village",
+      "to": "Millstead",
+      "before": {
+        "km": 54.65,
+        "windows": 133,
+        "active": 101,
+        "longestQuietSeconds": 75,
+        "quietStart": {
+          "id": "belt--24-2/part-7-1",
+          "x": -22221,
+          "z": -11458
+        },
+        "quietEnd": {
+          "id": "belt--24-2/part-7-1",
+          "x": -22110,
+          "z": -12279
+        }
+      },
+      "after": {
+        "km": 54.93,
+        "windows": 134,
+        "active": 124,
+        "longestQuietSeconds": 50,
+        "quietStart": {
+          "id": "belt--24-3/part-7-2",
+          "x": -25493,
+          "z": -28142
+        },
+        "quietEnd": {
+          "id": "belt--24-3/part-8-1",
+          "x": -25402,
+          "z": -28555
+        }
+      }
+    },
+    {
+      "from": "Alder Village",
+      "to": "Millstead",
+      "before": {
+        "km": 55.49,
+        "windows": 146,
+        "active": 101,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "cross-2-4",
+          "x": 1845,
+          "z": -21052
+        },
+        "quietEnd": {
+          "id": "cross-2-4",
+          "x": -3040,
+          "z": -20021
+        }
+      },
+      "after": {
+        "km": 55.74,
+        "windows": 146,
+        "active": 107,
+        "longestQuietSeconds": 325,
+        "quietStart": {
+          "id": "mere-south:north:15/part-7-1",
+          "x": -6530,
+          "z": -24055
+        },
+        "quietEnd": {
+          "id": "regional-163/part-0-2",
+          "x": -5372,
+          "z": -28041
+        }
+      }
+    }
+  ]
+}

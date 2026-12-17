@@ -250,6 +250,15 @@ export function createCountyMap({ world, host, position, discovered, heading=()=
         "#d4d3bd",
         ["city", "village"].includes(d.kind) ? 17 : 14,
       );
+    if(atlas.manifest.peninsula&&zoom>=2){
+      label('Crescent Water',7090,-44860,'#b1d5e0',15);
+      label('The Narrows',-32050,-10400,'#b1d5e0',15);
+      if(zoom>=6){
+        label('Eel Sound',-31760,-9250,'#b1d5e0',14);
+        label('Saw Creek',-30300,-11020,'#b1d5e0',14);
+        label('Otter Reach',7630,-45810,'#b1d5e0',14);
+      }
+    }
     for (const w of atlas.manifest.roadworks || []) {
       const p = w.path[Math.floor(w.path.length / 2)],
         [x, y] = project(p.x, p.z);

@@ -1,3 +1,4 @@
+import {frontageWall} from './county-frontages.js';
 import {NATIVE_TREE_LAYER} from './render/foliage-views.js';
 import {attribute,float,texture} from 'three/tsl';
 import {live} from './render/surface-nodes.js';
@@ -187,7 +188,7 @@ export function createCountySilhouettes(world){
           if(!owns(lot.x,lot.z))continue;
           const owner=countyProxyOwner(lot.x,lot.z),massing=countyBuildingMassing(lot),kit=world.buildingKit;
           const stone=lot.variant!==1||lot.type==='barn';
-          const wall=lot.fogTown?kit.townWalls[(lot.facadeTone||0)%kit.townWalls.length]:lot.type==='hall'||!stone?kit.limewash:kit.houseColors[(lot.facadeTone||0)%kit.houseColors.length];
+          const wall=lot.fogTown?frontageWall(kit,lot):lot.type==='hall'||!stone?kit.limewash:kit.houseColors[(lot.facadeTone||0)%kit.houseColors.length];
           const co=Math.cos(lot.angle),si=Math.sin(lot.angle),transform=p=>[lot.x+co*p[0]+si*p[2],lot.y+p[1],lot.z-si*p[0]+co*p[2]];
           for(const m of massing.masses){const p=transform([m.x,m.y,m.z]);box(...p,m.w,m.h,m.d,lot.angle,m.role==='roof'?kit.roof:wall,owner);}
           for(const roof of massing.roofs){const points=countyRoofTriangles(roof);for(let i=0;i<points.length;i+=3)triangle(...points.slice(i,i+3).map(transform),kit.roof,owner,3);}

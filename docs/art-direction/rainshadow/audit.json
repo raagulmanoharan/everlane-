@@ -1,0 +1,86 @@
+{
+  "base": "/world/releases/b3d406261ae18f23895fc33fe0d1862efa112001d65976c0bdd6696fd0e0e86c",
+  "measurement": "Every complete 400 m interval on each non-urban road except ramps and junction movements. About 24 s at 60 km/h. A cue means heading range >=12 degrees, height range >=6 m or deck presence. Individual shorter streets and partial intervals excluded. The separate trunk is outside this measure.",
+  "before": {
+    "roads": 25770,
+    "nodes": 14149,
+    "graphEdges": 25779,
+    "categoriesKm": {
+      "rural": 1855.02,
+      "streets": 1128.21,
+      "junctionMovements": 748.05,
+      "rampsAndBends": 33.32
+    },
+    "parcels": 33370,
+    "deckRuns": 166,
+    "deckKm": 102.19,
+    "windows": 3855,
+    "medianHeadingRangeDeg": 3.23,
+    "medianElevationRangeM": 11.19,
+    "cuesPerWindow": [
+      777,
+      2307,
+      746,
+      25
+    ],
+    "withCuePct": 79.84
+  },
+  "after": {
+    "roads": 25772,
+    "nodes": 14149,
+    "graphEdges": 25781,
+    "categoriesKm": {
+      "rural": 1893.46,
+      "streets": 1128.21,
+      "junctionMovements": 748.05,
+      "rampsAndBends": 33.32
+    },
+    "parcels": 31749,
+    "deckRuns": 170,
+    "deckKm": 103.14,
+    "windows": 3941,
+    "medianHeadingRangeDeg": 21.5,
+    "medianElevationRangeM": 11.22,
+    "cuesPerWindow": [
+      302,
+      1168,
+      2390,
+      81
+    ],
+    "withCuePct": 92.34
+  },
+  "realignedSections": 868,
+  "realignedCorridorKm": 1416.95,
+  "newRoads": [
+    {
+      "id": "peninsula-crescent",
+      "name": "Crescent Water Road",
+      "metres": 17441.81,
+      "lowM": 45.02,
+      "highM": 210.66,
+      "gradePct": 5.27,
+      "minimumRadiusM": 89.55,
+      "windows": 43,
+      "withCue": 43,
+      "spansM": [
+        219.96,
+        279.95
+      ]
+    },
+    {
+      "id": "peninsula-sound",
+      "name": "The Narrows",
+      "metres": 6209.01,
+      "lowM": 12.04,
+      "highM": 41.88,
+      "gradePct": 5.98,
+      "minimumRadiusM": 65.27,
+      "windows": 15,
+      "withCue": 12,
+      "spansM": [
+        184.97,
+        269.96
+      ]
+    }
+  ]
+}

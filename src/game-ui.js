@@ -90,6 +90,8 @@ export function createGameUI() {
       <section data-menu-panel="drives" class="menu-panel" hidden>
         <h2>Scenic drives</h2>
         <div class="drive-list">
+          <a href="?route=sound&amp;view=chase"><span>The Narrows</span><small>Tidal coast · 6.1 km</small></a>
+          <a href="?route=crescent&amp;view=chase"><span>Crescent Water</span><small>Mountain pass · 17.3 km</small></a>
           <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Summit road · 2.14 km uphill</small></a>
           <a href="?route=keeper&amp;view=chase"><span>Keeper’s Pier</span><small>Greywater Coast · 800 m to the quay</small></a>
         </div>

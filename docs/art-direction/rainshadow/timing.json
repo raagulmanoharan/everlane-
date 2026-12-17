@@ -1,0 +1,64 @@
+{
+  "measurement": "Complete 25 s intervals in fixed-step wet-road tests. Heading range of 12 degrees, height range of 6 m or a bridge. Includes through-road approaches. Counts overlap.",
+  "totalMetres": 48497.78,
+  "windows": 98,
+  "change": 96,
+  "times": [
+    {
+      "road": "crescent",
+      "direction": 1,
+      "metres": 17741.86,
+      "seconds": 904.88,
+      "recoveries": 0,
+      "maxFlight": 0,
+      "peakTrackingErrorM": 0.78,
+      "windows": 36,
+      "bend": 36,
+      "rise": 29,
+      "bridge": 3,
+      "change": 36
+    },
+    {
+      "road": "crescent",
+      "direction": -1,
+      "metres": 17741.86,
+      "seconds": 904.83,
+      "recoveries": 0,
+      "maxFlight": 0,
+      "peakTrackingErrorM": 0.71,
+      "windows": 36,
+      "bend": 35,
+      "rise": 28,
+      "bridge": 3,
+      "change": 36
+    },
+    {
+      "road": "sound",
+      "direction": 1,
+      "metres": 6507.03,
+      "seconds": 334.95,
+      "recoveries": 0,
+      "maxFlight": 0,
+      "peakTrackingErrorM": 0.39,
+      "windows": 13,
+      "bend": 8,
+      "rise": 8,
+      "bridge": 4,
+      "change": 11
+    },
+    {
+      "road": "sound",
+      "direction": -1,
+      "metres": 6507.03,
+      "seconds": 335.2,
+      "recoveries": 0,
+      "maxFlight": 0,
+      "peakTrackingErrorM": 0.54,
+      "windows": 13,
+      "bend": 8,
+      "rise": 9,
+      "bridge": 2,
+      "change": 13
+    }
+  ]
+}
