@@ -1,5 +1,7 @@
 # North Meridian · The cloud pass
 
+See the [live observatory drive review](live-drive/README.md) for 14 before-and-after views, measured clearances and CPU timing results. The images below document the original route.
+
 Choose **Scenic drives → North Meridian** or open `/?route=meridian&view=chase` on the running game. Press **C** for the driver’s seat. Around 275 m in, as the car tips over the first crest, look left. The dark wall across the hollow carries the road you are about to drive.
 
 ![The next leg crosses the slope to the left above the wet road](hollow.webp)

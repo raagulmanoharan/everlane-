@@ -1,0 +1,432 @@
+{
+  "before": {
+    "n": 19266,
+    "mean": 2.474,
+    "p50": 2.7,
+    "p95": 5,
+    "p99": 6,
+    "p999": 17.5,
+    "max": 120.4,
+    "over16": 22,
+    "over33": 10,
+    "trips": [
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.432,
+        "p50": 2.7,
+        "p95": 5,
+        "p99": 5.7,
+        "p999": 17.4,
+        "max": 47.1,
+        "over16": 8,
+        "over33": 3,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "602",
+            "36.0",
+            "understory.build.next"
+          ],
+          [
+            "1155",
+            "24.6",
+            "vegetation.flushUploads"
+          ],
+          [
+            "1155",
+            "17.4",
+            "understory.update"
+          ],
+          [
+            "1880",
+            "47.1",
+            "buildChunk.next"
+          ],
+          [
+            "1880",
+            "28.4",
+            "understory.update"
+          ],
+          [
+            "2083",
+            "20.0",
+            "buildChunk.next"
+          ],
+          [
+            "2083",
+            "43.9",
+            "forestImpostors.update"
+          ],
+          [
+            "2083",
+            "19.9",
+            "understory.update"
+          ]
+        ]
+      },
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.42,
+        "p50": 2.7,
+        "p95": 4.9,
+        "p99": 6,
+        "p999": 12.3,
+        "max": 46.5,
+        "over16": 4,
+        "over33": 2,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "268",
+            "26.1",
+            "understory.update"
+          ],
+          [
+            "528",
+            "46.5",
+            "world.updateAuthoredSites"
+          ],
+          [
+            "732",
+            "25.5",
+            "vegetation.update"
+          ],
+          [
+            "1126",
+            "42.7",
+            "understory.update"
+          ]
+        ]
+      },
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.569,
+        "p50": 2.8,
+        "p95": 5,
+        "p99": 6.3,
+        "p999": 20.6,
+        "max": 120.4,
+        "over16": 10,
+        "over33": 5,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "35",
+            "39.8",
+            "buildChunk.next"
+          ],
+          [
+            "975",
+            "19.7",
+            "buildTerrainGeometry.next"
+          ],
+          [
+            "1296",
+            "33.8",
+            "understory.update"
+          ],
+          [
+            "1395",
+            "31.0",
+            "understory.update"
+          ],
+          [
+            "1558",
+            "47.4",
+            "understory.update"
+          ],
+          [
+            "1704",
+            "27.5",
+            "buildChunk.next"
+          ],
+          [
+            "1704",
+            "20.6",
+            "vegetation.update"
+          ],
+          [
+            "1864",
+            "36.4",
+            "understory.update"
+          ],
+          [
+            "2020",
+            "120.4",
+            "understory.update"
+          ],
+          [
+            "2020",
+            "17.5",
+            "understory.update"
+          ]
+        ]
+      }
+    ]
+  },
+  "after": {
+    "n": 19266,
+    "mean": 2.157,
+    "p50": 1.9,
+    "p95": 5,
+    "p99": 6.3,
+    "p999": 11.5,
+    "max": 111,
+    "over16": 12,
+    "over33": 6,
+    "trips": [
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.198,
+        "p50": 1.9,
+        "p95": 5,
+        "p99": 6.2,
+        "p999": 11,
+        "max": 111,
+        "over16": 3,
+        "over33": 3,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "1004",
+            "37.1",
+            "understory.update"
+          ],
+          [
+            "1593",
+            "42.6",
+            "buildChunk.next"
+          ],
+          [
+            "1726",
+            "111.0",
+            "buildChunk.next"
+          ]
+        ]
+      },
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.107,
+        "p50": 1.8,
+        "p95": 5,
+        "p99": 6.5,
+        "p999": 19.4,
+        "max": 37.2,
+        "over16": 8,
+        "over33": 3,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "1135",
+            "26.6",
+            "vegetation.flushUploads"
+          ],
+          [
+            "1135",
+            "19.8",
+            "vegetation.update"
+          ],
+          [
+            "1161",
+            "19.4",
+            "treeBatches.add"
+          ],
+          [
+            "1498",
+            "34.2",
+            "backdrop.update"
+          ],
+          [
+            "1498",
+            "35.2",
+            "understory.update"
+          ],
+          [
+            "1862",
+            "27.0",
+            "forestImpostors.update"
+          ],
+          [
+            "2093",
+            "30.5",
+            "buildChunk.next"
+          ],
+          [
+            "2094",
+            "37.2",
+            "understory.update"
+          ]
+        ]
+      },
+      {
+        "passed": true,
+        "n": 6422,
+        "mean": 2.166,
+        "p50": 2,
+        "p95": 5,
+        "p99": 6,
+        "p999": 9.3,
+        "max": 25,
+        "over16": 1,
+        "over33": 0,
+        "trees": {
+          "samples": 13975,
+          "roots": 534,
+          "missing": 0,
+          "proxyOnly": 11349,
+          "lostNative": 0,
+          "mediumRescues": 0
+        },
+        "roadsMissed": 0,
+        "nearMissed": 0,
+        "late": 0,
+        "spikes": [
+          [
+            "1846",
+            "25.0",
+            "understory.update"
+          ]
+        ]
+      }
+    ]
+  },
+  "launch": "https://everwild-exploration.vercel.app/?route=meridian&view=chase",
+  "original": "4a8bfbb5e05bc0008a78735063e0012a1d657691",
+  "patched": "8cac2dad8cd62a101ec0593f3b032b086a2c2550",
+  "beforeDrive": {
+    "s": 2136.0367479293996,
+    "seconds": 127.51666666666667,
+    "steps": 7651,
+    "recoveries": 0,
+    "wheelsOff": 0,
+    "maxLateralError": 1.010836251294065,
+    "minCameraGround": 1.6553457105302556,
+    "minSightlineGround": 1.6553457105302556,
+    "terrainProbes": 99463,
+    "railQuads": 3514,
+    "fixtureBoxes": 38,
+    "railHits": 0,
+    "fixtureHits": 0,
+    "clipFlags": 0,
+    "newDetailedTiles": 357,
+    "closestNewTile": 212.75241496534304,
+    "modelChanges": [
+      [
+        1132.2745261673574,
+        true
+      ]
+    ]
+  },
+  "patchedDrive": {
+    "s": 2138.0241139293435,
+    "seconds": 128.15,
+    "steps": 7689,
+    "recoveries": 0,
+    "wheelsOff": 0,
+    "maxLateralError": 1.010836251294065,
+    "minCameraGround": 1.6544827787623149,
+    "minSightlineGround": 1.6544827787623149,
+    "terrainProbes": 99957,
+    "railQuads": 3514,
+    "fixtureBoxes": 38,
+    "railHits": 0,
+    "fixtureHits": 0,
+    "clipFlags": 0,
+    "newDetailedTiles": 364,
+    "closestNewTile": 219.60106052331946,
+    "modelChanges": [
+      [
+        1132.37462488927,
+        true
+      ]
+    ],
+    "liveSimulationCpuMsWithoutDraws": {
+      "count": 7671,
+      "over16ms": 39,
+      "over50ms": 8,
+      "maximumMs": 98.8
+    }
+  },
+  "highContrastPixelsInValley": [
+    [
+      "shots",
+      "1139",
+      572
+    ],
+    [
+      "final",
+      "1139.26",
+      0
+    ],
+    [
+      "final",
+      "1139.53",
+      0
+    ],
+    [
+      "final",
+      "1139.8",
+      0
+    ],
+    [
+      "final",
+      "1139",
+      0
+    ]
+  ]
+}
