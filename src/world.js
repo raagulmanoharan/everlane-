@@ -1,3 +1,4 @@
+import {needsGroundDetail,roadOnly} from './road-corridor.js';
 import {createHeadlandModels} from './headland-models.js';
 import {headlandTrees} from './headland-woods.js';
 import {refineRidges} from './ridge-detail.js';
@@ -138,7 +139,7 @@ export class World {
     this.waterUniforms=createWaterUniforms();this.lakeMaterial=createWaterMaterial(this.waterUniforms);
     this.vergeMaterial=new MeshStandardNodeMaterial({map:this.grassTexture,color:0xa59c7e,roughness:1});
     this.paintMaterial=new MeshStandardNodeMaterial({color:0xd3d0b8,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});
-    this.wallMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
+    this.wallMaterial=new MeshStandardNodeMaterial({vertexColors:true,map:this.stoneTexture,bumpMap:this.stoneTexture,bumpScale:.08,color:0xc2c0b4,roughness:1,side:THREE.DoubleSide});
     this.capMaterial=new MeshStandardNodeMaterial({map:this.stoneTexture,color:0xa5a999,roughness:1});
     this.guardrailMaterial=new MeshStandardNodeMaterial({color:0x9fa8a5,metalness:.76,roughness:.43,side:THREE.DoubleSide});
     this.guardrailPostMaterial=new MeshStandardNodeMaterial({color:0x727f7c,metalness:.72,roughness:.56});
@@ -385,7 +386,7 @@ export class World {
   regionAt(z,x) { if(this.county){const r=this.county.regionAt(z);return x===undefined?r:districtRegion(r,this.county.districts.at(x,z));}this.regions ||= createRegions(this.seed);return this.regions.sample(z); }
   barrierAt(side,z) {
     if(!this.highwayActive(z))return {kind:'none',type:'none',height:0,bottom:0,offset:0};
-    this.roadside ||= createRoadsidePlanner(this.seed,{curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
+    this.roadside ||= createRoadsidePlanner(this.seed,{contained:roadOnly(this),curvatureAt:z=>(this.roadCenter(z),this.route.curvature(z)),regionAt:z=>this.regionAt(z),heightAt:(x,z)=>this.heightAt(x,z),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),roadHalfWidth:z=>this.roadHalfWidth(z),bridgeAt:z=>this.bridgeAt(z)||this.authored().underpassAt(z),accessAt:(side,z)=>this.branchAccess(side,z)||this.fogTownAt(z)>.5||this.buildingAccess(side,z)||this.nearbyLotsAt(z).some(l=>l.commons&&l.side===side&&Math.abs(z-l.commons.z)<l.commons.halfLength+3)});
     return this.roadside.sample(side,z);
   }
   roadsideNear(z,radius=96) {
@@ -510,7 +511,7 @@ export class World {
   }
   groundNormalAt(x,z){const e=.18;return new THREE.Vector3(-(this.groundHeightAt(x+e,z)-this.groundHeightAt(x-e,z))/(e*2),1,-(this.groundHeightAt(x,z+e)-this.groundHeightAt(x,z-e))/(e*2)).normalize();}
   rocksNear(z,radius=96,x=this.roadCenter(z)){return finishBuild(this.buildRocksNear(z,radius,x));}
-  *buildRocksNear(z,radius=96,x=this.roadCenter(z)){return yield* buildRocksNear(this,z,radius,x);}
+  *buildRocksNear(z,radius=96,x=this.roadCenter(z),footprint=null){return yield* buildRocksNear(this,z,radius,x,footprint);}
   placeModules() {
     this.regions ||= createRegions(this.seed);
     return this.placePlanner ||= createPlaceModules(this.seed,{regions:this.regions,roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),terrainHeight:(x,z)=>this.heightAt(x,z,true),waterAt:(x,z)=>!!this.landscape().lakeAt(x,z),settlementLots:v=>this.settlementLots(v)});
@@ -1039,9 +1040,13 @@ export class World {
     const trees=yield* this.buildTreePlacements(cx,cz);group.userData.trees=[...trees];
     if(!this.detailAllowed(ox,oz,48))return {group,geometry:g};
     if(cx===highwayStripOwner(this,oz,size)){yield* this.buildRoad(ox,oz,group);yield;this.liminalKit.populate(group,ox,oz);}yield* this.buildBuildings(ox,oz,group);
-    const grass=yield* buildGrassCover(this,g,cx,cz);
-    if(grass){group.add(grass);group.userData.grass=grass;}
-    yield* this.undergrowth.build(this,group,ox,oz);yield;yield* this.surfaceDetails.build(group,cx,cz);yield;this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
+    if(needsGroundDetail(this,ox,oz)){
+      const grass=yield* buildGrassCover(this,g,cx,cz);
+      if(grass){group.add(grass);group.userData.grass=grass;}
+      yield* this.undergrowth.build(this,group,ox,oz);yield;
+      yield* this.surfaceDetails.build(group,cx,cz);yield;
+    }
+    this.discoveryRenderer.populate(group,this.discoveryPlansNear(oz,64),ox,oz);
     yield* buildAuthoredApproaches(this,group,ox,oz);yield;this.authoredWayfinding.populate(group,ox,oz);yield;this.roadSignRenderer.populate(group,ox,oz);
     // Large campuses have independent extent-aware residency. Their centre tile
     // may retire while the driver is still in an outer hall or service court.

@@ -1,5 +1,6 @@
 import {retention} from './street-drainage.js';
-import {buildCollisionHeights} from './collision-heights.js';
+import {roadOnly,withinShoulder,vergeWalls} from './road-corridor.js';
+import {buildCollisionHeights,collisionFootprint} from './collision-heights.js';
 import {createJoltVehicle,ColliderDesc} from './vehicle-jolt.js';
 import {contactMaterialId,drivingSurfaceAt} from './driving-surfaces.js';
 import {recoveryReason} from './world-boundary.js';
@@ -32,10 +33,22 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){
     const descriptors=[],barriers=[];
-    const size=128, steps=32, verts=[], faces=[],tags=[];
+    const size=128, verts=[], faces=[],tags=[];
     const tagFaces=material=>{const tag=contactMaterialId(material);while(tags.length<faces.length/3)tags.push(tag);};
-    const grid=yield* buildCollisionHeights(terrain,centerX,centerZ,verts,heightGrid);
-    for(let iz=0;iz<steps;iz++)for(let ix=0;ix<steps;ix++){const a=iz*(steps+1)+ix,b=a+steps+1;faces.push(a,b,a+1,b,b+1,a+1);}
+    let roadWork=0;
+    // Preserve county-first ordering while yielding through its decoder. The
+    // eager array call could profile an entire district before the first yield.
+    function* roadCells(){
+      for(const cell of terrain.county?.cellItemsNear?.(centerX,centerZ,80)||terrain.county?.cellsNear(centerX,centerZ,80)||[])yield receivingCell(terrain,cell);
+      yield* authoredRoadCellsNear(terrain,centerX,centerZ,80,{includeCounty:false});
+    }
+    const footprint=collisionFootprint(terrain,centerX,centerZ);
+    const roads=[];
+    if(terrain.authored)for(const cell of roadCells()){
+      roads.push(cell);footprint?.add(cell);
+      if(roads.length%8===0)yield;
+    }
+    const grid=yield* buildCollisionHeights(terrain,centerX,centerZ,verts,heightGrid,footprint,faces);
     tagFaces('terrain');
     // Actual crowned asphalt and tapered edges, using the visible 2 m stations.
     // Keep the coarse terrain underneath; do not raise the surrounding world.
@@ -48,17 +61,13 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       if((z0-centerZ+size/2)%16===0)yield;
     }
     tagFaces('asphalt');
-    let roadWork=0;
-    // Preserve county-first ordering while yielding through its decoder. The
-    // eager array call could profile an entire district before the first yield.
-    function* roadCells(){
-      for(const cell of terrain.county?.cellItemsNear?.(centerX,centerZ,80)||terrain.county?.cellsNear(centerX,centerZ,80)||[])yield receivingCell(terrain,cell);
-      yield* authoredRoadCellsNear(terrain,centerX,centerZ,80,{includeCounty:false});
-    }
-    if(terrain.authored)for(const cell of roadCells()){
+    for(const cell of roads){
       // All road tops use the render stations, including ground roads whose
       // designed grade is finer than the surrounding 4 m terrain heightfield.
       const quads=[...(cell.pavement||[cell.points]).map(points=>({points,material:cell.surface||'asphalt'})),...deckRailQuads(cell).map(points=>({points,material:'metal'}))];
+      for(const wall of vergeWalls(terrain,cell)){
+        quads.push({points:wall.face,material:'rock'},{points:wall.top,material:'rock'});
+      }
       if(cell.structure==='deck')quads.push({points:cell.points.map(([x,y,z])=>[x,y-cell.deckThickness,z]),material:'concrete'});
       for(const quad of quads){const a=verts.length/3;for(const point of quad.points)verts.push(...point);if(quad.points.length===3)faces.push(a,a+2,a+1,a+1,a+2,a);else faces.push(a,a+2,a+1,a+2,a+3,a+1,a+1,a+2,a,a+1,a+3,a+2);tagFaces(quad.material);}
       if(++roadWork%12===0)yield;
@@ -103,8 +112,8 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
       yield;
     }
     for(const p of terrain.county?.districts.barriersNear(centerX,centerZ,96)||[])descriptors.push(ColliderDesc.cuboid(...p.halfExtents).setTranslation(p.x,p.y,p.z).setRotation({x:0,y:Math.sin(p.rotationY/2),z:0,w:Math.cos(p.rotationY/2)}).setMaterial('concrete'));
-    const rocks=terrain.buildRocksNear?yield* terrain.buildRocksNear(centerZ,80,centerX):terrain.rocksNear?.(centerZ,80,centerX)||[];
-    for(const rock of rocks){if(rock.decorative||Math.abs(rock.x-centerX)>80)continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
+    const rocks=terrain.buildRocksNear?yield* terrain.buildRocksNear(centerZ,80,centerX,footprint):terrain.rocksNear?.(centerZ,80,centerX)||[];
+    for(const rock of rocks){if(rock.decorative||Math.abs(rock.x-centerX)>80||footprint&&!footprint.touches(rock.x,rock.z,3+rock.radius))continue;descriptors.push(ColliderDesc.ball(rock.radius*.64).setTranslation(rock.x,rock.y+rock.radius*.1,rock.z).setFriction(.9).setMaterial('rock'));}
     for(const item of terrain.placeCollidersNear?.(centerZ,96)||[]){if(!intersectsPatch(item,centerX,centerZ))continue;const descriptor=ColliderDesc.cuboid(...item.halfExtents).setTranslation(item.x,item.y,item.z).setFriction(.85).setMaterial(item.material||'concrete');if(Number.isFinite(item.rotationY))descriptor.setRotation({x:0,y:Math.sin(item.rotationY/2),z:0,w:Math.cos(item.rotationY/2)});descriptors.push(descriptor);}
     for(const lot of terrain.buildingLotsNear?.(centerZ,96)||[]){
       if(Math.abs(lot.x-centerX)>96+Math.max(lot.width||0,lot.depth||0,lot.landmark?.campus?lot.far-lot.near:0))continue;
@@ -136,7 +145,10 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     // Publish between physics steps: never simulate a half-built replacement.
     if(ground)sim.removeCollider(ground,true);
     for(const collider of buildingColliders)sim.removeCollider(collider,true);
-    heightGrid=data.grid;ground=next;buildingColliders=nextBuildings;collisionBarriers=data.barriers;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
+    heightGrid=data.grid;
+    collisionStreaming.terrainTriangles=heightGrid?.triangles??2048;
+    collisionStreaming.terrainSamples=heightGrid?.samples??1089;
+    ground=next;buildingColliders=nextBuildings;collisionBarriers=data.barriers;lastX=data.centerX;lastZ=data.centerZ;collisionStreaming.rebuilds++;
   }
   function updateGround(x,z){
     const distance=Math.max(Math.abs(x-lastX),Math.abs(z-lastZ));
@@ -192,10 +204,17 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     if(recovery.pending||acoustics.suppressed){acoustics.wheels=[];acoustics.impacts=[];acoustics.scrape.speed=0;}
     return acoustics;
   }
+  const restricted=roadOnly(terrain);
   const recovery={count:0,reason:null,lastSafeZ:z,lastSafe:null,pending:false,tiltSeconds:0};
+  if(restricted){
+    const start=terrain.driveSurfaceAt(x,z);
+    if(start)recovery.lastSafe={x,z,y:start.surfaceY+1.2,edge:start.edge,yaw:Math.atan2(-start.tx,-start.tz)};
+  }
   function recover(reason){
     const safe=recovery.lastSafe,z=safe?.z??recovery.lastSafeZ,half=terrain.roadHalfWidth?.(z)||8.1,x=safe?.x??terrain.roadCenter(z)-Math.min(1.8,half*.25);
-    const y=safe?.y??(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,yaw=safe?.yaw??Math.atan((terrain.roadCenter(z+1)-terrain.roadCenter(z-1))/2);
+    let yawOverride;
+    if(reason==='off-road'&&safe?.roadYaw!==undefined)yawOverride=safe.roadYaw;
+    const y=safe?.y??(terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,yaw=yawOverride??safe?.yaw??Math.atan((terrain.roadCenter(z+1)-terrain.roadCenter(z-1))/2);
     body.setTranslation({x,y,z},true);body.setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)},true);body.setLinvel({x:0,y:0,z:0},true);body.setAngvel({x:0,y:0,z:0},true);
     drivetrain.reset();
     if(reason==='manual')damage.repair();
@@ -216,9 +235,17 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     const reason=invalid?'invalid-pose':recoveryReason(terrain,pos)|| (recovery.tiltSeconds>1.2?'rollover':null) || (pos.y<terrain.heightAt(pos.x,pos.z)-6?'fallen':null);
     if(reason){requestRecovery(reason);return;}
     const surface=terrain.driveSurfaceAt?.(pos.x,pos.z,pos.y),d=Math.abs(pos.x-terrain.roadCenter(pos.z));
-    if(upY>.85&&(surface?surface.distance<surface.width*.4:d<(terrain.roadHalfWidth?.(pos.z)||8.1)*.8)){
+    if(restricted&&!surface&&!withinShoulder(terrain,pos)){requestRecovery('off-road');return;}
+    if(upY>.85&&(surface?surface.distance<surface.width*(restricted?.31:.4):!restricted&&d<(terrain.roadHalfWidth?.(pos.z)||8.1)*.8)){
       const floor=surface?.surfaceY??terrain.roadSurfaceAt?.(pos.x,pos.z)??terrain.heightAt(pos.x,pos.z),clearance=pos.y-floor;
-      if(clearance>.3&&clearance<2){recovery.lastSafeZ=pos.z;recovery.lastSafe={x:pos.x,y:floor+1.2,z:pos.z,yaw:Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.x*q.x+q.y*q.y)),edge:surface?.edge||'highway',siteId:surface?.siteId||null,s:surface?.s??null,structure:surface?.structure||'ground'};}
+      if(clearance>.3&&clearance<2){
+        recovery.lastSafeZ=pos.z;
+        recovery.lastSafe={x:pos.x,y:floor+1.2,z:pos.z,yaw:Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.x*q.x+q.y*q.y)),edge:surface?.edge||'highway',siteId:surface?.siteId||null,s:surface?.s??null,structure:surface?.structure||'ground'};
+        if(restricted&&Number.isFinite(surface?.tx)&&Number.isFinite(surface?.tz)){
+          const heading=Math.atan2(-surface.tx,-surface.tz);
+          recovery.lastSafe.roadYaw=heading+(Math.cos(heading-recovery.lastSafe.yaw)<0?Math.PI:0);
+        }
+      }
     }
     updateGround(pos.x,pos.z);
     input(dt,-speed(),controls);

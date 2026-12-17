@@ -1,0 +1,254 @@
+{
+  "county": "897ecc015489fb5da4c0d3652d7a62fdb056ba8247ad232aacd7e04ea08b08d3",
+  "baselineCommit": "cbd8117",
+  "previous": {
+    "starts": [
+      {
+        "start": "northshore",
+        "heightQueries": 2798,
+        "meshTriangles": 2944,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "west-reach",
+        "heightQueries": 2421,
+        "meshTriangles": 2684,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "mere-downs",
+        "heightQueries": 1866,
+        "meshTriangles": 2752,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "pine-highway",
+        "heightQueries": 1785,
+        "meshTriangles": 2632,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "high-pass",
+        "heightQueries": 11326,
+        "meshTriangles": 2736,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "salt-bluff",
+        "heightQueries": 5605,
+        "meshTriangles": 3360,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "lake-switchbacks",
+        "heightQueries": 14583,
+        "meshTriangles": 3308,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "black-fell",
+        "heightQueries": 6675,
+        "meshTriangles": 2580,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "ash-basin",
+        "heightQueries": 1321,
+        "meshTriangles": 2712,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      },
+      {
+        "start": "millstead-uplands",
+        "heightQueries": 11170,
+        "meshTriangles": 2728,
+        "terrainTriangles": 2048,
+        "detailTiles": 81
+      }
+    ],
+    "total": {
+      "heightQueries": 59550,
+      "meshTriangles": 28436,
+      "terrainTriangles": 20480,
+      "detailTiles": 810
+    },
+    "median": {
+      "heightQueries": 4201.5,
+      "meshTriangles": 2732,
+      "terrainTriangles": 2048,
+      "detailTiles": 81
+    },
+    "streaming": {
+      "patches": 1978,
+      "triangles": 6622568,
+      "mean": 3348.11324570273
+    },
+    "drives": [
+      {
+        "name": "crescent 1",
+        "length": 17741.85732147428,
+        "completed": true,
+        "maxError": 0.6314475478618917,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "crescent -1",
+        "length": 17741.85732147427,
+        "completed": true,
+        "maxError": 0.8270413133113201,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "sound 1",
+        "length": 6507.026604233873,
+        "completed": true,
+        "maxError": 0.37454233900363565,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "sound -1",
+        "length": 6507.026604233885,
+        "completed": true,
+        "maxError": 0.5535391484895376,
+        "recoveries": 0,
+        "maxFlight": 0
+      }
+    ]
+  },
+  "roadOnly": {
+    "starts": [
+      {
+        "start": "northshore",
+        "heightQueries": 1345,
+        "meshTriangles": 1676,
+        "terrainTriangles": 780,
+        "detailTiles": 68
+      },
+      {
+        "start": "west-reach",
+        "heightQueries": 759,
+        "meshTriangles": 1344,
+        "terrainTriangles": 508,
+        "detailTiles": 66
+      },
+      {
+        "start": "mere-downs",
+        "heightQueries": 898,
+        "meshTriangles": 1540,
+        "terrainTriangles": 644,
+        "detailTiles": 65
+      },
+      {
+        "start": "pine-highway",
+        "heightQueries": 638,
+        "meshTriangles": 1366,
+        "terrainTriangles": 606,
+        "detailTiles": 70
+      },
+      {
+        "start": "high-pass",
+        "heightQueries": 3139,
+        "meshTriangles": 1304,
+        "terrainTriangles": 520,
+        "detailTiles": 67
+      },
+      {
+        "start": "salt-bluff",
+        "heightQueries": 2193,
+        "meshTriangles": 1954,
+        "terrainTriangles": 642,
+        "detailTiles": 70
+      },
+      {
+        "start": "lake-switchbacks",
+        "heightQueries": 6415,
+        "meshTriangles": 2138,
+        "terrainTriangles": 710,
+        "detailTiles": 75
+      },
+      {
+        "start": "black-fell",
+        "heightQueries": 1109,
+        "meshTriangles": 1178,
+        "terrainTriangles": 494,
+        "detailTiles": 68
+      },
+      {
+        "start": "ash-basin",
+        "heightQueries": 456,
+        "meshTriangles": 1502,
+        "terrainTriangles": 630,
+        "detailTiles": 70
+      },
+      {
+        "start": "millstead-uplands",
+        "heightQueries": 4096,
+        "meshTriangles": 1370,
+        "terrainTriangles": 514,
+        "detailTiles": 68
+      }
+    ],
+    "total": {
+      "heightQueries": 21048,
+      "meshTriangles": 15372,
+      "terrainTriangles": 6048,
+      "detailTiles": 687
+    },
+    "median": {
+      "heightQueries": 1227,
+      "meshTriangles": 1436,
+      "terrainTriangles": 618,
+      "detailTiles": 68
+    },
+    "streaming": {
+      "patches": 1979,
+      "triangles": 4280376,
+      "mean": 2162.898433552299
+    },
+    "drives": [
+      {
+        "name": "crescent 1",
+        "length": 17741.85732147428,
+        "completed": true,
+        "maxError": 0.5280347713481235,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "crescent -1",
+        "length": 17741.85732147427,
+        "completed": true,
+        "maxError": 0.6485928217391953,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "sound 1",
+        "length": 6507.026604233873,
+        "completed": true,
+        "maxError": 0.376765688223341,
+        "recoveries": 0,
+        "maxFlight": 0
+      },
+      {
+        "name": "sound -1",
+        "length": 6507.026604233885,
+        "completed": true,
+        "maxError": 0.4854787153883891,
+        "recoveries": 0,
+        "maxFlight": 0
+      }
+    ]
+  }
+}

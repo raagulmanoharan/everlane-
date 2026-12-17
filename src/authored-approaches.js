@@ -1,3 +1,4 @@
+import {vergeWalls} from './road-corridor.js';
 import {laneDashes,noPassingZone,markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 
@@ -41,21 +42,29 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
  // directly by material. Only the special marking/finish charts below need
  // their own geometry before merging.
  const plain=new Map();
- const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null,markingFrame=null)=>{
+ const quad=(points,material,underside=false,finishCell=null,trackCell=null,surfaceCell=null,markingFrame=null,wallCell=null)=>{
   const materialParameters=surfaceCell?.crosstown&&surfaceCell.markingPoints?points.map(()=>({road:[1.9,4]})):surfaceCell?.markingPoints?points.map(([x,,z])=>junctionMaterialParameters(world.county,surfaceCell,x,z)):null;
   const crossY=(points[1][2]-points[0][2])*(points[2][0]-points[0][0])-(points[1][0]-points[0][0])*(points[2][2]-points[0][2]);
   const flip=(crossY<0)!==underside,front=points.length===3?(flip?[0,2,1]:[0,1,2]):flip?[0,2,1,2,3,1]:[0,1,2,2,1,3];
   if(!finishCell&&!trackCell&&!markingFrame&&material!==world.paintMaterial&&material!==world.centerPaintMaterial&&material!==world.journeyGravel){
    let batch=plain.get(material);
    if(!batch){
-    batch={positions:[],index:[],uv:[],road:roadMaterials.has(material)?[]:null};
+    batch={positions:[],index:[],uv:[],colors:material===world.wallMaterial?[]:null,road:roadMaterials.has(material)?[]:null};
     plain.set(material,batch);
    }
    const base=batch.positions.length/3;
    for(let i=0;i<points.length;i++){
     const [x,y,z]=points[i];
     batch.positions.push(x-ox,y,z-oz);
-    batch.uv.push(x/3.8,z/3.8);
+    // Match the existing roadside masonry shader, including the darker
+    // foundation. Both wall faces use the same continuous station chart.
+    const upper=wallCell&&y>points[i^1][1];
+    if(batch.colors){
+     const tint=wallCell?(upper?.96:.62):.88;
+     batch.colors.push(tint,tint,tint*.96);
+    }
+    if(wallCell)batch.uv.push((i<2?wallCell.fromS:wallCell.toS)/2.7,upper?1.35:0);
+    else batch.uv.push(x/3.8,z/3.8);
     if(batch.road){
      const uv=materialParameters?.[i]?.road||(surfaceCell?roadSurfaceCoordinates(surfaceCell,x,z):null);
      batch.road.push(uv?.[0]??0,uv?.[1]??0);
@@ -154,6 +163,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      box(x,y+.72,z,.10,.12,.10,world.roadsideReflector||materials.concrete);
     }
    }
+  }
+  for(const wall of vergeWalls(world,cell)){
+   const stone=world.wallMaterial||materials.concrete;
+   quad(wall.face,stone,false,null,null,null,null,cell);
+   quad(wall.back,stone,false,null,null,null,null,cell);
+   quad(wall.top,stone);
+   quad(wall.start,stone);
+   quad(wall.end,stone);
   }
   const valleyRail=cell.headland&&cell.structure==='ground';
   if((cell.county||valleyRail)&&cell.structure!=='deck'){
@@ -265,6 +282,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2));
+  if(batch.colors)g.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3));
   if(batch.road)g.setAttribute('surfaceRoad',new THREE.Float32BufferAttribute(batch.road,2));
   g.setIndex(batch.index);
   g.computeVertexNormals();

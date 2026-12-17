@@ -50,9 +50,10 @@ export function* buildSurfaceDetails(world,cx,cz){
  const ferns=yield* buildBankDetails(world,cx,cz,groundedRocks);
  const result={rocks:groundedRocks,puddles,ferns};if(world.detailCache.size>160)world.detailCache.delete(world.detailCache.keys().next().value);world.detailCache.set(key,result);return result;
 }
-export function* buildRocksNear(world,z,radius=96,x=world.roadCenter(z)){
+export function* buildRocksNear(world,z,radius=96,x=world.roadCenter(z),footprint=null){
  const rocks=[],center=Math.round(x/64),reach=Math.ceil(radius/64);
  for(let cx=center-reach;cx<=center+reach;cx++)for(let cz=Math.floor((z-radius)/64);cz<=Math.ceil((z+radius)/64);cz++){
+  if(footprint&&!footprint.touches(cx*64,cz*64,40))continue;
   rocks.push(...(yield* buildSurfaceDetails(world,cx,cz)).rocks);yield;
  }
  return rocks;

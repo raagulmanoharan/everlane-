@@ -4,6 +4,8 @@ A desktop WebGPU driving and photography game set in a deserted, gloomy county. 
 
 [County road atlas, gameplay frames and driving tests](docs/art-direction/rainshadow/README.md) · [Scenic drives, screenshots and Blender files](docs/art-direction/headlands/README.md) · [Previous release](https://everwild-exploration.vercel.app) · [Crosstown Hill screenshots](docs/art-direction/crosstown/README.md) · [High Pass screenshots](docs/art-direction/high-pass/README.md) · [Storm break screenshots](docs/art-direction/storm-break/README.md) · [District review](https://everwild-exploration.vercel.app/review/county-districts.html) · [Road and scenery review](https://everwild-exploration.vercel.app/review/scenic-routes.html)
 
+Driving stays on the [Mere County road network](docs/performance/ROAD-ONLY.md). Take any turn, including gravel roads, bridges and landmark approaches. There is room for a skid on the verge. If a crash sends the car beyond the shoulder, the game returns it to the last safe stretch facing along the road.
+
 ## Scenic drives
 
 Select **Scenic drives** on the main menu. **The Narrows** (`/?route=sound&view=chase`) takes the coastal fork for two tidal crossings. **Crescent Water** (`/?route=crescent&view=chase`) climbs the west saddle, follows a glacial lake and joins the regional network again on the other side. The [county map and elevation profiles](docs/art-direction/rainshadow/Elsewhere-Road-Atlas.pdf) show each choice.

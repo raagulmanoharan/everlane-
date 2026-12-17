@@ -10,7 +10,7 @@ const SECTOR = 192;
 const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
 
 /** Long seeded boundary runs. Both road sides are independent; no frame state. */
-export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roadHeight, roadHalfWidth=()=>8.1, bridgeAt=()=>null, accessAt=()=>false,curvatureAt=()=>0}) {
+export function createRoadsidePlanner(seed, {contained=false,regionAt, heightAt, roadCenter, roadHeight, roadHalfWidth=()=>8.1, bridgeAt=()=>null, accessAt=()=>false,curvatureAt=()=>0}) {
   const cache = new Map();
   const phase = side => side < 0 ? 0 : 74;
   function run(side, index) {
@@ -46,7 +46,8 @@ export function createRoadsidePlanner(seed, {regionAt, heightAt, roadCenter, roa
     const bridge=bridgeAt(center)||bridgeAt(center-24)||bridgeAt(center+24);
     if(bridge)return {...r,offset:roadHalfWidth(center)+1.05,kind:'guardrail',cellZ,side,height:.86,bottom:.5,bridge:true};
     const access=accessAt(side,cellZ+.01)||accessAt(side,center)||accessAt(side,cellZ+1.99);
-    const kind=center<r.start||center>=r.end||access?'none':r.kind;
+    const planned=center<r.start||center>=r.end?'none':r.kind;
+    const kind=access?'none':contained&&planned==='none'?'stone':planned;
     return {...r,offset:roadHalfWidth(center)+1.05,kind,cellZ,side,height:kind==='none'?0:r.height,bottom:kind==='none'?0:r.bottom};
   }
   return {

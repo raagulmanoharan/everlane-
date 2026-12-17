@@ -122,7 +122,18 @@ async function hallRecovery(plan,hall){
 try{
   const plan=world.authored().plan(siteId),hall=CAMPUS_LAYOUTS[siteId].hall;
   if(CAMPUS_LAYOUTS[siteId].through.length>1)assert(plan.journey.primaryItinerary.some(p=>p.edge==='campus'),'through route must pass through the campus');
-  if(process.env.COUNTY_ATLAS_ROOT)assert(plan.receivingRoad,'Drive the loaded regional address');
+  if(world.county){
+    const migration=world.county.manifest.discoveryMigration?.sites.find(s=>s.id===siteId);
+    if(migration?.retained){
+      // This crossing stays on the original highway. Check both levels at
+      // its surveyed location before driving the same uninterrupted itinerary.
+      assert.equal(siteId,'echo_underpass');
+      assert.equal(plan.x,migration.after.x);
+      assert.equal(plan.z,migration.after.z);
+      assert(!plan.receivingRoad&&plan.journey.underpass);
+      assert(world.highwayActive(plan.journey.underpass.z));
+    }else assert(plan.receivingRoad,'Drive the loaded regional address');
+  }
   const base=itineraryPoints(plan),directions=process.env.DESTINATION_TRAVEL?.split(',').map(Number)||[1,-1];
   for(const direction of directions){
     const points=stationPath(direction>0?base:[...base].reverse()),first=points[0],next=points[1],total=points.at(-1).s;

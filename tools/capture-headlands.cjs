@@ -8,6 +8,7 @@ const output=path.resolve('artifacts/headlands',label);
 const shots={
   morrow:['cross-2-4',.258],southMere:['regional-163/part-0-2',.48],
   coastSign:['peninsula-sound',.028],burn:['peninsula-crescent',.451],
+  retaining:['peninsula-crescent',.19776],
   valley:['peninsula-crescent',.226],switchback:['peninsula-crescent',.162],
   bridge:['peninsula-crescent',.456],estuary:['peninsula-crescent',.554],
   shore:['peninsula-crescent',.489],ridgeRoad:['peninsula-crescent',.813],

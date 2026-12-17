@@ -224,7 +224,7 @@ export function createCountyAtlas({
   function indexedSegments(k,x,z,range=0){
     const source=indexedSegmentSource(k);return Array.isArray(source)?source:source.query(x,z,range);
   }
-  function segments(x, z, radius = 72, membership = false) {
+  function segments(x, z, radius = 72, membership = false, extra = 0) {
     const out = new Set();
     for (
       let ix = Math.floor((x - radius) / 128);
@@ -236,7 +236,7 @@ export function createCountyAtlas({
         iz <= Math.floor((z + radius) / 128);
         iz++
       )
-        for (const i of membership?indexedSegments(key(ix,iz),x,z):grid.get(key(ix, iz)) || []) out.add(i);
+        for (const i of membership?indexedSegments(key(ix,iz),x,z,extra):grid.get(key(ix, iz)) || []) out.add(i);
     return out;
   }
   function project(i, x, z) {
@@ -320,16 +320,18 @@ export function createCountyAtlas({
         {const source=indexedSegmentSource(key(ix,iz));if(Array.isArray(source)){for(const i of source)consider(i);}else source.visit(x,z,range,consider);}
     return best < 0 ? null : project(best, x, z);
   }
-  function candidates(x, z) {
+  function candidates(x, z, margin=.6) {
     const found = new Map();
-    for (const i of segments(x, z, 24, true)) {
+    // The cached index already includes the normal 60 cm pavement margin.
+    // Shoulder and setback queries need the extra width in BOTH filters.
+    for (const i of segments(x, z, 24, true, Math.max(0,margin-.6))) {
       // A coarse 128 m bucket contains many unrelated junction fans. Reject
       // their conservative envelope before projection/triangular height work.
       // Include the apron origin and its barycentric edge tolerance.
       const k=i*stride,road=manifest.roads[roadIndex[i]],j=points[k+6]&32?junctionById.get(road.junction):null,
         minX=Math.min(points[k],points[k+stride],j?.x??points[k]),maxX=Math.max(points[k],points[k+stride],j?.x??points[k]),
         minZ=Math.min(points[k+2],points[k+stride+2],j?.z??points[k+2]),maxZ=Math.max(points[k+2],points[k+stride+2],j?.z??points[k+2]),
-        padding=road.width/2+.6+(maxX-minX+maxZ-minZ+road.width)*.00002;
+        padding=road.width/2+margin+(maxX-minX+maxZ-minZ+road.width)*.00002;
       if(x<minX-padding||x>maxX+padding||z<minZ-padding||z>maxZ+padding)continue;
       // Membership is much cheaper than the complete crowned surface record.
       // Keep project() unchanged for accepted segments, including its exact
@@ -341,7 +343,7 @@ export function createCountyAtlas({
         qx = mix(points[a], points[c], t), qz = mix(points[a + 2], points[c + 2], t),
         distance = Math.hypot(x - qx, z - qz);
       let apronY = null;
-      if (distance > road.width / 2 + 0.6) {
+      if (distance > road.width / 2 + margin) {
         if (!(points[i * stride + 6] & 32)) continue;
         apronY = roadHeightOn(apronSurface(i), [x, 0, z]);
         if (apronY === null) continue;
