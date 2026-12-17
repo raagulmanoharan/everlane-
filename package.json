@@ -10,6 +10,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node tools/run-checks.mjs",
     "eval:drive": "node tools/evaluate-drive.mjs",
+    "test:hill-pass": "node tests/hill-pass.mjs && node tests/headlands.mjs && node tests/meridian-ascent.mjs",
     "test:headlands": "node tools/headlands/test-drives.mjs",
     "test:road-only": "node tests/road-only.mjs",
     "audit:road-only": "node tools/world/road-only-audit.mjs",

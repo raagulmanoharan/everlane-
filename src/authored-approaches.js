@@ -1,3 +1,4 @@
+import {retainingFace} from './meridian-cuttings.js';
 import {vergeWalls} from './road-corridor.js';
 import {laneDashes,noPassingZone,markingCoordinates,ensureMarkingAttributes,markingBounds} from './road-marking-geometry.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
@@ -63,7 +64,7 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      const tint=wallCell?(upper?.96:.62):.88;
      batch.colors.push(tint,tint,tint*.96);
     }
-    if(wallCell)batch.uv.push((i<2?wallCell.fromS:wallCell.toS)/2.7,upper?1.35:0);
+    if(wallCell)batch.uv.push((i<2?wallCell.fromS:wallCell.toS)/2.7,upper?(wallCell.headland?4.25:1.35):0);
     else batch.uv.push(x/3.8,z/3.8);
     if(batch.road){
      const uv=materialParameters?.[i]?.road||(surfaceCell?roadSurfaceCoordinates(surfaceCell,x,z):null);
@@ -171,6 +172,14 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    quad(wall.top,stone);
    quad(wall.start,stone);
    quad(wall.end,stone);
+  }
+  const shelf=retainingFace(cell);
+  if(shelf){
+   const stone=world.wallMaterial||materials.concrete;
+   quad(shelf.face,stone,false,null,null,null,null,cell);
+   quad(shelf.lip,materials.concrete);
+   quad(shelf.coping,materials.concrete);
+   quad(shelf.bench,world.vergeMaterial||materials.gravel);
   }
   const valleyRail=cell.headland&&cell.structure==='ground';
   if((cell.county||valleyRail)&&cell.structure!=='deck'){

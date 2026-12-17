@@ -1,3 +1,4 @@
+import {cloudBelts,sampleCloudBelt} from './hill-weather.js';
 import {particleSprite,snowMaterial} from './render/weather-nodes.js';
 import {createRainParticles} from './rain-particles.js';
 import {createRainSplashes} from './rain-splashes.js';
@@ -80,6 +81,8 @@ export class Environment {
     this._hemiStorm = new THREE.Color('#a8b8bd');
     this.scene.background = new THREE.Color();
     this.scene.fog = new THREE.FogExp2(0x647181, .011);
+    this.cloudBelts=cloudBelts(world?.county);
+    this.scene.fog.hillCloud=new THREE.Vector4(0,0,0,0);
 
     this.ambient = new THREE.HemisphereLight(0xbfccce, 0x4f554a, 1);
     this.sun = new THREE.DirectionalLight(0xe8e1cf, 1.1);
@@ -140,6 +143,7 @@ export class Environment {
       hillLight:this.hillLight||0,
       daylight: this._daylight,
       fogDensity: this.scene.fog.density,
+      hillMist:this.hillMist,
       rainIntensity:this._rainIntensity,snowIntensity:this._snowIntensity,snowBlend:this._snowBlend,
       snowTarget:this._snowTarget,seasonSource:county?'county-altitude':'legacy-route',snowOverride:this._snowOverride,
       splashes:this.splashes?.state??null,
@@ -227,7 +231,12 @@ export class Environment {
     // nearby road markings legible while letting the horizon fall away.
     const clearing = daylight*(1-THREE.MathUtils.smoothstep(this._weather,.30,.93))*(1-this._townFog);
     setRainVeil(this._rainIntensity*this._rainIntensity);
-    const fogBase = .006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
+    this.hillMist=sampleCloudBelt(this.cloudBelts,this._anchor,this.elapsed,this._mist,this._weather,this.scene.fog.hillCloud);
+    // Diffuse sky light inside cloud, with the original night palette
+    // retained. Keep the fog colour coupled to the natural day cycle.
+    this.scene.fog.color.lerp(this._hemiDay,this.hillMist*daylight*.61);
+    // Keep a smaller analytic share for mirrors and direct rendering.
+    const fogBase = .006 + this.hillMist*.006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
     // Weather owns density. The old survey clarity override also ran during
     // ordinary destination arrivals, clearing up to 68% of the streaming cover.
     this.scene.fog.density=this._applyFogImmediately?fogBase:damp(this.scene.fog.density,fogBase,5,dt);

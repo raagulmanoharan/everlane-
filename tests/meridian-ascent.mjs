@@ -45,5 +45,8 @@ const result=await createCountyDriver(world)('North Meridian from scenic start',
 assert(result.maxError<2);
 assert.equal(result.recoveries,0);
 assert.equal(result.maxFlight,0);
-assert(result.seconds>=60&&result.seconds<=120);
+// The three 180-degree bends add braking time at the unchanged wet-road
+// lateral limit. Keep a two-minute pace, including a standing start.
+assert(result.seconds>=105&&result.seconds<=135);
+assert(result.maxSpeed<=cruise+.5);
 console.log({rise:p.y-entry.y,seconds:result.seconds,meanKmh:result.length*3.6/result.seconds});

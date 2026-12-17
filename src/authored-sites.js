@@ -1,3 +1,4 @@
+import {cuttingHeight} from './meridian-cuttings.js';
 import {engineerHeadland,headlandHeight,headlandBank} from './headland-routes.js';
 import {siteReceivingRoad} from './site-receiving-road.js';
 import {meadowRelief,meadowRise} from './meadow-relief.js';
@@ -210,7 +211,7 @@ export function createAuthoredSites(world){
   return false;
  }
  function height(x,z,natural){
-  let height=natural,bestLane=null;
+  let height=natural,bestLane=null,cutting=null;
   for(const p of near(z,65)){
    if(p.headland&&Math.abs(x-p.x)>950&&
       (x<p.journey.worldBounds.minX-100||x>p.journey.worldBounds.maxX+100))continue;
@@ -256,6 +257,7 @@ export function createAuthoredSites(world){
     height+=(lanePoint.y-24-height)*drop;
    }
    if(p.headland&&foundationClearance>2)height+=(headlandBank(p,l,lanePoint,height)-height)*roadBlend*smooth(2,14,foundationClearance);
+   if(p.headland==='meridian'&&l.x< -245&&l.x> -790)cutting={p,l,lanePoint};
    // Shores cut the developed pad last. Dry islands and collision decks are
    // intentional structures in the basin, never a flat dirt island under water.
    const w=p.waterLayout;
@@ -277,6 +279,10 @@ export function createAuthoredSites(world){
    if(p.kind==='last_mile_overlook'&&l.z>p.depth/2+4){const drop=smooth(p.depth/2+4,p.depth/2+30,l.z)*(1-smooth(p.depth/2+100,p.depth/2+180,l.z))*(1-smooth(p.width/2,p.width/2+55,Math.abs(l.x)))*roadBlend;height-=drop*22;}
   }
   if(bestLane){const b=bestLane,weight=(1-smooth(0,12,b.distance-b.width/2-5))*(b.below?1:b.roadBlend);height+=(b.y-height)*weight;}
+  if(cutting){
+   const {p,l,lanePoint}=cutting;
+   height=cuttingHeight(p,l,lanePoint,height);
+  }
   for(const c of cluesNear(z,40)){
    if(c.kind!=='map')continue;const edge=Math.max(Math.abs(x-c.x)-6.5,Math.abs(z-c.z)-12,0);
    const roadBlend=smooth(world.roadHalfWidth(z)+1,world.roadHalfWidth(z)+4,Math.abs(x-world.roadCenter(z)));

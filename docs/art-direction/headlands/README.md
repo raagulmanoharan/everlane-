@@ -1,5 +1,7 @@
 # Elsewhere 2.0 · From the pass to the pier
 
+The [current North Meridian drive](../churam/README.md) supersedes the west-slope route, profile and timing recorded below.
+
 The last kilometre tells you where you're going. The observatory belongs on an exposed summit with the trees falling away below it. The lighthouse needs a view across the water before you can reach its quay. Each journey starts on an existing county road, crosses a different landscape, and returns to the road network.
 
 ## Drive it

@@ -2,7 +2,7 @@
 import {vec3, sub, vec4, Fn, vec2, max, exp, add, mul, pow, lessThan, any, greaterThan, If, length, smoothstep, dot, sin, distance, abs, mix, Continue, select, Loop, float, min, normalize, fract, Break} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function volumeStage(uniforms){
- const {vUv,gl_FragCoord,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
+ const {vUv,gl_FragCoord,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,hillCloud,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","hillCloud":"vec4","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
 
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
@@ -113,8 +113,17 @@ export function volumeStage(uniforms){
 		// Keep the first few car lengths clear. The distant valley still
 		// carries the weather, while dust and headlight scatter stay local.
 		const air = smoothstep( 8., 115., distance ).mul( .68 ).add( .29 );
-		return fogDensity.mul( density ).mul( air ).mul( exp( distance.mul( -1 / 310 ) ) )
-			.add( gustMedium( p, eye, bank ) );
+		const extinction = fogDensity.mul( density ).mul( air ).mul( exp( distance.mul( -1 / 310 ) ) ).toVar();
+		// Integrate the cloud only along the portion of the ray inside it.
+		// Reuse the advected 3D grain and the existing depth and lighting taps.
+		If( hillCloud.z.greaterThan( 0. ), () => {
+			const center = hillCloud.x.add( bank.sub( 1. ).mul( hillCloud.w ) );
+			const edge = abs( p.y.sub( center ) ).div( hillCloud.y );
+			const layer = sub( 1., smoothstep( .44, 1.54, edge ) );
+			const veil = smoothstep( 5., 54., distance ).mul( .75 ).add( .25 );
+			extinction.addAssign( layer.mul( hillCloud.z ).mul( broken.mul( .74 ).add( .62 ) ).mul( veil ) );
+		} );
+		return extinction.add( gustMedium( p, eye, bank ) );
 
 	}, { p: 'vec3', distance: 'float', return: 'float' } );
 

@@ -17,6 +17,7 @@ export class VolumetricFogPass{
    this.filtered=this.targetBuffer.clone();
    this.denoise=nativeMaterial({name:'DepthAwareVolumeDenoise',node:volumeBlurStage,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{tFog:{value:this.targetBuffer.texture},tDepth:{value:depthTexture},size:{value:new THREE.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far}}});
    this.material=nativeMaterial({name:'NativeVolumeLighting',node:volumeStage,depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,uniforms:{
+     hillCloud:{value:new THREE.Vector4(0,0,0,0)},
      ...gustUniforms(),gustGround:{value:depthTexture},densityMap:{value:densityMap},clock:atmosphereUniforms.clock,surfaceMist:atmosphereUniforms.surfaceMist,daylight:atmosphereUniforms.daylight,
      tDepth:{value:depthTexture},inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},eye:{value:new THREE.Vector3()},fogColor:{value:new THREE.Color()},fogDensity:{value:.01},flash:{value:0},
      sunDirection:{value:new THREE.Vector3(0,1,0)},sunColor:{value:new THREE.Color(0)},sunShadow:{value:depthTexture},shadowMatrix:{value:new THREE.Matrix4()},shadowEnabled:{value:0},
@@ -30,6 +31,8 @@ export class VolumetricFogPass{
  setResolutionScale(scale){if(!(scale>0&&scale<=1))throw Error('Invalid fog scale');if(this.resolutionScale===scale)return;this.resolutionScale=scale;if(this.width)this.setSize(this.width,this.height);}
  update(weather={},fog){
    const u=this.material.uniforms;
+   if(fog?.hillCloud)u.hillCloud.value.copy(fog.hillCloud);
+   else u.hillCloud.value.set(0,0,0,0);
    if(fog){u.fogColor.value.copy(fog.color);u.fogDensity.value=Math.max(0,fog.density)*XZ_FOG_PROFILE.densityScale*(1-XZ_FOG_PROFILE.share);}
    u.flash.value=weather.storm?.flash||0;
  }

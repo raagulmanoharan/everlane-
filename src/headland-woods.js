@@ -1,3 +1,4 @@
+import {gullyCanopy} from './meridian-cuttings.js';
 import Alea from 'alea';
 import {sampleJourney,nearestJourney} from './authored-journeys.js';
 import {worldRoadPoint} from './destination-road-network.js';
@@ -16,7 +17,7 @@ function* plant(plan,seed){
         // Leave the outside of the western traverse and the two exposed
         // bends open. The player can see how far the road has climbed.
         const exposed=primary
-          ? (side===-1&&s>998&&s<1240)||(s>1440&&s<1650)||(side===1&&s>2000)
+          ? (side===1&&s>982&&s<1510)||(side===-1&&s>1420&&s<1890)||(side===1&&s>1800&&s<2210)
           : side===-1&&s>670&&s<1080;
         if(exposed&&row<5)continue;
         const coverOnly=row>0;
@@ -26,6 +27,7 @@ function* plant(plan,seed){
         const d=side*(row===0?10+rand()*9:15+row*10+rand()*8);
         const x=q.x+q.tz*d,z=q.z-q.tx*d;
         if(Math.hypot(x,z)<194)continue;
+        if(primary&&rand()>gullyCanopy(x,z))continue;
         const road=nearestJourney(plan,x,z);
         if(road&&road.distance<(coverOnly?22:9.85))continue;
         const w=worldRoadPoint(plan,x,z);

@@ -64,10 +64,19 @@ for(const p of [pass,keeper]){
   if(p===pass){
     assert(p.y-main.points[0].y>160&&main.length>2800);
     assert(Math.abs(main.length-q.s-2140)<1&&p.y-q.y>145);
-    for(let i=1;i<main.points.length;i++){
-      const a=main.points[i-1],b=main.points[i];
-      if(a.s>500)assert(b.y>=a.y,'descending section on the climb');
+    // The west approach has two intentional saddles. Require real
+    // down-grades, smooth vertical curves and the same eight-percent cap.
+    const scenic=main.points.filter(a=>a.s>=main.length-2140);
+    let dips=0,descent=0,prior=0;
+    for(let i=1;i<scenic.length;i++){
+      const a=scenic[i-1],b=scenic[i],run=b.s-a.s,grade=(b.y-a.y)/run;
+      if(grade<0&&prior>=0)dips++;
+      if(grade<0)descent+=a.y-b.y;
+      if(i>1)assert(Math.abs(grade-prior)/run<.0046,'vertical kink');
+      prior=grade;
     }
+    assert.equal(dips,2);
+    assert(descent>5&&descent<8);
     const crest=sampleJourney(p,'main',1-225/main.length);
     assert(p.y-crest.y>10);
     for(const d of [-65,65]){

@@ -41,37 +41,60 @@ function replaceRun(edge,first,last,handles){
   station(edge,head.concat(tail));
   return [a.s,b.s];
 }
-// Vertical transitions keep the chassis level at the bridge and hall doors.
-// The climb holds its grade to the crest. The longer descent eases into the
-// original highway merge on the far side of the mountain.
-function ease(s,start,end,runIn,runOut){
-  const t=Math.min(end-start,Math.max(0,s-start)),remaining=end-start-t;
-  const span=end-start-(runIn+runOut)*.5;
-  if(t<runIn)return t*t/(2*runIn*span);
-  if(remaining<runOut)return 1-remaining*remaining/(2*runOut*span);
-  return (t-runIn*.5)/span;
+// Integrate a surveyed list of [metres, percent grade] vertical tangents.
+// A cubic transition in slope removes the kick where a crest joins a straight.
+// Normalize the integral to the fixed elevations at the deck and portals.
+function gradeLine(knots){
+  const heights=[0];
+  for(let i=1;i<knots.length;i++){
+    const [s,a]=knots[i-1],[t,b]=knots[i];
+    heights.push(heights[i-1]+(t-s)*(a+b)*.005);
+  }
+  return station=>{
+    if(station<=knots[0][0])return 0;
+    for(let i=1;i<knots.length;i++){
+      const [t,b]=knots[i];
+      if(station>t)continue;
+      const [s,a]=knots[i-1],u=(station-s)/(t-s);
+      const rise=(t-s)*.01*(a*u+(b-a)*u**3*(1-u*.5));
+      return (heights[i-1]+rise)/heights.at(-1);
+    }
+    return 1;
+  };
 }
 function meridian(p){
   const j=p.journey,main=j.edges.find(e=>e.id==='main'),exit=j.edges.find(e=>e.id==='exit');
   const deck=j.flyover.deckY;
+  // Climb the west face on three stacked traverses. The first turn curls
+  // past a hanging valley, framing the next leg across the hollow.
   const [start]=replaceRun(main,490,1125,[
-    [-365,-378,-552,-338,-642,-250],
-    [-732,-162,-765,-8,-658,104],
-    [-551,216,-357,250,-320,142],
-    [-283,34,-546,63,-515,-102],
-    [-484,-267,-345,-300,-204,-355],
-    [-63,-410,-7,-265],
+    [-361,-375,-583,-370,-682,-273],
+    [-756,-201,-788,-153,-743,-79],
+    [-698,-5,-742,82,-653,103],
+    [-564,124,-551,55,-568,-9],
+    [-585,-73,-568,-129,-506,-131],
+    [-444,-133,-432,-80,-448,-18],
+    [-464,44,-451,111,-379,115],
+    [-307,119,-279,57,-294,-23],
+    [-327,-199,-341,-300,-204,-355],
+    [-67,-410,-7,-265]
   ]);
   p.y=deck+159;
   p.placement={...p.placement,context:'wooded_summit',maxGrade:.08,openRadius:0};
   p.landscapeRadius=940;
   j.structures.find(s=>s.kind==='flyover').toS=start;
   j.label='North Meridian · Summit Road';
-  j.instructions='Climb the west switchbacks and follow the exposed ridge to the observatory. Drive through the instrument hall and descend the east shoulder.';
+  j.instructions='Climb the three west hairpins through the cloud bank and follow the exposed ridge to the observatory. Drive through the instrument hall and descend the east shoulder.';
+  const uphill=gradeLine([
+    [start+8,0],[575,6.6],[672,6.6],[758,-1.6],[819,8],
+    [1060,8],[1105,-5],[1142,-5],[1187,8],
+    [2250,8],[2294,-4.5],[2328,-4.5],[2372,8],
+    [main.length-68,8],[main.length-20,0]
+  ]);
   for(const q of main.points){
     if(q.s<j.flyover.crossEnd)continue;
     q.structure=q.s<start?'deck':'ground';
-    q.y=deck+(p.y-deck)*ease(q.s,start+8,main.length-20,78,48);
+    q.y=deck+(p.y-deck)*uphill(q.s);
   }
   const [,descentEnd]=replaceRun(exit,62,534,[
     [98,-280,278,-342,361,-233],
@@ -82,7 +105,12 @@ function meridian(p){
     [90,-541,116,-556],
   ]);
   const bottom=exit.points.find(q=>q.s>=descentEnd).y;
-  for(const q of exit.points)if(q.s<descentEnd)q.y=p.y+(bottom-p.y)*ease(q.s,58,descentEnd,72,145);
+  const downhill=gradeLine([
+    [58,0],[135,8],[742,8],[798,-4],[843,-4],[899,8],
+    [1720,8],[1776,-4],[1821,-4],[1877,8],
+    [descentEnd-105,8],[descentEnd,0]
+  ]);
+  for(const q of exit.points)if(q.s<descentEnd)q.y=p.y+(bottom-p.y)*downhill(q.s);
   for(const e of j.edges)if(e!==main&&e!==exit)for(const q of e.points)q.y=p.y;
   for(const stop of j.stops)stop.y=p.y;
   p.headland='meridian';

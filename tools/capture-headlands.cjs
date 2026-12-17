@@ -16,13 +16,18 @@ const shots={
   headland:['peninsula-sound',.069],jetty:['peninsula-sound',.871],
   bluff:['peninsula-sound',.378],cliffs:['peninsula-sound',.43],
   downs:['regional-149/part-0-2',.48],pine:['belt-8-3',.52],
+  hollow:['north_observatory',.372],across:['north_observatory',.482],
+  vapour:['north_observatory',.713],clearance:['north_observatory',.898],
+  pass:['north_observatory',.361],saddle:['north_observatory',.766],
+  driver:['north_observatory',.372,'main','cockpit'],
   foot:['north_observatory',.243],traverse:['north_observatory',.402],
   lookout:['north_observatory',.542],shoulder:['north_observatory',.83],
   ridge:['north_observatory',.926],
   summit:['north_observatory',.951],canopy:['north_observatory',.525],bend:['north_observatory',.425],rise:['north_observatory',.77],spire:['keeper_pier',.76],forest:['north_observatory',.61],crest:['north_observatory',.90],gate:['north_observatory',.975],coast:['keeper_pier',.66],turn:['keeper_pier',.745],light:['keeper_pier',.81],quay:['keeper_pier',.975]};
 const probe=`
  renderer.setAnimationLoop(null);
- window.inspectDrive=async(id,fraction,edge='main')=>{
+ window.inspectDrive=async(id,fraction,edge='main',view='third-person')=>{
+   if(cameras.mode!==view)toggleCamera(view);
    const road=world.county.roads.get(id);
    let q,w,angle;
    if(road){
@@ -51,7 +56,7 @@ const probe=`
    const stats=window.__everwild.snapshot().render;
    const image=await readDrivingFrame(renderer,post);
    const {position:pos,chunks,weather,quality,recovery}=window.__everwild.snapshot();
-   return {id,fraction,edge,model:!!scene.getObjectByName('Blender / '+(id==='peninsula-sound'?'stacks':id)),pos,station:q.s,y:q.y,stats,chunks,wet:weather.wetness,fog:weather.fogDensity,scale:quality.scale,recoveries:recovery.count,image};
+   return {id,fraction,edge,model:!!scene.getObjectByName('Blender / '+(id==='peninsula-sound'?'stacks':id)),pos,station:q.s,y:q.y,stats,chunks,wet:weather.wetness,fog:weather.fogDensity,hillMist:weather.hillMist,view:cameras.mode,scale:quality.scale,recoveries:recovery.count,image};
  };
 `;
 (async()=>{

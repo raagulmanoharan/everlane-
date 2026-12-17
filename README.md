@@ -10,7 +10,7 @@ Driving stays on the [Mere County road network](docs/performance/ROAD-ONLY.md). 
 
 Select **Scenic drives** on the main menu. **The Narrows** (`/?route=sound&view=chase`) takes the coastal fork for two tidal crossings. **Crescent Water** (`/?route=crescent&view=chase`) climbs the west saddle, follows a glacial lake and joins the regional network again on the other side. The [county map and elevation profiles](docs/art-direction/rainshadow/Elsewhere-Road-Atlas.pdf) show each choice.
 
-**North Meridian** climbs [2.14 km through the woods](docs/art-direction/headlands/ascent.webp) to an observatory 148 m above the scenic start. **Keeper’s Pier** follows an exposed inlet to a lighthouse. Both are connected to the same county, so you can keep driving when you reach the destination. Press **C** for the cabin and **Esc** for Settings → Show FPS.
+**North Meridian** (`/?route=meridian&view=chase`) winds through [three hairpins, two dips and a bank of low cloud](docs/art-direction/churam/README.md). The observatory sits 145 m above the start of the 2.14 km drive. **Keeper’s Pier** follows an exposed inlet to a lighthouse. Both are connected to the same county, so you can keep driving when you reach the destination. Press **C** for the cabin and **Esc** for Settings → Show FPS.
 
 ## Run
 
