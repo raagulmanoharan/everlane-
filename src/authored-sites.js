@@ -8,7 +8,7 @@ import {createJourney,JOURNEY_STYLES,JOURNEY_VERSION,nearestJourney} from './aut
 import {journeyFixtures} from './journey-fixtures.js';
 import {sightlineContains,surveyEntrance} from './survey-wayfinding.js';
 import {roadApproachHeading,mapBoardPose} from './sign-orientation.js';
-import {nearestRoadSurface,indexRoadNetwork} from './destination-road-network.js';
+import {nearestRoadSurface,indexRoadNetwork,vergeClearance} from './destination-road-network.js';
 import {createClueRoadQuery,billboardRoadObstruction,clearBillboardRoads} from './clue-road-clearance.js';
 import {returnCrossingPreview} from './return-crossing-clue.js';
 import {COUNTY} from './county-config.js';
@@ -109,13 +109,21 @@ export function createAuthoredSites(world){
   const angle=map?0:c.angle,co=Math.cos(angle),si=Math.sin(angle),dx=x-c.x,dz=z-c.z;
   return Math.abs(co*dx-si*dz)<width/2+margin&&Math.abs(si*dx+co*dz)<depth/2+margin;
  }
- function groundcoverExcludes(x,z,margin=.5){
+ function fullClearance(p,l){
+  const lane=nearestJourney(p,l.x,l.z);
+  return lane?lane.distance-lane.width/2:Infinity;
+ }
+ function groundcoverExcludes(x,z,margin=.5,footprint){
   // Low grass reaches the actual pavement/foundation edge. Taller accent
   // plants keep the wider vehicle and door clearance; a grading shoulder is
   // not a maintained strip of bare soil in this abandoned landscape.
   const low=margin<.4;
   for(const p of near(z,margin+40)){
-   const l=localPoint(p,x,z),lane=nearestJourney(p,l.x,l.z);
+   const l=localPoint(p,x,z);
+   const clearance=margin<6?vergeClearance(p,l.x,l.z):fullClearance(p,l);
+   // The cemetery deliberately reclaims its own gravel lane. On ordinary
+   // asphalt bound the entire wind-bent clump, not just the root position.
+   if(footprint&&p.headland)footprint.clearance=Math.min(footprint.clearance,clearance);
    if(p.id==='sad_hill'){
     const r=Math.hypot(l.x,l.z);
     if(r<13.75+margin||r<16+margin&&(r<sadHillArenaEdge(l.x,l.z)+.28+margin||sadHillArenaCell(l.x,l.z).stone))return true;
@@ -125,9 +133,9 @@ export function createAuthoredSites(world){
     if(footpath.weight>.1&&footpath.distance<(low?footpath.halfWidth*.72:footpath.halfWidth+.4)+margin)return true;
     // A supported 7.2 m lane remains safe to drive. Low weeds can reclaim its
     // feathered edges, but never the central wheel tracks or the entrance gap.
-    if(lane&&lane.distance<lane.width/2+(low?-.68:1.15)+margin)return true;
+    if(clearance<(low?-.68:1.15)+margin)return true;
    }
-   if(p.id!=='sad_hill'&&lane&&lane.distance<lane.width/2+(low?.1:1.15)+margin)return true;
+   if(p.id!=='sad_hill'&&clearance<(low?.1:1.15)+margin)return true;
    for(const f of p.gradedFoundations)if(Math.abs(l.x-f.x)<f.width/2+margin+(low?.2:1)&&Math.abs(l.z-f.z)<f.depth/2+margin+(low?.2:1))return true;
    const fixtures=journeyFixtures(p);
    fixtures.groundcoverBoxes||=fixtures.boxes.filter(b=>b.y-b.h/2<1).map(b=>({...b,c:Math.cos(b.angle),s:Math.sin(b.angle)}));

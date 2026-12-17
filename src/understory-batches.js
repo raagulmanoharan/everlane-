@@ -55,16 +55,25 @@ export function createUnderstoryBatches(scene){
   // contributes roots, so leave the live instance buffers untouched until then.
   records.add({group,points,matrices,stages,bounds,rootBox,attached:false});
  }
+ // Streaming a distant hillside must not repack and upload every visible
+ // plant. Use the last completed membership, including when a tile retires.
+ function inRange(r,viewer){
+  const b=r.rootBox;if(!b)return true;
+  const dx=Math.max(b.minX-viewer.x,0,viewer.x-b.maxX),dz=Math.max(b.minZ-viewer.z,0,viewer.z-b.maxZ);
+  return dx*dx+dz*dz<=141*141;
+ }
  function update(viewer){
-  for(const r of records){const attached=!!r.group.parent&&r.group.visible;if(attached!==r.attached){r.attached=attached;dirty=true;}}
+  for(const r of records){
+   const attached=!!r.group.parent&&r.group.visible;
+   if(attached===r.attached)continue;
+   if(r.included||attached&&inRange(r,viewer))dirty=true;
+   r.attached=attached;
+  }
   if(!dirty&&last.distanceToSquared(viewer)<4)return;
   for(const p of pools.values()){p.count=0;p.dynamic=false;p.mesh.boundingSphere.makeEmpty();}dropped=0;visitedRoots=0;skippedGroups=0;
   for(const r of records){
-   if(!r.attached)continue;
-   if(r.rootBox){
-    const b=r.rootBox,dx=Math.max(b.minX-viewer.x,0,viewer.x-b.maxX),dz=Math.max(b.minZ-viewer.z,0,viewer.z-b.maxZ);
-    if(dx*dx+dz*dz>141*141){skippedGroups++;continue;}
-   }
+   r.included=r.attached&&inRange(r,viewer);
+   if(!r.included){if(r.attached)skippedGroups++;continue;}
    for(let i=0;i<r.points.length;i++){
     visitedRoots++;
     const p=r.points[i],d2=(p.x-viewer.x)**2+(p.z-viewer.z)**2;if(d2>141*141)continue;
@@ -89,7 +98,7 @@ export function createUnderstoryBatches(scene){
   }
   dirty=false;last.copy(viewer);
  }
- return {add,update,release(group){for(const r of records)if(r.group===group){if(r.attached)dirty=true;records.delete(r);}},
+ return {add,update,release(group){for(const r of records)if(r.group===group){if(r.included)dirty=true;records.delete(r);}},
   get state(){return {residentBatches:pools.size,residentGroups:records.size,activeInstances:[...pools.values()].reduce((n,p)=>n+p.count,0),fullInstances:[...pools.values()].filter(p=>p.high).reduce((n,p)=>n+p.count,0),capacityPerBatch:UNDERSTORY_POOL_CAPACITY,dropped,visitedRoots,skippedGroups};},
   dispose(){for(const {mesh}of pools.values()){mesh.removeFromParent();mesh.dispose();}pools.clear();records.clear();}
  };

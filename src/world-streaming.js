@@ -202,6 +202,14 @@ export function prioritizeGroundedTiles(tiles,position,size=64){
   return (aa===bb?0:aa<bb?-1:1)||a.distance-b.distance||a.z-b.z||a.x-b.x;
  });
 }
+// The closest frond can sit 45 m nearer than its tile centre. Bound the
+// actual instances from the camera, including the full fern fade interval.
+export function bankVisible(mesh,origin,eye,range){
+ const sphere=mesh.boundingSphere;
+ if(!sphere)return true;
+ const dx=origin.x+sphere.center.x-eye.x,dz=origin.z+sphere.center.z-eye.z;
+ return dx*dx+dz*dz<(range+sphere.radius)**2;
+}
 export function updateWorld(world,position,{recovery=false,viewer=position,orientation}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   const immediate=!!world.preloading&&!world.cooperativePreload;
@@ -270,8 +278,8 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     const {grass,bankFerns,outcrops}=chunk.group.userData;
     // Reuse the grass visibility walk. The near corner can be 46 m
     // closer than the tile origin. Keep the large boulders longer.
-    if(bankFerns)bankFerns.visible=distance<108;
-    if(outcrops)outcrops.visible=distance<205;
+    if(bankFerns)bankFerns.visible=bankVisible(bankFerns,chunk.group.position,viewer,112);
+    if(outcrops)outcrops.visible=bankVisible(outcrops,chunk.group.position,viewer,220);
     if(grass){
       const dx=chunk.group.position.x-viewer.x,dz=chunk.group.position.z-viewer.z;
       grass.visible=dx*dx+dz*dz<GRASS_CULL*GRASS_CULL;

@@ -6,7 +6,7 @@ import {volumeStage} from './render/volume-stage.js';
 import {volumeBlurStage} from './render/volumeBlur-stage.js';
 import {XZ_FOG_PROFILE} from './xz-fog.js';
 function nativeMaterial({node,uniforms,...parameters}){const m=Object.assign(new THREE.NodeMaterial(),parameters);m.uniforms=uniforms;m.fragmentNode=node(uniforms);return m;}
-export function volumeCompositeUniforms(){return {tVolume:{value:null},volumeSize:{value:new THREE.Vector2(1,1)},volumeEnabled:{value:0},volumeDaylight:{value:1},volumeDensity:{value:0},volumeGround:{value:0},volumeFogColor:{value:new THREE.Color()},volumeSunColor:{value:new THREE.Color(0)},volumeSunDirection:{value:new THREE.Vector3(0,1,0)},volumeEye:{value:new THREE.Vector3()},volumeInverseProjection:{value:new THREE.Matrix4()},volumeCameraWorld:{value:new THREE.Matrix4()}};}
+export function volumeCompositeUniforms(){return {tVolume:{value:null},volumeSize:{value:new THREE.Vector2(1,1)},volumeEnabled:{value:0},volumeDaylight:{value:1},volumeDensity:{value:0},volumeHill:{value:new THREE.Vector4(0,0,0,0)},volumeGround:{value:0},volumeFogColor:{value:new THREE.Color()},volumeSunColor:{value:new THREE.Color(0)},volumeSunDirection:{value:new THREE.Vector3(0,1,0)},volumeEye:{value:new THREE.Vector3()},volumeInverseProjection:{value:new THREE.Matrix4()},volumeCameraWorld:{value:new THREE.Matrix4()}};}
 export class VolumetricFogPass{
  constructor(camera,{densityMap=null,sun=null,depthTexture}={}){
    this.needsSwap=false;this.camera=camera;this.sun=sun;this.lights=[];this.selected=[];

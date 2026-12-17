@@ -107,6 +107,23 @@ function* buildWorldSignTreeExcludes(world,x,z,height){
     return false;
 }
 
+// The same four terrain vertices are requested by roots, camera and tyres.
+// Numeric lattice keys avoid per-lookup strings. Keep the existing FIFO cap
+// without repeatedly walking deleted entries at the start of a full Map.
+function vertexHeight(world,x,z){
+ const cache=world.surfaceHeightCache??=new Map();
+ const key=x*16384+z*.25; // 4 m grid, unique across a 262 km north-south span
+ const cached=cache.get(key);
+ if(cached!==undefined)return cached;
+ const y=world.heightAt(x,z);
+ const keys=world.surfaceHeightKeys??=new Float64Array(32768);
+ const cursor=world.surfaceHeightCursor??0;
+ if(cache.size>=keys.length)cache.delete(keys[cursor]);
+ keys[cursor]=key;world.surfaceHeightCursor=(cursor+1)%keys.length;
+ cache.set(key,y);
+ return y;
+}
+
 export class World {
   constructor(scene,seed,{county=null,textureLoader=new THREE.TextureLoader()}={}) {
     this.textureLoader=textureLoader;
@@ -243,11 +260,11 @@ export class World {
     this.discoveryPlanner ||= createDiscoveryPlanner(this.seed,{placesNear:(z,r)=>this.placesNear(z,r),buildingLotsNear:(z,r)=>this.buildingLotsNear(z,r),roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),groundHeightAt:(x,z)=>this.groundHeightAt(x,z),roadHalfWidth:z=>this.roadHalfWidth(z),regionAt:z=>this.regionAt(z),waterAt:(x,z)=>!!this.waterAt(x,z)});
     return this.discoveryPlanner.near(z,radius);
   }
-  groundcoverExcludes(x,z,margin=.5,knownRoadClearance,knownPavementDistance){
+  groundcoverExcludes(x,z,margin=.5,knownRoadClearance,knownPavementDistance,footprint){
     // Grass already queries the same height-1 road/support clearance. A proven
     // clear positive margin can bypass that repeated query; all other callers
     // and boundary/unknown values retain the full exclusion test.
-    return (!(margin>=0&&knownRoadClearance>margin)&&!!this.surfaceContext()?.excludes(x,z,{height:1,margin}))||countyStreetExcludes(this,x,z,margin,knownPavementDistance)||this.authored().groundcoverExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);
+    return (!(margin>=0&&knownRoadClearance>margin)&&!!this.surfaceContext()?.excludes(x,z,{height:1,margin}))||countyStreetExcludes(this,x,z,margin,knownPavementDistance)||this.authored().groundcoverExcludes(x,z,margin,footprint)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);
   }
   discoveryExcludes(x,z,margin=.5){return this.authoredExcludes(x,z,margin)||this.discoveryPlansNear(z,8).some(e=>Math.hypot(x-e.x,z-e.z)<e.radius+margin);}
   billboardAt(cell){
@@ -505,8 +522,8 @@ export class World {
   groundHeightAt(x,z) {
     // Barycentric height on exactly the visible 4 m terrain triangles.
     const step=4,x0=Math.floor(x/step)*step,z0=Math.floor(z/step)*step,u=(x-x0)/step,v=(z-z0)/step;
-    this.surfaceHeightCache||=new Map();const sample=(x,z)=>{const key=`${x},${z}`;if(this.surfaceHeightCache.has(key))return this.surfaceHeightCache.get(key);const y=this.heightAt(x,z);if(this.surfaceHeightCache.size>=32768)this.surfaceHeightCache.delete(this.surfaceHeightCache.keys().next().value);this.surfaceHeightCache.set(key,y);return y;};
-    const a=sample(x0,z0),b=sample(x0+step,z0),c=sample(x0,z0+step),d=sample(x0+step,z0+step);
+    const a=vertexHeight(this,x0,z0),b=vertexHeight(this,x0+step,z0),
+      c=vertexHeight(this,x0,z0+step),d=vertexHeight(this,x0+step,z0+step);
     return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
   }
   groundNormalAt(x,z){const e=.18;return new THREE.Vector3(-(this.groundHeightAt(x+e,z)-this.groundHeightAt(x-e,z))/(e*2),1,-(this.groundHeightAt(x,z+e)-this.groundHeightAt(x,z-e))/(e*2)).normalize();}
@@ -565,7 +582,7 @@ export class World {
     this.authoredLotConflictCache.set(lot,conflict);return conflict;
   }
   neighborhoodLanesNear(z,radius=64){return this.buildingLotsNear(z,radius+150).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)).filter(l=>z+radius>=l.z0&&z-radius<=l.z1);}
-  neighborhoodLaneAt(x,z){if(this.regionAt(z).weights.village<.7||Math.abs(x-this.roadCenter(z))>105)return 0;this.neighborhoodLaneCache ||= new Map();const key=Math.floor(z/64);if(!this.neighborhoodLaneCache.has(key)){if(this.neighborhoodLaneCache.size>=64)this.neighborhoodLaneCache.delete(this.neighborhoodLaneCache.keys().next().value);this.neighborhoodLaneCache.set(key,this.nearbyLotsAt(z).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)));}return laneInfluence(this.neighborhoodLaneCache.get(key),x,z,q=>this.roadCenter(q));}
+  neighborhoodLaneAt(x,z){if(Math.abs(x-this.roadCenter(z))>105||this.regionAt(z).weights.village<.7)return 0;this.neighborhoodLaneCache ||= new Map();const key=Math.floor(z/64);if(!this.neighborhoodLaneCache.has(key)){if(this.neighborhoodLaneCache.size>=64)this.neighborhoodLaneCache.delete(this.neighborhoodLaneCache.keys().next().value);this.neighborhoodLaneCache.set(key,this.nearbyLotsAt(z).filter(l=>l.neighborhood).flatMap(l=>blockLanes(l.neighborhood)));}return laneInfluence(this.neighborhoodLaneCache.get(key),x,z,q=>this.roadCenter(q));}
   nearbyLotsAt(z) {
     this.lotCellCache ||= new Map();const key=Math.floor(z/64);
     if(!this.lotCellCache.has(key))this.lotCellCache.set(key,this.buildingLotsNear((key+.5)*64,170).filter(l=>!l.countyDistrict));

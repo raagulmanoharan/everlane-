@@ -29,6 +29,21 @@ import {mapBoardPose} from './sign-orientation.js';
 import {drawWayfindingArrow} from './wayfinding-arrow.js';
 import {clipSadHillRoadVisual} from './sad-hill-arena.js';
 
+// The crossarm is centred 60 cm below the pole tip. Rotate the attachments
+// with the actual arm at EACH end, including opposite sides of a hairpin.
+export function wireAnchor(world,plan,q){
+ const {x,z}=sitePoint(plan,q.x,q.z),angle=plan.angle+q.angle;
+ return {x,y:world.groundHeightAt(x,z)+6.47,z,dx:Math.cos(angle),dz:-Math.sin(angle)};
+}
+export function wireCurve(a,b,offset,ox=0,oz=0){
+ const at=p=>new THREE.Vector3(p.x-ox+p.dx*offset,p.y,p.z-oz+p.dz*offset);
+ const start=at(a),end=at(b),control=start.clone().lerp(end,.5);
+ // Parabolic sag for a taut, lightly loaded span. A Bezier control
+ // displacement contributes half its value at the centre of the span.
+ control.y-=2.2;
+ return new THREE.QuadraticBezierCurve3(start,control,end);
+}
+
 // Batches only the segments owned by this tile. Every road has shared endpoints.
 export function* buildAuthoredApproaches(world,group,ox,oz){
  yield* buildCountyStreets(world,group,ox,oz);
@@ -282,7 +297,18 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   const fixtures=journeyFixtures(p);
   for(const b of fixtures.boxes){if(++work%16===0)yield;const q=sitePoint(p,b.x,b.z);if(!owns(q))continue;if(b.material==='gravel'&&!b.solid&&b.h<.15){const g=createMuddyPullOff(world,q.x,q.z,b.w,b.d,ox,oz,p.angle+b.angle);add(g,world.terminalRoadMaterial);}else box(q.x,world.groundHeightAt(q.x,q.z)+b.y,q.z,b.w,b.h,b.d,materials[b.material],p.angle+b.angle);}
   for(const [i,t]of fixtures.trees.entries()){const q=sitePoint(p,t.x,t.z);if(!owns(q))continue;group.userData.trees||=[];group.userData.trees.push({id:p.id+':orchard:'+i,wx:q.x,wz:q.z,x:q.x-ox,z:q.z-oz,y:world.groundHeightAt(q.x,q.z)-.03,scale:t.scale,rotation:i*2.37,conifers:t.conifers,forest:.5});}
-  for(const wire of fixtures.wires){yield;const a=sitePoint(p,wire.a.x,wire.a.z),b=sitePoint(p,wire.b.x,wire.b.z);if(!owns(a))continue;const ay=world.groundHeightAt(a.x,a.z)+6.6,by=world.groundHeightAt(b.x,b.z)+6.6;for(const offset of [-.9,0,.9])for(let i=0;i<12;i++){const t=i/12,u=(i+1)/12,v0=new THREE.Vector3(a.x+(b.x-a.x)*t-ox,ay+(by-ay)*t-Math.sin(t*Math.PI)*1.1,a.z+(b.z-a.z)*t-oz+offset),v1=new THREE.Vector3(a.x+(b.x-a.x)*u-ox,ay+(by-ay)*u-Math.sin(u*Math.PI)*1.1,a.z+(b.z-a.z)*u-oz+offset),g=new THREE.CylinderGeometry(.023,.023,v0.distanceTo(v1),3);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v1.clone().sub(v0).normalize()));g.translate(...v0.add(v1).multiplyScalar(.5).toArray());add(g,materials.metal);}}
+  for(const {a,b} of fixtures.wires){
+   const centre=sitePoint(p,(a.x+b.x)*.5,(a.z+b.z)*.5);
+   if(!owns(centre))continue;
+   const from=wireAnchor(world,p,a),to=wireAnchor(world,p,b);
+   for(const offset of [-.95,0,.95]){
+    // A continuous tube per conductor, batched with the other roadside steel.
+    // Twelve separate capped cylinders per conductor left visible joints.
+    const curve=wireCurve(from,to,offset,ox,oz);
+    add(new THREE.TubeGeometry(curve,12,.023,3,false),materials.metal);
+    yield;
+   }
+  }
   for(const l of fixtures.lights){const q=sitePoint(p,l.x,l.z);if(!owns(q))continue;registerPracticalLights(group,{position:new THREE.Vector3(),rotation:{y:0},userData:{practicalLights:[{kind:'porch',position:[q.x,world.groundHeightAt(q.x,q.z)+l.y,q.z],target:[q.x,.06+world.groundHeightAt(q.x,q.z),q.z],power:1400,range:25,angle:1.1,color:0xffd3a2}]}},{id:p.id+':street',x:0,y:0,z:0,angle:0});}
   const u=p.journey.underpass;if(u&&owns(u)){for(const b of journeyFixtureColliders(world,p).filter(b=>b.id.includes(':abutment:')||b.id.endsWith(':roof')))box(b.x,b.y,b.z,...b.halfExtents.map(v=>v*2),materials.concrete);}
  }

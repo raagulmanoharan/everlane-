@@ -4,7 +4,9 @@ import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
 import {sitePoint} from '../src/authored-sites.js';
 import {sampleJourney} from '../src/authored-journeys.js';
-import {roadCells} from '../src/destination-road-network.js';
+import {roadCells,nearestRoadSurface,vergeClearance} from '../src/destination-road-network.js';
+import {journeyFixtures} from '../src/journey-fixtures.js';
+import {wireAnchor,wireCurve} from '../src/authored-approaches.js';
 import {cloudBelts,sampleCloudBelt} from '../src/hill-weather.js';
 import {retainingFace} from '../src/meridian-cuttings.js';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
@@ -80,3 +82,57 @@ for(let s=road.length-2140;s<road.length;s+=2){
 }
 assert(inside>250&&inside<1000,'only part of the road should be in cloud');
 console.log({inside,belts:zones.length});
+
+// Compare both pavement triangles against the independently triangulated
+// terrain, including the edges of the carriageway on the inside of bends.
+let pavementSamples=0,minGap=Infinity;
+for(const cell of roadCells(site)){
+  if(cell.edge!=='main'||cell.toS<road.length-2140)continue;
+  const [a,b,c,d]=cell.points;
+  for(let i=0;i<6;i++)for(let j=0;j<=16;j++){
+    const u=i/6,v=j/16;
+    const at=k=>u+v<=1?a[k]*(1-u-v)+c[k]*u+b[k]*v:d[k]*(u+v-1)+b[k]*(1-u)+c[k]*(1-v);
+    minGap=Math.min(minGap,at(1)-world.groundHeightAt(at(0),at(2)));
+    pavementSamples++;
+  }
+}
+assert(pavementSamples>70000&&minGap>.03,'terrain rises through the Meridian road');
+
+// Cache collisions, signed cell boundaries, both shoulders and intersections.
+const authored=world.authored();
+let checkedRoots=0;
+for(let s=road.length-2140;s<road.length;s+=4){
+  const q=sample(s);
+  for(const offset of [-16,-8,-5,-4,-3,0,3,4,5,8,16]){
+    const x=q.x+offset*q.tz,z=q.z-offset*q.tx;
+    const full=nearestRoadSurface(site,x,z),gap=full.distance-full.width/2;
+    assert(Math.abs(Math.min(8,vergeClearance(site,x,z))-Math.min(8,gap))<1e-6);
+    const w=sitePoint(site,x,z),footprint={clearance:Infinity};
+    if(authored.groundcoverExcludes(w.x,w.z,.15,footprint)||gap>6)continue;
+    assert(gap>=.25&&Math.abs(gap-footprint.clearance)<1e-6,'missing grass envelope');
+    checkedRoots++;
+  }
+}
+assert(checkedRoots>500);
+
+let wires=0,minWire=Infinity;
+for(const {a,b} of journeyFixtures(site).wires){
+  const from=wireAnchor(world,site,a),to=wireAnchor(world,site,b);
+  for(const offset of [-.95,0,.95]){
+    const curve=wireCurve(from,to,offset,site.x,site.z);
+    for(const [t,pole] of [[0,a],[1,b]]){
+      const p=curve.getPoint(t);
+      const tip=sitePoint(site,pole.x+offset*Math.cos(pole.angle),pole.z-offset*Math.sin(pole.angle));
+      assert(Math.hypot(p.x+site.x-tip.x,p.z+site.z-tip.z)<1e-5,'loose span at a rotated crossarm');
+    }
+    for(let k=0;k<=24;k++){
+      const p=curve.getPoint(k/24),x=p.x+site.x,z=p.z+site.z;
+      const lane=nearestRoadSurface(site,x,z,{worldSpace:true});
+      assert(p.y-world.groundHeightAt(x,z)>4,'wire intersects the hillside');
+      if(lane&&lane.distance<lane.width/2+.4)minWire=Math.min(minWire,p.y-lane.surfaceY);
+    }
+    wires++;
+  }
+}
+assert(wires>100&&Number.isFinite(minWire)&&minWire>5,'wire too low across a bend');
+console.log({pavementSamples,minGap,checkedRoots,wires,minWire});

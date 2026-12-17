@@ -88,8 +88,8 @@ export function createWetReflection({reflectionEnabled,reflectionSize,tDepth,nea
 	}, { color: 'vec3', uv: 'vec2', z: 'float', return: 'vec3' } );
 }
 
-export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,volumeCameraWorld,volumeEye,volumeGround,volumeDensity,volumeSunDirection,volumeFogColor,volumeDaylight,volumeSunColor}){
- return /*@__PURE__*/ Fn( ( [ color, uv ] ) => {
+export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,volumeCameraWorld,volumeEye,volumeGround,volumeDensity,volumeHill,volumeSunDirection,volumeFogColor,volumeDaylight,volumeSunColor}){
+ return /*@__PURE__*/ Fn( ( [ color, uv, adjacent ] ) => {
 
 		const hit = (volumeInverseProjection.mul( nativeClip( uv, tDepth.sample( uv ).level(0).r ) )).toVar();
 		const delta = (volumeCameraWorld.mul( vec4( hit.xyz.div( hit.w ), 0. ) ).xyz).toVar();
@@ -106,9 +106,33 @@ export function createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,
 		const phase = (div( .9375, pow( max( .04, sub( 1.0625, mul( .5, cosine ) ) ), 1.5 ) )).toVar();
 		const airLight = (volumeFogColor.mul( mix( mix( .68, .38, volumeDaylight ), .78, skyAccess ) ).add( volumeSunColor.mul( phase ).mul( .035 ) )).toVar();
 
+		// Thin geometry can miss all four depth taps. Estimate the portion of its
+		// own ray in the same cloud bank, without sampling a second noise field.
+		// Quadratic intervals preserve near visibility even against a distant sky.
+		If( volumeHill.z.greaterThan( 0. ), () => {
+			const end = min( distance, 900. ).toVar();
+			const rise = delta.y.div( max( distance, .001 ) ).toVar();
+			const coverage = float( 0. ).toVar();
+			Loop( 5, ( { i } ) => {
+				const a = float( i ).mul( .2 ), b = a.add( .2 );
+				const start = end.mul( a ).mul( a ), finish = end.mul( b ).mul( b );
+				const mid = mix( start, finish, .5 ).toVar();
+				const level = volumeEye.y.add( rise.mul( mid ) );
+				const edge = abs( level.sub( volumeHill.x ) ).div( max( volumeHill.y, .01 ) );
+				const layer = sub( 1., smoothstep( .44, 1.54, edge ) );
+				const veil = smoothstep( 5., 54., mid ).mul( .75 ).add( .25 );
+				coverage.addAssign( finish.sub( start ).mul( layer ).mul( veil ) );
+			} );
+			trans.mulAssign( exp( coverage.mul( volumeHill.z ).mul( -.98 ) ) );
+			// Match the surrounding scattered light once both rays are opaque.
+			// Never apply background fog to a nearby car, cable or guardrail.
+			const dense = sub( 1., smoothstep( .04, .40, max( trans, adjacent.a ) ) );
+			airLight.assign( mix( airLight, adjacent.rgb.div( max( .5, sub( 1., adjacent.a ) ) ), dense ) );
+			trans.assign( mix( trans, adjacent.a, dense ) );
+		} );
 		return color.mul( trans ).add( airLight.mul( sub( 1., trans ) ) );
 
-	}, { color: 'vec3', uv: 'vec2', return: 'vec3' } );
+	}, { color: 'vec3', uv: 'vec2', adjacent: 'vec4', return: 'vec3' } );
 }
 
 export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,tVolume,thinSurfaceFog}){
@@ -121,7 +145,7 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 		} );
 
 		const p = (uv.mul( volumeSize ).sub( .5 )).toVar(), base = (floor( p )).toVar(), f = (fract( p )).toVar();
-		const sum = (vec4( 0. )).toVar();
+		const sum = (vec4( 0. )).toVar(), adjacent = vec4( 0. ).toVar();
 		const total = (float( 0. )).toVar();
 
 		Loop( { start: 0, end: 2, name: 'y' }, ( { y } ) => {
@@ -132,8 +156,10 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 				const d = (tDepth.sample( q ).level(0).r).toVar();
 				const sampleZ = (near.mul( far ).div( max( .000001, far.sub( d.mul( far.sub( near ) ) ) ) )).toVar();
 				const w = (select( x.equal( 0 ), sub( 1., f.x ), f.x ).mul( select( y.equal( 0 ), sub( 1., f.y ), f.y ) )).toVar();
+				const tap = tVolume.sample( q ).level(0).toVar();
+				adjacent.addAssign( tap.mul( w ) );
 				w.mulAssign( exp( abs( sampleZ.sub( z ) ).negate().div( add( .08, z.mul( .025 ) ) ) ) );
-				sum.addAssign( tVolume.sample( q ).level(0).mul( w ) );
+				sum.addAssign( tap.mul( w ) );
 				total.addAssign( w );
 
 			} );
@@ -149,7 +175,7 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 		// As a silhouette moves between depth taps, confidence changes
 		// continuously instead of flipping between two unrelated fog values.
 		If( total.lessThan( .22 ), () => {
-			result.assign( mix( thinSurfaceFog( color, uv ), result, smoothstep( .002, .22, total ) ) );
+			result.assign( mix( thinSurfaceFog( color, uv, adjacent ), result, smoothstep( .002, .22, total ) ) );
 		} );
 		return result;
 

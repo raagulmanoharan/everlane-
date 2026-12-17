@@ -87,6 +87,18 @@ try{
    const support=county.nearest(p.x,p.z,{radius:24});if(!support||support.distance>support.width/2+.1)throw Error('Town sweep leaves real released pavement at '+s);path.push(p);
   }
   town={district,targetSpeed:Math.min(opt.targetSpeed,...roads.map(r=>r.speed||opt.targetSpeed)),anchorParcel:court.id,roadParent:parent,roadIds:[...new Set(path.map(p=>p.id))],nearbyParcels:density,anchor:{x:court.x,z:court.z}};
+ }else if(opt.scenario==='drive-start'&&opt.startId==='meridian'){
+  plan=world.authored().plan('north_observatory');
+  const edge=plan.journey.edges.find(e=>e.id==='main');
+  const length=Math.min(2140,opt.distance),offset=edge.length-2140;
+  // Match the lane and the exact starting station of the public scenic link.
+  const count=Math.ceil(length/opt.step);
+  for(let i=0;i<=count;i++){
+   const s=length*i/count,q=sampleJourney(plan,'main',(offset+s)/edge.length);
+   const w=sitePoint(plan,q.x+q.tz*1.52,q.z-q.tx*1.52);
+   path.push({...w,y:q.y+1.2,s});
+  }
+  startDistance=boundsDistance(plan,path[0]);
  }else if(opt.scenario==='drive-start'&&opt.startId==='crosstown'){
   const {avenueAt}=await import('/src/crosstown.js');
   const d=opt.reverse?-1:1;
@@ -163,12 +175,25 @@ try{
    for(let z=Math.round(CT_LIMITS.north/64)*64;z<=CT_LIMITS.south;z+=64)
     street.push(...avenueTrees(county,x,z));
  }
- const sampleTrees=()=>{
-  camera.getWorldDirection(forward);
+ if(opt.startId==='meridian'&&plan){
+  const {headlandTrees}=await import('/src/headland-woods.js');
+  // Enumerate planned trees independently of the renderer’s tile membership.
+  const cx=Math.round(plan.x/64),cz=Math.round(plan.z/64);
+  for(let z=cz-14;z<=cz+14;z++)for(let x=cx-13;x<=cx+13;x++){
+   for(const stem of headlandTrees(world,x,z))if(stem)street.push(stem);
+  }
+ }
+ const sampleTrees=(step)=>{
+  const eye=camera?.position||position;
+  if(camera)camera.getWorldDirection(forward);
+  else{
+   const next=path[Math.min(path.length-1,step+1)],prev=path[Math.max(0,step-1)];
+   forward.set(next.x-prev.x,0,next.z-prev.z).normalize();
+  }
   const v=world.vegetation;
   for(const t of street){
-   const x=t.wx-camera.position.x,z=t.wz-camera.position.z,d=Math.hypot(x,z);
-   if(d>110||x*forward.x+z*forward.z<d*.6)continue;
+   const x=t.wx-eye.x,z=t.wz-eye.z,d=Math.hypot(x,z);
+   if(d>110||x*forward.x+z*forward.z<d*.6){if(opt.startId==='meridian')native.delete(t.id);continue;}
    const r=v.records.get(t.id);
    treeCoverage.samples++;seen.add(t.id);
    const full=r?.full?.visible&&r.fullBark?.visible&&d<v.highEnd;
@@ -229,7 +254,7 @@ try{
     roadChecks.push({step:i,station:p.s,position:position.toArray(),visibleRoad:!!hit,representation:detailed?'detail':backup?'reserve':null,roadY:hit?.point.y??null});
    }
    frames.push({step:i,s:p.s,position:position.toArray(),ms,streamBudget:world.streamWorkBudget.state,scheduledStartMs,scheduleLatenessMs,phases:perFrame,authoredPreparation:preparation(),...c});for(const [key,value]of Object.entries(c))maxima[key]=Math.max(maxima[key]??-Infinity,value);
-   if(street.length&&i%6===0)sampleTrees();
+   if(street.length&&i%6===0)sampleTrees(i);
    if(ms>16.67)spikes.push({step:i,s:p.s,ms,phases:{...perFrame},...c});sampleEvents(i);if(i%64===0)sampleCoverage(i);
    if(world.vegetation.error)throw world.vegetation.error;
    if(i%opt.yieldEvery===0&&(!period||performance.now()>=wallStart+(i+1)*period)){workerYields++;await tick();}if(i%256===0){probe.step=i;console.log('COUNTY_PROFILE_SWEEP',i,driver?Math.round(driver.state.progress)+' / '+Math.round(driver.state.length)+' m':path.length);}

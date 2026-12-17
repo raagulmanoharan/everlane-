@@ -38,6 +38,41 @@ function roadWindow(grid,cx,cz){
  return segments;
 }
 
+// Low plants need only the nearest pavement edge within their wind envelope.
+// A 16 m bin is contained in one 64 m query cell. Filter the same ordered
+// segments once for nearby roots, retaining ties at junctions and bridges.
+// Four adjacent tiles fit the fixed window. Reindexing drops the old bins.
+const vergeBins=new WeakMap();
+export function vergeClearance(plan,x,z){
+ const grid=plan.journey?.grid;if(!grid)return Infinity;
+ let bins=vergeBins.get(grid);
+ if(!bins){
+  const radius=8+Math.max(...plan.journey.edges.map(e=>e.width*.5));
+  bins={radius,slots:new Array(256)};vergeBins.set(grid,bins);
+ }
+ const ix=Math.floor(x/16),iz=Math.floor(z/16),slot=(ix&15)*16+(iz&15);
+ let cell=bins.slots[slot];
+ if(!cell||cell.ix!==ix||cell.iz!==iz){
+  const r=bins.radius,x0=ix*16-r,x1=(ix+1)*16+r,z0=iz*16-r,z1=(iz+1)*16+r;
+  const segments=[];
+  for(const q of roadWindow(grid,ix>>2,iz>>2)){
+   const {a,b}=q;
+   if(Math.max(a.x,b.x)<x0||Math.min(a.x,b.x)>x1||
+      Math.max(a.z,b.z)<z0||Math.min(a.z,b.z)>z1)continue;
+   segments.push(q);
+  }
+  cell=bins.slots[slot]={ix,iz,segments};
+ }
+ let best=bins.radius*bins.radius,half=0;
+ for(const seg of cell.segments){
+  const {a,b}=seg,dx=b.x-a.x,dz=b.z-a.z;
+  const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1));
+  const d=(x-(a.x+dx*t))**2+(z-(a.z+dz*t))**2;
+  if(d<best){best=d;half=seg.width*.5;}
+ }
+ return half?Math.sqrt(best)-half:Infinity;
+}
+
 export function indexRoadNetwork(network){
  const grid=new Map();
  for(const edge of network.edges)for(let i=1;i<edge.points.length;i++){

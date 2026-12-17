@@ -3,7 +3,7 @@ import {sub,vec4,Fn,vec2,If,float,select,abs,add,Loop,max,smoothstep,clamp,mix,m
 import {stageBindings} from './stage.js';
 import {createNativeClip,createSoftOcclusion,createWetReflection,createThinSurfaceFog,createVolumeComposite} from './optical-compositors.js';
 export function photoStage(uniforms){
- const {vUv,gl_FragCoord,tDiffuse,tDepth,near,far,focusDistance,focalLength,fStop,finder,frame,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","focusDistance":"float","focalLength":"float","fStop":"float","finder":"float","frame":"vec4","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
+ const {vUv,gl_FragCoord,tDiffuse,tDepth,near,far,focusDistance,focalLength,fStop,finder,frame,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","focusDistance":"float","focalLength":"float","fStop":"float","finder":"float","frame":"vec4","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
 
 	const nativeClip = createNativeClip();
 
@@ -12,7 +12,7 @@ export function photoStage(uniforms){
 
 	const applyWetReflection = createWetReflection({reflectionEnabled,reflectionSize,tDepth,near,far,tReflection});
 
-	const thinSurfaceFog = createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,volumeCameraWorld,volumeEye,volumeGround,volumeDensity,volumeSunDirection,volumeFogColor,volumeDaylight,volumeSunColor});
+	const thinSurfaceFog = createThinSurfaceFog({volumeInverseProjection,nativeClip,tDepth,volumeCameraWorld,volumeEye,volumeGround,volumeDensity,volumeHill,volumeSunDirection,volumeFogColor,volumeDaylight,volumeSunColor});
 
 	const applyVolume = createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,tVolume,thinSurfaceFog});
 

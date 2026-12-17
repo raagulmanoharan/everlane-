@@ -5,6 +5,7 @@ import {generateBotanical} from '../src/botanical-geometry.js';
 import {variation} from '../src/botanical-plan.js';
 import {readFileSync} from 'node:fs';
 import {createShrubStandin} from '../src/shrub-standins.js';
+import {bankVisible} from '../src/world-streaming.js';
 
 const scene=new THREE.Scene(),batches=createUnderstoryBatches(scene),geometry=new THREE.BoxGeometry(.3,.5,.3),material=new THREE.MeshStandardMaterial();
 const prototype={kind:'grass',variant:0,stages:[true,false].map(high=>({high,parts:[{geometry,material}]}))};
@@ -16,6 +17,14 @@ const pending=new THREE.Group(),versions=meshes.map(m=>m.instanceMatrix.version)
 batches.add(pending,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 batches.release(pending);batches.update(viewer);
 assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'staging and cancelling an invisible tile must not upload every live shrub again');
+const distant=new THREE.Group();scene.add(distant);
+batches.add(distant,prototype,[{x:240,z:0}],[new THREE.Matrix4().makeTranslation(240,0,0)],{staticTransforms:true});
+batches.update(viewer);
+batches.release(distant);distant.removeFromParent();batches.update(viewer);
+assert.deepEqual(meshes.map(m=>m.instanceMatrix.version),versions,'publishing and removing distant tiles should leave live GPU buffers alone');
+const bank={boundingSphere:new THREE.Sphere(new THREE.Vector3(-20,50,0),12)};
+assert(bankVisible(bank,{x:140,z:0},viewer,112),'near edge is still fading even though the tile centre is out of range');
+assert(!bankVisible(bank,{x:145,z:0},viewer,112),'fully faded group should be culled');
 const samePool=meshes.map(m=>m.uuid),other=new THREE.Group();scene.add(other);batches.add(other,prototype,points,matrices,{staticTransforms:true});batches.update(viewer);
 assert.equal(batches.state.residentBatches,2,'another tile must reuse the same draw batches');assert.equal(batches.state.activeInstances,8);assert.equal(batches.state.dropped,0);
 batches.release(group);group.removeFromParent();batches.update(viewer);assert.equal(batches.state.activeInstances,4,'retired roots disappear without waiting for movement');

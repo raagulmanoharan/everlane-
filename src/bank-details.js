@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {silhouetteFade} from './render/detail-nodes.js';
 import scans from './bank-scans.json' with {type:'json'};
 import Alea from 'alea';
 import {nearestJourney} from './authored-journeys.js';
@@ -71,6 +72,8 @@ export function createBankDetails(world){
     roughness:.87,color:0xcfcdc1,vertexColors:true});
   const leaf=new MeshStandardNodeMaterial({map:world.fernMap,color:0xc8cea7,
     vertexColors:true,alphaTest:.41,side:THREE.DoubleSide,roughness:.79});
+  // Thin the cutout tips with distance, before the batch can be retired.
+  silhouetteFade(leaf,68,112);
   const transform=new THREE.Object3D(),tint=new THREE.Color();
   function batch(group,list,geometry,material,ox,oz){
     if(!list.length)return;

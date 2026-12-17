@@ -60,6 +60,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   const badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
   if(split)for(let i=1;i<4;i++){yield;patches.push(acquirePatch());}
   const surface={y:0,normal:new THREE.Vector3()},ecology=[0,0,0],ecologySeed=ecologyUniform(world).value;
+  const footprint={clearance:Infinity};
   const cemeteries=(world.authored?.().near?.(oz,size)||[]).filter(p=>p.id==='sad_hill');
   if(cemeteries[0])world.grassCemetery?.value.set(cemeteries[0].x,cemeteries[0].z,156);
   for(let i=0;i<grid*grid;i++){
@@ -79,7 +80,8 @@ export function* buildGrassCover(world,geometry,cx,cz){
     const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.30);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
-    if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
+    footprint.clearance=pavementDistance??Infinity;
+    if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance,footprint)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     if(d<11.5){const site=world.siteAt(wz);if(site.active&&Math.abs(wz-site.z)<15)continue;}
     // Forest and field queries have no effect on rejected roots.
     const field=world.ruralFieldAt(wz),woodland=world.forestAt(wx,wz,field);
@@ -101,7 +103,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
     scale.set(width*turfWidth,height*shoulderScale*turfHeight,width*(.88+accent*.23)*turfWidth);
     // Roots remain dense on soil. Only the broad clump contracts at a paved
     // edge; formerly its 2m cards projected from a root merely .15m away.
-    if(pavement?.records)fitGrassClumpToPavement(scale,surface.normal,pavementDistance,.82,accent);
+    if(footprint.clearance<Infinity)fitGrassClumpToPavement(scale,surface.normal,footprint.clearance,.82,accent);
     world.matrix.compose(point.set(x,surface.y-.035,z),q,scale);
     const patchData=patches[split?Number(ix>=grid/2)+2*Number(iz>=grid/2):0];
     const grass=patchData.mesh,used=grass.count++;

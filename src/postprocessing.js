@@ -73,7 +73,7 @@ export function createPostProcessing(renderer,scene,camera,{width=1,height=1,den
     u.aoSize.value.copy(ao.occlusion.uniforms.targetSize.value);u.aoStrength.value=ao.enabled?ao.strength:0;
     u.volumeSize.value.set(volume.targetBuffer.width,volume.targetBuffer.height);u.volumeEnabled.value=volume.enabled?1:0;
     u.volumeDensity.value=air.fogDensity.value;u.volumeGround.value=air.surfaceMist.value.z;u.volumeDaylight.value=air.daylight.value;
-    for(const [key,source]of [['volumeFogColor','fogColor'],['volumeSunColor','sunColor'],['volumeSunDirection','sunDirection'],['volumeEye','eye']])u[key].value.copy(air[source].value);
+    for(const [key,source]of [['volumeFogColor','fogColor'],['volumeSunColor','sunColor'],['volumeSunDirection','sunDirection'],['volumeEye','eye'],['volumeHill','hillCloud']])u[key].value.copy(air[source].value);
     u.volumeInverseProjection.value.copy(camera.projectionMatrixInverse);u.volumeCameraWorld.value.copy(camera.matrixWorld);
   }
   function update(dt,weather={},motion={}){
