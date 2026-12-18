@@ -4,6 +4,12 @@ Drive the [three-way fork](https://everwild-exploration.vercel.app/?route=forest
 
 The [road audit](../../../performance/RURAL-ROADS.md) covers geography, driving checks and how to reproduce the results.
 
+## Live build
+
+![The public game at Forest Circuit](live.webp)
+
+This frame comes from the normal [Forest Circuit start](https://everwild-exploration.vercel.app/?route=forest-fork&view=chase), before the junction. The test read the presented texture directly at the first frame with the game's standard chase camera and no QA mode. This is the 1088 × 612 WebGPU canvas from [the deployed game](https://github.com/raagulmanoharan/everlane-/commit/30443d2f2de0aa7e3a0e6c33d25e2b863282e6d7). The browser's control overlay is separate from the canvas.
+
 ## The fork in Forest Circuit
 
 ![The left branch bends around a stand of trees. Both outer rails continue through the turn.](approach.webp)
@@ -52,4 +58,4 @@ The camera returned to the same headland junction after visiting Blackwater, For
 | --- | --- |
 | ![First headland view](split.webp) | ![Headland after long relocations](return.webp) |
 
-All the images above are WebGPU gameplay frames. The earlier captures used the [previous public build](https://github.com/raagulmanoharan/everlane-/commit/fd8036522c8b325e3f2d1d2db69f743fe6e9cbc7). The updated captures used local release builds, with fixed QA positions and camera overrides for inspection. Each WebP is a lossless copy of a 1088 × 612 browser capture. The [ImageGen study](direction.png) is a design reference, separate from the game frames.
+All the images above are WebGPU gameplay frames. The earlier captures used the [previous public build](https://github.com/raagulmanoharan/everlane-/commit/fd8036522c8b325e3f2d1d2db69f743fe6e9cbc7). The remaining updated captures used local release builds, with fixed QA positions and camera overrides for inspection. The inspection frames are lossless copies of 1088 × 612 browser captures. The [ImageGen study](direction.png) is a design reference, separate from the game frames.
