@@ -45,9 +45,8 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   menu.querySelector('.field-guide-host').after(directory);
   const cue=document.createElement('output');
   cue.className='county-turn';
-  cue.innerHTML='<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M9 32V20Q9 12 17 12H33M24 3L33 12 24 21"/></svg><span></span>';
   hud.append(cue);
-  const distance=cue.querySelector('span');
+  let turn=null;
   const view={width:0,height:0,x:0,z:0,scale:1,angle:0,tilt:1,regional:true};
   let paths,paint,places=[],hits=[],planner,hover=null;
   let route=null,destination=null,proposal=null,guide=null,job=null,nudge;
@@ -157,10 +156,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     else browse(0);
   }
   function showCue(hint){
-    if(!hint){if(cue.dataset.side){delete cue.dataset.side;cue.removeAttribute('aria-label');}return;}
-    cue.dataset.side=hint.side;
-    cue.setAttribute('aria-label','Turn '+hint.side+' '+hint.distance);
-    if(distance.textContent!==hint.distance)distance.textContent=hint.distance;
+    if(turn?.at===hint?.at&&turn?.side===hint?.side)return;
+    turn=hint;
+    // The scene carries the entire visual. Announce the direction just once.
+    cue.textContent=turn?'Turn '+turn.side:'';
   }
   function install(target,result){
     destination=target;route=result;focus=hover=null;guide=result?routeGuide(result):null;
@@ -349,8 +348,9 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   menu.addEventListener('click',choosePlace);
   return {setPanel,update,
+    get turn(){return turn;},
     get state(){const {rise,...camera}=view;return {opened,view:camera,surveyReady:!!rise,player:{x:position.x,z:position.z,heading:heading()},
-      route:route&&{name:route.name,metres:route.metres,x:route.x,z:route.z},mode,focus:focus?.id||null,cue:cue.dataset.side||null,models:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
+      route:route&&{name:route.name,metres:route.metres,x:route.x,z:route.z},mode,focus:focus?.id||null,cue:turn?.side||null,models:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
     dispose(){
       observer.disconnect();cancelAnimationFrame(frame);
       menu.removeEventListener('click',choosePlace);cue.remove();directory.remove();root.replaceChildren();

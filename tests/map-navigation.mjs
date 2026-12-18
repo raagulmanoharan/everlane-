@@ -19,10 +19,10 @@ function checkProjection(x,z,camera){
 for(let k=0;k<county.points.length;k+=8*59)checkProjection(county.points[k],county.points[k+2],view);
 const cue=turnNudge();
 assert.equal(cue({arrow:'●',metres:30,s:345},14,0),null);
-const fork={arrow:'↱',metres:118,s:350};
+const fork={arrow:'↱',metres:118,s:350,at:{x:28,z:41,s:350}};
 assert.equal(cue(fork,10,10),null);
 fork.metres=35;
-assert.equal(cue(fork,10,20).side,'right');
+assert.deepEqual(cue(fork,10,20),{side:'right',at:fork.at});
 assert.equal(cue(fork,0,100).side,'right');
 assert.equal(cue(fork,0,6300),null);
 assert.equal(cue({arrow:'↰',metres:32,s:760},10,6400).side,'left');
@@ -45,6 +45,23 @@ for(const site of sites){
   checkProjection(goal.x,goal.z,{...view,x:site.x,z:site.z,scale:.62,tilt:.8,angle:-2.129,regional:false});
   const pin=mapPin(plan,county,goal,.6);
   assert(!pin.error,site.id+' '+pin.error);
+  if(site.id==='keeper_pier'){
+    // Both signed entrances peel away at less than six degrees. Use the
+    // shoulder on the approached side, and stay silent when continuing.
+    const road=county.roads.get(site.receivingRoad.id);
+    const station=i=>{
+      const k=(road.start+i)*8;
+      return {x:county.points[k],z:county.points[k+2]};
+    };
+    const north=station(road.count-2),south=station(Math.round((road.count-1)*.708));
+    for(const [from,to,side] of [[north,south,'right'],[south,north,'left']]){
+      const turn=routeGuide(plan(from,pin.hit))(from);
+      assert.equal(turn.name,site.name);
+      assert.equal(turnNudge()({...turn,metres:25},12,0).side,side);
+      assert(Math.hypot(turn.at.x-from.x,turn.at.z-from.z)>90);
+      assert.equal(routeGuide(plan(from,to))(from).arrow,'●');
+    }
+  }
   const start=site.headland?scenicDriveStart(world,site.headland):{x:p[80],y:p[81],z:p[82]};
   const r=plan(start,pin.hit);
   assert(r&&r.legs[0].arc.section.parent===site.id,site.id);

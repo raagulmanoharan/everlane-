@@ -26,16 +26,22 @@ export function routeGuide(route){
   }
   for(const leg of route.legs){
     const {arc}=leg;
+    // The road into a site can run almost parallel to the through road.
+    // Its short connector points from the centreline to the actual exit.
+    if(arc.section.turn&&arc.section.approach&&previous&&!previous.arc.section.approach){
+      previous.shoulder=arc.enter;
+    }
     if(!arc.section.turn&&Math.abs(leg.to.s-leg.from.s)>.1){
       if(previous?.choice&&previous.arc.section.parent!==arc.section.parent){
-        const a=previous.arc.exit,b=arc.enter;
+        const a=previous.arc.exit,b=previous.shoulder||arc.enter;
         const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
-        if(Math.abs(angle)>.29)turns.push({s:previous.end,arrow:angle>0?'↱':'↰',name:arc.section.name});
+        const at=previous.end;
+        if(Math.abs(angle)>.29)turns.push({s:at.s,at,arrow:angle>0?'↱':'↰',name:arc.section.name});
       }
       previous={arc,choice:leg.choice};
     }
     traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
-    if(previous?.arc===arc)previous.end=distance;
+    if(previous?.arc===arc)previous.end=points.at(-1);
   }
   turns.push({s:distance,arrow:'●',name:route.name});
   let cursor=1;
@@ -66,6 +72,6 @@ export function turnNudge(){
       active=next.s;until=now+6200;
     }
     if(now>=until)return null;
-    return {side:next.arrow==='↱'?'right':'left',distance:next.metres<=8?'':distanceLabel(next.metres)};
+    return {side:next.arrow==='↱'?'right':'left',at:next.at};
   };
 }

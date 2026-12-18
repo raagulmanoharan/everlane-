@@ -101,16 +101,9 @@
 .chart-cross:before,.chart-cross:after{position:absolute;content:"";background:#fff9e9;left:0;top:10px;width:22px;height:2px}
 .chart-cross:after{transform:rotate(90deg)}
 .county-turn{
-  position:absolute;top:16%;left:50%;pointer-events:none;
-  display:flex;align-items:center;gap:9px;color:#ffe9bc;
-  font:500 clamp(16px,1.35vw,23px)/1 var(--font-ui);letter-spacing:.01em;
-  text-shadow:0 1px 5px #111c;filter:drop-shadow(0 1px 3px #101213a8);
-  opacity:0;transform:translate(-50%,5px);transition:opacity .32s,transform .4s;
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  white-space:nowrap;pointer-events:none;
 }
-.county-turn[data-side]{opacity:.92;transform:translate(-50%,0)}
-.county-turn svg{width:clamp(31px,2.8vw,45px);stroke:currentColor;stroke-width:3.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.county-turn[data-side="left"] svg{transform:scaleX(-1)}
-@media(prefers-reduced-motion:reduce){.county-turn{transition:none}}
 @container (max-width:950px){
   .pause-bar{padding:0 16px;gap:6px}
   .pause-brand{font-size:15px;letter-spacing:.16em}

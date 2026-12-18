@@ -9,6 +9,7 @@ import {createRuntimeTextureDelivery} from './render/texture-delivery.js';
 import {warmOpeningTextures} from './render/opening-textures.js';
 import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
+import {createTurnGlass} from './render/turn-glass.js';
 import {COUNTY} from './county-config.js';
 import {loadCountyAtlas} from './county-atlas.js';
 import {createStreamDiagnostics} from './stream-diagnostics.js';
@@ -119,6 +120,7 @@ try {
   const sceneBudget=createSceneBudget();
   let appliedSceneTier=-1,appliedReflectionTier;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
+  const glassReady=createTurnGlass(scene);
   let headlampLevel=0;
 
   await ui.progress('Preparing your car…',26);
@@ -303,8 +305,9 @@ try {
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=createDiscoveryJournal({world,seed:worldSeed,pauseMenu});
+  const turnGlass=await glassReady,hud=$('game-hud');
   const countyMap=createCountyMap({
-    world,position,menu:pauseMenu,hud:$('game-hud'),showMap:ui.showMap,
+    world,position,menu:pauseMenu,hud,showMap:ui.showMap,
     discovered:()=>journal.state.found,
     heading:()=>{const q=car.quaternion;return Math.atan2(-2*(q.x*q.z+q.w*q.y),2*(q.x*q.x+q.y*q.y)-1);}
   });
@@ -349,7 +352,9 @@ try {
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
     const state=environment.state;world.updateWeather(state);
-    countyMap.update(paused||photography.active||recoveryTransition.active,Math.abs(lastVelocity));
+    const hideNavigation=paused||photography.active||recoveryTransition.active;
+    countyMap.update(hideNavigation,Math.abs(lastVelocity));
+    turnGlass.update(dt,car,countyMap.turn,hideNavigation||hud.inert,state.daylight);
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
