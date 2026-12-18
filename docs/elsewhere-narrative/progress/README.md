@@ -1,6 +1,10 @@
 # Elsewhere | Implementation log
 
-**[Open work and acceptance criteria](remaining.md)** · [New edge cases](probes.json) · [Latest narrative checks](audit-suite.json)
+**[Chapter plan and acceptance criteria](remaining.md#chapter-index)** · [New edge cases](probes.json) · [Latest narrative checks](audit-suite.json)
+
+Start with [shared foundations](remaining.md#00-shared-foundations), then use chapters 01–13 for the story and 14–16 for the final reviews. The order is for production. The driving experience remains open. Each work ID has a single chapter. Each line belongs to the chapter where it plays, even when a recording session covers several chapters.
+
+Edit task states and closure evidence in `remaining.md`. Run `python3 tools/narrative/tracker.py` to check coverage and dependencies. Add `--export /tmp/elsewhere-review` to regenerate the chapter reader, workbook and Markdown copy. Keep work in progress in a separate copy of the workbook and merge accepted changes into the register before exporting again.
 
 Use the open register to decide what to implement or verify next. This page records earlier milestones and their evidence. The immutable references above came from `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a`. The game checkpoint is `7027de3` on `feat/west-reach-homecoming`. Only the twelve files under the supplied path were imported at `069c54a`. A tree diff of that commit against the source path was empty. No merge of old game code, save migration, voice generation or remote publication.
 

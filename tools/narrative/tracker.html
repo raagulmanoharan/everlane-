@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Elsewhere · Narrative register</title>
+<title>Elsewhere · Chapter plan</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#182f31;--gray:#526565;--paper:#f4f4ed;--rule:#c7d1c9;--sea:#225c5d}
@@ -78,18 +78,75 @@ header .wrap{padding:20px 0}
 .eyebrow{font-size:10px}
 }
 @media print{.tools,nav,.stats,#all{display:none} header{background:none;color:var(--ink)} header p{color:var(--ink);text-shadow:none} details{break-inside:avoid} .more,.voice .more{padding:0}}
+.chapterPage{display:grid;grid-template-columns:minmax(215px,28%) minmax(0,1fr);gap:4%;margin-top:24px}
+#chapterside{align-self:start;border-right:1px solid var(--rule);padding-right:14px}
+#chapterside button{display:grid;grid-template-columns:1.6rem 1fr 1.6rem;align-items:center;text-align:left;padding:8px 6px;width:100%;font-size:14px;line-height:1.35;gap:5px;border:0}
+#chapterside .eyebrow{color:var(--gray);font-size:10px;margin:16px 6px 5px}
+#chapterside .eyebrow:first-child{margin-top:0}
+#chapterside button[aria-pressed=true]{background:var(--sea);color:white}
+#chapterside button[aria-pressed=true] small{color:#e6f3e9}
+#chapterside button small:last-child{text-align:right}
+#chapterBody{min-width:0}
+#chapterBody h2{font:normal clamp(1.9rem,4vw,2.5rem)/1.14 Georgia,serif;letter-spacing:-.02em;margin:9px 0 12px}
+#chapterBody .eyebrow{font-size:11px;color:var(--sea)}
+#chapterBody .seat{background:#e1e9e4;border-left:3px solid #49766c;padding:12px 15px;margin:18px 0;font-size:15px}
+#chapterBody .seat b{display:block;margin-bottom:4px;color:var(--sea);font-size:13px}
+#chapterBody summary{grid-template-columns:66px 32px 62px 1fr 18px;gap:10px;padding:15px 0}
+#chapterBody summary strong{font-size:16px}
+#chapterBody aside{display:none}
+#chapterBody .more{padding:0 26px 15px 0}
+#chapterBody .more p{font-size:15px}
+#chapterBody .counts{margin:15px 0}
+#chapterBody .counts button,.refs button,.more button{font-size:13px;padding:4px 9px;background:#fafaf7;color:var(--sea)}
+#chapterBody .counts button:hover,.refs button:hover,.more button:hover{background:#e3e7dc}
+#chapterBody .switch{border-top:1px solid var(--rule);margin-top:24px;padding-top:17px}
+.refs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:12px 0}
+.refs small{margin:0 6px 0 0}
+.switch button{max-width:48%}
+#chapterMobile{display:none}
+#chapter{flex:1.4}
+#note button{margin-left:12px;padding:3px 9px}
+@media(max-width:960px){
+ .chapterPage{display:block;margin-top:16px}
+ #chapterside{display:none}
+ #chapterMobile{display:block;width:100%;margin-bottom:20px;color:var(--sea);font-size:16px}
+}
+@media(max-width:780px){
+ nav{gap:14px;justify-content:space-between;flex-wrap:nowrap;font-size:14px}
+ .tools select{width:100%}
+ #chapterBody summary{grid-template-columns:auto auto auto 1fr 16px;gap:6px}
+ #chapterBody .more{padding:0 0 12px}
+ #chapterBody .counts{gap:8px}
+ #chapterBody .counts button{font-size:12px}
+ .stats{margin:12px 0 18px;row-gap:8px}
+ .stats button{font-size:13px}
+}
+@media(max-width:420px){
+ nav{font-size:13px;gap:8px}
+ .switch button{padding:6px;font-size:13px}
+}
+@media print{#chapterside,#chapterMobile,.switch{display:none}.chapterPage{display:block}}
 </style>
 <header><div class="wrap">
 <div class="eyebrow">Elsewhere &nbsp; / &nbsp; Production notes</div>
-<h1>Narrative register</h1>
-<p>Start with the interrupted radio exchange, final window, saved passenger and fisherman’s detour. Each can cost a player part of the story.</p>
+<h1>Chapter plan</h1>
+<p>Start with the four continuity fixes, then work through the story one chapter at a time. Players remain free to take any road.</p>
 </div></header>
 <main class="wrap">
 <div class="stats" id="stats"></div>
-<nav aria-label="View"><button data-tab="work">Work</button><button data-tab="dialogue">Dialogue</button><button data-tab="brief">Brief coverage</button></nav>
+<nav id="tabs" aria-label="View"><button data-tab="chapters">Chapters</button><button data-tab="work">Work</button><button data-tab="dialogue">Dialogue</button><button data-tab="brief">Brief coverage</button></nav>
+<div id="chapterPage" class="chapterPage">
+  <div id="chapterside" role="group" aria-label="Chapters and open counts"></div>
+  <div>
+    <select id="chapterMobile" aria-label="Choose chapter"></select>
+    <section id="chapterBody" aria-label="Chapter tasks"></section>
+  </div>
+</div>
+<section id="directory" hidden>
 <div id="note"></div>
 <div class="tools" id="tools">
 <input type="search" id="q" aria-label="Search" placeholder="Search work or evidence">
+<select id="chapter" aria-label="Chapter"></select>
 <select id="group" aria-label="Stream or scene"></select>
 <select id="priority" aria-label="Priority"></select>
 <select id="status" aria-label="State"></select>
@@ -97,18 +154,27 @@ header .wrap{padding:20px 0}
 <button id="reset">Reset</button></div>
 <div class="counts"><small role="status" id="count"></small><button id="all">Expand all</button></div>
 <div id="list"></div>
-<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; 91d9091 &nbsp; / &nbsp; Brief ae79e45
-<p>Read-only view. The editable source is docs/elsewhere-narrative/progress/remaining.md. Source names without directories refer to src/narrative.</p>
+</section>
+<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; Game 91d9091 &nbsp; / &nbsp; Brief ae79e45
+<p>Read-only copy. Update State in the workbook’s Work sheet or edit docs/elsewhere-narrative/progress/remaining.md. The numbers beside chapters count open tasks. Shared tasks count once.</p>
 <p>12 narrative checks passed. The separate streaming test failed. Hardware frame pacing and unbriefed full-length drives remain open.</p></footer>
 </main>
 <script>
-const {rows,cues,sections}=/*DATA*/;
+const {rows,cues,sections,chapters}=/*DATA*/;
 const get=id=>document.getElementById(id);
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const choices=(key,title,values)=>get(key).replaceChildren(new Option(title,''),...[...new Set(values)].map(v=>new Option(v,v)));
 const tag=v=>'<span class="tag '+v.split(' ')[0]+'">'+esc(v)+'</span>';
 const count=(list,fn)=>list.filter(fn).length;
-let tab='work',expand=false;
+const taskById=new Map(rows.map(r=>[r.id,r]));
+const chapterById=new Map(chapters.map(c=>[c.code,c]));
+const label=c=>c.code+' · '+c.name;
+const nextTasks=c=>c.items.map(id=>taskById.get(id)).filter(r=>r.state!=='Closed');
+const chapterOptions=()=>chapters.map(c=>new Option(label(c),c.code));
+get('chapterMobile').replaceChildren(...chapterOptions());
+get('chapter').replaceChildren(new Option('All chapters',''),...chapterOptions());
+
+let tab='chapters',active=chapters[0].code,expand=false;
 const stats=[[count(rows,r=>r.state!=='Closed'),'Open items',()=>view('work')],
   [count(rows,r=>r.priority==='P0'&&r.state!=='Closed'),'Continuity risks',()=>view('work',{priority:'P0'})],
   [count(rows,r=>r.state==='Verify'),'Awaiting verification',()=>view('work',{status:'Verify'})],
@@ -116,39 +182,87 @@ const stats=[[count(rows,r=>r.state!=='Closed'),'Open items',()=>view('work')],
 for(const [n,title,action] of stats){
   const button=document.createElement('button');button.innerHTML='<b>'+n+'</b>'+title;button.onclick=action;get('stats').append(button);
 }
+function links(keys,title){
+ if(!keys.length)return '';
+ return '<div class="refs"><small>'+title+'</small>'+keys.map(id=>{
+   const r=taskById.get(id);
+   return '<button data-task="'+id+'" title="'+esc(r.title).replaceAll('"','&quot;')+'">'+id+' · '+r.chapter+'</button>';
+ }).join('')+'</div>';
+}
+function work(r){
+ const deps=r.dependencies==='–'?[]:r.dependencies.split(', ');
+ return '<details data-row="'+r.id+'" '+(expand?'open':'')+'><summary><span class="id">'+r.id+'</span>'+tag(r.priority)+tag(r.state)+
+ '<strong>'+esc(r.title)+'</strong><aside>'+esc(r.owner)+'</aside></summary><div class="more">'+
+ '<small>'+esc(label(chapterById.get(r.chapter)))+' &nbsp; / &nbsp; '+esc(r.owner)+' · '+esc(r.stream)+' · §'+r.sections.join(', ')+'</small>'+
+ links(deps,'Requires')+'<p></p><b>Evidence</b><p>'+esc(r.evidence)+
+ '</p><b>To close</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<p>'+esc(r.closure)+'</p>':'')+
+ '<small>'+esc(r.inspect)+'</small></div></details>';
+}
+function line(c){
+ return '<details class="voice" '+(expand?'open':'')+'><summary><span class="id">'+c.id+'</span>'+tag(c.status)+
+ '<strong>'+esc(c.text)+'</strong><aside>'+esc(c.speaker)+'</aside></summary><div class="more"><b>'+esc(label(chapterById.get(c.chapter)))+' · '+esc(c.group)+
+ '</b><p>'+esc(c.direction)+'</p><small>'+c.seconds+' s &nbsp; · &nbsp; '+(c.recorded?esc(c.file)+' · '+c.size+' bytes':'Target '+c.id+'.mp3')+'</small>'+
+ links([c.task],'Voice work')+'</div></details>';
+}
+function rail(){
+ let stage='';
+ for(const c of chapters){
+  if(c.stage!==stage){
+   stage=c.stage;
+   const head=document.createElement('div');head.className='eyebrow';
+   head.textContent=stage==='Story'?'Story chapters':stage==='Review'?'Final reviews':stage;
+   get('chapterside').append(head);
+  }
+  const btn=document.createElement('button');
+  btn.dataset.ch=c.code;btn.innerHTML='<small>'+c.code+'</small><span>'+esc(c.name)+'</span><small>'+nextTasks(c).length+'</small>';
+  get('chapterside').append(btn);
+ }
+}
+function chapterView(){
+ const c=chapterById.get(active),ix=chapters.indexOf(c);
+ const tasks=c.items.map(k=>taskById.get(k));
+ const open=nextTasks(c);
+ const prereqs=[...new Set(tasks.flatMap(r=>r.dependencies==='–'?[]:r.dependencies.split(', ')))].filter(id=>!c.items.includes(id));
+ const missing=count(cues,x=>x.chapter===active&&!x.recorded);
+ const other=c.related.filter(id=>!prereqs.includes(id));
+ const go=(item,back)=>item?'<button data-ch="'+item.code+'">'+(back?'← ':'')+esc(item.name)+(back?'':' →')+'</button>':'<span></span>';
+ get('chapterMobile').value=active;
+ for(const b of get('chapterside').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.ch===c.code);
+ get('chapterBody').innerHTML='<div class="eyebrow">'+(c.stage==='Story'?'Chapter':c.stage)+' '+c.code+' &nbsp; / &nbsp; '+open.length+' open</div>'+
+  '<h2>'+esc(c.name)+'</h2><p>'+esc(c.start)+'</p>'+
+  '<div class="seat"><b>Chapter check</b>'+esc(c.check)+'</div>'+
+  '<div class="counts"><small>'+(open.length?'Next · '+open[0].id:'Review the chapter check')+'</small>'+
+  (c.cues.length?'<button data-lines="'+c.code+'">'+c.cues.length+' lines · '+missing+' to record →</button>':'')+
+  '<button id="toggleChapter">'+(expand?'Collapse all':'Expand all')+'</button></div>'+
+  tasks.map(work).join('')+links(prereqs,'Earlier requirements')+links(other,'Related work')+
+  '<div class="counts switch">'+go(chapters[ix-1],true)+go(chapters[ix+1],false)+'</div>';
+ get('toggleChapter').onclick=()=>{expand=!expand;chapterView()};
+}
 function view(name,filter={}){
  tab=name;expand=false;
- for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.tab===name);
+ for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.tab===name);
+ get('chapterPage').hidden=name!=='chapters';get('directory').hidden=name==='chapters';
+ if(name==='chapters'){chapterView();return}
  const v=name==='dialogue',brief=name==='brief';
  get('tools').hidden=brief;get('all').hidden=brief;
  get('priority').hidden=get('section').hidden=v;
  get('q').value='';get('q').placeholder=v?'Search line, cue or speaker':'Search work or evidence';
+ get('chapter').value='';
  choices('priority','All priorities',['P0','P1','P2']);
  choices('section','All sections',Object.keys(sections).sort());
  choices('group',v?'All scenes':'All streams',v?cues.map(c=>c.group):rows.map(r=>r.stream));
  choices('status','All states',v?cues.map(c=>c.status):rows.map(r=>r.state));
  for(const [key,val] of Object.entries(filter))get(key).value=val;
- get('note').textContent=brief?'Select a section to open its work items. One task can support several sections.':
- v?'The manifest matches all 93 quotations. Unrecorded lines use timed captions. Durations include the scheduled delivery window.':
- 'P0 can block or erase a story beat. P1 is required for production sign-off. P2 is refinement. Select a row to see its evidence and acceptance test.';
  render();
-}
-function work(r){
- return '<details '+(expand?'open':'')+'><summary><span class="id">'+r.id+'</span>'+tag(r.priority)+tag(r.state)+
- '<strong>'+esc(r.title)+'</strong><aside>'+esc(r.owner)+'</aside></summary><div class="more"><b>Evidence</b><p>'+esc(r.evidence)+
- '</p><b>To close</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<p>'+esc(r.closure)+'</p>':'')+
- '<small>'+esc(r.stream)+' &nbsp; · &nbsp; §'+r.sections.join(', ')+' &nbsp; · &nbsp; Needs '+esc(r.dependencies)+'</small><small>'+esc(r.inspect)+'</small></div></details>';
-}
-function line(c){
- return '<details class="voice" '+(expand?'open':'')+'><summary><span class="id">'+c.id+'</span>'+tag(c.status)+
- '<strong>'+esc(c.text)+'</strong><aside>'+esc(c.speaker)+'</aside></summary><div class="more"><b>'+esc(c.group)+
- '</b><p>'+esc(c.direction)+'</p><small>'+c.task+' &nbsp; · &nbsp; '+c.seconds+' s &nbsp; · &nbsp; '+(c.recorded?esc(c.file)+' · '+c.size+' bytes':'Target '+c.id+'.mp3')+'</small></div></details>';
 }
 function render(){
  const list=get('list'),v=tab==='dialogue';
  const match=(key,value)=>!get(key).value||get(key).value===value;
  get('all').textContent=expand?'Collapse all':'Expand all';
  list.className=tab==='brief'?'brief':'';
+ get('note').textContent=tab==='brief'?'Choose one of the original brief sections to see all its work items.':
+ v?'Cues follow the chapter where they play. A recording session can cover more than one chapter.':
+ 'P0 can block or erase a story beat. P1 is required for production sign-off. P2 is refinement.';
  if(tab==='brief'){
   get('count').textContent=Object.keys(sections).length+' sections';
   list.replaceChildren();
@@ -158,15 +272,37 @@ function render(){
    button.onclick=()=>{view('work',{section:id});get('tools').scrollIntoView({block:'center'})};list.append(button);
   }return;
  }
+ if(get('chapter').value){
+  const back=document.createElement('button');back.dataset.ch=get('chapter').value;
+  back.textContent='Open chapter '+get('chapter').value;get('note').append(back);
+ }
  const q=get('q').value.trim().toLowerCase();
- const selected=(v?cues:rows).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&match('status',v?r.status:r.state)&&match('group',v?r.group:r.stream)
-   &&(v||match('priority',r.priority)&&(!get('section').value||r.sections.includes(get('section').value))));
+ const selected=(v?cues:rows).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&match('status',v?r.status:r.state)&&
+   match('chapter',r.chapter)&&match('group',v?r.group:r.stream)&&
+   (v||match('priority',r.priority)&&(!get('section').value||r.sections.includes(get('section').value))));
  get('count').textContent=selected.length+' of '+(v?cues.length+' cues':rows.length+' items');
  list.innerHTML=selected.length?selected.map(v?line:work).join(''):'<p>Nothing matched. Reset the filters to see everything.</p>';
 }
+function jump(code,id){
+ active=code;view('chapters');
+ if(id){
+  const row=get('chapterBody').querySelector('[data-row="'+id+'"]');
+  row.open=true;
+  row.querySelector('summary').focus({preventScroll:true});row.scrollIntoView({block:'center'});
+ }else get('tabs').scrollIntoView({block:'start'});
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const {ch,task,lines}=button.dataset;
+ if(ch)jump(ch);
+ if(task)jump(taskById.get(task).chapter,task);
+ if(lines){view('dialogue',{chapter:lines});get('tabs').scrollIntoView({block:'start'})}
+});
+get('chapterMobile').onchange=e=>jump(e.target.value);
 get('tools').oninput=render;get('reset').onclick=()=>view(tab);
 get('all').onclick=()=>{expand=!expand;render()};
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>view(b.dataset.tab);
-view('work');
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>view(b.dataset.tab);
+rail();view('chapters');
 </script>
 </html>

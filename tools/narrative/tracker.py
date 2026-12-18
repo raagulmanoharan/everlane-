@@ -20,16 +20,34 @@ BATCHES = {
     "H": ("Final hitchhiker", "VO07"), "C": ("Bakery", "VO08"),
     "D": ("Farewell", "VO10")
 }
-# Dict entries mirror the Markdown headings and the three bullet labels.
-def read_work():
-    body = (REPORT / "remaining.md").read_text(encoding="utf8")
-    rows = {}
+
+def dependencies(row):
+    return row["dependencies"].split(", ") if row["dependencies"] != "–" else []
+
+
+def read_work(body):
+    """Read the register in chapter order. Only a task heading owns an item."""
+    rows, chapters = {}, {}
     for group in body.split("\n## ")[1:]:
-        stream = group.splitlines()[0]
-        for block in group.split("\n### ")[1:]:
+        intro, *tasks = group.split("\n### ")
+        heading = intro.splitlines()[0]
+        if not re.match(r"^\d\d ", heading):
+            if tasks:
+                raise ValueError(f"Tasks outside a chapter in {heading}")
+            continue
+        code, name = heading.split(" ", 1)
+        if code != f"{len(chapters):02}" or not tasks:
+            raise ValueError(f"Empty or out-of-order chapter {code}")
+        info = dict(re.findall(r"(?m)^\*\*([^*]+)\*\* (.+)$", intro))
+        current = chapters[code] = dict(
+            code=code, name=name, stage=info["Stage"], start=info["Start"],
+            check=info["Chapter check"], items=[],
+            cues=info["Cues"].split(", ") if "Cues" in info else [],
+            related=info["Related"].split(", ") if "Related" in info else [])
+        for block in tasks:
             title, metadata, *lines = filter(None, block.splitlines())
             key, title = title.split(" · ", 1)
-            priority, state, sections, owner, deps = metadata.split(" · ")
+            priority, state, sections, owner, deps, stream = metadata.split(" · ")
             if key in rows or priority not in ("P0", "P1", "P2") or state not in STATES:
                 raise ValueError(f"Invalid task {key}")
             sections = sections.removeprefix("§").split(",")
@@ -37,25 +55,45 @@ def read_work():
             data = dict(line.removeprefix("- **").split("** ", 1) for line in lines)
             if state == "Closed" and not data.get("Closure"):
                 raise ValueError(f"Missing closure evidence for {key}")
-            rows[key] = dict(id=key, stream=stream, title=title, owner=owner, state=state,
+            current["items"].append(key)
+            rows[key] = dict(id=key, chapter=code, stream=stream, title=title, owner=owner, state=state,
                              priority=priority, sections=sections, dependencies=deps,
                              evidence=data["Evidence"], acceptance=data["To close"],
                              inspect=data["Inspect"], closure=data.get("Closure", ""))
-    # Reject stale dependencies and cycles before producing a review copy.
-    def check(key, stack):
-        if key not in rows or key in stack:
-            raise ValueError(f"Invalid dependency {stack} → {key}")
-        for child in rows[key]["dependencies"].split(", "):
-            if child != "–":
-                check(child, stack+[key])
-    for key in rows:
-        check(key, [])
+    # The short index is also the independent inventory of IDs in the Markdown.
+    # Require a single home for each task and put prerequisites before their users.
+    directory = re.findall(r"(?m)^\| \[(\d\d) ([^\]]+)\]\([^)]+\) \| (\w+) \| (\d+) \| (.+) \|$", body)
+    expected = [(c["code"], c["name"], c["stage"], str(len(c["items"])), ", ".join(c["items"]))
+                for c in chapters.values()]
+    if not expected or directory != expected:
+        raise ValueError("The chapter index and its work items disagree")
+    prior = set()
+    for key, row in rows.items():
+        unmet = set(dependencies(row)) - prior
+        if unmet:
+            raise ValueError(f"Missing or later prerequisite for {key}: {unmet}")
+        prior.add(key)
         for ref in rows[key]["inspect"].split(", "):
             path = ref.split(" / ")[0].split(":")[0]
             bases = (ROOT, ROOT/"src/narrative", DOC, REPORT)
             if not any((base / path).exists() for base in bases):
                 raise ValueError(f"Unknown source {key} {path}")
-    return rows
+    for code, chapter in chapters.items():
+        for other in chapter["related"]:
+            if other not in rows or rows[other]["chapter"] == code:
+                raise ValueError(f"Invalid cross-reference from {code} to {other}")
+    return rows, list(chapters.values())
+
+
+def assign_cues(chapters, cues):
+    # The chapter where a line is heard can differ from its recording batch.
+    assigned = [cue for ch in chapters for cue in ch["cues"]]
+    if Counter(assigned) != Counter(c["id"] for c in cues):
+        raise ValueError("Assign every dialogue cue to exactly one chapter")
+    owner = {key: ch["code"] for ch in chapters for key in ch["cues"]}
+    for line in cues:
+        line["chapter"] = owner[line["id"]]
+    cues.sort(key=lambda c: c["chapter"])
 
 
 def read_cues(work, brief):
@@ -95,7 +133,8 @@ def main():
     args = parser.parse_args()
     brief = (DOC/"Elsewhere-Main-Session.txt").read_text(encoding="utf8")
     sections = dict(re.findall(r"(?m)^(\d\d)    (.+)$", brief))
-    work = read_work()
+    body = (REPORT/"remaining.md").read_text(encoding="utf8")
+    work, chapters = read_work(body)
     covered = {n for w in work.values() for n in w["sections"]}
     if not sections or set(sections) != covered:
         raise ValueError(f"Brief coverage mismatch {covered ^ set(sections)}")
@@ -106,6 +145,9 @@ def main():
             raise ValueError("Update cast register for "+file)
     print(len(cast["outputs"]), "GLB sizes and hashes match cast register")
     cues = read_cues(work, brief)
+    assign_cues(chapters, cues)
+    print(len(chapters), "chapter groups,", sum(len(dependencies(r)) for r in work.values()),
+          "dependencies in working order")
     states = Counter(c["status"] for c in cues)
     print(len(work), "tasks across", len(sections), "sections", dict(Counter(w["state"] for w in work.values())))
     print(len(cues), "quotes match", dict(states), sum(c["size"] for c in cues), "verified audio bytes")
@@ -114,24 +156,33 @@ def main():
         if any(out.is_relative_to(ROOT/d) for d in ("public", "dist", "src")):
             raise ValueError("Keep the review outside the game")
         out.mkdir(parents=True, exist_ok=True)
-        rows = sorted(work.values(), key=lambda w: w["priority"])
-        export_book(out, rows, cues, sections, cast)
+        rows = list(work.values())
+        export_book(out, rows, cues, sections, cast, chapters)
+        # Local section links travel with the document. Evidence stays in the repository.
+        def repo_reference(match):
+            label, ref = match.groups()
+            return f"{label} (`{(REPORT/ref).resolve().relative_to(ROOT)}`)"
+        standalone = re.sub(r"\[([^\]\n]+)\]\((?!#)([^)\n]+)\)", repo_reference, body)
+        (out/"Elsewhere-Chapters.md").write_text(standalone, encoding="utf8")
         template = Path(__file__).with_name("tracker.html").read_text(encoding="utf8")
         image = base64.b64encode((REPORT/"captures/handoff.jpg").read_bytes()).decode("ascii")
         template = template.replace("/*IMAGE*/", image)
-        data = json.dumps(dict(rows=rows, cues=cues, sections=sections), ensure_ascii=False).replace("<", "\\u003c")
-        (out/"Elsewhere-Narrative-Tracker.html").write_text(template.replace("/*DATA*/", data), encoding="utf8")
+        data = json.dumps(dict(rows=rows, cues=cues, sections=sections, chapters=chapters),
+                          ensure_ascii=False).replace("<", "\\u003c")
+        (out/"Elsewhere-Chapters.html").write_text(template.replace("/*DATA*/", data), encoding="utf8")
 
 
 # Workbook generation is optional. The register checks above need only Python and Node.
 
-def export_book(out, rows, cues, sections, cast):
+def export_book(out, rows, cues, sections, cast, chapters):
     import textwrap
     import xlsxwriter
 
-    wb = xlsxwriter.Workbook(str(out/"Elsewhere-Narrative-Tracker.xlsx"))
+    wb = xlsxwriter.Workbook(str(out/"Elsewhere-Chapters.xlsx"))
     wb.set_properties({"title": "Elsewhere • Narrative production", "subject": "Internal work register"})
-    summary, work, dialogue, coverage = [wb.add_worksheet(n) for n in ("Overview", "Work", "Dialogue", "Brief")]
+    plan, work, dialogue, summary, coverage = [
+        wb.add_worksheet(n) for n in ("Chapters", "Work", "Dialogue", "Overview", "Brief")]
+    labels = {c["code"]: c["code"] + "  " + c["name"] for c in chapters}
     pine, teal, ink, paper = "#183338", "#356965", "#223E43", "#EFF4F3"
 
     def style(**kwargs):
@@ -144,9 +195,9 @@ def export_book(out, rows, cues, sections, cast):
     link = style(bg_color="#DCEAE6", font_color="#175550", underline=1, bold=True, align="center")
     assets = wb.add_worksheet("Cast")
     perf = wb.add_worksheet("Physics")
-    for sheet in (summary, work, dialogue, coverage, assets, perf):
+    for sheet in (plan, summary, work, dialogue, coverage, assets, perf):
         sheet.hide_gridlines(2)
-        sheet.set_tab_color(teal if sheet == summary else "#79A29D")
+        sheet.set_tab_color(teal if sheet == plan else "#79A29D")
         sheet.set_landscape()
         sheet.fit_to_pages(1, 0)
         sheet.set_footer("&LElsewhere   /   Internal production notes&R&P  of  &N")
@@ -183,23 +234,23 @@ def export_book(out, rows, cues, sections, cast):
 
     red, gold = ("#F8DEDA", "#893630"), ("#F7EDD4", "#755426")
     mint, blue = ("#DAEEE4", "#1F634C"), ("#E2ECF4", "#365778")
-    task_rows = [[r["id"], r["priority"], r["state"], r["title"], r["owner"], r["stream"],
+    task_rows = [[r["id"], r["priority"], r["state"], labels[r["chapter"]], r["title"], r["owner"], r["stream"],
                   ", ".join(r["sections"]), r["dependencies"], r["evidence"], r["acceptance"],
                   r["inspect"], r["closure"], "", ""] for r in rows]
-    table(work, "01    /    Work register", "Filter by state, stream or owner. Update state in C and record evidence in L–N. Copy accepted changes back to remaining.md.",
-          ["ID", "Priority", "State", "Item", "Owner", "Stream", "Brief §", "Needs", "Evidence and gap",
+    table(work, "01    /    Work in chapter order", "Update state in C and record evidence in M–O. Copy accepted changes back to remaining.md. Filter by chapter in D.",
+          ["ID", "Priority", "State", "Chapter", "Item", "Owner", "Stream", "Brief §", "Needs", "Evidence and gap",
            "To close", "Inspect", "Result / build / evidence", "Changed files", "Measured cost change"],
-          task_rows, [13, 13, 15, 37, 19, 23, 14, 23, 53, 61, 37, 36, 29, 25])
+          task_rows, [13, 13, 15, 28, 37, 19, 23, 14, 23, 53, 61, 37, 36, 29, 25])
     work.data_validation(3, 2, len(rows)+2, 2, {"validate": "list", "source": list(STATES)})
     work.data_validation(3, 1, len(rows)+2, 1, {"validate": "list", "source": ["P0", "P1", "P2"]})
     highlight(work, 1, len(rows), {"P0": red, "P2": blue})
     highlight(work, 2, len(rows), dict(zip(STATES, (red, gold, gold, blue, mint))))
     table(dialogue, "02    /    Dialogue and takes", "IDs follow the game manifest. Seconds are scheduled cue lengths. An unrecorded MP3 is a target filename only.",
-          ["Cue", "Scene", "State", "Work ID", "Speaker", "Exact line", "Direction",
+          ["Cue", "Scene", "State", "Chapter", "Work ID", "Speaker", "Exact line", "Direction",
            "Seconds", "File or target", "Bytes", "Take notes"],
-          [[c["id"], c["group"], c["status"], c["task"], c["speaker"], c["text"], c["direction"],
+          [[c["id"], c["group"], c["status"], labels[c["chapter"]], c["task"], c["speaker"], c["text"], c["direction"],
             c["seconds"], c["id"]+".mp3", c["size"] or "", ""] for c in cues],
-          [13, 25, 20, 14, 23, 59, 42, 13, 22, 13, 35])
+          [13, 25, 20, 28, 14, 23, 59, 42, 13, 22, 13, 35])
     highlight(dialogue, 2, len(cues), {"Recorded": mint, "Caption only": gold})
     table(coverage, "03    /    Full brief coverage",
           "Each section lists every applicable work ID. A task that spans sections is counted only once in Work.",
@@ -259,7 +310,7 @@ def export_book(out, rows, cues, sections, cast):
         summary.write(f"A{i}", name, sub)
         counts = Counter(r["state"] for r in rows if r["stream"] == name)
         for col, state in zip("BCDEF", STATES):
-            formula = f"=COUNTIFS(Work!F4:F{last},A{i},Work!C4:C{last},{col}5)"
+            formula = f"=COUNTIFS(Work!G4:G{last},A{i},Work!C4:C{last},{col}5)"
             summary.write_formula(f"{col}{i}", formula, centre, counts[state])
         summary.write_formula(f"G{i}", f"=SUM(B{i}:E{i})", total, sum(counts[s] for s in STATES[:-1]))
     end = len(names)+6
@@ -277,7 +328,7 @@ def export_book(out, rows, cues, sections, cast):
         summary.merge_range(f"C{i}:G{i}", note, sub)
         summary.set_row(i-1, 25)
     for i, text in enumerate([
-            "Start with ARC01–04. Check the live slowdown, last window reload, restored passenger and unfinished fisherman trip.",
+            "Use Chapters to plan the review. Players can decline any lift and explore in their own order.",
             f"{len(cues)} cues match the script. {sum(c['recorded'] for c in cues)} MP3 files verified. The remaining lines have timed captions.",
             "Fix has a specific failure. Missing lacks an asset. Partial needs work. Verify requires evidence. Close only after recording the result.",
             "12 narrative checks passed. The separate streaming test failed. Real device frame times and full-length unbriefed drives are open.",
@@ -285,6 +336,44 @@ def export_book(out, rows, cues, sections, cast):
     ], end+6):
         summary.merge_range(f"A{i}:G{i}", text, sub)
         summary.set_row(i-1, 35)
+    # Only Work has editable task states. The plan points to those same rows.
+    work_rows = {r["id"]: i for i, r in enumerate(rows, 4)}
+    voice_rows = {c["id"]: i for i, c in enumerate(cues, 4)}
+    by_id = {r["id"]: r for r in rows}
+    plan_rows = [[labels[c["code"]], "", "", "", "", "", c["start"], c["check"],
+                  ", ".join(c["related"]) or "–", ""] for c in chapters]
+    table(plan, "ELSEWHERE    /    Chapter plan",
+          "Select a chapter or its cue count. Change State in Work to update the totals. Record the chapter check in J.    •    Internal story details",
+          ["Chapter", "Open", "Closed", "Next ID", "Cues", "To record", "Where to start",
+           "Chapter check", "Related IDs", "Check evidence / build"], plan_rows,
+          [33, 11, 12, 15, 11, 14, 47, 53, 23, 30])
+    chapter_link = style(bg_color="#DCEAE6", font_color="#175550", underline=1, bold=True, indent=1)
+    for i, ch in enumerate(chapters, 4):
+        ids = ch["items"]
+        live = [s for s in ids if by_id[s]["state"] != "Closed"]
+        plan.write_url(f"A{i}", f"internal:Work!A{work_rows[ids[0]]}", chapter_link, labels[ch["code"]])
+        for col, test, cached in (("B", "<>Closed", len(live)), ("C", "Closed", len(ids)-len(live))):
+            formula = f'=COUNTIFS(Work!D4:D{last},A{i},Work!C4:C{last},"{test}")'
+            plan.write_formula(f"{col}{i}", formula, total if col == "B" else centre, cached)
+        next_id = '"Review"'
+        for key in reversed(ids):
+            test = f'COUNTIFS(Work!A4:A{last},"{key}",Work!C4:C{last},"Closed")'
+            next_id = f'IF({test}=0,"{key}",{next_id})'
+        plan.write_formula(f"D{i}", "="+next_id, centre, live[0] if live else "Review")
+        lines = ch["cues"]
+        if lines:
+            plan.write_url(f"E{i}", f"internal:Dialogue!A{voice_rows[lines[0]]}", link, str(len(lines)))
+        else:
+            plan.write(f"E{i}", "–", centre)
+        missing = sum(not c["recorded"] for c in cues if c["chapter"] == ch["code"])
+        plan.write(f"F{i}", missing, centre)
+    last_ch = len(chapters)+3
+    plan.write(f"A{last_ch+1}", "All chapters and reviews", heading)
+    closed = sum(r["state"] == "Closed" for r in rows)
+    for col, count in (("B", len(rows)-closed), ("C", closed), ("F", sum(not c["recorded"] for c in cues))):
+        plan.write_formula(f"{col}{last_ch+1}", f"=SUM({col}4:{col}{last_ch})", total, count)
+    plan.write(f"E{last_ch+1}", len(cues), total)
+    plan.set_row(last_ch, 28)
     wb.close()
 
 
