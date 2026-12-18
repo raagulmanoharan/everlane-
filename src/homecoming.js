@@ -98,8 +98,8 @@ export function homecomingStory(clock,emit=()=>{}){
           else unseen=0;
           if(unseen>.68){clear(false);return;}
         }
-        // Leave the full twenty seconds after "years" to the sound of rain.
-        if(said===4&&warnings<3&&pace>5&&elapsed>=warning&&!v.speaking&&elapsed>=next-.8){
+        // Keep the full silence after “years” and leave the last thought room to land.
+        if(said===4&&warnings<3&&pace>5&&elapsed>=warning&&!v.speaking&&elapsed>=next+1.7){
           emit({type:'chime'});warnings++;warning=elapsed+13.5;
         }
       }

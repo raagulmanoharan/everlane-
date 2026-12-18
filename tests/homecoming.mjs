@@ -6,13 +6,19 @@ import {HOME_LINES} from '../src/homecoming-script.js';
 
 const bank=JSON.parse(readFileSync('public/assets/homecoming/voice.json'));
 assert.equal(HOME_LINES.length,5);
+let dialogueBytes=0;
 for(const {id,seconds,text} of HOME_LINES){
   const meta=bank.files[id],clip=readFileSync('public/assets/homecoming/'+id+'.mp3');
   assert.equal(createHash('sha256').update(clip).digest('hex'),meta.sha256);
   assert.equal(text,meta.text);
   assert.equal(seconds,meta.seconds);
   assert.ok(clip.length<110000&&seconds<8);
+  assert.equal(clip.length,meta.bytes);
+  dialogueBytes+=clip.length;
+  assert.equal(Math.round((meta.cut[1]-meta.cut[0])*24000),Math.round(seconds*24000));
 }
+assert.ok(dialogueBytes<=188380,'Keep the five lines within the previous download size');
+assert.equal(HOME_LINES[1].pause,20);
 assert.equal(delayFor(()=>0),1800);
 assert.equal(delayFor(()=>1),2700);
 let value;
@@ -80,8 +86,9 @@ function session(timer=homecomingClock(null,true)){
   assert.deepEqual(lines.map(e=>e.text),HOME_LINES.map(l=>l.text));
   const gap=lines[2].time-lines[1].time-lines[1].seconds;
   assert.ok(gap>=20&&gap<20.03);
-  assert.equal(log.filter(e=>e.type==='chime'&&e.time<lines[4].time).length,0);
-  assert.ok(log.some(e=>e.type==='chime'));
+  const warning=log.find(e=>e.type==='chime');
+  assert.ok(warning && warning.time >= lines[4].time+lines[4].seconds+3,
+    'The seatbelt warning must leave at least three seconds after the final line');
   run(3,{speed:15,speaking:true});assert.equal(story.phase,'riding');
   run(1,{speed:15});assert.equal(story.phase,'gone');
 }

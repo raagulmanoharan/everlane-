@@ -1,98 +1,140 @@
-"""Run voice.py NEW_DIRECTORY MODEL_DIRECTORY QWEN_TTS to record.
-Run voice.py DIRECTORY after auditioning the takes to edit the five lines.
-Check boundaries by ear when changing render hardware or CPU build.
+"""Offline production of the five West Reach lines. See docs/art-direction/west-reach.
+Render uncut performances first, audition them, then run edit on the same directory.
 """
-import hashlib, json, os, subprocess, sys, wave
+import argparse
+import hashlib
+import json
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import wave
 
-root = Path('public/assets/homecoming')
-work = Path(sys.argv[1])
-def sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+import numpy as np
 
-lines=json.loads(subprocess.check_output(['node','--input-type=module','-e',
-    "import {HOME_LINES} from './src/homecoming-script.js';console.log(JSON.stringify(HOME_LINES))"]))
-take=' ... '.join(line['text'] for line in lines).replace('Dunwich','Dunnitch')
-recipe = {
-    "engine": "Qwen3-TTS 1.7B VoiceDesign and Base, Apache 2.0. Offline CPU. Reference from the original synthetic character only.",
-    "runtime": "https://github.com/ServeurpersoCom/qwentts.cpp/tree/f7e9ad57e01b2fb6a3f55785d683e09a19cc0153",
-    "source": "https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/tree/b7ee2e8c7459c3bea99da23e3d178125a7d1713c",
-    "model": "qwen-talker-1.7b-voicedesign-Q4_K_M.gguf",
-    "modelSHA256": "7605ed0cc5e72059f27468c27f70c070e05d1cc0c7b1c76bfb9cba717a59eee3",
-    "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
-    "codecSHA256": "1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94",
-    "language": "English", "seed": 843, "maxNew": 394,
-    "instruction": "A distinctly elderly British male voice with a thick non-rhotic regional English accent from the English countryside. Sounds 80 years old, a shaky, thin and slightly raspy tenor, breathy, a trace of a gentle smile. His accent is pronounced, colloquial British English. Speaks very slowly with many hesitations, thinking aloud on a long drive. Soft and friendly, ordinary, wonderfully human.",
-    "text": take
-}
-# The lead-ins and replies are direction for the actor. Never play them in the car.
-recipe.update({
-    "base": "qwen-talker-1.7b-base-Q4_K_M.gguf",
-    "baseSHA256": "ea393ebaf2167ea23ce9fc18b093822851358a950d7075cd47ab4f6ce23e887d",
-    "reference": [6.093, 15.952],
-    "transcript": "Do you ever miss a place while you're still there? I used to sit in my kitchen looking out at the garden, and feel terribly homesick.",
-    "takes": {
-        "167": {"temperature": .90, "prompt": "Ah, there you are. Going towards Dunnitch? Oh, good. God, I haven't been in one of these in years. Do you ever miss a place, while you're still there? I used to sit in my kitchen, looking out at the garden, and feel terribly homesick. Never understood that. Anyway, you're all right just here."},
-        "938": {"temperature": .99, "prompt": "Ah, lovely. God, I haven't been in one of these in years. No, you're fine. I can get it. It's just... do you ever miss a place while you're still there? It's daft, isn't it?"},
-        "321": {"temperature": .95, "prompt": "You know, I used to sit in my kitchen. Looking out at the garden. And feel terribly homesick. Never understood that. No. This'll do. Just on the left. Cheers."}
-    }
-})
+HERE = Path(__file__).resolve().parent
+PUBLIC = HERE.parents[1] / "public"
+ASSETS = PUBLIC / "assets/homecoming"
+RECIPE = ASSETS / "voice.json"
+RATE = 24000
 
-def ff(*args):
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*args],check=True)
 
-wav = work/'qwen-843.wav'
-if len(sys.argv)==4:
-    folder, binary = map(Path,sys.argv[2:])
-    for key in ('model','codec','base'):
-        if sha(folder/recipe[key])!=recipe[key+'SHA256']:
-            raise ValueError('Unexpected '+key+' weights')
-    work.mkdir(parents=True, exist_ok=False)
-    def speak(model, seed, limit, out, text, *options):
-        subprocess.run([binary,'--model',folder/recipe[model],'--codec',folder/recipe['codec'],
-                        *options,'--lang',recipe['language'],'--max-new',str(limit),
-                        '--seed',str(seed),'-o',out],env={**os.environ,'OMP_NUM_THREADS':'4'},
-                       input=text+'\n',text=True,check=True)
-    speak('model',recipe['seed'],recipe['maxNew'],wav,take,'--instruct',recipe['instruction'])
-    start,end = recipe['reference']
-    ff('-ss',str(start),'-to',str(end),'-i',wav,'-ar','24000',work/'elder.wav')
-    (work/'elder.txt').write_text(recipe['transcript']+'\n')
-    for seed, info in recipe['takes'].items():
-        speak('base',seed,380,work/(seed+'.wav'),info['prompt'],'--ref-wav',work/'elder.wav',
-              '--ref-text',work/'elder.txt','--temp',str(info['temperature']))
-    print('Listen to the reads and check the cut points before running with just the directory.')
-    sys.exit(0)
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
-recipe['takeSHA256']=sha(wav)
-recipe['referenceSHA256']=sha(work/'elder.wav')
-recipe['files']={}
-for seed,info in recipe['takes'].items():
-    info['sha256']=sha(work/(seed+'.wav'))
 
-# Keep the inhale before his question. Fixed gain only. No retiming, pitch
-# manipulation or compressor. Pad to the existing performance clock.
-cuts = [('167',2.27,4.13,-1.5),('938',1.46,4.92,0),('938',8.30,11.74,0),
-        ('321',1.02,7.31,0),('321',7.36,9.21,-2)]
-inputs=[]
-for line, (seed,start,end,gain) in zip(lines,cuts,strict=True):
-    name = line['id']
-    dest = root/(name+'.mp3')
-    length = line['seconds']
-    src = work/(seed+'.wav')
-    with wave.open(str(src)) as stream:
-        if start<0 or not 0<end-start<=length or end>stream.getnframes()/stream.getframerate():
-            raise ValueError('Check edit points for '+name)
-    chain = (f'highpass=f=65,volume={gain}dB,afade=t=in:d=0.015,'
-             f'afade=t=out:st={end-start-.045}:d=0.045,apad,atrim=duration={length}')
-    ff('-ss',str(start),'-to',str(end),'-i',src,'-af',chain,
-       '-ar','24000','-ac','1','-b:a','80k',dest)
-    recipe['files'][name]={'text':line['text'],'seconds':length,'seed':int(seed),
-                            'cut':[start,end],'gainDb':gain,'sha256':sha(dest)}
-    inputs.extend(['-i',dest])
+def check(path, digest):
+    if sha(path) != digest:
+        raise ValueError(f"Unexpected input {path}")
 
-# Shorter silences for the off-road audition only.
-pauses = [.55,1.32,.93,.96,.0]
-mix = ''.join(f'[{i}:a]apad=pad_dur={p}[a{i}];' for i,p in enumerate(pauses))
-mix += ''.join(f'[a{i}]' for i in range(len(lines)))+f'concat=n={len(lines)}:v=0:a=1'
-ff(*inputs,'-filter_complex',mix,'-b:a','96k','public/review/west-reach/voice.mp3')
-(root/'voice.json').write_text(json.dumps(recipe,indent=2,ensure_ascii=False)+'\n')
+
+def bounds(times):
+    return slice(*(round(t * RATE) for t in times))
+
+
+def render(bank, takes, export):
+    import onnxruntime as ort
+    import soundfile as sf
+
+    reference = HERE / "passenger-reference.flac"
+    check(reference, bank["character"]["flacSHA256"])
+    check(export / "pocket_tts_onnx.py", bank["runtimeSHA256"])
+    language = "english_2026-04"
+    for name, digest in bank["modelSHA256"].items():
+        check(export / "onnx" / language / name, digest)
+    sys.path.insert(0, str(export.resolve()))
+    from pocket_tts_onnx import PocketTTSOnnx
+
+    class Voice(PocketTTSOnnx):
+        def _make_session_options(self):
+            opts = ort.SessionOptions()
+            opts.intra_op_num_threads = opts.inter_op_num_threads = 1
+            return opts
+
+    voice = Voice(models_dir=str(export / "onnx"), language=language,
+                  precision="fp32", device="cpu", lsd_steps=3)
+    sample, rate = sf.read(reference, dtype="int16")
+    if rate != RATE or sample.ndim != 1:
+        raise ValueError("Expected mono reference at 24 kHz")
+    takes.mkdir(parents=True, exist_ok=False)
+    with TemporaryDirectory() as tmp:
+        for name, cue in bank["files"].items():
+            ref = Path(tmp) / (name + ".wav")
+            sf.write(ref, sample[bounds(cue["reference"])], RATE, subtype="PCM_16")
+            np.random.seed(cue["seed"])
+            voice.temperature = cue["temperature"]
+            data = voice.generate(cue["prompt"], str(ref), frames_after_eos=5)
+            voice.save_audio(data, takes / (name + ".wav"))
+            print(name, len(data) / RATE, flush=True)
+
+
+def mix(path, cue, inside):
+    from scipy import signal
+
+    with wave.open(str(path)) as f:
+        if f.getparams()[:3] != (1, 2, RATE):
+            raise ValueError(f"Expected 24 kHz mono PCM16 in {path}")
+        pcm = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2")
+    x = pcm[bounds(cue["cut"])].astype(float) / 32768
+    if len(x) != round(RATE * cue["seconds"]) or len(x) >= RATE * 8:
+        raise ValueError(f"Check the edit points and duration of {path}")
+    x = signal.sosfilt(signal.butter(2, 70, "highpass", fs=RATE, output="sos"), x)
+    x[:360] *= np.sin(np.linspace(0, np.pi / 2, 360)) ** 2
+    x[-1200:] *= np.cos(np.linspace(0, np.pi / 2, 1200)) ** 2
+    if inside:
+        # A few dark early reflections within 23 ms. The first request is outside.
+        taps = np.zeros(540)
+        taps[[37, 68, 87, 127, 203, 294, 411, 539]] = [
+            .081, -.07, .055, .047, -.034, .023, .015, -.011]
+        dark = signal.sosfilt(signal.butter(1, 4500, fs=RATE, output="sos"), x)
+        x += signal.fftconvolve(dark, taps)[:len(x)]
+    x *= 10 ** (cue["gainDb"] / 20)
+    if np.max(np.abs(x)) > .94:
+        raise ValueError(f"Insufficient headroom in {path}")
+    return np.rint(x * 32768).astype("<i2").tobytes()
+
+
+def encode(pcm, dest, *quality):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le",
+                    "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
+                    "-c:a", "libmp3lame", *quality, dest], input=pcm, check=True)
+
+
+def edit(bank, takes):
+    preview = bytearray()
+    gaps = [.72, 1.17, .86, 1.03, .22]  # review only, game pauses live in homecoming-script.js
+    with TemporaryDirectory() as tmp:
+        outputs = []
+        for (name, cue), gap in zip(bank["files"].items(), gaps, strict=True):
+            pcm = mix(takes / (name + ".wav"), cue, name != "dunwich")
+            out = Path(tmp) / (name + ".mp3")
+            encode(pcm, out, "-q:a", "1")
+            cue["sha256"] = sha(out)
+            cue["bytes"] = out.stat().st_size
+            if cue["bytes"] >= 110000:
+                raise ValueError(f"{name} exceeds the decoder limit")
+            print(name, cue["seconds"], cue["bytes"])
+            outputs.append(out)
+            preview.extend(pcm)
+            preview.extend(bytes(2 * round(RATE * gap)))
+        if sum(p.stat().st_size for p in outputs) > 188380:
+            raise ValueError("Voice bank exceeds the original download budget")
+        for p in outputs:
+            (ASSETS / p.name).write_bytes(p.read_bytes())
+    encode(preview, PUBLIC / "review/west-reach/voice.mp3", "-b:a", "96k")
+    RECIPE.write_text(json.dumps(bank, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True)
+    record = commands.add_parser("render")
+    record.add_argument("export", type=Path)
+    record.add_argument("takes", type=Path)
+    record.set_defaults(run=render)
+    cut = commands.add_parser("edit")
+    cut.add_argument("takes", type=Path)
+    cut.set_defaults(run=edit)
+    args = vars(parser.parse_args())
+    args.pop("run")(json.loads(RECIPE.read_text()), **args)
