@@ -45,9 +45,46 @@ export function countyBuildingFamily(lot) {
   return "masonry";
 }
 
+// Greyhaven port road. Retain the parcels and rear boundaries, vary the
+// street wall using the existing warehouse, terrace and shopfront kits.
+const portFrontages=new Map([
+  ['greyhaven:lot:1182',['masonry',2,1.4]],
+  ['greyhaven:lot:1184',['loft',4,0]],
+  ['greyhaven:lot:1186',['terrace',3,.8]],
+  ['greyhaven:lot:1187',['masonry',2,2.4]],
+  ['greyhaven:lot:1189',['loft',5,.5]],
+  ['greyhaven:lot:1190',['masonry',2,3.1]],
+  ['greyhaven:lot:1191',['terrace',4,0]],
+  ['greyhaven:lot:1192',['loft',4,1.1]],
+  ['greyhaven:lot:1193',['masonry',3,.8]],
+  ['greyhaven:lot:1195',['loft',2,2.2]],
+  ['greyhaven:lot:1196',['terrace',4,0]],
+]);
+
+// Resolve designs after spatial lookup. Preserve the identity of the
+// original indexed parcel and share the building with Jolt and the camera.
+const buildings=new WeakMap();
+export function buildingForLot(lot){
+  if(lot.countyRoad!=='greyhaven-radial-8/part-2-2'||lot.setback!==undefined)return lot;
+  const design=portFrontages.get(lot.id);
+  if(!design)return lot;
+  if(buildings.has(lot))return buildings.get(lot);
+  const [architectureFamily,floors,setback]=design;
+  const building={...lot,architectureFamily,floors,height:lot.height+(floors-lot.floors)*lot.floorHeight,setback};
+  building.colliders=buildMassing(building).masses.map(m=>({
+    center:[m.x,m.y,m.z],halfExtents:[m.w/2,m.h/2,m.d/2],
+  }));
+  buildings.set(lot,building);
+  return building;
+}
+
+export function countyBuildingMassing(lot){
+  return buildMassing(buildingForLot(lot));
+}
+
 /** Boxes use local +Z away from the street. Roofs are triangular prisms with a
  * ridge along local X, matching the existing village roof orientation. */
-export function countyBuildingMassing(lot) {
+function buildMassing(lot) {
   const w = lot.width, d = lot.depth, h = lot.height, storey = lot.floorHeight || 2.9;
   const masses = [], roofs = [], family = lot.fogTown ? countyBuildingFamily(lot) : "village";
   const box = (x, base, z, width, height, depth) => masses.push({x,y:base+height/2,z,w:width,h:height,d:depth,role:"wall"});

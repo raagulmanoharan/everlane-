@@ -4,7 +4,7 @@ import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
 import {coastX} from '../src/county-coast.js';
 import {countySigns} from '../src/county-wayfinding.js';
-import {countyBuildingMassing} from '../src/county-building-massing.js';
+import {countyBuildingMassing,buildingForLot} from '../src/county-building-massing.js';
 import {approachWingWalls} from '../src/authored-road-surfaces.js';
 
 const county=readAtlas();
@@ -28,8 +28,18 @@ for(const s of signs){
 console.log('Directional signs clear of adjacent lanes',signs.length);
 
 const district=county.districts;
-const block=district.within(-32360,-34801,208).filter(l=>l.countyRoad==='greyhaven-radial-8/part-2-2');
+const parcels=district.within(-32360,-34801,208).filter(l=>l.countyRoad==='greyhaven-radial-8/part-2-2');
+const block=parcels.map(buildingForLot);
 assert.equal(block.length,16);
+const physical=world.buildingLotsNear(-34801,208,-32360);
+for(const parcel of parcels){
+  const building=buildingForLot(parcel);
+  assert(physical.includes(building));
+  assert(district.near(parcel.z,1).includes(parcel));
+  assert(district.localLots(parcel.x,parcel.z).includes(parcel));
+  assert(district.within(parcel.x,parcel.z,1).includes(parcel));
+  assert.deepEqual(countyBuildingMassing(parcel),countyBuildingMassing(building));
+}
 for(const lot of block){
   const plan=countyBuildingMassing(lot);
   assert.deepEqual(lot.colliders,plan.masses.map(m=>({
@@ -39,9 +49,6 @@ for(const lot of block){
     assert(m.d>0&&Math.abs(m.z)+m.d/2<=lot.depth/2+.001);
     assert(Math.abs(m.x)+m.w/2<=lot.width/2+.001);
   }
-  assert(district.near(lot.z,1).includes(lot));
-  assert(district.localLots(lot.x,lot.z).includes(lot));
-  assert(district.within(lot.x,lot.z,1).includes(lot));
 }
 for(const side of [-1,1]){
   const lots=block.filter(l=>l.side===side);

@@ -17,6 +17,7 @@ import {highwayStripOwner} from './highway-strip-owner.js';
 import {createCountySurfaceContext} from './county-surface-context.js';
 import {createCountySilhouettes} from './county-silhouettes.js';
 import {countyStreetExcludes,buildCountyStreetExcludes} from './county-street-plan.js';
+import {buildingForLot} from './county-building-massing.js';
 import {districtRegion} from './county-districts.js';
 import {createCountyBoundary} from './county-boundary.js';
 import {createCountyRoute} from './county-route.js';
@@ -568,6 +569,8 @@ export class World {
     this.landmarkPlanner ||= createLandmarkPlanner(this.seed,{roadCenter:z=>this.roadCenter(z),roadHeight:z=>this.roadHeight(z),terrainHeight:(x,z)=>this.heightAt(x,z,true),waterAt:(x,z)=>!!this.landscape().lakeAt(x,z),bridgeAt:z=>this.bridgeAt(z),branchAt:z=>this.branchAt(z),roadHalfWidth:z=>this.roadHalfWidth(z),occupiedLots:v=>{const lots=[...this.settlementLots(v)];for(let i=Math.ceil((v.z-400-96)/640);i<=Math.floor((v.z+400-96)/640);i++){const l=this.buildingAt(i);if(l)lots.push(l);}return lots;}});
     for(const village of this.regions.villageCentersNear(z,radius+440)){const lot=this.landmarkPlanner.plan(village);if(lot&&Math.abs(lot.routeZ-z)<=radius+(lot.reachAlong||8))lots.push(lot);}
     const districtLots=this.county?(Number.isFinite(x)?this.county.districts.within(x,z,radius):this.county.districts.near(z,radius)):[];
+    // Both spatial queries return a fresh array, leaving the atlas untouched.
+    for(let i=0;i<districtLots.length;i++)districtLots[i]=buildingForLot(districtLots[i]);
     return [...lots.filter(lot=>!this.buildingConflictsWithAuthored(lot)&&!this.landscape().lakeAt(lot.x,lot.z)&&!this.bridgeAt(lot.routeZ)),...districtLots];
   }
   buildingConflictsWithAuthored(lot) {

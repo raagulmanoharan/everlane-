@@ -158,7 +158,15 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 				const w = (select( x.equal( 0 ), sub( 1., f.x ), f.x ).mul( select( y.equal( 0 ), sub( 1., f.y ), f.y ) )).toVar();
 				const tap = tVolume.sample( q ).level(0).toVar();
 				adjacent.addAssign( tap.mul( w ) );
-				w.mulAssign( exp( abs( sampleZ.sub( z ) ).negate().div( add( .08, z.mul( .025 ) ) ) ) );
+				// At grazing angles a continuous sea plane spans very different
+                // depths inside one low-res fog pixel. A fixed 2.5% rejection
+                // threshold alternated between marched fog and fallback rows.
+                // Grow tolerance with the nearer depth so a foreground rail
+                // still rejects background samples. Stop at the march limit.
+                const eyeDepth=min(z,900.),tapDepth=min(sampleZ,900.);
+                const close=min(eyeDepth,tapDepth);
+                const spread=add(.08,close.mul(.025)).add(close.mul(max(0.,close.sub(45.))).mul(.0014));
+                w.mulAssign(exp(abs(tapDepth.sub(eyeDepth)).negate().div(spread)));
 				sum.addAssign( tap.mul( w ) );
 				total.addAssign( w );
 

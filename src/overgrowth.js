@@ -1,3 +1,4 @@
+import {buildingForLot} from './county-building-massing.js';
 import {ecologyUniform,meadowPatchAt} from './ground-ecology.js';
 import {sampleBadlandsEcology} from './badlands-ecology.js';
 
@@ -27,7 +28,7 @@ function lotMask(lot){
 
 /** Grading feathers are soil, not buildings. Keep actual solids and paths clear. */
 export function lotVegetationExcludes(lot,x,z,margin=.15){
- const mask=lotMask(lot),dx=x-lot.x,dz=z-lot.z,u=mask.c*dx-mask.s*dz,v=mask.s*dx+mask.c*dz;
+ const mask=lotMask(buildingForLot(lot)),dx=x-lot.x,dz=z-lot.z,u=mask.c*dx-mask.s*dz,v=mask.s*dx+mask.c*dz;
  for(const b of mask.boxes){const bx=u-b.x,bz=v-b.z;if(Math.abs(b.c*bx-b.s*bz)<b.w+margin&&Math.abs(b.s*bx+b.c*bz)<b.d+margin)return true;}
  return false;
 }
