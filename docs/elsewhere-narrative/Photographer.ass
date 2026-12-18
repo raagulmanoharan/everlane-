@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Caption,Inter,34,&H00FEFEFF,&H00FFFFFF,&HA0000000,&H90000000,0,0,0,0,100,100,0,0,3,8,0,2,20,20,38,1
+Style: Label,DejaVu Sans Mono,25,&H00DBF1FA,&H00FFFFFF,&H90000000,&H90000000,0,0,0,0,100,100,1,0,1,0.7,1,1,48,50,44,1
+Style: Title,Inter,56,&H00E2EFF1,&H00FFFFFF,&HD0000000,&HD0000000,0,0,0,0,100,100,17,0,1,0,1,8,20,20,120,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:08.60,0:00:12.70,Caption,,0,0,0,,Photographer   Wouldn’t mind a lift, if you’re heading that way.
+Dialogue: 0,0:00:20.40,0:00:22.55,Caption,,0,0,0,,Photographer   Lovely light today.
+Dialogue: 0,0:00:48.20,0:00:51.80,Caption,,0,0,0,,Photographer   I used to photograph absolutely everything.
+Dialogue: 0,0:00:55.00,0:00:57.25,Caption,,0,0,0,,Photographer   My wife hated it.
+Dialogue: 0,0:00:59.40,0:01:03.60,Caption,,0,0,0,,Photographer   She’d say, put that thing down, you’re missing the whole thing.
+Dialogue: 0,0:01:12.20,0:01:18.60,Caption,,0,0,0,,Photographer   Funny thing is, when I think of her now, I can only remember the photographs.
+Dialogue: 0,0:01:19.00,0:01:23.70,Caption,,0,0,0,,Photographer   I can’t remember what she looked like between them.
+Dialogue: 0,0:01:25.40,0:01:27.60,Caption,,0,0,0,,Photographer   Does that make sense?
+Dialogue: 0,0:01:29.55,0:01:31.10,Caption,,0,0,0,,Driver   I think so.

@@ -1,0 +1,254 @@
+ELSEWHERE    /    MAIN SESSION IMPLEMENTATION PROMPT
+The opening, the photographer and the full narrative arc
+
+Implement this in the existing Elsewhere driving game. Use /plan and coordinate a multi-agent workflow. Inspect the actual current game, branch, uncommitted work, asset licences, renderer, county graph, player controls, physics, sound and QA tools first. Establish a reversible baseline and track progress in the repo. Proceed with implementation and tests after planning. Preserve unrelated work. Keep publication and external expenditure within existing explicit authorisation.
+
+The 20 new concept frames in Elsewhere-Opening-and-Photographer.pdf supersede the earlier night caretaker and 1978 montage concepts. The two silent captioned timing references are Elsewhere-Opening.mp4 and Elsewhere-Photographer.mp4. No attachments are required to follow the script below. Preserve the actual game’s proportions, road layout, lighting and asset quality. Do not ship these boards as textures, cutscenes or video. Build the opening in-engine. The photographer sequence is playable. Never take camera or driving control to recreate a storyboard angle.
+
+01    What the player experiences
+
+A man wakes behind the wheel of an old, almost white, right-hand-drive sedan. The island appears deserted. Quiet encounters and errors in the world make him question whether he is remembering a place, or somebody is remembering him. Everything happens in the car. Keep ordinary driving available indefinitely. No missions, compulsory destinations, fetch tasks, dialogue menus, markers, progress UI, unlock counts, forced passengers, on-foot sequences, visible ghosts, horror stings or musical score. Leave long stretches of the drive alone.
+
+Private story for the team. North Meridian reconstructs environments from neurological recordings. An elderly participant, June, can barely remember her late older brother’s face, but vividly remembers riding beside him on Mere County. The driver is her reconstruction of him. Initially he knows exactly as much as the player. Other people are incomplete impressions, sometimes from overlapping recordings. Their remembered details can change the island. The driver begins taking roads June never knew, acquiring memories of his own. When June dies, the source disconnects but the experimental system remains on. He survives and reconstructs the island from his own experiences. Now he remembers her. Let the player infer this. Never show this explanation, identify June early, give him a caretaker job, or instruct him to go looking for his sister.
+
+Use a worn ordinary sedan, matte black interior, subtle amber instruments, cold greys, muted greens, wet roads, distant hills, mist and quiet natural light. Preserve the existing game’s camera height and scale. No driver face. Limited facial detail must still read well at game viewing distances.
+
+02    First playable milestone
+
+Deliver the opening, first coastal window memory, full photographer ride, credible disappearance, persistence and a small later consequence before increasing asset count. For the consequence, remember his turnout. On a later visit, let the same light catch the sea there, with no scripted speech or pop-up. Confirm all other systems still work. Then extend the remaining content using the same event framework.
+
+03    Opening cinematic    /    32 seconds
+
+One continuous recollection. The sound leads the picture. First launch only, replay from settings without overwriting the current visit. Start after audio unlock and readiness of the nearby scene. Use the existing camera and ignition state machine. Stop pending cues on skip, handle blur/resume and restore control in the same idling state without another crank, jump, vehicle reset or position change. Support keyboard, touch and controller. Preserve existing saves.
+
+A01    00–05 s    Almost black
+Room tone, faint breathing. Black until the first glint at the end. No visible room.
+Researcher, warm and patient — “Take your time.”
+Woman — “I don’t know where to start.”
+
+A02    05–10 s    Rain on glass
+Researcher — “What’s the first thing you remember?”
+Woman — “It was raining.”
+One audible drop, then rain against glass and metal. Sharp beads emerge from darkness. Keep the outside world unreadable.
+
+A03    10–13 s    A familiar shape
+Researcher — “Good. What else?”
+Woman — “There was a car.”
+Resolve an unlit radio grille and wheel rim. Steering wheel on the right.
+
+A04    13–16 s    Almost white
+Researcher — “What colour was it?”
+Woman — “White. Well, almost white.”
+The bonnet resolves through the wet windscreen before the landscape. Let the line carry over the next cut.
+
+A05    16–24 s    The road returns
+Locked cockpit. Weathered rail on the left, faded asphalt winding right, mist in conifers. Hold the pause.
+Researcher — “Were you driving?”
+Woman — “No.”
+Woman, after a beat — “He was.”
+
+A06    24–26.5 s    Ignition
+Keys turn, instruments illuminate, one existing starter event. Let the keys and body tremble very slightly at idle. Avoid shaking the player’s camera.
+
+A07    26.5–29 s    First sweep
+Return to the identical bend. Use the actual wiper and clearing mask. Rubber across wet glass, then the return motor.
+
+A08    29–32 s    Handoff
+E L S E W H E R E fades above the road. Settle into the preferred driving view. The board shows chase as an example. The car stays still until player input. No further instruction. Let five to ten minutes of ordinary driving establish trust before major encounters.
+
+04    A memory of the sea
+
+After the opening, during a quiet coastal approach with water nearby but hidden from view, play this once.
+Woman — “I used to wind the window down somewhere around here.”
+Pause.
+Woman — “You could hear the sea before you could see it.”
+The front left window hesitates, then lowers slightly. Let sea, wind and rain become clearer through that opening before the coast comes into view. Use continuous acoustic mixing and the real glass mesh. Save the approach, direction and sound. If the coast is avoided, make her recording available elsewhere and reserve the physical moment for a suitable approach. Keep this separate from passenger conversations. It is the setup for the last moment of the game.
+
+05    The photographer    /    First offered passenger
+
+Use the first safe eligible turnout after the opening quiet stretch. Prefer a coastal overlook, Lantern Wharf or the Morrow Winter Garden approach. Reserve a safe waiting area outside pavement with space on the left of the car. Prepare him beyond the visible area. No marker. If the player passes, leave him behind. Offer another natural opportunity after a cooldown without forcing a U-turn or blocking the story.
+
+He is about 68, with swept-back grey hair, light stubble, a worn brown canvas jacket with a cord collar, charcoal jumper, slate trousers, old shoes, a small brown bag and a silver-and-black 35 mm SLR on a leather strap. Keep one consistent person and camera. He is ordinary and likeable. His sadness briefly slips out. The following times illustrate a single 104-second ride. Actual timings follow behaviour. Camera close-ups are art and acting references only.
+
+B01    00–04 s    A small man stands against the sea in a widened left turnout. No music cue.
+B02    04–08 s    He turns, raises his hand just once. The player brakes voluntarily. Leave enough stopping distance at the actual approach speed.
+B03    08–13 s    A sustained safe stop near him signals an offer, initially under 3 km/h within about 6–8 m for two seconds. Validate the door path, side and clearance. He approaches the passenger window, bending slightly.
+Photographer — “Wouldn’t mind a lift, if you’re heading that way.”
+B04    13–19 s    Once stationary he opens the left front door, sits, stows the bag and buckles in. Wet soles, jacket, hinge, seat, door and belt. Settle the car subtly without changing the driving tune. Abort safely if the car moves before entry. Do not pull the vehicle into place.
+B05    19–24 s    He looks out at the water with the camera on his lap.
+Photographer — “Lovely light today.”
+B06    24–48 s    Leave 20–40 seconds of real driving silence after the greeting. Wet tyres, rain and wind. Do not trigger the first monologue while the player is still manoeuvring away.
+B07    48–55 s    His thumb rests on the camera lever. He never raises it.
+Photographer — “I used to photograph absolutely everything.”
+B08    55–72 s    He remembers a familiar argument.
+Photographer — “My wife hated it.”
+Pause.
+Photographer — “She’d say, put that thing down, you’re missing the whole thing.”
+A small laugh, then leave some road between the thoughts.
+B09    72–84 s    The smile goes. Let him look out through the glass.
+Photographer — “Funny thing is, when I think of her now, I can only remember the photographs.”
+Photographer — “I can’t remember what she looked like between them.”
+B10    84–89 s    He turns briefly towards the driver.
+Photographer — “Does that make sense?”
+B11    89–97 s    A beat.
+Driver, quietly — “I think so.”
+Wait several seconds. Only after all relevant cameras and mirrors lose sight of him, allow one faint mechanical shutter click. No flash.
+B12    97–104 s    At the next voluntary glance the same seat is empty. Camera and bag gone, belt retracted. A little condensation remains. Continue tyres, road, weather and engine without interruption. No disappearance effect, door slam, reaction line or automatic cut.
+
+The passenger must remain physically present if watched directly, in mirrors, through the windscreen or from chase and orbit views. Do not use a single wiper sweep as proof of invisibility. Use conservative sustained occlusion and recheck if the view changes. If an unseen exit is impossible, let him gesture for a normal stop and exit safely when the car stops. Never lock steering, brake, force gaze or despawn a visible person. Continue naturally if he rides longer.
+
+06    Progress without objectives
+
+Implement a lightweight data-driven event director observing gameplay. Internally allow solitude, familiarity, inconsistency, awareness, independence, deterioration, disconnection, reversal and continued driving. Use overlapping eligibility conditions and equivalent evidence, never a visible checklist. Familiarity may come from lived-in driving, radio or the first window. Inconsistency may come from a passenger, bakery, reflection or cinema. Awareness needs a credible live response. Independence comes from a road or behaviour outside the recording. Attachment comes from personal experience. Provide alternatives for drivers who avoid all passengers, never visit the dome, stay inland or revisit one area. Let time pace opportunities, not trigger the ending on its own.
+
+Initial tuning for playtest: 5–10 active minutes of solitude, early memories and riders around 10–35, inconsistencies around 25–65, observation around 50–100, independence around 80–130 and a gradual 15–25 minute decline once earned. Expect roughly 90–150 minutes with room for much longer drives. Count genuine driving and intentional observation. Exclude background tabs, menus, crashes, prolonged AFK and recovery. Leave at least four quiet minutes between major events, typically 8–20 between passenger offers. One speaker sequence and one passenger at a time. Defer speech on difficult bends, in collisions and during recovery. Save pending beats at natural phrase boundaries.
+
+07    Other passengers
+
+Use the same physical invitation, seat, silence, visibility and exit system. Place optional experiences only when appropriate. Do not make every encounter explain the mystery.
+
+Fisherman. Waterproof coat, worn boots, basket. Early or middle drive near Stillwater Gauge House, wharf or reservoir. Choose a bend with a validated future house site.
+“Weather’s turning.”
+“Used to be able to tell from the colour of the water.”
+“There used to be a little red house just past that bend.”
+After they pass the empty site, “No, sorry. Perhaps it was the next one.”
+A minute later, “I can’t seem to remember where I live.”
+On a later approach restore the small red house out of sight. Persist it. After reversal, if the fisherman returns and passes the remembered house, play once: “Oh. There it is.” Pause. “Someone remembered.”
+
+Schoolteacher. Practical coat, register, handbag. Middle drive at a residential shelter, former school or Mere Departure Court.
+“I taught at the school here for thirty-four years.”
+“I remember every single child.”
+“Margaret. Thomas. Peter. June.”
+Long pause.
+“Margaret. Thomas. Peter. June.”
+“Well, that’s strange.”
+“Do you think it’ll rain all evening?”
+She changes the subject instead of explaining.
+
+The reluctant passenger. Grey jumper, worn jacket. After inconsistencies, on forest roads near the Old-Growth Grove.
+“Anywhere’s fine, really.”
+Later, “Would you mind driving around for a little longer?”
+Driver — “Sure.”
+A long quiet stretch.
+“I don’t think I’m here when you’re not.”
+“At least, I can’t remember being anywhere else.”
+Driver — “What do you mean?”
+“I don’t know.”
+“Could we keep going for a bit?”
+Let the ride last longer than usual.
+
+Final hitchhiker. A man about the driver’s age. Late awareness or independence only.
+“How long have you been driving?”
+Driver — “I don’t know.”
+“Where did you start?”
+Silence.
+Driver — “I can’t remember.”
+“Yeah. Took me a while to notice that, too.”
+Later, “Do you ever wonder what happens to you when nobody’s thinking about you?”
+Driver — “What do you mean?”
+“Well, somewhere, someone remembers you as a child.”
+“Somewhere else, someone remembers you as an old friend.”
+“There must be hundreds of versions of you, walking around inside other people’s heads.”
+Driver — “I suppose.”
+“What happens to all those people when the last person remembers them for the last time?”
+Wait 30–60 seconds of driving.
+“You know, for the longest time, I thought I was the one doing the remembering.”
+Leave the thought there.
+
+08    Radio and environmental events
+
+Use unnamed speaker captions until identities emerge. Early fragments can sound like recordings. Later fragments respond to real actions. Keep separate gain for dialogue, radio and effects.
+
+R01. Quiet early drive.
+Woman — “It was a horrible little car, really.” “The passenger window never worked properly.” “You had to give it a little push.”
+
+R02. A long gentle road or parked view.
+Researcher — “Can you describe his face?”
+Woman — “I don’t know.”
+Researcher — “Take your time.”
+Woman — “I remember his hands on the steering wheel.”
+
+R03. After ordinary driving near homes or community spaces.
+Woman — “He was seven years older than me.” “Mum used to make him take me everywhere.” “I imagine I was quite annoying.” A small laugh.
+
+R04. After R03.
+Researcher — “When was the last time you saw him?”
+Woman — “Oh.” Long pause. “It’s been nearly forty years.”
+
+R05. Once the earlier voice is familiar and a live response can occur.
+Researcher — “And where are you sitting?”
+Woman — “In the passenger seat.”
+Researcher — “What’s he doing now?”
+Woman, while moving — “He’s driving.”
+Only on genuine deceleration, “He’s just slowed down.”
+Only on subsequent acceleration, “There he goes.”
+Leave unmatched lines unsaid. Never contradict live driving.
+
+R06. A newly explored road outside the source’s familiar routes.
+Researcher — “Do you remember this road?”
+Woman — “No.”
+Researcher — “Are you sure?”
+Woman — “We never came this way.”
+
+R07. After independent behaviour.
+Researcher 1 — “Has she recalled this area before?”
+Researcher 2 — “No.”
+Researcher 1 — “Then where is he getting it from?”
+
+R08. Sustained voluntary stop facing scenery.
+Researcher 1 — “He’s been sitting there for a while.”
+Researcher 2 — “What’s he looking at?”
+Use the actual view. “The water, I think.” / “The mountains, I think.” / “I’m not sure.”
+A driver who does not stop can discover observation through R05 and independence through R06 or R07 instead.
+
+World variants:
+• Near Orchard Picture Field, after the site is familiar, “There was a bakery opposite the cinema. I remember the smell more than anything.” A modest bakery appears on a later visit.
+• At Blue Hour Baths, a fleeting historic reflection suggests water, afternoon sun and faded yellow umbrellas. Direct view remains derelict. Use local authored representations in existing passes.
+• One deliberately authored neighbourhood loses individuality progressively. Keep ordinary residential variation polished. Never explain real streaming faults as lore.
+• North Meridian has a closed service entrance, decommissioned electrical infrastructure and a mechanically plausible slow dome. Signal clarity increases nearby. Rarely, only in a puddle, an unlit window reflects amber. A drop breaks the image. No additional permanent render pass.
+• The drive-in can crackle briefly and later show a passenger’s-eye glimpse of a recent route. Use a bounded local still or authored equivalent, never record continuous video.
+• Use sparse local weather, silence, sunlight or a far window to suggest uncertainty. Keep most of the island ordinary.
+
+09    Deterioration, reversal and the ending
+
+When the player has experienced the relationship, observation and independent behaviour and had time to form their own memories, begin a gradual decline. Fade incidental lettering, distant ambience, new rider offers, minor structures, distant terrain and finally cabin details. Keep roads, navigation, collisions and essential feedback valid. Never remove visible safety-critical geometry.
+
+Woman — “I remember the rain.”
+Pause. “I remember the sea.”
+Researcher — “Take your time.”
+Woman — “There was someone with me.”
+Long pause. “I can’t remember who.”
+
+The source dies. The dome goes dark. Safely settle the car before the world goes black. No medical cue or death announcement. Preserve accessibility and a subtle cabin cue so it cannot look like a crash. Breathing. Let the player turn the key using the existing ignition interaction. Offer a restrained hint after inactivity. Headlights, dashboard, road, then a place that mattered to this particular driver.
+
+Use bounded, local aggregates of roads revisited, voluntary stops, viewpoints, weather, passenger traces, unfamiliar roads and witnessed changes. Exclude crashes and inactivity. No raw movement logs. Restore personal details early. Keep the island topology stable. The observatory stays dark, researchers silent. Preserve the state across reloads.
+
+At a later natural coastal approach, ideally the earlier one, the passenger window hesitates and lowers by itself. We hear the sea before seeing it. No recorded line, figure or explanation. Maintain driving control, allow the road to breathe, then a discreet title and actual credits. Keep the world playable forever. Let the fisherman’s red house callback occur if eligible.
+
+10    3D production and audio
+
+Audit existing models, Blender access, scale, materials, rigs, vehicle pivots and export conventions. Reuse the actual sedan. Prepare a separately moving left window, door hinge, seatbelt, radio, keys, seat contacts and correct glass. Fit the photographer to the car in Blender first. Author the coat, bag, strap, SLR, fingers and idle poses carefully. Use shared rigging for the other four adults with distinct silhouettes. Include waiting, walking, hand raise, approach, entry, sitting, looking out, conversational gestures, breathing and exit. Verify head, shoulders, knees, feet, door arc and belt in both cameras. Preserve editable sources or reproducible scripts outside the shipped bundle.
+
+Use appropriately licensed assets with documented provenance. Initial passenger targets: 12–25k triangles near, 4–8k medium, 1–2k far, mostly 1K textures. Validate by profiling. Prefer existing GLB/glTF pipeline, shared materials, bounded animation clips, modular architecture, sensible LODs and simple separate colliders. Check pivots, units, normals, rig deformation, hidden meshes and compression/decoder cost. No unreviewed placeholders labelled final.
+
+Preserve natural engine, starter, skid, impact, wipers and weather. Implement the quiet foley of fabric, wet steps, seat, door, buckle, window and shutter. Use original or cleared sound effects. No score. Do not spend credits, invoke third-party voice generation or publish externally without explicit authorisation. If recordings are missing, implement subtitle timing, mix and replaceable clips, and maintain a recording manifest with speaker, cue ID, exact line, direction, filename and duration. Flag temporary or missing audio honestly.
+
+11    Workflow and measurement
+
+The lead owns integration and shared interfaces. Where supported, assign separate agents to narrative/state, environment, Blender/characters, cabin and interaction, audio/cinematic, and independent performance/QA. Agree file ownership and versioned contracts before parallel edits. Use isolated worktrees or non-overlapping files. Only the lead edits common update loops and integrates tested changes. Each agent reports files, added dependencies, runtime and transfer cost, tests, evidence and unresolved issues.
+
+Keep docs/elsewhere-narrative or equivalent up to date. Record task ID, owner, dependency, acceptance test, status, changed files, evidence, performance delta and remaining work. Separate implemented from verified. Maintain event catalogue, dialogue manifest, asset register with licences, decisions, benchmarks and regression report. Report by milestone, never inflate percentage complete.
+
+Phases: baseline and reversible checkpoint, director and save contracts, complete first slice, remaining Blender assets and variants, all optional passengers and reactive radio, decline and reconstruction, polish and independent verification. Test every milestone before integrating. Continue on unblocked work.
+
+12    Regression protection
+
+Preserve Touring Jolt, fixed-step simulation, steering, tyre grip, suspension, handbrake release, barrier response, camera interpolation, starter and idle, wiper geometry and clearing, foley, current map, minimap, indexed queries, terrain, collision scheduling, workers, pooling and adaptive quality. Recheck the current state of previously audited coast, junction, Greyhaven, bridge, forest and summit routes.
+
+Put narrative, passenger, radio, intro, variants, memory and ending behind independent flags. With all off, baseline driving must still function. Query nearby candidates at low frequency. Prefer one active character, streaming ahead, bounded caches, pooled resources, cancellation and disposal. Prioritise road and physics work. No global per-frame scans, eager content pack, duplicate world or permanent new pass.
+
+Benchmark identical routes, weather, cameras, settings, hardware and builds across repeated runs. Record cold and warm transfer, first controllable scene excluding intentional story time, median/P95/P99 frame times, long frames, heap and GPU estimates where available, draws, triangles, active textures, physics, audio and streaming cost. Separate ordinary driving from active passenger, intro, transitions and reconstruction. Initial targets to verify: under 1 MB extra required boot transfer where practical, average director cost below 0.5 ms per frame, ordinary P95 within 5% of baseline, investigate P99 regression above 10%, no repeatable new stalls above 50 ms or sustained memory growth. No hidden quality cuts to pass.
+
+Include dev-only isolated test saves, deterministic trigger overrides, state and eligibility inspector, dialogue preview, forced pickup, variant and ending preview, fast-forward and reset. Test genuine play too. Verify first run, skip at every cue, resume, replay, muted operation, mobile, controller, camera changes, mirror visibility, ignored and watched passengers, driving away mid-entry, collision recovery, alternate orders, no dome, no riders, long drives, safe stop, restart, ending persistence and flags off. If a GPU or device is unavailable, provide the runnable harness and mark results unverified.
+
+Definition of good: the first person feels like a stranger worth stopping for. The conversation works even if the player never turns their head. The empty seat surprises without a trick camera. Test whether someone can infer the relationship, independent behaviour and meaning of the final window without being told. Preserve ambiguity. Deliver a working integrated preview, captures, before/after results, known limitations and the remaining production list. Begin now with the baseline.
