@@ -26,7 +26,7 @@ The ivory light marks the driver and faces the direction of travel. A gold ring 
 
 ## The road to the lighthouse
 
-[See the lighthouse drive, the missed turn and the automatic reroute](lighthouse/). The gallery also shows the wharf fork where the turn cue is missing.
+[See the current guidance on the road](road-guide/) or [compare the earlier drive with the distance countdown](lighthouse/). Both wharf entrances now trigger a cue when the route takes that branch.
 
 ![A continuous cross-county route to Mere Lantern Wharf](lighthouse.webp)
 

@@ -1,4 +1,6 @@
-# Mere Lantern Lighthouse
+# Mere Lantern Lighthouse · earlier drive
+
+These captures document the original countdown and the two missing turn cues. The [current road guidance](../road-guide/) shows how the same approaches look after the change.
 
 [Play Elsewhere](https://everwild-exploration.vercel.app/?view=chase) · [All map controls](../) · [Drive log](drive.csv)
 
