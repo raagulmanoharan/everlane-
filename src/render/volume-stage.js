@@ -1,5 +1,6 @@
 // Native TSL version of the existing bounded volume pass. WebGPU depth is 0..1.
 import {screenCoordinate, vec3, sub, vec4, Fn, vec2, max, exp, add, mul, pow, lessThan, any, greaterThan, If, length, smoothstep, dot, sin, distance, abs, mix, Continue, select, Loop, float, min, normalize, fract, Break} from 'three/tsl';
+import {ecologyHash} from './terrain-sampling.js';
 import {stageBindings} from './stage.js';
 export function volumeStage(uniforms){
  const {vUv,tDepth,sunShadow,inverseProjection,cameraWorld,shadowMatrix,eye,fogColor,sunDirection,sunColor,fogDensity,hillCloud,shadowEnabled,flash,daylight,surfaceMist,lampPosition,lampDirection,lampColor,densityMap,clock,gustGround,gustRegion,gustFlow,gustAmounts}=stageBindings(uniforms,{"tDepth":"sampler2D","sunShadow":"sampler2D","inverseProjection":"mat4","cameraWorld":"mat4","shadowMatrix":"mat4","eye":"vec3","fogColor":"vec3","sunDirection":"vec3","sunColor":"vec3","fogDensity":"float","hillCloud":"vec4","shadowEnabled":"float","flash":"float","daylight":"float","surfaceMist":"vec3","lampPosition":"vec4","lampDirection":"vec4","lampColor":"vec4","densityMap":"sampler3D","clock":"float","gustGround":"sampler2D","gustRegion":"vec4","gustFlow":"vec2","gustAmounts":"vec2"});
@@ -202,7 +203,7 @@ export function volumeStage(uniforms){
 
 		// Fixed spatial jitter avoids bands without temporal noise/ghosting.
 
-		const jitter = (add( .40, mul( .20, fract( mul( 52.9829189, fract( dot( frameCoordinate, vec2( .06711056, .00583715 ) ) ) ) ) ) )).toVar();
+		const jitter = (add( .44, mul( .12, ecologyHash( frameCoordinate ) ) )).toVar();
 
 		Loop( 24, ( { i } ) => {
 

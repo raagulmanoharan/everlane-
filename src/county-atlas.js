@@ -1,7 +1,7 @@
 import {installLotPages} from './lot-pages.js';
 import {hillGround} from './crosstown.js';
 import { decodePavement } from "./county-pavement.js";
-import { coastDistance, coastHeight } from "./county-coast.js";
+import { coastDistance, coastHeight, shoreBank } from "./county-coast.js";
 import { COUNTY, insideCounty } from "./county-config.js";
 import { createDistrictIndex } from "./county-districts.js";
 import { createCountyStreamingIndex } from "./county-streaming-index.js";
@@ -685,8 +685,11 @@ export function createCountyAtlas({
     return (manifest.crosstown?hillGround(x,z):0)+riverHills(x,z,measuredLand(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height))));
   }
   function grade(x, z, base, distant=false) {
-    if (manifest.coast && coastDistance(x, z) < 0)
-      return coastHeight(x, z, base);
+    if (manifest.coast) {
+      const d=coastDistance(x,z);
+      if(d<0)return coastHeight(x,z,base);
+      if(d<240)base=shoreBank(d,z,base);
+    }
     for (const station of manifest.interchanges || []) {
       const t = trunkAt(z),
         weight =

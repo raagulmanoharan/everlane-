@@ -86,5 +86,9 @@ export function gradedRoadBank(base,roadY,distance,width,{surface='asphalt',x=0,
    bank=ordinary+(benched-ordinary)*smooth(12,30,cut);
  const weathering=Math.sin(x*.19+Math.sin(z*.09))*Math.sin(z*.13+x*.037)*Math.min(1.5,Math.abs(cut)*.07)*Math.sin(t*Math.PI)**2;
  const strata=Math.sin((roadY+cut*bank)*.86+Math.sin(x*.011+z*.007)*.7)*.22*smooth(12,28,cut)*Math.sin(t*Math.PI)**2;
- return roadY+cut*bank+weathering+strata;
+ // Vary the height of the cut in the exposed middle of the bank. The
+ // grade, shoulder and the far end of the blend remain exactly anchored.
+ const erosion=cut>10 ? Math.sin(t*Math.PI)**2*smooth(10,29,cut)*
+    (1.6*Math.sin(x*.058+z*.094+Math.sin(z*.17))+.88*Math.sin(x*.166-z*.129+seed*.001)) : 0;
+ return roadY+cut*bank+weathering+strata+erosion;
 }

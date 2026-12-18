@@ -35,10 +35,10 @@ export function createWorldBackdrop(world){
   if(world.county?.manifest.coast){
    const id='greywater-sea';wanted.add(id);
    if(!waterMeshes.has(id)){
-    const vertices=[],indices=[],depth=[],north=COUNTY.bounds.maxZ+40000,south=COUNTY.bounds.minZ-40000,count=Math.ceil((north-south)/128),columns=4;
+    const vertices=[],indices=[],depth=[],north=COUNTY.bounds.maxZ+40000,south=COUNTY.bounds.minZ-40000,count=Math.ceil((north-south)/32),columns=6;
     for(let i=0;i<=count;i++){
-     const z=north-(north-south)*i/count,edge=coastX(z),xs=[-120000,edge-60,edge-5,edge+8];
-     for(let k=0;k<columns;k++){vertices.push(xs[k],0,z);depth.push(k===3?0:Math.min(32,3+Math.max(0,edge-xs[k])*.13));}
+     const z=north-(north-south)*i/count,edge=coastX(z),xs=[-120000,edge-1600,edge-160,edge-24,edge,edge+24];
+     for(let k=0;k<columns;k++){vertices.push(xs[k],0,z);depth.push(Math.min(32,Math.max(0,edge-xs[k])*.13));}
      if(i)for(let k=0;k<columns-1;k++){const a=(i-1)*columns+k,b=a+columns;indices.push(a,a+1,b,a+1,b+1,b);}
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();setWaterDepth(g,depth);

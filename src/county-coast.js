@@ -65,6 +65,18 @@ export function coastHeight(x, z, base) {
       Math.sin(z / 210 + x / 170) * 1.8 * smooth(10, 70, d);
   return shore + (base - shore) * smooth(320, 2400, d);
 }
+// The sampled relief includes seabed on the inland side of a few cliffs.
+// Meet sea level at the surveyed coast and build a low, irregular foreshore
+// before river carving, road grading or foundation placement.
+export function shoreBank(distance,z,base){
+  if(distance>=240)return base;
+  const t=Math.min(1,distance/42),bank=distance*(.108+.022*Math.sin(z/19)+.014*Math.sin(z/7));
+  const end=Math.max(0,Math.min(1,(distance-135)/105));
+  const floor=Math.min(5,bank)*(1-end*end*(3-2*end));
+  const shore=bank+(base-bank)*t*t*(3-2*t);
+  return Math.max(shore,floor+Math.min(0,base)*end*end*(3-2*end));
+}
+
 export function coastlinePoints(minZ, maxZ, step = 128) {
   const p = [];
   for (let z = maxZ; z >= minZ; z -= step) p.push([coastX(z), z]);

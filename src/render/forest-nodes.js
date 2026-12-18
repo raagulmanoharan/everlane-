@@ -50,7 +50,11 @@ export function configureForestCards(material,u){
     If(evergreen.not(),()=>color.assign(mix(color,luma.mul(vec3(1.35,.7,.22)),live(u.vegAutumn).mul(.85).mul(traits.g))));
     const snow=live(u.vegSnow);color.mulAssign(float(1).sub(live(u.vegWetness).mul(mix(.20,.18,traits.g)).mul(float(1).sub(snow))));
     color.assign(mix(color,vec3(.96,1,1.04).mul(traits.b),snow.mul(traits.r)));
-    color.mulAssign(tint.mul(live(u.vegDaylight).mul(.965).add(.035)));
+    // Differently lit stands survive the mid-distance fog. Fade the tint
+    // in beyond the mesh handoff, without changing roots or crown coverage.
+    const stand=sin(root.x.mul(.039).add(root.z.mul(.024))).mul(sin(root.z.mul(.057).sub(root.x.mul(.013))));
+    const separation=smoothstep(160,265,dist).mul(stand.mul(.145).add(.045));
+    color.mulAssign(tint.mul(live(u.vegDaylight).mul(.965).add(.035)).mul(separation.add(1)));
     return vec4(color,1);
   })();
   material.userData.surfaceFamily='ez-tree-impostor';

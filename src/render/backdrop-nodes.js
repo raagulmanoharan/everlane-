@@ -1,6 +1,6 @@
-import {vec2, vec3, mat2, mat3, float, positionWorld, normalWorldGeometry, cameraViewMatrix, attribute, texture, normalize, abs, max, dot, pow, mix, smoothstep} from 'three/tsl';
+import {fwidth, length, vec2, vec3, mat2, mat3, float, positionWorld, normalWorldGeometry, cameraViewMatrix, attribute, texture, normalize, abs, max, dot, pow, mix, smoothstep} from 'three/tsl';
 import {surfaceLayer,live,reliefNormal} from './surface-nodes.js';
-import {surfaceNoise as noise,weatheredRock} from './terrain-sampling.js';
+import {ecologyNoise as noise,weatheredRock} from './terrain-sampling.js';
 export function configureBackdrop(m,{cutout,rock:map,grass:grassMap,snow,weathering}){
  const q=positionWorld,p=q.xz,n=abs(normalize(normalWorldGeometry)),slope=float(1).sub(n.y),weights=pow(n,vec3(4)),w=weights.div(max(dot(weights,vec3(1)),.0001)),cut=live(cutout,'vec4');
  m.maskNode=p.x.lessThanEqual(cut.x).or(p.y.lessThanEqual(cut.y)).or(p.x.greaterThanEqual(cut.z)).or(p.y.greaterThanEqual(cut.w));
@@ -11,8 +11,12 @@ export function configureBackdrop(m,{cutout,rock:map,grass:grassMap,snow,weather
  const concavity=attribute('mountainConcavity','float'),cavity=concavity.clamp(),grass=texture(grassMap,p.mul(.035)).rgb.mul(vec3(.36,.43,.31)),exposed=max(smoothstep(.06,.25,slope),smoothstep(350,1050,q.y));
  const canopyWarp=vec2(noise(p.mul(.009)),noise(p.mul(.011).add(39))).mul(9),crown=noise(p.add(canopyWarp).mul(.095)),canopy=crown.mul(.30).add(.57).mul(noise(p.mul(.018)).mul(.28).add(.72));
  const treeline=float(1).sub(smoothstep(noise(p.mul(.001)).mul(350).add(1050),1700,q.y)),grove=smoothstep(.32,.68,noise(p.mul(.0041).add(warp.mul(2)))),sheltered=float(1).sub(smoothstep(.035,.25,concavity.negate())),cover=treeline.mul(float(1).sub(smoothstep(.12,.32,slope))).mul(smoothstep(500,750,abs(p.x))).mul(sheltered).mul(grove.mul(.68).add(.12));
- let land=mix(grass,rock,exposed);land=mix(land,vec3(.052,.085,.059).mul(canopy),cover.mul(.75));
+ // A regular four-triangle pattern becomes visible on the far ridges when
+ // high-frequency relief is smaller than one fragment. Keep broad rock colour.
+ const resolved=float(1).sub(smoothstep(2,18,length(fwidth(q))));
+ const ridge=mix(vec3(.18,.19,.20),vec3(.31,.29,.265),macro);
+ let land=mix(grass,mix(ridge,rock,resolved),exposed);land=mix(land,vec3(.052,.085,.059).mul(canopy),cover.mul(.75));
  const scree=cavity.mul(float(1).sub(smoothstep(.15,.48,slope))).mul(float(1).sub(treeline));land=mix(land,rock.mul(vec3(.80,.79,.75)),scree.mul(.45)).mul(float(1).sub(cavity.mul(.24)));
- const snowline=noise(p.mul(.0006)).mul(600).add(3000).sub(live(snow).mul(1600)),retention=smoothstep(.35,.85,n.y.add(cavity.mul(.22)).add(mineral.sub(.5).mul(.16))),ice=smoothstep(snowline,snowline.add(450),q.y).mul(retention),relief=exposed.mul(float(1).sub(cover)).mul(float(1).sub(ice));
+ const snowline=noise(p.mul(.0006)).mul(600).add(3000).sub(live(snow).mul(1600)),retention=smoothstep(.35,.85,n.y.add(cavity.mul(.22)).add(mineral.sub(.5).mul(.16))),ice=smoothstep(snowline,snowline.add(450),q.y).mul(retention),relief=exposed.mul(resolved).mul(float(1).sub(cover)).mul(float(1).sub(ice));
  surfaceLayer(m,'mountain-rock',22,s=>({color:s.color.mul(mix(land,vec3(.57,.63,.67),ice.mul(.92))),normal:reliefNormal(normalize(mix(s.normal,mat3(cameraViewMatrix).mul(mapped.normal),relief.mul(.85))),mapped.height.mul(1.6).mul(relief)),roughness:mix(1,mapped.roughness,relief)}));
 }

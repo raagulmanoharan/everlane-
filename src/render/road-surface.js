@@ -113,6 +113,10 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// continuous dampness avoid pale, opaque camouflage-like puddle decals.
 
 		roadWater.mulAssign( sub( 1., smoothstep( .67, .86, roadData.r ) ) );
+        // Keep isolated wet highlights, soften the long specular stripe at
+        // grazing angles. The existing aggregate and repairs break up the film.
+        roadWater.mulAssign( mix(.82,.55,smoothstep(12.,58.,length(vViewPosition)))
+            .mul( sub(1.,repair.mul(.20)) ).mul( sub(1.,polish.mul(.18)) ) );
 
 		// Absorption darkens wet bitumen; the water's reflection is added by the PBR
 		// lobes, not by lifting the diffuse colour into a grey puddle decal.
@@ -148,7 +152,7 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         }
 		diffuseColor.rgb.mulAssign( road );
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
-		roughnessFactor.assign( mix( roughnessFactor, add( .26, roadData.g.mul( .29 ) ).sub( polish.mul( .07 ) ), surfaceWetness ) );
+		roughnessFactor.assign( mix( roughnessFactor, add( .32, roadData.g.mul( .27 ) ).sub( polish.mul( .05 ) ), surfaceWetness ) );
 		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .78 ), repair ) );
 		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
@@ -173,8 +177,8 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
 		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .57 ).add( polish.mul( .16 ) ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .08, .40, roadWater ).add( polish.mul( .06 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
-		material.get('clearcoatRoughness').assign( clamp( mix( add( .24, roadData.g.mul( .13 ) ), add( .065, roadData.g.mul( .08 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
+		material.get('clearcoat').assign( surfaceWetness.mul( mix( .07, .31, roadWater ).add( polish.mul( .06 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
+		material.get('clearcoatRoughness').assign( clamp( mix( add( .24, roadData.g.mul( .13 ) ), add( .14, roadData.g.mul( .09 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 

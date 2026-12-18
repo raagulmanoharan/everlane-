@@ -23,7 +23,7 @@ import {drawSurveyMap} from './survey-wayfinding.js';
 import {journeyWayfinding} from './journey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
-import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads,receivingCell} from './authored-road-surfaces.js';
+import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads,receivingCell,approachWingWalls} from './authored-road-surfaces.js';
 import {createRoadFinishMaterial,createMuddyPullOff} from './road-finish-material.js';
 import {mapBoardPose} from './sign-orientation.js';
 import {drawWayfindingArrow} from './wayfinding-arrow.js';
@@ -196,6 +196,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    // Narrow grounded shoulders retain the road's designed grade. World-space
    // UVs and a shared pavement material carry the highway into the campus.
    for(const side of [-1,1])strip(cell,side*(cell.width/2+.45),.9,world.vergeMaterial||materials.gravel,-.025,true);
+   const wings=approachWingWalls(world,cell);
+   if(wings)for(const face of wings)quad(face,materials.concrete);
    if(cell.county&&world.county.manifest.riverOfHills?.roadId===cell.edge&&Math.floor(cell.fromS/80)!==Math.floor(cell.toS/80)){
     const [a,b]=cell.centers,dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1;
     for(const side of [-1,1]){

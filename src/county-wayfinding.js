@@ -1,6 +1,13 @@
 import {parcelIndex} from './lot-pages.js';
 import {peninsulaSigns} from './peninsula-signs.js';
 import {interchangeSigns} from './county-interchanges.js';
+// These parallel approaches share a narrow median. Place their advance
+// warnings on the outer verge. Test clearance against the full road index
+// offline so driving never pays for thousands of extra spatial queries.
+const outerVerge=new Set([
+  'county-sign:greywater-coast/part-29-1:coast:30/arm-0:1',
+  'county-sign:town-link:greyhaven-east:block:0:0/block-2:greyhaven-east:block:12:0/arm-2:-1',
+]);
 // Reuse the weathered county sign model; the fixed graph supplies its content.
 const cache = new WeakMap();
 export function countySigns(atlas) {
@@ -160,10 +167,13 @@ export function countySigns(atlas) {
           cross = target
             ? tx * (target.z - node.z) - tz * (target.x - node.x)
             : 0;
+        const id=`county-sign:${r.id}:${join.node}:${direction}`;
+        const offset=(r.width/2+3.2)*(outerVerge.has(id)?-1:1);
         result.push({
-          id: `county-sign:${r.id}:${join.node}:${direction}`,
-          x: x + tz * (r.width / 2 + 3.2),
-          z: z - tx * (r.width / 2 + 3.2),
+          id,
+          x:x+tz*offset,
+          z:z-tx*offset,
+          oneSided:true,
           heading: Math.atan2(-tx, -tz),
           routeZ: node.z,
           title: destination,

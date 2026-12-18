@@ -180,3 +180,30 @@ export function deckRailQuads(cell){
   return [[p[0],p[1]+.55,p[2]],[p[0],p[1]+1.05,p[2]],[q[0],q[1]+.55,q[2]],[q[0],q[1]+1.05,q[2]]];
  });
 }
+
+// Extend the concrete wing walls under the first ground shoulder where the
+// bridge grading still holds the terrain below the slab. The exposed face
+// terminates below the verge. It never changes the top or the driving mesh.
+export function approachWingWalls(world,cell){
+ if(!cell.county||cell.structure!=='ground'||cell.markingPoints||cell.pavementCuts?.length||
+    cell.accessTransition||cell.crossing||cell.crosstown)return;
+ const county=world.county,road=county?.roads?.get(cell.edge);
+ if(!road||road.urban||road.junction||!county.points)return;
+ const deck=i=>i>=0&&i<road.count-1&&(county.points[(road.start+i)*8+6]&4);
+ if(!deck(cell.index-1)&&!deck(cell.index+1))return;
+ const walls=[];
+ for(const side of [0,1]){
+  const section=i=>{
+   const [x,y,z]=cell.points[side+2*i],mid=cell.centers[i];
+   const px=x+(x-mid[0])*1.8/cell.width,pz=z+(z-mid[2])*1.8/cell.width;
+   return {x:px,z:pz,top:y-.025,bed:world.groundHeightAt(px,pz)};
+  };
+  const a=section(0),b=section(1),gap=Math.max(a.top-a.bed,b.top-b.bed);
+  // Avoid tall drops under elevated crossings, and cutouts for lower lanes.
+  if(gap<.22||gap>4.5)continue;
+  const other=county.nearest((a.x+b.x)/2,(a.z+b.z)/2,{ground:true,radius:12});
+  if(other&&other.edge!==cell.edge&&other.distance<other.width/2+1)continue;
+  walls.push([a,b].flatMap(p=>[[p.x,p.top,p.z],[p.x,Math.min(p.top-.04,p.bed-.12),p.z]]));
+ }
+ return walls;
+}

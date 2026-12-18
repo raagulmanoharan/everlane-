@@ -1,3 +1,4 @@
+import {countyBuildingMassing} from './county-building-massing.js';
 import {parcelIndex} from './lot-pages.js';
 import { coastX } from "./county-coast.js";
 // Fixed land-use districts. Soft borders are shared by maps, ecology and terrain.
@@ -184,8 +185,42 @@ export function badlandRelief(x, z) {
     terraced = ridge * 0.25 + strata * 0.75;
   return w * (terraced * 95 + Math.sin((x + z) * 0.0027) * 7);
 }
+// Greyhaven port road. Retain the parcels and rear boundaries, vary the
+// street wall using the existing warehouse, terrace and shopfront kits.
+const portFrontages=new Map([
+  ['greyhaven:lot:1182',['masonry',2,1.4]],
+  ['greyhaven:lot:1184',['loft',4,0]],
+  ['greyhaven:lot:1186',['terrace',3,.8]],
+  ['greyhaven:lot:1187',['masonry',2,2.4]],
+  ['greyhaven:lot:1189',['loft',5,.5]],
+  ['greyhaven:lot:1190',['masonry',2,3.1]],
+  ['greyhaven:lot:1191',['terrace',4,0]],
+  ['greyhaven:lot:1192',['loft',4,1.1]],
+  ['greyhaven:lot:1193',['masonry',3,.8]],
+  ['greyhaven:lot:1195',['loft',2,2.2]],
+  ['greyhaven:lot:1196',['terrace',4,0]],
+]);
+
 export function createDistrictIndex(manifest) {
-  const {lots,resolve}=parcelIndex(manifest);
+  const {lots,resolve:readLot}=parcelIndex(manifest);
+  // Keep the packed survey immutable. Near detail, distant meshes, entrances
+  // and collision boxes all use the same resolved building at each address.
+  const frontages=new WeakMap();
+  function resolve(source){
+    const lot=readLot(source);
+    if(lot.countyDistrict!=='greyhaven'||lot.countyRoad!=='greyhaven-radial-8/part-2-2'||lot.setback!==undefined)return lot;
+    if(frontages.has(lot))return frontages.get(lot);
+    const design=portFrontages.get(lot.id);
+    if(!design)return lot;
+    const [architectureFamily,floors,setback]=design;
+    const building={...lot,architectureFamily,floors,height:lot.height+(floors-lot.floors)*lot.floorHeight,setback};
+    building.colliders=countyBuildingMassing(building).masses.map(m=>({
+      center:[m.x,m.y,m.z],halfExtents:[m.w/2,m.h/2,m.d/2],
+    }));
+    frontages.set(lot,building);
+    lotOrder.set(building,lotOrder.get(lot));
+    return building;
+  }
   const districts = manifest.districts || [],
     works = manifest.roadworks || [],
     bands = new Map(),
@@ -290,7 +325,7 @@ export function createDistrictIndex(manifest) {
       if (weight > 0 && (!best || weight > best.weight))
         best = { height: l.y - 0.12, weight, lot: l };
     }
-    if(best)resolve(best.lot);
+    if(best)best.lot=resolve(best.lot);
     return best;
   }
   function barriersNear(x, z, r = 96) {
@@ -326,7 +361,7 @@ export function createDistrictIndex(manifest) {
     barriersNear,
     localLots(x,z){
       const local=grid.get(key(x,z))||[];
-      for(const lot of local)resolve(lot);
+      for(let i=0;i<local.length;i++)local[i]=resolve(local[i]);
       return local;
     },
   };

@@ -71,19 +71,23 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 
 		const terrainNormal = (abs( normalize( vSurfaceNormal ) )).toVar();
 		const slope = (sub( 1., terrainNormal.y )).toVar();
-		const flank=smoothstep(-.12,.12,terrainNormal.x.sub(terrainNormal.z)).toVar();
+		const flank=smoothstep(-.34,.34,terrainNormal.x.sub(terrainNormal.z)).toVar();
 		const cliffUV=vec2(vSurfaceWorld.x.mul(.64).add(vSurfaceWorld.z.mul(.77)),vSurfaceWorld.y).toVar();
 
 		// World-anchored, non-periodic offsets and rotated scales break the stone
 		// tile grid. Implicit texture derivatives retain mip filtering across the smooth warp.
 
 		const stoneWarp = (vec2( surfaceNoise( p.mul( .019 ) ), surfaceNoise( p.mul( .023 ).add( vec2( 31., 17. ) ) ) ).mul( 5. )).toVar();
-		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar(), faceUV = (vSurfaceWorld.xy.mul(.058).add(stoneWarp.mul(.19))).toVar();
-		const sideUV=vSurfaceWorld.zy.mul(.058).add(stoneWarp.mul(.19));
+		const stoneUV = (p.mul( .24 ).add( stoneWarp )).toVar();
+        // Anchor strata to elevation on steep faces instead of stretching
+        // the horizontal soil projection over the sides of a road cutting.
+        const bedY=vSurfaceWorld.y.mul(.119).add(stoneWarp.y.mul(.28)).toVar();
+        const faceUV=vec2(vSurfaceWorld.x.mul(.088).add(stoneWarp.x.mul(.14)),bedY);
+        const sideUV=vec2(vSurfaceWorld.z.mul(.088).add(stoneWarp.x.mul(.14)),bedY);
 		const rockTop = (terrainSample( uGroundRock, stoneUV )).toVar(), rockFace = mix(terrainSample(uGroundRock,faceUV),terrainSample(uGroundRock,sideUV),flank).toVar();
 		rockTop.mulAssign( add( .87, mul( .19, surfaceNoise( p.mul( .011 ) ) ) ) );
 		rockFace.mulAssign( add( .87, mul( .19, surfaceNoise( vec2( cliffUV.x.mul( .013 ), cliffUV.y.mul( .021 ) ) ) ) ) );
-		const rock = (mix( rockTop, rockFace, smoothstep( .08, .38, slope ) )).toVar();
+		const rock = (mix( rockTop, rockFace, smoothstep( .045, .26, slope ) )).toVar();
 		const stoneLuma = (dot( rock, vec3( .2126, .7152, .0722 ) )).toVar();
 		rock.assign( mix( rock, vec3( stoneLuma ), .48 ).mul( vec3( .84, .88, .94 ) ) );
 		const mappedRockNormal = (property( 'vec3' )).toVar();
@@ -107,7 +111,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		const rockCoverage = (min( .98, max( uplandRock, exposed.mul( .95 ).add( mountainRock ) ) )).toVar();
 		ground.assign( mix( ground, rock, rockCoverage ) );
 		const badlands = (mix( soil.mul( vec3( 1.05, .94, .80 ) ), rock.mul( vec3( 1.16, 1.04, .87 ) ), add( .48, exposedEarth.mul( .35 ) ) )).toVar();
-		ground.assign( mix( ground, badlands, vAridity.mul( .95 ) ) );
+		ground.assign( mix( ground, badlands, vAridity.mul( .95 ).mul(sub(1.,smoothstep(.1,.4,slope).mul(.82))) ) );
 		const mottling = (surfaceNoise( p.add( soilWarp ).mul( .045 ) ).mul( .68 ).add( surfaceNoise( p.mul( .42 ) ).mul( .32 ) )).toVar();
 		ground.mulAssign( mix( .94, 1.04, smoothstep( .22, .78, mottling ) ) );
 		const weatheredStrata = (sin( vSurfaceWorld.y.mul( .64 ).add( surfaceNoise( cliffUV.mul( .07 ) ).mul( 7. ) ) ).mul( .5 ).add( .5 )).toVar();

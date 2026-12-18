@@ -74,6 +74,10 @@ export function countyBuildingMassing(lot) {
     box(0,0,0,w,podium,d);
     if(podium<h) box(0,podium,d*.045,w*.90,h-podium,d*.90);
   }
+  if(lot.setback){
+    // Only recess the street face. No encroachment on the next parcel.
+    for(const m of masses.concat(roofs)){m.z+=lot.setback/2;m.d-=lot.setback;}
+  }
   return {family,masses,roofs,storey,elevation:lot.fogTown?countyBuildingElevation(lot):null,frontages:masses.map((m,index)=>({index,x:m.x,z:m.z-m.d/2,width:m.w,height:m.h,baseY:m.y-m.h/2,storey}))};
 }
 
