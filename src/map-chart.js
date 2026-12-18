@@ -62,22 +62,16 @@ function waypoint(c,x,y,weight,tilt){
   c.restore();
 }
 
-function driver(c,x,y,angle,weight){
-  // Keep a legible, screen-space position on the tilted relief. The
-  // direction of the headlight beam follows the projected road heading.
-  const r=Math.max(6,weight*2.8);
-  c.save();c.translate(x,y);c.rotate(angle);
-  const beam=c.createRadialGradient(0,0,r,0,0,4.6*r);
-  beam.addColorStop(0,'#b2fffaeb');beam.addColorStop(.55,'#93e4e855');beam.addColorStop(1,'#a3edea00');
-  c.beginPath();c.moveTo(0,0);c.arc(0,0,4.6*r,-2.16,-.98);c.closePath();
-  c.fillStyle=beam;c.fill();
-  c.beginPath();c.arc(0,0,r+3,0,2*Math.PI);
-  c.fillStyle='#10282d';c.shadowBlur=8;c.shadowColor='#000';c.fill();
-  c.shadowBlur=0;c.lineWidth=1.3;c.strokeStyle='#a0ebe9';c.stroke();
-  c.beginPath();c.arc(0,0,r,0,2*Math.PI);c.fillStyle='#f4ffff';c.fill();
-  c.beginPath();c.arc(0,0,r+5,-2.13,-1.01);
-  c.strokeStyle='#cefffe';c.lineWidth=2.5;c.lineCap='round';c.stroke();
-  c.restore();
+function driver(c,x,y,angle){
+  c.save();c.translate(x,y);c.beginPath();
+  if(angle==null){
+    c.arc(0,0,4.5,0,Math.PI*2);
+  }else{
+    c.rotate(angle);
+    c.moveTo(0,-10);c.lineTo(7,7);c.lineTo(0,4);c.lineTo(-7,7);c.closePath();
+  }
+  c.lineJoin='round';c.lineWidth=2;c.strokeStyle='#10282d';
+  c.fillStyle='#f4ffff';c.fill();c.stroke();c.restore();
 }
 
 function clouds(c,mist,width,height){
@@ -223,7 +217,7 @@ export function createMapChart(world,paths,redraw){
     }
     if(showEnd)waypoint(c,...project(view,route.x,route.z),weight,tilt);
     const bearing=heading+angle;
-    driver(c,px,py,Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)),weight);
+    driver(c,px,py,heading==null?null:Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)));
     return hits;
   }
   return paint;
@@ -258,7 +252,7 @@ export function createDrivingMap(canvas,world,paths){
   return function paint({x,z},heading,route,now){
     const jump=!last||Math.hypot(x-last.x,z-last.z)>35;
     if(!jump&&source===route&&(now-last.time<40||
-      Math.hypot(x-last.x,z-last.z)<.1&&Math.abs(heading-last.heading)<.003))return;
+      Math.hypot(x-last.x,z-last.z)<.1&&heading===last.heading))return;
     last={x,z,heading,time:now};
     if(jump){cx=x;cz=z;}
     const d=Math.hypot(x-cx,z-cz);
@@ -282,7 +276,7 @@ export function createDrivingMap(canvas,world,paths){
     c.restore();
     const u=a=>size/2+(a-cx)*scale,v=b=>size/2-(b-cz)*scale;
     if(route)waypoint(c,u(route.x),v(route.z),2.6,1);
-    driver(c,u(x),v(z),heading,2);
+    driver(c,u(x),v(z),heading);
     c.fillStyle='#fffbea';c.font='bold 12px sans-serif';c.textAlign='center';
     c.shadowColor='#101817';c.shadowBlur=4;c.fillText('N',size/2,17);c.shadowBlur=0;
   };

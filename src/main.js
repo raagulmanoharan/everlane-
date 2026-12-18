@@ -331,7 +331,11 @@ try {
   const countyMap=createCountyMap({
     world,position,menu:pauseMenu,hud,showMap:ui.showMap,
     discovered:()=>journal.state.found,
-    heading:()=>{const q=car.quaternion;return Math.atan2(-2*(q.x*q.z+q.w*q.y),2*(q.x*q.x+q.y*q.y)-1);}
+    heading:()=>{
+      // Follow the actual direction of travel, including reverse and slides.
+      const {x,z}=physics.body.linvel();
+      return Math.hypot(x,z)<.4?null:Math.atan2(x,z);
+    }
   });
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
