@@ -63,7 +63,12 @@ export function passengerRig(root){
     // hands. The index and little fingers lead that small inward rotation.
     const thumb=bone('Finger0'),thumbRest=thumb.node.quaternion.clone();
     const thumbAxis=forward.clone().normalize().applyQuaternion(thumb.q.clone().invert());
+    const oppose=across.clone().applyQuaternion(thumb.q.clone().invert());
     const gather=forward.clone().cross(across).normalize();
+    // The original pull leaves only 26 mm between the bar and the panel.
+    // Hook over the ridge at the knuckles and keep the two distal joints
+    // nearly straight. The shorter little finger cups the low end.
+    const hook=[[.89,.19,.18],[.975,.13,.14],[.9,.15,.15],[.5,.32,.19]];
     const fingers=[];
     for(let f=1;f<=4;f++)for(const suffix of ['',1,2]){
       const joint=bone('Finger'+f+suffix);
@@ -71,7 +76,9 @@ export function passengerRig(root){
       const inverse=joint.q.clone().invert();
       fingers.push({joint,rest:joint.node.quaternion.clone(),axis:across.clone().applyQuaternion(inverse),
         inward:suffix?null:gather.clone().applyQuaternion(inverse),spread:[0,.119,.028,-.04,-.147][f],
-        factor:-sign*(.73+f*.07)*(suffix===1?1.2:.87)});
+        drape:[0,sign<0?.077:.038,0,.029,0][f],pull:hook[f-1][suffix||0],
+        // The two outside fingers gather as his hands change direction.
+        warm:[0,.002,.004,.016,.037][f],factor:-sign*(.73+f*.07)*(suffix===1?1.2:.87)});
     }
     return function animate(p){
       const {foot,anklePitch,wrist,reach,edge,curl,elbow}=p;
@@ -83,11 +90,14 @@ export function passengerRig(root){
       leg(foot,v(sign*.17,.13+p.knee,-1),rot(anklePitch||0,p.ankleYaw,0));
       arm(wrist,elbow,frame(reach,edge).multiply(palm));
       thumb.node.quaternion.copy(thumbRest);
-      if(p.rub)thumb.node.quaternion.multiply(thumb.rotation.setFromAxisAngle(thumbAxis,sign*1.03*p.rub));
-      for(const {joint,rest,axis,factor,inward,spread} of fingers){
+      const close=p.rub+.71*p.drape;
+      if(close)thumb.node.quaternion.multiply(thumb.rotation.setFromAxisAngle(thumbAxis,sign*1.03*close));
+      if(p.pull)thumb.node.quaternion.multiply(thumb.rotation.setFromAxisAngle(oppose,.516*p.pull));
+      for(const {joint,rest,axis,factor,inward,spread,pull,drape,warm} of fingers){
         const q=joint.node.quaternion.copy(rest);
-        if(inward&&p.rub)q.multiply(joint.rotation.setFromAxisAngle(inward,spread*p.rub));
-        q.multiply(joint.rotation.setFromAxisAngle(axis,factor*curl));
+        if(inward&&close)q.multiply(joint.rotation.setFromAxisAngle(inward,spread*close));
+        const bend=factor*(curl+drape*p.drape+warm*p.rub*sign*(.34+.66*p.stroke));
+        q.multiply(joint.rotation.setFromAxisAngle(axis,bend*(1-p.pull)+pull*p.pull));
       }
     };
   });

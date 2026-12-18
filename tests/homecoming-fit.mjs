@@ -4,8 +4,11 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {createPerformance,entryAt} from '../src/passenger-performance.js';
-import {frontDoor,seatInFrame,shadowGlass} from '../src/homecoming-door.js';
+import {frontDoor,seatInFrame,shadowGlass,behindHeadrest} from '../src/homecoming-door.js';
 import {ENTRY_SECONDS} from '../src/homecoming.js';
+import {QUESTION_SECONDS} from '../src/homecoming-script.js';
+import {fitVehicleMirrors} from '../src/vehicle-fit.js';
+import {createCabinMirrors} from '../src/mirrors.js';
 
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
@@ -90,8 +93,8 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
   const heading=-2.63,walk=perf.plan(place,heading),last={};
   const soles=[point('L_Foot'),point('R_Foot')];
   let hailHeight=0,forwardGap,restGap;
-  for(let frame=-120;frame<60*(walk+2.592+ENTRY_SECONDS+8);frame++){
-    const time=frame/60,entry=time-walk-2.592,seat=entry-ENTRY_SECONDS;
+  for(let frame=-120;frame<60*(walk+QUESTION_SECONDS+ENTRY_SECONDS+8);frame++){
+    const time=frame/60,entry=time-walk-QUESTION_SECONDS,seat=entry-ENTRY_SECONDS;
     const [phase,t]=time<0?['waiting',2+time]:entry<0?['approach',time]:seat<0?['entry',entry]:['riding',seat];
     const angle=perf.update(1/60,phase,t,{origin:{point:place,heading},wave:time<0?1:0});
     assert.ok(angle>=0&&angle<=1.075);
@@ -125,20 +128,30 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
         assert.ok(local('R_Finger2').distanceTo(V(-.91,.921,.27))<.021,'lost exterior latch');
         assert.ok(local('R_Finger22').y<.895,'fingers must curl under latch');
       }
-      if(t>4.22&&t<5.04){
+      if(t>=1.6&&t<=3.26)assert.equal(angle,1.075,'hold the door until the trailing foot lifts');
+      if(t>3.26&&t<5.29)assert.ok(entryAt(t-.005).angle>angle,'the pull should be continuous');
+      if(t>2.7&&t<4.99){
         const tip=local('L_Finger22');
         const gap=Math.min(...pull.map(tri=>tri.closestPointToPoint(tip,V()).distanceTo(tip)));
         // Last joint, roughly two centimetres behind the actual fingertip.
         assert.ok(gap<.025,'lost interior pull '+t+' '+gap);
-        assert.ok(point('R_Hand').y<.83,'free hand should settle on the thigh');
+        if(t>4.22)assert.ok(point('R_Hand').y<.83,'free hand should settle on the thigh');
+      }
+      if(t>=4.95&&t<=5.35){
+        const wrist=point('L_Hand');
+        const arm=wrist.clone().sub(point('L_Forearm'));
+        const palm=point('L_Finger2').sub(wrist);
+        assert.ok(arm.angleTo(palm)<T.MathUtils.degToRad(70),'wrist folds on release '+t);
       }
     }
     if(phase==='approach'&&Math.abs(t-walk-1)<.01){
       assert.ok(last.Head.x<-.96&&last.Head.y<1.31,'bend to meet the window');
     }
-    if(phase==='entry'&&Math.abs(t-3.35)<.009||phase==='riding'&&frame%30===0){
+    if(phase==='entry'&&t>3.3&&t<3.85||phase==='riding'&&frame%30===0){
       const h=last.Head;
-      ray.set(V(h.x,1.7,h.z),V(0,-1,0));
+      // The head is outside at the start of the pivot. Measure clearance
+      // against the roof lip there, then under the roof through the arc.
+      ray.set(V(Math.max(h.x,-.632),1.7,h.z),V(0,-1,0));
       const roof=ray.intersectObject(body).find(hit=>hit.point.y>1.25);
       assert.ok(roof,'roof clearance must be measured under actual sedan');
       const skull=new T.Box3().setFromObject(man.getObjectByName('Mesh_1'),true);
@@ -190,4 +203,39 @@ assert.equal(seatInFrame(car,camera),true);
 camera.lookAt(.4,1.26,-30);
 assert.equal(seatInFrame(car,camera),false);
 assert.equal(seatInFrame(car,camera,{sees:()=>true}),true);
+camera.position.set(.4,1.278,-.154);
+for(const [yaw,pitch,visible] of [[0,-.248,false],[0,-.88,true],[0,-1.15,true],[.26,-.248,true],[1.4,-.17,true]]){
+  camera.rotation.set(pitch,yaw,0,'YXZ');
+  assert.equal(seatInFrame(car,camera),visible,'edge of the lap '+[yaw,pitch]);
+}
+camera.rotation.set(-.248,0,0,'YXZ');
+assert.ok(seatInFrame(car,camera,{seesVolume:shape=>!!shape.isSphere}),'a head in the mirror blocks departure');
+// A square head bound caught a tiny empty corner of the silver and kept
+// the ride alive forever. Check the real mirror cameras at the driving eye.
+const model=JSON.parse(fs.readFileSync('public/assets/uploaded-car-surfaces.json'));
+fitVehicleMirrors(model);
+const scene=new T.Scene();
+scene.add(car);
+camera.coordinateSystem=T.WebGPUCoordinateSystem;
+const mirrors=createCabinMirrors({surfaces:model.surfaces,cabin:car,camera,scene,
+  renderer:{coordinateSystem:camera.coordinateSystem,autoClear:true,autoClearColor:true,
+    autoClearDepth:true,autoClearStencil:true,getRenderTarget(){},setRenderTarget(){},render(){}},
+  surface(def,geometry,material,offset){
+    const mesh=new T.Mesh(geometry,material),n=V().fromArray(def.normal);
+    mesh.position.fromArray(def.center).addScaledVector(n,offset);
+    mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V().fromArray(def.u),V().fromArray(def.v),n));
+    car.add(mesh);
+    return {mesh};
+  }
+});
+for(const aspect of [4/3,16/9,2.15]){
+  camera.aspect=aspect;camera.updateProjectionMatrix();
+  mirrors.update('cockpit');
+  assert.ok(mirrors.state.some(m=>m.name==='rearMirror'&&m.visible&&m.updates));
+  assert.equal(seatInFrame(car,camera,mirrors),false,'forward view blocked at aspect '+aspect);
+}
+camera.position.set(0,2.11,6.62);
+assert.equal(behindHeadrest(car,camera),true);
+camera.position.set(-4.88,2.11,4.54);
+assert.equal(behindHeadrest(car,camera),false);
 console.log('Fitted door and mirror, left and right approaches, motion continuity, backrest fit, headroom and seat visibility passed.',peak);

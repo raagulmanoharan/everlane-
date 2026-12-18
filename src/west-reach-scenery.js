@@ -1,7 +1,7 @@
 import {countyCrossSectionRise} from './county-road-profile.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {PORTAL_EAST as east,PORTAL_WEST as west,STOP} from './west-reach.js';
+import {PORTAL_EAST as east,PORTAL_WEST as west,STOP,lampPool,workingLamp} from './west-reach.js';
 
 // Keep vertices close to the tile origin. Each finish is submitted once.
 // All surface maps belong to the current world's existing texture cache.
@@ -70,13 +70,13 @@ export function layby(world,route){
   // on both ends, so there's no square-edged pad painted across a lane.
   gravel.transparent=true;gravel.depthWrite=false;gravel.vertexColors=true;gravel.forceSinglePass=true;
   add(mesh(62,8,(i,j)=>{
-    const k=i/62,h=3.7*Math.min(1,k*5,(1-k)*5)+.18*rand(i);
+    const k=i/62,h=4.74*Math.min(1,k*5,(1-k)*5)+.18*rand(i);
     const p=station(STOP,4.49+h*j/8,(k-.5)*31);
     p.y=world.groundHeightAt(p.x,p.z);
     const shade=.76+rand(i*17+j)*.23;
     return [at(p,.015),h*j/28,k*9,[shade,shade,shade,Math.min(.89,j*.33,k*6,(1-k)*6)]];
   }),gravel);
-  const site=station(STOP,7.29,6.94);
+  const site={...route.sign};
   site.y=world.groundHeightAt(site.x,site.z);
   block({...site,x:site.x+.108*site.tx,z:site.z+.108*site.tz},1.04,.113,2.16,.12,iron);
   block(site,1.885,2.06,.446,.064,iron);
@@ -84,8 +84,27 @@ export function layby(world,route){
   face.rotateY(site.yaw);face.translate(...at(site,1.885).add(new T.Vector3(-site.tx,0,-site.tz).multiplyScalar(.035)).toArray());
   add(face,board());
   const shingle=surface(world.gravelTexture,0x847966);
+  const granite=surface(world.rockTexture||world.stoneTexture,0xa49e92);
+  for(const [i,p] of route.stones.entries()){
+    const g=new T.IcosahedronGeometry(.81,3);
+    const v=g.attributes.position;
+    for(let j=0;j<v.count;j++){
+      const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
+      const r=1+.09*Math.sin(9*x+4*z+i)*Math.cos(7*y+z);
+      v.setXYZ(j,x*r,Math.min(.48,y*.75)*r+x*.21+z*(.12-.26*i),z*r);
+    }
+    g.scale(.76,1,1.05);g.rotateY(p.yaw);
+    g.translate(...at({...p,y:world.groundHeightAt(p.x,p.z)},.12).toArray());
+    g.computeVertexNormals();add(g,granite);
+    for(let j=0;j<12;j++){
+      const q=station(STOP,8.52+.61*rand(j+3*i),(i?1:-1)*(1.4+1.9*rand(i+j)));
+      const chip=new T.IcosahedronGeometry(.08+.22*rand(j*24+7),1);
+      chip.scale(1.1,.72,1.3);chip.rotateY(j*4.5);chip.translate(...at({...q,y:world.groundHeightAt(q.x,q.z)}).toArray());
+      add(chip,granite);
+    }
+  }
   for(let i=0;i<69;i++){
-    const p=station(STOP,7.72+rand(i)*.46,rand(i+31)*22-11);
+    const p=station(STOP,9.14+rand(i)*.23,rand(i+31)*22-11);
     p.y=world.groundHeightAt(p.x,p.z);
     const g=new T.IcosahedronGeometry(.043+.126*rand(2*i));
     g.scale(.83,.56,1.4);g.rotateY(i*1.65);g.translate(...at(p).toArray());
@@ -114,9 +133,9 @@ export function westBore(world,route){
     const i=k/4,[side,y]=arch(j);
     const a=at(station(west+Math.floor(i),side),y);
     if(i%1)a.lerp(at(station(west+Math.ceil(i),side),y),i%1);
-    const end=1-portals(i),sodium=Math.exp(-(((i%3-1.5)*8/5)**2+((j-5)/4)**2));
-    const light=(.073+.49*end)*(.73+.27*rand(j+Math.floor(k/4)));
-    return [a,j*.224,i*1.97,[light+sodium*.74,light*1.02+sodium*.38,light*1.11+sodium*.147]];
+    const end=1-portals(i),sodium=lampPool(i)*Math.exp(-(((j-5)/5.3)**2));
+    const light=(.041+.49*end)*(.73+.27*rand(j+Math.floor(k/4)));
+    return [a,j*.224,i*1.97,[light+sodium*1.14,light*1.02+sodium*.63,light*1.11+sodium*.254]];
   }),lining);
   // Local road shade with softer patches below the service strips. Keep
   // the original pavement, road markings, tyre response and water material.
@@ -125,8 +144,8 @@ export function westBore(world,route){
     const h=.024+countyCrossSectionRise(9,'asphalt',Math.min(1,Math.abs(side)/4.5));
     const a=at(station(west+Math.floor(i),side),h);
     if(i%1)a.lerp(at(station(west+Math.ceil(i),side),h),i%1);
-    const pool=Math.exp(-(((i%3-1.5)*8/4.6)**2+((side-3.6)/3.9)**2));
-    return [a,j,i,[.002+pool*.052,.003+pool*.026,.005+pool*.008,.82*portals(i)]];
+    const pool=lampPool(i)*Math.exp(-(((side-3.6)/4.85)**2));
+    return [a,j,i,[.002+pool*.103,.003+pool*.057,.005+pool*.022,(.88-.13*pool)*portals(i)]];
   }),shadow);
   for(let i=west;i<=east;i++){
     const end=i===west||i===east;
@@ -149,7 +168,7 @@ export function westBore(world,route){
     if((i-west)%3===1){
       const p=station(i,5.49,-4);
       block(p,3.63,.22,.21,2.35,black,pitch);
-      block(station(i,5.35,-4),3.61,.086,.091,2.06,lamp,pitch);
+      block(station(i,5.35,-4),3.61,.086,.091,2.06,workingLamp(i-west)?lamp:black,pitch);
     }
   }
   for(const [i,dir] of [[east,-1],[west,1]]){

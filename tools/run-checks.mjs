@@ -27,7 +27,7 @@ const suites = {
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   encounter: [
-    'homecoming', 'homecoming-fit', 'west-reach-driving',
+    'homecoming', 'homecoming-fit', 'west-reach-driving', 'west-reach-cameras',
     'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'local-skin',
     'vehicle-fit', 'driver-asset', 'driver-pose-cache', 'occupant-posture', 'vehicle-controls', 'camera-transitions', 'photography',
     'phone-controller', 'weather-glass-lifecycle', 'precipitation-transitions',

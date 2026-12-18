@@ -12,7 +12,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
   let ignition=createIgnition();
-  let recordedAudio,patrol,weatherBus,vehicleBus,archive=false,away=false;
+  let recordedAudio,patrol,weatherBus,vehicleBus,ambientNoise,door=0,archive=false,away=false;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
     const length=Math.round(context.sampleRate*6),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
@@ -27,7 +27,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     master=context.createGain();master.gain.value=.6*volume;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);
     weatherBus=context.createGain();weatherBus.connect(master);
     vehicleBus=context.createGain();vehicleBus.connect(master);
-    const ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,vehicleBus,ambientNoise);
+    ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,vehicleBus,ambientNoise);
     weatherAudio=createWeatherAudio(context,weatherBus,{seed,noise:ambientNoise});
     recordedAudio=createRecordedCarAudio(context,vehicleBus,{bank:recordingBank});
     patrol=createPatrolAudio(context,master,{voiceClips});
@@ -63,7 +63,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     levels.wind=Math.pow(Math.min(1,speed/100),1.5)*.055*(spatial.cockpit===false?1:.45);
     levels.rain=rain*(spatial.cockpit===false?.105:.019);
     if(!active||!recordedAudio)return;
-    worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial);
+    worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial,door);
     roadAudio.update(spatial.contact,weather,spatial);
     recordedAudio?.update(drivetrain,spatial.contact,weather,spatial);
 
@@ -97,7 +97,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();
+    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();ambientNoise=null;
     ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,
@@ -107,6 +107,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     ignitionTime:()=>ignition.elapsed(),
     // Optional encounters share the same gesture gate, master level, limiter
     // and context lifetime. This accessor never creates/unlocks audio itself.
-    getBus:()=>active&&!disposed?{context,destination:master}:null,
+    getBus:()=>active&&!disposed?{context,destination:master,noise:ambientNoise}:null,
+    setPassengerDoor(open){door=open;},
     setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,patrol:patrol?.state,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};
 }

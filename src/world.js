@@ -1,4 +1,5 @@
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
+import {reachSolids} from './west-reach.js';
 import {roadWoods} from './road-woods.js';
 import {createHeadlandModels} from './headland-models.js';
 import {headlandTrees} from './headland-woods.js';
@@ -609,6 +610,7 @@ export class World {
   placeCollidersNear(z,radius=96){
     const result=residentialLampsNear(this,z,radius).map(l=>({id:l.id,x:l.x,y:l.y+l.height/2,z:l.z,halfExtents:[.15,l.height/2,.15]}));
     result.push(...countyJunctionGuidanceColliders(this,z,radius));
+    result.push(...reachSolids(this,z,radius));
     if(this.county?.manifest?.crosstown&&Math.abs(z+21400)<radius+120)
       for(const box of crosstownStreet(this.county).solids)if(Math.abs(box.z-z)<radius+6)result.push(box);
     for(let i=Math.floor((z-radius-32)/64);i<=Math.ceil((z+radius+32)/64);i++)result.push(...fogTownFixtures(this,i*64).filter(p=>Math.abs(p.z-z)<=radius));

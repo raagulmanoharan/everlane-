@@ -79,7 +79,7 @@ export function vergeWalls(world,cell){
       const h=.74+.28*Math.max(0,Math.min(1,rise/8))+.08*Math.sin(p[0]*.047+p[2]*.061)+.023*Math.sin(p[2]*.71+p[0]);
       // Set the actual wall, including its collider, back around the
       // nearside lay-by. Shared station endpoints keep each return closed.
-      const setback=cell.edge===REACH&&side===1?2.64*Math.max(0,Math.min(1,3-Math.abs(index-STOP))):0;
+      const setback=cell.edge===REACH&&side===1?4.02*Math.max(0,Math.min(1,3-Math.abs(index-STOP))):0;
       const point=(d,dy)=>[p[0]+dx*(d+setback),p[1]+dy,p[2]+dz*(d+setback)];
       return [point(1.30,-.51),point(1.335,h),point(1.775,h),point(1.81,-.51)];
     };

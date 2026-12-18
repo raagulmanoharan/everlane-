@@ -3,7 +3,7 @@
  * Only the test host can access this. This is not a realtime performance test. */
 const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
-const root=process.cwd(),dir=path.join(root,'artifacts/homecoming/in-game');
+const root=process.cwd(),dir=path.join(root,'artifacts/homecoming/revision/in-game');
 fs.mkdirSync(dir,{recursive:true});
 const hook=`
  renderer.setAnimationLoop(null);
@@ -17,7 +17,7 @@ const hook=`
  let loc=288;
  window.sampleWest=async({station,view='third-person',seconds=0,look=0,pace=0,pitch})=>{
    if(station&&station!==loc){
-     const q=reachRoute.station(station,station===288?3.7:2.7);
+     const q=reachRoute.station(station,station===288?5.25:2.7);
      loc=station;
      physics.body.setTranslation({x:q.x,y:q.y+1.19,z:q.z});
      physics.body.setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)});
@@ -27,11 +27,17 @@ const hook=`
      for(let i=0;i<90;i++)poses.step(1/60,parked);
      poses.reset();cameras.reset();syncPose(0);
    }
+   // Keep render(0)'s velocity consistent across the visibility samples.
+   if(pace){
+     const q=reachRoute.station(loc);
+     physics.body.setLinvel({x:q.tx*pace,y:0,z:q.tz*pace});
+   }
    if(view!==cameras.mode)toggleCamera(view);
    lookYaw=look;lookPitch=pitch??(view==='cockpit'?-.15:.025);cameras.reset();syncPose(.017);
    cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
    reach.cover(position);
-   const advance=dt=>reach.update(dt,position,pace,view==='third-person',true);
+   const rain=environment.state.rainIntensity;
+   const advance=dt=>reach.update(dt,position,pace,view==='third-person',true,rain);
    advance(0);
    for(let i=0;i<Math.round(seconds*30);i++){
      if(reach.boarding){poses.step(1/60,parked);poses.step(1/60,parked);}
@@ -46,13 +52,22 @@ const hook=`
 `;
 const eye={view:'cockpit',look:1.42,pitch:-.19};
 const shots=[
- ['verge',{station:290,seconds:2.2,look:-.24}],['greeting',{station:288,seconds:1.13,look:-.82}],
- ['ask',{seconds:4.4,...eye,look:1.73,pitch:.018}],['latch',{seconds:2.38,look:-1.5}],['open',{seconds:.76,look:-.82}],
- ['entry',{seconds:1.31,look:-.82}],['pull',{seconds:1.75,...eye}],['settle',{seconds:2.21,...eye}],
- ['warm',{seconds:2.15,...eye}],['seat',{seconds:5,...eye}],
- ['approach',{station:151,seconds:18,pace:16}],['gate',{station:148,seconds:11,pace:17}],
- ['inside',{station:140,seconds:10,pace:16,...eye}],['watch',{seconds:4,pace:18,...eye}],
- ['road',{view:'cockpit',seconds:1.3,pace:18}],['out',{station:117,seconds:.25,pace:16,...eye}],['evidence',{seconds:.1,...eye,look:1.37,pitch:-.82}]
+ ['verge',{station:290,seconds:1.8,look:-.24}],['greeting',{station:288,seconds:1.37,look:-.8}],
+ ['walk',{seconds:1.62,look:-.8}],['ask',{seconds:2.9,...eye,look:1.73,pitch:.018}],
+ ['latch',{seconds:2.71,look:-1.5}],['open',{seconds:1.06,look:-.82}],
+ ['entry',{seconds:1.35,look:-.82}],['pull',{seconds:1.56,...eye}],['settle',{seconds:2.09,...eye}],
+ ['warm',{seconds:1.65,...eye}],['seat',{seconds:30,...eye}],
+ ['late',{station:239,seconds:1.52,pace:15,...eye}],['garden',{station:221,seconds:10.1,pace:15,...eye}],
+ ['last',{station:196,seconds:10,pace:15,...eye}],['gate',{station:148,seconds:25,pace:15}],
+ ['light',{station:143,seconds:2.6,pace:15}],['orbit',{station:142,seconds:1.12,pace:15,look:-.82}],
+ ['watch',{station:141,seconds:1.15,pace:15,...eye}],
+ ['down',{station:140,seconds:1.3,pace:15,view:'cockpit',pitch:-1.15}],
+ ['still',{station:139,seconds:1.14,pace:15,view:'cockpit',pitch:-1.15}],
+ ['lit',{station:137,seconds:1.6,pace:15,...eye}],
+ ['front',{station:133,seconds:2.0,pace:15,view:'cockpit',pitch:-.248}],
+ ['road',{station:131,seconds:1.35,pace:15,view:'cockpit',pitch:-.248}],
+ ['out',{station:117,seconds:7.5,pace:16,...eye}],
+ ['evidence',{seconds:.1,...eye,look:1.37,pitch:-.76}]
 ];
 (async()=>{
  const {createServer}=await import('vite');
@@ -82,6 +97,11 @@ const shots=[
   if(!await page.evaluate(()=>!!window.sampleWest))throw Error('Game loading failed');
   await page.keyboard.press('Shift');console.log('Ready');
   for(const [name,input] of shots){
+    // Web Audio runs on its own clock. Let the previous clip finish.
+    if(!process.env.SILENT){
+      const pause={latch:2400,seat:3700,garden:3700,last:5900,gate:2100}[name];
+      if(pause)await page.waitForTimeout(pause);
+    }
     const {snap,jpg}=await page.evaluate(input=>window.sampleWest(input),input);
     fs.writeFileSync(path.join(dir,name+'.jpg'),Buffer.from(jpg,'base64'));
     fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(snap,null,2));
@@ -91,6 +111,8 @@ const shots=[
       if(z<.6)throw Error('Camera left on passenger seat');
     }
     if(name==='watch'&&(snap.homecoming.phase!=='riding'||!process.env.SILENT&&snap.homecoming.figure?.audio.starts!==5))throw Error('Watched departure or missing audio');
+    if(['light','orbit','down','still','front'].includes(name)&&snap.homecoming.phase!=='riding')throw Error('Visible departure at '+name);
+    if(name==='road'&&(snap.homecoming.pool>=.13||snap.homecoming.phase!=='gone'))throw Error('Still seated after a continuous hidden interval under a dead fitting');
     if(name==='out'&&(snap.homecoming.phase!=='gone'||!snap.homecoming.evidence))throw Error('Did not leave');
     if(snap.homecoming.error||snap.recoveries||snap.errors.length)throw Error(JSON.stringify(snap));
   }

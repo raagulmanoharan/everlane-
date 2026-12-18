@@ -22,6 +22,7 @@ const {chromium}=require('playwright');
     const {MeshoptDecoder}=await import('/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js');
     const {createPerformance}=await import('/src/passenger-performance.js');
     const {frontDoor}=await import('/src/homecoming-door.js');
+    const {QUESTION_SECONDS}=await import('/src/homecoming-script.js');
     const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
     renderer.setSize(640,520);document.body.append(renderer.domElement);
     const camera=new T.PerspectiveCamera(41,640/520,.014,50);
@@ -70,7 +71,7 @@ const {chromium}=require('playwright');
         return (await decode.decodeAudioData(await response.arrayBuffer())).getChannelData(0);
       }));
       window.frame=frame=>{
-        const time=frame/24,step=time-2,enter=step-walk-2.592,seat=enter-5.95;
+        const time=frame/24,step=time-2,enter=step-walk-QUESTION_SECONDS,seat=enter-5.95;
         const [phase,t]=step<0?['waiting',time]:enter<0?['approach',step]:seat<0?['entry',enter]:['riding',seat];
         const offset=seat<0?step-walk:seat-.91,samples=waves[seat<0?0:1];
         let level=0;
@@ -80,14 +81,14 @@ const {chromium}=require('playwright');
         door.set(a);
         camera.fov=34;
         if(step<0){camera.position.set(-1.73,1.32,3.37);camera.lookAt(-2.68,.89,.1);}
-        else if(enter< -2.9){camera.position.set(-4.12,1.26,3.44);camera.lookAt(-1.62,.86,.22);}
+        else if(step<walk-.31){camera.position.set(-4.12,1.26,3.44);camera.lookAt(-1.62,.86,.22);}
         else if(enter<0){camera.position.set(.322,1.167,-.019);camera.fov=32;camera.lookAt(-1.113,1.285,.335);}
         else if(enter<1.21){camera.position.set(-2.244,1.321,-1.514);camera.fov=39;camera.lookAt(-1.217,.977,.451);}
         else if(enter<3.68){camera.position.set(-3.26,1.352,2.68);camera.fov=32;camera.lookAt(-1.09,.82,.018);}
         else if(seat<.38){camera.position.set(.287,1.215,-.16);camera.fov=65;camera.lookAt(-.463,1.001,-.12);}
         else if(seat>4.4){camera.position.set(.256,1.207,-.145);camera.fov=67;camera.lookAt(-.422,.971,-.132);}
         else{camera.position.set(.104,1.184,-.555);camera.fov=69;camera.lookAt(-.415,1.025,-.127);}
-        driver.setViewMode(enter<3.68&&(enter< -2.9||enter>=0)?'third-person':'cockpit');
+        driver.setViewMode(enter<3.68&&(step<walk-.31||enter>=0)?'third-person':'cockpit');
         driver.update(0,1/24);
         camera.updateProjectionMatrix();renderer.render(scene,camera);
         return renderer.domElement.toDataURL('image/jpeg',.955).split(',')[1];
@@ -108,11 +109,13 @@ const {chromium}=require('playwright');
     };
   },motion);
   if(motion){
+    const {QUESTION_SECONDS}=await import('../../src/homecoming-script.js');
+    const entry=Math.round(1000*(5.41+QUESTION_SECONDS));
     const child=spawn('ffmpeg',['-loglevel','error','-y','-r','24','-f','image2pipe','-i','pipe:0',
       '-i','public/assets/homecoming/dunwich.mp3','-i','public/assets/homecoming/years.mp3',
       '-i','public/assets/car-audio/gear-heavy-1.ogg','-i','public/assets/impacts/metal-light-0.ogg',
       '-i','public/assets/impacts/wood-heavy-2.ogg','-filter_complex',
-      '[1]lowpass=f=2750,adelay=5410[a];[2]adelay=14862[b];[3]asplit=2[open][click];[open]volume=.24,adelay=8442[c];[4]volume=.105,lowpass=f=1850,adelay=13272[d];[5]lowpass=f=630,volume=.39,adelay=13297[e];[click]volume=.16,adelay=14222[f];[a][b][c][d][e][f]amix=inputs=6:normalize=0,apad[track]',
+      `[1]lowpass=f=2750,adelay=5410[a];[2]adelay=${entry+6860}[b];[3]volume=.24,adelay=${entry+440}[c];[4]volume=.105,lowpass=f=1850,adelay=${entry+5270}[d];[5]lowpass=f=630,volume=.39,adelay=${entry+5295}[e];[a][b][c][d][e]amix=inputs=5:normalize=0,apad[track]`,
       '-map','0:v','-map','[track]','-c:v','libx264','-threads','2','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart','-shortest',dir+'/motion.mp4'],{stdio:['pipe','ignore','inherit']});
     const done=once(child,'exit');
     for(let i=0;i<24*24;i++){

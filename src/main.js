@@ -358,8 +358,8 @@ try {
   // Photograph the resident scene. Waiting for every queued forest job made
   // the shutter depend on distant scenery and forced unbounded upload bursts.
   const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!film?.active&&!physics.recovery.pending&&!recoveryTransition.active&&!boarding(),
-    onEnter(){cockpit.caretaker.stowLog();ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();sceneBudget.reset();previousCpuMs=null;},
-    onExit(){keys.clear();drag=null;toggleCamera(priorPhotoView.mode);lookYaw=priorPhotoView.yaw;lookPitch=priorPhotoView.pitch;poses.reset();accumulator=0;previous=performance.now();quality.reset();sceneBudget.reset();previousCpuMs=null;}
+    onEnter(){reach.photo(true);cockpit.caretaker.stowLog();ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();sceneBudget.reset();previousCpuMs=null;},
+    onExit(){reach.photo(false);keys.clear();drag=null;toggleCamera(priorPhotoView.mode);lookYaw=priorPhotoView.yaw;lookPitch=priorPhotoView.pitch;poses.reset();accumulator=0;previous=performance.now();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   });
   if(westPreview)photography.clearFrontSeat();
   renderer.domElement.tabIndex=-1;
@@ -478,7 +478,7 @@ try {
     renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);const cover=reach.cover(position);
     environment.update(dt,position,cover);
     if(cover){
-      environment.ambient.intensity*=1-cover*.57;
+      environment.ambient.intensity*=1-cover*(.76-.43*reach.pool);
       environment.sun.intensity*=1-cover*.97;
     }
     const state=environment.state;
@@ -522,12 +522,13 @@ try {
       renderWheels.motion=reduceMotion.matches||photography.active||drive.damage?.wrecked||recoveryTransition.active
         ?null:engineMotion(motion,engineTime,motor.rpm,contact.speed??Math.abs(lastVelocity),dt);
     }
-    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
+    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact,shelter:cover,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
     reach.update(dt,position,lastVelocity,cameras.mode==='third-person',
-      !paused&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked);
+      !paused&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked,
+      state.rainIntensity,cameras.transitioning);
     secondBell?.update(dt,position,lastVelocity,camera.position,audioForward,!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending,physics.vehicle.hasGroundContact(),!renderControls.has('left')&&!renderControls.has('right')&&!renderControls.has('brake')&&!renderControls.has('handbrake')&&Math.abs(physics.drivetrain.handling?.steer??0)<.08,state);
-    sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);scene.environmentIntensity*=1-cover*.75;
+    sky.position.copy(position);syncSky(state,position);sky.userData.updateClouds(forceCloudUpdate);forceCloudUpdate=false;refreshSkyLighting(state);scene.environmentIntensity*=1-cover*(.87-.29*reach.pool);
     contactShadow.update(position,car.quaternion,cameras.mode==='third-person',qaReplayController?.vehicle||physics.vehicle);
     cockpit.update(Math.abs(lastVelocity)*3.6,dt,car,position,state,renderWheels,braking,()=>{post.update(dt,state,{speed:Math.abs(lastVelocity),reset:recoveryTransition.active||cameras.transitioning});post.setHeadlamps(headlamps.beams,headlamps.level*(.12+state.mist*.68));if(opening)openingPass=post.renderOpening(yieldOpening);else post.render(dt);});photography.render();
     }finally{renderer.userData.runtime.timing.end();}

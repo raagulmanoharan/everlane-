@@ -56,7 +56,8 @@ with open(folder/'poses.bin','rb') as stream:
             hitsHere=a.overlap(b)
             if hitsHere:hits[('self',k)]=[i for i,j in hitsHere]
         if os.environ.get('CONTACTS')=='1' and 0<=t<=5.6:
-            contact.append([round(t,4),distance(p,leftPoints,panel),distance(p,rightPoints,panel)])
+            handle=BVHTree.FromPolygons(pts,[tri for j,tri in zip(moving,door) if 12029<=j<12135],all_triangles=True)
+            contact.append([round(t,4),distance(p,leftPoints,panel),distance(p,rightPoints,panel),distance(p,leftPoints,handle)])
         elif os.environ.get('CONTACTS')=='1' and t>5.6:
             contact.append([round(t,4),distance(p,leftPoints,r),distance(p,leftPoints,pants),distance(p,rightPoints,pants)])
         out={name+'@'+s:[len(group),min(group),max(group)] for (s,name),group in sorted(hits.items())}

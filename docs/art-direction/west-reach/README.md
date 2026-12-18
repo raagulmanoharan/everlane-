@@ -8,13 +8,13 @@ An elderly man in a saffron check jacket and a red carnation lifts his hand at a
 
 ## Play the encounter
 
-On an ordinary drive the encounter becomes possible after 30–45 minutes spent moving on the ground. Time carries over between visits in the same browser. Take West Reach Road towards Dunwich from the east. The lay-by is about 1.15 km before the tunnel. Drive on by to decline. Stop for just over a second beside the man on the left to offer a lift. There is no passenger marker, route override, button, reward or explanation.
+On an ordinary drive the encounter becomes possible after 30–45 minutes spent moving on the ground. Time carries over between visits in the same browser. Take West Reach Road towards Dunwich from the east. The lay-by is about 1.15 km before the tunnel. Drive on by to decline. Pull onto the gravel on the left and come to a stop alongside him for 1.35 seconds to offer a lift. Stopping in the travel lane leaves you in control. There is no passenger marker, route override, button, reward or explanation.
 
-For a quick review open the game with `?encounter=homecoming`. You start about 40 m before the lay-by. Hold **B** or **Space** to stop there. **C** changes cameras. Drag left to look across the front seat, double-click to look ahead. Choose **West Reach Tunnel** or **Dunwich** in the existing map if you want directions. Aim for a quiet drive around 50–65 km/h so the conversation has room to finish before the tunnel.
+For a quick review open the game with `?encounter=homecoming`. You start about 40 m before the lay-by. Steer left onto the gravel, straighten up alongside him and hold **B** or **Space** to stop. **C** changes cameras. Drag left to look across the front seat, double-click to look ahead. Choose **West Reach Tunnel** or **Dunwich** in the existing map if you want directions. Aim for a quiet drive around 50–65 km/h so the conversation has room to finish before the tunnel.
 
 * `?encounter=homecoming&stop=1` starts parked with the passenger door in view. Press Shift once on load to enable sound if the browser needs a gesture. The review angle recentres on departure. Manual look takes over immediately.
 * Add `&view=cockpit` for the driver's seat or `&speech=off` to test subtitles without loading the five MP3s.
-* Review links bypass the wait and always leave a paper. They never read or write the ordinary passenger clock. A missed opportunity starts a fresh quiet interval. A completed boarding in regular play is a one-time occurrence per browser profile.
+* Review links bypass the wait and always leave a paper. They never read or write the ordinary passenger clock. A missed opportunity starts a fresh quiet interval. The encounter is complete when the seat is empty again. A reset or reload during the ride leaves him eligible at the original pull-off on a later approach. The game starts a fresh drive on reload, so the conversation also starts over.
 
 ## The conversation
 
@@ -28,7 +28,7 @@ For a quick review open the game with `?encounter=homecoming`. You start about 4
 
 There is no line for the driver. The last three lines wait if the car is stopped. A soft seatbelt tone can recur a few times, starting three seconds after the last line. It dies with the passenger.
 
-The car has to reach the shaded interior before his absence can register. The driver’s view and live mirrors can delay it. Looking at him throughout the tunnel keeps him there. In chase view the unlit windows have to conceal him. Taking another road leaves him in the car for at least 225 seconds of driving before a turn out of sight can qualify. A fast run can carry him beyond the exit until the next hidden moment. The optional folded local paper is dated Friday 4 November 1983.
+If you take a detour he stays at least 225 seconds of driving. After the next bend, he can leave at a later moment when the seat is hidden. Look down at the cushion to see the optional folded local paper dated Friday 4 November 1983.
 
 ## How it fits the game
 
@@ -37,11 +37,21 @@ The car has to reach the shaded interior before his absence can register. The dr
 * The encounter clock and survey are small. Scenery is built only near the pass. The actor streams within 425 m only on an eligible drive. A late download defers the appearance until a fresh approach. Only this passenger needs his own five recordings. They play through the existing audio bus, one line ahead, with a local subtitle fallback. The five files together occupy 176,620 bytes, down from 188,380. The original voice came from a text description in Qwen3-TTS VoiceDesign. Pocket TTS uses that same fictional voice for the new readings. The actor has a lead-in or a reply to react to in each performance. The edit preserves his breath, pitch and speed. A few very short filtered reflections on the four seated lines put him in the cabin. The mouth follows the amplitude of the playing clip. There is no voice service or microphone.
 * The character, vehicle, audio and licence sources are in [the credits](../../../ASSET-CREDITS.md). The [reference prompt](reference.txt) describes the visual target. The concept is separate from the game captures.
 
-## Reviewing the fit
+## The pull-off and tunnel
+
+The man waits in a recess between two rocks. If a vehicle runs close to the back of the bay he steps away. The pickup checks the car’s heading, the room needed to swing the door and the position of the man along the passenger side. The footsteps sample the local ground with the suspension settled. He waits almost a second after asking for Dunwich before reaching for the door.
+
+The roughly 210 m bore has two failed fittings. The stone, glass and cabin use the same lamp positions. Listen for the tyres reflecting off the masonry as the patter on the roof recedes. When the last line has settled, a moving car must spend more than 0.68 continuous seconds in deep shade with the man out of sight. Glancing at his knees or seeing him in a live mirror interrupts the count. So do a working lamp, changing cameras, pausing and taking a photo. He never fades in front of you. A missed opportunity can carry the ride beyond the exit.
+
+The recorded lines are unchanged. Speech, the glance, the open doorway, the passenger’s weight and the closing latch follow the performance. The soft sleeve sound breaks the twenty seconds of rain. In the listening study the approach to the tunnel is compressed to fit the audio preview. The actual drive uses distance along the road.
+
+A returning reviewer saw the door move before the trailing foot lifted and read the palm motion as a soft clap. The final pivot holds the door fully open until 3.26 seconds into entry. The shoulder stays near the pull while the hips move onto the seat. The hand releases just before the latch, letting the door finish on its own momentum. He cups one palm while he rubs warmth back into the other.
+
+## Earlier fit reviews
 
 The first independent viewers identified the disappearing hand behind the glazing, an ambiguous greeting, a floating free hand and overly regular palm strokes. The next viewer, given only the revised clip, could read the lean towards the window but saw the sleeve emerge from the lapel during the release. The forearm was passing through the jacket. The release now includes a step back with an outward elbow, followed by an inside pull with the other hand. The passenger settles into the seat before his trailing ankle passes the sill.
 
-A further blind viewing identified an unsupported double step around 9.6–10.1 seconds and an abrupt knee rotation around 12.2 seconds. The entry now alternates support feet and turns the leading shoe before the sill. A separate test locks the support ankle to within a millimetre between frames. The trailing knee has a raised target through the crossing. The fingers gather, the thumbs spread for clearance, and he glances at the dashboard during the second line. The passenger belt click is audio only.
+A further blind viewing identified an unsupported double step around 9.6–10.1 seconds and an abrupt knee rotation around 12.2 seconds. The entry now alternates support feet and turns the leading shoe before the sill. A separate test locks the support ankle to within a millimetre between frames. The trailing knee has a raised target through the crossing. The fingers gather, the thumbs spread for clearance, and he glances at the dashboard during the second line. He leaves his belt unfastened. The close sound comes from the door latch.
 
 The camera on the front seat was still visible under him in the game although the neutral stage test had passed. It now rests on the rear bench. A deliberate glance across the cabin moves the eye clear of the driver's shoulder. The in-game frames come from the timed WebGPU capture. The separate motion study uses the same rig under neutral light.
 
@@ -70,6 +80,8 @@ The Blender sweep sampled 1,861 poses at 60 Hz for the standard stop including t
 From the project root with its dependencies installed, run `node tools/run-checks.mjs encounter` and `npm run build:game`. The route tests drive the loaded Jolt sedan both ways. The fitting test loads the real model buffers with only image decoding stubbed.
 
 For a triangle-level check with Blender on PATH, run `FPS=60 END=22 node tools/homecoming/clearance.mjs`. The tool writes the moving skin in cabin coordinates and reconstructs the door at each sampled angle. It checks it against the original shell and glass plus the other hand and lap using Blender BVHs. It separates soft seat contact from hard geometry. Intersections, including allowed contact, are saved under `artifacts/homecoming/`. Use `FROM=-3.6,-.045,-3` to change the initial offset. Set `CONTACTS=1` to collect nearest distances in millimetres. This is a sampled test of the undamaged car. It cannot prove every parking angle or a deformed car will be free of intersections.
+
+To include the actual sloped road and sprung suspension, run `BAY_LEFT=5.25 BEGIN=-4 END=5.95 FPS=24 CONTACTS=1 node tools/homecoming/clearance.mjs`. Repeat with 4.5 and 6.1 metres. Set `LEAD` for a stop farther along the bay. To scrutinise the release use `BEGIN=4.51 END=5.95 FPS=60`. The fourth field in each entry row of `contact.json` through 5.6 seconds is clearance between the left hand and the moving pull, in millimetres.
 
 The optional Playwright tools use local Chromium and the review machine’s software GPU. `node tools/homecoming/smoke.cjs` tests the actual compiled start and map. `node tools/homecoming/capture.cjs` samples the game renderer and advances the encounter clock between frames. The station jumps are for capture only. `node tools/homecoming/fit.cjs --motion` renders a 24-second, 24 fps motion study on a neutral stage with the first two lines and door sounds. It uses the actual models and rig. These exports do not measure real-time frame rate.
 

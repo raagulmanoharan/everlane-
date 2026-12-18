@@ -17,12 +17,16 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     await page.evaluate(()=>__everwild.look(0,-1.05));
     await page.locator('#game canvas').dispatchEvent('dblclick');
     assert.equal((await page.evaluate(()=>__everwild.snapshot())).look[1],initial.look[1],'recenter must restore the fitted driving view');
-    // Exercise the real two-finger gesture to look down, without moving the eye.
+    // The forward eye stays fixed. A downward glance leans over the collar.
     const eye=initial.camera.position;
     for(const name of ['forward','pedals']){
       if(name==='pedals')for(let i=0;i<3;i++)await page.locator('#game canvas').dispatchEvent('wheel',{deltaX:0,deltaY:(1.05+initial.look[1])/(.0025*3),deltaMode:0});
       const state=await page.evaluate(()=>{__everwild.tick(0);return __everwild.snapshot();});
-      assert.deepEqual(state.camera.position,eye,'looking down must rotate around the same eye');
+      if(name==='forward')assert.deepEqual(state.camera.position,eye);
+      else{
+        const lean=Math.hypot(...eye.map((v,i)=>state.camera.position[i]-v));
+        assert(lean>.12&&lean<.16,'downward glance should lean over the collar');
+      }
       assert(state.cockpit.driver.handErrors.every(error=>error<.025));assert(!state.cockpit.driver.headInMainView);
       await page.screenshot({path:`artifacts/driver-pov-game-${name}.png`});shots.push({name,state});console.log('captured',name);
     }

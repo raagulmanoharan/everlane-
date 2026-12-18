@@ -14,7 +14,7 @@ const channel=(rate,seed)=>({noise:new Noise(seed),windNoise:new Noise(seed^0x51
 export class WeatherSynth {
  constructor(rate=48000,seed=1){
   this.rate=rate;this.frame=0;this.random=new Noise(seed);this.channels=[channel(rate,seed^0x61732),channel(rate,seed^0x31ef91)];
-  this.target={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0,front:0};this.mix={...this.target,wind:0,gloom:0};
+  this.target={wind:.25,rain:0,inside:1,canopy:.3,gloom:.5,shelter:0,door:0,front:0};this.mix={...this.target,wind:0,gloom:0};
   this.gust=.5;this.gustTarget=.5;this.gustWait=0;this.swell=.5;this.swellTarget=.5;this.swellWait=0;
   this.voices=Array.from({length:4},()=>({active:false,segments:new Float64Array(12),noise:new Noise(1),low:0,body:0,soft:0}));
   this.coeff={wind:1-Math.exp(-TAU*100/rate),sub:1-Math.exp(-TAU*24/rate),rainLow:1-Math.exp(-TAU*2200/rate),rainBass:1-Math.exp(-TAU*180/rate),canopy:1-Math.exp(-TAU*300/rate),cabin:1-Math.exp(-TAU*800/rate),dc:Math.exp(-TAU*22/rate)};
@@ -36,11 +36,19 @@ export class WeatherSynth {
  process(left,right){
   if(this.disposed){left.fill(0);right.fill(0);return;}
   const rate=this.rate,n=left.length,dt=n/rate,m=this.mix,c=this.coeff;
-  for(const k in m)m[k]+=(this.target[k]-m[k])*(1-Math.exp(-dt/(k==='inside'?.18:k==='rain'?1.4:.8)));
+  // A portal passes much faster than a weather front.
+  const rainTime=(this.target.shelter>0||m.shelter>.05) ? .22 : 1.4;
+  for(const k in m){
+   const seconds=k==='inside' ? .18 : k==='rain' ? rainTime : k==='door' ? .055 : .8;
+   m[k]+=(this.target[k]-m[k])*(1-Math.exp(-dt/seconds));
+  }
   this.gustWait-=dt;if(this.gustWait<=0){this.gustTarget=.15+this.random.next()*.85;this.gustWait=2.3+this.random.next()*5.2;}
   this.swellWait-=dt;if(this.swellWait<=0){this.swellTarget=this.random.next();this.swellWait=8+this.random.next()*14;}
   this.gust+=(this.gustTarget-this.gust)*(1-Math.exp(-dt/1.8));this.swell+=(this.swellTarget-this.swell)*(1-Math.exp(-dt/5));
-  const gust=.42+this.gust*.8,wind=m.wind*gust,wet=m.rain*(1-m.shelter*.88),inside=m.inside;
+  const gust=.42+this.gust*.8,wind=m.wind*gust,wet=m.rain,inside=m.inside;
+  // Let the same exterior drops through the open left door. Never add a
+  // second wash to the outside camera or pan the rest of the atmosphere.
+  const nearDoor=.39*m.door*inside,farDoor=.10*m.door*inside;
   const lowGain=(.004+wind*.028+m.front*.006)*(1-m.shelter*.55),leafGain=.0021*wind*m.canopy;
   const rainGain=.065*Math.pow(wet,.82),voidGain=.006*m.gloom*(.25+this.swell*.75);
   for(let i=0;i<n;i++){
@@ -77,7 +85,7 @@ export class WeatherSynth {
     const atmosphere=rumble*(lowGain+voidGain)+rustle*leafGain+(ch===0?thunderL:thunderR);
     s.cabin+=c.cabin*(atmosphere-s.cabin);
     const cabinRain=s.rainBand.sample(wash)*.18+taps;
-    const sample=(atmosphere+wash)*(1-inside)+(s.cabin*.48+cabinRain)*inside;
+    const sample=(atmosphere+wash)*(1-inside)+(s.cabin*.48+cabinRain)*inside+wash*(ch===0?nearDoor:farDoor);
     // Remove inaudible DC/subsonics and softly catch exceptional overlapping peaks.
     const dc=sample-s.dcIn+c.dc*s.dcOut;s.dcIn=sample;s.dcOut=dc;
     (ch===0?left:right)[i]=dc/(1+Math.abs(dc)*.3);

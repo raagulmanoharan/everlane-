@@ -22,6 +22,7 @@ async function record() {
       const {createDrivingAudio} = await import('/src/drive-audio.js');
       const {homecomingAudio} = await import('/src/homecoming-audio.js');
       const {homecomingClock,homecomingStory} = await import('/src/homecoming.js');
+      const {entryAt} = await import('/src/passenger-performance.js');
       document.querySelector('button').onclick = async()=>{
         const ctx = new AudioContext();
         const audio = createDrivingAudio({recordingBank:'touring',seed:1978,contextFactory:()=>ctx});
@@ -56,11 +57,13 @@ async function record() {
           prior = now;
           const k = Math.min(1,Math.max(0,(time-20)/12));
           car.speed = 14*k*k*(3-2*k);
-          car.cover = time>62?1:0;
-          car.hidden = time>64;
+          car.cover = Math.min(1,Math.max(0,(time-64)*car.speed/22));
+          weather.rainIntensity = .72*(1-car.cover);
+          car.hidden = time>66;
           const drive = {rpm:850+car.speed*65,load:.08+Math.sin(k*Math.PI)*.35};
-          audio.update(car.speed*3.6,dt,weather,drive,{cockpit:true,canopy:.16,contact:{speed:car.speed,wheels}});
-          const mouth = passenger.update(dt);
+          audio.update(car.speed*3.6,dt,weather,drive,{cockpit:true,shelter:car.cover,canopy:.16,contact:{speed:car.speed,wheels}});
+          const angle = story.phase==='entry'?entryAt(story.age).angle:0;
+          const mouth = passenger.update(dt,weather.rainIntensity,angle,car.cover);
           if(mouth>.04) lines.at(-1).mouth++;
           car.speaking = passenger.speaking;
           story.tick(dt,car);

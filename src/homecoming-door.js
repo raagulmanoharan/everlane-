@@ -1,4 +1,4 @@
-import {BufferAttribute,Group,Mesh,MeshBasicMaterial,DoubleSide,Vector3} from 'three';
+import {BufferAttribute,Group,Mesh,MeshBasicMaterial,DoubleSide,Vector3,Matrix4,Frustum,Box3,Sphere} from 'three';
 
 // Original GLB island boundaries. This is the front left door, including
 // inner trim, crank, handle, mirror housing and its four glazing triangles.
@@ -50,18 +50,39 @@ export function shadowGlass(cabin){
   },dispose(){dark.removeFromParent();dark.material.dispose();}};
 }
 
-// Visible from the driver's eye or a live mirror. Test the occupied parts
-// of the seat instead of using the requested view mode as a proxy for gaze.
-const samples=[[-.39,1.24,-.045],[-.25,1.09,0],[-.35,.82,-.31],[-.57,.81,-.29]];
-const point=new Vector3();
+// Bounds of the settled performance in sedan coordinates. Separate the
+// sleeves, knees and shoes so that the empty space above the dashboard
+// doesn't count as a visible passenger when looking down the road.
+const occupied=[
+  [-.59,1.02,-.13,-.24,1.115,.24],[-.72,.79,-.14,-.085,1.055,.26],
+  [-.72,.51,-.22,-.08,.83,.20],[-.62,.67,-.46,-.13,.815,-.17],
+  [-.64,.51,-.55,-.18,.71,-.26],[-.64,.34,-.73,-.20,.52,-.33]
+].map(([x,y,z,u,v,w])=>new Box3(new Vector3(x,y,z),new Vector3(u,v,w)));
+// A square head bound puts an empty corner in the rear mirror at the
+// default driving eye. Fit the crown and back of the head separately.
+occupied.push(new Sphere(new Vector3(-.445,1.205,.043),.128),
+  new Sphere(new Vector3(-.445,1.206,.103),.091));
+const point=new Vector3(),view=new Frustum(),projection=new Matrix4();
 export function seatInFrame(cabin,camera,mirrors){
   cabin.updateWorldMatrix(true,false);
   camera.updateMatrixWorld();
-  for(const v of samples){
-    point.fromArray(v).applyMatrix4(cabin.matrixWorld);
-    if(mirrors?.sees(point))return true;
-    point.project(camera);
-    if(point.z>=0&&point.z<=1&&Math.abs(point.x)<1.075&&Math.abs(point.y)<1.075)return true;
+  projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(cabin.matrixWorld);
+  view.setFromProjectionMatrix(projection,camera.coordinateSystem);
+  for(const shape of occupied){
+    if(shape.isSphere?view.intersectsSphere(shape):view.intersectsBox(shape))return true;
+    if(mirrors?.seesVolume){
+      if(mirrors.seesVolume(shape))return true;
+    }else if(mirrors?.sees){
+      if(shape.isSphere)point.copy(shape.center);else shape.getCenter(point);
+      if(mirrors.sees(point.applyMatrix4(cabin.matrixWorld)))return true;
+    }
   }
   return false;
+}
+
+// In the small cone behind this sedan the roof and nearside headrest
+// occlude the seated man. Side orbits and short camera booms do not qualify.
+export function behindHeadrest(cabin,camera){
+  cabin.worldToLocal(point.copy(camera.position));
+  return point.z>5.4&&Math.abs(point.x)<.105*point.z&&point.y>1.94&&point.y<2.42;
 }

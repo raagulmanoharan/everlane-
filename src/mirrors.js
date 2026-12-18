@@ -55,7 +55,12 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false,updatedAt:-Infinity});
  }
  const sample=new THREE.Vector3();
+ for(const m of mirrors)m.aperture=new THREE.Frustum();
  return{left:mirrors.find(m=>m.name==='leftMirror').mesh.parent,
+  seesVolume(shape){
+    return mirrors.some(m=>m.visible&&m.updates&&
+      (shape.isSphere?m.aperture.intersectsSphere(shape):m.aperture.intersectsBox(shape)));
+  },
   sees(point){
     return mirrors.some(m=>{
       if(!m.visible||!m.updates)return false;
@@ -82,6 +87,10 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   try{shadows.begin();for(const m of mirrors){
     if(!m.fresh&&(!m.due||(refreshHz<=30&&m!==oldest)))continue;
     if(!fitMirrorCamera(m.camera,eye,m.mesh.matrixWorld,m.width,m.height)){m.visible=false;continue;}
+    // The live texture may be several frames old. Keep its aperture in
+    // cabin space so the moving car cannot outrun its own reflection.
+    projection.multiplyMatrices(m.camera.projectionMatrix,m.camera.matrixWorldInverse).multiply(cabin.matrixWorld);
+    m.aperture.setFromProjectionMatrix(projection,m.camera.coordinateSystem);
     // All apertures observe the same world pose. Per-camera culling, LOD and
     // render callbacks still run; only redundant scene-transform walks stop.
     if(sceneAutoUpdate&&!scenePrepared){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;scenePrepared=true;}

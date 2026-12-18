@@ -32,7 +32,7 @@ function newspaper(cabin){
   }
   const map=new CanvasTexture(c);map.colorSpace=SRGBColorSpace;map.anisotropy=4;
   const fold=new PlaneGeometry(.211,.143,6,4);
-  fold.rotateX(-Math.PI/2);fold.rotateY(-.31);fold.translate(-.412,0,-.18);
+  fold.rotateX(-Math.PI/2);fold.rotateY(1.27);fold.translate(-.427,0,-.222);
   // Conform the paper once to the actual cushion and side bolsters.
   const pos=fold.attributes.position,ray=new Raycaster(),point=new Vector3();
   const seat=cabin.getObjectByName('Vehicle_Body');
@@ -88,6 +88,37 @@ function heelShadows(scene,world,performance){
   };
 }
 
+// Convert the surface under the ankle into metres above the car's local
+// origin. The survey follows the actual camber, suspension pitch and roll.
+export function shoulderSurvey(world,cabin){
+  const p=new Vector3();
+  return (x,z)=>{
+    const m=cabin.matrixWorld;
+    p.set(x,0,z).applyMatrix4(m);
+    const height=world.groundHeightAt(p.x,p.z)+.015;
+    return (height-p.y)/m.elements[5]+.006;
+  };
+}
+
+// Soak exposed cloth once on arrival. Keep the lap's contact colours
+// independent and avoid a new texture or a material update per frame.
+function wetWool(man,rain){
+  const mesh=man.getObjectByName('Mesh'),{position,color,skinIndex}=mesh.geometry.attributes;
+  const wet=MathUtils.smoothstep(rain,.01,.66);
+  if(!wet)return;
+  const v=new Vector3();
+  for(let i=0;i<position.count;i++){
+    const name=mesh.skeleton.bones[skinIndex.getX(i)].name;
+    if(!/Clavicle|Spine|UpperArm|Neck/.test(name))continue;
+    mesh.getVertexPosition(i,v);
+    const grain=.5+.5*Math.sin(97*v.x+13*Math.sin(v.z*29)+v.y*76);
+    const tone=1-wet*(.16+.14*grain)*(name.includes('Spine')?.55:1);
+    color.setXYZ(i,tone,tone,tone*.97);
+  }
+  color.needsUpdate=true;
+  man.traverse(o=>{if(o.material?.name==='Grey hair')o.material.color.multiplyScalar(1-.28*wet);});
+}
+
 export async function castMan({scene,world,cockpit,route,audio,subtitlesOnly}){
   const {cabin,mirrors}=cockpit;
   const {scene:man}=await new GLTFLoader().loadAsync('/assets/homecoming/west-reach.glb');
@@ -108,20 +139,28 @@ export async function castMan({scene,world,cockpit,route,audio,subtitlesOnly}){
   man.visible=false;scene.add(man);
   const sound=homecomingAudio(audio,subtitlesOnly),shadows=heelShadows(scene,world,performance);
   const {x,z}=route.man;
-  const origin={point:new Vector3(x,world.groundHeightAt(x,z)+.03,z),heading:route.stop.yaw-Math.PI+.51};
-  const from=new Vector3();
-  let door=null,walk=0,loaded=false,angle=0,waveAge=0;
+  const origin={point:new Vector3(x,world.groundHeightAt(x,z)+.021,z),heading:route.stop.yaw-Math.PI+.51};
+  const from=new Vector3(),survey=shoulderSurvey(world,cabin);
+  const mark=origin.point.clone(),refuge=new Vector3(route.shelter.x,0,route.shelter.z);
+  refuge.y=world.groundHeightAt(refuge.x,refuge.z)+.021;
+  let door=null,walk=0,loaded=false,angle=0,waveAge=0,weathered=false,questionTime=Infinity;
   function prepareWalk(){
     if(walk&&from.distanceTo(cabin.worldToLocal(origin.point.clone()))<.006)return walk;
     from.copy(origin.point);cabin.worldToLocal(from);
     const ahead=new Vector3(0,0,1).applyQuaternion(cabin.quaternion);
-    walk=performance.plan(from,origin.heading-Math.atan2(ahead.x,ahead.z));
+    walk=performance.plan(from,origin.heading-Math.atan2(ahead.x,ahead.z),survey);
     return walk;
   }
   return {
     sound,prepareWalk,
+    stepBack(active){
+      if(!active&&!origin.retreat)return;
+      origin.retreat??={progress:0,delta:refuge.clone().sub(mark).applyAxisAngle(new Vector3(0,1,0),-origin.heading)};
+      origin.retreat.direction=active?1:-1;
+    },
     cue(e){
       sound.cue(e);
+      if(e.type==='line'&&e.id==='place')questionTime=0;
       if(e.type==='approach'){
         cabin.add(man);
         door=frontDoor(cabin,mirrors.left);
@@ -130,16 +169,24 @@ export async function castMan({scene,world,cockpit,route,audio,subtitlesOnly}){
       if(e.type==='seated'){door.dispose();door=null;}
     },
     inView:camera=>seatInFrame(cabin,camera,mirrors),
-    update(dt,story,distance,vehicle){
+    update(dt,story,distance,vehicle,rain=0,cover=0){
       const phase=story.phase,t=story.age;
       man.visible=phase!=='alone'&&phase!=='gone';
       if(!man.visible)return;
-      const voice=sound.update(dt);
+      if(!weathered&&dt>0){wetWool(man,rain);weathered=true;}
+      const voice=sound.update(dt,rain,angle,cover);
       const waiting=phase==='waiting',seated=phase==='riding';
+      if(waiting&&origin.retreat){
+        const step=origin.retreat;
+        step.progress=MathUtils.clamp(step.progress+step.direction*dt/1.08,0,1);
+        origin.point.lerpVectors(mark,refuge,step.progress);
+        if(!step.progress)origin.retreat=null;
+      }
       if(waiting&&distance<66)waveAge+=dt;
       const wave=waiting?MathUtils.smoothstep(waveAge,.15,1.03)*(1-MathUtils.smoothstep(waveAge,8.3,11.4))*(1-MathUtils.smoothstep(distance,36,67)):0;
       // He looks across for the question, then away into the glass.
-      const glance=seated&&story.state.said===2&&t<28?-.48:seated?.19*Math.sin(.245*t):waiting?-.16:0;
+      questionTime+=dt;
+      const glance=seated&&questionTime<3.55?-.48:seated?.19*Math.sin(.245*t):waiting?-.16:0;
       angle=performance.update(dt,phase,t,{voice,wave,look:glance,origin,steer:vehicle.steer,braking:vehicle.forwardG});
       door?.set(angle);
       if(!seated)shadows.update(distance<43&&(phase!=='entry'||t<3.78));

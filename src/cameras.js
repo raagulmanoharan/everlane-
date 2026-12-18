@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {easing} from 'maath';
+import {createBoreClip} from './west-reach-camera.js';
 
 // Look through the windscreen toward the next crest, while keeping the wheel
 // in the lower frame. Mouse look still reveals the seated body and pedal box.
@@ -30,6 +31,7 @@ function clipBoom(a,b,box,end){
 export function createDrivingCameras(camera,world,cockpit){
   let mode='cockpit',snap=true,initialized=false,transition=null,viewMode='cockpit';
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
+  const clipBore=createBoreClip(world.county);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
   const followHeading=new THREE.Vector3(0,0,-1);
   let mountY=0,boom=1,followGrade=0,tracking;
@@ -119,11 +121,13 @@ export function createDrivingCameras(camera,world,cockpit){
       }
       const fore=tracking.fore,side=tracking.side;
       offset.copy(eye);
-      // A deliberate glance at the passenger seat brings the eyes forward
-      // of the driver's near shoulder. Straight-ahead driving is unchanged.
-      const glance=smoothstep(yaw,.77,1.5);
-      offset.x-=side*.018+glance*(.072+.065*smoothstep(-pitch,.21,.69));
-      offset.z-=.092*glance;
+      // Lean over the collar on a deliberate downward look, following the
+      // gaze toward either shoulder. Keep the normal driving eye and FOV.
+      const glance=smoothstep(Math.abs(yaw),.35,1.5),down=smoothstep(-pitch,.28,1.08);
+      const lateral=Math.sin(yaw),lean=.145+.055*lateral*lateral;
+      const shoulder=Math.sign(yaw)*glance*(.072+.065*smoothstep(-pitch,.21,.69));
+      offset.x-=side*.018+THREE.MathUtils.lerp(shoulder,lean*lateral,down);
+      offset.z-=THREE.MathUtils.lerp(.092*glance,Math.max(.092*glance,lean*Math.cos(yaw)),down);
       offset.z+=fore*(fore<0?.035:.027);
       offset.applyQuaternion(car.quaternion);
       camera.position.copy(position).add(offset);
@@ -181,6 +185,10 @@ export function createDrivingCameras(camera,world,cockpit){
       for(const box of nearbySolids(position)){
         safe=clipBoom(target,desired,box,safe);
         safe=clipBoom(point,desired,box,safe);
+      }
+      if(clipBore){
+        safe=clipBore(target,desired,safe);
+        safe=clipBore(point,desired,safe);
       }
       for(let i=1;i<=20&&i/20<=safe;i++){
         point.lerpVectors(target,desired,i/20);

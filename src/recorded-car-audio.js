@@ -90,6 +90,35 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
  let disposed=false,status='loading',lastUpdate=-Infinity,lastShift=null,gearIndex=0,lastTyre=-Infinity,scrubOn=false,bytes=0,decodedBytes=0,engineReady=false,loadedEngine=[],failures=[];
  const levels={engine:0,drift:0,road:0,wetRoad:0,gravel:0,squeal:0,pan:0},values={rpm:850,load:0,inside:1};
  const ramp=(param,value,seconds=.08)=>{param.cancelScheduledValues(context.currentTime);param.setTargetAtTime(value,context.currentTime,seconds);};
+ // Short wall reflections of the engine and tyres. The dry path, passenger and
+ // radio stay in place. No feedback, convolution or additional sources.
+ let tunnel=null;
+ function releaseTunnel(){
+  if(!tunnel)return;
+  engineBus.disconnect(tunnel.filter);surfaceBus.disconnect(tunnel.filter);
+  for(const node of tunnel.nodes)node.disconnect();
+  tunnel=null;
+ }
+ function reflect(cover,inside,now){
+  if(!tunnel){
+   if(!cover)return;
+   const filter=context.createBiquadFilter(),mix=context.createGain(),stereo=context.createChannelMerger(2);
+   filter.type='bandpass';filter.frequency.value=440;filter.Q.value=.58;
+   mix.gain.value=0;stereo.connect(mix);mix.connect(destination);
+   const nodes=[filter,stereo,mix];
+   for(const [i,seconds] of [.023,.037].entries()){
+    const tap=context.createDelay(.04);tap.delayTime.value=seconds;
+    filter.connect(tap);tap.connect(stereo,0,i);nodes.push(tap);
+   }
+   engineBus.connect(filter);surfaceBus.connect(filter);
+   tunnel={filter,mix,nodes,level:0,exit:Infinity};
+  }
+  const level=cover*(inside?.24:.34);
+  if(tunnel.level!==level){
+   ramp(tunnel.mix.gain,level,.085);
+   tunnel.level=level;tunnel.exit=level?Infinity:now+.75;
+  }else if(now>=tunnel.exit)releaseTunnel();
+ }
  function loop(file,bus){const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffers.get(file);source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);
   // Independent sample phases avoid the entire road/engine bank restarting
   // at the same recognisable transient on each trip. No extra sources/buffers.
@@ -131,13 +160,14 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
   const voice={source,gain};shots.add(voice);
   source.onended=()=>{source.disconnect();gain.disconnect();shots.delete(voice);};source.start();return true;
  }
- function reset(){instrument?.reset();lastUpdate=-Infinity;lastShift=null;scrubOn=false;lastTyre=-Infinity;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
+ function reset(){releaseTunnel();instrument?.reset();lastUpdate=-Infinity;lastShift=null;scrubOn=false;lastTyre=-Infinity;for(const v of loops)ramp(v.gain.gain,0,.025);for(const v of [...shots]){v.source.stop();v.source.disconnect();v.gain.disconnect();shots.delete(v);}}
  return {ready,get engineReady(){return engineReady;},get gearReady(){return gears.every(f=>buffers.has(f));},
   update(drivetrain={},contact={},weather={},spatial={}){
    if(disposed||context.state!=='running')return;
    const now=context.currentTime;if(now-lastUpdate<1/30)return;lastUpdate=now;
    values.rpm=clamp(drivetrain.rpm??850,500,6500);values.load=drivetrain.shifting?0:clamp(drivetrain.load);values.inside=spatial.cockpit===false?0:1;
    const inside=values.inside,quietInside=quiet&&inside,pace=clamp(((contact.speed||0)-.3)/32);
+   reflect(clamp(spatial.shelter),inside,now);
    tyreRecordingMix(contact,weather,inside,levels);
    levels.drift=driftIntensity(contact,weather);
    const cabin=quietInside||touring&&inside?quietCabinMix(values.load,pace):null;
