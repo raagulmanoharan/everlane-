@@ -15,11 +15,12 @@ export function createWeatherGlass({renderer,camera}={}) {
   const uniforms={
     glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
+    glassMemory:{value:new THREE.Vector4(0,0,0,0)},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
     glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassSweep:{value:swept}
   };
   const bounds=new THREE.Box3(), boundMeshes=new Map();
-  let lastRain=0, wetness=0,wiperAngle=0,sceneCopy=null,copyCount=0;
+  let lastRain=0, wetness=0,wiperAngle=0,sceneCopy=null,copyCount=0,rememberedRain=0;
   let copiedRender=null,copiedTarget=null,copyBytes=0,disposed=false;
   const bufferSize=new THREE.Vector2();
   const wiperRotation=new THREE.Quaternion();
@@ -54,6 +55,19 @@ export function createWeatherGlass({renderer,camera}={}) {
     control(single=false){
       if(single){drive.once();return 'Single wipe'}
       return drive.cycle();
+    },
+    get sweep(){return drive.angle;},
+    setWiperMode(mode){
+      // Changing modes drops a queued single wipe. A moving blade still
+      // finishes its return, including when the player skips mid-stroke.
+      const initial=drive.mode;
+      do { if(drive.cycle()===mode)return; } while(drive.mode!==initial);
+    },
+    recollect(mist=0,bonnet=0,glint=0,rain=0,macro=false){
+      uniforms.glassMemory.value.set(mist,bonnet,glint,macro?1:0);
+      // A replay on a dry day needs beads without wetting the road or
+      // writing moisture back into the driver's live weather simulation.
+      rememberedRain=rain;
     },
     attachWipers(definitions,surface){
       wipers.length=0;
@@ -97,7 +111,7 @@ export function createWeatherGlass({renderer,camera}={}) {
         uniforms.glassRefraction.value=0;
         // No offset is possible on dry glass. Let normal alpha blending transmit
         // the scene and avoid interrupting the render pass for an HDR copy.
-        if(disposed||r!==renderer||view!==camera||(!wetness&&!lastRain))return;
+        if(disposed||r!==renderer||view!==camera||(!wetness&&!lastRain&&!rememberedRain))return;
         const target=r.getRenderTarget();
         if(target)bufferSize.set(target.width,target.height);else r.getDrawingBufferSize(bufferSize);
         const type=target?.texture.type??THREE.UnsignedByteType;
@@ -133,12 +147,13 @@ export function createWeatherGlass({renderer,camera}={}) {
       wetness+=(lastRain-wetness)*(1-Math.exp(-elapsed/seconds));
       if(lastRain===0&&wetness<.001)wetness=0;
       uniforms.glassTime.value+=elapsed;
-      uniforms.glassRain.value=lastRain;uniforms.glassWetness.value=wetness;
+      uniforms.glassRain.value=Math.max(lastRain,rememberedRain*.72);
+      uniforms.glassWetness.value=Math.max(wetness,rememberedRain*.85);
       // Integrate flow instead of multiplying the current speed by elapsed
       // time. The latter jumped entire drop rows under late-run braking.
       uniforms.glassRunoff.value+=elapsed*(.39+Math.min(Math.abs(speed),140)*.004);
       if(wipers.length){
-        if(drive.advance(elapsed,lastRain,speed,wetness))swept.needsUpdate=true;
+        if(drive.advance(elapsed,uniforms.glassRain.value,speed,uniforms.glassWetness.value))swept.needsUpdate=true;
         wiperAngle=drive.angle;
         for(const wiper of wipers){
           wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));

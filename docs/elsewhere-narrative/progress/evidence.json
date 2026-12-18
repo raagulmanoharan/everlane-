@@ -1,0 +1,2530 @@
+{
+  "baseline": "7027de376194848bf59d6e044dcca7141d6b4be0",
+  "method": "Stepped Chromium WebGPU samples from the development host. See review.md for interventions and limitations.",
+  "samples": {
+    "dark": {
+      "take": 3,
+      "sha256": "f9cf44b70e58689988c36269e010439f5c7880510a36bb870bfb414d38cf34ad",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 1.1,
+        "shot": 1,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A01",
+        "caption": "Take your time.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "wheel": {
+      "take": 3,
+      "sha256": "1d6fe1fe54ce9bd57c566e12f226552bed0d6d6b1ffec47ea2ea6abd517a174b",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 11.4,
+        "shot": 3,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A05",
+        "caption": "Good. What else?",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "bonnet": {
+      "take": 3,
+      "sha256": "918bbe4ecfd01ca7959db2e0be1686187207684542937608b81f0a764ce79903",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 15.15,
+        "shot": 4,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A08",
+        "caption": "White. Well, almost white.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "bend": {
+      "take": 3,
+      "sha256": "7740b768ae4a3f9794e46f8ccb6804f40464178201df9fd341dad925b3428024",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 22.86,
+        "shot": 5,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A11",
+        "caption": "He was.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "wipe": {
+      "take": 3,
+      "sha256": "66f0d1a1e4cd3ae93117092d9991f7872e33406ba8b83ce7e70d8c07d2a96435",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 14.7992,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 26.93,
+        "shot": 7,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "title": {
+      "take": 3,
+      "sha256": "1a956b2358a8d5875c7e3df87ab51d8953203c0016167e382ac6e68d366c3aaa",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "third-person",
+      "speed": 0,
+      "engineTime": 39.413,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 30.3,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "handoff": {
+      "take": 3,
+      "sha256": "596b2e8bf666667c6fbd9164b822b0cb9e4fd7cd2e556356ebd0116bf7e8847e",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "third-person",
+      "speed": 0,
+      "engineTime": 59.9228,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "request": {
+      "take": 3,
+      "sha256": "193e547f0ab7a250a059339c381d323d18b35dd00786625a206ac05955290244",
+      "position": [
+        -30380.4073,
+        34.0965,
+        -43335.8037
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 192.7992,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "B03",
+        "caption": "Wouldn’t mind a lift, if you’re heading that way.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "asking",
+        "age": 1.3667,
+        "visible": true
+      },
+      "turnout": null
+    },
+    "seat": {
+      "take": 3,
+      "sha256": "ce9e64aee3258223df5baea2d982c6ae85f1929b9979d9703f02a7d5b545be90",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 225.1524,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "B05",
+        "caption": "Lovely light today.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "riding",
+        "age": 1.8667,
+        "load": 71,
+        "visible": true,
+        "unseen": 0,
+        "angle": 0
+      },
+      "turnout": null
+    },
+    "slr": {
+      "take": 3,
+      "sha256": "4aae297e949f46c3db3ba6e743244cefb7107711a3f299a593d9e35fc3b8b0ba",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 245.5795,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "riding",
+        "age": 32.8667,
+        "load": 71,
+        "visible": true,
+        "unseen": 0,
+        "angle": 0
+      },
+      "turnout": null
+    },
+    "looking": {
+      "take": 3,
+      "sha256": "331ca5c263f8f2f407b99a3e5babfdaf74fc9c569d5644953deb2f583de9e2bd",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 266.2136,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "B10",
+        "caption": "Does that make sense?",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "riding",
+        "age": 67.8667,
+        "load": 71,
+        "visible": true,
+        "unseen": 0,
+        "angle": 0
+      },
+      "turnout": null
+    },
+    "watch": {
+      "take": 3,
+      "sha256": "533e1a2df621a3999bfdfa4583077d0b3a431435dc8abd0c5620e591eea585b6",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 282.511,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "riding",
+        "age": 89.8667,
+        "load": 71,
+        "visible": true,
+        "unseen": 0,
+        "angle": 0
+      },
+      "turnout": null
+    },
+    "roadlook": {
+      "take": 3,
+      "sha256": "082cd3f75cc1ec95d6a42dacde30e8316654868cab2b4fe9b29aa04e035869ac",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 303.8292,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "riding",
+        "age": 90.0667,
+        "load": 71,
+        "visible": true,
+        "unseen": 0,
+        "angle": 0
+      },
+      "turnout": null
+    },
+    "forward": {
+      "take": 3,
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 326.5144,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "inconsistency",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "idle",
+        "age": 0
+      },
+      "turnout": "greywater"
+    },
+    "empty": {
+      "take": 3,
+      "sha256": "2ace73a813f58f805e656f59f1d089345048f5731848863fcef68c97642747c3",
+      "position": [
+        -30380.4069,
+        34.0875,
+        -43335.8039
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 326.5364,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "inconsistency",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "idle",
+        "age": 0
+      },
+      "turnout": "greywater"
+    },
+    "bakery": {
+      "take": 3,
+      "sha256": "e3b38b396adc296792dd0d93ec65e843f31a7a4a3231bd15c2e25078b279d5e1",
+      "position": [
+        -10659.6514,
+        143.6875,
+        -6868.9973
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 397.3643,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "inconsistency",
+        "reversed": false
+      },
+      "window": 0,
+      "variant": {
+        "turnout": "greywater",
+        "light": false,
+        "bakery": true,
+        "house": false,
+        "court": 0,
+        "pool": -1,
+        "film": -1,
+        "moving": false,
+        "angle": 0.1549,
+        "puddle": false,
+        "amber": false
+      }
+    },
+    "rain": {
+      "take": 4,
+      "sha256": "ddc7d5cf1d5b179dd469f69eef76073424f5c4e5bcb6ac6ae44719a5073a371a",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 7.9,
+        "shot": 2,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A04",
+        "caption": "It was raining.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "turn": {
+      "take": 4,
+      "sha256": "2d3ed3218c499c4df0aa1c8aa32344a2209da696c78e57c47e9ef49dda71156e",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 0.3171,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 24.68,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "key": {
+      "take": 4,
+      "sha256": "72e2771ad5396ad93a4b4a847d4cbe3b25222f41bf85b074f008fb7f66eb83b7",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 15.1563,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "skipped": {
+      "take": 4,
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "third-person",
+      "speed": 0,
+      "engineTime": 25.72,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "closed": {
+      "take": 4,
+      "sha256": "d9d44d5627fc24513c472ef37fd864ff87c3de3ffa5b1f41cc1c4d0ac02eb99f",
+      "position": [
+        -30253.3822,
+        43.4277,
+        -43056.0181
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 40.6063,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "W01",
+        "caption": "I used to wind the window down somewhere around here.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "sea": {
+      "take": 4,
+      "sha256": "fe8f8963b9d83ccd5677ab5032e55a4ab056de0fe90d45422393dc2db6a2ce96",
+      "position": [
+        -30253.3822,
+        43.4277,
+        -43056.0181
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 71.0189,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 1
+    },
+    "waiting": {
+      "take": 4,
+      "sha256": "b32a4d80f47af83e39c7c61ec68fd97ed9339aff16b5e76f1e3ebad42d167718",
+      "position": [
+        -30388.3438,
+        32.98,
+        -43313.2333
+      ],
+      "mode": "third-person",
+      "speed": 0,
+      "engineTime": 99.7796,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0.082,
+      "rider": {
+        "phase": "waiting",
+        "age": 0.5,
+        "visible": true
+      },
+      "turnout": null
+    },
+    "wave": {
+      "take": 4,
+      "sha256": "beb76ffc9805d8d74c8e765f0e3b50cf0e44be4af017cc2bece1c3d10db1b0aa",
+      "position": [
+        -30381.3136,
+        33.7183,
+        -43327.466
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 126.0964,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "waiting",
+        "age": 1.6333,
+        "visible": true
+      },
+      "turnout": null
+    },
+    "door": {
+      "take": 4,
+      "sha256": "f39fd576b5fb035d98cb4b3b5ab26043b3b89cab83d7786615fab28cc0588115",
+      "position": [
+        -30380.4114,
+        34.0963,
+        -43335.8037
+      ],
+      "mode": "third-person",
+      "speed": 0,
+      "engineTime": 156.9996,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 26.14,
+        "shot": 6,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "entry",
+        "age": 2.4667,
+        "load": 0,
+        "visible": true,
+        "angle": 1.075
+      },
+      "turnout": null
+    },
+    "first-rain": {
+      "take": 2,
+      "sha256": "f552ffef347e1ae3471c939e08edd4bae2b59a505608c33366c1497581f0780f",
+      "position": [
+        -24380.2763,
+        144.6838,
+        -44261.1208
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 7.3,
+        "shot": 2,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "A04",
+        "caption": "It was raining.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "first-request": {
+      "take": 2,
+      "sha256": "3263849576520ee8f7b3fb7897e8381886daec3b2bb0b629d0b6ce600ffb4f9b",
+      "position": [
+        -30380.4071,
+        34.0857,
+        -43335.803
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 206.437,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 32,
+        "shot": 8,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "line": "B03",
+        "caption": "Wouldn’t mind a lift, if you’re heading that way.",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0,
+      "rider": {
+        "phase": "asking",
+        "age": 1.3667,
+        "visible": true
+      },
+      "turnout": null
+    },
+    "replay_check": {
+      "take": 2,
+      "position": [
+        -30380.4073,
+        34.0857,
+        -43335.8031
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": true,
+        "time": 7.0,
+        "shot": 2,
+        "replay": true,
+        "preferred": "cockpit"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "replay_done": {
+      "take": 2,
+      "position": [
+        -30380.4073,
+        34.0857,
+        -43335.8031
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 2.6569,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 7.0,
+        "shot": 2,
+        "replay": true,
+        "preferred": "cockpit"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "familiarity",
+        "reversed": false
+      },
+      "window": 0
+    },
+    "black": {
+      "take": 2,
+      "sha256": "37c3c0e5a117ff33cb1063bb657e671a95379ebf170d1d7e9f1c5e804a9e98e5",
+      "position": [
+        -30380.4073,
+        34.0857,
+        -43335.8031
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": -1,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 7.0,
+        "shot": 2,
+        "replay": true,
+        "preferred": "cockpit"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "disconnection",
+        "reversed": false
+      },
+      "window": 0,
+      "ending": {
+        "dark": true,
+        "age": 6.5333,
+        "reveal": -1,
+        "roll": -1
+      }
+    },
+    "again": {
+      "take": 2,
+      "position": [
+        -30380.4073,
+        34.0857,
+        -43335.8031
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 0,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 7.0,
+        "shot": 2,
+        "replay": true,
+        "preferred": "cockpit"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "reversal",
+        "reversed": true
+      },
+      "window": 0,
+      "ending": {
+        "dark": false,
+        "age": 0,
+        "reveal": -1,
+        "roll": -1
+      }
+    },
+    "house": {
+      "take": 5,
+      "sha256": "71adde7f7256fb51c6ee1891b6d95a6b7c8e4490ed6e659af32e24e2a4c9709c",
+      "position": [
+        17819.4754,
+        17.9711,
+        -48043.9099
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 10.3634,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 0,
+        "shot": 1,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0,
+      "variant": {
+        "light": false,
+        "bakery": false,
+        "house": true,
+        "court": 0,
+        "pool": -1,
+        "film": -1,
+        "moving": false,
+        "angle": 0,
+        "puddle": false,
+        "amber": false
+      }
+    },
+    "meridian": {
+      "take": 5,
+      "sha256": "c02490e9531749522a7a189dce6f9e64ce8e02417c054abd3cf08c96ecdde632",
+      "position": [
+        12253.4265,
+        253.6945,
+        -2860.8158
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 79.7798,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 0,
+        "shot": 1,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0,
+      "variant": {
+        "light": false,
+        "bakery": false,
+        "house": false,
+        "court": 0,
+        "pool": -1,
+        "film": -1,
+        "moving": true,
+        "angle": 0,
+        "puddle": true,
+        "amber": true
+      }
+    },
+    "pool": {
+      "take": 6,
+      "sha256": "597be43b2e59ad254ef66c02be149e1e31645220d8bc0a7367e31695ad27fc4b",
+      "position": [
+        -23769.7665,
+        114.9974,
+        -6382.9761
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 10.2444,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 0,
+        "shot": 1,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0,
+      "variant": {
+        "light": false,
+        "bakery": false,
+        "house": false,
+        "court": 0,
+        "pool": 1.9,
+        "film": -1,
+        "moving": false,
+        "angle": 0,
+        "puddle": false,
+        "amber": false
+      }
+    },
+    "baths": {
+      "take": 6,
+      "sha256": "3e3c50e118b48bf6fc85fac83a17a0463b31536da2247fbf4013191f881f13fd",
+      "position": [
+        -23769.7665,
+        114.9974,
+        -6382.9761
+      ],
+      "mode": "cockpit",
+      "speed": 0,
+      "engineTime": 43.6604,
+      "recoveries": 0,
+      "errors": [],
+      "film": {
+        "active": false,
+        "time": 0,
+        "shot": 1,
+        "replay": false,
+        "preferred": "third-person"
+      },
+      "sound": {
+        "caption": "",
+        "failures": 0
+      },
+      "story": {
+        "phase": "solitude",
+        "reversed": false
+      },
+      "window": 0,
+      "variant": {
+        "light": false,
+        "bakery": false,
+        "house": false,
+        "court": 0,
+        "pool": -1,
+        "film": -1,
+        "moving": false,
+        "angle": 0,
+        "puddle": false,
+        "amber": false
+      }
+    }
+  },
+  "release": {
+    "sourceSha256": "9b19d15755f28cdd22ef32e8a50e3ecfb876b5449d5516aae778d6d3b7dda8f9",
+    "emitted": {
+      "files": 49,
+      "bytes": 6911649,
+      "gzipBytes": 2296265
+    },
+    "desktopCode": {
+      "files": 22,
+      "bytes": 3563008,
+      "gzipBytes": 1043683
+    },
+    "checkedQaAndReferenceExclusions": true
+  },
+  "directLink": {
+    "state": {
+      "ui": "playing",
+      "clock": 0,
+      "id": "photographer",
+      "phase": "waiting",
+      "site": "greywater",
+      "renderer": "WebGPU"
+    },
+    "errors": []
+  },
+  "tests": {
+    "encounter": [
+      "homecoming",
+      "homecoming-fit",
+      "west-reach-driving",
+      "west-reach-cameras",
+      "june-asset",
+      "june-behaviour",
+      "june-boarding",
+      "june-journey",
+      "june-voice-bank",
+      "june-voice",
+      "second-bell",
+      "local-skin",
+      "vehicle-fit",
+      "driver-asset",
+      "driver-pose-cache",
+      "occupant-posture",
+      "vehicle-controls",
+      "camera-transitions",
+      "photography",
+      "phone-controller",
+      "weather-glass-lifecycle",
+      "precipitation-transitions",
+      "storm-budget",
+      "mobile-weather",
+      "passing-showers",
+      "pre-rain-dust"
+    ],
+    "narrative": [
+      "narrative-session",
+      "narrative-continuity",
+      "narrative-opening",
+      "narrative-key",
+      "narrative-sound",
+      "narrative-places",
+      "narrative-approach",
+      "narrative-driving",
+      "narrative-passenger",
+      "narrative-director",
+      "narrative-variants",
+      "narrative-trip"
+    ],
+    "quick": [
+      "homecoming",
+      "homecoming-fit",
+      "patrol-opening",
+      "patrol-archive",
+      "patrol-audio",
+      "caretaker-cabin",
+      "caretaker-coast",
+      "county-echoes",
+      "patrol-landmarks",
+      "highway-steering",
+      "crash-damage",
+      "tyre-spray",
+      "upland-passes",
+      "ridge-detail",
+      "collision-heights",
+      "county-route-planner",
+      "terrain-sectors",
+      "county-grass-patches",
+      "drive-starts",
+      "crosstown-navigation",
+      "crosstown",
+      "crosstown-overgrowth",
+      "crosstown-canopies",
+      "snow-material",
+      "road-character",
+      "local-skin",
+      "live-texture-slots",
+      "passing-showers",
+      "june-asset",
+      "june-behaviour",
+      "june-boarding",
+      "june-journey",
+      "june-voice-bank",
+      "june-voice",
+      "second-bell",
+      "storm-budget",
+      "mobile-weather",
+      "environment-weather-input",
+      "volume-light-selection",
+      "cabin-displays",
+      "driver-pose-cache",
+      "occupant-posture",
+      "world-radio",
+      "stage-variants",
+      "performance-policy",
+      "county-float-codec",
+      "adaptive-foliage",
+      "driving-handoff",
+      "render-budget",
+      "stream-work-budget",
+      "stream-arrival-budget",
+      "stream-publication-budget",
+      "startup-reserve",
+      "opening-frame",
+      "opening-textures",
+      "distant-template-laziness",
+      "cooperative-plan-cache",
+      "county-cooperative-planning",
+      "pavement-clearance-reuse",
+      "residential-cooperative-planning",
+      "authored-template-staging",
+      "authored-site-streaming",
+      "cooperative-paving",
+      "botanical-cancellation",
+      "botanical-upload-layout",
+      "botanical-batches",
+      "mirror-shadow-reuse",
+      "vegetation-upload-ranges",
+      "ordered-bounds-index",
+      "surface-index-parity",
+      "county-query-cache",
+      "county-envelope-cache",
+      "county-water-gate",
+      "groundcover-clearance-reuse",
+      "architecture-materials",
+      "architectural-glass",
+      "county-landforms",
+      "county-landform-shading",
+      "regional-cutting",
+      "county-junction-guidance",
+      "groundcover-colonies",
+      "groundcover-height",
+      "grass-blade-profile",
+      "sad-hill-woodland",
+      "qa-groundcover-layers",
+      "reclaimed-settlements",
+      "highway-strip-owner",
+      "county-surface-context",
+      "county-silhouettes",
+      "county-junction-readability",
+      "county-settlements",
+      "county-street-lighting",
+      "county-material-lighting",
+      "county-summits",
+      "county-rail-safety",
+      "county-water-ownership",
+      "grass-cover",
+      "groundcover-detail",
+      "tree-fidelity",
+      "surface-details-streaming",
+      "landmark-fidelity",
+      "fidelity-terrain",
+      "cloud-cache",
+      "water-material",
+      "qa-replay-contract",
+      "county-atlas",
+      "river-of-hills",
+      "river-road-visibility",
+      "river-road-backdrop",
+      "road-engineering",
+      "county-masterplan",
+      "county-districts",
+      "coastal-county",
+      "county-streaming",
+      "entry-device",
+      "volumetric-fog",
+      "xz-fog",
+      "fog-streaming-cover",
+      "cloud-volume",
+      "mountain-field",
+      "mountain-detail",
+      "realism-completion",
+      "usage-analytics",
+      "precipitation-transitions",
+      "persistent-wet-weather",
+      "gust-front",
+      "pre-rain-dust",
+      "driving-surfaces",
+      "road-contact-physics",
+      "road-synthesis",
+      "road-profile",
+      "road-paving",
+      "material-relief",
+      "old-growth-grove",
+      "sad-hill",
+      "sad-hill-arena",
+      "sign-orientation",
+      "wayfinding-arrow",
+      "billboard-navigation",
+      "billboard-road-clearance",
+      "road-material-junctions",
+      "road-marking-geometry",
+      "county-highlands",
+      "county-badlands",
+      "badlands-ecology",
+      "meadow-grass",
+      "vegetation-viewer-anchor",
+      "regions",
+      "route-generation",
+      "journey-registry",
+      "road-end-treatments",
+      "building-skyline",
+      "terrain-seams",
+      "botanical-paired",
+      "tree-detail-policy",
+      "tree-groves",
+      "tree-upload-queue",
+      "foliage-realism",
+      "overgrowth",
+      "understory-batches",
+      "forest-reserve",
+      "forest-stream-progress",
+      "world-lifecycle",
+      "world-state",
+      "light-fixture-cache",
+      "local-lighting",
+      "practical-lighting",
+      "light-dust",
+      "road-grit-materials",
+      "campus-red-fill",
+      "authored-material-weathering",
+      "campus-lighting-details",
+      "campus-access-details",
+      "mirrors",
+      "gpu-frame-queue",
+      "mirror-clearing",
+      "webgpu-frame-timing",
+      "webgpu-render-counters",
+      "webgpu-meshlet-foliage",
+      "render-motion",
+      "vehicle-controls",
+      "engine-mounts",
+      "wipers",
+      "vehicle-handling",
+      "vehicle-assists",
+      "vehicle-foley",
+      "recorded-car-assets",
+      "collision-staging",
+      "postprocessing",
+      "wet-reflections",
+      "handbrake-clutch",
+      "camera-transitions",
+      "driving-cameras",
+      "campus-navigation",
+      "authored-road-integration",
+      "recovery-transition",
+      "recovery-readiness",
+      "vehicle-fit",
+      "driver-asset",
+      "headlamps",
+      "phone-controller",
+      "interface-settings",
+      "photography",
+      "weather-glass-lifecycle",
+      "stream-diagnostics",
+      "terrain-streaming-slices",
+      "opening-transfer",
+      "texture-delivery",
+      "compressed-textures",
+      "county-region-delivery",
+      "pilot-photo-stop",
+      "return-apron-support"
+    ],
+    "forward": 212,
+    "reverse": 77
+  },
+  "trip": [
+    "{",
+    "  metres: 1292.8,",
+    "  seconds: 162.23,",
+    "  maxTrackingError: 0.128,",
+    "  recoveries: 0,",
+    "  emergencyBuilds: 0,",
+    "  phases: [",
+    "    { phase: 'idle', time: 0, remaining: 489.92 },",
+    "    { phase: 'waiting', time: 7.38, remaining: 430.73 },",
+    "    { phase: 'approach', time: 54.95, remaining: 0.97 },",
+    "    { phase: 'asking', time: 59.28, remaining: 0.97 },",
+    "    { phase: 'entry', time: 63.6, remaining: 0.97 },",
+    "    { phase: 'riding', time: 71.77, remaining: 0.97 },",
+    "    { phase: 'departed', time: 159.23, remaining: -774.71 },",
+    "    { phase: 'idle', time: 159.25, remaining: -774.89 }",
+    "  ],",
+    "  cues: [",
+    "    'B03',  'B05',",
+    "    'B07',  'B08a',",
+    "    'B08b', 'B09a',",
+    "    'B09b', 'B10',",
+    "    'B11'",
+    "  ],",
+    "  shutterAt: 159.23,",
+    "  hiddenSeconds: 2.17,",
+    "  mirrors: [",
+    "    [ 'rearMirror', 9735 ],",
+    "    [ 'leftMirror', 2031 ],",
+    "    [ 'rightMirror', 7551 ]",
+    "  ],",
+    "  wallSecondsExcludingLoad: 11.25",
+    "}"
+  ],
+  "firstLaunchSkip": {
+    "opening": {
+      "ui": "playing",
+      "opening": true,
+      "paused": false,
+      "seen": null,
+      "pos": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "hasLab": false
+    },
+    "after": {
+      "ui": "playing",
+      "opening": false,
+      "paused": false,
+      "seen": "seen",
+      "pos": [
+        -24380.276261752475,
+        144.68375865011149,
+        -44261.12083665112
+      ],
+      "hasLab": false
+    },
+    "errors": []
+  },
+  "additionalTimingRuns": [
+    {
+      "name": "Greywater cliff road and coastal junctions",
+      "wetness": 0.8,
+      "sha256": "41534e86e333608284f6fc134661b0e24127e955466c54178448d6721ca686aa",
+      "length": 1743.2484,
+      "timings": {
+        "reference-drive": {
+          "steps": 10567,
+          "elapsedMs": 4106.3093,
+          "median": 0.1988,
+          "p95": 1.2896,
+          "p99": 4.1572,
+          "maxMs": 90.0178,
+          "over50": 2,
+          "over50CPU": 0,
+          "threadMs": 3200.29,
+          "lateralMetres": 0.1709,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 10568,
+          "elapsedMs": 5019.0022,
+          "median": 0.2497,
+          "p95": 1.3752,
+          "p99": 4.5702,
+          "maxMs": 171.7453,
+          "over50": 2,
+          "over50CPU": 1,
+          "threadMs": 3924.416,
+          "lateralMetres": 0.1917,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 10568,
+          "elapsedMs": 3543.9773,
+          "median": 0.1819,
+          "p95": 1.2458,
+          "p99": 3.4511,
+          "maxMs": 148.6303,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2872.153,
+          "lateralMetres": 0.1707,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 10568,
+          "elapsedMs": 4301.2083,
+          "median": 0.1935,
+          "p95": 1.2888,
+          "p99": 3.8639,
+          "maxMs": 170.0249,
+          "over50": 4,
+          "over50CPU": 2,
+          "threadMs": 3419.557,
+          "lateralMetres": 0.1709,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "mere-city street junction",
+      "wetness": 0.8,
+      "sha256": "37fd8e029a57c0e9a7cdfdb0bba32edccebc6c503ab99f9730a5daa6aa593c53",
+      "length": 727.336,
+      "timings": {
+        "reference-drive": {
+          "steps": 8654,
+          "elapsedMs": 3148.7696,
+          "median": 0.2081,
+          "p95": 1.2892,
+          "p99": 4.2691,
+          "maxMs": 29.8829,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2592.49,
+          "lateralMetres": 0.3006,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 8654,
+          "elapsedMs": 3979.5016,
+          "median": 0.2651,
+          "p95": 1.3859,
+          "p99": 4.3899,
+          "maxMs": 89.536,
+          "over50": 1,
+          "over50CPU": 1,
+          "threadMs": 3398.018,
+          "lateralMetres": 0.3006,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 8654,
+          "elapsedMs": 2998.4317,
+          "median": 0.1953,
+          "p95": 1.0465,
+          "p99": 2.7746,
+          "maxMs": 134.9797,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2522.235,
+          "lateralMetres": 0.3006,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 8654,
+          "elapsedMs": 3358.2632,
+          "median": 0.2124,
+          "p95": 1.3082,
+          "p99": 3.5725,
+          "maxMs": 59.2068,
+          "over50": 2,
+          "over50CPU": 0,
+          "threadMs": 2883.231,
+          "lateralMetres": 0.3006,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "dunwich street junction",
+      "wetness": 0.8,
+      "sha256": "536e46a6c16c2475fbb2a91ffb532cc1f2718c0bc7933c004829de69b885d6d3",
+      "length": 518.8738,
+      "timings": {
+        "reference-drive": {
+          "steps": 6308,
+          "elapsedMs": 2400.0722,
+          "median": 0.2194,
+          "p95": 1.2968,
+          "p99": 4.3116,
+          "maxMs": 14.5469,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2109.234,
+          "lateralMetres": 0.3159,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 6309,
+          "elapsedMs": 3896.3034,
+          "median": 0.3318,
+          "p95": 1.5742,
+          "p99": 5.474,
+          "maxMs": 130.2829,
+          "over50": 2,
+          "over50CPU": 2,
+          "threadMs": 3265.296,
+          "lateralMetres": 0.3168,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 6309,
+          "elapsedMs": 2416.0447,
+          "median": 0.2172,
+          "p95": 1.3023,
+          "p99": 3.4257,
+          "maxMs": 22.3115,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2127.866,
+          "lateralMetres": 0.3166,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 6307,
+          "elapsedMs": 2983.8369,
+          "median": 0.2464,
+          "p95": 1.3997,
+          "p99": 4.6694,
+          "maxMs": 93.5642,
+          "over50": 1,
+          "over50CPU": 1,
+          "threadMs": 2561.435,
+          "lateralMetres": 0.3154,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "greyhaven street junction",
+      "wetness": 0.8,
+      "sha256": "24c94bbfa504a0ecfdaff29916c18e86a1c6a28c3506596e8069de1502467901",
+      "length": 453.4697,
+      "timings": {
+        "reference-drive": {
+          "steps": 5388,
+          "elapsedMs": 2303.4666,
+          "median": 0.2945,
+          "p95": 1.2808,
+          "p99": 2.5917,
+          "maxMs": 26.3847,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2113.576,
+          "lateralMetres": 0.2348,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 5388,
+          "elapsedMs": 3206.9809,
+          "median": 0.3756,
+          "p95": 1.558,
+          "p99": 4.5827,
+          "maxMs": 50.6446,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2923.151,
+          "lateralMetres": 0.2348,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 5388,
+          "elapsedMs": 2280.889,
+          "median": 0.3057,
+          "p95": 1.0127,
+          "p99": 2.1332,
+          "maxMs": 21.8142,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2158.122,
+          "lateralMetres": 0.2348,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 5388,
+          "elapsedMs": 2335.3766,
+          "median": 0.2936,
+          "p95": 1.303,
+          "p99": 2.2298,
+          "maxMs": 31.3264,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2212.25,
+          "lateralMetres": 0.2348,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "Remote forest track",
+      "wetness": 0.8,
+      "sha256": "8dda40805b7d740cd2eae854a9532b3201a18dbf8064ff9e20722d82ede04d29",
+      "length": 1076.9108,
+      "timings": {
+        "reference-drive": {
+          "steps": 9407,
+          "elapsedMs": 3594.9647,
+          "median": 0.2628,
+          "p95": 0.8351,
+          "p99": 3.0566,
+          "maxMs": 28.7253,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3218.777,
+          "lateralMetres": 0.2079,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 9407,
+          "elapsedMs": 4321.7928,
+          "median": 0.355,
+          "p95": 1.3744,
+          "p99": 3.1839,
+          "maxMs": 28.7898,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3973.272,
+          "lateralMetres": 0.2108,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 9406,
+          "elapsedMs": 3496.7171,
+          "median": 0.2481,
+          "p95": 0.6064,
+          "p99": 2.3197,
+          "maxMs": 152.226,
+          "over50": 2,
+          "over50CPU": 2,
+          "threadMs": 3360.54,
+          "lateralMetres": 0.2063,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 9407,
+          "elapsedMs": 3538.7462,
+          "median": 0.2618,
+          "p95": 0.7178,
+          "p99": 1.9992,
+          "maxMs": 105.4979,
+          "over50": 1,
+          "over50CPU": 1,
+          "threadMs": 3410.26,
+          "lateralMetres": 0.208,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "curved interchange: entrance, bridge, exit at 40 km/h",
+      "wetness": 0.8,
+      "sha256": "363032a881d17a7b85513c24ba8af903b7b548ba7a5c481dda799f8d77a7ab85",
+      "length": 1696.9219,
+      "timings": {
+        "reference-drive": {
+          "steps": 9304,
+          "elapsedMs": 5034.3155,
+          "median": 0.1732,
+          "p95": 2.1118,
+          "p99": 6.4842,
+          "maxMs": 20.5546,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3882.427,
+          "lateralMetres": 0.1731,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 9304,
+          "elapsedMs": 5220.1833,
+          "median": 0.1826,
+          "p95": 1.9795,
+          "p99": 6.6318,
+          "maxMs": 74.4135,
+          "over50": 2,
+          "over50CPU": 0,
+          "threadMs": 4048.286,
+          "lateralMetres": 0.1742,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 9305,
+          "elapsedMs": 4439.1642,
+          "median": 0.1646,
+          "p95": 1.7446,
+          "p99": 5.3735,
+          "maxMs": 83.9374,
+          "over50": 3,
+          "over50CPU": 1,
+          "threadMs": 3649.923,
+          "lateralMetres": 0.1763,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 9305,
+          "elapsedMs": 4020.7642,
+          "median": 0.1568,
+          "p95": 1.5395,
+          "p99": 5.2907,
+          "maxMs": 15.5545,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3235.203,
+          "lateralMetres": 0.1789,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "curved interchange: return journey at 40 km/h",
+      "wetness": 0.8,
+      "sha256": "aaad5f998de7e93f26db4c7eb2702c6f72b4bfcf4f866f2671b9beffcf7cecaf",
+      "length": 1696.9219,
+      "timings": {
+        "reference-drive": {
+          "steps": 9299,
+          "elapsedMs": 3691.6107,
+          "median": 0.1595,
+          "p95": 1.3355,
+          "p99": 5.3263,
+          "maxMs": 43.5278,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3241.973,
+          "lateralMetres": 0.1657,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 9300,
+          "elapsedMs": 3181.5449,
+          "median": 0.1722,
+          "p95": 1.2945,
+          "p99": 4.3924,
+          "maxMs": 16.0119,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2840.718,
+          "lateralMetres": 0.187,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 9300,
+          "elapsedMs": 3385.0821,
+          "median": 0.1582,
+          "p95": 1.2756,
+          "p99": 4.1289,
+          "maxMs": 210.1006,
+          "over50": 2,
+          "over50CPU": 2,
+          "threadMs": 3024.712,
+          "lateralMetres": 0.1602,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 9300,
+          "elapsedMs": 2772.3113,
+          "median": 0.139,
+          "p95": 1.2165,
+          "p99": 3.8433,
+          "maxMs": 60.6784,
+          "over50": 1,
+          "over50CPU": 1,
+          "threadMs": 2520.677,
+          "lateralMetres": 0.1931,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "regional bends outside the city at 72 km/h",
+      "wetness": 0.8,
+      "sha256": "b08e63c01e6995e557529a45f6a4e4cc169afbba267791b0a425d2fc3f260e46",
+      "length": 2996.5727,
+      "timings": {
+        "reference-drive": {
+          "steps": 9340,
+          "elapsedMs": 3373.4708,
+          "median": 0.1662,
+          "p95": 1.3012,
+          "p99": 4.1347,
+          "maxMs": 57.3247,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2787.482,
+          "lateralMetres": 0.0469,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 9340,
+          "elapsedMs": 3419.2763,
+          "median": 0.1759,
+          "p95": 1.3004,
+          "p99": 4.2801,
+          "maxMs": 48.161,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2781.301,
+          "lateralMetres": 0.0469,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 9340,
+          "elapsedMs": 4055.522,
+          "median": 0.1851,
+          "p95": 1.4378,
+          "p99": 4.2299,
+          "maxMs": 45.7682,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3533.344,
+          "lateralMetres": 0.0469,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 9340,
+          "elapsedMs": 3593.1804,
+          "median": 0.1684,
+          "p95": 1.3572,
+          "p99": 4.0163,
+          "maxMs": 44.4018,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3088.216,
+          "lateralMetres": 0.0469,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "north terminal sweeping fork",
+      "wetness": 0.8,
+      "sha256": "c343cdf8f81f9b96c2bfb734cfbc1dbe885896d38d2af26cd65be9767c00e303",
+      "length": 959.0943,
+      "timings": {
+        "reference-drive": {
+          "steps": 6503,
+          "elapsedMs": 1624.0369,
+          "median": 0.1171,
+          "p95": 1.1739,
+          "p99": 3.6498,
+          "maxMs": 51.7788,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 1335.589,
+          "lateralMetres": 0.0947,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 6503,
+          "elapsedMs": 2595.8338,
+          "median": 0.1294,
+          "p95": 1.337,
+          "p99": 4.8795,
+          "maxMs": 112.9219,
+          "over50": 3,
+          "over50CPU": 2,
+          "threadMs": 2193.227,
+          "lateralMetres": 0.0945,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 6503,
+          "elapsedMs": 2141.0181,
+          "median": 0.17,
+          "p95": 1.2879,
+          "p99": 3.8704,
+          "maxMs": 35.006,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 1922.365,
+          "lateralMetres": 0.0945,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 6505,
+          "elapsedMs": 1607.4619,
+          "median": 0.123,
+          "p95": 1.1763,
+          "p99": 3.4521,
+          "maxMs": 11.9136,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 1425.476,
+          "lateralMetres": 0.0945,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "south terminal sweeping fork",
+      "wetness": 0.8,
+      "sha256": "c05682a7a8b379466802fedfd0d9340b101eab71842629cda6d283dc633262da",
+      "length": 1019.5327,
+      "timings": {
+        "reference-drive": {
+          "steps": 6931,
+          "elapsedMs": 2933.5372,
+          "median": 0.2336,
+          "p95": 1.3005,
+          "p99": 4.2704,
+          "maxMs": 64.9288,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2594.156,
+          "lateralMetres": 0.4782,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 6931,
+          "elapsedMs": 3186.4943,
+          "median": 0.2582,
+          "p95": 1.3951,
+          "p99": 4.3303,
+          "maxMs": 201.4242,
+          "over50": 1,
+          "over50CPU": 1,
+          "threadMs": 2746.127,
+          "lateralMetres": 0.4782,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 6931,
+          "elapsedMs": 3531.3831,
+          "median": 0.3081,
+          "p95": 1.4342,
+          "p99": 4.3002,
+          "maxMs": 64.2805,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 3242.387,
+          "lateralMetres": 0.4782,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 6931,
+          "elapsedMs": 3220.9213,
+          "median": 0.2849,
+          "p95": 1.3741,
+          "p99": 3.6579,
+          "maxMs": 32.5903,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3001.317,
+          "lateralMetres": 0.4782,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "Bracken inlet bridge",
+      "wetness": 0.8,
+      "sha256": "b151403fe72043887afcde89d6736c246a5ab343edf9ebdd67118c361f46d02d",
+      "length": 2505.4804,
+      "timings": {
+        "reference-drive": {
+          "steps": 15159,
+          "elapsedMs": 4070.2058,
+          "median": 0.1764,
+          "p95": 0.4287,
+          "p99": 2.6846,
+          "maxMs": 12.2039,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3667.877,
+          "lateralMetres": 0.1222,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 15158,
+          "elapsedMs": 4406.0462,
+          "median": 0.1784,
+          "p95": 0.51,
+          "p99": 2.6554,
+          "maxMs": 74.5574,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 3995.72,
+          "lateralMetres": 0.1222,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 15159,
+          "elapsedMs": 5470.6393,
+          "median": 0.2544,
+          "p95": 1.2085,
+          "p99": 2.619,
+          "maxMs": 178.6601,
+          "over50": 3,
+          "over50CPU": 3,
+          "threadMs": 5197.93,
+          "lateralMetres": 0.1222,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 15159,
+          "elapsedMs": 4315.5588,
+          "median": 0.1825,
+          "p95": 0.5062,
+          "p99": 2.3386,
+          "maxMs": 32.2314,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 4103.792,
+          "lateralMetres": 0.1222,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "Black Fell viaduct",
+      "wetness": 0.8,
+      "sha256": "ef4329c0860a2645803994cec73ce382a458ab1cddc3d7ea2e7bf0d996b51eb1",
+      "length": 664.1071,
+      "timings": {
+        "reference-drive": {
+          "steps": 4119,
+          "elapsedMs": 2619.0701,
+          "median": 0.3468,
+          "p95": 1.6345,
+          "p99": 5.4174,
+          "maxMs": 28.2352,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2242.876,
+          "lateralMetres": 0.1802,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 4119,
+          "elapsedMs": 2925.7549,
+          "median": 0.3356,
+          "p95": 1.852,
+          "p99": 6.5463,
+          "maxMs": 38.0233,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 2472.657,
+          "lateralMetres": 0.181,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 4119,
+          "elapsedMs": 3620.1824,
+          "median": 0.4531,
+          "p95": 2.0187,
+          "p99": 5.648,
+          "maxMs": 302.4219,
+          "over50": 2,
+          "over50CPU": 2,
+          "threadMs": 3226.922,
+          "lateralMetres": 0.1813,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 4119,
+          "elapsedMs": 2696.773,
+          "median": 0.3784,
+          "p95": 1.7813,
+          "p99": 5.0294,
+          "maxMs": 53.6453,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 2572.835,
+          "lateralMetres": 0.1801,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "reservoir shore route",
+      "wetness": 0.8,
+      "sha256": "cbe9da4a00c9d85a08077c859b3eaae08b42b82f718d4fb0caef56540a8cb192",
+      "length": 2344.1401,
+      "timings": {
+        "reference-drive": {
+          "steps": 14173,
+          "elapsedMs": 4177.9634,
+          "median": 0.2033,
+          "p95": 0.493,
+          "p99": 2.6225,
+          "maxMs": 12.9002,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3895.731,
+          "lateralMetres": 0.2104,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 14173,
+          "elapsedMs": 3944.5545,
+          "median": 0.1975,
+          "p95": 0.4429,
+          "p99": 2.3124,
+          "maxMs": 12.8477,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3662.574,
+          "lateralMetres": 0.2088,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 14173,
+          "elapsedMs": 3950.1463,
+          "median": 0.2029,
+          "p95": 0.4243,
+          "p99": 1.91,
+          "maxMs": 12.9699,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 3856.609,
+          "lateralMetres": 0.2131,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 14173,
+          "elapsedMs": 4215.8515,
+          "median": 0.1981,
+          "p95": 0.4983,
+          "p99": 2.4565,
+          "maxMs": 45.2423,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 4038.52,
+          "lateralMetres": 0.2064,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "countryside Y fork through the turn",
+      "wetness": 0.8,
+      "sha256": "de3a9d7f4c500909ac7169c31c84873cf4e89ec60bb7ced5e3e01a260e37e1c0",
+      "length": 643.2462,
+      "timings": {
+        "reference-drive": {
+          "steps": 3924,
+          "elapsedMs": 1892.143,
+          "median": 0.2012,
+          "p95": 1.4366,
+          "p99": 5.4834,
+          "maxMs": 27.136,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 1664.333,
+          "lateralMetres": 0.251,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 3924,
+          "elapsedMs": 1887.3543,
+          "median": 0.2022,
+          "p95": 1.4154,
+          "p99": 5.4004,
+          "maxMs": 30.697,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 1578.226,
+          "lateralMetres": 0.251,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 3924,
+          "elapsedMs": 1660.738,
+          "median": 0.1921,
+          "p95": 1.3389,
+          "p99": 5.0848,
+          "maxMs": 22.4971,
+          "over50": 0,
+          "over50CPU": 0,
+          "threadMs": 1507.685,
+          "lateralMetres": 0.251,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 3924,
+          "elapsedMs": 1893.3418,
+          "median": 0.1921,
+          "p95": 1.3874,
+          "p99": 5.3875,
+          "maxMs": 59.9593,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 1669.474,
+          "lateralMetres": 0.251,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    },
+    {
+      "name": "North Meridian from scenic start",
+      "wetness": 0.94,
+      "sha256": "17c359ee79f1734ad8af6936f3701dce05e0f5678246ac36d684fd6a9cca4e08",
+      "length": 2139.6102,
+      "timings": {
+        "reference-drive": {
+          "steps": 7728,
+          "elapsedMs": 4974.0191,
+          "median": 0.2334,
+          "p95": 1.7835,
+          "p99": 6.366,
+          "maxMs": 61.6987,
+          "over50": 2,
+          "over50CPU": 0,
+          "threadMs": 3892.998,
+          "lateralMetres": 0.7298,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "last-drive": {
+          "steps": 7726,
+          "elapsedMs": 5291.5488,
+          "median": 0.2252,
+          "p95": 2.2327,
+          "p99": 6.4842,
+          "maxMs": 53.1754,
+          "over50": 1,
+          "over50CPU": 0,
+          "threadMs": 4141.061,
+          "lateralMetres": 0.7295,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "control-drive": {
+          "steps": 7729,
+          "elapsedMs": 4975.9085,
+          "median": 0.2211,
+          "p95": 1.8598,
+          "p99": 5.7233,
+          "maxMs": 172.9182,
+          "over50": 2,
+          "over50CPU": 1,
+          "threadMs": 4003.021,
+          "lateralMetres": 0.7257,
+          "recoveries": 0,
+          "emergency": 0
+        },
+        "registered-drive": {
+          "steps": 7726,
+          "elapsedMs": 4757.0794,
+          "median": 0.2242,
+          "p95": 1.8248,
+          "p99": 5.5982,
+          "maxMs": 67.5159,
+          "over50": 3,
+          "over50CPU": 1,
+          "threadMs": 3885.588,
+          "lateralMetres": 0.7285,
+          "recoveries": 0,
+          "emergency": 0
+        }
+      }
+    }
+  ]
+}

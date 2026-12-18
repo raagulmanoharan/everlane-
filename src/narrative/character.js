@@ -1,0 +1,258 @@
+import {DoubleSide,MathUtils,Matrix4,Quaternion,Vector3} from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {localizeSkin} from '../local-skin.js';
+import {configureLocalView} from '../render/local-view.js';
+import {ENTRY_SECONDS} from '../homecoming.js';
+
+const V=(...args)=>new Vector3(...args);
+const ease=(start,end,t)=>MathUtils.smoothstep(t,start,end);
+const ids=new Set(['photographer','fisherman','teacher','reluctant','hitchhiker']);
+
+// Prop actions are keyed in Blender in *sedan* metres. Read their original
+// time even when the door reverses. Do not let a mixer write to the body.
+function propClip(animations,object){
+  if(!object)return null;
+  const tracks=animations.flatMap(a=>a.tracks);
+  const input=key=>tracks.find(track=>track.name===object.name+'.'+key).createInterpolant();
+  const position=input('position'),rotation=input('quaternion');
+  const point=V(),q=new Quaternion();
+  return {
+    point,q,
+    sample(t){
+      point.fromArray(position.evaluate(t));
+      q.fromArray(rotation.evaluate(t)).normalize();
+    },
+    apply(inverse){
+      object.position.copy(point).applyMatrix4(inverse);
+      object.quaternion.setFromRotationMatrix(inverse).multiply(q);
+    }
+  };
+}
+
+// Follow the bind-frame location of one seam, even far from world origin.
+function anchor(man,bone){
+  const inverse=bone.matrixWorld.clone().invert();
+  const frame=new Matrix4(),root=new Matrix4();
+  return ()=>{
+    bone.updateWorldMatrix(true,false);
+    return frame.multiplyMatrices(root.copy(man.matrixWorld).invert(),bone.matrixWorld).multiply(inverse);
+  };
+}
+
+function leather(strap,slr){
+  const geo=strap.geometry,position=geo.attributes.position;
+  const stations=[[],[]],start=V(),shoulder=V(),chest=V(),end=V(),p=V();
+  for(let i=0;i<position.count;i++){
+    const sign=Math.sign(position.getX(i));
+    const row=Math.round((1.443-position.getY(i))/.3*14);
+    const list=stations[sign<0?0:1];
+    (list[row]??=[]).push([i,position.getX(i)-.077*sign]);
+  }
+  strap.material.side=DoubleSide;
+  strap.frustumCulled=false;
+  return frame=>{
+    for(let side=0;side<2;side++){
+      const sign=side?1:-1;
+      start.set(sign*.083,1.443,.02).applyMatrix4(frame);
+      shoulder.set(sign*.089,1.425,-.137).applyMatrix4(frame);
+      chest.set(sign*.088,1.279,-.161).applyMatrix4(frame);
+      end.set(sign*.039,.027,.022).applyQuaternion(slr.quaternion).add(slr.position);
+      for(let row=0;row<=14;row++){
+        const t=row/14,u=1-t;
+        p.copy(start).multiplyScalar(u*u*u).addScaledVector(shoulder,3*t*u*u)
+          .addScaledVector(chest,3*t*t*u).addScaledVector(end,t*t*t);
+        for(const [i,dx] of stations[side][row])position.setXYZ(i,p.x+dx*(1-.7*t**5)-sign*.018*t*t*(1-t)*6,p.y-.011*t**2*(1-t)*7,p.z);
+      }
+    }
+    position.needsUpdate=true;
+    geo.computeVertexNormals();
+  };
+}
+
+function expression(man){
+  // Speech refreshes the mouth corners on every pose. The cheek bones
+  // have no other driver and therefore use the original bind every frame.
+  const points=[];
+  for(const s of ['L','R']){
+    const sign=s==='L'?-1:1;
+    for(const [name,x,y,z] of [['MouthCorner',.0044,.007,.0018],['Cheek',.001,.0038,-.002],['EyeBlinkBottom',0,.0012,0]]){
+      const node=man.getObjectByName('Bip01_'+s+name);
+      const inverse=node.parent.matrixWorld.clone().invert();
+      const delta=V(x*sign,y,z).applyMatrix4(inverse).sub(V().applyMatrix4(inverse));
+      points.push({node,delta,bind:name==='Cheek'?node.position.clone():null});
+    }
+  }
+  return smile=>{
+    for(const {node,delta,bind} of points){
+      if(bind)node.position.copy(bind);
+      if(smile)node.position.addScaledVector(delta,smile);
+    }
+  };
+}
+
+export function bindCharacter(id,{scene:man,animations}){
+  man.name='Passenger · '+id;
+  man.updateMatrixWorld(true);
+  const part=name=>man.getObjectByName(name);
+  const near=part('Passenger'),far=part('Far'),detail=part('Details');
+  const slr=part('Reflex'),strap=part('Strap'),bag=part('Case');
+  const camera=propClip(animations,slr),stow=propClip(animations,bag);
+  const distantCamera=part('ReflexMedium'),distantBag=part('CaseMedium');
+  function proxy(mesh,full,visible){
+    if(!mesh)return;
+    mesh.visible=visible;
+    if(!visible)return;
+    mesh.position.copy(full.position);
+    mesh.quaternion.copy(full.quaternion);
+  }
+  const smile=expression(man);
+  const spine=anchor(man,part('Bip01_Spine2'));
+  const left=part('Bip01_L_Finger2');
+  const bend=strap&&leather(strap,slr);
+  const inverse=new Matrix4(),q=new Quaternion(),target=V(),dir=V();
+  const temp=V(),hang=V();
+  let seconds=0,disposed=false;
+  far.visible=false;
+  proxy(distantCamera,slr,false);
+  proxy(distantBag,bag,false);
+  man.traverse(o=>{
+    if(!o.isMesh)return;
+    o.castShadow=o.receiveShadow=true;
+    if(o.isSkinnedMesh)o.frustumCulled=false;
+  });
+  localizeSkin(man,man);
+  configureLocalView(man);
+
+  function pose(p,{phase,t}){
+    // Give the wider coats room beside the door trim when turning inward.
+    if(phase==='riding'&&(id==='fisherman'||id==='hitchhiker')){
+      p.left.elbow.x+=.13*ease(0,.65,t);
+    }
+    if(!camera&&!stow)return;
+    const entry=phase==='entry',ride=phase==='riding';
+    // At the door the bag changes hands. The left releases the handle to
+    // catch the inside pull. The right feeds the bag past the front knee.
+    man.updateMatrix();
+    inverse.copy(man.matrix).invert();
+    q.setFromRotationMatrix(inverse);
+    if(stow&&!ride){
+      const take=entry?ease(1.20,1.86,t):0;
+      p.left.curl=MathUtils.lerp(.85,p.left.curl,take);
+      p.left.reach.lerp(dir.set(0,-1,-.06),1-take);
+      p.left.edge.lerp(dir.set(0,0,1),1-take);
+      if(entry&&t>=1&&t<4.19){
+        stow.sample(t);
+        const receive=ease(1.03,1.70,t)*(1-ease(1.63,1.99,t));
+        const lower=ease(1.28,1.83,t)*(1-ease(3.37,4.13,t));
+        for(const side of [-1,1]){
+          const hand=side<0?p.left:p.right;
+          const w=side<0?receive:lower;
+          target.set(.042*side,.182,.021).applyQuaternion(stow.q).add(stow.point).applyMatrix4(inverse);
+          hand.wrist.lerp(target,w);
+          hand.reach.lerp(dir.set(-side*.43,-1,-.28).applyQuaternion(q),w);
+          hand.edge.lerp(dir.set(.57*side,0,1).applyQuaternion(q),w);
+          hand.curl=MathUtils.lerp(hand.curl,.74,w);
+        }
+      }
+    }
+    if(camera&&(ride||entry&&t>4.56)){
+      camera.sample(ride?ENTRY_SECONDS:t);
+      for(const side of [-1,1]){
+        const l=side<0,hand=l?p.left:p.right;
+        const w=ride?1:ease(l?5.35:4.56,5.92,t);
+        target.set(l?-.113:.126,l?.004:.007,l?.079:.066).applyQuaternion(camera.q).add(camera.point).applyMatrix4(inverse);
+        hand.wrist.lerp(target,w);
+        hand.reach.lerp(dir.set(-side*.273,l?.08:.015,-1).applyQuaternion(q),w);
+        hand.edge.lerp(dir.set(side*.193,-1,.04).applyQuaternion(q),w);
+        hand.curl=MathUtils.lerp(hand.curl,l?.465:.373,w);
+        hand.drape=MathUtils.lerp(hand.drape,l?.07:-.16,w);
+        hand.rub*=1-w;
+        hand.drop*=1-w;
+      }
+    }
+  }
+
+  function update(dt,{phase,t,distance=0,smile:amount=0,ask=0}){
+    seconds+=dt;
+    const entry=phase==='entry',ride=phase==='riding';
+    // A two metre band prevents alternating draws during a stop.
+    const close=distance<(detail.visible?26:24)||entry||ride;
+    const distant=!close&&distance>(far.visible?52:54);
+    near.visible=!distant;
+    far.visible=distant;
+    detail.visible=close;
+    if(bag)bag.visible=close;
+    if(slr)slr.visible=strap.visible=close;
+    if(distant){
+      proxy(distantCamera,slr,false);
+      proxy(distantBag,bag,false);
+      return;
+    }
+    if(close)smile(amount);
+    if(!camera&&!stow)return;
+    man.updateMatrix();
+    inverse.copy(man.matrix).invert();
+    if(camera){
+      const frame=spine();
+      const settle=ride?1:entry?ease(2.55,3.72,t):0;
+      if(settle){
+        camera.sample(ride?ENTRY_SECONDS:t);
+        camera.apply(inverse);
+      }
+      if(settle<1){
+        // As the torso folds toward the glass the camera rests higher
+        // against the jacket, keeping the lens clear of the painted door.
+        hang.set(.005,1.129+.165*ask,-.18+.045*ask+.006*Math.sin(seconds*3.3)).applyMatrix4(frame);
+        slr.position.lerp(hang,1-settle);
+        slr.quaternion.slerp(q.setFromRotationMatrix(frame).normalize(),1-settle);
+        if(ask)slr.rotateX(.34*ask);
+      }
+      if(close)bend(frame);
+      proxy(distantCamera,slr,!close);
+    }
+    if(stow){
+      const pass=ride?1:entry?ease(1.02,1.61,t):0;
+      if(pass){
+        stow.sample(ride?ENTRY_SECONDS:t);
+        stow.apply(inverse);
+      }
+      if(pass<1){
+        left.updateWorldMatrix(true,false);
+        temp.setFromMatrixPosition(left.matrixWorld);
+        man.worldToLocal(temp);
+        temp.x+=.024;
+        temp.y-=.127;
+        bag.position.lerp(temp,1-pass);
+        bag.quaternion.slerp(q.setFromAxisAngle(dir.set(0,1,0),1.43),1-pass);
+      }
+      proxy(distantBag,bag,!close);
+    }
+  }
+
+  function dispose(){
+    if(disposed)return;
+    disposed=true;
+    const resources=new Set(),images=new Set();
+    man.removeFromParent();
+    man.traverse(o=>{
+      if(!o.isMesh)return;
+      resources.add(o.geometry);
+      if(o.skeleton)resources.add(o.skeleton);
+      for(const m of Array.isArray(o.material)?o.material:[o.material]){
+        resources.add(m);
+        for(const map of Object.values(m))if(map?.isTexture){
+          resources.add(map);
+          if(map.image?.close)images.add(map.image);
+        }
+      }
+    });
+    for(const r of resources)r.dispose();
+    for(const image of images)image.close();
+  }
+  return {man,pose,update,dispose};
+}
+
+export async function loadCharacter(id='photographer'){
+  if(!ids.has(id))throw new Error('Unknown passenger');
+  return bindCharacter(id,await new GLTFLoader().loadAsync('/assets/narrative/people/'+id+'.glb'));
+}

@@ -104,5 +104,8 @@ export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
   const x=world.roadCenter(z)+side*(world.roadHalfWidth(z)+depth+(random(i+oz,seed+211)-.5)*3);
   add(x,z,.9+random(x,z)*1.2,i%12<2?'shrub':i%4===0?'fern':'grass');
  }
- return points;
+ // Reserve the worn verge after planning so the seeded colony cap and
+ // species outside a lay-by are identical with the passenger feature off.
+ const bay=world.narrativeBays?.growthClearance(ox,oz);
+ return bay?points.filter(p=>bay(p.x,p.z)>Math.min(2.1,p.size)):points;
 }

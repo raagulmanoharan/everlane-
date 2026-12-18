@@ -140,7 +140,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     :[[-.03,.56],[-.03,.89],[.025,.92],[.115,.92],[.115,.56]];
   const material=deck?world.guardrailMaterial||materials.metal:materials.wood,spacing=deck?3.2:3.6;
   for(const side of [0,1])if(cell.rails[side]){
-   const a=cell.points[side],b=cell.points[side+2],dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz);
+   const beam=cell.railPoints??cell.points;
+   const a=beam[side],b=beam[side+2],dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz);
    if(run<.1)continue;
    const sign=(side?-1:1)/run,yaw=Math.atan2(dx,dz);
    const at=(p,w,h)=>[p[0]+dz*sign*w,p[1]+h,p[2]-dx*sign*w];
@@ -161,8 +162,24 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   if(cell.markingPoints&&!cell.crosstown)yield* prepareJunctionMaterialChart(world.county,cell);
   if(++work%16===0||cell.markingPoints)yield;
   const {points}=cell;
+  const bay=cell.turnout?.mud;
+  if(bay){
+   const wear=createMuddyPullOff(world,bay.x,bay.z,1.82,22,ox,oz,bay.yaw);
+   // A few scuffs at the waiting point. Let turf show through the existing
+   // road-finish noise, particularly away from the passenger-side door.
+   const {position,roadFinish}=wear.attributes,c=Math.cos(bay.yaw),s=Math.sin(bay.yaw);
+   for(let i=0;i<position.count;i++){
+    const x=position.getX(i)+ox-bay.x,z=position.getZ(i)+oz-bay.z;
+    const towardRoad=c*x-s*z,along=s*x+c*z;
+    roadFinish.setY(i,roadFinish.getY(i)*(.42+.4*towardRoad)/(1+.135*along*along));
+   }
+   add(wear,world.terminalRoadMaterial);
+  }
   const unpaved=cell.surface==='gravel'||cell.surface==='dirt';
-  for(const face of clipSadHillRoadVisual(world,cell,cell.pavement||[points]))quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null,cell);
+  for(const face of clipSadHillRoadVisual(world,cell,cell.pavement||[points])){
+   if(face===cell.turnout?.apron)quad(face,world.terminalRoadMaterial,false,cell.turnout,null,cell);
+   else quad(face,cell.finish?world.terminalRoadMaterial:cell.surface==='dirt'&&world.journeyDirt?world.journeyDirt:unpaved?materials.gravel:world.branchMaterial||world.roadMaterial||materials.asphalt,false,cell.finish?cell:null,unpaved&&!cell.finish?cell:null,cell);
+  }
   if(cell.structure==='deck'){
    const slab=cell.county?.38:cell.deckThickness;
    const bottom=points.map(([x,y,z])=>[x,y-slab,z]);quad(bottom,materials.concrete,true);
@@ -232,7 +249,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    // go into the existing metal batches with independent face normals.
    const profile=[[.045,.55],[-.042,.58],[-.048,.67],[.037,.76],[-.048,.85],[-.042,.94],[.045,.97],[.07,.95]];
    for(const side of [0,1])if(cell.rails?.[side]){
-    const p=points[side],q=points[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1;
+    const beam=cell.railPoints??points;
+    const p=beam[side],q=beam[side+2],dx=q[0]-p[0],dz=q[2]-p[2],run=Math.hypot(dx,dz)||1,sign=side===0?1:-1;
     const nx=dz/run*sign,nz=-dx/run*sign,yaw=Math.atan2(dx,dz);
     const at=(p,[w,h])=>[p[0]+nx*w,p[1]+h,p[2]+nz*w];
     for(let i=1;i<profile.length;i++)quad([at(p,profile[i-1]),at(p,profile[i]),at(q,profile[i-1]),at(q,profile[i])],steel);

@@ -1,0 +1,96 @@
+// This code runs only in the local capture harness, at the end of main.
+  renderer.setAnimationLoop(null);
+  // Chromium releases the WebGPU swapchain image after present. Read back
+  // the same post pass synchronously with the sample so a paused test host
+  // can show the image below the game's real DOM captions at screenshot time.
+  const size=renderer.getDrawingBufferSize(new THREE.Vector2());
+  const target=new THREE.RenderTarget(size.x,size.y,{type:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false});
+  const canvas=document.createElement('canvas');canvas.width=size.x;canvas.height=size.y;
+  Object.assign(canvas.style,{position:'absolute',inset:0,pointerEvents:'none'});
+  $('game').appendChild(canvas);
+  const draw=post.render;
+  post.render=(...args)=>{renderer.setRenderTarget(target);try{draw(...args);}finally{renderer.setRenderTarget(null);}};
+  const qa=story.qa;
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const darkBefore=()=>film?.active||openingPending;
+  let ticks=0,storyTime=0;
+  function actStep(dt,speed){
+    const start=performance.now();
+    story.update(dt,position,speed,environment.state,cameras.mode,keys,true,false,engineTime>=readyAt,false,false);
+    ticks++;storyTime+=performance.now()-start;
+  }
+  window.sampleStory=async({site='greywater',action,stop,travel,index,view,look,pitch,at,seconds=0,speed=0,control,survey,variant,phase,age=0,skipRender=false})=>{
+    const place=places.site(site);
+    if(action==='reset')qa.reset();
+    if(stop||travel||survey){
+      const q=survey|| (stop?place.stop:driveStartPose(county,{id:'capture',road:travel,index},travel==='coast-feeder-88'?-1:1));
+      if(!q)throw Error('No valid station');
+      const far=position.distanceTo(new THREE.Vector3(q.x,q.y,q.z))>210;
+      physics.body.setTranslation({x:q.x,y:q.y+1.19,z:q.z},true);
+      physics.body.setRotation({x:0,y:Math.sin(q.yaw/2),z:0,w:Math.cos(q.yaw/2)},true);
+      physics.body.setLinvel({x:0,y:0,z:0},true);physics.body.setAngvel({x:0,y:0,z:0},true);
+      physics.resetDrivetrain();poses.reset();cameras.reset();syncPose(0);
+      if(far){
+        await Promise.all([world.scannedProps.prepare(position),world.headlandModels?.prepare(position)]);
+        await world.preloadAsync(position,{initialDistance:223});
+        await world.vegetation.settled();
+      }
+      for(let i=0;i<100;i++)poses.step(1/60,parked);
+      accumulator=0;poses.reset();cameras.reset();syncPose(0);
+    }
+    if(at!==undefined){
+      if(!film.active)throw Error('The film did not start');
+      for(let i=0;i<1050&&film.active&&film.time<at-1e-5;i++){
+        const dt=Math.min(at-film.time,1/30);
+        film.advance(dt);
+        cockpit.glazing.update(0,dt,environment.state);
+        if(i%60===0)await pause(0);
+      }
+    }
+    if(at>=24.35&&at<26.5)await pause(1000*(at-24.35));
+    engineTime=engineOff?-1:Math.max(rollingStart?3:-1,drivingAudio.ignitionTime());
+    if(view&&view!==cameras.mode)toggleCamera(view);
+    if(look!==undefined)lookYaw=look;
+    if(pitch!==undefined)lookPitch=pitch;
+    if(view)cameras.reset();
+    syncPose(.016);cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
+    if(variant&&!qa.variant(variant))throw Error('Unknown variant '+variant);
+    if(action&&action!=='reset'&&!qa.force(action,place))throw Error('Blocked '+action);
+    if(!darkBefore()&&!paused){
+      actStep(0,speed);
+      for(let i=0;qa.context().rider?.phase==='loading'&&i<200;i++){
+        await pause(50);actStep(.01,speed);
+      }
+      if(control){
+        const input=new Set(control);
+        for(let k=0;k<60*seconds;k++){
+          poses.step(1/60,input);syncPose(1/60);
+          cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
+          actStep(1/60,-lastVelocity);
+        }
+      }else for(let i=0;i<(phase?120:seconds)*30;i++){
+        const rider=qa.context().rider;
+        if(phase&&rider?.phase===phase&&rider.age>=age)break;
+        if(['entry','asking','approach','exiting'].includes(rider?.phase)){
+          poses.step(1/60,parked);poses.step(1/60,parked);
+          syncPose(1/30);cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
+        }
+        actStep(1/30,speed);
+        if(i%90===0)await pause(0);
+      }
+    }
+    if(!skipRender){
+      post.resetMotion();
+      render(0,1);
+      const pixels=await renderer.readRenderTargetPixelsAsync(target,0,0,size.x,size.y);
+      const image=new ImageData(new Uint8ClampedArray(pixels.buffer,pixels.byteOffset,pixels.byteLength),size.x,size.y);
+      canvas.getContext('2d').putImageData(image,0,0);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    }
+    const result={film:film.state,story:qa.inspect(),...qa.context(),position:position.toArray(),mode:cameras.mode,
+      sweep:cockpit.glazing.sweep,engineTime,recoveries:physics.recovery.count,speed:lastVelocity,
+      calls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,
+      sampledCpuMs:ticks?storyTime/ticks:0,storyTicks:ticks};
+    ticks=storyTime=0;
+    return result;
+  };

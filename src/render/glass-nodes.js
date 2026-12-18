@@ -1,8 +1,9 @@
 import {MeshPhysicalNodeMaterial,PhysicalLightingModel,DataTexture,RGBAFormat,UnsignedByteType} from 'three/webgpu';
-import {vec2,vec3,vec4,float,attribute,positionView,diffuseColor,screenUV,dFdx,dFdy,sin,abs,smoothstep,If} from 'three/tsl';
+import {vec2,vec3,vec4,float,attribute,positionView,diffuseColor,screenUV,dFdx,dFdy,sin,abs,smoothstep,mix,If} from 'three/tsl';
 import {live,sampleLive} from './surface-nodes.js';
 import {sourceColor,sourceNormal,sourceRoughness,sourceReference} from './material-inputs.js';
 import {glassSurfaceGraph} from './glass-surface.js';
+import {rainCloseup} from '../narrative/rain.js';
 class GlassLighting extends PhysicalLightingModel {
   constructor(state,u){super();this.surface=state;this.uniforms=u;}
   finish(builder){
@@ -14,11 +15,35 @@ class GlassLighting extends PhysicalLightingModel {
       const slope=vec2(dFdx(height),dFdy(height)).toVar();
       const offset=slope.mul(15500).clamp(-3,3)
         .mul(smoothstep(0,.00002,height)).div(live(u.glassResolution,'vec2'));
-      const transmitted=sampleLive(u.glassScene,screenUV.add(offset).clamp()).rgb;
+      const transmitted=sampleLive(u.glassScene,screenUV.add(offset).clamp()).rgb.toVar();
       const reflectance=fresnel.mul(.96).add(.04);
       const light=builder.context.reflectedLight;
       // Laminated rear glazing has a fine heater grid in local metres.
       const pane=attribute('glassPosition','vec3');
+      // One temporary veil in the existing glass pass. It covers neither
+      // the wheel nor the dash. At the locked driver's eye the near bonnet
+      // crosses the windscreen below y=1.18 m. Let that band resolve first.
+      const memory=live(u.glassMemory,'vec4');
+      If(memory.x.greaterThan(0),()=>{
+        const sky=smoothstep(1.018,1.365,pane.y);
+        // Intersect the seated ray with the paint at y=.96 m. A horizontal
+        // slit would expose the lane paint and the rail beside the bonnet.
+        const x=pane.x.sub(.4).mul(.318).div(float(1.278).sub(pane.y).max(.01)).add(.4);
+        const hood=pane.z.lessThan(-.54).select(
+          float(1).sub(smoothstep(1.128,1.187,pane.y)).mul(memory.y)
+            .mul(float(1).sub(smoothstep(.70,.87,abs(x)))),float(0));
+        const veil=memory.x.mul(float(1).sub(hood));
+        const depth=sky.mul(.213).add(.048).mul(float(1).add(coating.mul(1.35)));
+        const frost=vec3(.70,.83,.95).mul(depth).toVar();
+        If(memory.w.greaterThan(.5),()=>{
+          frost.assign(rainCloseup(frost,pane,live(u.glassTime),live(u.glassResolution,'vec2')));
+        });
+        frost.mulAssign(float(1).sub(memory.z.mul(.92)));
+        // Catch a few of the largest real drops while the image is still
+        // almost black. Normal highlights and runoff remain underneath.
+        const glint=smoothstep(.00031,.00061,height).mul(slope.y.mul(5400).clamp()).mul(memory.z);
+        transmitted.assign(mix(transmitted,frost.add(vec3(.9,.97,1).mul(glint)),veil));
+      });
       const rear=pane.z.greaterThan(.89).and(abs(pane.x).lessThan(.77));
       const lines=sin(pane.y.mul(161)).mul(.5).add(.5).smoothstep(.955,1);
       const tint=rear.select(vec3(.88,.93,.92).mul(float(1).sub(lines.mul(.085))),vec3(.985,.997,.992));

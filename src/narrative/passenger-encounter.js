@@ -1,0 +1,403 @@
+import {Group,MathUtils,Vector3} from 'three';
+import {frontDoor} from '../homecoming-door.js';
+import {createPerformance} from '../passenger-performance.js';
+import {ENTRY_SECONDS} from '../homecoming.js';
+import {BUCKLE_TIME,breathMark,bucklePose,footContacts,passengerSight,seatbelt} from './passenger-cabin.js';
+
+const {clamp,damp,lerp}=MathUtils;
+const v=(...a)=>new Vector3(...a),up=v(0,1,0);
+const ease=(a,b,t)=>MathUtils.smoothstep(t,a,b);
+const pulse=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t));
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const seconds=frame=>clamp(frame.dt||0,0,.1);
+const seatedAt=ENTRY_SECONDS+BUCKLE_TIME;
+const mass={photographer:71,fisherman:79,teacher:64,reluctant:73,hitchhiker:76};
+const weightAt=3.47; // pelvis over the front-left cushion, foot still swinging in
+const requestStop=45;
+const entrySounds=[
+  [.43,'hinge'],[1.05,'step'],[1.56,'step'],[1.74,'fabric'],[2.05,'step'],
+  [3.26,'fabric'],[3.56,'seat'],[4.55,'step'],[5.27,'door'],
+  [ENTRY_SECONDS+.33,'fabric'],[ENTRY_SECONDS+1.71,'buckle']
+];
+const exitSounds=[
+  [ENTRY_SECONDS+1.71,'unbuckle'],[ENTRY_SECONDS+.52,'fabric'],[5.24,'hinge'],
+  [3.66,'seat'],[3.31,'step'],[2.27,'fabric'],[1.60,'step'],[.52,'door']
+];
+
+// The Blender rehearsal uses these contacts too. Meet the driver's eye
+// below the roof rail by folding through the spine and raising the chin.
+export const windowOffset=v(.113,0,-.126);
+export function applyWindowPose(p,bend){
+  if(!bend)return;
+  p.lean-=.214*bend;p.stoop+=.058*bend;
+  p.pitch+=.249*bend;p.twist+=.064*bend;p.yaw+=.009*bend;
+}
+// The driving eye moves slightly forward on a leftward glance. Turn the
+// shoulders a few degrees, letting the eyes meet that nearer position.
+export const driverLook=-1.14;
+export function faceDriver(p,amount){
+  p.pitch+=.193*amount;p.twist-=.05*amount;
+  p.blink*=1-amount;
+}
+export function signalDriver(p,hail){
+  if(!hail)return;
+  // Open the palm outside the silhouette of the head. Keep the small
+  // natural change of wrist direction from the unmodified performance.
+  const hand=p.right;
+  hand.wrist.addScaledVector(v(.146,.083,.09),hail);
+  hand.reach.lerp(v(.084,1,-.13),.68*hail);
+  hand.curl=lerp(hand.curl,.057,hail);
+}
+
+// A passenger's feet stay on the original verge even if the driver pulls
+// out mid-step. No code in this module owns a vehicle transform or control.
+export function createEncounter({
+  world,scene,cockpit,camera,mirrors=cockpit.mirrors,physics,sound,character,offer,status,safeDoorPath
+}){
+  const {id,site}=offer,{man}=character,{cabin}=cockpit;
+  const photograph=id==='photographer',ask=photograph?4.3:1.76;
+  const sight=passengerSight(cabin,camera,mirrors);
+  const platform=new Group();
+  platform.name='Rider contact frame';platform.visible=false;
+  const fx=(cue,level=1)=>sound?.fx(cue,level);
+  const local=v(),point=v(),corner=v(),parked=v(),from=v();
+  const mark=v(site.x,site.y+.021,site.z);
+  const origin={point:mark.clone(),heading:site.heading-Math.PI+.51};
+  const refuge=site.retreat&&v(site.retreat.x,site.retreat.y+.021,site.retreat.z);
+  const kg=mass[id];
+  let phase='loading',age=0,still=0,wave=0,clock=0,hold=0,windowLean=0;
+  let routeTime=0,entry=0,door=null,belt=null,trace=null;
+  let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0;
+  let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
+  let returning=null,reboard=false,failed=false,released=false;
+  let blend=null;
+  const performance=createPerformance(man,{
+    warmHands:false,askUntil:ask-.15,windowOffset,hailDuration:3.64,
+    pose(p,{phase:motion,t,internal,ask:bend,hail}){
+      windowLean=bend;
+      applyWindowPose(p,bend);
+      signalDriver(p,hail);
+      character.pose(p,{phase:motion,t,id,ask:bend});
+      if(motion!=='riding')return;
+      bucklePose(p,t,internal);
+      p.pitch-=lowerEyes*.305;
+      faceDriver(p,eyeContact);
+      // The small movement at the advance lever is confined to the thumb.
+      // Keep wrists and camera planted throughout the recollection.
+      if(photograph)p.right.drape+=.12*lowerEyes;
+      // One quiet palm toward the verge. During normal conversation only
+      // a small turn of the wrist, never a lifted camera.
+      const lift=gesture||(!photograph?talk*.29:0);
+      if(!lift)return;
+      const hand=p.left;
+      hand.wrist.lerp(internal(point.set(-.596,.948,-.228)),lift);
+      hand.reach.lerp(point.set(-.35,.76,-.53),lift);
+      hand.edge.lerp(point.set(.92,.2,-.25),lift);
+      hand.elbow.lerp(point.set(-.83,-1,.28),lift);
+      hand.curl=lerp(hand.curl,.128,lift);
+      hand.drape*=1-lift;
+    }
+  });
+  const feet=footContacts(scene,world,performance.rig);
+  platform.add(man);scene.add(platform);
+
+  function change(next){
+    status.phase=phase=next;status.age=age=still=0;
+    sight.interrupt();
+  }
+  function weight(value){
+    if(load!==value){load=value;physics.vehicle.setPassengerLoad(value);}
+    status.load=value;
+  }
+  function latch(){
+    door?.dispose();door=null;status.angle=0;
+  }
+  function unclip(){
+    belt?.dispose();belt=null;
+  }
+  function removeActor(){
+    if(released)return;
+    released=true;status.visible=false;latch();unclip();
+    platform.removeFromParent();feet.dispose();character.dispose();
+  }
+  function interrupt(){
+    sight.interrupt();still=0;
+  }
+  function anchor(){
+    // Apply the last safe cabin pose *once* to a stationary walking frame.
+    // Frame is a scene child until the sitter has actually taken the seat.
+    scene.add(platform);
+    cabin.getWorldPosition(platform.position);
+    cabin.getWorldQuaternion(platform.quaternion);
+    platform.updateMatrixWorld(true);
+    parked.copy(platform.position);
+    heading=Math.atan2(platform.matrixWorld.elements[8],platform.matrixWorld.elements[10]);
+  }
+  function attach(){
+    cabin.add(platform);platform.position.set(0,0,0);platform.quaternion.identity();
+    platform.visible=true;platform.updateMatrixWorld(true);
+  }
+  function surface(x,z){
+    const m=platform.matrixWorld;
+    point.set(x,0,z).applyMatrix4(m);
+    return (world.groundHeightAt(point.x,point.z)+.021-point.y)/m.elements[5];
+  }
+  function safe(frame,target){
+    return safeDoorPath(world,{x:frame.position.x,y:frame.position.y,z:frame.position.z,heading:frame.heading},target);
+  }
+  function stepSound(before,now){
+    if(now>.69&&now<routeTime-.5&&Math.floor((now-.72)/.458)>Math.floor((before-.72)/.458))
+      fx('step',.84);
+  }
+  // An interrupted reach can be quite different from the first stride
+  // back. Blend the starting joints to avoid snapping upright at the glass.
+  function capture(){
+    const nodes=[man,...Object.values(performance.rig.bones).map(b=>b.node)];
+    blend={time:0,pose:nodes.map(node=>({node,p:node.position.clone(),q:node.quaternion.clone()}))};
+  }
+  function act(dt,motion,t,frame,distance=0,look=0){
+    const ride=motion==='riding',handling=physics.drivetrain?.handling;
+    const speaking=frame.speaking&&(phase==='asking'||phase==='riding')&&!frame.hazard;
+    const voice=speaking?.51+.25*Math.sin(clock*23)+.2*Math.sin(clock*16.3):0;
+    const angle=performance.update(dt,motion,t,{
+      origin,wave,voice,look,steer:handling?.steer||0,braking:handling?.forwardG||0
+    });
+    if(blend){
+      const f=ease(0,.45,blend.time+=dt);
+      for(const {node,p,q} of blend.pose){
+        node.position.lerp(p,1-f);node.quaternion.slerp(q,1-f);
+      }
+      if(f>=1)blend=null;
+    }
+    character.update(dt,{phase:motion,t,distance,smile,ask:windowLean});
+    feet.update(distance<36&&!ride&&(motion!=='entry'||t<3.85));
+    return angle;
+  }
+  function sway(frame,dt){
+    const turn=frame.look==='driver',down=frame.look==='down';
+    lowerEyes=damp(lowerEyes,down?1:0,3.6,dt);
+    eyeContact=damp(eyeContact,turn?1:0,7,dt);
+    smile=damp(smile,clamp(frame.smile||0,0,1),frame.smile?3.4:1.45,dt);
+    talk=damp(talk,frame.speaking?1:0,4,dt);
+    if(gesture)return -.62*gesture;
+    if(frame.exit)return .06;
+    if(turn)return driverLook;
+    if(down)return -.031;
+    return (.34+.18*Math.cos(age*.32)+.07*Math.sin(age*.86));
+  }
+  function beginEntry(){
+    door=frontDoor(cabin,mirrors?.left);
+    entry=0;change('entry');
+  }
+  function moveDoor(dt,frame,t){
+    const previous=entry;
+    entry=clamp(t,0,seatedAt);
+    const forward=entry>previous;
+    for(const [at,cue] of forward?entrySounds:exitSounds){
+      if(forward?previous<at&&entry>=at:previous>at&&entry<=at)fx(cue);
+    }
+    if(entry>=weightAt&&phase==='entry'&&platform.parent!==cabin)attach();
+    weight(kg*ease(3.39,3.82,entry));
+    const strapping=entry>=ENTRY_SECONDS;
+    const angle=act(dt,strapping?'riding':'entry',strapping?entry-ENTRY_SECONDS:entry,frame);
+    if(strapping)belt??=seatbelt(cabin);
+    belt?.update(entry-ENTRY_SECONDS);
+    door?.set(angle);status.angle=angle;status.entry=entry;
+    if(trace){
+      trace.update(traceAmount*ease(5.41,seatedAt,entry));
+      if(entry<5.41){trace.dispose();trace=null;}
+    }
+  }
+  function resume(){
+    attach();change('riding');entry=seatedAt;
+    status.visible=true;
+    act(0,'riding',BUCKLE_TIME,{});weight(kg);
+    belt=seatbelt(cabin);belt.update(BUCKLE_TIME);
+  }
+  function walkAway(target){
+    capture();
+    waitAt=target;
+    const destination=platform.worldToLocal(target.clone());
+    from.copy(man.position);from.y=surface(from.x,from.z);
+    origin.point.copy(destination);origin.heading=-2.22;origin.retreat=null;
+    routeTime=performance.plan(from,man.rotation.y,surface,origin);
+    returning={age:0,leaving:true};wave=0;
+  }
+  function abort(){
+    // The car can leave immediately. Reverse only the part of the reach
+    // already played, then turn around and walk back in world space.
+    const partial=phase==='entry'&&entry>0;
+    change('missed');failed=true;weight(0);
+    if(partial)returning={age:0,angle:status.angle};
+    else{latch();walkAway(mark);}
+  }
+  function returnStep(frame,dt){
+    const before=returning.age;
+    returning.age+=dt;
+    const distance=Math.hypot(parked.x-frame.position.x,parked.z-frame.position.z);
+    if(!returning.leaving){
+      entry=Math.max(0,entry-dt*(entry>2.04?3.7:1.9));
+      act(dt,'entry',entry,frame,distance);
+      const close=ease(0,.48,returning.age);
+      door?.set(returning.angle*(1-close));
+      if(close===1&&door){if(returning.angle>.08)fx('door',.77);latch();}
+      if(!entry){latch();walkAway(mark);}
+      return;
+    }
+    act(dt,'approach',returning.age,frame,distance);
+    stepSound(before,returning.age);
+    if(returning.age>=routeTime){
+      returning=null;
+      if(!failed){status.exitStyle='walk';change('departed');}
+    }
+  }
+  function board(frame){
+    anchor();hold=0;wave=0;
+    from.copy(origin.point);platform.worldToLocal(from);
+    routeTime=performance.plan(from,wrap(origin.heading-heading),surface);
+    change('approach');
+    // Rebase before this same render. Carrying the old world translation
+    // into a frame below the car would move the person by an entire county.
+    act(0,'approach',0,frame);
+  }
+  function retire(frame){
+    const dt=seconds(frame);
+    if(released){
+      elapsed+=dt;
+      if(load)weight(kg*(1-ease(0,1.2,elapsed)));
+      if(trace){trace.update(traceAmount*(1-ease(3,37,elapsed)));return elapsed>=37;}
+      return load===0;
+    }
+    clock+=dt;
+    if(returning){returnStep(frame,dt);return false;}
+    const target=waitAt||mark;
+    const distance=Math.hypot(target.x-frame.position.x,target.z-frame.position.z);
+    if(frame.transitioning||distance<10||sight.roadside(target,frame.mode))offscreen=0;
+    else offscreen+=dt;
+    if(offscreen>1.4)return true;
+    hold+=dt;
+    if(distance<40||hold>.135){
+      act(hold,'waiting',clock,frame,distance);hold=0;
+    }
+    return false;
+  }
+  function waiting(frame,dt,speed,stationary){
+    const dx=site.x-frame.position.x,dz=site.z-frame.position.z;
+    const distance=Math.hypot(dx,dz);
+    const ahead=-Math.sin(site.heading)*dx-Math.cos(site.heading)*dz;
+    if(phase==='loading'){
+      // If a slow transfer consumed the braking distance, leave this
+      // opportunity behind. QA may start at the surveyed parking spot.
+      if(!offer.force&&(distance<Math.max(118,3*speed+speed*speed/9)||ahead<0)){
+        change('missed');removeActor();return;
+      }
+      change('waiting');status.visible=platform.visible=true;
+    }
+    if(distance>525||ahead< -18&&distance>21){change('missed');return;}
+    local.copy(mark);cabin.worldToLocal(local);
+    // Stay off the running surface. A car heading for the waiting point
+    // prompts a pair of quick steps toward its surveyed outer refuge.
+    if(refuge){
+      const danger=Math.abs(local.x)<1.75&&Math.abs(local.z)<Math.min(34,speed*1.48+3.4);
+      if(danger||origin.retreat){
+        const step=origin.retreat??={progress:0,delta:refuge.clone().sub(mark).applyAxisAngle(up,-origin.heading)};
+        step.progress=clamp(step.progress+(danger?1:-1)*dt/.87,0,1);
+        origin.point.lerpVectors(mark,refuge,step.progress);
+        if(!step.progress)origin.retreat=null;
+      }
+    }
+    const reaction=speed*2.9+speed*speed/9;
+    if(!wave&&distance<Math.max(39,reaction)&&ahead> -3)wave=1;
+    hold+=dt;
+    if(distance<45||hold>(distance>120?.18:.067)||!age){
+      const look=clamp(wrap(Math.atan2(dx,dz)-origin.heading),-.73,.73);
+      act(hold,'waiting',age,frame,distance,look);hold=0;
+    }
+    const beside=distance<=7.7&&local.x< -1.34&&Math.abs(local.y)<1.18&&
+      Math.cos(frame.heading-site.heading)>.83;
+    const candidate=beside&&!frame.hazard&&!frame.unsafe&&frame.grounded!==false&&speed<3/3.6;
+    still=candidate?still+dt:0;
+    status.stopped=still;
+    if(still>=2&&stationary&&!origin.retreat){
+      if(safe(frame,site))board(frame);
+      else still=1.42;
+    }
+  }
+  function settleExit(frame){
+    for(const x of [-3.1,-2.44]){
+      corner.set(x,0,.86);cabin.localToWorld(corner);
+      corner.y=world.groundHeightAt(corner.x,corner.z)+.021;
+      if(!safe(frame,corner))continue;
+      waitAt=corner.clone();door=frontDoor(cabin,mirrors?.left);
+      const target=platform.worldToLocal(waitAt.clone());
+      // Re-survey the new roadside. Entry data from another bay is stale.
+      performance.plan(target,-2.22,surface);
+      entry=seatedAt;reboard=false;
+      parked.copy(cabin.position);heading=frame.heading;
+      change('exiting');break;
+    }
+    still=0;
+  }
+  function riding(frame,dt,stationary){
+    const quiet=frame.exit&&!frame.speaking&&!frame.hazard&&!frame.unsafe&&!frame.collision;
+    if(quiet)watch+=dt;
+    else sight.interrupt();
+    if(watch>requestStop)askingForStop=true;
+    gesture=askingForStop?pulse(0,.74,1.54,2.27,watch-requestStop):0;
+    status.requestingStop=askingForStop;
+    act(dt,'riding',age+BUCKLE_TIME,frame,0,sway(frame,dt));
+    if(photograph&&age>4){
+      trace??=breathMark(cabin);
+      traceAmount=ease(4,21,age);
+      trace?.update(traceAmount);
+    }
+    if(quiet&&!askingForStop&&sight.seated(frame,dt)){
+      status.exitStyle='unseen';change('departed');
+      if(photograph)fx('shutter');
+      removeActor();return;
+    }
+    status.unseen=sight.hidden;
+    if(!askingForStop)return;
+    still=stationary&&quiet?still+dt:0;
+    if(still>=2&&watch>=requestStop+2.5)settleExit(frame);
+  }
+  function update(frame){
+    const dt=seconds(frame),speed=Math.abs(frame.speed||0);
+    if(frame.active===false||frame.paused){interrupt();return;}
+    const stationary=!frame.unsafe&&!frame.collision&&!frame.driving&&frame.grounded!==false&&speed<.13;
+    clock+=dt;age+=dt;status.age=age;
+    if(phase==='loading'||phase==='waiting')return waiting(frame,dt,speed,stationary);
+    if(phase==='riding')return riding(frame,dt,stationary);
+    const displaced=Math.hypot(parked.x-frame.position.x,parked.z-frame.position.z)>.12||
+      Math.abs(wrap(frame.heading-heading))>.06;
+    const moved=displaced||!stationary;
+    if(phase==='exiting'){
+      if(returning){returnStep(frame,dt);return;}
+      if(moved&&entry>2.43)reboard=true;
+      moveDoor(dt,frame,entry+dt*(reboard?1.7:-1));
+      if(!reboard&&entry<=2.43&&platform.parent===cabin)anchor();
+      if(reboard&&entry>=seatedAt){
+        latch();change('riding');watch=requestStop+2.5;
+      }else if(!entry){latch();unclip();walkAway(waitAt);}
+      return;
+    }
+    if(moved&&(phase!=='entry'||entry<weightAt)){abort();return;}
+    if(phase==='approach'){
+      stepSound(age-dt,age);
+      act(dt,'approach',age,frame);
+      if(age>=routeTime)change('asking');
+    }else if(phase==='asking'){
+      act(dt,'approach',routeTime+age,frame);
+      if(age>=ask){
+        if(!safe(frame,site))abort();
+        else beginEntry();
+      }
+    }else if(phase==='entry'){
+      moveDoor(dt,frame,entry+dt*(moved&&entry<5.28?1.57:1));
+      if(entry>=seatedAt){latch();change('riding');}
+    }
+  }
+  return {update,interrupt,resume,retire,
+    get retired(){return phase==='missed'||phase==='departed';},
+    dispose(){removeActor();trace?.dispose();trace=null;weight(0);}};
+}

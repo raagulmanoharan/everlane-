@@ -93,7 +93,7 @@ function tailLenses(cabin){
 }
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
-export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false}={}) {
+export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
@@ -149,6 +149,13 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     passengerDoor=createRearPassengerDoor(cabin,cabin.getObjectByName('Vehicle_Body'),definition);bodyMeshes.push(passengerDoor.mesh);
   }
   const driver=await createDriver({cabin,camera,steering:metadata.steering,asset:driverAsset});
+  if(plain){
+    // Preserve the texture and differentiate the leather hands from the
+    // dark knit sleeves, particularly in the unlit dashboard insert.
+    const materials=new Set();
+    driver.root.traverse(node=>{if(node.material?.name==='Worn leather gloves')materials.add(node.material);});
+    for(const m of materials){m.color.multiplyScalar(1.85);m.roughness=.48;}
+  }
   const {running:rearLampMaterial,reverse:reverseLampMaterial}=tailLenses(cabin);
   let brakeLamps=false;
   const fill=new THREE.PointLight(0xfff0da,.48,1.52,1);fill.position.set(.15,1.36,-.33);cabin.add(fill);
@@ -171,7 +178,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d'),pixels=ctx.createImageData(256,256),radius=def.radius;
     function sample(x,y){const u=def.uvCenter[0]+def.uvU[0]*x+def.uvV[0]*y,v=def.uvCenter[1]+def.uvU[1]*x+def.uvV[1]*y;const px=Math.max(0,Math.min(atlas.width-1,Math.round(u*atlas.width))),py=Math.max(0,Math.min(atlas.height-1,Math.round(v*atlas.height))),i=(py*atlas.width+px)*4;return[atlasData[i],atlasData[i+1],atlasData[i+2]];}
     for(let y=0;y<256;y++)for(let x=0;x<256;x++){const dx=(x/255-.5)*radius*2,dy=(.5-y/255)*radius*2,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);let rgb=sample(dx,dy);if(r<radius*.82&&rgb[0]>rgb[1]*1.28+3&&rgb[0]>rgb[2]*1.18+3){const left=sample(Math.cos(a-.22)*r,Math.sin(a-.22)*r),right=sample(Math.cos(a+.22)*r,Math.sin(a+.22)*r);rgb=left.map((v,i)=>(v+right[i])*.5);}const i=(y*256+x)*4;pixels.data.set([...rgb,255],i);}ctx.putImageData(pixels,0,0);
-    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const face=surface(def,new THREE.CircleGeometry(radius,64),new MeshStandardNodeMaterial({map:tex,roughness:.78,metalness:.03,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.14}),.0012);
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const face=surface(def,new THREE.CircleGeometry(radius,64),new MeshStandardNodeMaterial({map:tex,roughness:.78,metalness:.03,emissiveMap:tex,emissive:plain?0xffbe79:0xffffff,emissiveIntensity:.14}),.0012);
     gaugeFaces.push(face.mesh.material);
     const needle=new THREE.Group();needle.position.z=.0015;face.group.add(needle);const shape=new THREE.Shape();shape.moveTo(-radius*.022,-radius*.12);shape.lineTo(-radius*.010,radius*.73);shape.lineTo(radius*.010,radius*.73);shape.lineTo(radius*.022,-radius*.12);shape.closePath();needle.add(new THREE.Mesh(new THREE.ShapeGeometry(shape),new MeshBasicNodeMaterial({color:0xa36b51})));const hub=new THREE.Mesh(new THREE.CircleGeometry(radius*.085,16),charcoal);hub.position.z=.001;needle.add(hub);return needle;
   }
@@ -189,11 +196,12 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   const paintDisplay=createCabinDisplayPainter(speedScreen,radioScreen);
   function paintDisplays(state){paintDisplay(displayGear,odometer,radio.enabled?(state??radio.state):null);}
   radio.subscribe(paintDisplays);
-  const caretaker=createCaretakerCabin(cabin,surfaces.rearMirror,interactive);
+  const caretaker=createCaretakerCabin(cabin,surfaces.rearMirror,interactive,undefined,plain);
   shoulderBelt(cabin);
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
-  return {cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
+  let grip=0;
+  return {reachKey(amount){grip=amount;},cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       if(viewMode!=='cockpit'&&caretaker.logOpen)caretaker.stowLog();
@@ -225,10 +233,11 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.set(0,w.steering,0);if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
       mountBody(cabin,wheelRoots,vehicleState.motion);
       const power=caretaker.update(dt,vehicleState,camera,speed);
-      for(const face of gaugeFaces)face.emissiveIntensity=.14*power;
+      for(const face of gaugeFaces)face.emissiveIntensity=(plain?.26:.14)*power;
+      if(plain)radioScreen.mesh.material.color.setScalar(.02+.98*power);
       speedScreen.mesh.material.color.setScalar(.18+.82*power);
       cabin.updateMatrixWorld(true);
-      driver.update(wheel.rotation.z,dt,drivetrain.handling);
+      driver.update(wheel.rotation.z,dt,drivetrain.handling,caretaker.ignitionBarrel,grip);
       headlamps.updateWorld();
       lastSpeed=Math.abs(speed);odometer+=lastSpeed*dt/3600;saveTime+=dt;needle.rotation.z=Math.PI*.75-Math.min(engineRpm/6000,1)*Math.PI*1.5;speedNeedle.rotation.z=Math.PI*.75-Math.min(lastSpeed/220,1)*Math.PI*1.5;
       if(saveTime>5){try{localStorage.setItem('everwild.distance',String(odometer));}catch{}saveTime=0;}

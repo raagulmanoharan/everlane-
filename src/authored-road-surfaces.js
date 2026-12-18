@@ -32,7 +32,8 @@ function exteriorRail(world,cell,side){
 
 export function receivingCell(world,cell){
  if(!cell.county)return cell;
- let cache=connectionCells.get(world);if(!cache)connectionCells.set(world,cache=new WeakMap());
+ const owner=world.narrativeBays??world;
+ let cache=connectionCells.get(owner);if(!cache)connectionCells.set(owner,cache=new WeakMap());
  const cached=cache.get(cell);
  if(cached)return cached;
  let rails=cell.rails;
@@ -78,7 +79,8 @@ export function receivingCell(world,cell){
    return true;
   });
  }
- const result=rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails};
+ const connected=rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails};
+ const result=world.narrativeBays?.adapt(connected)??connected;
  cache.set(cell,result);return result;
 }
 const tile=v=>Math.floor((v+32)/64),key=(x,z)=>`${x},${z}`;
@@ -176,7 +178,7 @@ export function deckRailQuads(cell){
   });
  });
  return [[0,2],[1,3]].filter((_,i)=>rails[i]).map(([a,b])=>{
-  const p=cell.points[a],q=cell.points[b];
+  const beam=cell.railPoints??cell.points,p=beam[a],q=beam[b];
   return [[p[0],p[1]+.55,p[2]],[p[0],p[1]+1.05,p[2]],[q[0],q[1]+.55,q[2]],[q[0],q[1]+1.05,q[2]]];
  });
 }

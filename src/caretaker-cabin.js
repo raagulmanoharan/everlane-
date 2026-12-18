@@ -103,7 +103,11 @@ function parts(cabin,material){
 }
 
 const rubber=0x292825,metal=0xaba28a,trim=0x584f43,steel=0xbab9a9;
-function fitDashboard({piece,box,disc,skin,finish,vertexCount}){
+function fitDashboard({piece,box,disc,skin,finish,vertexCount},plain){
+  if(plain){
+    ignitionRim(disc);
+    return {dashboard:finish('Ignition escutcheon'),coverVertices:0};
+  }
   // Top-loading glove-box shelf. Keep the passenger seat for the instant camera.
   box(0x563f2d,-.257,.88,-.787,.145,.073,.023,.004,-.26);
   skin(log,-.257,.884,-.774,.137,.066,-.26);
@@ -139,10 +143,13 @@ function fitDashboard({piece,box,disc,skin,finish,vertexCount}){
   const curve=new THREE.CatmullRomCurve3(lead.map(p=>new THREE.Vector3(...p)));
   piece(new THREE.TubeGeometry(curve,138,.00225,5,false),rubber,0,0,0);
 
+  ignitionRim(disc);
+  return {dashboard:finish('County VHF, handset, coastal survey and maintenance log'),coverVertices};
+}
+function ignitionRim(disc){
   // Brushed rim and escutcheon just inboard of the steering column.
   disc(rubber,.157,.831,-.678,.023,.018);disc(metal,.157,.831,-.667,.019,.006);
   disc(trim,.157,.831,-.663,.016,.004);
-  return {dashboard:finish('County VHF, handset, coastal survey and maintenance log'),coverVertices};
 }
 
 function fitPersonalEffects({piece,box,disc,skin,finish},mirror){
@@ -212,25 +219,33 @@ function frameInsert(cabin,camera,shot,u){
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
 
-export function createCaretakerCabin(cabin,mirror,interactive,sheet=printSheet()){
-  const material=new MeshStandardNodeMaterial({name:'County service equipment',map:sheet,vertexColors:true,roughness:.59,metalness:.11});
-  const batch=parts(cabin,material),{dashboard,coverVertices}=fitDashboard(batch);
+export function createCaretakerCabin(cabin,mirror,interactive,sheet,plain=false){
+  if(!sheet&&!plain)sheet=printSheet();
+  const material=new MeshStandardNodeMaterial({name:plain?'Ignition':'County service equipment',map:sheet??null,vertexColors:true,roughness:.59,metalness:.11});
+  const batch=parts(cabin,material),{dashboard,coverVertices}=fitDashboard(batch,plain);
   const {badge,barrel,keys}=fitPersonalEffects(batch,mirror);
+  if(plain){
+    badge.removeFromParent();badge.geometry.dispose();
+    // The two spare keys lose their detail last. Keep the working key.
+    keys.material=material.clone();keys.material.transparent=true;
+  }
   const passSwing=pendulum(badge,1.45,.49),ringSwing=pendulum(keys,2.75,-.13);
   const inverse=new THREE.Quaternion(),gravity=new THREE.Vector3();
   let previousLength;
   const microphone=new THREE.Mesh(new THREE.BoxGeometry(.065,.081,.045),material);
   microphone.name='Push to talk';microphone.visible=false;
   microphone.position.set(-.147,.846,-.63);microphone.rotation.y=.22;
-  cabin.add(microphone);interactive.push(microphone);
+  if(!plain){cabin.add(microphone);interactive.push(microphone);}
   microphone.userData.action=()=>api.onCall?.();
   const logbook=new THREE.Mesh(new THREE.BoxGeometry(.145,.074,.021),material);
   logbook.name='Read maintenance log';logbook.visible=false;
-  cabin.add(logbook);interactive.push(logbook);
+  if(!plain){cabin.add(logbook);interactive.push(logbook);}
   logbook.userData.action=()=>api.onBook?.();
-  const book=createDutyLog(cabin,dashboard,coverVertices,logbook);
+  const book=plain?{isOpen:false,stow(){},open(){}}:createDutyLog(cabin,dashboard,coverVertices,logbook);
   const api={
     microphone,onCall:null,logbook,onBook:null,
+    ignitionBarrel:barrel,
+    setDecline(value){if(plain)keys.material.opacity=1-.95*smoothstep(value,.83,1);},
     readLog:book.open,stowLog:book.stow,get logOpen(){return book.isOpen;},
     frame(camera,shot,u){if(book.isOpen)book.stow();frameInsert(cabin,camera,shot,u);},
     get state(){return {logOpen:book.isOpen,passTilt:badge.rotation.x,passSway:badge.rotation.z,keyTilt:keys.rotation.x,keyTurn:barrel.rotation.z};},
@@ -250,7 +265,7 @@ export function createCaretakerCabin(cabin,mirror,interactive,sheet=printSheet()
       const turn=smoothstep(engineTime,0,.16),release=smoothstep(engineTime,.93,1.08);
       barrel.rotation.z=.43-1.26*turn+.7*release;
       keys.position.set(.007,0,.032).applyQuaternion(barrel.quaternion).add(barrel.position);
-      passSwing(dt,x,z,shake);ringSwing(dt,x*1.4,z*1.4,shake*2.3);
+      if(!plain)passSwing(dt,x,z,shake);ringSwing(dt,x*1.4,z*1.4,shake*2.3);
       // The ID remains visible through the glass. Details below the window
       // line are occluded by the body in the normal chase view.
       dashboard.visible=barrel.visible=keys.visible=camera.position.distanceToSquared(cabin.position)<16;

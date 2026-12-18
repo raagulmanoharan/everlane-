@@ -1,0 +1,723 @@
+// Main-session director, contract v1. All clocks in seconds and speed in m/s.
+// Input on frame.places from createPlaces: site, road, direction, community, view,
+// seaApproach, cinema, screenFacing, baths, dome, houseAhead, housePassed, houseNear, signal, coast.
+// World reads state.variants, state.decline, state.reversed. Never mutate the world
+// or take vehicle/camera control here. Effects and ignition belong to the host.
+import {LINES} from './lines.js';
+
+function freshVariants() {
+  return {turnout:null, house:false, bakery:false, pool:false, projection:false, amber:false};
+}
+
+export const STORY_KEY = 'elsewhere.main-session.v1';
+const ROAD_CAP = 32;
+const MINUTE = 60;
+const QUIET = 4 * MINUTE;
+const roles = ['photographer', 'fisherman', 'teacher', 'reluctant', 'hitchhiker'];
+const phases = ['solitude', 'familiarity', 'inconsistency', 'awareness', 'independence',
+  'deterioration', 'disconnection', 'reversal', 'continued'];
+
+// [take, pause AFTER the preceding take, optional condition]. Driving pauses
+// accumulate only on open, settled stretches. Ordinary pauses can pass at rest.
+const script = {
+  window: [['W01', 0], ['W02', 1.8]],
+  photographer: [
+    ['B05', 1.4], ['B07', 25.65, 'drive'], ['B08a', 3.2], ['B08b', 2.15],
+    ['B09a', 8.6, 'drive'], ['B09b', .4], ['B10', 1.7], ['B11', 1.95]
+  ],
+  fisherman: [
+    ['F01', 2], ['F02', 20, 'drive'], ['F03', 3, 'houseAhead'],
+    ['F04', .6, 'housePassed'], ['F05', 60, 'drive']
+  ],
+  return: [['F06', 0, 'housePassed'], ['F07', 3.5]],
+  teacher: [
+    ['T01', 4], ['T02', 22, 'drive'], ['T03', 3],
+    ['T04', 12], ['T05', 3.8], ['T06', 10, 'drive']
+  ],
+  reluctant: [
+    ['P01', 2], ['P02', 32, 'drive'], ['P03', 1.4], ['P04', 62, 'drive'],
+    ['P05', 2.2], ['P06', 1.8], ['P07', 4.8], ['P08', 3.5]
+  ],
+  hitchhiker: [
+    ['H01', 5], ['H02', 2], ['H03', 2.5], ['H04', 7], ['H05', 2.4],
+    ['H06', 28, 'drive'], ['H07', 1.8], ['H08', 2.1], ['H09', 1.5],
+    ['H10', 1.8], ['H11', 1.4], ['H12', 3.4], ['H13', 43, 'drive']
+  ],
+  bakery: [['C01', 0]],
+  R01: [['R01a', 0], ['R01b', 1.7], ['R01c', 1.3]],
+  R02: [['R02a', 0], ['R02b', 2.6], ['R02c', 1.2], ['R02d', 3.6]],
+  R03: [['R03a', 0], ['R03b', 1.4], ['R03c', 2.2]],
+  R04: [['R04a', 0], ['R04b', 1.9], ['R04c', 8]],
+  R05: [['R05a', 0], ['R05b', 1.7], ['R05c', 2.3],
+    ['R05d', 1.2, 'moving'], ['R05e', .65, 'slowed'], ['R05f', .8, 'accelerated']],
+  R06: [['R06a', 0], ['R06b', 1.6], ['R06c', 1.9], ['R06d', 2.1]],
+  R07: [['R07a', 0], ['R07b', 1.5], ['R07c', 2.5]],
+  R08: [['R08a', 0], ['R08b', 1.7], ['R08e', 1.9, 'view']],
+  farewell: [['D01', 0], ['D02', 5.1], ['D03', 3.7], ['D04', 4.8], ['D05', 9.4]]
+};
+
+const fresh = () => ({
+  version: 1, elapsed: 0, distance: 0, phase: 'solitude', decline: 0, reversed: false,
+  quietUntil: 0, offerAt: 6 * MINUTE, offers: {}, rides: {}, heard: {},
+  memories: {window: null, place: null, roads: []}, variants: freshVariants(),
+  evidence: {}, pending: {}, ride: null, sequence: null, line: null
+});
+
+function restore(storage, key) {
+  // Invalid data, private browsing or quota errors never block a drive.
+  try {
+    const raw = storage?.getItem(key);
+    if (!raw || raw.length > 65536) return fresh();
+    const s = JSON.parse(raw);
+    if (s?.version !== 1 || !phases.includes(s.phase) ||
+        ![s.elapsed, s.distance, s.decline, s.quietUntil, s.offerAt].every(Number.isFinite) ||
+        !Array.isArray(s.memories?.roads) || s.memories.roads.length > ROAD_CAP ||
+        !s.memories.roads.every(r => r && typeof r.road === 'string' && Number.isFinite(r.seconds)) ||
+        [s.offers, s.rides, s.heard, s.variants, s.evidence, s.pending].some(
+          x => !x || typeof x !== 'object' || Array.isArray(x)) ||
+        (s.ride && (!roles.includes(s.ride.id) || !s.ride.site)) ||
+        (s.sequence && (!Array.isArray(script[s.sequence.key]?.[s.sequence.index]) ||
+          !Number.isFinite(s.sequence.wait)))) return fresh();
+    // A take is committed only once it finishes. Resume at the same phrase.
+    s.line = null;
+    for (const road of s.memories.roads) Object.assign(road, climate(road));
+    if (s.memories.place) Object.assign(s.memories.place, climate(s.memories.place));
+    return s;
+  } catch {
+    return fresh();
+  }
+}
+
+export function readNarrativeState(storage, qa = false) {
+  return restore(storage, STORY_KEY + (qa ? '.qa' : ''));
+}
+
+function address(frame) {
+  return {
+    x: Math.round((frame.position?.x || 0) * 10) / 10,
+    z: Math.round((frame.position?.z || 0) * 10) / 10,
+    heading: Math.round((frame.heading || 0) * 1000) / 1000
+  };
+}
+
+function climate(source = {}) {
+  const unit = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : fallback;
+  return {
+    weatherAmount: unit(source.weatherAmount, .55),
+    cloudCover: unit(source.cloudCover, .9),
+    warmth: unit(source.warmth, .08),
+    mist: unit(source.mist, .6)
+  };
+}
+
+function impression(frame) {
+  return {...address(frame), ...climate(frame.climate), weather: String(frame.weather || '').slice(0, 32)};
+}
+
+function importance(road) {
+  return road.stops * 8 + road.changes * 6 + road.riders * 5 + Math.min(8, road.visits) * 2 +
+    (road.view ? 3 : 0) + (road.unfamiliar ? 2 : 0) + Math.min(5, road.seconds / MINUTE);
+}
+
+function rememberRoad(state, frame, seconds, stopped) {
+  const {places} = frame;
+  const road = String(places?.road || '').slice(0, 96);
+  if (!road) return null;
+  const roads = state.memories.roads;
+  let record = roads.find(item => item.road === road);
+  const direction = places.direction || 0;
+  if (!record) {
+    if (roads.length >= ROAD_CAP) {
+      const least = roads.reduce((a, b) => importance(a) <= importance(b) ? a : b);
+      roads.splice(roads.indexOf(least), 1);
+    }
+    record = {road, ...impression(frame), direction, visits: 0, stops: 0, seconds: 0,
+      riders: 0, changes: 0, view: null, unfamiliar: state.elapsed >= 40 * MINUTE};
+    roads.push(record);
+  }
+  if (state.lastRoad !== road || (direction && direction !== record.direction)) {
+    record.visits++;
+    state.lastRoad = road;
+    if (record.visits > 1) state.evidence.returned = true;
+    if (record.visits >= 3 && state.elapsed >= 40 * MINUTE) state.evidence.personalRoute = true;
+    if (direction && record.direction && direction !== record.direction) state.evidence.otherWay = true;
+    record.direction = direction;
+  }
+  record.seconds += seconds;
+  if (record.unfamiliar && record.seconds >= 12) state.evidence.explored = true;
+  if (stopped) {
+    record.stops++;
+    state.evidence.stopped = true;
+    if (record.stops > 1 && state.elapsed >= 40 * MINUTE) state.evidence.personalRoute = true;
+    if (places.view || !record.view) Object.assign(record, impression(frame), {view: places.view || null});
+  }
+  return record;
+}
+
+function eligibleRiders(state, places) {
+  if (!places?.site || state.elapsed < state.offerAt) return [];
+  const available = places.site.roles || [];
+  const ready = id => {
+    if (state.reversed) return id === 'fisherman' && state.variants.house && !state.heard.return;
+    if (state.rides[id]) return false;
+    if (id === 'photographer') return true;
+    if (!state.offers.photographer) return false;
+    if (id === 'fisherman') return state.elapsed >= 12 * MINUTE;
+    if (id === 'teacher') return state.elapsed >= 25 * MINUTE;
+    if (id === 'reluctant') return state.evidence.inconsistent && state.elapsed >= 35 * MINUTE;
+    return state.evidence.observed && state.elapsed >= 70 * MINUTE;
+  };
+  return roles.filter(id => available.includes(id) && ready(id))
+    .sort((a, b) => (state.offers[a] || 0) - (state.offers[b] || 0));
+}
+
+// The chronology is a set of earliest opportunities, not a sequence of
+// prerequisites. In particular neither a ride nor a trip to the dome is needed.
+function broadcast(state, places, road, driving, gentle, parked, slowed) {
+  const {heard, evidence, pending} = state;
+  const minutes = state.elapsed / MINUTE;
+  if (minutes >= 50 && evidence.familiar) {
+    if (!heard.R08 && parked) return 'R08';
+    if (!heard.R05 && driving && gentle > 5) return 'R05';
+    if (!evidence.observed && pending.slowdown && slowed > 0) return 'R05';
+  }
+  if (minutes >= 80 && evidence.observed) {
+    if (!heard.R06 && road?.unfamiliar && road.visits === 1 && road.seconds >= 12 &&
+        road.seconds < 150 && driving) return 'R06';
+    if (!heard.R07 && (evidence.explored || evidence.otherWay || evidence.personalRoute)) return 'R07';
+  }
+  if (minutes >= 20 && !heard.R03 && places.community) return 'R03';
+  if (minutes >= 32 && heard.R03 && !heard.R04 && (driving || parked)) return 'R04';
+  if (minutes >= 17 && !heard.R02 && (gentle >= 15 || parked)) return 'R02';
+  if (minutes >= 9 && !heard.R01 && gentle > 6 && (!places.coast || heard.window || minutes > 20))
+    return 'R01';
+  return null;
+}
+
+function updateEvidence(state) {
+  const {elapsed, heard, rides, evidence: e, memories} = state;
+  e.familiar ||= !!(heard.window || heard.R01 || heard.R02 || elapsed >= 10 * MINUTE);
+  // Inland drivers can recognise their relationship through the remembered
+  // car and his hands. A later response to the same drive makes the gap
+  // between the missing face and the present moment perceptible.
+  e.relationship ||= !!(heard.R03 || (heard.R02 && (heard.window || heard.R01)));
+  e.inconsistent ||= !!(heard.teacher || heard.fisherman || (heard.R02 && (heard.R04 || e.observed)));
+  e.attachment ||= !!(e.stopped || e.returned || Object.keys(rides).length ||
+    memories.roads.filter(r => r.seconds >= 90).length >= 3 ||
+    (e.explored && memories.roads.filter(r => r.unfamiliar && r.seconds >= 15).length >= 5));
+  e.independent ||= !!((heard.R06 || heard.R07) && (e.explored || e.otherWay || e.personalRoute));
+  state.phase = e.independent && e.observed ? 'independence' :
+    e.observed ? 'awareness' : e.inconsistent ? 'inconsistency' : e.familiar ? 'familiarity' : 'solitude';
+}
+
+function earned(state) {
+  const e = state.evidence;
+  return state.elapsed >= 90 * MINUTE && e.relationship && e.observed && e.independent && e.attachment;
+}
+
+function pose(state, frame, offer) {
+  const key = state.sequence?.key, line = state.line;
+  const photo = key === 'photographer';
+  const turn = line === 'B10' || line === 'P02' || line === 'P08' || line === 'H01';
+  frame.offer = offer;
+  frame.exit = !!state.ride?.exit;
+  frame.smile = photo && (line === 'B08a' || line === 'B08b' ||
+    (!line && [3, 4].includes(state.sequence.index))) ? 1 : 0;
+  frame.look = turn ? 'driver' : photo && (line === 'B07' || frame.smile) ? 'down' : 'window';
+  frame.speaking = !!line && LINES[line].speaker !== 'Driver';
+}
+
+// Pure scheduler. The only connections to the scene are the bounded places
+// sample, sound, one passenger adapter and single-shot notifications to the host.
+export function createDirector({flags = {}, sound, passenger, storage, qa = false, onEvent = () => {}} = {}) {
+  const enabled = flags.narrative !== false;
+  const riders = enabled && flags.passenger !== false && !!passenger;
+  const memory = enabled && flags.memory !== false;
+  const radio = enabled && flags.radio !== false;
+  const variants = enabled && flags.variants !== false;
+  const ending = enabled && flags.ending !== false;
+  const key = STORY_KEY + (qa ? '.qa' : '');
+  const stored = enabled ? readNarrativeState(storage, qa) : fresh();
+  // Disabling an in-flight feature for a comparison drive must never erase a
+  // suspended passenger, the key turn or a pending radio phrase.
+  const suspended = (!riders && stored.ride) || (!radio && stored.sequence?.key.startsWith('R')) ||
+    (!memory && stored.sequence?.key === 'window') || (!variants && stored.sequence?.key === 'bakery') ||
+    (!ending && phases.indexOf(stored.phase) >= phases.indexOf('deterioration'));
+  const state = suspended ? fresh() : stored;
+  let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : null;
+  let lastFrame = null, lastStatus = 'idle', skippedSite = null, lineTime = 0, savedAt = state.elapsed;
+  let gentle = 0, stopped = 0, attention = 0, stoppedHere = false, road = null;
+  let sample = 0, poll = 0, driving = false, speed = 0, safe = false;
+  let high = 0, low = 0, slowed = 0, accelerated = 0, freshMotion = true, unattended = 0;
+
+  function clearMotion() {
+    high = low = speed;
+    slowed = accelerated = 0;
+  }
+
+  // Leaky extrema, not a history of velocities. A real change of roughly
+  // 7 km/h within a few seconds leaves a brief opening for a matching reply.
+  function motion(dt) {
+    if (freshMotion) { clearMotion(); freshMotion = false; return; }
+    high = Math.max(high - dt * .65, speed);
+    low = Math.min(low + dt * .65, speed);
+    slowed = Math.max(0, slowed - dt);
+    accelerated = Math.max(0, accelerated - dt);
+    if (high - speed >= 1.8) { clearMotion(); slowed = 1.8; }
+    if (speed - low >= 1.8) { clearMotion(); accelerated = 1.8; }
+    if (speed > low + .4) slowed = 0;
+    if (speed < high - .4) accelerated = 0;
+  }
+
+  function save() {
+    if (!enabled || suspended || !storage) return;
+    savedAt = state.elapsed;
+    try { storage.setItem(key, JSON.stringify(state)); } catch { /* keep this visit in memory */ }
+  }
+
+  function cancel() {
+    if (state.line) sound?.cancel();
+    state.line = null;
+    lineTime = 0;
+  }
+
+  function interrupt() {
+    cancel();
+    clearMotion();
+    freshMotion = true;
+    gentle = stopped = attention = 0;
+    safe = driving = false;
+  }
+
+  function say(id, channel = 'dialogue') {
+    const line = LINES[id];
+    state.line = id;
+    lineTime = line.seconds;
+    sound?.say(line, channel);
+  }
+
+  function begin(name) {
+    const followup = name === 'R05' && state.pending.slowdown;
+    state.sequence = {key: name, index: followup ? 4 : 0, wait: followup ? .65 : 0};
+    save();
+  }
+
+  function quiet() {
+    state.quietUntil = state.elapsed + QUIET;
+  }
+
+  function openWindow(frame, final) {
+    const places = frame.places || {};
+    const approach = {approach: places.seaApproach, direction: places.direction, sound: 'sea',
+      road: places.road, ...address(frame)};
+    if (final) state.creditsAt = state.elapsed + 24;
+    else {
+      state.memories.window = approach;
+      // Give the next coastal turnout a chance before the first broadcast.
+      state.photoPriorityUntil = state.elapsed + 12 * MINUTE;
+    }
+    onEvent('window', {...approach, physical: true, final});
+    quiet();
+    save();
+  }
+
+  function invite(id, site, force = false, resume = false) {
+    offer = {id, site, force, resume};
+  }
+
+  function countOffer(id) {
+    offer.shown = true;
+    const count = state.offers[id] = (state.offers[id] || 0) + 1;
+    // Repeatable spacing from 8 to 20 active minutes. A missed lift does not
+    // reserve the road or consume the character's story.
+    state.offerAt = state.elapsed + (8 + (count * 5 + roles.indexOf(id) * 3) % 13) * MINUTE;
+    quiet();
+    save();
+  }
+
+  function updatePassenger(frame) {
+    if (!riders) return;
+    pose(state, frame, offer);
+    const status = passenger.update(frame) ?? passenger.status;
+    lastStatus = status?.phase || 'idle';
+    if (!offer) return;
+    const {id, site} = offer;
+    if (!offer.shown && !state.ride && ['waiting', 'approach', 'asking', 'entry', 'riding'].includes(lastStatus))
+      countOffer(id);
+    if (lastStatus === 'asking' && id === 'photographer' && !offer.asked && safe) {
+      offer.asked = true;
+      say('B03');
+    }
+    if (lastStatus === 'riding' && !state.ride) {
+      cancel();
+      // Store a compact site, never a scene node, camera, or vehicle pose.
+      state.ride = {id, site: {id: site.id, x: site.x, y: site.y, z: site.z, retreat: site.retreat,
+        heading: site.heading, road: site.road, direction: site.direction, stop: site.stop}};
+      if (road) road.riders++;
+      begin(state.reversed && id === 'fisherman' ? 'return' : id);
+    }
+    if (lastStatus === 'departed' || lastStatus === 'missed') {
+      if (lastStatus === 'departed' && state.ride) {
+        state.rides[id] = true;
+        if (road && !road.view && safe && frame.places?.road === road.road)
+          Object.assign(road, impression(frame));
+        if (status.exitStyle === 'unseen') state.evidence.inconsistent = true;
+        if (id === 'photographer' && variants) state.variants.turnout = site.id;
+      }
+      const shown = offer.shown || state.ride;
+      if (!shown) skippedSite = site.id;
+      cancel();
+      offer = state.ride = state.sequence = null;
+      if (shown) quiet();
+      save();
+    }
+  }
+
+  function finish(frame, completed = true) {
+    const {key: name} = state.sequence;
+    state.sequence = null;
+    if (completed) state.heard[name] = true;
+    if (state.ride) {
+      state.ride.after = name === 'reluctant' ? 55 : name === 'hitchhiker' ? 18 : 5.9;
+    } else {
+      quiet();
+      if (name === 'window' && frame.places?.seaApproach && driving) openWindow(frame, false);
+      if (name === 'bakery') state.pending.bakery = true;
+      if (name === 'R08' && completed) state.evidence.observed = true;
+      if (name === 'farewell') state.disconnectAfter = 5;
+    }
+    save();
+  }
+
+  function dialogue(dt, frame) {
+    const s = state.sequence;
+    const places = frame.places || {};
+    // Do not finish a description of a parked view after the car has moved.
+    if (s?.key === 'R08' && speed > .5) {
+      cancel();
+      return finish(frame, false);
+    }
+    if ((state.line === 'R05d' || state.line === 'R05f') && speed < .5) {
+      cancel();
+      return finish(frame);
+    }
+    if (state.line) {
+      lineTime -= dt;
+      if (lineTime > 1e-6) return;
+      const said = state.line;
+      cancel();
+      if (!s) return;
+      if (said === 'R05e') {
+        state.evidence.observed = true;
+        state.pending.slowdown = false;
+      }
+      if (said === 'F04' && variants) state.pending.house = true;
+      s.index++;
+      s.wait = 0;
+      if (s.index >= script[s.key].length) return finish(frame);
+      save();
+    }
+    if (!s || !safe) return;
+    let [id, pause, condition] = script[s.key][s.index];
+    if (condition === 'drive' && !driving) return;
+    // If approaching the marked bend quickly, put the second thought before
+    // it, while the empty site is still ahead. Never refer to an unseen house.
+    if (id === 'F02' && places.houseAhead) pause = 5;
+    s.wait += dt;
+    if (s.wait + 1e-6 < pause) return;
+    if (condition === 'houseAhead' || condition === 'housePassed') {
+      if (s.wait > 180 || (condition === 'houseAhead' && places.housePassed))
+        return finish(frame, false);
+      if (!places[condition]) return;
+    }
+    if (condition === 'moving') {
+      if (s.wait > 12) return finish(frame);
+      if (speed < 2) return;
+      clearMotion();
+    }
+    if (condition === 'slowed') {
+      if (s.wait > 32) {
+        state.pending.slowdown = true;
+        return finish(frame);
+      }
+      if (!slowed) return;
+      clearMotion();
+    }
+    if (condition === 'accelerated') {
+      if (s.wait > 35) return finish(frame);
+      if (!accelerated || speed < 2) return;
+    }
+    if (condition === 'view')
+      id = places.view === 'water' ? 'R08c' : places.view === 'mountains' ? 'R08d' : 'R08e';
+    say(id, s.key.startsWith('R') ? 'radio' : 'dialogue');
+  }
+
+  function eligible(places) {
+    const {elapsed, heard, memories} = state;
+    if (!safe || offer || state.sequence || elapsed < state.quietUntil) return null;
+    if (state.phase === 'disconnection') return null;
+    if (state.phase === 'deterioration')
+      return state.decline >= .96 && !heard.farewell ? 'farewell' : null;
+    if (state.reversed) {
+      const first = memories.window;
+      if (state.phase === 'reversal' && !state.creditsAt && driving && places.seaApproach &&
+          (!first || (first.approach === places.seaApproach && first.direction === places.direction) ||
+            elapsed - state.reversedAt >= 7 * MINUTE)) return 'final';
+      if (riders && variants && speed > .9 && places.site?.id !== skippedSite)
+        return eligibleRiders(state, places)[0] || null;
+      return null;
+    }
+    if (memory && driving && !memories.window && places.seaApproach && elapsed >= 20)
+      return heard.window ? 'lower' : 'window';
+    if (ending && earned(state)) return 'decline';
+    if (riders && speed > .9 && places.site?.id !== skippedSite) {
+      const id = eligibleRiders(state, places)[0];
+      if (id) return id;
+    }
+    if (variants && places.cinema && state.evidence.leftCinema && !heard.bakery &&
+        elapsed > 25 * MINUTE) return 'bakery';
+    if (memory && !heard.window && elapsed >= 14 * MINUTE && gentle > 8) return 'window';
+    if (riders && !state.offers.photographer && elapsed < state.photoPriorityUntil) return null;
+    if (radio) {
+      const parked = stopped >= 13 && stoppedHere && !lastFrame.driving && state.distance > 100;
+      return broadcast(state, places, road, driving, gentle, parked, slowed);
+    }
+    return null;
+  }
+
+  function surroundings(places) {
+    const {pending, evidence, variants: v, elapsed} = state;
+    // Change these lots only after the car has left the surveyed radius.
+    if (places.cinema) evidence.cinema = true;
+    else if (evidence.cinema) evidence.leftCinema = true;
+    if (pending.bakery && !places.cinema) {
+      v.bakery = true;
+      pending.bakery = false;
+      save();
+    }
+    if (pending.house && !places.houseNear) {
+      v.house = true;
+      pending.house = false;
+      save();
+    }
+    if (offer || state.sequence || elapsed < state.quietUntil || elapsed < 25 * MINUTE) return;
+    if (v.bakery && places.cinema && places.screenFacing !== false && !v.projection) v.projection = true;
+    else if (places.baths && !v.pool) v.pool = true;
+    else if (v.house && places.housePassed && !evidence.foundHouse) evidence.foundHouse = true;
+    else if (places.dome && elapsed > 50 * MINUTE && !v.amber) v.amber = true;
+    else return;
+    if (road) road.changes++;
+    evidence.inconsistent = true;
+    quiet();
+    save();
+  }
+
+  function decline() {
+    state.phase = 'deterioration';
+    state.declineAt = state.elapsed;
+    state.duration = (15 + Math.floor(state.distance / 1000) % 11) * MINUTE;
+    quiet();
+    save();
+  }
+
+  function disconnect() {
+    const roads = state.memories.roads;
+    if (roads.length) state.memories.place = {...roads.reduce((a, b) => importance(a) >= importance(b) ? a : b)};
+    state.phase = 'disconnection';
+    state.decline = 1;
+    state.disconnectAfter = 0;
+    save();
+    onEvent('disconnect');
+  }
+
+  function restart() {
+    if (!ending || state.phase !== 'disconnection') return false;
+    state.reversed = true;
+    state.phase = 'reversal';
+    state.reversedAt = state.elapsed;
+    quiet();
+    save();
+    onEvent('restart', {place: state.memories.place});
+    return true;
+  }
+
+  function credits() {
+    state.phase = 'continued';
+    state.creditsAt = 0;
+    quiet();
+    save();
+    onEvent('credits');
+  }
+
+  function transition(dt) {
+    if (state.reversed) {
+      state.decline = Math.max(0, state.decline - dt / 14);
+      if (state.creditsAt && state.elapsed >= state.creditsAt && safe) credits();
+    } else if (state.phase === 'deterioration') {
+      state.decline = Math.min(1, (state.elapsed - state.declineAt) / state.duration);
+      if (state.disconnectAfter && safe && (state.disconnectAfter -= dt) <= 0) disconnect();
+    }
+  }
+
+  function schedule(frame) {
+    const places = frame.places || {};
+    if (skippedSite !== places.site?.id) skippedSite = null;
+    if (state.phase === 'disconnection') return;
+    if (!state.reversed && state.phase !== 'deterioration') {
+      updateEvidence(state);
+      if (variants) surroundings(places);
+    }
+    const name = eligible(places);
+    if (!name) return;
+    if (roles.includes(name)) return invite(name, places.site);
+    if (name === 'lower') return openWindow(frame, false);
+    if (name === 'final') return openWindow(frame, true);
+    if (name === 'decline') return decline();
+    begin(name);
+  }
+
+  function update(frame) {
+    if (!enabled) return state;
+    lastFrame = frame;
+    const dt = Math.max(0, Math.min(.25, frame.dt || 0));
+    const live = frame.active !== false && !frame.paused && !frame.collision && !frame.unsafe;
+    speed = Math.abs(frame.speed || 0);
+    safe = live && !frame.hazard;
+    driving = safe && speed >= 3;
+    if (!safe) freshMotion = true;
+    updatePassenger(frame);
+    if (!live) { interrupt(); return state; }
+    if (!dt) return state;
+    // Parking after a drive gives a short observation window. The same parked
+    // frame cannot add hours of story time, even with the handbrake held.
+    unattended = frame.input === false && speed > .9 && !qa ? unattended + dt : 0;
+    if (speed > .9 && unattended < 45) {
+      attention = 36;
+      stoppedHere = false;
+    } else if (frame.input && !stoppedHere) attention = Math.max(attention, 16);
+    stopped = safe && speed < .35 ? stopped + dt : 0;
+    attention = Math.max(0, attention - dt);
+    gentle = driving ? gentle + dt : 0;
+    const counted = unattended < 45 && (speed > .9 || (attention > 0 && stopped < 36));
+    if (counted) {
+      state.elapsed += dt;
+      state.distance += dt * speed;
+      sample += dt;
+      if (safe && sample >= 1) {
+        const stop = stopped >= 9 && !stoppedHere;
+        road = rememberRoad(state, frame, sample, stop);
+        stoppedHere ||= stop;
+        sample = 0;
+      }
+      if (state.elapsed - savedAt > 20) save();
+    }
+    if (ending) transition(dt);
+    if (state.phase === 'disconnection') return state;
+    // A bend defers the next phrase. Let an already audible take finish.
+    // An impact, pause or recovery instead interrupts the phrase above.
+    if (!safe) {
+      if (state.line) dialogue(dt, frame);
+      return state;
+    }
+    motion(dt);
+    if (state.ride && lastStatus !== 'riding') return state;
+    if (state.ride?.after > 0 && counted) {
+      state.ride.after -= dt;
+      if (state.ride.after <= 0) {
+        state.ride.exit = true;
+        save();
+      }
+    }
+    if (counted && (poll -= dt) <= 0) {
+      poll = .2;
+      schedule(frame);
+    }
+    if ((state.sequence && counted) || state.line) dialogue(dt, frame);
+    return state;
+  }
+
+  function force(name, site = lastFrame?.places?.site, resume = false) {
+    if (!enabled) return false;
+    if (name === 'exit' && state.ride) {
+      cancel();
+      state.sequence = null;
+      state.ride.exit = true;
+      return true;
+    }
+    if (offer) return false;
+    const rider = roles.includes(name);
+    const special = ['decline', 'disconnect', 'reversal', 'final', 'credits'].includes(name);
+    if (rider && (!riders || !site) || special && !ending ||
+        !rider && !special && !Object.hasOwn(script, name)) return false;
+    cancel();
+    state.sequence = null;
+    if (rider) invite(name, site, true, resume);
+    else if (!special) {
+      attention = 36;
+      stopped = 0;
+      begin(name);
+    } else if (name === 'decline') {
+      state.reversed = false;
+      delete state.heard.farewell;
+      decline();
+    } else if (name === 'disconnect') {
+      state.reversed = false;
+      disconnect();
+    } else {
+      if (!state.reversed) {
+        state.phase = 'disconnection';
+        restart();
+      }
+      if (name === 'credits') credits();
+      if (name === 'final') openWindow(lastFrame || {}, true);
+    }
+    return true;
+  }
+
+  const debug = qa && enabled ? {
+    inspect: () => structuredClone({...state, offer, lastStatus, driving, safe, stopped, gentle,
+      eligible: eligible(lastFrame?.places || {})}),
+    force,
+    pickup: (id, site) => force(id, site, true),
+    variant(name, value = true) {
+      if (!variants || !Object.hasOwn(state.variants, name)) return false;
+      if (name === 'turnout' ? typeof value !== 'string' && value !== null : typeof value !== 'boolean')
+        return false;
+      state.variants[name] = value;
+      save();
+      return true;
+    },
+    preview(id) {
+      if (!Object.hasOwn(LINES, id)) return false;
+      cancel();
+      sound?.say(LINES[id], id.startsWith('R') ? 'radio' : 'dialogue');
+      return true;
+    },
+    advance(seconds) {
+      const step = Math.min(4 * 3600, Math.max(0, +seconds || 0));
+      state.elapsed += step;
+      poll = 0;
+      if (state.sequence) state.sequence.wait += step;
+      if (state.ride?.after) state.ride.after = Math.max(.001, state.ride.after - step);
+      return state.elapsed;
+    },
+    reset() {
+      cancel();
+      sound?.cancel();
+      offer = road = skippedSite = null;
+      lastStatus = 'idle';
+      stoppedHere = false;
+      interrupt();
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, fresh());
+      sample = poll = stopped = gentle = attention = savedAt = unattended = 0;
+      try { storage?.removeItem(key); } catch { /* QA can run without storage */ }
+    }
+  } : undefined;
+
+  return {
+    state, update, restart, save, interrupt, qa: debug,
+    get resumeOffer() { return offer?.resume ? offer : null; },
+    dispose() { cancel(); save(); }
+  };
+}

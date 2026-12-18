@@ -56,6 +56,7 @@ export function* buildGrassCover(world,geometry,cx,cz){
   let transferred=false;
   try{
   const pavement=yield* buildCountyPavementGrowthClearance(world,ox,oz);
+  const bay=world.narrativeBays?.growthClearance(ox,oz);
 
   const badlandsEcology=yield* buildBadlandsEcology(world,geometry,ox,oz);
   if(split)for(let i=1;i<4;i++){yield;patches.push(acquirePatch());}
@@ -81,6 +82,10 @@ export function* buildGrassCover(world,geometry,cx,cz){
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
     const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
     footprint.clearance=pavementDistance??Infinity;
+    if(bay){
+      footprint.clearance=Math.min(footprint.clearance,bay(wx,wz));
+      if(footprint.clearance<.15)continue;
+    }
     if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance,footprint)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     if(d<11.5){const site=world.siteAt(wz);if(site.active&&Math.abs(wz-site.z)<15)continue;}
     // Forest and field queries have no effect on rejected roots.

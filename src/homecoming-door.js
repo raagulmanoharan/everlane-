@@ -63,12 +63,15 @@ const occupied=[
 occupied.push(new Sphere(new Vector3(-.445,1.205,.043),.128),
   new Sphere(new Vector3(-.445,1.206,.103),.091));
 const point=new Vector3(),view=new Frustum(),projection=new Matrix4();
-export function seatInFrame(cabin,camera,mirrors){
+export function seatInFrame(cabin,camera,mirrors,extra=[]){
+  return volumesInFrame(cabin,camera,mirrors,occupied,extra);
+}
+export function volumesInFrame(cabin,camera,mirrors,volumes,extra=[]){
   cabin.updateWorldMatrix(true,false);
   camera.updateMatrixWorld();
   projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(cabin.matrixWorld);
   view.setFromProjectionMatrix(projection,camera.coordinateSystem);
-  for(const shape of occupied){
+  for(const shapes of [volumes,extra])for(const shape of shapes){
     if(shape.isSphere?view.intersectsSphere(shape):view.intersectsBox(shape))return true;
     if(mirrors?.seesVolume){
       if(mirrors.seesVolume(shape))return true;

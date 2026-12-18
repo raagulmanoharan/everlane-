@@ -94,6 +94,15 @@ export async function createDriver({cabin,camera,steering,asset}){
     turn.setFromAxisAngle(axis,sign*.39);
     arm.wristLocal.sub(pivot).applyQuaternion(turn).add(pivot);
     arm.handRotation.copy(hand.getWorldQuaternion(rotation)).premultiply(turn);
+    if(index===0){
+      // Centre the grip between the opposing thumb and middle fingertip
+      // on the fitted hand. This is the neutral wheel pose in cabin space.
+      bones.get('Bip01_L_Finger02').getWorldPosition(from);
+      bones.get('Bip01_L_Finger22').getWorldPosition(to);
+      const grip=cabin.worldToLocal(from.lerp(to,.5)).sub(pivot).applyQuaternion(turn).add(pivot);
+      arm.keyOffset=arm.wristLocal.clone().sub(grip);
+      arm.keyOffset.z+=.028; // centre of the rubber grip in barrel space
+    }
   }
   // Fit once to the original clutch/accelerator faces (y .40, z -.884).
   // The exported sitting pose had its ankles below the actual cabin floor.
@@ -150,14 +159,16 @@ export async function createDriver({cabin,camera,steering,asset}){
       close(e[0]*e[4]+e[1]*e[5]+e[2]*e[6])&&close(e[0]*e[8]+e[1]*e[9]+e[2]*e[10])&&close(e[4]*e[8]+e[5]*e[9]+e[6]*e[10])&&
       e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])>0;
   }
-  function update(wheelAngle,dt=0,loads){
+  const reach=new THREE.Vector3(),twist=new THREE.Quaternion();
+  function update(wheelAngle,dt=0,loads,barrel=null,weight=0){
     moveHead(dt,wheelAngle,loads);
     // Keep the grip on the circular rim without crossing forearms at full lock.
     // The wheel itself retains the full steering rotation; exact input remains
     // the cache key, including tiny changes. This is not hand-over-hand motion.
     turn.setFromAxisAngle(axis,THREE.MathUtils.clamp(wheelAngle,-1.1,1.1));cabin.getWorldQuaternion(cabinRotation);
     const rigid=rigidCabin();
-    if(poseReady&&rigid&&Object.is(cachedAngle,wheelAngle)){
+    const reaching=!!barrel&&weight>0;
+    if(!reaching&&poseReady&&rigid&&Object.is(cachedAngle,wheelAngle)){
       // Standalone callers may move the cabin without a preceding scene walk.
       // Keep every bone current and measure the real grip error at this pose.
       root.updateWorldMatrix(true,true);
@@ -169,13 +180,24 @@ export async function createDriver({cabin,camera,steering,asset}){
       for(const arm of arms){
         const {upper,lower,hand,a,b}=arm;
         upper.quaternion.copy(arm.upperRest);lower.quaternion.copy(arm.lowerRest);hand.quaternion.copy(arm.handRest);upper.updateMatrixWorld(true);
-        target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot);cabin.localToWorld(target);
-        pole.copy(arm.poleLocal);cabin.localToWorld(pole);
+        target.copy(arm.wristLocal).sub(pivot).applyQuaternion(turn).add(pivot);
+        pole.copy(arm.poleLocal);
+        const key=reaching&&arm===arms[0];
+        if(key){
+          // Pull back clear of the steering rim on the way to the lock.
+          reach.copy(arm.keyOffset).applyQuaternion(barrel.quaternion).add(barrel.position);
+          target.lerp(reach,weight);
+          target.z+=.054*Math.sin(Math.PI*weight);
+          target.x-=.033*Math.sin(Math.PI*weight);
+          pole.x-=.092*weight;
+          twist.copy(turn).slerp(barrel.quaternion,weight);
+        }
+        cabin.localToWorld(target);cabin.localToWorld(pole);
         solveLimb(upper,lower,hand,a,b);
-        rotation.copy(cabinRotation).multiply(turn).multiply(arm.handRotation);hand.parent.getWorldQuaternion(parentRotation).invert();hand.quaternion.copy(parentRotation).multiply(rotation);hand.updateMatrixWorld(true);
+        rotation.copy(cabinRotation).multiply(key?twist:turn).multiply(arm.handRotation);hand.parent.getWorldQuaternion(parentRotation).invert();hand.quaternion.copy(parentRotation).multiply(rotation);hand.updateMatrixWorld(true);
         hand.getWorldPosition(wrist);arm.error=wrist.distanceTo(target);
       }
-      cachedAngle=wheelAngle;poseReady=rigid;
+      cachedAngle=wheelAngle;poseReady=rigid&&!reaching;
     }
     syncHeadVisibility();
   }

@@ -23,7 +23,7 @@ export function createIgnition(clock=()=>performance.now()/1000,read=globalThis.
   }
   return Math.max(0,clock()-origin);
  }
- async function begin(context,destination){
+ async function begin(context,destination,clockHeld){
   if(origin!==null)return;
   origin=clock();
   if(!context||!destination)return;
@@ -32,7 +32,10 @@ export function createIgnition(clock=()=>performance.now()/1000,read=globalThis.
    const response=await read('/assets/ignition.mp3');
    if(!response.ok)return;
    const buffer=await context.decodeAudioData(await response.arrayBuffer());
-   if(!waiting||clock()-origin>=timeout||context.state!=='running')return;
+   if(!waiting||clock()-origin>=timeout)return;
+   // A deliberate opening hold freezes both clocks. The source can queue
+   // at the frozen sample, ready to resume with the key still in mid-turn.
+   if(context.state!=='running'&&!(context.state==='suspended'&&clockHeld?.()))return;
    const voice=context.createBufferSource();
    voice.buffer=buffer;voice.connect(destination);
    voice.onended=()=>{voice.disconnect();if(source===voice)source=null};

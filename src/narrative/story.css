@@ -1,0 +1,24 @@
+.afterimage {
+  position:absolute; inset:0; z-index:82; pointer-events:none;
+  color:#e0e3df; text-align:center; font-family:inherit;
+}
+.afterimage[hidden], .afterimage button[hidden],
+body:not([data-ui-state="playing"]) .afterimage,
+#app.photo-active .afterimage {display:none;}
+.afterimage button, .afterimage-credit {
+  position:absolute; bottom:15%; left:50%; transform:translateX(-50%);
+  font:inherit; font-size:clamp(12px,1vw,17px); font-weight:400;
+  max-width:84%; text-shadow:0 1px 6px #071011;
+}
+.afterimage button {
+  color:#c6c3b6; border:0; background:none; letter-spacing:.08em;
+  pointer-events:auto; cursor:pointer; padding:1em;
+}
+.afterimage button kbd {opacity:.72; margin-left:.6em;}
+.afterimage-credit {width:max-content; letter-spacing:.09em;}
+.afterimage-credit.first {
+  font-size:clamp(14px,1.5vw,22px); letter-spacing:.58em;
+  padding-left:.58em; text-transform:uppercase;
+}
+#app.recollecting #game-hud, #app.disconnected #game-hud {visibility:hidden;}
+@media (pointer:coarse){.afterimage kbd{display:none}}

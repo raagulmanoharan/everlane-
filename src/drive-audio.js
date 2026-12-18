@@ -11,8 +11,13 @@ import {CUTS} from './patrol-script.js';
 export function createDrivingAudio({contextFactory,seed=1,recordingBank='original',voiceClips}={}) {
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
-  let ignition=createIgnition();
+  // A suspended sound context must not let a key turn advance off screen.
+  // Use the same adjusted wall clock for a muted or unsupported device.
+  let heldAt=null,heldSeconds=0;
+  const ignitionClock=()=>(heldAt??performance.now()/1000)-heldSeconds;
+  let ignition=createIgnition(ignitionClock);
   let recordedAudio,patrol,weatherBus,vehicleBus,ambientNoise,door=0,archive=false,away=false;
+  let ambienceBus,aperture=0,weatherGain=1,vehicleGain=1,ambienceGain=1,rainFloor=0;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
     const length=Math.round(context.sampleRate*6),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
@@ -27,7 +32,9 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     master=context.createGain();master.gain.value=.6*volume;limiter=context.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=8;limiter.ratio.value=6;limiter.attack.value=.008;limiter.release.value=.28;master.connect(limiter);limiter.connect(context.destination);
     weatherBus=context.createGain();weatherBus.connect(master);
     vehicleBus=context.createGain();vehicleBus.connect(master);
-    ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,vehicleBus,ambientNoise);
+    ambienceBus=context.createGain();ambienceBus.connect(vehicleBus);
+    weatherBus.gain.value=weatherGain;vehicleBus.gain.value=vehicleGain;ambienceBus.gain.value=ambienceGain;
+    ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,ambienceBus,ambientNoise);
     weatherAudio=createWeatherAudio(context,weatherBus,{seed,noise:ambientNoise});
     recordedAudio=createRecordedCarAudio(context,vehicleBus,{bank:recordingBank});
     patrol=createPatrolAudio(context,master,{voiceClips});
@@ -63,7 +70,8 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     levels.wind=Math.pow(Math.min(1,speed/100),1.5)*.055*(spatial.cockpit===false?1:.45);
     levels.rain=rain*(spatial.cockpit===false?.105:.019);
     if(!active||!recordedAudio)return;
-    worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial,door);
+    worldAudio.update(weather,spatial);
+    weatherAudio.update(rainFloor>rain?{...weather,rainIntensity:rainFloor}:weather,spatial,Math.max(door,aperture));
     roadAudio.update(spatial.contact,weather,spatial);
     recordedAudio?.update(drivetrain,spatial.contact,weather,spatial);
 
@@ -90,20 +98,34 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   }
   // Replace the clock so a pending decode from the previous key turn can
   // never catch a later one. Only skipping the film can settle a cold start.
-  function rearmIgnition(){ignition.finish();ignition=createIgnition();}
+  function rearmIgnition(){ignition.finish();ignition=createIgnition(ignitionClock);}
   function finishIgnition(){if(ignition.elapsed()<0)void ignition.begin();ignition.finish();}
+  function holdRecollection(held){
+    if(disposed||held===(heldAt!==null))return;
+    const now=performance.now()/1000;
+    if(held)heldAt=now;
+    else {heldSeconds+=now-heldAt;heldAt=null;}
+    if(context&&active)void (held?context.suspend():context.resume()).catch(()=>{});
+  }
+  function setNarrativeMix({weather=1,vehicle=1,ambience=1,window=0,rainFloor:rain=0}={}){
+    if(disposed)return;
+    if(weather!==weatherGain)weatherBus?.gain.setTargetAtTime(weather,context.currentTime,.055);
+    if(vehicle!==vehicleGain)vehicleBus?.gain.setTargetAtTime(vehicle,context.currentTime,.045);
+    if(ambience!==ambienceGain)ambienceBus?.gain.setTargetAtTime(ambience,context.currentTime,.18);
+    weatherGain=weather;vehicleGain=vehicle;ambienceGain=ambience;aperture=window;rainFloor=rain;
+  }
   function pause(){
     ignition.finish();active=false;patrol?.pause();roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();ambientNoise=null;
+    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();ambienceBus?.disconnect();ambientNoise=null;
     ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
-  return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,
+  return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,holdRecollection,setNarrativeMix,
     get running(){return active;},holdOpening(){patrol?.pause();},
     echo:kind=>active?patrol.echo(kind):null,
-    startEngine:()=>ignition.begin(context,master),
+    startEngine:()=>ignition.begin(context,master,()=>active&&!disposed&&heldAt!==null),
     ignitionTime:()=>ignition.elapsed(),
     // Optional encounters share the same gesture gate, master level, limiter
     // and context lifetime. This accessor never creates/unlocks audio itself.

@@ -113,7 +113,7 @@ export function createGameUI() {
         <p>Choose a road to load a new drive.</p>
       </section>
       <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
-        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Ignition when parked</dt><dd><kbd>E</kbd></dd></div><div><dt>Read log when parked</dt><dd><kbd>L</kbd></dd></div><div><dt>Maintenance radio</dt><dd><kbd>Y</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
+        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Ignition when parked</dt><dd><kbd>E</kbd></dd></div><div data-patrol><dt>Read log when parked</dt><dd><kbd>L</kbd></dd></div><div data-patrol><dt>Maintenance radio</dt><dd><kbd>Y</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
       <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
         <label class="setting-row" for="setting-sound"><span>Game volume</span><output for="setting-sound">70</output><input id="setting-sound" data-setting="sound" type="range" min="0" max="100" step="1"></label>
         <label class="setting-row" for="setting-radio"><span>Radio volume</span><output for="setting-radio">70</output><input id="setting-radio" data-setting="radio" type="range" min="0" max="100" step="1"></label></div>
@@ -122,6 +122,7 @@ export function createGameUI() {
         <label class="setting-toggle"><span>Hide HUD</span><input data-setting="minimal" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
         <label class="setting-toggle"><span>Show FPS</span><input data-setting="fps" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
         <label class="setting-toggle"><span>Reduce interface motion</span><input data-setting="motion" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label></div>
+        <button type="button" class="text-button" data-menu-action="replay-intro" hidden>Replay opening</button>
         <div class="settings-footer"><button class="text-button" type="button" data-menu-action="fullscreen">${uiIcon("fullscreen")}<span>Fullscreen</span></button><span class="settings-saved" role="status"></span></div></section>
       <section data-menu-panel="field-guide" class="menu-panel" hidden><div class="field-guide-host"></div></section>
       
@@ -190,6 +191,12 @@ export function createGameUI() {
     panel = next;
     lastPanelOpener = opener || lastPanelOpener;
     menu.dataset.panel = next;
+    if(next==="settings"){
+      const replay=menu.querySelector('[data-menu-action="replay-intro"]');
+      replay.hidden=!callbacks.canReplay;
+      replay.disabled=!callbacks.canReplay?.();
+      replay.textContent=replay.disabled?(callbacks.replayBlocked?.()||"Park to replay opening"):"Replay opening";
+    }
     for (const section of menu.querySelectorAll("[data-menu-panel]"))
       section.hidden = section.dataset.menuPanel !== next;
     for (const button of menu.querySelectorAll("[data-menu-action]")) {
@@ -263,6 +270,7 @@ export function createGameUI() {
     else if (action === "title") open("home");
     else if (action === "credits") return;
     else if (action === "reset") { resume(); callbacks.onReset?.(); }
+    else if (action === "replay-intro") callbacks.onReplay?.();
     else if (action === "fullscreen") callbacks.onFullscreen?.();
     else if (action === "phone-controller") callbacks.onPhoneController?.();
     else setPanel(action, button);

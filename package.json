@@ -16,6 +16,7 @@
     "audit:road-only": "node tools/world/road-only-audit.mjs",
     "audit:road-continuity": "node tools/world/audit-road-continuity.mjs && node tools/audit-road-drives.mjs",
     "test:peninsula": "node tests/peninsula-atlas.mjs && node tests/peninsula-driving.mjs && node tools/world/rainshadow/timing.mjs && node tools/world/rainshadow/audit.mjs && node tools/world/rainshadow/journeys.mjs",
+    "test:narrative": "node tools/run-checks.mjs narrative",
     "test:world": "node tools/run-checks.mjs world",
     "test:county": "node tests/county-atlas.mjs && node tests/county-districts.mjs && node tests/county-driving.mjs && node tests/county-district-driving.mjs && node tests/coastal-county.mjs && node tests/coastal-driving.mjs && node tests/county-masterplan.mjs && node tests/county-masterplan-driving.mjs && node tests/road-engineering.mjs && node tests/road-engineering-driving.mjs",
     "world:bake": "node tools/world/candidate-atlas.mjs bake",

@@ -125,13 +125,14 @@ function lapContact(man){
   };
 }
 
-export function createPerformance(man){
+export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset,pose,hailDuration=2.89}={}){
   const rig=passengerRig(man),contact=lapContact(man);
   let path,clock=0,hailAge=0,turn=0,speech=0,breath=0;
-  function plan(from,heading,surface){
+  function plan(from,heading,surface,departure){
     // Sample the verge in cabin space, independently of the sprung sill.
     // A flat rehearsal stage can omit the survey.
-    const target=V(-1.28,surface?.(-1.28,.62)??.038,.62);
+    if(departure)hailAge=0;
+    const target=departure?.point??V(-1.28,surface?.(-1.28,.62)??.038,.62);
     const direction=target.clone().sub(from);direction.y=0;
     const length=direction.length(),steps=Math.max(2,Math.ceil(length/.44)+1);
     const duration=steps*.458,travelYaw=Math.atan2(-direction.x,-direction.z);
@@ -143,13 +144,13 @@ export function createPerformance(man){
       point.x-=clearance*pulse(0,.57,.78,1,progress);
       return point;
     };
-    path={from,target,heading,steps,duration,travelYaw,position,surface};
+    path={from,target,heading,steps,duration,travelYaw,position,surface,departure,facing:departure?.heading??-.96};
     return duration+1.12;
   }
   function walkAt(t){
-    const {from,heading,steps,duration,travelYaw,position,surface}=path;
+    const {from,heading,steps,duration,travelYaw,position,surface,facing:destination}=path;
     const p=clamp((t-.46)/duration,0,1);
-    const theta=heading+wrap(travelYaw-heading)*ease(0,.65,t)+wrap(-.96-travelYaw)*ease(duration+.17,duration+.89,t);
+    const theta=heading+wrap(travelYaw-heading)*ease(0,.65,t)+wrap(destination-travelYaw)*ease(duration+.17,duration+.89,t);
     const stride=p*steps,envelope=pulse(0,.58,steps-.58,steps,stride);
     // Half steps on departure and arrival keep the support foot planted.
     const progress=(stride<1?.5*stride*stride:stride>steps-1?steps-1-.5*(steps-stride)**2:stride-.5)/(steps-1);
@@ -170,7 +171,7 @@ export function createPerformance(man){
       // Turn out of the waiting stance before the first full stride.
       // Toes leave last and meet the pavement after the heel.
       const lastSwing=steps-1-((steps-1+(side>0?1:0))%2);
-      const plant=travelYaw+wrap(-.96-travelYaw)*ease(lastSwing,lastSwing+1,stride);
+      const plant=travelYaw+wrap(destination-travelYaw)*ease(lastSwing,lastSwing+1,stride);
       facing.push(plant);
       const end=ankle.add(V(.118*side,0,.013+stance*side).applyAxisAngle(up,plant));
       if(t<.94){
@@ -207,16 +208,18 @@ export function createPerformance(man){
     // A single acknowledgement, then return to waiting. A stop mid-wave
     // lets the arm fall during the pivot instead of snapping to a walk pose.
     const roadside=phase==='waiting'||walk;
-    const release=walk?1-ease(0,.56,t):1;
-    const hail=roadside&&hailAge>0?release*pulse(0,.19,2.56,2.89,hailAge):0;
+    const leaving=walk&&path.departure;
+    const release=walk?Math.max(1-ease(0,.56,t),leaving?ease(path.duration+.45,path.duration+1.1,t):0):1;
+    const signalTime=hailAge*(2.89/hailDuration);
+    const hail=roadside&&hailAge>0?release*pulse(0,.19,2.56,2.89,signalTime):0;
     const idle=roadside&&release?atTime(takes.idle_waiting_01,1.79*(1-cos(clock*.65))):null;
-    const signal=hail?atTime(takes.wave_01,hailAge):null;
+    const signal=hail?atTime(takes.wave_01,signalTime):null;
     const stand=i=>idle?lerp(idle[i],signal?.[i]??0,hail)*release:0;
     const w=walk?walkAt(t):null,a=entry?entryAt(t):null;
     const heading=ride?0:a?.heading??w?.heading??origin.heading;
     // Hold eye contact through the end of the question and wait a beat.
     const question=walk?t-path.duration-1.12:0;
-    const ask=walk?pulse(-.49,.38,2.37,3.20,question):0;
+    const ask=walk&&!leaving?pulse(-.49,.38,askUntil-.83,askUntil,question):0;
     const hip=a?V(a.x,a.y,a.z):w?w.center:ride?V(...seat):origin.point.clone().add(V(0,.833,0));
     const ground=path?.target.y??.038;
     const bank=ease(.038,.15,ground);
@@ -225,12 +228,13 @@ export function createPerformance(man){
     // camber his feet may be 15 cm higher than they were on level ground.
     hip.y-=(.176+clamp(ground-.038,-.04,.19))*ask+.011*answering;
     hip.x-=.092*ask;hip.z-=.076*ask+.024*answering;
+    if(ask&&windowOffset)hip.addScaledVector(windowOffset,ask);
     if(entry)hip.y+=ground*(1-ease(.6,2.43,t));
     // Release the door, let the cushion take his weight, then fold forward
     // to warm his hands. On the exhale he sinks back against the left bolster.
     const age=ride?t:entry?t-ENTRY_SECONDS:-2;
     const sit=ease(-.81,.06,age);
-    const rest=sit*(1-.49*pulse(.39,1.58,3.15,5.45,age));
+    const rest=warmHands?sit*(1-.49*pulse(.39,1.58,3.15,5.45,age)):sit;
     hip.y-=sit*.009+.012*pulse(-.62,-.17,-.09,.48,age);
     hip.z+=.004*sit;
     hip.x-=rest*.007;
@@ -240,9 +244,9 @@ export function createPerformance(man){
     if(idle)hip.add(V(shift,liftHip,sway).applyAxisAngle(up,heading));
     man.position.copy(hip);man.position.y-=rig.hip;man.rotation.y=heading;
     const internal=goal=>goal.clone().sub(hip).applyAxisAngle(up,-heading).add(V(0,rig.hip,0));
-    const warm=ride?pulse(.31,1.18,3.56,5.06,t):0;
-    const gaze=ride&&t<4.86?atTime(takes.sit_chair_idle_look_around,t):null;
-    const glance=ride?pulse(.38,1.26,3.31,4.86,t):0;
+    const warm=ride&&warmHands?pulse(.31,1.18,3.56,5.06,t):0;
+    const gaze=ride&&warmHands&&t<4.86?atTime(takes.sit_chair_idle_look_around,t):null;
+    const glance=gaze?pulse(.38,1.26,3.31,4.86,t):0;
     // Two uneven short runs with a pause and a change of pressure.
     const pressure=ride?1-.89*pulse(1.90,2.35,2.52,2.89,t)-.6*ease(3.77,5.32,t):0;
     const stroke=sin(9.6*t+1.23*sin(2.41*t)-.23*t*t)*pressure*warm;
@@ -262,9 +266,9 @@ export function createPerformance(man){
       const left=i===0;
       // The cupped hand returns first. The upper hand has further to
       // travel, then each shoulder lets go after its palm settles.
-      const rub=ride&&t>3.56?1-(left?ease(3.56,4.87,t):ease(3.72,5.28,t)):warm;
+      const rub=ride&&warmHands&&t>3.56?1-(left?ease(3.56,4.87,t):ease(3.72,5.28,t)):warm;
       const releaseShoulder=left?ease(-.32,.27,age):ease(-.15,.46,age);
-      const relax=releaseShoulder*(1-pulse(.36,1.15,4.24,left?5.55:6.33,age));
+      const relax=warmHands?releaseShoulder*(1-pulse(.36,1.15,4.24,left?5.55:6.33,age)):releaseShoulder;
       const drop=(left?.021:.013)*relax;
       contact(i,ease(-.3,.07,age)*(1-ease(0,.19,rub)));
       let foot=V(sign*.116-shift,rig.hip-.735-liftHip,.014+sign*.053-sway);
@@ -299,7 +303,7 @@ export function createPerformance(man){
         wrist.lerp(V(sign*Math.max(.26,Math.abs(w.m[k])+.035),rig.hip+.021+w.m[k+1],w.m[k+2]*1.16-.034),w.envelope);
         elbow.lerp(V(sign*.73,-.56,.76),w.envelope);
         reach.z+=w.envelope*(w.m[k+2]-w.m[k+5])*1.85;
-        if(t>path.duration+.57){
+        if(!leaving&&t>path.duration+.57){
           const brace=left?V(-1.524,.924,.438):V(-1.069,.94,.696);
           brace.lerp(left?V(-1.343,.699,.205):V(-1.143,.785,.61),ask);
           // Leave room for the high knee on the cambered shoulder.
@@ -390,6 +394,9 @@ export function createPerformance(man){
       const knee=entry&&left?.25*pulse(3.72,4.077,4.21,4.531,t):0;
       p[left?'left':'right']={wrist,foot,reach,edge,elbow,curl,anklePitch,ankleYaw,knee,rub,pull,drape,drop,stroke};
     }
+    // Retain the fitted door and foot contacts when another rider carries
+    // something, reaches for the belt or gestures over their lap.
+    pose?.(p,{phase,t,internal,ask,hail:hail*pulse(.34,.88,1.71,2.15,signalTime)});
     rig.apply(p);
     return a?.angle??0;
   }

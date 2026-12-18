@@ -190,6 +190,15 @@ export class Environment {
     target.mist=THREE.MathUtils.lerp(target.mist,.97,this._townFog);
     target.cloudCover=THREE.MathUtils.lerp(target.cloudCover,.98,this._townFog);
     target.warmth*=1-this._townFog;
+    const remembered=this.recollectionAir;
+    if(remembered){
+      // Match the overcast that made this particular road memorable. Keep
+      // the live precipitation front, temperature and all physics untouched.
+      const {weight,cloudCover,mist,warmth}=remembered;
+      target.mist=THREE.MathUtils.lerp(target.mist,mist,weight);
+      target.cloudCover=THREE.MathUtils.lerp(target.cloudCover,cloudCover,weight);
+      target.warmth=THREE.MathUtils.lerp(target.warmth,warmth,weight);
+    }
     this._climateTarget = target;
     this._weather = damp(this._weather, target.weatherAmount, 32, dt);
     this._mist = damp(this._mist, target.mist, 48, dt);
@@ -236,7 +245,7 @@ export class Environment {
     // retained. Keep the fog colour coupled to the natural day cycle.
     this.scene.fog.color.lerp(this._hemiDay,this.hillMist*daylight*.61);
     // Keep a smaller analytic share for mirrors and direct rendering.
-    const fogBase = .006 + this.hillMist*.006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
+    const fogBase = .006 + (this.recollectionMist||0) + this.hillMist*.006 + this._townFog*.002 + this._mist * .0057 + this._weather * .002 + (1-daylight)*.001 + this._snowBlend*this._weather*.001-clearing*.0005;
     // Weather owns density. The old survey clarity override also ran during
     // ordinary destination arrivals, clearing up to 68% of the streaming cover.
     this.scene.fog.density=this._applyFogImmediately?fogBase:damp(this.scene.fog.density,fogBase,5,dt);
@@ -247,6 +256,7 @@ export class Environment {
     // shared PMREM so their combined diffuse energy does not bleach foliage.
     this.ambient.intensity = (1-daylight)*.36 + daylight*(.17-this._cloudCover*.04-this._weather*.025);
     this.sun.intensity = this._sunStrength * (4.8+clearing*14.5);
+    if(remembered)this.sun.intensity*=1+remembered.weight*(.45-remembered.weatherAmount*.54);
     this.sun.color.copy(this._sunDay).lerp(this._sunDusk, clamp(twilight + clearing*.79 + this._warmth * .55, 0, 1));
     // Morning light down the street canyon after rain. Feather over several
     // blocks and keep sky, shadow map and reflected light on the same bearing.

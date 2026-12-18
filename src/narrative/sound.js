@@ -1,0 +1,250 @@
+import {FOLEY, makeFoley} from './foley.js';
+
+const unit = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
+function ramp(t, from, to) {
+  const x = unit((t - from) / (to - from));
+  return x * x * (3 - 2 * x);
+}
+
+// No player, context or network request is created at boot. Authored effects
+// and replacement recordings share the driving game's gesture gate, master
+// volume, limiter and suspension clock. Missing takes are captions only.
+export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
+  const caption = document.createElement('div');
+  caption.className = 'story-voice';
+  caption.hidden = true;
+  caption.setAttribute('role', 'status');
+  caption.setAttribute('aria-atomic', 'true');
+  caption.innerHTML = '<small></small><span></span>';
+  app.append(caption);
+
+  const levels = {dialogue: 1, radio: 1, effects: 1};
+  const buffers = new Map(), contacts = new Set(), beds = new Map();
+  let bus, channels, current, disposed = false, captions = true, hidden = false;
+  let starts = 0, failures = 0, step = 0, lastSwell = -Infinity, clarity = 0;
+  const mixState = {weather: 1, vehicle: 1, ambience: 1, window: 0, rainFloor: 0};
+
+  function connect() {
+    if (disposed) return false;
+    const next = audio.getBus();
+    if (next?.context.state !== 'running') return false;
+    bus = next;
+    if (!channels) {
+      channels = {};
+      for (const key of Object.keys(levels)) {
+        const gain = bus.context.createGain();
+        gain.gain.value = levels[key];
+        channels[key] = gain;
+        gain.connect(bus.destination);
+      }
+    }
+    return true;
+  }
+  function setVolume(channel, value) {
+    if (disposed || !Object.hasOwn(levels, channel)) return;
+    levels[channel] = unit(value);
+    const gain = channels?.[channel];
+    if (gain) gain.gain.setTargetAtTime(levels[channel], gain.context.currentTime, .018);
+  }
+  function visibility() {
+    caption.hidden = !captions || hidden || !current;
+  }
+  function player(buffer, channel, level, pan, {offset = 0, duration, rate = 1, loop = false, hz} = {}) {
+    const context = bus.context, nodes = [];
+    const source = context.createBufferSource(), gain = context.createGain();
+    nodes.push(source, gain);
+    source.buffer = buffer;
+    source.loop = loop;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    let output = source, filter;
+    if (hz) {
+      filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = hz;
+      filter.Q.value = .72;
+      nodes.push(filter);
+      output.connect(filter);
+      output = filter;
+    }
+    output.connect(gain);
+    output = gain;
+    if (pan && context.createStereoPanner) {
+      const panner = context.createStereoPanner();
+      panner.pan.value = pan;
+      nodes.push(panner);
+      output.connect(panner);
+      output = panner;
+    }
+    output.connect(channels[channel]);
+    function release() {
+      contacts.delete(voice);
+      for (const node of nodes) node.disconnect();
+      source.onended = null;
+    }
+    const voice = {
+      gain: gain.gain, filter,
+      stop() {
+        if (!source.onended) return;
+        source.stop();
+        release();
+      }
+    };
+    source.onended = release;
+    if (duration === undefined) source.start(0, offset);
+    else source.start(0, offset, duration);
+    return voice;
+  }
+
+  function cancel() {
+    if (!current) return;
+    current.request?.abort();
+    current.voice?.stop();
+    if (current.channel === 'radio') {
+      beds.get('carrier')?.stop();
+      beds.delete('carrier');
+    }
+    current = null;
+    caption.hidden = true;
+  }
+  async function loadTake(cue) {
+    const {line, channel, request, offset} = cue;
+    const {context} = bus, at = context.currentTime;
+    try {
+      const response = await fetcher(line.file, {signal: request.signal});
+      if (!response.ok) throw Error('Missing take');
+      const bytes = await response.arrayBuffer();
+      if (cue !== current) return;
+      if (bytes.byteLength > 768000) throw Error('Oversize take');
+      const clip = await context.decodeAudioData(bytes);
+      if (cue !== current || context.state === 'closed') return;
+      // Never play late audio over another phrase. The context clock pauses
+      // on blur even when networking or decoding continues in the background.
+      const seek = offset + context.currentTime - at;
+      const duration = Math.min(clip.duration, line.seconds) - seek;
+      if (duration <= 0) return;
+      const radio = channel === 'radio';
+      const pan = radio ? -.2 : line.speaker === 'Driver' ? .09 : line.id[0] === 'A' ? 0 : -.3;
+      cue.voice = player(clip, channel, radio ? .94 : 1, pan, {
+        offset: seek, duration, hz: radio ? 1190 : 0
+      });
+      if (radio) reception();
+      starts++;
+    } catch {
+      if (!request.signal.aborted) failures++;
+    }
+  }
+  function say(line, channel = 'dialogue', offset = 0) {
+    if (disposed || !line || offset >= line.seconds) return;
+    cancel();
+    if (channel !== 'radio') channel = 'dialogue';
+    current = {line, channel, offset, remaining: line.seconds - offset};
+    caption.firstChild.textContent = line.speaker;
+    caption.lastChild.textContent = line.text;
+    visibility();
+    if (channel === 'radio') reception();
+    if (line.recorded && line.file && connect()) {
+      current.request = new AbortController();
+      void loadTake(current);
+    }
+  }
+  function update(dt) {
+    if (current && dt > 0) {
+      current.remaining -= dt;
+      if (current.remaining <= 0) cancel();
+    }
+  }
+
+  function fx(id, level = 1) {
+    if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0)) return;
+    if (!buffers.has(id)) buffers.set(id, makeFoley(bus.context, id));
+    const rate = id === 'step' ? [1, .914, 1.077, .968][step++ % 4] : 1;
+    contacts.add(player(buffers.get(id), 'effects', unit(level), FOLEY[id].pan, {rate}));
+  }
+  function bed(id, gain, pan, hz, rate, channel = 'effects') {
+    let loop = beds.get(id);
+    if (!loop && gain > 0 && bus.noise) {
+      loop = player(bus.noise, channel, 0, pan, {loop: true, hz, rate});
+      beds.set(id, loop);
+    }
+    if (!loop) return;
+    if (!(gain > 0)) {
+      loop.stop();
+      beds.delete(id);
+    } else loop.gain.setTargetAtTime(gain, bus.context.currentTime, .13);
+  }
+  function reception() {
+    // Only a speaking receiver opens its noise gate. The signal improves on
+    // the dome approach even when the corresponding take is still missing.
+    if (current?.channel !== 'radio' || !connect()) return;
+    bed('carrier', .021 * (1 - clarity) ** 2, -.2, 1720, 1.13, 'radio');
+    const filter = current.voice?.filter;
+    if (!filter) return;
+    const now = bus.context.currentTime;
+    filter.frequency.setTargetAtTime(1190 + 670 * clarity, now, .08);
+    filter.Q.setTargetAtTime(.72 - .48 * clarity, now, .08);
+  }
+  function setSignal(value) {
+    const next = unit(value);
+    if (Math.abs(next - clarity) < .005 && next !== 0 && next !== 1) return;
+    if (next === clarity) return;
+    clarity = next;
+    reception();
+  }
+  function mix({window = 0, sea = 0, speed = 0, rain = 0, decline = 0} = {}) {
+    if (disposed) return;
+    const open = unit(window);
+    const ambience = 1 - unit(decline);
+    mixState.window = open;
+    mixState.ambience = ambience;
+    audio.setNarrativeMix(mixState);
+    // The real rain processor already opens towards the left, independently
+    // of its door sensor. Wind and breakers get through that same aperture.
+    if ((!open && !beds.has('wind')) || !connect()) return;
+    const now = bus.context.currentTime;
+    if (open && now - lastSwell < .066) return;
+    lastSwell = now;
+    const surf = open * unit(sea) * ambience;
+    const swell = .72 + .16 * Math.sin(now * .86) + .12 * Math.sin(now * .49);
+    bed('wind', open * (.039 + .069 * unit(Math.abs(speed) / 90) + .014 * unit(rain)), -.68, 155, .82);
+    bed('surf', surf * (.12 + .195 * swell), -.51, 249, .57);
+    bed('spray', surf * (.009 + .041 * swell ** 3), -.71, 1270, .95);
+  }
+  function opening(t) {
+    if (disposed) return;
+    const active = t != null;
+    mixState.weather = active ? ramp(t, 7.19, 10.35) : 1;
+    mixState.vehicle = active ? ramp(t, 24.29, 25.4) : 1;
+    mixState.ambience = active ? ramp(t, 16, 23.95) : 1;
+    mixState.rainFloor = active ? .68 * (1 - ramp(t, 28.85, 31.7)) : 0;
+    mixState.window = 0;
+    audio.setNarrativeMix(mixState);
+    if (active && connect()) bed('room', .073 * (1 - ramp(t, 7.31, 13.75)), 0, 195, .72);
+  }
+  function stop() {
+    cancel();
+    for (const voice of contacts) voice.stop();
+    for (const voice of beds.values()) voice.stop();
+    beds.clear();
+    lastSwell = -Infinity;
+  }
+  function dispose() {
+    if (disposed) return;
+    stop();
+    audio.setNarrativeMix();
+    for (const channel of Object.values(channels || {})) channel.disconnect();
+    buffers.clear();
+    caption.remove();
+    disposed = true;
+  }
+  return {
+    say, cancel, update, fx, foley: fx, mix, opening, stop, dispose, setVolume, setSignal,
+    hide(value) { hidden = value; visibility(); },
+    setCaptions(value) { captions = value; visibility(); },
+    get state() {
+      return {line: current?.line.id, caption: caption.hidden ? '' : current.line.text,
+        channel: current?.channel, starts, failures, contacts: contacts.size,
+        beds: [...beds.keys()], mix: {...mixState}, levels: {...levels}, clarity};
+    }
+  };
+}

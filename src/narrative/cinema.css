@@ -1,0 +1,122 @@
+.recollection,
+.recollecting:not(.opening-active)::before,
+.recollection-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.recollecting:not(.opening-active)::before {
+  content: "";
+  z-index: 200;
+  background: #010203;
+}
+
+.recollection {
+  z-index: 200;
+  color: #f0f1ef;
+  text-shadow: 0 1px 4px #131718ad, 0 2px 16px #121b1b80;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.recollection:focus { outline: none }
+.recollection-shade {
+  pointer-events: none;
+  background: #010203;
+}
+
+.recollection-title {
+  position: absolute;
+  top: 17%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 380 clamp(21px, 3.2vw, 64px)/1 var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: .47em;
+  padding-left: .47em;
+  text-shadow: 0 1px 6px #0d161a8a, 0 0 28px #182127;
+  pointer-events: none;
+}
+
+.recollection-skip {
+  position: absolute;
+  bottom: max(2.5%, env(safe-area-inset-bottom));
+  right: max(2.5%, env(safe-area-inset-right));
+  min-height: 44px;
+  min-width: 56px;
+  padding: 10px;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: 550 13px/1.4 var(--font-ui);
+  text-shadow: inherit;
+  opacity: .7;
+  transition: opacity .22s;
+}
+
+.recollection-skip kbd { margin-right: .5em }
+.recollection-skip:focus-visible,
+.recollection-skip:hover { opacity: 1 }
+.recollection[data-quiet] .recollection-skip:not(:hover):not(:focus-visible) { opacity: .34 }
+
+.story-voice {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  width: fit-content;
+  max-width: min(47ch, 76%);
+  bottom: max(10%, 68px);
+  left: 0;
+  right: 0;
+  margin: auto;
+  padding: .38em .82em .5em;
+  text-align: center;
+  text-wrap: balance;
+  color: #fbfbf8;
+  background: #0a1013ad;
+  border-radius: .14em;
+  font: 520 clamp(15px, 1.48vw, 28px)/1.42 var(--font-ui);
+  text-shadow: 0 1px 4px #10191c;
+}
+
+.story-voice small {
+  display: block;
+  margin-bottom: .16em;
+  font-size: .65em;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+  color: #eadfcc;
+}
+
+.opening-active .story-voice {
+  z-index: 201;
+  bottom: 6%;
+  padding: .25em .52em .3em;
+  line-height: 1.3;
+  font-size: clamp(16px, 1.92vw, 35px);
+}
+
+.opening-active .story-voice small {
+  display: inline;
+  margin-right: .7em;
+  font-size: .89em;
+  font-weight: 550;
+  letter-spacing: .012em;
+  text-transform: none;
+}
+
+body:not([data-ui-state="playing"]) #app:not(.opening-active) .story-voice,
+.photo-active .story-voice,
+.story-voice[hidden],
+.recollection[hidden] { display: none }
+
+@media (pointer: coarse) {
+  .recollection-skip kbd { display: none }
+}
+
+@media (max-width: 740px), (max-height: 520px) {
+  .story-voice { max-width: 72%; bottom: 14% }
+  .opening-active .story-voice { font-size: clamp(14px, 2vw, 18px) }
+}

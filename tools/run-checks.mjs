@@ -26,6 +26,11 @@ const suites = {
     'handbrake-clutch', 'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
+  narrative: [
+    'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
+    'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger',
+    'narrative-director', 'narrative-variants', 'narrative-trip',
+  ],
   encounter: [
     'homecoming', 'homecoming-fit', 'west-reach-driving', 'west-reach-cameras',
     'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'local-skin',
@@ -46,7 +51,7 @@ const suites = {
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|encounter|world|roads]');
+  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.

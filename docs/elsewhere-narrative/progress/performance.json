@@ -1,0 +1,712 @@
+{
+  "baseline": "7027de376194848bf59d6e044dcca7141d6b4be0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.22.3",
+  "scope": "Jolt at 60 Hz, 120 settling steps excluded. Timings are diagnostic. Chromium uses software rendering. See performance.md.",
+  "build": {
+    "before": {
+      "sourceSha256": "655550d606fc93de02129ceb911801d129133f82e20d277842aa91441d1cd3f6",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "emitted": {"files":42,"bytes":6810056,"gzipBytes":2250670},
+      "js": {"files":33,"bytes":4194428,"gzipBytes":1232049},
+      "desktopCode": {"files":18,"bytes":3482585,"gzipBytes":1008547}
+    },
+    "after": {
+      "sourceSha256": "58c75b8d17ed6bd6e0f1ce3545f81d9d0339b260560dbfa7360f21c14e8dee99",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "emitted": {"files":49,"bytes":6907219,"gzipBytes":2293963},
+      "js": {"files":40,"bytes":4288267,"gzipBytes":1274508},
+      "desktopCode": {"files":22,"bytes":3559079,"gzipBytes":1041610}
+    },
+    "off": {
+      "sourceSha256": "58c75b8d17ed6bd6e0f1ce3545f81d9d0339b260560dbfa7360f21c14e8dee99",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "emitted": {"files":49,"bytes":6907219,"gzipBytes":2293963},
+      "js": {"files":40,"bytes":4288267,"gzipBytes":1274508},
+      "desktopCode": {"files":22,"bytes":3559079,"gzipBytes":1041610}
+    },
+    "finalBuildOnly": {
+      "sourceSha256": "4ac8ade9c0da65e331a8a0d5747e2d33909dff6c9a2504f098565286498e3711",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "emitted": {"files":49,"bytes":6911235,"gzipBytes":2296052},
+      "js": {"files":40,"bytes":4292283,"gzipBytes":1276598},
+      "desktopCode": {"files":22,"bytes":3562594,"gzipBytes":1043470},
+      "checkedQaAndReferenceExclusions": true
+    }
+  },
+  "browser": {
+    "before": {
+      "query": "qa=1&route=keeper&weather=rain&stream-trace=1",
+      "browser": "156.0.8078.79",
+      "adapter": {"vendor":"google","architecture":"swiftshader","device":"","description":"","isFallbackAdapter":true},
+      "viewport": {"width":480,"height":270},
+      "dpr": 1,
+      "frames": 4,
+      "visits": [
+        {
+          "cache": "cold",
+          "mode": "third-person",
+          "position": [-24473.247509,141.18984,-58551.601703],
+          "pixels": [480,270],
+          "weather": 0.83,
+          "wetness": 0.94,
+          "scene": "balanced",
+          "reflections": "full",
+          "firstObservedMs": 84785.5,
+          "readyBodyBytes": 122380742,
+          "resourceTiming": {"count":128,"overflow":false,"reportedBytes":122379661,"zeroTransfer":1},
+          "afterReadyBodyBytes": 299834,
+          "totalBodyBytes": 122680576,
+          "requestCount": 149,
+          "narrativeAssets": [],
+          "ready": {"heapBytes":354920072,"threeBytes":424710794,"textures":110,"draws":322,"triangles":821793},
+          "input": {"heapBytes":357199432,"threeBytes":428905098,"textures":111,"draws":323,"triangles":821794},
+          "audio": "running",
+          "stream": {"revision":54,"loaded":53,"pending":28,"maximum":121},
+          "drivingStageMs": 36.4,
+          "maxStageMs": 12,
+          "frameIntervalsMs": [11660.2,799.9,12716.2,15282.7],
+          "callbackMs": [622.5,82,89.2,117],
+          "physicsSteps": [6,6,6,6],
+          "metres": 0.061445,
+          "recoveries": 0,
+          "deviceLost": null,
+          "errors": []
+        },
+        {
+          "cache": "warm",
+          "mode": "third-person",
+          "position": [-24473.247509,141.18984,-58551.601703],
+          "pixels": [480,270],
+          "weather": 0.83,
+          "wetness": 0.94,
+          "scene": "balanced",
+          "reflections": "full",
+          "firstObservedMs": 91457.8,
+          "readyBodyBytes": 122348363,
+          "resourceTiming": {"count":128,"overflow":false,"reportedBytes":122379661,"zeroTransfer":1},
+          "afterReadyBodyBytes": 332213,
+          "totalBodyBytes": 122680576,
+          "requestCount": 149,
+          "narrativeAssets": [],
+          "ready": {"heapBytes":355569764,"threeBytes":424710794,"textures":110,"draws":322,"triangles":821793},
+          "input": {"heapBytes":358941324,"threeBytes":428905098,"textures":111,"draws":323,"triangles":821794},
+          "audio": "running",
+          "stream": {"revision":54,"loaded":53,"pending":28,"maximum":121},
+          "drivingStageMs": 41.1,
+          "maxStageMs": 12.4,
+          "frameIntervalsMs": [12279.1,350,12382.8,12582.8],
+          "callbackMs": [276.7,61.5,113.2,99.8],
+          "physicsSteps": [6,6,6,6],
+          "metres": 0.061445,
+          "recoveries": 0,
+          "deviceLost": null,
+          "errors": []
+        }
+      ]
+    },
+    "after": {
+      "query": "qa=1&route=keeper&weather=rain&stream-trace=1",
+      "browser": "156.0.8078.79",
+      "adapter": {"vendor":"google","architecture":"swiftshader","device":"","description":"","isFallbackAdapter":true},
+      "viewport": {"width":480,"height":270},
+      "dpr": 1,
+      "frames": 4,
+      "visits": [
+        {
+          "cache": "cold",
+          "mode": "third-person",
+          "position": [-24473.247509,141.18984,-58551.601703],
+          "pixels": [480,270],
+          "weather": 0.83,
+          "wetness": 0.94,
+          "scene": "balanced",
+          "reflections": "full",
+          "openingLayer": true,
+          "endingLayer": true,
+          "firstObservedMs": 93486.3,
+          "readyBodyBytes": 122381426,
+          "resourceTiming": {"count":128,"overflow":false,"reportedBytes":122352956,"zeroTransfer":1},
+          "afterReadyBodyBytes": 332213,
+          "totalBodyBytes": 122713639,
+          "requestCount": 153,
+          "narrativeAssets": [],
+          "ready": {"heapBytes":356363880,"threeBytes":418997195,"textures":109,"draws":321,"triangles":821227},
+          "input": {"heapBytes":357721896,"threeBytes":423191499,"textures":110,"draws":322,"triangles":821228},
+          "audio": "running",
+          "stream": {"revision":54,"loaded":53,"pending":28,"maximum":121},
+          "drivingStageMs": 36.6,
+          "maxStageMs": 11.6,
+          "frameIntervalsMs": [12446.7,733.3,15099.4,13599.4],
+          "callbackMs": [614.7,210.7,114.8,119.4],
+          "physicsSteps": [6,6,6,6],
+          "metres": 0.061445,
+          "recoveries": 0,
+          "deviceLost": null,
+          "errors": []
+        },
+        {
+          "cache": "warm",
+          "mode": "third-person",
+          "position": [-24473.247509,141.18984,-58551.601703],
+          "pixels": [480,270],
+          "weather": 0.829967,
+          "wetness": 0.940049,
+          "scene": "balanced",
+          "reflections": "full",
+          "openingLayer": true,
+          "endingLayer": true,
+          "firstObservedMs": 91236.9,
+          "readyBodyBytes": 122381426,
+          "resourceTiming": {"count":132,"overflow":false,"reportedBytes":122413924,"zeroTransfer":1},
+          "afterReadyBodyBytes": 332213,
+          "totalBodyBytes": 122713639,
+          "requestCount": 153,
+          "narrativeAssets": [],
+          "ready": {"heapBytes":356836202,"threeBytes":423191499,"textures":110,"draws":322,"triangles":821228},
+          "input": {"heapBytes":357465440,"threeBytes":423191499,"textures":110,"draws":322,"triangles":821228},
+          "audio": "running",
+          "stream": {"revision":54,"loaded":53,"pending":28,"maximum":121},
+          "drivingStageMs": 46.2,
+          "maxStageMs": 19.1,
+          "frameIntervalsMs": [13301.8,583.3,12982.8,13182.8],
+          "callbackMs": [546.7,167.8,91.1,101.8],
+          "physicsSteps": [6,6,6,6],
+          "metres": 0.061209,
+          "recoveries": 0,
+          "deviceLost": null,
+          "errors": []
+        }
+      ]
+    },
+    "off": {
+      "query": "qa=1&route=keeper&weather=rain&stream-trace=1&narrative=0",
+      "browser": "156.0.8078.79",
+      "adapter": {"vendor":"google","architecture":"swiftshader","device":"","description":"","isFallbackAdapter":true},
+      "viewport": {"width":480,"height":270},
+      "dpr": 1,
+      "frames": 4,
+      "visits": [
+        {
+          "cache": "cold",
+          "mode": "third-person",
+          "position": [-24473.247509,141.18984,-58551.601703],
+          "pixels": [480,270],
+          "weather": 0.83,
+          "wetness": 0.94,
+          "scene": "balanced",
+          "reflections": "full",
+          "openingLayer": false,
+          "endingLayer": false,
+          "firstObservedMs": 96120,
+          "readyBodyBytes": 122381426,
+          "resourceTiming": {"count":132,"overflow":false,"reportedBytes":122413924,"zeroTransfer":1},
+          "afterReadyBodyBytes": 332213,
+          "totalBodyBytes": 122713639,
+          "requestCount": 153,
+          "narrativeAssets": [],
+          "ready": {"heapBytes":356463795,"threeBytes":424718177,"textures":110,"draws":322,"triangles":821793},
+          "input": {"heapBytes":357208239,"threeBytes":428912481,"textures":111,"draws":323,"triangles":821794},
+          "audio": "running",
+          "stream": {"revision":54,"loaded":53,"pending":28,"maximum":121},
+          "drivingStageMs": 32.5,
+          "maxStageMs": 9.1,
+          "frameIntervalsMs": [12746.9,816.6,13832.7,13366.2],
+          "callbackMs": [712.6,51.1,146.3,150.2],
+          "physicsSteps": [6,6,6,6],
+          "metres": 0.061445,
+          "recoveries": 0,
+          "deviceLost": null,
+          "errors": []
+        }
+      ]
+    }
+  },
+  "regressions": {"before":{"passed":37,"checks":37,"failures":[]},"after":{"passed":37,"checks":37,"failures":[]},"final":{"passed":37,"checks":37,"failures":[]}},
+  "handoff": {
+    "pose": {"x":-24380.296855,"z":-44261.091829,"y":144.813228,"yaw":1.876092,"id":"elsewhere","roadId":"coast-feeder-88","index":776,"direction":-1},
+    "settled": {"position":{"x":-24380.308594,"y":145.71405,"z":-44261.082031},"speed":0,"recoveries":0},
+    "held": {"position":{"x":-24380.308594,"y":145.715118,"z":-44261.082031},"speed":0,"recoveries":0},
+    "moving": {"position":{"x":-24396.486328,"y":144.991989,"z":-44256.050781},"speed":-11.220279,"recoveries":0},
+    "drift": 0,
+    "travel": 16.942035
+  },
+  "director": {
+    "terrainSetupMs": 215.821296,
+    "coldControl": [{"i":17524,"road":"greywater-coast/part-5-1","contextMs":140.121551,"directorMs":0.045979}],
+    "runs": [
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":153947704},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":153954968},
+          {"seconds":5400,"roads":32,"saveBytes":9613,"postGcHeap":153974648},
+          {"seconds":7200,"roads":32,"saveBytes":9627,"postGcHeap":154016752}
+        ],
+        "queries": 33231,
+        "contextMs": {"count":432000,"mean":0.000446,"p50":0.00007,"p95":0.001342,"p99":0.002704,"max":8.733366,"over50":0},
+        "directorMs": {"count":432000,"mean":0.000683,"p50":0.00012,"p95":0.00052,"p99":0.000941,"max":24.119653,"over50":0},
+        "slow": []
+      },
+      {
+        "mode": "seated photographer stub",
+        "checkpoints": [{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154114616}],
+        "queries": 480,
+        "contextMs": {"count":6240,"mean":0.001255,"p50":0.00015,"p95":0.001763,"p99":0.004206,"max":5.221545,"over50":0},
+        "directorMs": {"count":6240,"mean":0.003662,"p50":0.000531,"p95":0.001372,"p99":0.002524,"max":12.83582,"over50":0},
+        "slow": []
+      },
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":154153496},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":154153976},
+          {"seconds":5400,"roads":32,"saveBytes":9613,"postGcHeap":154110064},
+          {"seconds":7200,"roads":32,"saveBytes":9627,"postGcHeap":154124256}
+        ],
+        "queries": 33231,
+        "contextMs": {"count":432000,"mean":0.000337,"p50":0.00007,"p95":0.001232,"p99":0.002293,"max":8.218337,"over50":0},
+        "directorMs": {"count":432000,"mean":0.000642,"p50":0.00014,"p95":0.000732,"p99":0.001413,"max":24.070479,"over50":0},
+        "slow": []
+      },
+      {
+        "mode": "seated photographer stub",
+        "checkpoints": [{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154130512}],
+        "queries": 480,
+        "contextMs": {"count":6240,"mean":0.000805,"p50":0.00007,"p95":0.001221,"p99":0.001773,"max":2.75963,"over50":0},
+        "directorMs": {"count":6240,"mean":0.001569,"p50":0.00052,"p95":0.001042,"p99":0.002464,"max":1.436874,"over50":0},
+        "slow": []
+      },
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":154188456},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":154182296},
+          {"seconds":5400,"roads":32,"saveBytes":9613,"postGcHeap":154148232},
+          {"seconds":7200,"roads":32,"saveBytes":9627,"postGcHeap":154186376}
+        ],
+        "queries": 33231,
+        "contextMs": {"count":432000,"mean":0.000423,"p50":0.00007,"p95":0.001252,"p99":0.002173,"max":20.201925,"over50":0},
+        "directorMs": {"count":432000,"mean":0.000725,"p50":0.00015,"p95":0.000771,"p99":0.001482,"max":20.192401,"over50":0},
+        "slow": []
+      },
+      {
+        "mode": "seated photographer stub",
+        "checkpoints": [{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154115736}],
+        "queries": 480,
+        "contextMs": {"count":6240,"mean":0.001574,"p50":0.00007,"p95":0.001262,"p99":0.001743,"max":2.858788,"over50":0},
+        "directorMs": {"count":6240,"mean":0.001796,"p50":0.000451,"p95":0.000862,"p99":0.001863,"max":2.609285,"over50":0},
+        "slow": []
+      }
+    ]
+  },
+  "latestProbe": {
+    "terrainSetupMs": 244.701698,
+    "breathMs": [55.12937,0.559705,0.654627],
+    "runs": [
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":153949232},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":153958248},
+          {"seconds":5400,"roads":32,"saveBytes":9611,"postGcHeap":153975272},
+          {"seconds":7200,"roads":32,"saveBytes":9625,"postGcHeap":154010104}
+        ],
+        "meanDirectorMs": 0.000561,
+        "meanContextMs": 0.00136,
+        "slow": [{"i":8294,"road":"greywater-coast/part-3-1","contextMs":162.639457,"directorMs":0.013821}]
+      },
+      {"mode":"seated photographer stub","checkpoints":[{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154163400}],"meanDirectorMs":0.006773,"meanContextMs":0.001224,"slow":[]},
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":154183560},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":154159984},
+          {"seconds":5400,"roads":32,"saveBytes":9611,"postGcHeap":154115776},
+          {"seconds":7200,"roads":32,"saveBytes":9625,"postGcHeap":154141472}
+        ],
+        "meanDirectorMs": 0.000899,
+        "meanContextMs": 0.000691,
+        "slow": [{"i":182816,"road":"greywater-coast/part-53-1","contextMs":0.00007,"directorMs":62.309436}]
+      },
+      {"mode":"seated photographer stub","checkpoints":[{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154138344}],"meanDirectorMs":0.005499,"meanContextMs":0.000915,"slow":[]},
+      {
+        "mode": "ordinary, any offers passed",
+        "checkpoints": [
+          {"seconds":1800,"roads":32,"saveBytes":9386,"postGcHeap":154186608},
+          {"seconds":3600,"roads":32,"saveBytes":9423,"postGcHeap":154207608},
+          {"seconds":5400,"roads":32,"saveBytes":9611,"postGcHeap":154165584},
+          {"seconds":7200,"roads":32,"saveBytes":9625,"postGcHeap":154205928}
+        ],
+        "meanDirectorMs": 0.00118,
+        "meanContextMs": 0.00073,
+        "slow": [{"i":218519,"road":"greywater-coast/part-64-1","contextMs":0.000071,"directorMs":77.539541}]
+      },
+      {"mode":"seated photographer stub","checkpoints":[{"seconds":104,"roads":3,"saveBytes":1883,"postGcHeap":154136712}],"meanDirectorMs":0.000889,"meanContextMs":0.000682,"slow":[]}
+    ]
+  },
+  "foley": [
+    {"id":"breath","bytes":192276,"ms":[59.961965,36.468341,35.07779]},
+    {"id":"drop","bytes":18524,"ms":[1.084899,2.633321,0.99103]},
+    {"id":"key","bytes":19316,"ms":[1.167112,0.510562,1.006042]},
+    {"id":"wipe","bytes":62624,"ms":[8.015335,0.822217,2.546942]},
+    {"id":"return","bytes":60684,"ms":[0.532245,6.537388,7.775766]},
+    {"id":"step","bytes":21260,"ms":[0.104286,0.211045,0.321971]},
+    {"id":"fabric","bytes":55656,"ms":[0.208731,0.332997,0.32192]},
+    {"id":"hinge","bytes":62184,"ms":[0.189713,0.383903,0.386256]},
+    {"id":"door","bytes":31312,"ms":[0.34849,0.772163,0.539345]},
+    {"id":"seat","bytes":56804,"ms":[0.403272,0.673225,0.807015]},
+    {"id":"buckle","bytes":32108,"ms":[0.189203,0.313668,0.183224]},
+    {"id":"unbuckle","bytes":53188,"ms":[0.188421,0.342802,1.036868]},
+    {"id":"window","bytes":219004,"ms":[0.63683,1.168745,0.32207]},
+    {"id":"shutter","bytes":10232,"ms":[0.075232,0.110115,0.058978]},
+    {"id":"crackle","bytes":32196,"ms":[0.133569,0.195302,0.035423]}
+  ],
+  "separateBreathMs": {"before":[11.582813,9.634379,7.854931],"after":[12.579386,0.80779,0.563311]},
+  "take2": [
+    {"name":"rain","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":394,"triangles":1457387,"recoveries":0,"errors":[]},
+    {"name":"bend","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":650,"triangles":2202557,"recoveries":0,"errors":[]},
+    {"name":"key","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":195,"triangles":991683,"recoveries":0,"errors":[]},
+    {"name":"wipe","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":651,"triangles":2202697,"recoveries":0,"errors":[]},
+    {"name":"handoff","mode":"third-person","story":"solitude","rider":"idle","storyTicks":1,"meanStoryMs":2.7,"calls":536,"triangles":1855353,"recoveries":0,"errors":[]},
+    {"name":"sea","mode":"cockpit","story":"familiarity","rider":"idle","storyTicks":391,"meanStoryMs":0.048082,"calls":614,"triangles":2912295,"recoveries":0,"errors":[]},
+    {"name":"waiting","mode":"third-person","story":"familiarity","rider":"waiting","storyTicks":21,"meanStoryMs":0.6,"calls":244,"triangles":710296,"recoveries":0,"errors":[]},
+    {"name":"request","mode":"cockpit","story":"familiarity","rider":"asking","storyTicks":219,"meanStoryMs":0.382648,"calls":323,"triangles":1231927,"recoveries":0,"errors":[]},
+    {"name":"door","mode":"third-person","story":"familiarity","rider":"entry","storyTicks":164,"meanStoryMs":0.719512,"calls":264,"triangles":810722,"recoveries":0,"errors":[]},
+    {"name":"seat","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":228,"meanStoryMs":0.262719,"calls":333,"triangles":1230697,"recoveries":0,"errors":[]},
+    {"name":"slr","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":931,"meanStoryMs":0.12696,"calls":292,"triangles":1024352,"recoveries":0,"errors":[]},
+    {"name":"looking","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":1201,"meanStoryMs":0.099167,"calls":246,"triangles":998836,"recoveries":0,"errors":[]},
+    {"name":"black","mode":"cockpit","story":"disconnection","rider":"idle","storyTicks":241,"meanStoryMs":0.2361,"calls":274,"triangles":1002322,"recoveries":0,"errors":[]},
+    {"name":"postexit","mode":"cockpit","story":"familiarity","rider":"exiting","storyTicks":301,"meanStoryMs":0.22392,"recoveries":0,"errors":[]},
+    {"name":"postexit2","mode":"cockpit","story":"familiarity","rider":"idle","storyTicks":541,"meanStoryMs":0.556932,"recoveries":0,"errors":[]},
+    {"name":"again","mode":"cockpit","story":"reversal","rider":"idle","storyTicks":241,"meanStoryMs":0.182158,"recoveries":0,"errors":[]}
+  ],
+  "take3": [
+    {"name":"rain","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":138,"triangles":827703,"recoveries":0,"errors":[]},
+    {"name":"bend","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":647,"triangles":2189040,"recoveries":0,"errors":[]},
+    {"name":"key","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":207,"triangles":994084,"recoveries":0,"errors":[]},
+    {"name":"wipe","mode":"cockpit","story":"solitude","rider":"idle","storyTicks":0,"meanStoryMs":0,"calls":648,"triangles":2189180,"recoveries":0,"errors":[]},
+    {"name":"handoff","mode":"third-person","story":"solitude","rider":"idle","storyTicks":1,"meanStoryMs":5.1,"calls":536,"triangles":1853154,"recoveries":0,"errors":[]},
+    {"name":"sea","mode":"cockpit","story":"familiarity","rider":"idle","storyTicks":301,"meanStoryMs":0.029236,"calls":531,"triangles":2655734,"recoveries":0,"errors":[]},
+    {"name":"waiting","mode":"third-person","story":"familiarity","rider":"waiting","storyTicks":20,"meanStoryMs":0.46,"calls":249,"triangles":705112,"recoveries":0,"errors":[]},
+    {"name":"request","mode":"cockpit","story":"familiarity","rider":"asking","storyTicks":219,"meanStoryMs":0.583562,"calls":315,"triangles":1206912,"recoveries":0,"errors":[]},
+    {"name":"door","mode":"third-person","story":"familiarity","rider":"entry","storyTicks":164,"meanStoryMs":0.289634,"calls":265,"triangles":803028,"recoveries":0,"errors":[]},
+    {"name":"seat","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":228,"meanStoryMs":0.252193,"calls":323,"triangles":1209520,"recoveries":0,"errors":[]},
+    {"name":"slr","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":931,"meanStoryMs":0.109882,"calls":283,"triangles":1003552,"recoveries":0,"errors":[]},
+    {"name":"looking","mode":"cockpit","story":"familiarity","rider":"riding","storyTicks":1051,"meanStoryMs":0.120552,"calls":238,"triangles":978162,"recoveries":0,"errors":[]}
+  ],
+  "routes": {
+    "allCompleted": true,
+    "recoveries": 0,
+    "emergencyBuilds": 0,
+    "snow": 0,
+    "distances": [
+      {"name":"Greywater cliff road and coastal junctions","nearest":"narrows","distance":1610.196426},
+      {"name":"regional bends outside the city at 72 km/h","nearest":"old-growth","distance":7566.569801},
+      {"name":"Remote forest track","nearest":"pine","distance":8998.139799},
+      {"name":"Bracken inlet bridge","nearest":"sound-return","distance":7856.550152},
+      {"name":"Black Fell viaduct","nearest":"pine","distance":17428.263866},
+      {"name":"reservoir shore route","nearest":"stillwater","distance":704.00711}
+    ],
+    "recurring": [
+      {
+        "route": "Greywater cliff road and coastal junctions",
+        "step": 1216,
+        "slowByPass": [
+          [{"step":1216,"ms":102.705612,"previousMetres":183.499091},{"step":1216,"ms":142.00875,"previousMetres":183.480958},{"step":1216,"ms":113.008269,"previousMetres":183.50239}],
+          [{"step":1216,"ms":128.512517,"previousMetres":183.468807},{"step":1216,"ms":153.475044,"previousMetres":183.473695},{"step":1216,"ms":114.971001,"previousMetres":183.55625}]
+        ]
+      },
+      {
+        "route": "regional bends outside the city at 72 km/h",
+        "step": 6027,
+        "slowByPass": [
+          [null,null,{"step":6027,"ms":79.626194,"previousMetres":1904.366061}],
+          [{"step":6027,"ms":62.919337,"previousMetres":1904.366061},{"step":6027,"ms":93.4576,"previousMetres":1904.366061},{"step":6027,"ms":50.180563,"previousMetres":1904.366061}]
+        ]
+      }
+    ],
+    "columns": ["steps","elapsedP50ms","elapsedP95ms","elapsedP99ms","elapsedMaxMs","over50ms","maxErrorMetres","rebuilds","maxSliceMs"],
+    "threadExtraColumns": ["elapsedTotalMs","cpuTotalMs","cpuMaxMs","cpuOver50ms"],
+    "rows": [
+      {
+        "route": "Greywater cliff road and coastal junctions",
+        "pathSha256": "41534e86e333608284f6fc134661b0e24127e955466c54178448d6721ca686aa",
+        "length": 1743.248402,
+        "wetness": 0.8,
+        "before": [
+          [10568,0.239477,1.309422,3.963769,102.705612,1,0.180095,76,102.172549],
+          [10569,0.20869,1.31003,5.20799,142.00875,1,0.170841,76,141.602577],
+          [10568,0.215167,1.360159,4.991082,113.008269,4,0.180665,76,112.568761]
+        ],
+        "after": [
+          [10568,0.241972,1.352144,4.856781,128.512517,2,0.188757,76,127.858438],
+          [10568,0.242553,1.479033,5.880196,153.475044,6,0.17783,76,153.039153],
+          [10568,0.235712,1.366861,5.039777,114.971001,5,0.172394,76,114.480899]
+        ],
+        "threadBefore": [10568,0.199729,1.259936,3.961521,88.699441,2,0.171252,76,88.177839,3939.221804,3200.426,36.414,0],
+        "threadAfter": [10568,0.216686,1.383702,5.379504,265.540111,3,0.190796,76,264.703627,6002.440736,3894.915,129.57,2]
+      },
+      {
+        "route": "mere-city street junction",
+        "pathSha256": "37fd8e029a57c0e9a7cdfdb0bba32edccebc6c503ab99f9730a5daa6aa593c53",
+        "length": 727.33596,
+        "wetness": 0.8,
+        "before": [
+          [8654,0.225546,1.234871,2.975836,17.088786,0,0.30059,27,16.629171],
+          [8654,0.202716,0.770462,3.012482,56.153896,1,0.30059,27,53.740146],
+          [8654,0.205964,1.321576,4.449891,104.197324,3,0.30059,27,28.868707]
+        ],
+        "after": [
+          [8654,0.24736,1.372513,4.856083,51.264675,1,0.30059,27,33.541317],
+          [8654,0.261962,1.490285,5.763182,51.744521,1,0.30059,27,51.137763],
+          [8654,0.271836,1.355915,5.003883,228.927142,1,0.30059,27,225.484691]
+        ],
+        "threadBefore": [8654,0.26068,1.475549,6.473451,33.724096,0,0.30059,27,32.148985,4884.056287,3054.212,10.778,0],
+        "threadAfter": [8654,0.235623,1.332174,4.608011,84.144585,2,0.30059,27,83.615108,4019.190804,2896.726,45.144,0]
+      },
+      {
+        "route": "dunwich street junction",
+        "pathSha256": "536e46a6c16c2475fbb2a91ffb532cc1f2718c0bc7933c004829de69b885d6d3",
+        "length": 518.873784,
+        "wetness": 0.8,
+        "before": [
+          [6309,0.272276,1.431724,4.396354,24.482188,0,0.317078,22,22.99307],
+          [6309,0.254817,1.388073,5.956523,64.731014,1,0.314738,22,46.214036],
+          [6309,0.260366,1.481955,7.349403,83.809515,2,0.314395,22,74.702991]
+        ],
+        "after": [
+          [6307,0.297856,1.982521,11.471672,78.200592,1,0.313768,22,77.628084],
+          [6309,0.258266,1.535547,7.240941,47.941528,0,0.322875,21,31.332485],
+          [6310,0.305806,1.490994,7.724944,43.347715,0,0.318534,22,36.229675]
+        ],
+        "threadBefore": [6309,0.2871,1.534787,8.083008,46.884306,0,0.316474,22,46.295695,4098.670846,2793.454,16.006,0],
+        "threadAfter": [6307,0.26063,1.423254,6.280965,42.490847,0,0.316264,22,41.966942,3678.709719,2540.692,15.844,0]
+      },
+      {
+        "route": "greyhaven street junction",
+        "pathSha256": "24c94bbfa504a0ecfdaff29916c18e86a1c6a28c3506596e8069de1502467901",
+        "length": 453.46975,
+        "wetness": 0.8,
+        "before": [
+          [5388,0.378694,1.491564,4.095647,56.574338,1,0.234823,16,31.769376],
+          [5388,0.337651,4.660534,20.583423,108.696859,4,0.234823,16,56.803695],
+          [5388,0.327175,1.595361,5.738965,53.80205,1,0.234823,16,29.058286]
+        ],
+        "after": [
+          [5388,0.317816,1.446137,4.435585,38.227191,0,0.234823,16,37.267483],
+          [5388,0.347849,1.447891,6.401525,32.154002,0,0.234823,16,30.9531],
+          [5388,0.305186,1.344015,4.81955,37.643976,0,0.234823,16,36.861639]
+        ],
+        "threadBefore": [5388,0.310996,1.545044,6.539149,42.31615,0,0.234823,16,33.438244,3488.793859,2185.701,16,0],
+        "threadAfter": [5388,0.337466,1.506876,5.839892,54.394188,1,0.234823,16,35.462989,3608.083,2788.496,35.836,0]
+      },
+      {
+        "route": "Remote forest track",
+        "pathSha256": "8dda40805b7d740cd2eae854a9532b3201a18dbf8064ff9e20722d82ede04d29",
+        "length": 1076.910768,
+        "wetness": 0.8,
+        "before": [
+          [9407,0.25481,1.283564,2.386157,129.335122,2,0.208034,43,119.940895],
+          [9406,0.298499,1.523882,6.448976,34.857733,0,0.207036,43,34.248066],
+          [9406,0.285825,3.837355,8.901128,58.883187,1,0.209397,43,58.160717]
+        ],
+        "after": [
+          [9407,0.298568,1.453178,4.580181,76.780158,4,0.207895,43,55.716584],
+          [9406,0.308591,1.381552,4.094032,35.174358,0,0.208173,43,34.483655],
+          [9407,0.288801,1.309314,3.554466,33.286705,0,0.208034,43,26.437632]
+        ],
+        "threadBefore": [9407,0.252608,0.611316,1.975279,24.606138,0,0.207756,43,20.780027,3344.86941,3149.626,24.022,0],
+        "threadAfter": [9407,0.283726,1.337218,3.530132,30.28706,0,0.207895,43,29.717775,4808.482832,3696.794,21.512,0]
+      },
+      {
+        "route": "curved interchange: entrance, bridge, exit at 40 km/h",
+        "pathSha256": "363032a881d17a7b85513c24ba8af903b7b548ba7a5c481dda799f8d77a7ab85",
+        "length": 1696.921869,
+        "wetness": 0.8,
+        "before": [
+          [9305,0.155388,1.438284,5.364506,38.376508,0,0.178259,65,15.273008],
+          [9304,0.150491,1.531368,5.494075,91.42545,2,0.16671,65,88.727544],
+          [9305,0.153333,1.567851,6.842641,32.6554,0,0.180067,65,31.601372]
+        ],
+        "after": [
+          [9305,0.196604,2.237202,10.046335,91.537126,3,0.187634,65,45.748257],
+          [9304,0.194871,1.854151,7.511112,29.667426,0,0.173614,65,27.491174],
+          [9304,0.198076,2.012915,8.996932,79.107718,2,0.171152,65,63.823096]
+        ],
+        "threadBefore": [9305,0.204622,2.194647,6.800944,117.582919,2,0.175526,64,56.16732,6214.818657,4588.581,116.313,1],
+        "threadAfter": [9305,0.188522,3.142731,10.967428,96.319225,1,0.182752,65,36.219493,7170.572024,3844.834,56.089,1]
+      },
+      {
+        "route": "curved interchange: return journey at 40 km/h",
+        "pathSha256": "aaad5f998de7e93f26db4c7eb2702c6f72b4bfcf4f866f2671b9beffcf7cecaf",
+        "length": 1696.921869,
+        "wetness": 0.8,
+        "before": [
+          [9299,0.139879,1.225179,3.853669,57.17991,1,0.174141,65,15.180988],
+          [9300,0.161076,1.392108,7.741445,109.508847,3,0.17894,65,105.50773],
+          [9299,0.142103,1.259845,4.914359,76.755612,1,0.173025,65,46.011367]
+        ],
+        "after": [
+          [9300,0.182864,1.468175,7.019726,107.139159,2,0.178475,65,97.666641],
+          [9300,0.174211,1.364028,6.17531,176.776423,2,0.185046,65,155.931197],
+          [9299,0.169663,1.264127,5.33971,30.217795,0,0.172107,65,29.852219]
+        ],
+        "threadBefore": [9299,0.138251,1.232152,4.084526,43.385275,0,0.172929,65,26.398073,2965.627708,2586.492,43.73,0],
+        "threadAfter": [9300,0.1601,1.29718,6.186315,101.320492,3,0.160648,65,52.608296,4214.399821,2948.783,64.261,2]
+      },
+      {
+        "route": "regional bends outside the city at 72 km/h",
+        "pathSha256": "b08e63c01e6995e557529a45f6a4e4cc169afbba267791b0a425d2fc3f260e46",
+        "length": 2996.572678,
+        "wetness": 0.8,
+        "before": [
+          [9340,0.162762,1.302572,3.64933,64.66753,1,0.046916,95,34.136678],
+          [9340,0.217443,1.506109,6.392571,75.436385,3,0.046916,95,45.553702],
+          [9340,0.173344,1.390193,4.914649,79.626194,6,0.046916,95,79.249412]
+        ],
+        "after": [
+          [9340,0.185267,1.381889,5.529862,86.999069,4,0.046916,95,62.358599],
+          [9340,0.217195,1.443467,5.430266,93.4576,2,0.046916,95,92.932145],
+          [9340,0.206438,1.361092,5.651915,50.180563,1,0.046916,95,49.703641]
+        ],
+        "threadBefore": [9340,0.16668,1.299016,3.921696,40.689641,0,0.046916,95,40.330063,3490.522894,2694.618,17.322,0],
+        "threadAfter": [9340,0.169665,1.304389,4.878036,39.614361,0,0.046916,95,39.212338,4053.920475,2715.011,18.389,0]
+      },
+      {
+        "route": "north terminal sweeping fork",
+        "pathSha256": "c343cdf8f81f9b96c2bfb734cfbc1dbe885896d38d2af26cd65be9767c00e303",
+        "length": 959.094327,
+        "wetness": 0.8,
+        "before": [
+          [6505,0.115805,1.174729,3.518589,27.461712,0,0.094235,35,12.711589],
+          [6503,0.137951,1.262363,5.531101,95.676923,1,0.094574,35,95.227465],
+          [6503,0.116507,1.205582,4.179762,44.165966,0,0.094542,35,42.52437]
+        ],
+        "after": [
+          [6503,0.165027,1.286678,4.938055,28.237571,0,0.094622,35,27.478224],
+          [6503,0.150624,1.232297,4.665835,75.929077,1,0.09469,35,75.453208],
+          [6505,0.125637,1.207362,4.367729,59.356768,2,0.094502,35,58.703053]
+        ],
+        "threadBefore": [6505,0.131056,1.223403,4.140193,49.668124,0,0.094452,35,43.90601,2236.403938,1656.362,35.979,0],
+        "threadAfter": [6504,0.14655,1.222656,4.644745,81.148957,1,0.094228,35,32.994618,2470.09582,1789.401,49.162,0]
+      },
+      {
+        "route": "south terminal sweeping fork",
+        "pathSha256": "c05682a7a8b379466802fedfd0d9340b101eab71842629cda6d283dc633262da",
+        "length": 1019.532652,
+        "wetness": 0.8,
+        "before": [
+          [6931,0.252996,1.288411,3.487719,177.199072,1,0.478187,36,26.784841],
+          [6931,0.279433,1.509729,5.579216,82.461645,2,0.478187,36,40.090966],
+          [6931,0.241957,1.418234,4.556059,167.006053,3,0.478187,36,112.868103]
+        ],
+        "after": [
+          [6931,0.229774,1.288269,3.993729,74.721472,1,0.478187,36,20.281495],
+          [6931,0.256363,1.349392,4.880594,90.266999,1,0.478187,36,89.198091],
+          [6931,0.239157,1.312097,4.509106,106.262053,1,0.478187,36,105.414499]
+        ],
+        "threadBefore": [6931,0.259401,1.337202,4.803357,90.43062,1,0.478187,36,89.545542,3689.784731,2724.48,28.013,0],
+        "threadAfter": [6931,0.340261,1.482756,5.443183,52.128996,1,0.478187,36,39.428998,4133.531373,3262.105,43.845,0]
+      },
+      {
+        "route": "Bracken inlet bridge",
+        "pathSha256": "b151403fe72043887afcde89d6736c246a5ab343edf9ebdd67118c361f46d02d",
+        "length": 2505.480363,
+        "wetness": 0.8,
+        "before": [
+          [15159,0.180329,0.435578,1.973171,14.394708,0,0.122151,87,13.712491],
+          [15159,0.21096,1.236564,3.0217,83.773932,2,0.122151,87,45.554315],
+          [15159,0.180273,0.545346,2.599994,56.729637,1,0.122151,87,19.125398]
+        ],
+        "after": [
+          [15159,0.18684,0.412798,1.677391,16.556237,0,0.122151,87,14.025098],
+          [15159,0.184265,0.496572,2.792092,26.618786,0,0.122151,87,24.686759],
+          [15159,0.232006,0.644591,3.197572,38.134767,0,0.122151,87,35.172268]
+        ],
+        "threadBefore": [15159,0.17644,0.362434,1.74766,28.627546,0,0.122151,87,27.795814,4145.149847,3714.992,9.677,0],
+        "threadAfter": [15159,0.247201,1.122835,3.225959,202.485746,1,0.122151,87,31.625783,6728.686555,5112.547,114.162,1]
+      },
+      {
+        "route": "Black Fell viaduct",
+        "pathSha256": "ef4329c0860a2645803994cec73ce382a458ab1cddc3d7ea2e7bf0d996b51eb1",
+        "length": 664.107149,
+        "wetness": 0.8,
+        "before": [
+          [4119,0.339636,1.699603,5.058673,79.610201,3,0.180436,24,70.189795],
+          [4119,0.388955,2.038897,13.468943,109.164114,4,0.179199,24,95.279476],
+          [4119,0.35595,1.697175,5.51559,112.831399,3,0.180601,24,74.625041]
+        ],
+        "after": [
+          [4119,0.416594,2.060134,10.639773,95.33857,1,0.180995,24,40.570735],
+          [4119,0.402862,2.076528,17.029817,106.797836,3,0.179948,24,106.303096],
+          [4119,0.449731,2.172462,6.78077,139.729689,3,0.180716,24,139.081291]
+        ],
+        "threadBefore": [4119,0.438163,1.77201,7.512216,39.432873,0,0.179844,24,32.497802,3315.88811,2654.861,19.998,0],
+        "threadAfter": [4119,0.388894,2.002704,17.64743,116.275017,5,0.180881,24,114.592633,3938.770215,2832.379,41.432,0]
+      },
+      {
+        "route": "reservoir shore route",
+        "pathSha256": "cbe9da4a00c9d85a08077c859b3eaae08b42b82f718d4fb0caef56540a8cb192",
+        "length": 2344.140104,
+        "wetness": 0.8,
+        "before": [
+          [14173,0.199147,0.498704,2.139266,25.102321,0,0.211846,97,17.79716],
+          [14173,0.202845,0.507175,2.80544,25.552237,0,0.209435,97,23.46157],
+          [14173,0.211991,1.245943,2.981081,49.32492,0,0.21106,97,23.11664]
+        ],
+        "after": [
+          [14173,0.226448,0.703571,2.883829,64.282814,1,0.213912,97,34.846206],
+          [14173,0.252144,1.322626,4.04193,55.213731,2,0.212486,97,29.479724],
+          [14173,0.236002,1.002973,2.660852,106.748016,5,0.21106,97,68.139264]
+        ],
+        "threadBefore": [14173,0.220834,0.643363,3.00866,56.609156,1,0.208795,97,26.39917,5586.487522,4417.495,34.915,0],
+        "threadAfter": [14173,0.211928,0.745178,2.84722,155.114144,1,0.209435,97,27.389854,5378.308304,4352.508,57.309,1]
+      },
+      {
+        "route": "countryside Y fork through the turn",
+        "pathSha256": "de3a9d7f4c500909ac7169c31c84873cf4e89ec60bb7ced5e3e01a260e37e1c0",
+        "length": 643.246206,
+        "wetness": 0.8,
+        "before": [
+          [3924,0.19146,1.429732,5.491494,37.132696,0,0.250952,25,25.583672],
+          [3924,0.210301,1.496058,7.241693,128.623102,3,0.250952,25,53.220476],
+          [3924,0.206994,1.498062,5.40025,83.433792,2,0.250952,25,83.018713]
+        ],
+        "after": [
+          [3924,0.251376,1.606034,9.194648,90.714536,1,0.250952,25,38.043254],
+          [3924,0.264354,1.65016,9.358607,34.659804,0,0.250952,25,34.053739],
+          [3924,0.270113,1.537284,5.420079,57.183562,1,0.250952,25,17.149905]
+        ],
+        "threadBefore": [3924,0.250258,1.48265,8.105476,36.717361,0,0.250952,25,36.053488,2308.449681,1805.035,19.986,0],
+        "threadAfter": [3924,0.249935,1.584156,5.821602,71.443434,1,0.250952,25,70.920248,2343.774586,2126.854,45.371,0]
+      },
+      {
+        "route": "North Meridian from scenic start",
+        "pathSha256": "17c359ee79f1734ad8af6936f3701dce05e0f5678246ac36d684fd6a9cca4e08",
+        "length": 2139.610227,
+        "wetness": 0.94,
+        "before": [
+          [7726,0.22878,1.634442,5.731309,29.710295,0,0.730012,86,29.114777],
+          [7729,0.226596,2.440555,8.656492,106.835535,2,0.732288,86,32.017846],
+          [7726,0.261456,1.960121,6.798767,99.340762,2,0.729432,86,51.176396]
+        ],
+        "after": [
+          [7725,0.245568,2.178373,6.853754,91.12108,4,0.72581,86,57.719125],
+          [7726,0.223584,1.871164,8.683958,75.341211,3,0.727631,86,49.127354],
+          [7726,0.240048,1.828127,6.256293,74.979609,2,0.724319,86,31.964415]
+        ],
+        "threadBefore": [7726,0.227091,2.006079,7.811999,31.767809,0,0.731275,86,30.724109,5690.679585,3786.933,23.589,0],
+        "threadAfter": [7729,0.287412,1.86824,6.533219,69.889136,1,0.729929,86,18.144744,5467.569414,4407.114,51.351,1]
+      }
+    ]
+  }
+}
