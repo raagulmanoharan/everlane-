@@ -91,6 +91,10 @@ test('Matched comparisons identify changes to driving, settings, inputs and phas
   assert.equal(summary.matched,3);
   assert.deepEqual(summary.repeatStalls,[5]);
   assert.equal(summary.investigate.length,4);
+  b.gaze=[-.52,-.08];
+  assert.deepEqual(compareVisits(a,b,'cold').mismatches,['protocol']);
+  a.gaze=[...b.gaze];
+  assert.deepEqual(compareVisits(a,b,'cold').mismatches,[]);
   b.runs[0].drive.sampleEnd[0]+=4;
   b.runs[0].inputs[0].actual=3;
   b.runs[0].ready.quality.ratio=.6;

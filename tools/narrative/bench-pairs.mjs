@@ -56,7 +56,7 @@ const settings=s=>s&&({
   quality:pick(s.quality,['ratio','baseRatio','minRatio','targetMs','reflectionTier']),
   scene:s.scene?.tier,adapter:s.renderer?.adapter
 });
-const protocol=r=>pick(r,['browser','software','viewport','dpr','profile','scenario','query','instructions','frames','skip','visits']);
+const protocol=r=>pick(r,['browser','software','viewport','dpr','profile','scenario','query','gaze','instructions','frames','skip','visits']);
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
 
 function sample(run){

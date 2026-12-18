@@ -183,7 +183,10 @@ export async function benchmark({files,output,label}) {
   assert(new URLSearchParams(query).has('qa')!==launch,'Launch needs a non-QA URL. Native traces need qa=1');
   const instructions=launch?[]:controls(scenario,frames,process.env.BENCH_INPUTS);
   const visits=process.env.BENCH_COLD_ONLY==='1' ? ['cold'] : ['cold','warm'];
-  const report = {label,software,viewport,dpr:remote?null:phone?2:1,query,frames,repeat,visits,
+  // The passenger must be outside both direct and reflected sight. Hold
+  // a modest glance towards the driver's side. Never force a departure.
+  const gaze=scenario==='exit'?[-.52,-.08]:null;
+  const report = {label,software,viewport,dpr:remote?null:phone?2:1,query,frames,repeat,visits,gaze,
     scenario,skip,instructions,profile:phone?(remote?'phone':'emulated-phone'):'desktop',
     scope:phone?'Mobile handoff screen only. No game renderer.':
       launch?'Normal Play. Browser rAF intervals, no QA hooks. Body bytes through control.':
@@ -266,6 +269,7 @@ export async function benchmark({files,output,label}) {
           // Rehearsal at station 6/59, 240 metres before Greywater.
           await page.evaluate(()=>{__everwild.relocateCounty('greywater-coast/part-88-2',6/59);});
         }
+        if(gaze)await page.evaluate(angles=>__everwild.look(...angles),gaze);
         run.ready=await page.evaluate(()=>{
           const s=__everwild.snapshot(),r=__everwild.rendererInfo();
           const timings=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
