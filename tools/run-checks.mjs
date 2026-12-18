@@ -29,7 +29,8 @@ const suites = {
   narrative: [
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
     'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger',
-    'narrative-director', 'narrative-variants', 'narrative-trip',
+    'narrative-director', 'narrative-foundations', 'narrative-ride-retry', 'narrative-variants', 'narrative-trip',
+    'narrative-perf-harness',
   ],
   encounter: [
     'homecoming', 'homecoming-fit', 'west-reach-driving', 'west-reach-cameras',
