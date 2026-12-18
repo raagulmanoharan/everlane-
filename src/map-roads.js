@@ -1,3 +1,4 @@
+import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
 import {worldRoadPoint} from './destination-road-network.js';
 
 // The county release contains through roads. The site engineer can replace
@@ -25,6 +26,11 @@ export function mapRoads(atlas,sites=[]){
       width:edge.width,count:edge.points.length,start:0,edge,site},points);
   }
   return paths;
+}
+
+// Retain original traversal order for stacked roads and fork tie-breaks.
+export function indexMapRoads(paths){
+  return createOrderedBoundsIndex(paths,({bounds:b})=>[b[0],b[2],b[1],b[3]]);
 }
 
 function projection(section,x,y,z){

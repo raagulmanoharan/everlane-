@@ -1,6 +1,7 @@
 import {cpSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
+import {drivePack} from './tools/world/drive-pack.mjs';
 import {defineConfig} from 'vite';
 
 // The normal build publishes every review gallery. The optional game build
@@ -14,10 +15,17 @@ export default defineConfig(({command, mode}) => {
     resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
   };
   const portable=mode==='game';
+  const pack=drivePack(resolve('public','.'+COUNTY_ASSET_ROOT));
   return {
+    define:{__DRIVE_MANIFEST__:JSON.stringify(pack.name)},
     build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
+      generateBundle(){
+        for(const [name,source] of pack.files){
+          this.emitFile({type:'asset',fileName:COUNTY_ASSET_ROOT.slice(1)+'/'+name,source});
+        }
+      },
       writeBundle(options) {
         const publicDir = resolve('public');
         // The source checkout keeps the comparison and bake inputs. Neither

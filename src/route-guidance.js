@@ -45,7 +45,7 @@ export function routeGuide(route){
   }
   turns.push({s:distance,arrow:'●',name:route.name});
   let cursor=1;
-  return function locate(pos){
+  return function locate(pos,lookahead=0){
     let best=Infinity,progress=0,next=cursor;
     for(let i=Math.max(1,cursor-20);i<Math.min(points.length,cursor+48);i++){
       const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
@@ -57,7 +57,16 @@ export function routeGuide(route){
     if(Math.hypot(pos.x-route.x,pos.z-route.z)<14&&distance-progress<25)return {arrived:true};
     if(best>30)return {lost:true};
     const turn=turns.find(t=>t.s>progress-7)||turns.at(-1);
-    return {...turn,metres:Math.max(0,turn.s-progress)};
+    const cue={...turn,metres:Math.max(0,turn.s-progress)};
+    if(lookahead>0){
+      let lo=cursor,hi=points.length-1;
+      while(lo<hi){
+        const mid=(lo+hi)>>>1;
+        if(points[mid].s<progress+lookahead)lo=mid+1;else hi=mid;
+      }
+      cue.ahead=points[lo];
+    }
+    return cue;
   };
 }
 

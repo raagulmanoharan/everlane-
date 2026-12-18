@@ -1,3 +1,4 @@
+import {installLotPages} from './lot-pages.js';
 import {hillGround} from './crosstown.js';
 import { decodePavement } from "./county-pavement.js";
 import { coastDistance, coastHeight } from "./county-coast.js";
@@ -30,7 +31,15 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 const terrainCubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
-export async function loadCountyAtlas(fetcher = fetch) {
+const cooked=typeof __DRIVE_MANIFEST__==='string'?__DRIVE_MANIFEST__:null;
+export async function loadCountyAtlas(fetcher=fetch,pack=cooked){
+  if(pack){
+    try{return await loadRelease(fetcher,pack);}
+    catch(error){console.warn('Compact geography unavailable. Loading original release.',error);}
+  }
+  return loadRelease(fetcher,'manifest.json.gz');
+}
+async function loadRelease(fetcher,manifestName){
   const root = COUNTY.assetRoot;
   const read = async (name, binary = false) => {
     const r = await fetcher(`${root}/${name}`);
@@ -47,6 +56,7 @@ export async function loadCountyAtlas(fetcher = fetch) {
                 .pipeThrough(new DecompressionStream("gzip")),
             ).arrayBuffer()
           : bytes.buffer;
+      if(binary==='bytes')return new Uint8Array(data);
       return binary
         ? decodeCountyFloatsAsync(data,{packed:name.endsWith('.df32.gz')})
         : JSON.parse(new TextDecoder().decode(data));
@@ -54,7 +64,7 @@ export async function loadCountyAtlas(fetcher = fetch) {
     return binary ? new Float32Array(await r.arrayBuffer()) : r.json();
   };
   const [manifest, trunk, sites, regions] = await Promise.all([
-    read("manifest.json.gz"),
+    read(manifestName),
     read("trunk.bin", true),
     read("sites.json"),
     read("regions.json"),
@@ -70,12 +80,14 @@ export async function loadCountyAtlas(fetcher = fetch) {
     }
     return data;
   };
-  const [points, pavement, measuredTerrain, terrain] = await Promise.all([
+  const [points, pavement, measuredTerrain, terrain, lotData] = await Promise.all([
     readParts(manifest.buffers.roads),
     readParts(manifest.buffers.pavement),
     Promise.all((manifest.measuredTerrain?.layers||[]).map(layer=>read(layer.file,true))),
     read(manifest.buffers.terrain||'terrain.bin',true),
+    manifest.lotPages?read(manifest.lotPages.file,'bytes'):null,
   ]);
+  installLotPages(manifest,lotData);
   return createCountyAtlas({
     manifest,
     points,

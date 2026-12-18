@@ -1,3 +1,4 @@
+import {horizon,roadAhead} from './drive-lookahead.js';
 import {updateGrass} from 'three.terrain.js';
 import {TUFT_LOD} from './groundcover-profile.js';
 import {GRASS_CULL,GRASS_FADE} from './grass-cover.js';
@@ -165,6 +166,15 @@ export function prioritizeJourney(world,tiles,position){
   // This reorders the same bounded reserve; it does not add more resident tiles.
   const q=world.county.nearest(position.x,position.z,{radius:24});
   if(q){const forward=Math.sign(q.tx*heading.x+q.tz*heading.z)||1,targets=[{x:position.x+q.tx*forward*155,z:position.z+q.tz*forward*155}];
+   // Follow the bend on the current edge in either direction. A valid
+   // navigation hint can extend beyond the edge, but never favour a U-turn.
+   const ahead=roadAhead(world.county,q,heading,horizon(world.travelSpeed));
+   if(ahead)targets.push(ahead);
+   const route=world.routeAhead;
+   if(route&&(route.x-position.x)*heading.x+(route.z-position.z)*heading.z>0){
+     for(const tile of tiles)tile.distance=Math.min(tile.distance,
+       ((tile.x*size-route.x)**2+(tile.z*size-route.z)**2)/(size*size)+2);
+   }
    targets.push(...world.county.streaming.targetsNear(position.x,position.z));
    for(const tile of tiles)for(const target of targets)tile.distance=Math.min(tile.distance,((tile.x*size-target.x)**2+(tile.z*size-target.z)**2)/(size*size)+4);
   }
