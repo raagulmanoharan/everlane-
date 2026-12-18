@@ -1,3 +1,4 @@
+import {REACH,STOP} from './west-reach.js';
 import {civicAt,civicSurface} from './civic-spaces.js';
 import {worksSurface} from './crosstown-street.js';
 import {roadSurfaceCandidates} from './destination-road-network.js';
@@ -70,16 +71,19 @@ export function vergeWalls(world,cell){
     // protect parallel slip lanes where a setback could enter their pavement.
     const offset=cell.width*.5+1.55;
     if(county.candidates(x+offset*nx,z+offset*nz,1).some(q=>q.edge!==cell.edge&&Math.abs(q.surfaceY-y)<1.8))continue;
-    const section=(p,c)=>{
+    const section=(p,c,index)=>{
       const dx=(p[0]-c[0])*2/cell.width,dz=(p[2]-c[2])*2/cell.width;
       // Terrain grading leaves a six-metre shelf even below steep cuts.
       // Hold back that bank with a taller wall and lower it on the valley side.
       const rise=county.terrainAt(p[0]+dx*7,p[2]+dz*7)-p[1];
       const h=.74+.28*Math.max(0,Math.min(1,rise/8))+.08*Math.sin(p[0]*.047+p[2]*.061)+.023*Math.sin(p[2]*.71+p[0]);
-      const point=(d,dy)=>[p[0]+dx*d,p[1]+dy,p[2]+dz*d];
+      // Set the actual wall, including its collider, back around the
+      // nearside lay-by. Shared station endpoints keep each return closed.
+      const setback=cell.edge===REACH&&side===1?2.64*Math.max(0,Math.min(1,3-Math.abs(index-STOP))):0;
+      const point=(d,dy)=>[p[0]+dx*(d+setback),p[1]+dy,p[2]+dz*(d+setback)];
       return [point(1.30,-.51),point(1.335,h),point(1.775,h),point(1.81,-.51)];
     };
-    const p=section(a,cell.centers[0]),q=section(b,cell.centers[1]);
+    const p=section(a,cell.centers[0],cell.index),q=section(b,cell.centers[1],cell.index+1);
     const strip=i=>[p[i],p[i+1],q[i],q[i+1]];
     walls.push({side,face:strip(0),top:strip(1),back:strip(2),start:[p[0],p[1],p[3],p[2]],end:[q[0],q[1],q[3],q[2]]});
   }

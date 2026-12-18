@@ -1,5 +1,11 @@
 # Asset credits
 
+## West Reach passenger
+
+The full character, skeleton, facial controls, original fabric and skin maps are Microsoft Rocketbox **Male_Adult_03**. The [pinned source](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Adults/Male_Adult_03) and [MIT licence](public/assets/homecoming/LICENSE.txt) cover the base. The Blender export scales the figure, prepares the maps and adds wire spectacles. The motion is original and runs in the game. Source hashes are in [tools/homecoming/source.json](tools/homecoming/source.json).
+
+The five lines are synthetic performances generated offline with [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) v1.0, Apache 2.0, via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), MIT. See the [takes, voice mixture and source hashes](public/assets/homecoming/voice.json). The engine and voice weights are excluded from the game. Door and belt foley reuse [car recordings](public/assets/car-audio/CREDITS.txt) and [impact recordings](public/assets/impacts/credits.json).
+
 ## High Pass
 
 - [Rock Face 03](https://polyhaven.com/a/rock_face_03) by Dario Barresi and Rico Cilliers. The new normal, displacement and roughness maps share one texture. [Source and checksums](public/assets/ROCK-FACE-LICENSE.txt).

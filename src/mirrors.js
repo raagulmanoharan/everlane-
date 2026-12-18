@@ -54,7 +54,15 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
   proxyFoliageView(virtualCamera);
   mirrors.push({name,mesh:result.mesh,target,material,camera:virtualCamera,width,height,updates:0,visible:false,updatedAt:-Infinity});
  }
- return{setRefreshRate(hz){if(!(hz>0))throw Error('Invalid mirror cadence');refreshHz=hz;},setMode(mode){for(const m of mirrors){m.mesh.material=mode==='cockpit'?m.material:exterior;m.updatedAt=-Infinity;}},update(mode,renderMain=null){
+ const sample=new THREE.Vector3();
+ return{left:mirrors.find(m=>m.name==='leftMirror').mesh.parent,
+  sees(point){
+    return mirrors.some(m=>{
+      if(!m.visible||!m.updates)return false;
+      sample.copy(point).project(m.camera);
+      return sample.z>=0&&sample.z<=1&&Math.abs(sample.x)<1.04&&Math.abs(sample.y)<1.04;
+    });
+  },setRefreshRate(hz){if(!(hz>0))throw Error('Invalid mirror cadence');refreshHz=hz;},setMode(mode){for(const m of mirrors){m.mesh.material=mode==='cockpit'?m.material:exterior;m.updatedAt=-Infinity;}},update(mode,renderMain=null){
   if(mode!=='cockpit')return renderMain?.();camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
   const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.

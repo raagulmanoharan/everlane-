@@ -26,6 +26,7 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
  const read=a=>({x:a.GetX(),y:a.GetY(),z:a.GetZ()}),readQ=a=>({...read(a),w:a.GetW()});
  const mass=config.mass||1100,half=config.chassisHalfExtents||[.85,.35,1.7];
  const curve=(target,points)=>{target.Clear();for(const [x,y]of points)target.AddPoint(x,y);};
+ let seatLoad=0;
  let simulationTime=0,lastBodyGroundContact=-Infinity;
  const box=own(new J.BoxShapeSettings(vec(...half)));box.AddRef();const offset=own(new J.OffsetCenterOfMassShapeSettings(vec(0,-tune.centreOfMassDrop,0),box));
  const shapeResult=own(offset.Create()),creation=own(new J.BodyCreationSettings(shapeResult.Get(),setP({x,y,z}),setQ({x:0,y:0,z:0,w:1}),J.EMotionType_Dynamic,1));
@@ -183,6 +184,14 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
   if(magnitude>.05){const air=HANDLING.airDrag*magnitude,ground=horizontal>.05?mass*9.81*rolling/horizontal:0;force.Set(-vx*(air+ground),-vy*air,-vz*(air+ground));raw.AddForce(force);}
   state.throttle=input.throttle;state.directionBrake=input.directionBrake;handling.steer=steer;handling.handbrake=input.handbrake;
   const angular=raw.GetAngularVelocity(),com=raw.GetCenterOfMassPosition();
+  // An occupied left seat loads the suspension at its measured lateral offset.
+  // Apply weight and the matching moment, leaving the original tune untouched.
+  if(seatLoad){
+    const weight=seatLoad*9.81;
+    force.Set(0,-weight,0);raw.AddForce(force);
+    force.Set(-.4*weight*2*(qx*qz-qw*qy),0,.4*weight*(1-2*(qy*qy+qz*qz)));
+    raw.AddTorque(force);
+  }
   for(let i=0;i<4;i++){
    const w=wheels[i],sample=assistWheels[i];sample.contact=w.HasContact();sample.spin=w.GetAngularVelocity()*wheelDefinitions[i].radius;sample.rolling=0;
    if(sample.contact){
@@ -340,5 +349,5 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
      if(condition.revision!==revision)debris.emit(condition.last,raw,simulationTime,condition.revision);
    }
    handling.groundedWheels=0;for(const w of wheels)if(w.HasContact())handling.groundedWheels++;handling.airborneSeconds=handling.groundedWheels?0:handling.airborneSeconds+this.timestep;wheelImpacts(before,this.timestep);updateState();},free(){debris.clear();system.SetContactListener(0);J.destroy(contactListener);system.RemoveStepListener(listener);system.RemoveConstraint(vehicle);J.destroy(listener);vehicle.Release();J.destroy(tyreContacts);for(const b of [...statics])removeCollider(b);for(const b of [...staged])discardCollider(b);bi.RemoveBody(id);bi.DestroyBody(id);for(const o of owned.reverse()){if(o===box)o.Release();else J.destroy(o);}J.destroy(world);}};
- return {sim,body,contacts,damage,debris,wheelAudio,vehicle:{hasGroundContact:()=>handling.groundedWheels>0||simulationTime-lastBodyGroundContact<.15,wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
+ return {sim,body,contacts,damage,debris,wheelAudio,vehicle:{setPassengerLoad:kg=>{seatLoad=Math.min(95,Math.max(0,kg));},hasGroundContact:()=>handling.groundedWheels>0||simulationTime-lastBodyGroundContact<.15,wheelIsInContact:i=>vehicle.GetWheel(i).HasContact(),wheelContactPoint:i=>read(vehicle.GetWheel(i).GetContactPosition())},wheelDefinitions,wheelState,drivetrain:{state,reset},input};
 }

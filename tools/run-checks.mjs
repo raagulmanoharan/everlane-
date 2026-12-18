@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
+    'homecoming', 'homecoming-fit',
     'patrol-opening', 'patrol-archive', 'patrol-audio', 'caretaker-cabin', 'caretaker-coast', 'county-echoes', 'patrol-landmarks',
     'highway-steering', 'crash-damage', 'tyre-spray', 'upland-passes', 'ridge-detail', 'collision-heights', 'county-route-planner', 'terrain-sectors', 'county-grass-patches',
     'drive-starts', 'crosstown-navigation', 'crosstown', 'crosstown-overgrowth', 'crosstown-canopies', 'snow-material', 'road-character', 'local-skin', 'live-texture-slots',
@@ -26,6 +27,7 @@ const suites = {
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   encounter: [
+    'homecoming', 'homecoming-fit', 'west-reach-driving',
     'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'local-skin',
     'vehicle-fit', 'driver-asset', 'driver-pose-cache', 'occupant-posture', 'vehicle-controls', 'camera-transitions', 'photography',
     'phone-controller', 'weather-glass-lifecycle', 'precipitation-transitions',

@@ -1,0 +1,55 @@
+{
+  "engine": "Kokoro 82M v1.0 (Apache-2.0), kokoro-onnx 0.6.1 (MIT), CPU",
+  "voice": "Stock bm_george 81% and bm_daniel 19%. Synthetic, offline. Dunwich pronounced as in Suffolk.",
+  "files": {
+    "dunwich": {
+      "text": "Going towards Dunwich?",
+      "reading": "Going towards Dunnitch?",
+      "pace": 0.94,
+      "seconds": 2.262,
+      "sha256": "0543809017b4ae41cfde59c9b3021cf8a956561f8ac03c358606ecde8d8b31e1"
+    },
+    "years": {
+      "text": "God, I haven’t been in one of these in years.",
+      "reading": "God, I haven’t been in one of these in years.",
+      "pace": 0.92,
+      "seconds": 3.443,
+      "sha256": "6cec23243bfb8b5f21fbc5f8aa7bc2d75fb711aff5609d573f846c34781cb9a1"
+    },
+    "place": {
+      "text": "Do you ever miss a place while you’re still there?",
+      "reading": "Do you ever miss a place, while you’re still there?",
+      "pace": 0.88,
+      "seconds": 3.457,
+      "sha256": "a201e10f40edaaed33480f34746fadf0f6a36cf1b04dd3c93c24d033371e781a"
+    },
+    "garden": {
+      "text": "I used to sit in my kitchen, looking out at the garden, and feel terribly homesick.",
+      "reading": "I used to sit in my kitchen, looking out at the garden... and feel terribly homesick.",
+      "pace": 0.88,
+      "seconds": 6.547,
+      "sha256": "a005c1cec93af4dce9886032dc533a28ee5e4c0fb87b0053d27fdebf3123ebde"
+    },
+    "never": {
+      "text": "Never understood that.",
+      "reading": "Never understood that.",
+      "pace": 0.98,
+      "seconds": 2.177,
+      "sha256": "a66405e74928f053ccfb6793758f46c397a17562cac5768edbb65749e008c76d"
+    }
+  },
+  "sources": [
+    {
+      "name": "kokoro-v1.0.onnx",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+      "bytes": 325505369,
+      "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    },
+    {
+      "name": "voices-v1.0.bin",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+      "bytes": 28214398,
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    }
+  ]
+}

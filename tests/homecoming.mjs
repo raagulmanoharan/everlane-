@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {homecomingStory,homecomingClock,delayFor} from '../src/homecoming.js';
+import {HOME_LINES} from '../src/homecoming-script.js';
+
+const bank=JSON.parse(readFileSync('public/assets/homecoming/voice.json'));
+assert.equal(HOME_LINES.length,5);
+for(const {id,seconds,text} of HOME_LINES){
+  const meta=bank.files[id],clip=readFileSync('public/assets/homecoming/'+id+'.mp3');
+  assert.equal(createHash('sha256').update(clip).digest('hex'),meta.sha256);
+  assert.equal(text,meta.text);
+  assert.equal(seconds,meta.seconds);
+  assert.ok(clip.length<110000&&seconds<8);
+}
+assert.equal(delayFor(()=>0),1800);
+assert.equal(delayFor(()=>1),2700);
+let value;
+const storage={getItem(){return value;},setItem(_,v){value=v;}};
+const clock=homecomingClock(storage,false,()=>.45);
+clock.drive(1800,0);
+assert.equal(clock.remaining,2205);
+clock.drive(17,15);
+assert.equal(homecomingClock(storage).remaining,2188);
+const preview=homecomingClock(storage,true);
+assert.equal(preview.eligible,true);
+preview.finish();
+assert.equal(homecomingClock(storage).spent,false);
+clock.drive(2188,12);
+assert.equal(homecomingClock(storage).eligible,true);
+
+function session(timer=homecomingClock(null,true)){
+  const log=[];
+  let time=0;
+  const story=homecomingStory(timer,e=>log.push({...e,time}));
+  function run(seconds,changes={}){
+    const view={enabled:true,grounded:true,speed:0,approach:true,ready:true,
+      beside:true,walk:3.41,distance:3,cover:0,hidden:true,...changes};
+    for(let i=0;i<Math.round(seconds*60);i++){time+=1/60;story.tick(1/60,view);}
+  }
+  return {story,log,run};
+}
+{
+  const {story,run,log}=session(clock);
+  run(1,{ready:false});run(1,{approach:false});
+  assert.equal(story.phase,'alone');
+  run(2,{speed:2.4});run(1.2);run(3,{grounded:false});run(1.2);
+  assert.equal(story.phase,'waiting');
+  run(.2,{passed:true});assert.equal(story.phase,'alone');
+  assert.deepEqual(log.map(e=>e.type),['missed']);
+  assert.equal(homecomingClock(storage).remaining,2205);
+  run(2);
+  assert.equal(story.phase,'alone');
+}
+{
+  clock.drive(2205,12);
+  const {story,run,log}=session(clock);
+  run(2);assert.equal(story.boarding,true);
+  const before=story.state;
+  run(5,{enabled:false});assert.deepEqual(story.state,before);
+  run(72);assert.equal(story.phase,'riding');
+  assert.equal(homecomingClock(storage).spent,true);
+  assert.deepEqual(log.map(e=>e.type),['approach','line','open','weight','close','seated','line']);
+  run(60,{speed:13});
+  assert.equal(story.phase,'riding','do not disappear before the crossing');
+  run(5,{speed:18,cover:1,hidden:false});assert.equal(story.phase,'riding');
+  run(.56,{speed:18,cover:1});run(.25,{speed:18,cover:1,hidden:false});
+  run(.6,{speed:18,cover:1});
+  assert.equal(story.phase,'riding');
+  run(.19,{speed:18,cover:1});assert.equal(story.phase,'gone');
+  const count=log.length;
+  run(200,{speed:18});assert.equal(log.length,count);
+}
+{
+  const {story,run,log}=session();
+  run(14);run(5,{speed:14,cover:1});assert.equal(story.phase,'riding');
+  run(48,{speed:15,hidden:false});
+  assert.equal(story.phase,'riding');
+  const lines=log.filter(e=>e.type==='line');
+  assert.deepEqual(lines.map(e=>e.text),HOME_LINES.map(l=>l.text));
+  const gap=lines[2].time-lines[1].time-lines[1].seconds;
+  assert.ok(gap>=20&&gap<20.03);
+  assert.equal(log.filter(e=>e.type==='chime'&&e.time<lines[4].time).length,0);
+  assert.ok(log.some(e=>e.type==='chime'));
+  run(3,{speed:15,speaking:true});assert.equal(story.phase,'riding');
+  run(1,{speed:15});assert.equal(story.phase,'gone');
+}
+{
+  const {story,run,log}=session();
+  run(14);run(223,{speed:13,bending:true});
+  assert.equal(story.phase,'riding');
+  run(5,{speed:13});assert.equal(story.phase,'riding');
+  run(1,{speed:13,bending:true});assert.equal(story.phase,'gone');
+  assert.equal(log.at(-1).type,'gone');
+}
+for(const when of [1,3,9,17]){
+  const {run,story,log}=session();
+  run(when);story.cancel();story.cancel();
+  assert.equal(story.boarding,false);
+  assert.equal(log.at(-1).type,when<14?'missed':'gone');
+}
+console.log('West Reach timing, isolation, five recordings, optional stop, gaze, detour and cancellation passed.');

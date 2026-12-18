@@ -175,7 +175,7 @@ export class Environment {
     this._applyFogImmediately=false;
   }
 
-  update(dt, position) {
+  update(dt, position, shelter=0) {
     dt = Number.isFinite(dt) ? clamp(dt, 0, .1) : 0;
     this.elapsed += dt;this.solarElapsed+=dt*SOLAR_CLOCK_RATE;
     updateHeightFog(this.elapsed);
@@ -221,8 +221,8 @@ export class Environment {
     const front=this.gustFront.update(dt,{weather:this._weather,target:target.weatherAmount,rain:this._rainIntensity,snow:this._snowBlend,wetness:this._wetness});
     const precipitationTarget=clamp((this._weather-.42)/.5,0,1)*(this._applyFogImmediately?1:front.rainGate);
     this._precipitation=this._applyFogImmediately?precipitationTarget:Math.min(this._precipitation+dt*.05,damp(this._precipitation,precipitationTarget,6,dt));
-    this._rainIntensity=this._precipitation*(1-this._snowBlend);
-    this._snowIntensity=this._precipitation*this._snowBlend;
+    this._rainIntensity=this._precipitation*(1-this._snowBlend)*(1-shelter);
+    this._snowIntensity=this._precipitation*this._snowBlend*(1-shelter);
     // Rain fills the existing film; quiet fronts only drain back to saturated
     // ground. Explicit dry QA overrides remain available for effect comparisons.
     const wetTarget=clamp(Math.max(WET_CLIMATE.minimum,target.wetness??WET_CLIMATE.minimum,this._rainIntensity*1.25+this._snowIntensity*.28),0,1);

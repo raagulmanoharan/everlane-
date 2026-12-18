@@ -1,3 +1,4 @@
+import {CUTTING,DUNWICH} from './west-reach.js';
 import {COUNTY} from './county-config.js';
 import {avenueAt} from './crosstown.js';
 import {HIGH_PASS} from './upland-passes.js';
@@ -14,6 +15,7 @@ export function destinations(atlas,sites){
   }
   for(const {id,road,index,name} of [
     {...HIGH_PASS,name:'High Pass'},
+    CUTTING,DUNWICH,
     {id:'sound',road:'peninsula-sound',index:20,name:'The Narrows'},
     {id:'crescent',road:'peninsula-crescent',index:20,name:'Crescent Water'}
   ]){

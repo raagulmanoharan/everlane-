@@ -1,3 +1,4 @@
+import {reachClearance} from './west-reach.js';
 import { districtRegion } from './county-districts.js';
 import { countySnowPotential } from './climate.js';
 import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
@@ -144,6 +145,7 @@ export function createCountySurfaceContext(county, {
       onSurface: !!best?.inside && (!Number.isFinite(y) || Math.abs(y-road.surfaceY)<.35) };
   }
   function clearance(x, z, { height = 1, groundY, margin = 0, includeSupports = true } = {}) {
+    if(reachClearance(x,z,margin))return -1;
     const b = bucket(x,z);
     let result = Infinity, base = groundY;const range={padding:radius+1e-8};
     const consider=r=>{

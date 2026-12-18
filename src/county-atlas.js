@@ -1,3 +1,4 @@
+import {REACH,PORTAL_EAST,PORTAL_WEST} from './west-reach.js';
 import {hillGround} from './crosstown.js';
 import { decodePavement } from "./county-pavement.js";
 import { coastDistance, coastHeight } from "./county-coast.js";
@@ -427,6 +428,8 @@ export function createCountyAtlas({
     railStats.segments++;railHazards[i]=mask|4;return mask;
   }
   function cellRails(i,r,flags){
+    // Both portal verges have continuous protection, including approach panels.
+    if(r.id===REACH&&i-r.start>=PORTAL_WEST-2&&i-r.start<PORTAL_EAST+2)return [true,true];
     let mask=0;const station=points[i*stride+3],end=r.start+r.count-2;
     // The photographed historic desert road has open gravel verges, not a
     // continuous highway barrier. Keep ordinary protection at county joins.

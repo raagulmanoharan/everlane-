@@ -101,7 +101,14 @@ export function createPhotography({renderer,scene,camera,cockpit,post,seed,onEnt
     if(e.code==='Space'||e.code==='KeyF'){e.preventDefault();if(!e.repeat){if(e.code==='Space')void capture();else focusAt();}}
     return true;
   }
-  return {enter,exit,capture,focusAt,zoom,key,pick,point,resize,updateView:sync,
+  function clearFrontSeat(){
+    // Rest on the level portion of the rear bench, lens forward. Leave
+    // the strap clear of the seatback. P and picking still use this prop.
+    root.position.set(-.26,.488,.788);
+    root.rotation.y=Math.PI-.06;
+    if(hover){hover=false;prompt.hidden=true;renderer.domElement.style.cursor='';}
+  }
+  return {enter,exit,capture,focusAt,zoom,key,pick,point,resize,updateView:sync,clearFrontSeat,
     click(ndc){if(active)return focusAt(ndc);if(pick(ndc)){enter();return true;}return false;},
     render(){if(active&&!capturing)finder.render(renderer);},
     get active(){return active;},get capturing(){return capturing;},get galleryOpen(){return gallery.openState;},

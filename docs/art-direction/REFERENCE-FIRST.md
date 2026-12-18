@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## West Reach
+
+The [ImageGen concept](west-reach/concept.webp) set the older passenger's silhouette, the wet pull-off, stone arch and quiet view across the front seat. The [in-game views and movement tests](west-reach/README.md) use a Blender-fitted avatar and the original sedan. West Reach has a single exceptional passenger. Ordinary travel through the county remains solitary.
+
 ## Night patrol
 
 The [ImageGen study](night-patrol/concept.webp) preceded work on the keeper’s car, ferry landing, old community, baths and observatory. [Game captures and production notes](night-patrol/README.md) document how the release uses the county and when the opening uses Blender. For the existing driving map, the player's two UI references guided the small position dot and the feathered road trace.

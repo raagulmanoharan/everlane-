@@ -7,7 +7,7 @@ export function createCountyDriver(world,vehicleConfig) {
     fs.readFileSync("public/assets/uploaded-car-surfaces.json"),
   ).vehicleConfig);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  return async function drive(name, path, targetSpeed = 5, {allowFlight=false}={}) {
+  return async function drive(name, path, targetSpeed = 5, {allowFlight=false,passengerKg=0}={}) {
     let length = 0;
     path = path
       .filter(
@@ -34,6 +34,7 @@ export function createCountyDriver(world,vehicleConfig) {
       trace: [],
     };
     try {
+      if(passengerKg)car.vehicle.setPassengerLoad(passengerKg);
       car.body.setTranslation(
         { x: first.x, y: first.y + 1.2, z: first.z },
         true,

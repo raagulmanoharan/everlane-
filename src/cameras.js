@@ -119,7 +119,11 @@ export function createDrivingCameras(camera,world,cockpit){
       }
       const fore=tracking.fore,side=tracking.side;
       offset.copy(eye);
-      offset.x-=side*.018;
+      // A deliberate glance at the passenger seat brings the eyes forward
+      // of the driver's near shoulder. Straight-ahead driving is unchanged.
+      const glance=smoothstep(yaw,.77,1.5);
+      offset.x-=side*.018+glance*(.072+.065*smoothstep(-pitch,.21,.69));
+      offset.z-=.092*glance;
       offset.z+=fore*(fore<0?.035:.027);
       offset.applyQuaternion(car.quaternion);
       camera.position.copy(position).add(offset);

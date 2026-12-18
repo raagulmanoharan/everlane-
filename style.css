@@ -1258,3 +1258,13 @@ body.reduce-ui-motion *:after {
   .patrol-film .patrol-date,.patrol-dialogue {bottom:max(11%,52px)}
 }
 .patrol-film:not([data-shot="1"]) .patrol-skip:not(:hover):not(:focus-visible){opacity:.33}
+
+/* Only the stranger's words. Keep the windscreen and existing controls clear. */
+.passenger-line {
+  z-index: 9;
+  bottom: max(11%, 62px);
+  margin: auto;
+  max-width: 47ch;
+  font-size: clamp(14px, 1.32vw, 22px);
+}
+.passenger-line[hidden] { display: none }

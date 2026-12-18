@@ -1,0 +1,254 @@
+import {Vector3,MathUtils} from 'three';
+import {passengerRig} from './passenger-rig.js';
+const {sin,cos,PI}=Math,{lerp,clamp}=MathUtils;
+const V=(...a)=>new Vector3(...a),up=V(0,1,0);
+const ease=(a,b,t)=>MathUtils.smoothstep(t,a,b);
+const pulse=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t));
+const wrap=a=>Math.atan2(sin(a),cos(a));
+
+// Keys are absolute surveyed cabin coordinates, in seconds. Hermite curves
+// with a slope limiter hold contacts without overshooting the sill or glass.
+function track(rows,t){
+  let i=0;
+  while(i<rows.length-2&&t>rows[i+1][0])i++;
+  const a=rows[i],b=rows[i+1],dt=b[0]-a[0],f=clamp((t-a[0])/dt,0,1);
+  return a.slice(1).map((_,j)=>{
+    j++;
+    const d=b[j]-a[j];
+    function slope(row,ref){
+      if(!row)return 0;
+      const m=(row[j]-ref[j])*dt/(row[0]-ref[0]);
+      return d*m<=0?0:2*m*d/(m+d);
+    }
+    return a[j]+d*f*f*(3-2*f)+f*(1-f)*((1-f)*slope(rows[i-1],a)-f*slope(rows[i+2],b));
+  });
+}
+const sitting=.57;
+const seat=[-.404,sitting,.002];
+// Pelvis, body heading, forward inclination, side bend. The torso folds
+// before crossing the roof rail and only straightens over the cushion.
+const weight=[
+ [0,-1.28,.834,.62,-.96,-.14,-.025],
+ [.52,-1.207,.764,.533,-.873,-.38,-.129],
+ [.85,-1.471,.781,.689,-.628,-.252,-.061],
+ [1.08,-1.513,.797,.675,-.557,-.214,-.056],
+ [1.36,-1.53,.81,.54,-.34,-.175,-.03],
+ [1.94,-1.31,.794,.105,-.12,-.25,-.08],
+ [2.5,-1.129,.735,-.024,.17,-.46,-.31],
+ [2.96,-.932,.645,-.012,.327,-.566,-.54],
+ [3.32,-.709,.593,.011,.28,-.509,-.658],
+ [3.66,-.514,.541,-.033,.27,-.433,-.16],
+ [3.93,-.461,.575,-.001,.22,-.36,.094],
+ [4.27,-.438,.572,.002,.17,-.314,.117],
+ [4.68,-.43,.57,.016,.05,-.239,.184],
+ [5.28,...seat,0,.106,.018],
+ [5.95,...seat,0,.154,0]
+];
+// Alternate the support leg. A pair of equal keys pins both the heel and
+// its facing direction to the shoulder while the other foot crosses.
+const leftHeel=[
+ [0,-1.35,.097,.52],[.54,-1.35,.097,.52],[.78,-1.512,.168,.589],
+ [1.055,-1.651,.097,.481],[1.60,-1.651,.097,.481],
+ [1.83,-1.518,.18,.162],[2.05,-1.284,.097,-.057],[3.26,-1.284,.097,-.057],
+ [3.73,-1.014,.399,-.195],[4.02,-.846,.577,-.266],[4.54,-.532,.426,-.637]
+];
+const rightHeel=[
+ [0,-1.21,.097,.72],[1.102,-1.21,.097,.72],[1.334,-1.273,.169,.531],
+ [1.556,-1.247,.097,.272],[2.095,-1.247,.097,.272],
+ [2.345,-1.052,.414,-.114],[2.67,-.893,.607,-.352],[3.26,-.577,.454,-.52],[3.62,-.32,.426,-.628]
+];
+const leftHand=[[0,-1.524,.924,.438],[.76,-1.694,.898,.422],[1.22,-1.789,.96,.366],[1.61,-1.539,1.038,.093],[2.2,-1.416,.954,-.26],[3.29,-1.1,.89,-.35],[4.16,-.857,.805,-.396],[4.69,-1.079,.789,-.366],[5.31,-.571,.853,-.188],[5.95,-.534,.818,-.215]];
+const rightHand=[[0,-1.069,.94,.696],[.46,-.99,.959,.298],[.77,-1.185,.973,.285],[.929,-1.242,.991,.563],[1.13,-1.131,.975,.472],[1.37,-1.126,1.014,.252],[1.73,-1.126,.947,-.04],[2.48,-.844,1.16,-.379],[2.87,-.645,1.036,-.45],[3.45,-.269,.831,-.256],[3.87,-.263,.806,-.208],[4.31,-.26,.81,-.2],[5.95,-.272,.819,-.215]];
+export function entryAt(t){
+  const [x,y,z,heading,lean,roll]=track(weight,t);
+  const swing=1-.13*ease(2.99,3.79,t)-.20*ease(3.82,4.34,t)-.67*ease(4.58,5.29,t);
+  const angle=1.075*ease(.50,1.59,t)*Math.max(0,swing);
+  const left=V(...track(leftHand,t)),right=V(...track(rightHand,t));
+  // Follow latch arc with the opening hand and pull shut by the armrest.
+  const onHinge=(x,y,z)=>V(x+.867,y,z+.806).applyAxisAngle(up,-angle).add(V(-.867,0,-.806));
+  // Pull with the right, release, then bring that hand around the trailing
+  // edge of the window. The left catches the inside and eases it shut.
+  const latch=track([[0,-1.017,.958,.277],[.31,-1.017,.958,.277],[.448,-.99,.957,.277],[.758,-.99,.97,.277],[.887,-1.033,.996,.553],[.966,-.724,.996,.596]],t);
+  right.lerp(onHinge(...latch),pulse(0,.447,.746,.966,t));
+  const pull=track([[1.54,-.595,.969,.187],[2.25,-.607,.963,.048],
+    [2.82,-.591,.869,-.216],[3.17,-.615,.831,-.311],[4.65,-.615,.831,-.311],[5.15,-.615,.831,-.311]],t);
+  left.lerp(onHinge(...pull),pulse(1.36,1.7,5.105,5.47,t));
+  return {x,y,z,heading,lean,roll,left,right,angle};
+}
+
+export function createPerformance(man){
+  const rig=passengerRig(man);
+  let path,clock=0,hail=0,turn=0,speech=0,breath=0;
+  function plan(from,heading){
+    // Approach from behind the open edge, never through the door swing.
+    // End on the local sill apron. The far shoulder may slope a few
+    // centimetres, but it cannot change the height of a door handle.
+    const target=V(-1.28,.038,.62);
+    const direction=target.clone().sub(from);direction.y=0;
+    const length=direction.length(),steps=Math.max(2,Math.ceil(length/.44)+1);
+    const duration=steps*.458,travelYaw=Math.atan2(-direction.x,-direction.z);
+    path={from,target,heading,steps,duration,travelYaw};
+    return duration+1.12;
+  }
+  function walkAt(t){
+    const {from,target,heading,steps,duration,travelYaw}=path;
+    const p=clamp((t-.46)/duration,0,1);
+    const theta=heading+wrap(travelYaw-heading)*ease(0,.65,t)+wrap(-.96-travelYaw)*ease(duration+.17,duration+.89,t);
+    const stride=p*steps,envelope=pulse(0,.58,steps-.58,steps,stride);
+    // Half steps on departure and arrival keep the support foot planted.
+    const progress=(stride<1?.5*stride*stride:stride>steps-1?steps-1-.5*(steps-stride)**2:stride-.5)/(steps-1);
+    const motion=sin(PI*stride)*envelope;
+    const center=from.clone().lerp(target,progress);
+    const foot=side=>{
+      // Opposite support contacts. Each sole has a stationary half-cycle.
+      const phase=stride+(side>0?1:0),u=(phase%2),step=Math.floor(phase/2)*2-(side>0?1:0);
+      const v=lerp(Math.max(0,step-1),Math.min(steps-1,step+1),ease(0,1,u))/(steps-1);
+      const ankle=from.clone().lerp(target,v);
+      ankle.y+=.098+.081*sin(PI*Math.min(1,u))*envelope;
+      const stance=lerp(.049,-.012,ease(0,.69,t));
+      // Turn out of the waiting stance before the first full stride.
+      // Toes leave last and meet the pavement after the heel.
+      const turnOut=ease(steps-1,steps,stride);
+      const plant=theta+wrap(-.96-theta)*turnOut;
+      const end=ankle.add(V(.118*side,0,.013+stance*side).applyAxisAngle(up,plant));
+      if(t<.94){
+        // The right foot makes a small pivot step. Only then is the left
+        // free to take the first stride, including on an oblique approach.
+        const f=side>0?ease(.04,.465,t):ease(.46,.91,t);
+        const start=from.clone().add(V(.116*side,.097,.014+.053*side).applyAxisAngle(up,heading));
+        if(side>0){
+          const planted=from.clone().add(V(.118,.098,.001).applyAxisAngle(up,travelYaw));
+          if(stride<1)end.copy(planted);
+          end.y+=.051*sin(PI*f);
+        }
+        if(f<1){
+          const y=end.y;
+          end.lerpVectors(start,end,f);end.y=y;
+        }
+      }
+      return end;
+    };
+    center.add(V(.045*motion,.831-.025*envelope*(1-motion*motion),0).applyAxisAngle(up,theta));
+    return {center,heading:theta,motion,stride,envelope,ankles:[foot(-1),foot(1)]};
+  }
+  function update(dt,phase,t,{voice=0,look=0,wave=0,steer=0,braking=0,origin=null}={}){
+    clock+=dt;
+    const entry=phase==='entry',ride=phase==='riding',walk=phase==='approach';
+    const breathing=sin(clock*1.71+.24*sin(.75*clock));
+    breath=lerp(breath,braking,1-Math.exp(-4*dt));
+    speech=lerp(speech,voice,1-Math.exp(-28*dt));
+    turn=lerp(turn,look,1-Math.exp(-3.25*dt));
+    hail=lerp(hail,wave,1-Math.exp(-3.5*dt));
+    const w=walk?walkAt(t):null,a=entry?entryAt(t):null;
+    const heading=ride?0:a?.heading??w?.heading??origin.heading;
+    // Bend to the window for the question, then straighten before reaching for the handle.
+    const ask=walk?pulse(-.49,.38,1.81,2.58,t-path.duration-1.12):0;
+    const hip=a?V(a.x,a.y,a.z):w?w.center:ride?V(...seat):origin.point.clone().add(V(0,.833,0));
+    const ground=path?.target.y??.038;
+    const answering=walk?sin((t-path.duration-1.12)*2.7)*ask:0;
+    hip.y-=.176*ask+.011*answering;
+    hip.x-=.092*ask;hip.z-=.076*ask+.024*answering;
+    if(entry)hip.y+=ground*(1-ease(.6,2.43,t));
+    const shift=entry||ride?0:.026*hail;
+    if(shift)hip.add(V(shift,0,0).applyAxisAngle(up,heading));
+    man.position.copy(hip);man.position.y-=rig.hip;man.rotation.y=heading;
+    const internal=goal=>goal.clone().sub(hip).applyAxisAngle(up,-heading).add(V(0,rig.hip,0));
+    const rub=ride?pulse(.31,1.18,3.56,5.06,t):0;
+    const glance=ride?pulse(.72,1.76,2.41,3.76,t):0;
+    // Two uneven short runs with a pause and a change of pressure.
+    const pressure=ride?1-.89*pulse(1.90,2.35,2.52,2.89,t)-.6*ease(3.77,5.32,t):0;
+    const stroke=sin(9.6*t+1.23*sin(2.41*t)-.23*t*t)*pressure*rub;
+    const nod=!walk&&!ride&&!entry?pulse(.63,1.08,1.24,1.79,t):0;
+    const swing=w?.motion||0;
+    const p={
+      lean:(a?.lean??(ride?.155-.138*rub-.064*breath-.019*stroke:walk?-.14-.68*ask-.052*answering:-.119-.031*nod))+.012*breathing,
+      twist:.025*sin(clock*.79)+.054*swing+turn*.15+.042*answering-.068*rub+(entry?.254*pulse(.035,.39,.75,1.32,t):0),
+      roll:(a?.roll??(ride?steer*.025:.026*sin(.91*clock)))+.028*swing,
+      pitch:(ride?-.133-.19*rub+.133*glance:entry?-.18:walk?-.116+.386*ask-.048*answering:-.008-.092*nod)+.026*sin(1.12*clock)+.046*speech,
+      yaw:turn-.267*glance+.109*hail-.296*ask+.066*answering-.152*rub+.036*sin(.71*clock)+.016*sin(2.1*clock),
+      blink:pulse(0,.093,.119,.24,(clock+1.26+.14*sin(clock*.52))%4.92),
+      stoop:ride?.081:entry?.081*ease(2.44,3.09,t):0,voice:speech
+    };
+    for(const [i,sign] of [-1,1].entries()){
+      const left=i===0;
+      let foot=V(sign*.116-shift,.109,.014+sign*.053);
+      let wrist=V(sign*.269,.883,-.095+.142*sign*swing);
+      const reach=V(sign*.06,-1,-.28),edge=V(0,-.15,1),elbow=V(sign*.5,-.27,.96);
+      let curl=.39;
+      if(w){
+        foot=internal(w.ankles[i]);
+        if(t>path.duration+.57){
+          const brace=left?V(-1.524,.924,.438):V(-1.069,.94,.696);
+          brace.lerp(left?V(-1.343,.699,.205):V(-1.143,.785,.61),ask);
+          const set=ease(path.duration+.57,path.duration+1.09,t);
+          wrist.lerp(internal(brace),set);
+          wrist.x+=sign*.061*sin(PI*set);
+          if(!left)elbow.x+=.65*ask+.425*set*(1-ask);
+        }
+      }
+      if(!ride&&!entry&&!left){
+        const lift=hail;
+        wrist.lerp(V(.414+.041*sin(3.4*clock),1.416+.025*sin(2*clock),-.263),lift);
+        // Roll the palm towards the approaching windscreen on the upstroke.
+        reach.set(.06-.145*lift,-cos(lift*PI),-.28+.10*lift-.75*sin(lift*PI));
+        edge.lerp(V(1,.012,-.13+.16*sin(clock*4.2)),lift);curl=lerp(.39,.107,lift);
+        elbow.lerp(V(.62,-1,.42),lift);
+      }
+      if(entry){
+        const ankle=V(...track(left?leftHeel:rightHeel,t));
+        ankle.y+=ground*(1-(left?ease(3.27,3.97,t):ease(1.96,2.51,t)));
+        foot=internal(ankle);
+        wrist=internal(left?a.left:a.right);
+        if(!left){
+          const brace=ease(2.38,3.52,t);
+          reach.lerp(V(-.21,-.12,-1),brace);
+          edge.lerp(V(.905,-.16,.09),brace);
+        }
+        const grip=left?pulse(2.39,3.026,5.09,5.47,t):pulse(.1,.4,.737,1.04,t);
+        curl=left?.244+.674*grip:.344+.61*grip-.212*ease(2.73,3.47,t);
+        const grasp=left?V(-.98,-.2,-.17):V(.9,-.438,-.06);
+        const facing=left?pulse(1.22,1.75,5.09,5.47,t):grip;
+        reach.lerp(grasp.applyAxisAngle(up,-a.angle-heading),facing);
+        edge.lerp(V(0,0,1).applyAxisAngle(up,-a.angle-heading),facing);
+        const tuck=left?ease(.55,1.5,t):ease(.07,.81,t);
+        elbow.z=lerp(.96,.52,tuck);elbow.y=lerp(-.27,-1,tuck);
+        elbow.x+=sign*.28*tuck;
+        if(!left){
+          elbow.x+=1.64*pulse(-.065,.13,1.087,1.74,t);
+          elbow.z-=.58*pulse(.013,.27,1.01,1.57,t);
+        }
+        if(left)elbow.x+=.32*pulse(4.87,5.17,5.57,5.91,t);
+      }
+      if(ride||entry&&t>4.89){
+        const settle=ride?1:ease(5.14,5.95,t);
+        const opening=ride?1:ease(4.94,5.55,t);
+        const slide=sign*.021*stroke;
+        const rest=left?V(-.539,.804,-.197):V(-.271,.8,-.221);
+        const goal=rest.lerp(V(-.392+sign*(.0326-.0021*stroke),.876+.013*sign+slide,-.259+.016*sign-.735*slide),rub);
+        // Keep wrists resting against the thighs. Breathing moves the
+        // shoulders, but can't drive the fingers into the trousers.
+        goal.y+=.002*(1-rub)+.005*breathing*rub;
+        wrist.lerp(internal(goal),settle);
+        if(entry)wrist.y+=(left?.052:0)*pulse(4.93,5.35,5.56,5.9,t);
+        foot.lerp(internal(left?V(-.532,.426,-.637):V(-.32,.426,-.628)),settle);
+        reach.lerp(V(-sign*(.21-.339*rub)-.105*rub,-.12+.54*rub,-1),opening);
+        edge.lerp(V(sign*(.905-.855*rub),-.16-.87*rub,.09),opening);
+        elbow.lerp(V(sign*(.68+.24*rub),-1,.42-.475*rub),settle);
+        curl=lerp(curl,.132-.114*rub,opening);
+      }
+      const step=w?Math.min(1,(w.stride+i)%2):0;
+      const pivot=left?-.96+.615*ease(.54,1.055,t)+.412*ease(1.60,2.05,t)-.067*ease(3.26,4.22,t)
+        :-.96+.75*ease(1.102,1.556,t)+.21*ease(2.095,2.65,t);
+      const rock=(a,b)=>-.21*sin(PI*2*clamp((t-a)/(b-a),0,1));
+      const anklePitch=w?-.34*sin(step*PI*2)*w.envelope:!entry?0:left?
+        rock(.54,1.055)+rock(1.60,2.05)+.31*pulse(3.29,3.63,4.04,4.45,t):rock(1.102,1.556);
+      const plant=left?ease(.46,.91,t):ease(.04,.465,t);
+      const ankleYaw=entry?(pivot-heading)*(1-ease(4.7,5.78,t)):walk?wrap(path.heading-heading)*(1-plant):0;
+      const knee=entry&&left?.25*pulse(3.72,4.077,4.21,4.531,t):0;
+      p[left?'left':'right']={wrist,foot,reach,edge,elbow,curl,anklePitch,ankleYaw,knee,rub};
+    }
+    rig.apply(p);
+    return a?.angle??0;
+  }
+  return {plan,update,rig};
+}
