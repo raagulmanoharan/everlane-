@@ -145,9 +145,21 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
       assert.ok(skull.max.y<roof.point.y,'head penetrated roof at '+t);
     }
     if(phase==='riding'){
-      if(t>2&&forwardGap===undefined)forwardGap=gapToSeat();
+      if(t>2&&forwardGap===undefined){
+        forwardGap=gapToSeat();
+        assert.ok(jacket.geometry.attributes.color.array.every(v=>v===1),'lap shadows persist after lifting hands');
+      }
       if(t>6.5&&restGap===undefined){
         restGap=gapToSeat();
+        const shadow=jacket.geometry.attributes.color;
+        const dim=[0,0];
+        for(let i=0;i<shadow.count;i++)if(shadow.getX(i)<.8){
+          const index=jacket.geometry.attributes.skinIndex.getX(i);
+          const name=jacket.skeleton.bones[index].name;
+          assert.ok(name.endsWith('_Thigh'),'palm shading must stay on trousers');
+          dim[name.includes('_L_')?0:1]++;
+        }
+        assert.ok(dim.every(n=>n>0&&n<30),'both palms need local contact shading '+dim);
         for(const side of ['L','R']){
           const gap=palmToLap(side);
           assert.ok(gap<.009,side+' palm hovering above thigh '+gap);

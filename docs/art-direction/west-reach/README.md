@@ -53,6 +53,10 @@ A blind viewer picked out the stiff, upright back and hovering fingers around 13
 
 A second viewer could see his back resting against the seat in profile but still saw arched hands in the front view. The fingertips cleared the cloth by only a few millimetres, while both palms were about four centimetres above it. Lowering the wrists independently and straightening the fingers brought the heels of the hands to within 3–6 mm of the thighs. There is now a separate check for the palms. The [comparison on the review page](../../../public/review/west-reach/index.html) uses the same cockpit angle for both poses.
 
+An independent viewer of the next version described him as reasonably comfortable but formal, with both hands landing together. The lower hand now returns about four tenths of a second before the upper one. Each shoulder drops after the hand on that side makes contact. A small patch of vertex shading follows the weight of each palm on the cloth and clears when he lifts it. The buffer stops changing once he settles. No shadow map or extra mesh is required for the hands.
+
+In a final blind comparison of the two cockpit stills, the viewer preferred the revised pose for the lower shoulders, backrest angle and palm support. They still flagged the raised knees and the similarity of the hand shapes. The same avatar and sedan are in both frames. The clothing differs, so this was a visual check of the whole image. The footwell check uses actual ankle positions.
+
 The Blender sweep sampled 1,861 poses at 60 Hz for the standard stop including the greeting. Four variations covered a further 2,008 poses at 24 Hz. Only the padded seat had accepted intersections. The checks include the jacket against the forearms, hands against each other and the lap, and moving skin against the car shell, glazing and hinged door. The grip test uses the door’s moving coordinates. These sweeps do not simulate cloth, hand pressure, or the full range of crash deformations.
 
 | At the window | On the road |

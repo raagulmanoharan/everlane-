@@ -20,9 +20,9 @@ export function passengerRig(root){
       inverse:node.parent.getWorldQuaternion(new Quaternion()).invert(),origin:node.position.clone()};
   });
   const b=name=>bones[name];
-  const pelvis=b('Pelvis'),temp=v(),up=v(0,1,0);
+  const pelvis=b('Pelvis'),temp=v(),up=v(0,1,0),forwardAxis=v(0,0,-1);
   function start(joint,parent){
-    return joint.position.subVectors(joint.bind,parent.bind).addScaledVector(up,joint.shift||0).applyQuaternion(parent.rotation).add(parent.position);
+    return joint.position.subVectors(joint.bind,parent.bind).addScaledVector(up,joint.shift||0).addScaledVector(forwardAxis,joint.fore||0).applyQuaternion(parent.rotation).add(parent.position);
   }
   function pose(joint,parent,rotation){
     joint.rotation.copy(rotation);
@@ -77,6 +77,8 @@ export function passengerRig(root){
       const {foot,anklePitch,wrist,reach,edge,curl,elbow}=p;
       // In this bind the clavicles descend from the neck. Counter its
       // head turn here so the wrists remain planted as his gaze moves.
+      // Relax downward along the rake of the seat, clear of the bolsters.
+      offset(side+'_Clavicle',0,-p.drop,-.72*p.drop);
       tilt(side+'_Clavicle','Neck',b('Spine2').rotation);
       leg(foot,v(sign*.17,.13+p.knee,-1),rot(anklePitch||0,p.ankleYaw,0));
       arm(wrist,elbow,frame(reach,edge).multiply(palm));
@@ -93,7 +95,7 @@ export function passengerRig(root){
     const j=b(name);
     // FBX armatures often export a 1/100 scale on the parent.
     const unit=j.node.parent.matrixWorld.getMaxScaleOnAxis();
-    j.shift=y;
+    j.shift=y;j.fore=-z;
     j.node.position.copy(j.origin).addScaledVector(temp.set(x,y,z).applyQuaternion(j.inverse),1/unit);
   }
   return {hip:pelvis.bind.y,bones,

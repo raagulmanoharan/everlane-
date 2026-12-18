@@ -1,4 +1,4 @@
-import {Vector3,MathUtils} from 'three';
+import {Vector3,MathUtils,Float32BufferAttribute} from 'three';
 import {ENTRY_SECONDS} from './homecoming.js';
 import {passengerRig} from './passenger-rig.js';
 import takes from './west-reach-takes.json' with {type:'json'};
@@ -87,8 +87,37 @@ export function entryAt(t){
   return {x,y,z,heading,lean,roll,left,right,angle};
 }
 
+// The car roof occludes the sun. Add only the local loss of skylight
+// beneath a resting palm. These two small areas are measured in the
+// trouser mesh's bind pose so they stay on the fabric over bumps.
+function lapContact(man){
+  const suit=man.getObjectByName('Mesh');
+  const geo=suit.geometry,n=geo.attributes.position.count;
+  const colour=new Float32BufferAttribute(new Float32Array(n*3).fill(1),3);
+  const patches=[[],[]],strength=[0,0],v=V();
+  for(let j=0;j<n;j++){
+    const bone=suit.skeleton.bones[geo.attributes.skinIndex.getX(j)].name;
+    if(!bone.endsWith('_Thigh'))continue;
+    suit.getVertexPosition(j,v).applyMatrix4(suit.matrixWorld);
+    const side=v.x<0?0:1;
+    const d=((Math.abs(v.x)-.113)/.066)**2+((v.y-(side?.563:.586))/.105)**2+((v.z+.091)/.042)**2;
+    if(d<3.8)patches[side].push([j,.79*Math.exp(-d)]);
+  }
+  geo.setAttribute('color',colour);
+  suit.material.vertexColors=true;
+  return (side,weight)=>{
+    if(weight===strength[side])return;
+    strength[side]=weight;
+    for(const [j,k] of patches[side]){
+      const shade=1-k*weight;
+      colour.setXYZ(j,shade,shade,shade);
+    }
+    colour.needsUpdate=true;
+  };
+}
+
 export function createPerformance(man){
-  const rig=passengerRig(man);
+  const rig=passengerRig(man),contact=lapContact(man);
   let path,clock=0,hailAge=0,turn=0,speech=0,breath=0;
   function plan(from,heading){
     // Approach from behind the open edge, never through the door swing.
@@ -196,26 +225,33 @@ export function createPerformance(man){
     if(idle)hip.add(V(shift,liftHip,sway).applyAxisAngle(up,heading));
     man.position.copy(hip);man.position.y-=rig.hip;man.rotation.y=heading;
     const internal=goal=>goal.clone().sub(hip).applyAxisAngle(up,-heading).add(V(0,rig.hip,0));
-    const rub=ride?pulse(.31,1.18,3.56,5.06,t):0;
+    const warm=ride?pulse(.31,1.18,3.56,5.06,t):0;
     const gaze=ride&&t<4.86?atTime(takes.sit_chair_idle_look_around,t):null;
     const glance=ride?pulse(.38,1.26,3.31,4.86,t):0;
     // Two uneven short runs with a pause and a change of pressure.
     const pressure=ride?1-.89*pulse(1.90,2.35,2.52,2.89,t)-.6*ease(3.77,5.32,t):0;
-    const stroke=sin(9.6*t+1.23*sin(2.41*t)-.23*t*t)*pressure*rub;
+    const stroke=sin(9.6*t+1.23*sin(2.41*t)-.23*t*t)*pressure*warm;
     const nod=!walk&&!ride&&!entry?pulse(.63,1.08,1.24,1.79,t):0;
     const stride=i=>w?w.m[i]*w.envelope:0;
     const p={
       rest,sit,
-      lean:(a?.lean??(ride?.155-.138*rub-.054*clamp(breath,-.05,.92)-.019*stroke:walk?-.14-.68*ask-.052*answering:-.119-.053*nod-.026*hail))+.012*breathing+stride(0)+stand(0)-.019*release*(idle?1:0),
-      twist:.025*sin(clock*.79)*(1-.65*rest)+.87*stride(2)+stand(2)*.85+turn*(.15-.12*rest)+(gaze?.[2]??0)*glance*.16+.042*answering-.068*rub+(entry?.254*pulse(.035,.39,.75,1.32,t):0),
-      roll:(a?.roll??(ride?steer*.025:.026*sin(.91*clock)))+.052*rest+stride(1)+stand(1)*1.17+(gaze?.[1]??0)*glance*.41,
-      pitch:(ride?-.181-.216*rub+.179*glance-.067*pulse(3.9,5.1,6.07,7.7,t):entry?-.18:walk?-.116+.386*ask-.048*answering:-.008-.092*nod)+stand(4)*.57+stride(4)*.53+(gaze?.[4]??0)*glance*.58+.026*sin(1.12*clock)+.046*speech,
-      yaw:turn+(gaze?.[3]??0)*glance*.18+stand(3)*.83+stride(3)-.296*ask+.066*answering-.152*rub+.036*sin(.71*clock)+.016*sin(2.1*clock),
+      lean:(a?.lean??(ride?.155-.138*warm-.018*Math.abs(steer)-.054*clamp(breath,-.05,.92)-.019*stroke:walk?-.14-.68*ask-.052*answering:-.119-.053*nod-.026*hail))+.012*breathing+stride(0)+stand(0)-.019*release*(idle?1:0),
+      twist:.025*sin(clock*.79)*(1-.65*rest)+.87*stride(2)+stand(2)*.85+turn*(.15-.12*rest)+(gaze?.[2]??0)*glance*.16+.042*answering-.068*warm+(entry?.254*pulse(.035,.39,.75,1.32,t):0),
+      roll:(a?.roll??(ride?steer*.017:.026*sin(.91*clock)))+.052*rest+stride(1)+stand(1)*1.17+(gaze?.[1]??0)*glance*.41,
+      pitch:(ride?-.181-.216*warm+.179*glance-.067*pulse(3.9,5.1,6.07,7.7,t):entry?-.18:walk?-.116+.386*ask-.048*answering:-.008-.092*nod)+stand(4)*.57+stride(4)*.53+(gaze?.[4]??0)*glance*.58+.026*sin(1.12*clock)+.046*speech,
+      yaw:turn+(gaze?.[3]??0)*glance*.18+stand(3)*.83+stride(3)-.296*ask+.066*answering-.152*warm+.036*sin(.71*clock)+.016*sin(2.1*clock),
       blink:pulse(0,.093,.119,.24,(clock+1.26+.14*sin(clock*.52))%4.92),
       stoop:(ride?.081:entry?.081*ease(2.44,3.09,t):0)+.012*sit,voice:speech
     };
     for(const [i,sign] of [-1,1].entries()){
       const left=i===0;
+      // The cupped hand returns first. The upper hand has further to
+      // travel, then each shoulder lets go after its palm settles.
+      const rub=ride&&t>3.56?1-(left?ease(3.56,4.87,t):ease(3.72,5.28,t)):warm;
+      const releaseShoulder=left?ease(-.32,.27,age):ease(-.15,.46,age);
+      const relax=releaseShoulder*(1-pulse(.36,1.15,4.24,left?5.55:6.33,age));
+      const drop=(left?.021:.013)*relax;
+      contact(i,ease(-.3,.07,age)*(1-ease(0,.19,rub)));
       let foot=V(sign*.116-shift,rig.hip-.735-liftHip,.014+sign*.053-sway);
       let wrist=V(sign*.269,.883,-.095);
       const reach=V(sign*.06,-1,-.28),edge=V(0,-.15,1),elbow=V(sign*.5,-.27,.96);
@@ -307,7 +343,7 @@ export function createPerformance(man){
       const plant=left?ease(.46,.91,t):ease(.04,.465,t);
       const ankleYaw=entry?(pivot-heading)*(1-ease(4.7,5.78,t)):walk?wrap(path.heading+wrap(w.facing[i]-path.heading)*plant-heading):0;
       const knee=entry&&left?.25*pulse(3.72,4.077,4.21,4.531,t):0;
-      p[left?'left':'right']={wrist,foot,reach,edge,elbow,curl,anklePitch,ankleYaw,knee,rub};
+      p[left?'left':'right']={wrist,foot,reach,edge,elbow,curl,anklePitch,ankleYaw,knee,rub,drop};
     }
     rig.apply(p);
     return a?.angle??0;
