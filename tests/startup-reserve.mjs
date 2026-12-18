@@ -57,3 +57,48 @@ await assert.rejects(preloadWorldAsync(failedAsync,new THREE.Vector3()),/injecte
 assert.equal(failedAsync.preloading,false);assert.equal(failedAsync.cooperativePreload,false);assert.equal(failedAsync.preloadDistance,Infinity);
 await assert.rejects(preloadWorldAsync(fixture(),new THREE.Vector3(),{initialDistance:0}),/Invalid/);
 console.log(JSON.stringify({passed:true,openingTiles:[Math.min(...counts),Math.max(...counts)],runtimeTiles:81,positions:counts.length}));
+
+// A complete row leaves the window every 64 m. A diagonal crossing replaces
+// seventeen tiles. Keep the near window intact even during an abrupt reversal.
+{
+ const w=fixture(),p=new THREE.Vector3();
+ let releases=0,peak=0,total=0;
+ const release=w.release;
+ w.release=chunk=>{releases++;release(chunk);};
+ preloadWorld(w,p);
+ for(const [x,z] of [[64,0],[128,64],[64,0],[128,0],[64,0]]){
+  p.set(x,0,z);
+  const expected=chunkWindow(p).wanted.map(t=>t.key).sort();
+  for(let i=0;i<35;i++){
+   releases=0;w.update(p);peak=Math.max(peak,releases);total+=releases;
+   assert(isWorldReady(w,p,180),'terrain underneath and around the car stays complete');
+   assert(w.chunks.size<=121);
+   assert.equal(w.chunks.size,w.scene.children.length);
+  }
+  assert.deepEqual([...w.chunks.keys()].sort(),expected);
+ }
+ console.log({peakRetiredPerFrame:peak,totalRetired:total});
+ assert.equal(total,61);
+ assert.equal(peak,1);
+}
+
+{
+ const {warmDriveReserve}=await import('../src/world-streaming.js');
+ const w=fixture(),p=new THREE.Vector3(),eye=new THREE.Vector3(0,2,6);
+ preloadWorld(w,p,{initialDistance:220});
+ const initial=new Map(w.chunks);
+ let ticks=0;
+ while(warmDriveReserve(w,p,eye)){assert(++ticks<=81);}
+ assert.equal(w.chunks.size,81);
+ assert(ticks>=81-initial.size,"at most one publication per tick");
+ assert.equal(warmDriveReserve(w,p,eye),false);
+ for(const [key,chunk] of initial)assert.equal(w.chunks.get(key),chunk);
+ assert(w.vegetation.anchor.equals(eye));
+ // An immediate skip takes over the partially built reserve in place.
+ const skip=fixture();preloadWorld(skip,p,{initialDistance:220});
+ warmDriveReserve(skip,p,eye);
+ for(let i=0;i<90;i++)skip.update(new THREE.Vector3(i*.4,0,0));
+ assert.equal(skip.chunks.size,81);
+ assert(isWorldReady(skip,new THREE.Vector3(36,0,0)));
+ console.log({filmWarmupTicks:ticks,remainingTiles:81-w.chunks.size});
+}

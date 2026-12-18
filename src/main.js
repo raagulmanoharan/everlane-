@@ -9,6 +9,8 @@ import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
 import {createRuntimeTextureDelivery} from './render/texture-delivery.js';
+import {warmDriveReserve} from './world-streaming.js';
+import {createSceneryUpload} from './render/scenery-upload.js';
 import {warmOpeningTextures} from './render/opening-textures.js';
 import {createGameRenderer,rendererDiagnostics,renderCounters,finishOpeningFrame} from './render/runtime.js';
 import {createCountyMap} from './county-map.js';
@@ -209,7 +211,7 @@ try {
     finish(){
       if(cameras.mode!=='third-person')toggleCamera('third-person');
       engineTime=drivingAudio.ignitionTime();
-      resetInputTiming();remoteInput.setBlocked(remoteBlocked());
+      resetInputTiming({keepRenderHistory:true});remoteInput.setBlocked(remoteBlocked());
       renderer.domElement.focus({preventScroll:true});
     }
   }):null;
@@ -388,7 +390,10 @@ try {
   for(const ev of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>{drag=null;});
   let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
-  function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
+  function resetInputTiming({keepRenderHistory=false}={}){
+    keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();
+    if(!keepRenderHistory){quality.reset();sceneBudget.reset();previousCpuMs=null;}
+  }
   function setPaused(value){if(value)ui.open('pause');else ui.resume();}
   ui.connect({
     onPause(){cockpit.caretaker.stowLog();paused=true;secondBell?.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
@@ -544,29 +549,38 @@ try {
   }finally{renderer.setRenderTarget(previousTarget);}
   await ui.progress('Checking the view…',99);
   render(0,1,true);await openingPass;await finishOpeningFrame(renderer);
+  // Initial geometry is already resident. Stage subsequent horizon changes
+  // while the old skyline is still on screen.
+  world.stageScenery=createSceneryUpload(renderer);
+  let lastFilmTick;
   const animateGame=now=>{
     const callbackStart=performance.now();
     const elapsed=Math.max(0,(now-previous)/1000);
     renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
     if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
     if(film?.active){
-      film.advance(elapsed);
+      // The film advances on each callback. Renderer timing below spans
+      // skipped submissions, so never count the same film interval twice.
+      film.advance(Math.min(elapsed,Math.max(0,(now-(lastFilmTick??previous))/1000)));
+      lastFilmTick=now;
       // Remote cuts run on the projector. Hold Jolt at its settled position,
       // keep rain and engine audio ticking, and spend no GPU time on the quay.
       if(film.plate){
         previous=now;
+        warmDriveReserve(world,position,camera.position,car.quaternion);
         engineTime=drivingAudio.ignitionTime();
         drivingAudio.update(0,Math.min(elapsed,.1),environment.state,
           engineTime<0?{...physics.drivetrain,rpm:0,idleGain:0,load:0}:physics.drivetrain,
           {position:camera.position,forward:audioForward,cockpit:film.cabin,contact:physics.audioState(),emitters:[]});
         return;
       }
-      if(film.active)previous=now;
     }
     if(!renderer.userData.runtime.frameQueue.available())return;
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
-    const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
+    // The last shot uses the actual driving renderer. Include those frames
+    // in adaptation so the car does not take off with a cold controller.
+    const budgetActive=!film?.plate&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
       sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio});
       quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
@@ -581,7 +595,7 @@ try {
     while(accumulator>=1/60){poses.step(1/60,controls);accumulator-=1/60;physicsSteps++;}
     render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60);
     renderer.userData.runtime.frameQueue.submitted();
-    if(budgetActive)ui.recordFrame(elapsed*1000);
+    if(budgetActive&&!film?.active)ui.recordFrame(elapsed*1000);
     const callbackMs=performance.now()-callbackStart;previousCpuMs=budgetActive?callbackMs:null;
     world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});
     if(qaNativeTracing){

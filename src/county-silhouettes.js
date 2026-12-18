@@ -71,6 +71,10 @@ export function createCountySilhouettes(world){
     return materials.get(source);
   };
 
+  // A complete city reserve can exceed 13 MB. Do not hand every buffer
+  // to the driver in the frame that first reveals the new skyline.
+  const uploadPause=Symbol('next upload slice'),uploadBudget=768*1024;
+  let uploaded=0;
   function* build(request){
     const groups=new Map(),root=new THREE.Group();root.name='Persistent county road and building silhouettes';
     root.position.set(request.x,0,request.z);
@@ -222,6 +226,14 @@ export function createCountySilhouettes(world){
             else values.set(input,cursor);
             cursor+=input.length;yield;
           }
+          if(world.stageScenery){
+            // One attribute may exceed the target. Admit it alone rather
+            // than splitting a mesh or waiting forever for a larger budget.
+            if(uploaded&&uploaded+values.byteLength>uploadBudget)yield uploadPause;
+            world.stageScenery(geometry,geometry.attributes[key]);
+            uploaded+=values.byteLength;
+            yield;
+          }
         }
         // Bounds come from tile records instead of synchronously scanning a
         // large combined position buffer at the end of a streaming slice.
@@ -248,8 +260,11 @@ export function createCountySilhouettes(world){
       }
       for(const [source,material]of materials){material.color.copy(source.color);material.roughness=source.roughness;}
       const progress=job,started=performance.now(),deadline=force?Infinity:Math.min(sharedDeadline,started+COUNTY_SILHOUETTES.budgetMs);
+      uploaded=0;
       while(job&&performance.now()<deadline){
-        const result=job.task.next();if(!result.done)continue;
+        const result=job.task.next();
+        if(!force&&result.value===uploadPause)break;
+        if(!result.done)continue;
         const next=result.value;job=null;
         // Atomically publish a complete reserve before disposing the old one.
         world.scene.add(next.group);disposeGroup(current?.group);current=next;lastKey=next.request.key;

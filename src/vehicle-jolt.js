@@ -191,8 +191,13 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
    }
   }
   parkingWindow=input.handbrake>.06?1.8:Math.max(0,parkingWindow-dt)
-  if(touring&&config.drivingAssists!==false&&parkingWindow>0&&speed>1){
-   const tau=yawMoment(handling.slipAngle,angular.GetY(),horizontalSpeed,(axes.handbrake<.05&&Math.abs(axes.steering)<.12? .135:.23),handling.groundedWheels>=2)
+  if(touring&&config.drivingAssists!==false&&speed>1){
+   // Normal steering needs a safety margin before rear grip breaks away.
+   // Keep the wider handbrake window for intentional slides and recovery.
+   const released=axes.handbrake<.05&&Math.abs(axes.steering)<.12
+   const limit=parkingWindow>0 ? (released ? .135 : .23) : (released ? .022 : .055)
+   const ramp=parkingWindow>0 ? .235 : (released ? .075 : .12)
+   const tau=yawMoment(handling.slipAngle,angular.GetY(),horizontalSpeed,limit,handling.groundedWheels>=2,ramp)
    if(tau){force.Set(0,tau,0);raw.AddTorque(force)}
   }
   const assisted=assists.update(dt,input,assistWheels);
@@ -242,10 +247,12 @@ export async function createJoltVehicle(config,x,y,z,{surfaceAt,wetness=()=>.8,s
     handling.groundedWheels===4&&Math.abs(handling.slipAngle)<.075&&
     revs>shiftUp&&roadRPM>shiftUp*.95&&!transmission.IsSwitchingGear()
   unload+=((lifting?1:0)-unload)*(1-Math.exp(-dt*(lifting?30:14)))
-  // Leave tarmac response unchanged. The extra engine torque needs more
-  // intervention with the driven wheels spinning in mud.
+  // Ease power progressively as the rear tyres run out of cornering grip.
+  // Leave parking manoeuvres, handbrake slides and straight launches alone.
+  const cornerCut=assisted.enabled&&parkingWindow===0&&speed>5&&handling.groundedWheels>=2&&input.throttle>0
+    ? .52*Math.max(0,Math.min(1,(Math.abs(handling.slipAngle)-.035)/.115)) : 0
   const mud=surfaces[2].material==='mud'&&surfaces[3].material==='mud';
-  const pedal=input.throttle*(1-assisted.tractionCut*(mud?1.6:1))*(1-.79*unload)
+  const pedal=input.throttle*(1-Math.max(cornerCut,assisted.tractionCut*(mud?1.6:1)))*(1-.79*unload)
   const matching=releasing&&speed>1&&!input.brake&&pedal>=0&&gear>0
     ?Math.min(.74,Math.max(0,(roadRPM-revs-90)/900))*(1-coupling):0
   const engineInput=condition.wrecked?0:matching>0?Math.max(matching,pedal):pedal*(coupling+(1-coupling)*limit)

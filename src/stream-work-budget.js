@@ -5,9 +5,9 @@ export const STREAM_WORK=Object.freeze({budgetMs:5,minBudgetMs:3,recoveryMs:16,r
 export function createStreamWorkBudget({now=()=>performance.now()}={}){
  let started=0,deadline=Infinity,immediate=false,turn=0,elapsed=0,budget=STREAM_WORK.budgetMs,pressureFrames=0;
  return {
-  begin({force=false,recovery=false}={}){
+  begin({force=false,recovery=false,behindFilm=false}={}){
    started=now();immediate=force;
-   deadline=force?Infinity:started+(recovery?STREAM_WORK.recoveryMs:budget);
+   deadline=force?Infinity:started+(recovery?STREAM_WORK.recoveryMs:behindFilm?2:budget);
    return deadline;
   },
   limit(milliseconds,{reserveBackground=false}={}){

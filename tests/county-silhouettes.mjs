@@ -114,17 +114,29 @@ const atlas=readAtlas(),actual=world(atlas),terrainWorld=Object.assign(Object.cr
 terrainWorld.authored().all();
 actual.groundHeightAt=(x,z)=>terrainWorld.groundHeightAt(x,z);
 const reserve=createCountySilhouettes(actual),measurements=[];
+let staged,transferred,largest,peak;
+actual.stageScenery=(geometry,attribute)=>{
+  assert(!staged.has(attribute),'no repeated upload of an immutable buffer');
+  staged.add(attribute);
+  transferred+=attribute.array.byteLength;
+  largest=Math.max(largest,attribute.array.byteLength);
+};
 for(const [name,p]of [['viaduct',{x:25350,z:-27000}],['city-cold',{x:-8087,z:-21140}],['city-forward',{x:-7960,z:-21140}],['city-reverse',{x:-8087,z:-21140}]]){
   const start=performance.now(),calls=[],outliers=[];let frames=0,processCpuMs=0;
-  do{const cpuStart=process.cpuUsage(),tick=performance.now();reserve.update(p);const elapsed=performance.now()-tick,cpu=process.cpuUsage(cpuStart),cpuMs=(cpu.user+cpu.system)/1000;calls.push(elapsed);processCpuMs+=cpuMs;if(elapsed>3)outliers.push({updateElapsedMs:elapsed,processCpuMs:cpuMs});frames++;}while(reserve.state.pending&&frames<2000);
+  staged=new Set();peak=largest=0;
+  do{transferred=0;const cpuStart=process.cpuUsage(),tick=performance.now();reserve.update(p);peak=Math.max(peak,transferred);const elapsed=performance.now()-tick,cpu=process.cpuUsage(cpuStart),cpuMs=(cpu.user+cpu.system)/1000;calls.push(elapsed);processCpuMs+=cpuMs;if(elapsed>3)outliers.push({updateElapsedMs:elapsed,processCpuMs:cpuMs});frames++;}while(reserve.state.pending&&frames<2000);
   const totalCpuMs=performance.now()-start;
+  for(const mesh of actual.scene.children[0].children)
+    for(const attribute of Object.values(mesh.geometry.attributes))assert(staged.has(attribute));
+  assert(peak<=Math.max(768*1024,largest),'large attributes arrive alone');
+  assert(peak<reserve.state.bytes/2,'no full skyline burst');
   assert(!reserve.state.pending);assert(reserve.state.batches<=10);assert(reserve.state.triangles<220000);assert(reserve.state.bytes<28e6);assert(reserve.state.cacheTiles<=225);
   if(name==='viaduct')assert(reserve.state.roads>200&&reserve.state.supports>20,'whole connected viaduct reserve must exist beyond detail radius');
   if(name==='city-cold')assert(reserve.state.buildings>1000,'city skyline must not collapse to its few local chunks');
   if(name==='city-forward'||name==='city-reverse')assert(reserve.state.reusedTiles>150);
   for(const group of actual.scene.children)for(const m of group.children){assert(Number.isFinite(m.geometry.boundingSphere.radius));assert(m.geometry.attributes.position.array.every(Number.isFinite));}
   calls.sort((a,b)=>a-b);
-  measurements.push({name,totalElapsedMs:+totalCpuMs.toFixed(2),processCpuMs,updateP50Ms:calls[Math.floor(calls.length*.50)],updateP95Ms:calls[Math.min(calls.length-1,Math.floor(calls.length*.95))],outliers,slices:frames,...reserve.state});
+  measurements.push({name,peakUploadBytes:peak,totalElapsedMs:+totalCpuMs.toFixed(2),processCpuMs,updateP50Ms:calls[Math.floor(calls.length*.50)],updateP95Ms:calls[Math.min(calls.length-1,Math.floor(calls.length*.95))],outliers,slices:frames,...reserve.state});
 }
 reserve.dispose();actual.nearCoverage.dispose();sourceMaterials.forEach(m=>m.dispose());
 console.log(JSON.stringify({result:'PASS',checks:'owner handoff, exact masses, complete decks, partial cancellation, disposal, bounded cached work, forward/reverse atlas coverage',measurements},null,2));

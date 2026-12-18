@@ -221,11 +221,20 @@ export function bankVisible(mesh,origin,eye,range){
  const dx=origin.x+sphere.center.x-eye.x,dz=origin.z+sphere.center.z-eye.z;
  return dx*dx+dz*dz<(range+sphere.radius)**2;
 }
-export function updateWorld(world,position,{recovery=false,viewer=position,orientation}={}) {
+// While the film covers the road, use short CPU slices to fill the corners
+// outside the opening ring. No draw, physics step, or task survives a skip.
+export function warmDriveReserve(world,position,viewer,orientation){
+  if(!world.chunkJob&&world.lastCell&&world.streamCursor>=world.pendingChunks.length&&
+     !world.vegetation.uploads?.length&&!world.vegetation.pending?.size)return false;
+  world.update(position,{viewer,orientation,behindFilm:true});
+  return true;
+}
+
+export function updateWorld(world,position,{recovery=false,viewer=position,orientation,behindFilm=false}={}) {
   if(world.boundary().outside(position.x,position.z))return;
   const immediate=!!world.preloading&&!world.cooperativePreload;
   const work=world.streamWorkBudget ||= createStreamWorkBudget();
-  work.begin({force:immediate,recovery});
+  work.begin({force:immediate,recovery,behindFilm});
   const trace=world.streamDiagnostics;
   trace?.setPhase(world.preloading?'opening':recovery?'recovery':'driving');
   world.scannedProps?.update(position,viewer);
@@ -314,6 +323,17 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // after an entire tile. Only completed tiles are made visible.
   // A black recovery frame has no scene draw; spend that budget preparing
   // the return location without a synchronous preload or a visible stall.
+  // Refresh the nearest unstarted tile before computing its time allowance.
+  // A reversal can change which road is urgent even on a busy frame with
+  // no time left to start the generator. A parked car reuses the ranking.
+  const queue=world.pendingChunks;
+  if(!world.chunkJob&&world.streamCursor<queue.length&&
+     (world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z)){
+    const pending=queue.slice(world.streamCursor);
+    prioritizeGroundedTiles(pending,position,world.size);
+    queue.splice(world.streamCursor,pending.length,...pending);
+    world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
+  }
   const nextTile=world.chunkJob||world.pendingChunks[world.streamCursor];
   const missingDistance=nextTile?nearestEdge(nextTile,position,world.size):Infinity;
   // Prepare the reserve while it is still out of view, within the unchanged
@@ -335,15 +355,6 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
       if(world.streamCursor<world.pendingChunks.length){
-        // Consuming a prefix preserves the order while parked. Refresh
-        // after any movement within a cell or a new lookahead queue.
-        const queue=world.pendingChunks;
-        if(world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z){
-          const pending=queue.slice(world.streamCursor);
-          prioritizeGroundedTiles(pending,position,world.size);
-          queue.splice(world.streamCursor,pending.length,...pending);
-          world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
-        }
         const chunk=world.pendingChunks[world.streamCursor++];
         world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
         if(trace)world.chunkJob.diagnosticStarted=performance.now();
@@ -365,10 +376,18 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
       break;
     }
   }
-  if(!world.chunkJob&&world.streamCursor===world.pendingChunks.length){
+  // Pair each incoming tile with one outgoing tile beyond the whole 9×9
+  // reserve. This shares the membership rebuild and avoids disposing nine
+  // (or seventeen on a diagonal) sets of GPU resources on the last frame.
+  // Always consult the current target set so a reversal keeps reclaimed tiles.
+  const complete=!world.chunkJob&&world.streamCursor===world.pendingChunks.length;
+  if((complete||membershipDirty)&&world.chunks.size>world.targetKeys.size){
     for(const [key,chunk] of world.chunks){
       if(!world.targetKeys.has(key)){
-        removeChunk(world,key,chunk);coverageDirty=true;membershipDirty=true;
+        if(trace)trace.measure('retirement',key,()=>removeChunk(world,key,chunk));
+        else removeChunk(world,key,chunk);
+        coverageDirty=true;membershipDirty=true;
+        if(!world.preloading&&!recovery)break;
       }
     }
   }
