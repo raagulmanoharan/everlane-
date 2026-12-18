@@ -47,12 +47,49 @@ const pull=Array.from({length:106},(_,i)=>{
   const vertices=[0,1,2].map(k=>body.localToWorld(V().fromBufferAttribute(body.geometry.attributes.position,a.getX((12029+i)*3+k))));
   return new T.Triangle(...vertices);
 });
+// The back of the jacket should come close to the actual seat. A single
+// tilt through all three spine joints left a hand's breadth of daylight.
+const seatBack=Array.from({length:240},(_,i)=>new T.Triangle(...[0,1,2].map(k=>
+  body.localToWorld(V().fromBufferAttribute(body.geometry.attributes.position,a.getX((7066+i)*3+k))))));
+const jacket=man.getObjectByName('Mesh');
+const localV=V(),near=V();
+function gapToSeat(){
+  let gap=Infinity;
+  for(let i=0;i<jacket.geometry.attributes.position.count;i++){
+    const p=jacket.getVertexPosition(i,localV).applyMatrix4(jacket.matrixWorld);
+    if(p.y<.84||p.y>.94||Math.abs(p.x+.405)>.146||p.z<0)continue;
+    for(const tri of seatBack)gap=Math.min(gap,tri.closestPointToPoint(p,near).distanceTo(p));
+  }
+  return gap;
+}
+// A fingertip close to a knee can hide several centimetres of empty
+// space beneath the palm. Measure only the heel of each hand.
+function palmToLap(side){
+  const {index,attributes:{skinIndex}}=jacket.geometry;
+  const names=Array.from({length:skinIndex.count},(_,i)=>jacket.skeleton.bones[skinIndex.getX(i)].name);
+  const vertex=i=>jacket.getVertexPosition(i,V()).applyMatrix4(jacket.matrixWorld);
+  const wrist=point(side+'_Hand');
+  const palm=[];
+  for(const [i,name] of names.entries()){
+    if(name!=='Bip01_'+side+'_Hand')continue;
+    const p=vertex(i);
+    if(p.z<=wrist.z&&p.z>wrist.z-.07)palm.push(p);
+  }
+  let gap=Infinity;
+  for(let i=0;i<index.count;i+=3){
+    const ids=[index.getX(i),index.getX(i+1),index.getX(i+2)];
+    if(!ids.every(j=>names[j]==='Bip01_'+side+'_Thigh'))continue;
+    const tri=new T.Triangle(...ids.map(vertex));
+    for(const p of palm)gap=Math.min(gap,tri.closestPointToPoint(p,near).distanceTo(p));
+  }
+  return gap;
+}
 const peak={},ray=new T.Raycaster();
 body.material.side=T.DoubleSide;
 for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
   const heading=-2.63,walk=perf.plan(place,heading),last={};
   const soles=[point('L_Foot'),point('R_Foot')];
-  let hailHeight=0;
+  let hailHeight=0,forwardGap,restGap;
   for(let frame=-120;frame<60*(walk+2.592+ENTRY_SECONDS+8);frame++){
     const time=frame/60,entry=time-walk-2.592,seat=entry-ENTRY_SECONDS;
     const [phase,t]=time<0?['waiting',2+time]:entry<0?['approach',time]:seat<0?['entry',entry]:['riding',seat];
@@ -108,6 +145,17 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
       assert.ok(skull.max.y<roof.point.y,'head penetrated roof at '+t);
     }
     if(phase==='riding'){
+      if(t>2&&forwardGap===undefined)forwardGap=gapToSeat();
+      if(t>6.5&&restGap===undefined){
+        restGap=gapToSeat();
+        for(const side of ['L','R']){
+          const gap=palmToLap(side);
+          assert.ok(gap<.009,side+' palm hovering above thigh '+gap);
+        }
+        assert.ok(Number.isFinite(forwardGap)&&restGap<.03&&forwardGap-restGap>.034,
+          'jacket must return to the backrest after warming hands '+[forwardGap,restGap]);
+        assert.ok(point('Spine2').z-last.Head.z>.021,'neck should bend forward over the chest');
+      }
       assert.equal(man.rotation.y,0,'must face windscreen regardless of roadside angle');
       for(const f of [last.L_Foot,last.R_Foot]){
         assert.ok(f.y>.403&&f.y<.45&&f.z<-.55,'foot must stay in footwell');
@@ -121,6 +169,7 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
       }
     }
   }
+  assert.ok(Number.isFinite(restGap),'missing backrest sample');
 }
 const camera=new T.PerspectiveCamera(76,16/9,.01,200);
 camera.position.set(.4,1.26,.02);
@@ -129,4 +178,4 @@ assert.equal(seatInFrame(car,camera),true);
 camera.lookAt(.4,1.26,-30);
 assert.equal(seatInFrame(car,camera),false);
 assert.equal(seatInFrame(car,camera,{sees:()=>true}),true);
-console.log('Fitted door and mirror, left and right approaches, motion continuity, headroom and seat visibility passed.',peak);
+console.log('Fitted door and mirror, left and right approaches, motion continuity, backrest fit, headroom and seat visibility passed.',peak);

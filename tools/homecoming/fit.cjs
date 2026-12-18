@@ -34,7 +34,6 @@ const {chromium}=require('playwright');
         Object.assign(o.material,{transparent:true,depthWrite:false,alphaTest:.012,opacity:.46});
         o.material.color.setRGB(.88,1.01,1.05);
       }
-      if(o.material.name.startsWith('Peat'))o.material.color.setRGB(.88,.83,.74);
     });
     const car=(await gltf.loadAsync('/assets/uploaded-car.glb')).scene;
     const cabin=new T.Group();car.updateMatrixWorld();
@@ -86,6 +85,7 @@ const {chromium}=require('playwright');
         else if(enter<1.21){camera.position.set(-2.244,1.321,-1.514);camera.fov=39;camera.lookAt(-1.217,.977,.451);}
         else if(enter<3.68){camera.position.set(-3.26,1.352,2.68);camera.fov=32;camera.lookAt(-1.09,.82,.018);}
         else if(seat<.38){camera.position.set(.287,1.215,-.16);camera.fov=65;camera.lookAt(-.463,1.001,-.12);}
+        else if(seat>4.4){camera.position.set(.256,1.207,-.145);camera.fov=67;camera.lookAt(-.422,.971,-.132);}
         else{camera.position.set(.104,1.184,-.555);camera.fov=69;camera.lookAt(-.415,1.025,-.127);}
         driver.setViewMode(enter<3.68&&(enter< -2.9||enter>=0)?'third-person':'cockpit');
         driver.update(0,1/24);
@@ -115,7 +115,7 @@ const {chromium}=require('playwright');
       '[1]lowpass=f=2750,adelay=5410[a];[2]adelay=14862[b];[3]asplit=2[open][click];[open]volume=.24,adelay=8442[c];[4]volume=.105,lowpass=f=1850,adelay=13272[d];[5]lowpass=f=630,volume=.39,adelay=13297[e];[click]volume=.16,adelay=14222[f];[a][b][c][d][e][f]amix=inputs=6:normalize=0,apad[track]',
       '-map','0:v','-map','[track]','-c:v','libx264','-threads','2','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart','-shortest',dir+'/motion.mp4'],{stdio:['pipe','ignore','inherit']});
     const done=once(child,'exit');
-    for(let i=0;i<24*20;i++){
+    for(let i=0;i<24*24;i++){
       const frame=Buffer.from(await p.evaluate(i=>window.frame(i),i),'base64');
       if(!child.stdin.write(frame))await once(child.stdin,'drain');
       if(i%48===0)console.log(i);

@@ -1,5 +1,5 @@
 {
-  "engine": "Qwen3-TTS 1.7B VoiceDesign, Apache 2.0. CPU, offline, no reference voice.",
+  "engine": "Qwen3-TTS 1.7B VoiceDesign and Base, Apache 2.0. Offline CPU. Reference from the original synthetic character only.",
   "runtime": "https://github.com/ServeurpersoCom/qwentts.cpp/tree/f7e9ad57e01b2fb6a3f55785d683e09a19cc0153",
   "source": "https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/tree/b7ee2e8c7459c3bea99da23e3d178125a7d1713c",
   "model": "qwen-talker-1.7b-voicedesign-Q4_K_M.gguf",
@@ -11,57 +11,87 @@
   "maxNew": 394,
   "instruction": "A distinctly elderly British male voice with a thick non-rhotic regional English accent from the English countryside. Sounds 80 years old, a shaky, thin and slightly raspy tenor, breathy, a trace of a gentle smile. His accent is pronounced, colloquial British English. Speaks very slowly with many hesitations, thinking aloud on a long drive. Soft and friendly, ordinary, wonderfully human.",
   "text": "Going towards Dunnitch? ... God, I haven’t been in one of these in years. ... Do you ever miss a place while you’re still there? ... I used to sit in my kitchen, looking out at the garden, and feel terribly homesick. ... Never understood that.",
+  "base": "qwen-talker-1.7b-base-Q4_K_M.gguf",
+  "baseSHA256": "ea393ebaf2167ea23ce9fc18b093822851358a950d7075cd47ab4f6ce23e887d",
+  "reference": [
+    6.093,
+    15.952
+  ],
+  "transcript": "Do you ever miss a place while you're still there? I used to sit in my kitchen looking out at the garden, and feel terribly homesick.",
+  "takes": {
+    "167": {
+      "temperature": 0.9,
+      "prompt": "Ah, there you are. Going towards Dunnitch? Oh, good. God, I haven't been in one of these in years. Do you ever miss a place, while you're still there? I used to sit in my kitchen, looking out at the garden, and feel terribly homesick. Never understood that. Anyway, you're all right just here.",
+      "sha256": "6a71d6c8fff9750d1abdf2b6752aef67e5761f8e9d31576b2a1ed9a2a54060a7"
+    },
+    "938": {
+      "temperature": 0.99,
+      "prompt": "Ah, lovely. God, I haven't been in one of these in years. No, you're fine. I can get it. It's just... do you ever miss a place while you're still there? It's daft, isn't it?",
+      "sha256": "2e886892d0b52f639a423ec7d33ef424463fbdfcf5b40c3ffd64c94d51bfbda0"
+    },
+    "321": {
+      "temperature": 0.95,
+      "prompt": "You know, I used to sit in my kitchen. Looking out at the garden. And feel terribly homesick. Never understood that. No. This'll do. Just on the left. Cheers.",
+      "sha256": "efa50712d0bd6309120e84e6a1c8de39ca28582b5256cb0ceea6b954ab5bfd34"
+    }
+  },
   "takeSHA256": "08c68f2e53c31f6dddd17829e43c4be238b3b68a38c3485b66339e993337e555",
+  "referenceSHA256": "96789aac7d3d73264c6b640d8ba447a76b918adc567b25d8ff5eaead2ec28316",
   "files": {
     "dunwich": {
       "text": "Going towards Dunwich?",
       "seconds": 2.262,
+      "seed": 167,
       "cut": [
-        0,
-        2.12
+        2.27,
+        4.13
       ],
-      "tempo": 0.99,
-      "sha256": "0f6f1b6b317e9efa3791970eb66c15159d02210fa080176a2fe402bd685a4656"
+      "gainDb": -1.5,
+      "sha256": "488caf756c05b0e3c0fd5382bc9b57262da2b9f3d14cfd0f7dd4310f3aeb4ca3"
     },
     "years": {
       "text": "God, I haven’t been in one of these in years.",
       "seconds": 3.95,
+      "seed": 938,
       "cut": [
-        2.135,
-        6.08
+        1.46,
+        4.92
       ],
-      "tempo": 1,
-      "sha256": "8d2fcbf19b37892ce9b97400180a9e0cd29d5600076edff20477e5f8ad25f7cb"
+      "gainDb": 0,
+      "sha256": "72241b58dfa7c9e20d057fd8fd86a465bfae7137d83f0c91f1ee9ea633bf9d41"
     },
     "place": {
       "text": "Do you ever miss a place while you’re still there?",
       "seconds": 3.457,
+      "seed": 938,
       "cut": [
-        6.095,
-        9.54
+        8.3,
+        11.74
       ],
-      "tempo": 1,
-      "sha256": "a0702f24958d8f78c542009f7b9cc49a0bd518c8fe3528c72e6b385aa84a954d"
+      "gainDb": 0,
+      "sha256": "752c8397fee5b0cbc82c08e17e683c09f5b15cb537c3649e6763b0a0b2914862"
     },
     "garden": {
       "text": "I used to sit in my kitchen, looking out at the garden, and feel terribly homesick.",
       "seconds": 6.547,
+      "seed": 321,
       "cut": [
-        9.58,
-        15.975
+        1.02,
+        7.31
       ],
-      "tempo": 0.99,
-      "sha256": "c207415e640609a80bc45d33e395cc781ba24710a4243945e518b188f6510010"
+      "gainDb": 0,
+      "sha256": "cf26bad31c16135ba914557af3497462b9c3379c09ca772530b16d66c3606e2e"
     },
     "never": {
       "text": "Never understood that.",
       "seconds": 2.177,
+      "seed": 321,
       "cut": [
-        15.99,
-        17.6
+        7.36,
+        9.21
       ],
-      "tempo": 1,
-      "sha256": "008121980cfcddb2233379d9e55443beb63949addf4d01ce8cd0b15296fc978b"
+      "gainDb": -2,
+      "sha256": "9b2d13827576c90704051962c9b35d67f6e21a9a6f843e98bde431f5cac6531f"
     }
   }
 }

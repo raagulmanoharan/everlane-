@@ -41,12 +41,16 @@ def textile(index,part,name,roughness):
         normal=tex('normal',1024)
         node=n.new('ShaderNodeNormalMap');node.inputs['Strength'].default_value=.55
         links.new(normal.outputs['Color'],node.inputs['Color']);links.new(node.outputs['Normal'],p.inputs['Normal'])
-textile(0,'body','Peat brown herringbone',.86)
+textile(0,'body','Midsummer · saffron windowpane',.76)
 textile(1,'head','Weathered skin and eyes',.59)
 textile(2,'opacity','Grey hair',.88)
+sys.path.insert(0,str(Path(__file__).parent))
+import sunday
+sunday.bake_suit(body,src)
+sunday.finery(body)
 # Bifocals. Closed wire rims, swept bridge and temple arms fitted in the FBX head frame.
 metal=bpy.data.materials.new('Tarnished wire');metal.use_nodes=True
-p=metal.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(.15,.104,.052,1)
+p=metal.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(.52,.277,.078,1)
 p.inputs['Metallic'].default_value=.64;p.inputs['Roughness'].default_value=.43
 wire=bpy.data.curves.new('Spectacles','CURVE');wire.dimensions='3D';wire.bevel_depth=.00122;wire.bevel_resolution=1
 def line(coords,closed=False):

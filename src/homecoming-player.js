@@ -103,7 +103,6 @@ export async function castMan({scene,world,cockpit,route,audio,subtitlesOnly}){
       o.material.alphaTest=.012;o.material.opacity=.46;
       o.material.color.setRGB(.88,1.01,1.05);
     }
-    if(o.material.name.startsWith('Peat'))o.material.color.setRGB(.88,.83,.74);
   });
   localizeSkin(man,man);configureLocalView(man);
   man.visible=false;scene.add(man);

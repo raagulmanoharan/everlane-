@@ -98,15 +98,18 @@ export function passengerRig(root){
   }
   return {hip:pelvis.bind.y,bones,
     apply(p){
-      const {lean,twist,roll,pitch,yaw,blink,voice}=p;
+      const {lean,twist,roll,pitch,yaw,blink,voice,rest,sit}=p;
       // A seated spine flexes as the jacket bunches above the pelvis.
       for(const id of ['Spine1','Spine2','Neck']){
         offset(id,0,-p.stoop/3,0);
       }
-      tilt('Spine','Pelvis',rot(lean*.35,twist*.34,roll*.32));
-      tilt('Spine1','Spine',rot(lean*.72,twist*.73,roll*.69));
-      tilt('Spine2','Spine1',rot(lean,twist,roll));
-      tilt('Neck','Spine2',rot(lean*.78+pitch*.36,twist+yaw*.39,roll));
+      // The backrest slopes away from the hips. Roll back through the
+      // lumbar joints while the upper thorax rounds and the neck comes
+      // forward. Independent head pitch keeps his eyes on the road.
+      tilt('Spine','Pelvis',rot(lean*.35+.328*rest,twist*.34,roll*.32));
+      tilt('Spine1','Spine',rot(lean*.72+.294*rest,twist*.73,roll*.69));
+      tilt('Spine2','Spine1',rot(lean-.124*sit,twist,roll));
+      tilt('Neck','Spine2',rot(lean*.78+pitch*.36-.29*sit,twist+yaw*.39,roll));
       tilt('Head','Neck',rot(lean*.52+pitch,twist+yaw,roll*.79));
       sides[0](p.left);sides[1](p.right);
       for(const s of ['L','R']){
