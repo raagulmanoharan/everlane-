@@ -13,9 +13,12 @@ export async function createNarrative(options){
   const ending=flags.ending?createEnding(options):null;
   const variants=flags.variants?createVariants(options):null;
   function onEvent(type,data){
-    if(type==='window')memory?.play(data);
+    if(type==='window')return memory?.play(data) ?? false;
     if(type==='restart')ending?.restore();
-    if(type==='credits')ending?.titles();
+    if(type==='credits'){
+      if(data?.paneOffset!=null)memory?.play({physical:true,final:true,offset:data.paneOffset});
+      ending?.titles(data?.offset);
+    }
   }
   const director=createDirector({flags,sound,passenger,storage,qa,onEvent});
   options.lab?.prepare(director.qa);
@@ -30,7 +33,7 @@ export async function createNarrative(options){
     passenger?.interrupt();
     hidden=true;
   }
-  function blur(){blurred=true;interrupt();}
+  function blur(){blurred=true;interrupt();director.save();}
   function focus(){blurred=false;}
   function save(){director.save();}
   function leave(e){
@@ -83,10 +86,12 @@ export async function createNarrative(options){
     }
   }
   return {update,interrupt,save,
+    get phase(){return director.state.phase;},
+    get riderPhase(){return passenger?.status.phase??'idle';},
     get locked(){return locked;},
     get canTurn(){return ending?.ready;},
     get canReplay(){
-      return !locked&&!director.state.sequence&&(!passenger||passenger.status.phase==='idle');
+      return !locked&&!director.state.sequence&&!director.state.finale&&(!passenger||passenger.status.phase==='idle');
     },
     restart(){director.restart();},
     qa:qa?{

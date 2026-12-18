@@ -1,4 +1,4 @@
-import {DoubleSide,MathUtils,Matrix4,Quaternion,Vector3} from 'three';
+import {Cache,DefaultLoadingManager,DoubleSide,MathUtils,Matrix4,Quaternion,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {localizeSkin} from '../local-skin.js';
 import {configureLocalView} from '../render/local-view.js';
@@ -252,7 +252,26 @@ export function bindCharacter(id,{scene:man,animations}){
   return {man,pose,update,dispose};
 }
 
-export async function loadCharacter(id='photographer'){
+export async function loadCharacter(id='photographer',signal){
   if(!ids.has(id))throw new Error('Unknown passenger');
-  return bindCharacter(id,await new GLTFLoader().loadAsync('/assets/narrative/people/'+id+'.glb'));
+  // FileLoader shares in-flight requests by URL even across loading managers.
+  // Isolate the cancellable GLB fetch so a reset cannot abort the next rider.
+  const base='/assets/narrative/people/';
+  const url=DefaultLoadingManager.resolveURL(base+id+'.glb');
+  let data=Cache.get('file:'+url);
+  if(data===undefined){
+    const response=await fetch(url,{signal});
+    if(!response.ok){
+      const error=new Error('Passenger GLB unavailable ('+response.status+')');
+      const delay=response.headers?.get('Retry-After');
+      if(delay){
+        const seconds=/^\d+$/.test(delay)?Number(delay):(Date.parse(delay)-Date.now())/1000;
+        if(Number.isFinite(seconds))error.retryAfter=seconds;
+      }
+      throw error;
+    }
+    data=await response.arrayBuffer();
+  }
+  signal?.throwIfAborted();
+  return bindCharacter(id,await new GLTFLoader().parseAsync(data,base));
 }

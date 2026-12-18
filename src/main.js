@@ -679,6 +679,7 @@ try {
     world.streamWorkBudget?.observeFrame({cpuMs:callbackMs,frameMs:elapsed*1000,active:budgetActive});
     if(qaNativeTracing){
       qaNativeFrames.push({frame:frames,elapsedMs:elapsed*1000,simulationDt:dt,physicsSteps,callbackMs,
+        storyPhase:story?.phase,riderPhase:story?.riderPhase,transitioning:cameras.transitioning,
         position:position.toArray(),speed:Math.abs(lastVelocity)*3.6,pendingChunks:world.pendingChunks.length-world.streamCursor+(world.chunkJob?1:0),
         residentChunks:world.chunks.size,treeJobs:world.vegetation.pending.size,treeRecords:world.vegetation.records.size,
         streamBudget:world.streamWorkBudget?.state,drawCalls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,

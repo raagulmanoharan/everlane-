@@ -69,6 +69,15 @@ door.dispose();assert.equal(g.index,index);
 memory.play({physical:true,final:true});tick(2600);
 assert.equal(memory.state.open,0);
 assert.deepEqual(foley,['window','window']);
+for(const offset of [5,26,41,44]){
+  assert.equal(memory.play({physical:true,final:true,offset}),true);
+  tick(1);
+  if(offset<40)assert.ok(memory.state.open===1&&mix.sea===1&&lip.visible);
+  if(offset===41)assert.ok(memory.state.open>.56&&memory.state.open<.59);
+  if(offset===44)assert.equal(memory.state.open,0);
+  memory.reset();
+}
+assert.deepEqual(foley,['window','window'],'restored pane should not restart its motor');
 memory.play({physical:true});tick(210);memory.reset();
 assert.deepEqual(initial,g.attributes.position.array);
 assert.equal(memory.state.open,0);assert.equal(lip.visible,false);
@@ -87,6 +96,12 @@ assert.equal(rest,0);
 run(40);assert.equal(rest,1);assert.ok(ending.locked&&!ending.ready);
 run(120);assert.ok(ending.ready&&!btn.hidden);
 ending.restore();run(100,{},'reversal');
+assert.ok(layer.hidden&&!ending.locked);
+ending.titles(7);
+ending.update({active:true,dt:.05},{phase:'reversal',finale:{stage:'credits',age:7}});
+assert.equal(layer.lastElementChild.textContent,'Mere County');
+assert.ok(!layer.hidden&&!ending.locked);
+run(350,{},'continued');
 assert.ok(layer.hidden&&!ending.locked);
 ending.titles();run(540,{},'continued');
 assert.ok(layer.hidden&&!ending.locked);

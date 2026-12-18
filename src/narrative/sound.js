@@ -1,6 +1,8 @@
 import {FOLEY, makeFoley} from './foley.js';
+import {isPassengerLine} from './lines.js';
 
 const unit = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
+const channelOf = line => line?.id?.startsWith('R') ? 'radio' : 'dialogue';
 function ramp(t, from, to) {
   const x = unit((t - from) / (to - from));
   return x * x * (3 - 2 * x);
@@ -66,6 +68,8 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     levels[channel] = unit(value);
     const gain = channels?.[channel];
     if (gain) gain.gain.setTargetAtTime(levels[channel], gain.context.currentTime, .018);
+    if (!levels[channel]) dropMuted();
+    if (channel === 'radio') reception();
   }
   function visibility() {
     caption.hidden = !captions || hidden || !current;
@@ -117,54 +121,79 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     return voice;
   }
 
-  function cancel() {
+  // Aborting fetch also invalidates a decode already running in Web Audio.
+  // Drop our references immediately even if the browser settles it later.
+  function releaseTake(take) {
+    if (!take) return;
+    take.request.abort();
+    take.clip = take.envelope = null;
+  }
+  function silence() {
     if (!current) return;
-    current.take?.request.abort();
     current.voice?.stop();
+    releaseTake(current.take);
+    current.take = current.voice = null;
     if (current.channel === 'radio') {
       beds.get('carrier')?.stop();
       beds.delete('carrier');
     }
+  }
+  function cancel() {
+    silence();
     current = null;
     caption.hidden = true;
+  }
+  const muted = channel => !levels[channel] || bus?.destination.gain?.value === 0;
+  function dropMuted() {
+    if (prepared && muted(prepared.channel)) prepare();
+    if (current && muted(current.channel)) silence(); // retain caption and clock
   }
   async function decode(take, line, context) {
     const {signal} = take.request;
     try {
       const response = await fetcher(line.file, {signal});
+      if (signal.aborted) return;
       if (!response.ok) throw Error('Missing take');
+      if (Number(response.headers?.get('Content-Length')) > 768000) throw Error('Oversize take');
       const bytes = await response.arrayBuffer();
       if (signal.aborted) return;
-      if (bytes.byteLength > 768000) throw Error('Oversize take');
+      if (!bytes.byteLength || bytes.byteLength > 768000) throw Error('Invalid take size');
       const clip = await context.decodeAudioData(bytes);
-      if (signal.aborted || context.state === 'closed') return;
-      take.clip = clip;
-      if (line.speaker === 'Photographer')
+      if (signal.aborted || context.state === 'closed' || muted(take.channel)) return;
+      if (take.channel === 'dialogue' && isPassengerLine(line))
         take.envelope = speechEnvelope(clip.getChannelData(0), clip.sampleRate);
+      take.clip = clip;
     } catch {
       if (!signal.aborted) failures++;
     }
   }
-  function requestTake(line) {
-    const take = {file: line.file, request: new AbortController()};
+  function requestTake(line, channel) {
+    const take = {id: line.id, file: line.file, channel, request: new AbortController()};
     take.ready = decode(take, line, bus.context);
     return take;
   }
   function audible(line, channel) {
-    return line?.recorded && line.file && levels[channel] > 0 && connect() && bus.destination.gain?.value !== 0;
+    return line?.recorded && line.file && connect() && !muted(channel);
   }
   // A single future take, separate from the speaking one. Preparation never
   // schedules a source. Passing no line releases an abandoned encounter.
-  function prepare(line) {
-    if (prepared && prepared.file === line?.file) return prepared.ready;
-    prepared?.request.abort();
-    prepared = audible(line, 'dialogue') ? requestTake(line) : null;
+  function matches(take, line, channel) {
+    return take && take.id === line.id && take.file === line.file && take.channel === channel;
+  }
+  function prepare(line, channel = channelOf(line)) {
+    const enabled = audible(line, channel);
+    if (enabled && matches(prepared, line, channel)) return prepared.ready;
+    releaseTake(prepared);
+    prepared = null;
+    if (!enabled) return;
+    if (matches(current?.take, line, channel)) return current.take.ready;
+    prepared = requestTake(line, channel);
     return prepared?.ready;
   }
   function playTake(cue) {
     const {line, channel, take, offset, at} = cue;
     const {context} = bus;
-    if (cue !== current || !take.clip || context.state === 'closed') return;
+    if (cue !== current || !take?.clip || context.state === 'closed' || muted(channel)) return;
     try {
       // Never play late audio over another phrase. The context clock pauses
       // on blur even when networking or decoding continues in the background.
@@ -182,25 +211,29 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       failures++;
     }
   }
-  function say(line, channel = 'dialogue', offset = 0) {
+  function say(line, channel = channelOf(line), offset = 0) {
     if (disposed || !line || offset >= line.seconds) return;
     cancel();
     if (channel !== 'radio') channel = 'dialogue';
+    const enabled = audible(line, channel);
+    if (!enabled || !matches(prepared, line, channel)) prepare();
     current = {line, channel, offset, remaining: line.seconds - offset};
     caption.firstChild.textContent = line.speaker;
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
-    if (audible(line, channel)) {
+    if (enabled) {
       const cue = current;
       cue.at = bus.context.currentTime;
-      cue.take = prepared?.file === line.file ? prepared : requestTake(line);
-      if (cue.take === prepared) prepared = null;
+      cue.take = prepared || requestTake(line, channel);
+      prepared = null;
       if (cue.take.clip) playTake(cue);
       else void cue.take.ready.then(() => playTake(cue));
     }
   }
   function update(dt) {
+    if ((current?.take || prepared || beds.has('carrier')) && bus?.destination.gain?.value === 0)
+      dropMuted();
     if (current && dt > 0) {
       current.remaining -= dt;
       if (current.remaining <= 0) cancel();
@@ -228,7 +261,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function reception() {
     // Only a speaking receiver opens its noise gate. The signal improves on
     // the dome approach even when the corresponding take is still missing.
-    if (current?.channel !== 'radio' || !connect()) return;
+    if (current?.channel !== 'radio' || !connect() || muted('radio')) return;
     bed('carrier', .021 * (1 - clarity) ** 2, -.2, 1720, 1.13, 'radio');
     const filter = current.voice?.filter;
     if (!filter) return;

@@ -123,7 +123,11 @@ function pickup() {
   return {cues:v.cues,events:v.events,before,afterMissed:snapshot(next.state)};
 }
 
-console.log(JSON.stringify({inland:[inland(false),inland(true)],
+export function auditOpen() {
+  return {inland:[inland(false),inland(true)],
   coast:[finalWindow({},5),finalWindow({},26),finalWindow({memory:false},26)],
   stopWithoutView:parked(),domeBeforeRendererConfirmation:amber(),
-  interval:[approach(6.5),approach(19.9)],detour:detour(),pickup:pickup()},null,2));
+  interval:[approach(6.5),approach(19.9)],detour:detour(),pickup:pickup()};
+}
+
+if (import.meta.main) console.log(JSON.stringify(auditOpen(),null,2));

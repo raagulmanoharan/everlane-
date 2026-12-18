@@ -3,7 +3,8 @@
 // seaApproach, cinema, screenFacing, baths, dome, houseAhead, housePassed, houseNear, signal, coast.
 // World reads state.variants, state.decline, state.reversed. Never mutate the world
 // or take vehicle/camera control here. Effects and ignition belong to the host.
-import {LINES} from './lines.js';
+import {LINES, isPassengerLine} from './lines.js';
+import {CREDIT_SECONDS} from './ending.js';
 
 function freshVariants() {
   return {turnout:null, house:false, bakery:false, pool:false, projection:false, amber:false};
@@ -13,6 +14,7 @@ export const STORY_KEY = 'elsewhere.main-session.v1';
 const ROAD_CAP = 32;
 const MINUTE = 60;
 const QUIET = 4 * MINUTE;
+const WINDOW_LEAD = 24;
 const roles = ['photographer', 'fisherman', 'teacher', 'reluctant', 'hitchhiker'];
 const phases = ['solitude', 'familiarity', 'inconsistency', 'awareness', 'independence',
   'deterioration', 'disconnection', 'reversal', 'continued'];
@@ -80,6 +82,18 @@ function restore(storage, key) {
           !Number.isFinite(s.sequence.wait)))) return fresh();
     // A take is committed only once it finishes. Resume at the same phrase.
     s.line = null;
+    // Repair earlier saves where an interruption consumed an opportunity.
+    if (s.heard.R05 && !s.evidence.observed) s.pending.slowdown = true;
+    if (s.rides.fisherman && !s.heard.fisherman) delete s.rides.fisherman;
+    if (s.finale && (!s.reversed || s.phase !== 'reversal' ||
+        !['window','credits'].includes(s.finale.stage) ||
+        !Number.isFinite(s.finale.age) || s.finale.age < 0 ||
+        (s.finale.stage === 'credits' ? s.finale.age >= CREDIT_SECONDS : s.finale.age > WINDOW_LEAD))) {
+      delete s.finale;
+    }
+    // In v1 a deadline could outlive the glass. Re-arm at a real coast.
+    if (s.creditsAt && s.phase === 'reversal') s.quietUntil = s.elapsed;
+    delete s.creditsAt;
     for (const road of s.memories.roads) Object.assign(road, climate(road));
     if (s.memories.place) Object.assign(s.memories.place, climate(s.memories.place));
     return s;
@@ -224,7 +238,7 @@ function pose(state, frame, offer) {
   frame.smile = photo && (line === 'B08a' || line === 'B08b' ||
     (!line && [3, 4].includes(state.sequence.index))) ? 1 : 0;
   frame.look = turn ? 'driver' : photo && (line === 'B07' || frame.smile) ? 'down' : 'window';
-  frame.speaking = !!line && LINES[line].speaker !== 'Driver';
+  frame.speaking = !!line && isPassengerLine(LINES[line]);
 }
 
 // Pure scheduler. The only connections to the scene are the bounded places
@@ -242,8 +256,11 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
   // suspended passenger, the key turn or a pending radio phrase.
   const suspended = (!riders && stored.ride) || (!radio && stored.sequence?.key.startsWith('R')) ||
     (!memory && stored.sequence?.key === 'window') || (!variants && stored.sequence?.key === 'bakery') ||
+    (!memory && stored.finale) ||
     (!ending && phases.indexOf(stored.phase) >= phases.indexOf('deterioration'));
   const state = suspended ? fresh() : stored;
+  // A reload can start on a different road. Never bring the sea inland.
+  let resumeFinale = !!state.finale;
   let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : null;
   let lastFrame = null, lastStatus = 'idle', skippedSite = null, lineTime = 0, savedAt = state.elapsed;
   let gentle = 0, stopped = 0, attention = 0, stoppedHere = false, road = null;
@@ -281,8 +298,22 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     lineTime = 0;
   }
 
+  let primed = null;
+  function prepare(id) {
+    if (primed === id) return;
+    primed = id;
+    sound?.prepare?.(id ? LINES[id] : undefined);
+  }
+
+  function preparePhrase(sequence, ahead = 0) {
+    const next = script[sequence.key][sequence.index + ahead];
+    // R08 has three mutually exclusive replies chosen at delivery time.
+    if (next && next[2] !== 'view') prepare(next[0]);
+  }
+
   function interrupt() {
     cancel();
+    if (primed) prepare(null);
     clearMotion();
     freshMotion = true;
     gentle = stopped = attention = 0;
@@ -294,15 +325,14 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     state.line = id;
     lineTime = line.seconds;
     sound?.say(line, channel);
-    if (state.sequence?.key === 'photographer') {
-      const next = script.photographer[state.sequence.index + 1];
-      if (next) sound?.prepare?.(LINES[next[0]]);
-    }
+    primed = null;
+    if (state.sequence) preparePhrase(state.sequence, 1);
   }
 
   function begin(name) {
     const followup = name === 'R05' && state.pending.slowdown;
     state.sequence = {key: name, index: followup ? 4 : 0, wait: followup ? .65 : 0};
+    preparePhrase(state.sequence);
     save();
   }
 
@@ -310,17 +340,20 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     state.quietUntil = state.elapsed + QUIET;
   }
 
-  function openWindow(frame, final) {
+  function openWindow(frame, final, offset = 0) {
     const places = frame.places || {};
     const approach = {approach: places.seaApproach, direction: places.direction, sound: 'sea',
       road: places.road, ...address(frame)};
-    if (final) state.creditsAt = state.elapsed + 24;
+    if (onEvent('window', {...approach, physical: true, final, offset}) === false) return;
+    if (final) {
+      state.finale = {stage:'window', age:offset, approach:approach.approach, direction:approach.direction};
+      resumeFinale = false;
+    }
     else {
       state.memories.window = approach;
       // Give the next coastal turnout a chance before the first broadcast.
       state.photoPriorityUntil = state.elapsed + 12 * MINUTE;
     }
-    onEvent('window', {...approach, physical: true, final});
     quiet();
     save();
   }
@@ -349,12 +382,23 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     const {id, site} = offer;
     // Passing a stranger costs no dialogue transfer. Wait for the real
     // footsteps to the glass and prepare the greeting during entry.
-    if (id === 'photographer' && previous !== lastStatus) {
-      if (lastStatus === 'approach') sound?.prepare?.(LINES.B03);
-      if (lastStatus === 'entry') sound?.prepare?.(LINES.B05);
-      if (lastStatus === 'riding' && state.sequence?.key === 'photographer')
-        sound?.prepare?.(LINES[script.photographer[state.sequence.index][0]]);
-      if (lastStatus === 'missed' || lastStatus === 'departed') sound?.prepare?.();
+    if (previous !== lastStatus) {
+      if (lastStatus === 'approach' && id === 'photographer') prepare('B03');
+      if (lastStatus === 'entry') prepare(script[state.reversed && id === 'fisherman' ? 'return' : id][0][0]);
+      if (lastStatus === 'riding' && state.ride && state.sequence) preparePhrase(state.sequence);
+      if (lastStatus === 'missed' || lastStatus === 'departed' || lastStatus === 'unavailable') {
+        primed = null;
+        sound?.prepare?.();
+      }
+    }
+    if (lastStatus === 'unavailable' || lastStatus === 'missed') {
+      // A transient load failure on restore isn't a decision to refuse a lift.
+      if (offer.resume && state.ride) return;
+      if (lastStatus === 'unavailable') {
+        skippedSite = site.id;
+        offer = null;
+        return;
+      }
     }
     if (!offer.shown && !state.ride && ['waiting', 'approach', 'asking', 'entry', 'riding'].includes(lastStatus))
       countOffer(id);
@@ -372,7 +416,9 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     }
     if (lastStatus === 'departed' || lastStatus === 'missed') {
       if (lastStatus === 'departed' && state.ride) {
-        state.rides[id] = true;
+        // A long detour can end the ride without reaching the empty lot.
+        // Preserve the offer cooldown, but keep both attempts repeatable.
+        if (id !== 'fisherman' || state.heard.fisherman) state.rides[id] = true;
         if (road && !road.view && safe && frame.places?.road === road.road)
           Object.assign(road, impression(frame));
         if (status.exitStyle === 'unseen') state.evidence.inconsistent = true;
@@ -389,12 +435,16 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
 
   function finish(frame, completed = true) {
     const {key: name} = state.sequence;
+    if (primed) prepare(null);
     state.sequence = null;
     if (completed) state.heard[name] = true;
     if (state.ride) {
       state.ride.after = name === 'reluctant' ? 55 : name === 'hitchhiker' ? 18 : 5.9;
     } else {
       quiet();
+      // Both a stopped R05d and its moving-gate timeout leave the observation
+      // pending. Only a new, measured slowdown can admit the reply after quiet.
+      if (name === 'R05' && !state.evidence.observed) state.pending.slowdown = true;
       if (name === 'window' && frame.places?.seaApproach && driving) openWindow(frame, false);
       if (name === 'bakery') state.pending.bakery = true;
       if (name === 'R08' && completed) state.evidence.observed = true;
@@ -432,6 +482,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       save();
     }
     if (!s || !safe) return;
+    if (!primed) preparePhrase(s);
     let [id, pause, condition] = script[s.key][s.index];
     if (condition === 'drive' && !driving) return;
     // If approaching the marked bend quickly, put the second thought before
@@ -450,10 +501,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       clearMotion();
     }
     if (condition === 'slowed') {
-      if (s.wait > 32) {
-        state.pending.slowdown = true;
-        return finish(frame);
-      }
+      if (s.wait > 32) return finish(frame);
       if (!slowed) return;
       clearMotion();
     }
@@ -474,7 +522,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       return state.decline >= .96 && !heard.farewell ? 'farewell' : null;
     if (state.reversed) {
       const first = memories.window;
-      if (state.phase === 'reversal' && !state.creditsAt && driving && places.seaApproach &&
+      if (memory && state.phase === 'reversal' && !state.finale && driving && places.seaApproach &&
           (!first || (first.approach === places.seaApproach && first.direction === places.direction) ||
             elapsed - state.reversedAt >= 7 * MINUTE)) return 'final';
       if (riders && variants && speed > .9 && places.site?.id !== skippedSite)
@@ -556,17 +604,50 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
   }
 
   function credits() {
-    state.phase = 'continued';
-    state.creditsAt = 0;
+    const window = state.finale;
+    state.finale = {stage:'credits', age:0, approach:window?.approach, direction:window?.direction};
+    resumeFinale = false;
     quiet();
     save();
-    onEvent('credits');
+    onEvent('credits', {offset:0});
+  }
+
+  function presentFinale(dt, frame) {
+    const f = state.finale;
+    if (resumeFinale) {
+      if (!safe || offer) return;
+      if (f.stage === 'window') {
+        const p = frame.places;
+        if (!memory || !driving || !p?.seaApproach) return;
+        const same = p.seaApproach === f.approach && p.direction === f.direction;
+        if (same || state.elapsed - state.reversedAt >= 7 * MINUTE)
+          openWindow(frame, true, same ? f.age : 0);
+        return;
+      }
+      // The glass stays down behind the first cards. Restore it only on
+      // the same approach, without firing a new window or motor event.
+      const p = frame.places;
+      const data = {offset:f.age};
+      if (f.approach && f.approach === p?.seaApproach && f.direction === p.direction)
+        data.paneOffset = WINDOW_LEAD + f.age;
+      onEvent('credits', data);
+      resumeFinale = false;
+    }
+    f.age += dt;
+    if (f.stage === 'window') {
+      if (f.age >= WINDOW_LEAD && safe) credits();
+      else f.age = Math.min(f.age, WINDOW_LEAD);
+    } else if (f.age >= CREDIT_SECONDS) {
+      delete state.finale;
+      state.phase = 'continued';
+      save();
+    }
   }
 
   function transition(dt) {
     if (state.reversed) {
       state.decline = Math.max(0, state.decline - dt / 14);
-      if (state.creditsAt && state.elapsed >= state.creditsAt && safe) credits();
+      if (state.finale) presentFinale(dt, lastFrame);
     } else if (state.phase === 'deterioration') {
       state.decline = Math.min(1, (state.elapsed - state.declineAt) / state.duration);
       if (state.disconnectAfter && safe && (state.disconnectAfter -= dt) <= 0) disconnect();
@@ -719,6 +800,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       cancel();
       sound?.cancel();
       offer = road = skippedSite = null;
+      resumeFinale = false;
       lastStatus = 'idle';
       stoppedHere = false;
       interrupt();
@@ -732,6 +814,6 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
   return {
     state, update, restart, save, interrupt, qa: debug,
     get resumeOffer() { return offer?.resume ? offer : null; },
-    dispose() { cancel(); save(); }
+    dispose() { interrupt(); save(); }
   };
 }

@@ -17,6 +17,7 @@ Use Python 3.12, ONNX Runtime 1.32.0 CPU, NumPy 2.3.5, SciPy 1.17, sentencepiece
 ```sh
 python tools/narrative/voice/generate.py /path/to/pocket-tts-onnx
 python tools/narrative/voice/master.py
+node tools/narrative/voice/register.mjs --write
 npm run test:narrative
 node tools/narrative/voice/browser.cjs
 ```
@@ -24,6 +25,15 @@ node tools/narrative/voice/browser.cjs
 Generation accepts optional take names such as `w3` or `photo`. Mastering accepts optional cue IDs. The full pass refreshes [checksums.json](checksums.json). Review changes to the resulting audio before accepting new hashes. Floating point and encoder versions can affect reproducibility.
 
 Each entry in [cuts.json](cuts.json) gives the source take, lead-in seconds, level trim in dB and one or more source intervals in seconds. Mastering trims extra context and long silences, rolls off rumble, levels active speech, adds short early reflections, rounds peaks and pads to the exact cue duration. MP3s use 24 kHz mono at 80 kb/s with gapless metadata. B03 is filtered through the closed window. Pitch and playback speed stay unchanged.
+
+## Adding reviewed dialogue
+
+1. Keep the cue ID, text, speaker and scheduled length in [lines.js](../../../src/narrative/lines.js). Record the session and usage rights with the take. Listen in context before approving a replacement.
+2. Put the approved mono file at `public/audio/narrative/<cue ID>.mp3`. A full mastering pass updates the SHA-256 entries for its own session. For a separate session add the reviewed file’s SHA-256 to [checksums.json](checksums.json), preserving previous entries.
+3. Run `node tools/narrative/voice/register.mjs --write`. It checks known IDs, recording metadata, the exact file inventory, the 768,000 byte per-take limit and the hashes. It writes only approved IDs to [takes.js](../../../src/narrative/takes.js). Commit that generated list with the new audio, provenance and hashes. Without `--write` it checks for drift.
+4. Run the narrative tests, then the Chromium audio check above. The latter decodes every registered take, checks duration, playback, channel balance and passenger mouth motion. Additional takes play separately from the opening and first ride in this diagnostic. Check the real triggers and timing on the road as well.
+
+Runtime preparation retains the current phrase and at most one known successor. A change of view can change the last R08 reply, so that line is chosen at delivery. Caption-only cues never fetch the placeholder path. The game uses no speech generation service.
 
 ## Review prints
 

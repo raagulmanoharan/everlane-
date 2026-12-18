@@ -1,30 +1,31 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
-import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {test} from 'node:test';
 import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
-import {LINES} from '../src/narrative/lines.js';
+import {isPassengerLine, LINES} from '../src/narrative/lines.js';
+import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
 test('every enabled line ships with its matching reviewed performance', () => {
-  const hashes = JSON.parse(readFileSync(new URL('../tools/narrative/voice/checksums.json', import.meta.url)));
   const recorded = Object.values(LINES).filter(line => line.recorded);
-  assert.deepEqual(recorded.map(line => line.id).sort(), Object.keys(hashes).sort());
-  for (const line of recorded) {
-    const bytes = readFileSync(new URL('../public' + line.file, import.meta.url));
-    assert.ok(bytes.length > 0 && bytes.length <= 768000, line.id);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), hashes[line.id], line.id);
-  }
+  assert.deepEqual(recorded.map(line => line.id).sort(), checkBank());
+  // The existing sessions remain required even as the manifest grows.
+  for (const line of Object.values(LINES).filter(c => /^[AB]/.test(c.id)))
+    assert.ok(line.recorded, 'missing original cue ' + line.id);
 });
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function fixture({running = true, delay = false, master = 1, samples, fail = false} = {}) {
+// Synthetic bytes and PCM belong only to tests. The game manifest is immutable.
+const future = id => ({...LINES[id], recorded: true, file: '/audio/narrative/' + id + '.mp3'});
+
+function fixture({running = true, delay = false, master = 1, samples, fail = false,
+                  slowFetch = false, declared, received = 300} = {}) {
   const caption = {setAttribute() {}, firstChild: {}, lastChild: {}, remove() { this.removed = true; }};
   const app = {append() {}};
   globalThis.document = {createElement: () => caption};
   const created = [], starts = [], requests = [], buses = [], mixes = [];
-  const waiting = [];
+  const waiting = [], destination = {gain: {value: master}};
   const param = () => ({value: 0, setTargetAtTime(value) { this.value = value; }});
   const node = () => {
     const n = {context, connect(target) { this.target = target; }, disconnect() { this.target = null; }};
@@ -58,21 +59,146 @@ function fixture({running = true, delay = false, master = 1, samples, fail = fal
     }
   };
   const audio = {
-    getBus: () => running ? {context, destination: {gain: {value: master}}, noise: {duration: 6}} : null,
+    getBus: () => running ? {context, destination, noise: {duration: 6}} : null,
     setNarrativeMix: mix => mixes.push({...mix})
   };
   const fetcher = async (file, {signal}) => {
     requests.push({file, signal});
     context.currentTime += .14;
-    return {ok: !file.includes('missing'), arrayBuffer: async () => new ArrayBuffer(300)};
+    if (slowFetch) await new Promise(resolve => waiting.push(resolve));
+    return {ok: !file.includes('missing'), headers: {get: () => declared},
+      arrayBuffer: async () => new ArrayBuffer(received)};
   };
   const sound = createNarrativeSound({app, audio, fetcher});
   return {
-    sound, context, starts, requests, caption, buses, created, mixes,
+    sound, context, starts, requests, caption, buses, created, mixes, destination,
     loaded: () => waiting.shift()(),
     close() { sound.dispose(); delete globalThis.document; }
   };
 }
+
+test('new approvals require a known cue and one matching file and hash', () => {
+  const bytes = Buffer.from('hash fixture, never played');
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  const bank = {R08c: hash, T02: hash, F01: hash};
+  const names = Object.keys(bank).map(id => id + '.mp3');
+  assert.deepEqual(reviewedCues(bank, names, () => bytes), ['F01', 'R08c', 'T02']);
+  assert.throws(() => reviewedCues({ZZ: hash}, ['ZZ.mp3'], () => bytes), /Invalid cue/);
+  assert.throws(() => reviewedCues(bank, names.slice(0, 2), () => bytes), /Missing/);
+  assert.throws(() => reviewedCues(bank, [...names, 'extra.mp3'], () => bytes), /Unexpected/);
+  assert.throws(() => reviewedCues(bank, names, () => Buffer.from('changed')), /unreviewed/);
+});
+
+test('each passenger can drive the jaw while the driver, memories and receiver remain separate', async () => {
+  const f = fixture({samples: new Float32Array(24000).fill(.19)});
+  try {
+    assert.equal(isPassengerLine(undefined), false);
+    for (const {id} of Object.values(LINES)) {
+      const cue = future(id);
+      const speaking = /^[BFTPH]/.test(id) && cue.speaker !== 'Driver';
+      assert.equal(isPassengerLine(cue), speaking, id);
+      await f.sound.prepare(cue);
+      f.sound.say(cue);
+      f.context.currentTime += .045;
+      assert.equal(f.sound.speechLevel, speaking ? 1 : undefined, id);
+      assert.equal(f.sound.state.channel, id.startsWith('R') ? 'radio' : 'dialogue');
+      assert.equal(f.starts.at(-1).offset, 0);
+      f.sound.cancel();
+    }
+    assert.equal(f.sound.state.starts, Object.keys(LINES).length);
+    assert.equal(f.requests.length, f.sound.state.starts);
+    assert(f.requests.every(request => request.signal.aborted));
+  } finally { f.close(); }
+});
+
+test('switching to another road discards the wrong response and keeps just one successor', async () => {
+  const f = fixture({slowFetch: true});
+  try {
+    const before = future('R08a'), water = future('R08c'), mountain = future('R08d');
+    const pending = f.sound.prepare(before);
+    f.loaded(); await pending;
+    f.sound.say(before);
+    const wrong = f.sound.prepare(water);
+    const right = f.sound.prepare(mountain);
+    assert.deepEqual(f.requests.map(r => r.signal.aborted), [false, true, false]);
+    f.loaded(); await wrong;
+    f.loaded(); await right;
+    f.sound.say(mountain);
+    assert.equal(f.sound.state.starts, 2);
+    assert.equal(f.sound.state.line, 'R08d');
+    assert.equal(f.requests.length, 3);
+    // A route change can also skip the prepared voice altogether.
+    const skipped = f.sound.prepare(future('F02'));
+    f.sound.say({...LINES.W01, recorded: false});
+    assert(f.requests.every(r => r.signal.aborted));
+    f.loaded(); await skipped;
+    assert.equal(f.sound.state.starts, 2);
+    assert.equal(f.sound.state.failures, 0);
+    assert.deepEqual(f.sound.state.beds, []);
+  } finally { f.close(); }
+});
+
+test('mute during download aborts the right channel without losing the caption', async () => {
+  const f = fixture({slowFetch: true});
+  try {
+    f.sound.setVolume('dialogue', 0);
+    await f.sound.prepare(future('T04'));
+    const first = future('R05a');
+    f.sound.say(first);
+    const next = f.sound.prepare(future('R05b'));
+    assert.equal(f.requests.length, 2, 'radio is independent of dialogue volume');
+    f.sound.setVolume('radio', 0);
+    f.loaded(); f.loaded(); await next; await flush();
+    assert.equal(f.sound.state.starts, 0);
+    assert.equal(f.sound.state.caption, first.text);
+    assert(f.requests.every(r => r.signal.aborted));
+    assert.deepEqual(f.sound.state.beds, []);
+    await f.sound.prepare(future('R05c'));
+    assert.equal(f.requests.length, 2, 'a muted receiver cannot fetch');
+    f.sound.setVolume('dialogue', 1);
+    f.sound.say(future('H01'));
+    const answer = f.sound.prepare(future('H02'));
+    f.destination.gain.value = 0;
+    f.sound.update(.04);
+    assert(f.requests.every(r => r.signal.aborted));
+    f.destination.gain.value = 1;
+    f.loaded(); f.loaded(); await answer; await flush();
+    assert.equal(f.sound.state.starts, 0, 'unmuting cannot start a stale phrase');
+    assert.equal(f.sound.state.caption, LINES.H01.text);
+  } finally { f.close(); }
+});
+
+test('late delivery never speaks over the next pause or starts an expired line', async () => {
+  const f = fixture({slowFetch: true});
+  try {
+    f.sound.say(future('P03'));
+    f.context.currentTime += 2;
+    f.loaded(); await flush();
+    assert.equal(f.sound.state.starts, 0);
+    f.sound.update(2);
+    assert(f.requests[0].signal.aborted);
+    f.sound.say(future('F07'));
+    f.sound.update(10);
+    f.loaded(); await flush();
+    assert.equal(f.sound.state.starts, 0);
+    assert.equal(f.sound.state.caption, '');
+  } finally { f.close(); }
+});
+
+test('invalid announced size, empty body and oversized body never reach playback', async () => {
+  for (const options of [{declared: '768001'}, {received: 0}, {received: 768001}]) {
+    const f = fixture(options);
+    try {
+      const line = future('W01');
+      await f.sound.prepare(line);
+      f.sound.say(line);
+      assert.equal(f.sound.state.starts, 0);
+      assert.equal(f.sound.state.failures, 1);
+      assert.equal(f.sound.state.caption, line.text);
+      assert.equal(f.requests.length, 1);
+    } finally { f.close(); }
+  }
+});
 
 test('missing recordings stay readable on muted devices and issue zero requests', () => {
   for (const running of [false, true]) {
@@ -88,7 +214,8 @@ test('missing recordings stay readable on muted devices and issue zero requests'
         assert.equal(f.sound.state.caption, '');
       }
       assert.equal(f.requests.length, 0);
-      assert.equal(f.starts.length, 0);
+      // A radio cue can open its noise gate. It never substitutes a voice.
+      assert.ok(f.starts.every(play => play.voice.loop));
       f.sound.say(LINES.W02);
       f.sound.hide(true);
       assert(f.caption.hidden);

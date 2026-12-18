@@ -60,22 +60,26 @@ export function createWindowMemory({cockpit,sound}) {
   configureLocalView(lip);
   const pane=windowPane(glass?.geometry,lip);
   if(pane)glass.add(lip);
+  const finalHold=40,closeSpeed=.42;
   let age=-1,open=0,closing=false,final=false;
   return {
     play(event){
-      if(!event.physical||age>=0)return;
-      final=event.final;age=0;closing=false;
+      if(!event.physical||age>=0||!pane)return false;
+      final=event.final;age=event.offset||0;closing=final&&age>finalHold;
+      open=closing?Math.max(0,1-(age-finalHold)*closeSpeed):glassTravel(age);
+      if(closing&&!open)age=-1;
+      return true;
     },
     update(frame,boarding,decline) {
       const {dt,speed,rain}=frame;
       if(age>=0){
         const previous=age;age+=dt;
-        if(boarding||age>(final?40:29))closing=true;
+        if(boarding||age>(final?finalHold:29))closing=true;
         if(!closing){
           if(previous<.46&&age>=.46)sound.foley('window');
           open=glassTravel(age);
         }else{
-          open=Math.max(0,open-dt*(boarding?1.7:.42));
+          open=Math.max(0,open-dt*(boarding?1.7:closeSpeed));
           if(!open)age=-1;
         }
         pane?.(open*.116);

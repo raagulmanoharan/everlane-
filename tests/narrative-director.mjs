@@ -43,9 +43,9 @@ function ass(name) {
     });
 }
 const opening = ass('Opening'), photo = ass('Photographer');
-const voiced = [...OPENING_LINES.map(line => line.id),
-  'B03', 'B05', 'B07', 'B08a', 'B08b', 'B09a', 'B09b', 'B10', 'B11'];
-assert.deepEqual(Object.values(LINES).filter(line => line.recorded).map(line => line.id), voiced);
+const voiced = Object.keys(JSON.parse(readFileSync(new URL(
+  '../tools/narrative/voice/checksums.json', import.meta.url))));
+assert.deepEqual(Object.values(LINES).filter(line => line.recorded).map(line => line.id).sort(), voiced.sort());
 assert.equal(OPENING_LINES.length, opening.length);
 for (const [i, cue] of OPENING_LINES.entries()) {
   assert.equal(cue.speaker + '   ' + cue.text, opening[i].speech);
@@ -436,8 +436,10 @@ console.log('PASS: live slowing and subsequent acceleration, unmatched silence a
   back.advance(3);
   assert.ok(back.events.at(-1).type === 'window' && back.events.at(-1).payload.final);
   back.advance(25);
-  assert.equal(back.state.phase, 'continued');
+  assert.equal(back.state.finale.stage, 'credits', 'the title does not finish the roll');
   assert.equal(back.events.at(-1).type, 'credits');
+  back.advance(24);
+  assert.equal(back.state.phase, 'continued');
   back.director.save();
   const forever = visit({store: back.store});
   forever.frame.places.seaApproach = 'home';

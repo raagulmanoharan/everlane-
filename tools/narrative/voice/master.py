@@ -66,5 +66,8 @@ def master(id, take, offset, trim, *spans):
 
 if __name__=='__main__':
     hashes = {id:master(id,*cut) for id,cut in cuts.items() if not sys.argv[1:] or id in sys.argv[1:]}
-    if set(hashes)=={id for id,line in lines.items() if line['recorded']}:
-        (ROOT/'checksums.json').write_text(json.dumps(hashes,indent=2)+'\n')
+    # A new mastered take must also be registerable before the runtime list
+    # contains it. Preserve reviewed recordings from separate sessions.
+    approved = json.loads((ROOT/'checksums.json').read_text())
+    if not sys.argv[1:]:
+        (ROOT/'checksums.json').write_text(json.dumps(approved | hashes, indent=2)+'\n')

@@ -1,12 +1,11 @@
-// Recording manifest. Times are in seconds. Keep each id stable across takes and
-// saves. Add a take only after placing the local MP3 in public/audio/narrative/
-// and documenting its provenance. The other lines remain caption-only.
-const recordings = new Set([
-  'A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10', 'A11',
-  'B03', 'B05', 'B07', 'B08a', 'B08b', 'B09a', 'B09b', 'B10', 'B11'
-]);
+import takes from './takes.js';
+
+// Stable IDs also belong to saves. The game only needs the keys of approved
+// takes, never their checksum database, recording tools or source performances.
+const recordings = new Set(takes);
 const lines = {};
 function line(id, speaker, seconds, text, direction) {
+  if (Object.hasOwn(lines, id)) throw Error('Duplicate cue ' + id);
   const recorded = recordings.has(id);
   lines[id] = Object.freeze({
     id, speaker, seconds, text, direction, file: `/audio/narrative/${id}.${recorded ? 'mp3' : 'ogg'}`, recorded
@@ -17,6 +16,11 @@ function line(id, speaker, seconds, text, direction) {
 const researcher = 'Researcher', woman = 'Woman', driver = 'Driver';
 const photographer = 'Photographer', fisherman = 'Fisherman', teacher = 'Schoolteacher';
 const passenger = 'Passenger', first = 'Researcher 1', second = 'Researcher 2';
+
+// Only passengers drive the shared facial rig. Driver replies, the memory
+// of the woman and the researchers on the receiver have no visible actor.
+const riders = new Set([photographer, fisherman, teacher, passenger]);
+export const isPassengerLine = cue => riders.has(cue?.speaker);
 
 // Exact phrase bounds from Opening.ass. A01–A11 are take IDs. The picture has
 // eight longer shots and continues silently past the end of the last phrase.
