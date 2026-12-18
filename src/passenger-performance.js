@@ -71,7 +71,7 @@ const leftHand=[[0,-1.524,.924,.438],[.76,-1.694,.898,.422],[1.22,-1.789,.96,.36
 const rightHand=[[0,-1.069,.94,.696],[.46,-.99,.959,.298],[.77,-1.185,.973,.285],[.929,-1.242,.991,.563],[1.13,-1.131,.975,.472],[1.37,-1.126,1.014,.252],[1.73,-1.126,.947,-.04],[2.48,-.844,1.16,-.379],[2.87,-.645,1.036,-.45],[3.45,-.269,.831,-.256],[3.87,-.263,.806,-.208],[4.31,-.26,.81,-.2],[5.95,-.272,.819,-.215]];
 export function entryAt(t){
   const [x,y,z,heading,lean,roll]=track(weight,t);
-  const swing=1-.13*ease(2.99,3.79,t)-.20*ease(3.82,4.34,t)-.67*ease(4.58,5.29,t);
+  const swing=1-.213*ease(3.069,3.86,t)-.117*ease(3.88,4.34,t)-.67*ease(4.58,5.29,t);
   const angle=1.075*ease(.50,1.59,t)*Math.max(0,swing);
   const left=V(...track(leftHand,t)),right=V(...track(rightHand,t));
   // Follow latch arc with the opening hand and pull shut by the armrest.
@@ -81,7 +81,7 @@ export function entryAt(t){
   const latch=track([[0,-1.017,.958,.277],[.31,-1.017,.958,.277],[.448,-.99,.957,.277],[.758,-.99,.97,.277],[.887,-1.033,.996,.553],[.966,-.724,.996,.596]],t);
   right.lerp(onHinge(...latch),pulse(0,.447,.746,.966,t));
   const pull=track([[1.54,-.595,.969,.187],[2.25,-.607,.963,.048],
-    [2.82,-.591,.869,-.216],[3.17,-.615,.831,-.311],[4.65,-.615,.831,-.311],[5.15,-.613,.831,-.311]],t);
+    [2.82,-.633,.938,-.206],[3.17,-.65,.885,-.223],[4.65,-.65,.885,-.223],[5.085,-.65,.885,-.223],[5.227,-.629,.94,-.207]],t);
   left.lerp(onHinge(...pull),pulse(1.36,1.7,5.105,5.47,t));
   return {x,y,z,heading,lean,roll,left,right,angle};
 }
@@ -215,9 +215,12 @@ export function createPerformance(man){
         const lift=ease(.01,.67,stand(k+1));
         const bodyX=sign*Math.max(.269,Math.abs(stand(k)));
         wrist.lerp(V(bodyX,rig.hip+.01+.68*stand(k+1),stand(k+2)*.86-.044),release);
-        reach.lerp(V(stand(k+6),stand(k+7),stand(k+8)),release);
+        // The library hand waves briskly. Soften the change of direction
+        // and let the forearm follow the raised palm.
+        wrist.x+=.042*stand(k+6)*lift;
+        reach.lerp(V(stand(k+6)*(1-.57*lift),stand(k+7),stand(k+8)),release);
         edge.lerp(V(1,.012,-.13+.14*stand(k+6)),lift);
-        elbow.lerp(V(sign*.72,-1,.43),lift);
+        elbow.lerp(V(sign*.72+.103*stand(k+6),-1,.43),lift);
         curl-=.268*lift;
       }
       if(w){
@@ -244,12 +247,12 @@ export function createPerformance(man){
           reach.lerp(V(-.21,-.12,-1),brace);
           edge.lerp(V(.905,-.16,.09),brace);
         }
-        const grip=left?pulse(2.39,3.026,5.09,5.47,t):pulse(.1,.4,.737,1.04,t);
-        curl=left?.244+.674*grip:.344+.61*grip-.212*ease(2.73,3.47,t);
-        const grasp=left?V(-.98,-.2,-.17):V(.9,-.438,-.06);
+        const grip=left?pulse(2.39,3.026,5.04,5.41,t):pulse(.1,.4,.737,1.04,t);
+        curl=left?.244+.298*grip:.344+.61*grip-.212*ease(2.73,3.47,t);
+        const grasp=left?V(-1,-.205,-.128):V(.9,-.438,-.06);
         const facing=left?pulse(1.22,1.75,5.09,5.47,t):grip;
         reach.lerp(grasp.applyAxisAngle(up,-a.angle-heading),facing);
-        edge.lerp(V(0,0,1).applyAxisAngle(up,-a.angle-heading),facing);
+        edge.lerp((left?V(0,-.48,.88):V(0,0,1)).applyAxisAngle(up,-a.angle-heading),facing);
         const tuck=left?ease(.55,1.5,t):ease(.07,.81,t);
         elbow.z=lerp(.96,.52,tuck);elbow.y=lerp(-.27,-1,tuck);
         elbow.x+=sign*.28*tuck;
@@ -257,16 +260,16 @@ export function createPerformance(man){
           elbow.x+=1.64*pulse(-.065,.13,1.087,1.74,t);
           elbow.z-=.58*pulse(.013,.27,1.01,1.57,t);
         }
-        if(left)elbow.x+=.32*pulse(4.87,5.17,5.57,5.91,t);
+        if(left)elbow.x+=.32*pulse(4.87,5.17,5.57,5.91,t)+.23*pulse(4.91,5.18,5.269,5.36,t);
       }
       if(ride||entry&&t>4.89){
         const settle=ride?1:ease(5.14,5.95,t);
         const opening=ride?1:ease(4.94,5.55,t);
         // Turn both hands as a pair. One palm cups the other while the
         // top hand makes the long stroke, tangent to the contact plane.
-        const slide=(left?-.004:.038)*stroke;
+        const slide=left?-.011*stroke+.004*rub*sin(t*4.1):.034*stroke;
         const axis=V(0,0,1),tilt=1.04*rub;
-        const rest=left?V(-.539,.764,-.181):V(-.271,.758,-.228);
+        const rest=left?V(-.539,.7635,-.181):V(-.271,.758,-.228);
         const together=V(sign*(.0361+.00075*stroke),.013*sign+slide,.016*sign-.735*slide)
           .applyAxisAngle(axis,tilt).add(V(-.392,.876,-.259));
         const goal=rest.lerp(together,rub);

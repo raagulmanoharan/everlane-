@@ -42,6 +42,11 @@ shade.dispose();
 
 const point=name=>man.getObjectByName('Bip01_'+name).getWorldPosition(V());
 const track=['Head','L_Foot','R_Foot','L_Hand','R_Hand','L_Forearm','R_Forearm'];
+// Actual swept interior pull, in the closed door's coordinates.
+const pull=Array.from({length:106},(_,i)=>{
+  const vertices=[0,1,2].map(k=>body.localToWorld(V().fromBufferAttribute(body.geometry.attributes.position,a.getX((12029+i)*3+k))));
+  return new T.Triangle(...vertices);
+});
 const peak={},ray=new T.Raycaster();
 body.material.side=T.DoubleSide;
 for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
@@ -83,8 +88,11 @@ for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
         assert.ok(local('R_Finger2').distanceTo(V(-.91,.921,.27))<.021,'lost exterior latch');
         assert.ok(local('R_Finger22').y<.895,'fingers must curl under latch');
       }
-      if(t>4.22&&t<5.09){
-        assert.ok(local('L_Finger2').distanceTo(V(-.705,.815,-.33))<.02,'lost interior pull');
+      if(t>4.22&&t<5.04){
+        const tip=local('L_Finger22');
+        const gap=Math.min(...pull.map(tri=>tri.closestPointToPoint(tip,V()).distanceTo(tip)));
+        // Last joint, roughly two centimetres behind the actual fingertip.
+        assert.ok(gap<.025,'lost interior pull '+t+' '+gap);
         assert.ok(point('R_Hand').y<.83,'free hand should settle on the thigh');
       }
     }
