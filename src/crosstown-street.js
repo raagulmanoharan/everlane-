@@ -146,6 +146,15 @@ export function crosstownStreet(county){
       add('gutter',at(s,sign*setback),null,{sign,setback,saturation,grade,road,station:a.station,seed:Math.floor(r()*65536),mouth});
     }
   }
+  // A single high street, surveyed by chainage. Preserve all established
+  // fixture IDs. The schoolyard occupies the gap before the works, the
+  // filling station the open forecourt on the road out past Pump Street.
+  for(const [form,s,d,size] of [
+    ['callbox',34,11.26,[1,2.45,1]],['mailbox',36,11.25,[.59,1.35,.59]],
+    ['swings',213,-16.2,[4.9,3.24,2.65]],['slide',221,-17.4,[1.18,2.4,5.3]],
+    ['estate',211,14.1,[4.56,1.48,1.85]],
+    ['pumps',949,-16,[5.3,4.55,1.65]],['estate',940,-13,[4.56,1.48,1.85]]
+  ])add('neighbourhood',at(s,d),size,{form});
   const result={at:(ox,oz)=>tiles.get(tile(ox,oz))||[],solids};
   plans.set(county,result);
   return result;

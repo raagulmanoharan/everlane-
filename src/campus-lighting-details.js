@@ -79,12 +79,15 @@ export function buildCampusLighting(spec,t){
  // miniature glowing dots. Their wall and equipment positions stay off-road.
  function bulkhead(x,y,z,nx,nz,power=900,tone=warm){
   const alongX=Math.abs(nx)>.5,w=.66,h=.46,depth=.23;
+  // These two buildings are closed. Roadway and entry lights still serve
+  // the maintenance loop, but the old changing rooms and projector stay off.
+  const closed=spec.id==='blue_hour_lido'||spec.id==='orchard_screen';
   box(x,y,z,alongX?depth:w,h,alongX?w:depth,metal);
   const px=x+nx*.15,pz=z+nz*.15;
-  box(px,y,pz,alongX?.09:w*.77,h*.62,alongX?w*.77:.09,tone.material);
+  box(px,y,pz,alongX?.09:w*.77,h*.62,alongX?w*.77:.09,closed?dark:tone.material);
   for(const dy of [-h*.34,h*.34])box(px+nx*.06,y+dy,pz+nz*.06,alongX?.07:w,.045,alongX?w:.07,metal);
   for(const u of [-.19,.19])box(px+nz*u+nx*.07,y,pz-nx*u+nz*.07,alongX?.07:.035,h,alongX?.035:.07,metal);
-  redSpill(register('wall-bulkhead',[px+nx*.12,y-.08,pz+nz*.12],[x+nx*3,.06,z+nz*3],power,24,1.08,tone),60);
+  if(!closed)redSpill(register('wall-bulkhead',[px+nx*.12,y-.08,pz+nz*.12],[x+nx*3,.06,z+nz*3],power,24,1.08,tone),60);
  }
  function pendant(x,y,z,ceilingY,tone,{kind='hall-pendant',power=null,groundY=0,targetX=x,targetZ=z,angle=1.05}={}){
   beam([x,y+.28,z],[x,ceilingY,z],.035,metal,5);

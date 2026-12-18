@@ -223,61 +223,101 @@ export function createMapChart(world,paths,redraw){
   return paint;
 }
 
-// North up, like the county chart, but at street scale. Cache only nearby
-// road geometry. The marker moves within the middle of the view as it follows.
+// A heading-up strip of the same survey as the full map. The dot is the
+// actual car pose, including its offset within a lane. A brighter stroke
+// follows the selected route, or the road beneath the car when exploring.
 export function createDrivingMap(canvas,world,paths){
   const c=canvas.getContext('2d');
-  const size=180,scale=.6,reach=300;
+  const size=180,scale=.74,reach=340,ax=size/2,ay=size*.69;
   canvas.width=canvas.height=size*2;
-  let cx,cz,tileX,tileZ,streets,highways,line,source,last;
-  function roads(x,z){
+  let tileX,tileZ,roads,line,source,last,angle;
+  const segments=[];
+  function rebuild(x,z){
     tileX=x;tileZ=z;
-    streets=new Path2D();highways=new Path2D();
+    roads=new Path2D();
+    segments.length=0;
+    function stroke(){
+      const path=new Path2D();
+      let a,b,h;
+      return {
+        point(u,v,y){
+          if(Math.abs(u-x)>reach+32||Math.abs(v-z)>reach+32){a=undefined;return;}
+          if(a===undefined)path.moveTo(u,-v);
+          else{
+            path.lineTo(u,-v);
+            const dx=u-a,dz=v-b,len2=dx*dx+dz*dz;
+            if(len2>.001)segments.push({a,b,h,dx,dz,dy:y-h,len2,path});
+          }
+          a=u;b=v;h=y;
+        },
+        end(){roads.addPath(path);}
+      };
+    }
     for(const {r,points:p,bounds:[x0,z0,x1,z1]} of paths){
       if(x0>x+reach||x1<x-reach||z0>z+reach||z1<z-reach)continue;
-      const path=r.kind==='highway'||r.width>=10?highways:streets;
-      let start=true;
-      for(let i=r.start*8,end=i+r.count*8;i<end;i+=8){
-        if(Math.abs(p[i]-x)>reach+32||Math.abs(p[i+2]-z)>reach+32){start=true;continue;}
-        if(start)path.moveTo(p[i],-p[i+2]);else path.lineTo(p[i],-p[i+2]);
-        start=false;
-      }
+      const road=stroke();
+      for(let i=r.start*8,end=i+r.count*8;i<end;i+=8)road.point(p[i],p[i+2],p[i+1]);
+      road.end();
     }
     const lo=Math.max(COUNTY.trunk.minZ,Math.floor((z-reach)/4)*4);
     const hi=Math.min(COUNTY.trunk.maxZ,z+reach);
+    const trunk=stroke();
     for(let i=lo;i<=hi;i+=4){
-      if(i===lo)highways.moveTo(world.roadCenter(i),-i);else highways.lineTo(world.roadCenter(i),-i);
+      const u=world.roadCenter(i);
+      if(Math.abs(u-x)<=reach+32)trunk.point(u,i,world.roadHeight(i));
+      else trunk.point(u,i,0);
     }
+    trunk.end();
   }
-  return function paint({x,z},heading,route,now){
+  // Elevation separates crossings. Prefer the aligned road through a fork
+  // until the car actually turns. Never guess a route to a destination.
+  function underCar(x,y,z,heading){
+    let best=18*18,active;
+    const sin=Math.sin(heading),cos=Math.cos(heading);
+    for(const s of segments){
+      const u=x-s.a,v=z-s.b;
+      const t=Math.max(0,Math.min(1,(u*s.dx+v*s.dz)/s.len2));
+      const d=(u-t*s.dx)**2+(v-t*s.dz)**2+(y-s.h-t*s.dy)**2+
+        14*(s.dx*cos-s.dz*sin)**2/s.len2;
+      if(d<best){best=d;active=s.path;}
+    }
+    return active;
+  }
+  return function paint({x,y=0,z},heading,route,now,facing){
     const jump=!last||Math.hypot(x-last.x,z-last.z)>35;
-    if(!jump&&source===route&&(now-last.time<40||
-      Math.hypot(x-last.x,z-last.z)<.1&&heading===last.heading))return;
-    last={x,z,heading,time:now};
-    if(jump){cx=x;cz=z;}
-    const d=Math.hypot(x-cx,z-cz);
-    if(d>36){cx+=(x-cx)*(1-36/d);cz+=(z-cz)*(1-36/d);}
-    if(!streets||Math.max(Math.abs(cx-tileX),Math.abs(cz-tileZ))>120)roads(cx,cz);
+    // At rest retain the last travel direction, including after reversing.
+    // At spawn there is no prior motion, so use the car's orientation.
+    if(heading==null)heading=jump?(facing?.()??0):angle;
+    const elapsed=jump?0:now-last.time;
+    if(!jump&&source===route&&(elapsed<40||
+      Math.hypot(x-last.x,z-last.z)<.08&&Math.abs(heading-angle)<.003))return;
+    if(jump)angle=heading;
+    // Smooth steering jitter on the shortest arc, including across north.
+    const delta=heading-angle;
+    angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-elapsed/88));
+    last={x,z,time:now};
+    if(!roads||Math.max(Math.abs(x-tileX),Math.abs(z-tileZ))>120)rebuild(x,z);
     if(source!==route){
       source=route;line=null;
       if(route){line=new Path2D();traceRoute(line,route);}
     }
+    const current=line||underCar(x,y,z,heading);
     c.setTransform(2,0,0,2,0,0);
     c.clearRect(0,0,size,size);
-    c.save();c.translate(size/2,size/2);c.scale(scale,scale);c.translate(-cx,cz);
+    c.save();
+    c.translate(ax,ay);c.rotate(-angle);c.scale(scale,scale);c.translate(-x,z);
     c.lineCap='round';c.lineJoin='round';
-    c.lineWidth=7;c.strokeStyle='#a8afa4';c.stroke(streets);
-    c.lineWidth=12;c.strokeStyle='#c9c5ae';c.stroke(highways);
-    c.lineWidth=1.6;c.strokeStyle='#505850';c.setLineDash([7,11]);c.stroke(highways);c.setLineDash([]);
-    if(line){
-      c.lineWidth=6;c.strokeStyle='#654821';c.stroke(line);
-      c.lineWidth=4;c.strokeStyle='#ffcc7e';c.stroke(line);
+    c.strokeStyle='rgba(227,241,238,.27)';c.lineWidth=3.3;c.stroke(roads);
+    if(current){
+      c.shadowColor='rgba(229,242,242,.56)';c.shadowBlur=13;
+      c.lineWidth=line?8.4:7.3;
+      c.strokeStyle=line?'rgba(255,248,224,.88)':'rgba(249,250,245,.78)';
+      c.stroke(current);
     }
     c.restore();
-    const u=a=>size/2+(a-cx)*scale,v=b=>size/2-(b-cz)*scale;
-    if(route)waypoint(c,u(route.x),v(route.z),2.6,1);
-    driver(c,u(x),v(z),heading);
-    c.fillStyle='#fffbea';c.font='bold 12px sans-serif';c.textAlign='center';
-    c.shadowColor='#101817';c.shadowBlur=4;c.fillText('N',size/2,17);c.shadowBlur=0;
+    // No compass, beam or pin. The player sits in the foot of the trace.
+    c.beginPath();c.arc(ax,ay,4.1,0,2*Math.PI);
+    c.fillStyle='#192527';c.fill();
+    c.lineWidth=3.2;c.strokeStyle='#fafaf1';c.stroke();
   };
 }

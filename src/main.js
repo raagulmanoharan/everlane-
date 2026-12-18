@@ -2,6 +2,9 @@ import {destinationStart} from './site-receiving-road.js';
 import {createCrashVisuals} from './crash-visuals.js';
 import {createTyreSpray} from './tyre-spray.js';
 import {chooseDriveStart,crosstownIntro,scenicDriveStart} from './drive-starts.js';
+import {caretakerStart,createCaretakerCoast} from './caretaker-coast.js';
+import {createCountyEchoes} from './county-echoes.js';
+import {createPatrolOpening,wantsPatrol} from './patrol-opening.js';
 import {riverOfHillsStart} from './river-of-hills.js';
 import {PMREMGenerator} from 'three/webgpu';
 import {inspectRenderResources} from './render/resource-audit.js';
@@ -168,9 +171,14 @@ try {
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   let driveStartStorage;try{driveStartStorage=window.localStorage;}catch{}
   let intro=crosstownIntro(county,params,driveStartStorage);
+  const patrolPose=wantsPatrol(params,intro)?caretakerStart(world):null;
   const scenic=destination?null:scenicDriveStart(world,params.get('route'));
-  const destinationPose=intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
+  const destinationPose=patrolPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
+  if(patrolPose){
+    environment.setState({elapsed:1800*7.35,weatherAmount:.73,cloudCover:.97,wetness:.96,mist:.59,mood:.8,wind:.25});
+    forceCloudUpdate=true;
+  }
   if(scenic&&!params.has('mood')){
     const storm=params.get('weather')==='rain';
     environment.setState({elapsed:1800*(params.get('time')==='night'?7.94:7.31),
@@ -187,7 +195,22 @@ try {
   const parked=new Set(['brake']),motion={};
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const automaticEntry=(!!scenic||params.has('qa'))&&!params.has('menu');
-  let started=false,engineTime=-1;
+  let started=false,engineTime=-1,engineOff=false,rollingStart=automaticEntry&&!patrolPose;
+  const coast=createCaretakerCoast({scene,world});
+  const film=patrolPose?createPatrolOpening({
+    app:$('app'),coast,cockpit,audio:drivingAudio,reducedMotion:reduceMotion,
+    cut(cabin){
+      const mode=cabin?'cockpit':'third-person';
+      if(cameras.mode!==mode)toggleCamera(mode);
+      post.resetMotion();
+    },
+    finish(){
+      if(cameras.mode!=='third-person')toggleCamera('third-person');
+      engineTime=drivingAudio.ignitionTime();
+      resetInputTiming();remoteInput.setBlocked(remoteBlocked());
+      renderer.domElement.focus({preventScroll:true});
+    }
+  }):null;
   const keys=new Set(),remoteInput=createRemoteInput(),position=new THREE.Vector3(destinationPose?.x??world.roadCenter(startZ)-1.8,0,destinationPose?.z??startZ);
   let phoneHost=null,phoneLoading=false;
   position.y=destinationPose?.y??world.roadSurfaceAt(position.x,position.z);
@@ -212,8 +235,9 @@ try {
   await ui.progress('Filling the forest…',84);
   await world.vegetation.settleOpening(yieldOpening);
   world.vegetation.opening=false;
+  coast.update(0,position,environment.state,patrolPose?0:null);
   await ui.progress('Finishing the scene…',90);
-  const setKey=(name,on)=>{if((paused||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen||secondBell?.inputActive)&&on)return;if(on)keys.add(name);else keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
+  const setKey=(name,on)=>{if((paused||film?.active||photography.active||recoveryTransition.active||physics.recovery.pending||phoneHost?.isOpen||secondBell?.inputActive)&&on)return;if(on)keys.add(name);else keys.delete(name);if(on&&name!=='horn')remoteInput.takeover();};
   for(const button of document.querySelectorAll('[data-control]')){
     const key=button.dataset.control;
     button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);setKey(key,true);button.classList.add('active');});
@@ -224,10 +248,62 @@ try {
   wiperNotice.className='wiper-notice';wiperNotice.hidden=true;
   $('game-hud').append(wiperNotice);
   let noticeTimer;
+  function notice(message){
+    wiperNotice.textContent=message;wiperNotice.hidden=false;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>{wiperNotice.hidden=true;},1400);
+  }
+  function ignitionKey(){
+    if(physics.recovery.pending||recoveryTransition.active||secondBell?.boarding||physics.damage.wrecked)return;
+    if(Math.abs(lastVelocity)>.25||!physics.vehicle.hasGroundContact()){notice('Stop to switch off');return;}
+    if(!engineOff&&engineTime<readyAt)return;
+    engineOff=!engineOff;rollingStart=false;keys.clear();
+    if(engineOff){drivingAudio.rearmIgnition();notice('Engine off · E to start');}
+    else void drivingAudio.startEngine();
+  }
+  const dispatch=document.createElement('div');
+  dispatch.className='patrol-call';dispatch.hidden=true;
+  dispatch.setAttribute('role','status');dispatch.innerHTML='<small>Radio</small><span></span>';
+  $('game-hud').append(dispatch);
+  let dispatchTimer,nextCall=0;
+  function playCountySound(kind){
+    const fragment=drivingAudio.echo(kind);
+    if(typeof fragment!=='string'||!fragment)return;
+    dispatch.lastChild.textContent=fragment;dispatch.hidden=false;
+    clearTimeout(dispatchTimer);
+    dispatchTimer=setTimeout(()=>{dispatch.hidden=true;},3200);
+  }
+  function callDispatch(){
+    if(paused||film?.active||photography.active||performance.now()<nextCall)return;
+    nextCall=performance.now()+6000;
+    playCountySound('dispatch');
+  }
+  cockpit.caretaker.onCall=callDispatch;
+  function toggleLog(){
+    if(cockpit.caretaker.logOpen){cockpit.caretaker.stowLog();return;}
+    if(paused||film?.active||photography.active||recoveryTransition.active||secondBell?.boarding)return;
+    if(Math.abs(lastVelocity)>.25||!physics.vehicle.hasGroundContact()){notice('Park to read the log');return;}
+    if(cameras.mode!=='cockpit')toggleCamera('cockpit');
+    let name='',distance=450;
+    for(const p of world.authored().near(position.z,450)){
+      const d=Math.hypot(p.x-position.x,p.z-position.z);
+      if(d<distance){name=p.name;distance=d;}
+    }
+    lookYaw=0;lookPitch=COCKPIT_VIEW.pitch;drag=null;
+    cockpit.caretaker.readLog(name||world.regionAt(position.z,position.x).name);
+  }
+  cockpit.caretaker.onBook=toggleLog;
   const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
   window.addEventListener('keydown',e=>{
+    if(film?.active){
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      e.preventDefault();
+      if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))film.stop();
+      return;
+    }
     if(['loading','error'].includes(document.body.dataset.uiState)||e.defaultPrevented||ui.key(e))return;
     const map=e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea');
+    if(e.code==='Escape'&&cockpit.caretaker.logOpen){e.preventDefault();cockpit.caretaker.stowLog();return;}
     if((e.code==='Escape'||map)&&!photography.active&&!photography.galleryOpen){
       e.preventDefault();
       if(!e.repeat&&!phoneHost?.isOpen&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);
@@ -239,11 +315,11 @@ try {
     if(e.code==='KeyV'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
       e.preventDefault();
       const mode=cockpit.glazing.control(e.shiftKey);
-      wiperNotice.textContent=e.shiftKey?mode:'Wipers · '+mode;
-      wiperNotice.hidden=false;
-      clearTimeout(noticeTimer);
-      noticeTimer=setTimeout(()=>{wiperNotice.hidden=true},1400);
+      notice(e.shiftKey?mode:'Wipers · '+mode);
     }
+    if(e.code==='KeyE'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)ignitionKey();
+    if(e.code==='KeyY'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)callDispatch();
+    if(e.code==='KeyL'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleLog();
     if(e.code==='KeyR')reset();
     if(e.code==='KeyT'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleRadio();
     if(e.code==='BracketLeft'){e.preventDefault();cockpit.radioTune(-1);}
@@ -260,7 +336,7 @@ try {
   $('fullscreen').addEventListener('click',()=>{if(!paused)void toggleFullscreen();});
   let lookYaw=0,lookPitch=COCKPIT_VIEW.pitch,drag=null;
   function toggleCamera(requested){
-    if((paused&&!requested)||photography.active)return cameras.mode;
+    if(((paused||film?.active)&&!requested)||photography.active)return cameras.mode;
     // A continuous path between these mounts passes through the seat, roof
     // and rear window. Switch at the frame boundary and discard motion history.
     const mode=cameras.setMode(requested||(cameras.mode==='cockpit'?'third-person':'cockpit'),{immediate:true});
@@ -274,8 +350,8 @@ try {
   let priorPhotoView=null;
   // Photograph the resident scene. Waiting for every queued forest job made
   // the shutter depend on distant scenery and forced unbounded upload bursts.
-  const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!physics.recovery.pending&&!recoveryTransition.active&&!secondBell?.boarding,
-    onEnter(){ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();sceneBudget.reset();previousCpuMs=null;},
+  const photography=createPhotography({renderer,scene,camera,cockpit,post,seed:worldSeed,canEnter:()=>!paused&&!film?.active&&!physics.recovery.pending&&!recoveryTransition.active&&!secondBell?.boarding,
+    onEnter(){cockpit.caretaker.stowLog();ui.closeInfo();remoteInput.setBlocked(true);priorPhotoView={mode:cameras.mode,yaw:lookYaw,pitch:lookPitch};keys.clear();drag=null;toggleCamera('cockpit');lookPitch=.025;accumulator=0;quality.reset();sceneBudget.reset();previousCpuMs=null;},
     onExit(){keys.clear();drag=null;toggleCamera(priorPhotoView.mode);lookYaw=priorPhotoView.yaw;lookPitch=priorPhotoView.pitch;poses.reset();accumulator=0;previous=performance.now();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   });
   renderer.domElement.tabIndex=-1;
@@ -286,7 +362,7 @@ try {
     lookYaw=THREE.MathUtils.clamp(lookYaw-x*.003*ui.settings.sensitivity,-limit,limit);lookPitch=THREE.MathUtils.clamp(lookPitch-y*.0025*ui.settings.sensitivity,-1.15,.65);
   }
   renderer.domElement.addEventListener('wheel',e=>{
-    if(paused||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending)return;
+    if(paused||film?.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending)return;
     e.preventDefault();
     if(photography.active){if(e.deltaY)photography.zoom(e.deltaY);return;}
     // Trackpad scrolling supplies both axes. A pinch gesture must not turn
@@ -312,13 +388,28 @@ try {
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   function setPaused(value){if(value)ui.open('pause');else ui.resume();}
   ui.connect({
-    onPause(){paused=true;secondBell?.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
-    onResume(){intro?.play();intro=null;secondBell?.resume();usageEvent('game_started');paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();if(!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
+    opening:!!film,
+    onPause(){cockpit.caretaker.stowLog();paused=true;secondBell?.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
+    onResume(){
+      intro?.play();intro=null;secondBell?.resume();usageEvent('game_started');
+      paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();
+      if(!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
       if(!started){
         started=true;
-        if(!automaticEntry)drivingAudio.startEngine();
+        if(film){
+          remoteInput.setBlocked(true);film.start();
+          // A replay link is an explicit, one-time request. Reloading later
+          // must not turn it into an automatic replay preference.
+          if(params.has('opening')&&!params.has('qa')){
+            const url=new URL(location.href);url.searchParams.delete('opening');
+            history.replaceState(history.state,'',url);
+          }
+        }
+        else if(!automaticEntry)drivingAudio.startEngine();
       }
-      if(resumeRadio){resumeRadio=false;cockpit.radio.power();}renderer.domElement.focus({preventScroll:true});},
+      if(resumeRadio){resumeRadio=false;cockpit.radio.power();}
+      if(!film?.active)renderer.domElement.focus({preventScroll:true});
+    },
     onFullscreen:toggleFullscreen,
     onPhoneController:openPhoneController,
     onReset:reset,
@@ -327,10 +418,12 @@ try {
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
   const journal=createDiscoveryJournal({world,seed:worldSeed,pauseMenu});
+  const echoes=createCountyEchoes({scene,world,known:journal.state.found,playSound:playCountySound,qa:params.has('qa')});
   const turnGuide=createTurnGuide(scene),hud=$('game-hud');
   const countyMap=createCountyMap({
     world,position,menu:pauseMenu,hud,showMap:ui.showMap,
     discovered:()=>journal.state.found,
+    facing:()=>{const q=car.quaternion;return Math.atan2(-2*(q.x*q.z+q.w*q.y),2*(q.x*q.x+q.y*q.y)-1);},
     heading:()=>{
       // Follow the actual direction of travel, including reverse and slides.
       const {x,z}=physics.body.linvel();
@@ -347,7 +440,7 @@ try {
     detailReady:()=>world.readyAround(position,180),
     onFinish(){keys.clear();accumulator=0;post.resetMotion();previous=performance.now();}
   });
-  const remoteBlocked=()=>paused||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||!!secondBell?.inputActive;
+  const remoteBlocked=()=>paused||!!film?.active||document.hidden||photography.active||photography.galleryOpen||photography.capturing||recoveryTransition.active||physics.recovery.pending||!!secondBell?.inputActive;
   async function openPhoneController(){
     if(phoneLoading)return;ui.closeInfo();phoneLoading=true;
     try{
@@ -377,24 +470,32 @@ try {
     if(physics.recovery.pending&&!recoveryTransition.active){keys.clear();accumulator=0;recoveryTransition.request(physics.recovery.reason);}
     recoveryTransition.update(dt);
     renderer.info.reset();syncPose(dt,alpha);environment.region=world.regionAt(position.z,position.x);environment.townFog=world.fogTownAt(position.z);environment.update(dt,position);
-    const state=environment.state;world.updateWeather(state);
-    const hideNavigation=paused||photography.active||recoveryTransition.active;
+    const state=environment.state;
+    const hideNavigation=paused||!!film?.active||photography.active||recoveryTransition.active;
+    if(film?.active){
+      cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
+      film.frame(camera,car);
+    }else if(!hideNavigation&&!physics.recovery.pending&&!physics.damage.wrecked&&!secondBell?.boarding){
+      echoes.update(dt,position,state,Math.abs(lastVelocity)*3.6,engineTime>=readyAt,cockpit.radio.enabled);
+    }
+    world.updateWeather(state);
     countyMap.update(hideNavigation,Math.abs(lastVelocity));
     turnGuide.update(dt,countyMap.turn,hideNavigation||hud.inert,state.daylight);
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving
     // streaming to an immersed car used to evict the scenery needed to return.
     if(!physics.recovery.pending)world.update(position,{recovery:recoveryTransition.state.opacity>=1,viewer:camera.position,orientation:car.quaternion});
+    coast.update(dt,position,state,film?.time??null);
     // No mirror, shadow or postprocessing work is visible beneath full black.
     // Keep simulation paused and the streaming loop cooperative until ready.
     if(recoveryTransition.state.opacity>=1){frames++;return;}
     renderer.userData.runtime.timing.begin();
     try{
-    const braking=renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake;
+    const braking=!film?.active&&(renderControls.has('brake')||renderControls.has('handbrake')||physics.drivetrain.directionBrake);
     crashVisuals(dt,physics,camera,Math.abs(lastVelocity));
     if(wreckNotice.hidden===physics.damage.wrecked)wreckNotice.hidden=!physics.damage.wrecked;
     nightLighting.update(dt,position,state,car.quaternion,braking,physics.damage.lamps);post.setBeacon(nightLighting.atmosphere);
-    headlampLevel=THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
+    headlampLevel=engineOff||film?.active&&engineTime<0?0:THREE.MathUtils.clamp((1-state.daylight)*.95+state.mist*.30+state.weatherAmount*.20,0,1);
     headlamps.setLevel(headlampLevel);
     if(acousticRevision!==world.streamRevision){acousticRevision=world.streamRevision;acousticEmitters=[...world.chunks.values()].flatMap(c=>(c.group.userData.buildings||[]).map(neonPlan).filter(Boolean));}
     const contact=physics.audioState();
@@ -405,6 +506,7 @@ try {
       load:0,idleGain:THREE.MathUtils.smoothstep(engineTime,1.1,1.51)}:drive;
     if(!qaReplayController?.active){
       renderWheels.drivetrain=motor;
+      renderWheels.engineTime=engineTime;
       renderWheels.motion=reduceMotion.matches||photography.active||drive.damage?.wrecked||recoveryTransition.active
         ?null:engineMotion(motion,engineTime,motor.rpm,contact.speed??Math.abs(lastVelocity),dt);
     }
@@ -420,7 +522,7 @@ try {
   }
   // Keep the seated view for interactive cockpit and passenger play.
   // An explicit link can start directly on the exterior driving rig.
-  if(params.get('view')==='chase'||(onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
+  if(film||params.get('view')==='chase'||(onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
   await ui.progress('Settling the suspension…',92);
   for(let i=0;i<90;i++){
     physics.step(1/60,keys);
@@ -447,19 +549,34 @@ try {
     const elapsed=Math.max(0,(now-previous)/1000);
     renderControls=remoteInput.sample(keys,performance.now(),remoteBlocked()||!!phoneHost?.isOpen);
     if(paused||document.hidden||photography.capturing||photography.galleryOpen||phoneHost?.isOpen){previous=now;quality.reset();sceneBudget.reset();world.streamWorkBudget?.reset();previousCpuMs=null;renderer.userData.runtime.frameQueue.consumeBackpressure();return;}
+    if(film?.active){
+      film.advance(elapsed);
+      // Remote cuts run on the projector. Hold Jolt at its settled position,
+      // keep rain and engine audio ticking, and spend no GPU time on the quay.
+      if(film.plate){
+        previous=now;
+        engineTime=drivingAudio.ignitionTime();
+        drivingAudio.update(0,Math.min(elapsed,.1),environment.state,
+          engineTime<0?{...physics.drivetrain,rpm:0,idleGain:0,load:0}:physics.drivetrain,
+          {position:camera.position,forward:audioForward,cockpit:false,contact:physics.audioState(),emitters:[]});
+        return;
+      }
+      if(film.active)previous=now;
+    }
     if(!renderer.userData.runtime.frameQueue.available())return;
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
-    const budgetActive=!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
+    const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;
     if(budgetActive){
       sceneBudget.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,ratio:quality.state.ratio,baseRatio:quality.state.baseRatio});
       quality.update(elapsed*1000,{cpuMs:previousCpuMs,gpuBackpressure,allowReduction:sceneBudget.pixelReductionReady});
       applySceneQuality();
     }else{quality.reset();sceneBudget.reset();previousCpuMs=null;}
     frameMs=frameMs*.95+elapsed*1000*.05;const dt=Math.min(elapsed,.1);let physicsSteps=0;
-    if(!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!secondBell?.boarding)accumulator+=dt;
+    if(cockpit.caretaker.logOpen&&(renderControls.has('gas')||renderControls.has('reverse')))cockpit.caretaker.stowLog();
+    if(!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!secondBell?.boarding)accumulator+=dt;
     else if(secondBell?.boarding)accumulator=0;
-    engineTime=automaticEntry?readyAt+now/1000:drivingAudio.ignitionTime();
+    engineTime=rollingStart?readyAt+now/1000:engineOff?-1:drivingAudio.ignitionTime();
     const controls=engineTime<readyAt?parked:renderControls;
     while(accumulator>=1/60){poses.step(1/60,controls);accumulator-=1/60;physicsSteps++;}
     render(photography.active?0:dt,photography.active||secondBell?.boarding?1:accumulator*60);
@@ -487,6 +604,8 @@ try {
       replayCapture:async input=>{forceCloudUpdate=true;const replay=await qaReplayController.prepare(input);return {replay,snapshot:window.__everwild.snapshot()};},
       replayState:()=>qaReplayController.state,
       rendererInfo:()=>rendererDiagnostics(renderer),
+      patrol:()=>({film:film?.state,coast:coast.state,echoes:echoes.state,engineTime,engineOff}),
+      forceEcho:(kind,age)=>echoes.force(kind,age),
       streamingDiagnostics:()=>world.streamDiagnostics?.state??null,
       textureDelivery:()=>textureDelivery.state,
       renderResources:()=>({...inspectRenderResources(scene),trackedDevice:structuredClone(renderer.info.memory),post:post.state.fullResolutionTargets}),

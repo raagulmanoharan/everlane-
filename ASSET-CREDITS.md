@@ -148,3 +148,12 @@ The one-shot public/assets/ignition.mp3 is an adaptation under [CC BY 4.0](https
 The key and engine catch are from [Car Sequence Part 1 by JaimeLopes](https://freesound.org/people/JaimeLopes/sounds/591104/).
 The starter is from [Car Ignition Starting with Idle and Stop by EvanBoyerman](https://freesound.org/people/EvanBoyerman/sounds/756000/).
 Excerpts were trimmed, filtered, levelled and mixed to mono. The starter runs five percent slower.
+
+## Overnight patrol sound
+
+The opening sound bed and the one-shot patrol cues in `public/assets/patrol/` use the following Freesound recordings under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The excerpts were trimmed, filtered and levelled, then mixed with original receiver noise. The distant ferry horn and the secondary bicycle and splash layers were also retimed. The sound files are mono MP3 at 24 kHz. The ignition, engine and changing weather come from the live driving mix.
+
+- [16 mm projector by espectral](https://freesound.org/people/espectral/sounds/31020/), [freewheel](https://freesound.org/people/SpliceSound/sounds/218302/) and [laughter](https://freesound.org/people/SpliceSound/sounds/188212/) by SpliceSound.
+- [Birds by sad3d](https://freesound.org/people/sad3d/sounds/538618/), [park ambience by Colonnades](https://freesound.org/people/Colonnades/sounds/805344/), [swimming pool by rthijs](https://freesound.org/people/rthijs/sounds/679146/) and [jump into water by yurkobb](https://freesound.org/people/yurkobb/sounds/280219/).
+- [Ferry horn by bone666138](https://freesound.org/people/bone666138/sounds/398415/) and [waves by LPA134](https://freesound.org/people/LPA134/sounds/547232/).
+- [Squelch by JovianSounds](https://freesound.org/people/JovianSounds/sounds/524205/) and [NOAA marine weather captured by relwin](https://freesound.org/people/relwin/sounds/397088/). Short weather fragments omit the original place names. The automated bulletin only plays over the in-car receiver. The opening conversation uses subtitles pending voice recordings.

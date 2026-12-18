@@ -33,12 +33,12 @@ export function createVehicleFinish(source){
    // atlas and avoid applying paint weathering to tyres, trim or exposed metal.
    const dirt=sillDirt.mul(noise2(panelUV.mul(vec2(2.4,18))).mul(.55).add(.25));
    const height=beads.mul(.00038).add(runoff.mul(.00012)).mul(wetNode).add(grit.sub(.5).mul(.00014).mul(resolved)).mul(mask),wetNormal=reliefNormal(s.normal,height);
-   // A faded ochre respray on the light, painted steel of the original atlas.
+   // Old ivory fleet enamel, with a slightly warmer tint on oxidised steel.
    // Keep the dark cabin, rubbers, rust, chrome and gauge lettering intact.
    const body=max(smoothstep(.73,.83,abs(positionLocal.x)),smoothstep(.93,1.4,abs(positionLocal.z)));
    const exterior=max(body,smoothstep(1.25,1.36,positionLocal.y));
    const paint=mask.mul(exterior);
-   const enamel=mix(vec3(1.18,.47,.063),vec3(1.39,.68,.177),oxidation);
+   const enamel=mix(vec3(1.12,1.105,1.055),vec3(1.16,1.105,.975),oxidation);
    const base=s.color.mul(mix(vec3(1),enamel,paint)).mul(float(1).sub(mask.mul(dirt.mul(.35).add(oxidation.mul(.12)))));
    // A single per-vertex wear field on the impacted shell. The gear lever,
    // wipers and steering wheel use this finish too and stay untouched.

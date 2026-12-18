@@ -121,9 +121,16 @@
   .county-map{--inset:10px}
   .chart-north,.chart-ruler{display:none}
 }
+/* Only the little strip of road has a soft focus. Keep the glass clear at
+   every edge so there is no visible window against sky, trees or tarmac. */
 .driving-map{
-  position:absolute;top:max(22px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));
-  width:clamp(108px,20vmin,184px);height:auto;aspect-ratio:1;
-  border:1px solid #efe8ca55;border-radius:50%;background:#102120d9;
-  box-shadow:0 2px 12px #0004;pointer-events:none;
+  position:absolute;pointer-events:none;
+  top:max(5px,1vmin,env(safe-area-inset-top));
+  left:max(8px,1.45vmin,env(safe-area-inset-left));
+  width:clamp(105px,17.5vmin,172px);height:auto;aspect-ratio:1;
+  opacity:.63;backdrop-filter:blur(2.5px);
+  filter:blur(.35px) drop-shadow(0 1px 2px #08141592);
+  mask-image:linear-gradient(to bottom,transparent 3%,#0009 20%,#000 42%,#000 71%,#0002 81%,transparent 87%),
+             linear-gradient(to right,transparent 1%,#000 34%,#000 66%,transparent 99%);
+  mask-composite:intersect;
 }

@@ -4,6 +4,7 @@ import {MeshStandardNodeMaterial} from './render/materials.js';
 import {STREETS} from './crosstown.js';
 import {crosstownStreet,nearHill} from './crosstown-street.js';
 import {dressFront,coloniseTree,bankGutter,weatherStreetMaterial} from './crosstown-overgrowth.js';
+import {labelHeight,drawHistoricNames,civicName,hasMasonryFront,civicFront,neighbourhood} from './crosstown-history.js';
 import pole from './line-pole.json' with {type:'json'};
 
 const path='/assets/crosstown/';
@@ -25,13 +26,14 @@ export async function loadHill(world){
     new GLTFLoader().loadAsync(path+'fixtures.glb'),
     ...['sash','shops','succession'].map(id=>world.textureLoader.loadAsync(path+id+'.webp'))
   ]);
-  const labels=canvasMap(512,640,ctx=>{
+  const labels=canvasMap(512,labelHeight,ctx=>{
     signs.forEach((name,i)=>{
       ctx.fillStyle='#15443f';ctx.fillRect(0,i*128,512,128);
       ctx.strokeStyle='#b6b6a4';ctx.lineWidth=5;ctx.strokeRect(7,i*128+7,498,114);
       ctx.textAlign='center';ctx.font='bold 65px sans-serif';ctx.fillStyle='#ffeed1';
       ctx.fillText(name,256,i*128+86,465);
     });
+    drawHistoricNames(ctx);
   });
   const links=canvasMap(128,128,ctx=>{
     ctx.lineWidth=3;ctx.strokeStyle='#85877d';
@@ -122,6 +124,7 @@ class Batch {
   }
 }
 function* facade(batch,lot){
+  const name=civicName(lot),shuttered=!hasMasonryFront(name);
   const {width:w,depth:d,height:h,index:n,floors}=lot;
   const shop=batch('shop'),brick=batch('brick'),trim=batch('steel'),glass=batch('glass');
   const front=-d/2,store=4.05,rows=floors-1,cols=Math.round(w/3.1),bays=5;
@@ -150,16 +153,17 @@ function* facade(batch,lot){
   for(let i=0;i<bays;i++){
     const span=w/bays,x=-w/2+(i+.5)*span;
     const panel=(n+i*(n%2?5:1))%6;
-    const index=lot.crosstown!=='shops'?4:panel;
+    const index=lot.crosstown!=='shops'||name?4:panel;
     const u=.5*(index%2)+.005,v=1-(1+Math.floor(index/2))/3+.006;
-    shop.face(x,.055,front+.15,span-.24,3.15,0xfff7e6,u,v,.49,.251,.57);
-    shop.face(x,3.21,front-.18,span-.12,.72,0xffffff,u,v+.256,.49,.061);
+    if(shuttered)shop.face(x,.055,front+.15,span-.24,3.15,0xfff7e6,u,v,.49,.251,.57);
+    if(!name)shop.face(x,3.21,front-.18,span-.12,.72,0xffffff,u,v+.256,.49,.061);
+    else trim.box(x,3.57,front-.10,span,.72,.16,facia);
     trim.box(x,3.18,front-.056,span,.07,.31,iron);
     trim.box(x,.085,front-.21,span,.175,.75,lintel);
     trim.box(x,.018,front-.71,span,.091,.49,zinc);
     for(const sign of [-1,1])trim.box(x+sign*(span/2-.089),2,front,.18,4,.55,facia);
-    if(lot.crosstown==='shops'&&(i+n)%3===0)trim.asset(n%2?'Burgundy':'Awning',x,3.15,front,span/6);
-    if(index===4||index===1)for(let j=0;j<8;j++){
+    if(!name&&lot.crosstown==='shops'&&(i+n)%3===0)trim.asset(n%2?'Burgundy':'Awning',x,3.15,front,span/6);
+    if(shuttered&&(index===4||index===1))for(let j=0;j<8;j++){
       trim.box(x+(index===4?.87:1.97),.45+j*.32,front+.13,index===4?4.05:1.66,.023,.04,iron);
     }
     yield;
@@ -175,6 +179,7 @@ function* facade(batch,lot){
     }
     yield;
   }
+  civicFront(batch,name,w,front);
   yield* dressFront(batch('growth'),trim,lot);
   if(lot.crosstown==='pump')trim.asset('Awning',0,3.88,front,2.6);
 }
@@ -198,7 +203,10 @@ function* yard(world,p,b){
     const x=p.x+u*Math.cos(p.angle)+v*Math.sin(p.angle),z=p.z-u*Math.sin(p.angle)+v*Math.cos(p.angle);
     return [u,world.groundHeightAt(x,z)-p.y+.054,v];
   };
-  for(const [left,right,start,end] of [[-6.7,6.7,7.66,15],[-24,24,15,65]]){
+  // The pump island and its waiting bay sit on the last surviving slabs.
+  // Sample the verge at the slab corners as it rises behind the canopy.
+  const slabs=p.form==='pumps'?[[-13,13,-7.75,4.5]]:[[-6.7,6.7,7.66,15],[-24,24,15,65]];
+  for(const [left,right,start,end] of slabs){
     for(let v=start;v<end;v+=2){
       for(let u=left;u<right;u+=2){
         const a=Math.min(u+2,right),d=Math.min(v+2,end);
@@ -216,9 +224,12 @@ export function* buildHill(world,group,ox,oz,lots){
   const batch=id=>(batches[id]??=new Batch(kit,ox,oz)).frame(pose);
   for(const lot of lots){pose=lot;yield* facade(batch,lot);}
   for(const p of kit.plan.at(ox,oz)){
-    pose=p;
+    pose=p.kind==='neighbourhood'?{...p,y:world.groundHeightAt(p.x,p.z)+.025}:p;
     const b=batch('steel');
     switch(p.kind){
+      case 'neighbourhood':
+        if(p.form==='pumps')yield* yard(world,pose,batch('concrete'));
+        neighbourhood(batch,world,pose);break;
       case 'gutter':
         bankGutter(batch('growth'),p,world.groundHeightAt(p.x,p.z));break;
       case 'tree':{
@@ -238,8 +249,8 @@ export function* buildHill(world,group,ox,oz,lots){
         b.box(0,1.62,0,.072,3.79,.072,zinc);
         for(const [j,label] of [p.street,'Crosstown Hill'].entries()){
           const sign=batch('sign').frame({...p,angle:p.angle+Math.PI/2*(1-j)});
-          const y=3.09-j*.43,v=.8-signs.indexOf(label)/5;
-          for(const side of [-1,1])sign.face(0,y,side*.021,side*-2.35,.4,0xffffff,0,v,1,.2);
+          const y=3.09-j*.43,v=1-(signs.indexOf(label)+1)*128/labelHeight;
+          for(const side of [-1,1])sign.face(0,y,side*.021,side*-2.35,.4,0xffffff,0,v,1,128/labelHeight);
         }
         break;
       }

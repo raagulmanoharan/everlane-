@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const suites = {
   quick: [
+    'patrol-opening', 'patrol-archive', 'patrol-audio', 'caretaker-cabin', 'caretaker-coast', 'county-echoes', 'patrol-landmarks',
     'highway-steering', 'crash-damage', 'tyre-spray', 'upland-passes', 'ridge-detail', 'collision-heights', 'county-route-planner', 'terrain-sectors', 'county-grass-patches',
     'drive-starts', 'crosstown-navigation', 'crosstown', 'crosstown-overgrowth', 'crosstown-canopies', 'snow-material', 'road-character', 'local-skin', 'live-texture-slots',
     'passing-showers', 'june-asset', 'june-behaviour', 'june-boarding', 'june-journey', 'june-voice-bank', 'june-voice', 'second-bell', 'storm-budget', 'mobile-weather', 'environment-weather-input', 'volume-light-selection', 'cabin-displays', 'driver-pose-cache', 'occupant-posture', 'world-radio', 'stage-variants',

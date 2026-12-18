@@ -87,6 +87,7 @@ export function createGameUI() {
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
       <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
+      <a href="?opening=replay" class="menu-item" data-replay hidden><span>Replay opening</span></a>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
       <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
       <button type="button" id="phone-controller" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog"><span>Phone controller</span></button>
@@ -100,11 +101,13 @@ export function createGameUI() {
         <h2>Game</h2>
         <button type="button" data-menu-action="reset" class="menu-item">Repair and reset car</button>
         <button type="button" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog">Phone controller</button>
+        <a href="?opening=replay" class="menu-item" title="Start a new drive at Mere Lantern Wharf">Replay opening · New drive</a>
         <button type="button" data-menu-action="title" class="menu-item">Main menu</button>
       </section>
       <section data-menu-panel="drives" class="menu-panel" hidden>
         <h2>Scenic drives</h2>
         <div class="drive-list">
+          <a href="?opening=replay"><span>Replay opening</span><small>Night patrol · Mere Lantern Wharf</small></a>
           <a href="?route=sound&amp;view=chase"><span>The Narrows</span><small>Tidal coast · 6.1 km</small></a>
           <a href="?route=crescent&amp;view=chase"><span>Crescent Water</span><small>Mountain pass · 17.3 km</small></a>
           <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Cloud pass · 3 hairpins · 2.14 km</small></a>
@@ -113,7 +116,7 @@ export function createGameUI() {
         <p>Choose a road to load a new drive.</p>
       </section>
       <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
-        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
+        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Ignition when parked</dt><dd><kbd>E</kbd></dd></div><div><dt>Read log when parked</dt><dd><kbd>L</kbd></dd></div><div><dt>Maintenance radio</dt><dd><kbd>Y</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
       <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
         <label class="setting-row" for="setting-sound"><span>Game volume</span><output for="setting-sound">70</output><input id="setting-sound" data-setting="sound" type="range" min="0" max="100" step="1"></label>
         <label class="setting-row" for="setting-radio"><span>Radio volume</span><output for="setting-radio">70</output><input id="setting-radio" data-setting="radio" type="range" min="0" max="100" step="1"></label></div>
@@ -223,7 +226,8 @@ export function createGameUI() {
     menu.querySelector("#menu-title").textContent =
       context === "home" ? "ELSEWHERE" : "Paused";
     menu.querySelector('.menu-navigation [data-menu-action="drive"] span').textContent =
-      started ? "Continue" : "Play";
+      started ? "Continue" : callbacks.opening ? "Play opening" : "Play";
+    menu.querySelector("[data-replay]").hidden=context!=="home"||(!started&&callbacks.opening);
     menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))
       el.hidden = context !== "pause";

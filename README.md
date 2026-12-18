@@ -6,6 +6,12 @@ A desktop WebGPU driving and photography game set in a deserted, gloomy county. 
 
 Driving stays on the [Mere County road network](docs/performance/ROAD-ONLY.md). Take any turn, including gravel roads, bridges and landmark approaches. There is room for a skid on the verge. If a crash sends the car beyond the shoulder, the game returns it to the last safe stretch facing along the road.
 
+## Night patrol
+
+On a first visit choose **Play opening**. The last ferry leaves during a 30-second opening and you take the wheel at Lantern Wharf. Press **Esc**, **Space**, **Enter** or **Skip** to take over early. [Replay opening](https://everwild-exploration.vercel.app/?opening=replay) starts a new coastal drive. Returning players can also find it on the main menu or under **Game** when paused.
+
+**C** shows the cabin. With the car parked, press **L** to read the local entry in the maintenance book and **E** to turn the engine off or restart it. **Y** listens to the maintenance receiver. The book and microphone also work by clicking them in the cabin. These are optional. [See the production notes and frames](docs/art-direction/night-patrol/README.md).
+
 ## Scenic drives
 
 Select **Scenic drives** on the main menu. **The Narrows** (`/?route=sound&view=chase`) takes the coastal fork for two tidal crossings. **Crescent Water** (`/?route=crescent&view=chase`) climbs the west saddle, follows a glacial lake and joins the regional network again on the other side. The [county map and elevation profiles](docs/art-direction/rainshadow/Elsewhere-Road-Atlas.pdf) show each choice.
@@ -35,9 +41,9 @@ Preview it locally with
 
 Drive forward with W/Up, reverse with S/Down, and steer with A/D or Left/Right. Space applies the handbrake. Holding reverse while moving forward slows the car before engaging reverse. C changes camera. Move the mouse to look around. R requests a soft-fade return to the road. T switches the world radio on or off. The passenger-seat instant camera opens photo mode, with a local gallery.
 
-Press **Esc** or **M** for the whole county, then select a model, a road or an entry in **Places**. The line follows actual junctions from your current position. Browse places with **←** and **→**, then press **Enter** to set the route. Drag or use WASD to pan, scroll or press +/− to zoom, and press E to mark the centre. **R** centres on the car and **Home** shows the whole county. Right-click or press Backspace to clear directions. Press Esc or M to drive again. A brief arrow appears near forks where you need to turn.
+Press **Esc** or **M** for the whole county, then select a model, a road or an entry in **Places**. The line follows actual junctions from your current position. Browse places with **←** and **→**, then press **Enter** to set the route. The county stays in one view. During the drive the translucent trace at the top left follows the car with its heading up. **U** hides the HUD. Right-click or press Backspace to clear directions. Press Esc or M to drive again. A brief arrow appears near forks where you need to turn.
 
-New players begin on Old Crosstown Hill. Open `/?route=crosstown` to drive its full kilometre again. Add `&weather=rain`, `&time=night`, `&view=cockpit` or `&direction=return` to change the drive. [View the gameplay gallery and test results](docs/art-direction/crosstown/README.md).
+Open `/?route=crosstown` to drive the full kilometre of Old Crosstown Hill. Add `&weather=rain`, `&time=night`, `&view=cockpit` or `&direction=return` to change the drive. [View the gameplay gallery and test results](docs/art-direction/crosstown/README.md).
 
 For the forest road, open `/?route=high-pass&view=chase` on this build.
 Add `&direction=return` to face the opposite direction or press C to see the road from inside

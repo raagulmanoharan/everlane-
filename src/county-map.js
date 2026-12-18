@@ -8,7 +8,7 @@ import './county-map.css';
 
 const metres=n=>n>=1000?(n/1000)+' km':n+' m';
 
-export function createCountyMap({world,menu,hud,showMap,position,discovered,heading}){
+export function createCountyMap({world,menu,hud,showMap,position,discovered,heading,facing}){
   const atlas=world.county,b=COUNTY.bounds;
   const root=menu.querySelector('[data-menu-panel="map"]');
   root.className='county-map';
@@ -39,7 +39,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   cue.className='county-turn';
   const local=document.createElement('canvas');
   local.className='driving-map';local.hidden=true;
-  local.setAttribute('aria-label','Nearby roads and your car, north up');
+  local.setAttribute('aria-label','Nearby roads, with your direction of travel up');
   hud.append(cue,local);
   let driveMap;
   let turn=null;
@@ -213,7 +213,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       prepareRoads();
       driveMap=createDrivingMap(local,world,paths);
     }
-    driveMap(position,heading(),route,now);
+    driveMap(position,heading(),route,now,facing);
     if(!guide)return;
     if(job){
       const end=now+1;

@@ -54,8 +54,11 @@ export function createHeadlandModels(world){
     model.traverse(o=>{
       if(!o.isMesh)return;
       const m=o.material;
-      const next=new MeshStandardNodeMaterial({name:m.name,map:p===stacks?world.rockTexture:m.map,color:m.color,metalness:m.metalness,
-        roughness:m.roughness,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:true});
+      // The unwashed wired glass catches broad sky tones. A mirror-like
+      // solar glint here reads as two powered windows facing the forecourt.
+      const weatheredPane=p.id==='north_observatory'&&m.name==='Dark wired glass';
+      const next=new MeshStandardNodeMaterial({name:m.name,map:p===stacks?world.rockTexture:m.map,color:m.color,metalness:weatheredPane?0:m.metalness,
+        roughness:weatheredPane?.7:m.roughness,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:true});
       if(!m.emissiveIntensity||!m.emissive.getHex()){
         const wet=live(world.surfaceUniforms.surfaceWetness);
         surfaceLayer(next,'rain-darkening',20,s=>({color:s.color.mul(mix(float(1),float(.84),wet)),

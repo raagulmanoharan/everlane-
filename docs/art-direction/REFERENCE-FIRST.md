@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Night patrol
+
+The [ImageGen study](night-patrol/concept.webp) preceded work on the keeper’s car, ferry landing, old community, baths and observatory. [Game captures and production notes](night-patrol/README.md) document how the release uses the county and when the opening uses Blender. For the existing driving map, the player's two UI references guided the small position dot and the feathered road trace.
+
 ## Forest Circuit and Blackwater
 
 The [ImageGen study](navigation/roadwork/direction.png) explored a wet split, a closed canopy, a clay track and a bridge parapet. The [game frames](navigation/roadwork/README.md) show the actual in-engine roads. The fork follows the existing lane centrelines. Tree placement holds back from the nose of the island so drivers can see both exits. The track uses a single pair of worn paths and timber rails. The bridge retains its engineered alignment and carries a metal rail on concrete.

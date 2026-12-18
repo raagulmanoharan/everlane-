@@ -4,6 +4,7 @@ import {buildSadHill} from './sad-hill.js';
 import {buildKeeperPierDetails,keeperLanternGeometry,KEEPER_LANTERN} from './keeper-pier-details.js';
 import catalog from './landmark-catalog.js';
 import {buildCampusDetailsSteps} from './authored-campus-details.js';
+import {drainedBaths,pictureField,disconnectedSupply} from './patrol-landmarks.js';
 
 // Original monumental compositions, authored after viewing the 2026-10-31
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
@@ -32,7 +33,7 @@ export function* buildAuthoredSceneSteps(spec,t){
  function wallPanels(x,z,w,h,rows=3){
   for(let row=0;row<rows;row++)for(let i=0;i<Math.floor(w/3.7);i++){
    const px=x-w/2+2+i*3.7,py=2.1+row*3.4;
-   box(px,py,z,1.65,2.25,.18,metal);panel(px,py,z-.11,1.42,2.01,(i+row*3)%11===1?amber:glass);
+   box(px,py,z,1.65,2.25,.18,metal);panel(px,py,z-.11,1.42,2.01,spec.id!=='north_observatory'&&(i+row*3)%11===1?amber:glass);
    box(px,py-1.2,z-.15,1.9,.18,.48,concrete);
   }
   for(let y=3.8;y<h;y+=3.4)box(x,y,z+.1,w,.22,.55,pale);
@@ -45,12 +46,22 @@ export function* buildAuthoredSceneSteps(spec,t){
  function annex(kind,x,z,angle=0){
   const c=Math.cos(angle),s=Math.sin(angle);for(const b of catalog.models[kind].solids){const [bx,by,bz]=b.center;root.userData.annexes||=[];const collider={center:[x+bx*c+bz*s,by,z-bx*s+bz*c],halfExtents:[...b.halfExtents],rotationY:angle};t.colliders.push(collider);}
   const kit=world.buildingKit?.landmarks;
-  if(kit?.cloneAsset&&kit.state.types){const model=kit.cloneAsset(kind);model.position.set(x,0,z);model.rotation.y=angle;root.add(model);(root.userData.annexes||=[]).push(kind);}
+  if(kit?.cloneAsset&&kit.state.types){
+   const model=kit.cloneAsset(kind);
+   // Change the instance binding, never the shared town material.
+   if(spec.id==='north_observatory'||spec.id==='blue_hour_lido')model.traverse(o=>{
+    if(o.isMesh&&o.material.emissive?.getHex())o.material=glass;
+   });
+   model.position.set(x,0,z);model.rotation.y=angle;root.add(model);(root.userData.annexes||=[]).push(kind);
+  }
  }
  function dome(x,y,z,r,h,material=copper,ribs=32){
-  deferGeometry(()=>{const g=new THREE.SphereGeometry(1,48,24,0,TAU,0,Math.PI/2);g.scale(r,h,r);g.translate(x,y,z);return g;},material);
-  for(let k=0;k<ribs;k++){const a=k*TAU/ribs;let prev=[x+Math.sin(a)*(r+.09),y,z+Math.cos(a)*(r+.09)];for(let j=1;j<=18;j++){const u=j/18*Math.PI/2,p=[x+Math.sin(a)*(r+.09)*Math.cos(u),y+(h+.09)*Math.sin(u),z+Math.cos(a)*(r+.09)*Math.cos(u)];beam(prev,p,.105,metal);prev=p;}}
-  for(let j=1;j<=7;j++){const a=j/8*Math.PI/2;ring(x,y+h*Math.sin(a),z,r*Math.cos(a)+.09,metal,.065,48);}
+  // Spend fewer vertices on the 4 m auxiliary instrument than the 28 m
+  // primary. The visible survey silhouette and dome dimensions stay fixed.
+  const small=r<5,steps=small?5:18,bands=small?3:8;
+  deferGeometry(()=>{const g=new THREE.SphereGeometry(1,small?20:48,small?8:24,0,TAU,0,Math.PI/2);g.scale(r,h,r);g.translate(x,y,z);return g;},material);
+  for(let k=0;k<ribs;k++){const a=k*TAU/ribs;let prev=[x+Math.sin(a)*(r+.09),y,z+Math.cos(a)*(r+.09)];for(let j=1;j<=steps;j++){const u=j/steps*Math.PI/2,p=[x+Math.sin(a)*(r+.09)*Math.cos(u),y+(h+.09)*Math.sin(u),z+Math.cos(a)*(r+.09)*Math.cos(u)];beam(prev,p,.105,metal,small?4:6);prev=p;}}
+  for(let j=1;j<bands;j++){const a=j/bands*Math.PI/2;ring(x,y+h*Math.sin(a),z,r*Math.cos(a)+.09,metal,.065,small?16:48);}
  }
  function vehicleStop(z,from=-30,to=30){for(let x=from;x<=to;x+=1.25){cylinder(x,.51,z,.13,.16,1.02,metal,8);if(Math.abs(x)<5)cylinder(x,.78,z,.135,.135,.12,ink,8);}solid((from+to)/2,.50,z,to-from+1.0,1,.35);}
  function truss(a,b,height=.9){beam(a,b,.13,metal);const n=Math.ceil(new THREE.Vector3(...a).distanceTo(new THREE.Vector3(...b))/4);for(let i=0;i<n;i++){const p=a.map((v,k)=>v+(b[k]-v)*i/n),q=a.map((v,k)=>v+(b[k]-v)*(i+1)/n),p2=[p[0],p[1]-height,p[2]],q2=[q[0],q[1]-height,q[2]];beam(p2,q2,.08,metal);beam(p,q2,.065,metal);beam(p2,q,.065,metal);}}
@@ -92,7 +103,7 @@ export function* buildAuthoredSceneSteps(spec,t){
    solid(0,.6,z,66,1.2,66);solid(0,11.8,z,56,22.4,56);solid(0,4.9,-13,24,9.8,22);
   }else{
    cylinder(0,.6,z,33,33,1.2,concrete,48,true);cylinder(0,11.8,z,28,28,22.4,pale,48,true);cylinder(0,23.1,z,30,30,1.1,metal,48);
-   for(let i=0;i<32;i++){const a=i*TAU/32,x=Math.sin(a)*28.12,q=z+Math.cos(a)*28.12;box(x,11.5,q,.40,22,.40,concrete);for(const y of [4.0,10.8,17.6]){const g=new THREE.BoxGeometry(1.6,2.6,.23);g.rotateY(a);g.translate(x,y,q);add(g,(i+y)%9<1.1?amber:glass);}}
+   for(let i=0;i<32;i++){const a=i*TAU/32,x=Math.sin(a)*28.12,q=z+Math.cos(a)*28.12;box(x,11.5,q,.40,22,.40,concrete);for(const y of [4.0,10.8,17.6]){const g=new THREE.BoxGeometry(1.6,2.6,.23);g.rotateY(a);g.translate(x,y,q);add(g,glass);}}
    for(const y of [1.8,7.1,14,21.5])ring(0,y,z,28.2,concrete,.28,48);
    dome(0,23.7,z,28,29,copper,40);
    // An actual broad meridian slit and raised silver guide rails follow the dome.
@@ -100,7 +111,14 @@ export function* buildAuthoredSceneSteps(spec,t){
    box(0,4.9,-13,24,9.8,22,concrete,true);gable(0,9.8,-13,25,23,3);for(const x of [-8,0,8])door(x,-24.1);wallPanels(0,-24.2,23,9,2);
   }
   annex('records',-45,80);annex('records',57,25,Math.PI);
-  for(const s of [-1,1]){box(s*36,3.5,25,17,7,11,concrete,true);wallPanels(s*36,19.4,16,7,2);if(spec.pilotRevision&&s===-1){bed(-60,-46,18,10,8);bed(-60,-19,18,9,8);}else bed(s*60,-38,18,29,22);for(const zz of [-57,-42,-27])bollard(s*6,zz);}
+  for(const s of [-1,1]){
+   box(s*36,3.5,25,17,7,11,concrete,true);wallPanels(s*36,19.4,16,7,2);
+   if(s===1){bed(60,-48,18,8,12);bed(60,-28,18,8,12);}
+   else if(spec.pilotRevision){bed(-60,-46,18,10,8);bed(-60,-19,18,9,8);}
+   else bed(-60,-38,18,29,22);
+   for(const zz of [-57,-42,-27])bollard(s*6,zz);
+  }
+  yield* disconnectedSupply(t);
   if(spec.pilotRevision){
    // Staff can cross the same court and walk to the hall without entering its
    // vehicle portal. Split the old planting bed at this real pedestrian route.
@@ -158,11 +176,13 @@ export function* buildAuthoredSceneSteps(spec,t){
   stairFlight(-61,5,6,20);bed(-108,-36,8,20,18);bed(112,-20,8,20,18);box(34,-7.95,54,6,16.1,8,concrete);pipes(34,54,43);break;
  }
  case 'orchard_screen':{
-  footprint(204,146,0,17,gravel);footprint(8,158,0,12,pavement);
+  // The old aggregate strip should not pick up the highway's bright puddle
+  // film. Still trim the entire footprint against both access lanes.
+  footprint(204,146,0,17,gravel);footprint(8,158,0,12,dark,true);
   box(0,22,82,82,42,1.2,pale,true);box(0,1.1,82,86,2.2,2,concrete);
   for(const x of [-38,-19,0,19,38]){box(x,.3,94,3,.6,3,concrete);truss([x,.5,94],[x,42.5,82.7],1.2);beam([x,1,82.7],[x,42.5,82.7],.20,metal,8);}
   for(const y of [5,16,29,42])truss([-40,y,82.7],[40,y,82.7],.65);
-  for(const x of [-88,-72,-56,-40,-24,24,40,56,72,88])for(const z of [-36,-16,4,24,44,64]){cylinder(x,.7,z,.05,.07,1.4,metal,8);box(x,1.35,z,.34,.42,.20,blue);panel(x,1.36,z-.11,.23,.28,dark);footprint(.09,6,x+3,z,ink);}
+  yield* pictureField(t,jitter);
   box(-67,3,-43,19,6,14,pale,true);gridRoof(-67,6.2,-43,20,15);windowRow(-73,3.5,-50.1,4,4,1.7,1.7);door(-60,-50.1);lamp(-84,-46,4.3);
   box(9,1.8,-85,5,3.6,6,blue,true);gridRoof(9,3.75,-85,6.5,7.5);windowRow(9,2.1,-88.1,1,1,3.5,1.4);bed(-104,-40,12,45,23);bed(104,-40,12,45,23);rubble(-91,78,20);break;
  }
@@ -198,10 +218,26 @@ export function* buildAuthoredSceneSteps(spec,t){
   for(let i=0;i<5;i++){box(61,1.5,-20+i*6,4,3,2.5,blue,true);hatch(61,3.08,-20+i*6);}rail(-126,-32,-126,120);rail(126,-32,126,120);rail(-126,120,126,120);bed(-55,-36,12,24,18);bed(73,-36,12,24,18);break;
  }
  case 'blue_hour_lido':{
-  footprint(174,122,0,13,concrete);box(0,.04,16,86,.08,54,water);
+  footprint(174,122,0,13,concrete);
+  yield* drainedBaths(t,jitter);
   for(const x of [-44,44]){box(x,.68,16,1.5,1.36,57,pale,true);rail(x,-12,x,44,1.36);}for(const z of [-12.5,44.5])box(0,.68,z,89,1.36,1.5,pale,true);
   box(0,7.2,70,142,14.4,24,concrete,true);gridRoof(0,14.7,70,146,28);
-  for(let x=-62;x<=62;x+=12.4){arch(x,55.9,9.5,10.2,1.3);door(x,57.8,1.6,dark);box(x,4.4,57.6,.75,.06,.4,cyan);}
+  for(let i=-5;i<=5;i++){
+   const x=i*12.4;
+   arch(x,55.9,9.5,10.2,1.3,pale);
+   // The back of each recessed bay is sheltered by the arcade roof.
+   deferGeometry(()=>{
+    const recess=new THREE.Shape();
+    recess.moveTo(-4.84,0);recess.lineTo(-4.84,5.45);
+    recess.absarc(0,5.45,4.84,Math.PI,0,true);recess.lineTo(4.84,0);recess.closePath();
+    const face=new THREE.ShapeGeometry(recess);face.rotateY(Math.PI);face.translate(x,0,57.93);
+    return face;
+   },dark);
+   door(x,57.8,1.6,blue);box(x,4.4,57.6,.75,.06,.4,metal);
+   for(const side of [-1,1])windowRow(x+2.84*side,2.4,57.72,1,1,1.37,1.86);
+   yield;
+  }
+  for(const y of [.22,11.72,14.31])box(0,y,56.83,142,.35,2.48,pale);
   for(const side of [-1,1])for(let k=0;k<7;k++)box(side*(49+k*2.7),.45+k*.32,16,2.55,.9+k*.64,52,concrete);
   for(const x of [-28,28])for(const s of [-1,1])beam([x+s*.48,.2,-11.6],[x+s*.48,2.1,-11.6],.05,silver);
   vehicleStop(-20,-46,46);stairFlight(-74,-32,8,7);bed(-88,-54,12,26,17);bed(88,-54,12,26,17);annex('mall',-74,70,Math.PI/2);break;

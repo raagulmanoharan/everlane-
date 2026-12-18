@@ -21,9 +21,18 @@ import {finishBuild} from './cooperative.js';
 // No site selection, random building generation or world-height mutation lives here.
 const TWO_PI=Math.PI*2;
 const hash=n=>{let x=Math.imul(n+11,374761393);x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967295;};
+// Reuse the bottom of the survey-print atlas. These enamel plates are small
+// enough to read at the door or kiosk, with no extra texture per destination.
+const plates=[
+ ['NORTH MERIDIAN','OBSERVATORY  •  PROGRAMME CLOSED 1998'],
+ ['ISOLATED','11 kV   /   FEEDER 03'],
+ ['BLUE HOUR BATHS','PUBLIC SWIMMING   •   MAY – SEPT'],
+ ['ORCHARD','PICTURE FIELD   •   BOX OFFICE'],
+];
+const plateHeight=60;
 
 function makePrintAtlas(world){
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.ceil(Math.ceil(AUTHORED_DISCOVERIES.length/2)*204.8);
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=Math.ceil(Math.ceil(AUTHORED_DISCOVERIES.length/2)*204.8)+plateHeight;
  const c=canvas.getContext('2d'),w=512,h=204.8;
  for(let i=0;i<AUTHORED_DISCOVERIES.length;i++){
   const site=AUTHORED_DISCOVERIES[i],x=(i%2)*w,y=Math.floor(i/2)*h;
@@ -78,6 +87,17 @@ function makePrintAtlas(world){
   c.font='10px Arial';c.fillText('FIND THE LOCAL SURVEY MAP AT THIS ROUTE ADDRESS',256,194,470);
   c.fillStyle=pale?'rgba(40,45,35,.10)':'rgba(208,205,175,.10)';
   for(let k=0;k<1100;k++)c.fillRect(hash(k+i*31)*w,hash(k+900+i*87)*h,.5+hash(k+33)*2,hash(k+71)*5+.5);weatherSignPrint(c,w,h,i+43,{paper:true});
+  c.restore();
+ }
+ const span=canvas.width/plates.length;
+ for(const [i,[title,sub]]of plates.entries()){
+  c.save();c.translate(i*span,canvas.height-plateHeight);
+  c.fillStyle=['#2d433e','#763f31','#365658','#584735'][i];c.fillRect(0,0,span,plateHeight);
+  c.strokeStyle=c.fillStyle='#e4dcc2';c.lineWidth=1;c.strokeRect(5,5,span-10,plateHeight-10);
+  c.textAlign='center';c.font='bold 23px Georgia';c.fillText(title,span/2,30,span-24);
+  c.font='bold 11px sans-serif';c.fillText(sub,span/2,47,span-24);
+  c.fillStyle='rgba(54,36,29,.28)';
+  for(let j=0;j<50;j++)c.fillRect(4+hash(i*79+j)*(span-8),5,1+hash(j)*2,hash(3*j)*11);
   c.restore();
  }
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
@@ -144,6 +164,7 @@ export function createAuthoredDiscoveryRenderer(world){
   const depth=plan.depth||spec.depth,index=AUTHORED_DISCOVERIES.indexOf(baseSpec);
   const parts=new Map(),colliders=[],geometries=[],lightSources=[],pavedAreaCells=[];root.userData.practicalLights=[];
   const commands=[],sources=new Set(),privateMaterials=[],privateTextures=[];
+  const isolated=!billboardOnly&&plan.headland==='meridian';
   let complete=false;
   root.userData.ownedGeometries=geometries;
   const ownGeometry=g=>{if(!geometries.includes(g))geometries.push(g);return g;};
@@ -158,6 +179,7 @@ export function createAuthoredDiscoveryRenderer(world){
    if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g);
   }
   function defer(factory,m){
+   if(isolated&&(m===amber||m===warning||m===cyan))m=dark;
    const projectUv=m!==art&&m!==mapMaterial&&!m.userData.surveyPrint&&!m.userData.preserveUv,vertexColors=m.vertexColors;
    commands.push(()=>append(factory(),m,projectUv,vertexColors));
   }
@@ -167,6 +189,14 @@ export function createAuthoredDiscoveryRenderer(world){
   function cylinder(x,y,z,rt,rb,h,m=concrete,segments=18,hit=false){defer(()=>{const g=new THREE.CylinderGeometry(rt,rb,h,segments);g.translate(x,y,z);return g;},m);if(hit)solid(x,y,z,Math.max(rt,rb)*2,h,Math.max(rt,rb)*2);}
   function beam(a,b,r=.045,m=metal,sides=6){a=[...a];b=[...b];defer(()=>{const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),delta=q.clone().sub(p);const g=new THREE.CylinderGeometry(r,r,delta.length(),sides);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);return g;},m);}
   function panel(x,y,z,w,h,m=glass,rx=0){defer(()=>{const g=m===mapMaterial||m.userData.surveyPrint?wornSignFace(w,h,index+13):new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);if(rx)g.rotateX(rx);g.translate(x,y,z);return g;},m);}
+  function enamel(plate,x,y,z,w,h){
+   box(x,y,z+.054,w+.1,h+.1,.09,metal);
+   defer(()=>{
+    const g=wornSignFace(w,h,plate+30),uv=g.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(plate+.01+uv.getX(i)*.98)/plates.length,(2+uv.getY(i)*(plateHeight-4))/atlas.image.height);
+    g.rotateY(Math.PI);g.translate(x,y,z);return g;
+   },art);
+  }
 
   function rail(x0,z0,x1,z1,y=.06){
    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/3.2);
@@ -178,12 +208,17 @@ export function createAuthoredDiscoveryRenderer(world){
   function lamp(x,z,y=3.4,m=amber){light(x,y-.1,z,{kind:'street',ground:0});root.userData.practicalLights.push({kind:"campus",position:[x,y-.1,z],target:[x,.06,z],power:520,range:24,angle:.98,color:m===cyan?0x96d4cc:0xffc28b});cylinder(x,y/2,z,.055,.072,y,metal,8);box(x,y+.05,z,.55,.12,.38,metal);box(x,y-.03,z,.42,.04,.27,m);box(x,.05,z,.30,.1,.30,concrete);}
   function bollard(x,z){cylinder(x,.37,z,.075,.095,.74,metal,8);cylinder(x,.70,z,.079,.079,.10,amber,8);}
   function windowRow(x,y,z,count,step=2.4,w=1.4,h=1.7,lit=-1){for(let i=0;i<count;i++){const xx=x+i*step;if(i===lit)light(xx,y,z-.25,{power:110});box(xx,y,z,w+.12,h+.12,.12,metal);panel(xx,y,z-.071,w,h,i===lit?amber:glass);box(xx,y,z-.09,.045,h,.03,metal);box(xx,y+.04,z-.09,w,.045,.03,metal);box(xx,y-h/2-.1,z-.12,w+.25,.14,.30,concrete);}}
-  function door(x,z,y=1.3,m=blue){root.userData.practicalLights.push({kind:"porch",position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,amber);}
+  function door(x,z,y=1.3,m=blue){
+   const occupied=!isolated&&spec.id!=='blue_hour_lido'&&spec.id!=='orchard_screen';
+   if(occupied)root.userData.practicalLights.push({kind:'porch',position:[x,y+1.25,z-.32],target:[x,.06,z-2.6],power:420,range:14,angle:1.0,color:0xffc28b});
+   box(x,y,z,1.35,2.6,.13,m);box(x+.46,y-.12,z-.09,.07,.32,.09,silver);panel(x,y+.52,z-.08,.8,.65,glass);
+   box(x,y+1.42,z-.2,1.8,.16,.6,metal);box(x,y+1.31,z-.31,.40,.05,.2,occupied?amber:dark);
+  }
   function bench(x,z){for(let i=0;i<4;i++)box(x,.49,z+(i-1.5)*.14,2.1,.08,.12,wood);for(let i=0;i<3;i++)box(x,.79+i*.14,z+.32,2.1,.10,.07,wood);for(const xx of [-.82,.82]){box(x+xx,.26,z,.07,.46,.49,metal);box(x+xx,.75,z+.32,.065,.7,.065,metal);}}
 
-  function footprint(w,d,x=0,z=0,m=pavement){
-   const top=m===ink?.075:m===pavement?.06:m===concrete?.038:.018;
-   if(m!==pavement||!plan.journey){box(x,top-.008,z,w,.016,d,m);return;}
+  function footprint(w,d,x=0,z=0,m=pavement,clipToRoads=m===pavement){
+   const top=m===ink?.075:clipToRoads?.06:m===concrete?.038:.018;
+   if(!clipToRoads||!plan.journey){box(x,top-.008,z,w,.016,d,m);return;}
    const points=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([sx,sz])=>{const lx=x+sx*w/2,lz=z+sz*d/2;return[plan.x+lx*plan.c+lz*plan.s,plan.y+top,plan.z-lx*plan.s+lz*plan.c];});
    const previousAreas=[...pavedAreaCells],area={points,faces:null};
    pavedAreaCells.push({points:[points[0],points[3],points[1],points[2]]});
@@ -255,7 +290,15 @@ export function createAuthoredDiscoveryRenderer(world){
   if(billboardOnly)billboard();
   else{
    if(spec.id==='relay_garden')practicalGate(-depth*.5+3);
-   yield* buildAuthoredSceneSteps(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,solid,add,deferGeometry:defer,instanced,ownGeometry,ownTexture:texture=>{textures.push(texture);privateTextures.push(texture);return texture;},material,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   yield* buildAuthoredSceneSteps(spec,{world,root,plan,light,colliders,box,cylinder,beam,panel,enamel,solid,add,deferGeometry:defer,deferBuild:task=>commands.push(task),instanced,ownGeometry,ownTexture:texture=>{textures.push(texture);privateTextures.push(texture);return texture;},material,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper});
+   if(isolated){
+    // The island's breaker is open. Keep the dead luminaires and poles in
+    // their original positions, but never send them to the local light pools.
+    lightSources.length=0;
+    root.userData.practicalLights.length=0;
+    root.userData.redFillZones=[];
+    root.userData.campusLightFixtures=[];
+   }
   }
   // Collider planning is complete before visual allocation. Physics can query
   // these immutable descriptors without draining the destination's mesh work.
