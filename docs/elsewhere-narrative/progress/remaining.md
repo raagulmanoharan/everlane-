@@ -1,8 +1,10 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `91d90914c88fb98615769fef9878d8738dd59f8e` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` govern this review. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `8edac3b309088e45a9306d38974417b3c713933d` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` govern this review. The older caretaker opening and Dunwich story are outside this scope.
 
-**Start with the four continuity defects in 00.** A brief stop can strand inland drivers. The last window and credits can be lost on reload. A missing actor can erase a saved ride. The fisherman can lose the house story after a detour. Each has a reproducible example in the audit. These chapters organise production only. Players can encounter events in different orders, decline every lift and continue driving.
+**Shared foundations** Five of the six items passed their checks. The [Chapter 00 report](chapter-00.md) records the four continuity repairs, voice loading and the remaining device measurements. Chapters organise production only. Players can decline every lift and keep driving.
+
+**Review status** 15 narrative, 26 encounter and 212 general checks passed. PERF01 needs physical devices. QA01 tracks a separate failure.
 
 ## Chapter index
 
@@ -34,16 +36,16 @@ This file is the editable task register. Close a chapter after its tasks have ev
 
 - **P0** risks blocking a route or losing saved story. **P1** is required for production sign-off. **P2** is refinement or a documented creative decision.
 - **Fix** has a concrete failure or contract mismatch. **Missing** lacks deliverables. **Partial** needs implementation or refinement. **Verify** has a working path with outstanding acceptance checks. **Closed** requires linked evidence. A row is one work item. Voice batches count once each, regardless of how many lines they contain.
-- Owners are responsible disciplines. Dependencies are task IDs for acceptance, not restrictions on starting a review. Source names without a directory refer to `src/narrative/`. Report names refer to this directory. Line numbers refer to the audited revision.
+- Owners are responsible disciplines. Dependencies are task IDs for acceptance, not restrictions on starting a review. Source names without a directory refer to `src/narrative/`. Report names refer to this directory. Earlier line references describe the original 91d9091 audit. Chapter 00 names its updated files.
 - Update the item in place. Keep its ID and add the revision, changed files, result, evidence path and measured runtime and transfer changes as an additional `- **Closure**` bullet. Leave unmeasured costs explicit. The lead owns the shared loop, versioned contracts and integration. Use separate files or worktrees for parallel work. Keep this register outside the runtime.
 
 ## Evidence at this revision
 
 - The audible opening and photographer are integrated. All 93 scripted quotations match the brief, counting repetitions. The 11 opening and 9 first-ride MP3 hashes match. The other 73 lines currently use captions. The five later-production groups are window 2, four later riders 34, radio 31, bakery 1 and farewell 5.
 - Four independent reviews covered progression and ending, passengers and cabin, broadcasts and geography, and performance and regression tests. Source checks and simulations do not constitute an unbriefed human playtest.
-- The [fresh standard run](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 tracks that older mismatch.
+- The [Chapter 00 evidence](chapter-00.json) includes 15 passing narrative checks and live browser tests. The [opening audit](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 tracks that older mismatch.
 - [Additional checks](audit-extra.json) ran all five riders in the sampled cabin harness and measured the local environment modules on CPU. The harness passed. Asset hashes match all five GLBs. Neither check establishes how the rig looks in a live drive.
-- The [additional probes](probes.json) run the actual director with synthetic frame data. Only the inland comparison advances naturally from a new save for 130 active minutes. Other probes isolate states, durations or adapter responses. No rendering, audio device, full car simulation or real network failure is inferred from them. The event named “last window” means the director requested it. The saved trace alone cannot confirm the glass moved.
+- The original [additional probes](probes.json) run the actual director with synthetic frame data. Only the inland comparison advances naturally from a new save for 130 active minutes. Other probes isolate states, durations or adapter responses. No rendering, audio device, full car simulation or real network failure is inferred from them. The event named “last window” means the director requested it. The saved trace alone cannot confirm the glass moved.
 - Earlier recorded costs include +36,032 bytes of static gzip, 511,840 bytes of on-demand speech and an earlier +33,063 boot bytes through unlock before voices. The route outliers are fixed-step CPU timings. Hardware FPS, GPU memory, sustained frame pacing and production listening remain open.
 
 ## Reproduction
@@ -52,6 +54,9 @@ From the game root, run the following. The Python tool validates the chapter ord
 
 ```sh
 npm run test:narrative
+node tools/narrative/ride-reload.mjs
+node tools/narrative/voice/register.mjs
+node tools/narrative/voice/browser.cjs
 node tools/narrative/audit-open.mjs
 node tests/narrative-passenger.mjs --all
 node tests/narrative-environment-cost.mjs
@@ -66,57 +71,76 @@ The probes describe the baseline failure modes. When fixing one, add a passing a
 
 **Stage** Preparation
 
-**Start** Reproduce the four P0 failures first. Prepare the voice loader and begin matched device measurements as the fixes land.
+**Start** Finish PERF01 on hardware. The Chapter 00 report includes the baseline, run commands and reasons to reject a comparison.
 
 **Chapter check** A brief stop, a final-window reload, a failed actor download and a fisherman detour all preserve the next opportunity. Additional speech loads on demand and the baseline can be repeated.
 
+**Check result** 8edac3b · Five of six closed. The four continuity fixes and voice loader passed. Hardware results remain open. See chapter-00.md.
+
 ### ARC01 · Recover a stopped R05
 
-P0 · Fix · §06,08 · Director · Needs – · Story continuity
+P0 · Closed · §06,08 · Director · Needs – · Story continuity
 
-- **Evidence** In a matched 130-minute inland simulation a one-second stop during R05d left only R05a–d heard, no observation and phase familiarity. The control reached disconnection. R08 can rescue some drivers.
+- **Evidence** Originally a one-second stop during R05d stranded the 130-minute inland route at familiarity. A reply now requires a fresh observed slowdown.
 - **To close** Keep an interrupted opportunity eligible. Repeat for a stop mid-line, a moving-gate timeout, a real slowdown then acceleration and a reload. No false response. The driver needs neither a scenic stop nor a passenger.
-- **Inspect** director.js:179–187,390–448, probes.json / inland
+- **Inspect** director.js, tests/narrative-foundations.mjs, chapter-00.json / probes
+- **Closure** 8edac3b · Both 130-minute routes reached disconnection. Stopping, moving-gate timeout, a genuine slowdown and acceleration, interruption and a legacy save passed. See chapter-00.md and chapter-00.json.
+- **Files** director.js, tests/narrative-foundations.mjs, tools/narrative/audit-open.mjs
+- **Cost** One existing pending flag. No new requests. Shared desktop change +1,278 gzip bytes. Individual frame cost unisolated.
 
 ### ARC02 · Resume the last window and credits
 
-P0 · Fix · §04,09 · Director · Needs – · Story continuity
+P0 · Closed · §04,09 · Director · Needs – · Story continuity
 
-- **Evidence** Saving five seconds into the last window produced credits on reload without a new window event. Saving at 26 seconds lost the remaining roll. The director commits before presentation completes.
+- **Evidence** The old save held a deadline until credit start. It could skip the pane after five seconds or lose the remaining roll after 26 seconds.
 - **To close** Persist presentation phase and progress or defer safely to the next suitable coast. Reload before, during and after the pane, title and roll. Finish once, with control intact and no skipped credits.
-- **Inspect** director.js:312–324,475–482,558–569, ending.js:11–62, window.js:63–85
+- **Inspect** director.js, ending.js, window.js, index.js, tests/narrative-session.mjs, tests/narrative-foundations.mjs
+- **Closure** 8edac3b · The same coast resumes the pane and card. Inland defers the pane. A different eligible shore restarts it. The completed roll stays complete. Real pane vertices, motor count and second-card text passed. See chapter-00.md and chapter-00.json.
+- **Files** director.js, index.js, window.js, ending.js, tests/narrative-session.mjs, tests/narrative-foundations.mjs, tools/narrative/ride-reload.mjs
+- **Cost** One temporary save object. No new media requests. Shared desktop change +1,278 gzip bytes. Individual frame cost unisolated.
 
 ### ARC03 · Protect a saved ride on load failure
 
-P0 · Fix · §05,06,07 · Cabin · Needs – · Story continuity
+P0 · Closed · §05,06,07 · Cabin · Needs – · Story continuity
 
-- **Evidence** The loader maps a failed model to missed. A simulated missed status on resume erased the saved photographer and next phrase after B05. This reproduces the state loss at the adapter, without a browser network fault.
+- **Evidence** A failed model request used to count as a declined ride and erase the passenger and next phrase. A restored passenger now waits for safe frames and preserves progress after retry exhaustion.
 - **To close** Distinguish pass, load failure and restored ride. Block a GLB request, retry on a safe frame and reload. Restore one actor, correct phrase, door, belt and weight without a duplicate greeting.
-- **Inspect** passenger.js:31–35, director.js:373–385, probes.json / pickup
+- **Inspect** passenger.js, character.js, director.js, tests/narrative-ride-retry.mjs, tools/narrative/ride-reload.mjs
+- **Closure** 8edac3b · Chromium returned 503, 200, 200. The retry and reload each produced one actor, closed door, one belt, one 71 kg load and B07. Timeout, cancellation, malformed data, 429 and exhaustion passed separately. See chapter-00.md and chapter-00.json.
+- **Files** passenger.js, character.js, director.js, tests/narrative-ride-retry.mjs, tools/narrative/ride-reload.mjs
+- **Cost** Up to three extra GLB requests per failed restore. No new models. Shared desktop change +1,278 gzip bytes. Individual frame cost unisolated.
 
 ### ARC04 · Let an unfinished fisherman return
 
-P0 · Fix · §07,09 · Director · Needs – · Story continuity
+P0 · Closed · §07,09 · Director · Needs – · Story continuity
 
-- **Evidence** After F02 a 280-second detour followed by departure sets rides.fisherman even though the account of the house never played. This suppresses the later story.
+- **Evidence** A detour after F02 used to mark an unheard house story complete. Departure now retains the normal cooldown and keeps an unfinished account eligible.
 - **To close** Keep an unfinished account retryable after a natural cooldown. Cover detours before F03 and F04, save, restore, drive past the real site, then allow the red-house callback once after reversal.
-- **Inspect** director.js:157–165,373–395,439–445, probes.json / detour
+- **Inspect** director.js, tests/narrative-foundations.mjs, chapter-00.json / probes
+- **Closure** 8edac3b · Detours before F03 and F04, save and restore, the actual Stillwater approach, completed account and one post-reversal callback passed. See chapter-00.md and chapter-00.json.
+- **Files** director.js, tests/narrative-foundations.mjs
+- **Cost** No new network or asset cost. Shared desktop change +1,278 gzip bytes. Individual frame cost unisolated.
 
 ### VO01 · Extend recording support beyond the first ride
 
-P1 · Partial · §08,10 · Audio · Needs – · Voice and sound
+P1 · Closed · §08,10 · Audio · Needs – · Voice and sound
 
-- **Evidence** The 20-take allowlist and tests enumerate only A and B. Preloading and jaw analysis are specific to the photographer. Remaining .ogg paths represent captions only.
+- **Evidence** Previously only the opening and photographer were supported. Reviewed takes now register by checksum. All passenger speakers can animate the jaw. The 73 caption-only lines stay in their later voice chapters.
 - **To close** Validate additions from the manifest. Prepare at most the next needed phrase including other riders and radio. Release aborted buffers. Test envelopes per speaker, route changes, bad files, slow network, mute and zero fetch for declined rides. Keep voice generation outside the game.
-- **Inspect** lines.js:1–20, director.js:292–301, sound.js:110–211, tests/narrative-director.mjs:46–58
+- **Inspect** lines.js, takes.js, sound.js, director.js, tools/narrative/voice/register.mjs, tests/narrative-sound.mjs
+- **Closure** 8edac3b · Chromium played all 20 approved takes with 20 requests, two outstanding at most and no failures. Fixture coverage adds later speakers, radio, route changes, slow and corrupt responses, mute and declines. See chapter-00.md and chapter-00.json.
+- **Files** lines.js, takes.js, sound.js, director.js, tools/narrative/voice, tests/narrative-sound.mjs, tests/narrative-director.mjs
+- **Cost** 511,840 approved MP3 bytes unchanged. One current take and at most one next take. Shared desktop change +1,278 gzip bytes. Individual frame cost unisolated.
 
 ### PERF01 · Measure the actual game on hardware
 
 P1 · Partial · §11,12 · Performance · Needs – · Performance and release
 
-- **Evidence** The browser harness uses QA and up to 350 frames of Shift/W input. Earlier software-rendered visits sampled four frames each. Neither establishes hardware frame pacing.
+- **Evidence** Matched normal launches, route controls, phase traces and a phone handoff check are implemented. The local renderer is SwiftShader. The emulated phone shows the desktop link. Physical device tests remain outstanding.
 - **To close** Add a normal launch and matched route inputs. Run baseline and release interleaved on the same computer and phone, identical seed, quality, weather and camera. Segment ordinary, introduction, loading, arrival, seated, exit, transitions and reconstruction. Record median, P95, P99 and slow frames without reducing quality.
-- **Inspect** tools/narrative/bench-browser.mjs:47–55,93–143, performance.md:97–121
+- **Inspect** tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs, chapter-00.md
+- **Files** src/main.js, index.js, tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs
+- **Cost** Phase labels only on the existing QA trace. No new app assets. Real device frame times unmeasured.
 
 ## 01 Almost white
 
@@ -150,7 +174,7 @@ P1 · Verify · §01,03,12 · Cinematic · Needs – · Opening and sea
 
 P1 · Verify · §10,12 · Performance · Needs PERF01 · Performance and release
 
-- **Evidence** The static gzip increase is 36,032 bytes including 896 for playback. The 20 clips total 511,840 bytes on demand. The earlier +33,063 bytes through unlock measured the pre-voice build.
+- **Evidence** Chapter 00 added 1,278 gzip bytes over the voiced preview. Both full software launches reached control but skipped A10 during a long stall. The paced audio probe played all 20 takes. Check the short reply at 20.40 s on hardware. See chapter-00.json.
 - **To close** Measure release cold and warm bytes before unlock, through first control excluding deliberate story time, skipped and returning. Check A01 against the 1.8 s timeout, slow connection and blocked media. Keep required boot growth below 1 MB where practical and actors lazy.
 - **Inspect** performance.md:97–121, voices.md, dialogue.json, tools/narrative/bench-build.mjs
 
@@ -618,7 +642,7 @@ P1 · Verify · §07,09 · QA · Needs ARC04, RIDE05, END03 · Five passengers
 
 P1 · Fix · §04,09,12 · Director · Needs ARC02 · Story continuity
 
-- **Evidence** With memory disabled the scheduler still issues the last window and commits credits. The host has no pane handler. A seeded save reached the continued-driving phase.
+- **Evidence** Originally memory-off committed credits without the pane. Chapter 00 now defers the window and preserves a suspended save. Verify the full ending and memory flag matrix here.
 - **To close** Define the fallback when memory is off. Keep the unseen moment eligible when re-enabled. Exercise ending alone, memory alone, both off and cross-flag saves without a hang or duplicate roll.
 - **Inspect** director.js:475–485, index.js:12–16, probes.json / coast
 

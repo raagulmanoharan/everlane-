@@ -41,7 +41,7 @@ def read_work(body):
         info = dict(re.findall(r"(?m)^\*\*([^*]+)\*\* (.+)$", intro))
         current = chapters[code] = dict(
             code=code, name=name, stage=info["Stage"], start=info["Start"],
-            check=info["Chapter check"], items=[],
+            check=info["Chapter check"], result=info.get("Check result", ""), items=[],
             cues=info["Cues"].split(", ") if "Cues" in info else [],
             related=info["Related"].split(", ") if "Related" in info else [])
         for block in tasks:
@@ -59,7 +59,8 @@ def read_work(body):
             rows[key] = dict(id=key, chapter=code, stream=stream, title=title, owner=owner, state=state,
                              priority=priority, sections=sections, dependencies=deps,
                              evidence=data["Evidence"], acceptance=data["To close"],
-                             inspect=data["Inspect"], closure=data.get("Closure", ""))
+                             inspect=data["Inspect"], closure=data.get("Closure", ""),
+                             files=data.get("Files", ""), cost=data.get("Cost", ""))
     # The short index is also the independent inventory of IDs in the Markdown.
     # Require a single home for each task and put prerequisites before their users.
     directory = re.findall(r"(?m)^\| \[(\d\d) ([^\]]+)\]\([^)]+\) \| (\w+) \| (\d+) \| (.+) \|$", body)
@@ -157,7 +158,9 @@ def main():
             raise ValueError("Keep the review outside the game")
         out.mkdir(parents=True, exist_ok=True)
         rows = list(work.values())
-        export_book(out, rows, cues, sections, cast, chapters)
+        revision = re.search(r"Game revision `([0-9a-f]{7,40})`", body).group(1)[:7]
+        status = re.search(r"(?m)^\*\*Review status\*\* (.+)$", body).group(1)
+        export_book(out, rows, cues, sections, cast, chapters, revision, status)
         # Local section links travel with the document. Evidence stays in the repository.
         def repo_reference(match):
             label, ref = match.groups()
@@ -166,7 +169,9 @@ def main():
         (out/"Elsewhere-Chapters.md").write_text(standalone, encoding="utf8")
         template = Path(__file__).with_name("tracker.html").read_text(encoding="utf8")
         image = base64.b64encode((REPORT/"captures/handoff.jpg").read_bytes()).decode("ascii")
-        template = template.replace("/*IMAGE*/", image)
+        from html import escape
+        template = template.replace("/*IMAGE*/", image).replace("/*REVISION*/", revision)
+        template = template.replace("/*STATUS*/", escape(status))
         data = json.dumps(dict(rows=rows, cues=cues, sections=sections, chapters=chapters),
                           ensure_ascii=False).replace("<", "\\u003c")
         (out/"Elsewhere-Chapters.html").write_text(template.replace("/*DATA*/", data), encoding="utf8")
@@ -174,7 +179,7 @@ def main():
 
 # Workbook generation is optional. The register checks above need only Python and Node.
 
-def export_book(out, rows, cues, sections, cast, chapters):
+def export_book(out, rows, cues, sections, cast, chapters, revision, status):
     import textwrap
     import xlsxwriter
 
@@ -236,7 +241,7 @@ def export_book(out, rows, cues, sections, cast, chapters):
     mint, blue = ("#DAEEE4", "#1F634C"), ("#E2ECF4", "#365778")
     task_rows = [[r["id"], r["priority"], r["state"], labels[r["chapter"]], r["title"], r["owner"], r["stream"],
                   ", ".join(r["sections"]), r["dependencies"], r["evidence"], r["acceptance"],
-                  r["inspect"], r["closure"], "", ""] for r in rows]
+                  r["inspect"], r["closure"], r["files"], r["cost"]] for r in rows]
     table(work, "01    /    Work in chapter order", "Update state in C and record evidence in M–O. Copy accepted changes back to remaining.md. Filter by chapter in D.",
           ["ID", "Priority", "State", "Chapter", "Item", "Owner", "Stream", "Brief §", "Needs", "Evidence and gap",
            "To close", "Inspect", "Result / build / evidence", "Changed files", "Measured cost change"],
@@ -292,7 +297,7 @@ def export_book(out, rows, cues, sections, cast, chapters):
     summary.set_column("B:G", 14)
     summary.merge_range("A1:G1", "ELSEWHERE    /    Narrative production", banner)
     summary.set_row(0, 46)
-    summary.merge_range("A2:G2", "Private story details   •   Game 91d9091   /   Brief ae79e45   •   Status reflects the reviewed build", sub)
+    summary.merge_range("A2:G2", f"Private story details   •   Game {revision}   /   Brief ae79e45   •   Status reflects the reviewed build", sub)
     summary.set_row(1, 29)
     for cell, name in [("A3", "Work"), ("B3", "Dialogue"), ("C3", "Brief"), ("D3", "Cast"), ("E3", "Physics")]:
         summary.write_url(cell, f"internal:{name}!A1", link, name)
@@ -331,7 +336,7 @@ def export_book(out, rows, cues, sections, cast, chapters):
             "Use Chapters to plan the review. Players can decline any lift and explore in their own order.",
             f"{len(cues)} cues match the script. {sum(c['recorded'] for c in cues)} MP3 files verified. The remaining lines have timed captions.",
             "Fix has a specific failure. Missing lacks an asset. Partial needs work. Verify requires evidence. Close only after recording the result.",
-            "12 narrative checks passed. The separate streaming test failed. Real device frame times and full-length unbriefed drives are open.",
+            status,
             "Work is the editable copy. The repository register is docs/elsewhere-narrative/progress/remaining.md."
     ], end+6):
         summary.merge_range(f"A{i}:G{i}", text, sub)
@@ -341,7 +346,7 @@ def export_book(out, rows, cues, sections, cast, chapters):
     voice_rows = {c["id"]: i for i, c in enumerate(cues, 4)}
     by_id = {r["id"]: r for r in rows}
     plan_rows = [[labels[c["code"]], "", "", "", "", "", c["start"], c["check"],
-                  ", ".join(c["related"]) or "–", ""] for c in chapters]
+                  ", ".join(c["related"]) or "–", c["result"]] for c in chapters]
     table(plan, "ELSEWHERE    /    Chapter plan",
           "Select a chapter or its cue count. Change State in Work to update the totals. Record the chapter check in J.    •    Internal story details",
           ["Chapter", "Open", "Closed", "Next ID", "Cues", "To record", "Where to start",
@@ -351,7 +356,8 @@ def export_book(out, rows, cues, sections, cast, chapters):
     for i, ch in enumerate(chapters, 4):
         ids = ch["items"]
         live = [s for s in ids if by_id[s]["state"] != "Closed"]
-        plan.write_url(f"A{i}", f"internal:Work!A{work_rows[ids[0]]}", chapter_link, labels[ch["code"]])
+        first = live[0] if live else ids[0]
+        plan.write_url(f"A{i}", f"internal:Work!A{work_rows[first]}", chapter_link, labels[ch["code"]])
         for col, test, cached in (("B", "<>Closed", len(live)), ("C", "Closed", len(ids)-len(live))):
             formula = f'=COUNTIFS(Work!D4:D{last},A{i},Work!C4:C{last},"{test}")'
             plan.write_formula(f"{col}{i}", formula, total if col == "B" else centre, cached)

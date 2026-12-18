@@ -1,0 +1,1574 @@
+{
+  "baseline": "e6a87fff3e09bde0341c6aa28c1200c076442714",
+  "game": "8edac3b309088e45a9306d38974417b3c713933d",
+  "scope": "Local production-mode builds and isolated tests. No physical device acceptance. See chapter-00.md for reproduction and limits.",
+  "before": "probes.json",
+  "probes": {
+    "inland": [
+      {
+        "briefStop": false,
+        "phase": "disconnection",
+        "observed": true,
+        "activeMinutes": 130,
+        "r05": [
+          "R05a",
+          "R05b",
+          "R05c",
+          "R05d",
+          "R05e",
+          "R05f"
+        ]
+      },
+      {
+        "briefStop": true,
+        "phase": "disconnection",
+        "observed": true,
+        "activeMinutes": 130.02,
+        "r05": [
+          "R05a",
+          "R05b",
+          "R05c",
+          "R05d",
+          "R05e",
+          "R05f"
+        ]
+      }
+    ],
+    "coast": [
+      {
+        "memoryEnabled": true,
+        "reloadAt": 5,
+        "before": [
+          "last window"
+        ],
+        "after": [
+          "last window",
+          "credits"
+        ],
+        "phase": "continued"
+      },
+      {
+        "memoryEnabled": true,
+        "reloadAt": 26,
+        "before": [
+          "last window",
+          "credits"
+        ],
+        "after": [
+          "credits"
+        ],
+        "phase": "continued"
+      },
+      {
+        "memoryEnabled": false,
+        "reloadAt": 26,
+        "before": [],
+        "after": [],
+        "phase": "reversal"
+      }
+    ],
+    "detour": {
+      "cues": [
+        "F01",
+        "F02"
+      ],
+      "counted": false,
+      "heard": false,
+      "house": false
+    },
+    "pickup": {
+      "cues": [
+        "B03",
+        "B05"
+      ],
+      "events": [
+        "cancel",
+        "cancel"
+      ],
+      "before": {
+        "rider": "photographer",
+        "nextLine": 1
+      },
+      "afterMissed": {
+        "rider": "photographer",
+        "nextLine": 1
+      }
+    }
+  },
+  "suites": {
+    "narrative": {
+      "count": 15,
+      "passed": 15,
+      "failed": [],
+      "checks": [
+        "narrative-session",
+        "narrative-continuity",
+        "narrative-opening",
+        "narrative-key",
+        "narrative-sound",
+        "narrative-places",
+        "narrative-approach",
+        "narrative-driving",
+        "narrative-passenger",
+        "narrative-director",
+        "narrative-foundations",
+        "narrative-ride-retry",
+        "narrative-variants",
+        "narrative-trip",
+        "narrative-perf-harness"
+      ]
+    },
+    "encounter": {
+      "count": 26,
+      "passed": 26,
+      "failed": []
+    },
+    "quick": {
+      "count": 212,
+      "passed": 212,
+      "failed": []
+    }
+  },
+  "QA01": {
+    "test": "tests/streaming-pool.mjs",
+    "expected": 8,
+    "baseline": 13,
+    "candidate": 13,
+    "chapter": "15"
+  },
+  "countyAtlas": {
+    "passed": true,
+    "sites": 12,
+    "roads": 25772,
+    "connectedNodes": 14149,
+    "merges": 48,
+    "roadKm": 3874.5646814,
+    "samples": 30121,
+    "deck": 488,
+    "maxRoadGrade": 0.1003356,
+    "maxTerrainError": 0.0349007,
+    "cache": 4096
+  },
+  "joltTrip": {
+    "metres": 1292.8,
+    "seconds": 162.23,
+    "maxTrackingError": 0.127,
+    "recoveries": 0.0,
+    "emergencyBuilds": 0.0
+  },
+  "joltTripRepeat": {
+    "metres": 1292.6,
+    "seconds": 162.25,
+    "maxTrackingError": 0.127,
+    "recoveries": 0.0,
+    "emergencyBuilds": 0.0
+  },
+  "rigTests": [
+    "photographer Node actor update without GPU in ms { median: 0.076, p95: 0.132, p99: 0.368, max: 0.814 }",
+    "fisherman Node actor update without GPU in ms { median: 0.014, p95: 0.029, p99: 0.054, max: 2.423 }",
+    "teacher Node actor update without GPU in ms { median: 0.014, p95: 0.027, p99: 0.046, max: 0.262 }",
+    "reluctant Node actor update without GPU in ms { median: 0.013, p95: 0.029, p99: 0.043, max: 5.755 }",
+    "hitchhiker Node actor update without GPU in ms { median: 0.013, p95: 0.027, p99: 0.04, max: 16.372 }",
+    "Turnout, pass, clearance, abort, actual rig, belt, mirrors, watched exit, shutter, disposal passed."
+  ],
+  "environmentCPU": [
+    {
+      "name": "coast-feeder-88 0",
+      "frames": 19864,
+      "surveys": 1528,
+      "mean": 0.0007828,
+      "p50": 0.00018,
+      "p95": 0.002774,
+      "p99": 0.007701,
+      "max": 1.726796
+    },
+    {
+      "name": "coast-feeder-88 1",
+      "frames": 19864,
+      "surveys": 1528,
+      "mean": 0.0003724,
+      "p50": 0.00015,
+      "p95": 0.001873,
+      "p99": 0.003115,
+      "max": 0.088694
+    },
+    {
+      "name": "coast-feeder-88 2",
+      "frames": 19864,
+      "surveys": 1528,
+      "mean": 0.0003466,
+      "p50": 0.000151,
+      "p95": 0.001782,
+      "p99": 0.002334,
+      "max": 0.259822
+    },
+    {
+      "name": "looking seaward",
+      "frames": 3600,
+      "surveys": 277,
+      "mean": 0.0044454,
+      "p50": 0.000231,
+      "p95": 0.017226,
+      "p99": 0.041312,
+      "max": 6.30727
+    },
+    {
+      "name": "boarding checks",
+      "frames": 240,
+      "surveys": 0,
+      "mean": 0.0527669,
+      "p50": 0.029204,
+      "p95": 0.091358,
+      "p99": 0.24566,
+      "max": 3.596018
+    },
+    {
+      "name": "house",
+      "frames": 30,
+      "surveys": 3,
+      "mean": 0.3113526,
+      "p50": 0.001072,
+      "p95": 0.180883,
+      "p99": 9.027406,
+      "max": 9.027406
+    },
+    {
+      "name": "bakery",
+      "frames": 30,
+      "surveys": 3,
+      "mean": 0.1877925,
+      "p50": 0.001001,
+      "p95": 0.195385,
+      "p99": 5.302002,
+      "max": 5.302002
+    },
+    {
+      "name": "court",
+      "frames": 30,
+      "surveys": 3,
+      "mean": 0.3501077,
+      "p50": 0.15919,
+      "p95": 1.429658,
+      "p99": 4.630248,
+      "max": 4.630248
+    }
+  ],
+  "glbRetry": {
+    "browser": "156.0.8078.79",
+    "responses": [
+      503,
+      200,
+      200
+    ],
+    "recovered": {
+      "loads": [
+        71
+      ],
+      "voices": [
+        "B07"
+      ],
+      "effects": [],
+      "actors": 1,
+      "belts": 1,
+      "hinges": 0,
+      "doorClosed": true
+    },
+    "reloaded": {
+      "loads": [
+        71
+      ],
+      "voices": [
+        "B07"
+      ],
+      "effects": [],
+      "actors": 1,
+      "belts": 1,
+      "hinges": 0,
+      "doorClosed": true
+    },
+    "finale": [
+      {
+        "cards": [],
+        "sounds": [
+          "window"
+        ],
+        "sea": 1,
+        "lip": true,
+        "phase": "reversal",
+        "canReplay": false,
+        "dropMm": 116
+      },
+      {
+        "cards": [
+          "Elsewhere"
+        ],
+        "sounds": [],
+        "sea": 1,
+        "lip": true,
+        "phase": "reversal",
+        "canReplay": false,
+        "dropMm": 116
+      },
+      {
+        "cards": [
+          "Elsewhere",
+          "Mere County"
+        ],
+        "sounds": [],
+        "sea": 1,
+        "lip": true,
+        "phase": "reversal",
+        "canReplay": false,
+        "dropMm": 116
+      },
+      {
+        "cards": [
+          "Mere County",
+          "Passengers & driver · Microsoft Rocketbox",
+          "Materials · Poly Haven",
+          "Engine · Three.js & Jolt Physics"
+        ],
+        "sounds": [],
+        "sea": 0,
+        "lip": false,
+        "phase": "continued",
+        "canReplay": true,
+        "dropMm": 0
+      },
+      {
+        "cards": [],
+        "sounds": [],
+        "sea": 0,
+        "lip": false,
+        "phase": "continued",
+        "canReplay": true,
+        "dropMm": 0
+      }
+    ],
+    "errors": []
+  },
+  "voice": {
+    "browser": "156.0.8078.79",
+    "sampleRate": 48000,
+    "passed": true,
+    "mode": "Chromium Web Audio, stepped game clocks, live full-length dialogue, no GPU scene",
+    "firstPass": {
+      "voiceStarts": 20,
+      "requests": 20,
+      "maxOpenRequests": 2,
+      "failedTakes": 0,
+      "totalSeconds": 49.47
+    },
+    "checks": {
+      "concurrentUnlock": true,
+      "failedPrimeIsolation": true,
+      "locked": true,
+      "unrecorded": true,
+      "muted": true,
+      "corrupt": true,
+      "missing": true,
+      "skipDuringFetch": true,
+      "replay": true,
+      "blur": true,
+      "resume": true,
+      "skipDuringSpeech": true,
+      "skipResidualRms": 0
+    }
+  },
+  "tracker": [
+    "1360 66 93 placement, links, filters OK",
+    "390 66 93 placement, links, filters OK",
+    "768 66 93 placement, links, filters OK"
+  ],
+  "cpu": {
+    "label": "Medians of nine runs per mode. Three separate processes per revision, each with three samples per mode, alternating baseline-first and candidate-first. CPU 2 shared host. Actor, renderer, physics and audio excluded.",
+    "unit": "ms per director update",
+    "ordinary, any offers passed": {
+      "base": {
+        "mean": 0.0004694,
+        "p50": 0.00014,
+        "p95": 0.000641,
+        "p99": 0.001111,
+        "totalOver50": 0,
+        "maxFinalSaveBytes": 9625,
+        "updatesPerRun": 432000
+      },
+      "new": {
+        "mean": 0.0006036,
+        "p50": 0.000161,
+        "p95": 0.000751,
+        "p99": 0.001322,
+        "totalOver50": 0,
+        "maxFinalSaveBytes": 9625,
+        "updatesPerRun": 432000
+      }
+    },
+    "seated photographer stub": {
+      "base": {
+        "mean": 0.0013719,
+        "p50": 0.00056,
+        "p95": 0.001232,
+        "p99": 0.002404,
+        "totalOver50": 0,
+        "maxFinalSaveBytes": 1883,
+        "updatesPerRun": 6240
+      },
+      "new": {
+        "mean": 0.0012962,
+        "p50": 0.000501,
+        "p95": 0.001001,
+        "p99": 0.002203,
+        "totalOver50": 0,
+        "maxFinalSaveBytes": 1883,
+        "updatesPerRun": 6240
+      }
+    }
+  },
+  "distribution": {
+    "files": 1015,
+    "entry": "assets/game-Bz9UBFXB.js",
+    "entrySha256": "914722451132da705744fece361978e3df450ee165937d86083bd61633efb56c",
+    "people": 5,
+    "recordings": 20,
+    "identicalToPublic": true,
+    "referenceAndTrackerExclusions": true,
+    "bytes": 442883774
+  },
+  "builds": {
+    "baseline": {
+      "sourceSha256": "7f0ece31dd681d2049e0352d46136f18b515672377a81b9aee60af59eb08d217",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "compression": "gzip-6 per file",
+      "checkedQaAndReferenceExclusions": true,
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3565096,
+        "gzipBytes": 1044579
+      }
+    },
+    "candidate": {
+      "sourceSha256": "a8bdb0daad62b780e3c2a8dd509b0434b05f4851a35d30c7c9c2a9de8c6c35d9",
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "compression": "gzip-6 per file",
+      "checkedQaAndReferenceExclusions": true,
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3568641,
+        "gzipBytes": 1045857
+      }
+    }
+  },
+  "browser": {
+    "scope": "SwiftShader diagnostics. Isolated cold sessions, one pass per build. Launch rAF callback gaps and QA submitted intervals are different metrics. The phone viewport runs the handoff page. The seated baseline adds only three QA trace lines.",
+    "launch": {
+      "protocol": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 480,
+          "height": 270
+        },
+        "dpr": 1,
+        "profile": "desktop",
+        "scenario": "launch",
+        "query": "",
+        "instructions": [],
+        "frames": 4,
+        "skip": false,
+        "visits": [
+          "cold"
+        ]
+      },
+      "mismatches": [],
+      "baseline": {
+        "errors": [],
+        "homeBytes": 121886269,
+        "bodyBytes": 122529410,
+        "launch": {
+          "home": 52162.7,
+          "drive": 52618.7,
+          "intro": 52824.3,
+          "control": 97856.4,
+          "deliberateMs": 32000,
+          "controlExcludingStoryAndMenuMs": 65400.4,
+          "callbackGapsMs": {
+            "loading": {
+              "count": 2084,
+              "p50": 16.7,
+              "p95": 63.1,
+              "p99": 144.3,
+              "max": 4144.3,
+              "over50": 112
+            },
+            "introduction": {
+              "count": 21,
+              "p50": 1147.2,
+              "p95": 5492.4,
+              "p99": 11048.7,
+              "max": 11048.7,
+              "over50": 15
+            },
+            "ordinary": {
+              "count": 5,
+              "p50": 9762.9,
+              "p95": 15058.1,
+              "p99": 15058.1,
+              "max": 15058.1,
+              "over50": 4
+            }
+          }
+        },
+        "throughInputBytes": 122529410,
+        "narrativeFiles": [
+          "audio/narrative/A01.mp3",
+          "audio/narrative/A02.mp3",
+          "audio/narrative/A03.mp3",
+          "audio/narrative/A04.mp3",
+          "audio/narrative/A05.mp3",
+          "audio/narrative/A06.mp3",
+          "audio/narrative/A07.mp3",
+          "audio/narrative/A08.mp3",
+          "audio/narrative/A09.mp3",
+          "audio/narrative/A11.mp3"
+        ],
+        "drive": {
+          "metres": 0.0988608,
+          "mode": "cockpit",
+          "hidden": false,
+          "recoveries": 0
+        },
+        "ready": {
+          "mode": "cockpit",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7328205,
+          "wetness": 0.9593968,
+          "seed": "evergreen"
+        }
+      },
+      "candidate": {
+        "errors": [],
+        "homeBytes": 121887547,
+        "bodyBytes": 122530688,
+        "launch": {
+          "home": 51285.6,
+          "drive": 51774.9,
+          "intro": 51955.7,
+          "control": 101988.6,
+          "deliberateMs": 32000,
+          "controlExcludingStoryAndMenuMs": 69499.3,
+          "callbackGapsMs": {
+            "loading": {
+              "count": 1917,
+              "p50": 16.7,
+              "p95": 67.6,
+              "p99": 139.9,
+              "max": 5055.6,
+              "over50": 119
+            },
+            "introduction": {
+              "count": 27,
+              "p50": 92.4,
+              "p95": 5810.2,
+              "p99": 12715.5,
+              "max": 12715.5,
+              "over50": 15
+            },
+            "ordinary": {
+              "count": 5,
+              "p50": 11122,
+              "p95": 14780.7,
+              "p99": 14780.7,
+              "max": 14780.7,
+              "over50": 4
+            }
+          }
+        },
+        "throughInputBytes": 122530688,
+        "narrativeFiles": [
+          "audio/narrative/A01.mp3",
+          "audio/narrative/A02.mp3",
+          "audio/narrative/A03.mp3",
+          "audio/narrative/A04.mp3",
+          "audio/narrative/A05.mp3",
+          "audio/narrative/A06.mp3",
+          "audio/narrative/A07.mp3",
+          "audio/narrative/A08.mp3",
+          "audio/narrative/A09.mp3",
+          "audio/narrative/A11.mp3"
+        ],
+        "drive": {
+          "metres": 0.2070205,
+          "mode": "cockpit",
+          "hidden": false,
+          "recoveries": 0
+        },
+        "ready": {
+          "mode": "cockpit",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7332159,
+          "wetness": 0.9592958,
+          "seed": "evergreen"
+        }
+      }
+    },
+    "route": {
+      "protocol": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 480,
+          "height": 270
+        },
+        "dpr": 1,
+        "profile": "desktop",
+        "scenario": "route",
+        "query": "qa=1&route=keeper&weather=rain&stream-trace=1",
+        "instructions": [
+          [
+            0,
+            "w"
+          ]
+        ],
+        "frames": 4,
+        "skip": false,
+        "visits": [
+          "cold"
+        ]
+      },
+      "mismatches": [],
+      "baseline": {
+        "errors": [],
+        "inputs": [
+          {
+            "at": 0,
+            "keys": "w",
+            "actual": 0
+          }
+        ],
+        "bodyBytes": 122416774,
+        "throughInputBytes": 122716608,
+        "narrativeFiles": [],
+        "drive": {
+          "metres": 0.0554828,
+          "intervalMs": {
+            "count": 4,
+            "p50": 3966.5,
+            "p95": 4601.5,
+            "p99": 4601.5,
+            "max": 4601.5,
+            "over50": 4
+          },
+          "callbackMs": {
+            "count": 4,
+            "p50": 56.6,
+            "p95": 99.6,
+            "p99": 99.6,
+            "max": 99.6,
+            "over50": 3
+          },
+          "segments": {
+            "ordinary": {
+              "intervalMs": {
+                "count": 4,
+                "p50": 3966.5,
+                "p95": 4601.5,
+                "p99": 4601.5,
+                "max": 4601.5,
+                "over50": 4
+              },
+              "callbackMs": {
+                "count": 4,
+                "p50": 56.6,
+                "p95": 99.6,
+                "p99": 99.6,
+                "max": 99.6,
+                "over50": 3
+              },
+              "maxDraws": 322,
+              "maxTriangles": 821228
+            }
+          },
+          "mode": "third-person",
+          "hidden": false,
+          "tracePhaseFields": false,
+          "recoveries": 0,
+          "physicsSteps": 24,
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "riderPhases": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "ready": {
+          "mode": "third-person",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.8299988,
+          "wetness": 0.9400018,
+          "seed": "evergreen"
+        }
+      },
+      "candidate": {
+        "errors": [],
+        "inputs": [
+          {
+            "at": 0,
+            "keys": "w",
+            "actual": 1
+          }
+        ],
+        "bodyBytes": 122411746,
+        "throughInputBytes": 122717886,
+        "narrativeFiles": [],
+        "drive": {
+          "metres": 0.0080951,
+          "intervalMs": {
+            "count": 4,
+            "p50": 4066.6,
+            "p95": 4266.5,
+            "p99": 4266.5,
+            "max": 4266.5,
+            "over50": 3
+          },
+          "callbackMs": {
+            "count": 4,
+            "p50": 70.9,
+            "p95": 4086.2,
+            "p99": 4086.2,
+            "max": 4086.2,
+            "over50": 3
+          },
+          "segments": {
+            "ordinary": {
+              "intervalMs": {
+                "count": 4,
+                "p50": 4066.6,
+                "p95": 4266.5,
+                "p99": 4266.5,
+                "max": 4266.5,
+                "over50": 3
+              },
+              "callbackMs": {
+                "count": 4,
+                "p50": 70.9,
+                "p95": 4086.2,
+                "p99": 4086.2,
+                "max": 4086.2,
+                "over50": 3
+              },
+              "maxDraws": 322,
+              "maxTriangles": 821228
+            }
+          },
+          "mode": "third-person",
+          "hidden": false,
+          "tracePhaseFields": true,
+          "recoveries": 0,
+          "physicsSteps": 19,
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "riderPhases": [
+            "idle",
+            "idle",
+            "idle",
+            "idle"
+          ]
+        },
+        "ready": {
+          "mode": "third-person",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.83,
+          "wetness": 0.94,
+          "seed": "evergreen"
+        }
+      }
+    },
+    "mobile": {
+      "protocol": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dpr": 2,
+        "profile": "emulated-phone",
+        "scenario": "launch",
+        "query": "",
+        "instructions": [],
+        "frames": 4,
+        "skip": false,
+        "visits": [
+          "cold"
+        ]
+      },
+      "mismatches": [],
+      "baseline": {
+        "errors": [],
+        "bodyBytes": 764277,
+        "mobile": {
+          "ms": 438.9,
+          "game": false,
+          "backdrop": 2560,
+          "copyLink": true
+        },
+        "throughInputBytes": 764277,
+        "narrativeFiles": []
+      },
+      "candidate": {
+        "errors": [],
+        "bodyBytes": 764276,
+        "mobile": {
+          "ms": 502.7,
+          "game": false,
+          "backdrop": 2560,
+          "copyLink": true
+        },
+        "throughInputBytes": 764276,
+        "narrativeFiles": []
+      }
+    },
+    "seated": {
+      "protocol": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 480,
+          "height": 270
+        },
+        "dpr": 1,
+        "profile": "desktop",
+        "scenario": "seated",
+        "query": "qa=1&route=keeper&weather=rain&stream-trace=1",
+        "instructions": [
+          [
+            0,
+            "w"
+          ],
+          [
+            2,
+            "wc"
+          ],
+          [
+            4,
+            "w"
+          ]
+        ],
+        "frames": 8,
+        "skip": false,
+        "visits": [
+          "cold"
+        ]
+      },
+      "mismatches": [],
+      "instrumentedBaselineSha256": "405a7528ce321ef1749d10d4cb95c60e9f7f618099606d885a13a3b65db914c7",
+      "baseline": {
+        "errors": [],
+        "inputs": [
+          {
+            "at": 0,
+            "keys": "w",
+            "actual": 0
+          },
+          {
+            "at": 2,
+            "keys": "wc",
+            "actual": 2
+          },
+          {
+            "at": 4,
+            "keys": "w",
+            "actual": 4
+          }
+        ],
+        "bodyBytes": 124277055,
+        "throughInputBytes": 124646032,
+        "narrativeFiles": [
+          "assets/narrative/people/photographer.glb",
+          "audio/narrative/B05.mp3",
+          "audio/narrative/B07.mp3"
+        ],
+        "drive": {
+          "cuts": [
+            {
+              "frame": 5,
+              "from": "third-person",
+              "to": "cockpit"
+            }
+          ],
+          "metres": 0.6347869,
+          "intervalMs": {
+            "count": 8,
+            "p50": 4550.6,
+            "p95": 9516.2,
+            "p99": 9516.2,
+            "max": 9516.2,
+            "over50": 8
+          },
+          "callbackMs": {
+            "count": 8,
+            "p50": 51,
+            "p95": 493.3,
+            "p99": 493.3,
+            "max": 493.3,
+            "over50": 5
+          },
+          "segments": {
+            "seated": {
+              "intervalMs": {
+                "count": 7,
+                "p50": 6366.4,
+                "p95": 9516.2,
+                "p99": 9516.2,
+                "max": 9516.2,
+                "over50": 7
+              },
+              "callbackMs": {
+                "count": 7,
+                "p50": 51,
+                "p95": 388.1,
+                "p99": 388.1,
+                "max": 388.1,
+                "over50": 4
+              },
+              "maxDraws": 421,
+              "maxTriangles": 1121442
+            },
+            "transition": {
+              "intervalMs": {
+                "count": 1,
+                "p50": 4266.5,
+                "p95": 4266.5,
+                "p99": 4266.5,
+                "max": 4266.5,
+                "over50": 1
+              },
+              "callbackMs": {
+                "count": 1,
+                "p50": 493.3,
+                "p95": 493.3,
+                "p99": 493.3,
+                "max": 493.3,
+                "over50": 1
+              },
+              "maxDraws": 482,
+              "maxTriangles": 1330696
+            }
+          },
+          "mode": "cockpit",
+          "hidden": false,
+          "tracePhaseFields": true,
+          "recoveries": 0,
+          "physicsSteps": 48,
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "riderPhases": [
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding"
+          ]
+        },
+        "ready": {
+          "mode": "third-person",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.8299853,
+          "wetness": 0.9400216,
+          "seed": "evergreen"
+        }
+      },
+      "candidate": {
+        "errors": [],
+        "inputs": [
+          {
+            "at": 0,
+            "keys": "w",
+            "actual": 0
+          },
+          {
+            "at": 2,
+            "keys": "wc",
+            "actual": 2
+          },
+          {
+            "at": 4,
+            "keys": "w",
+            "actual": 4
+          }
+        ],
+        "bodyBytes": 124315945,
+        "throughInputBytes": 124647487,
+        "narrativeFiles": [
+          "assets/narrative/people/photographer.glb",
+          "audio/narrative/B05.mp3",
+          "audio/narrative/B07.mp3"
+        ],
+        "drive": {
+          "cuts": [
+            {
+              "frame": 5,
+              "from": "third-person",
+              "to": "cockpit"
+            }
+          ],
+          "metres": 0.6448815,
+          "intervalMs": {
+            "count": 8,
+            "p50": 5033.1,
+            "p95": 10916.2,
+            "p99": 10916.2,
+            "max": 10916.2,
+            "over50": 8
+          },
+          "callbackMs": {
+            "count": 8,
+            "p50": 62.8,
+            "p95": 581.3,
+            "p99": 581.3,
+            "max": 581.3,
+            "over50": 7
+          },
+          "segments": {
+            "seated": {
+              "intervalMs": {
+                "count": 7,
+                "p50": 6399.7,
+                "p95": 10916.2,
+                "p99": 10916.2,
+                "max": 10916.2,
+                "over50": 7
+              },
+              "callbackMs": {
+                "count": 7,
+                "p50": 62.8,
+                "p95": 581.3,
+                "p99": 581.3,
+                "max": 581.3,
+                "over50": 6
+              },
+              "maxDraws": 421,
+              "maxTriangles": 1121202
+            },
+            "transition": {
+              "intervalMs": {
+                "count": 1,
+                "p50": 4633.2,
+                "p95": 4633.2,
+                "p99": 4633.2,
+                "max": 4633.2,
+                "over50": 1
+              },
+              "callbackMs": {
+                "count": 1,
+                "p50": 334.9,
+                "p95": 334.9,
+                "p99": 334.9,
+                "max": 334.9,
+                "over50": 1
+              },
+              "maxDraws": 482,
+              "maxTriangles": 1330696
+            }
+          },
+          "mode": "cockpit",
+          "hidden": false,
+          "tracePhaseFields": true,
+          "recoveries": 0,
+          "physicsSteps": 48,
+          "adapter": {
+            "vendor": "google",
+            "architecture": "swiftshader",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": true
+          },
+          "riderPhases": [
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding",
+            "riding"
+          ]
+        },
+        "ready": {
+          "mode": "third-person",
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.8299857,
+          "wetness": 0.940021,
+          "seed": "evergreen"
+        }
+      }
+    },
+    "additional": {
+      "arrival": {
+        "completed": true,
+        "scenario": "arrival",
+        "frames": 6,
+        "instructions": [
+          [
+            0,
+            "w"
+          ]
+        ],
+        "errors": [],
+        "segments": {
+          "ordinary": {
+            "intervalMs": {
+              "count": 5,
+              "p50": 5366.5,
+              "p95": 5649.8,
+              "p99": 5649.8,
+              "max": 5649.8,
+              "over50": 5
+            },
+            "callbackMs": {
+              "count": 5,
+              "p50": 100.8,
+              "p95": 547.3,
+              "p99": 547.3,
+              "max": 547.3,
+              "over50": 5
+            },
+            "maxDraws": 277,
+            "maxTriangles": 864222
+          },
+          "loading": {
+            "intervalMs": {
+              "count": 1,
+              "p50": 4949.7,
+              "p95": 4949.7,
+              "p99": 4949.7,
+              "max": 4949.7,
+              "over50": 1
+            },
+            "callbackMs": {
+              "count": 1,
+              "p50": 71.4,
+              "p95": 71.4,
+              "p99": 71.4,
+              "max": 71.4,
+              "over50": 1
+            },
+            "maxDraws": 277,
+            "maxTriangles": 864222
+          }
+        },
+        "cuts": [],
+        "distanceMetres": 0.4506943,
+        "recoveries": 0,
+        "phases": [
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/loading"
+        ],
+        "requests": [
+          {
+            "name": "assets/narrative/people/photographer.glb",
+            "bodyBytes": 1842532
+          }
+        ]
+      },
+      "approach": {
+        "completed": true,
+        "scenario": "arrival",
+        "frames": 16,
+        "instructions": [
+          [
+            0,
+            "w"
+          ]
+        ],
+        "errors": [],
+        "segments": {
+          "ordinary": {
+            "intervalMs": {
+              "count": 5,
+              "p50": 4899.8,
+              "p95": 5395.9,
+              "p99": 5395.9,
+              "max": 5395.9,
+              "over50": 5
+            },
+            "callbackMs": {
+              "count": 5,
+              "p50": 73.6,
+              "p95": 678.3,
+              "p99": 678.3,
+              "max": 678.3,
+              "over50": 5
+            },
+            "maxDraws": 277,
+            "maxTriangles": 864822
+          },
+          "loading": {
+            "intervalMs": {
+              "count": 1,
+              "p50": 4583.2,
+              "p95": 4583.2,
+              "p99": 4583.2,
+              "max": 4583.2,
+              "over50": 1
+            },
+            "callbackMs": {
+              "count": 1,
+              "p50": 77.7,
+              "p95": 77.7,
+              "p99": 77.7,
+              "max": 77.7,
+              "over50": 1
+            },
+            "maxDraws": 277,
+            "maxTriangles": 864822
+          },
+          "arrival": {
+            "intervalMs": {
+              "count": 10,
+              "p50": 5083.2,
+              "p95": 5616.4,
+              "p99": 5616.4,
+              "max": 5616.4,
+              "over50": 10
+            },
+            "callbackMs": {
+              "count": 10,
+              "p50": 76.7,
+              "p95": 235.6,
+              "p99": 235.6,
+              "max": 235.6,
+              "over50": 7
+            },
+            "maxDraws": 291,
+            "maxTriangles": 964556
+          }
+        },
+        "cuts": [],
+        "distanceMetres": 4.0810647,
+        "recoveries": 0,
+        "phases": [
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/idle",
+          "familiarity/loading",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting",
+          "familiarity/waiting"
+        ],
+        "requests": [
+          {
+            "name": "assets/narrative/people/photographer.glb",
+            "bodyBytes": 1842532
+          }
+        ]
+      },
+      "exit": {
+        "completed": true,
+        "scenario": "exit",
+        "frames": 33,
+        "instructions": [
+          [
+            0,
+            "w"
+          ]
+        ],
+        "errors": [],
+        "segments": {
+          "seated": {
+            "intervalMs": {
+              "count": 33,
+              "p50": 6449.8,
+              "p95": 8082.9,
+              "p99": 9399.7,
+              "max": 9399.7,
+              "over50": 33
+            },
+            "callbackMs": {
+              "count": 33,
+              "p50": 56.2,
+              "p95": 408.3,
+              "p99": 7264,
+              "max": 7264,
+              "over50": 19
+            },
+            "maxDraws": 429,
+            "maxTriangles": 1136962
+          }
+        },
+        "cuts": [],
+        "distanceMetres": 16.6222596,
+        "recoveries": 0,
+        "phases": [
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding"
+        ],
+        "requests": [
+          {
+            "name": "assets/narrative/people/photographer.glb",
+            "bodyBytes": 1842532
+          }
+        ]
+      },
+      "exit-check": {
+        "completed": true,
+        "scenario": "exit",
+        "frames": 34,
+        "gaze": [
+          -0.52,
+          -0.08
+        ],
+        "instructions": [
+          [
+            0,
+            " "
+          ],
+          [
+            29,
+            "w"
+          ]
+        ],
+        "errors": [],
+        "segments": {
+          "seated": {
+            "intervalMs": {
+              "count": 22,
+              "p50": 5916.5,
+              "p95": 7099.6,
+              "p99": 9716.3,
+              "max": 9716.3,
+              "over50": 22
+            },
+            "callbackMs": {
+              "count": 22,
+              "p50": 68.6,
+              "p95": 165.7,
+              "p99": 203,
+              "max": 203,
+              "over50": 19
+            },
+            "maxDraws": 341,
+            "maxTriangles": 1044158
+          },
+          "exit": {
+            "intervalMs": {
+              "count": 1,
+              "p50": 4999.9,
+              "p95": 4999.9,
+              "p99": 4999.9,
+              "max": 4999.9,
+              "over50": 1
+            },
+            "callbackMs": {
+              "count": 1,
+              "p50": 71.2,
+              "p95": 71.2,
+              "p99": 71.2,
+              "max": 71.2,
+              "over50": 1
+            },
+            "maxDraws": 325,
+            "maxTriangles": 1001188
+          },
+          "ordinary": {
+            "intervalMs": {
+              "count": 11,
+              "p50": 4583.2,
+              "p95": 5833,
+              "p99": 5833,
+              "max": 5833,
+              "over50": 11
+            },
+            "callbackMs": {
+              "count": 11,
+              "p50": 42.4,
+              "p95": 4440.5,
+              "p99": 4440.5,
+              "max": 4440.5,
+              "over50": 3
+            },
+            "maxDraws": 326,
+            "maxTriangles": 1009444
+          }
+        },
+        "cuts": [],
+        "distanceMetres": 0.1380873,
+        "recoveries": 0,
+        "phases": [
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "familiarity/riding",
+          "inconsistency/departed",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle",
+          "inconsistency/idle"
+        ],
+        "requests": [
+          {
+            "name": "assets/narrative/people/photographer.glb",
+            "bodyBytes": 1842532
+          }
+        ]
+      },
+      "reconstruction": {
+        "completed": true,
+        "scenario": "reconstruction",
+        "frames": 6,
+        "instructions": [
+          [
+            0,
+            "w"
+          ]
+        ],
+        "errors": [],
+        "segments": {
+          "reconstruction": {
+            "intervalMs": {
+              "count": 6,
+              "p50": 4499.7,
+              "p95": 4866.5,
+              "p99": 4866.5,
+              "max": 4866.5,
+              "over50": 6
+            },
+            "callbackMs": {
+              "count": 6,
+              "p50": 45.5,
+              "p95": 4843.2,
+              "p99": 4843.2,
+              "max": 4843.2,
+              "over50": 2
+            },
+            "maxDraws": 322,
+            "maxTriangles": 821228
+          }
+        },
+        "cuts": [],
+        "distanceMetres": 0.2502057,
+        "recoveries": 0,
+        "phases": [
+          "reversal/idle",
+          "reversal/idle",
+          "reversal/idle",
+          "reversal/idle",
+          "reversal/idle",
+          "reversal/idle"
+        ],
+        "requests": []
+      }
+    }
+  }
+}

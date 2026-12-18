@@ -130,7 +130,7 @@ header .wrap{padding:20px 0}
 <header><div class="wrap">
 <div class="eyebrow">Elsewhere &nbsp; / &nbsp; Production notes</div>
 <h1>Chapter plan</h1>
-<p>Start with the four continuity fixes, then work through the story one chapter at a time. Players remain free to take any road.</p>
+<p id="progress"></p>
 </div></header>
 <main class="wrap">
 <div class="stats" id="stats"></div>
@@ -155,9 +155,9 @@ header .wrap{padding:20px 0}
 <div class="counts"><small role="status" id="count"></small><button id="all">Expand all</button></div>
 <div id="list"></div>
 </section>
-<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; Game 91d9091 &nbsp; / &nbsp; Brief ae79e45
+<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; Game /*REVISION*/ &nbsp; / &nbsp; Brief ae79e45
 <p>Read-only copy. Update State in the workbook’s Work sheet or edit docs/elsewhere-narrative/progress/remaining.md. The numbers beside chapters count open tasks. Shared tasks count once.</p>
-<p>12 narrative checks passed. The separate streaming test failed. Hardware frame pacing and unbriefed full-length drives remain open.</p></footer>
+<p>/*STATUS*/</p></footer>
 </main>
 <script>
 const {rows,cues,sections,chapters}=/*DATA*/;
@@ -170,13 +170,19 @@ const taskById=new Map(rows.map(r=>[r.id,r]));
 const chapterById=new Map(chapters.map(c=>[c.code,c]));
 const label=c=>c.code+' · '+c.name;
 const nextTasks=c=>c.items.map(id=>taskById.get(id)).filter(r=>r.state!=='Closed');
+const current=chapters.find(c=>nextTasks(c).length);
+if(current){
+ const open=nextTasks(current);
+ get('progress').textContent=label(current)+' · '+(current.items.length-open.length)+' of '+current.items.length+
+  ' closed. Next up is '+open[0].id+' · '+open[0].title+'.';
+}else get('progress').textContent='All tasks closed. Review the chapter checks.';
 const chapterOptions=()=>chapters.map(c=>new Option(label(c),c.code));
 get('chapterMobile').replaceChildren(...chapterOptions());
 get('chapter').replaceChildren(new Option('All chapters',''),...chapterOptions());
 
-let tab='chapters',active=chapters[0].code,expand=false;
-const stats=[[count(rows,r=>r.state!=='Closed'),'Open items',()=>view('work')],
-  [count(rows,r=>r.priority==='P0'&&r.state!=='Closed'),'Continuity risks',()=>view('work',{priority:'P0'})],
+let tab='chapters',active=(current||chapters[0]).code,expand=false;
+const stats=[[count(rows,r=>r.state!=='Closed'),'Open items',()=>view('work',{status:'Open'})],
+  [count(rows,r=>r.priority==='P0'&&r.state!=='Closed'),'Continuity risks',()=>view('work',{priority:'P0',status:'Open'})],
   [count(rows,r=>r.state==='Verify'),'Awaiting verification',()=>view('work',{status:'Verify'})],
   [count(cues,c=>!c.recorded),'Unrecorded cues',()=>view('dialogue',{status:'Caption only'})]];
 for(const [n,title,action] of stats){
@@ -195,7 +201,8 @@ function work(r){
  '<strong>'+esc(r.title)+'</strong><aside>'+esc(r.owner)+'</aside></summary><div class="more">'+
  '<small>'+esc(label(chapterById.get(r.chapter)))+' &nbsp; / &nbsp; '+esc(r.owner)+' · '+esc(r.stream)+' · §'+r.sections.join(', ')+'</small>'+
  links(deps,'Requires')+'<p></p><b>Evidence</b><p>'+esc(r.evidence)+
- '</p><b>To close</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<p>'+esc(r.closure)+'</p>':'')+
+ '</p><b>Acceptance check</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<b>Verified</b><p>'+esc(r.closure)+'</p>':'')+
+ (r.files?'<b>Changed files</b><p>'+esc(r.files)+'</p>':'')+(r.cost?'<b>Cost</b><p>'+esc(r.cost)+'</p>':'')+
  '<small>'+esc(r.inspect)+'</small></div></details>';
 }
 function line(c){
@@ -231,6 +238,7 @@ function chapterView(){
  get('chapterBody').innerHTML='<div class="eyebrow">'+(c.stage==='Story'?'Chapter':c.stage)+' '+c.code+' &nbsp; / &nbsp; '+open.length+' open</div>'+
   '<h2>'+esc(c.name)+'</h2><p>'+esc(c.start)+'</p>'+
   '<div class="seat"><b>Chapter check</b>'+esc(c.check)+'</div>'+
+  (c.result?'<p>'+esc(c.result)+'</p>':'')+
   '<div class="counts"><small>'+(open.length?'Next · '+open[0].id:'Review the chapter check')+'</small>'+
   (c.cues.length?'<button data-lines="'+c.code+'">'+c.cues.length+' lines · '+missing+' to record →</button>':'')+
   '<button id="toggleChapter">'+(expand?'Collapse all':'Expand all')+'</button></div>'+
@@ -251,7 +259,7 @@ function view(name,filter={}){
  choices('priority','All priorities',['P0','P1','P2']);
  choices('section','All sections',Object.keys(sections).sort());
  choices('group',v?'All scenes':'All streams',v?cues.map(c=>c.group):rows.map(r=>r.stream));
- choices('status','All states',v?cues.map(c=>c.status):rows.map(r=>r.state));
+ choices('status','All states',v?cues.map(c=>c.status):['Open',...rows.map(r=>r.state)]);
  for(const [key,val] of Object.entries(filter))get(key).value=val;
  render();
 }
@@ -277,7 +285,8 @@ function render(){
   back.textContent='Open chapter '+get('chapter').value;get('note').append(back);
  }
  const q=get('q').value.trim().toLowerCase();
- const selected=(v?cues:rows).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&match('status',v?r.status:r.state)&&
+ const selected=(v?cues:rows).filter(r=>JSON.stringify(r).toLowerCase().includes(q)&&
+   (get('status').value==='Open'?r.state!=='Closed':match('status',v?r.status:r.state))&&
    match('chapter',r.chapter)&&match('group',v?r.group:r.stream)&&
    (v||match('priority',r.priority)&&(!get('section').value||r.sections.includes(get('section').value))));
  get('count').textContent=selected.length+' of '+(v?cues.length+' cues':rows.length+' items');
