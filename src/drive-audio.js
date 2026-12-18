@@ -2,17 +2,18 @@ import {createIgnition} from './ignition.js';
 import {createRoadAudio} from './road-audio.js';
 import {createWeatherAudio} from './weather-audio.js';
 import {rainfall} from './storm.js';
+import {createAmbientAudio} from './ambient-audio.js';
 import {createWorldAudio} from './world-audio.js';
 import {createRecordedCarAudio} from './recorded-car-audio.js';
 import {createPatrolAudio} from './patrol-audio.js';
 import {CUTS} from './patrol-script.js';
 
 // Initialise only on entry. The opening may need an explicit sound gesture.
-export function createDrivingAudio({contextFactory,seed=1,recordingBank='original',voiceClips}={}) {
+export function createDrivingAudio({contextFactory,seed=1,recordingBank='original',voiceClips,world}={}) {
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
   let ignition=createIgnition();
-  let recordedAudio,patrol,weatherBus,vehicleBus,archive=false,away=false;
+  let ambience,recordedAudio,patrol,weatherBus,vehicleBus,archive=false,away=false;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
     const length=Math.round(context.sampleRate*6),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
@@ -28,6 +29,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     weatherBus=context.createGain();weatherBus.connect(master);
     vehicleBus=context.createGain();vehicleBus.connect(master);
     const ambientNoise=noiseBuffer(8203);worldAudio=createWorldAudio(context,vehicleBus,ambientNoise);
+    if(world)ambience=createAmbientAudio(context,vehicleBus,world);
     weatherAudio=createWeatherAudio(context,weatherBus,{seed,noise:ambientNoise});
     recordedAudio=createRecordedCarAudio(context,vehicleBus,{bank:recordingBank});
     patrol=createPatrolAudio(context,master,{voiceClips});
@@ -64,6 +66,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     levels.rain=rain*(spatial.cockpit===false?.105:.019);
     if(!active||!recordedAudio)return;
     worldAudio.update(weather,spatial);weatherAudio.update(weather,spatial);
+    if(!away)ambience?.update(speed,weather,spatial);
     roadAudio.update(spatial.contact,weather,spatial);
     recordedAudio?.update(drivetrain,spatial.contact,weather,spatial);
 
@@ -97,7 +100,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();
+    ambience?.dispose();patrol?.dispose();weatherBus?.disconnect();vehicleBus?.disconnect();
     ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,
@@ -108,5 +111,5 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     // Optional encounters share the same gesture gate, master level, limiter
     // and context lifetime. This accessor never creates/unlocks audio itself.
     getBus:()=>active&&!disposed?{context,destination:master}:null,
-    setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,patrol:patrol?.state,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};
+    setVolume(value){volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:.7));if(master)master.gain.value=.6*volume;},get state(){return{status,running:active,patrol:patrol?.state,volume,speed,horn:hornOn,motor:{...motor},levels:{...levels},engine:recordedAudio?.state||{status:'locked'},recordings:recordedAudio?.state||{status:'disabled'},weather:weatherAudio?.state||{status:'locked'},surface:roadAudio?.state||{status:'locked'},ambience:ambience?.state,world:worldAudio?.state||{capacity:3,active:0,emitters:[]},loops:recordedAudio?.state.loopCount||0,source:'Recorded motor, shifts, horn and road surfaces over native Web Audio; separate ambience and collision Foley'};}};
 }

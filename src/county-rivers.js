@@ -25,7 +25,7 @@ export function createRiverField(rivers = []) {
           grid.get(key).push(segment);
         }
     }
-  function at(x, z, extra = 0) {
+  function at(x, z, extra = 0, includePoint = false) {
     let best = null;
     for (const { a, b, river } of grid.get(
       `${Math.floor(x / size)},${Math.floor(z / size)}`,
@@ -46,6 +46,7 @@ export function createRiverField(rivers = []) {
         level: a.y + (b.y - a.y) * t,
         id: river.id,
       };
+      if(includePoint){best.x=a.x+dx*t;best.z=a.z+dz*t;}
     }
     return best;
   }

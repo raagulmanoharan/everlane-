@@ -161,7 +161,7 @@ try {
   await ui.progress('Preparing the weather…',60);
   if(environment.preRainDust){post.setGustField(environment.preRainDust.uniforms);await environment.preRainDust.prewarm(renderer,camera);}
   await ui.progress('Lighting the roadside…',64);
-  const drivingAudio=createDrivingAudio({seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
+  const drivingAudio=createDrivingAudio({world,seed:worldSeed,recordingBank:['original','matched-car','quiet-cabin'].includes(params.get('audio'))?params.get('audio'):'touring'}),nightLighting=createNightLighting(scene,world);
   post.setVolumeLights([...headlamps.lights,...nightLighting.dustSources]);
   const lightDust=createLightDust(scene);
   const renderWithDust=post.render.bind(post);

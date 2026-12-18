@@ -165,3 +165,16 @@ Elevation tiles from the [Mapzen terrain dataset on AWS](https://registry.openda
 The [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) 4K HDRI is by Sergej Majboroda and Jarod Guest, CC0. Road, granite, moss, fern, forest and building materials come from the original project’s Poly Haven collection. The linked tree models use EZ Tree. The asset folders retain the relevant licences, hashes and author credits. The original car is the project owner’s supplied weathered sedan. Its original rights remain with their holders. See public/assets/uploaded-car-PROVENANCE.txt. The compressed game meshes were decoded to standard GLB for Blender, which changes the file hashes. The original engine and wet-tyre recordings are credited to GiocoSound and bmacphail in the bundled CC0 manifests. The weather stems originate from Elsewhere’s weather synthesis.
 
 The bicycle route and aerial inserts adapt the project’s earlier High Pass landscape. The scoreless sound edit includes its original wind recording. See the [print sources](tools/patrol/ARCHIVE.md) for the game meshes, character rigs, shaders and atmospheric layers. The historical crowd only appears in the opening.
+
+### Location ambience
+
+The files in `public/assets/ambience` use edited excerpts of [CC0](https://creativecommons.org/publicdomain/zero/1.0/) sound effects from Freesound. Each has been downmixed to mono, filtered, gain matched and encoded as 24 kHz Vorbis. The game schedules overlapping excerpts at varying offsets.
+
+| Asset | Recording | Contributor |
+| --- | --- | --- |
+| surf.ogg | [Ocean Lake Sea Shore Waves](https://freesound.org/people/GLM_KG/sounds/240645/) | GLM_KG |
+| lake.ogg | [Gentle small waves lapping on shore](https://freesound.org/people/Alex_hears_things/sounds/352356/) | Alex_hears_things |
+| river.ogg | [River flowing](https://freesound.org/people/Tom_Kaszuba/sounds/660265/) | Tom_Kaszuba |
+| leaves.ogg | [Forest, close up of trees rustling in the wind](https://freesound.org/people/Anya_Media/sounds/523389/) | Anya_Media |
+| wind.ogg | [Wind open field](https://freesound.org/people/Globofonia/sounds/553733/) | Globofonia |
+| works.ogg | [MiningVentilator_ST](https://freesound.org/people/blaukreuz/sounds/440123/) | blaukreuz |
