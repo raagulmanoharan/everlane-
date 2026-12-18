@@ -76,7 +76,7 @@ async function steeringPass(tune,speed,wetness,handbrake=false){
 }
 const comparisons={};
 for(const [name,speed,wet,slide] of [['backroad',12,0,false],['motorway',30,1,false],['wetSlide',17,1,true]]){
- const before=await steeringPass('baseline-road',speed,wet,slide),after=await steeringPass(undefined,speed,wet,slide);
+ const before=await steeringPass('baseline-road',speed,wet,slide),after=await steeringPass('touring',speed,wet,slide);
  assert.equal(after.grounded,4);
  comparisons[name]={before,after};
 }

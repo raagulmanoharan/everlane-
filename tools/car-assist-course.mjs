@@ -10,7 +10,8 @@ export async function assistCourse(enabled,kind){
  let spinIntegral=0,lockedWheelSeconds=0,activeFrames=0,brakeStart=null,stop=null;
  try{
   for(let i=0;i<120;i++){v.input(1/60,speed(v),pedal);v.sim.step();}
-  for(let i=0;i<1200;i++){
+  // A snowy launch can take 17 seconds. Allow time for the complete stop.
+  for(let i=0;i<1200||(brakeStart&&!stop&&i<1800);i++){
    const t=i/60,pace=Math.abs(speed(v)),braking=kind==='braking'&&(brakeStart||pace>=20);pedal.gas=braking?0:1;pedal.brake=braking?1:0;
    if(pedal.brake&&!brakeStart)brakeStart={x:v.body.translation().x,z:v.body.translation().z,speed:pace,t};
    const start=performance.now();v.input(1/60,speed(v),pedal);v.sim.step();times.push(performance.now()-start);

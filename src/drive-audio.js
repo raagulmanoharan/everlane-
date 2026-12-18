@@ -1,3 +1,4 @@
+import {createIgnition} from './ignition.js';
 import {createRoadAudio} from './road-audio.js';
 import {createWeatherAudio} from './weather-audio.js';
 import {rainfall} from './storm.js';
@@ -8,6 +9,7 @@ import {createRecordedCarAudio} from './recorded-car-audio.js';
 export function createDrivingAudio({contextFactory,seed=1,recordingBank='original'}={}) {
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
+  const ignition=createIgnition();
   let recordedAudio;
   const motor={rpm:850,gear:'D1',load:0,shifting:false,rate:850/1080};
   function noiseBuffer(seed) {
@@ -62,13 +64,15 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     hornOn=next;
   }
   function pause(){
-    active=false;roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
+    ignition.finish();active=false;roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
     return context.suspend().catch(()=>{});
   }
   function dispose(){
-    disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
+    ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,
+    startEngine:()=>ignition.begin(context,master),
+    ignitionTime:ignition.elapsed,
     // Optional encounters share the same gesture gate, master level, limiter
     // and context lifetime. This accessor never creates/unlocks audio itself.
     getBus:()=>active&&!disposed?{context,destination:master}:null,

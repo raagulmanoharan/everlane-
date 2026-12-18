@@ -141,3 +141,10 @@ Original Blender housing, rubber pads, grip strips, fasteners and amber horn dif
 ## Coastal county road adjacency
 
 [Delaunator 5.0.1](https://github.com/mapbox/delaunator), ISC, copyright 2021 Mapbox. Used only by the offline county layout baker to establish regional adjacency; not imported into the browser game. Full notice: `public/licenses/Delaunator-LICENSE.txt`.
+
+## Sedan ignition
+
+The one-shot public/assets/ignition.mp3 is an adaptation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The key and engine catch are from [Car Sequence Part 1 by JaimeLopes](https://freesound.org/people/JaimeLopes/sounds/591104/).
+The starter is from [Car Ignition Starting with Idle and Stop by EvanBoyerman](https://freesound.org/people/EvanBoyerman/sounds/756000/).
+Excerpts were trimmed, filtered, levelled and mixed to mono. The starter runs five percent slower.

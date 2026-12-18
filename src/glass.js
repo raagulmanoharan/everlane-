@@ -1,4 +1,6 @@
 import {WeatherGlassMaterial,configureGlass} from './render/glass-nodes.js';
+import {blades,createWiperDrive} from './wiper-drive.js';
+import {paneDepth,fitBlade} from './wiper-fit.js';
 import * as THREE from 'three';
 
 /** A lightweight weathered-glass surface on the authored window geometry.
@@ -7,14 +9,17 @@ import * as THREE from 'three';
  * reveals the same imperfections from a different angle.
  */
 export function createWeatherGlass({renderer,camera}={}) {
+  const drive=createWiperDrive();
+  const swept=new THREE.DataTexture(drive.track,256,1,THREE.RedFormat,THREE.UnsignedByteType);
+  swept.minFilter=swept.magFilter=THREE.LinearFilter;swept.needsUpdate=true;
   const uniforms={
     glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
-    glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassWiperPhase:{value:0},glassWiperEnabled:{value:0}
+    glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassSweep:{value:swept}
   };
   const bounds=new THREE.Box3(), boundMeshes=new Map();
-  let lastRain=0, wetness=0,wiperPhase=0,wiperAngle=0,sceneCopy=null,copyCount=0;
+  let lastRain=0, wetness=0,wiperAngle=0,sceneCopy=null,copyCount=0;
   let copiedRender=null,copiedTarget=null,copyBytes=0,disposed=false;
   const bufferSize=new THREE.Vector2();
   const wiperRotation=new THREE.Quaternion();
@@ -27,7 +32,7 @@ export function createWeatherGlass({renderer,camera}={}) {
   configureGlass(material,uniforms);
   const release=()=>{
     if(disposed)return;
-    disposed=true;sceneCopy?.dispose();sceneCopy=null;copiedTarget=null;copiedRender=null;
+    disposed=true;swept.dispose();sceneCopy?.dispose();sceneCopy=null;copiedTarget=null;copiedRender=null;
     uniforms.glassRefraction.value=0;
     for(const [mesh,binding] of boundMeshes){
       if(mesh.onBeforeRender===binding.render)mesh.onBeforeRender=binding.previousRender;
@@ -46,16 +51,25 @@ export function createWeatherGlass({renderer,camera}={}) {
     material,
     dispose(){if(!disposed)material.dispose();},
     setSourceTexture(texture){material.map=texture;uniforms.glassSourceDust.value=texture?1:0;material.needsUpdate=true;},
+    control(single=false){
+      if(single){drive.once();return 'Single wipe'}
+      return drive.cycle();
+    },
     attachWipers(definitions,surface){
       wipers.length=0;
       const origin=new THREE.Vector3().fromArray(surface.center),u=new THREE.Vector3().fromArray(surface.u),v=new THREE.Vector3().fromArray(surface.v);
       uniforms.glassWiperSize.value.set(surface.width,surface.height);
-      uniforms.glassWiperRadii.value.fromArray(surface.wiperRadii||[.80,.84]);uniforms.glassWiperBase.value.fromArray(surface.wiperBase||[.10,.31]);
+      uniforms.glassWiperRadii.value.set(blades[0].outer,blades[1].outer);
+      uniforms.glassWiperBase.value.set(blades[0].base,blades[1].base);
+      const pane=boundMeshes.keys().next().value;
+      const depth=pane&&paneDepth(pane.geometry,surface);
       uniforms.glassWiperOrigin.value.copy(origin);uniforms.glassWiperU.value.copy(u);uniforms.glassWiperV.value.copy(v);uniforms.glassWiperNormal.value.fromArray(surface.normalOut);
       for(const def of definitions){
         const axis=def.axis.isVector3?def.axis.clone():new THREE.Vector3().fromArray(def.axis);
         const pivot=def.pivot.isVector3?def.pivot.clone():new THREE.Vector3().fromArray(def.pivot);
-        wipers.push({group:def.group,axis:axis.normalize(),rest:def.group.quaternion.clone()});
+        const fit=fitBlade(def.group.children[0],wipers.length,surface,pivot,depth);
+        fit?.(0);
+        wipers.push({fit,group:def.group,axis:axis.normalize(),rest:def.group.quaternion.clone()});
         const local=pivot.sub(origin),target=wipers.length===1?uniforms.glassWiperPivotA:uniforms.glassWiperPivotB;
         target.value.set(local.dot(u),local.dot(v));
       }
@@ -124,17 +138,14 @@ export function createWeatherGlass({renderer,camera}={}) {
       // time. The latter jumped entire drop rows under late-run braking.
       uniforms.glassRunoff.value+=elapsed*(.39+Math.min(Math.abs(speed),140)*.004);
       if(wipers.length){
-        if(lastRain>.015){
-          wiperPhase=(wiperPhase+elapsed*(1.3+lastRain*4.6))%(Math.PI*2);
-          wiperAngle=(.5-.5*Math.cos(wiperPhase))*THREE.MathUtils.degToRad(68);
-        }else{
-          wiperAngle*=Math.exp(-elapsed*7);
-          if(wiperAngle<.001){wiperAngle=0;wiperPhase=0;}
+        if(drive.advance(elapsed,lastRain,speed,wetness))swept.needsUpdate=true;
+        wiperAngle=drive.angle;
+        for(const wiper of wipers){
+          wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));
+          wiper.fit?.(wiperAngle);
         }
-        for(const wiper of wipers)wiper.group.quaternion.copy(wiper.rest).multiply(wiperRotation.setFromAxisAngle(wiper.axis,-wiperAngle));
-        uniforms.glassWiperPhase.value=wiperPhase;uniforms.glassWiperEnabled.value=lastRain>.015?1:0;
       }
     },
-    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&lastRain>.015,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refractionCopyBytes:copyBytes,refractionBytes:sceneCopy?sceneCopy.image.width*sceneCopy.image.height*(sceneCopy.type===THREE.HalfFloatType?8:sceneCopy.type===THREE.FloatType?16:4):0,refraction:uniforms.glassRefraction.value, runoff:uniforms.glassRunoff.value,time:uniforms.glassTime.value};}
+    get state(){return{rain:lastRain,wetness,wipers:wipers.length,wipersActive:wipers.length>0&&drive.active,wiperMode:drive.mode,wiperCycles:drive.cycles,wiperAngle,wiperMeshAngles:wipers.map(w=>{const q=w.rest.clone().invert().multiply(w.group.quaternion);return 2*Math.atan2(q.x*w.axis.x+q.y*w.axis.y+q.z*w.axis.z,q.w);}),meshCount:boundMeshes.size,shader:'weathered-laminated-glass',refractionCopies:copyCount,refractionCopyBytes:copyBytes,refractionBytes:sceneCopy?sceneCopy.image.width*sceneCopy.image.height*(sceneCopy.type===THREE.HalfFloatType?8:sceneCopy.type===THREE.FloatType?16:4):0,refraction:uniforms.glassRefraction.value, runoff:uniforms.glassRunoff.value,time:uniforms.glassTime.value};}
   };
 }

@@ -1,3 +1,4 @@
+import {createMountTransform} from './engine-mounts.js';
 import {MeshStandardNodeMaterial} from './render/materials.js';
 import {MeshBasicNodeMaterial} from 'three/webgpu';
 import {createCabinDisplayPainter} from './cabin-displays.js';
@@ -104,9 +105,11 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   const steeringAxis=new THREE.Vector3().fromArray(metadata.steering.axis).normalize(),wheel=new THREE.Object3D();
   const lever=new THREE.Group();lever.name='Authored transmission selector';lever.position.fromArray(metadata.selector.pivot);cabin.add(lever);
   const wheelRigs=metadata.wheels.map((def,index)=>{const steer=new THREE.Group(),spin=new THREE.Group();steer.name=def.node+'_steer';spin.name=def.node+'_spin';steer.position.fromArray(def.center);steer.add(spin);cabin.add(steer);return{...def,index,steer,spin,contact:false,suspensionLength:metadata.vehicleConfig.suspensionRest};});
+  const mountBody=createMountTransform(THREE),wheelRoots=wheelRigs.map(r=>r.steer);
   const wipers=metadata.wipers.map(def=>{const group=new THREE.Group();group.name=def.node;group.position.fromArray(def.pivot);cabin.add(group);return{...def,group,pivot:new THREE.Vector3().fromArray(def.pivot),axis:new THREE.Vector3().fromArray(def.axis)};});
   gltf.scene.updateMatrixWorld(true);
   function floatAttribute(attribute){const result=new Float32Array(attribute.count*attribute.itemSize);for(let i=0;i<attribute.count;i++)for(let c=0;c<attribute.itemSize;c++)result[i*attribute.itemSize+c]=attribute.getComponent(i,c);return new THREE.BufferAttribute(result,attribute.itemSize);}
+  const wiperFinish=new MeshStandardNodeMaterial({name:'Wiper graphite and rubber',vertexColors:true,roughness:.61,metalness:.25,side:THREE.DoubleSide});
   const bodyMeshes=[],finishes=new Map();
   gltf.scene.traverse(node=>{
     if(!node.isMesh)return;
@@ -131,13 +134,13 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     }else if(material!==glazing.material){material.envMapIntensity=.55;material.roughness=Math.max(.82,material.roughness);}
     material.side=THREE.DoubleSide;
     const mesh=new THREE.Mesh(geometry,material);mesh.name=node.name;const tire=wheelRigs.find(r=>r.node===node.name),wiper=wipers.find(w=>w.node===node.name);
+    if(wiper)mesh.material=wiperFinish;
     const target=node.name==='Authored_Steering'?actualWheel:node.name===metadata.selector.node?lever:tire?tire.spin:wiper?wiper.group:null;
     if(target){const pivot=tire?tire.steer.position:target.position;geometry.translate(-pivot.x,-pivot.y,-pivot.z);target.add(mesh);}else cabin.add(mesh);
     geometry.computeBoundingSphere();mesh.receiveShadow=false;mesh.castShadow=false;if(material!==glazing.material)bodyMeshes.push(mesh);
     if(material===glazing.material)glazing.bindMesh(mesh,cabin);
   });
-  // Base angles at the rubber blade tips projected onto the sedan's pane.
-  glazing.attachWipers(wipers,{...metadata.windshield,wiperBase:[.186,.225]});
+  glazing.attachWipers(wipers,metadata.windshield);
   const headlamps=createHeadlamps(cabin,cabin.getObjectByName('Vehicle_Body').geometry,sourceBodyMap);
   let passengerDoor=null;
   if(passenger){
@@ -200,7 +203,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       const drivetrain=vehicleState.drivetrain||{};
       const previousGear=displayGear;displayGear=drivetrain.displayGear||'D1';engineRpm=drivetrain.damage?.wrecked?0:drivetrain.rpm??850;
       shiftPulse=drivetrain.shifting?Math.sin((drivetrain.shiftProgress||0)*Math.PI):0;
-      const selectorTarget=displayGear==='R'?-.23:displayGear==='N'?0:.16;
+      const selectorTarget=displayGear==='R'?-.23:(displayGear==='N'||displayGear==='P')?0:.16;
       lever.rotation.x=THREE.MathUtils.damp(lever.rotation.x,selectorTarget+shiftPulse*.035,12,Math.min(dt,.1));
       // Preserve the ribbed glass and dark gasket. Only the reflector cups
       // cross the HDR bloom threshold. Braking is independent of the low beams.
@@ -214,7 +217,8 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
       glazing.update(speed,dt,weather);
       for(const finish of finishes.values())finish.update(weather);
       cabin.position.copy(position);cabin.quaternion.copy(car.quaternion);actualWheel.quaternion.setFromAxisAngle(steeringAxis,wheel.rotation.z);
-      for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.y=w.steering;if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
+      for(const rig of wheelRigs){const w=vehicleState.wheels?.[rig.index];if(!w)continue;const axle=w.axle||{x:w.connection.x,y:w.connection.y-w.suspensionLength,z:w.connection.z};rig.steer.position.set(axle.x,axle.y-metadata.bodyToModelY,axle.z);rig.steer.rotation.set(0,w.steering,0);if(w.orientation){wheelYawInverse.copy(rig.steer.quaternion).invert();rig.spin.quaternion.fromArray(w.orientation).premultiply(wheelYawInverse);}else rig.spin.rotation.set(w.rotation,0,0);rig.suspensionLength=w.suspensionLength;rig.contact=w.contact;}
+      mountBody(cabin,wheelRoots,vehicleState.motion);
       cabin.updateMatrixWorld(true);
       driver.update(wheel.rotation.z,dt,drivetrain.handling);
       headlamps.updateWorld();

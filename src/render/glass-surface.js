@@ -1,18 +1,23 @@
-import {atan, length, smoothstep, sub, mul, clamp, acos, mod, min, mix, Fn, If, vec2, dot, sin, fract, floor, add, pow, abs, step, dFdx, dFdy, max, vec3, struct, normalize, cross, sign} from 'three/tsl';
+import {atan, length, smoothstep, sub, mul, clamp, asin, min, mix, Fn, If, vec2, dot, sin, fract, floor, add, pow, abs, step, dFdx, dFdy, max, vec3, struct, normalize, cross, sign} from 'three/tsl';
+import {maxSweep,blades} from '../wiper-drive.js';
 import {stageBindings} from './stage.js';
 export function glassSurfaceGraph(uniforms){
-const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassRunoff,glassSourceDust,glassWiperOrigin,glassWiperU,glassWiperV,glassWiperNormal,glassWiperPivotA,glassWiperPivotB,glassWiperSize,glassWiperRadii,glassWiperBase,glassWiperPhase,glassWiperEnabled}=stageBindings(uniforms,{"glassMin":"vec3","glassMax":"vec3","glassTime":"float","glassRain":"float","glassWetness":"float","glassRunoff":"float","glassSourceDust":"float","glassWiperOrigin":"vec3","glassWiperU":"vec3","glassWiperV":"vec3","glassWiperNormal":"vec3","glassWiperPivotA":"vec2","glassWiperPivotB":"vec2","glassWiperSize":"vec2","glassWiperRadii":"vec2","glassWiperBase":"vec2","glassWiperPhase":"float","glassWiperEnabled":"float"});
+const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassRunoff,glassSourceDust,glassWiperOrigin,glassWiperU,glassWiperV,glassWiperNormal,glassWiperPivotA,glassWiperPivotB,glassWiperSize,glassWiperRadii,glassWiperBase,glassSweep}=stageBindings(uniforms,{"glassMin":"vec3","glassMax":"vec3","glassTime":"float","glassRain":"float","glassWetness":"float","glassRunoff":"float","glassSourceDust":"float","glassWiperOrigin":"vec3","glassWiperU":"vec3","glassWiperV":"vec3","glassWiperNormal":"vec3","glassWiperPivotA":"vec2","glassWiperPivotB":"vec2","glassWiperSize":"vec2","glassWiperRadii":"vec2","glassWiperBase":"vec2","glassSweep":"sampler2D"});
 
 	const sweptGlass = /*@__PURE__*/ Fn( ( [ p, pivot, base, radius ] ) => {
 
 		const d = (p.sub( pivot )).toVar();
-		const a = (atan( d.y, d.x ).sub( base )).toVar(), r = (length( d )).toVar();
-		const region = (smoothstep( .13, .16, r ).mul( sub( 1., smoothstep( radius.sub( .025 ), radius, r ) ) ).mul( smoothstep( - .02, .035, a ) ).mul( sub( 1., smoothstep( 1.15, 1.2, a ) ) )).toVar();
-		const crossing = (acos( clamp( sub( 1., mul( 2., a ).div( 1.1868 ) ), - 1., 1. ) )).toVar();
-		const age = (min( mod( glassWiperPhase.sub( crossing ).add( 6.283185 ), 6.283185 ), mod( glassWiperPhase.sub( sub( 6.283185, crossing ) ).add( 6.283185 ), 6.283185 ) )).toVar();
-		const regrowth = (smoothstep( .18, 4.7, age )).toVar();
-
-		return mix( 1., mix( .015, .65, regrowth ), region );
+        // The rubber is offset from its rotating spindle. Find the actual
+        // angle at which the blade crosses this point, including its heel.
+        const r=length(d).max(.001).toVar();
+        const a=atan(d.y,d.x).sub(base).sub(asin(clamp(r.reciprocal().mul(blades[0].offset),0,1))).toVar();
+        const inside=smoothstep(blades[0].inner-.003,blades[0].inner+.003,r)
+          .mul(sub(1,smoothstep(radius.sub(.003),radius.add(.003),r)))
+          .mul(smoothstep(-.009,.002,a)).mul(sub(1,smoothstep(maxSweep-.002,maxSweep+.009,a)));
+        const water=glassSweep.sample(vec2(a.div(maxSweep).clamp(),.5)).r.toVar();
+        // Thin radial streaks remain on a newly wiped pane.
+        const film=sin(r.mul(589)).mul(.5).add(.5).pow(12).mul(.042);
+        return mix(1.,water.add(film.mul(sub(1.,water))),inside);
 
 	}, { p: 'vec2', pivot: 'vec2', base: 'float', radius: 'float', return: 'float' } );
 
@@ -111,11 +116,16 @@ const {glassMin,glassMax,glassTime,glassRain,glassWetness,glassRunoff,glassSourc
 		const glassBeads = vec3( 0. ).toVar(), glassMoving = vec3( 0. ).toVar();
 		If( glassWetness.greaterThan( 0. ).or( glassRain.greaterThan( 0. ) ), () => {
 			const glassCleared = (min( sweptGlass( glassPlane, glassWiperPivotA, glassWiperBase.x, glassWiperRadii.x ), sweptGlass( glassPlane, glassWiperPivotB, glassWiperBase.y, glassWiperRadii.y ) )).toVar();
-			const glassWipeMask = (mix( 1., glassCleared, glassOnWindshield.mul( glassWiperEnabled ) )).toVar();
+			const glassWipeMask = (mix( 1., glassCleared, glassOnWindshield )).toVar();
 
 			// Use metres along the raked glass rather than squashing drops in world Y.
             const wetUV=mix(glassUV,glassPlane,glassOnWindshield).toVar();
-            glassBeads.assign( glassDrops( wetUV, 0., 34., .68 ).add( glassDrops( wetUV.add( vec2( 1.7, 6.4 ) ), 0., 81., .53 ).mul( .55 ) ).mul( glassWetness ).mul( glassWipeMask ) );
+            // New droplets accumulate at different times after each pass.
+            // A common gain across the arc made all beads reappear together.
+            const arrival=glassHash(floor(wetUV.mul(34.))).mul(.46);
+            const fresh=smoothstep(arrival,arrival.add(.52),glassWipeMask);
+            const residual=mix(glassWipeMask,fresh,.78);
+            glassBeads.assign( glassDrops( wetUV, 0., 34., .68 ).add( glassDrops( wetUV.add( vec2( 1.7, 6.4 ) ), 0., 81., .53 ).mul( .55 ) ).mul( glassWetness ).mul( residual ) );
 			glassMoving.assign( glassDrops( wetUV.add( vec2( 3.6, 2.1 ) ), 1., 22., .31 ).mul( glassRain ).mul( glassWipeMask ) );
 		} );
 		const glassHeight = (glassBeads.x.add( glassMoving.x ).mul( .00068 ).add( glassBeads.z.add( glassMoving.z ).mul( .00019 ) )).toVar();

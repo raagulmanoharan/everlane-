@@ -9,19 +9,25 @@ export const HANDLING=Object.freeze({...BASELINE_ROAD,progressiveSteering:true,
  frontFrequency:1.47,rearFrequency:1.41,frontDamping:.70,rearDamping:.72,
  frontAntiRoll:3900,rearAntiRoll:2900,centreOfMassDrop:.14,
  wheelMass:21,rollingMassFraction:.78});
+// The production sedan uses the Handling Lab's Touring setup. Keep the
+// previous road and crest profiles available for their comparison runs.
+const TOURING=Object.freeze({...HANDLING,touring:true,torquePer1100kg:280,
+ frontFrequency:1.26,rearFrequency:1.24,frontDamping:.51,rearDamping:.54,
+ frontAntiRoll:590,rearAntiRoll:410,centreOfMassDrop:.265});
 // Explicit opt-in proving-road tune. Springs, tyres, mass and gravity remain
 // unchanged; extra engine torque and taller final gearing produce the speed.
 export const CREST_TEST_HANDLING=Object.freeze({...BASELINE_ROAD,maxSpeed:65,torquePer1100kg:620,finalDrive:3.1});
 // Mesh wheelbase and suspension mounts stay authoritative. The authored
 // 750 kg comes from an old gameplay tune, not the weight of this saloon.
-export const roadSedanConfig=asset=>({...asset,mass:1350});
-export const handlingFor=config=>config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:config?.drivingTune==='baseline-road'?BASELINE_ROAD:HANDLING;
+export const roadSedanConfig=asset=>({...asset,mass:1350,drivingTune:'touring'});
+export const handlingFor=config=>config?.drivingTune==='touring'?TOURING:config?.drivingTune==='crest-test'?CREST_TEST_HANDLING:config?.drivingTune==='baseline-road'?BASELINE_ROAD:HANDLING;
 export const TYRE_CURVES=Object.freeze({
  longitudinal:[[0,0],[.06,.98],[.13,1.12],[.30,.98],[.8,.84],[1,.78]],
  frontLateral:[[0,0],[4,.86],[8,1.08],[15,.96],[30,.79],[90,.65]],
  rearLateral:[[0,0],[4,.84],[7.5,1.06],[16,.80],[32,.66],[90,.58]],
  torque:[[0,.62],[.2,.77],[.45,.96],[.62,1],[.82,.93],[1,.72]],
 });
+export const TOURING_REAR=[[0,0],[4,.84],[7.5,1.06],[16,.95],[32,.87],[90,.70]];
 const SURFACES=Object.freeze({
  asphalt:[1.08,.76,.012],concrete:[1.03,.74,.014],gravel:[.76,.64,.034],
  dirt:[.70,.51,.042],mud:[.56,.39,.065],grass:[.64,.46,.052],
@@ -39,13 +45,13 @@ export function tyreLoadFactor(loadRatio){
  return Math.pow(clamp(loadRatio,.35,2.2),-.095);
 }
 // Blend from parking and back-road control to smaller motorway inputs.
-function roadSteeringAuthority(wheelbase,pace,hand){
+function roadSteeringAuthority(wheelbase,pace,hand,touring){
  const mix=clamp((pace-13)/17,0,1),ease=mix*mix*(3-2*mix);
  return Math.min(HANDLING.maxSteer,
   // Progressive rack. Allow close to full lock for parking, with a
   // gentler response to a held key at the start of a back-road bend.
-  Math.atan(wheelbase*(9.25-2.7*ease)/Math.max(1,pace*pace))+
-  hand*(.175-.10*ease));
+  Math.atan(wheelbase*(9.25-2.7*ease+(touring?1.3*clamp((16-pace)/6,0,1):0))/Math.max(1,pace*pace))+
+  hand*(touring?.123-.08*ease:.175-.10*ease));
 }
 export function createHandlingInput(wheelbase,profile=HANDLING){
  let steering=0,pedal=0,hand=0,pressure=0;
@@ -68,7 +74,7 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const pace=Math.abs(speed);
    // Limit binary-key steering for lane changes, but never steer on the
    // player's behalf. Skids develop and recover in the Jolt tyre solver.
-   const authority=profile.progressiveSteering?roadSteeringAuthority(wheelbase,pace,hand):Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
+   const authority=profile.progressiveSteering?roadSteeringAuthority(wheelbase,pace,hand,profile.touring):Math.min(HANDLING.maxSteer,Math.atan(wheelbase*8.6/Math.max(1,pace*pace))+hand*.16);
    // Give small analogue corrections more range around centre. Limit
    // the slew of a highway key tap without delaying opposite lock.
    const input=axes.steering;
@@ -81,12 +87,15 @@ export function createHandlingInput(wheelbase,profile=HANDLING){
    const target=demand*Math.min(profile.maxSteer,authority+catchAngle);
    // Rate changes follow the driver's hands, not the direction of the skid.
    // A deliberate opposite input gets there faster; neutral still eases out.
-   const turnRate=9.5-3.6*clamp((pace-6)/20,0,1);
-   const returnRate=7.2+6.0*clamp(pace/19,0,1);
-   const rate=profile.progressiveSteering?(steering*target<0?19:target===0?returnRate:turnRate):(steering*target<0?14:10);
+   const agility=profile.touring?clamp((17-pace)/9,0,1):0;
+   const turnRate=9.5-3.6*clamp((pace-6)/20,0,1)+agility*4.8;
+   const returnRate=7.2+agility*4+6.0*clamp(pace/19,0,1);
+   // Only speed up a deliberate reversal while the parking brake is unwinding.
+   const counter=profile.touring&&hand>.05&&steering*target<0;
+   const rate=profile.progressiveSteering?(steering*target<0?(counter?32:19):target===0?returnRate:turnRate):(steering*target<0?14:10);
    // Integrate the slew-limited rack exactly. Once the remaining travel
    // falls below speed/rate, finish this same step with exponential decay.
-   const error=target-steering,velocity=steering*target<0?2.5:2;
+   const error=target-steering,velocity=counter?5.8:steering*target<0?2.5+1.75*agility:2+.95*agility;
    const linear=profile.progressiveSteering?clamp(Math.abs(error)/velocity-1/rate,0,dt):0;
    steering+=Math.sign(error)*velocity*linear;
    steering+=(target-steering)*(1-Math.exp(-(dt-linear)*rate));

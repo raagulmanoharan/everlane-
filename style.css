@@ -909,6 +909,7 @@ body[data-control-hints="off"] #hint {
   font-size: 11px;
   color: var(--ui-muted);
 }
+.wiper-notice,
 #wreck-notice {
   position: absolute;
   bottom: 12%;
@@ -922,6 +923,7 @@ body[data-control-hints="off"] #hint {
   padding: .85em 1.3em;
   white-space: nowrap;
 }
+.wiper-notice {bottom: 20%; pointer-events: none;}
 #wreck-notice kbd {
   margin: 0 .4em 0 1.4em;
   padding: .1em .45em;

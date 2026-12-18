@@ -151,16 +151,17 @@ export function createRecordedCarAudio(context,destination,{fetcher=globalThis.f
    if(matched)rpmBlend(audibleRPM,anchors,weights);else engineBlend(values.rpm,weights);
    let nearest=null;
    if(!engineReady&&loadedEngine.length)nearest=loadedEngine.reduce((a,b)=>Math.abs(engineVoices.get(a).rpm-audibleRPM)<Math.abs(engineVoices.get(b).rpm-audibleRPM)?a:b);
+   const idleGain=drivetrain.idleGain??1;
    if(instrument){
     const coupled=clamp(drivetrain.clutch??1);
     const effort=values.load*(.45+.55*coupled);
     levels.engine=drivetrain.damage?.wrecked?0:(inside?.084:.108)+effort*(inside?.096:.106)+.015*clamp((values.rpm-900)/3000);
-    instrument.update(audibleRPM,weights,inside,levels.engine,drivetrain.shifting,engineVoices.get(nearest));
+    instrument.update(audibleRPM,weights,inside,levels.engine*idleGain,drivetrain.shifting,engineVoices.get(nearest));
    }
    for(const v of loops){
     const spec=engineVoices.get(v.file),surface=surfaces[v.file];
     const cameraGain=!matched||!engineReady||(inside?spec?.p==='cabin':spec?.p==='exterior')?1:0;
-    let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
+    let level=spec?(nearest?(nearest===v.file?1:0):weights[spec.anchor])*levels.engine*idleGain*cameraGain*(matched?1:(spec.anchor===0?.7:1)):levels[surface];
     if(surface==='squeal'){
      if(matched)level*=quietInside?.10:.42;
      // The tyre recording follows actual sliding load through the entire
