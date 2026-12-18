@@ -27,8 +27,9 @@ const {chromium}=require('playwright');
         const spatial={position:{x,y:2,z:0},forward:{x:0,z:dir},cockpit,canopy};
         const end=context.currentTime+seconds;
         const rms=[];
+        // Deliberately provide a single game frame for each parked interval.
+        a.update(speed,{wind:.6},spatial);
         while(context.currentTime<end){
-          a.update(speed,{wind:.6},spatial);
           await new Promise(r=>setTimeout(r,90));
           const s=a.state;maxLayers=Math.max(maxLayers,s.layers.length);
           maxTakes=Math.max(maxTakes,s.layers.reduce((n,l)=>n+l.takes,0));

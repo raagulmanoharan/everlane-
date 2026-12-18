@@ -6,10 +6,10 @@ const fadeOut=fadeIn.slice().reverse();
 const limit=3,blend=1.45;
 
 // Short field recordings, played as overlapping, independently offset takes.
-// No timers, per-tree voices, audio worklet or decoding on the render thread.
+// One low-frequency clock keeps crossfades running even between slow frames.
 export function createAmbientAudio(context,destination,world){
   const cache=new Map(),voices=new Map(),retry=new Map(),abort=new AbortController();
-  let last=-Infinity,loading=null,closed=false,decoder,starts=0;
+  let clock=null,speed=0,weather,spatial,loading=null,closed=false,decoder,starts=0;
   async function load(kind){
     loading=kind;
     try{
@@ -57,43 +57,50 @@ export function createAmbientAudio(context,destination,world){
     source.start(start,.1+room*u);source.stop(start+length);
     v.offset=u;v.next=start+length-blend;v.takes.add(take);starts++;
   }
+  function tick(){
+    if(closed||context.state!=='running')return;
+    const now=context.currentTime;
+    const mix=spatial.position?soundscape(world,spatial,weather,now):{};
+    const weight=k=>levels[k]*mix[k].strength*(voices.has(k)?1.2:1);
+    const wanted=Object.keys(mix).filter(k=>weight(k)>.006&&(retry.get(k)??0)<=now)
+      .sort((a,b)=>weight(b)-weight(a)).slice(0,limit);
+    // Fade and reclaim a departing voice before admitting a replacement.
+    for(const v of voices.values()){
+      if(wanted.includes(v.kind))continue;
+      if(!v.retire){v.retire=now+1.15;v.level=0;v.gain.gain.setTargetAtTime(0,now,.17);}
+      if(now>=v.retire)release(v);
+    }
+    const inside=spatial.cockpit!==false;
+    const moving=.22+.78/(1+(speed/25)**2);
+    for(const k of wanted){
+      if(!cache.has(k)){
+        if(!loading)void load(k);
+        continue;
+      }
+      if(!voices.has(k)&&voices.size>=limit)continue;
+      const v=voices.get(k)||make(k),a=mix[k];
+      v.retire=0;v.level=levels[k]*a.strength*moving*(inside?.57:1);
+      v.gain.gain.setTargetAtTime(v.level,now,.38);
+      v.low.frequency.setTargetAtTime(inside?Math.min(1550,a.cutoff*.58):a.cutoff,now,.23);
+      v.pan.pan.setTargetAtTime(a.pan*(inside?.63:1),now,.23);
+      play(v,now);
+    }
+  }
   return {
-    update(speed,weather,spatial){
-      const now=context.currentTime;
-      if(closed||now-last<.2)return;
-      last=now;
-      const mix=spatial.position?soundscape(world,spatial,weather,now):{};
-      const weight=k=>levels[k]*mix[k].strength*(voices.has(k)?1.2:1);
-      const wanted=Object.keys(mix).filter(k=>weight(k)>.006&&(retry.get(k)??0)<=now)
-        .sort((a,b)=>weight(b)-weight(a)).slice(0,limit);
-      // Fade and reclaim a departing voice before admitting a replacement.
-      for(const v of voices.values()){
-        if(wanted.includes(v.kind))continue;
-        if(!v.retire){v.retire=now+1.15;v.level=0;v.gain.gain.setTargetAtTime(0,now,.17);}
-        if(now>=v.retire)release(v);
-      }
-      const inside=spatial.cockpit!==false;
-      const moving=.22+.78/(1+(speed/25)**2);
-      for(const k of wanted){
-        if(!cache.has(k)){
-          if(!loading)void load(k);
-          continue;
-        }
-        if(!voices.has(k)&&voices.size>=limit)continue;
-        const v=voices.get(k)||make(k),a=mix[k];
-        v.retire=0;v.level=levels[k]*a.strength*moving*(inside?.57:1);
-        v.gain.gain.setTargetAtTime(v.level,now,.38);
-        v.low.frequency.setTargetAtTime(inside?Math.min(1550,a.cutoff*.58):a.cutoff,now,.23);
-        v.pan.pan.setTargetAtTime(a.pan*(inside?.63:1),now,.23);
-        play(v,now);
-      }
+    update(kmh,state,listener){
+      if(closed)return;
+      speed=kmh;weather=state;spatial=listener;
+      if(clock===null){clock=setInterval(tick,205);tick();}
+    },
+    sleep(){
+      clearInterval(clock);clock=null;
     },
     get state(){
       return {loading,starts,cached:[...cache.keys()],bytes:[...cache.values()].reduce((n,b)=>n+b.length*4,0),
         layers:[...voices.values()].map(v=>({kind:v.kind,level:v.level,takes:v.takes.size,pan:v.pan.pan.value}))};
     },
     dispose(){
-      closed=true;abort.abort();for(const v of voices.values())release(v);
+      closed=true;clearInterval(clock);abort.abort();for(const v of voices.values())release(v);
       cache.clear();decoder=null;
     }
   };

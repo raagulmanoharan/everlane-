@@ -87,6 +87,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     }
     if(away!==remote){
       away=remote;
+      if(remote)ambience?.sleep();
       vehicleBus.gain.setTargetAtTime(remote?0:1,context.currentTime,.035);
     }
     patrol.opening(t);
@@ -96,7 +97,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   function rearmIgnition(){ignition.finish();ignition=createIgnition();}
   function finishIgnition(){if(ignition.elapsed()<0)void ignition.begin();ignition.finish();}
   function pause(){
-    ignition.finish();active=false;patrol?.pause();roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
+    ambience?.sleep();ignition.finish();active=false;patrol?.pause();roadAudio?.reset();recordedAudio?.reset();if(!context||disposed)return Promise.resolve();status='paused';
     return context.suspend().catch(()=>{});
   }
   function dispose(){
