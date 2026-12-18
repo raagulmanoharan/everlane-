@@ -1,0 +1,25 @@
+{
+  "actorOutput": [
+    "photographer Node actor update without GPU in ms { median: 0.075, p95: 0.141, p99: 0.248, max: 2.137 }",
+    "fisherman Node actor update without GPU in ms { median: 0.024, p95: 0.051, p99: 0.093, max: 0.945 }",
+    "teacher Node actor update without GPU in ms { median: 0.025, p95: 0.049, p99: 0.12, max: 0.269 }",
+    "reluctant Node actor update without GPU in ms { median: 0.016, p95: 0.032, p99: 0.092, max: 1.58 }",
+    "hitchhiker Node actor update without GPU in ms { median: 0.015, p95: 0.029, p99: 0.094, max: 2 }",
+    "Turnout, pass, clearance, abort, actual rig, belt, mirrors, watched exit, shutter, disposal passed."
+  ],
+  "environmentOutput": [
+    "Setup ms 3.146327999999812",
+    "{\"name\":\"coast-feeder-88 0\",\"frames\":19864,\"surveys\":1528,\"mean\":0.003873341320983594,\"p50\":0.00019000000020241714,\"p95\":0.0071909999999206775,\"p99\":0.07356099999969956,\"max\":6.2055659999998625}",
+    "{\"name\":\"coast-feeder-88 1\",\"frames\":19864,\"surveys\":1528,\"mean\":0.0010665779299242244,\"p50\":0.00016000000005078618,\"p95\":0.0020629999999073334,\"p99\":0.02519800000027317,\"max\":0.2144020000000637}",
+    "{\"name\":\"coast-feeder-88 2\",\"frames\":19864,\"surveys\":1528,\"mean\":0.0007156532923879648,\"p50\":0.0001509999997324485,\"p95\":0.0018430000000080327,\"p99\":0.004867000000103872,\"max\":0.12335500000017419}",
+    "{\"name\":\"looking seaward\",\"frames\":3600,\"surveys\":277,\"mean\":0.004556926111103823,\"p50\":0.000210000000151922,\"p95\":0.017686000000139757,\"p99\":0.06960400000025402,\"max\":3.5688319999999294}",
+    "{\"name\":\"boarding checks\",\"frames\":240,\"surveys\":0,\"mean\":0.06124613333333097,\"p50\":0.040059999999812135,\"p95\":0.11858799999981784,\"p99\":0.18362500000012005,\"max\":3.355971999999838}",
+    "{\"name\":\"house\",\"frames\":30,\"surveys\":3,\"mean\":0.353863633333367,\"p50\":0.0011610000001383014,\"p95\":0.1780069999999796,\"p99\":10.316861000000245,\"max\":10.316861000000245}",
+    "{ key: 'house', triangles: 698, meshes: 4 }",
+    "{\"name\":\"bakery\",\"frames\":30,\"surveys\":3,\"mean\":0.23587786666666943,\"p50\":0.0019929999998566927,\"p95\":0.30748099999982514,\"p99\":6.571455000000242,\"max\":6.571455000000242}",
+    "{ key: 'bakery', triangles: 664, meshes: 6 }",
+    "{\"name\":\"court\",\"frames\":30,\"surveys\":3,\"mean\":0.39399610000003427,\"p50\":0.15197799999987183,\"p95\":1.5897439999998824,\"p99\":4.956332000000202,\"max\":4.956332000000202}",
+    "{ key: 'court', triangles: 612, meshes: 1 }"
+  ],
+  "scope": "Host CPU samples. No rendering, hardware or sustained frame timing. Run from the game root with node tests/narrative-passenger.mjs --all and node tests/narrative-environment-cost.mjs."
+}

@@ -1,0 +1,130 @@
+{
+  "inland": [
+    {
+      "briefStop": false,
+      "phase": "disconnection",
+      "observed": true,
+      "activeMinutes": 130,
+      "r05": [
+        "R05a",
+        "R05b",
+        "R05c",
+        "R05d",
+        "R05e",
+        "R05f"
+      ]
+    },
+    {
+      "briefStop": true,
+      "phase": "familiarity",
+      "observed": false,
+      "activeMinutes": 130.02,
+      "r05": [
+        "R05a",
+        "R05b",
+        "R05c",
+        "R05d"
+      ]
+    }
+  ],
+  "coast": [
+    {
+      "memoryEnabled": true,
+      "reloadAt": 5,
+      "before": [
+        "last window"
+      ],
+      "after": [
+        "credits"
+      ],
+      "phase": "continued"
+    },
+    {
+      "memoryEnabled": true,
+      "reloadAt": 26,
+      "before": [
+        "last window",
+        "credits"
+      ],
+      "after": [],
+      "phase": "continued"
+    },
+    {
+      "memoryEnabled": false,
+      "reloadAt": 26,
+      "before": [
+        "last window",
+        "credits"
+      ],
+      "after": [],
+      "phase": "continued"
+    }
+  ],
+  "stopWithoutView": {
+    "view": null,
+    "cues": [
+      "R08a",
+      "R08b",
+      "R08e"
+    ],
+    "observed": true
+  },
+  "domeBeforeRendererConfirmation": {
+    "armed": true,
+    "markedInconsistent": true
+  },
+  "interval": [
+    {
+      "seconds": 6.5,
+      "cues": [
+        "W01",
+        "W02"
+      ],
+      "heard": true,
+      "events": [
+        "cancel",
+        "cancel"
+      ]
+    },
+    {
+      "seconds": 19.9,
+      "cues": [
+        "W01",
+        "W02"
+      ],
+      "heard": true,
+      "events": [
+        "cancel",
+        "cancel",
+        "window"
+      ]
+    }
+  ],
+  "detour": {
+    "cues": [
+      "F01",
+      "F02"
+    ],
+    "counted": true,
+    "heard": false,
+    "house": false
+  },
+  "pickup": {
+    "cues": [
+      "B03",
+      "B05"
+    ],
+    "events": [
+      "cancel",
+      "cancel"
+    ],
+    "before": {
+      "rider": "photographer",
+      "nextLine": 1
+    },
+    "afterMissed": {
+      "rider": null,
+      "nextLine": null
+    }
+  }
+}

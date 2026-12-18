@@ -51,7 +51,9 @@ landmarks
 exit
 ```
 
-## Production work in priority order
+## Earlier production review
+
+The [current open register](remaining.md) supersedes this short list. It tracks all twelve sections, including the new save and progression findings.
 
 1. The [opening and photographer recordings](voices.md) are in the game. Cast and perform the remaining 73 lines. Check the voice mix in a moving car on target headphones, laptop speakers and phones.
 2. Recheck hitching on hardware along the named stretches in the [performance report](performance.md). Rehearse the active ride, loading, reconstruction and each weather transition with GPU timing and memory counters. Check target laptop, phone, controller, portrait layout and a real audio device.

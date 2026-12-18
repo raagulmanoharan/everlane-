@@ -1,0 +1,600 @@
+# Elsewhere · Narrative work remaining
+
+Internal production notes with spoilers. Game revision `91d90914c88fb98615769fef9878d8738dd59f8e` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` govern this review. The older caretaker opening and Dunwich story are outside this scope.
+
+**Start with the four continuity defects.** A brief stop can strand inland drivers. The last window and credits can be lost on reload. A missing actor can erase a saved ride. The fisherman can lose the house story after a detour. The first four entries include a way to reproduce each one. No gameplay changes or release are part of this audit.
+
+## How to read this file
+
+This file is the editable task register. The [milestone log](README.md) records integration history. [Review notes](review.md), [voice register](voices.md), [performance report](performance.md) and [cast register](cast.json) describe the evidence available. Private story details stay in the production brief.
+
+- **P0** risks blocking a route or losing saved story. **P1** is required for production sign-off. **P2** is refinement or a documented creative decision.
+- **Fix** has a concrete failure or contract mismatch. **Missing** lacks deliverables. **Partial** needs implementation or refinement. **Verify** has a working path with outstanding acceptance checks. **Closed** requires linked evidence. A row is one work item. Voice batches count once each, regardless of how many lines they contain.
+- Owners are responsible disciplines. Dependencies are task IDs for acceptance, not restrictions on starting a review. Source names without a directory refer to `src/narrative/`. Report names refer to this directory. Line numbers refer to the audited revision.
+- Update the item in place. Keep its ID and add the revision, changed files, result, evidence path and measured runtime and transfer changes as an additional `- **Closure**` bullet. Leave unmeasured costs explicit. The lead owns the shared loop, versioned contracts and integration. Use separate files or worktrees for parallel work. Keep this register outside the runtime.
+
+## Evidence at this revision
+
+- The audible opening and photographer are integrated. All 93 scripted quotations match the brief, counting repetitions. The 11 opening and 9 first-ride MP3 hashes match. The other 73 lines currently use captions. The five later-production groups are window 2, four later riders 34, radio 31, bakery 1 and farewell 5.
+- Four independent reviews covered progression and ending, passengers and cabin, broadcasts and geography, and performance and regression tests. Source checks and simulations do not constitute an unbriefed human playtest.
+- The [fresh standard run](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 tracks that older mismatch.
+- [Additional checks](audit-extra.json) ran all five riders in the sampled cabin harness and measured the local environment modules on CPU. The harness passed. Asset hashes match all five GLBs. Neither check establishes how the rig looks in a live drive.
+- The [additional probes](probes.json) run the actual director with synthetic frame data. Only the inland comparison advances naturally from a new save for 130 active minutes. Other probes isolate states, durations or adapter responses. No rendering, audio device, full car simulation or real network failure is inferred from them. The event named “last window” means the director requested it. The saved trace alone cannot confirm the glass moved.
+- Earlier recorded costs include +36,032 bytes of static gzip, 511,840 bytes of on-demand speech and an earlier +33,063 boot bytes through unlock before voices. The route outliers are fixed-step CPU timings. Hardware FPS, GPU memory, sustained frame pacing and production listening remain open.
+
+## Working order
+
+1. Repair ARC01–04, keep their failures as regression fixtures, then close the interruption, location and presentation gaps. Start the hardware capture work in parallel.
+2. Finish the first playable slice from initial launch through the first sea, voluntary ride, empty seat and turnout revisit. Record the remaining dialogue by scene and exercise the four later riders and eight broadcasts in the real county.
+3. Prove the long alternatives, decline, personal restart, silent window and optional return. Complete unbriefed drives, regression checks, device budgets and release evidence before sign-off.
+
+## Workstreams
+
+- [Story continuity](#story-continuity)
+- [Opening and sea](#opening-and-sea)
+- [Five passengers](#five-passengers)
+- [Blender and cabin](#blender-and-cabin)
+- [Voice and sound](#voice-and-sound)
+- [Radio and places](#radio-and-places)
+- [Loss and return](#loss-and-return)
+- [Performance and release](#performance-and-release)
+
+## Reproduction
+
+From the game root, run the following. The Python tool validates this register, quoted text, recorded files and dependencies. Its optional workbook export uses XlsxWriter. An exported sheet is a working copy. Merge decisions back into this file before regenerating.
+
+```sh
+npm run test:narrative
+node tools/narrative/audit-open.mjs
+node tests/narrative-passenger.mjs --all
+node tests/narrative-environment-cost.mjs
+node tests/streaming-pool.mjs
+python3 tools/narrative/tracker.py
+python3 tools/narrative/tracker.py --export /tmp/elsewhere-review
+```
+
+The probes describe the baseline failure modes. When fixing one, add a passing assertion to the appropriate automated suite and keep this original observation available for comparison.
+
+## Story continuity
+
+### ARC01 · Recover a stopped R05
+
+P0 · Fix · §06,08 · Director · Needs –
+
+- **Evidence** In a matched 130-minute inland simulation a one-second stop during R05d left only R05a–d heard, no observation and phase familiarity. The control reached disconnection. R08 can rescue some drivers.
+- **To close** Keep an interrupted opportunity eligible. Repeat for a stop mid-line, a moving-gate timeout, a real slowdown then acceleration and a reload. No false response. The driver needs neither a scenic stop nor a passenger.
+- **Inspect** director.js:179–187,390–448, probes.json / inland
+
+### ARC02 · Resume the last window and credits
+
+P0 · Fix · §04,09 · Director · Needs –
+
+- **Evidence** Saving five seconds into the last window produced credits on reload without a new window event. Saving at 26 seconds lost the remaining roll. The director commits before presentation completes.
+- **To close** Persist presentation phase and progress or defer safely to the next suitable coast. Reload before, during and after the pane, title and roll. Finish once, with control intact and no skipped credits.
+- **Inspect** director.js:312–324,475–482,558–569, ending.js:11–62, window.js:63–85
+
+### ARC03 · Protect a saved ride on load failure
+
+P0 · Fix · §05,06,07 · Cabin · Needs –
+
+- **Evidence** The loader maps a failed model to missed. A simulated missed status on resume erased the saved photographer and next phrase after B05. This reproduces the state loss at the adapter, without a browser network fault.
+- **To close** Distinguish pass, load failure and restored ride. Block a GLB request, retry on a safe frame and reload. Restore one actor, correct phrase, door, belt and weight without a duplicate greeting.
+- **Inspect** passenger.js:31–35, director.js:373–385, probes.json / pickup
+
+### ARC04 · Let an unfinished fisherman return
+
+P0 · Fix · §07,09 · Director · Needs –
+
+- **Evidence** After F02 a 280-second detour followed by departure sets rides.fisherman even though the account of the house never played. This suppresses the later story.
+- **To close** Keep an unfinished account retryable after a natural cooldown. Cover detours before F03 and F04, save, restore, drive past the real site, then allow the red-house callback once after reversal.
+- **Inspect** director.js:157–165,373–395,439–445, probes.json / detour
+
+### ARC05 · Resume the request at the window
+
+P1 · Fix · §05,06 · Cabin · Needs –
+
+- **Evidence** A pause 0.1 s into B03 cancels it. The actor can still board and go straight to B05. The asked flag was committed when speech started.
+- **To close** If safely stopped, finish or repeat the request once before entry. If moving, abort gracefully. Test pause, blur, recovery, view switch and leaving on the first syllable.
+- **Inspect** director.js:284–290,361–365, passenger-encounter.js:389–394
+
+### ARC06 · Respect the memory flag at the end
+
+P1 · Fix · §04,09,12 · Director · Needs ARC02
+
+- **Evidence** With memory disabled the scheduler still issues the last window and commits credits. The host has no pane handler. A seeded save reached the continued-driving phase.
+- **To close** Define the fallback when memory is off. Keep the unseen moment eligible when re-enabled. Exercise ending alone, memory alone, both off and cross-flag saves without a hang or duplicate roll.
+- **Inspect** director.js:475–485, index.js:12–16, probes.json / coast
+
+### ARC07 · Earn the arc on different routes
+
+P1 · Verify · §06,09 · Director · Needs ARC01
+
+- **Evidence** Nine internal phases, bounded road memory and alternate evidence paths exist. Scripted clocks can bypass natural attention, path repetition and missed offers.
+- **To close** Record separate non-forced drives with no passengers, no dome, inland, a repeated district, out-of-order encounters and many refusals. Prove relationship, observation, independence and attachment precede decline. No ending on time alone.
+- **Inspect** director.js:122–216,529–572, tests/narrative-director.mjs
+
+### ARC08 · Protect silence and attention
+
+P1 · Verify · §03,06 · QA · Needs ARC05
+
+- **Evidence** Current minima include a 20 s coastal cue, a 6 min first lift, 4 min between major events and 8–20 min between offers. The early window may compete with initial solitude.
+- **To close** Log first 5–10 quiet minutes, early memories and rides at 10–35 min, anomalies at 25–65, observation at 50–100 and independence at 80–130. Test difficult bends, crash, AFK, map and recovery. One voice sequence and one rider only.
+- **Inspect** director.js:329–338,469–499,594–647, index.js:70–86
+
+### ARC09 · Protect personal history across sessions
+
+P1 · Verify · §06,09,12 · Director · Needs ARC02, ARC03
+
+- **Evidence** Separate versioned keys, a 32-road limit and local aggregates exist. Tests cover selected save points. A long session can evict roads or interrupt a phrase.
+- **To close** Exercise quota errors, bad data, tab close, old saves, storage off, resuming each actor, an evicted road and pending variants. No raw movement history, invented discovery, broken county save or double event.
+- **Inspect** flags.js:1–24, director.js:12–155, tests/narrative-session.mjs
+
+## Opening and sea
+
+### OP01 · Verify the actual first launch and replay
+
+P1 · Verify · §01,03,12 · Cinematic · Needs –
+
+- **Evidence** Eight WebGPU samples, keyboard skip, a staged recording and simulated cue interrupts exist. Real input and cold media timing remain open.
+- **To close** From clean and returning saves, unlock audio, wait for the nearby scene, test all eight skips, blur and resume, muted play, settings replay with the engine off and on, deep links, both preferred views, touch and gamepad. One crank, one real sweep, no reset, no stale cues, same position until input.
+- **Inspect** opening.js:44–80,141–269, src/main.js:224–240,449–479, flags.js
+
+### OP02 · Refine A01–A08 at normal exposure
+
+P2 · Partial · §03 · Cinematic · Needs –
+
+- **Evidence** The grille in A03 reads very dark. The hand briefly obscures the ignition in A06. The capture study confirms the right-hand cabin, wet reveal and one wiper stroke.
+- **To close** Compare all eight shots to boards 1–2 in dark and bright rooms. Read the grille, almost-white bonnet, bend and real key contact without lifting the initial black, adding shake or changing the wiper. Preserve the 32 s rhythm.
+- **Inspect** opening.md, review.md, opening.js
+
+### SEA01 · Fit the words and the glass before the reveal
+
+P1 · Fix · §04 · Geography · Needs –
+
+- **Evidence** The two lines and pause take 10 s. At 12 m/s Greywater parts 83 and 102 and Peninsula Sound have about 6.5, 9.2 and 9.6 s. The short interval probe consumed both lines without opening the pane there. A later coast can still open it.
+- **To close** Select enough hidden distance at actual speed or delay the cue. Cover all ten approaches in eligible directions with a speed sweep and stops. Preserve the deliberate inland voice-only path and later physical moment.
+- **Inspect** places.js:8–31, director.js:398,484–493, probes.json / interval
+
+### SEA02 · Hear the sea through the moving window
+
+P1 · Verify · §02,04 · Audio · Needs SEA01, VO03
+
+- **Evidence** The left glass and beads move 11.6 cm, the motor hesitates and acoustic mixing exists. Static before and after frames cannot prove timing or audibility.
+- **To close** Record uncut cockpit and chase passes. Hear the sea, wind and rain change before sight of water. Check closure, real door operation, no passenger overlap, one retained approach, direction and sea identity after reload. Test the inland fallback independently.
+- **Inspect** window.js:9–85, sound.js, review.md, tests/narrative-approach.mjs
+
+### SEA03 · Recognise the final coast
+
+P1 · Verify · §04,09 · QA · Needs SEA02, ARC02, ARC06
+
+- **Evidence** The director prefers the earlier approach and direction, then permits another coast after seven minutes. Timed credits and a silent pane are integrated.
+- **To close** Return first from the wrong direction, then the remembered one. Also try an inland-only history and a much later coast. Hear the sea first, no voices, figure or forced view. Leave breathing room before the title, keep driving after it.
+- **Inspect** director.js:312–324,475–482, window.js, ending.js
+
+## Five passengers
+
+### RIDE01 · Meet the photographer without a prompt
+
+P1 · Verify · §02,05 · Cabin · Needs ARC05
+
+- **Evidence** B01–04 have an off-road bay, approach, one wave and a voluntary two-second stop below 3 km/h within about 7.7 m. The continuous Jolt trip used a time advance and sensor substitutes.
+- **To close** Drive normally to the first offer. Check preparation beyond sight, actual braking distance, safe left side, door clearance, wrong side, pass, cooldown, stop and departure mid-entry. No blocking, auto-alignment, forced angle or braking.
+- **Inspect** turnouts.js:6–31, passenger-encounter.js:284–398, tests/narrative-trip.mjs:63–121
+
+### RIDE02 · Hold B05–B10 in real driving
+
+P1 · Verify · §05 · QA · Needs RIDE01
+
+- **Evidence** The SLR stays low. The script counts 25.65 s of settled motion before the monologue. The 104 s review movie uses a simplified drive and mirrors.
+- **To close** Capture an uninterrupted real pickup and ride. Confirm silence lasts 20–40 s of actual driving after manoeuvring. Check thumb on lever, bag, gaze out, smile fading and glance back. Speech must work even if the player never turns.
+- **Inspect** director.js:22–27, character.js, voices.md, passenger.md
+
+### RIDE03 · Keep every visible passenger present
+
+P1 · Verify · §05,07 · Cabin · Needs RIDE01
+
+- **Evidence** There are conservative camera and mirror guards, a watched fallback and a single shutter in a simulated trip. That trip used a mirror substitute.
+- **To close** Hold sight in cockpit, mirrors, windscreen, chase and orbit. Switch suddenly through a wipe. Only sustained invisibility may remove B11–12. Verify one faint click, no flash or slam, empty seat, bag gone, retracted belt, condensation and continuous road sound. Otherwise gesture and leave at a voluntary stop.
+- **Inspect** passenger-cabin.js:45–78, passenger-encounter.js:188–215, tests/narrative-passenger.mjs
+
+### RIDE04 · Return to his turnout in the same light
+
+P1 · Partial · §02,05 · Geography · Needs RIDE03
+
+- **Evidence** The remembered site produces a local glint. Thirteen coastal sites target water. Lantern and Morrow use the wet shoulder because they are inland. A headland can conceal it.
+- **To close** Record a same-site revisit after leaving and saving, at dusk and in rain. Keep the water glint visible from a plausible road view. Resolve the two inland exceptions explicitly, preserve a quiet return without UI or narration.
+- **Inspect** turnouts.js:9–23, variants.js:25–49,138–151, environment.md
+
+### RIDE05 · Count a real pass of the fisherman’s house
+
+P1 · Fix · §07,09 · Geography · Needs –
+
+- **Evidence** The offset is relative to current heading. Turning around at station 149 on the Stillwater road changes ahead to passed without crossing the house at station 164.
+- **To close** Require a continuous crossing in the relevant direction. U-turn, reverse, approach from the far side, reset and reload should never invent a visit. Guard both F04 and F06.
+- **Inspect** places.js:188–205, director.js:428–445, turnouts.js
+
+### RIDE06 · Prove both fisherman journeys
+
+P1 · Verify · §07,09 · QA · Needs ARC04, RIDE05, END03
+
+- **Evidence** Early and middle invitations and F01–07 have scripted coverage using supplied house signals. No complete natural return has been demonstrated.
+- **To close** Drive a valid reservoir approach. F03 anticipates the empty bend, F04 follows it, F05 comes a driving minute later. Leave, restore the red cottage out of view, reload and revisit. After reversal allow F06–07 only once when passing the restored house.
+- **Inspect** director.js:29–32,157–171, restorations.js, tests/narrative-director.mjs:237–281
+
+### RIDE07 · Ride with the schoolteacher
+
+P1 · Verify · §07 · QA · Needs RIDE10
+
+- **Evidence** T01–06 and a middle-drive shelter offer exist. A forced actor test covers the repeated names and pause.
+- **To close** At the real Departure Court approach after eligibility, verify a voluntary stop, register and handbag, two identical recitations with a long pause, then the weather deflection. No early identification of June. Check an ignored and a watched exit.
+- **Inspect** director.js:33–36,157–171, turnouts.js, tests/narrative-director.mjs:197–206
+
+### RIDE08 · Give the reluctant passenger time
+
+P1 · Verify · §07 · QA · Needs –
+
+- **Evidence** P01–08 wait for inconsistency and a forest offer. A synthetic test covers the long silence and extended occupancy.
+- **To close** Before and after eligibility at Old-Growth Grove, check no early spawn, the two driver answers, a long quiet drive and his request to stay. Stop and resume, switch views and keep him aboard past the final phrase until a safe exit.
+- **Inspect** director.js:37–40,157–171, tests/narrative-director.mjs:208–221
+
+### RIDE09 · Meet the final hitchhiker late
+
+P1 · Verify · §07 · QA · Needs ARC01
+
+- **Evidence** H01–13 require observation and at least 70 active minutes. Script tests verify the last 43 s driving pause.
+- **To close** Test absent before awareness, then a genuine late approach. Hold through the driver responses, 30–60 s of settled road before H13, no imposed interpretation, no repeated ending and a safe extended ride.
+- **Inspect** director.js:41–45,157–171, tests/narrative-director.mjs:223–233
+
+### RIDE10 · Clear the secondary teacher approach
+
+P1 · Fix · §07,12 · World · Needs –
+
+- **Evidence** The prior survey hit an apartment at departure_court:journey:27 near station 231 in the decreasing lane. The tested bay uses the opposite approach. The existing obstruction remains.
+- **To close** Confirm the intrusion against the current atlas. Correct the fixture and matching collision footprint locally, then drive both lanes and the recovery shoulder at speed without changing the route or bay geometry.
+- **Inspect** environment.md:34, tests/narrative-driving.mjs, tests/narrative-places.mjs
+
+## Blender and cabin
+
+### ART01 · Differentiate the five adults
+
+P1 · Partial · §05,07,10 · Character · Needs –
+
+- **Evidence** All five have Blender pipelines and GLBs. Two pairs share facial ancestry and heights span only about 1.67–1.70 m. The teacher looks young with a short coat. The brown jacket can merge into scrub.
+- **To close** Compare each silhouette at roadside, medium range and seated in dark rain. Refine age, hair, garment cut, shoes and props. Retain the photographer’s stubble, cord collar and recognisable SLR across LODs. Save matched images for all five.
+- **Inspect** characters.md:60–81, cast.json, tools/narrative/characters
+
+### ART02 · Finish gestures, posture and exits
+
+P1 · Partial · §05,07,10 · Character · Needs –
+
+- **Evidence** Common motion clips cover the main actions. Normal exit reverses entry. Sampled fit does not cover soft straps, cloth self-contact or every pose between samples.
+- **To close** Review full-speed and slow motion from both sides, on slopes. Fix planted steps, reach, duck, stow, natural slouch, breath, look, speech gestures, sitting weight and a credible stand and walk away. Check wrists, fingers, straps, basket and register throughout.
+- **Inspect** character.js, passenger-encounter.js, characters.md, passenger.md
+
+### ART03 · Fit, load and release all five safely
+
+P1 · Verify · §05,07,10,12 · Cabin · Needs ART02
+
+- **Evidence** Real hinges, belt, buckles, glass, motor and passenger mass exist. All-rider tests are sampled at Greywater. A waiting person has no independent vehicle collider.
+- **To close** Rehearse all five at representative rail, wall and verge bays in both views. Check head, shoulder, knee, foot, door arc, wipers, restraints and subtle mass on camber. Rush the bay, roll off, crash and recover without clipping, ejection, retained mass, input locks or handling changes.
+- **Inspect** passenger-cabin.js, passenger-encounter.js, src/vehicle-jolt.js:189–194, tests/narrative-passenger.mjs:317–343
+
+### ART04 · Validate exported assets on the target renderer
+
+P1 · Verify · §10,11,12 · Character · Needs ART01, ART02
+
+- **Evidence** The source and licence register and measured triangle counts exist. Hardware decode cost, visible LOD changes and compression quality remain open.
+- **To close** Rebuild from the recorded source. Check units, pivots, normals, invisible mesh, materials, clips, prop parenting, deformation and lightweight collision guards. Report 12–25k near, 4–8k medium, 1–2k far, mostly 1K maps, bytes, decode, VRAM and reuse or document each exception.
+- **Inspect** cast.json, characters.md, tools/narrative/characters, character.js
+
+## Voice and sound
+
+### VO01 · Extend recording support beyond the first ride
+
+P1 · Partial · §08,10 · Audio · Needs –
+
+- **Evidence** The 20-take allowlist and tests enumerate only A and B. Preloading and jaw analysis are specific to the photographer. Remaining .ogg paths represent captions only.
+- **To close** Validate additions from the manifest. Prepare at most the next needed phrase including other riders and radio. Release aborted buffers. Test envelopes per speaker, route changes, bad files, slow network, mute and zero fetch for declined rides. Keep voice generation outside the game.
+- **Inspect** lines.js:1–20, director.js:292–301, sound.js:110–211, tests/narrative-director.mjs:46–58
+
+### VO02 · Direct the existing 20 performances
+
+P1 · Partial · §03,05,10 · Audio · Needs –
+
+- **Evidence** 11 opening cues and 9 first-ride cues play. The woman may sound young. A listener found B08 pauses formal. Its written small laugh was omitted. Jaw movement follows loudness.
+- **To close** Listen blind to A01–11 and B03 through B11 in order. Review age, lift in the quote, separation of thoughts, grief, subtle laugh and driver response. Adjust or document any creative omission. Check facial timing at normal viewing distance.
+- **Inspect** voices.md, dialogue.json, tools/narrative/voice
+
+### VO03 · Record the two window lines
+
+P1 · Missing · §04,10 · Audio · Needs VO01
+
+- **Evidence** W01–02 exist as timed captions. This voice connects the opening to the silent final approach.
+- **To close** Keep the same woman and an unhurried pause. Fit both lines to the hidden approach and let the real sea carry the next beat. Verify on the road and in the inland fallback.
+- **Inspect** lines.js:41–42, window.js
+
+### VO04 · Record the fisherman and his return
+
+P1 · Missing · §07,10 · Audio · Needs VO01
+
+- **Evidence** F01–07 are caption-only, including the two lines after reversal.
+- **To close** Deliver seven natural takes in one voice. Check the delay after the empty site, the long minute of driving, recognition on the return and the final short pause.
+- **Inspect** lines.js:46–54, director.js:29–32
+
+### VO05 · Record the schoolteacher
+
+P1 · Missing · §07,10 · Audio · Needs VO01
+
+- **Evidence** T01–06 are caption-only.
+- **To close** Cast a credible retired teacher. Repeat the same four names after the silence, then change subject naturally. Keep the name June unaccented.
+- **Inspect** lines.js:46–92, director.js:33–36
+
+### VO06 · Record the reluctant passenger and driver
+
+P1 · Missing · §07,10 · Audio · Needs VO01
+
+- **Evidence** P01–08 are caption-only. Two replies belong to the driver.
+- **To close** Keep the previous driver voice and a separate passenger. Test pauses while parked and after driving resumes. Preserve the extended ride.
+- **Inspect** lines.js:46–92, director.js:37–40
+
+### VO07 · Record the final hitchhiker and driver
+
+P1 · Missing · §07,10 · Audio · Needs VO01
+
+- **Evidence** H01–13 are caption-only.
+- **To close** Maintain distinct voices of comparable age. Leave the long silence before H13. Check that the driver replies remain conversational without announcing the premise.
+- **Inspect** lines.js:46–92, director.js:41–45
+
+### VO08 · Record R01–R04 and the bakery
+
+P1 · Missing · §08,10 · Audio · Needs VO01
+
+- **Evidence** 13 early radio lines plus C01 are caption-only.
+- **To close** Perform the little car, hands, age gap, small laugh and forty-year pause. Keep C01 local to Orchard and match the woman and researcher to the opening. Verify transitions against road noise.
+- **Inspect** lines.js:94–126, director.js:46–50
+
+### VO09 · Record the interactive broadcasts
+
+P1 · Missing · §08,10 · Audio · Needs VO01
+
+- **Evidence** 18 cues in R05–R08 are caption-only. The last three alternatives describe mutually exclusive views.
+- **To close** Use the established woman, researcher and a distinguishable second researcher. Record all velocity responses and all three view answers separately. Listen to matched, aborted and interrupted exchanges in motion.
+- **Inspect** lines.js:94–126, director.js:51–55
+
+### VO10 · Record D01–05
+
+P1 · Missing · §09,10 · Audio · Needs VO01
+
+- **Evidence** The five farewell lines have no takes.
+- **To close** Preserve the woman and researcher, space between rain and sea and long pause before the loss of recognition. Leave the source disconnect unannounced and the last window entirely silent of speech.
+- **Inspect** lines.js, director.js, ending.js
+
+### VO11 · Review the live mix and foley
+
+P1 · Verify · §03,05,08,10 · Audio · Needs VO02
+
+- **Evidence** Web Audio decoded the first 20 takes and measured pan. Device listening, mouth movement, unobtrusive foley and later bank levels remain unjudged.
+- **To close** Review current clips now and repeat for every new bank. On headphones, laptop and phone, check cabin and exterior, closed glass, footsteps, cloth, hinge, buckle, shutter, breathing, rain, starter, idle, impact and skid. Verify separate dialogue, radio and effects gains, anonymous captions and silent play. No score.
+- **Inspect** sound.js:110–244, foley.js, tests/narrative-sound.mjs, voices.md
+
+## Radio and places
+
+### AIR01 · Validate R01–R04 in context
+
+P1 · Verify · §06,08 · Director · Needs –
+
+- **Evidence** The little car, face, family and forty-year exchanges have conditions and captions. R03 uses a broad community radius. R04 depends on hearing R03.
+- **To close** Prove an ordinary quiet start, R02 on a gentle road or parked view, R03 near plausible homes, R04 later and in order. Check long pauses, no collision with a passenger, window or difficult bend, no early identity labels.
+- **Inspect** director.js:176–194, places.js:188–206, lines.js
+
+### AIR02 · Tie R05–R07 to observed behaviour
+
+P1 · Verify · §06,08 · Director · Needs ARC01
+
+- **Evidence** Deceleration and acceleration gates exist. A road is unfamiliar by the bounded recent history. Re-entering a forgotten road may look new.
+- **To close** Test coasting, stop, downhill, reversal, braking, crash recovery and steady speed. Never say an unmatched line. Try known roads, a genuinely new road and a loop beyond 32 roads. Keep an independent behaviour route to R07 without a passenger or dome.
+- **Inspect** director.js:122–154,179–187,409–458, tests/narrative-director.mjs
+
+### AIR03 · Ground R08 in a voluntary view
+
+P1 · Partial · §06,08 · Geography · Needs –
+
+- **Evidence** A null-view stop after driving triggered R08a, R08b and R08e and earned observation. Unknown is a permitted answer, but any 13 s stop can qualify. The terrain sample cannot always see walls, fog or buildings.
+- **To close** Distinguish intentional observation from an obstruction or involuntary standstill. Test water, mountain and genuinely ambiguous views from the current camera. Recheck after turning, rolling away and a visibility change.
+- **Inspect** director.js:179–182,409–424,496–497, places.js:131–149, probes.json / stopWithoutView
+
+### ENV01 · Only credit a change that was presented
+
+P1 · Fix · §06,08,09 · World · Needs –
+
+- **Evidence** The director marks inconsistency and a road change before presentation. The projector can mark itself flashed before a missing road returns null. The dome probe grants evidence with no renderer attached.
+- **To close** Use a local acknowledgement of successful eligible display. Exercise missing roads, unavailable GLB, off-axis and occluded views, streaming delay and valid retries. An unavailable effect cannot advance the story.
+- **Inspect** director.js:517–526, variants.js:166–170, recollections.js:135–146
+
+### ENV02 · Preserve rarity across reloads
+
+P1 · Partial · §06,08 · World · Needs ENV01
+
+- **Evidence** Persistent variant flags coexist with temporary swam, flashed and seen state. Crackle can rearm on each exit. Rapid re-entry and reloading can repeat a supposedly fleeting change.
+- **To close** Persist consumption or a deliberate bounded cooldown. Check leaving, immediately returning, save, reload, hidden tab and reinstantiation. Keep most visits quiet without permanently losing an unseen event.
+- **Inspect** variants.js:154–193, meridian.js:51–84, director.js:503–527
+
+### ENV03 · Return to the Orchard bakery
+
+P1 · Verify · §08 · World · Needs –
+
+- **Evidence** C01, the familiar cinema gate, deferred placement and a forced bakery capture exist.
+- **To close** Meet the site before hearing C01. Drive away while looking back, then revisit and reload. Confirm a modest bakery opposite the screen without visible spawning, signs obstructing the lane or a new road hazard.
+- **Inspect** director.js:489–513, restorations.js, review.md
+
+### ENV04 · Read a recent route at the cinema
+
+P1 · Verify · §08 · World · Needs ENV01, ENV02
+
+- **Evidence** A local speaker crackle and a bounded 384 × 192 reconstruction exist. Evidence is mainly generated geometry and forced tests.
+- **To close** Drive a recognisable bend. On a later natural approach check faint directional crackle and a brief passenger-eye projection of that route. No continuous recording, arbitrary substitute road, stretched texture or unreleased canvas.
+- **Inspect** recollections.js:55–147, variants.js:154–178, tests/narrative-variants.mjs
+
+### ENV05 · Keep the baths in the reflection
+
+P1 · Verify · §08 · World · Needs ENV01, ENV02
+
+- **Evidence** The wet apron can show water, afternoon sun and parasols for 4.65 s. A forced image exists.
+- **To close** Play the revisit in motion at different view angles and quality levels. Keep sunny water and faded yellow umbrellas confined to a plausible reflection. The direct pool stays empty. No pop, floating edge or change in the world outside it.
+- **Inspect** recollections.js, variants.js, environment.md, review.md
+
+### ENV06 · Connect Meridian to the radio and puddle
+
+P1 · Verify · §08,09 · World · Needs ENV01, ENV02
+
+- **Evidence** The closed site, disconnected equipment, slow rotating shell, local signal and wet amber reflection exist. Still images do not verify their motion.
+- **To close** Approach from weak reception, park wet and dry, check the slit, shell and stationary wing. Only the puddle shows amber until the drop. Confirm no new pass and a dark, still, silent observatory after loss and reload.
+- **Inspect** meridian.js:20–84, places.js:194–203, sound.js, environment.md
+
+### ENV07 · Make the Court lose individuality
+
+P1 · Partial · §08,09 · World · Needs –
+
+- **Evidence** One row of curtains and door panels changes over time. The underlying residential variation and the transition have limited visual review.
+- **To close** Compare the same drive and light before, midway and late, plus an unaffected street. Distinguish gradual authored sameness from LOD and streaming faults. Keep all essential wayfinding and geometry.
+- **Inspect** variants.js:198–220, environment.md
+
+### ENV08 · Check the quieter alternatives
+
+P2 · Partial · §08 · World · Needs –
+
+- **Evidence** The remembered weather blend and local glint exist. A distinct set of sparse silence, light or distant-window variations is not established by the captures.
+- **To close** Audit reuse of existing atmospheric effects first. Keep a small geographically credible subset that reads on repeat visits. Verify long ordinary intervals without adding a global pass, forced incident or surprise sound.
+- **Inspect** return.js:30–42, variants.js, src/main.js
+
+## Loss and return
+
+### END01 · Stage the decline over a lived drive
+
+P1 · Partial · §06,09 · Director · Needs ARC07
+
+- **Evidence** The 15–25 active minute timer, lettering, curtains, minor buildings, ambience, weather and cabin changes exist. New rider offers stop at the phase boundary. The staging has no full-drive evidence.
+- **To close** Show earned onset and progressive loss, including an appropriate taper in opportunities, terrain last in the distance and cabin details late. Compare the same route in chase and cockpit, rain and clear. Keep the road, signs, map, collision, handling and feedback usable.
+- **Inspect** director.js:469–474,529–572, variants.js:198–220, index.js:70–78
+
+### END02 · Make disconnection safe and readable
+
+P1 · Verify · §09,12 · Cabin · Needs –
+
+- **Evidence** D01–05, a post-farewell pause, a 1.5 s settled gate, simulated breath and a 5.7 s key hint exist. Near-black may resemble a freeze when muted.
+- **To close** Drive onward without stopping, then test a slope, crash, restart, coast to rest and a safe park. Never brake for the player. Check subtle cabin feedback while muted, controls, hint and actual key using keyboard, touch and controller. No medical cue or death text.
+- **Inspect** ending.js:26–53, director.js:529–572, tests/narrative-key.mjs
+
+### END03 · Reveal a personal place on restart
+
+P1 · Partial · §09 · Cinematic · Needs END02
+
+- **Evidence** The current restart uses one fade. Weather recalls a remembered place immediately. A personal road is selected on a later eligible launch. Headlamps still depend on live conditions.
+- **To close** Stage headlights, dashboard, road, then a discernible personal detail in the same session. Compare two different histories. Keep the real starter, no second ignition, forced relocation or changed geography.
+- **Inspect** ending.js:26–53, return.js:8–42, src/main.js:577–579
+
+### END04 · Retain the reconstructed world
+
+P1 · Verify · §09 · Director · Needs ARC09, END03
+
+- **Evidence** Bounded preferences, personal weather and deferred return exist. A forced restart and isolated new-visit location were sampled.
+- **To close** Test a favourite stop, repeated road, different weather, rider traces and an inland history across normal relaunches. Respect explicit starts and saves. Verify researchers stay silent, the dome remains dark and optional fisherman and free driving survive the final roll.
+- **Inspect** return.js, director.js:475–482,529–572, meridian.js
+
+### END05 · Finish actual credits
+
+P1 · Partial · §09,10 · Lead · Needs ARC02
+
+- **Evidence** The current 24 s roll has five lines including place and vendor credits. It has no recorded sign-off against contributors and asset notices.
+- **To close** Reconcile actual authorship, voice, character, tools, materials and notices with the release build. Check discreet title, readable timing, uninterrupted steering, accessibility, save and resume, and no repeated roll.
+- **Inspect** ending.js:11–12,54–62, public/credits.html, cast.json
+
+## Performance and release
+
+### PERF01 · Measure the actual game on hardware
+
+P1 · Partial · §11,12 · Performance · Needs –
+
+- **Evidence** The browser harness uses QA and up to 350 frames of Shift/W input. Earlier software-rendered visits sampled four frames each. Neither establishes hardware frame pacing.
+- **To close** Add a normal launch and matched route inputs. Run baseline and release interleaved on the same computer and phone, identical seed, quality, weather and camera. Segment ordinary, introduction, loading, arrival, seated, exit, transitions and reconstruction. Record median, P95, P99 and slow frames without reducing quality.
+- **Inspect** tools/narrative/bench-browser.mjs:47–55,93–143, performance.md:97–121
+
+### PERF02 · Isolate long physics and rendering frames
+
+P1 · Verify · §12 · Performance · Needs PERF01
+
+- **Evidence** Prior fixed-step comparisons found 7 of 15 routes over +5% P95 and 8 over +10% P99. Steps over 50 ms went from 68 to 69. These are physics timings. Cause remains open.
+- **To close** Repeat the 15 routes including Black Fell, reservoir, Greywater at 183 m and regional bends at 1,904 m. Separate collision slices, streaming and scheduler time. Target ordinary hardware frame P95 within 5%, investigate P99 over 10% and remove repeatable new stalls over 50 ms.
+- **Inspect** performance.md:50–78, performance.json, tools/narrative/bench-routes.mjs
+
+### PERF03 · Recheck startup with voices
+
+P1 · Verify · §10,12 · Performance · Needs PERF01
+
+- **Evidence** The static gzip increase is 36,032 bytes including 896 for playback. The 20 clips total 511,840 bytes on demand. The earlier +33,063 bytes through unlock measured the pre-voice build.
+- **To close** Measure release cold and warm bytes before unlock, through first control excluding deliberate story time, skipped and returning. Check A01 against the 1.8 s timeout, slow connection and blocked media. Keep required boot growth below 1 MB where practical and actors lazy.
+- **Inspect** performance.md:97–121, voices.md, dialogue.json, tools/narrative/bench-build.mjs
+
+### PERF04 · Trace update cost and the first sounds
+
+P1 · Verify · §10,12 · Performance · Needs PERF01
+
+- **Evidence** Synthetic scheduling means met the 0.5 ms target. Earlier probes saw 162.6 ms context, 62–78 ms director and 55–60 ms first breath outliers. Attribution in the live loop remains unknown.
+- **To close** Instrument audio preparation, location query, director, physics, worker and streaming costs on device. Report mean director below 0.5 ms per frame and trace any repeat spike through the real first drive and transitions.
+- **Inspect** performance.md:125–140, tools/narrative/bench-director.mjs
+
+### PERF05 · Soak the caches through repeated encounters
+
+P1 · Verify · §10,12 · Performance · Needs PERF01
+
+- **Evidence** A bounded update design, one actor, pooling and local effects exist. Sustained browser heap, GPU and decode behaviour remain unmeasured.
+- **To close** Log heap, GPU estimates, draws, triangles, textures, requests, active voices and actor ownership through long drives, aborted requests, back navigation, weather, opening replays and all releases. Verify no sustained growth, eager cast, duplicate scene or permanent extra pass.
+- **Inspect** index.js, passenger.js, variants.js, tests/narrative-environment-cost.mjs
+
+### QA01 · Resolve the existing streaming test mismatch
+
+P1 · Fix · §12 · QA · Needs –
+
+- **Evidence** The separate test failed again with 13 retained buffers versus 8 expected. Size 900 is the county case, capped at 32. This predates the narrative work and is outside the 12 current tests.
+- **To close** Establish intended capacity for each mode. Align the implementation and test with that contract, exercise actual overflow, reuse and disposal and rerun on both builds. Keep the test meaningful.
+- **Inspect** tests/streaming-pool.mjs:9, src/world-resources.js:33, performance.md
+
+### QA02 · Test flag isolation and production boundaries
+
+P1 · Verify · §01,11,12 · QA · Needs ARC06
+
+- **Evidence** Seven flags, dev-only rehearsals and a separate save exist. Legacy caretaker and other isolated lab routes still exist intentionally.
+- **To close** Run each switch independently, all off and mixed resume states. Confirm normal driving, saves, no old story leaking into a normal visit and no dev controls or storyboard media in production. Verify isolated inspect, force, advance, preview, pickup, variant, ending and reset tools.
+- **Inspect** flags.js, lab.js, director.js:653–729, src/main.js:187–200,707
+
+### QA03 · Rerun the full regression matrix
+
+P1 · Verify · §12 · QA · Needs QA01, RIDE10
+
+- **Evidence** 12 current narrative checks passed. Prior runs include 26 legacy, 212 quick and 37 contracts, with overlapping scope. The default suite omits device, all-rider and environment-cost passes.
+- **To close** Repeat suites on candidate and baseline. Drive coast, junctions, Greyhaven, bridges, forest and summit. Check fixed step, steering, tyres, suspension, handbrake, barriers, recovery, camera, audio, starter, wipers, weather, map position and minimap, terrain, indexed queries, workers, pooling, collisions and adaptive quality.
+- **Inspect** tools/run-checks.mjs:29–33, tools/narrative/bench-regressions.mjs, audit-suite.json
+
+### QA04 · Run an actual input and accessibility pass
+
+P1 · Verify · §03,05,09,12 · QA · Needs –
+
+- **Evidence** Desktop simulation and key rehearsal exist. Mobile, real controllers, portrait and sound-off comprehension still need device checks.
+- **To close** Verify keyboard, touch, controller, disconnect and reconnection, audio permission denial, phone rotation, safe areas, caption contrast and size, pause, background and resume during opening, pickup, mirror, collision and the dark restart. Ensure the live map stays usable.
+- **Inspect** src/game-ui.js, opening.js, ending.js, tests/narrative-opening.mjs
+
+### QA05 · Test the story without explaining it
+
+P1 · Verify · §01,02,06,09,12 · Research · Needs ARC07, SEA03, END04, RIDE03
+
+- **Evidence** Technical tests and briefed review cannot establish whether people infer the private premise or want to pick someone up.
+- **To close** Use unbriefed players for uninterrupted 90–150 minute or longer drives including refusals, watching continuously and avoiding the dome. Record their words before any explanation. Can they infer the sibling bond, independent choices, reversal and last window? Check solitude and surprise without requiring one reading, missions or forced control.
+- **Inspect** Elsewhere-Main-Session.txt:8–18,100–104,254, review.md
+
+### QA06 · Maintain the release evidence and handoff
+
+P1 · Partial · §10,11,12 · Lead · Needs QA02, QA03, QA04, QA05, PERF02, PERF03, PERF04, PERF05, VO11, ART04
+
+- **Evidence** An integration log, registers, two review movies, reproducible tools and local captures exist. Clips are studies. There is no full release sign-off.
+- **To close** At each milestone record roles, interfaces, files, costs, licences and tests. Before sign-off refresh registers, attach a playable build with uncut captures and compare boards and baseline. Review every remaining task and exception. Exclude private docs, references and tools from the game.
+- **Inspect** README.md, cast.json, evidence.json, director.md, tools/narrative/voice/README.md

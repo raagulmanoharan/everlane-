@@ -1,0 +1,91 @@
+{
+  "suite": "narrative",
+  "passed": true,
+  "complete": true,
+  "results": [
+    {
+      "name": "narrative-session",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 516
+    },
+    {
+      "name": "narrative-continuity",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3315
+    },
+    {
+      "name": "narrative-opening",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 383
+    },
+    {
+      "name": "narrative-key",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 149
+    },
+    {
+      "name": "narrative-sound",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 93
+    },
+    {
+      "name": "narrative-places",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 4530
+    },
+    {
+      "name": "narrative-approach",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3114
+    },
+    {
+      "name": "narrative-driving",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 18206
+    },
+    {
+      "name": "narrative-passenger",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 3844
+    },
+    {
+      "name": "narrative-director",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 605
+    },
+    {
+      "name": "narrative-variants",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 2829
+    },
+    {
+      "name": "narrative-trip",
+      "passed": true,
+      "status": 0,
+      "signal": null,
+      "wallMs": 9120
+    }
+  ]
+}

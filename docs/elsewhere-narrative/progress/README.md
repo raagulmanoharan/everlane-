@@ -1,6 +1,8 @@
 # Elsewhere | Implementation log
 
-This is the working plan and checklist. The immutable references above came from `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a`. The game checkpoint is `7027de3` on `feat/west-reach-homecoming`. Only the twelve files under the supplied path were imported at `069c54a`. A tree diff of that commit against the source path was empty. No merge of old game code, save migration, voice generation or remote publication.
+**[Open work and acceptance criteria](remaining.md)** · [New edge cases](probes.json) · [Latest narrative checks](audit-suite.json)
+
+Use the open register to decide what to implement or verify next. This page records earlier milestones and their evidence. The immutable references above came from `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a`. The game checkpoint is `7027de3` on `feat/west-reach-homecoming`. Only the twelve files under the supplied path were imported at `069c54a`. A tree diff of that commit against the source path was empty. No merge of old game code, save migration, voice generation or remote publication.
 
 ## Plan and ownership
 
@@ -18,7 +20,7 @@ This is the working plan and checklist. The immutable references above came from
 | 08 | Lead, QA | 04–07 | tools/narrative | Compare captures with boards and rerun baseline | [Opening comparison](opening.md), [revised shots](review.md) and repeated Jolt drives reviewed. Hardware acceptance open. |
 | 09 | Director, geography, character | 07 | lines.js, variants.js, people | Other four riders, reactive radio, persistent sites | Integrated. [Event catalogue and 73 caption-only cues](director.md), rig fits and local variants tested. |
 | 10 | Lead, director | 05, 09 | ending.js, director.js | Evidence-gated decline, key and recovery at rest, credits, continued drive | Integrated. Parked blackout and E restart sampled. Accelerated branches and new-visit location tested. |
-| 11 | Lead, QA | 08–10 | progress | Regressions, costs, missing recordings, open work | [Performance](performance.md) and [remaining production work](review.md). Software tests establish function. Device and audio sign-off open. |
+| 11 | Lead, QA | 08–10 | progress | Regressions, costs, missing recordings, open work | [Performance](performance.md) and [remaining production work](remaining.md). Software tests establish function. Device and audio sign-off open. |
 | 12 | Voice and performance | 04, 07 | Twenty MP3s, gesture loading, jaw movement | Voiced introduction and first ride | [Casting, tests and remaining work](voices.md). |
 
 ## Review set
@@ -33,7 +35,7 @@ This is the working plan and checklist. The immutable references above came from
 - Fresh browser play and Escape were checked against the private development build. The car's three coordinates matched exactly across the skip. The UI stayed in play, the first-visit flag was written and no rehearsal interface was exposed. A separate, uninstrumented QA link entered gameplay beside the waiting photographer at Greywater. Both checks used clean Chromium profiles on local software WebGPU and reported zero page errors. The first photographer link check preceded the last material revisions.
 - 12 of 12 narrative checks passed again after the final pool edit. The legacy encounter suite passed all 26 checks. The standard quick suite completed with 212 of 212 passing. A separate reverse pass repeated 77 of those checks. Both revisions passed the same 37 driving and rendering contract checks. Suites overlap. The separate, pre-existing capacity assertion in `tests/streaming-pool.mjs` still fails as documented in [performance](performance.md).
 - Repeated 15-route comparisons cover the real physics and road generation. The game loop, sound and rendered frames have separate checks. There is no target-device sign-off. The build including speech adds 36,032 gzip bytes over the initial baseline, including 896 bytes for voice playback. No actor file is fetched on the normal cold start measured here.
-- Read the [review and unresolved work](review.md). The opening and first ride have voices. The other 73 lines still need recordings. A complete multi-hour human drive, hardware frame pacing and the emotional interpretation of the final act remain open.
+- Read the [visual review](review.md) and [open register](remaining.md). The opening and first ride have voices. The other 73 lines still need recordings. A complete multi-hour human drive, hardware frame pacing and the emotional interpretation of the final act remain open.
 
 ## Working branch and recovery
 
