@@ -46,12 +46,23 @@ const peak={},ray=new T.Raycaster();
 body.material.side=T.DoubleSide;
 for(const place of [V(-2.75,.045,.16),V(-3.6,-.045,-3),V(-2.45,.043,4.7)]){
   const heading=-2.63,walk=perf.plan(place,heading),last={};
+  const soles=[point('L_Foot'),point('R_Foot')];
+  let hailHeight=0;
   for(let frame=-120;frame<60*(walk+2.592+ENTRY_SECONDS+8);frame++){
     const time=frame/60,entry=time-walk-2.592,seat=entry-ENTRY_SECONDS;
     const [phase,t]=time<0?['waiting',2+time]:entry<0?['approach',time]:seat<0?['entry',entry]:['riding',seat];
     const angle=perf.update(1/60,phase,t,{origin:{point:place,heading},wave:time<0?1:0});
     assert.ok(angle>=0&&angle<=1.075);
     man.updateMatrixWorld(true);
+    if(phase==='waiting'){
+      for(const [i,side] of ['L_Foot','R_Foot'].entries()){
+        const p=point(side);
+        if(frame===-120)soles[i].copy(p);
+        assert.ok(p.distanceTo(soles[i])<.003,'sole moves during the greeting '+t);
+      }
+      hailHeight=Math.max(hailHeight,point('R_Hand').y-place.y);
+    }
+    if(frame===0)assert.ok(hailHeight>1.37&&hailHeight<1.58,'one shoulder-height signal '+hailHeight);
     if(phase==='entry'&&t>.04&&t<2.07){
       const support=t<1.08?'R_Foot':t<1.58?'L_Foot':t<2.06?'R_Foot':'L_Foot';
       assert.ok(point(support).distanceTo(last[support])<.001,'shoe should stay planted '+support+' '+t);

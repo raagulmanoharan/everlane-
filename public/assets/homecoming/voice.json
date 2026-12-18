@@ -1,55 +1,67 @@
 {
-  "engine": "Kokoro 82M v1.0 (Apache-2.0), kokoro-onnx 0.6.1 (MIT), CPU",
-  "voice": "Stock bm_george 81% and bm_daniel 19%. Synthetic, offline. Dunwich pronounced as in Suffolk.",
+  "engine": "Qwen3-TTS 1.7B VoiceDesign, Apache 2.0. CPU, offline, no reference voice.",
+  "runtime": "https://github.com/ServeurpersoCom/qwentts.cpp/tree/f7e9ad57e01b2fb6a3f55785d683e09a19cc0153",
+  "source": "https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/tree/b7ee2e8c7459c3bea99da23e3d178125a7d1713c",
+  "model": "qwen-talker-1.7b-voicedesign-Q4_K_M.gguf",
+  "modelSHA256": "7605ed0cc5e72059f27468c27f70c070e05d1cc0c7b1c76bfb9cba717a59eee3",
+  "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
+  "codecSHA256": "1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94",
+  "language": "English",
+  "seed": 843,
+  "maxNew": 394,
+  "instruction": "A distinctly elderly British male voice with a thick non-rhotic regional English accent from the English countryside. Sounds 80 years old, a shaky, thin and slightly raspy tenor, breathy, a trace of a gentle smile. His accent is pronounced, colloquial British English. Speaks very slowly with many hesitations, thinking aloud on a long drive. Soft and friendly, ordinary, wonderfully human.",
+  "text": "Going towards Dunnitch? ... God, I haven’t been in one of these in years. ... Do you ever miss a place while you’re still there? ... I used to sit in my kitchen, looking out at the garden, and feel terribly homesick. ... Never understood that.",
+  "takeSHA256": "08c68f2e53c31f6dddd17829e43c4be238b3b68a38c3485b66339e993337e555",
   "files": {
     "dunwich": {
       "text": "Going towards Dunwich?",
-      "reading": "Going towards Dunnitch?",
-      "pace": 0.94,
       "seconds": 2.262,
-      "sha256": "0543809017b4ae41cfde59c9b3021cf8a956561f8ac03c358606ecde8d8b31e1"
+      "cut": [
+        0,
+        2.12
+      ],
+      "tempo": 0.99,
+      "sha256": "0f6f1b6b317e9efa3791970eb66c15159d02210fa080176a2fe402bd685a4656"
     },
     "years": {
       "text": "God, I haven’t been in one of these in years.",
-      "reading": "God, I haven’t been in one of these in years.",
-      "pace": 0.92,
-      "seconds": 3.443,
-      "sha256": "6cec23243bfb8b5f21fbc5f8aa7bc2d75fb711aff5609d573f846c34781cb9a1"
+      "seconds": 3.95,
+      "cut": [
+        2.135,
+        6.08
+      ],
+      "tempo": 1,
+      "sha256": "8d2fcbf19b37892ce9b97400180a9e0cd29d5600076edff20477e5f8ad25f7cb"
     },
     "place": {
       "text": "Do you ever miss a place while you’re still there?",
-      "reading": "Do you ever miss a place, while you’re still there?",
-      "pace": 0.88,
       "seconds": 3.457,
-      "sha256": "a201e10f40edaaed33480f34746fadf0f6a36cf1b04dd3c93c24d033371e781a"
+      "cut": [
+        6.095,
+        9.54
+      ],
+      "tempo": 1,
+      "sha256": "a0702f24958d8f78c542009f7b9cc49a0bd518c8fe3528c72e6b385aa84a954d"
     },
     "garden": {
       "text": "I used to sit in my kitchen, looking out at the garden, and feel terribly homesick.",
-      "reading": "I used to sit in my kitchen, looking out at the garden... and feel terribly homesick.",
-      "pace": 0.88,
       "seconds": 6.547,
-      "sha256": "a005c1cec93af4dce9886032dc533a28ee5e4c0fb87b0053d27fdebf3123ebde"
+      "cut": [
+        9.58,
+        15.975
+      ],
+      "tempo": 0.99,
+      "sha256": "c207415e640609a80bc45d33e395cc781ba24710a4243945e518b188f6510010"
     },
     "never": {
       "text": "Never understood that.",
-      "reading": "Never understood that.",
-      "pace": 0.98,
       "seconds": 2.177,
-      "sha256": "a66405e74928f053ccfb6793758f46c397a17562cac5768edbb65749e008c76d"
+      "cut": [
+        15.99,
+        17.6
+      ],
+      "tempo": 1,
+      "sha256": "008121980cfcddb2233379d9e55443beb63949addf4d01ce8cd0b15296fc978b"
     }
-  },
-  "sources": [
-    {
-      "name": "kokoro-v1.0.onnx",
-      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
-      "bytes": 325505369,
-      "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
-    },
-    {
-      "name": "voices-v1.0.bin",
-      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
-      "bytes": 28214398,
-      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
-    }
-  ]
+  }
 }

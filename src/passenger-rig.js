@@ -81,7 +81,7 @@ export function passengerRig(root){
       leg(foot,v(sign*.17,.13+p.knee,-1),rot(anklePitch||0,p.ankleYaw,0));
       arm(wrist,elbow,frame(reach,edge).multiply(palm));
       thumb.node.quaternion.copy(thumbRest);
-      if(p.rub)thumb.node.quaternion.multiply(thumb.rotation.setFromAxisAngle(thumbAxis,sign*.74*p.rub));
+      if(p.rub)thumb.node.quaternion.multiply(thumb.rotation.setFromAxisAngle(thumbAxis,sign*1.03*p.rub));
       for(const {joint,rest,axis,factor,inward,spread} of fingers){
         const q=joint.node.quaternion.copy(rest);
         if(inward&&p.rub)q.multiply(joint.rotation.setFromAxisAngle(inward,spread*p.rub));

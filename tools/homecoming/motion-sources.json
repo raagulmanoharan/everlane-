@@ -1,0 +1,18 @@
+{
+  "wave_01": {
+    "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_wave_01.max.fbx",
+    "sha256": "42ec91d2f077fe02321b2e929d878b10ec86936c3c43d11310001050a4d79c73"
+  },
+  "walk_slow_01": {
+    "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_xy/m_walk_slow_01.max.fbx",
+    "sha256": "8c5e5ed18be9e1062a26d230677d2801a679c70fd67f8aa8de14ff37f6d20577"
+  },
+  "sit_chair_idle_look_around": {
+    "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_look_around.max.fbx",
+    "sha256": "08fbd2b1a75fa6c697e652905749187bc0cd5647d20bc6184d618032972cf3c2"
+  },
+  "idle_waiting_01": {
+    "url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Animations/all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
+    "sha256": "a287fdd909c26e66841e8982336a754d7765153e302793a7b744e45deeacf751"
+  }
+}

@@ -36,10 +36,10 @@ const bind=sample(parts,true),carriage=sample([body,windows],true);
 const path=new T.Vector3(...(process.env.FROM||'-2.75,.038,.16').split(',').map(Number));
 const walk=perf.plan(path,-2.63),until=Number(process.env.END)||12;
 const file=fs.openSync(dir+'/poses.bin','w'),frames=[];
-for(let i=Math.ceil(-(walk+2.592)*fps);i<=until*fps;i++){
-  const t=i/fps,phase=t<0?'approach':t<5.95?'entry':'riding';
-  const age=t<0?t+walk+2.592:t<5.95?t:t-5.95;
-  const angle=perf.update(1/fps,phase,age,{origin:{heading:-2.63,point:path},voice:Math.max(0,.32*Math.sin(t*17)),look:t>9&&t<13?-.48:.19*Math.sin(.245*(t-5.95)),steer:t>13?.64*Math.cos(t*1.1):0,braking:t>13?.48*Math.sin(t*1.33):0});
+for(let i=Math.ceil(-(walk+2.592+3)*fps);i<=until*fps;i++){
+  const t=i/fps,phase=t<-(walk+2.592)?'waiting':t<0?'approach':t<5.95?'entry':'riding';
+  const age=phase==='waiting'?t+walk+2.592+3:t<0?t+walk+2.592:t<5.95?t:t-5.95;
+  const angle=perf.update(1/fps,phase,age,{origin:{heading:-2.63,point:path},wave:phase==='waiting'?1:0,voice:Math.max(0,.32*Math.sin(t*17)),look:t>9&&t<13?-.48:.19*Math.sin(.245*(t-5.95)),steer:t>13?.64*Math.cos(t*1.1):0,braking:t>13?.48*Math.sin(t*1.33):0});
   man.updateMatrixWorld(true);
   const f=new Float32Array(sample(parts).positions);
   fs.writeSync(file,f);frames.push([t,angle]);

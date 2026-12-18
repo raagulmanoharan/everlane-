@@ -51,14 +51,14 @@ const {chromium}=require('playwright');
     const perf=createPerformance(man);
     scene.add(new T.HemisphereLight(0xfffffa,0xc3b8ae,1.9));const sun=new T.DirectionalLight(0xffeedb,2.15);sun.position.set(-3,4,-4);scene.add(sun,cabin,man);
     const vec=(...a)=>new T.Vector3(...a);
-    const origin={point:vec(-2.75,0,.16),heading:-2.63};
+    const origin={point:vec(-2.75,.038,.16),heading:-2.63};
     const walk=perf.plan(origin.point,origin.heading);
     if(motion){
       const {createDriver}=await import('/src/driver.js');
       const {steering}=await (await fetch('/assets/uploaded-car-surfaces.json')).json();
       const driver=await createDriver({cabin,camera,steering});
       const floor=new T.Mesh(new T.PlaneGeometry(300,300),new T.MeshStandardMaterial({color:0x465051}));
-      floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.receiveShadow=true;scene.add(floor);
+      floor.rotation.x=-Math.PI/2;floor.position.y=.038;floor.receiveShadow=true;scene.add(floor);
       scene.fog=new T.FogExp2(0x798688,.062);scene.background=new T.Color(0x798688);
       renderer.shadowMap.enabled=true;
       scene.traverse(m=>{if(m.isMesh&&m!==floor&&m.name!=='Weather_Glass'){m.castShadow=true;m.receiveShadow=true;}});
