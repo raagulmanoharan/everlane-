@@ -12,7 +12,7 @@
     "eval:drive": "node tools/evaluate-drive.mjs",
     "test:hill-pass": "node tests/hill-pass.mjs && node tests/headlands.mjs && node tests/meridian-ascent.mjs",
     "test:headlands": "node tools/headlands/test-drives.mjs",
-    "test:road-only": "node tests/road-only.mjs",
+    "test:road-only": "node tests/road-only.mjs && node tests/junction-guardrails.mjs",
     "audit:road-only": "node tools/world/road-only-audit.mjs",
     "test:peninsula": "node tests/peninsula-atlas.mjs && node tests/peninsula-driving.mjs && node tools/world/rainshadow/timing.mjs && node tools/world/rainshadow/audit.mjs && node tools/world/rainshadow/journeys.mjs",
     "test:world": "node tools/run-checks.mjs world",

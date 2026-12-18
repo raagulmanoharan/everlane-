@@ -5,31 +5,75 @@ import {roadCells,roadSurfaceCandidates,nearestRoadSurface} from './destination-
 // stations. Index once per immutable journey, never by chunk generation order.
 const indices=new WeakMap(),supportCache=new WeakMap(),supportColliderCache=new WeakMap();
 const connectionCells=new WeakMap();
+const guardedRoutes=new Set(['coast','county','arterial','highway','detour','fork']);
+const COAST_APPROACH=110;
+
+// A paint gap is not always a gap in the verge. Turning lanes start tangent
+// to the through road. Their fans share pavement on the inside, but the
+// curved outside still needs a beam. Sample just behind the rail to resolve
+// coincident seams without putting a second barrier inside the fork.
+function exteriorRail(world,cell,side){
+ const a=cell.points[side],b=cell.points[side+2];
+ if(a[0]===b[0]&&a[2]===b[2])return false; // collapsed side of a turning fan
+ for(const t of [.5,0,1]){
+  // Allow a quarter metre at shared end posts. The middle of the beam
+  // must be clear to within the thickness of the folded steel.
+  const offset=t===.5 ? .05 : .25;
+  const at=k=>{
+   const p=a[k]+(b[k]-a[k])*t,c=cell.centers[0][k]+(cell.centers[1][k]-cell.centers[0][k])*t;
+   return p+(p-c)*offset*2/cell.width;
+  };
+  const x=at(0),z=at(2),y=a[1]+(b[1]-a[1])*t;
+  if(world.highwayActive(z)&&Math.abs(x-world.roadCenter(z))<world.roadHalfWidth(z)+2.5&&Math.abs(y-world.roadHeight(z))<1)return false;
+  if(world.county.candidates(x,z,0).some(q=>q.edge!==cell.edge&&Math.abs(q.surfaceY-y)<1))return false;
+ }
+ return true;
+}
+
 export function receivingCell(world,cell){
- if(!cell.county||!cell.rails?.some(Boolean))return cell;
- let cache=connectionCells.get(world);if(!cache)connectionCells.set(world,cache=new Map());
- if(cache.has(cell.id))return cache.get(cell.id);
+ if(!cell.county)return cell;
+ let cache=connectionCells.get(world);if(!cache)connectionCells.set(world,cache=new WeakMap());
+ const cached=cache.get(cell);
+ if(cached)return cached;
  let rails=cell.rails;
- for(const plan of world.authored().near(cell.center.z,80)){
-  if(plan.receivingRoad?.id!==cell.edge)continue;
+ const route=world.county.roads.get(cell.edge);
+ const rural=world.county.manifest.peninsula&&cell.structure==='ground'&&cell.surface==='asphalt'&&
+  !route.urban&&!route.crosstown&&!route.accessTransition&&route.railPolicy!=='historic-open-verge'&&
+  guardedRoutes.has(cell.role);
+ if(rural&&(cell.junctionApproach||cell.junctionArm)){
+  // Through arms can sit entirely inside the paved fan, even where the
+  // original centreline-based hazard pass allowed a rail.
   rails=rails.map((on,side)=>{
-   if(!on)return false;
+   if(!cell.junctionArm&&(on||cell.edgePaint[side]))return true;
+   return exteriorRail(world,cell,side);
+  });
+ }
+ const coast=rural&&cell.role==='coast';
+ const plans=coast||rails[0]||rails[1] ? world.authored().near(cell.center.z,coast?COAST_APPROACH+10:80) : [];
+ for(const plan of plans){
+  if(plan.receivingRoad?.id!==cell.edge)continue;
+  const road=siteReceivingRoad(world,plan);
+  const approach=coast&&plan.journey.junctions.some(j=>Math.abs(road.receivingSample(j.z).s-cell.station)<COAST_APPROACH);
+  rails=rails.map((on,side)=>{
+   if(!on&&!(approach&&cell.edgePaint[side]))return false;
    const a=cell.points[side],b=cell.points[side+2];
    for(const t of [0,.25,.5,.75,1]){
     const x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t,y=a[1]+(b[1]-a[1])*t;
-    const road=siteReceivingRoad(world,plan);
-    // A car finishes merging inside the receiving lane after the graph port
-    // at the road edge. Give that physical taper a guarded runout, shared by
-    // the visible rail and collision mesh, on the connected side only.
-    if(plan.journey.junctions.some(j=>Math.abs(z-j.z)<70&&(x-road.roadCenter(z))*j.side>0&&Math.abs(y-road.roadHeight(z))<.5))return false;
+    // Keep the long merge taper for returning cars. At a coastal entrance
+    // reserve one panel before the split, then follow the actual access lane.
+    for(const j of plan.journey.junctions){
+     if((x-road.roadCenter(z))*j.side<=0||Math.abs(y-road.roadHeight(z))>=.5)continue;
+     if(approach&&j.edge==='main'){
+      if(Math.abs(road.receivingSample(j.z).s-road.receivingSample(z).s)<8)return false;
+     }else if(Math.abs(z-j.z)<70)return false;
+    }
     if(roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(q=>q.distance<q.width/2+1.5&&Math.abs(q.surfaceY-y)<.4))return false;
    }
    return true;
   });
  }
- const result=rails===cell.rails?cell:{...cell,rails};
- if(cache.size>=2048)cache.delete(cache.keys().next().value);
- cache.set(cell.id,result);return result;
+ const result=rails[0]===cell.rails[0]&&rails[1]===cell.rails[1]?cell:{...cell,rails};
+ cache.set(cell,result);return result;
 }
 const tile=v=>Math.floor((v+32)/64),key=(x,z)=>`${x},${z}`;
 function indexed(plan){

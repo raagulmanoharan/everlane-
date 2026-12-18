@@ -20,6 +20,7 @@ import {createMeasuredTerrain} from './measured-terrain.js';
 import {createOrderedBoundsIndex} from './ordered-bounds-index.js';
 import {decodeCountyFloatsAsync} from './county-float-codec.js';
 export const COUNTY_QUERY_INDEX_BUDGET=Object.freeze({buckets:128,bytes:2*1024*1024});
+const JUNCTION_RUNOUT=48; // six typical eight-metre approach panels
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => {
@@ -487,6 +488,10 @@ export function createCountyAtlas({
         centerMarking: r.centerMarking,
         accessTransition: r.accessTransition,
         roadLength: r.length,
+        // Count real exits, not ordinary curve splices or tile boundaries.
+        junctionApproach: r.connections?.some(({node,s}) =>
+          (degree.get(node) || 0) >= 3 && s >= points[a+3]-JUNCTION_RUNOUT && s <= points[c+3]+JUNCTION_RUNOUT),
+        junctionArm: r.connections?.some(({node})=>junctionById.has(node)),
         edgePaint: [!(points[a + 6] & 8), !(points[a + 6] & 16)],
         surface: r.surface || "asphalt",
         targetSpeed: r.speed,
@@ -896,13 +901,10 @@ export function createCountyAtlas({
     cellsNear,
     cellItemsNear,
     cellItemsForRoad,
-    // Terminals depend on the actual hazard runout and junction mask.
-    // The baked edge flags alone would cap every panel on a steep slope.
-    railContinues(road,index,side){
+    // Look up the neighbouring panel even across a streaming tile boundary.
+    roadCell(road,index){
       const r=roads.get(road);
-      if(!r||index<0||index>=r.count-1)return false;
-      const i=r.start+index;
-      return cellRails(i,r,points[i*stride+6])[side];
+      return r && index>=0 && index<r.count-1 ? cell(r.start+index) : null;
     },
     grade,
     access,

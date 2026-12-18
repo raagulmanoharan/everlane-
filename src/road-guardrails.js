@@ -41,7 +41,9 @@ export function prepareJourneyRails(plan,cells){
  for(const cell of cells){
   const local=localRoadPoint(plan,cell.center.x,cell.center.z),outside=Math.abs(local.x)>plan.width/2+12||local.z< -plan.depth/2-16||local.z>plan.depth/2+16;
   const stations=hazards.get(cell.edge);let i=indices.get(cell.edge);while(i<stations.length&&stations[i]<cell.fromS-20)i++;indices.set(cell.edge,i);
-  const coastalEdge=['keeper_pier','last_mile_overlook'].includes(plan.id)&&cell.role==='main'&&cell.toS>55;
+  // Start the seaward run at the mouth. The receiving-road clearance below
+  // keeps the merging side open until the pavements actually separate.
+  const coastalEdge=['keeper_pier','last_mile_overlook'].includes(plan.id)&&cell.role==='main';
   const protectedRoad=cell.structure==='deck'||outside&&(coastalEdge||i<stations.length&&stations[i]<=cell.toS+20);
   cell.rails=[false,false];
   const bend=sharp.get(cell.edge);

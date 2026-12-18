@@ -23,7 +23,7 @@ import {drawSurveyMap} from './survey-wayfinding.js';
 import {journeyWayfinding} from './journey-wayfinding.js';
 import {sitePoint} from './authored-sites.js';
 import {journeyFixtures,journeyFixtureColliders} from './journey-fixtures.js';
-import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads} from './authored-road-surfaces.js';
+import {authoredRoadCellsForTile,authoredRoadSupports,deckRailQuads,receivingCell} from './authored-road-surfaces.js';
 import {createRoadFinishMaterial,createMuddyPullOff} from './road-finish-material.js';
 import {mapBoardPose} from './sign-orientation.js';
 import {drawWayfindingArrow} from './wayfinding-arrow.js';
@@ -225,7 +225,8 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      }
     }
     if(!valleyRail)for(const dir of [-1,1]){
-     if(world.county.railContinues?.(cell.edge,cell.index+dir,side))continue;
+     const next=world.county.roadCell?.(cell.edge,cell.index+dir);
+     if(next&&receivingCell(world,next).rails[side])continue;
      const end=dir<0?p:q;
      box(end[0]+nx*.11,end[1]+.77,end[2]+nz*.11,.26,.48,.20,materials.metal,yaw);
      box(end[0]+nx*.11,end[1]+.79,end[2]+nz*.11,.11,.19,.225,world.roadsideReflector||materials.concrete,yaw);
