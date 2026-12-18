@@ -121,3 +121,9 @@
   .county-map{--inset:10px}
   .chart-north,.chart-ruler{display:none}
 }
+.driving-map{
+  position:absolute;top:max(22px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));
+  width:clamp(108px,20vmin,184px);height:auto;aspect-ratio:1;
+  border:1px solid #efe8ca55;border-radius:50%;background:#102120d9;
+  box-shadow:0 2px 12px #0004;pointer-events:none;
+}

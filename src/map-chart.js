@@ -228,3 +228,62 @@ export function createMapChart(world,paths,redraw){
   }
   return paint;
 }
+
+// North up, like the county chart, but at street scale. Cache only nearby
+// road geometry. The marker moves within the middle of the view as it follows.
+export function createDrivingMap(canvas,world,paths){
+  const c=canvas.getContext('2d');
+  const size=180,scale=.6,reach=300;
+  canvas.width=canvas.height=size*2;
+  let cx,cz,tileX,tileZ,streets,highways,line,source,last;
+  function roads(x,z){
+    tileX=x;tileZ=z;
+    streets=new Path2D();highways=new Path2D();
+    for(const {r,points:p,bounds:[x0,z0,x1,z1]} of paths){
+      if(x0>x+reach||x1<x-reach||z0>z+reach||z1<z-reach)continue;
+      const path=r.kind==='highway'||r.width>=10?highways:streets;
+      let start=true;
+      for(let i=r.start*8,end=i+r.count*8;i<end;i+=8){
+        if(Math.abs(p[i]-x)>reach+32||Math.abs(p[i+2]-z)>reach+32){start=true;continue;}
+        if(start)path.moveTo(p[i],-p[i+2]);else path.lineTo(p[i],-p[i+2]);
+        start=false;
+      }
+    }
+    const lo=Math.max(COUNTY.trunk.minZ,Math.floor((z-reach)/4)*4);
+    const hi=Math.min(COUNTY.trunk.maxZ,z+reach);
+    for(let i=lo;i<=hi;i+=4){
+      if(i===lo)highways.moveTo(world.roadCenter(i),-i);else highways.lineTo(world.roadCenter(i),-i);
+    }
+  }
+  return function paint({x,z},heading,route,now){
+    const jump=!last||Math.hypot(x-last.x,z-last.z)>35;
+    if(!jump&&source===route&&(now-last.time<40||
+      Math.hypot(x-last.x,z-last.z)<.1&&Math.abs(heading-last.heading)<.003))return;
+    last={x,z,heading,time:now};
+    if(jump){cx=x;cz=z;}
+    const d=Math.hypot(x-cx,z-cz);
+    if(d>36){cx+=(x-cx)*(1-36/d);cz+=(z-cz)*(1-36/d);}
+    if(!streets||Math.max(Math.abs(cx-tileX),Math.abs(cz-tileZ))>120)roads(cx,cz);
+    if(source!==route){
+      source=route;line=null;
+      if(route){line=new Path2D();traceRoute(line,route);}
+    }
+    c.setTransform(2,0,0,2,0,0);
+    c.clearRect(0,0,size,size);
+    c.save();c.translate(size/2,size/2);c.scale(scale,scale);c.translate(-cx,cz);
+    c.lineCap='round';c.lineJoin='round';
+    c.lineWidth=7;c.strokeStyle='#a8afa4';c.stroke(streets);
+    c.lineWidth=12;c.strokeStyle='#c9c5ae';c.stroke(highways);
+    c.lineWidth=1.6;c.strokeStyle='#505850';c.setLineDash([7,11]);c.stroke(highways);c.setLineDash([]);
+    if(line){
+      c.lineWidth=6;c.strokeStyle='#654821';c.stroke(line);
+      c.lineWidth=4;c.strokeStyle='#ffcc7e';c.stroke(line);
+    }
+    c.restore();
+    const u=a=>size/2+(a-cx)*scale,v=b=>size/2-(b-cz)*scale;
+    if(route)waypoint(c,u(route.x),v(route.z),2.6,1);
+    driver(c,u(x),v(z),heading,2);
+    c.fillStyle='#fffbea';c.font='bold 12px sans-serif';c.textAlign='center';
+    c.shadowColor='#101817';c.shadowBlur=4;c.fillText('N',size/2,17);c.shadowBlur=0;
+  };
+}

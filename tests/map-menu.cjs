@@ -163,6 +163,18 @@ fs.mkdirSync(out,{recursive:true});
     assert((await state()).opened);
     await press('m');
     assert.equal(await page.evaluate(()=>document.body.dataset.uiState),'playing');
+    // Free driving must keep tracking even after the last route is cleared.
+    const mini=page.locator('#game-hud .driving-map');
+    await page.evaluate(()=>window.__everwild.advance(0));
+    assert(await mini.isVisible());
+    const before=await mini.evaluate(c=>c.toDataURL());
+    await page.waitForTimeout(60);
+    await page.evaluate(()=>window.__everwild.advance(1,['gas']));
+    assert.equal((await state()).route,null);
+    assert.notEqual(await mini.evaluate(c=>c.toDataURL()),before,'nearby roads and car should move');
+    await press('m');
+    assert(await mini.isHidden());
+    await verify(null);
     assert.deepEqual(errors,[]);
     console.log('PASS');
   }finally{await browser.close();}
