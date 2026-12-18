@@ -7,7 +7,7 @@ import {createRecordedCarAudio} from './recorded-car-audio.js';
 import {createPatrolAudio} from './patrol-audio.js';
 import {CUTS} from './patrol-script.js';
 
-// No AudioContext, downloads or playback are created before a driving gesture.
+// Initialise only on entry. The opening may need an explicit sound gesture.
 export function createDrivingAudio({contextFactory,seed=1,recordingBank='original',voiceClips}={}) {
   let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
@@ -37,7 +37,12 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     return true;
   }
   async function unlock(){
-    if(disposed)return false;if(pending)return pending;
+    if(disposed)return false;
+    if(pending){
+      // Autoplay policy can leave the original resume pending until a tap.
+      if(context?.state==='suspended'&&globalThis.navigator?.userActivation?.isActive)void context.resume().catch(()=>{});
+      return pending;
+    }
     pending=(async()=>{
       try{
         if(!context&&!initialize())return false;
@@ -96,6 +101,7 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     ignition.finish();disposed=true;active=false;status='disposed';recordedAudio?.dispose();worldAudio?.dispose();weatherAudio?.dispose();roadAudio?.dispose();master?.disconnect();limiter?.disconnect();context?.close().catch(()=>{});
   }
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,
+    get running(){return active;},holdOpening(){patrol?.pause();},
     echo:kind=>active?patrol.echo(kind):null,
     startEngine:()=>ignition.begin(context,master),
     ignitionTime:()=>ignition.elapsed(),

@@ -171,7 +171,7 @@ try {
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   let driveStartStorage;try{driveStartStorage=window.localStorage;}catch{}
   let intro=crosstownIntro(county,params,driveStartStorage);
-  const patrolPose=wantsPatrol(params,intro)?caretakerStart(world):null;
+  const patrolPose=wantsPatrol(params)?caretakerStart(world):null;
   const scenic=destination?null:scenicDriveStart(world,params.get('route'));
   const destinationPose=patrolPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
@@ -194,16 +194,12 @@ try {
   let paused=true;
   const parked=new Set(['brake']),motion={};
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const automaticEntry=(!!scenic||params.has('qa'))&&!params.has('menu');
+  const automaticEntry=(!!patrolPose||params.get('opening')==='0'||!!scenic||params.has('qa'))&&!params.has('menu');
   let started=false,engineTime=-1,engineOff=false,rollingStart=automaticEntry&&!patrolPose;
   const coast=createCaretakerCoast({scene,world});
   const film=patrolPose?createPatrolOpening({
-    app:$('app'),coast,cockpit,audio:drivingAudio,reducedMotion:reduceMotion,
-    cut(cabin){
-      const mode=cabin?'cockpit':'third-person';
-      if(cameras.mode!==mode)toggleCamera(mode);
-      post.resetMotion();
-    },
+    app:$('app'),audio:drivingAudio,reducedMotion:reduceMotion,
+    cut(){post.resetMotion();},
     finish(){
       if(cameras.mode!=='third-person')toggleCamera('third-person');
       engineTime=drivingAudio.ignitionTime();
@@ -296,7 +292,8 @@ try {
   const mapping={KeyW:'gas',ArrowUp:'gas',KeyS:'reverse',ArrowDown:'reverse',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyX:'reverse',Space:'handbrake',KeyB:'brake',KeyH:'horn'};
   window.addEventListener('keydown',e=>{
     if(film?.active){
-      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(e.ctrlKey||e.metaKey||e.altKey||e.code==='Tab')return;
+      if(e.target.closest?.('.patrol-sound')&&['Space','Enter'].includes(e.code))return;
       e.preventDefault();
       if(!e.repeat&&['Escape','Space','Enter'].includes(e.code))film.stop();
       return;
@@ -388,22 +385,15 @@ try {
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   function setPaused(value){if(value)ui.open('pause');else ui.resume();}
   ui.connect({
-    opening:!!film,
     onPause(){cockpit.caretaker.stowLog();paused=true;secondBell?.suspend();remoteInput.setBlocked(true);resetInputTiming();drivingAudio.setHorn(false);void drivingAudio.pause();resumeRadio=cockpit.radio.enabled;if(resumeRadio)cockpit.radio.suspend();},
     onResume(){
       intro?.play();intro=null;secondBell?.resume();usageEvent('game_started');
       paused=false;remoteInput.setBlocked(remoteBlocked()||!!phoneHost?.isOpen);resetInputTiming();
-      if(!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
+      if(film||!automaticEntry||navigator.userActivation?.hasBeenActive)void drivingAudio.unlock();
       if(!started){
         started=true;
         if(film){
           remoteInput.setBlocked(true);film.start();
-          // A replay link is an explicit, one-time request. Reloading later
-          // must not turn it into an automatic replay preference.
-          if(params.has('opening')&&!params.has('qa')){
-            const url=new URL(location.href);url.searchParams.delete('opening');
-            history.replaceState(history.state,'',url);
-          }
         }
         else if(!automaticEntry)drivingAudio.startEngine();
       }
@@ -558,7 +548,7 @@ try {
         engineTime=drivingAudio.ignitionTime();
         drivingAudio.update(0,Math.min(elapsed,.1),environment.state,
           engineTime<0?{...physics.drivetrain,rpm:0,idleGain:0,load:0}:physics.drivetrain,
-          {position:camera.position,forward:audioForward,cockpit:false,contact:physics.audioState(),emitters:[]});
+          {position:camera.position,forward:audioForward,cockpit:film.cabin,contact:physics.audioState(),emitters:[]});
         return;
       }
       if(film.active)previous=now;

@@ -24,44 +24,47 @@ fs.mkdirSync(dir,{recursive:true});
      const {createPatrolOpening}=await import('/src/patrol-opening.js');
      const app=document.getElementById('app');
      const run=async()=>{
-       const calls={starts:0,finishes:0,closed:0,lines:[]};
+       const calls={starts:0,finishes:0,closed:0,lines:[],shots:[]};
        const film=createPatrolOpening({app,cut(){},finish(){calls.closed++;},reducedMotion:{matches:false},audio:{
-         opening(){},startEngine(){calls.starts++;},finishIgnition(){calls.finishes++;}
+         running:true,holdOpening(){},opening(){},startEngine(){calls.starts++;},finishIgnition(){calls.finishes++;}
        }});
-       await film.prepared;
-       if(!film.state.ready)throw Error('Opening did not initialize');
        film.start();
-       return {film,calls};
+       const video=app.querySelector('video');
+       if(!video.canPlayType('video/mp4; codecs="avc1.64001F"'))throw Error('H.264 unavailable');
+       video.playbackRate=1;
+       return {film,calls,video};
      };
      const outcomes=[];
-     for(const t of [0,18.5,19.5,23,30]){
-       const {film,calls}=await run();
-       for(let i=1;i<=Math.round(t*24);i++){
-         const target=i/24;film.advance(target-film.time);
+     for(const t of [0,24.5,26.8,31,37]){
+       const {film,calls,video}=await run();
+       if(t>0&&t<37)video.currentTime=t-.45;
+       let now=performance.now();
+       while(film.active&&film.time<t){
+         await new Promise(requestAnimationFrame);
+         const next=performance.now();
+         if(film.plate&&video.getVideoPlaybackQuality){
+           const {totalVideoFrames,droppedVideoFrames}=video.getVideoPlaybackQuality();
+           calls.video={totalVideoFrames,droppedVideoFrames};
+         }
+         film.advance((next-now)/1000);now=next;
          const subtitle=document.querySelector('.patrol-dialogue:not([hidden]) span')?.textContent;
          if(subtitle&&!calls.lines.includes(subtitle))calls.lines.push(subtitle);
+         if(!calls.shots.includes(film.state.shot))calls.shots.push(film.state.shot);
        }
-       if(t<30)app.querySelector('.patrol-skip').click();
+       if(t<37)app.querySelector('.patrol-skip').click();
+       if(film.state.failed)throw Error('Film failed at '+film.state.time);
        film.stop();
-       outcomes.push({t,...calls,leaked:!!app.childElementCount||app.classList.contains('opening-active')});
+       outcomes.push({t,...calls,leaked:!!app.childElementCount||app.classList.contains('opening-active')||video.hasAttribute('src')});
      }
-     const {film}=await run();
-     window.frameAt=t=>film.advance(t-film.time);
      return outcomes;
    });
    for(const sample of smoke){
-     assert.equal(sample.starts,sample.t<19?0:1);
+     assert.equal(sample.starts,sample.t<26?0:1);
      assert.equal(sample.finishes,1);assert.equal(sample.closed,1);assert.equal(sample.leaked,false);
    }
    assert.equal(smoke.at(-1).lines.length,3);
-   console.log(JSON.stringify(smoke));
-   if(process.argv.includes('--frames')){
-     for(let i=0;i<27*24;i++){
-       if(i>=14*24&&i<22*24)continue;
-       await page.evaluate(t=>window.frameAt(t),i/24);
-       await page.screenshot({path:path.join(dir,String(i).padStart(4,'0')+'.jpg'),quality:96});
-     }
-   }
+   assert.equal(smoke.at(-1).shots.length,12);
    assert.deepEqual(errors,[]);
+   console.log(JSON.stringify(smoke));
  }finally{await browser?.close();await server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

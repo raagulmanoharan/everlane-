@@ -6,7 +6,7 @@ import {readyAt} from '../src/ignition.js';
 import {DIALOGUE} from '../src/patrol-script.js';
 
 const size=file=>statSync(new URL('../public/assets/patrol/'+file+'.mp3',import.meta.url)).size;
-assert.ok(size('reel')<170000&&size('patrol')<120000);
+assert.ok(size('reel')<215000&&size('patrol')<120000);
 
 const bus=createDrivingAudio();
 await bus.pause();

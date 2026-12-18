@@ -1,8 +1,8 @@
 # Elsewhere · Night patrol
 
-[Play the opening](https://everwild-exploration.vercel.app/?opening=replay) · [Watch the 30-second capture](https://everwild-exploration.vercel.app/review/night-patrol/opening.mp4) · [Watch the pull-away](https://everwild-exploration.vercel.app/review/night-patrol/drive.mp4)
+[Start the game](https://everwild-exploration.vercel.app/) · [Watch the opening](https://everwild-exploration.vercel.app/review/night-patrol/opening.mp4) · [Read the independent review notes](remaster.md)
 
-The first launch starts on the coast. Choose **Play opening**. Returning players can choose **Replay opening** to start a new drive here. **Esc**, **Space**, **Enter** and the on-screen Skip button all hand over to the running sedan. A normal route link still goes to that route.
+Every normal launch begins with a field recording from summer 1978. The 37-second film hands over to the running sedan on the causeway at Lantern Wharf. Click **Skip** or press **Esc**, **Space** or **Enter** at any point. If sound is blocked, tap **Enable sound**. Opening a saved route keeps its own start.
 
 ![The last boat leaving the player at Lantern Wharf](ferry.webp)
 
@@ -42,25 +42,8 @@ The seven locations have eight possible variations, including a brief projector 
 
 [Blue Hour Baths in the real-time world](baths.webp) · [Original ImageGen study](concept.webp) · [Blender production instructions and credits](../../../tools/patrol/ARCHIVE.md)
 
-The first seven shots and shot eleven use eight WebP assets rendered with Blender Cycles, about 1.03 MiB combined. The cyclist and wave shots use short frame sequences. The others animate weather, film texture, water and light over still renders. The background people hold poses. The road is illustrative, the baths and cinema use reconstructions and the dome uses the game's mesh. The four other shots use the actual car and WebGPU camera at the launch point. The final camera converges on the driving rig with no respawn. The store for the existing first-drive introduction gates playback, so previous visitors can opt in.
+The film uses an offline picture for the first 34 seconds. The game keeps the car on the causeway, holds Jolt while the film plays and renders the final three seconds in real time. The weather, engine and receiver run through the game sound buses. The dispatcher and driver have timed subtitles and radio texture. The [voice slots](../../../src/patrol-audio.js) are still empty.
 
-The starter uses the existing ignition system. The three dialogue lines use subtitles and radio interference. Voice recordings can be added in [patrol-audio.js](../../../src/patrol-audio.js) using the ferry, lights and power slots. Ambient and radio sources are in [the sound credits](../../../ASSET-CREDITS.md).
+The screening copy includes a 24 fps readback of the actual chase camera and a separate capture of game audio under controlled rain. It demonstrates the edit and the intended camera movement. It cannot measure device performance. The in-game film and the screening copy are separate downloads. The game never requests the screening copy. The older silent [pull-away capture](https://everwild-exploration.vercel.app/review/night-patrol/drive.mp4) predates this change.
 
-The review movies are captures for timing and continuity. They predate the final HUD opacity change. The computer used a software WebGPU implementation. The projector was captured at 24 fps and the live camera and five seconds of driving at six samples per second. The Web Audio mix was recorded separately with controlled rain, then aligned to the 30-second opening. The driving excerpt is silent. Both use 24 fps delivery. The captures do not measure hardware frame rate. The game never requests either movie.
-
-## Reproduction
-
-Run from the project root with Chromium, Playwright, FFmpeg and a WebGPU implementation available. The software Chromium commands target Linux. Set CHROMIUM_PATH if necessary.
-
-```sh
-npm run build
-node tools/patrol/smoke.cjs
-node tools/patrol/glass.cjs
-node tools/patrol/projector.cjs --frames
-node tools/patrol/audio.cjs
-WIDTH=832 node tools/patrol/capture.cjs reel rushes
-bash tools/patrol/assemble.sh
-WIDTH=992 node tools/patrol/capture.cjs stills ferry badge ignition title handoff play driver log stow house terminal baths orchard summit reflection ripple
-```
-
-The production smoke test exercises the normal Play gesture and a second visit. The capture tool uses a development-only clock and render readback to inspect particular times and authoring cameras. The county map is fixed at full extent in the menu. On the road its small transparent trace is in the upper left, aligned to travel and dimmed to 63% opacity. **U** hides the HUD.
+For reproduction, see [the production notes](../../../tools/patrol/ARCHIVE.md).

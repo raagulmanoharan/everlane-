@@ -8,7 +8,7 @@ Driving stays on the [Mere County road network](docs/performance/ROAD-ONLY.md). 
 
 ## Night patrol
 
-On a first visit choose **Play opening**. The last ferry leaves during a 30-second opening and you take the wheel at Lantern Wharf. Press **Esc**, **Space**, **Enter** or **Skip** to take over early. [Replay opening](https://everwild-exploration.vercel.app/?opening=replay) starts a new coastal drive. Returning players can also find it on the main menu or under **Game** when paused.
+[Open Elsewhere](https://everwild-exploration.vercel.app/) to start the film. It runs for 37 seconds and hands you the wheel at Lantern Wharf. **Esc**, **Space**, **Enter** or **Skip** go straight to the running sedan. Use **Enable sound** if the browser blocks audio. Reload to watch again, or [go directly to a drive](https://everwild-exploration.vercel.app/?opening=0). Existing route links retain their own starts.
 
 **C** shows the cabin. With the car parked, press **L** to read the local entry in the maintenance book and **E** to turn the engine off or restart it. **Y** listens to the maintenance receiver. The book and microphone also work by clicking them in the cabin. These are optional. [See the production notes and frames](docs/art-direction/night-patrol/README.md).
 

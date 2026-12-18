@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=process.cwd(),label=process.argv[2]||'opening';
 if(!/^[a-z0-9-]+$/.test(label))throw Error('Choose a simple review name');
-const dir=path.resolve('artifacts/patrol',label);
+const dir=label==='chase'?path.resolve('artifacts/print/12'):path.resolve('artifacts/patrol',label);
 fs.mkdirSync(dir,{recursive:true});
 const hook=`
  renderer.setAnimationLoop(null);
@@ -16,7 +16,7 @@ const hook=`
  copy.width=size.x;copy.height=size.y;
  copy.style.cssText='position:absolute;inset:0;pointer-events:none';
  document.querySelector('#game').append(copy);
- const ctx=copy.getContext('2d');
+ const ctx=copy.getContext('2d');copy.className='capture-target';
  let reviewCamera;
  const draw=post.render;
  post.render=(dt,...rest)=>{
@@ -51,21 +51,27 @@ const hook=`
    render(.016);reviewCamera=null;
  };
  window.testPatrol=async(input)=>{
-   await film?.prepared;
    if(input.type==='setup'){
-     // Use the actual game’s lightest scene tier for the sampled video only.
-     sceneBudget.state.tier=SCENE_TIERS.length-1;applySceneQuality();
-     post.setScenePixelRatio(.57);
+     sceneBudget.state.tier=1;applySceneQuality();
+     post.setScenePixelRatio(.84);
      return window.__everwild.patrol();
    }
    if(input.type==='view'){
      await focusScene(...input.args);
    }else if(input.type==='film'){
      if(!film?.active)throw Error('Opening has not started');
-     const dt=input.at-film.time;if(dt<0)throw Error('Capture in time order');
-     film.advance(dt);
+     const video=document.querySelector('.patrol-film video');
+     if(video){
+       video.pause();
+       const seeking=new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));
+       video.currentTime=Math.min(34,input.at);
+       await seeking;
+       film.advance(0);
+     }
+     const dt=Math.max(0,input.at-film.time);
+     if(dt>0)film.advance(dt);
      if(!film.plate){
-       engineTime=input.at<19?-1:input.at-19;
+       engineTime=input.at-26;
        render(Math.min(.1,dt));
      }
    }else if(input.type==='drive'){
@@ -93,7 +99,7 @@ const views={
  reflection:['north_observatory',[-4,2.6,-91],[0,9,-16],49,'reflection',2.8],
  ripple:['north_observatory',[-4,2.6,-91],[0,9,-16],49,'reflection',5.5],
 };
-const shots={bikes:1,cinema:2.7,staff:4.5,summer:6.88,winter:7.08,field:11,dome:13.5,ferry:15.5,badge:18.2,starter:19.56,ignition:20.7,puddle:24.5,drop:26.4,title:28.3,handoff:29.995,play:30};
+const shots={bikes:1,cinema:2.7,staff:4.5,summer:6.88,winter:7.08,field:11,road:13.5,dome:20.5,ferry:22.5,badge:25.2,starter:26.56,ignition:27.7,puddle:31.5,drop:33.4,title:35.3,handoff:36.995,play:37};
 (async()=>{
  const {createServer}=await import('vite');
  const server=await createServer({root,cacheDir:root+'/artifacts/patrol/cache',server:{host:'127.0.0.1',port:5721,watch:null,hmr:false},plugins:[{
@@ -125,23 +131,18 @@ const shots={bikes:1,cinema:2.7,staff:4.5,summer:6.88,winter:7.08,field:11,dome:
   const keys=process.argv.length>3?process.argv.slice(3):Object.keys(shots);
   async function capture(key,input){
     const info=await page.evaluate(input=>window.testPatrol(input),input);
-    await page.screenshot({path:path.join(dir,key+'.png'),timeout:120000});
+    if(label==='chase'){
+      const b64=await page.evaluate(()=>document.querySelector('.capture-target').toDataURL('image/jpeg',.974).split(',')[1]);
+      fs.writeFileSync(path.join(dir,key+'.jpg'),Buffer.from(b64,'base64'));
+    }else await page.screenshot({path:path.join(dir,key+'.png'),timeout:120000});
     fs.writeFileSync(path.join(dir,key+'.json'),JSON.stringify(info,null,2));
     console.log(new Date().toISOString(),key,JSON.stringify({shot:info.patrol.film?.shot,draws:info.draws,speed:info.speed,coast:info.patrol.coast.resident,echo:info.patrol.echoes.kind}));
   }
   for(const key of keys){
     if(key==='rushes'){
       await page.evaluate(()=>window.testPatrol({type:'setup'}));
-      // Preserve every cut. Seek directly over the independent Cycles
-      // plates so they can be reviewed at full rate outside software Vulkan.
-      const fps=Number(process.env.FPS)||6;
-      for(let i=14*fps;i<=30*fps;i++){
-        if(i>=22*fps&&i<27*fps)continue;
-        await capture('f'+String(i).padStart(4,'0'),{type:'film',at:i/fps});
-      }
-      for(let i=1;i<=5*fps;i++){
-        await capture('g'+String(i).padStart(4,'0'),{type:'drive',gas:i<4.2*fps,
-          steps:Math.round(i*60/fps)-Math.round((i-1)*60/fps)});
+      for(let i=0;i<72;i++){
+        await capture(String(i).padStart(4,'0'),{type:'film',at:34+i/24});
       }
     }
     else if(key==='log'){

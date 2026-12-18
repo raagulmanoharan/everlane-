@@ -4,18 +4,18 @@ import {CUTS,DIALOGUE} from './patrol-script.js';
 export {CUTS,DIALOGUE};
 
 export function openingCue(t) {
-  const time=Math.min(30,Math.max(0,t));
+  const time=Math.min(CUTS.at(-1),Math.max(0,t));
   let shot=1;
   while(shot<12&&time>=CUTS[shot])shot++;
   return {time,shot,u:(time-CUTS[shot-1])/(CUTS[shot]-CUTS[shot-1]),
-    plate:shot<8||shot===11,cabin:shot===9||shot===10,
+    plate:shot<12,cabin:shot===9||shot===10,
     line:DIALOGUE.find(([a,b])=>a<=time&&time<b)};
 }
 
-export function wantsPatrol(params,firstVisit) {
+export function wantsPatrol(params) {
   if(['route','destination','seed','mood','encounter'].some(k=>params.has(k)))return false;
   const request=params.get('opening');
-  return request==='replay'||request==='1'||(!!firstVisit&&request!=='0'&&!params.has('qa'));
+  return request==='replay'||request==='1'||(request!=='0'&&!params.has('qa')&&!params.has('menu'));
 }
 
 // Compose the last push against the *current* collision-tested chase rig.
@@ -30,69 +30,81 @@ export function settleOnRoad(camera,car,u){
   camera.fov-=4*ease;
 }
 
-export function createPatrolOpening({app,coast,cockpit,audio,cut,finish,reducedMotion}){
+export function createPatrolOpening({app,audio,cut,finish,reducedMotion}){
   const layer=document.createElement('section');
   layer.className='patrol-film';
   layer.hidden=true;
   layer.tabIndex=-1;
   layer.setAttribute('aria-label','Elsewhere opening');
-  layer.innerHTML=`<div class="patrol-archive"></div>
+  layer.innerHTML=`<video muted playsinline preload="metadata" aria-hidden="true" disablepictureinpicture></video>
     <span class="patrol-date" hidden>Mere County, Summer 1978</span>
     <span class="patrol-title" hidden>Elsewhere</span>
     <div class="patrol-dialogue" role="status" hidden><small></small><span></span></div>
+    <button class="patrol-sound" type="button" hidden>Enable sound</button>
     <button class="patrol-skip" type="button"><kbd>Esc</kbd> Skip</button>`;
-  const [host,date,title,dialogue,skip]=layer.children;
+  const [video,date,title,dialogue,sound,skip]=layer.children;
   app.append(layer);
-  let active=false,disposed=false,started=false,ready=false,archive,failed=false,wait=0;
-  let cue=openingCue(0),line,priorShot=0,paintedFrame=-1;
-  // Fetch only for a first drive or an explicit replay. No art dependency may
-  // prevent getting into the car, even on a partially cached/offline build.
-  const prepared=import('./patrol-archive.js').then(async m=>{
-    if(disposed)return;
-    archive=m.createPatrolArchive(host);
-    await archive.ready;
-    ready=true;
-  }).catch(error=>{
-    failed=true;
-    console.warn('County film could not load',error);
-  });
+  let active=false,disposed=false,started=false,failed=false,wait=0;
+  let cue=openingCue(0),line,priorShot=0;
+  // Only the picture is encoded. The real weather, ignition and receiver
+  // remain on the game's audio buses, including when sound is enabled late.
+  video.muted=true;
+  video.addEventListener('error',()=>{if(!disposed&&cue.plate)failed=true;});
+  video.src='/assets/patrol/memory.mp4';
 
+  function play(){
+    if(!active||!cue.plate||document.hidden||video.ended)return;
+    video.play().catch(error=>{
+      if(active&&cue.plate&&!document.hidden&&error.name!=='AbortError')failed=true;
+    });
+  }
+  function visibility(){
+    if(document.hidden)video.pause();
+    else play();
+  }
   function start(){
     if(disposed||active)return;
     active=true;
     layer.hidden=false;app.classList.add('opening-active');
     layer.focus({preventScroll:true});
+    document.addEventListener('visibilitychange',visibility);
+    play();
     advance(0);
+  }
+  function release(){
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.remove();
   }
   function stop(){
     if(!active)return;
     active=false;disposed=true;
+    document.removeEventListener('visibilitychange',visibility);
     audio.opening(null);
     audio.finishIgnition();
-    archive?.dispose();
+    if(cue.plate)release();
     layer.remove();app.classList.remove('opening-active');
     finish();
   }
   skip.addEventListener('click',stop);
+  sound.addEventListener('click',()=>{void audio.unlock();layer.focus({preventScroll:true});});
   function advance(dt){
-    if(!active)return;
-    if(!ready){
-      if(failed||(wait+=dt)>4)stop();
-      return;
-    }
-    const t=cue.time+dt;
+    if(!active||document.hidden)return;
+    // Follow decoded media time through network stalls. The final shot
+    // switches back to the live chase camera and the simulation clock.
+    const t=cue.plate?(video.ended?CUTS[11]:video.currentTime):cue.time+dt;
+    wait=t===cue.time?wait+dt:0;
+    if(failed||wait>=4||t>=CUTS[12]){stop();return;}
     cue=openingCue(t);
-    if(t>=CUTS[12]){stop();return;}
-    const {shot,u,plate,cabin}=cue;
+    const {shot,u}=cue;
     if(!started&&t>=CUTS[9]){
       started=true;
       audio.startEngine();
     }
-    const changed=shot!==priorShot;
-    if(changed){
+    if(shot!==priorShot){
       priorShot=shot;
-      cut(cabin);
-      host.hidden=!plate;
+      if(shot===12){release();cut();}
       date.hidden=shot!==1;
       title.hidden=shot!==12;
       layer.dataset.shot=shot;
@@ -106,26 +118,19 @@ export function createPatrolOpening({app,coast,cockpit,audio,cut,finish,reducedM
         dialogue.lastChild.textContent=line[3];
       }
     }
-    audio.opening(t);
-    // Skip intermediate repaints on high refresh rate displays. The clock,
-    // cuts, controls and audio remain independent of the film cadence.
-    const frame=Math.floor(t*30);
-    if(!changed&&(!plate||frame===paintedFrame))return;
-    paintedFrame=frame;
-    try{archive.show(shot,u);}
-    catch(error){console.warn('County film interrupted',error);stop();}
+    sound.hidden=audio.running;
+    if(wait>.15)audio.holdOpening();
+    else audio.opening(t);
   }
   function frame(camera,car){
-    const {shot,u,cabin}=cue;
-    if(cabin)cockpit.caretaker.frame(camera,shot,u);
-    else if(shot===8)coast.frame(camera,car,u);
-    else if(shot===12&&!reducedMotion.matches)settleOnRoad(camera,car,u);
+    if(!cue.plate&&!reducedMotion.matches)settleOnRoad(camera,car,cue.u);
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
   }
-  return {start,stop,advance,frame,prepared,
+  return {start,stop,advance,frame,
     get active(){return active;},
     get time(){return active?cue.time:null;},
     get plate(){return active&&cue.plate;},
-    get state(){return {active,ready,failed,time:cue.time,shot:cue.shot,started};}
+    get cabin(){return cue.cabin;},
+    get state(){return {active,ready:!cue.plate||video.readyState>=2,failed,time:cue.time,shot:cue.shot,started};}
   };
 }

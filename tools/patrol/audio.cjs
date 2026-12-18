@@ -35,12 +35,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    const rms=[],begin=context.currentTime;
    const sleep=t=>new Promise(resolve=>setTimeout(resolve,t));
    rec.start();
-   while(context.currentTime-begin<30){
+   while(context.currentTime-begin<37){
     const t=context.currentTime-begin;
-    if(!started&&t>=19){started=true;bus.startEngine();}
+    if(!started&&t>=26){started=true;bus.startEngine();}
     bus.opening(t);
     const idle=Math.min(1,Math.max(0,(bus.ignitionTime()-1.1)/.4));
-    bus.update(0,1/60,{weatherAmount:.86,wind:.38,elapsed:t},{rpm:850*idle,idleGain:idle,load:0},{cockpit:t>=17&&t<22,contact:{}});
+    bus.update(0,1/60,{weatherAmount:.86,wind:.38,elapsed:t},{rpm:850*idle,idleGain:idle,load:0},{cockpit:t>=24&&t<29,contact:{}});
     meter.getFloatTimeDomainData(buf);
     let energy=0;
     for(const v of buf){energy+=v*v;peak=Math.max(peak,Math.abs(v));}
@@ -69,7 +69,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    const restarted=bus.ignitionTime();
    bus.finishIgnition();const finished=bus.ignitionTime();
    bus.dispose();
-   const samples=Array.from({length:30},(_,i)=>{const levels=rms.filter(([t])=>Math.floor(t)===i).map(x=>x[1]);return +(levels.reduce((a,b)=>a+b,0)/levels.length).toFixed(4);});
+   const samples=Array.from({length:37},(_,i)=>{const levels=rms.filter(([t])=>Math.floor(t)===i).map(x=>x[1]);return +(levels.reduce((a,b)=>a+b,0)/levels.length).toFixed(4);});
    return {film,dispatch,caption,rare,restarted,finished,peak,rms:samples,paused,resumed,encoded};
   });
   report.errors=errors;report.requests=requests;
@@ -82,7 +82,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   assert.equal(report.dispatch.echo,true);assert.ok(report.caption&&report.rare&&report.caption!==report.rare);
   assert.ok(report.restarted>=0&&report.restarted<1.65);assert.ok(report.finished>=1.65);
   assert.deepEqual(requests,['reel.mp3','ignition.mp3','patrol.mp3','ignition.mp3']);assert.deepEqual(errors,[]);
-  assert(report.rms[3]>.001&&report.rms[14]>.001&&report.rms[20]>.001&&report.rms[23]>.0001&&report.peak<1);
+  assert(report.rms[3]>.001&&report.rms[21]>.001&&report.rms[27]>.001&&report.rms[30]>.0001&&report.peak<1);
   assert.equal(report.paused,'suspended');assert.equal(report.resumed,'running');
  }finally{await browser?.close();await server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

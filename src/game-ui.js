@@ -87,7 +87,6 @@ export function createGameUI() {
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
       <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
-      <a href="?opening=replay" class="menu-item" data-replay hidden><span>Replay opening</span></a>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
       <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
       <button type="button" id="phone-controller" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog"><span>Phone controller</span></button>
@@ -101,13 +100,11 @@ export function createGameUI() {
         <h2>Game</h2>
         <button type="button" data-menu-action="reset" class="menu-item">Repair and reset car</button>
         <button type="button" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog">Phone controller</button>
-        <a href="?opening=replay" class="menu-item" title="Start a new drive at Mere Lantern Wharf">Replay opening · New drive</a>
         <button type="button" data-menu-action="title" class="menu-item">Main menu</button>
       </section>
       <section data-menu-panel="drives" class="menu-panel" hidden>
         <h2>Scenic drives</h2>
         <div class="drive-list">
-          <a href="?opening=replay"><span>Replay opening</span><small>Night patrol · Mere Lantern Wharf</small></a>
           <a href="?route=sound&amp;view=chase"><span>The Narrows</span><small>Tidal coast · 6.1 km</small></a>
           <a href="?route=crescent&amp;view=chase"><span>Crescent Water</span><small>Mountain pass · 17.3 km</small></a>
           <a href="?route=meridian&amp;view=chase"><span>North Meridian</span><small>Cloud pass · 3 hairpins · 2.14 km</small></a>
@@ -226,8 +223,7 @@ export function createGameUI() {
     menu.querySelector("#menu-title").textContent =
       context === "home" ? "ELSEWHERE" : "Paused";
     menu.querySelector('.menu-navigation [data-menu-action="drive"] span').textContent =
-      started ? "Continue" : callbacks.opening ? "Play opening" : "Play";
-    menu.querySelector("[data-replay]").hidden=context!=="home"||(!started&&callbacks.opening);
+      started ? "Continue" : "Play";
     menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))
       el.hidden = context !== "pause";

@@ -5,7 +5,7 @@ import {gunzipSync} from 'node:zlib';
 const dir='artifacts/archive';
 mkdirSync(dir,{recursive:true});
 await MeshoptDecoder.ready;
-for(const asset of ['living-pine','uploaded-car']){
+for(const asset of ['living-pine','living-oak-a','uploaded-car']){
  const glb=readFileSync('public/assets/'+asset+'.glb');
  const n=glb.readUInt32LE(12), doc=JSON.parse(glb.subarray(20,20+n));
  const src=glb.subarray(28+n),chunks=[];
