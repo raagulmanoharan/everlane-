@@ -8,6 +8,8 @@ import {createRoutePlanner,traceRoute} from '../src/county-route-planner.js';
 import {scenicDriveStart} from '../src/drive-starts.js';
 import {routeGuide,mapPin,turnNudge} from '../src/route-guidance.js';
 import {mapElevation,project,unproject} from '../src/map-projection.js';
+import {Scene} from 'three/webgpu';
+import {createTurnGuide} from '../src/render/turn-guide.js';
 
 const county=readAtlas();
 const rise=mapElevation(readFileSync(new URL('../public/assets/relief/projection.bin',import.meta.url)));
@@ -54,12 +56,30 @@ for(const site of sites){
       return {x:county.points[k],z:county.points[k+2]};
     };
     const north=station(road.count-2),south=station(Math.round((road.count-1)*.708));
+    const scene=new Scene(),guide=createTurnGuide(scene),strip=scene.children[0];
     for(const [from,to,side] of [[north,south,'right'],[south,north,'left']]){
       const turn=routeGuide(plan(from,pin.hit))(from);
       assert.equal(turn.name,site.name);
-      assert.equal(turnNudge()({...turn,metres:25},12,0).side,side);
+      const hint=turnNudge()({...turn,metres:25},12,0);
+      assert.equal(hint.side,side);
       assert(Math.hypot(turn.at.x-from.x,turn.at.z-from.z)>90);
       assert.equal(routeGuide(plan(from,to))(from).arrow,'●');
+      guide.update(.1,hint,false,1);
+      const {position}=strip.geometry.attributes,version=position.version;
+      assert(strip.visible&&position.array.every(Number.isFinite));
+      // Compare against this road's slope, including the flatter of the two entrances.
+      const {points,s}=turn.at;
+      for(const j of [0,position.count-1]){
+        const station=j?s+59:s-17;
+        const i=points.findIndex(p=>p.s>=station),a=points[i-1],b=points[i];
+        const y=a.y+(b.y-a.y)*(station-a.s)/(b.s-a.s);
+        const clearance=strip.position.y+position.getY(j)-y;
+        assert(clearance>0&&clearance<.3,'Follow the road elevation');
+      }
+      guide.update(.1,hint,false,1);
+      assert.equal(position.version,version,'Do not rebuild the strip each frame');
+      guide.update(.1,hint,true,1);
+      assert(!strip.visible,'Hide directions on pause and in photo mode');
     }
   }
   const start=site.headland?scenicDriveStart(world,site.headland):{x:p[80],y:p[81],z:p[82]};

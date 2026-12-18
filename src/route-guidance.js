@@ -18,11 +18,11 @@ export function mapPin(planner,atlas,target,scale){
 export function routeGuide(route){
   const points=[],turns=[];
   let distance=0,previous;
-  function push(x,y){
-    const last=points.at(-1),gap=last?Math.hypot(last.x-x,last.z+y):0;
+  function push(x,north,y){
+    const last=points.at(-1),gap=last?Math.hypot(last.x-x,last.z+north):0;
     if(last&&gap<.01)return;
     distance+=gap;
-    points.push({x,z:-y,s:distance});
+    points.push({x,y,z:-north,s:distance});
   }
   for(const leg of route.legs){
     const {arc}=leg;
@@ -41,7 +41,7 @@ export function routeGuide(route){
       previous={arc,choice:leg.choice};
     }
     traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
-    if(previous?.arc===arc)previous.end=points.at(-1);
+    if(previous?.arc===arc)previous.end={...points.at(-1),index:points.length-1,points};
   }
   turns.push({s:distance,arrow:'●',name:route.name});
   let cursor=1;

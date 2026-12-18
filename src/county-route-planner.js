@@ -29,7 +29,7 @@ function tangent(p, i) {
 
 function point(section, i) {
   const p = section.points;
-  return {x:p[i], z:p[i+2], s:p[i+3]};
+  return {x:p[i], y:p[i+1], z:p[i+2], s:p[i+3]};
 }
 
 export function roadLabel(road){
@@ -83,7 +83,7 @@ export function createRoutePlanner(atlas, paths) {
         const distance = (px-x)**2 + (pz-z)**2 + dy*dy;
         if (distance < best) {
           best = distance;
-          match = {x:px, z:pz,offset:Math.sqrt(distance), s:p[i+3]+f*(p[i+11]-p[i+3]), section};
+          match = {x:px, y:p[i+1]+f*(p[i+9]-p[i+1]), z:pz,offset:Math.sqrt(distance), s:p[i+3]+f*(p[i+11]-p[i+3]), section};
         }
       }
     }
@@ -149,11 +149,11 @@ export function createRoutePlanner(atlas, paths) {
 export function traceRoute(path, route) {
   for (const {arc, from, to} of route.legs) {
     const {points:p, start, end} = arc.section;
-    path.moveTo(from.x, -from.z);
+    path.moveTo(from.x, -from.z, from.y);
     const step = arc.reverse ? -8 : 8;
     for (let i = arc.reverse ? end : start; i >= start && i <= end; i += step) {
-      if ((p[i+3]-from.s)*(p[i+3]-to.s) < 0) path.lineTo(p[i], -p[i+2]);
+      if ((p[i+3]-from.s)*(p[i+3]-to.s) < 0) path.lineTo(p[i], -p[i+2], p[i+1]);
     }
-    path.lineTo(to.x, -to.z);
+    path.lineTo(to.x, -to.z, to.y);
   }
 }
