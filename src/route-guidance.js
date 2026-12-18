@@ -9,7 +9,7 @@ export function mapPin(planner,atlas,target,scale){
     const onBridge=hit&&hit.offset<9&&atlas.candidates(target.x,target.z).some(q=>q.structure==='deck'&&q.edge===hit.section.id);
     if(!onBridge)return {error:'Open water. Choose a bridge or a road on land.'};
   }
-  if(!hit)return {error:'No road within '+Math.round(limit)+' m. Zoom in and choose a road.'};
+  if(!hit)return {error:'No road within '+Math.round(limit)+' m. Choose a road or landmark.'};
   return {hit,confirm:hit.offset>Math.min(25,6/scale)};
 }
 

@@ -64,46 +64,83 @@ fs.mkdirSync(out,{recursive:true});
     await shot('open',['county.webp','mist.webp','landmarks.webp','projection.bin']);
     const home=await state();
     assert.equal(home.focus,'north_observatory');
+    const marker=page.locator('.chart-driver');
+    assert.equal(await marker.textContent(),'You');
+    assert.equal(await page.locator('[data-map="in"],[data-map="out"],[data-map="fit"]').count(),0);
+    const verify=async(expected,active)=>{
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      const s=await state(),{player:p}=s;
+      assert.equal(s.mode,'county');
+      if(expected){
+        assert.deepEqual(p,expected.player,'browsing moved the car');
+        assert.deepEqual(s.view,expected.view,'browsing changed the framing');
+      }
+      const live=await page.evaluate(()=>window.__everwild.motionSnapshot().position);
+      assert.deepEqual([p.x,p.y,p.z],live,'marker belongs to the actual vehicle');
+      const [x,y]=project({...s.view,rise},p.x,p.z);
+      const label=await marker.evaluate(el=>[parseFloat(el.style.left),parseFloat(el.style.top)]);
+      assert(Math.hypot(label[0]-x,label[1]-y)<.01,'marker must stay at the projected car');
+      const [r,g,b]=await canvas.evaluate((c,[u,v])=>Array.from(c.getContext('2d').getImageData(
+        Math.round(u*c.width/c.clientWidth),Math.round(v*c.height/c.clientHeight),1,1).data),[x,y]);
+      assert(r>215&&g>235&&b>235,'car centre remains visible on top of the route');
+      if(active){
+        assert.deepEqual(s.route?.origin,{x:p.x,y:p.y,z:p.z},'route starts at the vehicle');
+        assert.equal(s.route.id,active);
+      }
+      return s;
+    };
+    await verify(home);
     await press('ArrowLeft');
     assert.equal((await state()).focus,'keeper_pier');
     await press('Enter');
-    assert((await state()).route?.metres>65000);
+    assert((await verify(home,'keeper_pier')).route.metres>65000);
     await click('[data-map="next"]');
-    const browsing=await state();
+    const browsing=await verify(home,'keeper_pier');
     assert.equal(browsing.focus,'north_observatory');
-    assert(browsing.route.metres>65000,'browsing must preserve the current route');
     await click('[data-map="visit"]');
-    assert(Math.abs((await state()).route.metres-2140)<6);
-    await press('Backspace');
-    await press('Home');
-    await page.waitForTimeout(300);
-    await select(-24721.422,-58622.68);
-    await shot('crosscounty');
-    assert((await state()).route?.metres>65000,'lighthouse route');
-    await press('Backspace');
-    assert.equal((await state()).route,null);
-    await press('Home');
-    await select(12255.673,-2859.015);
-    await shot('routed',['meridian.webp','backcountry.webp','meridian-roof.webp']);
-    const route=(await state()).route;
-    assert.equal(route?.name,'North Meridian Observatory');
+    const route=(await verify(home,'north_observatory')).route;
     assert(Math.abs(route.metres-2140)<6);
-    await press('r');
-    await page.waitForTimeout(180);
-    assert(Math.abs((await state()).view.x-home.player.x)<.1);
-    await select(12390.292,-2159.874);
-    const road=(await state()).route;
-    console.log('road pin',road);
-    assert(Math.abs(road?.metres-394)<6,'wrong switchback');
+    await shot('routed');
+    // Keep the car parked throughout a complete circuit of the place switcher.
+    const visited=[];
+    for(let i=0;i<16;i++){
+      await click('[data-map="next"]');
+      const {focus}=await verify(home);
+      assert(focus&&!visited.includes(focus),focus);
+      await click('[data-map="visit"]');
+      const chosen=await verify(home,focus);
+      visited.push(focus);
+      if(focus==='keeper_pier')await shot('crosscounty');
+      if(focus==='reservoir_steps')await shot('reservoir');
+      console.log('checked',focus,chosen.route.origin);
+    }
+    assert.equal(visited.length,16);
+    await click('[data-map="prev"]');
+    assert.equal((await verify(home,'north_observatory')).focus,'keeper_pier');
+    await click('[data-map="visit"]');
+    await verify(home,'keeper_pier');
+    await press('Backspace');
+    await select(-24721.422,-58622.68);
+    assert((await verify(home,'keeper_pier')).route.metres>65000);
+    await press('Backspace');
+    await select(12255.673,-2859.015);
+    assert.equal((await verify(home,'north_observatory')).route.name,route.name);
     await canvas.click({button:'right'});
     assert.equal((await state()).route,null);
-    await press('Home');
     await page.mouse.move(710,435);
     await page.mouse.wheel(0,-340);
-    await page.waitForTimeout(210);
-    assert((await state()).view.scale>home.view.scale);
+    for(const key of ['=','+','-','r','Home','w','a','s','d'])await press(key);
     await page.mouse.down();await page.mouse.move(225,240,{steps:5});await page.mouse.up();
-    assert.equal((await state()).route,null,'drag must never set a waypoint');
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+    for(const d of [30,80,140]){
+      await cdp.send('Input.dispatchTouchEvent',{type:d===30?'touchStart':'touchMove',
+        touchPoints:[{x:640-d,y:360,id:1},{x:640+d,y:360,id:2}]});
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    assert.equal((await verify(home)).route,null,'a gesture must never set a waypoint');
+    assert(!loaded.has('backcountry.webp'),'the fixed map must not load local zoom layers');
     await tab('field-guide');
     await click('[data-map-place="north_observatory"]');
     assert.equal((await state()).route.name,route.name);
@@ -111,10 +148,11 @@ fs.mkdirSync(out,{recursive:true});
     await page.waitForTimeout(200);
     await press('Escape');
     assert(!(await state()).opened);
-    await page.evaluate(()=>window.__everwild.driveFrames(2,['gas']));
+    await page.evaluate(()=>window.__everwild.advance(2,['gas']));
     await press('m');
     await page.waitForTimeout(400);
-    const next=await state();
+    const next=await verify(null,'north_observatory');
+    assert(Math.hypot(next.player.x-home.player.x,next.player.z-home.player.z)>1,'car moved before re-opening');
     assert(next.opened&&next.route&&!next.cue);
     await shot('compact');
     console.log('travel',Math.hypot(next.player.x-home.player.x,next.player.z-home.player.z));

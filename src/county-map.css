@@ -34,7 +34,7 @@
   border-radius:4px;background:#ffffff09;
 }
 .resume-drive kbd{font:500 12px/1 var(--font-ui);min-height:21px;padding:4px 6px;border-radius:3px}
-.resume-drive:hover,.county-map-controls button:hover{background:#393c36}
+.resume-drive:hover{background:#393c36}
 .map-places{margin-top:34px}
 .map-places h3{font:400 30px/1.15 var(--font-display);margin:0 0 16px}
 .map-places button{
@@ -46,7 +46,7 @@
 .field-guide .guide-locate{grid-column:1;justify-self:start;color:var(--chart-gold);font-weight:500;text-align:left}
 
 .county-map{width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr);--inset:clamp(16px,2vw,32px)}
-.chart-area{position:relative;background:#172523;isolation:isolate;overflow:hidden}
+.chart-area{position:relative;background:#172523;isolation:isolate;overflow:hidden;touch-action:none}
 .chart-area:after{
   content:"";position:absolute;inset:0;box-shadow:inset 0 0 98px #03090c66;
   pointer-events:none;z-index:-1;
@@ -55,13 +55,12 @@
   position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;
   cursor:crosshair;outline:0;z-index:-2;
 }
-.chart-area canvas:active{cursor:grabbing}
 .chart-area canvas:focus-visible{outline:1px solid #f4c78072;outline-offset:-1px}
 .chart-browser{
   position:absolute;left:var(--inset);bottom:var(--inset);display:flex;align-items:center;
   background:linear-gradient(105deg,#0c1010ee,#101311ee);color:#fff4d9;
   border:1px solid #eadbb54d;box-shadow:0 4px 16px #03060455;border-radius:4px;
-  max-width:calc(100% - 120px);
+  max-width:min(440px,calc(100% - 120px));
 }
 .chart-browser button{
   display:inline-flex;align-items:center;justify-content:center;gap:12px;
@@ -80,26 +79,25 @@
 .chart-browser .following svg,.place-distance:empty{display:none}
 .chart-browser [data-map="clear"]{color:var(--chart-gold);border-right:1px solid #e6dcbc25}
 .place-distance{font:500 13px/1 var(--font-ui);color:var(--chart-gold);white-space:nowrap}
-.route-status{position:absolute;bottom:calc(var(--inset) + 64px);left:50%;transform:translateX(-50%);margin:0;background:#0d1314ee;padding:9px 16px;color:#ffe3b1;border-radius:3px;text-align:center;pointer-events:none}
+.route-status{position:absolute;top:var(--inset);left:50%;transform:translateX(-50%);margin:0;background:#0d1314ee;padding:9px 16px;color:#ffe3b1;border-radius:3px;text-align:center;pointer-events:none}
 .route-status:empty{display:none}
-.county-map-controls{display:grid;gap:6px;position:absolute;top:var(--inset);right:var(--inset)}
-.county-map-controls button{
-  width:38px;height:38px;display:grid;place-items:center;
-  color:#fff7e6;font:400 26px/1 var(--font-ui);border:1px solid #ffffff27;
-  background:#111111e5;border-radius:3px;touch-action:manipulation;
+.chart-driver{
+  position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 16px));
+  font:600 13px/1 var(--font-ui);letter-spacing:.02em;
+  padding:5px 9px;color:#f3ffff;background:#0d2428f2;
+  border:1px solid #a5d6d5a8;border-radius:12px;box-shadow:0 2px 7px #0008;
 }
-.county-map-controls button:disabled{opacity:.42;cursor:default}
-.county-map-controls [data-map="car"]{margin-top:7px}
-.county-map-controls svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chart-driver.below{transform:translate(calc(-100% - 8px),10px)}
+.chart-driver.below.left-edge{transform:translate(8px,10px)}
+.chart-driver.beside{transform:translate(calc(-100% - 17px),-50%)}
+.chart-driver.beside.left-edge{transform:translate(17px,-50%)}
+.near-scale :is(.chart-north,.chart-ruler){display:none}
 .chart-north,.chart-ruler{position:absolute;bottom:var(--inset);color:#fffbea;text-shadow:0 1px 5px #000;pointer-events:none}
 .chart-north{right:var(--inset);bottom:calc(var(--inset) + 34px);display:grid;justify-items:center;gap:3px;width:30px;font:500 12px var(--font-ui)}
 .chart-north i{display:block;background:#fff4d5;clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);width:10px;height:16px}
 .chart-ruler{right:var(--inset);font:500 12px/1 var(--font-ui);padding-bottom:8px;text-align:center;white-space:nowrap;border-bottom:2px solid #f6f2de}
 .chart-ruler:before,.chart-ruler:after{content:"";background:#f6f2de;position:absolute;bottom:0;width:2px;height:5px}
 .chart-ruler:before{left:0}.chart-ruler:after{right:0}
-.chart-cross{position:absolute;top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #000)}
-.chart-cross:before,.chart-cross:after{position:absolute;content:"";background:#fff9e9;left:0;top:10px;width:22px;height:2px}
-.chart-cross:after{transform:rotate(90deg)}
 .county-turn{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
   white-space:nowrap;pointer-events:none;
@@ -121,7 +119,5 @@
 @media(max-height:530px),(orientation:portrait){
   .game-menu[data-context="pause"]{grid-template-rows:46px minmax(0,1fr)}
   .county-map{--inset:10px}
-  .county-map-controls button{width:34px;height:34px}
-  .county-map-controls{gap:3px}
   .chart-north,.chart-ruler{display:none}
 }

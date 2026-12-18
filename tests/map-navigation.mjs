@@ -83,8 +83,20 @@ for(const site of sites){
     }
   }
   const start=site.headland?scenicDriveStart(world,site.headland):{x:p[80],y:p[81],z:p[82]};
-  const r=plan(start,pin.hit);
+  const car={...start};
+  const r=plan(car,pin.hit,90);
+  car.x+=100;
   assert(r&&r.legs[0].arc.section.parent===site.id,site.id);
+  assert.deepEqual(r.origin,{x:start.x,y:start.y,z:start.z});
+  let first;
+  traceRoute({moveTo(x,north,y){first??={x,y,z:-north};},lineTo(){}},r);
+  assert.deepEqual(first,r.origin,'Route ink must start at the car, including its lane offset');
+  if(site.headland==='meridian'){
+    const onBend=mapPin(plan,county,{x:12390.292,z:-2159.874},view.scale);
+    assert(!onBend.error);
+    assert(Math.abs(plan(start,onBend.hit,90).metres-394)<6,'wrong switchback');
+    assert.equal(plan({x:1e6,z:1e6},pin.hit,90),null,'Never route from a distant substitute road');
+  }
   const full=plan(highway,pin.hit),reverse=plan(goal,highway);
   console.log(site.id,Math.round(r.metres),full?.metres,reverse?.metres);
   assert(full&&reverse&&Math.abs(full.metres-reverse.metres)<1,site.id+' regional connection');

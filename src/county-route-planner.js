@@ -91,7 +91,9 @@ export function createRoutePlanner(atlas, paths) {
   }
 
   function* search(origin, destination, limit=Infinity) {
-    const start = nearest(origin,limit), goal = destination.section?destination:nearest(destination);
+    // Capture once. The live vehicle vector can change while a reroute yields.
+    const here = {x:origin.x, y:origin.y, z:origin.z};
+    const start = nearest(here,limit), goal = destination.section?destination:nearest(destination);
     if (!start || !goal) return null;
     const frontier = new TinyQueue([], (a,b) => a.cost - b.cost), seen = new Set();
     function enqueue(arc, previous = null) {
@@ -119,7 +121,7 @@ export function createRoutePlanner(atlas, paths) {
           s.choice=adjacency.get(s.arc.to).filter(next=>permitted(s.arc,next)).length>1;
           legs.push(s);
         }
-        return {legs:legs.reverse(), metres:step.cost, name:goal.section.name, x:goal.x, z:goal.z};
+        return {legs:legs.reverse(), origin:here, metres:step.cost, name:goal.section.name, x:goal.x, z:goal.z};
       }
       const {arc} = step;
       if (seen.has(arc)) continue;
@@ -133,8 +135,8 @@ export function createRoutePlanner(atlas, paths) {
     }
     return null;
   }
-  function plan(origin,destination){
-    const job=search(origin,destination);
+  function plan(origin,destination,limit){
+    const job=search(origin,destination,limit);
     let result;
     do result=job.next();while(!result.done);
     return result.value;
@@ -147,9 +149,14 @@ export function createRoutePlanner(atlas, paths) {
 // Clip both ends to the exact station of the player and pin, even on the
 // same section. Never draw chords across a bend or across a disconnected gap.
 export function traceRoute(path, route) {
-  for (const {arc, from, to} of route.legs) {
+  // Draw from the car's actual lane to its centreline station. Individual
+  // legs used for driving instructions keep their measured road distances.
+  const {origin}=route;
+  if(origin)path.moveTo(origin.x,-origin.z,origin.y);
+  for (const [index,{arc, from, to}] of route.legs.entries()) {
     const {points:p, start, end} = arc.section;
-    path.moveTo(from.x, -from.z, from.y);
+    if(origin && index===0)path.lineTo(from.x, -from.z, from.y);
+    else path.moveTo(from.x, -from.z, from.y);
     const step = arc.reverse ? -8 : 8;
     for (let i = arc.reverse ? end : start; i >= start && i <= end; i += step) {
       if ((p[i+3]-from.s)*(p[i+3]-to.s) < 0) path.lineTo(p[i], -p[i+2], p[i+1]);
