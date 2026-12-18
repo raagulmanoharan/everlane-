@@ -32,7 +32,7 @@ export function createDrivingCameras(camera,world,cockpit){
   const eye=cockpit.driverEye||new THREE.Vector3(-.2,1.1,.05);
   const offset=new THREE.Vector3(),desired=new THREE.Vector3(),target=new THREE.Vector3(),heading=new THREE.Vector3(),point=new THREE.Vector3();
   const followHeading=new THREE.Vector3(0,0,-1);
-  let mountY=0,boom=1,followGrade=0,tracking;
+  let mountY=0,boom=1,followGrade=0,previousGrade=0,tracking;
   const lookEuler=new THREE.Euler(0,0,0,'YXZ'),lookRotation=new THREE.Quaternion();
   const lastPosition=new THREE.Vector3(),lastRotation=new THREE.Quaternion(),inverseRotation=new THREE.Quaternion();
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion(),destinationRotation=new THREE.Quaternion();
@@ -142,7 +142,7 @@ export function createDrivingCameras(camera,world,cockpit){
       // when reversing. A single angular spring preserves the orbit radius
       // through a spin, including a 180 degree heading change.
       const bearing=Math.atan2(-heading.x,-heading.z);
-      if(snap){tracking.yaw=bearing;mountY=position.y;followGrade=grade;}
+      if(snap){tracking.yaw=bearing;mountY=position.y;previousGrade=followGrade=grade;}
       else if(dt>0){
         const forward=motion?motion.x*heading.x+motion.z*heading.z:0;
         const side=motion?motion.z*heading.x-motion.x*heading.z:0;
@@ -150,7 +150,11 @@ export function createDrivingCameras(camera,world,cockpit){
         easing.dampAngle(tracking,'yaw',bearing-.52*drift,.18+.045*pace,dt,4.5,undefined,.00001);
         easing.dampAngle(tracking,'orbit',yaw,.082,dt,Infinity,undefined,.00001);
         mountY=damp(mountY,position.y,5,dt);
-        followGrade=damp(followGrade,grade,2.5,dt);
+        // Integrate the average pitch across short frames. Alternating seam
+        // impulses cancel while a sustained climb keeps its true gradient.
+        const filtered=grade+(previousGrade-grade)*Math.min(.5,1/(120*dt));
+        previousGrade=grade;
+        followGrade=damp(followGrade,filtered,2.5,dt);
       }
       followHeading.set(-Math.sin(tracking.yaw),0,-Math.cos(tracking.yaw));
       const direction=tracking.yaw+tracking.orbit;

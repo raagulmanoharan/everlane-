@@ -1,3 +1,4 @@
+import {parcelIndex} from './lot-pages.js';
 import {peninsulaSigns} from './peninsula-signs.js';
 import {interchangeSigns} from './county-interchanges.js';
 // Reuse the weathered county sign model; the fixed graph supplies its content.
@@ -176,7 +177,7 @@ export function countySigns(atlas) {
   result.push(...(atlas.manifest.roadworks || []).flatMap((w) => w.signs));
   // Settlement gateways name the place when entering from either end of a street.
   const streets = new Map();
-  for (const l of atlas.manifest.districtLots || []) {
+  for (const l of parcelIndex(atlas.manifest).lots) {
     if (atlas.roads.get(l.countyRoad)?.urban) continue;
     const key = l.countyDistrict + ":" + l.countyRoad;
     if (!streets.has(key))

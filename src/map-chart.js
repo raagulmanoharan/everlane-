@@ -226,7 +226,7 @@ export function createMapChart(world,paths,redraw){
 // A heading-up strip of the same survey as the full map. The dot is the
 // actual car pose, including its offset within a lane. A brighter stroke
 // follows the selected route, or the road beneath the car when exploring.
-export function createDrivingMap(canvas,world,paths){
+export function createDrivingMap(canvas,world,paths,index){
   const c=canvas.getContext('2d');
   const size=180,scale=.74,reach=340,ax=size/2,ay=size*.69;
   canvas.width=canvas.height=size*2;
@@ -253,7 +253,8 @@ export function createDrivingMap(canvas,world,paths){
         end(){roads.addPath(path);}
       };
     }
-    for(const {r,points:p,bounds:[x0,z0,x1,z1]} of paths){
+    const candidates=index?index.query(x,z,reach):paths;
+    for(const {r,points:p,bounds:[x0,z0,x1,z1]} of candidates){
       if(x0>x+reach||x1<x-reach||z0>z+reach||z1<z-reach)continue;
       const road=stroke();
       for(let i=r.start*8,end=i+r.count*8;i<end;i+=8)road.point(p[i],p[i+2],p[i+1]);

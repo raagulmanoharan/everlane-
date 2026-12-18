@@ -88,8 +88,11 @@ try {
 
     const params=new URLSearchParams(location.search),worldSeed=COUNTY.seed;
     await ui.progress('Reading the map…',16);
-    const county=await loadCountyAtlas();
-    const textureDelivery=createRuntimeTextureDelivery(renderer,{enabled:params.get('textures')==='compressed'});
+    const county=await loadCountyAtlas(fetch,params.get('delivery')==='original'?null:undefined);
+    const textureMode=params.get('textures')??'selective';
+    const textureDelivery=createRuntimeTextureDelivery(renderer,{
+      enabled:textureMode==='compressed'||textureMode==='selective',selective:textureMode==='selective'
+    });
     await ui.progress('Gathering the clouds…',20);
     const world=new World(scene,worldSeed,{county,textureLoader:textureDelivery}),environment=new Environment(scene,worldSeed,{world,night:params.get('mood')==='night',fogTown:params.get('mood')==='fogtown'}),sky=await createScenicSky(scene,{renderer,seed:worldSeed});
     if(params.has('qa')&&params.has('stream-trace'))world.streamDiagnostics=createStreamDiagnostics();
@@ -123,7 +126,7 @@ try {
   post.setScenePixelRatio(pixelLimits.baseRatio);
   const quality=createRenderBudget(pixelLimits.baseRatio,ratio=>{post.setScenePixelRatio(ratio);},{minRatio:pixelLimits.minRatio,targetMs:18});
   const sceneBudget=createSceneBudget();
-  let appliedSceneTier=-1,appliedReflectionTier;
+  let appliedSceneTier=-1,appliedReflectionTier,appliedMirrorHz;
   const car=new THREE.Group();scene.add(car); // Physics pose; driver sees the actual cabin.
   let headlampLevel=0;
 
@@ -134,7 +137,10 @@ try {
     if(tier!==appliedSceneTier){
       world.vegetation.setDetailRange(profile.trees);
       environment.sun.shadow.mapSize.set(profile.shadowSize,profile.shadowSize);
-      cockpit.setMirrorRefreshRate(profile.mirrorHz);
+    }
+    const mirrorHz=sceneBudget.state.mirrorPressure?Math.min(20,profile.mirrorHz):profile.mirrorHz;
+    if(appliedMirrorHz!==mirrorHz){
+      cockpit.setMirrorRefreshRate(mirrorHz);appliedMirrorHz=mirrorHz;
     }
     if(tier!==appliedSceneTier||appliedReflectionTier!==quality.state.reflectionTier)
       post.setQualityTier(tier,{reducedPixels:quality.state.reflectionTier==='reduced'});
@@ -420,6 +426,9 @@ try {
       return Math.hypot(x,z)<.4?null:Math.atan2(x,z);
     }
   });
+  // Prepare once behind the opening curtain, never during the first drive.
+  countyMap.prepareRoads();
+  await yieldOpening();
   const recoveryCurtain=document.createElement('div');recoveryCurtain.className='recovery-curtain';recoveryCurtain.setAttribute('aria-hidden','true');document.body.appendChild(recoveryCurtain);
   const recoveryTransition=createRecoveryTransition({
     onOpacity:value=>{recoveryCurtain.style.opacity=String(value);recoveryCurtain.style.pointerEvents=value>0?'auto':'none';},
@@ -469,7 +478,8 @@ try {
       echoes.update(dt,position,state,Math.abs(lastVelocity)*3.6,engineTime>=readyAt,cockpit.radio.enabled);
     }
     world.updateWeather(state);
-    countyMap.update(hideNavigation,Math.abs(lastVelocity));
+    world.travelSpeed=Math.abs(lastVelocity);
+    countyMap.update(hideNavigation,world.travelSpeed);
     turnGuide.update(dt,countyMap.turn,hideNavigation||hud.inert,state.daylight);
     setFogPlayerPosition(position.x,position.z);setFogGroundHeight(world.groundHeightAt(position.x,position.z));
     // Preserve the last safe reserve while the unsafe pose fades away. Moving

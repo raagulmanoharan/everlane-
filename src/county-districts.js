@@ -1,3 +1,4 @@
+import {parcelIndex} from './lot-pages.js';
 import { coastX } from "./county-coast.js";
 // Fixed land-use districts. Soft borders are shared by maps, ecology and terrain.
 export const COUNTY_DISTRICTS = [
@@ -184,8 +185,8 @@ export function badlandRelief(x, z) {
   return w * (terraced * 95 + Math.sin((x + z) * 0.0027) * 7);
 }
 export function createDistrictIndex(manifest) {
+  const {lots,resolve}=parcelIndex(manifest);
   const districts = manifest.districts || [],
-    lots = manifest.districtLots || [],
     works = manifest.roadworks || [],
     bands = new Map(),
     grid = new Map(),
@@ -241,7 +242,7 @@ export function createDistrictIndex(manifest) {
       b++
     )
       for (const l of bands.get(b) || [])
-        if (Math.abs(l.z - z) <= r + 25) out.push(l);
+        if (Math.abs(l.z - z) <= r + 25) out.push(resolve(l));
     return out;
   };
   // The existing footprint grid includes every lot centre. Reuse it for local
@@ -261,7 +262,7 @@ export function createDistrictIndex(manifest) {
       )
         for (const lot of grid.get(`${ix},${iz}`) || [])
           if (Math.abs(lot.x - x) <= reach && Math.abs(lot.z - z) <= reach)
-            found.add(lot);
+            found.add(resolve(lot));
     // Match the old band order so batching and plant seeds remain stable.
     return [...found].sort(
       (a, b) =>
@@ -289,6 +290,7 @@ export function createDistrictIndex(manifest) {
       if (weight > 0 && (!best || weight > best.weight))
         best = { height: l.y - 0.12, weight, lot: l };
     }
+    if(best)resolve(best.lot);
     return best;
   }
   function barriersNear(x, z, r = 96) {
@@ -311,7 +313,7 @@ export function createDistrictIndex(manifest) {
   return {
     districts,
     works,
-    lots,
+    get lots(){return manifest.districtLots||lots;},
     at: (x, z) =>
       districtAt(
         x,
@@ -322,6 +324,10 @@ export function createDistrictIndex(manifest) {
     within,
     influence,
     barriersNear,
-    localLots: (x, z) => grid.get(key(x, z)) || [],
+    localLots(x,z){
+      const local=grid.get(key(x,z))||[];
+      for(const lot of local)resolve(lot);
+      return local;
+    },
   };
 }

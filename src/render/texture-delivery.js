@@ -62,13 +62,18 @@ export function createTextureDelivery({entries={},loadCompressed,loadOriginal=ur
  };
 }
 
-export function createRuntimeTextureDelivery(renderer,{enabled=true}={}){
- if(!enabled){const loader=new THREE.TextureLoader();loader.releaseWorkers=()=>{};loader.state={mode:'original',compressed:0,fallbacks:0};return loader;}
- const supported=['texture-compression-bc','texture-compression-astc','texture-compression-etc2'].some(feature=>renderer.hasFeature(feature));
+// Avoid trading network cost for GPU savings on the default drive.
+export const compactTextures=Object.fromEntries(Object.entries(catalog.entries).filter(([,e])=>
+ e.encodedBytes<e.sourceBytes&&e.gpuBytesBC7<e.rgbaBytesWithMips));
+
+export function createRuntimeTextureDelivery(renderer,{enabled=true,selective=false}={}){
+ const supported=enabled&&['texture-compression-bc','texture-compression-astc','texture-compression-etc2'].some(feature=>renderer.hasFeature(feature));
+ if(!supported){const loader=new THREE.TextureLoader();loader.releaseWorkers=()=>{};loader.state={mode:'original',compressed:0,fallbacks:0};return loader;}
+ const selected=selective?compactTextures:catalog.entries;
  let decoder=null,decoderModule=null,failed=false;const pending=new Set();
  const retire=()=>{if(decoder){decoder.dispose();decoder=null;}};
  const failDecoder=error=>{failed=true;for(const cancel of pending)cancel(error);pending.clear();retire();};
- const delivery=createTextureDelivery({entries:supported?catalog.entries:{},releaseDecoder:()=>{
+ const delivery=createTextureDelivery({entries:selected,releaseDecoder:()=>{
   for(const cancel of pending)cancel(new DOMException('Texture decoder retired','AbortError'));pending.clear();retire();
  },loadCompressed:async(entry,signal)=>{
   if(failed)throw Error('Texture decoder unavailable; using original artwork');
@@ -92,5 +97,16 @@ export function createRuntimeTextureDelivery(renderer,{enabled=true}={}){
    return texture;
   }finally{acceptDecode=false;clearTimeout(timer);pending.delete(cancel);}
  }});
- return delivery;
+ if(!selective)return delivery;
+ // Keep ordinary files off the transcode queue. In particular a slow Basis
+ // worker may not hold up the source road normal and other startup essentials.
+ const original=new THREE.TextureLoader();
+ const owner=url=>Object.hasOwn(selected,url)?delivery:original;
+ return {
+  load(url,...args){return owner(url).load(url,...args);},
+  loadAsync(url,...args){return owner(url).loadAsync(url,...args);},
+  releaseWorkers:()=>delivery.releaseWorkers(),
+  dispose:()=>delivery.dispose(),
+  get state(){return {...delivery.state,mode:'selective'};}
+ };
 }

@@ -1,5 +1,6 @@
 import {COUNTY} from './county-config.js';
-import {mapRoads} from './map-roads.js';
+import {horizon} from './drive-lookahead.js';
+import {mapRoads,indexMapRoads} from './map-roads.js';
 import {createMapChart,createDrivingMap,destinations} from './map-chart.js';
 import {project,unproject,mapElevation} from './map-projection.js';
 import {createRoutePlanner} from './county-route-planner.js';
@@ -44,7 +45,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   let driveMap;
   let turn=null;
   const view={width:0,height:0,x:0,z:0,scale:1,angle:0,tilt:1,regional:true};
-  let paths,paint,places=[],hits=[],planner,hover=null;
+  let paths,roadIndex,paint,places=[],hits=[],planner,hover=null;
   let route=null,destination=null,proposal=null,guide=null,job=null,nudge;
   let opened=false,dragged=false,frame=0,parked,surveyPending=true;
   const carPose=()=>({x:position.x,y:position.y,z:position.z,heading:heading()});
@@ -56,6 +57,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     const sites=world.authored().all();
     places=destinations(atlas,sites);
     paths=mapRoads(atlas,sites);
+    roadIndex=indexMapRoads(paths);
   }
   function prepare(){
     if(paint)return;
@@ -140,6 +142,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   function install(target,result){
     destination=target;route=result;focus=hover=null;guide=result?routeGuide(result):null;
+    world.routeAhead=null;
     job=proposal=null;missed=0;lastQuery=-Infinity;
     nudge=route?turnNudge():null;showCue(null);status.textContent='';
     if(opened){describe();schedule();}
@@ -207,11 +210,11 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     }
     const hide=opened||hidden||hud.inert;
     if(local.hidden!==hide)local.hidden=hide;
-    if(hide){showCue(null);return;}
+    if(hide){world.routeAhead=null;showCue(null);return;}
     const now=performance.now();
     if(!driveMap){
       prepareRoads();
-      driveMap=createDrivingMap(local,world,paths);
+      driveMap=createDrivingMap(local,world,paths,roadIndex);
     }
     driveMap(position,heading(),route,now,facing);
     if(!guide)return;
@@ -229,7 +232,8 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     }
     if(now-lastQuery<165)return;
     lastQuery=now;
-    const next=guide(position);
+    const next=guide(position,horizon(speed));
+    world.routeAhead=next.ahead??null;
     if(next.arrived){install(null,null);return;}
     if(next.lost){
       showCue(null);
@@ -306,7 +310,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     if(place)pin(place);
   }
   menu.addEventListener('click',choosePlace);
-  return {setPanel,update,
+  return {setPanel,update,prepareRoads,
     get turn(){return turn;},
     get state(){const {rise,...camera}=view;return {opened,view:camera,surveyReady:!!rise,player:carPose(),
       route:route&&{id:destination.id,name:route.name,metres:route.metres,x:route.x,z:route.z,origin:route.origin},mode:'county',focus:focus?.id||null,cue:turn?.side||null,models:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
