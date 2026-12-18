@@ -1,5 +1,9 @@
 # Elsewhere · Rural roads
 
+Drive the [three-way fork](https://everwild-exploration.vercel.app/?route=forest-fork&view=chase), [Blackwater track](https://everwild-exploration.vercel.app/?route=blackwater&view=chase), [deep forest](https://everwild-exploration.vercel.app/?route=forest-circuit&view=chase), [headland junction](https://everwild-exploration.vercel.app/?route=headland-fork&view=chase) or [Northshore bridge](https://everwild-exploration.vercel.app/?route=northshore-bridge&view=chase).
+
+The [road audit](../../../performance/RURAL-ROADS.md) covers geography, driving checks and how to reproduce the results.
+
 ## The fork in Forest Circuit
 
 ![The left branch bends around a stand of trees. Both outer rails continue through the turn.](approach.webp)

@@ -238,7 +238,9 @@ export function createCountySilhouettes(world){
     update(position,force=false,sharedDeadline=Infinity){
       if(disposed)return;
       const step=COUNTY_SILHOUETTES.rebuildStep,x=Math.round(position.x/step)*step,z=Math.round(position.z/step)*step,key=`${x},${z}`;
-      if(job&&Math.hypot(job.request.x-x,job.request.z-z)>512)cancel();
+      // An immediate preload must finish at the requested location, even
+      // when a short relocation interrupted an in-progress reserve build.
+      if(job&&key!==job.request.key&&(force||Math.hypot(job.request.x-x,job.request.z-z)>COUNTY_SILHOUETTES.groundRoadRadius-128))cancel();
       if(!job&&key!==lastKey){
         const request={key,x,z,tiles:countyProxyTiles(x,z)},keep=new Set(request.tiles.map(t=>t.key));
         for(const [key,tile]of tiles)if(!keep.has(key)){cacheBytes-=tile.bytes;tiles.delete(key);}

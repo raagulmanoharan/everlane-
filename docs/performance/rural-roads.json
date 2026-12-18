@@ -1,0 +1,482 @@
+{
+  "survey": {
+    "atlas": "0749311e42bcdef3728e8a5e09c878e2abc5ff1d23602a29766bfcc2f709e6e3",
+    "roads": 25772,
+    "junctions": 2899,
+    "narrowedJunctions": 266,
+    "woodlandKm": 94.76282207107543,
+    "segments": 933605,
+    "deckRuns": 170,
+    "deckSegments": 14966,
+    "km": {
+      "asphalt": 3747.5502812132886,
+      "dirt": 40.27602122564305,
+      "gravel": 15.218378920136105
+    },
+    "worstGrade": 0.10015869140625,
+    "overTerrain": 0,
+    "splitSamples": 281115,
+    "uncovered": 0,
+    "coarseSamples": 229925,
+    "coarseObstructed": 0,
+    "invalid": 0,
+    "trackPanels": 11921,
+    "accessOpenings": 20,
+    "unprotected": 0,
+    "examples": []
+  },
+  "previousCoarse": {
+    "source": "322aac4ffd6dd414e2885cda737e9ea1d7159c5f",
+    "samples": 229925,
+    "obstructed": 29968,
+    "worstMetres": 4.206323663941632
+  },
+  "vehicleUnits": {
+    "length": "m",
+    "maxError": "m",
+    "maxSpeed": "m/s",
+    "maxFlight": "s"
+  },
+  "drives": [
+    {
+      "name": "network-junction-423/turn-0-2 outward",
+      "length": 364.5970690399276,
+      "completed": true,
+      "maxError": 0.1885577853665099,
+      "recoveries": 0,
+      "maxSpeed": 10.025612310089969,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-0-2 return",
+      "length": 364.59706903992765,
+      "completed": true,
+      "maxError": 0.1844186888396272,
+      "recoveries": 0,
+      "maxSpeed": 10.01899241095146,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-0-3 outward",
+      "length": 405.6145618969748,
+      "completed": true,
+      "maxError": 0.17926967170331806,
+      "recoveries": 0,
+      "maxSpeed": 9.915500535120966,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-0-3 return",
+      "length": 405.6145618969749,
+      "completed": true,
+      "maxError": 0.14445466397870596,
+      "recoveries": 0,
+      "maxSpeed": 10.203213092286976,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-1-2 outward",
+      "length": 404.9168590035576,
+      "completed": true,
+      "maxError": 0.15798503844701375,
+      "recoveries": 0,
+      "maxSpeed": 10.055206318816733,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-1-2 return",
+      "length": 404.9168590035576,
+      "completed": true,
+      "maxError": 0.17051578238400522,
+      "recoveries": 0,
+      "maxSpeed": 9.919672333102746,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-1-3 outward",
+      "length": 364.1610893846499,
+      "completed": true,
+      "maxError": 0.2094303659361603,
+      "recoveries": 0,
+      "maxSpeed": 10.055206318816733,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "network-junction-423/turn-1-3 return",
+      "length": 364.16108938465004,
+      "completed": true,
+      "maxError": 0.19168217984029198,
+      "recoveries": 0,
+      "maxSpeed": 10.203213092286976,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "region-node:128/turn-0-2 outward",
+      "length": 348.5633468840681,
+      "completed": true,
+      "maxError": 0.24947050810412302,
+      "recoveries": 0,
+      "maxSpeed": 10.016801173340323,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "region-node:128/turn-0-2 return",
+      "length": 348.5633468840681,
+      "completed": true,
+      "maxError": 0.25798792892016703,
+      "recoveries": 0,
+      "maxSpeed": 10.038927229848795,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "region-node:128/turn-1-2 outward",
+      "length": 411.86873556184963,
+      "completed": true,
+      "maxError": 0.19241337161896313,
+      "recoveries": 0,
+      "maxSpeed": 10.016723406325031,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "region-node:128/turn-1-2 return",
+      "length": 411.86873556184963,
+      "completed": true,
+      "maxError": 0.16614701937477946,
+      "recoveries": 0,
+      "maxSpeed": 10.017192367297106,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-0-3 outward",
+      "length": 1272.8520817402964,
+      "completed": true,
+      "maxError": 0.0807837037568032,
+      "recoveries": 0,
+      "maxSpeed": 16.26064057095301,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-0-3 return",
+      "length": 1272.852081740296,
+      "completed": true,
+      "maxError": 0.11647567042829357,
+      "recoveries": 0,
+      "maxSpeed": 16.29697823344467,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "regional-88 outward",
+      "length": 1448.3914602469956,
+      "completed": true,
+      "maxError": 0.08220255260305412,
+      "recoveries": 0,
+      "maxSpeed": 14.431127368495858,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "regional-88 return",
+      "length": 1448.3914602469956,
+      "completed": true,
+      "maxError": 0.08335454265005211,
+      "recoveries": 0,
+      "maxSpeed": 14.352038937517268,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-3--1 outward",
+      "length": 795.6591497939376,
+      "completed": true,
+      "maxError": 0.10721837000060448,
+      "recoveries": 0,
+      "maxSpeed": 10.389994794690487,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-3--1 return",
+      "length": 795.6591497939378,
+      "completed": true,
+      "maxError": 0.11471540562044547,
+      "recoveries": 0,
+      "maxSpeed": 10.340425006688832,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "regional-92 outward",
+      "length": 1609.642809211683,
+      "completed": true,
+      "maxError": 0.11425661476939906,
+      "recoveries": 0,
+      "maxSpeed": 10.39233639779329,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "regional-92 return",
+      "length": 1609.642809211683,
+      "completed": true,
+      "maxError": 0.10954011309956259,
+      "recoveries": 0,
+      "maxSpeed": 10.341645294836054,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-1-1/part-2-1 outward",
+      "length": 280.04327979586407,
+      "completed": true,
+      "maxError": 0.05709342180563854,
+      "recoveries": 0,
+      "maxSpeed": 10.878340799157595,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-1-1/part-2-1 return",
+      "length": 280.04327979586407,
+      "completed": true,
+      "maxError": 0.023362914838838945,
+      "recoveries": 0,
+      "maxSpeed": 11.039112852069337,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-1--1/part-1-2 outward",
+      "length": 281.6294934514533,
+      "completed": true,
+      "maxError": 0.0341796875,
+      "recoveries": 0,
+      "maxSpeed": 10.963415384468046,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-1--1/part-1-2 return",
+      "length": 281.62949345145336,
+      "completed": true,
+      "maxError": 0.04865202619953574,
+      "recoveries": 0,
+      "maxSpeed": 10.939942378004439,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "greywater-coast/part-29-1 outward",
+      "length": 410.4558094132121,
+      "completed": true,
+      "maxError": 0.08976812975136628,
+      "recoveries": 0,
+      "maxSpeed": 10.945753472461362,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "greywater-coast/part-29-1 return",
+      "length": 410.45580941321197,
+      "completed": true,
+      "maxError": 0.09259854715526772,
+      "recoveries": 0,
+      "maxSpeed": 11.036089165611955,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "coast-feeder-28 outward",
+      "length": 399.268612442081,
+      "completed": true,
+      "maxError": 0.09221727553913525,
+      "recoveries": 0,
+      "maxSpeed": 10.976909792400878,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "coast-feeder-28 return",
+      "length": 399.26861244208095,
+      "completed": true,
+      "maxError": 0.10512138330940553,
+      "recoveries": 0,
+      "maxSpeed": 11.045070692244252,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-1-5/part-3-2 outward",
+      "length": 320.5298640635779,
+      "completed": true,
+      "maxError": 0.013247967241210867,
+      "recoveries": 0,
+      "maxSpeed": 11.122639550127872,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "cross-1-5/part-3-2 return",
+      "length": 320.5298640635779,
+      "completed": true,
+      "maxError": 0.01956092526116009,
+      "recoveries": 0,
+      "maxSpeed": 10.901667803030612,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-1-1/part-2-2 outward",
+      "length": 320.2542636498369,
+      "completed": true,
+      "maxError": 0.01597158127651699,
+      "recoveries": 0,
+      "maxSpeed": 11.151756726047115,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "detour-1-1/part-2-2 return",
+      "length": 320.2542636498369,
+      "completed": true,
+      "maxError": 0.017202897248257756,
+      "recoveries": 0,
+      "maxSpeed": 10.948321015846409,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "mere-city avenue into east flyover ramp",
+      "length": 260.01876194719495,
+      "completed": true,
+      "maxError": 0.07957509695000306,
+      "recoveries": 0,
+      "maxSpeed": 10.969707474071317,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "mere-city avenue into west flyover ramp",
+      "length": 260.2363184623227,
+      "completed": true,
+      "maxError": 0.09546509808369799,
+      "recoveries": 0,
+      "maxSpeed": 10.968835653641849,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "dunwich avenue into east flyover ramp",
+      "length": 270.0328390305327,
+      "completed": true,
+      "maxError": 0.17679380294294142,
+      "recoveries": 0,
+      "maxSpeed": 10.97862805240496,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "dunwich avenue into west flyover ramp",
+      "length": 270.0672077927632,
+      "completed": true,
+      "maxError": 0.1547406686302159,
+      "recoveries": 0,
+      "maxSpeed": 10.969460732356218,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Blackwater Forest Track: valley--24-3 entry",
+      "length": 358.5926541433693,
+      "completed": true,
+      "maxError": 0.16105037955859589,
+      "recoveries": 0,
+      "maxSpeed": 9.011440087151737,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Blackwater Forest Track: valley--24-3 return",
+      "length": 358.5926541433695,
+      "completed": true,
+      "maxError": 0.14690256279789585,
+      "recoveries": 0,
+      "maxSpeed": 9.40114877745199,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Forest Circuit: j3:-24:access:31 entry",
+      "length": 363.8969549407595,
+      "completed": true,
+      "maxError": 0.13877693781717182,
+      "recoveries": 0,
+      "maxSpeed": 8.987584947183173,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Forest Circuit: j3:-24:access:31 return",
+      "length": 363.8969549407596,
+      "completed": true,
+      "maxError": 0.13794518055346186,
+      "recoveries": 0,
+      "maxSpeed": 9.470275150902363,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Ash Basin Scrub Track: valley-8-5 entry",
+      "length": 354.38460678977725,
+      "completed": true,
+      "maxError": 0.1608785798244212,
+      "recoveries": 0,
+      "maxSpeed": 9.021247869449168,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Ash Basin Scrub Track: valley-8-5 return",
+      "length": 354.38460678977725,
+      "completed": true,
+      "maxError": 0.20344940323556351,
+      "recoveries": 0,
+      "maxSpeed": 8.945687445010062,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Ash Basin Scrub Track: valley-24-5 entry",
+      "length": 356.98169575782924,
+      "completed": true,
+      "maxError": 0.16907953699108952,
+      "recoveries": 0,
+      "maxSpeed": 9.216324004334327,
+      "maxFlight": 0,
+      "finalContacts": 4
+    },
+    {
+      "name": "Ash Basin Scrub Track: valley-24-5 return",
+      "length": 356.9816957578294,
+      "completed": true,
+      "maxError": 0.17608758587679277,
+      "recoveries": 0,
+      "maxSpeed": 8.966908383648647,
+      "maxFlight": 0,
+      "finalContacts": 4
+    }
+  ]
+}

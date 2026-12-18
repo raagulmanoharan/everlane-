@@ -69,9 +69,24 @@ export function chooseDriveStart(county,params,{storage,random=Math.random}={}){
   return null;
 }
 
+// These public bookmarks use ordinary validated ground poses. Avoid adding
+// heavy forest tiles or bridge spans to the random first-drive pool.
+const countyDrives=new Map([
+  ['forest-fork', {road:'regional-108/part-1-1',index:5,direction:-1}],
+  ['forest-circuit', {road:'regional-88',index:87}],
+  ['blackwater', {road:'detour-3--1',index:212}],
+  ['northshore-bridge', {road:'cross-0-3',index:255}],
+  ['headland-fork', {road:'coast-feeder-128',index:459}],
+]);
+
 // Scenic links start after the highway decision. Shared ?destination= links
 // continue to start on the regional road, before the signed turn.
 export function scenicDriveStart(world,route){
+  const start=countyDrives.get(route);
+  if(start){
+    const pose=driveStartPose(world.county,{id:route,...start},start.direction);
+    return pose?{...pose,scenic:true}:null;
+  }
   if(route==='sound'||route==='crescent'){
     const pose=driveStartPose(world.county,{id:route,road:'peninsula-'+route,index:20});
     return pose?{...pose,scenic:true}:null;

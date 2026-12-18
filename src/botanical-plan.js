@@ -16,6 +16,11 @@ export function botanicalAppearance(t,worldSeed){
 }
 export function botanicalPlan(t,worldSeed){
  const p=botanicalAppearance(t,worldSeed),options=variation(p.preset,p.seed);
+ if(t.vergeTree){
+  // Preserve overhead canopy without growing the first bough at cabin level.
+  const {branch}=options;
+  branch.start[1]=Math.max(branch.start[1],.18+3.6/p.height);
+ }
  if(t.passTree){
    // Preserve the trunk rings, forks and projected coverage. Small, mostly
    // occluded branches do not need the trunk's radial or longitudinal detail.

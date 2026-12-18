@@ -234,6 +234,11 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
   // before the next cell boundary, without reacting to suspension jitter.
   let dx=world.previousStreamX===undefined?0:position.x-world.previousStreamX,dz=world.previousStreamZ===undefined?0:position.z-world.previousStreamZ;
   if(Math.hypot(dx,dz)>world.size*2){
+    // Discard obsolete horizon work before it consumes the arrival budget.
+    // Keep the last published mesh until its replacement is complete.
+    world.farJob?.task.return?.();
+    world.farJob=null;
+    world.farCell='';
     // Recovery/QA relocation is not travel velocity. Do not let a long lateral
     // relocation bias a stationary campus visit for several future cells.
     dx=dz=0;world.streamVelocityX=world.streamVelocityZ=0;world.streamHeading=undefined;world.streamPriorityHeading=undefined;

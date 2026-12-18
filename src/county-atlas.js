@@ -6,7 +6,9 @@ import { createDistrictIndex } from "./county-districts.js";
 import { createCountyStreamingIndex } from "./county-streaming-index.js";
 import { createRiverField } from "./county-rivers.js";
 import { junctionApron, containsRoadPolygon } from "./junction-apron.js";
-import { roadHeightOn } from "./road-paving.js";
+import { roadHeightOn, pavementTriangles } from "./road-paving.js";
+import { ruralJunctions, fanCutFilter, paveTurn } from './rural-junctions.js';
+import {indexRoadWoods} from './road-woods.js';
 import {countyProfileWeight, countyCrossSectionRise, profileCountyPavement} from './county-road-profile.js';
 import {createPassRelief} from './upland-passes.js';
 import {createCountyTerrainDetail, gradedRoadBank, COUNTY_GRADING_RADIUS,COUNTY_ROAD_SUPPORT_MARGIN} from './county-terrain-detail.js';
@@ -138,9 +140,14 @@ export function createCountyAtlas({
       points.length / stride,
     );
   const degree = new Map();
+  const crossings=new Map();
+  for(const [,primary,secondary] of manifest.levelCrossings||[]){
+    for(const [id,from,to] of [primary,secondary])crossings.set(roads.get(id),{from,to,main:roads.get(primary[0])});
+  }
   const junctionById = new Map(
     (manifest.junctions || []).map((j) => [j.id, j]),
   );
+  const splitJunctions=ruralJunctions(manifest), keepCut=fanCutFilter(splitJunctions);
   for (const e of manifest.graph)
     for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) || 0) + 1);
   // Curve control points are not junctions: keep their road markings intact.
@@ -240,6 +247,11 @@ export function createCountyAtlas({
         for (const i of membership?indexedSegments(key(ix,iz),x,z,extra):grid.get(key(ix, iz)) || []) out.add(i);
     return out;
   }
+  function profile(r,s){
+    const pad=crossings.get(r);
+    const fade=pad?smooth(0,28,Math.max(pad.from-s,s-pad.to)):1;
+    return fade*countyProfileWeight(r,s);
+  }
   function project(i, x, z) {
     const a = i * stride,
       c = a + stride,
@@ -256,7 +268,7 @@ export function createCountyAtlas({
       deck = !!(points[a + 6] & 4),
       s = mix(points[a + 3], points[c + 3], t),
       lateral = ((x - qx) * dz - (z - qz) * dx) / run,
-      profileWeight = mix(countyProfileWeight(r,points[a+3]),countyProfileWeight(r,points[c+3]),t),
+      profileWeight = mix(profile(r,points[a+3]),profile(r,points[c+3]),t),
       crown = countyCrossSectionRise(r.width,r.surface,lateral/(r.width*.5),profileWeight);
     return {
       index: i,
@@ -321,7 +333,7 @@ export function createCountyAtlas({
         {const source=indexedSegmentSource(key(ix,iz));if(Array.isArray(source)){for(const i of source)consider(i);}else source.visit(x,z,range,consider);}
     return best < 0 ? null : project(best, x, z);
   }
-  function candidates(x, z, margin=.6) {
+  function candidates(x, z, margin=.6, includeOldFans=false) {
     const found = new Map();
     // The cached index already includes the normal 60 cm pavement margin.
     // Shoulder and setback queries need the extra width in BOTH filters.
@@ -345,7 +357,7 @@ export function createCountyAtlas({
         distance = Math.hypot(x - qx, z - qz);
       let apronY = null;
       if (distance > road.width / 2 + margin) {
-        if (!(points[i * stride + 6] & 32)) continue;
+        if (!(points[i * stride + 6] & 32) || (!includeOldFans && splitJunctions.has(road.junction))) continue;
         apronY = roadHeightOn(apronSurface(i), [x, 0, z]);
         if (apronY === null) continue;
       }
@@ -434,23 +446,19 @@ export function createCountyAtlas({
       cached = cellCache.get(cacheKey);
     if (cached) return cached;
     const r = manifest.roads[roadIndex[i]], half = r.width / 2;
-    const edgePoint = (n, side) => {
-      const k = n * stride;
-      return [
-        points[k] + points[k + 5] * half * side,
-        points[k + 1] + 0.055,
-        points[k + 2] - points[k + 4] * half * side,
-      ];
-    };
-    const value = {points: junctionApron([
-      edgePoint(i, 1), edgePoint(i, -1),
-      edgePoint(i + 1, 1), edgePoint(i + 1, -1),
-    ], junctionById.get(r.junction))};
+    const value = {points: junctionApron(lanePoints(i,half), junctionById.get(r.junction))};
     // Repeated queries must not churn the render-cell LRU on every grass or
     // terrain sample. New records still evict within the same 4096-entry cap.
     if (cellCache.size >= 4096) cellCache.delete(cellCache.keys().next().value);
     cellCache.set(cacheKey, value);
     return value;
+  }
+  function edgePoint(n, side, half) {
+    const k = n * stride;
+    return [points[k]+points[k+5]*half*side,points[k+1]+.055,points[k+2]-points[k+4]*half*side];
+  }
+  function lanePoints(i, half){
+    return [edgePoint(i,1,half),edgePoint(i,-1,half),edgePoint(i+1,1,half),edgePoint(i+1,-1,half)];
   }
   function cell(i,profiled=true) {
     const cacheKey=profiled?i:~i;
@@ -464,14 +472,6 @@ export function createCountyAtlas({
       c = a + stride,
       r = manifest.roads[roadIndex[i]],
       half = r.width / 2;
-    const edgePoint = (n, side) => {
-      const k = n * stride;
-      return [
-        points[k] + points[k + 5] * half * side,
-        points[k + 1] + 0.055,
-        points[k + 2] - points[k + 4] * half * side,
-      ];
-    };
     const flags = points[a + 6],
       v = {
         id: `county:${i}`,
@@ -495,12 +495,7 @@ export function createCountyAtlas({
         edgePaint: [!(points[a + 6] & 8), !(points[a + 6] & 16)],
         surface: r.surface || "asphalt",
         targetSpeed: r.speed,
-        points: [
-          edgePoint(i, 1),
-          edgePoint(i, -1),
-          edgePoint(i + 1, 1),
-          edgePoint(i + 1, -1),
-        ],
+        points: lanePoints(i,half),
         centers: [
           [points[a], points[a + 1] + 0.055, points[a + 2]],
           [points[c], points[c + 1] + 0.055, points[c + 2]],
@@ -514,9 +509,12 @@ export function createCountyAtlas({
         structure: flags & 4 ? "deck" : "ground",
         deckThickness: 1.2,
         county: true,
-        profileWeight: [countyProfileWeight(r,points[a+3]),countyProfileWeight(r,points[c+3])],
+        profileWeight: [profile(r,points[a+3]),profile(r,points[c+3])],
       };
-    if (flags & 32) {
+    if ((flags&32) && splitJunctions.has(r.junction)) {
+      const fan = junctionApron(v.points, junctionById.get(r.junction));
+      v.splitInside = fan[0][0]===fan[2][0] && fan[0][2]===fan[2][2] ? 0 : 1;
+    } else if (flags & 32) {
       v.profileWeight=[0,0];
       v.markingPoints = v.points;
       v.points = junctionApron(v.points, junctionById.get(r.junction));
@@ -538,11 +536,28 @@ export function createCountyAtlas({
     // Each appended batch has its own local cutter dictionary.
     const origin=offset>=manifest.peninsula?.pavingOrigin
       ? manifest.peninsula.pavingOrigin : manifest.crosstown?.origin;
-    const cuts = offset>=origin ? decodePavement(pavement.subarray(origin),offset-origin)
+    const cuts = v.splitInside!==undefined ? null : offset>=origin ? decodePavement(pavement.subarray(origin),offset-origin)
       : decodePavement(pavement,offset);
-    if (cuts) {
+    const pad=crossings.get(r);
+    if(pad && v.toS>=pad.from-5 && v.fromS<=pad.to+5){
+      v.crossing=true;
+      if(pad.main!==r)paveTurn(v,segments(v.center.x,v.center.z,22,true,15),index=>
+        manifest.roads[roadIndex[index]]===pad.main?{points:lanePoints(index,pad.main.width/2)}:null);
+    }else if (v.splitInside !== undefined) {
+      const {x,y,z}=v.center;
+      paveTurn(v,segments(x,z,22,true,15),index=>{
+        const other=manifest.roads[roadIndex[index]],k=index*stride;
+        if(other===r || (other.kind==='fork'&&splitJunctions.has(other.junction)&&index>i))return null;
+        if(Math.abs(points[k+1]-y)>2||Math.abs(points[k]-x)>24||Math.abs(points[k+2]-z)>24)return null;
+        return {points:lanePoints(index,other.width/2)};
+      });
+    } else if (cuts) {
       v.pavement = cuts.faces;
       v.pavementCuts = cuts.cutters;
+      if(cuts.cutters.some(c=>!keepCut(c))){
+        v.pavementCuts=cuts.cutters.filter(keepCut);
+        v.pavement=pavementTriangles(v);
+      }
     }
     if(profiled)v.pavement=profileCountyPavement(v,v.pavement||[v.points]);
     if (cellCache.size >= 4096) cellCache.delete(cellCache.keys().next().value);
@@ -657,7 +672,7 @@ export function createCountyAtlas({
     const slope=Math.hypot(dx,dz);
     return (manifest.crosstown?hillGround(x,z):0)+riverHills(x,z,measuredLand(x,z,highlands(x,z,height+terrainDetail(x,z,height,slope)+badlands(x,z,height,slope)+landforms(x,z,height))));
   }
-  function grade(x, z, base) {
+  function grade(x, z, base, distant=false) {
     if (manifest.coast && coastDistance(x, z) < 0)
       return coastHeight(x, z, base);
     for (const station of manifest.interchanges || []) {
@@ -749,6 +764,28 @@ export function createCountyAtlas({
         Math.min(h, deck.underY - 0.8),
         1 - smooth(deck.width / 2 + 2, deck.width / 2 + 8, deck.distance),
       );
+    // The low-detail mesh spans 16 m per side. A single high corner can
+    // otherwise cover an entire proxy lane until the detailed owner loads.
+    // Limit only terrain above the road bed, feathering beyond the diagonal.
+    if(distant&&q){
+      const edge=q.distance-q.width*.5,diagonal=16*Math.SQRT2;
+      let bed=q.y-.09-.024*Math.max(0,q.distance-1);
+      // A grid corner between two roads can belong to the higher one.
+      // Check the lower alignment too, without flattening adjacent hills,
+      // ramp ends, or the space beneath grade-separated bridge decks.
+      if(!q.road.urban && edge<diagonal){
+        for(const i of segments(x,z,24,true,diagonal)){
+          const a=i*stride,b=a+stride;
+          if(manifest.roads[roadIndex[i]]===q.road || (points[a+6]&4) || Math.min(points[a+1],points[b+1])>=bed)continue;
+          const dx=points[b]-points[a],dz=points[b+2]-points[a+2];
+          const t=((x-points[a])*dx+(z-points[a+2])*dz)/(dx*dx+dz*dz||1);
+          if(t<0||t>1)continue;
+          const d=Math.hypot(x-points[a]-t*dx,z-points[a+2]-t*dz);
+          if(d<diagonal)bed=Math.min(bed,mix(points[a+1],points[b+1],t)-.09+.1*Math.max(0,d-14));
+        }
+      }
+      h=mix(Math.min(h,bed),h,smooth(diagonal,diagonal+15,edge));
+    }
     return h;
   }
   function access(side, z) {
@@ -891,6 +928,8 @@ export function createCountyAtlas({
     streaming,
     riverField,
     junctionNodes,
+    splitJunctions,
+    roadWoods:manifest.peninsula ? indexRoadWoods(manifest,points,splitJunctions) : null,
     points,
     trunkAt,
     terrainAt,

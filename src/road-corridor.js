@@ -54,7 +54,7 @@ export function needsGroundDetail(world,x,z){
 // Leave historic open shoulders, streets and actual accesses alone.
 export function vergeWalls(world,cell){
   if(!cell.county||!roadOnly(world)||cell.structure!=='ground'||cell.crosstown||
-    cell.accessTransition||cell.markingPoints||cell.pavementCuts||cell.junctionArm||
+    cell.accessTransition||cell.markingPoints||cell.pavementCuts||cell.junctionArm||cell.crossing||
     cell.fromS<20||cell.toS>cell.roadLength-20||cell.rails.every(Boolean))return [];
   const {x,y,z}=cell.center,county=world.county,road=county.roads.get(cell.edge);
   if(road.urban||road.junction||road.railPolicy==='historic-open-verge'||

@@ -65,17 +65,30 @@ const transitions = m.roads.filter((r) => r.accessTransition);
 assert(transitions.length > 20, "mixed-surface junctions need a gradual apron");
 let mouths = 0;
 let filledCorners = 0;
+const checkedSplits = new Set();
 for (const r of m.roads.filter((r) => r.kind === "fork")) {
+  const split = atlas.splitJunctions.has(r.junction);
+  if (!split && filledCorners >= 100) continue;
   const index = r.start + Math.floor((r.count - 2) / 2),
     p = index * 8;
   if (!(atlas.points[p + 6] & 32)) continue;
   const c = atlas
     .cellsNear(atlas.points[p], atlas.points[p + 2], 8)
     .find((c) => c.edge === r.id && c.index === index - r.start);
-  assert(
-    c?.markingPoints && c.pavement,
-    "junction has one published rounded pavement surface",
-  );
+  if (split) {
+    assert(c && [0, 1].includes(c.splitInside), "rural fork has an island side");
+    for (const i of [0, 2]) {
+      const a = c.points[i], b = c.points[i + 1];
+      assert(Math.abs(Math.hypot(a[0]-b[0], a[2]-b[2])-r.width)<.01,
+        "turn keeps its surveyed width instead of filling the island");
+    }
+    checkedSplits.add(r.junction);
+  } else {
+    assert(
+      c?.markingPoints && c.pavement,
+      "junction has one published rounded pavement surface",
+    );
+  }
   const center = c.points.reduce(
     (s, p) => ({ x: s.x + p[0] / 4, z: s.z + p[2] / 4 }),
     { x: 0, z: 0 },
@@ -86,13 +99,15 @@ for (const r of m.roads.filter((r) => r.kind === "fork")) {
   );
   const surface = world.driveSurfaceAt(center.x, center.z, c.center.y + 1.2);
   assert(surface, "filled corner is recognised as a driving surface");
-  assert(
-    Math.abs(world.heightAt(center.x, center.z) - surface.surfaceY) < 0.2,
-    "terrain does not poke through the junction fill",
-  );
-  filledCorners++;
-  if (filledCorners >= 100) break;
+  const clearance = surface.surfaceY - world.heightAt(center.x, center.z);
+  if (c.structure === "deck") {
+    assert(clearance >= c.deckThickness + .79, "allow clearance below the entire turning deck");
+  } else {
+    assert(Math.abs(clearance) < 0.2, "terrain does not poke through the junction fill");
+  }
+  if (!split) filledCorners++;
 }
+assert.equal(checkedSplits.size, atlas.splitJunctions.size, "check every narrowed fork");
 assert(filledCorners === 100, "cover junctions throughout the city network");
 for (const r of transitions) {
   const a = r.start * 8,
@@ -125,6 +140,7 @@ const result = {
   flyoverMaxGrade: Math.max(...slopes),
   surfaceTransitions: transitions.length,
   openMarkingCells: mouths,
+  splitJunctions: checkedSplits.size,
   filledCorners,
 };
 fs.mkdirSync("artifacts/county", { recursive: true });

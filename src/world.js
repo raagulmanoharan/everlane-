@@ -1,4 +1,5 @@
 import {needsGroundDetail,roadOnly} from './road-corridor.js';
+import {roadWoods} from './road-woods.js';
 import {createHeadlandModels} from './headland-models.js';
 import {headlandTrees} from './headland-woods.js';
 import {refineRidges} from './ridge-detail.js';
@@ -247,6 +248,7 @@ export class World {
     for(const stem of headlandTrees(this,cx,cz)){if(stem)trees.push(stem);else yield;}
     trees.push(...(yield* buildOldGrowthPlacements(this,cx,cz)));
     trees.push(...(yield* buildSadHillPlacements(this,cx,cz)));
+    yield* roadWoods(this,cx,cz,trees);
     if(cache)this.treeCache.set(key,trees);return trees;
   }
 
@@ -415,7 +417,7 @@ export class World {
     }
     return segments;
   }
-  heightAt(x,z,natural=false) {
+  heightAt(x,z,natural=false,distant=false) {
     if(!this.county)return this.legacyHeightAt(x,z,natural);
     const d=Math.abs(x-this.roadCenter(z));let h;
     if(d<900&&this.highwayActive(z))h=this.legacyHeightAt(x,z,natural);
@@ -428,7 +430,7 @@ export class World {
     // County cut/fill may pass close to an authored driveway. Preserve the
     // driveway's already-engineered support bed instead of pushing county soil
     // back through its pavement. The planner feathers only ground roads.
-    const base=THREE.MathUtils.lerp(this.county.grade(x,z,h),h,this.authored().groundRoadWeight(x,z));
+    const base=THREE.MathUtils.lerp(this.county.grade(x,z,h,distant),h,this.authored().groundRoadWeight(x,z));
     return worksGrade(this.county,x,z,civicGrade(this.county,x,z,base));
   }
   legacyHeightAt(x,z,natural=false) {
@@ -917,7 +919,7 @@ export class World {
           continue;
         }
       }
-      const y=this.heightAt(x,z),m=noise(x/31,z/31,this.seed+33)*.5+.5;
+      const y=this.heightAt(x,z,false,far),m=noise(x/31,z/31,this.seed+33)*.5+.5;
       p.setY(i,y-(far?.04:0));
       if(heights)heights[i]=p.getY(i);
       const roadParameters=groundSurfaceParameters(this,x,z);surfaceRoad[i*2]=roadParameters[0];surfaceRoad[i*2+1]=roadParameters[1];

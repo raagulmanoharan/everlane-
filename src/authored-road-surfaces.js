@@ -25,7 +25,7 @@ function exteriorRail(world,cell,side){
   };
   const x=at(0),z=at(2),y=a[1]+(b[1]-a[1])*t;
   if(world.highwayActive(z)&&Math.abs(x-world.roadCenter(z))<world.roadHalfWidth(z)+2.5&&Math.abs(y-world.roadHeight(z))<1)return false;
-  if(world.county.candidates(x,z,0).some(q=>q.edge!==cell.edge&&Math.abs(q.surfaceY-y)<1))return false;
+  if(world.county.candidates(x,z,0,true).some(q=>q.edge!==cell.edge&&Math.abs(q.surfaceY-y)<1))return false;
  }
  return true;
 }
@@ -37,6 +37,10 @@ export function receivingCell(world,cell){
  if(cached)return cached;
  let rails=cell.rails;
  const route=world.county.roads.get(cell.edge);
+ const track=cell.structure==='ground'&&!route.urban&&!route.junction&&!route.accessTransition&&
+  (cell.surface==='dirt'||cell.surface==='gravel')&&(cell.role==='track'||cell.role==='detour');
+ if(track)rails=cell.edgePaint;
+ if(cell.crossing)rails=rails.map((on,side)=>on&&exteriorRail(world,cell,side));
  const rural=world.county.manifest.peninsula&&cell.structure==='ground'&&cell.surface==='asphalt'&&
   !route.urban&&!route.crosstown&&!route.accessTransition&&route.railPolicy!=='historic-open-verge'&&
   guardedRoutes.has(cell.role);
@@ -44,6 +48,7 @@ export function receivingCell(world,cell){
   // Through arms can sit entirely inside the paved fan, even where the
   // original centreline-based hazard pass allowed a rail.
   rails=rails.map((on,side)=>{
+   if(side===cell.splitInside)return false;
    if(!cell.junctionArm&&(on||cell.edgePaint[side]))return true;
    return exteriorRail(world,cell,side);
   });
@@ -63,8 +68,9 @@ export function receivingCell(world,cell){
     // reserve one panel before the split, then follow the actual access lane.
     for(const j of plan.journey.junctions){
      if((x-road.roadCenter(z))*j.side<=0||Math.abs(y-road.roadHeight(z))>=.5)continue;
-     if(approach&&j.edge==='main'){
-      if(Math.abs(road.receivingSample(j.z).s-road.receivingSample(z).s)<8)return false;
+     if(track||approach&&j.edge==='main'){
+      const runout=j.edge==='main'?8:28;
+      if(Math.abs(road.receivingSample(j.z).s-road.receivingSample(z).s)<runout)return false;
      }else if(Math.abs(z-j.z)<70)return false;
     }
     if(roadSurfaceCandidates(plan,x,z,{worldSpace:true}).some(q=>q.distance<q.width/2+1.5&&Math.abs(q.surfaceY-y)<.4))return false;

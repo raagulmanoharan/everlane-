@@ -166,21 +166,21 @@ for(const mesh of group.children)if(mesh.material===materials.gravel){
  }
 }
 assert(actualGravelVertices>100);
-// These are actual pale-rim pixels in the rejected final5 frame, not ideal
-// centreline probes. Confirm the merged production mesh binds an ordinary
-// 6.4 m gravel chart there; no fan/terminal/snow coordinate fix is involved.
+// The peninsula realignment moved the visible margin to the negative side
+// of the lane chart in the final5 camera. Raycast the outer 60 cm of the
+// current road at the same three depths, using the merged production mesh.
 group.position.set(ox,0,oz);group.updateMatrixWorld(true);
 camera.position.fromArray([20641.714302216318,132.24380373483288,-60742.96213261131]);
 camera.quaternion.fromArray([-.07673442874539688,-.792592012224227,-.10200398768193591,.5962423300139398]);camera.updateMatrixWorld();
 const actualRimPixels=[];
-for(const [x,y] of [[340,500],[220,620],[130,700]]){
+for(const [x,y] of [[440,500],[450,620],[450,700]]){
  ray.setFromCamera(new THREE.Vector2((x+.5)/1200*2-1,1-(y+.5)/750*2),camera);
  const hit=ray.intersectObjects(group.children.filter(m=>m.material===materials.gravel))[0];assert(hit,'the actual pale rim belongs to the gravel mesh');
  const g=hit.object.geometry,p=g.attributes.position,t=g.attributes.trackDistance;
  hit.object.worldToLocal(local.copy(hit.point));THREE.Triangle.getBarycoord(local,a.fromBufferAttribute(p,hit.face.a),b.fromBufferAttribute(p,hit.face.b),c.fromBufferAttribute(p,hit.face.c),bary);
  const lateral=t.getX(hit.face.a)*bary.x+t.getX(hit.face.b)*bary.y+t.getX(hit.face.c)*bary.z;
  const half=t.getY(hit.face.a)*bary.x+t.getY(hit.face.b)*bary.y+t.getY(hit.face.c)*bary.z;
- assert(lateral>2.6&&lateral<3.2&&Math.abs(half-3.2)<1e-5,'actual margin keeps a valid lane-space width');
+ assert(lateral< -2.6&&lateral> -3.2&&Math.abs(half-3.2)<1e-5,'actual margin keeps a valid lane-space width');
  actualRimPixels.push({pixel:[x,y],world:hit.point.toArray(),lateral,halfWidth:half});
 }
 const gravelMap=new THREE.Texture(),soilMap=new THREE.Texture(),wetness={value:.8};

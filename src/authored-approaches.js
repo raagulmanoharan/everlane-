@@ -133,6 +133,30 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
   for(const face of faces)quad(face,material,false,null,null,cell,material===world.paintMaterial||material===world.centerPaintMaterial?points:null);
  };
  const junctions=[...world.authored().near(oz,90).flatMap(p=>(p.journey.nodes||[]).filter(n=>n.kind==='junction'||n.kind==='campus')),...(world.county?.junctionNodes||[]).filter(n=>Math.abs(n.x-ox)<90&&Math.abs(n.z-oz)<90).map(n=>({...n,worldX:n.x,worldZ:n.z}))];
+ // Fold the existing timber and metal materials along the surveyed edge.
+ // Keep regular post spacing across chunk boundaries and at grade breaks.
+ const railTrim=(cell,deck)=>{
+  const profile=deck?[[-.12,1.30],[-.15,1.34],[-.12,1.39],[-.054,1.39],[-.024,1.34],[-.054,1.30],[-.12,1.30]]
+    :[[-.03,.56],[-.03,.89],[.025,.92],[.115,.92],[.115,.56]];
+  const material=deck?world.guardrailMaterial||materials.metal:materials.wood,spacing=deck?3.2:3.6;
+  for(const side of [0,1])if(cell.rails[side]){
+   const a=cell.points[side],b=cell.points[side+2],dx=b[0]-a[0],dz=b[2]-a[2],run=Math.hypot(dx,dz);
+   if(run<.1)continue;
+   const sign=(side?-1:1)/run,yaw=Math.atan2(dx,dz);
+   const at=(p,w,h)=>[p[0]+dz*sign*w,p[1]+h,p[2]-dx*sign*w];
+   for(let i=1;i<profile.length;i++)quad([at(a,...profile[i-1]),at(a,...profile[i]),at(b,...profile[i-1]),at(b,...profile[i])],material);
+   for(let s=Math.ceil(cell.fromS/spacing)*spacing;s<cell.toS;s+=spacing){
+    const t=(s-cell.fromS)/(cell.toS-cell.fromS),p=a.map((v,k)=>v+(b[k]-v)*t);
+    if(deck){
+     box(...at(p,-.09,1.18),.095,.34,.09,materials.metal,yaw);
+     box(...at(p,-.09,1.05),.18,.06,.18,materials.metal,yaw);
+    }else{
+     box(...at(p,.19,.36),.2,1.35,.22,materials.wood,yaw);
+     box(...at(p,-.036,.76),.026,.076,.076,materials.metal,yaw);
+    }
+   }
+  }
+ };
  for(const cell of authoredRoadCellsForTile(world,ox,oz)){
   if(cell.markingPoints&&!cell.crosstown)yield* prepareJunctionMaterialChart(world.county,cell);
   if(++work%16===0||cell.markingPoints)yield;
@@ -155,10 +179,11 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
      quad(feet,materials.concrete,true);
      for(const [a,b]of [[0,2],[1,3]])quad([beams[a],feet[a],beams[b],feet[b]],materials.concrete);
     }
-    if(Math.floor(cell.fromS/32)!==Math.floor(cell.toS/32)){
-     const t=Math.min(1,.08/Math.max(.1,cell.toS-cell.fromS));
-     const joint=[points[0],points[1],...points.slice(0,2).map((p,i)=>p.map((v,k)=>v+(points[i+2][k]-v)*t))].map(([x,y,z])=>[x,y+.006,z]);
-     quad(joint,materials.metal);
+    railTrim(cell,true);
+    // Follow the crown. A flat joint between edges sinks below the asphalt.
+    const span=cell.toS-cell.fromS;
+    for(let s=Math.ceil(cell.fromS/32)*32;s<cell.toS;s+=32){
+     for(const side of [-1,1])strip(cell,side*cell.width*.25,cell.width*.5-.18,materials.metal,.018,false,(s-cell.fromS)/span,Math.min(1,(s-cell.fromS+.12)/span));
     }
     // Short approach walls disappear into the embankment before the open span.
     for(const [a,b]of [[0,2],[1,3]]){
@@ -197,7 +222,9 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
    quad(shelf.bench,world.vergeMaterial||materials.gravel);
   }
   const valleyRail=cell.headland&&cell.structure==='ground';
-  if((cell.county||valleyRail)&&cell.structure!=='deck'){
+  if(unpaved&&cell.county&&cell.structure==='ground'&&!cell.finish){
+   railTrim(cell,false);
+  }else if((cell.county||valleyRail)&&cell.structure!=='deck'){
    // Formed steel catches real headlight highlights instead of a flat black
    // ribbon. Keep the collision-shared barrier plane and traffic clearance.
    const steel=world.guardrailMaterial||materials.metal;
@@ -253,9 +280,9 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
     }
    }
   }
-  if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved){
+  if(!mainOverlap&&!atJunction&&!atWorks&&!cell.finish&&!unpaved&&!cell.crossing){
    const urbanLocal=cell.county&&world.county.roads.get(cell.edge)?.urban&&cell.laneLayout!=='four-lane'&&cell.structure!=='deck';
-   for(const side of [-1,1])if(!urbanLocal&&cell.edgePaint?.[side===1?0:1]!==false)strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.13,world.paintMaterial||materials.concrete,.025,cell.structure!=='deck');
+   for(const side of [-1,1])if(!urbanLocal&&(cell.edgePaint?.[side===1?0:1]!==false||cell.splitInside!==undefined||cell.junctionArm))strip(cell,side*(cell.width/2-(cell.structure==='deck'?.7:.22)),.13,world.paintMaterial||materials.concrete,.025,cell.structure!=='deck');
    if(cell.county&&(cell.laneLayout==='four-lane'||cell.role==='highway'&&cell.width>=14)){
     for(const side of [-1,1]){strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);for(const [start,end] of laneDashes(cell.fromS,cell.toS))
       strip(cell,side*cell.width/4,.10,world.paintMaterial||materials.concrete,.025,false,start,end);}
@@ -268,6 +295,11 @@ export function* buildAuthoredApproaches(world,group,ox,oz){
       quad([p(-.65,.3),p(.65,.3),p(0,1.6)],world.paintMaterial||materials.concrete);
      }
     }
+   }else if(cell.splitInside!==undefined){
+    // Leave the merge nose clear. Only the wider, two-way arms get a guide.
+    if(cell.width>=7.5&&cell.fromS>14&&cell.toS<cell.roadLength-14)
+     for(const [start,end] of laneDashes(cell.fromS,cell.toS))
+      strip(cell,0,.105,world.paintMaterial||materials.concrete,.025,true,start,end);
    }else if(noPassingZone(cell)||cell.headland&&cell.role==='main'&&cell.station>94){
     for(const side of [-1,1])strip(cell,side*.16,.10,world.centerPaintMaterial||world.paintMaterial||materials.concrete,.025);
    }else if(cell.role!=='fork'&&cell.laneLayout!=='slip'&&cell.width>=7.5){
