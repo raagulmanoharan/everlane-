@@ -10,7 +10,7 @@ export function buildCampusRedFill(spec,t){
  const {root,box,metal,dark,warning}=t;
  const north=spec.id==='north_observatory',centerZ=north?14:10;
  const zone={id:`${spec.id}:red-research-bay`,name:north?'Red instrumentation bay':'Red process bay',center:[h.x,9,centerZ],halfExtents:[h.width/2-4,10,30],angle:0,fade:12,lateralFade:4,verticalFade:4,fills:[]};
- for(const [i,side]of [-1,1].entries()){
+ for(const side of [-1,1]){
   // Existing structural columns carry the large caged panel. The emitter is
   // in front of its housing, facing across the room rather than at the lane.
   const x=h.x+side*(h.width/2-1.69),y=9.2,z=north?(side<0?4:28):(side<0?1:25),inward=-side;

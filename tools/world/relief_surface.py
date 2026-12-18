@@ -51,13 +51,10 @@ def finish(name):
     src=Image.open(work/(name+('.png' if roof else '-unified.png'))).convert('RGBA' if roof else 'RGB')
     if name=='county':
         src.save(dest/'county.webp',quality=92,method=5)
-        # The mesh continues into the far hills beyond the survey frame.
-        # Keep only the registered, unprojected map for street-level zoom.
-        paint=Image.open(work/'county-paint.png')
-        paint.crop((0,0,paint.width,round(paint.width*400/384))).save(
-            dest/'backcountry.webp',quality=88,method=4)
         return
-    # Undo only the in-plane bearing and camera aspect before uploading.
+    # Local plates are offline studies. The game only displays the county.
+    studies = work / 'studies'
+    studies.mkdir(exist_ok=True)
     # Relief, roof silhouettes and visible façades are all from Cycles.
     a=spec['angle']
     c,s=math.cos(a),math.sin(a)
@@ -68,11 +65,11 @@ def finish(name):
     coeff=(c*dx,-s*dx,w*.5-(c-s)*dx*width*.5,s*dy,c*dy,h*.5-(s+c)*dy*width*.5)
     tile=src.transform((width,width),Image.Transform.AFFINE,coeff,Image.Resampling.BICUBIC)
     if roof:
-        tile.save(dest/(name+'.webp'),quality=94,method=5)
+        tile.save(studies/(name+'.webp'),quality=94,method=5)
         return
     y,x=np.ogrid[-1:1:complex(width),-1:1:complex(width)]
     tile.putalpha(Image.fromarray(np.uint8(255*smooth(1,.70,np.maximum(abs(x),abs(y))))))
-    tile.save(dest/(name+'.webp'),quality=94 if name=='meridian' else 89,method=4)
+    tile.save(studies/(name+'.webp'),quality=94 if name=='meridian' else 89,method=4)
 
 if __name__=='__main__':
     for target in sys.argv[1:]:

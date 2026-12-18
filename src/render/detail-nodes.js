@@ -26,7 +26,7 @@ export function neonEmission(m,clock,strength){
 }
 export function smallStone(m,uniforms){
  const p=positionWorld,local=positionGeometry,moss=smoothstep(.10,.5,local.y).mul(sin(local.x.mul(4).add(local.z.mul(5))).mul(.3).add(.4));
- surfaceLayer(m,'detail-rock',21,s=>{
+ surfaceLayer(m,'detail-rock',21,()=>{
   const stone=texture(m.map,p.xz.mul(.45).add(p.yy.mul(.3))).rgb;
   const color=mix(stone,stone.mul(vec3(.58,.76,.39)),moss).mul(smoothstep(-.4,.35,local.y).mul(.3).add(.7)).mul(float(1).sub(live(uniforms.surfaceWetness).mul(.2)));
   return {color:sourceReference('color','color').mul(mix(color,vec3(.66,.70,.69),live(uniforms.surfaceSnow).mul(smoothstep(.1,.5,local.y))))};

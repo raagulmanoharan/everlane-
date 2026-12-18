@@ -2,7 +2,7 @@
 import {sub, vec4, Fn, vec2, max, float, int, div, clamp, select, abs, add, exp, Loop} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function volumeBlurStage(uniforms){
- const {vUv,gl_FragCoord,tFog,tDepth,size,near,far}=stageBindings(uniforms,{"tFog":"sampler2D","tDepth":"sampler2D","size":"vec2","near":"float","far":"float"});
+ const {vUv,tFog,tDepth,size,near,far}=stageBindings(uniforms,{"tFog":"sampler2D","tDepth":"sampler2D","size":"vec2","near":"float","far":"float"});
 
 
 
@@ -14,7 +14,7 @@ export function volumeBlurStage(uniforms){
 
 	}, { uv: 'vec2', return: 'float' } );
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		const z = (viewDepth( frameUV )).toVar(), total = (float( 0. )).toVar();
@@ -38,6 +38,6 @@ export function volumeBlurStage(uniforms){
 
 		return result;
 
-	}, {frameUV:'vec2',frameCoordinate:'vec2',return:'vec4'} );
- return nativeStage(vUv,gl_FragCoord.xy);
+	}, {frameUV:'vec2',return:'vec4'} );
+ return nativeStage(vUv);
 }

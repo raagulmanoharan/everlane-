@@ -30,20 +30,20 @@ The integration retains the full exterior and interior, the original brown dashb
 
 ## Earlier classic Defender vehicle
 
-**Land Rover Defender 110** by **meeww**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original listing](https://sketchfab.com/models/5773ec04488b46148816b5f7a9f3f44f/embed), redistributed in [pedrosoandre/carros](https://github.com/pedrosoandre/carros). The reduced cabin is `public/assets/vintage-defender.glb`; exact source hashes, provenance and adaptation notes are in `public/assets/vintage-defender-LICENSE.txt`.
+**Land Rover Defender 110** by **meeww**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original listing](https://sketchfab.com/models/5773ec04488b46148816b5f7a9f3f44f/embed), redistributed in [pedrosoandre/carros](https://github.com/pedrosoandre/carros). The retired reduced cabin is available in Git history. Exact source hashes, provenance and adaptation notes are in `public/assets/vintage-defender-LICENSE.txt`.
 
 Adaptations include retained enclosed cabin geometry, muted materials, normalized metres, simplified/merged geometry and Meshopt compression, original animated steering, working analog speed/RPM instruments and odometer, period-style FM tuning, live mirrors, added physical wipers and weathered glass. Fuel and temperature dials are decorative. The radio uses local synthesis, not a live broadcast.
 
 
 ## Earlier enclosed Jeep vehicle
 
-**Jeep Grand Cherokee Trackhawk** by **David_Holiday**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original model listing](https://sketchfab.com/3d-models/jeep-grand-cherokee-trackhawk-f8024595e11c48119877c9c7cc554abc). Web-optimized GLB from [pedrosoandre/carros](https://github.com/pedrosoandre/carros), commit `2d18dfd9db96bbf0d9cffa949deaf7f571388cbf`. The original binary is preserved as `public/assets/enclosed-jeep.glb`; runtime adaptations include normalized geometry, separated animated steering, coherent materials, weathered glass, dynamic instruments/radio and live mirrors. Exact provenance and hashes: `public/assets/enclosed-jeep-LICENSE.txt`.
+**Jeep Grand Cherokee Trackhawk** by **David_Holiday**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original model listing](https://sketchfab.com/3d-models/jeep-grand-cherokee-trackhawk-f8024595e11c48119877c9c7cc554abc). Web-optimized GLB from [pedrosoandre/carros](https://github.com/pedrosoandre/carros), commit `2d18dfd9db96bbf0d9cffa949deaf7f571388cbf`. The retired vehicle remains in Git history. Adaptations include normalized geometry, separated animated steering, coherent materials, weathered glass, dynamic instruments/radio and live mirrors. Exact provenance and hashes: `public/assets/enclosed-jeep-LICENSE.txt`.
 
 ## Earlier asset notes
 
-### Earlier Ferrari asset (retained locally, no longer loaded)
+### Earlier Ferrari asset
 
-**Ferrari 458 Italia by vicent091036**, CC BY 4.0. Reused from the immutable Three.js example asset. License recorded in the [Three.js asset audit](https://github.com/mrdoob/three.js/issues/23089#issuecomment-1001258942). The original binary is preserved as `public/assets/grand-tourer.glb`.
+**Ferrari 458 Italia by vicent091036**, CC BY 4.0. Reused from the immutable Three.js example asset. License recorded in the [Three.js asset audit](https://github.com/mrdoob/three.js/issues/23089#issuecomment-1001258942). The retired model remains in Git history.
 
 Runtime adaptations: charcoal leather, satin metal, muted tan trim and forest-green paint; outdoor image-based lighting; first-person seating; animated authored steering; dynamic speed, RPM and odometer; dashboard radio; custom steering emblem; real camera reflections on the model's mirrors. Full provenance and license are available from `public/assets/grand-tourer-LICENSE.txt`.
 
@@ -57,7 +57,7 @@ Runtime adaptations: charcoal leather, satin metal, muted tan trim and forest-gr
 
 ## Libraries
 
-Three.js (MIT), THREE.Terrain (MIT), Jolt Physics (MIT), Vite (MIT). MeshoptDecoder is bundled from Three.js for compressed vehicle assets. The earlier Draco decoder remains locally with its Apache 2.0 license in `public/draco/LICENSE.txt` but is no longer loaded.
+Three.js (MIT), THREE.Terrain (MIT), Jolt Physics (MIT), Vite (MIT). MeshoptDecoder is bundled from Three.js for compressed vehicle assets. The earlier Draco decoder has been retired. Its Apache 2.0 notice remains in `public/draco/LICENSE.txt`.
 
 
 ## Requested library integrations
@@ -98,9 +98,9 @@ Transformer hum, electrical crackle, weather air, structural resonance and the a
 - `src/street-lamps.js`: original procedural lamp geometry, guided by the reference.
 - `src/pavement-materials.js`: original procedural albedo, normal, bump and roughness maps generated once per shared material; no external texture licensing dependencies.
 
-### Desktop EZ Tree vegetation replacement
+### Earlier desktop EZ Tree vegetation
 - Runtime branch grammar and all 12 tree presets plus 3 bush presets: Daniel Greenheck's EZ Tree 1.1.0, MIT. Vendored source, license and upstream hashes: `src/vendor/ez-tree/`. Package: https://github.com/dgreenheck/ez-tree
-- Original 1024px EZ Tree leaf photographs and bark color/normal/roughness maps: `public/assets/ez-tree/`. Upstream bark sources are TextureCan birch/pine (https://www.texturecan.com/details/221/ and https://www.texturecan.com/details/588/) and Poly Haven oak/willow (https://polyhaven.com/a/bark_brown_02 and https://polyhaven.com/a/bark_willow_02); see upstream package attribution.
+- The original 1024px leaf and bark maps are in Git history. The game uses `public/assets/ez-tree-v2/`. Upstream bark sources are TextureCan birch/pine (https://www.texturecan.com/details/221/ and https://www.texturecan.com/details/588/) and Poly Haven oak/willow (https://polyhaven.com/a/bark_brown_02 and https://polyhaven.com/a/bark_willow_02); see upstream package attribution.
 - Leaf spray folds, deterministic per-tree variation, worker integration, batching, shared wind/season shaders and grass geometry: original project adaptations. No new screen-space ambient-occlusion pass.
 - `public/review/botany-reference.jpg`: ImageGen concept sheet generated before implementation; not a gameplay screenshot.
 

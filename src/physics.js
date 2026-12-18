@@ -28,7 +28,7 @@ export async function createPhysics(terrain, x, z, config={}, {deferRecovery=fal
     }
     return drivingSurfaceAt(terrain,point,normalY);
   }
-  const {sim,body,vehicle,wheelDefinitions,wheelState,drivetrain,input,contacts,damage,debris,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
+  const {sim,body,vehicle,wheelState,drivetrain,input,contacts,damage,debris,wheelAudio}=await createJoltVehicle(config,x,(terrain.driveSurfaceAt?.(x,z)?.surfaceY??terrain.roadSurfaceAt?.(x,z)??terrain.heightAt(x,z))+1.2,z,{surfaceAt:contactSurfaceAt,wetness:()=>terrain.surfaceUniforms?.surfaceWetness?.value??.8,snow:()=>terrain.surfaceUniforms?.surfaceSnow?.value??0});
   let ground,heightGrid,stagedX,stagedZ,lastX=Infinity,lastZ=Infinity,buildingColliders=[],preparing=null;
   const collisionStreaming={rebuilds:0,emergencyBuilds:0,maxSliceMs:0};
   function* prepareGround(centerX,centerZ){

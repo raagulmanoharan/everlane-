@@ -332,7 +332,7 @@ export class BuildingKit{
       }
     }
     yield;
-    this.neonSigns.add(lot,add,box,label);
+    this.neonSigns.add(lot,add,box);
     // Readable close-up notice; no floating navigation labels in the scenery.
     label(0,1.72,front-.14,.60,.30,this.notice);
     // Downcast entrance fixtures stay small and share one emissive material.

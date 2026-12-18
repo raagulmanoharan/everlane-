@@ -37,5 +37,18 @@ try{
  updateWorld(moving.w,new THREE.Vector3(31,0,0));
  assert(moving.w.chunks.has('1,0'),'job selection refreshes immediate ground priority before crossing the next cell');
  assert(!moving.w.chunks.has('2,0'),'stale lookahead cannot win over the approaching tile');
+ // Reusing a sorted queue is safe only until the car moves or the queue changes.
+ const parked=fixture().w,here=new THREE.Vector3();
+ const tile=(x,z)=>({key:x+','+z,x,z,distance:0});
+ parked.pendingChunks=[tile(-1,0),tile(1,0),tile(0,-1)];
+ parked.targetKeys=new Set(['0,0','0,-1','-1,0','1,0','2,0']);
+ updateWorld(parked,here);
+ assert(parked.chunks.has('0,-1'),'initial ties use the deterministic row order');
+ here.x=29;
+ updateWorld(parked,here);
+ assert(parked.chunks.has('1,0')&&!parked.chunks.has('-1,0'),'re-rank the remaining tiles inside the same cell');
+ parked.pendingChunks=[tile(2,0),tile(-1,0)];parked.streamCursor=0;
+ updateWorld(parked,here);
+ assert(parked.chunks.has('-1,0')&&!parked.chunks.has('2,0'),'a replacement queue cannot reuse the previous ranking');
  console.log('PASS: one complete chunk publication per driving frame, unchanged preload, mandatory work inside the common deadline.');
 }finally{performance.now=originalNow;}

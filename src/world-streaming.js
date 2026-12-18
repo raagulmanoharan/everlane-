@@ -159,7 +159,6 @@ export function prioritizeJourney(world,tiles,position){
  if(heading&&Math.abs(heading.x)>.35){
   const cx=Math.floor((position.x+size/2)/size),cz=Math.floor((position.z+size/2)/size);
   for(const tile of tiles){const dx=tile.x-cx,dz=tile.z-cz;tile.distance=dx*dx+dz*dz-2.4*(dx*heading.x+dz*heading.z);}
-  tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
  }
  if(world.county&&heading){
   // Both sides of a nearby junction get a priority before they enter view.
@@ -168,25 +167,27 @@ export function prioritizeJourney(world,tiles,position){
   if(q){const forward=Math.sign(q.tx*heading.x+q.tz*heading.z)||1,targets=[{x:position.x+q.tx*forward*155,z:position.z+q.tz*forward*155}];
    targets.push(...world.county.streaming.targetsNear(position.x,position.z));
    for(const tile of tiles)for(const target of targets)tile.distance=Math.min(tile.distance,((tile.x*size-target.x)**2+(tile.z*size-target.z)**2)/(size*size)+4);
-   tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
   }
  }
   for(const p of world.authored().near(position.z,20)){
     const local=localPoint(p,position.x,position.z),candidates=roadSurfaceCandidates(p,local.x,local.z);
     const q=candidates.filter(c=>!Number.isFinite(position.y)||Math.abs(position.y-c.surfaceY)<4).sort((a,b)=>a.distance-b.distance||Math.abs(position.y-a.surfaceY)-Math.abs(position.y-b.surfaceY))[0]||(!candidates.length?nearestJourney(p,local.x,local.z):null);
     if(!q||q.distance>18)continue;
-    const edge=p.journey.edges.find(e=>e.id===q.edge),last=world.lastJourneySample;
+    const last=world.lastJourneySample;
     const localVX=p.c*(world.streamVelocityX||0)-p.s*(world.streamVelocityZ||0),localVZ=p.s*(world.streamVelocityX||0)+p.c*(world.streamVelocityZ||0),forward=localVX*q.tx+localVZ*q.tz;
     const direction=Math.abs(forward)>.02?Math.sign(forward):last?.id===p.id&&last.edge===q.edge&&Math.abs(q.s-last.s)>1?Math.sign(q.s-last.s):(last?.id===p.id?last.direction:1)||1;
     world.lastJourneySample={id:p.id,edge:q.edge,s:q.s,direction};
     const targets=journeyLookahead(p,q,direction);if(!targets.length)continue;
     for(const tile of tiles){
       const x=tile.x*size,z=tile.z*size;
-      tile.distance=Math.min(tile.distance,Math.min(...targets.map(t=>((x-t.x)**2+(z-t.z)**2)/(size*size)+t.distance/155))+4);
+      for(const t of targets){
+        const score=((x-t.x)**2+(z-t.z)**2)/(size*size)+t.distance/155+4;
+        tile.distance=Math.min(tile.distance,score);
+      }
     }
-    tiles.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
     break;
   }
+  // All passes above refine scores independently. Only the final order matters.
   return prioritizeGroundedTiles(tiles,position,size);
 }
 // Rank by the closest point of a tile in the detailed reserve. Looking at the
@@ -324,12 +325,15 @@ export function updateWorld(world,position,{recovery=false,viewer=position,orien
     if(!world.chunkJob){
       while(world.streamCursor<world.pendingChunks.length&&world.chunks.has(world.pendingChunks[world.streamCursor].key))world.streamCursor++;
       if(world.streamCursor<world.pendingChunks.length){
-        // Finishing a complex town tile can take many updates. Refresh the
-        // nearest-ground priority at job boundaries, even inside the same
-        // cell, rather than following a queue ranked at an old car position.
-        const pending=world.pendingChunks.slice(world.streamCursor);
-        prioritizeGroundedTiles(pending,position,world.size);
-        world.pendingChunks.splice(world.streamCursor,pending.length,...pending);
+        // Consuming a prefix preserves the order while parked. Refresh
+        // after any movement within a cell or a new lookahead queue.
+        const queue=world.pendingChunks;
+        if(world.rankedQueue!==queue||world.rankedX!==position.x||world.rankedZ!==position.z){
+          const pending=queue.slice(world.streamCursor);
+          prioritizeGroundedTiles(pending,position,world.size);
+          queue.splice(world.streamCursor,pending.length,...pending);
+          world.rankedQueue=queue;world.rankedX=position.x;world.rankedZ=position.z;
+        }
         const chunk=world.pendingChunks[world.streamCursor++];
         world.chunkJob={...chunk,task:world.buildChunk(chunk.x,chunk.z)};
         if(trace)world.chunkJob.diagnosticStarted=performance.now();

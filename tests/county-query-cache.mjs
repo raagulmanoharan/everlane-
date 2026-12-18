@@ -69,13 +69,13 @@ function completeProjection(i,x,z){
  return {index:i,edge:road.id,id:road.id,road,distance:Math.hypot(x-qx,z-qz),x:qx,z:qz,worldX:qx,worldZ:qz,y,surfaceY:y+.055+crown,underY:y+.055-1.2,width:road.width,tx:dx/run,tz:dz/run,s,lateral,profileWeight,surface:road.surface||'asphalt',structure:p[a+6]&4?'deck':'ground',deckThickness:1.2};
 }
 let apronHits=0,rejections=0;
-function referenceCandidates(x,z){
+function referenceCandidates(x,z,includeOldFans=false){
  const segments=new Set(),found=new Map();
  for(let ix=Math.floor((x-24)/128);ix<=Math.floor((x+24)/128);ix++)for(let iz=Math.floor((z-24)/128);iz<=Math.floor((z+24)/128);iz++)for(const i of referenceGrid.get(key(ix,iz)))segments.add(i);
  for(const i of segments){
   const q=completeProjection(i,x,z);
   if(q.distance>q.width*.5+.6){
-   if(!(p[i*8+6]&32)){rejections++;continue;}
+   if(!(p[i*8+6]&32)||(!includeOldFans&&county.splitJunctions.has(q.road.junction))){rejections++;continue;}
    const edgePoint=(n,side)=>{const a=n*8;return[p[a]+p[a+5]*q.width*.5*side,p[a+1]+.055,p[a+2]-p[a+4]*q.width*.5*side];},
     points=junctionApron([edgePoint(i,1),edgePoint(i,-1),edgePoint(i+1,1),edgePoint(i+1,-1)],junctions.get(q.road.junction)),
     y=roadHeightOn({points},[x,0,z]);
@@ -86,7 +86,10 @@ function referenceCandidates(x,z){
  }
  return [...found.values()].sort((a,b)=>a.distance-b.distance);
 }
-for(const [x,z]of membershipQueries)assert.deepEqual(county.candidates(x,z),referenceCandidates(x,z),'membership gate preserves complete projection results, ordering and apron overrides');
+for(const [x,z]of membershipQueries){
+ assert.deepEqual(county.candidates(x,z),referenceCandidates(x,z),'drivable turns leave the reclaimed islands clear');
+ assert.deepEqual(county.candidates(x,z,.6,true),referenceCandidates(x,z,true),'full apron queries retain the original projection and ordering');
+}
 function originalNearest(x,z,radius,ground=false){
  let best=-1,distance=radius*radius;
  for(let ix=Math.floor((x-radius)/128);ix<=Math.floor((x+radius)/128);ix++)for(let iz=Math.floor((z-radius)/128);iz<=Math.floor((z+radius)/128);iz++)for(const i of referenceGrid.get(key(ix,iz))||[]){

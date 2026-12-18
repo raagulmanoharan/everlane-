@@ -23,10 +23,12 @@ npm run build
 npm run preview
 ```
 
+Both builds ship the one county selected by `src/county-release.js`.
+Historical terrain stays in the checkout for comparisons and offline tools.
 `npm run build` includes the published review galleries in `dist/`.
 For a smaller game-focused distribution, `npm run build:game` writes
 `dist-game/` with runtime files, credits, licenses, and the review material
-linked from the in-game credits. It includes only the selected county release.
+linked from the in-game credits.
 This saves distribution space. Normal gameplay fetches the same assets from either build.
 Preview it locally with
 `npm run preview -- --outDir dist-game`.

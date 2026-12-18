@@ -2,12 +2,12 @@
 import {sub,vec4,Fn,vec2,clamp,length,float,cos,sin,sqrt,Loop,abs,atan,mul,min,smoothstep,exp,pow,vec3,mix,max} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function finderStage(uniforms){
- const {vUv,gl_FragCoord,hardware,texel,focusPoint,frame}=stageBindings(uniforms,{"hardware":"sampler2D","texel":"vec2","focusPoint":"vec2","frame":"vec4"});
+ const {vUv,hardware,texel,focusPoint,frame}=stageBindings(uniforms,{"hardware":"sampler2D","texel":"vec2","focusPoint":"vec2","frame":"vec4"});
 
 
 
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 
@@ -27,7 +27,6 @@ export function finderStage(uniforms){
 
 		// Fine warm brightlines etched into the focusing screen, in sensor space.
 
-		const p = (vec2( abs( q.x ), abs( q.y ) )).toVar();
 		const mark = (float( 1. )).toVar();
 		const fp = (uv.sub( focusPoint ).mul( vec2( 1.333333, 1. ) )).toVar();
 		const angle = (clamp( atan( abs( fp.y ), fp.x ), .27, 2.87159265 )).toVar();
@@ -61,6 +60,6 @@ export function finderStage(uniforms){
 
 		return result;
 
-	}, {frameUV:'vec2',frameCoordinate:'vec2',return:'vec4'} );
- return nativeStage(vUv,gl_FragCoord.xy);
+	}, {frameUV:'vec2',return:'vec4'} );
+ return nativeStage(vUv);
 }

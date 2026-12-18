@@ -3,7 +3,7 @@ import {sub,vec4,Fn,vec2,If,float,floor,fract,select,abs,add,exp,Loop,max,smooth
 import {stageBindings} from './stage.js';
 import {createNativeClip,createSoftOcclusion,createWetReflection,createThinSurfaceFog,createVolumeComposite} from './optical-compositors.js';
 export function focusStage(uniforms){
- const {vUv,gl_FragCoord,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamCosines,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamCosines":"vec2","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
+ const {vUv,inverseViewProjection,previousViewProjection,motionAmount,eye,tDiffuse,tDepth,near,far,resolution,tAO,aoSize,aoStrength,tReflection,reflectionSize,reflectionEnabled,dustClock,dustTextureAmount,beamOrigin,beamDirection,beamCosines,beamRange,beamStrength,beaconOrigin,beaconDirection,beaconStrength,tVolume,volumeSize,volumeEnabled,volumeDensity,volumeHill,volumeGround,volumeDaylight,volumeFogColor,volumeEye,volumeSunColor,volumeSunDirection,volumeInverseProjection,volumeCameraWorld}=stageBindings(uniforms,{"inverseViewProjection":"mat4","previousViewProjection":"mat4","motionAmount":"float","eye":"vec3","tDiffuse":"sampler2D","tDepth":"sampler2D","near":"float","far":"float","resolution":"vec2","tAO":"sampler2D","aoSize":"vec2","aoStrength":"float","tReflection":"sampler2D","reflectionSize":"vec2","reflectionEnabled":"float","dustClock":"float","dustTextureAmount":"float","beamOrigin":"vec3","beamDirection":"vec3","beamCosines":"vec2","beamRange":"float","beamStrength":"float","beaconOrigin":"vec3","beaconDirection":"vec3","beaconStrength":"float","tVolume":"sampler2D","volumeSize":"vec2","volumeEnabled":"float","volumeDensity":"float","volumeHill":"vec4","volumeGround":"float","volumeDaylight":"float","volumeFogColor":"vec3","volumeEye":"vec3","volumeSunColor":"vec3","volumeSunDirection":"vec3","volumeInverseProjection":"mat4","volumeCameraWorld":"mat4"});
 
 	const nativeClip = createNativeClip();
 
@@ -269,7 +269,7 @@ export function focusStage(uniforms){
 
 	const applyVolume = createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,tVolume,thinSurfaceFog});
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		const center = (tDiffuse.sample( frameUV ).level(0)).toVar();
@@ -343,5 +343,5 @@ export function focusStage(uniforms){
 		return result;
 
 	});
- return nativeStage(vUv,gl_FragCoord.xy);
+ return nativeStage(vUv);
 }

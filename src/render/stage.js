@@ -1,5 +1,5 @@
 import {RenderTarget, HalfFloatType, NearestFilter, NodeMaterial, QuadMesh, NoBlending} from 'three/webgpu';
-import {uniformArray,texture, texture3D, vec4, reference, screenCoordinate, uv} from 'three/tsl';
+import {uniformArray,texture, texture3D, reference, uv} from 'three/tsl';
 
 /** Explicitly scheduled native stage; no hidden scene redraws or history. */
 export class TextureStage {
@@ -23,7 +23,7 @@ export class TextureStage {
   dispose(){if(this._disposed)return;this._disposed=true;this.target.dispose();for(const material of this._materials.values())material.dispose();}
 }
 export function stageBindings(uniforms,schema){
-  const result={vUv:uv(),gl_FragCoord:vec4(screenCoordinate,0,1)};
+  const result={vUv:uv()};
   for(const [name,type] of Object.entries(schema)){
     const u=uniforms[name];if(!u)throw new Error('Missing native stage uniform: '+name);
     if(u.node){result[name]=u.node;continue;}

@@ -48,31 +48,3 @@ void grassWindDeform(vec3 root, mat3 frame, vec3 p, vec3 n,
   bentNormal=normalize(normalFrame*n);
 }
 `;
-
-export function applyGrassWind(shader,uniforms,{snowNormal=false}={}){
-  shader.uniforms.grassTime=uniforms.time;
-  shader.uniforms.grassWindDirection=uniforms.windDirection;
-  shader.uniforms.grassWindStrength=uniforms.windStrength;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-    uniform float grassTime,grassWindStrength;
-    uniform vec2 grassWindDirection;
-    ${snowNormal?'attribute vec3 grassSnowNormal;':''}
-    ${GRASS_WIND_GLSL}
-  `).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-    mat4 grassTransform=modelMatrix;
-    #ifdef USE_INSTANCING
-      grassTransform*=instanceMatrix;
-    #endif
-    vec3 grassRoot=grassTransform[3].xyz;
-    vec3 grassWindOffset,grassBentNormal;
-    ${snowNormal?`mat3 grassNormalFrame;
-    grassWindFrame(grassRoot,mat3(grassTransform),position,
-      grassWindDirection,grassTime,grassWindStrength,grassWindOffset,grassNormalFrame);
-    grassBentNormal=normalize(grassNormalFrame*objectNormal);
-    vec3 grassBentSnowNormal=normalize(grassNormalFrame*grassSnowNormal);`:`grassWindDeform(grassRoot,mat3(grassTransform),position,objectNormal,
-      grassWindDirection,grassTime,grassWindStrength,grassWindOffset,grassBentNormal);`}
-    objectNormal=grassBentNormal;
-  `).replace('#include <begin_vertex>',`#include <begin_vertex>
-    transformed+=grassWindOffset;
-  `);
-}

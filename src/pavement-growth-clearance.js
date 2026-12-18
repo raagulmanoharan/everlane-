@@ -37,7 +37,6 @@ function* planPavementGrowth(plan){
  return index;
 }
 
-export function countyPavementGrowthClearance(world,ox,oz){return finishBuild(buildCountyPavementGrowthClearance(world,ox,oz));}
 export function* buildCountyPavementGrowthClearance(world,ox,oz){
  if(!world.county)return null;
  const plan=yield* buildCountyStreetPlan(world,ox,oz);

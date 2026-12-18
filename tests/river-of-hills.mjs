@@ -12,7 +12,13 @@ const baseline=readAtlas('public/world/releases/cc617d3b4d4cc1f5a35dd7f8073fccdc
 const road=atlas.roads.get(p.roadId),old=baseline.roads.get(p.roadId);
 assert.deepEqual(atlas.sites,baseline.sites,'All twelve discoveries, photographs and frozen addresses retain their IDs/poses');
 assertDistrictTopology(atlas.manifest,baseline.manifest);
-for(const key of ['access','clues','lakes','rivers'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
+for(const key of ['access','clues','lakes'])assert.deepEqual(atlas.manifest[key],baseline.manifest[key],key+' preserved');
+// The peninsula bake appends its five channels. All original rivers must
+// still match the measured-route survey point for point and in order.
+const rivers=atlas.manifest.rivers,original=baseline.manifest.rivers;
+assert.deepEqual(rivers.slice(0,original.length),original,'rivers preserved');
+assert.deepEqual(rivers.slice(original.length).map(r=>r.id),atlas.manifest.peninsula?.water??[],
+ 'only the registered peninsula channels were added');
 // Regional refits intentionally changed other roads after the measured-route
 // bake. Verify the full original authoring contract on that immutable parent,
 // then prove this corridor survived the later refit byte for byte. The regional

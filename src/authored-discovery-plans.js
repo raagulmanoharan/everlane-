@@ -1,6 +1,5 @@
 import {CAMPUS_LAYOUTS} from './authored-campus-layouts.js';
 /** Authored, finite scenes. The world seed chooses their address, never their design. */
-export const AUTHORED_DISCOVERY_VERSION = 4;
 const freeze = value => {
   if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;

@@ -30,7 +30,7 @@ export function keeperLanternGeometry(x,z,lit){
 /** Quay construction and tide contact share one cached template. There are no
  * per-frame shore queries, reflection renders, or additional light pools. */
 export function buildKeeperPierDetails(t){
- const {world,plan,root,box,cylinder,beam,add,instanced,ownGeometry,material,rail,light,metal,amber}=t;
+ const {world,plan,root,box,cylinder,beam,instanced,ownGeometry,material,rail,light,metal,amber}=t;
  const placement=plan.journey?plan:world.authored().plan('keeper_pier');
  const water=plan.waterLayout;
  const aggregate=world.pavements?.concrete;

@@ -4,19 +4,21 @@ import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {basename, join, relative, resolve} from 'node:path';
 import {COUNTY_ASSET_ROOT} from '../src/county-release.js';
 
-// Run after npm run build:game. Check output against source rather than a
-// hardcoded asset list: new runtime assets and notices must also ship intact.
-const source = resolve('public'), output = resolve('dist-game');
-// The portable build carries exactly one county. Historical releases are
-// deliberately kept out by copy-game-public-files in vite.config.js.
+// Check either build against source, including notices and dynamic assets.
+const portable = !process.argv.includes('--full');
+const source = resolve('public'), output = resolve(portable?'dist-game':'dist');
 const releases = join('world','releases'), selected = basename(COUNTY_ASSET_ROOT);
+assert.deepEqual(readdirSync(join(output,'world')),['releases']);
 assert.deepEqual(readdirSync(join(output,releases)),[selected]);
+assert.deepEqual(readdirSync(join(output,'assets','relief')).sort(),
+  ['county.webp','landmarks.webp','mist.webp','projection.bin']);
 let compared = 0;
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 function checkTree(dir) {
   for (const entry of readdirSync(dir, {withFileTypes: true})) {
     const path = join(dir, entry.name), name = relative(source, path);
-    if (name === 'review') continue;
+    if (portable && name === 'review') continue;
+    if (name === join('world','mere-v2')) continue;
     if (relative(source,dir)===releases && entry.name!==selected) continue;
     if (entry.isDirectory()) checkTree(path);
     else if (entry.isFile()) {
@@ -42,4 +44,4 @@ for (const view of ['roadside', 'hillside', 'grass-level', 'meadow', 'forest-flo
 for (const view of ['wind-a', 'wind-b', 'wet', 'snow']) {
   assert(statSync(join(output, 'review', `grass-${view}.jpg`)).isFile());
 }
-console.log(`Game build passed: ${compared} public files preserved and credits reviews available.`);
+console.log(`${basename(output)} passed. Verified ${compared} public files and the linked reviews.`);

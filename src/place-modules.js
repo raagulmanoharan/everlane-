@@ -3,7 +3,6 @@ import { createRegions } from './regions.js';
 import { createSettlementLots } from './settlements.js';
 
 /** Declarative, stable plans. Geometry, collision, and sounds consume the same plan. */
-export const PLACE_MODULE_TYPES = Object.freeze(['village','roadside_cafe','lodge','service_stop','farmland','wild_field','barren','viewpoint','underpass','overpass','playground']);
 export const PLACE_MODULE_LIMITS = Object.freeze({spacing:640, maxRadius:260, cache:96});
 const palettes=['cedar','faded_sage','weathered_stone','ochre'];
 const names=['North Hollow','Pine Crossing','Greywater','Moor End','Larch Station','Stillwater'];

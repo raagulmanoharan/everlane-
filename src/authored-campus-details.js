@@ -1,17 +1,13 @@
 import * as THREE from 'three';
 import {buildCampusLighting} from './campus-lighting-details.js';
 import {buildCampusAccessSteps} from './campus-access-details.js';
-import {finishBuild} from './cooperative.js';
 
 // Authored after inspecting the 2026-11-01 connected-campus ImageGen reference
 // exec-5b7e2c34-8f30-46b0-b42d-f913140e0a3a.png. All dimensions are metres.
 // These are abandoned engineering installations, not random obstacle scatter.
 // The ten-metre vehicle corridor remains clear through every assembly hall.
-export function buildCampusDetails(spec,t){
- return finishBuild(buildCampusDetailsSteps(spec,t));
-}
 export function* buildCampusDetailsSteps(spec,t){
- const {root,box,beam,cylinder,add,solid,rail,door,footprint,hatch,lamp,light,concrete,pale,metal,silver,dark,red,blue,amber,cyan,ink,copper,glass,pavement}=t;
+ const {root,box,beam,cylinder,add,solid,rail,door,footprint,hatch,lamp,concrete,pale,metal,silver,dark,red,blue,amber,ink,copper,glass,pavement}=t;
  const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  const TAU=Math.PI*2;
  function hoop(x,y,z,r,tube=.12,m=metal,axis='z',segments=32){

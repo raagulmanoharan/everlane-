@@ -2,11 +2,11 @@
 import {vec4,Fn,vec2,float,int,select,abs,add,exp,Loop,max} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function aoBlurStage(uniforms){
- const {vUv,gl_FragCoord,tAO,texel}=stageBindings(uniforms,{"tAO":"sampler2D","texel":"vec2"});
+ const {vUv,tAO,texel}=stageBindings(uniforms,{"tAO":"sampler2D","texel":"vec2"});
 
 
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		const center = (tAO.sample( frameUV ).level(0).rg).toVar();
@@ -30,6 +30,6 @@ export function aoBlurStage(uniforms){
 
 		return result;
 
-	}, {frameUV:'vec2',frameCoordinate:'vec2',return:'vec4'} );
- return nativeStage(vUv,gl_FragCoord.xy);
+	}, {frameUV:'vec2',return:'vec4'} );
+ return nativeStage(vUv);
 }

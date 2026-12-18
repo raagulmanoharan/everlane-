@@ -25,7 +25,8 @@ const selected=names.map(id=>{const s=source.inputs.find(v=>v.id===id);if(!s)thr
 async function classify(report){
   const THREE=await import('three'),{readAtlas}=await import('./world/read-atlas.mjs');
   const {readGLBGeometry}=await import('../tests/helpers/glb-geometry.mjs');
-  const assetDir=config.buildRoot||'public',atlas=readAtlas(path.join(assetDir,'world/mere-v2'));
+  const {COUNTY_ASSET_ROOT}=await import('../src/county-release.js');
+  const assetDir=config.buildRoot||'public',atlas=readAtlas(path.join(assetDir,COUNTY_ASSET_ROOT));
   const bodyNames=['Vehicle_Body','Weather_Glass'],carGeometries=[];
   for(const name of bodyNames)carGeometries.push({name,geometry:await readGLBGeometry(path.join(assetDir,'assets/uploaded-car.glb'),name)});
   const classifications={atlasHash:atlas.manifest.sha256,carAssetSha256:digest(path.join(assetDir,'assets/uploaded-car.glb')),

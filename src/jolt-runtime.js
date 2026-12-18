@@ -4,6 +4,8 @@ import initJolt from 'jolt-physics/wasm';
 // directly instead of parsing a multi-megabyte base64 string in the game JS.
 export default async function loadJolt(){
  if(typeof window==='undefined')return initJolt();
- const {default:url}=await import('jolt-physics/jolt-physics.wasm.wasm?url');
+ // Let Vite rewrite the URL directly. No extra JS request (or interpreting
+ // the binary as an ES module when serving a linked dependency).
+ const url=new URL('jolt-physics/jolt-physics.wasm.wasm',import.meta.url).href;
  return initJolt({locateFile:()=>url});
 }

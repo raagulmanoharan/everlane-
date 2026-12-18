@@ -98,7 +98,6 @@ export function surfaceLayer(material,id,order,apply){
   material.needsUpdate=true;return material;
 }
 
-export function markSurface(material,family){material.userData.surfaceFamily=family;return material;}
 
 export function applySnow(material,shared,{hold=float(1),color=vec3(.82,.86,.86)}={}){
   const p=positionWorld,n=normalWorldGeometry;
@@ -129,7 +128,7 @@ export function applyArchitecturalSampling(material,{metresPerTile,normalStrengt
   // Cavity occlusion affects indirect illumination only. Do not paint dark
   // shadows into the albedo or reuse the AO channel as a roughness map.
   material.aoNode=packedSurface?mix(1,rough.r,.45):null;
-  return surfaceLayer(material,'architectural-mapping',1,s=>({
+  return surfaceLayer(material,'architectural-mapping',1,()=>({
     color:mix(vec3(dot(color.rgb,vec3(.2126,.7152,.0722))),color.rgb,colorSaturation).mul(albedoGain).mul(materialReference('color','color')).min(.9),
     roughness:rough.g.mul(materialReference('roughness','float')),
     metalness:metal.mul(materialReference('metalness','float')),

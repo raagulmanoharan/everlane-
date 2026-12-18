@@ -2,9 +2,9 @@
 import {sub, vec4, Fn, vec3, max, dot, mix, smoothstep, pow, clamp} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function gradeStage(uniforms,inputColor=null){
- const {vUv,gl_FragCoord,tDiffuse,saturation,exposure,mood,warmth,contrast}=stageBindings(uniforms,{...(inputColor?{}:{tDiffuse:"sampler2D"}),"saturation":"float","exposure":"float","mood":"float","warmth":"float","contrast":"float"});
+ const {vUv,tDiffuse,saturation,exposure,mood,warmth,contrast}=stageBindings(uniforms,{...(inputColor?{}:{tDiffuse:"sampler2D"}),"saturation":"float","exposure":"float","mood":"float","warmth":"float","contrast":"float"});
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		const sampleColor = (inputColor??tDiffuse.sample( frameUV ).level(0)).toVar();
@@ -32,5 +32,5 @@ export function gradeStage(uniforms,inputColor=null){
 		return result;
 
 	});
- return nativeStage(vUv,gl_FragCoord.xy);
+ return nativeStage(vUv);
 }

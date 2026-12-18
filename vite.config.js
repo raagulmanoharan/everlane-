@@ -1,4 +1,4 @@
-import {cpSync, readFileSync, readdirSync} from 'node:fs';
+import {cpSync, lstatSync, readFileSync, readdirSync} from 'node:fs';
 import {resolve, sep} from 'node:path';
 import {COUNTY_ASSET_ROOT} from './src/county-release.js';
 import {defineConfig} from 'vite';
@@ -7,20 +7,26 @@ import {defineConfig} from 'vite';
 // keeps the public files and the reviews linked from the in-game credits.
 export default defineConfig(({command, mode}) => {
   const entries={rollupOptions:{input:{game:resolve('index.html'),controller:resolve('controller.html')}}};
-  if (command !== 'build' || mode !== 'game') return {build:entries};
+  // In linked worktrees serve WASM from the local dependency path. Keep
+  // Vite's filesystem allowlist scoped to this project.
+  if (command !== 'build') return {
+    build:entries,
+    resolve:{preserveSymlinks:lstatSync('node_modules',{throwIfNoEntry:false})?.isSymbolicLink()??false},
+  };
+  const portable=mode==='game';
   return {
-    publicDir: false,
-    build: {...entries,outDir: 'dist-game'},
+    build: {...entries,copyPublicDir:false,outDir:portable?'dist-game':'dist'},
     plugins: [{
       name: 'copy-game-public-files',
       writeBundle(options) {
         const publicDir = resolve('public');
-        // Older map releases remain in Git and in the normal distribution.
-        // Only copy the selected immutable release into the portable game.
-        const releases=resolve(publicDir,'world/releases'),selected=resolve(publicDir,'.'+COUNTY_ASSET_ROOT);
+        // The source checkout keeps the comparison and bake inputs. Neither
+        // distribution needs to copy the old world or descend into its trees.
+        const world=resolve(publicDir,'world'),selected=resolve(publicDir,'.'+COUNTY_ASSET_ROOT);
+        if(!selected.startsWith(resolve(world,'releases')+sep))throw Error('Invalid county release');
         const reviewDir = resolve(publicDir, 'review');
         const linkedReviews = new Set();
-        for (const page of ['credits.html', 'reference-study.html', 'liminal-notes.html']) {
+        if (portable) for (const page of ['credits.html', 'reference-study.html', 'liminal-notes.html']) {
           const html = readFileSync(resolve(publicDir, page), 'utf8');
           for (const match of html.matchAll(/\/review\/([^"'<>\s]+)/g)) {
             linkedReviews.add(resolve(reviewDir, match[1]));
@@ -35,8 +41,8 @@ export default defineConfig(({command, mode}) => {
         cpSync(publicDir, options.dir, {
           recursive: true,
           filter: source => {
-            if (source.startsWith(releases + sep)) return source===selected || source.startsWith(selected+sep);
-            return !source.startsWith(reviewDir + sep) || linkedReviews.has(source)
+            if (source.startsWith(world + sep)) return source===selected || source.startsWith(selected+sep) || selected.startsWith(source+sep);
+            return !portable || !source.startsWith(reviewDir + sep) || linkedReviews.has(source)
               || [...linkedReviews].some(path => path.startsWith(source + sep));
           },
         });

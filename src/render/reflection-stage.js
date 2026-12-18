@@ -3,7 +3,7 @@ import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step
 import {noise2 as wetNoise,pooledWater} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
- const {vUv,gl_FragCoord,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
+ const {vUv,tDepth,tColor,roadProfile,inverseProjection,projection,cameraWorld,viewMatrixSSR,sourceSize,profileRange,wetness,snow,airDensity,steps,roadMask,roadMaskRange,useRoadMask}=stageBindings(uniforms,{"tDepth":"sampler2D","tColor":"sampler2D","roadProfile":"sampler2D","inverseProjection":"mat4","projection":"mat4","cameraWorld":"mat4","viewMatrixSSR":"mat4","sourceSize":"vec2","profileRange":"vec2","wetness":"float","snow":"float","airDensity":"float","steps":"float","roadMask":"sampler2D","roadMaskRange":"vec4","useRoadMask":"float"});
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
@@ -73,7 +73,7 @@ export function reflectionStage(uniforms){
 
 	}, { p: 'vec3', return: 'vec2' } );
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		result.assign( vec4( 0. ) );
@@ -260,6 +260,6 @@ export function reflectionStage(uniforms){
 
 		return result;
 
-	}, {frameUV:'vec2',frameCoordinate:'vec2',return:'vec4'} );
- return nativeStage(vUv,gl_FragCoord.xy);
+	}, {frameUV:'vec2',return:'vec4'} );
+ return nativeStage(vUv);
 }

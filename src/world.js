@@ -5,7 +5,7 @@ import {headlandTrees} from './headland-woods.js';
 import {refineRidges} from './ridge-detail.js';
 import {ribbonMarkingCoordinates,markingBounds} from './road-marking-geometry.js';
 import {BotanicalMaterial} from './render/vegetation-nodes.js';
-import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from './render/materials.js';
+import {MeshStandardNodeMaterial} from './render/materials.js';
 
 import {prepareDrainage} from './street-drainage.js';
 import {loadHill,buildHill} from './crosstown-renderer.js';
@@ -377,7 +377,7 @@ export class World {
   highwaySurfaceAt(x,z) { return highwaySurfaceAt(this,x,z); }
   driveSurfaceAt(x,z,y) {
     const candidates=authoredSurfaceCandidates(this,x,z),civic=worksSurface(this.county,x,z)||civicSurface(this.county,x,z);
-    if(civic){const {p,q}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
+    if(civic){const {p}=civic;candidates.push({id:p.id,edge:civic.lane||'court',structure:'ground',worldX:x,worldZ:z,surface:civic.surface,surfaceY:this.groundHeightAt(x,z)+.035,y:this.groundHeightAt(x,z),distance:0,width:7,tx:Math.cos(p.angle)*(civic.tx||1)+Math.sin(p.angle)*(civic.tz||0),tz:-Math.sin(p.angle)*(civic.tx||1)+Math.cos(p.angle)*(civic.tz||0)});}
     if(this.highwayActive(z)&&Math.abs(x-this.roadCenter(z))<=this.roadHalfWidth(z)+.43)candidates.push({id:'highway',edge:'highway',structure:'ground',worldX:x,worldZ:z,surfaceY:highwaySurfaceAt(this,x,z),y:this.roadHeight(z),distance:Math.abs(x-this.roadCenter(z)),width:this.roadHalfWidth(z)*2,tx:(this.roadCenter(z+1)-this.roadCenter(z-1))/2,tz:1});
     const usable=candidates.filter(q=>!Number.isFinite(y)||q.surfaceY<y+.65);
     usable.sort((a,b)=>Number.isFinite(y)?Math.abs(y-a.surfaceY-1.15)-Math.abs(y-b.surfaceY-1.15)||a.distance-b.distance:(a.structure==='deck')-(b.structure==='deck')||a.distance-b.distance);
@@ -679,7 +679,7 @@ export class World {
       if(processedGardens++%8===0)yield;
       const footprint=this.undergrowth.footprintFor(this,p,ox,oz);
       if(!(yield* buildNativeGardenFits(this,p,footprint))){review.pavedOrObstructed++;continue;}
-      const {sourceLot,...point}=p;planted.push(point);
+      const {sourceLot:_lot,...point}=p;planted.push(point);
       if(p.zone==='sparse-foundation'){
         const radius=Math.min(.60,Math.max(.24,footprint.radius*.42)),direction=[Math.cos(p.x*.7+p.z*.3),Math.sin(p.x*.7+p.z*.3)],start=soil.positions.length,normal=this.groundNormalAt(p.x,p.z);
         appendReclaimedSoil(soil,p.x-ox,this.groundHeightAt(p.x,p.z)+.004,p.z-oz,`${this.seed}:${p.x}:${p.z}`,{radiusX:radius,radiusZ:radius*.75,direction,stones:true});

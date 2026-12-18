@@ -1,12 +1,12 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
-import {Fn,vec2,vec3,mat2,dot,abs,max,length,mix,smoothstep,select,add,sub,clamp,dFdx,dFdy,struct,positionWorld,positionView} from 'three/tsl';
+import {Fn,vec2,vec3,dot,abs,max,length,mix,smoothstep,select,add,sub,clamp,dFdx,dFdy,struct,positionWorld,positionView} from 'three/tsl';
 import {live, reliefNormal} from './surface-nodes.js';
 import {geometryAttribute, surfaceNoise, terrainSample} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
 
-export function vergeSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNormal,viewMatrix,normalScale,cameraPosition){
+export function vergeSurface(u,baseColor,baseNormal,baseRoughness){
  const map=u.map.value;
  const vSurfaceWorld=positionWorld;
  const vViewPosition=positionView.negate();
@@ -23,7 +23,7 @@ export function vergeSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNo
 		const roughnessFactor = (baseRoughness).toVar();
 		const clearcoatNormal = (baseNormal).toVar();
 		const material = (Coat( 0., .2 )).toVar();
-		const p = (vSurfaceWorld.xz).toVar(), rotated = (mat2( .764, - .645, .645, .764 ).mul( p )).toVar();
+		const p = (vSurfaceWorld.xz).toVar();
 		const edge = (select( vSurfaceRoad.y.greaterThan( 0. ), abs( vSurfaceRoad.x ).sub( vSurfaceRoad.y ).add( 8.1 ), 10. )).toVar();
 		const grit = (terrainSample( map, p.mul( .64 ) ).mul( vec3( .79, .83, .77 ) )).toVar();
 		grit.assign( mix( grit, vec3( dot( grit, vec3( .2126, .7152, .0722 ) ) ).mul( vec3( .94, .99, 1.03 ) ), .72 ) );

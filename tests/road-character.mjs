@@ -14,6 +14,39 @@ const changed=new Map(m.roadCharacter.changed.map(r=>[r.id,r]));
 // three short links. Keep the original invariants everywhere outside that edit.
 const town=new Set(m.roads.filter(r=>m.crosstown&&r.crosstown).map(r=>r.id));
 const added=pumpLinks(m);
+// The subsequent level-crossing survey changed only heights on six roads.
+// Reconstruct each pad and its two cubic approaches on otherwise untouched
+// roads. Keep verifying every column, including the height outside each ramp.
+const crossingHeights=new Map(),crossingPads=new Map();
+for(const [level,...approaches] of m.levelCrossings||[]){
+ assert.equal(approaches.length,2);
+ for(const [id,from,to] of approaches){
+  const road=candidate.roads.get(id),p=candidate.points;
+  const station=i=>p[i*8+3],end=road.start+road.count-1;
+  let left=road.start,right=end;
+  while(left<end&&station(left+1)<from)left++;
+  while(right>road.start&&station(right-1)>to)right--;
+  assert(left<right,id+' has a crossing pad');
+  for(let i=left;i<=right;i++){
+   assert.equal(p[i*8+1],Math.fround(level),id+' meets the other lane at grade');
+   crossingHeights.set(i,Math.fround(level));
+   crossingPads.set(i,approaches.find(([other])=>other!==id)[0]);
+  }
+  for(const [join,step] of [[left,-1],[right,1]]){
+   let outer=join;
+   while(outer>road.start+1&&outer<end-1&&Math.abs(station(outer)-station(join))<110)outer+=step;
+   assert.notEqual(outer,join,id+' has room for a grade transition');
+   const run=station(outer)-station(join),height=p[outer*8+1];
+   const slope=(p[(outer+step)*8+1]-height)/(station(outer+step)-station(outer));
+   for(let i=join+step;i!==outer;i+=step){
+    const t=(station(i)-station(join))/run;
+    const y=Math.fround(level+(3*(height-level)-run*slope)*t*t+(run*slope-2*(height-level))*t*t*t);
+    assert.equal(p[i*8+1],y,id+' follows the surveyed grade');
+    crossingHeights.set(i,y);
+   }
+  }
+ }
+}
 const links=m.peninsula?.links||[],forks=links.map(l=>l.id);
 if(m.peninsula)assert.deepEqual(forks,['peninsula-crescent','peninsula-sound']);
 const regraded=new Set(m.peninsula?.changed||[]);
@@ -56,15 +89,30 @@ for(const r of m.roads){
    assert.equal((now[6]^previous[k+6])&~24,0,'only edge paint and rails can change at a merge');
    continue;
   }
-  if(!changed.has(r.id)&&!regraded.has(r.id)){assert.deepEqual(now,was);continue;}
+  if(!changed.has(r.id)&&!regraded.has(r.id)){
+   const y=crossingHeights.get(r.start+j);
+   if(y===undefined)assert.deepEqual(now,was);
+   else assert.deepEqual(now,was.with(1,y));
+   continue;
+  }
   const keep=regraded.has(r.id)?8:12;
   if(j<keep||j>=r.count-keep)for(const c of [0,1,2,4,5,6,7])assert.equal(now[c],was[c],'joins stay intact');
   if(now[0]===was[0]&&now[1]===was[1]&&now[2]===was[2])continue;
-  moved++;assert(!(now[6]&4),'a moved road is never a deck');assert.equal(old.pavementOffsets[r.start+j],undefined,'never move a clipped junction');
+  moved++;assert(!(now[6]&4),'a moved road is never a deck');
+  if(old.pavementOffsets[r.start+j]!==undefined){
+   assert(crossingPads.has(r.start+j),'only a surveyed pad can change a clipped junction height');
+   // Peninsula realignment changes cumulative distance at column 3.
+   for(const c of [0,2,4,5,6,7])assert.equal(now[c],was[c],'clipped pavement cannot move laterally');
+  }
   if(j%8)continue;
   assert.equal(candidate.waterLevelAt(now[0],now[2]),null,'changed road stays out of water');
-  const others=candidate.candidates(now[0],now[2],{radius:30}).filter(q=>q.road.id!==r.id);
-  assert(others.every(q=>q.distance>q.width/2+r.width/2+4),'no new overlapping road');
+  const margin=r.width/2+4;
+  for(const q of candidate.candidates(now[0],now[2],margin)){
+   if(q.road.id===r.id||q.distance>q.width/2+margin)continue;
+   assert.equal(crossingPads.get(r.start+j),q.road.id,'no overlap outside a surveyed road pair');
+   assert.equal(crossingPads.get(q.index),r.id,'overlapping section must be on the opposite pad');
+   assert.equal(q.y,now[1],'crossing surfaces must meet exactly');
+  }
   for(const side of [-1,0,1]){const x=now[0]+now[5]*r.width*.45*side,z=now[2]-now[4]*r.width*.45*side;
    const ground=world.groundHeightAt(x,z),surface=world.driveSurfaceAt(x,z,now[1]+1.2)?.surfaceY,error=Math.abs(surface-ground);maxSupportError=Math.max(maxSupportError,error);assert(error<.8,`supported pavement ${r.id} index=${j} side=${side} xyz=${x},${now[1]},${z} ground=${ground} surface=${surface} baseline=${was[0]},${was[1]},${was[2]} error=${error}`);}
   checks++;

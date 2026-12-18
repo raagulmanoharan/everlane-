@@ -64,7 +64,7 @@ export function createRoute(seed = 'everwild', {centerline=null}={}) {
     const z=index*BENDS.spacing,wander=spline(WANDER,z),rejected=[],candidates=[],perturbation=character(index).kind==='straight'?.08:.30;
     for(let j=0;j<9;j++){
       const draw=j===0?baseline:clamp(baseline+(Alea('everwild-candidate-v2',seedKey,String(index),String(j))()*2-1)*perturbation,-1,1);
-      const x=draw*BENDS.amplitude+wander,h=landscape.rawHeight(x,z);
+      const x=draw*BENDS.amplitude+wander;
       const along=Math.abs(landscape.rawHeight(x,z+45)-landscape.rawHeight(x,z-45))/90;
       const lateral=Math.abs(landscape.rawHeight(x+16,z)-landscape.rawHeight(x-16,z))/32;
       let water=0;for(const dz of [-85,0,85])if(landscape.lakeAt(x,z+dz))water++;

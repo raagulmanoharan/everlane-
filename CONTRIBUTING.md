@@ -21,12 +21,14 @@ credits are retained; the other review galleries are not part of that build.
 
 ## Checks
 
+See the [browser build and streaming audit](docs/performance/BROWSER-CLEANUP.md) for the asset selection rules and the measurements behind them.
+
 ```sh
 npm test                 # quick Node regression checks
 npm run test:world       # legacy authoring and destination checks
 npm run test:county      # fixed graph, merge audit and continuous Jolt drives
-npm run build
-npm run build:game && node tests/game-build.mjs  # optional smaller build
+npm run build && node tests/game-build.mjs --full  # all published galleries, current county
+npm run build:game && node tests/game-build.mjs    # optional smaller build
 ```
 
 To retain all failures instead of stopping at the first one, run

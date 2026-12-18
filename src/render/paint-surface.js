@@ -7,7 +7,7 @@ const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearco
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h);
 
-export function paintSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNormal,viewMatrix,normalScale,cameraPosition){
+export function paintSurface(u,baseColor,baseNormal,baseRoughness){
  const vSurfaceWorld=positionWorld;
  const vViewPosition=positionView.negate();
  const vStripeSpan=geometryAttribute('stripeSpan','vec2',vec2(0));

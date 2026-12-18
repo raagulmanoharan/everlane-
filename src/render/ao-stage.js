@@ -2,7 +2,7 @@
 import {sub, vec4, Fn, vec2, min, If, floor, max, abs, select, cross, dot, inverseSqrt, sin, fract, float, cos, sqrt, lessThan, any, greaterThan, Continue, smoothstep, Loop, exp, clamp} from 'three/tsl';
 import {stageBindings} from './stage.js';
 export function aoStage(uniforms){
- const {vUv,gl_FragCoord,sourceSize,targetSize,projectionScale,radius,worldRadius,fogDensity,tDepth,inverseProjection}=stageBindings(uniforms,{"sourceSize":"vec2","targetSize":"vec2","projectionScale":"float","radius":"float","worldRadius":"float","fogDensity":"float","tDepth":"sampler2D","inverseProjection":"mat4"});
+ const {vUv,sourceSize,targetSize,projectionScale,radius,worldRadius,fogDensity,tDepth,inverseProjection}=stageBindings(uniforms,{"sourceSize":"vec2","targetSize":"vec2","projectionScale":"float","radius":"float","worldRadius":"float","fogDensity":"float","tDepth":"sampler2D","inverseProjection":"mat4"});
 
 	const nativeClip = /*@__PURE__*/ Fn( ( [ q, depth ] ) => {
 
@@ -20,7 +20,7 @@ export function aoStage(uniforms){
 
 	}, { uv: 'vec2', return: 'vec3' } );
 
-	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV,frameCoordinate ] ) => {
+	const nativeStage = /*@__PURE__*/ Fn( ( [ frameUV ] ) => {
 
 		const result = (vec4( 0. )).toVar();
 		const p = (positionAt( frameUV )).toVar();
@@ -103,6 +103,6 @@ export function aoStage(uniforms){
 
 		return result;
 
-	}, {frameUV:'vec2',frameCoordinate:'vec2',return:'vec4'} );
- return nativeStage(vUv,gl_FragCoord.xy);
+	}, {frameUV:'vec2',return:'vec4'} );
+ return nativeStage(vUv);
 }

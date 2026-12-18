@@ -121,10 +121,23 @@ export function auditSourceReachability(root){
  const reached=new Set(),pending=[...roots];
  while(pending.length){const file=pending.pop();if(reached.has(file))continue;reached.add(file);for(const specifier of modules.get(file)||[]){const next=resolve(file,specifier);if(next)pending.push(next);}}
  const candidates=[...modules.keys()].filter(file=>!reached.has(file)),outsideReferences={};
- const reviewFiles=[];
- function collectReviews(dir){if(!fs.existsSync(dir))return;for(const item of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,item.name);if(item.isDirectory())collectReviews(file);else if(/\.(?:js|mjs|cjs|html|md)$/.test(item.name))reviewFiles.push(file);}}
- for(const dir of ['tests','tools','public','experiments','docs'])collectReviews(path.join(root,dir));
- for(const candidate of candidates){const name=path.basename(candidate),needle=name==='index.js'?path.relative(root,candidate):name,found=[];for(const file of reviewFiles){const text=fs.readFileSync(file,'utf8');if(text.includes(needle))found.push(path.relative(root,file));}outsideReferences[path.relative(root,candidate)]=found;}
+ const needles=candidates.map(file=>{
+  const relative=path.relative(root,file),name=path.basename(file);
+  outsideReferences[relative]=[];
+  return {relative,needle:name==='index.js'?relative:name};
+ });
+ // Read each review or test once even when many modules have separate roots.
+ function collectReviews(dir){
+  if(!fs.existsSync(dir))return;
+  for(const item of fs.readdirSync(dir,{withFileTypes:true})){
+   const file=path.join(dir,item.name);
+   if(item.isDirectory()){collectReviews(file);continue;}
+   if(!/\.(?:js|mjs|cjs|html|md)$/.test(item.name))continue;
+   const code=fs.readFileSync(file,'utf8');
+   for(const {relative,needle} of needles)if(code.includes(needle))outsideReferences[relative].push(path.relative(root,file));
+  }
+ }
+ if(needles.length)for(const dir of ['tests','tools','public','experiments','docs'])collectReviews(path.join(root,dir));
  return {kind:'Static lexical-import and production module reachability audit; not a performance benchmark or automatic deletion list',htmlInputs:htmlInputs.map(file=>path.relative(root,file)),entryRoots:roots.map(file=>path.relative(root,file)),sourceModuleCount:modules.size,productionReachable:reached.size,unreachableFromProduction:[...modules.keys()].filter(file=>!reached.has(file)).map(file=>path.relative(root,file)),outsideReferences,unusedImports,unsupported,limits:['Independent tests, tools, review pages and bake roots are intentionally not production entry roots.','Reference searches and side-effect review are required before deleting a candidate.','Only local literal imports/re-exports and import.meta URL modules are followed; package resolution is left to the production build.']};
 }
 

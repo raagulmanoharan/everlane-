@@ -31,7 +31,7 @@ export function grassWind(root,frame,p,n,direction,seconds,strength){
   const phase=along.mul(.12).sub(seconds.mul(.65)).add(sin(across.mul(.043).sub(seconds.mul(.17))).mul(.28));
   const gust=sin(phase).mul(.30).add(sin(along.mul(.23).add(across.mul(.04)).sub(seconds.mul(.37)).add(1.7)).mul(.18)).add(.52);
   const bend=strength.clamp(0,.85).mul(gust),axes=[frame.element(0).xyz,frame.element(1).xyz,frame.element(2).xyz];
-  const scale=max(vec3(length(axes[0]),length(axes[1]),length(axes[2])),vec3(.001)),axisX=axes[0].div(scale.x),axisY=axes[1].div(scale.y),axisZ=axes[2].div(scale.z);
+  const scale=max(vec3(length(axes[0]),length(axes[1]),length(axes[2])),vec3(.001)),axisX=axes[0].div(scale.x),axisZ=axes[2].div(scale.z);
   const wind=vec3(dir.x,0,dir.y),local=vec3(dot(axisX,wind).div(scale.x),0,dot(axisZ,wind).div(scale.z)).mul(scale.y);
   const angle=bend.mul(length(vec2(dot(axisX,wind),dot(axisZ,wind)))),h=p.y.clamp(),h2=h.mul(h),a2=angle.mul(angle);
   const offset=local.mul(bend).mul(h2).mul(float(.5).sub(a2.mul(h2).div(24))).toVar();

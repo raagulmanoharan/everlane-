@@ -2,7 +2,6 @@ import * as THREE from 'three/webgpu';
 import {createWetRoadMask} from './wet-road-mask.js';
 import {reflectionStage} from './render/reflection-stage.js';
 function nativeMaterial({uniforms,...parameters}){const m=Object.assign(new THREE.NodeMaterial(),parameters);m.uniforms=uniforms;m.fragmentNode=reflectionStage(uniforms);return m;}
-export const reflectionUniforms=()=>({tReflection:{value:null},reflectionSize:{value:new THREE.Vector2(1,1)},reflectionEnabled:{value:0}});
 export class WetReflectionPass{
  constructor(camera,{depthTexture,colorTexture}){
   this.needsSwap=false;this.enabled=false;this.camera=camera;this.world=null;this.cell=NaN;this.profileUpdates=0;

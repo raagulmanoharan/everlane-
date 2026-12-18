@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import {nearestJourney,sampleJourney} from './authored-journeys.js';
-import {finishBuild} from './cooperative.js';
 
 // Reuses the open-main-gate / closed-side-boundary language of the inspected
 // campus-reference.jpg and the 2026-11-01 restricted-lighting concept
@@ -10,9 +9,6 @@ const FRONTS={keeper_pier:-100,north_observatory:-100,last_mile_overlook:-82,res
 const LIMIT=11,HEIGHT=2.7;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
-export function buildCampusAccess(spec,t){
- return finishBuild(buildCampusAccessSteps(spec,t));
-}
 export function* buildCampusAccessSteps(spec,t){
  const {root,plan,world,colliders,add,metal,concrete,dark,red,ink}=t;
  const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));

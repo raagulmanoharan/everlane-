@@ -77,7 +77,7 @@ export function drawSurveyMap(c,world,plan,origin){
  const points=[origin,path.destination,...path.road,...path.routes.flatMap(e=>e.points),...path.continuations.flat(),...path.junctions],xs=points.map(p=>p.x),zs=points.map(p=>p.z);
  const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
  const xy=p=>[115+(p.x-minX)/Math.max(1,maxX-minX)*790,207+(p.z-minZ)/Math.max(1,maxZ-minZ)*300];
- const line=(points,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();};
+ const line=(points,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();points.forEach((p,i)=>{const [x,y]=xy(p);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();};
  for(const continuation of path.continuations)line(continuation,'#dfdac1',9);
  line(path.road,'#dfdac1',9);line([origin,path.road[0]],'#bfa275',4);
  for(const junction of path.junctions)line([{x:world.roadCenter(junction.routeZ),z:junction.routeZ},junction],'#dfdac1',5);

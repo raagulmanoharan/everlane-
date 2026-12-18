@@ -4,16 +4,12 @@ import {buildSadHill} from './sad-hill.js';
 import {buildKeeperPierDetails,keeperLanternGeometry,KEEPER_LANTERN} from './keeper-pier-details.js';
 import catalog from './landmark-catalog.js';
 import {buildCampusDetailsSteps} from './authored-campus-details.js';
-import {finishBuild} from './cooperative.js';
 
 // Original monumental compositions, authored after viewing the 2026-10-31
 // reference exec-cf497609-c2cf-4c1d-8f68-9aa84d6b9d8b.png. Dimensions are metres;
 // a larger institution never scales its doors, rails or benches into giant props.
-export function buildAuthoredScene(spec,t){
- return finishBuild(buildAuthoredSceneSteps(spec,t));
-}
 export function* buildAuthoredSceneSteps(spec,t){
- const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,wood,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
+ const {world,root,light,box,cylinder,beam,panel,solid,add,rail,lamp,bollard,windowRow,door,bench,footprint,parkLines,stairs,rubble,hatch,returnSign,concrete,pale,metal,silver,dark,red,blue,pavement,gravel,glass,conservatoryGlass,water,amber,cyan,warning,ink,copper}=t;
  const deferGeometry=t.deferGeometry||((factory,m)=>add(factory(),m));
  if(spec.id==='hollow_grove'){buildOldGrowthGrove(t);return;}
  if(spec.id==='sad_hill'){buildSadHill(t);return;}

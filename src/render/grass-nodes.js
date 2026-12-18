@@ -47,7 +47,7 @@ export function configureGrassNodes(world,material,{detail=false,detailVariant=0
   // Map may arrive after configureGrassCover; defer its node creation until
   // build so the native glTF texture and alpha mask remain the authoritative asset.
   const texel=Fn(([],builder)=>builder.material.map?texture(builder.material.map,mapUv):vec4(1))();
-  surfaceLayer(material,'groundcover',50,s=>{
+  surfaceLayer(material,'groundcover',50,()=>{
     let grass=mix(vec3(.18,.26,.095),vec3(.76,.95,.42),height),straw=mix(vec3(.24,.20,.10),vec3(.94,.73,.33),height),heath=mix(vec3(.19,.24,.13),vec3(.50,.64,.29),height);
     grass=mix(grass,straw,ecology.r.mul(.72));grass=mix(grass,heath,ecology.g.mul(.58));grass=mix(grass,grass.mul(vec3(.84,.98,.84)),ecology.b.mul(.40));
     let color=materialReference('color','color').mul(texel.rgb).mul(grass).mul(detail?.6:1.14).mul(float(1).sub(wet.mul(.23).mul(float(1).sub(snow))));

@@ -20,7 +20,7 @@ export function createNeonSigns(kit){
   const m=animate(new MeshStandardNodeMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:1.35,roughness:.48,transparent:true,alphaTest:.035,depthWrite:false,side:THREE.DoubleSide}));cache.set(key,m);return m;
  }
  return {
-  add(lot,add,box,label){const plan=neonPlan(lot);if(!plan)return;const {seed,style,variant,localX:x,localZ:z}=plan;
+  add(lot,add,box){const plan=neonPlan(lot);if(!plan)return;const {seed,style,variant,localX:x,localZ:z}=plan;
    const put=(g,m,channel=0)=>{g.setAttribute('neonSeed',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(seed+channel),1));add(g,m,false);};
    const text=(xx,y,zz,w,h,small=false)=>{const g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);g.translate(xx,y,zz);put(g,print(style,variant,small));};
    const tube=(points,color=0,channel=0,r=.027)=>{const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'centripetal');put(new THREE.TubeGeometry(curve,Math.max(8,points.length*5),r,5,false),tubes[color],channel);};
