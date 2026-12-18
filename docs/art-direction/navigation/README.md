@@ -1,41 +1,44 @@
 # Elsewhere · Mere County
 
-[Start the North Meridian drive](https://everwild-exploration.vercel.app/?route=meridian&view=chase) and open **M** or **Esc**. The map opens on the whole county. Hover over any of the twelve miniatures, click one or use **←** and **→** to browse. Press **Enter** or click the place name to route there. Browsing keeps the previous route intact.
+[Play from this exact starting road](https://everwild-exploration.vercel.app/?route=meridian&view=chase) and press **M** or **Esc**. The [main game link](https://everwild-exploration.vercel.app/) can start a new drive on a different road.
 
-## The observatory climb
+## One parked car, three routes
 
-![North Meridian. A gold line climbs three hairpins to the dome](meridian.webp)
+In each image, find **You** just left of the observatory in the upper right. The white centre marks the car and the pale blue arc shows its heading. The gold line starts there. The gold ring identifies the chosen destination. Nearby places have a dotted line to their miniature when the two markers would overlap.
 
-The ivory light marks the driver and faces the direction of travel. A gold ring marks the selected entrance. A turn cue appears while driving when the route changes roads at a choice of exits. The three hairpins on this climb need no cue.
+| North Meridian Observatory · 2.1 km | Mere Lantern Lighthouse · 84.0 km |
+| --- | --- |
+| [![Short route to the observatory](meridian.webp)](meridian.webp) | [![Cross-county route to the lighthouse](lighthouse.webp)](lighthouse.webp) |
+| **Stillwater Gauge House · 60.2 km** | **Map on opening** |
+| [![Route to Stillwater](reservoir.webp)](reservoir.webp) | [![Parked before choosing a destination](county.webp)](county.webp) |
 
-## The full county
+These are screenshots from one paused session on the [public WebGPU build](https://github.com/raagulmanoharan/everlane-/commit/76e208bc070f45b1205ad0b797d6a8b491072b96). The browser test checked all 16 choices against the car's position in the game. It also checked that the marker and route start updated together after driving.
 
-![The entire county from coast to eastern highlands, with a single place selector](county.webp)
+## Controls
+
+The full county stays in view. Dragging, scrolling and pinching leave the scale and position alone.
 
 | Control | Action |
 | --- | --- |
-| Click a road | Set a destination there |
-| Drag or WASD | Move across the map |
-| Scroll or + / − | Zoom around the pointer or centre |
-| E | Mark the crosshair |
-| R | Centre on the car |
-| Home | Show the full county |
-| Right-click or Backspace | Clear the route |
-| M or Esc | Return to the drive |
-| T while driving | Toggle the radio |
+| Bottom-left arrows or **←** / **→** | Browse destinations and keep the current route |
+| Click the place name or press **Enter** | Set a route from your car |
+| Click a miniature or a road | Choose a destination directly |
+| Right-click or **Backspace** | Clear the route |
+| **M** or **Esc** | Return to the drive |
+| **T** while driving | Toggle the radio |
 
 ## The road to the lighthouse
 
-[See the current guidance on the road](road-guide/) or [compare the earlier drive with the distance countdown](lighthouse/). Both wharf entrances now trigger a cue when the route takes that branch.
+A turn cue appears when the route changes roads at a choice of exits. Both wharf entrances trigger a cue when the route takes that branch. [See the current guidance on the road](road-guide/) or [compare the earlier drive with the distance countdown](lighthouse/).
 
-![A continuous cross-county route to Mere Lantern Wharf](lighthouse.webp)
+## How the map works
 
-The three map screens above come from [the public WebGPU build](https://github.com/raagulmanoharan/everlane-/commit/9d0e62ee902191630ad96a4f8c337f5d6136ce0d). The relief uses an oblique, fixed camera. Blender Cycles renders the terrain, town plots, trees and landmark geometry. Two generated textures derived from Blender surveys add rock and canopy detail to the county and North Meridian. Roofs have a separate transparent pass so roads can disappear behind them. Heights and landmark sizes are exaggerated for legibility. The scale bar measures horizontal distance in the map plane.
+The relief uses a fixed, oblique camera. Blender Cycles renders the terrain, town plots, trees and landmark geometry. Roofs have a separate transparent pass so roads can disappear behind them. Heights and landmark sizes are exaggerated for legibility. The scale bar measures horizontal distance in the map plane.
 
 The game draws the roads from the current driving network and recomputes the route from the car. A 200 m sampling grid registers the road overlay to the county relief. An inverse projection converts a pointer hit back to world coordinates before finding a drivable road. The four overview assets total 1.66 MB before transfer compression. The map requests these on first use and has no continuous render loop during driving.
 
 <details>
-<summary>Compact map at 960 × 540</summary>
+<summary>After a short drive, reopened at 960 × 540</summary>
 
 ![The driver and destination remain separate at county scale](compact.webp)
 
@@ -78,13 +81,10 @@ From the repository root, export the survey, collect the existing game models, a
 node tools/world/bake-headland-map.mjs
 node tools/world/map-models.cjs
 python3 tools/world/relief_surface.py mist
-bash tools/world/render-plates.sh county meridian keeper \
-  last_mile_overlook reservoir_steps orchard_screen departure_court \
-  relay_garden blue_hour_lido echo_underpass winter_conservatory \
-  hollow_grove sad_hill high-pass sound crescent crosstown
+bash tools/world/render-plates.sh county
 ```
 
-The packed editable scenes appear in `artifacts/map/terrain` as `county-relief.blend` and `meridian-relief.blend`. The game uses only the exported files under `public/assets/relief`. Keep the masks, placement constants and height data together when editing the camera. The source art is under `tools/world/relief`, with the two original headland models in `tools/headlands/Headlands.blend`.
+The packed county scene appears in `artifacts/map/terrain` as `county-relief.blend`. The game uses only the exported files under `public/assets/relief`. Keep the masks, placement constants and height data together when editing the camera. The source art is under `tools/world/relief`, with the two original headland models in `tools/headlands/Headlands.blend`.
 
 ```sh
 node tests/county-foothills.mjs

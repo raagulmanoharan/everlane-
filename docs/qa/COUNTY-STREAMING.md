@@ -23,7 +23,7 @@ world map is large.
   than collecting a strip of buildings across the full county width. Original
   ordering, chunk ownership and parcel clearances are retained.
 - The pause-menu map builds its paths on first opening. Driving startup creates
-  no map paths; subsequent map zooms and openings reuse the same geometry.
+  no map paths. Subsequent selections and openings reuse the same road geometry.
 
 ## Evidence
 
@@ -40,12 +40,13 @@ the expected lots in the same order. Candidate totals fell from 380,578 to 32,78
 and at most 89 resident chunks against the 121 cap, and verified 48,727 shared
 tree identities. Its world harness tests scheduling and residency, not GPU FPS.
 
-`node tools/capture-county-map.cjs` checks no path allocation while closed,
-complete geography on opening, path reuse, zoom, reset and recentering. Chromium
-measured 3 ms closed setup and 55.8 ms first opening (while paused). The actual
-canvas capture is written to `artifacts/county/district-map.png`. A same-browser
-comparison against the previous commit produced identical canvas pixels; closed
-setup measured 31.3 ms before and 0.8 ms after in that paired run.
+With Vite running, `node tools/capture-county-map.cjs` checks for zero paths
+at startup and all twelve landmark models on opening. It checks that browsing,
+scrolling and reopening reuse the road paths and keep the parked car in place.
+The capture goes to `artifacts/county/district-map.png`. The reported opening
+time covers synchronous setup only. Loading images and drawing the first frame
+happen afterwards. Use `node tests/map-menu.cjs` to check all 16 destinations
+and the route origin after driving in the full WebGPU game.
 
 ## Remaining limit
 

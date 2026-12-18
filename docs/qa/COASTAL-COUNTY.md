@@ -46,7 +46,7 @@ This fixes the browser-only double-decompression issue found during capture.
   and a remote forest track. Zero recoveries and no emergency collider builds
   after settling. Maximum added-route error 0.83 m, including initial settling.
 - Existing 66 quick regression checks pass; the added coastal check also passes.
-- Browser map zoom, reset and car recenter are exercised by the map capture tool.
+- The map capture tool checks that browsing and reopening keep the county view and parked car fixed.
 
 Physical drives validate access, not hardware FPS. Runs share the execution CPU;
 individual collision-update outliers were 16–50 ms during concurrent checking.
