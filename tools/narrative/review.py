@@ -62,7 +62,7 @@ grid(1, 'WebGPU   /   opening', 'What’s the first thing you remember?', [
     ('rain', '05.0–10.0   /   A02    “It was raining.”'),
     ('wheel', '10.0–13.0   /   A03    A grille and a wheel'),
     ('bonnet', '13.0–16.0   /   A04    Almost white')
-], 'Sampled in the running game with its timeline stepped between images. The 93 dialogue takes use timed captions pending recording.')
+], 'Sampled in the running game with its timeline stepped between images. The opening and first ride have voices. The other 73 cues have captions.')
 grid(2, 'WebGPU   /   opening', '“He was.”', [
     ('bend', '16.0–24.0   /   A05    The road returns'),
     ('key', '24.0–26.5   /   A06    The key turns'),

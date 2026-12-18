@@ -55,11 +55,12 @@ function fixture({view = 'cockpit', mode = 'Auto', driverEye = eye} = {}) {
   let cranks = 0, priorMix;
   const turn = audio.startEngine;
   audio.startEngine = () => { cranks++; return turn(); };
-  const phrases = [], effects = [], finishes = [];
+  const phrases = [], prepared = [], offsets = [], effects = [], finishes = [];
   const sound = {
     opening(time) { priorMix = time; },
-    say(line) { phrases.push(line.id); },
-    fx(name) { effects.push(name); },
+    say(line, channel, offset) { phrases.push(line.id); offsets.push(offset); },
+    prepare(line) { if (line && line.id !== prepared.at(-1)) prepared.push(line.id); },
+    fx(name, level = 1) { effects.push([name, level]); },
     cancel() {}, stop() {}
   };
   const glass = createWeatherGlass();
@@ -82,7 +83,7 @@ function fixture({view = 'cockpit', mode = 'Auto', driverEye = eye} = {}) {
     return [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov];
   };
   return {
-    film, layer, glass, audio, car, camera, pose, phrases, effects, finishes,
+    film, layer, glass, audio, car, camera, pose, phrases, prepared, offsets, effects, finishes,
     get cranks() { return cranks; }, get view() { return view; }, get mix() { return priorMix; },
     get grip() { return grip; }, get mirror() { return mirror; },
     tick(dt) {
@@ -139,12 +140,36 @@ test('muted opening uses one real stroke including the wiping mask, crank, held 
       assert.equal(f.glass.material.glassUniforms.glassRain.value, 0);
       assert(peak > 1.30);
       assert.deepEqual(f.phrases, OPENING_LINES.map(line => line.id));
-      assert.deepEqual(f.effects, ['breath', 'breath', 'drop', 'key', 'wipe', 'return']);
+      assert.deepEqual(f.prepared, f.phrases);
+      assert(f.offsets.every(seek => seek === 0));
+      assert.deepEqual(f.effects, [['breath', .23], ['breath', .23], ['drop', .29],
+        ['key', 1], ['wipe', .66], ['return', .66]]);
       assert.deepEqual(f.finishes, [{replay: false, skipped: false}]);
       assert(f.audio.ignitionTime() >= readyAt);
       assert(f.car.position.equals(position) && f.car.quaternion.equals(orientation));
     } finally { f.close(); }
   }
+});
+
+test('the readiness gate primes only the first take, then a single next take follows the picture', () => {
+  const f = fixture();
+  try {
+    assert.deepEqual(f.prepared, []);
+    f.film.prepare();
+    assert.deepEqual(f.prepared, ['A01']);
+    assert.deepEqual(f.phrases, []);
+    f.film.start();
+    f.tick(.26);
+    assert.deepEqual(f.phrases, ['A01']);
+    assert.deepEqual(f.prepared, ['A01', 'A02']);
+    f.tick(4.5);
+    assert.deepEqual(f.phrases, ['A01', 'A03']);
+    assert.deepEqual(f.prepared, ['A01', 'A02', 'A04']);
+    assert(Math.abs(f.offsets[1] - .21) < .001, 'seek after a long stall');
+    f.film.skip();
+    f.tick(23);
+    assert.equal(f.phrases.length, 2);
+  } finally { f.close(); }
 });
 
 test('skip every phrase and cut, replay repeatedly and discard stale buttons', () => {

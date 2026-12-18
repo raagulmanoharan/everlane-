@@ -6,6 +6,27 @@ function ramp(t, from, to) {
   return x * x * (3 - 2 * x);
 }
 
+// Measure the dry mono take once, before playback. Leave breathing and the
+// quiet between words still. The rig already smooths its jaw every frame.
+export function speechEnvelope(samples, rate) {
+  const block = Math.round(rate * .03);
+  const values = new Float32Array(Math.ceil(samples.length / block));
+  for (let i = 0; i < values.length; i++) {
+    const begin = i * block, end = Math.min(samples.length, begin + block);
+    let energy = 0;
+    for (let j = begin; j < end; j++) energy += samples[j] * samples[j];
+    const rms = Math.sqrt(energy / (end - begin));
+    values[i] = unit((rms - .007) / .17) ** .6;
+  }
+  const duration = samples.length / rate;
+  return t => {
+    if (t < 0 || t >= duration) return 0;
+    const position = Math.max(0, t / .03 - .5);
+    const i = Math.floor(position);
+    return values[i] + (position - i) * ((values[i + 1] ?? values[i]) - values[i]);
+  };
+}
+
 // No player, context or network request is created at boot. Authored effects
 // and replacement recordings share the driving game's gesture gate, master
 // volume, limiter and suspension clock. Missing takes are captions only.
@@ -20,7 +41,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
 
   const levels = {dialogue: 1, radio: 1, effects: 1};
   const buffers = new Map(), contacts = new Set(), beds = new Map();
-  let bus, channels, current, disposed = false, captions = true, hidden = false;
+  let bus, channels, current, prepared, disposed = false, captions = true, hidden = false;
   let starts = 0, failures = 0, step = 0, lastSwell = -Infinity, clarity = 0;
   const mixState = {weather: 1, vehicle: 1, ambience: 1, window: 0, rainFloor: 0};
 
@@ -98,7 +119,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
 
   function cancel() {
     if (!current) return;
-    current.request?.abort();
+    current.take?.request.abort();
     current.voice?.stop();
     if (current.channel === 'radio') {
       beds.get('carrier')?.stop();
@@ -107,31 +128,58 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     current = null;
     caption.hidden = true;
   }
-  async function loadTake(cue) {
-    const {line, channel, request, offset} = cue;
-    const {context} = bus, at = context.currentTime;
+  async function decode(take, line, context) {
+    const {signal} = take.request;
     try {
-      const response = await fetcher(line.file, {signal: request.signal});
+      const response = await fetcher(line.file, {signal});
       if (!response.ok) throw Error('Missing take');
       const bytes = await response.arrayBuffer();
-      if (cue !== current) return;
+      if (signal.aborted) return;
       if (bytes.byteLength > 768000) throw Error('Oversize take');
       const clip = await context.decodeAudioData(bytes);
-      if (cue !== current || context.state === 'closed') return;
+      if (signal.aborted || context.state === 'closed') return;
+      take.clip = clip;
+      if (line.speaker === 'Photographer')
+        take.envelope = speechEnvelope(clip.getChannelData(0), clip.sampleRate);
+    } catch {
+      if (!signal.aborted) failures++;
+    }
+  }
+  function requestTake(line) {
+    const take = {file: line.file, request: new AbortController()};
+    take.ready = decode(take, line, bus.context);
+    return take;
+  }
+  function audible(line, channel) {
+    return line?.recorded && line.file && levels[channel] > 0 && connect() && bus.destination.gain?.value !== 0;
+  }
+  // A single future take, separate from the speaking one. Preparation never
+  // schedules a source. Passing no line releases an abandoned encounter.
+  function prepare(line) {
+    if (prepared && prepared.file === line?.file) return prepared.ready;
+    prepared?.request.abort();
+    prepared = audible(line, 'dialogue') ? requestTake(line) : null;
+    return prepared?.ready;
+  }
+  function playTake(cue) {
+    const {line, channel, take, offset, at} = cue;
+    const {context} = bus;
+    if (cue !== current || !take.clip || context.state === 'closed') return;
+    try {
       // Never play late audio over another phrase. The context clock pauses
       // on blur even when networking or decoding continues in the background.
-      const seek = offset + context.currentTime - at;
-      const duration = Math.min(clip.duration, line.seconds) - seek;
+      const seek = offset + (context.currentTime - at);
+      const duration = Math.min(take.clip.duration, line.seconds) - seek;
       if (duration <= 0) return;
       const radio = channel === 'radio';
       const pan = radio ? -.2 : line.speaker === 'Driver' ? .09 : line.id[0] === 'A' ? 0 : -.3;
-      cue.voice = player(clip, channel, radio ? .94 : 1, pan, {
+      cue.voice = player(take.clip, channel, radio ? .94 : 1, pan, {
         offset: seek, duration, hz: radio ? 1190 : 0
       });
       if (radio) reception();
       starts++;
     } catch {
-      if (!request.signal.aborted) failures++;
+      failures++;
     }
   }
   function say(line, channel = 'dialogue', offset = 0) {
@@ -143,9 +191,13 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
-    if (line.recorded && line.file && connect()) {
-      current.request = new AbortController();
-      void loadTake(current);
+    if (audible(line, channel)) {
+      const cue = current;
+      cue.at = bus.context.currentTime;
+      cue.take = prepared?.file === line.file ? prepared : requestTake(line);
+      if (cue.take === prepared) prepared = null;
+      if (cue.take.clip) playTake(cue);
+      else void cue.take.ready.then(() => playTake(cue));
     }
   }
   function update(dt) {
@@ -221,8 +273,9 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     audio.setNarrativeMix(mixState);
     if (active && connect()) bed('room', .073 * (1 - ramp(t, 7.31, 13.75)), 0, 195, .72);
   }
-  function stop() {
+  function stop({keep} = {}) {
     cancel();
+    if (prepared && prepared.file !== keep?.file) prepare();
     for (const voice of contacts) voice.stop();
     for (const voice of beds.values()) voice.stop();
     beds.clear();
@@ -238,7 +291,11 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     disposed = true;
   }
   return {
-    say, cancel, update, fx, foley: fx, mix, opening, stop, dispose, setVolume, setSignal,
+    say, prepare, cancel, update, fx, foley: fx, mix, opening, stop, dispose, setVolume, setSignal,
+    get speechLevel() {
+      if (!current?.voice || !current.take.envelope) return undefined;
+      return current.take.envelope(current.offset + (bus.context.currentTime - current.at));
+    },
     hide(value) { hidden = value; visibility(); },
     setCaptions(value) { captions = value; visibility(); },
     get state() {

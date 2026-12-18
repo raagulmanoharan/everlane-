@@ -1,0 +1,134 @@
+{
+  "voices": {
+    "Mere": {
+      "instruct": "A frail, unmistakably elderly woman aged eighty-five, a retired schoolteacher from Yorkshire. Her accent is very distinctly British English. Her voice is old and a little crackly, thin, quavering, catches slightly on the breath, tired. Halting ordinary speech. She is telling someone a memory she has nearly forgotten, sharing a confidence in a quiet room. Very, very natural. Dry sound.",
+      "text": "Oh, love... I don't know where to start. It was raining. There was a car. White. Well, almost white. No. He was.",
+      "seed": 817,
+      "sha256": "be6bda75547aa6b7e756c8c46ab855e85e899ab736faea8d029e39890bde25b7"
+    },
+    "Researcher": {
+      "instruct": "A gentle British man in his early forties with a soft, low, clear, close voice. Light non-rhotic English accent. Quietly asking a familiar older friend a question over tea. A little breath, very natural spontaneous speech with soft phrases that fall away at the end. Understated curiosity. No projection, no announcing.",
+      "text": "No, that's all right. Take your time. What's the first thing you remember? ... Good. What else? Can you see it? What colour was it? Were you driving?",
+      "seed": 122,
+      "sha256": "f03cac970c83ea7d62bf3da6cb45ee920f15fbb5ea3b3310790464d4b6cd705d"
+    },
+    "Driver": {
+      "instruct": "English man, about thirty, from a small town in northern England. Lived-in, quite low, soft spoken, slightly grainy male voice. Speaking just above a whisper to the person next to him in a car. A hint of uncertainty. We are overhearing a quiet private answer, unguarded, close conversational speech.",
+      "text": "Yeah. I know what you mean. I think so. It's funny, isn't it? You forget the little things. Yeah, I think so.",
+      "seed": 538,
+      "sha256": "ef44a8b350439baf5919104d9a9ad2485e237eba089546284e3f53aa2ba1f413"
+    },
+    "West": {
+      "reference": "tools/homecoming/passenger-reference.flac",
+      "sha256": "7dd807d61f2c841fd6749967018500f6f494725045126cf56486d835641f192d",
+      "cut": [
+        6.093,
+        15.952
+      ]
+    }
+  },
+  "takes": {
+    "a1x": {
+      "character": "Researcher",
+      "seed": 794,
+      "temperature": 0.86,
+      "prompt": "That's okay. Take your time."
+    },
+    "w3": {
+      "character": "Mere",
+      "seed": 496,
+      "temperature": 0.95,
+      "prompt": "I... I don't know where to start."
+    },
+    "a13": {
+      "character": "Researcher",
+      "seed": 435,
+      "temperature": 0.88,
+      "prompt": "Oh, that's okay. Take your time. What's the first thing you remember?"
+    },
+    "a2": {
+      "character": "Mere",
+      "seed": 199,
+      "temperature": 0.91,
+      "prompt": "Oh. I don't know where to start. It was raining."
+    },
+    "w9": {
+      "character": "Researcher",
+      "seed": 917,
+      "temperature": 0.91,
+      "prompt": "Right. Good. What else?... What colour was it?"
+    },
+    "w5": {
+      "character": "Mere",
+      "seed": 277,
+      "temperature": 0.89,
+      "prompt": "It was raining. There was a car."
+    },
+    "a579": {
+      "character": "Researcher",
+      "seed": 77,
+      "temperature": 0.9,
+      "prompt": "Oh good. What else? What colour was it? ... Were you driving?"
+    },
+    "a8": {
+      "character": "Mere",
+      "seed": 187,
+      "temperature": 0.89,
+      "prompt": "A car. White. Well... almost white."
+    },
+    "a9": {
+      "character": "Researcher",
+      "seed": 451,
+      "temperature": 0.85,
+      "prompt": "An old car? Were you driving?"
+    },
+    "aend": {
+      "character": "Mere",
+      "seed": 561,
+      "temperature": 0.84,
+      "prompt": "Was I driving? No... he was."
+    },
+    "ask": {
+      "character": "West",
+      "seed": 914,
+      "temperature": 0.87,
+      "prompt": "Oh, hi. Wouldn't mind a lift, if you're heading that way."
+    },
+    "light": {
+      "character": "West",
+      "seed": 413,
+      "temperature": 0.79,
+      "prompt": "Ah, thanks. Lovely light today."
+    },
+    "photo": {
+      "character": "West",
+      "seed": 879,
+      "temperature": 0.86,
+      "prompt": "You know, I used to photograph absolutely everything. My wife hated it."
+    },
+    "quote": {
+      "character": "West",
+      "seed": 912,
+      "temperature": 0.94,
+      "prompt": "My wife hated it! She'd say, \"Put that thing down! You're missing the whole thing!\""
+    },
+    "sad": {
+      "character": "West",
+      "seed": 609,
+      "temperature": 0.84,
+      "prompt": "Funny thing is... when I think of her now, I can only remember the photographs."
+    },
+    "sad2": {
+      "character": "West",
+      "seed": 771,
+      "temperature": 0.82,
+      "prompt": "I can't remember what she looked like between them. Does that make sense?"
+    },
+    "drv": {
+      "character": "Driver",
+      "seed": 683,
+      "temperature": 0.84,
+      "prompt": "Yeah. I think so. I do."
+    }
+  }
+}

@@ -11,13 +11,14 @@ function storage() {
 }
 const site = {id: 'wharf', x: 4, z: 6, heading: 0, roles: ['photographer']};
 function visit({flags, store = storage(), qa = false} = {}) {
-  const transcript = [], events = [];
+  const transcript = [], events = [], prepared = [];
   const actor = {phase: 'idle', update(f) {
     this.frame = {...f};
     return {phase: this.phase, exitStyle: this.exitStyle};
   }};
   let clock = 0;
   const director = createDirector({storage: store, qa, flags, passenger: actor, sound: {
+    prepare(line) { prepared.push({id: line?.id, at: clock}); },
     say(line, channel) { transcript.push({id: line.id, at: clock, channel}); }, cancel() {}
   }, onEvent(type, payload) { events.push({type, payload, at: clock}); }});
   const frame = {dt: .05, speed: -12, input: true, grounded: true, active: true, position: {x: 5, z: 20},
@@ -30,7 +31,7 @@ function visit({flags, store = storage(), qa = false} = {}) {
     }
   }
   return {director, actor, state: director.state, frame, transcript, ids: () => transcript.map(x => x.id),
-    events, store, advance, get clock() { return clock; }};
+    events, prepared, store, advance, get clock() { return clock; }};
 }
 
 function ass(name) {
@@ -42,6 +43,9 @@ function ass(name) {
     });
 }
 const opening = ass('Opening'), photo = ass('Photographer');
+const voiced = [...OPENING_LINES.map(line => line.id),
+  'B03', 'B05', 'B07', 'B08a', 'B08b', 'B09a', 'B09b', 'B10', 'B11'];
+assert.deepEqual(Object.values(LINES).filter(line => line.recorded).map(line => line.id), voiced);
 assert.equal(OPENING_LINES.length, opening.length);
 for (const [i, cue] of OPENING_LINES.entries()) {
   assert.equal(cue.speaker + '   ' + cue.text, opening[i].speech);
@@ -49,7 +53,7 @@ for (const [i, cue] of OPENING_LINES.entries()) {
 }
 for (const [id, line] of Object.entries(LINES)) {
   assert.equal(id, line.id);
-  assert.equal(line.file, '/audio/narrative/' + id + '.ogg');
+  assert.equal(line.file, '/audio/narrative/' + id + (voiced.includes(id) ? '.mp3' : '.ogg'));
   assert.ok(line.speaker && line.text && line.direction && line.seconds > 0);
   assert.equal(typeof line.recorded, 'boolean');
 }
@@ -89,6 +93,12 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
   assert.ok(!v.actor.frame.offer);
   v.advance(2);
   assert.equal(v.actor.frame.offer.id, 'photographer');
+  v.actor.phase = 'waiting';
+  v.advance(1);
+  assert.equal(v.prepared.length, 0, 'passing a waiting man should not load his voice');
+  v.actor.phase = 'approach';
+  v.advance(2.5, {speed: 0});
+  assert.deepEqual(v.prepared.map(entry => entry.id), ['B03']);
   const start = v.clock;
   v.actor.phase = 'asking';
   v.advance(4.3, {speed: 0});
@@ -98,7 +108,9 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
   v.advance(5);
   v.advance(73, {speed: -12});
   assert.equal(v.ids().length, photo.length);
+  assert.deepEqual(v.prepared.map(entry => entry.id), v.ids());
   for (const [i, cue] of v.transcript.entries()) {
+    assert.ok(cue.at - v.prepared[i].at > 1, cue.id + ' must have a head start');
     const line = LINES[cue.id];
     assert.equal(line.speaker + '   ' + line.text, photo[i].speech);
     assert.ok(Math.abs(line.seconds - (photo[i].end - photo[i].start)) < .01);
@@ -112,6 +124,7 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
   v.actor.phase = 'departed';
   v.actor.exitStyle = 'unseen';
   v.advance(.05);
+  assert.equal(v.prepared.at(-1).id, undefined, 'release any remaining take on departure');
   assert.equal(v.state.ride, null);
   assert.equal(v.state.variants.turnout, site.id);
   assert.ok(v.state.evidence.inconsistent);
@@ -129,6 +142,7 @@ assert.equal(new Set(Object.values(LINES).map(l => l.file)).size, Object.keys(LI
   v.advance(.5, {speed: 0});
   v.actor.phase = 'missed';
   v.advance(.1, {speed: 10});
+  assert.equal(v.prepared.at(-1).id, undefined, 'release any remaining take when driving away');
   v.actor.phase = 'idle';
   v.advance(470);
   assert.ok(!v.actor.frame.offer && !v.state.rides.photographer);

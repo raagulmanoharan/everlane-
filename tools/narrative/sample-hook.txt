@@ -47,8 +47,10 @@
         if(i%60===0)await pause(0);
       }
     }
-    if(at>=24.35&&at<26.5)await pause(1000*(at-24.35));
-    engineTime=engineOff?-1:Math.max(rollingStart?3:-1,drivingAudio.ignitionTime());
+    // A frame may take longer to read back than the whole key turn.
+    // Drive the visible motor from the same sampled time as the lens.
+    engineTime=at!==undefined&&film.active ? at<24.35?-1:at-24.35
+      : engineOff?-1:Math.max(rollingStart?3:-1,drivingAudio.ignitionTime());
     if(view&&view!==cameras.mode)toggleCamera(view);
     if(look!==undefined)lookYaw=look;
     if(pitch!==undefined)lookPitch=pitch;
@@ -92,5 +94,6 @@
       calls:renderer.info.render.drawCalls,triangles:renderer.info.render.triangles,
       sampledCpuMs:ticks?storyTime/ticks:0,storyTicks:ticks};
     ticks=storyTime=0;
+    if(window.cleanStudy&&!skipRender)result.plate=canvas.toDataURL('image/jpeg',.965).split(',')[1];
     return result;
   };

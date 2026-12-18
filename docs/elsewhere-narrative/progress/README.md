@@ -16,9 +16,10 @@ This is the working plan and checklist. The immutable references above came from
 | 06 | Character | 01 | tools/narrative/characters, character.js | Reproduce Blender cabin fit and inspect in both views | [Blender and cabin tests](characters.md) passed. [Cast register](cast.json) checked. |
 | 07 | Cabin, director | 03, 05, 06 | passenger.js, director.js | Pass, safe stop, abort, ride, watch, lose sight, exit, revisit | Integrated. [Five rig rehearsals](passenger.md) passed. [Matching views before and after](review.md) verified. Continuous 1.29 km Jolt simulation verified separately. |
 | 08 | Lead, QA | 04–07 | tools/narrative | Compare captures with boards and rerun baseline | [Opening comparison](opening.md), [revised shots](review.md) and repeated Jolt drives reviewed. Hardware acceptance open. |
-| 09 | Director, geography, character | 07 | lines.js, variants.js, people | Other four riders, reactive radio, persistent sites | Integrated. [Event catalogue and 93 unrecorded takes](director.md), rig fits and local variants tested. |
+| 09 | Director, geography, character | 07 | lines.js, variants.js, people | Other four riders, reactive radio, persistent sites | Integrated. [Event catalogue and 73 caption-only cues](director.md), rig fits and local variants tested. |
 | 10 | Lead, director | 05, 09 | ending.js, director.js | Evidence-gated decline, key and recovery at rest, credits, continued drive | Integrated. Parked blackout and E restart sampled. Accelerated branches and new-visit location tested. |
 | 11 | Lead, QA | 08–10 | progress | Regressions, costs, missing recordings, open work | [Performance](performance.md) and [remaining production work](review.md). Software tests establish function. Device and audio sign-off open. |
+| 12 | Voice and performance | 04, 07 | Twenty MP3s, gesture loading, jaw movement | Voiced introduction and first ride | [Casting, tests and remaining work](voices.md). |
 
 ## Review set
 
@@ -31,8 +32,8 @@ This is the working plan and checklist. The immutable references above came from
 
 - Fresh browser play and Escape were checked against the private development build. The car's three coordinates matched exactly across the skip. The UI stayed in play, the first-visit flag was written and no rehearsal interface was exposed. A separate, uninstrumented QA link entered gameplay beside the waiting photographer at Greywater. Both checks used clean Chromium profiles on local software WebGPU and reported zero page errors. The first photographer link check preceded the last material revisions.
 - 12 of 12 narrative checks passed again after the final pool edit. The legacy encounter suite passed all 26 checks. The standard quick suite completed with 212 of 212 passing. A separate reverse pass repeated 77 of those checks. Both revisions passed the same 37 driving and rendering contract checks. Suites overlap. The separate, pre-existing capacity assertion in `tests/streaming-pool.mjs` still fails as documented in [performance](performance.md).
-- Repeated 15-route comparisons cover the real physics and road generation. The game loop, sound and rendered frames have separate checks. There is no target-device sign-off. The final game build adds 35,136 gzip bytes to the static desktop entry and code. No actor file is fetched on the normal cold start measured here.
-- Read the [review and unresolved work](review.md). In particular the voice recordings are missing. A complete multi-hour human drive, hardware frame pacing and the emotional interpretation of the final act remain open.
+- Repeated 15-route comparisons cover the real physics and road generation. The game loop, sound and rendered frames have separate checks. There is no target-device sign-off. The build including speech adds 36,032 gzip bytes over the initial baseline, including 896 bytes for voice playback. No actor file is fetched on the normal cold start measured here.
+- Read the [review and unresolved work](review.md). The opening and first ride have voices. The other 73 lines still need recordings. A complete multi-hour human drive, hardware frame pacing and the emotional interpretation of the final act remain open.
 
 ## Working branch and recovery
 

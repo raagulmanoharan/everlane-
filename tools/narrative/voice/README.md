@@ -1,0 +1,44 @@
+# Voice session for the opening and first ride
+
+The browser needs only the mono MP3s in `public/audio/narrative/`. Run the commands below from the repository root. The weights, source recordings, review scenery and generated video never enter the game build.
+
+## Cast and licensing
+
+All four voices are fictional. Three new dry reference performances are stored as FLAC here. The photographer uses the original West Reach reference in `tools/homecoming`. No person's voice recording was supplied or imitated.
+
+- [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), Apache 2.0. The three new voices used the same qwentts.cpp executable and weights pinned in the [West Reach notes](../../../public/assets/homecoming/voice.json). Language English, maximum 320 new frames. The exact instructions, source text, seeds and file hashes are in [session.json](session.json). These are casting directions. Accent and age vary in the actual performances.
+- [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), [ONNX export by KevinAHM](https://huggingface.co/KevinAHM/pocket-tts-onnx/tree/58a6d00cf13d239b6748cb0769f35c580a8f606c), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All 20 game clips were generated offline from the original references with the English April 2026 model. The pinned runtime, tokenizer and weight hashes are shared with West Reach. Attribution is also in the game credits.
+- The script and cue times come from the supplied Elsewhere brief and timing sheets. The additional words in some prompts establish conversational context. They are removed in the edit. There are no reference-video audio samples.
+
+## Recreate the takes
+
+Use Python 3.12, ONNX Runtime 1.32.0 CPU, NumPy 2.3.5, SciPy 1.17, sentencepiece, soundfile and the pinned ONNX checkout with its English model under `onnx/english_2026-04`. FFmpeg 7.1 with libmp3lame is required for mastering. Pillow, libass and libx264 are needed for local videos. No model is downloaded by the scripts.
+
+```sh
+python tools/narrative/voice/generate.py /path/to/pocket-tts-onnx
+python tools/narrative/voice/master.py
+npm run test:narrative
+node tools/narrative/voice/browser.cjs
+```
+
+Generation accepts optional take names such as `w3` or `photo`. Mastering accepts optional cue IDs. The full pass refreshes [checksums.json](checksums.json). Review changes to the resulting audio before accepting new hashes. Floating point and encoder versions can affect reproducibility.
+
+Each entry in [cuts.json](cuts.json) gives the source take, lead-in seconds, level trim in dB and one or more source intervals in seconds. Mastering trims extra context and long silences, rolls off rumble, levels active speech, adds short early reflections, rounds peaks and pads to the exact cue duration. MP3s use 24 kHz mono at 80 kb/s with gapless metadata. B03 is filtered through the closed window. Pitch and playback speed stay unchanged.
+
+## Review prints
+
+```sh
+python tools/narrative/voice/review.py Opening Photographer
+node tools/narrative/voice/print-opening.cjs
+python tools/narrative/voice/film.py schedule | INTERACTIVE=1 CLEAN=1 WIDTH=960 RUN=soundtake node tools/narrative/capture.cjs
+python tools/narrative/voice/film.py Opening
+node tools/narrative/voice/envelopes.mjs
+AA=0 WIDTH=896 FPS=16 node tools/narrative/review-ride.cjs --movie
+python tools/narrative/voice/film.py Photographer
+```
+
+The opening capture needs Chromium with WebGPU. Set `CHROMIUM` if it is installed outside `/usr/bin`. Outputs default to `artifacts/voiced`. On a RAM disk use `RIDE_OUT` for the silent movie and `--ride` on the last command. To review both in the actual game use the [rehearsal links and controls](../../../docs/elsewhere-narrative/progress/README.md#play-it-locally).
+
+The opening uses the game's WebGPU frames sampled on its own timeline. The review encoder restores the opening fade, title and captions without a Skip button. Stationary shots blend consecutive captures. Ignition and wipers retain their individual samples. The resulting 24 fps file has fewer distinct images per second.
+
+The ride is a separate real-time 3D rehearsal rendered offline. It uses the game rig, car, door, camera prop, seat, belt and speech levels. The coast and mirrors are simplified. The rehearsal supplies a driver glance and fixed driving times. These commands never move the camera or control the vehicle in play. The opening uses a 32-second stereo capture from the real opening controller and Touring Web Audio master, including the wiper crank, ignition, effects and weather. A test adapter supplies the stationary sedan with wet conditions. The capture has one gain change for review and a 200 ms fade at the end. The ride uses an offline mix of the engine recordings, weather synthesizer and contact sounds. Both use the actual dialogue files. In play, the car, weather, timing and sound levels respond to player input.

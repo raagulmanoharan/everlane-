@@ -124,6 +124,10 @@ export function createOpening({
   function blur() { blurred = true; hold(); }
   function focus() { blurred = false; hold(); }
 
+  function prepare() {
+    if (!active && !disposed) return sound.prepare?.(OPENING_LINES[0]);
+  }
+
   function start({replay: again = false} = {}) {
     if (disposed || active) return false;
     active = true;
@@ -135,7 +139,9 @@ export function createOpening({
     glass.setWiperMode('Off');
     setView('cockpit');
     audio.rearmIgnition();
-    sound.stop();
+    // Keep the one phrase decoded during the existing audio readiness gate.
+    sound.stop({keep: OPENING_LINES[0]});
+    sound.prepare?.(OPENING_LINES[0]);
     cue = openingCue(0);
     layer.hidden = false;
     app.classList.add('opening-active');
@@ -210,13 +216,19 @@ export function createOpening({
     drawCue();
     sound.opening(t);
     if (cue.line !== last.line) {
-      if (cue.line) sound.say(cue.line, 'dialogue', t - cue.line.start);
+      if (cue.line) {
+        // Preserve the opening consonant on ordinary frame boundaries. Seek
+        // only if a stall put the picture meaningfully ahead of the sound.
+        const late = t - cue.line.start;
+        sound.say(cue.line, 'dialogue', late < .045 ? 0 : late);
+      }
       else sound.cancel();
     }
+    if (cue.line !== last.line || dt > .32) sound.prepare?.(OPENING_LINES.find(line => line.start > t));
     // A long frame skips expired sounds instead of stacking them on resume.
     const crossed = at => last.time < at && at <= t && t - at < .32;
-    if (crossed(.08) || crossed(3.86)) sound.fx('breath', .78);
-    if (crossed(7.04)) sound.fx('drop');
+    if (crossed(.08) || crossed(3.86)) sound.fx('breath', .23);
+    if (crossed(7.04)) sound.fx('drop', .29);
     if (crossed(24.16)) sound.fx('key');
     if (!started && t >= TURN_KEY) {
       started = true;
@@ -227,21 +239,21 @@ export function createOpening({
       if (!sweeping) {
         sweeping = true;
         glass.control(true);
-        sound.fx('wipe');
+        sound.fx('wipe', .66);
       }
       // Read the same crank that stamps the clearing texture. Wait for its
       // real reversal even if GPU backpressure delayed a rendered frame.
       const angle = glass.sweep;
       if (!returning && angle < previousAngle) {
         returning = true;
-        sound.fx('return');
+        sound.fx('return', .66);
       }
       previousAngle = angle;
     }
   }
 
   return {
-    start, skip, stop: skip, advance,
+    prepare, start, skip, stop: skip, advance,
     frame(camera, car) {
       if (!active) return;
       if (cue.shot < 5 && !cropped) {

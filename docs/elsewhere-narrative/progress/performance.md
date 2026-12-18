@@ -2,9 +2,13 @@
 
 Independent QA owns task 02 after checkpoint 01. Tasks 08 and 11 repeat the checks after integration. The harnesses in `tools/narrative/bench*.mjs` only run offline. They add no game imports, dependencies, shipped assets or runtime work. The [compact results](performance.json) retain per-run measurements. Detailed local reports live under ignored `artifacts/narrative/bench/<label>/`.
 
+## Speech update
+
+The [voiced build](voices.md) adds 896 gzip bytes of static desktop code over the visual review below. Dialogue playback fetches up to 511,840 bytes across both scenes on demand. The earlier driving measurements below predate the voice changes.
+
 ## Integration check after visual review
 
-The final Vite game build has digest `9b19d15755f28cdd22ef32e8a50e3ecfb876b5449d5516aae778d6d3b7dda8f9`. Static desktop code, CSS and HTML total 3,563,008 raw and 1,043,683 gzip bytes. The change from 1,008,547 gzip bytes is **+35,136 bytes**. This is a file census. The earlier hardware-independent browser transfer pair below used an earlier revision. The game build assertion checked Vite input names, chunk text and outputs for the reference documents, boards, timing movies and dev-only lab. The only new public files are five optional actor models and their licence.
+The pre-voice Vite game build has digest `9b19d15755f28cdd22ef32e8a50e3ecfb876b5449d5516aae778d6d3b7dda8f9`. Static desktop code, CSS and HTML total 3,563,008 raw and 1,043,683 gzip bytes. The change from 1,008,547 gzip bytes is **+35,136 bytes**. This is a file census. The earlier hardware-independent browser transfer pair below used an earlier revision. The game build assertion checked Vite input names, chunk text and outputs for the reference documents, boards, timing movies and dev-only lab. The only new public files are five optional actor models and their licence.
 
 After the last canopy shader edit the narrative suite passed again. The [review](review.md) and [sample data](evidence.json) record the opening, controls, window, seated actor, mirror, departure, later sites and ending checks. A fresh opening session using the actual built review path entered play after the menu gesture. Escape left the same position and marked the memory as seen. An earlier independent visit to the photographer rehearsal reached Greywater in the waiting state. The private review build explicitly includes QA so these links work. The release build omits the rehearsal module.
 

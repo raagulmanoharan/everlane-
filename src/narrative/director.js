@@ -294,6 +294,10 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     state.line = id;
     lineTime = line.seconds;
     sound?.say(line, channel);
+    if (state.sequence?.key === 'photographer') {
+      const next = script.photographer[state.sequence.index + 1];
+      if (next) sound?.prepare?.(LINES[next[0]]);
+    }
   }
 
   function begin(name) {
@@ -339,9 +343,19 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     if (!riders) return;
     pose(state, frame, offer);
     const status = passenger.update(frame) ?? passenger.status;
+    const previous = lastStatus;
     lastStatus = status?.phase || 'idle';
     if (!offer) return;
     const {id, site} = offer;
+    // Passing a stranger costs no dialogue transfer. Wait for the real
+    // footsteps to the glass and prepare the greeting during entry.
+    if (id === 'photographer' && previous !== lastStatus) {
+      if (lastStatus === 'approach') sound?.prepare?.(LINES.B03);
+      if (lastStatus === 'entry') sound?.prepare?.(LINES.B05);
+      if (lastStatus === 'riding' && state.sequence?.key === 'photographer')
+        sound?.prepare?.(LINES[script.photographer[state.sequence.index][0]]);
+      if (lastStatus === 'missed' || lastStatus === 'departed') sound?.prepare?.();
+    }
     if (!offer.shown && !state.ride && ['waiting', 'approach', 'asking', 'entry', 'riding'].includes(lastStatus))
       countOffer(id);
     if (lastStatus === 'asking' && id === 'photographer' && !offer.asked && safe) {

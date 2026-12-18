@@ -9,7 +9,7 @@ import {CUTS} from './patrol-script.js';
 
 // Initialise only on entry. The opening may need an explicit sound gesture.
 export function createDrivingAudio({contextFactory,seed=1,recordingBank='original',voiceClips}={}) {
-  let context,master,pending,disposed=false,active=false,status='locked',volume=.7;
+  let context,master,pending,resumed,disposed=false,active=false,status='locked',volume=.7;
   const levels={engine:0,idle:0,wind:0,rain:0,intake:0,reverse:0};let speed=0,hornOn=false,worldAudio,weatherAudio,roadAudio,limiter;
   // A suspended sound context must not let a key turn advance off screen.
   // Use the same adjusted wall clock for a muted or unsupported device.
@@ -43,21 +43,33 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
     roadAudio=createRoadAudio(context,vehicleBus,{seed,recordedSurfaces:true});
     return true;
   }
-  async function unlock(){
+  async function unlock(onRunning){
     if(disposed)return false;
     if(pending){
       // Autoplay policy can leave the original resume pending until a tap.
       if(context?.state==='suspended'&&globalThis.navigator?.userActivation?.isActive)void context.resume().catch(()=>{});
-      return pending;
+    }else{
+      pending=(async()=>{
+        try{
+          if(!context&&!initialize())return false;
+          resumed=context.resume();
+          await resumed;
+          if(disposed)return false;
+          active=context.state==='running';status=active?'running':'blocked';
+          await Promise.all([weatherAudio?.ready,roadAudio?.ready,recordedAudio?.ready]);
+          return active;
+        }catch{active=false;if(!disposed)status='blocked';return false;}
+        finally{pending=resumed=null;}
+      })();
     }
-    pending=(async()=>{
-      try{
-        if(!context&&!initialize())return false;
-        await context.resume();if(disposed)return false;active=context.state==='running';status=active?'running':'blocked';await Promise.all([weatherAudio?.ready,roadAudio?.ready,recordedAudio?.ready]);
-        return active;
-      }catch{active=false;if(!disposed)status='blocked';return false;}
-      finally{pending=null;}
-    })();return pending;
+    // The opening can prime its first word while local banks are decoding.
+    // Only that caller waits for it. Shared driving readiness is independent.
+    if(resumed&&typeof onRunning==='function'){
+      const first=resumed.then(()=>active&&!disposed&&onRunning()).catch(()=>{});
+      const [ready]=await Promise.all([pending,first]);
+      return ready;
+    }
+    return pending;
   }
   function update(speedKmh,dt,weather={},drivetrain={},spatial={}) {
     speed=Math.min(140,Math.max(0,Number.isFinite(speedKmh)?Math.abs(speedKmh):0));

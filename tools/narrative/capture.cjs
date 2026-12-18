@@ -62,6 +62,7 @@ const memory=[
   if(!await page.evaluate(()=>!!window.sampleStory))throw Error('Game loading failed');
   await page.locator('.menu-navigation [data-menu-action="drive"]').click();
   await page.waitForFunction(()=>window.__everwild.patrol().film?.active);
+  if(process.env.CLEAN)await page.evaluate(()=>{window.cleanStudy=true});
   async function command([name,input]){
     if(name==='press'){await page.keyboard.press(input);return;}
     if(name==='replay'){
@@ -73,7 +74,10 @@ const memory=[
     }
     if(!/^[a-z0-9_-]+$/i.test(name))throw Error('Bad file name');
     const state=await page.evaluate(o=>window.sampleStory(o),input);
-    if(!input.skipRender)await page.screenshot({path:path.join(dir,name+'.jpg'),type:'jpeg',quality:94});
+    if(state.plate){
+      fs.writeFileSync(path.join(dir,name+'.jpg'),Buffer.from(state.plate,'base64'));
+      delete state.plate;
+    }else if(!input.skipRender)await page.screenshot({path:path.join(dir,name+'.jpg'),type:'jpeg',quality:94});
     fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify({...state,errors},null,2));
     console.log(name,JSON.stringify({at:state.film.time,phase:state.rider?.phase,age:state.rider?.age,voice:state.sound?.line,window:state.window?.open,view:state.mode,load:state.rider?.load,seen:state.rider?.visible,speed:state.speed,recoveries:state.recoveries,fault:state.rider?.error}));
   }

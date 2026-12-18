@@ -53,7 +53,7 @@ exit
 
 ## Production work in priority order
 
-1. Record and clear the 93 voice takes. Test delivery and environmental balance in a moving car. The current captions, effects and replaceable cue timing are playable. There is no synthetic performance.
+1. The [opening and photographer recordings](voices.md) are in the game. Cast and perform the remaining 73 lines. Check the voice mix in a moving car on target headphones, laptop speakers and phones.
 2. Recheck hitching on hardware along the named stretches in the [performance report](performance.md). Rehearse the active ride, loading, reconstruction and each weather transition with GPU timing and memory counters. Check target laptop, phone, controller, portrait layout and a real audio device.
 3. Check door, wrists, strap tension, breathing, gaze and the safe exit over camber at real speed. The rig shares facial ancestry among some riders. The later four have Blender and simulation checks but lack the photographer’s in-game visual review. See [character limitations](characters.md).
 4. Run independent, unbriefed long drives. Include never accepting a rider, watching in chase throughout, using every mirror, skipping the observatory and returning to the earlier coast. Ask people what they noticed before explaining the story.

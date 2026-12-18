@@ -158,7 +158,7 @@ export function createEncounter({
   function act(dt,motion,t,frame,distance=0,look=0){
     const ride=motion==='riding',handling=physics.drivetrain?.handling;
     const speaking=frame.speaking&&(phase==='asking'||phase==='riding')&&!frame.hazard;
-    const voice=speaking?.51+.25*Math.sin(clock*23)+.2*Math.sin(clock*16.3):0;
+    const voice=speaking?(sound?.speechLevel??(.51+.25*Math.sin(clock*23)+.2*Math.sin(clock*16.3))):0;
     const angle=performance.update(dt,motion,t,{
       origin,wave,voice,look,steer:handling?.steer||0,braking:handling?.forwardG||0
     });

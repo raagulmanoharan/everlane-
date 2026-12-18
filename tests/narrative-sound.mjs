@@ -1,17 +1,30 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createNarrativeSound} from '../src/narrative/sound.js';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createNarrativeSound, speechEnvelope} from '../src/narrative/sound.js';
 import {FOLEY, makeFoley} from '../src/narrative/foley.js';
 import {LINES} from '../src/narrative/lines.js';
 
+test('every enabled line ships with its matching reviewed performance', () => {
+  const hashes = JSON.parse(readFileSync(new URL('../tools/narrative/voice/checksums.json', import.meta.url)));
+  const recorded = Object.values(LINES).filter(line => line.recorded);
+  assert.deepEqual(recorded.map(line => line.id).sort(), Object.keys(hashes).sort());
+  for (const line of recorded) {
+    const bytes = readFileSync(new URL('../public' + line.file, import.meta.url));
+    assert.ok(bytes.length > 0 && bytes.length <= 768000, line.id);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hashes[line.id], line.id);
+  }
+});
+
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function fixture({running = true, delay = false} = {}) {
+function fixture({running = true, delay = false, master = 1, samples, fail = false} = {}) {
   const caption = {setAttribute() {}, firstChild: {}, lastChild: {}, remove() { this.removed = true; }};
   const app = {append() {}};
   globalThis.document = {createElement: () => caption};
   const created = [], starts = [], requests = [], buses = [], mixes = [];
-  let finishDecode;
+  const waiting = [];
   const param = () => ({value: 0, setTargetAtTime(value) { this.value = value; }});
   const node = () => {
     const n = {context, connect(target) { this.target = target; }, disconnect() { this.target = null; }};
@@ -38,12 +51,14 @@ function fixture({running = true, delay = false} = {}) {
       return n;
     },
     decodeAudioData: async () => {
-      if (delay) await new Promise(resolve => { finishDecode = resolve; });
-      return {duration: 8};
+      if (delay) await new Promise(resolve => waiting.push(resolve));
+      if (fail) throw Error('bad file');
+      const pcm = samples ?? new Float32Array(24000);
+      return {duration: 8, sampleRate: 24000, getChannelData: () => pcm};
     }
   };
   const audio = {
-    getBus: () => running ? {context, destination: {}, noise: {duration: 6}} : null,
+    getBus: () => running ? {context, destination: {gain: {value: master}}, noise: {duration: 6}} : null,
     setNarrativeMix: mix => mixes.push({...mix})
   };
   const fetcher = async (file, {signal}) => {
@@ -54,7 +69,7 @@ function fixture({running = true, delay = false} = {}) {
   const sound = createNarrativeSound({app, audio, fetcher});
   return {
     sound, context, starts, requests, caption, buses, created, mixes,
-    loaded: () => finishDecode(),
+    loaded: () => waiting.shift()(),
     close() { sound.dispose(); delete globalThis.document; }
   };
 }
@@ -86,6 +101,112 @@ test('missing recordings stay readable on muted devices and issue zero requests'
     } finally { f.close(); }
     assert(f.caption.removed);
   }
+});
+
+test('the first word plays from sample zero after priming, with just one next take retained', async () => {
+  const f = fixture();
+  try {
+    assert.equal(f.requests.length, 0);
+    const warm = f.sound.prepare(LINES.A01);
+    assert.equal(f.sound.prepare(LINES.A01), warm, 'share an in-flight fetch');
+    await warm;
+    f.sound.stop({keep: LINES.A01});
+    assert.deepEqual(f.requests.map(x => x.file), ['/audio/narrative/A01.mp3']);
+    assert.equal(f.starts.length, 0);
+    f.sound.say(LINES.A01);
+    assert.equal(f.starts.length, 1, 'a decoded take starts immediately');
+    assert.equal(f.starts[0].offset, 0);
+    assert.equal(f.starts[0].duration, LINES.A01.seconds);
+    await f.sound.prepare(LINES.A02);
+    await f.sound.prepare(LINES.A03);
+    assert(f.requests[1].signal.aborted, 'evicted second cue after a stall');
+    assert(!f.requests[0].signal.aborted, 'warming cannot interrupt the speaker');
+    f.sound.cancel();
+    assert(!f.requests[2].signal.aborted, 'between-phrase silence preserves the next take');
+    f.sound.say(LINES.A03);
+    assert.equal(f.requests.length, 3);
+    assert.equal(f.starts[1].offset, 0);
+    f.sound.stop();
+    assert(f.requests.every(req => req.signal.aborted));
+    assert(f.starts.every(play => play.voice.stopped));
+  } finally { f.close(); }
+});
+
+test('skip aborts both the pending phrase and the next decode, even if a replay starts', async () => {
+  const f = fixture({delay: true});
+  try {
+    void f.sound.prepare(LINES.A01);
+    f.sound.say(LINES.A01);
+    void f.sound.prepare(LINES.A02);
+    await flush();
+    assert.equal(f.requests.length, 2);
+    f.sound.stop();
+    assert(f.requests.every(r => r.signal.aborted));
+    f.sound.say(LINES.A01);
+    await flush();
+    f.loaded();
+    f.loaded();
+    await flush();
+    assert.equal(f.starts.length, 0, 'old decode played after skip');
+    f.loaded();
+    await flush();
+    assert.equal(f.starts.length, 1);
+  } finally { f.close(); }
+});
+
+test('muted, locked and failed takes preserve the exact caption without retrying', async () => {
+  for (const options of [{master: 0}, {running: false}, {dialogue: 0}, {fail: true}]) {
+    const f = fixture(options);
+    try {
+      if (options.dialogue === 0) f.sound.setVolume('dialogue', 0);
+      await f.sound.prepare(LINES.B03);
+      f.sound.say(LINES.B03);
+      await flush();
+      assert.equal(f.sound.state.caption, LINES.B03.text);
+      assert.equal(f.sound.state.failures, options.fail ? 1 : 0);
+      assert.equal(f.requests.length, options.fail ? 1 : 0);
+      assert.equal(f.starts.length, 0);
+      assert.equal(f.sound.speechLevel, undefined);
+      f.sound.update(LINES.B03.seconds);
+      assert.equal(f.sound.state.caption, '');
+    } finally { f.close(); }
+  }
+});
+
+test('photographer jaw follows the current take, falls still in pauses and ignores the driver', async () => {
+  const samples = new Float32Array(720 * 5);
+  samples.fill(.003, 0, 720);
+  samples.fill(.19, 720, 1440);
+  samples.fill(.065, 2160, 2880);
+  const level = speechEnvelope(samples, 24000);
+  assert.equal(level(-.1), 0);
+  assert.equal(level(.015), 0);
+  assert.equal(level(.03), .5);
+  assert.equal(level(.045), 1);
+  assert.equal(level(.075), 0);
+  assert(level(.105) > .49 && level(.105) < .6);
+  assert.equal(level(.15), 0);
+  const f = fixture({samples});
+  try {
+    await f.sound.prepare(LINES.B03);
+    assert.equal(f.sound.speechLevel, undefined);
+    f.sound.say(LINES.B03);
+    const at = f.context.currentTime;
+    f.context.currentTime = at + .045;
+    assert(Math.abs(f.sound.speechLevel - 1) < .001);
+    f.context.state = 'suspended';
+    f.sound.update(.025);
+    assert(Math.abs(f.sound.speechLevel - 1) < .001, 'hold follows the audio clock');
+    f.context.state = 'running';
+    f.context.currentTime = at + .075;
+    assert(f.sound.speechLevel < .001);
+    f.sound.cancel();
+    assert.equal(f.sound.speechLevel, undefined);
+    await f.sound.prepare(LINES.B11);
+    f.sound.say(LINES.B11);
+    f.context.currentTime += .045;
+    assert.equal(f.sound.speechLevel, undefined);
+  } finally { f.close(); }
 });
 
 test('recording replacement trims late decode and cancels at a phrase boundary', async () => {

@@ -11,7 +11,7 @@ Owner is the narrative and state agent. Tasks 03, 05, 07, 09 and 10 depend on ch
 
 ## Take status
 
-All 93 takes lack recordings. Captions and durations work without network requests. The dialogue comes from the supplied brief and timing studies. No external voices, synthesised speech, spending or third-party media were added. For each future take, document permission, place the cleared Ogg file under `public/audio/narrative/`, verify its timing and mark that individual entry recorded. The manifest exposes the file path without a public prefix. A01–A11 are spoken take IDs across the eight opening picture beats.
+The [first 20 recordings](voices.md) cover the opening and photographer exchange. The other 73 lines display timed captions and make no voice requests. The dialogue comes from the supplied brief and timing studies. For a new take, document its provenance, master the corresponding MP3 under `public/audio/narrative/`, check the timing and mark that individual entry recorded in `lines.js`. Include the new checksum in the asset test. The manifest exposes the file path without a public prefix. A01–A11 are spoken take IDs across the eight opening picture beats.
 
 ## Event catalogue
 

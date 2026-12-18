@@ -1,10 +1,15 @@
 // Recording manifest. Times are in seconds. Keep each id stable across takes and
-// saves. No recordings ship yet. Put a cleared take in public/audio/narrative/,
-// document its licence and mark that line recorded before requesting the file.
+// saves. Add a take only after placing the local MP3 in public/audio/narrative/
+// and documenting its provenance. The other lines remain caption-only.
+const recordings = new Set([
+  'A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10', 'A11',
+  'B03', 'B05', 'B07', 'B08a', 'B08b', 'B09a', 'B09b', 'B10', 'B11'
+]);
 const lines = {};
-function line(id, speaker, seconds, text, direction, recorded = false) {
+function line(id, speaker, seconds, text, direction) {
+  const recorded = recordings.has(id);
   lines[id] = Object.freeze({
-    id, speaker, seconds, text, direction, file: `/audio/narrative/${id}.ogg`, recorded
+    id, speaker, seconds, text, direction, file: `/audio/narrative/${id}.${recorded ? 'mp3' : 'ogg'}`, recorded
   });
   return lines[id];
 }

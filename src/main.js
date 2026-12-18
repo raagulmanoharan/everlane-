@@ -463,7 +463,9 @@ try {
         openingPending=true;remoteInput.setBlocked(true);
         $('app').classList.add('recollecting');
         sound.opening(0);
-        const unlock=drivingAudio.unlock();
+        const unlock=drivingAudio.unlock(()=>{
+          if(openingPending&&!ui.active)return film.prepare();
+        });
         Promise.race([unlock,new Promise(resolve=>setTimeout(resolve,1800))]).then(()=>{
           openingPending=false;
           if(ui.active)return;
