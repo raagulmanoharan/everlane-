@@ -1,5 +1,9 @@
 # Reference-first asset workflow
 
+## Forest Circuit and Blackwater
+
+The [ImageGen study](navigation/roadwork/direction.png) explored a wet split, a closed canopy, a clay track and a bridge parapet. The [game frames](navigation/roadwork/README.md) show the actual in-engine roads. The fork follows the existing lane centrelines. Tree placement holds back from the nose of the island so drivers can see both exits. The track uses a single pair of worn paths and timber rails. The bridge retains its engineered alignment and carries a metal rail on concrete.
+
 ## Rain on Alder Avenue
 
 The [ImageGen reference](crosstown/drive/storm/concept.webp) guided the leather gloves, worn jacket, shoulder belt and water on the glass. The [browser captures](crosstown/drive/storm/README.md) show the licensed Rocketbox rig fitted in Blender to the existing right-hand-drive sedan. The first side view exposed a floating belt end and glove material above the wrists. The finished belt anchors inside the measured door pillar and the gloves follow the hand texture seams. The dashboard still has less detail than the reference.
