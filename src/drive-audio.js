@@ -137,7 +137,8 @@ export function createDrivingAudio({contextFactory,seed=1,recordingBank='origina
   return{unlock,update,setHorn,pause,dispose,opening,rearmIgnition,finishIgnition,holdRecollection,setNarrativeMix,
     get running(){return active;},holdOpening(){patrol?.pause();},
     echo:kind=>active?patrol.echo(kind):null,
-    startEngine:()=>ignition.begin(context,master,()=>active&&!disposed&&heldAt!==null),
+    // Only the opening rides the vehicle fader through the key turn.
+    startEngine:({recollection=false}={})=>ignition.begin(context,recollection?vehicleBus:master,()=>active&&!disposed&&heldAt!==null),
     ignitionTime:()=>ignition.elapsed(),
     // Optional encounters share the same gesture gate, master level, limiter
     // and context lifetime. This accessor never creates/unlocks audio itself.

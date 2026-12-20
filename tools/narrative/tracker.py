@@ -105,6 +105,15 @@ def read_cues(work, brief):
     quotes = Counter(re.findall("“([^”]+)”", brief))
     addition = (DOC/"Opening-V3.ass").read_text(encoding="utf8")
     quotes.update(re.findall(r"(?m)^Dialogue: .*?,Caption,.*?,,(?:Researcher|Woman)   (.+)$", addition))
+    # Only these timecodes and the recording slate supersede the first
+    # timing sheet. Keep both other occurrences of the original prompt.
+    trial = json.loads((DOC/"Opening-trial.json").read_text(encoding="utf8"))
+    for key, update in trial.items():
+        cue = next(c for c in cues if c["id"] == key)
+        if not quotes[update["replaces"]] or cue["speaker"] != update["speaker"] or cue["text"] != update["text"]:
+            raise ValueError(f"Check trial amendment {key}")
+        quotes[update["replaces"]] -= 1
+        quotes[update["text"]] += 1
     spoken = Counter(c["text"] for c in cues)
     if quotes != spoken:
         raise ValueError(f"Dialogue mismatch {quotes-spoken} {spoken-quotes}")
@@ -255,7 +264,7 @@ def main():
     index = REPORT/"OPEN.md"
     fingerprint = hashlib.sha256()
     for path in (Path(__file__),Path(__file__).with_name("tracker.html"),REPORT/"remaining.md",
-                 REPORT/"cast.json",REPORT/"performance.json",REPORT/"captures/handoff.jpg",DOC/"Opening-V3.ass",
+                 REPORT/"cast.json",REPORT/"performance.json",REPORT/"captures/handoff.jpg",DOC/"Opening-V3.ass",DOC/"Opening-trial.json",
                  DOC/"Elsewhere-Main-Session.txt",DOC/"Elsewhere-Implementation-Plan-V3.md",ROOT/"src/narrative/lines.js",
                  ROOT/"tools/narrative/voice/checksums.json"):
         fingerprint.update(path.read_bytes())

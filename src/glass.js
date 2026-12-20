@@ -15,7 +15,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
   const uniforms={
     glassScene:{value:null},glassResolution:{value:new THREE.Vector2(1,1)},glassRefraction:{value:0},glassSourceDust:{value:0},glassTime:{value:0},glassRain:{value:0},glassWetness:{value:0},glassRunoff:{value:0},
     glassMin:{value:new THREE.Vector3(-1,.75,-1.5)},glassMax:{value:new THREE.Vector3(1,1.4,1.5)},
-    glassExterior:{value:0},glassMemory:{value:new THREE.Vector4(0,0,0,0)},
+    glassExterior:{value:0},
     glassWiperOrigin:{value:new THREE.Vector3()},glassWiperU:{value:new THREE.Vector3(1,0,0)},glassWiperV:{value:new THREE.Vector3(0,1,0)},glassWiperNormal:{value:new THREE.Vector3(0,0,1)},
     glassWiperSize:{value:new THREE.Vector2(1.35,.73)},glassWiperRadii:{value:new THREE.Vector2(.80,.84)},glassWiperBase:{value:new THREE.Vector2(.10,.31)},glassWiperPivotA:{value:new THREE.Vector2()},glassWiperPivotB:{value:new THREE.Vector2()},glassSweep:{value:swept}
   };
@@ -64,8 +64,7 @@ export function createWeatherGlass({renderer,camera,coachwork}={}) {
       const initial=drive.mode;
       do { if(drive.cycle()===mode)return; } while(drive.mode!==initial);
     },
-    recollect(mist=0,bonnet=0,glint=0,rain=0,macro=false){
-      uniforms.glassMemory.value.set(mist,bonnet,glint,macro?1:0);
+    recollect(rain=0){
       // A replay on a dry day needs beads without wetting the road or
       // writing moisture back into the driver's live weather simulation.
       rememberedRain=rain;

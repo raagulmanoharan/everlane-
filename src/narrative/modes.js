@@ -70,10 +70,13 @@ export function createJourneySession(params,store){
   const qa=params.has('qa'), suffix=qa?'.qa':'';
   const slotKey='elsewhere.journey.slot.v1'+suffix,modeKey='elsewhere.mode.v1'+suffix;
   const addressed=ADDRESS.some(k=>params.has(k));
-  // A shared pickup rehearsal is a disposable drive. Isolate it before
-  // reading even the mode preference, legacy slot or last parked position.
-  const preview=params.get('preview')==='photographer'&&!qa&&!addressed&&
-    params.get('mode')!=='free'&&params.get('passenger')!=='0'&&params.get('narrative')!=='0';
+  // Shared rehearsals never read or write a previous journey, Free Drive
+  // preference or last parked position. A normal first launch still saves.
+  const requested=params.get('preview');
+  const enabled=requested==='photographer'?params.get('passenger')!=='0':
+    requested==='opening'&&params.get('intro')!=='0'&&params.get('opening')!=='0';
+  const preview=enabled&&!qa&&!addressed&&params.get('mode')!=='free'&&params.get('narrative')!=='0'
+    ?requested:null;
   if(preview){
     const local=new Map();
     store={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,String(v)),removeItem:k=>local.delete(k)};

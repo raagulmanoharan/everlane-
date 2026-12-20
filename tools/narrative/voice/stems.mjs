@@ -1,7 +1,8 @@
 // Offline reference mix only. Reuse the game's actual deterministic DSP.
 import {FOLEY,makeFoley} from '../../../src/narrative/foley.js';
 import {WeatherSynth} from '../../../src/weather-synthesis.js';
-import {LINES} from '../../../src/narrative/lines.js';
+import {LINES,OPENING_LINES} from '../../../src/narrative/lines.js';
+import {BEATS,openingCue} from '../../../src/narrative/opening.js';
 import {writeFileSync} from 'node:fs';
 
 const which=process.argv[2];
@@ -9,13 +10,33 @@ const ctx={createBuffer(_,length,rate){
   const data=new Float32Array(length);
   return {getChannelData:()=>data,rate};
 }};
-if(which==='inventory'){
+if(which==='clock'){
+  // Sample the same clock that owns the dolly, shade and voice in play.
+  const fps=24;
+  const frames=Array.from({length:BEATS.at(-1)*fps},(_,i)=>{
+    const {time,beat,shade,line}=openingCue(i/fps+.00008);
+    return {time,beat,shade,line:line?.id};
+  });
+  console.log(JSON.stringify({fps,frames}));
+}else if(which==='inventory'){
   const sounds={};
   for(const id of Object.keys(FOLEY)){
     const buffer=makeFoley(ctx,id);
     sounds[id]={rate:buffer.rate,pan:FOLEY[id].pan,pcm:Buffer.from(buffer.getChannelData().buffer).toString('base64')};
   }
-  console.log(JSON.stringify({lines:Object.values(LINES).filter(line=>line.recorded),sounds}));
+  // ASS uses centiseconds. A spoken thought may span two subtitle cards.
+  const captions=[];
+  let current;
+  for(let i=0;i<BEATS.at(-1)*100;i++){
+    const {caption}=openingCue(i/100);
+    if(caption && current?.text!==caption){
+      current={text:caption,start:i/100};
+      captions.push(current);
+    }
+    if(caption)current.end=(i+1)/100;
+    else current=undefined;
+  }
+  console.log(JSON.stringify({opening:OPENING_LINES,captions,lines:Object.values(LINES).filter(line=>line.recorded),sounds}));
 }else{
   const sr=24000,seconds=104;
   const weather=new WeatherSynth(sr,239);

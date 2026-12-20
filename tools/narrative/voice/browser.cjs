@@ -100,7 +100,9 @@ async function check() {
       const {id, seconds, speaker} = line;
       const source = played.at(-1);
       assert(played.length === takes.length + 1 && sound.state.line === id, id + ' absent or late');
-      assert(sound.state.caption === line.text, id + ' caption');
+      const caption = id === 'A13' ? 'I think…' : line.text;
+      assert(sound.state.caption === caption, id + ' caption');
+      if (id.startsWith('A')) assert(app.querySelector('.story-voice').textContent === caption, id + ' name in caption');
       assert(source.channels === 1 && Math.abs(source.length - seconds) < .06, id + ' decoded duration ' + source.length);
       assert(source.peak > .015 && source.peak < 1, id + ' silent or clipped');
       assert(source.offset < .005 && Math.abs(source.duration - seconds) < .006, id + ' trimmed');
@@ -126,7 +128,8 @@ async function check() {
       const rms = [Math.sqrt(left / samples), Math.sqrt(right / samples)];
       const balance = 20 * Math.log10(rms[0] / rms[1]);
       assert(Math.min(...rms) > .001, id + ' silent master');
-      assert(speaker === 'Driver' ? balance < -.75 : id.startsWith('A') ? Math.abs(balance) < .25 :
+      assert(speaker === 'Driver' ? balance < -.75 : id.startsWith('A') ?
+        Math.abs(balance) < 2.7 && (speaker === 'Researcher' ? balance > .65 : balance < -.65) :
         balance > (id.startsWith('R') ? 2 : 3),
         id + ' unexpected left/right balance ' + balance);
       if (isPassengerLine(line)) assert(max > .35 && min < .05 && travel > 1, id + ' stiff mouth signal');

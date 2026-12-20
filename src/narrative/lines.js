@@ -22,15 +22,15 @@ const passenger = 'Passenger', first = 'Researcher 1', second = 'Researcher 2';
 const riders = new Set([photographer, fisherman, teacher, passenger]);
 export const isPassengerLine = cue => riders.has(cue?.speaker);
 
-// Opening.ass contains the eleven original takes. V3 adds the destination
-// exchange over the first wiper sweep without retiming the eight shots.
+// The original timing sheet predates the recorder slate and the V3
+// destination exchange. Dialogue follows the continuous camera clock.
 function opening(id, start, end, speaker, text, direction) {
   const cue = line(id, speaker, Math.round((end - start) * 100) / 100, text, direction);
   return Object.freeze({...cue, start, end});
 }
 export const OPENING_LINES = Object.freeze([
-  opening('A01', .25, 1.55, researcher, 'Take your time.', 'Close, warm and patient.'),
-  opening('A02', 1.90, 4.30, woman, 'I don’t know where to start.', 'A little breath, searching.'),
+  opening('A01', .20, 1.98, researcher, 'Memory test. Trial two.', 'Quietly mark the recording, then turn back to her.'),
+  opening('A02', 2.14, 4.30, woman, 'I don’t know where to start.', 'Start to answer, hesitate, then try again.'),
   opening('A03', 4.55, 6.80, researcher, 'What’s the first thing you remember?', 'Gently prompt her.'),
   opening('A04', 7.20, 9, woman, 'It was raining.', 'Certain, after the first drop.'),
   opening('A05', 10, 11.60, researcher, 'Good. What else?', 'Encouraging, conversational.'),
@@ -39,7 +39,7 @@ export const OPENING_LINES = Object.freeze([
   opening('A08', 14.75, 17.20, woman, 'White. Well, almost white.', 'Correct yourself with a small smile.'),
   opening('A09', 18.10, 19.70, researcher, 'Were you driving?', 'Quiet, without emphasis.'),
   opening('A10', 20.40, 21.22, woman, 'No.', 'Soft certainty.'),
-  opening('A11', 22.45, 23.85, woman, 'He was.', 'Let the silence hold before this.'),
+  opening('A11', 21.97, 23.37, woman, 'He was.', 'Let the silence hold before this.'),
   opening('A12', 25.8, 27.45, researcher, 'Where were you going?', 'A plain follow-up as the engine settles.'),
   opening('A13', 27.95, 31.30, woman, 'I think I’d recognise it if I saw it.', 'Almost certain. Leave the road to answer.')
 ]);

@@ -6,8 +6,9 @@ const {chromium}=require('playwright');
 const root=process.cwd(),dir=path.resolve('artifacts/narrative',process.env.RUN||'frames');
 fs.mkdirSync(dir,{recursive:true});
 const hook=fs.readFileSync(path.resolve('tools/narrative/sample-hook.txt'),'utf8');
-const intro=[['dark',{at:1.1}],['rain',{at:7.9}],['wheel',{at:11.4}],['bonnet',{at:15.15}],['bend',{at:22.86}],
-  ['turn',{at:24.68}],['key',{at:26.14}],['wipe',{at:26.93}],['title',{at:30.3}],['handoff',{at:32}]];
+const intro=[['slate',{at:1.62}],['approach',{at:4.8}],['rain',{at:8.1}],['bonnet',{at:12.4}],
+  ['screen',{at:15.25}],['dash',{at:17.05}],['seats',{at:18.95}],['rear',{at:22.65}],['turn',{at:24.68}],
+  ['wipe',{at:26.93}],['reveal',{at:28.8}],['title',{at:30.3}],['handoff',{at:32}]];
 const eye={view:'cockpit',look:1.5,pitch:-.29},road={view:'cockpit',look:0,pitch:-.248};
 const coast='greywater-coast/part-88-2';
 const ride=[
@@ -35,12 +36,12 @@ const memory=[
   ['sea',{speed:12,seconds:10}]];
 (async()=>{
  const {createServer}=await import('vite');
- const server=await createServer({root,cacheDir:root+'/artifacts/narrative/vite',server:{host:'127.0.0.1',port:5726,watch:null,hmr:false},plugins:[{
+ const server=await createServer({root,cacheDir:root+'/artifacts/narrative/vite',server:{host:'127.0.0.1',port:0,watch:null,hmr:false},plugins:[{
    name:'mere-county-review',enforce:'pre',transform(code,id){
      if(id!==root+'/src/main.js')return;
      const marker="usageEvent('game_loaded');";
      if(!code.includes(marker))throw Error('Missing QA anchor');
-     return code.replace(marker,hook+marker);
+     return code.replace(marker,'{\n'+hook+'\n}\n'+marker);
    }
  }]});
  let browser;
@@ -48,7 +49,7 @@ const memory=[
   await server.listen();
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||'/usr/bin/chromium',
     env:{...process.env,VK_ICD_FILENAMES:'/usr/lib/chromium/vk_swiftshader_icd.json'},
-    args:['--disable-gpu-watchdog','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--enable-features=Vulkan','--use-angle=swiftshader','--use-vulkan=swiftshader','--disable-vulkan-surface']});
+    args:['--disable-gpu-watchdog','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--enable-features=Vulkan','--use-angle=vulkan','--use-vulkan=swiftshader']});
   const width=Number(process.env.WIDTH)||880;
   const page=await browser.newPage({viewport:{width,height:Math.round(width*9/16)}});
   page.setDefaultTimeout(320000);
@@ -58,7 +59,7 @@ const memory=[
   page.on('response',r=>{if(r.status()>=400)console.error(r.status(),r.url().slice(0,140))});
   const host='http://127.0.0.1:'+server.httpServer.address().port;
   await page.goto(host+'/?qa=1&opening=1&view=chase',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!window.sampleStory||document.body.dataset.uiState==='error');
+  await page.waitForFunction(()=>!!window.sampleStory||document.body.dataset.uiState==='error'||document.body.textContent.includes('Unable to load Everwild'));
   if(!await page.evaluate(()=>!!window.sampleStory))throw Error('Game loading failed');
   await page.locator('.menu-navigation [data-menu-action="drive"]').click();
   await page.waitForFunction(()=>window.__everwild.patrol().film?.active);

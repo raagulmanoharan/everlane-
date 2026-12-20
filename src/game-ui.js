@@ -248,14 +248,15 @@ export function createGameUI() {
     const journey=callbacks.journey;
     const changed=journey?.error==='changed';
     const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
-    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":"New Journey";
+    const openingPreview=journey?.preview==="opening";
+    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":openingPreview?"Play opening":"New Journey";
     primary.hidden=!!journey?.blocked;
     menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney||changed||!!journey?.preview;
     const free=menu.querySelector('[data-menu-action="free"]');
     free.textContent=started&&journey?.free?"Resume Free Drive":"Free Drive";
     const warning=menu.querySelector('[data-save-notice]');
     warning.hidden=!journey?.error&&!journey?.preview;
-    warning.textContent=journey?.preview?"Photographer preview · This drive won’t change your journey.":changed?"Your journey changed in another tab. Reload to continue.":
+    warning.textContent=openingPreview?"This preview won’t change your journey.":journey?.preview?"Photographer preview · This drive won’t change your journey.":changed?"Your journey changed in another tab. Reload to continue.":
       journey?.blocked?"This journey can’t be read safely. It has been kept intact.":"Saving is unavailable. This drive may not be saved.";
     menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))

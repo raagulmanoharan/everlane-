@@ -8,6 +8,11 @@ const ring = (at, span, gain, hz, glide = 0) => ({at, span, gain, hz, glide});
 const clip = (pan, ...layers) => ({pan, layers});
 
 export const FOLEY = Object.freeze({
+  // A mechanical record latch and the softer transport engaging behind it.
+  record: clip(-.16,
+    brush(0, .029, .18, 2040, 1.1, .06), ring(.006, .078, .061, 605, -91),
+    brush(.057, .048, .12, 793, .84, .07), ring(.059, .061, .033, 283),
+    brush(.078, .19, .019, 372, .9, .13)),
   breath: clip(-.07,
     brush(0, .77, .021, 610, 1.34, .49), brush(.06, .83, .012, 2110, .86, .32),
     brush(.9, 1.28, .018, 385, .85, .23), brush(.94, .92, .014, 1470, 1.7, .26)),

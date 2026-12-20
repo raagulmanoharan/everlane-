@@ -28,65 +28,77 @@
     }
   },
   "takes": {
-    "a1x": {
+    "slate0": {
       "character": "Researcher",
-      "seed": 794,
-      "temperature": 0.86,
-      "prompt": "That's okay. Take your time."
+      "seed": 381,
+      "temperature": 0.83,
+      "prompt": "Memory test. Trial two."
     },
-    "w3": {
+    "unsure2": {
       "character": "Mere",
-      "seed": 496,
-      "temperature": 0.95,
+      "seed": 823,
+      "temperature": 0.84,
       "prompt": "I... I don't know where to start."
     },
-    "a13": {
+    "first7": {
       "character": "Researcher",
-      "seed": 435,
-      "temperature": 0.88,
-      "prompt": "Oh, that's okay. Take your time. What's the first thing you remember?"
+      "seed": 873,
+      "temperature": 0.87,
+      "prompt": "What's the first thing you remember? Anything at all."
     },
-    "a2": {
+    "rain3": {
       "character": "Mere",
-      "seed": 199,
-      "temperature": 0.91,
-      "prompt": "Oh. I don't know where to start. It was raining."
-    },
-    "w9": {
-      "character": "Researcher",
-      "seed": 917,
-      "temperature": 0.91,
-      "prompt": "Right. Good. What else?... What colour was it?"
-    },
-    "w5": {
-      "character": "Mere",
-      "seed": 277,
-      "temperature": 0.89,
-      "prompt": "It was raining. There was a car."
-    },
-    "a579": {
-      "character": "Researcher",
-      "seed": 77,
+      "seed": 513,
       "temperature": 0.9,
-      "prompt": "Oh good. What else? What colour was it? ... Were you driving?"
+      "prompt": "Oh. It was raining! Yes. It was raining."
     },
-    "a8": {
-      "character": "Mere",
-      "seed": 187,
-      "temperature": 0.89,
-      "prompt": "A car. White. Well... almost white."
-    },
-    "a9": {
+    "consent6": {
       "character": "Researcher",
-      "seed": 451,
-      "temperature": 0.85,
-      "prompt": "An old car? Were you driving?"
+      "seed": 680,
+      "temperature": 0.88,
+      "prompt": "Good... what else? What colour was it?"
     },
-    "aend": {
+    "wheels3": {
       "character": "Mere",
-      "seed": 561,
+      "seed": 372,
+      "temperature": 0.9,
+      "prompt": "Oh, there was a car."
+    },
+    "consent7": {
+      "character": "Researcher",
+      "seed": 946,
+      "temperature": 0.87,
+      "prompt": "Ah, good! What else? ... What colour was it?"
+    },
+    "white5": {
+      "character": "Mere",
+      "seed": 592,
+      "temperature": 0.94,
+      "prompt": "Oh, it was white. Well, almost white! Lovely little thing, it was."
+    },
+    "keys6": {
+      "character": "Researcher",
+      "seed": 667,
+      "temperature": 0.93,
+      "prompt": "Ah, and... were you driving?"
+    },
+    "answer5": {
+      "character": "Mere",
+      "seed": 680,
+      "temperature": 0.9,
+      "prompt": "No... he was. He always did."
+    },
+    "going4": {
+      "character": "Researcher",
+      "seed": 809,
       "temperature": 0.84,
-      "prompt": "Was I driving? No... he was."
+      "prompt": "So you were in the car. Where were you going?"
+    },
+    "recognise3": {
+      "character": "Mere",
+      "seed": 622,
+      "temperature": 0.93,
+      "prompt": "Oh, I think... I'd recognise it if I saw it."
     },
     "ask": {
       "character": "West",

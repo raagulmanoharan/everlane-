@@ -200,7 +200,7 @@ try {
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   const reachRoute=westReach(county),westPreview=!!reachRoute&&params.get('encounter')==='homecoming';
   const westStart=westPreview?reachRoute.start(params.get('stop')==='1'):null;
-  const launch=firstLaunch(journey.preview?{...flags,intro:false}:flags,params,driveStartStorage);
+  const launch=firstLaunch(journey.preview==='photographer'?{...flags,intro:false}:flags,params,driveStartStorage);
   const knowledge=flags.narrative?createKnowledge({world,storage:journey.storage,qa,camera,
     story:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
@@ -211,7 +211,7 @@ try {
   let intro=westStart||flags.narrative?null:crosstownIntro(county,params,driveStartStorage);
   const arrival=launch.play?null:personalArrival(county,flags,params,driveStartStorage);
   const savedPose=launch.play?null:journey.resume(county,world);
-  const pickup=journey.preview?photographerPreview(county,places):null;
+  const pickup=journey.preview==='photographer'?photographerPreview(county,places):null;
   const firstBend=launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,{id:'elsewhere',road:'coast-feeder-88',index:776},-1):null;
   const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
@@ -246,11 +246,12 @@ try {
   const film=flags.intro?createOpening({
     app:$('app'),cockpit,audio:drivingAudio,sound,reducedMotion:reduceMotion,
     getView:()=>cameras.mode,setView:mode=>toggleCamera(mode),cut:()=>post.resetMotion(),
-    finish({replay}){
+    finish({replay,skipped}){
       $('app').classList.remove('recollecting');
       if(!replay){launch.finish();initialBrake=true;}
       if(visit){
-        lookYaw=visit.yaw;lookPitch=visit.pitch;
+        // A completed dolly has already settled onto the neutral chase rig.
+        if(skipped||reduceMotion.matches){lookYaw=visit.yaw;lookPitch=visit.pitch;}
         engineOff=visit.engineOff;rollingStart=visit.rollingStart;
         if(engineOff)drivingAudio.rearmIgnition();
         visit=null;
@@ -478,7 +479,7 @@ try {
   renderer.domElement.addEventListener('pointerup',e=>{if(!paused&&!photography.galleryOpen&&cameras.mode==='cockpit'&&drag&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<8){const portrait=innerWidth<innerHeight,x=portrait?e.clientY:e.clientX,y=portrait?innerWidth-e.clientX:e.clientY;const ndc=new THREE.Vector2(x/viewport().width*2-1,1-y/viewport().height*2);if(!photography.click(ndc))cockpit.click(ndc);}drag=null;});
   renderer.domElement.addEventListener('dblclick',()=>{if(paused||story?.pickup)return;if(photography.active){void photography.capture();return;}lookYaw=0;lookPitch=cameras.mode==='cockpit'?COCKPIT_VIEW.pitch:.025;});
   for(const ev of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>{drag=null;});
-  let previous=performance.now(),accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
+  let previous=performance.now(),interviewFrame=previous,accumulator=0,frames=0,lastVelocity=0,frameMs=16,previousCpuMs=null;
   const pauseMenu=ui.menu;let resumeRadio=false;
   function resetInputTiming(){keys.clear();drag=null;accumulator=0;previous=performance.now();post.resetMotion();quality.reset();sceneBudget.reset();previousCpuMs=null;}
   function setPaused(value){if(story?.locked)return;if(value)ui.open('pause');else ui.resume();}
@@ -535,7 +536,7 @@ try {
           openingPending=false;
           if(ui.active)return;
           paused=false;rollingStart=false;engineOff=false;engineTime=-1;
-          padHeld=pressed();resetInputTiming();film.start({replay});
+          padHeld=pressed();resetInputTiming();interviewFrame=previous;film.start({replay});
         });
         return;
       }
@@ -657,7 +658,7 @@ try {
       renderWheels.motion=reduceMotion.matches||photography.active||drive.damage?.wrecked||recoveryTransition.active
         ?null:engineMotion(motion,engineTime,motor.rpm,contact.speed??Math.abs(lastVelocity),dt);
     }
-    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:cameras.mode==='cockpit',contact,shelter:cover,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
+    camera.getWorldDirection(audioForward);drivingAudio.update(Math.abs(lastVelocity)*3.6,dt,state,motor,{position:camera.position,forward:audioForward,cockpit:film?.active?film.cabin:cameras.mode==='cockpit',contact,shelter:cover,canopy:world.forestAt(position.x,position.z),emitters:acousticEmitters});drivingAudio.setHorn(renderControls.has('horn'));
     cockpit.cabin.position.copy(position);cockpit.cabin.quaternion.copy(car.quaternion);
     const valid=!paused&&!document.hidden&&!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending&&!physics.damage.wrecked;
     if(valid&&!story?.locked&&!qaReplayController?.active&&!lab){
@@ -682,9 +683,8 @@ try {
     frames++;
     if(frames%15===0||frames===1){$('season').textContent=`${state.daylight<.1?'NIGHT':state.season.toUpperCase()} · ${state.weather.toUpperCase()}`;$('hud-region').textContent=environment.region.name.replaceAll('_',' ');$('route-distance').textContent=`ROUTE ${Math.max(0,(180-position.z)/1000).toFixed(1)}`;$('radio').classList.toggle('active',cockpit.radio.enabled);$('status').textContent=`${physics.drivetrain.displayGear} · ${Math.round(Math.abs(lastVelocity)*3.6)} km/h`;}
   }
-  // Keep the seated view for interactive cockpit and passenger play.
-  // An explicit link can start directly on the exterior driving rig.
-  if(params.get('view')==='chase'||(westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
+  // Prewarm the actual handoff rig. An explicit seated link retains its eye.
+  if(params.get('view')==='chase'||(launch.play||westStart||onCrosstown||scenic)&&params.get('view')!=='cockpit')toggleCamera('third-person');
   // A parked review link starts with the passenger side in view. Real drives
   // never move the camera for an encounter. Manual look always takes over.
   if(westStart&&params.get('stop')==='1'){
@@ -725,11 +725,15 @@ try {
       }
       padHeld=down;
     }
-    if(film?.active&&film.held){previous=now;return;}
+    if(film?.active){
+      if(film.held){interviewFrame=previous=now;return;}
+      // A busy GPU can skip submissions while the audio thread keeps playing.
+      // Advance dialogue on each browser tick. The next submitted frame takes
+      // the current lens pose, without advancing simulation or queueing frames.
+      film.advance((now-interviewFrame)/1000);
+      interviewFrame=now;
+    }
     if(!renderer.userData.runtime.frameQueue.available())return;
-    // Let the wipers and the recollection advance on the same submitted
-    // frame, including time spent waiting behind an in-flight GPU frame.
-    if(film?.active)film.advance(elapsed);
     const gpuBackpressure=renderer.userData.runtime.frameQueue.consumeBackpressure();
     previous=now;
     const budgetActive=!film?.active&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending;

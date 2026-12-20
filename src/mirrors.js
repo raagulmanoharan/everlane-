@@ -40,6 +40,10 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
  const mirrors=[],frustum=new THREE.Frustum(),projection=new THREE.Matrix4(),eye=new THREE.Vector3();
  const shadows=createMirrorShadowReuse(scene);
  const exterior=new MeshStandardNodeMaterial({color:0x78857f,metalness:.95,roughness:.14});
+ // From the back seat the mirror faces the dark cabin, out of the driver's
+ // reflection frustum. Diffuse the overhead fill instead of reflecting a
+ // bare bulb off the silver. The live driver reflections are unchanged.
+ const interior=new MeshStandardNodeMaterial({color:0x4a5658,metalness:.77,roughness:.48,envMapIntensity:.48});
  for(const name of ['rearMirror','leftMirror','rightMirror']){
   const fitted=fittedMirrorSurface(surfaces[name],name),def=fitted.def,width=def.width,height=def.height,pixels=mobile?(name==='rearMirror'?320:192):(name==='rearMirror'?512:256);
   const target=new RenderTarget(pixels,Math.round(pixels*height/width),{type:THREE.HalfFloatType,depthBuffer:true});
@@ -67,7 +71,7 @@ export function createCabinMirrors({surfaces,cabin,camera,renderer,scene,mobile,
       sample.copy(point).project(m.camera);
       return sample.z>=0&&sample.z<=1&&Math.abs(sample.x)<1.04&&Math.abs(sample.y)<1.04;
     });
-  },setRefreshRate(hz){if(!(hz>0))throw Error('Invalid mirror cadence');refreshHz=hz;},setMode(mode){for(const m of mirrors){m.mesh.material=mode==='cockpit'?m.material:exterior;m.updatedAt=-Infinity;}},update(mode,renderMain=null){
+  },setRefreshRate(hz){if(!(hz>0))throw Error('Invalid mirror cadence');refreshHz=hz;},setMode(mode){for(const m of mirrors){m.mesh.material=mode==='cockpit'?m.material:m.name==='rearMirror'?interior:exterior;m.updatedAt=-Infinity;}},update(mode,renderMain=null){
   if(mode!=='cockpit')return renderMain?.();camera.updateMatrixWorld(true);cabin.updateMatrixWorld(true);eye.setFromMatrixPosition(camera.matrixWorld);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),renderer.coordinateSystem);
   const previous=renderer.getRenderTarget(),sceneAutoUpdate=scene.matrixWorldAutoUpdate;let scenePrepared=false;
   // Only the reflective surfaces are hidden: cabin/rear window remain reflected.

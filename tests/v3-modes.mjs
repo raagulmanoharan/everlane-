@@ -29,15 +29,21 @@ const oldSave=()=>{
   return store;
 };
 
-test('photographer link leaves the whole journey, Free Drive bookmark and selected mode alone',()=>{
+for(const type of ['photographer','opening'])test(type+' preview leaves the journey, Free Drive bookmark and selected mode alone',()=>{
   const store=oldSave();
   store.setItem('elsewhere.mode.v1','free');
   store.setItem('elsewhere.free.position.v1','previous');
   store.setItem(KNOWLEDGE_KEY,'known lanes');
   const before=[...store.data];
-  const q='preview=photographer';
+  const q='preview='+type;
   const j=session(store,q);
-  assert.ok(j.preview&&!j.free&&!j.hasJourney);
+  assert.equal(j.preview,type);
+  assert(!j.free&&!j.hasJourney);
+  if(type==='opening'){
+    assert(play(j.storage,new URLSearchParams(q)).play);
+    assert(!session(store,q+'&intro=0').preview);
+    assert(!session(store,q+'&opening=0').preview);
+  }
   assert.equal(j.storage.getItem(KNOWLEDGE_KEY),null);
   assert(j.begin());
   const director=createDirector({storage:j.storage});

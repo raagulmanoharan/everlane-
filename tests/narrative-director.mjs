@@ -43,6 +43,13 @@ function ass(name) {
     });
 }
 const opening = [...ass('Opening'), ...ass('Opening-V3')], photo = ass('Photographer');
+const trial = JSON.parse(readFileSync(new URL('../docs/elsewhere-narrative/Opening-trial.json', import.meta.url)));
+for (const [i, cue] of OPENING_LINES.entries()) {
+  const change = trial[cue.id];
+  if (!change) continue;
+  assert.equal(opening[i].speech, change.speaker + '   ' + change.replaces);
+  opening[i] = {...change, speech: change.speaker + '   ' + change.text};
+}
 const voiced = Object.keys(JSON.parse(readFileSync(new URL(
   '../tools/narrative/voice/checksums.json', import.meta.url))));
 assert.deepEqual(Object.values(LINES).filter(line => line.recorded).map(line => line.id).sort(), voiced.sort());

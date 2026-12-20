@@ -16,7 +16,8 @@ test('every enabled line ships with its matching reviewed performance', () => {
   for (const id of original)assert.ok(LINES[id]?.recorded, 'missing original cue ' + id);
   for(const id of ['A12','A13']){
     assert.ok(LINES[id].text&&LINES[id].seconds>0);
-    assert.equal(LINES[id].recorded,bank.includes(id));
+    assert.equal(LINES[id].recorded,true);
+    assert(bank.includes(id));
   }
 });
 
@@ -206,13 +207,29 @@ test('invalid announced size, empty body and oversized body never reach playback
   }
 });
 
+test('unlabelled opening captions keep both voices distinct and do not change passenger captions', async () => {
+  const f = fixture();
+  try {
+    for (const cue of [LINES.A01, LINES.A02, LINES.A12, LINES.A13, LINES.B03]) {
+      const line = future(cue.id);
+      await f.sound.prepare(line);
+      f.sound.say(line);
+      const opening = line.id.startsWith('A');
+      assert.equal(f.caption.firstChild.textContent, opening ? '' : cue.speaker);
+      assert.equal(f.caption.lastChild.textContent, cue.text);
+      const pan = f.starts.at(-1).voice.target.target.pan.value;
+      if (opening) assert(Math.abs(pan) < .2 && (cue.speaker === 'Woman' ? pan > 0 : pan < 0));
+    }
+  } finally { f.close(); }
+});
+
 test('missing recordings stay readable on muted devices and issue zero requests', () => {
   for (const running of [false, true]) {
     const f = fixture({running});
     try {
       for (const line of Object.values(LINES).filter(line => !line.recorded)) {
         f.sound.say(line);
-        assert.equal(f.caption.firstChild.textContent, line.speaker);
+        assert.equal(f.caption.firstChild.textContent, line.id.startsWith('A') ? '' : line.speaker);
         assert.equal(f.caption.lastChild.textContent, line.text);
         f.sound.update(line.seconds - .05);
         assert.equal(f.sound.state.caption, line.text);
@@ -352,7 +369,7 @@ test('recording replacement trims late decode and cancels at a phrase boundary',
     assert.equal(f.requests[0].file, LINES.A01.file);
     assert.equal(f.starts.length, 1);
     assert(Math.abs(f.starts[0].offset - .22) < .0001);
-    assert(Math.abs(f.starts[0].duration - 1.08) < .0001);
+    assert(Math.abs(f.starts[0].duration - (LINES.A01.seconds - .22)) < .0001);
     assert.equal(f.buses[0].gain.value, .32);
     f.sound.setVolume('effects', .24);
     f.sound.setVolume('radio', .37);
@@ -411,16 +428,19 @@ test('window opening, wet glass, room and decline share bounded gain paths', () 
   const f = fixture();
   try {
     f.sound.opening(0);
-    assert.equal(f.sound.state.mix.weather, 0);
+    assert.equal(f.sound.state.mix.weather, .15);
     assert.equal(f.sound.state.mix.vehicle, 0);
     assert.deepEqual(f.sound.state.beds, ['room']);
     f.sound.opening(8.6);
     assert(f.sound.state.mix.weather > 0 && f.sound.state.mix.weather < 1);
     f.sound.opening(24);
-    assert.equal(f.sound.state.mix.weather, 1);
+    assert.equal(f.sound.state.mix.weather, .60);
     assert.equal(f.sound.state.mix.vehicle, 0);
     assert.equal(f.sound.state.beds.length, 0);
     f.sound.opening(26.5);
+    assert.equal(f.sound.state.mix.vehicle, .81);
+    f.sound.opening(32);
+    assert.equal(f.sound.state.mix.weather, 1);
     assert.equal(f.sound.state.mix.vehicle, 1);
     f.sound.opening(null);
     assert.equal(f.sound.state.mix.rainFloor, 0);

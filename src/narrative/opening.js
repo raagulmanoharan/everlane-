@@ -1,84 +1,25 @@
-import {MathUtils, Quaternion, Vector3} from 'three';
+import {MathUtils} from 'three';
+import {createOpeningLens} from './opening-lens.js';
 import {OPENING_LINES} from './lines.js';
 
-const {smoothstep, lerp} = MathUtils;
-export const CUTS = Object.freeze([0, 5, 10, 13, 16, 24, 26.5, 29, 32]);
-const DURATION = CUTS.at(-1);
+const {smoothstep} = MathUtils;
+export const BEATS = Object.freeze([0, 5, 10, 13, 16, 24, 26.5, 29, 32]);
+const DURATION = BEATS.at(-1);
 const TURN_KEY = 24.35;
 
 export function openingCue(t) {
   const time = MathUtils.clamp(t, 0, DURATION);
-  const shot = CUTS.findLastIndex(at => at <= time && at < DURATION) + 1;
-  const u = (time - CUTS[shot - 1]) / (CUTS[shot] - CUTS[shot - 1]);
+  const beat = BEATS.findLastIndex(at => at <= time && at < DURATION) + 1;
+  const line = OPENING_LINES.find(({start, end}) => start <= time && time < end);
+  // Her last answer has a 700 ms hesitation. Let the rest of the thought
+  // appear when she resumes, without starting a second sound or fetch.
+  const caption = line?.id === 'A13'
+    ? (time < 29.19 ? 'I think…' : line.text.slice('I think '.length)) : line?.text;
   return {
-    time, shot, u,
-    line: OPENING_LINES.find(({start, end}) => start <= time && time < end),
-    shade: 1 - smoothstep(time, 4.54, 8.8),
+    time, beat, line, caption,
+    shade: 1 - smoothstep(time, .04, 1.65),
     title: smoothstep(time, 29.1, 29.55) * (1 - smoothstep(time, 31.35, 31.95)),
-    mist: 1 - smoothstep(time, 16, 20.15),
-    bonnet: smoothstep(time, 13.06, 15.45),
-    glint: 1 - smoothstep(time, 5, 7.3),
     rain: 1 - smoothstep(time, 28.85, 31.7)
-  };
-}
-
-// All inserts use metres in the uploaded sedan's local frame. In particular
-// its barrel sits *inboard* of the RHD column. Look across the driver's
-// sleeve to the rotating key and the live tachometer just beyond it.
-function createLens(eye) {
-  const from = new Vector3(), aim = new Vector3();
-  const destination = new Vector3(), heading = new Quaternion();
-  function insert(camera, car, fov) {
-    from.applyQuaternion(car.quaternion).add(car.position);
-    aim.applyQuaternion(car.quaternion).add(car.position);
-    camera.position.copy(from);
-    // Use a local look-at so the dash and horizon share exactly the car's roll.
-    camera.up.set(0, 1, 0).applyQuaternion(car.quaternion);
-    camera.lookAt(aim);
-    camera.up.set(0, 1, 0);
-    camera.near = .045;
-    camera.fov = fov;
-  }
-  return (camera, car, {shot, u}, cockpit, still) => {
-    const ease = still ? 0 : smoothstep(u, 0, 1);
-    // Preserve the horizontal fit of the inserts on a narrow display.
-    const scale = MathUtils.clamp(1.66 / camera.aspect, 1, 1.26);
-    if (shot <= 2) {
-      from.set(.24, 1.167, -.301);
-      aim.set(.228, 1.185, -.648);
-      insert(camera, car, 23 + ease * 3);
-    } else if (shot === 3) {
-      from.set(.125, 1.169, -.117);
-      aim.set(.169, 1.022, -.673);
-      insert(camera, car, (32 + ease * 1.6) * scale);
-    } else if (shot === 6) {
-      from.set(.035, 1.026, -.348);
-      aim.set(.151, .852, -.657);
-      insert(camera, car, 34 * scale);
-    } else if (shot < 8 || (cockpit && !still)) {
-      // A04, A05 and A07 are a single locked eye. The weather clears in
-      // glass space. No camera move is needed to reveal the bend.
-      const fov = camera.fov, near = camera.near;
-      destination.copy(camera.position);
-      heading.copy(camera.quaternion);
-      from.copy(eye);
-      aim.set(eye.x - .12, eye.y - .245, -.975);
-      insert(camera, car, 65);
-      if (shot === 8) {
-        // Stay on the same eye at the cut, then give the driving rig its
-        // neutral pitch and full field of view as the title fades out.
-        camera.position.lerp(destination, ease);
-        camera.quaternion.slerp(heading, ease);
-        camera.near = lerp(.045, near, ease);
-        camera.fov = lerp(65, fov, ease);
-      }
-    } else if (!still) {
-      // syncPose has already computed the player's real view including chase
-      // collision. Ease only the lens, so this cannot push it through a wall.
-      camera.fov = lerp(54, camera.fov, ease);
-    }
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld(true);
   };
 }
 
@@ -96,22 +37,11 @@ export function createOpening({
   const [shade, title, button] = layer.children;
   app.append(layer);
   const glass = cockpit.glazing;
-  const lens = createLens(cockpit.driverEye);
+  const lens = createOpeningLens();
   let cue = openingCue(0), active = false, replay = false, disposed = false;
   let preferred, priorWipers, started, sweeping, returning, previousAngle;
   let held = false, blurred = false, discardDelta = false;
-  let cropped, fullDepth;
-
-  // Glass transmits no exterior until A05. The normal post effects still
-  // read the depth behind a transparent pane, which otherwise silhouettes
-  // the trees through the mist. The insert includes just the sedan's depth.
-  function releaseLens() {
-    if (!cropped) return;
-    cropped.far = fullDepth;
-    cropped.updateProjectionMatrix();
-    cockpit.mirrors?.setMode('cockpit');
-    cropped = null;
-  }
+  let still;
 
   function hold() {
     const next = document.hidden || blurred;
@@ -137,7 +67,11 @@ export function createOpening({
     preferred = getView();
     priorWipers = glass.state.wiperMode;
     glass.setWiperMode('Off');
-    setView('cockpit');
+    still = reducedMotion.matches;
+    // Select the landing rig under the entrance fade. Reset a parked orbit
+    // before a replay, so the dolly cannot traverse the side of the sedan.
+    if (!still && (replay || preferred !== 'third-person')) setView('third-person');
+    else cut();
     audio.rearmIgnition();
     // Keep the one phrase decoded during the existing audio readiness gate.
     sound.stop({keep: OPENING_LINES[0]});
@@ -166,21 +100,19 @@ export function createOpening({
     sound.stop();
     sound.opening(null);
     audio.finishIgnition();
-    releaseLens();
     cockpit.reachKey?.(0);
     glass.recollect();
-    if (cue.shot < 8) glass.setWiperMode(priorWipers);
-    if (getView() !== preferred) setView(preferred);
+    if (glass.state.wiperMode !== priorWipers) glass.setWiperMode(priorWipers);
     layer.hidden = true;
     app.classList.remove('opening-active');
-    cut();
+    if (skipped && getView() !== preferred) setView(preferred);
+    else if (skipped) cut();
     if (!disposed) finish({replay, skipped});
   }
   const skip = () => end(true);
   button.addEventListener('click', skip);
 
   function drawCue() {
-    layer.dataset.shot = cue.shot;
     // The existing barrel turns on the actual ignition clock. Anticipate it
     // with the left hand, then release once the starter springs back.
     cockpit.reachKey?.(smoothstep(cue.time, 23.75, 24.31) * (1 - smoothstep(cue.time, 25.44, 26.09)));
@@ -189,7 +121,7 @@ export function createOpening({
     if (!shade.hidden) shade.style.opacity = String(cue.shade);
     title.hidden = cue.title === 0;
     if (!title.hidden) title.style.opacity = String(cue.title);
-    glass.recollect(cue.mist, cue.bonnet, cue.glint, cue.rain, cue.shot <= 2);
+    glass.recollect(cue.rain);
   }
 
   function advance(dt) {
@@ -199,20 +131,8 @@ export function createOpening({
     const last = cue;
     cue = openingCue(last.time + dt);
     const t = cue.time;
-    if (t >= DURATION) {
-      // Also restore controls if an entire last shot was missed in a stall.
-      if (last.shot < 8) glass.setWiperMode(priorWipers);
-      end(false);
-      return;
-    }
-    if (cue.shot !== last.shot) {
-      if (cue.shot >= 5) releaseLens();
-      if (cue.shot === 8) {
-        glass.setWiperMode(priorWipers);
-        if (preferred !== getView()) setView(preferred);
-      }
-      cut();
-    }
+    if (t >= DURATION) return end(false);
+    if (last.beat < 8 && cue.beat === 8) glass.setWiperMode(priorWipers);
     drawCue();
     sound.opening(t);
     if (cue.line !== last.line) {
@@ -224,18 +144,21 @@ export function createOpening({
       }
       else sound.cancel();
     }
+    if (cue.line && cue.caption !== last.caption && cue.caption !== cue.line.text) sound.setCaption?.(cue.caption);
     if (cue.line !== last.line || dt > .32) sound.prepare?.(OPENING_LINES.find(line => line.start > t));
     // A long frame skips expired sounds instead of stacking them on resume.
     const crossed = at => last.time < at && at <= t && t - at < .32;
-    if (crossed(.08) || crossed(3.86)) sound.fx('breath', .23);
+    if (crossed(.04)) sound.fx('record', .60);
+    if (crossed(1.86)) sound.fx('breath', .23);
     if (crossed(7.04)) sound.fx('drop', .29);
-    if (crossed(24.16)) sound.fx('key');
+    if (crossed(23.78)) sound.fx('fabric', .36);
+    if (crossed(24.16)) sound.fx('key', .58);
     if (!started && t >= TURN_KEY) {
       started = true;
-      if (t < CUTS[6]) void audio.startEngine();
+      if (t < BEATS[6]) void audio.startEngine({recollection: true});
       else audio.finishIgnition();
     }
-    if (cue.shot === 7) {
+    if (cue.beat === 7) {
       if (!sweeping) {
         sweeping = true;
         glass.control(true);
@@ -255,14 +178,7 @@ export function createOpening({
   return {
     prepare, start, skip, stop: skip, advance,
     frame(camera, car) {
-      if (!active) return;
-      if (cue.shot < 5 && !cropped) {
-        cropped = camera;
-        fullDepth = camera.far;
-        camera.far = 2.56;
-        cockpit.mirrors?.setMode('third-person');
-      }
-      lens(camera, car, cue, preferred === 'cockpit', reducedMotion.matches);
+      if (active && !still) lens(camera, car, cue.time, replay);
     },
     dispose() {
       disposed = true;
@@ -272,10 +188,9 @@ export function createOpening({
     get active() { return active; },
     get held() { return held; },
     get time() { return active ? cue.time : null; },
-    get plate() { return false; },
-    get cabin() { return cue.shot < 8 || preferred === 'cockpit'; },
+    get cabin() { return still ? preferred === 'cockpit' : cue.time >= 14.7 && cue.time < 25.45; },
     get state() {
-      return {active, held, replay, time: cue.time, shot: cue.shot, started,
+      return {active, held, replay, time: cue.time, beat: cue.beat, started,
         sweeping, returning, preferred, line: active ? cue.line?.id : undefined};
     }
   };

@@ -201,7 +201,10 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       const duration = Math.min(take.clip.duration, line.seconds) - seek;
       if (duration <= 0) return;
       const radio = channel === 'radio';
-      const pan = radio ? -.2 : line.speaker === 'Driver' ? .09 : line.id[0] === 'A' ? 0 : -.3;
+      // Two seats across a table. Keep both close to centre for headphones
+      // and rely on the performances for separation on a mono speaker.
+      const pan = line.id[0] === 'A' ? (line.speaker === 'Researcher' ? -.13 : .12)
+        : radio ? -.2 : line.speaker === 'Driver' ? .09 : -.3;
       cue.voice = player(take.clip, channel, radio ? .94 : 1, pan, {
         offset: seek, duration, hz: radio ? 1190 : 0
       });
@@ -218,7 +221,7 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
     const enabled = audible(line, channel);
     if (!enabled || !matches(prepared, line, channel)) prepare();
     current = {line, channel, offset, remaining: line.seconds - offset};
-    caption.firstChild.textContent = line.speaker;
+    caption.firstChild.textContent = line.id[0] === 'A' ? '' : line.speaker;
     caption.lastChild.textContent = line.text;
     visibility();
     if (channel === 'radio') reception();
@@ -299,9 +302,12 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   function opening(t) {
     if (disposed) return;
     const active = t != null;
-    mixState.weather = active ? ramp(t, 7.19, 10.35) : 1;
-    mixState.vehicle = active ? ramp(t, 24.29, 25.4) : 1;
-    mixState.ambience = active ? ramp(t, 16, 23.95) : 1;
+    // Let distant rain emerge underneath the interview and open out as
+    // the lens clears the rear screen. Keep the last reply above the idle.
+    mixState.weather = active ? .15 + .45 * ramp(t, 2.5, 10.35) + .4 * ramp(t, 28.9, 32) : 1;
+    mixState.vehicle = active ? .42 * ramp(t, 24.18, 24.89) + .39 * ramp(t, 24.98, 25.69)
+      + .19 * ramp(t, 30.9, 32) : 1;
+    mixState.ambience = active ? .28 * ramp(t, .45, 6.2) + .72 * ramp(t, 25.2, 31.95) : 1;
     mixState.rainFloor = active ? .68 * (1 - ramp(t, 28.85, 31.7)) : 0;
     mixState.window = 0;
     audio.setNarrativeMix(mixState);
@@ -331,9 +337,10 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
       return current.take.envelope(current.offset + (bus.context.currentTime - current.at));
     },
     hide(value) { hidden = value; visibility(); },
+    setCaption(text) { if (current) caption.lastChild.textContent = text; },
     setCaptions(value) { captions = value; visibility(); },
     get state() {
-      return {line: current?.line.id, caption: caption.hidden ? '' : current.line.text,
+      return {line: current?.line.id, caption: caption.hidden ? '' : caption.lastChild.textContent,
         channel: current?.channel, starts, failures, contacts: contacts.size,
         beds: [...beds.keys()], mix: {...mixState}, levels: {...levels}, clarity};
     }

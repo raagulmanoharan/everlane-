@@ -1,0 +1,23 @@
+{
+  "A01": {
+    "replaces": "Take your time.",
+    "speaker": "Researcher",
+    "start": 0.20,
+    "end": 1.98,
+    "text": "Memory test. Trial two."
+  },
+  "A02": {
+    "replaces": "I don’t know where to start.",
+    "speaker": "Woman",
+    "start": 2.14,
+    "end": 4.30,
+    "text": "I don’t know where to start."
+  },
+  "A11": {
+    "replaces": "He was.",
+    "speaker": "Woman",
+    "start": 21.97,
+    "end": 23.37,
+    "text": "He was."
+  }
+}

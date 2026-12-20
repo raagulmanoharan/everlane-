@@ -67,7 +67,7 @@ async function perform() {
     const e=audio.ignitionTime();
     const motor={rpm:e<1.65?startRPM(e,850):850,load:0,gear:'P',displayGear:'P',
       idleGain:Math.max(0,Math.min(1,(e-1.1)/.41))};
-    audio.update(0,dt,weather,motor,{cockpit:view==='cockpit'});
+    audio.update(0,dt,weather,motor,{cockpit:film.cabin});
     const id=sound.state.line;
     if(id && id!==last)marks.push([id,t]);
     last=id;
@@ -102,7 +102,7 @@ async function perform() {
     await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/credits.html',{waitUntil:'domcontentloaded'});
     const {data,...report}=await page.evaluate(perform);
     assert.equal(report.state.failures,0);
-    assert.equal(report.state.starts,11);
+    assert.equal(report.state.starts,13);
     assert.equal(report.finished.skipped,false);
     const {OPENING_LINES}=await import('../../../src/narrative/lines.js');
     assert.deepEqual(report.marks.map(m=>m[0]),OPENING_LINES.map(l=>l.id));
