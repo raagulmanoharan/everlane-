@@ -5,12 +5,11 @@ import {usageEvent} from './usage-analytics.js';
 import './ui-journal.css';
 import {COUNTY} from './county-config.js';
 
-const STORAGE='everwild-night-survey-v1';
-
 /** Bounded local notebook; sharing preserves both the world and the authored address. */
-export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.href}){
+export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.href,qa=false}){
+ const storageName='everwild-night-survey-v1'+(qa?'.qa':'');
  let saved={};
- try{const stored=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))saved=stored;}catch{}
+ try{const stored=JSON.parse(localStorage.getItem(storageName)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))saved=stored;}catch{}
  const storageKey=world.county?COUNTY.id:seed;
  const previous=world.county?Object.values(saved).flatMap(record=>Array.isArray(record?.ids)?record.ids:[]):saved[seed]?.ids||[];
  const found=new Set(previous.filter(id=>typeof id==='string'&&(!world.county||world.county.manifest.siteIds.includes(id))));
@@ -24,7 +23,7 @@ export function createDiscoveryJournal({world,seed,pauseMenu,origin=location.hre
  document.body.append(notice);let hideTimer;
  const noticeTitle=notice.querySelector('.discovery-notice-title'),noticeDescription=notice.querySelector('.discovery-notice-description');
  function persist(){
-  try{saved[storageKey]={ids:[...found],time:Date.now()};const records=Object.entries(saved).filter(([,record])=>record&&typeof record==='object').sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}
+  try{saved[storageKey]={ids:[...found],time:Date.now()};const records=Object.entries(saved).filter(([,record])=>record&&typeof record==='object').sort((a,b)=>(b[1].time||0)-(a[1].time||0)).slice(0,8);saved=Object.fromEntries(records);localStorage.setItem(storageName,JSON.stringify(saved));}catch{}
  }
  function announce(plan,kind,description,duration){
   notice.dataset.kind=kind;noticeTitle.textContent=plan.name;noticeDescription.textContent=description;noticeDescription.hidden=kind==='recorded';

@@ -62,7 +62,7 @@ function localRanges(knowledge,id){
 
 // A revisited highway can contain many disjoint memories. Start at the
 // first interval whose right edge falls beyond this particular map tile.
-function firstOverlap(ranges,lo){
+export function firstOverlap(ranges,lo){
   let a=0,b=ranges.length;
   while(a<b){
     const mid=(a+b)>>1;
@@ -70,6 +70,22 @@ function firstOverlap(ranges,lo){
     else b=mid;
   }
   return a;
+}
+
+// A short driven stretch can begin and end between two survey samples.
+// Snap to the ink itself, including its exact endpoints, never to a whole
+// untravelled segment or to an adjacent preview of lower strength.
+function drivenStation(a,b,t,ranges){
+  const lo=Math.min(a,b),hi=Math.max(a,b),target=a+t*(b-a);
+  let best=Infinity,match;
+  for(let j=firstOverlap(ranges,lo);j<ranges.length;j++){
+    const [start,end,weight]=ranges[j];
+    if(start>=hi)break;
+    if(weight!==1)continue;
+    const s=Math.max(start,Math.min(end,target)),gap=Math.abs(s-target);
+    if(gap<best){best=gap;match=s;}
+  }
+  return match;
 }
 
 // Prefer a familiar route, but never turn a missing piece of memory into
@@ -204,15 +220,28 @@ export function createRoutePlanner(atlas, paths, knowledge) {
     for (const section of nearby(x,z,limit,onlyDriven)) {
       const b = section.bounds, p = section.points;
       if (b && (Math.max(0, b[0]-x, x-b[2])**2 + Math.max(0, b[1]-z, z-b[3])**2 > best)) continue;
-      if(onlyDriven&&!localRanges(knowledge,section.id).some(([, ,w])=>w===1))continue;
+      const ranges=onlyDriven&&localRanges(knowledge,section.id);
+      if(ranges&&!ranges.length)continue;
+      const trunk=section.id==='trunk',field=trunk?2:3,offset=trunk?0:section.offset||0;
       for (let i = section.start; i < section.end; i += 8) {
         const dx = p[i+8]-p[i], dz = p[i+10]-p[i+2];
-        const f = clamp(((x-p[i])*dx + (z-p[i+2])*dz) / (dx*dx+dz*dz || 1));
-        const px = p[i]+dx*f, pz = p[i+2]+dz*f;
+        let f = clamp(((x-p[i])*dx + (z-p[i+2])*dz) / (dx*dx+dz*dz || 1)),snap;
+        if(ranges){
+          if((p[i]+dx*f-x)**2+(p[i+2]+dz*f-z)**2>=best)continue;
+          const a=p[i+field]+offset,b=p[i+8+field]+offset;
+          snap=drivenStation(a,b,f,ranges);
+          if(snap===undefined)continue;
+          f=clamp((snap-a)/(b-a||1));
+        }
+        const px=p[i]+dx*f,pz=ranges&&trunk?snap:p[i+2]+dz*f;
         const dy = Number.isFinite(y) ? p[i+1]+f*(p[i+9]-p[i+1])-y : 0;
+        if(onlyDriven&&Math.abs(dy)>=6)continue;
         const distance = (px-x)**2 + (pz-z)**2 + dy*dy;
         if (distance < best) {
-          const hit={x:px, y:p[i+1]+f*(p[i+9]-p[i+1]), z:pz,offset:Math.sqrt(distance), s:p[i+3]+f*(p[i+11]-p[i+3]), section};
+          // Keep the exact station. Interpolating it twice can round an
+          // endpoint just outside of the driver's remembered interval.
+          const s=ranges&&!trunk?snap-offset:p[i+3]+f*(p[i+11]-p[i+3]);
+          const hit={x:px,y:p[i+1]+f*(p[i+9]-p[i+1]),z:pz,offset:Math.sqrt(distance),s,section};
           if(onlyDriven&&!driven(knowledge,hit))continue;
           best = distance;
           match=hit;
@@ -233,7 +262,15 @@ export function createRoutePlanner(atlas, paths, knowledge) {
     if(knowledge&&destination.id&&!knowledge.visited(destination.id))return null;
     // Capture once. The live vehicle vector can change while a reroute yields.
     const here = {x:origin.x, y:origin.y, z:origin.z};
-    const start = project(here,limit), goal = destination.section?destination:nearest(destination);
+    const start = project(here,limit);
+    let goal=destination.section?destination:nearest(destination);
+    // A pin carried across a regenerated survey points at a different
+    // graph object. Rebind only to the same road at the same location.
+    if(knowledge&&destination.section&&
+      !adjacency.get(destination.section.from)?.some(arc=>arc.section===destination.section)){
+      goal=nearest(destination,6);
+      if(goal?.section.id!==destination.section.id)return null;
+    }
     if (!start || !goal) return null;
     if(knowledge&&!destination.id&&!driven(knowledge,goal))return null;
     const frontier = new TinyQueue([], (a,b) => a.priority - b.priority), seen = new Set();
@@ -292,6 +329,9 @@ export function createRoutePlanner(atlas, paths, knowledge) {
       cached.x===destination.x&&cached.y===destination.y&&cached.z===destination.z&&
       cached.route.origin.x===origin.x&&cached.route.origin.y===origin.y&&cached.route.origin.z===origin.z)
       return {...cached.route};
+    // Keep a mutable map selection from replacing a yielded search's
+    // target, or assigning the previous route to the new cache key.
+    if(knowledge)destination={...destination};
     const result=yield* search(origin,destination,limit);
     if(knowledge&&result&&revision===knowledge.revision)cached={...destination,revision,limit,route:{...result}};
     return result;

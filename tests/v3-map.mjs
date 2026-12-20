@@ -49,7 +49,7 @@ const remembered=new Map([
   ['trunk',[[-18,-7,1]]]
 ]);
 const knowledge={
-  revision:0,sourceOpacity:1,hints:()=>[],
+  revision:0,sourceOpacity:1,previewWeight:.68,hints:()=>[],level:()=>0,
   ranges:id=>remembered.get(id)??[],
   roads(){enumerations++;return remembered;}
 };
@@ -100,10 +100,32 @@ assert.equal(paths,beforeFade,'Fading changes opacity without creating new paths
 paintChart();
 assert.deepEqual(extents(mini),extents(chart));
 assert(extents(mini).includes('0/37/81/0.34'));
+const fadePaths=paths,fadeReads=enumerations;
+knowledge.sourceOpacity=.25;
+remembered.get('deck')[1][2]=.17;
+paintMini(550);paintChart();
+assert.deepEqual(extents(mini),extents(chart));
+assert(extents(mini).includes('0/37/81/0.17'));
+assert.equal(paths,fadePaths,'Intermediate fading reuses both map and minimap strokes');
+assert.equal(enumerations,fadeReads,'No history walk for an intermediate fade');
 remembered.get('deck').pop();knowledge.sourceOpacity=0;
 paintMini(600);paintChart();
 assert.deepEqual(extents(mini),extents(chart));
 assert.deepEqual(extents(chart),['0/6/24/1','30/8/39/1','-40/-18/-7/1'].sort());
+
+// A stale unrestricted route and a full catalogue must be rejected at
+// the rendering boundary, before either can expand the viewport or draw.
+const priorView={...view},priorInk=extents(chart);
+const unrestricted={x:6000,z:6000,legs:[{arc:{section:{points:atlas.points,start:24,end:40}},
+  from:{x:2,y:-10,z:0,s:0},to:{x:2,y:-10,z:100,s:100}}]};
+chart.strokes.length=0;
+const unknown={id:'hidden',name:'Hidden',site:true,x:6000,z:6000};
+assert.deepEqual(drawChart(chart,view,{position,places:[unknown],heading:null,route:unrestricted}),[]);
+assert.deepEqual(view,priorView);
+assert.deepEqual(extents(chart),priorInk);
+mini.strokes.length=0;
+drawMini(position,0,unrestricted,700);
+assert.equal(mini.strokes.length,0,'An unrelated route cannot trigger a redraw');
 
 let samplesRead=0;
 atlas.waterLevelAt=x=>x<-150?0:null;
@@ -132,4 +154,15 @@ for(const [width,height] of [[1440,837],[844,344]]){
     assert(Math.hypot(x-hit.x,z-hit.z)<1e-6);
   }
 }
-console.log('Map and minimap clipping, fading, framing and cache reuse passed.');
+// A 60 km fragmented highway history should only read the few dozen
+// intervals around the driver. The local map uses the signed z stations.
+let inspected=0;
+const intervals=new Proxy(Array.from({length:6000},(_,i)=>[-60000+i*10,-59999+i*10,1]),{
+  get(list,key){if(typeof key==='string'&&Number.isInteger(Number(key)))inspected++;return list[key];}
+});
+remembered.set('trunk',intervals);knowledge.revision++;
+position.x=-40;position.z=-100;
+paintMini(1000);
+assert(extents(mini).includes('-40/-100/-99/1'));
+assert(inspected<100,'The minimap should skip distant road intervals');
+console.log('Map and minimap clipping, fading, framing, spoiler guards and cache reuse passed.');

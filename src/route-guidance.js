@@ -19,6 +19,21 @@ export function mapPin(planner,atlas,target,scale){
   return {hit,confirm:hit.offset>Math.min(25,6/scale),label:hit.section.name};
 }
 
+// At both ends of Greywater Highway the two arms start nearly parallel.
+// Measure how far the chosen arm peels off within the local road cue.
+// A small kink or an ordinary road-name change should stay quiet.
+function forkSide(incoming,at){
+  const {points,index,s}=at;
+  const end=Math.min(s+55,points.at(-1).s);
+  if(end<=s)return 0;
+  let i=index+1;
+  while(points[i].s<end)i++;
+  const a=points[i-1],b=points[i],t=(end-a.s)/(b.s-a.s);
+  const x=a.x+t*(b.x-a.x)-at.x,z=a.z+t*(b.z-a.z)-at.z;
+  const offset=incoming.x*z-incoming.z*x;
+  return Math.abs(offset)>=3.5?Math.sign(offset):0;
+}
+
 // Keep the exact route polyline, but turn a multi-piece junction into a single
 // instruction at its entrance. A bend on the same street never cues a turn.
 const guidance=new WeakMap();
@@ -38,17 +53,21 @@ function buildGuide(route){
     if(arc.section.turn&&arc.section.approach&&previous&&!previous.arc.section.approach){
       previous.shoulder=arc.enter;
     }
+    traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
     if(!arc.section.turn&&Math.abs(leg.to.s-leg.from.s)>.1){
-      if(previous?.choice&&previous.arc.section.parent!==arc.section.parent){
+      const prior=previous?.arc.section;
+      // A site's entrance, exit and campus drive share a parent but can
+      // branch at distinct intersections inside the grounds.
+      const insideSite=route.knowledge&&prior?.approach&&arc.section.approach&&prior.id!==arc.section.id;
+      if(previous?.choice&&(prior.parent!==arc.section.parent||insideSite)){
         const a=previous.arc.exit,b=previous.shoulder||arc.enter;
         const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
         const at=previous.end;
-        if(Math.abs(angle)>.29)turns.push({s:at.s,at,arrow:angle>0?'↱':'↰',name:route.knowledge?'':arc.section.name});
+        const side=Math.abs(angle)>.29?Math.sign(angle):route.knowledge&&forkSide(a,at);
+        if(side)turns.push({s:at.s,at,arrow:side>0?'↱':'↰',name:route.knowledge?'':arc.section.name});
       }
-      previous={arc,choice:leg.choice};
+      previous={arc,choice:leg.choice,end:{...points.at(-1),index:points.length-1,points}};
     }
-    traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
-    if(previous?.arc===arc)previous.end={...points.at(-1),index:points.length-1,points};
   }
   turns.push({s:distance,arrow:'●',name:route.knowledge?'':route.name});
   return {points,turns,distance};

@@ -15,7 +15,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   root.innerHTML=`<div class="chart-area">
     <canvas tabindex="0" aria-label="Mere County. Your car is marked “You”. Select a road or landmark for directions. Left and right browse places. Enter sets a route from your car."></canvas>
     <span class="chart-driver" hidden aria-label="Your car">You</span>
-    <nav class="chart-browser" aria-label="Browse destinations">
+    <nav class="chart-browser" aria-label="Browse destinations" hidden>
       <button type="button" data-map="prev" aria-label="Previous place" title="Previous place (←)"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button>
       <button type="button" data-map="visit">
         <span class="place-name" aria-live="polite"></span>
@@ -45,12 +45,12 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   let driveMap;
   let turn=null;
   const view={width:0,height:0,x:0,z:0,scale:1,angle:0,tilt:1,regional:true};
-  let paths,paint,catalogue,places=[],labels=[],hits=[],planner,hover=null,revision,opacity;
+  let paths,paint,catalogue,places=[],hits=[],planner,hover=null,revision,opacity;
   let route=null,destination=null,proposal=null,guide=null,job=null,nudge;
   let opened=false,dragged=false,frame=0,parked,surveyPending=true;
   const carPose=()=>({x:position.x,y:position.y,z:position.z,heading:heading()});
-  let missed=0,lastQuery=-Infinity,focus=null,request=0;
-  const visit=$('[data-map="visit"]');
+  let missed=0,lastQuery=-Infinity,focus=null,pending=null;
+  const visit=$('[data-map="visit"]'),clear=$('[data-map="clear"]');
 
   function prepareRoads(){
     if(paths)return;
@@ -61,11 +61,10 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     paths=mapRoads(atlas,sites,!!knowledge);
   }
   function refreshPlaces(){
-    if(!knowledge){labels=places=catalogue;return;}
+    if(!knowledge){places=catalogue;return;}
     revision=knowledge.revision;
     opacity=knowledge.sourceOpacity;
-    labels=catalogue.filter(p=>knowledge.level(p.id)>=2);
-    places=labels.filter(p=>knowledge.visited(p.id));
+    places=catalogue.filter(p=>knowledge.visited(p.id));
     if(focus&&!places.includes(focus))focus=null;
     if(destination?.id&&!knowledge.visited(destination.id))install(null,null);
     proposal=hover=null;hits=[];
@@ -89,7 +88,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     // Don't show a temporary flat-map position before the relief is ready.
     if(!opened||surveyPending||paint.pending()||!view.width||!view.height)return;
     parked=carPose();
-    hits=paint(canvas,view,{position:parked,heading:parked.heading,route,proposal,places:labels,hover,focus:focus?.id});
+    hits=paint(canvas,view,{position:parked,heading:parked.heading,route,proposal,places:catalogue,hover,focus:focus?.id});
     const [x,y]=project(view,parked.x,parked.z);
     driver.hidden=false;
     driver.style.left=x+'px';driver.style.top=y+'px';
@@ -121,16 +120,20 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   const observer=new ResizeObserver(resize);observer.observe(area);
   function describe(){
     const active=route&&!focus;
-    browser.hidden=!places.length&&!route;
+    browser.hidden=!places.length&&!route&&!pending;
     $('[data-map="prev"]').hidden=$('[data-map="next"]').hidden=places.length<2;
     const label=!knowledge&&(active?destination:focus)?.id==='keeper_pier'?'Mere Lantern Lighthouse':
       active?route.name:focus?.name||'Browse places';
-    $('.place-name').textContent=label;
+    $('.place-name').textContent=pending?'Finding route…':label;
     $('.place-distance').textContent=active&&!knowledge?distanceLabel(route.metres):'';
-    visit.title=active?'Refresh route from your car':focus?'Set route to '+label:'Browse places';
+    visit.disabled=!!pending;
+    visit.title=pending?'Finding route':active?'Refresh route from your car':focus?'Set route to '+label:'Browse places';
     visit.setAttribute('aria-label',visit.title);
-    visit.classList.toggle('following',!!active);
-    $('[data-map="clear"]').hidden=!route;
+    visit.classList.toggle('following',!!active||!!pending);
+    clear.hidden=!route&&!pending;
+    const action=pending&&!route?'Cancel route search':'Clear route';
+    clear.setAttribute('aria-label',action);
+    clear.title=action+' (Backspace)';
   }
   function closest(){
     const gap=p=>Math.hypot(p.x-parked.x,p.z-parked.z);
@@ -138,7 +141,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   function browse(delta){
     if(!places.length)return;
-    request++;
+    pending=null;
     // Preserve the Places order while cycling. An existing route only
     // changes when the driver deliberately commits a new place.
     const id=focus?.id||destination?.id;
@@ -148,6 +151,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     describe();schedule();
   }
   function choose(){
+    if(pending)return;
     if(focus)pin(focus);
     else if(route)pin(destination);
     else browse(0);
@@ -159,15 +163,15 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     cue.textContent=turn?'Turn '+turn.side:'';
   }
   function install(target,result){
-    request++;
+    pending=null;
     destination=target;route=result;focus=hover=null;guide=result?routeGuide(result):null;
     job=proposal=null;missed=0;lastQuery=-Infinity;
     nudge=route?turnNudge():null;showCue(null);status.textContent='';
     if(opened){describe();schedule();}
   }
   async function pin(target){
-    if(knowledge&&target.id&&!knowledge.visited(target.id))return;
-    const ticket=++request,current=()=>request===ticket;
+    if(!opened||knowledge&&target.id&&!knowledge.visited(target.id))return;
+    if(pending){pending=null;describe();}
     planner??=createRoutePlanner(atlas,paths,knowledge);
     let hit=target;
     if(!target.section){
@@ -180,10 +184,20 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
         schedule();return;
       }
     }
-    // A long cross-county request may yield to menu input. Discard it if
-    // the driver cleared the route, browsed away or chose a different pin.
-    const result=knowledge?await planner.planAsync(carPose(),hit,90,current):planner(carPose(),hit,90);
-    if(!current())return;
+    // A search can yield for several frames. The clear button must already
+    // work on touch screens even if this is the first pin of the journey.
+    let result;
+    if(knowledge){
+      const ticket={target};
+      pending=ticket;
+      const current=()=>opened&&pending===ticket;
+      status.textContent='';
+      describe();
+      result=await planner.planAsync(carPose(),hit,90,current);
+      if(!current())return;
+      pending=null;
+      if(!result)describe();
+    }else result=planner(carPose(),hit,90);
     if(!result){
       if(target===destination)install(null,null);
       proposal=null;status.textContent='No continuous route from here. Choose another road.';schedule();return;
@@ -195,12 +209,19 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
     install({...hit,id:target.id,name:result.name},result);
   }
   function setPanel(panel){
+    pending=null;
     opened=panel==='map';pointers.clear();proposal=hover=null;showCue(null);
     if(frame)cancelAnimationFrame(frame);
     frame=0;
     driver.hidden=true;
+    if(knowledge)directory.replaceChildren();
     if(opened)local.hidden=true;
     if(!opened){
+      if(knowledge){
+        hits=[];browser.hidden=true;focus=null;
+        $('.place-name').textContent=status.textContent='';
+        visit.title='Browse places';visit.setAttribute('aria-label',visit.title);
+      }
       if(panel==='field-guide'){
         prepareRoads();refreshPlaces();
         directory.replaceChildren();
@@ -232,12 +253,18 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   }
   function update(hidden,speed=0){
     // Refresh after a relocation even when the menu owns the frame.
-    const changed=opened&&knowledge&&(revision!==knowledge.revision||opacity!==knowledge.sourceOpacity);
-    if(changed){refreshPlaces();describe();}
-    if(opened&&(changed||position.x!==parked.x||position.z!==parked.z||heading()!==parked.heading)){
-      parked=carPose();
-      if(destination)pin(destination);
-      schedule();
+    if(opened){
+      const changed=knowledge&&revision!==knowledge.revision;
+      const fading=knowledge&&opacity!==knowledge.sourceOpacity;
+      const moved=position.x!==parked.x||position.y!==parked.y||position.z!==parked.z;
+      if(changed){refreshPlaces();describe();}
+      if(fading)opacity=knowledge.sourceOpacity;
+      if(changed||fading||moved||heading()!==parked.heading){
+        parked=carPose();
+        const target=pending?.target||destination;
+        if(target&&(changed||moved))pin(target);
+        schedule();
+      }
     }
     const hide=opened||hidden||hud.inert;
     if(local.hidden!==hide)local.hidden=hide;
@@ -312,19 +339,21 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   });
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>pointers.delete(e.pointerId));
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();install(null,null);});
-  canvas.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
+  function mapKey(e){
+    if(!opened||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       if(!e.repeat)browse(e.key==='ArrowLeft'?-1:1);
       return;
     }
-    if(e.key==='Enter'){if(!e.repeat)choose();}
+    if(e.key==='Enter'&&e.target===canvas){if(!e.repeat)choose();}
     else if(e.key==='Delete'||e.key==='Backspace')install(null,null);
     else return;
     e.preventDefault();
-  });
+  }
+  root.addEventListener('keydown',mapKey);
   function chooseAction(e){
+    if(!opened)return;
     const action=e.target.closest('[data-map]')?.dataset.map;
     if(!action)return;
     if(action==='clear')install(null,null);
@@ -335,7 +364,7 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
   root.addEventListener('click',chooseAction);
   function choosePlace(e){
     const id=e.target.closest('[data-map-place]')?.dataset.mapPlace;
-    if(!id)return;
+    if(!id||knowledge&&!knowledge.visited(id))return;
     showMap();
     const place=places.find(p=>p.id===id);
     if(place)pin(place);
@@ -349,7 +378,8 @@ export function createCountyMap({world,menu,hud,showMap,position,discovered,head
       mode:knowledge?'memory':'county',focus:focus?.id||null,cue:turn?.side||null,
       models:knowledge?0:new Set(hits.filter(h=>h.place.site).map(h=>h.place.id)).size};},
     dispose(){
-      request++;opened=false;observer.disconnect();cancelAnimationFrame(frame);
+      pending=null;opened=false;observer.disconnect();cancelAnimationFrame(frame);
+      root.removeEventListener('keydown',mapKey);
       root.removeEventListener('click',chooseAction);
       menu.removeEventListener('click',choosePlace);cue.remove();local.remove();directory.remove();root.replaceChildren();
     }

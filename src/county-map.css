@@ -56,6 +56,7 @@
   cursor:crosshair;outline:0;z-index:-2;
 }
 .chart-area canvas:focus-visible{outline:1px solid #f4c78072;outline-offset:-1px}
+.chart-area:has(.chart-driver[hidden]) :is(canvas,.chart-ruler){opacity:0}
 .chart-browser{
   position:absolute;left:var(--inset);bottom:var(--inset);display:flex;align-items:center;
   background:linear-gradient(105deg,#0c1010ee,#101311ee);color:#fff4d9;

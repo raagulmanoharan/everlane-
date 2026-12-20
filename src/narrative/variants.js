@@ -7,6 +7,7 @@ import {restoration,courtWindows} from './restorations.js';
 import {screening,summer} from './recollections.js';
 import {meridian} from './meridian.js';
 import {sourceStage} from './director.js';
+import {createPresentation} from './presentation.js';
 
 const {smoothstep:ease}=MathUtils;
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -121,12 +122,16 @@ function lot({world,scene,camera,qa},point,shop){
       fade(strength);
     },
     get visible(){return !!item?.mesh.visible;},
+    // The fascia and red timber are the recognisable parts of the lots.
+    get facade(){return !item?.mesh.visible?null:shop?item.mesh.children.at(-1):
+      item.mesh.children.find(m=>m.material.vertexColors);},
     dispose(){if(item){fade(1);item.dispose();}},
   };
 }
 
 export function createVariants(options){
   const {world,scene,places,sound,flags={},knowledge}=options;
+  const presentation=createPresentation(options.camera);
   const planner=world.authored(),screen=planner.plan('orchard_screen');
   const baths=planner.plan('blue_hour_lido'),court=planner.plan('departure_court');
   const summit=meridian(options,planner.plan('north_observatory'));
@@ -134,7 +139,7 @@ export function createVariants(options){
   const house=lot(options,places.house,false),writing=signWriting(world);
   let time=0,turnout=null,light=null,left=false,disabled=false,since=null;
   let furnishing=null,curtain=null,projector=null,reflection=null,crackled=false,flashed=false,swam=false;
-  let film=-1,pool=-1,latestRoad=null;
+  let film=-1,pool=-1,latestRoad=null,tryFilmAt=0;
 
   function photo(position,daylight,remembered,brightness){
     if(turnout!==remembered){
@@ -152,30 +157,33 @@ export function createVariants(options){
     }else if(light)light.mesh.visible=false;
   }
 
-  function echo(frame,state,power,stage){
+  function echo(frame,state,power,stage,witness){
     const {places:here,dt}=frame,v=state.variants;
     if(here.road&&here.road!==latestRoad&&world.county.roads.has(here.road))latestRoad=here.road;
     if(!v.pool){swam=false;pool=-1;}
     if(!v.projection){flashed=false;film=-1;}
-    if(!here.cinema)crackled=false;
+    if(!here.cinema){crackled=false;flashed=false;}
+    if(distance(frame.position,baths)>170)swam=false;
     if(!here.cinema||power<.01)film=-1;
     if(pool>=0&&(power<.01||distance(frame.position,baths)>145))pool=-1;
-    if(frame.hazard||frame.transitioning||state.sequence) {
+    if(frame.hazard||frame.transitioning||frame.unsafe||state.sequence||state.ride) {
       if(film>=0)film=-1;
       if(pool>=0)pool=-1;
-    }else if(stage&&power>.7){
-      if(stage===2&&here.screenFacing&&v.projection&&!flashed){
-        flashed=true;
+    }else if(stage&&power>.7&&!(state.elapsed<state.quietUntil)){
+      if(stage===2&&here.screenFacing&&v.projection&&!state.evidence?.sawFilm&&!flashed&&time>=tryFilmAt){
+        // A retired road or unavailable canvas is retryable, not a screening.
+        tryFilmAt=time+2;
         const roads=state.memories?.roads||[],latest=roads.find(r=>r.road===latestRoad);
         projector=screening(world.county,screen,latest?[...roads,latest]:roads);
-        if(projector){scene.add(projector.mesh);film=0;}
+        if(projector){scene.add(projector.mesh);film=0;flashed=true;}
       }
-      if(here.screenFacing&&!crackled&&state.evidence?.leftCinema){
-        crackled=true;sound?.foley?.('crackle',.38);
+      if(here.screenFacing&&!crackled&&!state.evidence?.heardScreen&&state.evidence?.leftCinema){
+        crackled=true;
+        if(sound?.foley?.('crackle',.38))witness?.('heardScreen');
       }
-      if(here.baths&&v.pool&&!swam){
+      if(here.baths&&v.pool&&!state.evidence?.sawPool&&!swam){
         if(!reflection){reflection=summer(baths);scene.add(reflection.mesh);}
-        sound?.foley?.('stroke',.54);
+        if(!state.evidence?.heardStroke&&sound?.foley?.('stroke',.54))witness?.('heardStroke');
         pool=0;swam=true;
       }
     }
@@ -194,7 +202,7 @@ export function createVariants(options){
     if(film<0&&projector){projector.dispose();projector=null;}
   }
 
-  function update(frame,state){
+  function update(frame,state,witness){
     if(disabled||flags.narrative===false||flags.variants===false)return;
     const {position,dt,places:here}=frame,v=state.variants;
     const decline=flags.ending===false?0:state.decline??0;
@@ -225,16 +233,33 @@ export function createVariants(options){
       }
     }else if(curtain)curtain.mesh.visible=false;
     summit.update(frame,state,time,reception);
-    echo(frame,state,power,stage);
+    echo(frame,state,power,stage,witness);
+    const e=state.evidence;
+    let subject,change;
+    if(stage&&e&&!frame.hazard&&!frame.unsafe&&!frame.transitioning&&!state.sequence&&!state.ride&&
+       !(state.elapsed<state.quietUntil)&&!silent&&state.phase!=='deterioration'){
+      if(!e.sawPool&&pool>.35&&pool<4.25&&here.baths){
+        subject=reflection.mesh;change='sawPool';
+      }else if(!e.sawFilm&&film>1&&film<5.45&&here.screenFacing&&projector?.mesh.material.map){
+        subject=projector.mesh;change='sawFilm';
+      }else if(!e.sawAmber&&here.dome){
+        subject=summit.amberSurface;change='sawAmber';
+      }else if(!e.foundBakery&&here.bakeryFacing){
+        subject=bakery.facade;change='foundBakery';
+      }else if(!e.foundHouse&&here.houseFacing){
+        subject=house.facade;change='foundHouse';
+      }
+    }
+    presentation.observe(subject,change,dt,witness);
     time+=dt;
   }
-  return {update,get state(){
+  return {update,interrupt:presentation.interrupt,get state(){
     return {turnout:turnout?.id,light:!!light?.mesh.visible,
       bakery:bakery.visible,house:house.visible,court:curtain?.mesh.visible?curtain.mesh.material.opacity:0,
       pool,film,route:projector?.road,...summit.state};
   },dispose(){
     if(disabled)return;
-    disabled=true;writing(0);furnishing?.return();sound?.setSignal?.(0);
+    disabled=true;presentation.interrupt();writing(0);furnishing?.return();sound?.setSignal?.(0);
     for(const obj of [light,house,bakery,curtain,summit,projector,reflection])obj?.dispose();
   }};
 }

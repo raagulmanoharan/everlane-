@@ -91,6 +91,10 @@ export function createMapChart(world,paths,redraw,knowledge){
   }
   const relief=image('county'),mist=image('mist'),models=memory?null:image('landmarks');
   function paint(canvas,view,{position,heading,route,proposal,places,hover,focus}){
+    // A path from a different drive must never take the unrestricted
+    // traceRoute branch when it reaches a narrative canvas.
+    if(memory&&route?.knowledge!==knowledge)route=null;
+    if(memory)places=places.filter(p=>knowledge.level(p.id)>=2);
     memory?.layout(view,position,places);
     const {width,height,scale,x,z,angle,tilt}=view;
     const ratio=Math.min(devicePixelRatio||1,2,3200/Math.max(width,height));
@@ -285,6 +289,7 @@ export function createDrivingMap(canvas,world,paths,knowledge){
     return active;
   }
   return function paint({x,y=0,z},heading,route,now,facing){
+    if(memory&&route?.knowledge!==knowledge)route=null;
     const jump=!last||Math.hypot(x-last.x,z-last.z)>35;
     // At rest retain the last travel direction, including after reversing.
     // At spawn there is no prior motion, so use the car's orientation.

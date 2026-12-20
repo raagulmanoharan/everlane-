@@ -23,11 +23,16 @@ const approaches=new Map([
   ['peninsula-sound',[1,1,23]],
 ]);
 
-function hiddenApproach(q,direction){
+// Distance to the unrevealed side of the last segment, along the atlas
+// curve. In particular the two directions across a saddle have different
+// budgets at the same position.
+function hiddenMetres(county,q,direction){
   const interval=approaches.get(q.edge);
-  if(!interval||(interval[0]&&direction!==interval[0])||q.structure!=='ground')return null;
+  if(!interval||(interval[0]&&direction!==interval[0])||q.structure!=='ground')return -1;
   const i=q.index-q.road.start;
-  return i>=interval[1]&&i<=interval[2]?q.edge:null;
+  if(i<interval[1]||i>interval[2])return -1;
+  const boundary=q.road.start+(direction>0?interval[2]+1:interval[1]);
+  return (county.points[8*boundary+3]-q.s)*direction;
 }
 
 function nearLine(x,z,a,b,radius){
@@ -169,30 +174,53 @@ export function createPlaces({world,camera,flags={}}){
     return dx*look.x+dz*look.z>.57*Math.hypot(dx,dz);
   }
   const ready=plan=>!world.authoredSiteInstances||world.authoredSiteInstances.has(plan.id);
-  let previous=null,x=Infinity,z=Infinity,until=0;
-  function update({position,heading,dt=0,speed=0,wetness=0}){
+  let previous=null,x=Infinity,z=Infinity,until=0,lastHeading,lastSpeed,lastValid,pass;
+  function interrupt(){previous=null;pass=null;}
+  function update({position,heading,dt=0,speed=0,wetness=0,grounded=true,collision=false,transitioning=false}){
     if(!enabled)return {};
+    const valid=grounded&&!collision&&!transitioning&&dt>=0&&dt<=.25;
+    if(valid!==lastValid)interrupt();
     until-=dt;
-    if(previous&&until>0&&Math.hypot(position.x-x,position.z-z)<14)return previous;
+    if(previous&&until>0&&Math.hypot(position.x-x,position.z-z)<14&&
+      Math.abs(heading-lastHeading)<.3&&(speed<0)===(lastSpeed<0)&&
+      (!previous.seaApproach||Math.abs(speed-lastSpeed)<Math.min(.4,.03*speed)||speed===lastSpeed))return previous;
+    const elapsed=.2-until;
     until=.2;x=position.x;z=position.z;
+    lastHeading=heading;lastSpeed=speed;lastValid=valid;
     const q=county.nearest(x,z,{radius:13});
     const onRoad=q&&q.distance<=q.width*.5+ROAD_SHOULDER&&
       (!Number.isFinite(position.y)||Math.abs(q.surfaceY-position.y)<2.2);
     const surface=onRoad?q:world.driveSurfaceAt(x,z,position.y);
-    const direction=surface&&(-Math.sin(heading)*surface.tx-Math.cos(heading)*surface.tz)<0?-1:1;
+    const alignment=surface&&(-Math.sin(heading)*surface.tx-Math.cos(heading)*surface.tz);
+    const direction=alignment<0?-1:1;
     const site=onRoad&&speed>=0?turnouts.candidate(position,q.road,direction,heading):null;
     const meridian=distance(position,dome),screen=distance(position,cinema);
     const lido=distance(position,baths),exit=distance(position,court);
     const cinemaPos=screen<225&&localPoint(cinema,x,z);
     const bathsPos=lido<145&&localPoint(baths,x,z);
     const domePos=meridian<110&&localPoint(dome,x,z);
-    const remaining=onRoad&&q.edge===RESERVOIR_ROAD?(house.s-q.s)*direction:Infinity;
+    const forward=valid&&onRoad&&speed>=0&&Math.abs(alignment)>.7;
+    const hidden=forward?hiddenMetres(county,q,direction):-1;
+    // Stillwater's pickup faces increasing stations. An uninterrupted
+    // approach from that side must cross the cottage before F04 or F06.
+    const remaining=forward&&direction===1&&q.edge===RESERVOIR_ROAD&&
+      q.structure==='ground'?house.s-q.s:Infinity;
+    if(remaining>=455||remaining<=-300)pass=null;
+    else{
+      const continuous=pass&&q.s>=pass.s-.2&&
+        q.s-pass.s<=.25+1.25*Math.max(pass.speed,speed)*elapsed;
+      pass={s:q.s,speed,armed:remaining>5||!!(continuous&&pass.armed)};
+    }
     previous={
       site,road:surface?.id||'',parent:surface?.road?.parent,direction,
       community:!!surface?.road?.urban||exit<570||screen<420||lido<340,
       view:Math.abs(speed)<.65?viewFrom(world,camera):null,
       coast:coastDistance(x,z)<480,
-      seaApproach:onRoad&&speed>=0?hiddenApproach(q,direction):null,
+      seaApproach:hidden>=0?q.edge:null,
+      // W01, pause, W02 take 10 s. The regulator takes another 2.87 s.
+      // Leave slack for the survey cadence and the sequence handoff.
+      seaCanStart:hidden>=13.75*speed&&hidden>=0,
+      seaCanOpen:hidden>=3.25*speed&&hidden>=0,
       cinema:screen<300,
       bakeryFacing:!!cinemaPos&&distance(position,shop)<92&&faces(position,heading,shop),
       screenFacing:!!cinemaPos&&cinemaPos.z<12&&cinemaPos.z>-146&&
@@ -206,10 +234,10 @@ export function createPlaces({world,camera,flags={}}){
       houseNear:distance(position,house)<320,
       houseFacing:distance(position,house)<95&&faces(position,heading,house),
       houseAhead:remaining>36&&remaining<455,
-      housePassed:remaining< -14&&remaining> -300,
+      housePassed:remaining< -14&&!!pass?.armed,
     };
     return previous;
   }
-  return {update,house,sites:turnouts.sites,site:turnouts.entry,
-    dispose(){turnouts.dispose();nearby.delete(world);}};
+  return {update,interrupt,house,sites:turnouts.sites,site:turnouts.entry,
+    dispose(){interrupt();turnouts.dispose();nearby.delete(world);}};
 }

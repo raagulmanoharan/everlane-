@@ -1,8 +1,9 @@
-// Chromium exercises the real title and pause menus. Storage and engine
-// callbacks are fixtures here. Run from the repository root.
+// Chromium exercises the real title and pause menus plus a legacy browser
+// save across reloads. Engine callbacks are fixtures. Run from project root.
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {readAtlas} from '../world/read-atlas.mjs';
 
 const {chromium}=createRequire(import.meta.url)('playwright');
 const dir='artifacts/v3/journey-menu';
@@ -32,8 +33,8 @@ try{
   const calls=()=>page.evaluate(()=>window.menuTest.calls);
   const focus=()=>page.evaluate(()=>document.activeElement.dataset.menuAction);
   const capture=name=>page.screenshot({path:dir+'/'+name+'.jpg',quality:64,animations:'disabled'});
-  async function launch(journey={}){
-    await page.goto(origin);
+  async function launch(journey={},query=''){
+    await page.goto(origin+query);
     for(const path of ['/src/entry.css','/style.css','/src/county-map.css'])await page.addStyleTag({url:path});
     await page.evaluate(async journey=>{
       document.querySelector('#app').hidden=false;
@@ -133,6 +134,75 @@ try{
   await click('drive');
   await click('free');
   assert.deepEqual(await calls(),[['elsewhere',false],'resume']);
+
+  await launch({hasJourney:false,free:true},'/?qa=1&mode=free');
+  await click('drives');
+  assert.ok(await page.locator('.drive-list a').evaluateAll(links=>links.every(link=>{
+    const query=new URL(link.href).searchParams;
+    return query.get('qa')==='1'&&query.get('mode')==='free';
+  })));
+  await key('Escape');
+  await click('settings');
+  await page.locator('#setting-sound').press('ArrowLeft');
+  assert.deepEqual(await page.evaluate(()=>['','.qa'].map(suffix=>
+    JSON.parse(localStorage.getItem('everwild.interface.v1'+suffix)).sound)),[71,69]);
+
+  // Replay a previous v1 story with no reversal flag and a large v1 road
+  // history. Only IDs and lengths are needed to decode the saved ranges.
+  const roads=[...readAtlas().roads.values()].filter(r=>r.length>60).slice(0,2048)
+    .map(r=>[r.id,{id:r.id,length:r.length,count:0}]);
+  async function migrate({roads,seed}){
+    const map=document.createElement('script');
+    map.type='importmap';
+    map.textContent=JSON.stringify({imports:{three:'/node_modules/three/build/three.module.js'}});
+    document.head.append(map);
+    const {createJourneySession}=await import('/src/narrative/modes.js');
+    const {readNarrativeState,STORY_KEY}=await import('/src/narrative/director.js');
+    const {createKnowledge,knowledgeKeys}=await import('/src/narrative/knowledge.js');
+    const [header,...keys]=knowledgeKeys().slice(0,33);
+    if(seed){
+      const state=readNarrativeState();
+      delete state.reversed;
+      state.elapsed=13670;
+      state.heard.W02=true;
+      localStorage.setItem(STORY_KEY,JSON.stringify(state));
+      // Freeze the old v1 partition and range representation in this fixture.
+      const buckets=keys.map(()=>[]);
+      for(const [id] of roads){
+        let hash=0;
+        for(let i=0;i<id.length;i++)hash=(31*hash+id.charCodeAt(i))|0;
+        buckets[hash&31].push([id,[[2,28,1],[31,46,.68]]]);
+      }
+      buckets.forEach((data,i)=>localStorage.setItem(keys[i],JSON.stringify({version:1,roads:data})));
+      localStorage.setItem(header,JSON.stringify({version:1,parts:keys.map((_,i)=>i),places:[],hints:[]}));
+    }
+    const before=[header,...keys,STORY_KEY].map(k=>localStorage.getItem(k));
+    const session=createJourneySession(new URLSearchParams(location.search),localStorage);
+    if(!session.begin())throw Error('Legacy journey was rejected');
+    if(session.free){
+      for(const key of [header,...keys,STORY_KEY])session.storage.removeItem(key);
+    }else{
+      const county={roads:new Map(roads),trunkNodes:[],manifest:{trunk:{minZ:-69760,maxZ:1760}}};
+      const world={county,authored:()=>({all:()=>[]})};
+      const story=readNarrativeState(session.storage);
+      if(story.elapsed!==13670||story.reversed!==false||!story.heard.W02)throw Error('Story did not migrate');
+      const memory=createKnowledge({world,storage:session.storage,story});
+      if(memory.persistenceError)throw Error(memory.persistenceError);
+      if(roads.some(([id])=>memory.strength(id,12)!==1||
+          memory.strength(id,29)!==0||memory.strength(id,35)!==.68))throw Error('Missing road history');
+      memory.save();
+    }
+    const after=[header,...keys,STORY_KEY].map(k=>localStorage.getItem(k));
+    if(after.some((value,i)=>value!==before[i]))throw Error('Rewrote saved journey on entry');
+    return {mode:session.mode,records:after.length,bytes:after.join('').length};
+  }
+  assert.equal(roads.length,2048);
+  for(const [i,mode] of ['elsewhere','free','elsewhere'].entries()){
+    await page.goto(origin+'/?mode='+mode);
+    const result=await page.evaluate(migrate,{roads,seed:i===0});
+    assert.equal(result.mode,mode);
+    console.log('Migration '+mode,roads.length,result.records,result.bytes);
+  }
   assert.deepEqual(errors,[]);
   assert.deepEqual(overflow,[],'Home menu buttons and notices must fit in the viewport');
   console.log('Journey menu passed · 1280×800, 680×600, 390×844, 844×390 · captures in '+dir);

@@ -31,12 +31,12 @@ const defaults = {
   motion: false,
   fps: false,
 };
-export function readUISettings(storage) {
+export function readUISettings(storage,key=STORAGE) {
   let saved = {};
   try {
     saved =
       JSON.parse(
-        (storage ?? globalThis.localStorage).getItem(STORAGE) || "{}",
+        (storage ?? globalThis.localStorage).getItem(key) || "{}",
       ) || {};
   } catch {}
   const finite = (key, min, max) =>
@@ -60,7 +60,8 @@ export function createGameUI() {
   const game = document.getElementById("game");
   // Optional local display for checking frame pacing on a real device.
   // The URL never overwrites the player's saved HUD preference.
-  const timings=new URLSearchParams(location.search).get('stats')==='1';
+  const params=new URLSearchParams(location.search),timings=params.get('stats')==='1';
+  const settingsKey=STORAGE+(params.has('qa')?'.qa':'');
   const frameRate=createFrameRateMeter(),fpsOutput=document.createElement("output");
   fpsOutput.className="fps-meter";fpsOutput.hidden=true;fpsOutput.setAttribute("aria-live","off");hud.append(fpsOutput);
   game.tabIndex = -1;
@@ -147,7 +148,7 @@ export function createGameUI() {
     ready = false,
     callbacks = {},
     lastPanelOpener = null;
-  const settings = readUISettings();
+  const settings = readUISettings(undefined,settingsKey);
   const info = document.getElementById("hud-controls"),
     infoButton = document.getElementById("controls-toggle");
   // Reuse the pause-menu controls so the compact overlay stays in sync.
@@ -204,6 +205,7 @@ export function createGameUI() {
     panel = next;
     lastPanelOpener = opener || lastPanelOpener;
     menu.dataset.panel = next;
+    if(next==="new-journey")menu.querySelector('[data-reset-failed]').hidden=true;
     if(next==="settings"){
       const replay=menu.querySelector('[data-menu-action="replay-intro"]');
       replay.hidden=!callbacks.canReplay||callbacks.journey?.blocked;
@@ -242,29 +244,36 @@ export function createGameUI() {
     document.getElementById("game").inert = true;
     menu.querySelector("#menu-title").textContent =
       context === "home" ? "ELSEWHERE" : "Paused";
+    callbacks.onPause?.();
     const journey=callbacks.journey;
+    const changed=journey?.error==='changed';
     const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
     primary.querySelector("span").textContent=journey?.hasJourney?"Continue":"New Journey";
     primary.hidden=!!journey?.blocked;
-    menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney;
+    menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney||changed;
     const free=menu.querySelector('[data-menu-action="free"]');
     free.textContent=started&&journey?.free?"Resume Free Drive":"Free Drive";
     const warning=menu.querySelector('[data-save-notice]');
     warning.hidden=!journey?.error;
-    warning.textContent=journey?.blocked?"This journey can’t be read safely. It has been kept intact.":"Saving is unavailable. This drive may not be saved.";
+    warning.textContent=changed?"Your journey changed in another tab. Reload to continue.":
+      journey?.blocked?"This journey can’t be read safely. It has been kept intact.":"Saving is unavailable. This drive may not be saved.";
     menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))
       el.hidden = context !== "pause";
     for (const el of menu.querySelectorAll("[data-home-only]"))
       el.hidden = context !== "home";
-    callbacks.onPause?.();
     menu.scrollTop = 0;
     setPanel(context === "pause" ? "map" : "overview");
     if(context === "home")(primary.hidden||journey?.free?free:primary).focus({preventScroll:true});
   }
   function resume() {
     frameRate.reset();fpsOutput.textContent="— FPS";
-    if (!ready||callbacks.journey?.blocked&&!callbacks.journey.free) return;
+    if (!ready) return;
+    const journey=callbacks.journey;
+    if(journey&&!journey.free&&(journey.blocked||journey.current?.()===false)){
+      open("home");
+      return;
+    }
     started = true;
     menu.hidden = true;
     callbacks.onPanel?.(null);
@@ -324,7 +333,7 @@ export function createGameUI() {
     updateSettings();
     let saved = true;
     try {
-      localStorage.setItem(STORAGE, JSON.stringify(settings));
+      localStorage.setItem(settingsKey, JSON.stringify(settings));
     } catch {
       saved = false;
     }
@@ -449,6 +458,14 @@ export function createGameUI() {
       callbacks = value;
       if(value.journey&&!value.journey.free){
         menu.querySelectorAll('[data-menu-action="drives"],[data-menu-panel="drives"]').forEach(el=>el.remove());
+      }else if(params.has('qa')){
+        // Keep a rehearsal inside its own save namespace on scenic reload.
+        for(const link of menu.querySelectorAll('.drive-list a')){
+          const url=new URL(link.href);
+          url.searchParams.set('qa',params.get('qa'));
+          url.searchParams.set('mode','free');
+          link.href=url.href;
+        }
       }
       for (const [key, value] of Object.entries(settings))
         callbacks.onSetting?.(key, value);

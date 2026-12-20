@@ -65,7 +65,38 @@ function passBoards(plan,direction){
   assert.equal(memory.visited(plan.id),false);
 }
 
-function approach(plan,id,speed){
+// Keep the named board inside the old heading cone, then change only the
+// view bounds, visibility, speed or terrain between that face and the eye.
+function boardLimits(plan){
+  const road=siteReceivingRoad(world,plan);
+  const board=journeyWayfinding(world,plan).find(s=>s.role==='entrance'&&s.id.endsWith(':120'));
+  const z=board.z+27,x=road.roadCenter(z),y=road.roadHeight(z);
+  const heading=Math.atan2(x-board.x,z-board.z);
+  const frame={position:{x,y,z},heading,speed:12,road:plan.receivingRoad.id};
+  const probe=new PerspectiveCamera(COCKPIT_VIEW.fov,16/9,.095,48000);
+  probe.position.set(x,y+1.25,z);
+  probe.rotation.y=heading+.52;
+  const sight=createGeography({world,camera:probe});
+  function reads(view,patch={}){
+    let named=false;
+    view.observe({...frame,...patch},(id,level)=>{if(id===plan.id&&level===2)named=true;});
+    return named;
+  }
+  assert.ok(reads(sight),plan.id+' legible in a wide view');
+  assert.ok(!reads(sight,{speed:35}));
+  assert.ok(!reads(sight,{visibility:0}));
+  probe.aspect=9/20;
+  probe.updateProjectionMatrix();
+  assert.ok(!reads(sight),plan.id+' outside the narrow view');
+  probe.rotation.y=heading;
+  assert.ok(reads(sight),plan.id+' back in view');
+  const ridge=Object.create(world);
+  ridge.groundHeightAt=(u,v)=>Math.abs(v-(board.z+13.5))<3?y+10:world.groundHeightAt(u,v);
+  assert.ok(!reads(createGeography({world:ridge,camera:probe})),plan.id+' behind a rise');
+}
+boardLimits(world.authored().plan('departure_court'));
+
+function approach(plan,id,speed,weather){
   const memory=fresh(),edge=plan.journey.edges.find(e=>e.id===id);
   const dir=id==='main'?1:-1, n=Math.ceil(edge.length/(speed*.2)), dt=edge.length/speed/n;
   const observed=[];
@@ -74,7 +105,7 @@ function approach(plan,id,speed){
     const q=sampleJourney(plan,id,dir===1?i/n:1-i/n);
     const point={...sitePoint(plan,q.x,q.z),y:q.y};
     const frame=sample(point,plan.angle+Math.atan2(-q.tx*dir,-q.tz*dir),speed,dt);
-    memory.update(frame);
+    memory.update({...frame,weather});
     const level=memory.level(plan.id);
     if(level>0&&level!==observed.at(-1)?.level)observed.push({level,metres:Math.round(i*edge.length/n)});
   }
@@ -94,6 +125,11 @@ for(const plan of plans){
   passBoards(plan,1);
   const main=approach(plan,'main',13);
   const back=approach(plan,'exit',17);
+  // Rain and mist can shorten the glimpse. An early arrival on the
+  // site itself still counts from either direction.
+  const wet={daylight:.08,rainIntensity:.9,mist:.9};
+  approach(plan,'exit',10,wet);
+  approach(plan,'main',18,wet);
   matrix.push([plan.id,...[main,back].map(records=>records.map(e=>e.level+'@'+e.metres).join(' '))]);
 }
 console.table(matrix);

@@ -55,19 +55,28 @@ export function createGeography({world,camera}) {
   }
 
   let sight;
+  const projected=new Vector3();
   function visible(position,target,heading,distance) {
     const dx = target.x-position.x, dz = target.z-position.z;
     if (camera?.getWorldDirection) camera.getWorldDirection(ahead);
     else ahead.set(-Math.sin(heading),0,-Math.cos(heading));
-    return dx*ahead.x+dz*ahead.z > .73*distance;
+    if(!(dx*ahead.x+dz*ahead.z > .73*distance))return false;
+    if(camera?.isPerspectiveCamera){
+      // The heading cone alone can include an off-screen board on a
+      // portrait display, or a skyline above the top of the windscreen.
+      projected.copy(target).project(camera);
+      if(!(Math.abs(projected.x)<=1&&Math.abs(projected.y)<=1&&Math.abs(projected.z)<=1))return false;
+    }
+    return true;
   }
-  function clear(position,target) {
-    if (sight?.target === target && Math.hypot(position.x-sight.x,position.z-sight.z) < 18)
+  function clear(position,target,reuse=18) {
+    const {x,y,z}=camera?.isPerspectiveCamera?camera.position:
+      {x:position.x,y:position.y+1.25,z:position.z};
+    if (sight?.target === target && Math.abs(y-sight.y)<1 && Math.hypot(x-sight.x,z-sight.z) < reuse)
       return sight.clear;
-    const {x,y,z} = position;
-    sight = {x,z,target,clear:false};
+    sight = {x,y,z,target,clear:false};
     for (let i=1; i<9; i++) {
-      const t = i/9, height = (y+1.25)*(1-t) + target.y*t;
+      const t = i/9, height = y*(1-t) + target.y*t;
       if (world.groundHeightAt(x+(target.x-x)*t,z+(target.z-z)*t) > height) return false;
     }
     return sight.clear = true;
@@ -100,11 +109,13 @@ export function createGeography({world,camera}) {
     if (gate && Math.abs(z-gate.gate.z) < 190) {
       const receiving = siteReceivingRoad(world,p);
       if (Math.abs(y-receiving.roadHeight(z)) > 3) return;
-      gate.signs ??= journeyWayfinding(world,p).filter(sign => sign.role === 'entrance');
+      gate.signs ??= journeyWayfinding(world,p).filter(sign => sign.role === 'entrance')
+        .map(sign=>({...sign,y:world.groundHeightAt(sign.x,sign.z)+(p.signSpec?.center??2.2)}));
       for (const sign of gate.signs) {
         const d = Math.hypot(sign.x-x,sign.z-z);
         // Both faces of the actual entrance boards carry the site name.
-        if (d < 18+27*range && Math.abs(speed)<33 && visible(position,sign,heading,d))
+        if (d < 18+27*range && Math.abs(speed)<33 && visible(position,sign,heading,d)
+          &&clear(position,sign,3))
           return mark(p.id,2);
       }
     }

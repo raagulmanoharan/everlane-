@@ -62,6 +62,7 @@ export function meridian({world,scene,sound},plan){
     if(!state.variants.amber){age=-1;seen=false;}
     lit=false;
     if(!current){
+      age=-1;seen=false;
       if(puddle)puddle.mesh.visible=false;
       return;
     }
@@ -72,18 +73,23 @@ export function meridian({world,scene,sound},plan){
     const wet=Math.min(1,Math.max(0,((wetness??0)-.32)/.41))*Math.min(1,Math.max(0,(185-distance)/50));
     if(wet>0&&!puddle){puddle=createCourtReflection(plan);scene.add(puddle.mesh);}
     if(!puddle)return;
-    if(places.dome&&!seen&&state.variants.amber&&power>.6&&wet>.01){
+    if(distance>145)seen=false;
+    if(drive&&places.dome&&!seen&&!state.evidence?.sawAmber&&state.variants.amber&&power>.6&&wet>.01&&
+       !frame.hazard&&!frame.transitioning&&!frame.unsafe&&!state.sequence&&!state.ride&&
+       !(state.elapsed<state.quietUntil)){
       seen=true;age=0;
     }
     if(age>=0){
       if(age<4.9&&age+dt>=4.9&&wet>0&&places.dome)sound?.foley?.('drop',.48);
       age+=dt;
-      if(!wet||age>6.1||power<.6)age=-1;
+      if(!wet||age>6.1||power<.6||!drive)age=-1;
     }
     lit=age>=0;
     puddle.update(wet,daylight??.5,time,age);
   }
-  return {update,get state(){return {moving:!!drive,angle,puddle:!!puddle?.mesh.visible,amber:lit};},
+  return {update,
+    get amberSurface(){return lit&&age>.45&&age<5.65?puddle.mesh:null;},
+    get state(){return {moving:!!drive,angle,puddle:!!puddle?.mesh.visible,amber:lit};},
     dispose(){
       drive?.dispose();puddle?.mesh.removeFromParent();
       puddle?.mesh.geometry.dispose();puddle?.mesh.material.dispose();

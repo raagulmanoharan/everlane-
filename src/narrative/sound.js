@@ -241,10 +241,11 @@ export function createNarrativeSound({app, audio, fetcher = globalThis.fetch}) {
   }
 
   function fx(id, level = 1) {
-    if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0)) return;
+    if (!Object.hasOwn(FOLEY, id) || !connect() || contacts.size >= 6 || !(level > 0) || muted('effects')) return false;
     if (!buffers.has(id)) buffers.set(id, makeFoley(bus.context, id));
     const rate = id === 'step' ? [1, .914, 1.077, .968][step++ % 4] : 1;
     contacts.add(player(buffers.get(id), 'effects', unit(level), FOLEY[id].pan, {rate}));
+    return true;
   }
   function bed(id, gain, pan, hz, rate, channel = 'effects') {
     let loop = beds.get(id);

@@ -32,12 +32,12 @@ const quiet={radio:false,memory:false};
     {phase:'deterioration',declineAt:300,duration:0},{reversed:null},{offerAt:-5},{decline:1.1}])
     assert.equal(validStoryRecord(JSON.stringify({...old,...broken})),false);
 }
-function visit(seed={},flags={},data=new Map()){
+function visit(seed={},flags={},data=new Map(),passenger){
   const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
   if(!data.has(key))storage.setItem(key,JSON.stringify({...readNarrativeState(),...seed}));
   const knowledge=createKnowledge({world,storage,qa:true});
   const cues=[],sound={say:line=>cues.push(line.id),cancel(){},setSignal(v){this.signal=v;}};
-  const director=createDirector({knowledge,sound,storage,qa:true,flags});
+  const director=createDirector({knowledge,sound,storage,qa:true,flags,passenger});
   const frame={active:true,grounded:true,input:true,speed:12,dt:.25,
     position:{x:0,y:0,z:0},heading:0,places:{road:'trunk',direction:1}};
   function tick(seconds,changes={}){
@@ -177,6 +177,79 @@ function travel(a,road,seconds){
   assert.ok(!d.knowledge.firstTraversal(quarry)&&!d.state.heard.R06);
   assert.deepEqual(d.cues,[]);
 }
+
+// A fresh road can become stale while the observation is being spoken.
+// Keep the director stricter than the map's 180 ms sensor cadence.
+for(const interruption of ['reverse','turn','relocate']){
+  const a=visit(informed);
+  travel(a,quarry,14);
+  assert.deepEqual(a.cues,['R06a']);
+  const here=a.frame.places;
+  if(interruption==='reverse')a.tick(.25,{speed:-1});
+  if(interruption==='turn')a.tick(.25,{places:{...here,direction:-here.direction}});
+  if(interruption==='relocate'){
+    // Re-establish forward motion on the SAME edge before the director
+    // observes the new pose. A matching road ID alone cannot rescue R06.
+    a.knowledge.interrupt();
+    for(const index of [110,111]){
+      const p=roadStation(county,quarry,index);
+      a.knowledge.update({position:p,heading:p.yaw,speed:36,dt:.25});
+    }
+    assert.ok(a.knowledge.independent(quarry)&&!a.knowledge.firstTraversal(quarry));
+    a.tick(.25);
+  }
+  assert.equal(a.state.sequence,null,interruption);
+  a.tick(18);
+  assert.deepEqual(a.cues,['R06a']);
+  assert.ok(!a.state.heard.R06);
+}
+
+{
+  // A real early traversal must outlive eviction from the story's recent
+  // road summary. Supply intervening scheduler samples, then resume later.
+  const a=visit({elapsed:36*60},quiet);
+  travel(a,quarry,8);
+  assert.ok(a.knowledge.firstTraversal(quarry));
+  for(const road of [...county.roads.keys()].filter(id=>id!==quarry).slice(0,36))
+    a.tick(14,{places:{road,direction:1}});
+  assert.equal(a.state.memories.roads.length,32);
+  assert.ok(!a.state.memories.roads.some(r=>r.road===quarry));
+  Object.assign(a.state,informed);
+  a.director.save();a.knowledge.save();
+  const b=visit({}, {}, a.data);
+  travel(b,quarry,26);
+  assert.ok(!b.knowledge.firstTraversal(quarry));
+  assert.deepEqual(b.cues,[]);
+  // A genuine change of direction can still supply the alternative route
+  // to independence with neither a lift nor an observatory visit.
+  for(let i=113;i>=45;i--){
+    const p=roadStation(county,quarry,i,-1);
+    const f={position:p,heading:p.yaw,speed:36,dt:.25};
+    b.knowledge.update(f);
+    b.tick(.25,{...f,places:places.update(f)});
+  }
+  assert.deepEqual(b.cues,['R07a','R07b','R07c']);
+  assert.ok(b.state.evidence.independent&&!b.state.heard.R06);
+}
+
+{
+  // The actual Downs approach can admit the last hitchhiker only after
+  // both a live observation and the late-ride opportunity.
+  const survey=createPlaces({world}),bay=survey.site('downs');
+  for(const [minutes,observed,expected] of [[69,true,false],[75,false,false],[75,true,true]]){
+    const actor={update(f){this.offer=f.offer;return {phase:f.offer?'waiting':'idle'};}};
+    const a=visit({elapsed:minutes*60,offers:{photographer:1},evidence:{observed}},quiet,new Map(),actor);
+    for(let i=52;i>=30;i--){
+      const p=roadStation(county,bay.road,bay.index-i*bay.direction,bay.direction,1.8);
+      const frame={position:p,heading:p.yaw,dt:.25,speed:36};
+      a.tick(.25,{...frame,places:survey.update(frame)});
+    }
+    assert.equal(a.frame.places.site?.id,bay.id);
+    assert.equal(actor.offer?.id,expected?'hitchhiker':undefined);
+  }
+  survey.dispose();
+}
+console.log('Independent-road interruptions, early traversal after eviction, alternate R07 and Downs eligibility passed.');
 
 {
   const a=visit({elapsed:91*60,heard:{...informed.heard,R06:true},

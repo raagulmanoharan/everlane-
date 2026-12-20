@@ -1,4 +1,4 @@
-// ARC03. Real director, GLB decoding, rig, cabin, belt and weight hook.
+// ARC03 + ARC05. Real director, GLB decoding, rig, cabin, belt and weight hook.
 // Replace the HTTP transport and image decoding only. No GPU or audio device.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,6 +8,11 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {loadCharacter} from '../src/narrative/character.js';
 import {createDirector} from '../src/narrative/director.js';
 import {createPassenger} from '../src/narrative/passenger.js';
+import {readAtlas} from '../tools/world/read-atlas.mjs';
+import {World} from '../src/world.js';
+import {createCountyRoute} from '../src/county-route.js';
+import {createPlaces} from '../src/narrative/places.js';
+import {roadStation} from '../src/narrative/turnouts.js';
 
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
@@ -49,12 +54,12 @@ function savedRide(){
   visit.save();
   return store;
 }
-function host(store){
+function host(store,world={}){
   const scene=new Scene(),camera=new PerspectiveCamera(),car=new Group();
   scene.add(car);car.add(cabin);
   const loads=[],lines=[],fx=[];
   const sound={fx:id=>fx.push(id),say:cue=>lines.push(cue.id),cancel(){}};
-  const passenger=createPassenger({scene,world:{},camera,cockpit:{cabin},sound,
+  const passenger=createPassenger({scene,world,camera,cockpit:{cabin},sound,
     physics:{vehicle:{setPassengerLoad:kg=>loads.push(kg)}}});
   const director=createDirector({passenger,sound,storage:store});
   const frame={dt:.1,speed:12,input:true,active:true,mode:'cockpit',grounded:true,
@@ -81,7 +86,7 @@ function host(store){
     assert.deepEqual(fx,[]);
   }
   function close(){director.dispose();passenger.dispose();empty();}
-  return {director,passenger,advance,loads,lines,empty,seated,close};
+  return {director,passenger,advance,loads,lines,fx,empty,seated,close};
 }
 
 try{
@@ -249,6 +254,79 @@ try{
   }
   assert.equal(faults.length,8);
   console.log('ARC03 passed: failed and corrupt GLBs, stalled fetch, safe retry, bounded outage, reload, stale request, cabin and fresh offer.');
+
+  // Real photographer, verge survey, rig and hinged panel. The voice adapter
+  // records the requested captions but deliberately never decodes a take.
+  const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
+    county,seed:county.manifest.seedNumber,route:createCountyRoute(county),size:64
+  });
+  const places=createPlaces({world}),bay=places.site('narrows');
+  const incoming=roadStation(county,bay.road,bay.index-35,1,1.8);
+  const context={site:bay,road:bay.road,direction:1};
+  respond=available;
+  for(const interruption of ['pause','blur','switch','recovery','leave']){
+    const v=host(storage(),world);
+    v.director.state.elapsed=365;
+    function pose(p){
+      cabin.position.set(p.x,p.y,p.z);
+      cabin.rotation.y=p.yaw;
+      cabin.updateMatrixWorld(true);
+    }
+    pose(incoming);
+    const approaching={places:context,heading:incoming.yaw};
+    v.advance(.2,approaching);
+    await v.passenger.ready({id:'photographer',site:bay});
+    v.advance(.1,approaching);
+    assert.equal(v.passenger.status.phase,'waiting');
+    pose(bay.stop);
+    const stopped={places:context,heading:bay.heading,speed:0};
+    for(let i=0;i<120&&!v.lines.length;i++)v.advance(.1,stopped);
+    assert.equal(v.passenger.status.phase,'asking');
+    assert.equal(v.director.state.line,'B03');
+    v.advance(interruption==='blur'?3.8:.1,stopped);
+    if(interruption==='pause')v.advance(9,{...stopped,paused:true});
+    if(interruption==='blur'){v.director.interrupt();v.passenger.interrupt();}
+    if(interruption==='recovery'){
+      v.advance(2,{...stopped,active:false});
+      pose(incoming);
+    }
+    if(interruption==='leave'||interruption==='recovery'){
+      v.advance(.1,{...stopped,speed:interruption==='leave'?2:0});
+      assert.equal(v.passenger.status.phase,'missed');
+      v.advance(8,stopped);
+      assert.deepEqual(v.lines,['B03']);
+      assert.equal(v.director.state.line,null);
+      assert.ok(!v.director.state.ride&&!v.director.state.rides.photographer);
+      assert.equal(v.director.state.offers.photographer,1);
+      assert.deepEqual(v.loads,[]);
+      assert.ok(!v.fx.includes('hinge'));
+    }else{
+      if(interruption==='switch'){
+        v.advance(3.8,{...stopped,transitioning:true,mode:'third-person'});
+        assert.deepEqual(v.lines,['B03']);
+      }else{
+        assert.equal(v.director.state.line,null);
+        v.advance(4.1,stopped);
+        assert.deepEqual(v.lines,['B03','B03']);
+      }
+      // No hinge or mass on the last syllable, even for a late interruption.
+      assert.equal(v.director.state.line,'B03');
+      assert.equal(v.passenger.status.phase,'asking');
+      assert.ok(!cabin.getObjectByName('West Reach · nearside hinge'));
+      assert.deepEqual(v.loads,[]);
+      v.advance(.6,stopped);
+      assert.equal(v.passenger.status.phase,'entry');
+      v.advance(10,stopped);
+      assert.equal(v.passenger.status.phase,'riding');
+      assert.equal(v.loads.at(-1),71);
+      assert.deepEqual(v.lines,interruption==='switch'?['B03','B05']:['B03','B03','B05'],interruption);
+      assert.equal(v.fx.filter(id=>id==='hinge').length,1);
+      assert.equal(v.fx.filter(id=>id==='buckle').length,1);
+    }
+    v.close();
+  }
+  places.dispose();
+  console.log('ARC05 passed at The Narrows with a pause at 0.1s, late blur, view switch, relocation and drive-away.');
 }finally{
   globalThis.fetch=originalFetch;
   console.warn=warn;

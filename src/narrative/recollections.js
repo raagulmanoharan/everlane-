@@ -59,7 +59,7 @@ export function roadView(county,memories){
     const entry=memories[i];
     if(!Number.isFinite(entry.x)||!Number.isFinite(entry.z)||!entry.direction)continue;
     const q=county.nearest(entry.x,entry.z,{radius:10});
-    if(!q||q.distance>q.width*.5+3.25)continue;
+    if(!q||q.edge!==entry.road||q.distance>q.width*.5+3.25)continue;
     const road=q.road,index=q.index-road.start,direction=entry.direction;
     if(road.count<10)continue;
     // At the very start or end of a chart take a few stations back so
@@ -85,7 +85,9 @@ function negative(view){
   if(typeof document==='undefined')return null;
   const canvas=document.createElement('canvas');
   canvas.width=384;canvas.height=192;
-  const c=canvas.getContext('2d'),rain=/rain|storm|mist/i.test(view.weather||'');
+  const c=canvas.getContext?.('2d');
+  if(!c)return null;
+  const rain=/rain|storm|mist/i.test(view.weather||'');
   const sky=c.createLinearGradient(0,0,0,107);
   sky.addColorStop(0,rain?'#777d80':'#a8aca4');sky.addColorStop(1,'#ded6bc');
   c.fillStyle=sky;c.fillRect(0,0,384,192);
@@ -136,6 +138,7 @@ export function screening(county,plan,memories){
   const view=roadView(county,memories);
   if(!view)return null;
   const map=negative(view);
+  if(!map&&typeof document!=='undefined')return null;
   const material=new MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:0});
   const geometry=new PlaneGeometry(80.8,40.1),mesh=new Mesh(geometry,material);
   const p=sitePoint(plan,0,81.31);

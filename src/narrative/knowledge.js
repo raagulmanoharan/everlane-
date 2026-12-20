@@ -11,7 +11,7 @@ const EMPTY = Object.freeze([]);
 export function knowledgeKeys(qa = false) {
   const suffix = qa ? '.qa' : '';
   return [KNOWLEDGE_KEY + suffix,
-    ...Array.from({length: BUCKETS}, (_, i) => KNOWLEDGE_KEY + '.' + i + suffix)];
+    ...Array.from({length: BUCKETS * 2}, (_, i) => KNOWLEDGE_KEY + '.' + i + suffix)];
 }
 
 function partition(id) {
@@ -102,6 +102,7 @@ function localNetwork(world) {
       const alignment = (fx*q.tx+fz*q.tz)/Math.hypot(q.tx,q.tz);
       if (Math.abs(alignment) < .4) continue;
       const road = lookup(canonical(q.id));
+      if (!road || q.s < (road.min ?? 0)-.01 || q.s > road.length+.01) continue;
       const score = distance + (1-Math.abs(alignment))*7 + Math.abs(height-.65)*.4
         - (road === previous?.road ? .35 : 0);
       if (score < best) {
@@ -197,8 +198,11 @@ function localNetwork(world) {
 // from today's survey independently of the driver's physical knowledge.
 function knowledgeStore(storage, qa, network, geography) {
   const [key,...keys] = knowledgeKeys(qa);
-  const parts = keys.map(() => new Map());
-  const places = new Map(), memories = new Map(), dirty = new Set();
+  const parts = Array.from({length:BUCKETS},() => new Map());
+  const places = new Map(), memories = new Map(), hints = new Set(), dirty = new Set();
+  // A partition has two possible keys. The header selects its committed
+  // key. Original v1 headers already select the first bank (0 through 31).
+  let slots = new Array(BUCKETS), committed = null;
   let error = storage ? null : 'unavailable', changed = false;
 
   function check(value) {
@@ -209,36 +213,50 @@ function knowledgeStore(storage, qa, network, geography) {
     try { raw = storage.getItem(id); }
     catch { throw Error('unavailable'); }
     if (raw == null) return null;
+    if (id === key) committed = raw;
     const record = JSON.parse(raw);
     check(Number.isSafeInteger(record?.version));
     if (record.version !== 1) throw Error('unsupported');
     return record;
   }
+  function addHint(id) {
+    // A site can outlive its receiving road. Keep the association, but
+    // don't draw a wash, name or fragment at a retired road station.
+    const hint = geography.hint(id);
+    const road = hint && network.lookup(hint.road);
+    if (!road || !(hint.station >= (road.min ?? 0) && hint.station <= road.length)) return false;
+    memories.set(id,hint);
+    hints.add(id);
+    return true;
+  }
   function load() {
     const header = read(key);
     if (!header) return;
     check(Array.isArray(header.places) && Array.isArray(header.hints) && Array.isArray(header.parts));
-    for (const [id,value] of header.places) {
+    for (const pair of header.places) {
+      check(Array.isArray(pair) && pair.length === 2);
+      const [id,value] = pair;
       check(typeof id === 'string' && id.length && id.length <= 96 &&
         !places.has(id) && [1,2,3].includes(value));
       places.set(id,value);
     }
     // A later county release may retire a site or shorten a road.
     // Validate the stored records independently from today's geometry.
-    const hints=new Set(),loaded=new Set();
     for (const id of header.hints) {
       check(typeof id === 'string' && id.length && id.length <= 96 && !hints.has(id));
-      hints.add(id);
-      const hint = geography.hint(id);
-      if(hint)memories.set(id,hint);
+      if (!addHint(id)) hints.add(id);
     }
-    for (const i of header.parts) {
-      check(Number.isSafeInteger(i) && i >= 0 && i < BUCKETS && !loaded.has(i));
-      loaded.add(i);
-      const data = read(keys[i]);
+    for (const slot of header.parts) {
+      check(Number.isSafeInteger(slot) && slot >= 0 && slot < keys.length);
+      const i = slot % BUCKETS;
+      check(slots[i] == null);
+      slots[i] = slot;
+      const data = read(keys[slot]);
       check(Array.isArray(data?.roads) && data.roads.length);
       const seen=new Set();
-      for (const [id,ranges] of data.roads) {
+      for (const pair of data.roads) {
+        check(Array.isArray(pair) && pair.length === 2);
+        const [id,ranges] = pair;
         check(typeof id === 'string' && id.length && id.length <= 192 &&
           partition(id) === i && !seen.has(id) && Array.isArray(ranges) && ranges.length);
         seen.add(id);
@@ -268,6 +286,7 @@ function knowledgeStore(storage, qa, network, geography) {
       error = ['unsupported','unavailable'].includes(e.message) ? e.message : 'corrupt';
       places.clear();
       memories.clear();
+      hints.clear();
       for (const part of parts) part.clear();
     }
   }
@@ -275,19 +294,45 @@ function knowledgeStore(storage, qa, network, geography) {
   function save() {
     if (error && error !== 'write-failed') return false;
     if (!dirty.size && !changed) return true;
+    // A single localStorage write is atomic. For multiple writes stage
+    // only dirty partitions, then publish them and the places together.
+    // Quota failure or closing the tab leaves the previous map readable.
+    const publish = changed || dirty.size > 1;
+    const next = publish ? slots.slice() : slots;
+    const staged = [];
     try {
-      for (const i of dirty) {
-        storage.setItem(keys[i],JSON.stringify({version:1,roads:[...parts[i]]}));
+      if ((storage.getItem(key) ?? null) !== committed) {
+        error = 'changed';
+        return false;
       }
-      if (changed) {
-        const used = keys.map((_,i) => i).filter(i => parts[i].size);
-        storage.setItem(key,JSON.stringify({version:1,parts:used,places:[...places],hints:[...memories.keys()]}));
+      for (const i of dirty) {
+        if (publish) next[i] = slots[i] === i ? i+BUCKETS : i;
+        storage.setItem(keys[next[i]],JSON.stringify({version:1,roads:[...parts[i]]}));
+        if (publish) staged.push(keys[next[i]]);
+      }
+      if (publish) {
+        const header = JSON.stringify({version:1,parts:next.filter(Number.isInteger),
+          places:[...places],hints:[...hints]});
+        storage.setItem(key,header);
+        committed = header;
+        const previous = slots;
+        slots = next;
+        // Cleanup is optional. A browser crash here only leaves an
+        // unreferenced staging key, reused by the next batch.
+        for (const i of dirty) if (previous[i] != null) {
+          try { storage.removeItem?.(keys[previous[i]]); } catch {}
+        }
       }
       changed = false;
       dirty.clear();
       error = null;
       return true;
     } catch {
+      // Free staged space after a quota failure. All changes remain dirty
+      // in memory, so a later save can retry the complete batch.
+      for (const id of staged) {
+        try { storage.removeItem?.(id); } catch {}
+      }
       error = 'write-failed';
       return false;
     }
@@ -298,7 +343,7 @@ function knowledgeStore(storage, qa, network, geography) {
     parts[i].set(id,ranges);
     dirty.add(i);
   }
-  return {parts, places, memories, put, save, touch(){ changed = true; },
+  return {parts, places, memories, addHint, put, save, touch(){ changed = true; },
     get error(){ return error; }};
 }
 
@@ -323,9 +368,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
   }
   function recall(id) {
     if (!opacity() || memories.has(id) || visited(id)) return false;
-    const hint = geography.hint(id);
-    if (!hint) return false;
-    memories.set(id,hint);
+    if (!store.addHint(id)) return false;
     store.touch();
     revision++;
     return true;
@@ -375,7 +418,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     revision++;
   }
 
-  let sample, lastHit, preview, traversing, lastSpeed = 0;
+  let sample, lastHit, preview, traversing, lastSpeed = 0, lastX, lastZ;
   let elapsed = 0, saveIn = 12, interrupted = false, first = false, backing = false;
   let idle = 0, facing = 0;
   const look = camera?.quaternion?.clone?.();
@@ -439,6 +482,8 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     visibility = Math.max(0,Math.min(visibility,1-.6*mist-.25*rain));
     if (!sample) {
       sample = {x,y,z};
+      lastX = x;
+      lastZ = z;
       lastSpeed = speed;
       lastHit = network.locate(position,travel);
       if (lastHit && !interrupted && !reverse) {
@@ -450,6 +495,12 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
       }
       return;
     }
+    // The discovery interval can include several stationary frames. Those
+    // frames cannot buy distance for a jump on the last frame of the gate.
+    const limit = Math.max(speed,lastSpeed)*dt*1.5+2;
+    if ((x-lastX)**2+(z-lastZ)**2 > limit*limit) return interrupt();
+    lastX = x;
+    lastZ = z;
     elapsed += dt;
     if ((saveIn -= dt) <= 0) {
       store.save();
@@ -510,6 +561,7 @@ export function createKnowledge({world,storage,qa=false,story,camera}) {
     independentRoad, independent, firstTraversal, hints,
     recalled:id => memories.has(id),
     setStory(state){ story = state; },
+    get previewWeight(){ return PREVIEW; },
     get sourceOpacity(){ return opacity(); },
     get persistenceError(){ return store.error; },
     get revision(){ return revision; }};

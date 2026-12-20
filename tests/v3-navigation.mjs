@@ -39,7 +39,7 @@ const knowledge={
   visited:id=>visited.has(id),
   localRanges:id=>local.get(id)||[],
   ranges:id=>id==='spur'?[[0,230,.68]]:knowledge.localRanges(id),
-  strength:(id,s)=>knowledge.ranges(id).find(([a,b])=>s>=a&&s<=b)?.[2]||0
+  strength:(id,s)=>knowledge.ranges(id).reduce((v,[a,b,w])=>s>=a&&s<=b?Math.max(w,v):v,0)
 };
 const plan=createRoutePlanner(atlas,[],knowledge);
 const start={x:-200,y:0,z:0},home={x:580,y:0,z:0,id:'home'},bay={id:'bay',x:220,y:0,z:80};
@@ -104,6 +104,23 @@ assert.deepEqual(routeGuide(fork)(start),{},'A cached guide starts a fresh progr
 visited.delete('bay');
 knowledge.revision++;
 assert.equal(plan(start,bay),null,'A cached route cannot outlive its destination');
+// Five metres of physical travel between two sparse survey samples must
+// remain selectable at either edge. No selection through the deck above.
+local.set('shortcut',[[0,198,.68],[198,203,1],[203,400,.68]]);
+knowledge.revision++;
+for(const [x,expected] of [[196,198],[205,203]]){
+  const pin=mapPin(plan,atlas,{x,z:0},1);
+  assert.equal(pin.hit?.s,expected);
+  assert(Math.abs(pin.hit?.x-expected)<1e-7);
+  assert(Math.abs(pin.hit.offset-2)<1e-7);
+}
+assert.equal(mapPin(plan,atlas,{x:200,y:10,z:0},1).error,error);
+const regenerated=createRoutePlanner(atlas,[],knowledge);
+const rebound=regenerated(start,knownPin.hit);
+assert.equal(rebound.x,knownPin.hit.x);
+assert.notEqual(rebound.legs.at(-1).arc.section,knownPin.hit.section,'Use the new survey graph');
+assert.equal(regenerated(start,{...knownPin.hit,section:{...knownPin.hit.section,id:'removed'}}),null,
+  'A removed road must not silently move its pin to another one');
 const free=createRoutePlanner(atlas,[]);
 assert.equal(free(start,home).metres,780);
 assert.equal(routeGuide(free(start,bay))(start).name,'Hidden spur','Free Drive keeps distant named guidance');
@@ -136,12 +153,16 @@ const county=readAtlas(),world=Object.assign(Object.create(World.prototype),{
 });
 const sites=world.authored().all(),paths=mapRoads(county,sites,true);
 const history=createKnowledge({world});
-const summit=destinations(county,sites).find(p=>p.id==='north_observatory');
+const catalogue=destinations(county,sites);
+const summit=catalogue.find(p=>p.id==='north_observatory');
+assert(catalogue.every(p=>Number.isFinite(p.y)),'Every selectable destination has a surveyed elevation');
 const main=paths.find(p=>p.r.id===summit.id+'/main'),p=main.points;
 let reads=0;
 const survey=Object.create(county);
 survey.manifest={...county.manifest,get graph(){reads++;return county.manifest.graph;}};
+const setupStart=performance.now();
 const navigate=createRoutePlanner(survey,paths,history);
+const setupMs=performance.now()-setupStart;
 assert(mapPin(navigate,county,summit,.6).error);
 assert(mapPin(navigate,county,{x:summit.x,z:summit.z},.6).error);
 assert.equal(reads,0,'Invalid taps must not scan the graph');
@@ -157,7 +178,16 @@ const origin={...county.trunkAt(180),z:180};
 let calls=0;
 assert.equal(await navigate.planAsync(origin,goal,90,()=>++calls<3),null,'Cancel mid-index');
 assert.equal(reads,1);
-const trip=await navigate.planAsync(origin,goal,90);
+const movingTarget={...goal};
+let polls=0;
+const requestStart=performance.now();
+const trip=await navigate.planAsync(origin,movingTarget,90,()=>{
+  if(++polls===2){movingTarget.id='unknown';movingTarget.x+=200;}
+  return true;
+});
+const requestMs=performance.now()-requestStart;
+assert(polls>2&&trip&&trip.x===goal.x,'The selected target is fixed for the duration of a search');
+assert.equal(navigate(origin,movingTarget,90),null,'An unrelated target cannot inherit a stale cached route');
 assert(trip.metres>18000);
 assert.equal(navigate(origin,goal,90).legs,trip.legs,'Synchronous and yielding searches share one cache');
 assert.equal((await navigate.planAsync(origin,goal,90)).legs,trip.legs);
@@ -170,4 +200,70 @@ for(const line of [...chart,...mini])for(const [x,z] of line){
   assert(Math.hypot(x-summit.x,z-summit.z)<180,'No untravelled switchback appears on either map');
 }
 assert.equal(history.revision,before,'Neither planning nor tracing discovers a road');
+
+// Feed signed survey positions only to the guide, just as a car following
+// the route would. No unknown link should be exposed by the chart.
+function checkCues(route,expected,totals){
+  const locate=routeGuide(route),cue=turnNudge(),seen=new Set();
+  let last,time=0,arrived=false;
+  function drive(x,north,y){
+    const z=-north;
+    if(last)time+=50*Math.hypot(x-last.x,z-last.z);
+    last={x,y:y+.65,z};
+    const next=locate(last);
+    assert(!next.lost,'The guide must follow the surveyed road across an unknown gap');
+    if(totals)totals.samples++;
+    arrived=next.arrived;
+    if(arrived)assert(route.metres-time/50<25,'A nearby pass is not an arrival');
+    if(!next.arrow)return;
+    assert(!next.name&&next.metres<=120);
+    const hint=cue(next,20,time);
+    if(!hint||seen.has(hint.at))return;
+    seen.add(hint.at);
+    for(const [id,side] of expected){
+      if(route.legs.some(l=>l.arc.section.id===id&&Math.hypot(l.from.x-hint.at.x,l.from.z-hint.at.z)<.1)){
+        assert.equal(hint.side,side,id);
+        expected.delete(id);
+      }
+    }
+  }
+  traceRoute({moveTo:drive,lineTo:drive},{legs:route.legs});
+  assert(arrived);
+  if(totals){totals.nudges+=seen.size;totals.metres+=route.metres;}
+  assert.deepEqual([...expected.keys()],[],'Missing local cue at an actionable branch');
+}
+checkCues(trip,new Map([['terminal-fork-0-1','left']]));
+assert.equal(history.revision,before);
+const gaps=new Map([
+  ['sound',[['terminal-fork-0--1','right'],['peninsula-sound','left']]],
+  ['crescent',[['peninsula-crescent','right']]],
+  ['orchard_screen',[['orchard_screen/exit','right'],['orchard_screen/main','right']]]
+]);
+// All destinations are permitted but none of their connecting roads are
+// remembered. Use a fresh planner to time the first request separately
+// from the earlier cancellation, then check every released destination.
+const totals={destinations:catalogue.length,samples:0,metres:0,nudges:0};
+const ids=new Set(catalogue.map(d=>d.id));
+const cold=performance.now();
+const disconnected=createRoutePlanner(county,paths,{
+  visited:id=>ids.has(id),strength:()=>0,localRanges:()=>[]
+});
+const ready=performance.now();
+const address=mapPin(disconnected,county,summit,.6).hit;
+const selected=performance.now();
+const first=await disconnected.planAsync(origin,address,90);
+const found=performance.now();
+const repeat=await disconnected.planAsync(origin,address,90);
+const reused=performance.now();
+assert.equal(first.legs,repeat.legs);
+for(const d of catalogue){
+  const r=d===summit?first:disconnected(origin,d);
+  assert(r,d.id);
+  assert.deepEqual(lines(r),[]);
+  assert.deepEqual(lines(r,{...origin,reach:340}),[]);
+  checkCues(r,new Map(gaps.get(d.id)),totals);
+}
+console.log('North Meridian planner timings, ms',{setup:ready-cold,pin:selected-ready,
+  firstSearch:found-selected,cached:reused-found,priorSetup:setupMs,retryAfterCancel:requestMs});
+console.log('Disconnected network, surveyed centrelines at 20 m/s',totals);
 console.log('V3 destination permissions, familiar routes, local previews, turn cues and Meridian return passed.');

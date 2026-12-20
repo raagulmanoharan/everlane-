@@ -207,7 +207,7 @@ try {
   const sound=flags.narrative?createNarrativeSound({app:$('app'),audio:drivingAudio}):null;
   let intro=westStart||flags.narrative?null:crosstownIntro(county,params,driveStartStorage);
   const arrival=launch.play?null:personalArrival(county,flags,params,driveStartStorage);
-  const savedPose=launch.play?null:journey.resume(county);
+  const savedPose=launch.play?null:journey.resume(county,world);
   const firstBend=launch.play||(!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,{id:'elsewhere',road:'coast-feeder-88',index:776},-1):null;
   const scenic=destination?null:scenicDriveStart(world,params.get('route'));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
@@ -477,7 +477,7 @@ try {
     }
     if(!openingPending&&!film?.active&&!story?.locked&&!physics.recovery.pending&&
        !recoveryTransition.active&&!physics.damage.wrecked&&physics.vehicle.hasGroundContact())
-      journey.checkpoint(county,position,carYaw(),0,true);
+      journey.checkpoint(county,position,carYaw(),0,true,world);
   }
   window.addEventListener('pagehide',saveJourney);
   ui.connect({
@@ -533,7 +533,7 @@ try {
     onSetting(key,value){if(key==='sound'){drivingAudio.setVolume(value/100);secondBell?.setVolume(value/100);}if(key==='radio'){cockpit.radio.setVolume(value/100);sound?.setVolume('radio',value/100);}}
   });
   $('menu-toggle').addEventListener('click',()=>{if(!paused&&!story?.locked&&!photography.active&&!recoveryTransition.active&&!physics.recovery.pending)setPaused(true);});
-  const journal=journey.free?createDiscoveryJournal({world,seed:worldSeed,pauseMenu}):null;
+  const journal=journey.free?createDiscoveryJournal({world,seed:worldSeed,pauseMenu,qa}):null;
   const echoes=!plain&&journal?createCountyEchoes({scene,world,known:journal.state.found,playSound:playCountySound,qa}):null;
   const turnGuide=createTurnGuide(scene),hud=$('game-hud');
   const countyMap=createCountyMap({
@@ -642,7 +642,7 @@ try {
     if(valid&&!story?.locked&&!qaReplayController?.active&&!lab){
       const heading=carYaw(),grounded=physics.vehicle.hasGroundContact();
       knowledge?.update({position,heading,speed:-lastVelocity,weather:state,dt,grounded});
-      if(grounded)journey.checkpoint(county,position,heading,dt);
+      if(grounded)journey.checkpoint(county,position,heading,dt,false,world);
     }
     if(story){
       story.update(dt,position,-lastVelocity,state,cameras.mode,renderControls,valid,cameras.transitioning,

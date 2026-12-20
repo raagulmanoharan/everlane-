@@ -302,7 +302,12 @@ console.log('PASS: manifest, .ass times, early memory, save, offer, refusal, dep
   assert.ok(!v.state.variants.projection);
   v.frame.places.screenFacing = true;
   v.advance(1);
-  assert.ok(v.state.variants.projection && v.state.evidence.inconsistent);
+  assert.ok(v.state.variants.projection && !v.state.evidence.inconsistent,
+    'An armed screen without a renderer is not a witnessed event');
+  assert.equal(v.director.witness('sawAmber'), false);
+  assert.equal(v.director.witness('sawFilm'), true);
+  assert.equal(v.director.witness('sawFilm'), false);
+  assert.ok(v.state.evidence.inconsistent);
   v.frame.places.baths = true;
   v.advance(250);
   assert.ok(v.state.variants.pool);
@@ -583,3 +588,87 @@ console.log('PASS: two natural paths, inland and repeat-route evidence, paced de
   assert.ok(local.state.elapsed > 89);
 }
 console.log('PASS: isolated QA controls, flags, existing saves, bounded 32-road cache and unavailable storage');
+
+// ARC06. Memory and ending switches are independent. Deferred glass and
+// credits remain one continuous saved moment even across comparison drives.
+const shore={road:'coast',direction:1,seaApproach:'bay'};
+for(const memory of [false,true])for(const ending of [false,true]){
+  const flags={memory,ending,radio:false,passenger:false};
+  const v=visit({flags});
+  v.advance(38,{places:shore,speed:10},.1);
+  assert.deepEqual(v.ids(),memory?['W01','W02']:[]);
+  assert.equal(v.events.length,memory?1:0);
+  assert.equal(!!v.state.memories.window,memory);
+  Object.assign(v.state,{elapsed:6000,quietUntil:0,
+    evidence:{relationship:true,observed:true,independent:true,attachment:true}});
+  v.advance(1600,{places:{road:'land'}},.25);
+  assert.equal(v.state.phase==='disconnection',ending);
+  assert.equal(v.director.restart(),ending);
+  if(!ending){
+    assert.equal(v.state.decline,0);
+    assert.ok(!v.state.heard.farewell);
+    continue;
+  }
+  v.advance(310,{places:shore},.25);
+  assert.equal(v.events.filter(e=>e.type==='credits').length,memory?1:0);
+  assert.equal(v.state.phase,memory?'continued':'reversal');
+  v.director.save();
+  const back=visit({store:v.store});
+  back.advance(65,{places:shore},.1);
+  assert.deepEqual(back.events.map(e=>e.type),memory?[]:['window','credits']);
+  assert.deepEqual(back.ids(),[]);
+  assert.equal(back.state.phase,'continued');
+  if(!memory)assert.ok(back.events[0].payload.final);
+}
+for(const age of [5,31]){
+  const v=visit();
+  Object.assign(v.state,{elapsed:8200,reversedAt:7400,reversed:true,phase:'reversal'});
+  v.advance(age,{places:shore},.1);
+  v.director.save();
+  const before=v.store.getItem(STORY_KEY), {stage,age:offset}=v.state.finale;
+  assert.equal(stage,age===5?'window':'credits');
+  for(const flags of [{memory:false},{ending:false},{memory:false,ending:false}]){
+    const off=visit({store:v.store,flags});
+    off.advance(620,{places:shore},.25);
+    off.director.dispose();
+    assert.equal(off.state.phase,'reversal');
+    assert.deepEqual(off.ids(),[],'no early dialogue in a suspended ending');
+    assert.deepEqual(off.events,[]);
+    assert.equal(v.store.getItem(STORY_KEY),before);
+  }
+  const back=visit({store:v.store});
+  back.advance(72,{places:shore},.1);
+  assert.equal(back.events[0].payload.offset,offset);
+  assert.deepEqual(back.events.map(e=>e.type),stage==='window'?['window','credits']:['credits']);
+  assert.equal(back.state.phase,'continued');
+  const again=visit({store:v.store});
+  again.advance(620,{places:shore},.25);
+  assert.deepEqual(again.ids(),[]);
+  assert.deepEqual(again.events,[]);
+}
+
+// SEA01. A short remaining approach can still fit the glass after an
+// inland recording. It cannot fit the entire line plus the glass.
+{
+  const v=visit({flags:{radio:false}});
+  v.state.elapsed=910;
+  v.advance(19,{places:{...shore,seaCanStart:false,seaCanOpen:true}});
+  assert.deepEqual(v.ids(),[]);
+  v.advance(17,{places:{road:'inland'}});
+  assert.deepEqual(v.ids(),['W01','W02']);
+  v.advance(250,{places:{...shore,seaCanStart:false,seaCanOpen:false}});
+  assert.deepEqual(v.events,[]);
+  v.advance(1,{places:{...shore,seaCanStart:false,seaCanOpen:true}});
+  assert.deepEqual(v.events.map(e=>e.type),['window']);
+}
+{
+  const v=visit({flags:{radio:false}});
+  v.state.elapsed=70;
+  v.advance(6,{places:{...shore,seaCanStart:true,seaCanOpen:true}});
+  v.advance(7,{places:{...shore,seaCanStart:false,seaCanOpen:false}});
+  assert.deepEqual(v.ids(),['W01','W02']);
+  assert.deepEqual(v.events,[],'no late physical opening after acceleration');
+  v.advance(250,{places:shore});
+  assert.deepEqual(v.events.map(e=>e.type),['window']);
+}
+console.log('PASS: memory and ending combinations, deferred finale, cross-flag resumes and short coast approaches');

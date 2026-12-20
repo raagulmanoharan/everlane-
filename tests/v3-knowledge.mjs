@@ -3,6 +3,7 @@ import {Quaternion} from 'three';
 import {readAtlas} from '../tools/world/read-atlas.mjs';
 import {World} from '../src/world.js';
 import {createCountyRoute} from '../src/county-route.js';
+import {sitePoint} from '../src/authored-sites.js';
 import {roadStation} from '../src/narrative/turnouts.js';
 import {createKnowledge,KNOWLEDGE_KEY,knowledgeKeys} from '../src/narrative/knowledge.js';
 
@@ -113,6 +114,16 @@ drive(jump,inland,531,535);
 assert.equal(jump.strength(inland,station(inland,532).s),1);
 assert.equal(jump.strength(inland,station(inland,439).s),0);
 
+// Stationary time in the observation gate must not legitimise an
+// implausible one-frame jump when a recovery restores the velocity too.
+const spike = make();
+frame(spike,pose,{speed:0,dt:0});
+frame(spike,pose,{speed:0,dt:.17});
+const beforeSpike = chart(spike);
+frame(spike,station(inland,392),{speed:90,dt:.02});
+assert.deepEqual(chart(spike),beforeSpike);
+assert.equal(spike.strength(inland,pose.s+8),spike.previewWeight);
+
 // A fast pass still crosses the small survey arrival region. At ordinary
 // pace the same eastbound road progresses through four physical levels.
 const scenic = 'peninsula-sound', observed = make();
@@ -166,6 +177,28 @@ for (const hit of pair) {
 const unsupported = make();
 frame(unsupported,{...pose,y:pose.y+6});
 assert.deepEqual(chart(unsupported),[]);
+
+// Return Crossing passes under the trunk with 9 m of separation. Drive
+// both floors in both directions. A crossing produces no branch or pin.
+const echo = world.authored().plan('echo_underpass');
+const tunnel = echo.journey.underpass, exit = echo.journey.edges.find(e => e.id === 'exit');
+const centre = exit.points.findIndex(p => Math.hypot(p.x-tunnel.localX,p.z-tunnel.localZ)<.2);
+assert.ok(centre>8);
+for (const d of [-1,1]) {
+  const below = make(), above = make();
+  for (let n=-7;n<=7;n++) {
+    const i = centre+n*d, p = exit.points[i], next = exit.points[i+d];
+    const yaw = echo.angle+Math.atan2(p.x-next.x,p.z-next.z);
+    frame(below,{...sitePoint(echo,p.x,p.z),y:p.y+.55,yaw},{speed:12});
+    const z = tunnel.z+n*d*3;
+    frame(above,{...county.trunkAt(z),z,yaw:Math.atan2(-d*world.route.derivative(z),-d)},{speed:12});
+  }
+  assert.equal(below.strength('echo_underpass/exit',exit.points[centre].s),1);
+  assert.equal(below.strength('trunk',tunnel.z),0);
+  assert.equal(above.strength('trunk',tunnel.z),1);
+  assert.equal(above.strength('echo_underpass/exit',exit.points[centre].s),0);
+  assert.equal(above.visited(echo.id),false);
+}
 
 // Signed trunk stations, same topology test at a real highway interchange.
 const trunk = make(), node = county.trunkNodes[1];

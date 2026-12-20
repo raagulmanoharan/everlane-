@@ -11,10 +11,10 @@ export function journeyFixtures(p){
  const laneBox=(q,offset,y,w,h,d,material='concrete',solid=true)=>box(q.x+q.tz*offset,q.z-q.tx*offset,y,w,h,d,material,solid,q.angle);
  const pole=(q,height=7)=>{box(q.x,q.z,height/2,.20,height,.20,'wood',true);box(q.x,q.z,height-.6,3.6,.16,.18,'metal',false,q.angle);};
  const lamp=q=>{pole(q,5);box(q.x,q.z,4.9,.7,.12,.4,'lamp',false);lights.push({x:q.x,z:q.z,y:4.8});};
- function facade(q,width=12,height=10,depth=10){
+ function facade(q,width=12,height=10,depth=10,foundation=0){
   const transform=(x,z)=>({x:q.x+Math.cos(q.angle)*x+Math.sin(q.angle)*z,z:q.z-Math.sin(q.angle)*x+Math.cos(q.angle)*z});
   const b=(x,z,y,w,h,d,mat,solid=false)=>{const v=transform(x,z);box(v.x,v.z,y,w,h,d,mat,solid,q.angle);};
-  b(0,0,height/2,width,height,depth,'brick',true);b(0,0,height+.25,width+.6,.5,depth+.6,'metal');
+  b(0,0,(height-foundation)/2,width,height+foundation,depth,'brick',true);b(0,0,height+.25,width+.6,.5,depth+.6,'metal');
   for(let x=-width/2+2;x<width/2-1;x+=3.2)for(let y=2.5;y<height;y+=3.2){b(x,-depth/2-.12,y,1.8,2,.18,'metal');b(x,-depth/2-.23,y,1.4,1.65,.08,'glass');b(x,-depth/2-.28,y-1.1,2,.18,.48,'concrete');}
   b(0,-depth/2-.20,1.45,1.7,2.9,.20,'wood');b(0,-depth/2-.8,3.1,3,.18,1.7,'metal');b(width/2+.25,0,height*.48,.13,height*.95,.13,'metal');
   b(0,-depth/2-2,.10,width+3,.20,4,'concrete');
@@ -39,11 +39,17 @@ export function journeyFixtures(p){
   const q=at(main.length*.48,16);q.angle+=Math.PI/2;facade(q,18,7,11);lamp(at(main.length*.60,-6));
  }
  if(p.id==='departure_court'){
-  for(const [n,s]of [80,112,145,190,225,262,300,335].entries()){
-   const q=at(Math.min(s,main.length*.62),n%2?18:-18);q.angle+=n%2?Math.PI/2:-Math.PI/2;facade(q,12+(n%3)*2,8+(n%3)*3.2,12);
+  // The approach and the four-lane road diverge slowly. Start the wire
+  // run where the verge can take a pole, then set the west apartment in
+  // the wider gap after the next pole. Seat its downhill front in the
+  // grade. The same brick box owns collision.
+  for(const [n,s]of [80,130,145,190,225,262,300,335].entries()){
+   const q=at(Math.min(s,main.length*.62),n===1?20:n%2?18:-18);
+   q.angle+=n%2?Math.PI/2:-Math.PI/2;
+   facade(q,12+(n%3)*2,8+(n%3)*3.2,12,n===1?1.15:0);
    if(n%2===0)lamp(at(s,n%4===0?-7.5:7.5));
   }
-  let previous;for(let s=65;s<main.length*.68;s+=55){const q=at(s,8);pole(q);if(previous)wires.push({a:previous,b:q});previous=q;}
+  let previous;for(let s=95;s<main.length*.68;s=s===95?120:s+55){const q=at(s,8);pole(q);if(previous)wires.push({a:previous,b:q});previous=q;}
  }
  if(p.id==='orchard_screen')for(let s=55;s<main.length*.32;s+=24)for(const side of [-1,1])for(const row of [0,1]){const q=at(s,side*(12+row*14));trees.push({x:q.x,z:q.z,scale:.55+(s%5)*.07,conifers:false});}
  if(p.id==='winter_conservatory')for(let s=main.length*.58;s<main.length*.84;s+=16){const q=at(s,-13);trees.push({x:q.x,z:q.z,scale:.6,conifers:false});laneBox(q,0,.2,3,.4,7,'wood');}

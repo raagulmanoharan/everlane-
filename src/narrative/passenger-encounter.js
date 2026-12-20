@@ -387,8 +387,10 @@ export function createEncounter({
       act(dt,'approach',age,frame);
       if(age>=routeTime)change('asking');
     }else if(phase==='asking'){
-      act(dt,'approach',routeTime+age,frame);
-      if(age>=ask){
+      // A resumed question may outlast the original stop. Keep him at the
+      // glass until it finishes. Movement above still aborts immediately.
+      act(dt,'approach',routeTime+Math.min(age,ask),frame);
+      if(age>=ask&&!frame.requestPending){
         if(!safe(frame,site))abort();
         else beginEntry();
       }

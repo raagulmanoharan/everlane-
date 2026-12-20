@@ -27,7 +27,11 @@ const suites = {
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
   exploration: [
-    'v3-modes','v3-knowledge','v3-map','v3-navigation','v3-world','v3-narrative','v3-journey',
+    'v3-modes','v3-knowledge','v3-save-history','v3-map','v3-navigation','v3-world',
+    'v3-approaches','v3-approach-court','v3-presentation','v3-narrative','v3-journey',
+  ],
+  'exploration-browser': [
+    'v3-map-menu','v3-browser-history','v3-presentation-browser',
   ],
   narrative: [
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
@@ -55,7 +59,7 @@ const suites = {
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|exploration|world|roads]');
+  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|exploration|exploration-browser|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.

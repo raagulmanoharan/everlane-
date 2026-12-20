@@ -23,7 +23,7 @@ export function destinations(atlas,sites){
   }
   if(atlas.manifest.crosstown){
     const a=avenueAt(atlas,505);
-    places.push({id:'crosstown',name:'Crosstown Hill',x:a.x,z:a.z});
+    places.push({id:'crosstown',name:'Crosstown Hill',x:a.x,y:a.y,z:a.z});
   }
   return places;
 }

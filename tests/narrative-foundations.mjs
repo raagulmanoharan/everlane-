@@ -9,6 +9,7 @@ import {createPlaces} from '../src/narrative/places.js';
 import {RESERVOIR_ROAD, roadStation} from '../src/narrative/turnouts.js';
 import {createDirector, STORY_KEY} from '../src/narrative/director.js';
 import {CREDIT_SECONDS} from '../src/narrative/ending.js';
+import {onRoad} from './v3-approach-path.mjs';
 
 const observed = auditOpen();
 for (const drive of observed.inland) {
@@ -189,6 +190,10 @@ const at=index=>{
   const position=roadStation(county,RESERVOIR_ROAD,index);
   return {places:places.update({dt:.25,position,heading:position.yaw,speed:10}),position};
 };
+function crossHouse(){
+  for(const frame of onRoad(county,RESERVOIR_ROAD,149,175,10))places.update(frame);
+  return at(175);
+}
 function pickup(v){
   v.frame.places={site,road:RESERVOIR_ROAD,direction:1};
   v.actor.phase='idle';
@@ -221,7 +226,7 @@ for (const before of ['F03','F04']) {
   pickup(v);
   v.step(32);
   v.step(12,at(149));
-  v.step(11,at(175));
+  v.step(11,crossHouse());
   assert.ok(v.state.pending.house&&!v.state.variants.house);
   v.step(78,at(85));
   assert.deepEqual(v.cues,['F01','F02','F03','F04','F05']);
@@ -232,7 +237,7 @@ for (const before of ['F03','F04']) {
   v=v.reload();
   v.step(1300);
   pickup(v);
-  v.step(15,at(175));leave(v);
+  v.step(15,crossHouse());leave(v);
   assert.deepEqual(v.cues,['F06','F07']);
   v=v.reload();
   v.step(1500,{places:{site,road:RESERVOIR_ROAD}});

@@ -14,7 +14,7 @@ export async function createNarrative(options){
   const variants=flags.variants?createVariants(options):null;
   function onEvent(type,data){
     if(type==='window')return memory?.play(data) ?? false;
-    if(type==='restart')ending?.restore();
+    if(type==='restart'){places.interrupt?.();ending?.restore();}
     if(type==='credits'){
       if(data?.paneOffset!=null)memory?.play({physical:true,final:true,offset:data.paneOffset});
       ending?.titles(data?.offset);
@@ -31,6 +31,8 @@ export async function createNarrative(options){
     if(hidden)return;
     director.interrupt();
     passenger?.interrupt();
+    variants?.interrupt();
+    places.interrupt?.();
     hidden=true;
   }
   function blur(){blurred=true;interrupt();director.save();}
@@ -74,7 +76,7 @@ export async function createNarrative(options){
     const decline=flags.ending?state.decline:0;
     if(memory)memory.update(frame,passenger&&passenger.status.phase!=='idle',decline);
     else sound.mix({window:0,sea:0,speed:Math.abs(speed)*3.6,rain:frame.rain,decline});
-    variants?.update(frame,state);
+    variants?.update(frame,state,director.witness);
     if(ending){
       environment.recollectionAir=rememberedAir(state,position);
       environment.recollectionMist=Math.max(0,decline-.58)*.012;
@@ -99,6 +101,7 @@ export async function createNarrative(options){
       sites:()=>[...places.sites.values()],
       context:()=>({variants:variants?.state,sound:sound.state,where:frame.places,rider:passenger?.status,window:memory?.state,ending:ending?.state}),
       reset(){
+        places.interrupt?.();
         passenger?.reset();director.qa.reset();ending?.reset();memory?.reset();sound.stop();
         impactHold=0;locked=false;app.classList.remove('disconnected');
       },

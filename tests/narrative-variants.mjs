@@ -11,6 +11,7 @@ import {createPlaces} from '../src/narrative/places.js';
 import {roadStation,HOUSE_INDEX,RESERVOIR_ROAD} from '../src/narrative/turnouts.js';
 import {createVariants} from '../src/narrative/variants.js';
 import {roadView} from '../src/narrative/recollections.js';
+import {onRoad} from './v3-approach-path.mjs';
 
 const county=readAtlas(),scene=new Scene();
 const sign=new MeshStandardMaterial({opacity:.81}),roof=new MeshStandardMaterial();
@@ -61,6 +62,7 @@ set(site.stop);assert.ok(tick().light);
 assert.equal(roadView(county,[road]).road,site.road);
 set(roadStation(county,RESERVOIR_ROAD,149));
 assert.ok(!tick().house&&frame.places.houseAhead);
+for(const sample of onRoad(county,RESERVOIR_ROAD,149,175,10))places.update(sample);
 set(roadStation(county,RESERVOIR_ROAD,175));tick();
 assert.ok(frame.places.houseNear&&frame.places.housePassed);
 v.house=true;

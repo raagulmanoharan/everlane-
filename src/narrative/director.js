@@ -282,6 +282,9 @@ function pose(state, frame, offer) {
   const photo = key === 'photographer';
   const turn = line === 'B10' || line === 'P02' || line === 'P08' || line === 'H01';
   frame.offer = offer;
+  // The actor owns the door and may always walk away. Only the director
+  // knows whether the whole question survived a pause or recovery.
+  frame.requestPending = offer?.id === 'photographer' && !offer.asked;
   frame.exit = !!state.ride?.exit;
   frame.smile = photo && (line === 'B08a' || line === 'B08b' ||
     (!line && [3, 4].includes(state.sequence.index))) ? 1 : 0;
@@ -306,7 +309,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     (!memory && stored.sequence?.key === 'window') || (!variants && stored.sequence?.key === 'bakery') ||
     (!memory && stored.finale) ||
     (!ending && phases.indexOf(stored.phase) >= phases.indexOf('deterioration'));
-  const state = suspended ? fresh() : stored;
+  // Keep the saved world and its phase while an in-flight feature is off.
+  // Running a fresh scheduler here replays early speech even after ignition.
+  const state = suspended ? {...stored, ride: null, sequence: null, finale: null} : stored;
+  if (suspended) knowledge?.setStory(stored);
   if (!enabled || suspended) knowledge = null;
   function recollect(cue) {
     if (!knowledge || state.reversed || state.phase === 'disconnection') return;
@@ -396,7 +402,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   function begin(name) {
     const followup = name === 'R05' && state.pending.slowdown;
     state.sequence = {key: name, index: followup ? 4 : 0, wait: followup ? .65 : 0};
-    if (knowledge && name === 'R06') state.sequence.road = lastFrame?.places?.road;
+    if (knowledge && name === 'R06') {
+      state.sequence.road = lastFrame?.places?.road;
+      state.sequence.direction = lastFrame?.places?.direction;
+    }
     preparePhrase(state.sequence);
     save();
   }
@@ -407,6 +416,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
 
   function openWindow(frame, final, offset = 0) {
     const places = frame.places || {};
+    if (!memory || (final && !ending) || (!offset && places.seaCanOpen === false)) return;
     const approach = {approach: places.seaApproach, direction: places.direction, sound: 'sea',
       road: places.road, ...address(frame)};
     if (onEvent('window', {...approach, physical: true, final, offset}) === false) return;
@@ -467,12 +477,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     }
     if (!offer.shown && !state.ride && ['waiting', 'approach', 'asking', 'entry', 'riding'].includes(lastStatus))
       countOffer(id);
-    if (lastStatus === 'asking' && id === 'photographer' && !offer.asked && safe) {
-      offer.asked = true;
-      say('B03');
-    }
     if (lastStatus === 'riding' && !state.ride) {
       cancel();
+      // Boarding is a fresh interaction even if a pause exhausted the stop.
+      attention = Math.max(attention, 16);
       // Store a compact site, never a scene node, camera, or vehicle pose.
       state.ride = {id, site: {id: site.id, x: site.x, y: site.y, z: site.z, retreat: site.retreat,
         heading: site.heading, road: site.road, direction: site.direction, stop: site.stop}};
@@ -524,7 +532,8 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     // A saved remark about "this road" is meaningless on a different
     // stretch after a turn or reload. Leave a future opportunity open.
     if (knowledge && s?.key === 'R06' &&
-        (s.road !== places.road || !knowledge.independent(places.road))) {
+        (s.road !== places.road || s.direction !== places.direction || frame.speed < 0 ||
+         !knowledge.independent(places.road) || !knowledge.firstTraversal(places.road))) {
       cancel();
       return finish(frame, false);
     }
@@ -542,6 +551,8 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       if (lineTime > 1e-6) return;
       const said = state.line;
       cancel();
+      // The caption clock is authoritative, including muted or missing audio.
+      if (said === 'B03' && offer?.id === 'photographer') offer.asked = true;
       if (!s) return;
       recollect(said);
       if (said === 'R05e') {
@@ -595,15 +606,18 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       return state.decline >= .96 && !heard.farewell ? 'farewell' : null;
     if (state.reversed) {
       const first = memories.window;
-      if (memory && state.phase === 'reversal' && !state.finale && driving && places.seaApproach &&
+      if (memory && ending && state.phase === 'reversal' && !state.finale &&
+          driving && places.seaApproach && places.seaCanOpen !== false &&
           (!first || (first.approach === places.seaApproach && first.direction === places.direction) ||
             elapsed - state.reversedAt >= 7 * MINUTE)) return 'final';
       if (riders && variants && speed > .9 && places.site?.id !== skippedSite)
         return eligibleRiders(state, places)[0] || null;
       return null;
     }
-    if (memory && driving && !memories.window && places.seaApproach && elapsed >= 20)
-      return heard.window ? 'lower' : 'window';
+    if (memory && driving && !memories.window && places.seaApproach && elapsed >= 20) {
+      if (heard.window && places.seaCanOpen !== false) return 'lower';
+      if (!heard.window && places.seaCanStart !== false) return 'window';
+    }
     if (ending && earned(state)) return 'decline';
     if (riders && speed > .9 && places.site?.id !== skippedSite) {
       const id = eligibleRiders(state, places)[0];
@@ -616,7 +630,8 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       if (knowledge && !places.cinema && places.community && sourceStage(state) &&
           gentle > 6 && !state.evidence.cinema) return 'bakery';
     }
-    if (memory && !heard.window && elapsed >= 14 * MINUTE && gentle > 8) return 'window';
+    if (memory && !heard.window && !places.seaApproach && elapsed >= 14 * MINUTE && gentle > 8)
+      return 'window';
     if (riders && !state.offers.photographer && elapsed < state.photoPriorityUntil) return null;
     if (radio) {
       const parked = stopped >= 13 && stoppedHere && !lastFrame.driving && state.distance > 100;
@@ -645,15 +660,43 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
     if (stage === 2 && v.bakery && places.cinema && places.screenFacing !== false && !v.projection)
       v.projection = true;
     else if (stage && places.baths && !v.pool) v.pool = true;
-    else if (v.bakery && places.bakeryFacing && !evidence.foundBakery) evidence.foundBakery = true;
-    else if (v.house && (places.houseFacing || places.housePassed) && !evidence.foundHouse)
-      evidence.foundHouse = true;
     else if (stage === 2 && places.dome && elapsed > 50 * MINUTE && !v.amber) v.amber = true;
     else return;
-    if (road) road.changes++;
-    evidence.inconsistent = true;
-    quiet();
+    // Arming a local effect says nothing about what reached the player.
     save();
+  }
+
+  // Called by the host after a successful draw or an audible contact.
+  // Keep these receipts separate from geographical discoveries and offers.
+  function witness(name) {
+    const {evidence, variants: v} = state;
+    if (!variants || suspended || !safe || offer || state.sequence || state.reversed ||
+        state.phase === 'deterioration' || state.phase === 'disconnection' ||
+        state.elapsed < state.quietUntil || evidence[name]) return false;
+    const here = lastFrame.places || {};
+    const stage = knowledge ? sourceStage(state) : 2;
+    if (!stage) return false;
+    const accepted =
+      name === 'sawFilm' && stage === 2 && v.projection && here.screenFacing ||
+      name === 'sawAmber' && stage === 2 && v.amber && here.dome ||
+      name === 'sawPool' && v.pool && here.baths ||
+      name === 'foundHouse' && v.house && here.houseFacing ||
+      name === 'foundBakery' && v.bakery && here.bakeryFacing ||
+      name === 'heardScreen' && here.screenFacing && evidence.leftCinema ||
+      name === 'heardStroke' && here.baths && v.pool;
+    if (!accepted) return false;
+    evidence[name] = true;
+    if (name !== 'heardScreen' && name !== 'heardStroke') {
+      // A sighting just after resume may precede the first one-second sample.
+      if (here.road) {
+        if (road?.road !== here.road) road = rememberRoad(state, lastFrame, 0, false, knowledge);
+        if (road) road.changes++;
+      }
+      evidence.inconsistent = true;
+      quiet();
+    }
+    save();
+    return true;
   }
 
   function decline() {
@@ -755,7 +798,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   }
 
   function step(frame) {
-    if (!enabled) return state;
+    if (!enabled || suspended) return state;
     lastFrame = frame;
     const dt = Math.max(0, Math.min(.25, frame.dt || 0));
     const live = frame.active !== false && !frame.paused && !frame.collision && !frame.unsafe;
@@ -811,6 +854,10 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
       schedule(frame);
     }
     if ((state.sequence && counted) || state.line) dialogue(dt, frame);
+    // Start after advancing the previous take so the very first frame
+    // does not consume part of a newly started request.
+    if (lastStatus === 'asking' && offer?.id === 'photographer' && !offer.asked && !state.line)
+      say('B03');
     return state;
   }
 
@@ -821,7 +868,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   }
 
   function force(name, site = lastFrame?.places?.site, resume = false) {
-    if (!enabled) return false;
+    if (!enabled || suspended || (!memory && ['window', 'final', 'credits'].includes(name))) return false;
     if (name === 'exit' && state.ride) {
       cancel();
       state.sequence = null;
@@ -902,7 +949,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   } : undefined;
 
   return {
-    state, update, restart, save, interrupt, qa: debug,
+    state, update, restart, save, interrupt, witness, qa: debug,
     get resumeOffer() { return offer?.resume ? offer : null; },
     dispose() { interrupt(); save(); }
   };

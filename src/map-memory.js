@@ -1,5 +1,5 @@
 import {northing,project,unproject} from './map-projection.js';
-import {traceStations} from './county-route-planner.js';
+import {firstOverlap,traceStations} from './county-route-planner.js';
 import {COUNTY} from './county-config.js';
 
 // The highway's stations are signed world z rather than path distance.
@@ -47,7 +47,9 @@ export function createLocalMemory(world,paths,knowledge,reach){
     if(x!==centreX||z!==centreZ)locate(x,z);
     for(const {id,points,start,end,min,max,cache} of runs){
       let used=0;
-      for(const [lo,hi,weight] of knowledge.ranges(id)){
+      const ranges=knowledge.ranges(id);
+      for(let i=firstOverlap(ranges,min);i<ranges.length;i++){
+        const [lo,hi,weight]=ranges[i];
         if(lo>=max)break;
         const a=Math.max(min,lo),b=Math.min(max,hi);
         if(!(weight>0)||b<=a)continue;
@@ -169,7 +171,7 @@ export function createMemoryChart(world,paths,knowledge){
       const approach=approaches.get(id),r=approach?.r||atlas.roads.get(id);
       for(const [a,b,weight] of ranges){
         if(!(weight>0)||b<=a)continue;
-        if(!ink.has(weight))ink.set(weight,{road:new Path2D(),wash:new Path2D()});
+        if(!ink.has(weight))ink.set(weight,{weight,road:new Path2D(),wash:new Path2D()});
         stroke=ink.get(weight);
         if(id==='trunk'){
           traceHighway(pen,world,a,b,24);
@@ -185,9 +187,22 @@ export function createMemoryChart(world,paths,knowledge){
     revision=knowledge.revision;opacity=knowledge.sourceOpacity;frame=null;
   }
   function layout(view,position,places){
-    if(!ink||revision!==knowledge.revision||opacity!==knowledge.sourceOpacity)prepare(view,places);
+    const next=knowledge.sourceOpacity;
+    let fading=false;
+    if(!ink||revision!==knowledge.revision)prepare(view,places);
+    else if(opacity!==next){
+      // At full strength personal and recalled previews can share a stroke.
+      // At zero the bounds may shrink. Between those endpoints the ranges
+      // are already separated, so only the source-only strength can change.
+      const preview=knowledge.previewWeight;
+      if(preview>0&&opacity>0&&opacity<1&&next>0&&next<1){
+        for(const layer of ink.values())if(layer.weight<preview)layer.weight=preview*next;
+        opacity=next;fading=true;
+      }else prepare(view,places);
+    }
     const {width,height}=view;
-    if(frame&&frame.width===width&&frame.height===height&&frame.px===position.x&&frame.pz===position.z){
+    const same=frame&&frame.width===width&&frame.height===height&&frame.px===position.x&&frame.pz===position.z;
+    if(same&&!fading){
       Object.assign(view,frame.camera);return;
     }
     const x=position.x,z=northing(view,x,position.z);
@@ -198,9 +213,8 @@ export function createMemoryChart(world,paths,knowledge){
     const scale=Math.min(width/w,(height-foot)/(h*.59));
     const tilt=Math.min(.88,(height-foot)/(h*scale));
     const camera={scale,tilt,x:(left+right)/2,z:(top+bottom)/2-foot/(2*scale*tilt)};
-    frame={width,height,camera,px:x,pz:position.z};
     Object.assign(view,camera);
-    frame.contours=localContours(atlas,view);
+    if(!same)frame={width,height,camera,px:x,pz:position.z,contours:localContours(atlas,view)};
     mask.width=Math.ceil(width/4);mask.height=Math.ceil(height/4);
     const m=mask.getContext('2d',{willReadFrequently:true});
     const radius=Math.min(height*.30,Math.max(42,scale*920));
@@ -209,8 +223,8 @@ export function createMemoryChart(world,paths,knowledge){
     m.translate(width*.5,height*.5);m.scale(scale,scale*tilt);m.translate(-view.x,view.z);
     // Reuse this small canvas to test caption positions. Sample the road
     // ink once when the framing changes, never on hover or focus changes.
-    occupiedRoads=null;
-    if(places.length||opacity>0&&knowledge.hints().length){
+    if(!same)occupiedRoads=null;
+    if(!same&&(places.length||opacity>0&&knowledge.hints().length)){
       m.lineWidth=5/scale;
       for(const {road} of ink.values())m.stroke(road);
       occupiedRoads=m.getImageData(0,0,mask.width,mask.height).data;
@@ -219,7 +233,7 @@ export function createMemoryChart(world,paths,knowledge){
     // A single soft stroke per distinct strength, regardless of trip length.
     m.filter='blur('+radius*.11+'px)';
     m.lineWidth=2*radius/scale;
-    for(const [weight,{wash}] of ink){m.globalAlpha=Math.min(1,weight*1.35);m.stroke(wash);}
+    for(const {weight,wash} of ink.values()){m.globalAlpha=Math.min(1,weight*1.35);m.stroke(wash);}
     m.restore();
     function wash(p,amount){
       const [u,v]=project(view,p.x,p.z),r=radius*2;
@@ -246,7 +260,7 @@ export function createMemoryChart(world,paths,knowledge){
     c.fillStyle=fog;c.fillRect(0,0,width,height);
     c.globalCompositeOperation='source-over';
     transform();
-    for(const [weight,{road:path}] of ink){
+    for(const {weight,road:path} of ink.values()){
       const width=(weight>.8?1.65:1.22)+Math.min(1.1,scale*3);
       c.globalAlpha=weight*(route?.6:1);
       c.strokeStyle='#11201eaf';c.lineWidth=(width+2.3)/scale;c.stroke(path);
