@@ -20,5 +20,5 @@ body:not([data-ui-state="playing"]) .afterimage,
   font-size:clamp(14px,1.5vw,22px); letter-spacing:.58em;
   padding-left:.58em; text-transform:uppercase;
 }
-#app.recollecting #game-hud, #app.disconnected #game-hud {visibility:hidden;}
+#app.boarding #game-hud, #app.recollecting #game-hud, #app.disconnected #game-hud {visibility:hidden;}
 @media (pointer:coarse){.afterimage kbd{display:none}}

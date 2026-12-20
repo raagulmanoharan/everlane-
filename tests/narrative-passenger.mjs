@@ -215,6 +215,8 @@ async function rehearsal({id='photographer',resume=false,force=true}={}){
   assert.ok(palm.y>1.62&&head.x-palm.x>.24,'hail hidden against the face');
   p.run(3);
   assert.ok(p.bone('R_Hand').y-site.y<1.1,'second wave');
+  p.park(16);p.run(1.65,{speed:3});
+  assert.ok(p.bone('R_Hand').y-site.y>1.45,'no second appeal as the driver draws near');
   p.park(-24);p.run(.2);
   assert.equal(p.status.phase,'missed');
   assert.ok(p.man.parent,'passing must not despawn somebody in view');
@@ -271,7 +273,19 @@ for(const [phase,t] of [['approach',.85],['asking',1.2],['entry',1.1],['entry',3
     const ankle=cabin.worldToLocal(p.bone(side+'_Foot'));
     assert.ok(ankle.y>.4&&ankle.y<.45&&ankle.z<-.55);
   }
-  p.run(9,{speed:11,driving:false});
+  // Check the actual prop-fitted skeleton. A later bag/SLR override used
+  // to erase all shoulder movement even when the pose input was correct.
+  const heights=[];
+  for(let i=0;i<102;i++){
+    p.run(1/60,{speed:11,driving:false});
+    heights.push(cabin.worldToLocal(p.bone('R_Clavicle')).y);
+  }
+  const excursion=Math.max(...heights)-Math.min(...heights);
+  const peaks=heights.filter((h,i)=>h>heights[i-1]&&h>heights[i+1]).length;
+  console.log('Seated shoulder, first 1.7s',{millimetres:Math.round(1000*excursion),peaks});
+  assert.ok(peaks>=3&&excursion>.008&&excursion<.055,'check shivering after prop fitting');
+  assertLatched(belt);
+  p.run(7.3);
   p.side();p.run(1.55,{look:'driver',speaking:true});
   assert.ok(p.gazeAngle()<.155,'B10 misses the driver');
   p.run(5,{exit:true,look:'window',speaking:false});

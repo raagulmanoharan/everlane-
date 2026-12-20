@@ -5,7 +5,7 @@ import {sourceColor,sourceNormal,sourceRoughness,sourceReference} from './materi
 import {glassSurfaceGraph} from './glass-surface.js';
 import {rainCloseup} from '../narrative/rain.js';
 class GlassLighting extends PhysicalLightingModel {
-  constructor(state,u){super();this.surface=state;this.uniforms=u;}
+  constructor(state,u,coachwork){super();this.surface=state;this.uniforms=u;this.coachwork=coachwork;}
   finish(builder){
     super.finish(builder);const s=this.surface,u=this.uniforms;
     const height=s.get('height'),coating=s.get('coating'),fresnel=s.get('fresnel');
@@ -63,17 +63,27 @@ class GlassLighting extends PhysicalLightingModel {
       builder.context.outgoingLight.assign(water.add(reflection).add(deposits));
       diffuseColor.a.assign(1);
     });
+    if(this.coachwork)If(live(u.glassExterior).greaterThan(.5),()=>{
+      const {light,weight,edge}=this.coachwork.sample(s.get('normal'));
+      const f=weight.mul(edge.mul(.57).add(.19));
+      // Wet glass has already composited its background. On a dry day
+      // preserve normal alpha blending and avoid a framebuffer copy.
+      const alpha=diffuseColor.a;
+      const next=alpha.mul(float(1).sub(f)).add(f);
+      builder.context.outgoingLight.assign(mix(builder.context.outgoingLight,light,f.div(next.max(.001))));
+      alpha.assign(next);
+    });
   }
 }
 export class WeatherGlassMaterial extends MeshPhysicalNodeMaterial {
-  setupLightingModel(){return new GlassLighting(this.glassSurface,this.glassUniforms);}
-  copy(source){super.copy(source);this.glassSurface=source.glassSurface;this.glassUniforms=source.glassUniforms;return this;}
+  setupLightingModel(){return new GlassLighting(this.glassSurface,this.glassUniforms,this.coachwork);}
+  copy(source){super.copy(source);this.glassSurface=source.glassSurface;this.glassUniforms=source.glassUniforms;this.coachwork=source.coachwork;return this;}
 }
-export function configureGlass(material,u){
+export function configureGlass(material,u,coachwork){
   const fallback=new DataTexture(new Uint8Array([0,0,0,255]),1,1,RGBAFormat,UnsignedByteType);fallback.needsUpdate=true;u.glassScene.value=fallback;
   material.addEventListener('dispose',()=>fallback.dispose());
   // Delay map selection until shader build, after the uploaded glass atlas is bound.
   const state=glassSurfaceGraph(u)(sourceColor,sourceNormal,sourceRoughness,sourceReference('opacity','float'),attribute('glassPosition','vec3'),attribute('glassSurfaceNormal','vec3'),positionView.negate());
-  material.glassUniforms=u;material.glassSurface=state;
+  material.coachwork=coachwork;material.glassUniforms=u;material.glassSurface=state;
   material.colorNode=vec4(state.get('color').rgb,1);material.opacityNode=state.get('color').a;material.normalNode=state.get('normal');material.roughnessNode=state.get('roughness');
 }

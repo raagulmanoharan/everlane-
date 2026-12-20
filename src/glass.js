@@ -8,7 +8,7 @@ import * as THREE from 'three';
  * or follow the camera. All coordinates are in cabin metres, so looking around
  * reveals the same imperfections from a different angle.
  */
-export function createWeatherGlass({renderer,camera}={}) {
+export function createWeatherGlass({renderer,camera,coachwork}={}) {
   const drive=createWiperDrive();
   const swept=new THREE.DataTexture(drive.track,256,1,THREE.RedFormat,THREE.UnsignedByteType);
   swept.minFilter=swept.magFilter=THREE.LinearFilter;swept.needsUpdate=true;
@@ -30,7 +30,7 @@ export function createWeatherGlass({renderer,camera}={}) {
     transparent:true,opacity:.04,side:THREE.DoubleSide,depthWrite:false,
     envMapIntensity:.9,ior:1.5,specularIntensity:1,forceSinglePass:true
   });
-  configureGlass(material,uniforms);
+  configureGlass(material,uniforms,coachwork);
   const release=()=>{
     if(disposed)return;
     disposed=true;swept.dispose();sceneCopy?.dispose();sceneCopy=null;copiedTarget=null;copiedRender=null;

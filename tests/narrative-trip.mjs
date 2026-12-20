@@ -15,6 +15,7 @@ import {roadSedanConfig, HANDLING} from '../src/vehicle-handling.js';
 import {createVehiclePose} from '../src/vehicle-pose.js';
 import {fitVehicleMirrors, positionVehicleModel} from '../src/vehicle-fit.js';
 import {createDriver} from '../src/driver.js';
+import {boardingControls,createBoardingCamera} from '../src/narrative/boarding-shot.js';
 import {createDrivingCameras, COCKPIT_VIEW} from '../src/cameras.js';
 import {createCabinMirrors} from '../src/mirrors.js';
 import {createNarrative} from '../src/narrative/index.js';
@@ -126,6 +127,12 @@ if (!preview) story.qa.advance(360);
 
 let stopped = false, leaving = false, atBrake = null, atStop = null, atCreep = null, maxError = 0;
 const keys = new Set();
+const shots=new Set();
+let cuts=0,returns=0;
+const setMode=mode=>cameras.setMode(mode,{immediate:true});
+const pickup=createBoardingCamera({camera,begin(){cuts++;return cameras.mode;},cut:setMode,
+  restore(mode){returns++;setMode(mode);}});
+const impatient=new Set(['gas','left','horn']);
 function input(p, q, speed, location) {
   const remaining = stopS - location.s;
   if (!drivePast && !leaving && remaining <= 1.25) {
@@ -165,7 +172,14 @@ try {
     maxError = Math.max(maxError, Math.abs(location.lateral - offset(stationNow)));
     assert.ok(maxError < 1, 'missed lane or turnout by ' + maxError);
     const axes = input(p, physics.body.rotation(), Math.abs(physics.speed()), location);
-    pose.step(dt, axes);
+    // An impatient throttle during the window question must never move
+    // the parked car. After the buckle, pass analog inputs through unchanged.
+    const controls=boardingControls(story.pickup,story.pickup?impatient:axes);
+    if(story.pickup){
+      assert.deepEqual([...controls],['brake','handbrake']);
+      assert.ok(Math.abs(physics.speed())<.13);
+    }else assert.equal(controls,axes);
+    pose.step(dt, controls);
     assert.ok(!physics.recovery.pending && !physics.recovery.count && !physics.damage.wrecked);
     const {position, rotation, wheels} = pose.sample(1);
     assert.ok(wheels.some(w => w.contact), 'vehicle airborne');
@@ -184,11 +198,14 @@ try {
     // been watched beyond the exit delay, let the eye settle on the road.
     const watching = (stopped && !leaving) || time >= atReply;
     const yaw = watching ? 1.5 * (1 - smoothstep(time - atReply, 13, 13.5)) : 0;
-    cameras.update(dt, car, car.position, yaw, COCKPIT_VIEW.pitch, -speed,
+    const gaze=pickup.update(story.pickup);
+    cameras.update(dt, car, car.position, gaze?.yaw??yaw, gaze?.pitch??COCKPIT_VIEW.pitch, -speed,
       wheels[0].steering, physics.body.linvel(), physics.drivetrain.handling);
+    pickup.frame(car);
+    if(pickup.shot)shots.add(pickup.shot);
     const eye = camera.position.clone();
     keys.clear();
-    for (const k of ['gas', 'brake', 'handbrake']) if (axes[k] > 0) keys.add(k);
+    for (const k of ['gas', 'brake', 'handbrake']) if (story.pickup?controls.has(k):axes[k] > 0) keys.add(k);
     const update = delta => story.update(delta, car.position, speed, weather, cameras.mode, keys,
       true, cameras.transitioning, true, impacts.length > 0, keys.size > 0);
     update(dt);
@@ -252,6 +269,7 @@ try {
   }
   if (drivePast) {
     const state = story.qa.inspect();
+    assert.equal(cuts,0);assert.equal(returns,0);
     assert.ok(stationNow > stopS + 90 && phases[0].phase==='waiting');
     assert.equal(state.offers.photographer,1);
     assert.ok(!state.ride && !state.rides.photographer && !state.offer);
@@ -274,6 +292,8 @@ try {
       ['hinge','seat','door','buckle','shutter']);
     assert.equal(sounds.find(s => s.id === 'shutter').at, atExit);
     assert.equal(requested, 1);
+    assert.equal(cuts,1);assert.equal(returns,1);
+    assert.deepEqual([...shots],['verge','window','door','seat']);
     assert.equal(maxLoad, 71);
     assert.equal(body.geometry.index, bodyIndex);
     assert.equal(glass.geometry.index, glassIndex);

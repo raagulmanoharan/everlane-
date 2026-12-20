@@ -1,3 +1,4 @@
+import {boardingShot} from './boarding-shot.js';
 import {createDirector} from './director.js';
 import {createPassenger} from './passenger.js';
 import {createVariants} from './variants.js';
@@ -90,6 +91,7 @@ export async function createNarrative(options){
   }
   return {update,interrupt,save,
     get phase(){return director.state.phase;},
+    get pickup(){const status=passenger?.status;return boardingShot(status)?status:null;},
     get riderPhase(){return passenger?.status.phase??'idle';},
     get locked(){return locked;},
     get canTurn(){return ending?.ready;},

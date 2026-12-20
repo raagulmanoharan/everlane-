@@ -35,7 +35,7 @@ const suites = {
   ],
   narrative: [
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
-    'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger',
+    'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger', 'photographer-cut', 'coachwork',
     'narrative-director', 'narrative-foundations', 'narrative-ride-retry', 'narrative-variants', 'narrative-trip',
     'narrative-perf-harness',
   ],

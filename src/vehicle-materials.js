@@ -8,7 +8,7 @@ import {geometryAttribute} from './render/terrain-sampling.js';
 
 /** Enhance the admitted sedan atlas in place: keep its paint, dirt, normal and
  * metal/rough maps. One shared body material, no mesh split or extra draw call. */
-export function createVehicleFinish(source){
+export function createVehicleFinish(source,coachwork){
  const material=new MeshPhysicalNodeMaterial();
  THREE.MeshStandardMaterial.prototype.copy.call(material,source);
  material.defines={STANDARD:'',PHYSICAL:''};
@@ -50,10 +50,23 @@ export function createVehicleFinish(source){
    const chips=smoothstep(.76,1.05,cut);
    const steel=mix(vec3(.021,.018,.014),vec3(.14,.126,.109),smoothstep(.98,1.18,cut));
    const bruised=base.mul(float(1).sub(smoothstep(.22,1,cut).mul(.49)));
-   return {color:mix(bruised,steel,chips),metalness:mix(s.metalness,.57,chips),
-     normal:normalize(mix(s.normal,wetNormal,.45)),roughness:mix(s.roughness,max(.28,s.roughness.mul(.75)),mask.mul(wetNode).mul(float(1).sub(sillDirt.mul(.7)))).add(oxidation.mul(mask).mul(.08)).clamp(0,1),
-     clearcoat:paint.mul(float(1).sub(chips)).mul(wetNode.mul(.51).add(.25)).mul(float(1).sub(sillDirt.mul(.75))),
-     clearcoatRoughness:mix(.26,.11,wetNode).add(sillDirt.mul(.18)).add(patina.mul(.06)).add(beads.mul(.055)),clearcoatNormal:normalize(mix(wetNormal,normalViewGeometry,.15))};
+   // A continuous lacquer lobe on the intact shell. Keep broad highlights
+   // over the dirtier lower panels and resolve rain on the thin top coat.
+   const intact=paint.mul(float(1).sub(chips)).mul(float(1).sub(sillDirt.mul(.77)));
+   const coat=intact.mul(wetNode.mul(.33).add(.61)).mul(float(1).sub(oxidation.mul(.14)));
+   const coatNormal=normalize(mix(wetNormal,normalViewGeometry,.64));
+   let diffuse=mix(bruised,steel,chips);
+   if(coachwork){
+     const {light,weight,edge}=coachwork.sample(coatNormal);
+     const f=weight.mul(coat).mul(edge.mul(.68).add(.132));
+     // The environment already supplies broad IBL. Replace a fraction of
+     // the diffuse return with local radiance before tone mapping.
+     diffuse=diffuse.mul(float(1).sub(f));
+     material.emissiveNode=light.mul(f);
+   }
+   return {color:diffuse,metalness:mix(s.metalness,.57,chips),
+     normal:normalize(mix(s.normal,wetNormal,.45)),roughness:mix(s.roughness,mix(.32,.19,wetNode).add(oxidation.mul(.078)).add(s.roughness.mul(.08)),intact),
+     clearcoat:coat,clearcoatRoughness:mix(.13,.054,wetNode).add(sillDirt.mul(.18)).add(patina.mul(.055)).add(beads.mul(.055)),clearcoatNormal:coatNormal};
  });
  return {material,update(weather){wet.value=THREE.MathUtils.clamp(weather.wetness||0,0,1)*(1-(weather.snowBlend||0));clock.value=weather.elapsed||0;}};
 }

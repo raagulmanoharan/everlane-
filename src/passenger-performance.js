@@ -127,7 +127,7 @@ function lapContact(man){
 
 export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset,pose,hailDuration=2.89}={}){
   const rig=passengerRig(man),contact=lapContact(man);
-  let path,clock=0,hailAge=0,turn=0,speech=0,breath=0;
+  let path,clock=0,hailAge=0,lastWave=0,turn=0,speech=0,breath=0;
   function plan(from,heading,surface,departure){
     // Sample the verge in cabin space, independently of the sprung sill.
     // A flat rehearsal stage can omit the survey.
@@ -203,9 +203,11 @@ export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset
     breath=lerp(breath,braking,1-Math.exp(-4*dt));
     speech=lerp(speech,voice,1-Math.exp(-28*dt));
     turn=lerp(turn,look,1-Math.exp(-3.25*dt));
+    if(phase==='waiting'&&wave>lastWave)hailAge=0;
+    lastWave=wave;
     if(phase==='waiting'&&(wave>.02||hailAge>0))hailAge+=dt;
     if(entry||ride)hailAge=0;
-    // A single acknowledgement, then return to waiting. A stop mid-wave
+    // Finish each acknowledgement before returning to idle. A stop mid-wave
     // lets the arm fall during the pivot instead of snapping to a walk pose.
     const roadside=phase==='waiting'||walk;
     const leaving=walk&&path.departure;
@@ -396,7 +398,7 @@ export function createPerformance(man,{warmHands=true,askUntil=3.20,windowOffset
     }
     // Retain the fitted door and foot contacts when another rider carries
     // something, reaches for the belt or gestures over their lap.
-    pose?.(p,{phase,t,internal,ask,hail:hail*pulse(.34,.88,1.71,2.15,signalTime)});
+    pose?.(p,{phase,t,internal,ask,signalTime,hail:hail*pulse(.34,.88,1.71,2.15,signalTime)});
     rig.apply(p);
     return a?.angle??0;
   }

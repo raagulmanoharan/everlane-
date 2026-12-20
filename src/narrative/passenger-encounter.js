@@ -49,6 +49,54 @@ export function signalDriver(p,hail){
   hand.curl=lerp(hand.curl,.057,hail);
 }
 
+// The wet coat bunches up at the shoulders. A held breath, a few short
+// contractions and a slower release. No noise on the root, feet or fingers
+// holding the camera. Never overwrite the fitted door and belt contacts.
+export function feelingCold(p,phase,t,clock,hail,signalTime,walking=0){
+  const seated=phase==='riding',waiting=phase==='waiting';
+  const outside=waiting?1:phase==='approach'?1-ease(0,.54,t)*(1-walking*.62):0;
+  // An involuntary shrug just after the door closes, visible before the
+  // handoff. The free shoulder takes it while his other hand draws the belt.
+  if(seated&&t<.96){
+    const flinch=pulse(.055,.21,.51,.94,t);
+    const shake=flinch*Math.sin(31*t+.37*Math.sin(9*t));
+    p.left.drop-=.027*flinch+.012*shake;
+    p.stoop+=.033*flinch+.009*shake;
+    p.pitch-=.042*flinch+.018*shake;
+    p.roll+=.014*shake;
+  }
+  const warm=seated?ease(BUCKLE_TIME-.42,BUCKLE_TIME+.36,t)*(1-ease(19,59,t)):0;
+  if(!outside&&!warm)return;
+  const time=seated?t-BUCKLE_TIME:clock;
+  const cycle=(time+12.8)%12.8;
+  const breath=pulse(.08,.58,1.11,2.26,cycle)+.72*pulse(5.4,6.4,7.6,8.67,cycle);
+  const burst=pulse(.4,.62,1.17,1.63,cycle)+.69*pulse(6.54,6.73,7.02,7.5,cycle)
+    +.54*pulse(7.58,7.75,7.83,8.12,cycle);
+  const strength=(outside+warm*.86)*(1-.63*hail);
+  const shiver=strength*burst*Math.sin(29*time+.69*Math.sin(time*6.3));
+  const hunch=strength*(.24+.76*breath);
+  p.left.drop-=.038*hunch+.009*shiver;
+  p.right.drop-=.032*hunch+.012*shiver;
+  p.stoop+=.038*hunch+.011*shiver;
+  p.pitch-=.055*hunch+.017*shiver;
+  p.roll+=.012*shiver+.019*strength*Math.sin(2.13*time);
+  p.lean-=.027*hunch+.008*shiver;
+  p.twist+=.012*shiver+.031*strength*Math.sin(1.64*time+.74);
+  p.yaw+=strength*(.136*pulse(3.2,3.83,4.29,4.93,cycle)-.094*pulse(9.2,9.8,10.3,11.6,cycle));
+  if(hail){
+    // Two unequal sweeps, with the elbow leading and the open hand lagging.
+    const arc=signalTime*7.1+.36*Math.sin(signalTime*4.3);
+    p.right.wrist.x+=hail*(.081+.117*Math.sin(arc));
+    p.right.wrist.y+=hail*(.116+.04*Math.cos(arc));
+    p.right.reach.x+=hail*.41*Math.sin(arc-.52);
+    p.right.elbow.x+=hail*.17*Math.sin(arc+.39);
+    p.right.drop-=hail*.033;
+    p.lean-=hail*.053;
+    p.twist+=hail*.072;
+    p.pitch+=hail*.065;
+  }
+}
+
 // A passenger's feet stay on the original verge even if the driver pulls
 // out mid-step. No code in this module owns a vehicle transform or control.
 export function createEncounter({
@@ -66,6 +114,7 @@ export function createEncounter({
   const refuge=site.retreat&&v(site.retreat.x,site.retreat.y+.021,site.retreat.z);
   const kg=mass[id];
   let phase='loading',age=0,still=0,wave=0,clock=0,hold=0,windowLean=0;
+  let hailStart=0,hailDistance=0;
   let routeTime=0,entry=0,door=null,belt=null,trace=null;
   let load=0,elapsed=0,smile=0,lowerEyes=0,eyeContact=0,gesture=0,talk=0;
   let watch=0,askingForStop=false,heading=0,offscreen=0,waitAt=null,traceAmount=0;
@@ -73,11 +122,17 @@ export function createEncounter({
   let blend=null;
   const performance=createPerformance(man,{
     warmHands:false,askUntil:ask-.15,windowOffset,hailDuration:3.64,
-    pose(p,{phase:motion,t,internal,ask:bend,hail}){
+    pose(p,{phase:motion,t,internal,ask:bend,hail,signalTime}){
       windowLean=bend;
       applyWindowPose(p,bend);
       signalDriver(p,hail);
       character.pose(p,{phase:motion,t,id,ask:bend});
+      if(photograph){
+        const walking=motion==='approach'?1-ease(routeTime-1.4,routeTime-.5,t):0;
+        // Apply after prop fitting so the seated clavicles can still lift.
+        // The IK goals for the bag, camera and buckle stay where fitted.
+        feelingCold(p,motion,t,clock,hail,signalTime,walking);
+      }
       if(motion!=='riding')return;
       bucklePose(p,t,internal);
       p.pitch-=lowerEyes*.305;
@@ -255,6 +310,7 @@ export function createEncounter({
     anchor();hold=0;wave=0;
     from.copy(origin.point);platform.worldToLocal(from);
     routeTime=performance.plan(from,wrap(origin.heading-heading),surface);
+    status.startX=from.x;status.startZ=from.z;status.walkTime=routeTime;status.entry=0;
     change('approach');
     // Rebase before this same render. Carrying the old world translation
     // into a frame below the car would move the person by an entire county.
@@ -307,7 +363,13 @@ export function createEncounter({
       }
     }
     const reaction=speed*2.9+speed*speed/9;
-    if(!wave&&distance<Math.max(39,reaction)&&ahead> -3)wave=1;
+    if(!wave&&distance<Math.max(photograph?56:39,reaction)&&ahead> -3){
+      wave=1;hailStart=clock;hailDistance=distance;
+    }
+    // A second appeal only to a driver who has actually drawn closer.
+    // No looping at a parked car, and never call after a passing driver.
+    if(photograph&&wave===1&&clock-hailStart>4.12&&distance<hailDistance-14&&
+        distance<32&&distance>9&&ahead>7&&speed>.65&&!origin.retreat)wave=2;
     hold+=dt;
     if(distance<45||hold>(distance>120?.18:.067)||!age){
       const look=clamp(wrap(Math.atan2(dx,dz)-origin.heading),-.73,.73);

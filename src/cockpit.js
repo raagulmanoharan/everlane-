@@ -13,6 +13,7 @@ import { createCabinMirrors } from './mirrors.js';
 import {fitVehicleMirrors} from './vehicle-fit.js';
 import {createDriver,loadDriverAsset} from './driver.js';
 import {createHeadlamps} from './headlamps.js';
+import {createCoachworkProbe} from './render/coachwork.js';
 import {createVehicleFinish} from './vehicle-materials.js';
 import {configureLocalView} from './render/local-view.js';
 
@@ -93,7 +94,7 @@ function tailLenses(cabin){
 }
 
 // The user's dirty-car.zip, converted from FBX with its supplied worn textures.
-export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false,greywater=false}={}) {
+export async function createCockpit(camera, renderer, scene, {mobile=false,passenger=false,plain=false}={}) {
   const [gltf,metadata,driverAsset]=await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/uploaded-car.glb'),
     fetch('/assets/uploaded-car-surfaces.json').then(r=>{if(!r.ok)throw Error('Uploaded vehicle metadata unavailable');return r.json();}),
@@ -101,7 +102,8 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   ]);
   const {fits:mirrorFits,anchor:mirrorAnchor}=fitVehicleMirrors(metadata);
   const cabin=new THREE.Group();cabin.name='Uploaded weathered sedan';scene.add(cabin);
-  const glazing=createWeatherGlass({renderer,camera});let viewMode='cockpit',sourceBodyMap;const wheelYawInverse=new THREE.Quaternion();
+  const coachwork=createCoachworkProbe(renderer);
+  const glazing=createWeatherGlass({renderer,camera,coachwork});let viewMode='cockpit',sourceBodyMap;const wheelYawInverse=new THREE.Quaternion();
   const actualWheel=new THREE.Group();actualWheel.name='Authored sedan steering wheel';actualWheel.position.fromArray(metadata.steering.pivot);cabin.add(actualWheel);
   const steeringAxis=new THREE.Vector3().fromArray(metadata.steering.axis).normalize(),wheel=new THREE.Object3D();
   const lever=new THREE.Group();lever.name='Authored transmission selector';lever.position.fromArray(metadata.selector.pivot);cabin.add(lever);
@@ -130,7 +132,7 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
     if(node.name==='Weather_Glass')glazing.setSourceTexture(node.material.map);
     let material=node.name==='Weather_Glass'?glazing.material:node.material;
     if(material.name==='Uploaded_body'){
-      if(!finishes.has(material))finishes.set(material,createVehicleFinish(material));
+      if(!finishes.has(material))finishes.set(material,createVehicleFinish(material,coachwork));
       material=finishes.get(material).material;
     }else if(material!==glazing.material){material.envMapIntensity=.55;material.roughness=Math.max(.82,material.roughness);}
     material.side=THREE.DoubleSide;
@@ -201,18 +203,18 @@ export async function createCockpit(camera, renderer, scene, {mobile=false,passe
   configureLocalView(cabin);
   function click(ndc){if(viewMode!=='cockpit')return false;cabin.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactive,false)[0];if(!hit)return false;hit.object.userData.action(hit);return true;}
   let grip=0;
-  return {reachKey(amount){grip=amount;},cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
+  return {coachwork,reachKey(amount){grip=amount;},cabin,caretaker,glazing,passengerDoor,mirrors,wheel,click,radio,radioPower:power,radioTune:tune,headlamps,driverEye:driver.eye,rideHeight:metadata.rideHeight,bodyToModelY:metadata.bodyToModelY,vehicleConfig:metadata.vehicleConfig,setMirrorRefreshRate:hz=>mirrors.setRefreshRate(hz),
     setViewMode(mode){
       viewMode=mode==='third-person'?'third-person':'cockpit';
       if(viewMode!=='cockpit'&&caretaker.logOpen)caretaker.stowLog();
       // Keep the shader light count stable: toggling visibility recompiles
       // every lit material on the first switch to the exterior view.
       driver.setViewMode(viewMode);
-      if(greywater)glazing.setExterior(viewMode==='third-person');
+      glazing.setExterior(viewMode==='third-person');
       mirrors.setMode(viewMode);for(const mesh of bodyMeshes){mesh.castShadow=viewMode==='third-person';mesh.receiveShadow=viewMode==='third-person';}
     },
     targets(){cabin.updateMatrixWorld(true);return Object.fromEntries([['radio',radioScreen.mesh],['power',radioScreen.mesh],['microphone',caretaker.microphone],['logbook',caretaker.logbook]].map(([name,m])=>{const p=m.getWorldPosition(new THREE.Vector3()).project(camera);return[name,[p.x,p.y]];}));},
-    get state(){const radioState=radio.state;return{caretaker:caretaker.state,glass:glazing.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps,tailIntensity:rearLampMaterial.emissiveIntensity,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radioState.station.name,radioOn:radioState.enabled,radio:radioState,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
+    get state(){const radioState=radio.state;return{caretaker:caretaker.state,glass:glazing.state,coachwork:coachwork.state,driver:driver.state,asset:'User-provided weathered sedan / dirty-car.zip',style:'original worn interior',viewMode,brakeLamps,tailIntensity:rearLampMaterial.emissiveIntensity,reverseLamps:reverseLampMaterial.emissiveIntensity>1,gear:displayGear,rpm:engineRpm,selectorAngle:lever.rotation.x,selectorMeshCount:lever.children.length,wheels:wheelRigs.map(r=>({name:r.node,index:r.index,steering:r.steer.rotation.y,rotation:r.spin.rotation.x,suspensionLength:r.suspensionLength,contact:r.contact,centerLocal:r.steer.position.toArray(),centerWorld:r.steer.getWorldPosition(new THREE.Vector3()).toArray(),radius:r.radius,meshCount:r.spin.children.length,forwardLocal:new THREE.Vector3(0,0,-1).applyQuaternion(r.steer.quaternion).toArray()})),mirrors:3,mirrorDetails:mirrors.state,speedometerAngle:speedNeedle.rotation.z,rpmAngle:needle.rotation.z,odometer,speed:lastSpeed,station:radioState.station.name,radioOn:radioState.enabled,radio:radioState,wheelAngle:wheel.rotation.z,meshWheelAngle:2*Math.atan2(actualWheel.quaternion.x*steeringAxis.x+actualWheel.quaternion.y*steeringAxis.y+actualWheel.quaternion.z*steeringAxis.z,actualWheel.quaternion.w)};},
     update(speed,dt,car,position,weather={},vehicleState={},braking=false,renderMain=null){
       const drivetrain=vehicleState.drivetrain||{};
       const previousGear=displayGear;displayGear=drivetrain.displayGear||'D1';engineRpm=drivetrain.damage?.wrecked?0:drivetrain.rpm??850;
