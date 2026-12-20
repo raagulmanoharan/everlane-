@@ -234,6 +234,8 @@ export async function benchmark({files,output,label}) {
           performance.setResourceTimingBufferSize(4096);
           performance.addEventListener('resourcetimingbufferfull',()=>window.timingOverflow=true);
           // Identical fresh game state in both visits. Retain the HTTP cache.
+          if(sessionStorage.getItem('bench-ready'))return;
+          sessionStorage.setItem('bench-ready','1');
           localStorage.clear();
           if(initial)localStorage.setItem('elsewhere.main-session.v1.qa',JSON.stringify(initial));
         },fixture(scenario));
@@ -256,6 +258,13 @@ export async function benchmark({files,output,label}) {
           }else await launchVisit(page,run,frames,readBytes,skip);
           run.requests=requests.slice();save();
           console.log('Launch',cache,run.bodyBytes,run.mobile??run.launch);
+          if(!phone&&process.env.BENCH_JOURNEY==='1'){
+            const {verifyModeJourney}=await import('./journey-browser.mjs');
+            run.journey=await verifyModeJourney(page);
+            console.log('Journey',run.journey);
+            save();
+            assert.deepEqual(run.errors,[]);
+          }
           await page.close();continue;
         }
         await page.waitForFunction(()=>{

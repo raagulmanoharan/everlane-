@@ -22,8 +22,8 @@ const passenger = 'Passenger', first = 'Researcher 1', second = 'Researcher 2';
 const riders = new Set([photographer, fisherman, teacher, passenger]);
 export const isPassengerLine = cue => riders.has(cue?.speaker);
 
-// Exact phrase bounds from Opening.ass. A01–A11 are take IDs. The picture has
-// eight longer shots and continues silently past the end of the last phrase.
+// Opening.ass contains the eleven original takes. V3 adds the destination
+// exchange over the first wiper sweep without retiming the eight shots.
 function opening(id, start, end, speaker, text, direction) {
   const cue = line(id, speaker, Math.round((end - start) * 100) / 100, text, direction);
   return Object.freeze({...cue, start, end});
@@ -39,7 +39,9 @@ export const OPENING_LINES = Object.freeze([
   opening('A08', 14.75, 17.20, woman, 'White. Well, almost white.', 'Correct yourself with a small smile.'),
   opening('A09', 18.10, 19.70, researcher, 'Were you driving?', 'Quiet, without emphasis.'),
   opening('A10', 20.40, 21.22, woman, 'No.', 'Soft certainty.'),
-  opening('A11', 22.45, 23.85, woman, 'He was.', 'Let the silence hold before this.')
+  opening('A11', 22.45, 23.85, woman, 'He was.', 'Let the silence hold before this.'),
+  opening('A12', 25.8, 27.45, researcher, 'Where were you going?', 'A plain follow-up as the engine settles.'),
+  opening('A13', 27.95, 31.30, woman, 'I think I’d recognise it if I saw it.', 'Almost certain. Leave the road to answer.')
 ]);
 
 line('W01', woman, 4.1, 'I used to wind the window down somewhere around here.', 'Finding the bend by ear.');

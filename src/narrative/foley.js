@@ -14,6 +14,12 @@ export const FOLEY = Object.freeze({
   drop: clip(.14,
     brush(0, .038, .19, 1670, 1, .045), ring(.001, .115, .078, 1230, 520),
     ring(.002, .208, .048, 354, -16), brush(.019, .096, .048, 2400, 2.2)),
+  // One distant stroke at the baths. A low slap, the arm pulling under
+  // water, then a thin spray coming back down. No continuous ambience.
+  stroke: clip(-.12,
+    brush(0, .192, .083, 273, .73, .13), brush(.038, .237, .058, 1640, .92, .23),
+    brush(.052, .573, .044, 570, 1.18, .39), brush(.279, .799, .019, 1030, .67, .19),
+    brush(.351, .144, .026, 1930, .81), brush(.486, .102, .021, 2260, .76)),
   key: clip(.16,
     brush(.003, .075, .084, 2880, .68), ring(.012, .129, .032, 3700),
     ring(.05, .127, .027, 2750), ring(.074, .108, .018, 4390),

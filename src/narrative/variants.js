@@ -6,6 +6,7 @@ import {sitePoint} from '../authored-sites.js';
 import {restoration,courtWindows} from './restorations.js';
 import {screening,summer} from './recollections.js';
 import {meridian} from './meridian.js';
+import {sourceStage} from './director.js';
 
 const {smoothstep:ease}=MathUtils;
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -125,7 +126,7 @@ function lot({world,scene,camera,qa},point,shop){
 }
 
 export function createVariants(options){
-  const {world,scene,places,sound,flags={}}=options;
+  const {world,scene,places,sound,flags={},knowledge}=options;
   const planner=world.authored(),screen=planner.plan('orchard_screen');
   const baths=planner.plan('blue_hour_lido'),court=planner.plan('departure_court');
   const summit=meridian(options,planner.plan('north_observatory'));
@@ -151,7 +152,7 @@ export function createVariants(options){
     }else if(light)light.mesh.visible=false;
   }
 
-  function echo(frame,state,power){
+  function echo(frame,state,power,stage){
     const {places:here,dt}=frame,v=state.variants;
     if(here.road&&here.road!==latestRoad&&world.county.roads.has(here.road))latestRoad=here.road;
     if(!v.pool){swam=false;pool=-1;}
@@ -162,8 +163,8 @@ export function createVariants(options){
     if(frame.hazard||frame.transitioning||state.sequence) {
       if(film>=0)film=-1;
       if(pool>=0)pool=-1;
-    }else if(power>.7){
-      if(here.screenFacing&&v.projection&&!flashed){
+    }else if(stage&&power>.7){
+      if(stage===2&&here.screenFacing&&v.projection&&!flashed){
         flashed=true;
         const roads=state.memories?.roads||[],latest=roads.find(r=>r.road===latestRoad);
         projector=screening(world.county,screen,latest?[...roads,latest]:roads);
@@ -174,6 +175,7 @@ export function createVariants(options){
       }
       if(here.baths&&v.pool&&!swam){
         if(!reflection){reflection=summer(baths);scene.add(reflection.mesh);}
+        sound?.foley?.('stroke',.54);
         pool=0;swam=true;
       }
     }
@@ -198,8 +200,10 @@ export function createVariants(options){
     const decline=flags.ending===false?0:state.decline??0;
     const silent=state.reversed||state.phase==='disconnection';
     const power=silent?0:1-ease(decline,.94,1);
+    const stage=knowledge?sourceStage(state):2;
+    const reception=stage===2?power:stage===1?power*.48:0;
     const detail=1-ease(decline,.33,.67);
-    sound?.setSignal?.(power*(here.signal??0));
+    sound?.setSignal?.(reception*(here.signal??0));
     writing(ease(decline,0,.36));
     photo(position,frame.daylight??.65,places.site(v.turnout),detail);
     house.update(position,v.house,detail);
@@ -220,8 +224,8 @@ export function createVariants(options){
         curtain.mesh.visible=curtain.mesh.material.opacity>.001;
       }
     }else if(curtain)curtain.mesh.visible=false;
-    summit.update(frame,state,time,power);
-    echo(frame,state,power);
+    summit.update(frame,state,time,reception);
+    echo(frame,state,power,stage);
     time+=dt;
   }
   return {update,get state(){

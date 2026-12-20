@@ -16,13 +16,17 @@ const specs = JSON.parse(read('public/assets/uploaded-car-surfaces.json'));
 const eye = new THREE.Vector3(.4, 1.27803493, -.15370193);
 const seconds = stamp => stamp.split(':').reduce((time, part) => time * 60 + Number(part), 0);
 
-test('the timing study has 768 picture frames, eleven exact phrases and one title', () => {
+test('the timing study has 768 picture frames, eleven original phrases, two V3 captions and one title', () => {
   const lengths = Array(8).fill(0);
   for (let frame = 0; frame < 768; frame++) lengths[openingCue(frame / 24).shot - 1]++;
   assert.deepEqual(lengths, [120, 120, 72, 72, 192, 60, 60, 72]);
-  const reference = String(read('docs/elsewhere-narrative/Opening.ass')).split('\n')
+  const reference = ['Opening','Opening-V3']
+    .flatMap(name => String(read('docs/elsewhere-narrative/'+name+'.ass')).split('\n'))
     .filter(row => row.startsWith('Dialogue:') && row.includes(',Caption,'));
+  assert.equal(reference.length,13);
   assert.equal(OPENING_LINES.length, reference.length);
+  assert.equal(openingCue(26).line.text,'Where were you going?');
+  assert.equal(openingCue(29).line.text,'I think I’d recognise it if I saw it.');
   reference.forEach((row, index) => {
     const [, start, end] = row.split(',');
     const line = OPENING_LINES[index];

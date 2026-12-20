@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import {createDrivingMap,createMapChart} from '../src/map-chart.js';
+import {mapRoads} from '../src/map-roads.js';
+import {project,unproject} from '../src/map-projection.js';
+
+// Record the paths actually sent to the canvas. Two parallel roads lie on
+// different levels, and an engineered approach is outside the atlas index.
+const images=[];
+let paths=0,queries=0,enumerations=0;
+globalThis.devicePixelRatio=1;
+globalThis.Path2D=class {
+  runs=[];
+  constructor(){paths++;}
+  moveTo(x,y){this.runs.push([[x,-y]]);}
+  lineTo(x,y){this.runs.at(-1).push([x,-y]);}
+  addPath(p){this.runs.push(...p.runs);}
+};
+globalThis.Image=class {set src(v){images.push(v);}};
+function canvas(){
+  const noop=()=>{},gradient=()=>({addColorStop:noop});
+  const strokes=[];
+  const ctx={
+    clearRect:noop,fillRect:noop,save:noop,restore:noop,translate:noop,scale:noop,
+    rotate:noop,beginPath:noop,arc:noop,fill:noop,drawImage:noop,setTransform:noop,
+    createRadialGradient:gradient,createLinearGradient:gradient,
+    stroke(p){if(p)strokes.push({runs:p.runs,alpha:this.globalAlpha,color:this.strokeStyle});}
+  };
+  return {strokes,getContext:()=>ctx};
+}
+globalThis.document={createElement:canvas};
+const samples=(x,y)=>[0,50,100].flatMap(z=>[x,y,z,z,0,0,0,0]);
+const deck={id:'deck',start:0,count:3},lower={id:'lower',start:3,count:3};
+const atlas={
+  manifest:{get roads(){assert.fail('Scanning the entire county');}},
+  points:new Float32Array([...samples(0,20),...samples(2,-10)]),
+  roads:new Map([[deck.id,deck],[lower.id,lower]]),
+  surfacesNear(x,z,reach){
+    queries++;assert(reach<400);
+    return [{edge:'deck',index:1},{edge:'lower',index:3},{edge:'deck',index:0}];
+  }
+};
+const world={county:atlas,roadCenter:()=>-40,roadHeight:()=>8};
+const approaches=mapRoads(atlas,[],true);
+approaches.push({r:{id:'site/main',start:0,count:3},
+  points:new Float64Array(samples(30,20)),bounds:[30,0,30,100]});
+const remembered=new Map([
+  ['deck',[[6,24,1],[37,69,.68]]],
+  ['site/main',[[8,39,1]]],
+  ['trunk',[[-18,-7,1]]]
+]);
+const knowledge={
+  revision:0,sourceOpacity:1,hints:()=>[],
+  ranges:id=>remembered.get(id)??[],
+  roads(){enumerations++;return remembered;}
+};
+const mini=canvas(),chart=canvas(),position={x:0,y:20,z:12};
+const drawMini=createDrivingMap(mini,world,approaches,knowledge);
+const paintMini=(now=0)=>{
+  mini.strokes.length=0;
+  drawMini(position,0,null,now);
+};
+paintMini();
+assert.deepEqual(images,[],'The minimap must not preload relief');
+assert.equal(queries,1);
+assert.equal(enumerations,0,'The minimap must not walk accumulated history');
+const drawChart=createMapChart(world,approaches,()=>{},knowledge);
+assert(!images.some(n=>n.includes('landmarks')),'The full landmark plate would reveal hidden sites');
+const view={width:1280,height:760,angle:0,regional:true};
+const paintChart=()=>{
+  chart.strokes.length=0;
+  assert.deepEqual(drawChart(chart,view,{position,places:[],heading:null}),[]);
+};
+paintChart();
+function extents(canvas){
+  const runs=new Set();
+  for(const {runs:lines,alpha} of canvas.strokes){
+    for(const line of lines)runs.add([line[0][0],line[0][1],line.at(-1)[1],alpha].join('/'));
+  }
+  return [...runs].sort();
+}
+assert.deepEqual(extents(chart),['0/6/24/1','0/37/69/0.68','30/8/39/1','-40/-18/-7/1'].sort());
+assert.deepEqual(extents(mini),extents(chart),'No parallel road, connecting chord or unobserved endpoint');
+const firstView={...view},initialPaths=paths;
+paintChart();paintMini(300);
+assert.equal(mini.strokes.length,0,'Stationary minimap should not repaint');
+assert.equal(enumerations,1);
+assert.equal(paths,initialPaths);
+assert.deepEqual(view,firstView);
+
+remembered.get('deck')[1]=[37,81,.68];knowledge.revision++;
+paintMini(400);
+assert.equal(paths,initialPaths+1,'Rebuild just the extended stroke');
+assert.equal(queries,1,'Reuse the spatial lookup');
+paintChart();
+assert.deepEqual(extents(mini),extents(chart));
+const beforeFade=paths;
+remembered.get('deck')[1][2]=.34;knowledge.sourceOpacity=.5;
+paintMini(500);
+assert.equal(paths,beforeFade,'Fading changes opacity without creating new paths');
+paintChart();
+assert.deepEqual(extents(mini),extents(chart));
+assert(extents(mini).includes('0/37/81/0.34'));
+remembered.get('deck').pop();knowledge.sourceOpacity=0;
+paintMini(600);paintChart();
+assert.deepEqual(extents(mini),extents(chart));
+assert.deepEqual(extents(chart),['0/6/24/1','30/8/39/1','-40/-18/-7/1'].sort());
+
+let samplesRead=0;
+atlas.waterLevelAt=x=>x<-150?0:null;
+atlas.terrainAt=(x,z)=>{samplesRead++;return x*.03+z*.08;};
+view.width=1270;paintChart();
+const contours=chart.strokes.filter(s=>s.color.startsWith('#d2d6aa'));
+assert(contours.some(s=>s.runs.length>0));
+assert(samplesRead>0&&samplesRead<=825);
+const sampled=samplesRead;
+paintChart();
+assert.equal(samplesRead,sampled,'Only sample terrain once per local view');
+
+// A later drive must fit the expanded known extent, including on a narrow
+// display, without changing the car or the projected target under a tap.
+position.x=6100;position.z=3400;
+paintMini(700);paintChart();
+assert.equal(queries,2);
+assert(view.scale<firstView.scale);
+assert.equal(samplesRead,sampled,'No terrain polling on regional views');
+for(const [width,height] of [[1440,837],[844,344]]){
+  Object.assign(view,{width,height});paintChart();
+  for(const {x,z} of [position,{x:0,z:12},{x:-40,z:-18},{x:30,z:39}]){
+    const [u,v]=project(view,x,z);
+    assert(u>0&&v>0&&u<width&&v<height);
+    const hit=unproject(view,u,v);
+    assert(Math.hypot(x-hit.x,z-hit.z)<1e-6);
+  }
+}
+console.log('Map and minimap clipping, fading, framing and cache reuse passed.');

@@ -4,18 +4,25 @@ export const distanceLabel=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(Math.
 
 export function mapPin(planner,atlas,target,scale){
   const limit=Math.min(150,14/scale),hit=planner.nearest(target,limit);
+  if(planner.knowledge){
+    // A tap outside remembered geography must not answer whether there
+    // is land, water, a bridge or a hidden place underneath it.
+    if(!hit)return {error:"Choose a road you've driven or a place you've visited."};
+    return {hit,confirm:hit.offset>Math.min(25,6/scale),label:'Marked road'};
+  }
   const wet=atlas.waterLevelAt(target.x,target.z)!==null;
   if(wet){
     const onBridge=hit&&hit.offset<9&&atlas.candidates(target.x,target.z).some(q=>q.structure==='deck'&&q.edge===hit.section.id);
     if(!onBridge)return {error:'Open water. Choose a bridge or a road on land.'};
   }
   if(!hit)return {error:'No road within '+Math.round(limit)+' m. Choose a road or landmark.'};
-  return {hit,confirm:hit.offset>Math.min(25,6/scale)};
+  return {hit,confirm:hit.offset>Math.min(25,6/scale),label:hit.section.name};
 }
 
 // Keep the exact route polyline, but turn a multi-piece junction into a single
 // instruction at its entrance. A bend on the same street never cues a turn.
-export function routeGuide(route){
+const guidance=new WeakMap();
+function buildGuide(route){
   const points=[],turns=[];
   let distance=0,previous;
   function push(x,north,y){
@@ -36,28 +43,68 @@ export function routeGuide(route){
         const a=previous.arc.exit,b=previous.shoulder||arc.enter;
         const angle=Math.atan2(a.x*b.z-a.z*b.x,a.x*b.x+a.z*b.z);
         const at=previous.end;
-        if(Math.abs(angle)>.29)turns.push({s:at.s,at,arrow:angle>0?'↱':'↰',name:arc.section.name});
+        if(Math.abs(angle)>.29)turns.push({s:at.s,at,arrow:angle>0?'↱':'↰',name:route.knowledge?'':arc.section.name});
       }
       previous={arc,choice:leg.choice};
     }
     traceRoute({moveTo:push,lineTo:push},{legs:[leg]});
     if(previous?.arc===arc)previous.end={...points.at(-1),index:points.length-1,points};
   }
-  turns.push({s:distance,arrow:'●',name:route.name});
+  turns.push({s:distance,arrow:'●',name:route.knowledge?'':route.name});
+  return {points,turns,distance};
+}
+
+// The mesh samples from 17 metres before the turn to 59 metres after it.
+// Clip the two bracketing segments as well, so a sparse survey doesn't
+// pass a distant junction through the cue's point array.
+function localTurn(at){
+  const {points,index,s}=at;
+  const start=Math.max(0,s-17),end=Math.min(points.at(-1).s,s+59);
+  let first=index,last=index;
+  while(first>0&&points[first].s>start)first--;
+  while(last+1<points.length&&points[last].s<end)last++;
+  function interpolate(a,b,s){
+    const t=(s-a.s)/(b.s-a.s);
+    return {x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y),z:a.z+t*(b.z-a.z),s};
+  }
+  const bend=points.slice(first,last+1);
+  if(bend[0].s<start)bend[0]=interpolate(bend[0],bend[1],start);
+  if(bend.at(-1).s>end)bend[bend.length-1]=interpolate(bend.at(-2),bend.at(-1),end);
+  return {...at,index:index-first,points:bend};
+}
+
+export function routeGuide(route){
+  // Reopening the map from the same parked car can reuse the planned legs.
+  // Share their geometry only. Each drive still owns its progress cursor.
+  let data=route.knowledge&&guidance.get(route.legs);
+  if(!data){
+    data=buildGuide(route);
+    if(route.knowledge)guidance.set(route.legs,data);
+  }
+  const {points,turns,distance}=data;
   let cursor=1;
   return function locate(pos){
     let best=Infinity,progress=0,next=cursor;
     for(let i=Math.max(1,cursor-20);i<Math.min(points.length,cursor+48);i++){
       const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
       const t=Math.max(0,Math.min(1,((pos.x-a.x)*dx+(pos.z-a.z)*dz)/(dx*dx+dz*dz)));
-      const gap=Math.hypot(pos.x-a.x-t*dx,pos.z-a.z-t*dz);
+      const dy=route.knowledge&&Number.isFinite(pos.y)?pos.y-a.y-t*(b.y-a.y):0;
+      if(Math.abs(dy)>=6)continue; // The deck overhead isn't this turn.
+      const gap=Math.hypot(pos.x-a.x-t*dx,pos.z-a.z-t*dz,dy);
       if(gap<best){best=gap;next=i;progress=a.s+t*(b.s-a.s);}
     }
     cursor=next;
-    if(Math.hypot(pos.x-route.x,pos.z-route.z)<14&&distance-progress<25)return {arrived:true};
+    if(Math.hypot(pos.x-route.x,pos.z-route.z)<14&&distance-progress<25&&
+      (!route.knowledge||!Number.isFinite(pos.y)||Math.abs(pos.y-points.at(-1).y)<6))return {arrived:true};
     if(best>30)return {lost:true};
     const turn=turns.find(t=>t.s>progress-7)||turns.at(-1);
-    return {...turn,metres:Math.max(0,turn.s-progress)};
+    const metres=Math.max(0,turn.s-progress);
+    if(route.knowledge){
+      if(metres>120||turn.arrow==='●')return {};
+      // Keep the same object so the 3D cue never restarts mid-turn.
+      if(turn.at.points===points)turn.at=localTurn(turn.at);
+    }
+    return {...turn,metres};
   };
 }
 

@@ -1,0 +1,14 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Caption,Inter,34,&H00FEFEFF,&H00FFFFFF,&HA0000000,&H90000000,0,0,0,0,100,100,0,0,3,8,0,2,20,20,38,1
+Style: Label,DejaVu Sans Mono,25,&H00DBF1FA,&H00FFFFFF,&H90000000,&H90000000,0,0,0,0,100,100,1,0,1,0.7,1,1,48,50,44,1
+Style: Title,Inter,56,&H00E2EFF1,&H00FFFFFF,&HD0000000,&HD0000000,0,0,0,0,100,100,17,0,1,0,1,8,20,20,120,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:25.80,0:00:27.45,Caption,,0,0,0,,Researcher   Where were you going?
+Dialogue: 0,0:00:27.95,0:00:31.30,Caption,,0,0,0,,Woman   I think I’d recognise it if I saw it.

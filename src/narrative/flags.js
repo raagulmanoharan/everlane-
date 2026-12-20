@@ -1,9 +1,9 @@
 // Links to specific drives and older isolated encounter labs keep their poses.
 // No history belonging to the county, photos or previous introductions is read.
 export const INTRO_KEY='elsewhere.recollection.v1';
-export function narrativeFlags(params) {
+export function narrativeFlags(params,mode='elsewhere') {
   const inLab=['homecoming','second-bell'].includes(params.get('encounter'));
-  const flags={narrative:params.get('narrative')!=='0'&&!inLab};
+  const flags={narrative:mode!=='free'&&params.get('narrative')!=='0'&&!inLab};
   for(const key of ['intro','passenger','radio','variants','memory','ending']){
     flags[key]=flags.narrative&&params.get(key)!=='0';
   }

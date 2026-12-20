@@ -26,6 +26,9 @@ const suites = {
     'handbrake-clutch', 'camera-transitions', 'driving-cameras', 'campus-navigation', 'authored-road-integration', 'recovery-transition', 'recovery-readiness',
     'vehicle-fit', 'driver-asset', 'headlamps', 'phone-controller', 'interface-settings', 'photography', 'weather-glass-lifecycle', 'stream-diagnostics', 'terrain-streaming-slices', 'opening-transfer', 'texture-delivery', 'compressed-textures', 'county-region-delivery', 'pilot-photo-stop', 'return-apron-support',
   ],
+  exploration: [
+    'v3-modes','v3-knowledge','v3-map','v3-navigation','v3-world','v3-narrative','v3-journey',
+  ],
   narrative: [
     'narrative-session', 'narrative-continuity', 'narrative-opening', 'narrative-key', 'narrative-sound',
     'narrative-places', 'narrative-approach', 'narrative-driving', 'narrative-passenger',
@@ -52,7 +55,7 @@ const suites = {
 };
 const suite = process.argv[2] || 'quick';
 if (!Object.hasOwn(suites, suite) || process.argv.length > 3) {
-  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|world|roads]');
+  console.error('Usage: node tools/run-checks.mjs [quick|encounter|narrative|exploration|world|roads]');
   process.exit(2);
 }
 // Several existing checks write reports here when run from a fresh clone.

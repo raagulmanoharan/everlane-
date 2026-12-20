@@ -3,7 +3,7 @@ import {worldRoadPoint} from './destination-road-network.js';
 // The county release contains through roads. The site engineer can replace
 // the approach AFTER the release is read (e.g. Meridian's three hairpins).
 // Keep rendering and navigation on those exact post-engineering stations.
-export function mapRoads(atlas,sites=[]){
+export function mapRoads(atlas,sites=[],approachesOnly=false){
   const paths=[];
   function add(r,points){
     const bounds=[Infinity,Infinity,-Infinity,-Infinity];
@@ -14,7 +14,7 @@ export function mapRoads(atlas,sites=[]){
     }
     paths.push({r,bounds,points});
   }
-  for(const r of atlas.manifest.roads)add(r,atlas.points);
+  if(!approachesOnly)for(const r of atlas.manifest.roads)add(r,atlas.points);
   for(const site of sites)for(const edge of site.journey.edges){
     const points=new Float64Array(edge.points.length*8);
     for(const [i,v] of edge.points.entries()){
@@ -57,7 +57,7 @@ function slice(section,a,b){
   }
   append(b.s,i);
   return {...section,points:new Float64Array(run),start:0,end:run.length-8,
-    length:b.s-a.s,from:a.node,to:b.node};
+    offset:a.s,length:b.s-a.s,from:a.node,to:b.node};
 }
 
 export function attachApproaches(sections,paths){

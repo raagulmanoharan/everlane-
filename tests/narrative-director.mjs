@@ -42,7 +42,7 @@ function ass(name) {
       return {start: time(a), end: time(b), speech: line.slice(line.indexOf(text))};
     });
 }
-const opening = ass('Opening'), photo = ass('Photographer');
+const opening = [...ass('Opening'), ...ass('Opening-V3')], photo = ass('Photographer');
 const voiced = Object.keys(JSON.parse(readFileSync(new URL(
   '../tools/narrative/voice/checksums.json', import.meta.url))));
 assert.deepEqual(Object.values(LINES).filter(line => line.recorded).map(line => line.id).sort(), voiced.sort());

@@ -86,18 +86,27 @@ export function createGameUI() {
     <div class="menu-topline"><button class="menu-back text-button" type="button" data-menu-back>${uiIcon("arrow")}<span>Back</span></button></div>
     <div class="menu-layout"><div class="menu-left"><div class="menu-identity"><h1 id="menu-title">ELSEWHERE</h1></div>
     <nav class="menu-navigation" aria-label="Main menu">
-      <button type="button" data-menu-action="drive" class="menu-item"><span>Play</span></button>
+      <button type="button" data-menu-action="drive" class="menu-item"><span>New Journey</span></button>
+      <button type="button" data-menu-action="new-journey" class="menu-item" hidden>New Journey</button>
+      <button type="button" data-menu-action="free" class="menu-item">Free Drive</button>
       <button type="button" data-menu-action="drives" class="menu-item" data-home-only><span>Scenic drives</span></button>
-      <button type="button" data-menu-action="controls" class="menu-item"><span>Controls</span></button>
-      <button type="button" id="phone-controller" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog"><span>Phone controller</span></button>
       <button type="button" data-menu-action="settings" class="menu-item"><span>Settings</span></button>
-      <a href="/credits.html" target="_blank" rel="noopener" data-menu-action="credits" class="menu-item" data-home-only><span>Credits</span></a>
+      <button type="button" id="phone-controller" data-menu-action="phone-controller" class="text-button journey-phone" aria-haspopup="dialog">Phone controller</button>
+      <p data-save-notice hidden role="status"></p>
     </nav></div>
     <div class="menu-content">
       <section data-menu-panel="overview" aria-hidden="true"></section>
       <section data-menu-panel="map" hidden aria-label="Mere County map"></section>
+      <section data-menu-panel="new-journey" class="menu-panel" hidden>
+        <h2>Start a new journey?</h2>
+        <p>This replaces your current Elsewhere journey, including the roads you remember. Free Drive and settings stay as they are.</p>
+        <button type="button" data-menu-action="cancel" class="menu-item">Keep current journey</button>
+        <button type="button" data-menu-action="start-over" class="menu-item">Start again</button>
+        <p data-reset-failed role="alert" hidden>Couldn’t save a new journey. Your current journey is still in place.</p>
+      </section>
       <section data-menu-panel="game" class="menu-panel" hidden>
         <h2>Game</h2>
+        <button type="button" data-menu-action="drives" class="menu-item">Scenic drives</button>
         <button type="button" data-menu-action="reset" class="menu-item">Repair and reset car</button>
         <button type="button" data-menu-action="phone-controller" class="menu-item" aria-haspopup="dialog">Phone controller</button>
         <button type="button" data-menu-action="title" class="menu-item">Main menu</button>
@@ -113,7 +122,7 @@ export function createGameUI() {
         <p>Choose a road to load a new drive.</p>
       </section>
       <section data-menu-panel="controls" class="menu-panel" hidden><h2>Controls</h2>
-        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Ignition when parked</dt><dd><kbd>E</kbd></dd></div><div data-patrol><dt>Read log when parked</dt><dd><kbd>L</kbd></dd></div><div data-patrol><dt>Maintenance radio</dt><dd><kbd>Y</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>Centre on car / whole county</dt><dd><kbd>R</kbd><kbd>Home</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
+        <dl class="control-list"><div><dt>Drive forward</dt><dd><kbd>W</kbd><kbd>↑</kbd></dd></div><div><dt>Steer</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div><div><dt>Look around</dt><dd>Two-finger scroll or drag</dd></div><div><dt>Reverse</dt><dd><kbd>S</kbd><kbd>↓</kbd></dd></div><div><dt>Brake</dt><dd><kbd>B</kbd></dd></div><div><dt>Handbrake</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Ignition when parked</dt><dd><kbd>E</kbd></dd></div><div data-patrol><dt>Read log when parked</dt><dd><kbd>L</kbd></dd></div><div data-patrol><dt>Maintenance radio</dt><dd><kbd>Y</kbd></dd></div><div><dt>Wipers · Auto, Off, Intermittent, Low, High</dt><dd><kbd>V</kbd></dd></div><div><dt>Single wipe</dt><dd><kbd>Shift</kbd><kbd>V</kbd></dd></div><div><dt>Change driving view</dt><dd><kbd>C</kbd></dd></div><div><dt>Instant camera</dt><dd><kbd>P</kbd></dd></div><div><dt>Map / resume</dt><dd><kbd>M</kbd></dd></div><div><dt>Browse places on the map</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Set route / clear route</dt><dd><kbd>Enter</kbd><kbd>Backspace</kbd></dd></div><div><dt>World radio / tuning</dt><dd><kbd>T</kbd><kbd>[</kbd><kbd>]</kbd></dd></div><div><dt>Horn / repair and reset</dt><dd><kbd>H</kbd><kbd>R</kbd></dd></div><div><dt>Pause / go back</dt><dd><kbd>ESC</kbd></dd></div></dl></section>
       <section data-menu-panel="settings" class="menu-panel" hidden><h2>Settings</h2><div class="settings-group">
         <label class="setting-row" for="setting-sound"><span>Game volume</span><output for="setting-sound">70</output><input id="setting-sound" data-setting="sound" type="range" min="0" max="100" step="1"></label>
         <label class="setting-row" for="setting-radio"><span>Radio volume</span><output for="setting-radio">70</output><input id="setting-radio" data-setting="radio" type="range" min="0" max="100" step="1"></label></div>
@@ -122,6 +131,10 @@ export function createGameUI() {
         <label class="setting-toggle"><span>Hide HUD</span><input data-setting="minimal" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
         <label class="setting-toggle"><span>Show FPS</span><input data-setting="fps" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label>
         <label class="setting-toggle"><span>Reduce interface motion</span><input data-setting="motion" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span></label></div>
+        <div class="journey-settings" data-home-only>
+          <button type="button" data-menu-action="controls" class="text-button">Controls</button>
+          <a href="/credits.html" target="_blank" rel="noopener" data-menu-action="credits" class="text-button">Credits</a>
+        </div>
         <button type="button" class="text-button" data-menu-action="replay-intro" hidden>Replay opening</button>
         <div class="settings-footer"><button class="text-button" type="button" data-menu-action="fullscreen">${uiIcon("fullscreen")}<span>Fullscreen</span></button><span class="settings-saved" role="status"></span></div></section>
       <section data-menu-panel="field-guide" class="menu-panel" hidden><div class="field-guide-host"></div></section>
@@ -193,7 +206,7 @@ export function createGameUI() {
     menu.dataset.panel = next;
     if(next==="settings"){
       const replay=menu.querySelector('[data-menu-action="replay-intro"]');
-      replay.hidden=!callbacks.canReplay;
+      replay.hidden=!callbacks.canReplay||callbacks.journey?.blocked;
       replay.disabled=!callbacks.canReplay?.();
       replay.textContent=replay.disabled?(callbacks.replayBlocked?.()||"Park to replay opening"):"Replay opening";
     }
@@ -229,8 +242,16 @@ export function createGameUI() {
     document.getElementById("game").inert = true;
     menu.querySelector("#menu-title").textContent =
       context === "home" ? "ELSEWHERE" : "Paused";
-    menu.querySelector('.menu-navigation [data-menu-action="drive"] span').textContent =
-      started ? "Continue" : "Play";
+    const journey=callbacks.journey;
+    const primary=menu.querySelector('.menu-navigation [data-menu-action="drive"]');
+    primary.querySelector("span").textContent=journey?.hasJourney?"Continue":"New Journey";
+    primary.hidden=!!journey?.blocked;
+    menu.querySelector('[data-menu-action="new-journey"]').hidden=!journey?.hasJourney;
+    const free=menu.querySelector('[data-menu-action="free"]');
+    free.textContent=started&&journey?.free?"Resume Free Drive":"Free Drive";
+    const warning=menu.querySelector('[data-save-notice]');
+    warning.hidden=!journey?.error;
+    warning.textContent=journey?.blocked?"This journey can’t be read safely. It has been kept intact.":"Saving is unavailable. This drive may not be saved.";
     menu.setAttribute("aria-label",context === "pause" ? "Elsewhere pause menu" : "Elsewhere main menu");
     for (const el of menu.querySelectorAll("[data-pause-only]"))
       el.hidden = context !== "pause";
@@ -239,11 +260,11 @@ export function createGameUI() {
     callbacks.onPause?.();
     menu.scrollTop = 0;
     setPanel(context === "pause" ? "map" : "overview");
-    if(context === "home")menu.querySelector('.menu-navigation [data-menu-action="drive"]').focus({preventScroll:true});
+    if(context === "home")(primary.hidden||journey?.free?free:primary).focus({preventScroll:true});
   }
   function resume() {
     frameRate.reset();fpsOutput.textContent="— FPS";
-    if (!ready) return;
+    if (!ready||callbacks.journey?.blocked&&!callbacks.journey.free) return;
     started = true;
     menu.hidden = true;
     callbacks.onPanel?.(null);
@@ -266,7 +287,17 @@ export function createGameUI() {
     const button = event.target.closest("[data-menu-action]");
     if (!button) return;
     const action = button.dataset.menuAction;
-    if (action === "drive") resume();
+    const journey=callbacks.journey;
+    if (action === "drive" && context==="home" && journey?.free) callbacks.onJourney("elsewhere",false);
+    else if (action === "drive") resume();
+    else if (action === "free") {
+      if(journey?.free)resume();
+      else callbacks.onJourney("free",false);
+    }
+    else if (action === "cancel") back();
+    else if (action === "start-over") {
+      if(!callbacks.onJourney("elsewhere",true))menu.querySelector("[data-reset-failed]").hidden=false;
+    }
     else if (action === "title") open("home");
     else if (action === "credits") return;
     else if (action === "reset") { resume(); callbacks.onReset?.(); }
@@ -416,6 +447,9 @@ export function createGameUI() {
     },
     connect(value) {
       callbacks = value;
+      if(value.journey&&!value.journey.free){
+        menu.querySelectorAll('[data-menu-action="drives"],[data-menu-panel="drives"]').forEach(el=>el.remove());
+      }
       for (const [key, value] of Object.entries(settings))
         callbacks.onSetting?.(key, value);
     },

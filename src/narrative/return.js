@@ -1,7 +1,7 @@
 import {driveStartPose} from '../drive-starts.js';
 import {readNarrativeState} from './director.js';
 
-const RETURN_KEY='elsewhere.remembered-road.v1';
+export const RETURN_KEY='elsewhere.remembered-road.v1';
 const ease=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x);};
 const unit=(n,otherwise)=>Number.isFinite(n)?Math.max(0,Math.min(1,n)):otherwise;
 

@@ -1,0 +1,119 @@
+import {Vector3} from 'three';
+import {sitePoint} from '../authored-sites.js';
+import {destinations} from '../map-destinations.js';
+import {atSurveyArrival, surveyEntrance} from '../survey-wayfinding.js';
+import {journeyWayfinding} from '../journey-wayfinding.js';
+import {siteReceivingRoad} from '../site-receiving-road.js';
+
+export {independentRoad, recallSite} from './geography-associations.js';
+
+// The tall features have a recognisable silhouette beyond the grounds.
+// Aim at the upper structure in local metres, never the origin under it.
+const skyline = new Map([
+  ['keeper_pier', [0, 0, 46]], ['north_observatory', [0, 0, 32]],
+  ['orchard_screen', [0, 81, 36]], ['relay_garden', [2, 56, 55]],
+  ['winter_conservatory', [0, 24, 25]]
+]);
+const cell = (x,z) => 1024 * Math.floor(x / 512) + Math.floor(z / 512);
+
+// Use the resolved survey, including both engineered headland approaches.
+// Only the current road and, in a car park, a single spatial bin are queried.
+export function createGeography({world,camera}) {
+  const county = world.county, sites = world.authored().all(), ahead = new Vector3();
+  const local = new Map(), gates = new Map(), scenic = new Map(), precincts = new Map();
+  const byId = new Map(sites.map(p => [p.id,p]));
+  for (const destination of destinations(county,sites)) {
+    const plan = byId.get(destination.id);
+    if (!plan) {
+      const q = county.nearest(destination.x,destination.z,{radius:8});
+      if (q) scenic.set(q.edge,{...destination,y:q.surfaceY});
+      continue;
+    }
+    const [x,z,h] = skyline.get(plan.id) ?? [0,0,Math.min(plan.hero.height * .5,12)];
+    const target = {...sitePoint(plan,x,z),y:plan.y+h};
+    const terminals = [destination];
+    const exit = plan.journey.edges.find(e => e.id==='exit')?.points[0];
+    if (exit) terminals.push({...sitePoint(plan,exit.x,exit.z),y:exit.y});
+    const entry = {plan,terminals,target,gate:surveyEntrance(plan)};
+    gates.set(plan.receivingRoad?.id ?? 'trunk',entry);
+    for (const edge of plan.journey.edges) local.set(plan.id+'/'+edge.id,entry);
+    // Lots are not necessarily painted roads. The survey's own oriented
+    // arrival volumes and vertical limits own the final decision there.
+    for (const dx of [-256,256]) for (const dz of [-256,256])
+      precincts.set(cell(plan.x+dx,plan.z+dz),plan);
+  }
+
+  function hint(id) {
+    const plan = byId.get(id);
+    if (!plan) return null;
+    // A stretch of the through road, away from both the signed turn and
+    // the visitor entrance. No site coordinates or route target are exposed.
+    const approach = siteReceivingRoad(world,plan), z = surveyEntrance(plan).z + 190;
+    return {x:approach.roadCenter(z),z,road:plan.receivingRoad?.id ?? 'trunk',
+      station:plan.receivingRoad ? approach.receivingSample(z).s : z,
+      label:plan.receivingRoad?.regionName ?? 'Mere County'};
+  }
+
+  let sight;
+  function visible(position,target,heading,distance) {
+    const dx = target.x-position.x, dz = target.z-position.z;
+    if (camera?.getWorldDirection) camera.getWorldDirection(ahead);
+    else ahead.set(-Math.sin(heading),0,-Math.cos(heading));
+    return dx*ahead.x+dz*ahead.z > .73*distance;
+  }
+  function clear(position,target) {
+    if (sight?.target === target && Math.hypot(position.x-sight.x,position.z-sight.z) < 18)
+      return sight.clear;
+    const {x,y,z} = position;
+    sight = {x,z,target,clear:false};
+    for (let i=1; i<9; i++) {
+      const t = i/9, height = (y+1.25)*(1-t) + target.y*t;
+      if (world.groundHeightAt(x+(target.x-x)*t,z+(target.z-z)*t) > height) return false;
+    }
+    return sight.clear = true;
+  }
+  function observe({position,heading,road,speed,visibility=1},mark,level) {
+    const {x,y,z} = position;
+    if (!Number.isFinite(y)) return;
+    const entry = local.get(road), gate = gates.get(road);
+    const plan = entry?.plan ?? (!road && precincts.get(cell(x,z)));
+    if (plan && level?.(plan.id) !== 3) {
+      // Several through routes terminate at the start of the campus loop,
+      // outside its journal volume. The signed terminal is a valid visit
+      // from either direction, only on that site's surveyed surface.
+      if (Math.abs(y-plan.y)<3 && atSurveyArrival(plan,position)) return mark(plan.id,3);
+      if (entry) for (const end of entry.terminals) {
+        if (Math.abs(y-end.y)<3 && Math.hypot(end.x-x,end.z-z)<27) return mark(plan.id,3);
+      }
+    }
+    const range = Math.max(0,Math.min(1,visibility));
+    const area = scenic.get(road);
+    if (area && level?.(area.id) !== 3 && Math.abs(area.y-y)<4) {
+      const d = Math.hypot(area.x-x,area.z-z);
+      if (d<33) return mark(area.id,3);
+      if (d<70+range*105 && visible(position,area,heading,d)) return mark(area.id,d<68?2:1);
+    }
+    const view = entry ?? gate;
+    if (!view) return;
+    const {plan:p,target} = view, known = level?.(p.id) ?? 0;
+    if (known >= 2) return;
+    if (gate && Math.abs(z-gate.gate.z) < 190) {
+      const receiving = siteReceivingRoad(world,p);
+      if (Math.abs(y-receiving.roadHeight(z)) > 3) return;
+      gate.signs ??= journeyWayfinding(world,p).filter(sign => sign.role === 'entrance');
+      for (const sign of gate.signs) {
+        const d = Math.hypot(sign.x-x,sign.z-z);
+        // Both faces of the actual entrance boards carry the site name.
+        if (d < 18+27*range && Math.abs(speed)<33 && visible(position,sign,heading,d))
+          return mark(p.id,2);
+      }
+    }
+    if (known && !entry) return;
+    const d = Math.hypot(target.x-x,target.z-z);
+    const reach = skyline.has(p.id) ? 140+370*range : 90+115*range;
+    if (d > reach || Math.abs(y-p.y) > .26*d+10 || !visible(position,target,heading,d)) return;
+    const recognised = entry && Math.abs(y-p.y)<10 && d < 90+90*range;
+    if ((recognised || known === 0) && clear(position,target)) mark(p.id,recognised?2:1);
+  }
+  return {observe,hint,interrupt(){sight=null;}};
+}

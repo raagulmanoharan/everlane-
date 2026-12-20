@@ -8,10 +8,16 @@ import {checkBank, reviewedCues} from '../tools/narrative/voice/register.mjs';
 
 test('every enabled line ships with its matching reviewed performance', () => {
   const recorded = Object.values(LINES).filter(line => line.recorded);
-  assert.deepEqual(recorded.map(line => line.id).sort(), checkBank());
+  const bank=checkBank();
+  assert.deepEqual(recorded.map(line => line.id).sort(),bank);
   // The existing sessions remain required even as the manifest grows.
-  for (const line of Object.values(LINES).filter(c => /^[AB]/.test(c.id)))
-    assert.ok(line.recorded, 'missing original cue ' + line.id);
+  const original=['A01','A02','A03','A04','A05','A06','A07','A08','A09','A10','A11',
+    'B03','B05','B07','B08a','B08b','B09a','B09b','B10','B11'];
+  for (const id of original)assert.ok(LINES[id]?.recorded, 'missing original cue ' + id);
+  for(const id of ['A12','A13']){
+    assert.ok(LINES[id].text&&LINES[id].seconds>0);
+    assert.equal(LINES[id].recorded,bank.includes(id));
+  }
 });
 
 const flush = () => new Promise(resolve => setImmediate(resolve));

@@ -161,7 +161,7 @@ export function createPlaces({world,camera,flags={}}){
   // Give the director evidence only when the corresponding view is
   // available. Passing the screening field establishes familiarity alone.
   const screenFace=sitePoint(cinema,0,81),puddle=sitePoint(dome,0,-64);
-  const pool=sitePoint(baths,0,-39);
+  const pool=sitePoint(baths,0,-39),shop=sitePoint(cinema,-46,-94);
   function faces(position,heading,target){
     const dx=target.x-position.x,dz=target.z-position.z;
     if(camera?.getWorldDirection)camera.getWorldDirection(look);
@@ -176,7 +176,8 @@ export function createPlaces({world,camera,flags={}}){
     if(previous&&until>0&&Math.hypot(position.x-x,position.z-z)<14)return previous;
     until=.2;x=position.x;z=position.z;
     const q=county.nearest(x,z,{radius:13});
-    const onRoad=q&&q.distance<=q.width*.5+ROAD_SHOULDER;
+    const onRoad=q&&q.distance<=q.width*.5+ROAD_SHOULDER&&
+      (!Number.isFinite(position.y)||Math.abs(q.surfaceY-position.y)<2.2);
     const surface=onRoad?q:world.driveSurfaceAt(x,z,position.y);
     const direction=surface&&(-Math.sin(heading)*surface.tx-Math.cos(heading)*surface.tz)<0?-1:1;
     const site=onRoad&&speed>=0?turnouts.candidate(position,q.road,direction,heading):null;
@@ -187,20 +188,23 @@ export function createPlaces({world,camera,flags={}}){
     const domePos=meridian<110&&localPoint(dome,x,z);
     const remaining=onRoad&&q.edge===RESERVOIR_ROAD?(house.s-q.s)*direction:Infinity;
     previous={
-      site,road:surface?.id||'',direction,
+      site,road:surface?.id||'',parent:surface?.road?.parent,direction,
       community:!!surface?.road?.urban||exit<570||screen<420||lido<340,
       view:Math.abs(speed)<.65?viewFrom(world,camera):null,
       coast:coastDistance(x,z)<480,
       seaApproach:onRoad&&speed>=0?hiddenApproach(q,direction):null,
       cinema:screen<300,
+      bakeryFacing:!!cinemaPos&&distance(position,shop)<92&&faces(position,heading,shop),
       screenFacing:!!cinemaPos&&cinemaPos.z<12&&cinemaPos.z>-146&&
         Math.abs(cinemaPos.x)<118&&ready(cinema)&&faces(position,heading,screenFace),
       baths:!!bathsPos&&Math.abs(bathsPos.x)<18&&bathsPos.z> -99&&bathsPos.z< -47&&
         ready(baths)&&faces(position,heading,pool),
       dome:!!domePos&&domePos.x> -12&&domePos.x<6&&domePos.z> -94&&domePos.z< -72&&
         Math.abs(speed)<.9&&wetness>.5&&ready(dome)&&faces(position,heading,puddle),
+      summit:meridian<220&&ready(dome),
       signal:Math.min(1,Math.max(0,(1150-meridian)/970)),
       houseNear:distance(position,house)<320,
+      houseFacing:distance(position,house)<95&&faces(position,heading,house),
       houseAhead:remaining>36&&remaining<455,
       housePassed:remaining< -14&&remaining> -300,
     };

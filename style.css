@@ -1268,3 +1268,17 @@ body.reduce-ui-motion *:after {
   font-size: clamp(14px, 1.32vw, 22px);
 }
 .passenger-line[hidden] { display: none }
+
+.menu-navigation .journey-phone{align-self:flex-start;margin:18px 0 0 20px;color:#abb4ac}
+.journey-settings{display:flex;gap:24px;flex-wrap:wrap;margin:18px 0}
+.journey-settings a{text-decoration:none}
+.menu-navigation [data-save-notice],[data-menu-panel="new-journey"] p{font-size:14px;line-height:1.55;color:#c6c9bf}
+
+@media (max-height:480px), (orientation:portrait) and (max-width:480px) {
+  .game-menu[data-context="home"] .menu-left{padding:14px 0 6px}
+  .menu-identity h1{margin:0;font-size:42px}
+  .menu-navigation{gap:0;margin-top:14px}
+  .menu-navigation .menu-item{min-height:34px;padding:5px 0 5px 16px;font-size:19px}
+  .menu-navigation .journey-phone{margin:8px 0 0 16px}
+  .menu-navigation [data-save-notice]{margin:5px 0 0 16px;font-size:12px}
+}

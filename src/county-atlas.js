@@ -149,12 +149,20 @@ export function createCountyAtlas({
     (manifest.junctions || []).map((j) => [j.id, j]),
   );
   const splitJunctions=ruralJunctions(manifest), keepCut=fanCutFilter(splitJunctions);
+  // The trunk is sampled separately from the other roads. Retain its few
+  // signed connections during the existing pass, including both terminals.
+  const trunkIds = new Set(), trunkNodes = [];
   for (const e of manifest.graph)
-    for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) || 0) + 1);
+    for (const id of [e.from, e.to]) {
+      degree.set(id, (degree.get(id) || 0) + 1);
+      if (e.road === 'trunk') trunkIds.add(id);
+    }
   // Curve control points are not junctions: keep their road markings intact.
-  const junctionNodes = manifest.nodes.filter(
-    (n) => (degree.get(n.id) || 0) >= 3,
-  );
+  const junctionNodes = manifest.nodes.filter(n => {
+    if (trunkIds.has(n.id)) trunkNodes.push(n);
+    return (degree.get(n.id) || 0) >= 3;
+  });
+  trunkNodes.sort((a,b) => a.z - b.z);
   for (let ri = 0; ri < manifest.roads.length; ri++) {
     const r = manifest.roads[ri];
     for (let i = r.start; i < r.start + r.count - 1; i++) {
@@ -931,6 +939,7 @@ export function createCountyAtlas({
     streaming,
     riverField,
     junctionNodes,
+    trunkNodes,
     splitJunctions,
     roadWoods:manifest.peninsula ? indexRoadWoods(manifest,points,splitJunctions) : null,
     points,

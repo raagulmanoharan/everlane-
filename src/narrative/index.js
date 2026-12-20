@@ -7,7 +7,7 @@ import {createEnding} from './ending.js';
 
 // The host samples the car once. No second update loop and no new renderer.
 export async function createNarrative(options){
-  const {flags,app,places,physics,cockpit,car,sound,environment,storage,qa}=options;
+  const {flags,app,places,physics,cockpit,car,sound,environment,storage,qa,knowledge}=options;
   const passenger=flags.passenger?createPassenger({...options,mirrors:cockpit.mirrors}):null;
   const memory=flags.memory?createWindowMemory(options):null;
   const ending=flags.ending?createEnding(options):null;
@@ -20,7 +20,7 @@ export async function createNarrative(options){
       ending?.titles(data?.offset);
     }
   }
-  const director=createDirector({flags,sound,passenger,storage,qa,onEvent});
+  const director=createDirector({flags,sound,passenger,storage,qa,knowledge,onEvent});
   options.lab?.prepare(director.qa);
   const initial=options.lab?director.qa.inspect().offer:director.resumeOffer;
   if(initial)await passenger?.ready(initial);
@@ -67,10 +67,10 @@ export async function createNarrative(options){
       engineOn,collision,hazard,unsafe:collision||!grounded,input,driving,
       climate:weather,weather:weather.weather,daylight:weather.daylight,wetness:weather.wetness,rain:weather.rainIntensity});
     frame.places=places.update(frame);
-    if(!variants)sound.setSignal(frame.places.signal);
     sound.update(dt);
     director.update(frame);
     const state=director.state;
+    if(!variants)sound.setSignal(state.reversed||state.phase==='disconnection'?0:frame.places.signal);
     const decline=flags.ending?state.decline:0;
     if(memory)memory.update(frame,passenger&&passenger.status.phase!=='idle',decline);
     else sound.mix({window:0,sea:0,speed:Math.abs(speed)*3.6,rain:frame.rain,decline});

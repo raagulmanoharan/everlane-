@@ -1,35 +1,8 @@
-import {CUTTING,DUNWICH} from './west-reach.js';
 import {COUNTY} from './county-config.js';
-import {avenueAt} from './crosstown.js';
-import {HIGH_PASS} from './upland-passes.js';
 import {project,northing} from './map-projection.js';
 import {traceRoute} from './county-route-planner.js';
-
-export function destinations(atlas,sites){
-  const places=[];
-  for(const site of sites){
-    const edge=site.journey.edges.find(e=>e.id==='main');
-    const v=edge.points.at(-1);
-    places.push({id:site.id,name:site.name,site:true,
-      x:site.x+v.x*site.c+v.z*site.s,z:site.z-v.x*site.s+v.z*site.c,y:v.y});
-  }
-  for(const {id,road,index,name} of [
-    {...HIGH_PASS,name:'High Pass'},
-    CUTTING,DUNWICH,
-    {id:'sound',road:'peninsula-sound',index:20,name:'The Narrows'},
-    {id:'crescent',road:'peninsula-crescent',index:20,name:'Crescent Water'}
-  ]){
-    const r=atlas.roads.get(road);
-    if(!r||index>=r.count)continue;
-    const i=(r.start+index)*8,p=atlas.points;
-    places.push({id,name,x:p[i],y:p[i+1],z:p[i+2]});
-  }
-  if(atlas.manifest.crosstown){
-    const a=avenueAt(atlas,505);
-    places.push({id:'crosstown',name:'Crosstown Hill',x:a.x,z:a.z});
-  }
-  return places;
-}
+import {createMemoryChart,createLocalMemory} from './map-memory.js';
+export {destinations} from './map-destinations.js';
 
 // The full-county relief always shares the same world-space ink. It is
 // safe to reuse it across menu opens, selections and viewport resizes.
@@ -93,27 +66,32 @@ function clouds(c,mist,width,height){
   c.restore();
 }
 
-export function createMapChart(world,paths,redraw){
+export function createMapChart(world,paths,redraw,knowledge){
   const b=COUNTY.bounds;
-  let strokes,trunk,routePath,routeSource;
-  function pathFor(route,view){
-    if(routeSource!==route){
+  const memory=knowledge&&createMemoryChart(world,paths,knowledge);
+  let strokes,trunk,routePath,routeSource,revision,previewX,previewZ;
+  function pathFor(route,view,position){
+    if(routeSource!==route||revision!==knowledge?.revision||
+      memory&&(previewX!==position.x||previewZ!==position.z)){
       routeSource=route;
+      revision=knowledge?.revision;
+      previewX=position.x;previewZ=position.z;
       routePath=new Path2D();
       traceRoute({
         moveTo(x,y){routePath.moveTo(x,-northing(view,x,-y));},
         lineTo(x,y){routePath.lineTo(x,-northing(view,x,-y));}
-      },route);
+      },route,memory?position:undefined);
     }
     return routePath;
   }
   function image(name){
-    const img=new Image();img.onload=redraw;
+    const img=new Image();img.onload=img.onerror=redraw;
     img.src='/assets/relief/'+name+'.webp';
     return img;
   }
-  const relief=image('county'),mist=image('mist'),models=image('landmarks');
+  const relief=image('county'),mist=image('mist'),models=memory?null:image('landmarks');
   function paint(canvas,view,{position,heading,route,proposal,places,hover,focus}){
+    memory?.layout(view,position,places);
     const {width,height,scale,x,z,angle,tilt}=view;
     const ratio=Math.min(devicePixelRatio||1,2,3200/Math.max(width,height));
     const pw=Math.round(width*ratio),ph=Math.round(height*ratio);
@@ -121,36 +99,45 @@ export function createMapChart(world,paths,redraw){
     const c=canvas.getContext('2d');
     c.setTransform(pw/width,0,0,ph/height,0,0);
     c.fillStyle='#14252a';c.fillRect(0,0,width,height);
-    c.save();c.translate(width/2,height/2);c.scale(scale,scale*tilt);c.rotate(angle);c.translate(-x,z);
-    c.lineCap='round';c.lineJoin='round';
-    if(relief.naturalWidth)c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
-    if(!strokes){
-      strokes=roadLayer(paths,view);
-      trunk=new Path2D();
-      for(let z=COUNTY.trunk.minZ;z<=COUNTY.trunk.maxZ;z+=24){
-        const tx=world.roadCenter(z);
-        trunk[z===COUNTY.trunk.minZ?'moveTo':'lineTo'](tx,-northing(view,tx,z));
-      }
+    function transform(){
+      c.translate(width/2,height/2);c.scale(scale,scale*tilt);c.rotate(angle);c.translate(-x,z);
+      c.lineCap='round';c.lineJoin='round';
     }
-    const widths=[.82,.86,1.04,1.42,1.65];
-    const colors=['#9d9a8740','#b5aa8c60','#ded3bc73','#e1d8bf9c','#e9ddc2b1'];
     function stroke(path,color,pixels){
       c.lineWidth=pixels/scale;c.strokeStyle=color;c.stroke(path);
     }
-    c.save();
-    c.globalAlpha=route?.49:.68;
-    for(const [i,path] of strokes.entries()){
-      if(i===1)c.setLineDash([4/scale,4/scale]);
-      stroke(path,colors[i],widths[i]);
-      if(i===1)c.setLineDash([]);
+    c.save();transform();
+    if(relief.naturalWidth)c.drawImage(relief,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
+    if(memory){
+      c.restore();
+      memory.draw(c,view,transform,route);
+      c.save();transform();
+    }else{
+      if(!strokes){
+        strokes=roadLayer(paths,view);
+        trunk=new Path2D();
+        for(let z=COUNTY.trunk.minZ;z<=COUNTY.trunk.maxZ;z+=24){
+          const tx=world.roadCenter(z);
+          trunk[z===COUNTY.trunk.minZ?'moveTo':'lineTo'](tx,-northing(view,tx,z));
+        }
+      }
+      const widths=[.82,.86,1.04,1.42,1.65];
+      const colors=['#9d9a8740','#b5aa8c60','#ded3bc73','#e1d8bf9c','#e9ddc2b1'];
+      c.save();
+      c.globalAlpha=route?.49:.68;
+      for(const [i,path] of strokes.entries()){
+        if(i===1)c.setLineDash([4/scale,4/scale]);
+        stroke(path,colors[i],widths[i]);
+        if(i===1)c.setLineDash([]);
+      }
+      stroke(trunk,colors[4],widths[4]);
+      c.restore();
+      if(models.naturalWidth)c.drawImage(models,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
     }
-    stroke(trunk,colors[4],widths[4]);
-    c.restore();
-    if(models.naturalWidth)c.drawImage(models,b.minX,-b.maxZ,b.maxX-b.minX,b.maxZ-b.minZ);
     const fit=Math.min(1.1,Math.max(.86,Math.sqrt(Math.min(width/1440,height/790))));
     const weight=fit*(1.97+1.04*Math.sqrt(scale));
     if(route){
-      const line=pathFor(route,view);
+      const line=pathFor(route,view,position);
       stroke(line,'#23190d99',weight+1.6);
       c.shadowColor='#efae4eb0';c.shadowBlur=weight*2.25;
       stroke(line,'#efb95e',weight);
@@ -163,7 +150,8 @@ export function createMapChart(world,paths,redraw){
     const [px,py]=project(view,position.x,position.z);
     const small=width<990||height<440;
     let caption,showEnd=!!route;
-    for(const p of places){
+    if(memory)memory.captions(c,view,position,places,hover||focus,hits);
+    else for(const p of places){
       const [u,v]=project(view,p.x,p.z);
       if(u<0||u>width||v<0||v>height)continue;
       const active=route&&Math.hypot(p.x-route.x,p.z-route.z)<10;
@@ -222,39 +210,50 @@ export function createMapChart(world,paths,redraw){
     driver(c,px,py,heading==null?null:Math.atan2(Math.sin(bearing),tilt*Math.cos(bearing)));
     return hits;
   }
+  // The survey and two plates decode independently. Paint the memory once,
+  // instead of repeating the same compositing work for interim frames.
+  paint.pending=()=>memory&&(!relief.complete||!mist.complete);
   return paint;
 }
 
 // A heading-up strip of the same survey as the full map. The dot is the
 // actual car pose, including its offset within a lane. A brighter stroke
 // follows the selected route, or the road beneath the car when exploring.
-export function createDrivingMap(canvas,world,paths){
+export function createDrivingMap(canvas,world,paths,knowledge){
   const c=canvas.getContext('2d');
   const size=180,scale=.74,reach=340,ax=size/2,ay=size*.69;
+  const memory=knowledge&&createLocalMemory(world,paths,knowledge,reach);
+  const layers=[];
   canvas.width=canvas.height=size*2;
-  let tileX,tileZ,roads,line,source,last,angle;
-  const segments=[];
+  let tileX,tileZ,roads,line,source,last,angle,revision,opacity;
   function rebuild(x,z){
     tileX=x;tileZ=z;
-    roads=new Path2D();
-    segments.length=0;
+    layers.length=0;
     function stroke(){
-      const path=new Path2D();
+      const path=new Path2D(),segments=[];
+      const layer={path,segments,weight:1};
       let a,b,h;
       return {
+        moveTo(u,v,y){a=undefined;this.point(u,-v,y);},
+        lineTo(u,v,y){this.point(u,-v,y);},
         point(u,v,y){
           if(Math.abs(u-x)>reach+32||Math.abs(v-z)>reach+32){a=undefined;return;}
           if(a===undefined)path.moveTo(u,-v);
           else{
             path.lineTo(u,-v);
             const dx=u-a,dz=v-b,len2=dx*dx+dz*dz;
-            if(len2>.001)segments.push({a,b,h,dx,dz,dy:y-h,len2,path});
+            if(len2>.001)segments.push({a,b,h,dx,dz,dy:y-h,len2});
           }
           a=u;b=v;h=y;
         },
-        end(){roads.addPath(path);}
+        end(weight=1){
+          layer.weight=weight;layers.push(layer);
+          if(!memory)roads.addPath(path);
+        }
       };
     }
+    if(memory)return memory(x,z,stroke);
+    roads=new Path2D();
     for(const {r,points:p,bounds:[x0,z0,x1,z1]} of paths){
       if(x0>x+reach||x1<x-reach||z0>z+reach||z1<z-reach)continue;
       const road=stroke();
@@ -276,12 +275,12 @@ export function createDrivingMap(canvas,world,paths){
   function underCar(x,y,z,heading){
     let best=18*18,active;
     const sin=Math.sin(heading),cos=Math.cos(heading);
-    for(const s of segments){
+    for(const layer of layers)for(const s of layer.segments){
       const u=x-s.a,v=z-s.b;
       const t=Math.max(0,Math.min(1,(u*s.dx+v*s.dz)/s.len2));
       const d=(u-t*s.dx)**2+(v-t*s.dz)**2+(y-s.h-t*s.dy)**2+
         14*(s.dx*cos-s.dz*sin)**2/s.len2;
-      if(d<best){best=d;active=s.path;}
+      if(d<best){best=d;active=layer;}
     }
     return active;
   }
@@ -291,30 +290,43 @@ export function createDrivingMap(canvas,world,paths){
     // At spawn there is no prior motion, so use the car's orientation.
     if(heading==null)heading=jump?(facing?.()??0):angle;
     const elapsed=jump?0:now-last.time;
-    if(!jump&&source===route&&(elapsed<40||
+    const tone=knowledge&&Math.ceil(knowledge.sourceOpacity*32);
+    const discovered=knowledge&&revision!==knowledge.revision;
+    const changed=knowledge&&(discovered||opacity!==tone);
+    if(!jump&&source===route&&!changed&&(elapsed<40||
       Math.hypot(x-last.x,z-last.z)<.08&&Math.abs(heading-angle)<.003))return;
     if(jump)angle=heading;
     // Smooth steering jitter on the shortest arc, including across north.
     const delta=heading-angle;
     angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-elapsed/88));
     last={x,z,time:now};
-    if(!roads||Math.max(Math.abs(x-tileX),Math.abs(z-tileZ))>120)rebuild(x,z);
-    if(source!==route){
-      source=route;line=null;
-      if(route){line=new Path2D();traceRoute(line,route);}
+    const moved=tileX===undefined||Math.hypot(x-tileX,z-tileZ)>120;
+    if(moved||changed){
+      revision=knowledge?.revision;opacity=tone;
+      rebuild(moved?x:tileX,moved?z:tileZ);
     }
-    const current=line||underCar(x,y,z,heading);
+    if(source!==route||memory&&(moved||discovered)){
+      source=route;line=null;
+      if(route){
+        line=new Path2D();
+        traceRoute(line,route,memory?{x,y,z,reach}:undefined);
+      }
+    }
+    const current=line?null:underCar(x,y,z,heading);
     c.setTransform(2,0,0,2,0,0);
     c.clearRect(0,0,size,size);
     c.save();
     c.translate(ax,ay);c.rotate(-angle);c.scale(scale,scale);c.translate(-x,z);
     c.lineCap='round';c.lineJoin='round';
-    c.strokeStyle='rgba(227,241,238,.27)';c.lineWidth=3.3;c.stroke(roads);
-    if(current){
+    c.strokeStyle='rgba(227,241,238,.27)';c.lineWidth=3.3;
+    if(memory)for(const {path,weight} of layers){c.globalAlpha=weight;c.stroke(path);}
+    else c.stroke(roads);
+    if(line||current){
+      c.globalAlpha=line?1:current.weight;
       c.shadowColor='rgba(229,242,242,.56)';c.shadowBlur=13;
       c.lineWidth=line?8.4:7.3;
       c.strokeStyle=line?'rgba(255,248,224,.88)':'rgba(249,250,245,.78)';
-      c.stroke(current);
+      c.stroke(line||current.path);
     }
     c.restore();
     // No compass, beam or pin. The player sits in the foot of the trace.

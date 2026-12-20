@@ -5,6 +5,7 @@
 // or take vehicle/camera control here. Effects and ignition belong to the host.
 import {LINES, isPassengerLine} from './lines.js';
 import {CREDIT_SECONDS} from './ending.js';
+import {recallSite} from './geography-associations.js';
 
 function freshVariants() {
   return {turnout:null, house:false, bakery:false, pool:false, projection:false, amber:false};
@@ -18,6 +19,15 @@ const WINDOW_LEAD = 24;
 const roles = ['photographer', 'fisherman', 'teacher', 'reluctant', 'hitchhiker'];
 const phases = ['solitude', 'familiarity', 'inconsistency', 'awareness', 'independence',
   'deterioration', 'disconnection', 'reversal', 'continued'];
+
+// The road and the place are always physically open. Only what the source
+// can reveal there changes. A map visit alone is never narrative evidence.
+export function sourceStage(state) {
+  if (state.reversed || state.phase === 'disconnection' || state.elapsed < 25 * MINUTE) return 0;
+  const e = state.evidence;
+  if (e.observed && e.relationship && state.elapsed >= 50 * MINUTE) return 2;
+  return e.familiar && (e.relationship || e.inconsistent) ? 1 : 0;
+}
 
 // [take, pause AFTER the preceding take, optional condition]. Driving pauses
 // accumulate only on open, settled stretches. Ordinary pauses can pass at rest.
@@ -65,23 +75,50 @@ const fresh = () => ({
   evidence: {}, pending: {}, ride: null, sequence: null, line: null
 });
 
-function restore(storage, key) {
-  // Invalid data, private browsing or quota errors never block a drive.
+// The menu and director must agree about whether the saved drive can be
+// resumed. Inspect the original bytes without mutating or repairing them.
+function parseRecord(raw) {
   try {
-    const raw = storage?.getItem(key);
-    if (!raw || raw.length > 65536) return fresh();
+    if (typeof raw !== 'string' || !raw || raw.length > 65536) return null;
     const s = JSON.parse(raw);
+    // Earlier v1 records omitted the flag until the second ignition.
+    // Normalize the parsed copy only, never downgrade a post-ending save.
+    const afterIgnition = s?.phase === 'reversal' || s?.phase === 'continued';
+    if (s?.version === 1 && s.reversed === undefined && !afterIgnition) s.reversed = false;
     if (s?.version !== 1 || !phases.includes(s.phase) ||
-        ![s.elapsed, s.distance, s.decline, s.quietUntil, s.offerAt].every(Number.isFinite) ||
+        ![s.elapsed, s.distance, s.decline, s.quietUntil, s.offerAt].every(n => Number.isFinite(n) && n >= 0) ||
+        s.decline > 1 || s.reversed !== afterIgnition ||
+        (s.reversed && (!Number.isFinite(s.reversedAt) || s.reversedAt < 0 || s.reversedAt > s.elapsed)) ||
+        (s.phase === 'deterioration' && (!Number.isFinite(s.declineAt) || s.declineAt < 0 || s.declineAt > s.elapsed ||
+          !Number.isFinite(s.duration) || s.duration <= 0)) ||
         !Array.isArray(s.memories?.roads) || s.memories.roads.length > ROAD_CAP ||
         !s.memories.roads.every(r => r && typeof r.road === 'string' && Number.isFinite(r.seconds)) ||
         [s.offers, s.rides, s.heard, s.variants, s.evidence, s.pending].some(
           x => !x || typeof x !== 'object' || Array.isArray(x)) ||
-        (s.ride && (!roles.includes(s.ride.id) || !s.ride.site)) ||
-        (s.sequence && (!Array.isArray(script[s.sequence.key]?.[s.sequence.index]) ||
-          !Number.isFinite(s.sequence.wait)))) return fresh();
+        (s.ride && (!roles.includes(s.ride.id) || typeof s.ride.site?.id !== 'string')) ||
+        (s.sequence && (typeof s.sequence.key !== 'string' || !Object.hasOwn(script, s.sequence.key) ||
+          !Number.isInteger(s.sequence.index) ||
+          !script[s.sequence.key][s.sequence.index] ||
+          !Number.isFinite(s.sequence.wait)))) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+export function validStoryRecord(raw) {
+  return !!parseRecord(raw);
+}
+
+function restore(storage, key) {
+  // Invalid data, private browsing or quota errors never block a drive.
+  try {
+    const s = parseRecord(storage?.getItem(key));
+    if (!s) return fresh();
     // A take is committed only once it finishes. Resume at the same phrase.
     s.line = null;
+    if ((s.reversed || s.phase === 'disconnection') && s.sequence?.key.startsWith('R'))
+      s.sequence = null;
     // Repair earlier saves where an interruption consumed an opportunity.
     if (s.heard.R05 && !s.evidence.observed) s.pending.slowdown = true;
     if (s.rides.fisherman && !s.heard.fisherman) delete s.rides.fisherman;
@@ -133,7 +170,7 @@ function importance(road) {
     (road.view ? 3 : 0) + (road.unfamiliar ? 2 : 0) + Math.min(5, road.seconds / MINUTE);
 }
 
-function rememberRoad(state, frame, seconds, stopped) {
+function rememberRoad(state, frame, seconds, stopped, knowledge) {
   const {places} = frame;
   const road = String(places?.road || '').slice(0, 96);
   if (!road) return null;
@@ -145,8 +182,9 @@ function rememberRoad(state, frame, seconds, stopped) {
       const least = roads.reduce((a, b) => importance(a) <= importance(b) ? a : b);
       roads.splice(roads.indexOf(least), 1);
     }
+    const unfamiliar = state.elapsed >= 40 * MINUTE && !knowledge;
     record = {road, ...impression(frame), direction, visits: 0, stops: 0, seconds: 0,
-      riders: 0, changes: 0, view: null, unfamiliar: state.elapsed >= 40 * MINUTE};
+      riders: 0, changes: 0, view: null, unfamiliar};
     roads.push(record);
   }
   if (state.lastRoad !== road || (direction && direction !== record.direction)) {
@@ -157,8 +195,14 @@ function rememberRoad(state, frame, seconds, stopped) {
     if (direction && record.direction && direction !== record.direction) state.evidence.otherWay = true;
     record.direction = direction;
   }
+  // The first one-second story sample can land before the new road has
+  // two map samples proving motion. Allow that proof on this same pass.
+  if (knowledge && !record.unfamiliar && record.visits === 1 && record.seconds < 3 &&
+      state.elapsed >= 40 * MINUTE && knowledge.firstTraversal(road) &&
+      knowledge.independentRoad(road, places.parent)) record.unfamiliar = true;
   record.seconds += seconds;
-  if (record.unfamiliar && record.seconds >= 12) state.evidence.explored = true;
+  if (record.unfamiliar && record.seconds >= 12 && (!knowledge || knowledge.independent(road)))
+    state.evidence.explored = true;
   if (stopped) {
     record.stops++;
     state.evidence.stopped = true;
@@ -187,9 +231,11 @@ function eligibleRiders(state, places) {
 
 // The chronology is a set of earliest opportunities, not a sequence of
 // prerequisites. In particular neither a ride nor a trip to the dome is needed.
-function broadcast(state, places, road, driving, gentle, parked, slowed) {
+function broadcast(state, places, road, driving, gentle, parked, slowed, knowledge) {
   const {heard, evidence, pending} = state;
   const minutes = state.elapsed / MINUTE;
+  // A summit detour is never a shortcut into the research conversation.
+  if (knowledge && places.summit && !sourceStage(state)) return null;
   if (minutes >= 50 && evidence.familiar) {
     if (!heard.R08 && parked) return 'R08';
     if (!heard.R05 && driving && gentle > 5) return 'R05';
@@ -197,7 +243,9 @@ function broadcast(state, places, road, driving, gentle, parked, slowed) {
   }
   if (minutes >= 80 && evidence.observed) {
     if (!heard.R06 && road?.unfamiliar && road.visits === 1 && road.seconds >= 12 &&
-        road.seconds < 150 && driving) return 'R06';
+        road.seconds < 150 && driving && road.road === places.road &&
+        (!knowledge || (knowledge.independent(places.road) && knowledge.firstTraversal(places.road))))
+      return 'R06';
     if (!heard.R07 && (evidence.explored || evidence.otherWay || evidence.personalRoute)) return 'R07';
   }
   if (minutes >= 20 && !heard.R03 && places.community) return 'R03';
@@ -243,7 +291,7 @@ function pose(state, frame, offer) {
 
 // Pure scheduler. The only connections to the scene are the bounded places
 // sample, sound, one passenger adapter and single-shot notifications to the host.
-export function createDirector({flags = {}, sound, passenger, storage, qa = false, onEvent = () => {}} = {}) {
+export function createDirector({flags = {}, sound, passenger, storage, knowledge, qa = false, onEvent = () => {}} = {}) {
   const enabled = flags.narrative !== false;
   const riders = enabled && flags.passenger !== false && !!passenger;
   const memory = enabled && flags.memory !== false;
@@ -259,6 +307,22 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     (!memory && stored.finale) ||
     (!ending && phases.indexOf(stored.phase) >= phases.indexOf('deterioration'));
   const state = suspended ? fresh() : stored;
+  if (!enabled || suspended) knowledge = null;
+  function recollect(cue) {
+    if (!knowledge || state.reversed || state.phase === 'disconnection') return;
+    const id = recallSite(cue);
+    if (id && !knowledge.visited(id)) knowledge.recall(id);
+  }
+  if (knowledge) {
+    knowledge.setStory(state);
+    // Old saves know complete exchanges, never physical visits. Backfill
+    // only their approximate recollections and leave a pending cue alone.
+    if (memory && state.heard.window) recollect('W02');
+    if (variants && state.heard.bakery) recollect('C01');
+    const s = state.sequence;
+    if (riders && (state.heard.fisherman || (s?.key === 'fisherman' && s.index > 2))) recollect('F03');
+    if (riders && (state.heard.teacher || (s?.key === 'teacher' && s.index > 0))) recollect('T01');
+  }
   // A reload can start on a different road. Never bring the sea inland.
   let resumeFinale = !!state.finale;
   let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : null;
@@ -332,6 +396,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
   function begin(name) {
     const followup = name === 'R05' && state.pending.slowdown;
     state.sequence = {key: name, index: followup ? 4 : 0, wait: followup ? .65 : 0};
+    if (knowledge && name === 'R06') state.sequence.road = lastFrame?.places?.road;
     preparePhrase(state.sequence);
     save();
   }
@@ -456,6 +521,13 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
   function dialogue(dt, frame) {
     const s = state.sequence;
     const places = frame.places || {};
+    // A saved remark about "this road" is meaningless on a different
+    // stretch after a turn or reload. Leave a future opportunity open.
+    if (knowledge && s?.key === 'R06' &&
+        (s.road !== places.road || !knowledge.independent(places.road))) {
+      cancel();
+      return finish(frame, false);
+    }
     // Do not finish a description of a parked view after the car has moved.
     if (s?.key === 'R08' && speed > .5) {
       cancel();
@@ -471,6 +543,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       const said = state.line;
       cancel();
       if (!s) return;
+      recollect(said);
       if (said === 'R05e') {
         state.evidence.observed = true;
         state.pending.slowdown = false;
@@ -536,13 +609,18 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       const id = eligibleRiders(state, places)[0];
       if (id) return id;
     }
-    if (variants && places.cinema && state.evidence.leftCinema && !heard.bakery &&
-        elapsed > 25 * MINUTE) return 'bakery';
+    if (variants && !heard.bakery && elapsed > 25 * MINUTE) {
+      if (places.cinema && state.evidence.leftCinema) return 'bakery';
+      // A remembered smell can surface in another settlement, before
+      // the player knows where the cinema is. It supplies no directions.
+      if (knowledge && !places.cinema && places.community && sourceStage(state) &&
+          gentle > 6 && !state.evidence.cinema) return 'bakery';
+    }
     if (memory && !heard.window && elapsed >= 14 * MINUTE && gentle > 8) return 'window';
     if (riders && !state.offers.photographer && elapsed < state.photoPriorityUntil) return null;
     if (radio) {
       const parked = stopped >= 13 && stoppedHere && !lastFrame.driving && state.distance > 100;
-      return broadcast(state, places, road, driving, gentle, parked, slowed);
+      return broadcast(state, places, road, driving, gentle, parked, slowed, knowledge);
     }
     return null;
   }
@@ -552,7 +630,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     // Change these lots only after the car has left the surveyed radius.
     if (places.cinema) evidence.cinema = true;
     else if (evidence.cinema) evidence.leftCinema = true;
-    if (pending.bakery && !places.cinema) {
+    if (pending.bakery && !places.cinema && evidence.leftCinema) {
       v.bakery = true;
       pending.bakery = false;
       save();
@@ -563,10 +641,14 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       save();
     }
     if (offer || state.sequence || elapsed < state.quietUntil || elapsed < 25 * MINUTE) return;
-    if (v.bakery && places.cinema && places.screenFacing !== false && !v.projection) v.projection = true;
-    else if (places.baths && !v.pool) v.pool = true;
-    else if (v.house && places.housePassed && !evidence.foundHouse) evidence.foundHouse = true;
-    else if (places.dome && elapsed > 50 * MINUTE && !v.amber) v.amber = true;
+    const stage = knowledge ? sourceStage(state) : 2;
+    if (stage === 2 && v.bakery && places.cinema && places.screenFacing !== false && !v.projection)
+      v.projection = true;
+    else if (stage && places.baths && !v.pool) v.pool = true;
+    else if (v.bakery && places.bakeryFacing && !evidence.foundBakery) evidence.foundBakery = true;
+    else if (v.house && (places.houseFacing || places.housePassed) && !evidence.foundHouse)
+      evidence.foundHouse = true;
+    else if (stage === 2 && places.dome && elapsed > 50 * MINUTE && !v.amber) v.amber = true;
     else return;
     if (road) road.changes++;
     evidence.inconsistent = true;
@@ -597,6 +679,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     state.reversed = true;
     state.phase = 'reversal';
     state.reversedAt = state.elapsed;
+    knowledge?.setStory(state);
     quiet();
     save();
     onEvent('restart', {place: state.memories.place});
@@ -671,7 +754,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
     begin(name);
   }
 
-  function update(frame) {
+  function step(frame) {
     if (!enabled) return state;
     lastFrame = frame;
     const dt = Math.max(0, Math.min(.25, frame.dt || 0));
@@ -700,7 +783,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       sample += dt;
       if (safe && sample >= 1) {
         const stop = stopped >= 9 && !stoppedHere;
-        road = rememberRoad(state, frame, sample, stop);
+        road = rememberRoad(state, frame, sample, stop, knowledge);
         stoppedHere ||= stop;
         sample = 0;
       }
@@ -728,6 +811,12 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       schedule(frame);
     }
     if ((state.sequence && counted) || state.line) dialogue(dt, frame);
+    return state;
+  }
+
+  function update(frame) {
+    step(frame);
+    knowledge?.setStory(state);
     return state;
   }
 
@@ -806,6 +895,7 @@ export function createDirector({flags = {}, sound, passenger, storage, qa = fals
       interrupt();
       Object.keys(state).forEach(k => delete state[k]);
       Object.assign(state, fresh());
+      knowledge?.setStory(state);
       sample = poll = stopped = gentle = attention = savedAt = unattended = 0;
       try { storage?.removeItem(key); } catch { /* QA can run without storage */ }
     }
