@@ -52,7 +52,7 @@ class GlassLighting extends PhysicalLightingModel {
       // The outward-facing rear pane sees the sky. Recover its specular
       // response from the same environment sample without lifting the cabin.
       const rearExposure=rear.select(live(u.glassExterior),float(0));
-      const reflection=light.indirectSpecular.mul(fresnel.mul(.72).add(.2).add(rearExposure.mul(.47))).add(light.directSpecular.mul(.7));
+      const reflection=light.indirectSpecular.mul(fresnel.mul(.72).add(.2).add(rearExposure.mul(.59))).add(light.directSpecular.mul(.7));
       const deposits=light.directDiffuse.add(light.indirectDiffuse).mul(coating);
       const view=transmitted.mul(tint).mul(float(1).sub(reflectance)).mul(float(1).sub(coating));
       // A convex drop picks up the bright upper hemisphere on one edge
@@ -75,7 +75,7 @@ class GlassLighting extends PhysicalLightingModel {
       const {light,weight,edge}=this.coachwork.sample(normalize(s.get('normal').add(modelViewMatrix.mul(bow).xyz)));
       // At the rolled edge the glass sees more of the frame. Taper the
       // distant sky capture as the local ceramic surround takes over.
-      const f=weight.mul(mix(rear.mul(.048).add(.235),.78,edge))
+      const f=weight.mul(mix(rear.mul(.098).add(.235),.78,edge))
         .mul(float(1).sub(rear.mul(shoulder).mul(.28)));
       // Printed heater tracks and the dark ceramic mask around the seal
       // stay on the outside of the backlight. No overlay in cockpit view.

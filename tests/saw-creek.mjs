@@ -74,7 +74,8 @@ try{
   // Check all imported vertices against the nearest five-metre interval.
   // The drains are flush with the shoulder. Require full clearance for
   // the over-road frames, including where the grade changes at the piers.
-  let margin=Infinity,headroom=Infinity,drains=0,ropes=0;
+  let margin=Infinity,headroom=Infinity,drains=0,ropes=0,shared=0;
+  const wireNormals=new Map();
   for(let i=0;i<position.count;i++){
     const a=position.getX(i),b=position.getZ(i),height=position.getY(i);
     const index=mid+Math.floor((a*p[k+4]+b*p[k+5])/5);
@@ -89,13 +90,23 @@ try{
       h=height-.055-(p[u+1]+t*(p[u+9]-p[u+1]));
     }
     assert(Number.isFinite(dist)&&Number.isFinite(h));
-    if(uv.getX(i)>.01)ropes++;
+    if(uv.getX(i)>.01){
+      ropes++;
+      // Material/colour splits may duplicate a cable vertex. Its screen
+      // coverage expansion must follow the same normal on both faces.
+      const key=[a,height,b].join(','),other=wireNormals.get(key);
+      if(other!==undefined){
+        const dot=normal.getX(i)*normal.getX(other)+normal.getY(i)*normal.getY(other)+normal.getZ(i)*normal.getZ(other);
+        assert(dot>.999,'Cable edge would open in the distance');
+        shared++;
+      }else wireNormals.set(key,i);
+    }
     if(h>.1&&h<5)margin=Math.min(margin,dist);
     if(dist<3.15&&h>0)headroom=Math.min(headroom,h);
     if(dist<3.35&&dist>=3.15&&h>0&&h<.08)drains++;
   }
   assert(margin>3.6&&headroom>12&&headroom<18,JSON.stringify({margin,headroom}));
-  assert(drains>100&&ropes>1000);
+  assert(drains>100&&ropes>1000&&shared>100);
   await owner.prepare({x:0,z:0});
   assert(!group.visible);
   await owner.prepare(start);
@@ -116,5 +127,5 @@ try{
   assert.match(warning,/causeway piers/);
   const recovered=atlas.supportsNear(x,z,230,()=>-8);
   assert.equal(recovered.length-supports.length,5);
-  console.log({bytes,requests,ranges,margin,headroom,drains,ropes,restored:recovered.length-supports.length});
+  console.log({bytes,requests,ranges,margin,headroom,drains,ropes,shared,restored:recovered.length-supports.length});
 }finally{globalThis.fetch=originalFetch;}

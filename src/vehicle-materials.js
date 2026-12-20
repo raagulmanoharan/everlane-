@@ -38,7 +38,7 @@ export function createVehicleFinish(source,coachwork){
    const body=max(smoothstep(.73,.83,abs(positionLocal.x)),smoothstep(.93,1.4,abs(positionLocal.z)));
    const exterior=max(body,smoothstep(1.25,1.36,positionLocal.y));
    const paint=mask.mul(exterior);
-   const enamel=mix(vec3(1.12,1.105,1.055),vec3(1.16,1.105,.975),oxidation);
+   const enamel=mix(vec3(1.19,1.164,1.084),vec3(1.21,1.152,.993),oxidation);
    // Rain carries deposits down the rear return and away from the
    // boot seal. Avoid colouring the glass, brightwork or number plate.
    const rear=smoothstep(1.32,1.98,positionLocal.z).mul(paint);
@@ -62,7 +62,11 @@ export function createVehicleFinish(source,coachwork){
    // Oxidised fleet enamel retains water in uneven films. Even in rain
    // enough diffuse pigment must remain visible for the colour to read.
    const film=wetNode.mul(float(1).sub(oxidation.mul(.32)));
-   const coat=intact.mul(film.mul(.23).add(.12)).mul(float(1).sub(oxidation.mul(.31)));
+   // Water holds on upward facing skins and drains off the returns.
+   // Let the sky turn the roof without brightening the vertical panels.
+   const held=smoothstep(.64,.96,normalLocal.y).mul(film);
+   const coat=intact.mul(film.mul(.23).add(.12).add(held.mul(.115)))
+     .mul(float(1).sub(oxidation.mul(.31)));
    // Pressed roof and boot skins have a slight crown across their width.
    // Bend the lacquer reflection in panel space without deforming the car.
    const crown=smoothstep(.66,.97,normalLocal.y).mul(intact);
@@ -101,7 +105,7 @@ export function createVehicleFinish(source,coachwork){
      const {light,weight,edge}=coachwork.sample(coatNormal,true);
      // A weak, broad local reflection on aged paint. The physical BRDF
      // already supplies the sky lobe. Reserve sharp glints for the glass.
-     const f=weight.mul(coat).mul(mix(film.mul(.13).add(.34),.89,edge))
+     const f=weight.mul(coat).mul(mix(film.mul(.13).add(.34).add(held.mul(.105)),.89,edge))
        .mul(float(1).sub(joint.mul(.95))).add(trim.mul(weight).mul(.046));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.
@@ -111,7 +115,7 @@ export function createVehicleFinish(source,coachwork){
    const roughness=mix(s.roughness,mix(.50,.335,film).add(oxidation.mul(.115)).add(s.roughness.mul(.13)),intact);
    return {color:diffuse,metalness:mix(s.metalness,.57,chips),
      normal:normalize(mix(wetNormal,coatNormal,crown.mul(.67))),roughness:mix(roughness,.51,trim),
-     clearcoat:coat,clearcoatRoughness:mix(.36,.224,film).add(sillDirt.mul(.18)).add(patina.mul(.082)).add(beads.mul(.055)),clearcoatNormal:coatNormal};
+     clearcoat:coat,clearcoatRoughness:mix(.36,.224,film).sub(held.mul(.034)).add(sillDirt.mul(.18)).add(patina.mul(.082)).add(beads.mul(.055)),clearcoatNormal:coatNormal};
  });
  return {material,update(weather){wet.value=THREE.MathUtils.clamp(weather.wetness||0,0,1)*(1-(weather.snowBlend||0));clock.value=weather.elapsed||0;}};
 }
