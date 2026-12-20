@@ -55,8 +55,9 @@ function tailLenses(cabin){
     const x=(i+.5)/width,y=(j+.5)/height;
     const rim=Math.min(x,1-x,y*.38,(1-y)*.38,Math.abs(x-.5)*2);
     const bulb=Math.exp(-(((x%0.5)-.25)**2*85+(y-.5)**2*12));
-    const prism=.86+.08*Math.sin(j*1.4)+.06*Math.cos(i*1.27);
-    const red=(.095+bulb*.905)*prism*THREE.MathUtils.smoothstep(rim,.018,.048);
+    const flute=.72+.28*THREE.MathUtils.smoothstep(Math.abs(j%12-6),0,3);
+    const prism=(.88+.06*Math.sin(j*1.4)+.06*Math.cos(i*1.27))*flute;
+    const red=(.066+bulb*.934)*prism*THREE.MathUtils.smoothstep(rim,.025,.063);
     data.set([red*255,red*(4+bulb*15),red*(1+bulb*4),255],(j*width+i)*4);
   }
   const map=new THREE.DataTexture(data,width,height);

@@ -46,7 +46,7 @@ export function createForestImpostors(world){
   const b=buffers[1-active],previous=buffers[active];b.ids.clear();b.count=0;const a=b.geometry.attributes;let additions=0;
   const add=(t,tier)=>{const i=b.count;if(i>=FOREST_LIMITS.capacity)throw new Error('Forest impostor capacity exceeded');let p=appearances.get(t);
    if(!p){p=botanicalAppearance(t,world.seed);appearances.set(t,p);}
-   const ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier);a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
+   const ready=readyIds.get(t.id),isNew=!previous.ids.has(t.id);a.treeRoot.setXYZ(i,t.wx,t.y,t.wz);a.treeShape.setXYZW(i,p.height,p.width,forestAtlasEntry(p.preset,p.seed),t.rotation);a.treeTint.setX(i,p.tint);a.treeReady.setX(i,ready?.flags||0);a.treeBorn.setXY(i,ready?.fullBorn??-1000000,ready?.farBorn??-1000000);a.treeTier.setX(i,tier+(p.sweep??0));a.treeTransition.setX(i,isNew?1:0);if(isNew)additions++;b.ids.set(t.id,i);b.count++;};
   for(let dz=-FOREST_LIMITS.radius;dz<=FOREST_LIMITS.radius;dz++)for(let dx=-FOREST_LIMITS.radius;dx<=FOREST_LIMITS.radius;dx++){
    // Retain overlapping immutable tile roots independently of the smaller
    // near-geometry cache. Keep the reserve bounded on long trips and teleports.

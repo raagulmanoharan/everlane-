@@ -11,15 +11,29 @@ export function configureForestCards(material,u){
   material.positionNode=Fn(()=>{
     const right=vec3(facing.y,0,facing.x.negate()),stretch=shape.y,scale=shape.x.div(10);
     const p=root.add(right.mul(positionGeometry.x).mul(12).mul(scale).mul(stretch)).toVar();
-    p.y.addAssign(positionGeometry.y.mul(12).add(5).mul(scale));
+    const elevation=positionGeometry.y.mul(12).add(5).mul(scale);
+    p.y.addAssign(elevation);
+    // The nearest integer is still the distance tier. Its fractional
+    // residual carries the leader's wind lean with no extra buffer.
+    const lean=tier.sub(floor(tier.add(.5)));
+    p.xz.addAssign(vec2(1,.39).mul(lean).mul(elevation));
     const flex=max(0,positionGeometry.y.add(.5)).pow(2),wave=sin(live(u.vegTime).mul(.92).add(root.x.mul(.037)).add(root.z.mul(.029)));
     p.xz.addAssign(vec2(.92,.39).mul(wave).mul(flex).mul(live(u.vegWind)).mul(.4));
     return p;
   })();
   material.maskNode=transition.lessThan(-1.5).or(transition.greaterThanEqual(-.5));
+  // Vary the live-crown floor within each atlas family. Keep the foot and
+  // tip pinned, and use the exact same coordinates for colour and snow.
+  const h=uv().y.sub(1/12).mul(1.2).clamp();
+  const middle=h.mul(float(1).sub(h));
+  const lift=fract(tint.mul(31)).sub(.5);
+  const canopyY=uv().y.add(middle.mul(lift).mul(.57));
+  const taper=h.sub(.52).mul(fract(tint.mul(23)).sub(.5)).mul(.91);
+  const canopyX=uv().x.sub(.5).mul(taper.add(1)).add(.5);
+  const atlasUV=vec2(canopyX,canopyY).clamp(.006,.994);
   const treeUv=view=>{
     const base=floor(shape.z.add(.5)),row=floor(base.div(2)),variant=base.mod(2);
-    return vec2(variant.mul(4).add(view.mod(4)),float(11).sub(row)).add(uv().clamp(.006,.994)).div(vec2(8,12));
+    return vec2(variant.mul(4).add(view.mod(4)),float(11).sub(row)).add(atlasUV).div(vec2(8,12));
   };
   material.colorNode=Fn(()=>{
     const blend=live(u.forestBlend),pixel=grain(screenCoordinate.xy),rangePixel=grain(screenCoordinate.yx.add(vec2(33,17)));

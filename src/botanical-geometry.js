@@ -1,10 +1,70 @@
 import {simplifyTwigs} from './branch-rings.js';
+import {Vector3,Quaternion} from 'three';
 import {Tree} from './vendor/ez-tree/tree.js';
 import {canopyExposure} from './canopy-exposure.js';
 
+// Grow lateral branches out of the shaped leader. Bending a finished
+// mesh instead would distort the sprays and separate branch junctions.
+class WindTree extends Tree {
+ generateChildBranches(count,level,sections){
+   if(level!==1)return super.generateChildBranches(count,level,sections);
+   const {dx,dz,sweep,crook}=this.habit,L=this.options.branch.length[0];
+   const n=sections.length-1,phase=this.options.seed%19;
+   const axis=new Vector3(),direction=new Vector3(),turn=new Quaternion(),frame=new Quaternion();
+   for(let i=0;i<=n;i++){
+     const s=sections[i],t=i/n;
+     const kink=Math.sin(t*11+phase)-Math.sin(phase);
+     const bend=L*sweep*t*(.55+.45*t),bow=L*crook*(Math.sin(t*Math.PI*1.55)*(.54+.46*t)+kink*.23);
+     s.origin.x+=dx*bend-dz*bow;
+     s.origin.z+=dz*bend+dx*bow;
+     s.radius*=1+.22*Math.max(0,1-7*t)**2+.08*kink*Math.min(1,t*6);
+   }
+   // Tilt each intervening ring towards the new tangent, retaining its
+   // original radial twist and leaving the root and terminal frames sealed.
+   for(let i=1;i<n;i++){
+     const s=sections[i];
+     axis.set(0,1,0).applyEuler(s.orientation);
+     direction.subVectors(sections[i+1].origin,sections[i-1].origin).normalize();
+     turn.setFromUnitVectors(axis,direction);
+     s.orientation.setFromQuaternion(frame.setFromEuler(s.orientation).premultiply(turn));
+   }
+   // EZ Tree enqueues the deciduous terminal shoot before the laterals.
+   if(this.branchQueue.length)this.branchQueue[0].origin.copy(sections[n].origin);
+   super.generateChildBranches(count,level,sections);
+   if(this.options.type!=='evergreen')return;
+   let stubs=0;
+   this.snags=new Set();
+   for(const b of this.branchQueue){
+     axis.set(0,1,0).applyEuler(b.orientation);
+     const h=b.origin.y/L,lee=dx*axis.x+dz*axis.z;
+     const whorl=Math.sin(h*31+phase);
+     // Short windward growth, coarse gaps between whorls and broken
+     // lower stubs. Leave the terminal growth on the leader intact.
+     const shelter=Math.min(.42,Math.max(-.52,lee*sweep*3.2));
+     if(h<.76&&whorl+shelter*2<-.91){
+       // Wind-snapped limbs begin at real rings below the live crown.
+       // Reuse a few suppressed shoots instead of uploading extra wood.
+       if(stubs<3){
+         const t=(.16+.067*(phase%3)+stubs*.092)*n;
+         const ring=Math.floor(t);
+         b.origin.lerpVectors(sections[ring].origin,sections[ring+1].origin,t-ring);
+         b.radius*=1.37;
+         b.length=L*(.031+.023*stubs++);
+       }else b.length*=.24;
+       this.snags.add(b.origin.y);
+     }else b.length*=Math.min(1.39,1.04+whorl*.18+shelter*.84);
+   }
+ }
+ generateLeaves(sections){
+   if(!this.snags?.has(sections[0].origin.y))super.generateLeaves(sections);
+ }
+}
+
 // Native EZ Tree skeleton/meshing API: no DOM, materials, or flattened normals.
 export function generateBotanical(options,detail='full',{webgpu=false}={}){
- const tree=new Tree();tree.options.copy(options);
+ const {habit,...growth}=options,tree=habit?new WindTree():new Tree();
+ tree.habit=habit;
+ tree.options.copy(growth);
  const full=tree.createGeometry();
  let height=.01;
  for(const g of Object.values(full))for(let i=1;i<g.attributes.position.array.length;i+=3)height=Math.max(height,g.attributes.position.array[i]);
@@ -24,12 +84,14 @@ export function generateBotanical(options,detail='full',{webgpu=false}={}){
  // with matching values at surviving rings in the reduced mesh.
  function barkUVs(g){
   const uv=g.attributes.uv.array.slice(),far=g!==full.branches,stride=far?6:1,factor=far?.4:1;let vertex=0;
+  const pitch=unit*(habit ? .59+(options.seed%31)*.009 : .85);
+  const offset=habit?(options.seed%251)/251:0;
   for(const branch of tree.skeleton.branches){
    const sections=branch.sections,segments=Math.max(3,Math.round(branch.segmentCount*factor)),distance=new Float32Array(sections.length);
    for(let i=1;i<sections.length;i++)distance[i]=distance[i-1]+sections[i].origin.distanceTo(sections[i-1].origin);
    const sampled=[];for(let i=0;i<sections.length;i+=stride)sampled.push(i);if(sampled.at(-1)!==sections.length-1)sampled.push(sections.length-1);
-   const o=sections[0].origin,phase=(o.x+o.y+o.z)*unit*.85;
-   for(const i of sampled)for(let j=0;j<=segments;j++)uv[(vertex++)*2+1]=phase+distance[i]*unit*.85;
+   const o=sections[0].origin,phase=(o.x+o.y+o.z)*pitch+offset;
+   for(const i of sampled)for(let j=0;j<=segments;j++)uv[(vertex++)*2+1]=phase+distance[i]*pitch;
   }
   return uv;
  }

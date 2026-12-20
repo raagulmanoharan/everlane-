@@ -63,23 +63,47 @@ export function createVehicleFinish(source,coachwork){
    // Pressed roof and boot skins have a slight crown across their width.
    // Bend the lacquer reflection in panel space without deforming the car.
    const crown=smoothstep(.66,.97,normalLocal.y).mul(intact);
-   const curvature=vec3(positionLocal.x.mul(.222),0,positionLocal.z.mul(.026)).mul(crown);
+   const x=positionLocal.x,y=positionLocal.y,z=positionLocal.z,lateral=abs(x);
+   const deck=smoothstep(1.66,1.78,z).mul(smoothstep(.80,.92,y));
+   const flank=smoothstep(.55,.79,lateral);
+   const spine=float(1).sub(smoothstep(.004,.038,lateral));
+   const ridge=smoothstep(-.013,.013,x).sub(.5).mul(spine.mul(.41).add(.047));
+   const roll=smoothstep(1.76,2.35,z).mul(.183).sub(.104);
+   const curvature=vec3(x.mul(flank.mul(.25).add(.265)).add(ridge.mul(deck)),0,
+     mix(z.mul(.038),roll,deck)).mul(crown);
+   // The return is inset 18 mm from the shut line. Resolve a dark seal
+   // and its rolled lip separately on the measured boot skin.
+   const gap=lateral.sub(.768),lip=lateral.sub(.75);
+   const fw=footprint(x).max(.001);
+   const profile=d=>float(1).sub(smoothstep(.002,fw.mul(.96).add(.005),abs(d)))
+     .mul(float(.014).div(fw).min(1));
+   const joint=deck.mul(intact).mul(profile(gap));
+   const bevel=deck.mul(crown).mul(profile(lip));
    // Long, shallow irregularities in pressed metal break up a broad
    // reflection. Patina is locked to the same metres as the paint.
    const crownUV=curvature.add(vec3(patina.sub(.5),0,oxidation.sub(.5)).mul(crown.mul(.055)));
    const coatNormal=normalize(mix(wetNormal,normalViewGeometry,.43).add(modelViewMatrix.mul(vec4(crownUV,0)).xyz));
-   let diffuse=mix(bruised,steel,chips);
+   const swage=deck.mul(crown).mul(spine).mul(.29);
+   const reveal=float(1).sub(joint.mul(.86)).add(bevel.mul(.26)).add(swage);
+   // Light grazes the top of the rubber moulding. The number
+   // plate, lamps and lower valance lie outside this strip.
+   const moulding=smoothstep(2.36,2.425,z).mul(smoothstep(.46,.52,y))
+     .mul(float(1).sub(smoothstep(.617,.643,y)));
+   const trim=moulding.mul(wetNode).mul(float(1).sub(chips));
+   let diffuse=mix(bruised,steel,chips).mul(reveal);
    if(coachwork){
      const {light,weight,edge}=coachwork.sample(coatNormal,true);
-     const f=weight.mul(coat).mul(mix(wetNode.mul(.354).add(.182),.94,edge));
+     const f=weight.mul(coat).mul(mix(wetNode.mul(.36).add(.258),.94,edge))
+       .mul(float(1).sub(joint.mul(.95))).add(trim.mul(weight).mul(.153));
      // The environment already supplies broad IBL. Replace a fraction of
      // the diffuse return with local radiance before tone mapping.
      diffuse=diffuse.mul(float(1).sub(f));
-     material.emissiveNode=light.mul(f);
+     material.emissiveNode=light.mul(f).mul(float(1).add(bevel.mul(.53)).add(beads.mul(wetNode)));
    }
+   const roughness=mix(s.roughness,mix(.32,.19,wetNode).add(oxidation.mul(.078)).add(s.roughness.mul(.08)),intact);
    return {color:diffuse,metalness:mix(s.metalness,.57,chips),
-     normal:normalize(mix(s.normal,wetNormal,.45)),roughness:mix(s.roughness,mix(.32,.19,wetNode).add(oxidation.mul(.078)).add(s.roughness.mul(.08)),intact),
-     clearcoat:coat,clearcoatRoughness:mix(.13,.054,wetNode).add(sillDirt.mul(.18)).add(patina.mul(.055)).add(beads.mul(.055)),clearcoatNormal:coatNormal};
+     normal:normalize(mix(wetNormal,coatNormal,crown.mul(.54))),roughness:mix(roughness,.36,trim),
+     clearcoat:coat,clearcoatRoughness:mix(.146,.102,wetNode).add(sillDirt.mul(.18)).add(patina.mul(.055)).add(beads.mul(.055)),clearcoatNormal:coatNormal};
  });
  return {material,update(weather){wet.value=THREE.MathUtils.clamp(weather.wetness||0,0,1)*(1-(weather.snowBlend||0));clock.value=weather.elapsed||0;}};
 }

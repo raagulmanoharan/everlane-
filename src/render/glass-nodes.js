@@ -67,15 +67,27 @@ class GlassLighting extends PhysicalLightingModel {
       // The laminated rear screen bows across the C-pillars. Only the
       // exterior probe sees this curvature, never the driver's sightline.
       const pane=attribute('glassPosition','vec3');
-      const rear=smoothstep(.64,1.1,pane.z).mul(float(1).sub(smoothstep(.59,.83,abs(pane.x))));
-      const bow=vec4(pane.x.mul(.202),pane.y.sub(1.21).mul(.19),0,0).mul(rear);
+      const across=abs(pane.x);
+      const rear=smoothstep(.89,1.11,pane.z).mul(smoothstep(.14,.4,attribute('glassSurfaceNormal','vec3').z));
+      const shoulder=smoothstep(.35,.74,across);
+      const bow=vec4(pane.x.mul(.32).add(shoulder.mul(pane.x).mul(.102)),
+        pane.y.sub(1.21).mul(.31).sub(.087),.027,0).mul(rear);
       const {light,weight,edge}=this.coachwork.sample(normalize(s.get('normal').add(modelViewMatrix.mul(bow).xyz)));
-      const f=weight.mul(mix(rear.mul(.17).add(.32),.91,edge));
+      // At the rolled edge the glass sees more of the frame. Taper the
+      // distant sky capture as the local ceramic surround takes over.
+      const f=weight.mul(mix(rear.mul(.146).add(.32),.91,edge))
+        .mul(float(1).sub(rear.mul(shoulder).mul(.28)));
+      // Printed heater tracks and the dark ceramic mask around the seal
+      // stay on the outside of the backlight. No overlay in cockpit view.
+      const tracks=smoothstep(.81,1,sin(pane.y.mul(151)));
+      const border=smoothstep(.63,.735,across).max(smoothstep(1.353,1.41,pane.y))
+        .max(float(1).sub(smoothstep(1.003,1.055,pane.y)));
+      const screen=float(1).sub(rear.mul(tracks.mul(.115).add(border.mul(.36))));
       // Wet glass has already composited its background. On a dry day
       // preserve normal alpha blending and avoid a framebuffer copy.
       const alpha=diffuseColor.a;
       const next=alpha.mul(float(1).sub(f)).add(f);
-      builder.context.outgoingLight.assign(mix(builder.context.outgoingLight,light,f.div(next.max(.001))));
+      builder.context.outgoingLight.assign(mix(builder.context.outgoingLight,light,f.div(next.max(.001))).mul(screen));
       alpha.assign(next);
     });
   }

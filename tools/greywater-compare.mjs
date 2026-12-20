@@ -1,0 +1,63 @@
+// Compare two completed greywater-review.mjs --workload surveys. The
+// readbacks are intentionally offline. No data from here ships in-game.
+import assert from 'node:assert/strict';
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+const [a,b,out,base,revision]=process.argv.slice(2);
+assert(revision,'Usage: node tools/greywater-compare.mjs BEFORE AFTER OUTPUT BASE_REV NEW_REV');
+const load=path=>JSON.parse(readFileSync(join(path,'results.json'),'utf8'));
+const prior=load(a),next=load(b);
+const distance=(v,w)=>Math.hypot(...v.map((x,i)=>x-w[i]));
+const keys=['89-1-2','89-1-35','88-2-1','89-1-3'];
+
+function measure(run,label){
+  assert.deepEqual(run.errors,[]);
+  for(const key of ['query','browser','viewport'])assert.deepEqual(run[key],prior[key],key);
+  assert.deepEqual(run.start.renderer,prior.start.renderer);
+  assert.equal(run.start.seed,prior.start.seed);
+  assert.deepEqual(run.shots.map(s=>s.id),keys);
+  assert(run.seaBands.optics.peak<.003,'Check wet sea strip');
+  const views=run.shots.map((s,i)=>{
+    const ref=prior.shots[i],{id,cam,q,position,weather,wetness,quality,scene,view,memory:m}=s;
+    for(const key of ['view','quality','scene'])assert.equal(s[key],ref[key],id+' '+key);
+    const cameraDeltaMetres=distance(cam,ref.cam);
+    const angle=Math.min(distance(q,ref.q),distance(q,ref.q.map(x=>-x)));
+    const aimDeltaDeg=4*Math.asin(angle/2)*180/Math.PI;
+    assert(cameraDeltaMetres<.01&&aimDeltaDeg<.01&&distance(position,ref.position)<.01,'Pose mismatch at '+id);
+    assert(Math.abs(weather-ref.weather)<.0001&&Math.abs(wetness-ref.wetness)<.0001,'Rain mismatch at '+id);
+    const passes={},probe=s.reflections.probe;
+    let draws=0,triangles=0;
+    for(const [key,cost] of Object.entries(s.reflections.breakdown)){
+      const pass=key.split(' / ')[0],p=passes[pass]??={draws:0,triangles:0};
+      draws+=cost.draws;triangles+=cost.triangles;
+      p.draws+=cost.draws;p.triangles+=cost.triangles;
+      if(key.includes('EZ Tree multi-draw'))p.trees=(p.trees||0)+cost.triangles;
+    }
+    assert.equal(draws,s.render.drawCalls);
+    assert.equal(triangles,s.render.triangles);
+    assert(passes.MainSceneHDR&&passes['UnrealBloomPass.bright'],'Stale presentation at '+id);
+    if(view==='third-person'){
+      assert.equal(probe.strength,1,'Unsettled car probe at '+id);
+      assert.equal(probe.luminance.length,6);
+      assert(probe.luminance[2][2]>probe.luminance[2][0],'Empty sky in probe at '+id);
+    }else assert.equal(probe.strength,0);
+    const memory={bytes:m.total,textures:m.textures,textureBytes:m.texturesSize,
+      renderTargets:m.renderTargets,attributeBytes:m.attributesSize+m.indexAttributesSize};
+    return {id,file:label+'-'+id+'.jpg',view,position,cam,q,cameraDeltaMetres,aimDeltaDeg,
+      weather,wetness,quality,scene,draws,triangles,memory,passes,probe};
+  });
+  return {observedStartMs:Math.round(run.start.ms),observedColdBytes:run.coldBytes,
+    surveyBytes:run.surveyBytes,seaBands:run.seaBands,views};
+}
+const before=measure(prior,'before'),after=measure(next,'after');
+const data={base,revision,viewport:prior.viewport,renderer:prior.start.renderer,browser:prior.browser,
+  seed:prior.start.seed,query:prior.query,scope:'Four settled samples. Loading and residency are asynchronous. No hardware FPS timing.',before,after};
+mkdirSync(out,{recursive:true});
+for(const [path,run] of [[a,before],[b,after]]){
+  for(const v of run.views)copyFileSync(join(path,v.id+'.jpg'),join(out,v.file));
+  const sum=get=>run.views.reduce((n,v)=>n+get(v),0);
+  console.log(path,{triangles:sum(v=>v.triangles),draws:sum(v=>v.draws),
+    main:sum(v=>v.passes.MainSceneHDR.triangles),trees:sum(v=>v.passes.MainSceneHDR.trees||0)});
+}
+writeFileSync(join(out,'comparison.json'),JSON.stringify(data,null,2)+'\n');

@@ -12,10 +12,33 @@ export function botanicalAppearance(t,worldSeed){
  // Dense mature stands may overlap their existing crowns a little more.
  // Placement supplies the bounded spread; consume the same random sequence
  // so genome, height, lean and colour identities never change.
- return {id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.82+r()*.34};
+ const p={id,preset,species,evergreen:species==='Pine',seed,height,width:(.86+r()*.25)*(t.canopySpread??1),lean:(r()-.5)*.05,tint:.82+r()*.34};
+ // Keep street and landmark plantings intact. In the wild, associate a
+ // crown habit with the root, including while only its atlas is resident.
+ if(!t.streetTree&&(t.passTree||/^(near|far)-grove:/.test(id))){
+   const form=(seed>>>7)%5,coast=t.wx<-24500;
+   p.sweep=([.012,-.070,.163,.050,.102][form]+(r()-.5)*.059)*(coast?1:.62);
+   p.width*=[1.06,.84,1.04,1.14,.97][form];
+   p.tint*=.91+r()*.18;
+ }
+ return p;
 }
 export function botanicalPlan(t,worldSeed){
  const p=botanicalAppearance(t,worldSeed),options=variation(p.preset,p.seed);
+ if(p.sweep!==undefined){
+   const {branch}=options,k=(p.seed>>>7)%5,a=t.rotation||0;
+   // Rotate the prevailing onshore wind into the tree's local frame.
+   options.habit={sweep:p.sweep,dx:(Math.cos(a)-.39*Math.sin(a))/p.width,
+     dz:(Math.sin(a)+.39*Math.cos(a))/p.width,crook:(p.seed%97-48)*.00125};
+   branch.radius[0]*=[1,.78,1.03,.88,.82][k];
+   if(p.evergreen){
+     branch.angle[1]=[93,73,99,111,86][k]+(p.seed%25-12);
+     branch.start[1]=Math.max(.17,Math.min(.62,branch.start[1]+[.07,-.06,.16,.01,.095][k]));
+     branch.length[1]*=[.96,1,1.13,.95,1.06][k];
+     branch.gnarliness[1]*=1.22;
+     options.leaves.size*=.96;
+   }
+ }
  if(t.vergeTree){
   // Preserve overhead canopy without growing the first bough at cabin level.
   const {branch}=options;

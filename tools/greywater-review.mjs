@@ -27,6 +27,9 @@ const stations=workload?[['89-1',2,56],['89-1',35,56],['88-2',1,59],['89-1',3,56
   [['88-2',1,59],['88-2',27,59],['89-1',2,56],['89-1',35,56],['89-2',8,11]];
 if(process.argv.includes('--cut-only'))stations.splice(1);
 const review={name:'surface-review',enforce:'pre',transform(src,id){
+  // Read the actual half-float cube after a sweep. QA only, no readbacks
+  // or extra properties on the shipped reflection probe.
+  if(workload&&id.endsWith('/src/render/coachwork.js'))return src.replace('return {bind,sample,update,','return {target,bind,sample,update,');
   if(!id.endsWith('/src/main.js'))return;
   const anchor='    settleFilm:()=>{';
   assert(src.includes(anchor),'Missing QA capture API');
@@ -66,6 +69,10 @@ const review={name:'surface-review',enforce:'pre',transform(src,id){
     settleRoadView:async(side)=>{
       if(!side)for(let j=0;j<7;j++)cockpit.coachwork.update(.4,position,true,false);
       await post.settleReflections();
+      // Three updates its shadow, bloom and offscreen display nodes once
+      // per animation frame. The botany render above may have already used
+      // that frame, before the car probe was complete. Present on a fresh one.
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       post.resetMotion();
       const breakdown={},backend=renderer.backend,draw=backend.draw;
       if(${workload})backend.draw=function(item,info){
@@ -80,7 +87,22 @@ const review={name:'surface-review',enforce:'pre',transform(src,id){
       try{window.__everwild.settleFilm();}finally{if(${workload})backend.draw=draw;}
       await renderer.backend.device.queue.onSubmittedWorkDone();
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      return ${workload}?{...post.reflections.state,breakdown}:post.reflections.state;
+      const probe=cockpit.coachwork.state;
+      if(${workload}&&!side){
+        const target=cockpit.coachwork.target;
+        probe.luminance=[];
+        for(let face=0;face<6;face++){
+          const data=await renderer.readRenderTargetPixelsAsync(target,0,0,target.width,target.width,0,face);
+          const luma=[];
+          for(let i=0;i<data.length;i+=4){
+            const val=j=>THREE.DataUtils.fromHalfFloat(data[i+j]);
+            luma.push(.2126*val(0)+.7152*val(1)+.0722*val(2));
+          }
+          luma.sort((a,b)=>a-b);
+          probe.luminance.push([.05,.5,.95].map(p=>+luma[Math.floor(luma.length*p)].toFixed(5)));
+        }
+      }
+      return ${workload}?{...post.reflections.state,breakdown,probe}:post.reflections.state;
     },
 `+anchor);
 }};
@@ -162,7 +184,7 @@ try{
     if(sea||(workload&&id==='89-1-2'))frame.profile=await page.evaluate(()=>__everwild.seaProfile());
     await page.screenshot({path:output+'/'+id+'.jpg',type:'jpeg',quality:94});
     shots.push({id,...frame});save();
-    console.log(id,frame.position,frame.render);
+    console.log(id,frame.position,frame.render,frame.reflections?.probe);
   }
   run.surveyBytes=total();
   if(!surfaces){

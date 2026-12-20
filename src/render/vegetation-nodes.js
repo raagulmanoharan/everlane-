@@ -1,7 +1,7 @@
 import {pressPlant} from './plant-clearance.js';
 import {MeshStandardNodeMaterial,PhysicalLightingModel} from 'three/webgpu';
-import {Fn, vec2, vec3, vec4, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
-import {live,surfaceLayer,foliageReflectance} from './surface-nodes.js';
+import {Fn, vec2, vec3, vec4, uv, mat3, mat4, float, int, ivec2, attribute, referenceAttribute, texture, textureSize, modelWorldMatrix, normalLocal, normalView, normalViewGeometry, positionGeometry, positionViewDirection, screenCoordinate, batchColor, batchIndirectIndex, varyingProperty, varying, faceDirection, diffuseColor, normalize, dot, length, max, abs, sin, pow, fract, floor, mix, smoothstep} from 'three/tsl';
+import {live,surfaceLayer,foliageReflectance,noise2} from './surface-nodes.js';
 
 /** Isolate the two existing transform representations from all wind graphs.
  * Native instance attributes bind per object; batch textures publish per object.
@@ -159,9 +159,16 @@ export function configureBotanicalMaterial(material,u,{leaves,high,evergreen=fal
       const side=sin(local.x.mul(14).add(local.z.mul(9)).add(seed.mul(28)));
       const moss=smoothstep(.24,.72,side.mul(.39).add(pores.mul(1.9)).add(seed.mul(.35)))
         .mul(float(1).sub(smoothstep(.03,seed.mul(1.6).add(.52),local.y.add(pores.mul(1.1)))));
-      const umber=mix(vec3(.71,.52,.34),vec3(.53,.48,.391),seed);
+      // Broad vertical plates survive the fine bark scan's mip transition.
+      // Use the mesh UV so scars bend and twist with the actual trunk.
+      const plates=noise2(vec2(uv().x.mul(29),local.y.mul(8.4)).add(pores.mul(1.7)).add(seed.mul(36)));
+      const detail=float(1).sub(smoothstep(36,85,distance));
+      const fissure=mix(.53,smoothstep(.28,.60,plates),detail);
+      const lichen=smoothstep(.65,.93,plates.mul(.77).add(pores.mul(1.85))).mul(detail);
+      const umber=mix(vec3(.79,.57,.39),vec3(.52,.50,.43),seed);
       color=color.mul(mix(umber,vec3(.41,.53,.19),moss))
-        .mul(mix(.76,1,opening)).mul(float(1).sub(wet.mul(.18)));
+        .mul(mix(.91,1.09,opening)).mul(mix(.60,1.41,fissure));
+      color=mix(color,vec3(.174,.186,.139).mul(pores.add(.45)),lichen.mul(.46));
     }
     color=color.mul(float(1).sub(wet.mul(leaves?.18:.20).mul(float(1).sub(snow))));
     if(leaves){

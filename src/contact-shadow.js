@@ -11,14 +11,14 @@ export function createContactShadow(scene,world){
   const material=new MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   material.uniforms=uniforms;
   material.colorNode=Fn(()=>{
-    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.83,2.16));
+    const local=uv().sub(.5).mul(vec2(2.4,-5.2)),edge=abs(local).sub(vec2(.80,2.19));
     const bodyDistance=length(max(edge,0)).add(min(max(edge.x,edge.y),0));
-    const alpha=float(1).sub(smoothstep(-.12,.37,bodyDistance)).mul(live(uniforms.strength)).mul(1.06).toVar();
+    const alpha=float(1).sub(smoothstep(-.09,.36,bodyDistance)).mul(live(uniforms.strength)).mul(1.27).toVar();
     for(let i=0;i<4;i++){
-      const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.27,.40));
-      alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.54).mul(tyre.z));
+      const tyre=reference('value.'+i,'vec3',uniforms.tyres),d=local.sub(tyre.xy).div(vec2(.264,.46));
+      alpha.addAssign(exp(dot(d,d).mul(-2)).mul(.76).mul(tyre.z));
     }
-    return vec4(0,0,0,min(.86,alpha));
+    return vec4(0,0,0,min(.94,alpha));
   })();
   const mesh=new THREE.Mesh(geometry,material);mesh.name='Vehicle ground contact';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
   const forward=new THREE.Vector3(),contacts=Array.from({length:4},()=>new THREE.Vector3());let contactCount=0;
