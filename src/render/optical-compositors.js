@@ -148,7 +148,8 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 
 		const p = (uv.mul( volumeSize ).sub( .5 )).toVar(), base = (floor( p )).toVar(), f = (fract( p )).toVar();
 		const sum = (vec4( 0. )).toVar(), adjacent = vec4( 0. ).toVar();
-		const total = (float( 0. )).toVar();
+		const total = float( 0. ).toVar(), inverseDepth = float( 0. ).toVar();
+		const scale = near.mul( far ).toVar();
 
 		Loop( { start: 0, end: 2, name: 'y' }, ( { y } ) => {
 
@@ -156,10 +157,12 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 
 				const q = (clamp( base.add( vec2( float( x ), float( y ) ) ).add( .5 ).div( volumeSize ), div( .5, volumeSize ), sub( 1., div( .5, volumeSize ) ) )).toVar();
 				const d = (tDepth.sample( q ).level(0).r).toVar();
-				const sampleZ = (near.mul( far ).div( max( .000001, far.sub( d.mul( far.sub( near ) ) ) ) )).toVar();
+				const reciprocal = max( .000001, far.sub( d.mul( far.sub( near ) ) ) ).toVar();
+				const sampleZ = scale.div( reciprocal ).toVar();
 				const w = (select( x.equal( 0 ), sub( 1., f.x ), f.x ).mul( select( y.equal( 0 ), sub( 1., f.y ), f.y ) )).toVar();
 				const tap = tVolume.sample( q ).level(0).toVar();
 				adjacent.addAssign( tap.mul( w ) );
+				inverseDepth.addAssign( reciprocal.mul( w ) );
 				w.mulAssign( fogDepthWeight( z, sampleZ, .08, .025 ) );
 				sum.addAssign( tap.mul( w ) );
 				total.addAssign( w );
@@ -167,6 +170,16 @@ export function createVolumeComposite({volumeEnabled,volumeSize,tDepth,near,far,
 			} );
 
 		} );
+
+		// Projected inverse depth is linear along a plane. At grazing angles
+		// neighbouring road samples can be metres apart, yet predict the pixel
+		// between them accurately. Recover their bilinear light instead of
+		// switching off the beams between rows. A protruding rail fails this
+		// check and retains the original depth-aware weights.
+		const error = abs( inverseDepth.mul( z ).div( scale ).sub( 1. ) );
+		const plane = sub( 1., smoothstep( .035, .085, error ) ).toVar();
+		sum.assign( mix( sum, adjacent, plane ) );
+		total.assign( mix( total, 1., plane ) );
 
 		// A thin railing, leaf or distant strip of road can miss every low-res
 		// sample. Use continuous analytical air at its own depth, never unfogged

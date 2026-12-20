@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-async function probe(T,createHeadlamps,VolumetricFogPass){
+async function probe(T,createHeadlamps,VolumetricFogPass,tsl,TextureStage,createVolumeComposite){
  const renderer=new T.WebGPURenderer({antialias:false});
  await renderer.init();
  if(!renderer.backend.isWebGPUBackend)throw Error('WebGPU required');
@@ -49,6 +49,17 @@ async function probe(T,createHeadlamps,VolumetricFogPass){
    return {total,max,count,trans};
  };
  // The larger Y also puts the camera farther behind the lamp pair.
+ // Feed a unit signal through the real upsampler. Lost rows mean a
+ // smooth road has incorrectly triggered the thin-object fallback. Also
+ // test a 2 m foreground edge missed by every low-resolution tap.
+ const {float,vec2,vec3,vec4,uv,texture}=tsl;
+ const near=float(camera.near),far=float(camera.far),depth=texture(target.depthTexture);
+ const composite=createVolumeComposite({volumeEnabled:float(1),volumeSize:vec2(w/4,h/4),
+   near,far,tDepth:depth,tVolume:{sample:()=>({level:()=>vec4(1,0,0,1)})},thinSurfaceFog:()=>vec3(0)});
+ const z=near.mul(far).div(far.sub(depth.sample(uv()).level(0).r.mul(far.sub(near))));
+ const mask=new TextureStage('Road fog coverage',vec4(composite(vec3(0),uv(),z).r,
+   composite(vec3(0),uv(),float(2)).r,0,1));
+ mask.setSize(w,h);
  const results=[];
  for(const y of [1.32,2.0]){
    camera.position.set(0,y,y<1.5?0:5.6);camera.lookAt(0,.5,-26);
@@ -59,20 +70,32 @@ async function probe(T,createHeadlamps,VolumetricFogPass){
      const p=new T.Vector3(x,y,-36).project(camera);
      return surface[(Math.floor((1-p.y)*h/2)*w+Math.floor((1+p.x)*w/2))*4];
    }
+   mask.render(renderer);
+   const coverage=await read(mask.target);
+   const row=distance=>Math.round((1-new T.Vector3(0,0,-distance).project(camera).y)*h/2);
+   let minimum=1,edgeLeak=0,rows=0;
+   for(let y=row(24);y<=row(6);y++){
+     const k=(y*w+w/2)*4;
+     minimum=Math.min(minimum,coverage[k]);edgeLeak=Math.max(edgeLeak,coverage[k+1]);
+     rows++;
+   }
    // Block the view between the observer and the front of the sedan.
    wall.position.z=-1;
    const close=await sample(0),blocked=await sample();
    wall.position.z=-36;
-   results.push({y,lit:delta(lit,unlit),single:delta(single,unlit),broken:delta(off,unlit),repeat:delta(lit,repeat),
+   results.push({y,minimum,edgeLeak,rows,lit:delta(lit,unlit),single:delta(single,unlit),broken:delta(off,unlit),repeat:delta(lit,repeat),
     occluded:delta(close,blocked),low:patch(0,.6),high:patch(0,5),shoulder:patch(4,.6)});
  }
- rig.dispose();volume.dispose();target.dispose();renderer.dispose();
+ mask.dispose();rig.dispose();volume.dispose();target.dispose();renderer.dispose();
  return results;
 }
 const code=`import * as T from 'three/webgpu';
 import {createHeadlamps} from './src/headlamps.js';
 import {VolumetricFogPass} from './src/volumetric-fog.js';
-window.probe=()=> (${probe})(T,createHeadlamps,VolumetricFogPass);`;
+import * as tsl from 'three/tsl';
+import {TextureStage} from './src/render/stage.js';
+import {createVolumeComposite} from './src/render/optical-compositors.js';
+window.probe=()=> (${probe})(T,createHeadlamps,VolumetricFogPass,tsl,TextureStage,createVolumeComposite);`;
 const entry=resolve('headlamp-probe.js');
 const result=await build({configFile:false,logLevel:'error',plugins:[{name:'probe',resolveId(id){if(id===entry)return id},load(id){if(id===entry)return code}}],build:{write:false,minify:false,rollupOptions:{input:entry}}});
 const files=new Map(result.output.map(o=>[o.fileName,{bytes:Buffer.from(o.code)}]));
@@ -93,6 +116,7 @@ try{
  console.log(JSON.stringify({errors,results},null,2));
  assert.deepEqual(errors,[]);
  for(const r of results){
+   assert(r.rows>=24&&r.minimum>.99&&r.edgeLeak===0,'retain fog illumination on the road without veiling the foreground');
    assert(r.lit.total>1&&Math.abs(r.single.total/r.lit.total-.5)<.03,'one bulb should contribute about half the scattered light');
    assert(r.lit.max<.75&&r.lit.trans===0,'protect cabin visibility and the original fog transmission');
    assert.equal(r.broken.total,0);assert.equal(r.repeat.total,0);assert.equal(r.occluded.total,0);
