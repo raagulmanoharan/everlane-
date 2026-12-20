@@ -1,10 +1,28 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `8edac3b309088e45a9306d38974417b3c713933d` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` govern this review. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `592aca2584faa052defc705e08e6d63f0d7aeda0` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
-**Shared foundations** Five of the six items passed their checks. The [Chapter 00 report](chapter-00.md) records the four continuity repairs, voice loading and the remaining device measurements. Chapters organise production only. Players can decline every lift and keep driving.
+**Shared foundations** Five of the six original items passed their checks. The [Chapter 00 report](chapter-00.md) records the four continuity repairs, voice loading and the remaining device measurements. Chapters organise production only. Players can decline every lift and keep driving.
 
-**Review status** 15 narrative, 26 encounter and 212 general checks passed. PERF01 needs physical devices. QA01 tracks a separate failure.
+**Review status** Five original closures retained. QA01 closed on both builds. The browser preserved the story across modes. Hardware sign-off and complete journeys remain open.
+
+[Open work by chapter](OPEN.md) · [All 39 V3 checks](OPEN.md#acceptance-cases) · [Integration evidence](v3.md) · [Workbook](Elsewhere-Chapters.xlsx)
+
+## Integration order
+
+Keep one county. Let the player notice a landscape before they can name it. The following sequence orders engineering and testing. It never blocks a drivable road.
+
+| Phase | Where to work | Evidence needed to move on |
+|---|---|---|
+| A · Audit | 00 | Freeze the previous build, saves and map costs. Keep PERF01 open until real hardware runs. |
+| B · Modes | 00 | Protect the old story, QA and Free Drive. Confirm New Journey in a real session. |
+| C · Map | 01–02 | Reveal local roads, preserve physical visits and hide routes across every interface. |
+| D · First journey | 03 | Drive from the unanswered destination question through a recollection, lift, independent road and changed revisit. Verify that journey before signing off the county. |
+| E · County | 04–10 | Review approaches at speed and test different orders and refusals. |
+| F · Forgetting | 11–13 | Save through decline, restart and the window. Keep personal roads. |
+| G · Review | 14–16 | Compare map states, rerun regressions, gather hardware and unbriefed player evidence. |
+
+The six story layers overlap. Familiar places belong in 01–03, remembered communities in 04–07, unfamiliar roads in 08–09, observation in 10, forgetting in 11 and reconstruction in 12–13. A place can be visited earlier or never. Use driving evidence and the director for eligibility.
 
 ## Chapter index
 
@@ -12,23 +30,23 @@ Choose a chapter and work down its IDs. Each task has one home. Related IDs poin
 
 | Chapter | Scope | Items | Work IDs in suggested order |
 |---|---|---:|---|
-| [00 Shared foundations](#00-shared-foundations) | Preparation | 6 | ARC01, ARC02, ARC03, ARC04, VO01, PERF01 |
-| [01 Almost white](#01-almost-white) | Story | 3 | OP02, OP01, PERF03 |
-| [02 A memory of the sea](#02-a-memory-of-the-sea) | Story | 3 | SEA01, VO03, SEA02 |
-| [03 The photographer](#03-the-photographer) | Story | 6 | ARC05, RIDE01, VO02, RIDE02, RIDE03, RIDE04 |
-| [04 Familiar voices](#04-familiar-voices) | Story | 3 | VO08, AIR01, ENV03 |
-| [05 The fisherman](#05-the-fisherman) | Story | 2 | RIDE05, VO04 |
-| [06 The schoolteacher](#06-the-schoolteacher) | Story | 4 | RIDE10, VO05, RIDE07, ENV07 |
-| [07 The island remembers](#07-the-island-remembers) | Story | 6 | ENV01, ENV02, ENV04, ENV05, ENV06, ENV08 |
-| [08 The reluctant passenger](#08-the-reluctant-passenger) | Story | 2 | VO06, RIDE08 |
-| [09 Roads she never knew](#09-roads-she-never-knew) | Story | 3 | AIR03, VO09, AIR02 |
-| [10 The last hitchhiker](#10-the-last-hitchhiker) | Story | 2 | VO07, RIDE09 |
-| [11 Losing the island](#11-losing-the-island) | Story | 5 | ARC08, ARC07, END01, VO10, END02 |
-| [12 Turning the key](#12-turning-the-key) | Story | 4 | ARC09, END03, END04, RIDE06 |
-| [13 The final window](#13-the-final-window) | Story | 3 | ARC06, SEA03, END05 |
-| [14 Cast and sound](#14-cast-and-sound) | Review | 5 | ART01, ART02, ART03, ART04, VO11 |
-| [15 Driving and performance](#15-driving-and-performance) | Review | 5 | QA01, PERF02, PERF04, PERF05, QA03 |
-| [16 The full journey](#16-the-full-journey) | Review | 4 | QA02, QA04, QA05, QA06 |
+| [00 Shared foundations](#00-shared-foundations) | Preparation | 9 | ARC01, ARC02, ARC03, ARC04, VO01, PERF01, AUD01, MODE01, SAVE01 |
+| [01 Almost white](#01-almost-white) | Story | 8 | OP02, OP01, PERF03, MAP01, MAP02, MAP03, MAP04, MAP05 |
+| [02 A memory of the sea](#02-a-memory-of-the-sea) | Story | 4 | SEA01, VO03, SEA02, MEM01 |
+| [03 The photographer](#03-the-photographer) | Story | 7 | ARC05, RIDE01, VO02, RIDE02, RIDE03, RIDE04, PATH01 |
+| [04 Familiar voices](#04-familiar-voices) | Story | 4 | VO08, AIR01, ENV03, MEM02 |
+| [05 The fisherman](#05-the-fisherman) | Story | 3 | RIDE05, VO04, SITE01 |
+| [06 The schoolteacher](#06-the-schoolteacher) | Story | 5 | RIDE10, VO05, RIDE07, ENV07, SITE02 |
+| [07 The island remembers](#07-the-island-remembers) | Story | 7 | ENV01, ENV02, ENV04, ENV05, ENV06, ENV08, SITE03 |
+| [08 The reluctant passenger](#08-the-reluctant-passenger) | Story | 3 | VO06, RIDE08, SITE04 |
+| [09 Roads she never knew](#09-roads-she-never-knew) | Story | 4 | AIR03, VO09, AIR02, MEM03 |
+| [10 The last hitchhiker](#10-the-last-hitchhiker) | Story | 3 | VO07, RIDE09, SITE05 |
+| [11 Losing the island](#11-losing-the-island) | Story | 6 | ARC08, ARC07, END01, VO10, END02, FADE01 |
+| [12 Turning the key](#12-turning-the-key) | Story | 5 | ARC09, END03, END04, RIDE06, FADE02 |
+| [13 The final window](#13-the-final-window) | Story | 4 | ARC06, SEA03, END05, FADE03 |
+| [14 Cast and sound](#14-cast-and-sound) | Review | 6 | ART01, ART02, ART03, ART04, VO11, UX01 |
+| [15 Driving and performance](#15-driving-and-performance) | Review | 7 | QA01, PERF02, PERF04, PERF05, QA03, PERF06, QA07 |
+| [16 The full journey](#16-the-full-journey) | Review | 6 | QA02, QA04, QA05, QA06, QA08, QA09 |
 
 ## How to read this file
 
@@ -41,9 +59,9 @@ This file is the editable task register. Close a chapter after its tasks have ev
 
 ## Evidence at this revision
 
-- The audible opening and photographer are integrated. All 93 scripted quotations match the brief, counting repetitions. The 11 opening and 9 first-ride MP3 hashes match. The other 73 lines currently use captions. The five later-production groups are window 2, four later riders 34, radio 31, bakery 1 and farewell 5.
+- The audible opening and photographer are integrated. All 93 original quotations match the first brief, counting repetitions. The V3 timing supplement adds A12 and A13. The 11 opening and 9 first-ride MP3 hashes match. The remaining 75 lines currently use captions. The outstanding takes cover the new opening exchange (2), window (2), four later riders (34), radio (31), bakery (1) and farewell (5).
 - Four independent reviews covered progression and ending, passengers and cabin, broadcasts and geography, and performance and regression tests. Source checks and simulations do not constitute an unbriefed human playtest.
-- The [Chapter 00 evidence](chapter-00.json) includes 15 passing narrative checks and live browser tests. The [opening audit](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 tracks that older mismatch.
+- The [Chapter 00 evidence](chapter-00.json) includes 15 passing narrative checks and live browser tests. The [opening audit](audit-suite.json) passed 12 of 12. The separate `node tests/streaming-pool.mjs` failed at line 9, with 13 retained rather than the expected 8. QA01 records the two-capacity test that resolved that mismatch.
 - [Additional checks](audit-extra.json) ran all five riders in the sampled cabin harness and measured the local environment modules on CPU. The harness passed. Asset hashes match all five GLBs. Neither check establishes how the rig looks in a live drive.
 - The original [additional probes](probes.json) run the actual director with synthetic frame data. Only the inland comparison advances naturally from a new save for 130 active minutes. Other probes isolate states, durations or adapter responses. No rendering, audio device, full car simulation or real network failure is inferred from them. The event named “last window” means the director requested it. The saved trace alone cannot confirm the glass moved.
 - Earlier recorded costs include +36,032 bytes of static gzip, 511,840 bytes of on-demand speech and an earlier +33,063 boot bytes through unlock before voices. The route outliers are fixed-step CPU timings. Hardware FPS, GPU memory, sustained frame pacing and production listening remain open.
@@ -61,6 +79,7 @@ node tools/narrative/audit-open.mjs
 node tests/narrative-passenger.mjs --all
 node tests/narrative-environment-cost.mjs
 node tests/streaming-pool.mjs
+python3 tools/narrative/tracker.py --sync
 python3 tools/narrative/tracker.py
 python3 tools/narrative/tracker.py --export /tmp/elsewhere-review
 ```
@@ -71,9 +90,9 @@ The probes describe the baseline failure modes. When fixing one, add a passing a
 
 **Stage** Preparation
 
-**Start** Finish PERF01 on hardware. The Chapter 00 report includes the baseline, run commands and reasons to reject a comparison.
+**Start** Review the legacy and new save cases first. Finish PERF01 on hardware in parallel. The Chapter 00 report includes the baseline, run commands and reasons to reject a comparison.
 
-**Chapter check** A brief stop, a final-window reload, a failed actor download and a fisherman detour all preserve the next opportunity. Additional speech loads on demand and the baseline can be repeated.
+**Chapter check** A brief stop, a final-window reload, a failed actor download and a fisherman detour all preserve the next opportunity. Additional speech loads on demand and the baseline can be repeated. Starting Free Drive, cancelling a reset or recovering from a fault must leave the entire story intact.
 
 **Check result** 8edac3b · Five of six closed. The four continuity fixes and voice loader passed. Hardware results remain open. See chapter-00.md.
 
@@ -125,7 +144,7 @@ P0 · Closed · §07,09 · Director · Needs – · Story continuity
 
 P1 · Closed · §08,10 · Audio · Needs – · Voice and sound
 
-- **Evidence** Previously only the opening and photographer were supported. Reviewed takes now register by checksum. All passenger speakers can animate the jaw. The 73 caption-only lines stay in their later voice chapters.
+- **Evidence** Previously only the opening and photographer were supported. Reviewed takes now register by checksum. All passenger speakers can animate the jaw. The original 73 caption-only lines stay in their later voice chapters.
 - **To close** Validate additions from the manifest. Prepare at most the next needed phrase including other riders and radio. Release aborted buffers. Test envelopes per speaker, route changes, bad files, slow network, mute and zero fetch for declined rides. Keep voice generation outside the game.
 - **Inspect** lines.js, takes.js, sound.js, director.js, tools/narrative/voice/register.mjs, tests/narrative-sound.mjs
 - **Closure** 8edac3b · Chromium played all 20 approved takes with 20 requests, two outstanding at most and no failures. Fixture coverage adds later speakers, radio, route changes, slow and corrupt responses, mute and declines. See chapter-00.md and chapter-00.json.
@@ -142,6 +161,44 @@ P1 · Partial · §11,12 · Performance · Needs – · Performance and release
 - **Files** src/main.js, index.js, tools/narrative/bench-browser.mjs, tools/narrative/bench-pairs.mjs, tests/narrative-perf-harness.mjs
 - **Cost** Phase labels only on the existing QA trace. No new app assets. Real device frame times unmeasured.
 
+### AUD01 · Baseline the shared county and agree ownership
+
+P1 · Verify · §V3.01,V3.12,V3.15,V3.16,V3.19 · Lead integration · Needs – · V3 exploration
+
+- **Phase** A
+- **Evidence** The prior map exposed the full county. Survey records combined seeds. Story saves held a bounded road summary, without precise map coverage.
+- **Change** Keep one atlas, vehicle and renderer. Give map, navigation, persistence, world, narrative and performance owners one shared discovery interface and one register.
+- **To close** Archive baseline settings, save keys and costs on comparable devices. Compare a replayable route across both modes.
+- **Inspect** v3.md, chapter-00.md, src/main.js, tools/narrative/bench-v3.mjs
+- **Cost** Separate static bytes, browser launch, map CPU, heap and GPU frame time.
+- **Checks** Legacy revision cad16b4 frozen. Browser and atlas measurements in v3.md. PERF01 remains the physical device gate.
+
+### MODE01 · Choose Elsewhere or Free Drive without losing a save
+
+P0 · Verify · §V3.01,V3.02,V3.06,V3.13,V3.14 · Lead integration · Needs AUD01 · V3 exploration
+
+- **Phase** B
+- **Evidence** The first-launch flag and explicit road links predated modes. Loading a menu could invoke pause callbacks.
+- **Change** Gate all story writes until entry. Let Continue restore the lane, put shared locations in Free Drive and strip those parameters when returning. Keep controls, radio, settings and phone access.
+- **To close** Start either mode, drive all Free Drive roads and return. No story timer, layer, position, dialogue or weather control should cross the boundary. Require confirmation before a restart.
+- **Inspect** modes.js, flags.js, src/main.js, src/game-ui.js, tests/v3-modes.mjs, tools/narrative/journey-menu.mjs
+- **Cost** Switching modes reloads the application. Keep one resident county and measure re-entry.
+- **Checks** Five mode tests and four Chromium layouts passed. A WebGPU launch, skip, drive, restart cancellation, Free Drive and Continue restored the lane and showed 0, 18 and 0 destinations. Story keys were byte-identical through Free Drive. A full-county crossing remains open.
+- **Cases** Discovery01 Persistence02 Persistence03 Persistence04 Persistence05
+
+### SAVE01 · Migrate the old journey and preserve addressable roads
+
+P0 · Verify · §V3.02,V3.10,V3.12,V3.13,V3.17 · Memory and persistence · Needs MODE01 · V3 exploration
+
+- **Phase** B
+- **Evidence** Story v1 already owns conversations, variants, decline and restart. A seen intro and the old Free Drive survey cannot prove a story road was driven.
+- **Change** Read legacy state in place. Isolate QA, alternate reset slots and retain a safe road checkpoint. Store sparse geographical ranges and recalled IDs under versioned keys. Reject unreadable records.
+- **To close** Restore a v1 save, test cancelled and failed resets and a stale tab. Remove a road in a fixture, preserve compatible ranges and verify checkpoints on the real atlas.
+- **Inspect** modes.js, knowledge.js, director.js, return.js, tests/v3-modes.mjs
+- **Cost** Write only dirty road partitions and safe lane changes. Avoid continuous transforms.
+- **Checks** Forward and reverse lane restores, legacy slot guards, quota failure, removed and shortened road fixtures passed. A long history restored 1,436 road identifiers. Cross-version reload with a large history still needs a browser check.
+- **Cases** Persistence01 Persistence06 Persistence09
+
 ## 01 Almost white
 
 **Stage** Story
@@ -150,7 +207,7 @@ P1 · Partial · §11,12 · Performance · Needs – · Performance and release
 
 **Chapter check** The car emerges through the rain in 32 seconds. Skip, replay and the real wiper return control with the correct engine state. Record time to control and voice transfer.
 
-**Cues** A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11
+**Cues** A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13
 
 **Related** VO02, QA04
 
@@ -177,6 +234,70 @@ P1 · Verify · §10,12 · Performance · Needs PERF01 · Performance and releas
 - **Evidence** Chapter 00 added 1,278 gzip bytes over the voiced preview. Both full software launches reached control but skipped A10 during a long stall. The paced audio probe played all 20 takes. Check the short reply at 20.40 s on hardware. See chapter-00.json.
 - **To close** Measure release cold and warm bytes before unlock, through first control excluding deliberate story time, skipped and returning. Check A01 against the 1.8 s timeout, slow connection and blocked media. Keep required boot growth below 1 MB where practical and actors lazy.
 - **Inspect** performance.md:97–121, voices.md, dialogue.json, tools/narrative/bench-build.mjs
+
+### MAP01 · Let the first bend reveal only its surroundings
+
+P1 · Verify · §V3.01,V3.03,V3.05,V3.12,V3.14 · Map and navigation · Needs SAVE01 · V3 exploration
+
+- **Phase** C
+- **Evidence** The overview was composed from every road and a full island relief. The local road trace refreshed against distant bounds.
+- **Change** Fit a quiet partial chart to actual known road ranges. Feather the context and faint shoreline, keep the position legible and the existing Free Drive relief intact.
+- **To close** Open immediately on the first bend. Verify short context, no remote names or county outline, subtle edges and useful position across desktop and narrow layouts.
+- **Inspect** src/county-map.js, src/map-memory.js, src/map-chart.js, v3.md
+- **Cost** Reuse cached strokes and range revisions. Avoid another full resolution county texture.
+- **Checks** Compare browser studies and the full entry test in v3.md. Readability at scale still needs independent review.
+- **Cases** Discovery02 Discovery03
+
+### MAP02 · Learn roads at speed without seeing through hills
+
+P1 · Verify · §V3.04,V3.05,V3.10,V3.12,V3.17 · Memory and persistence · Needs MAP01 · V3 exploration
+
+- **Phase** C
+- **Evidence** The existing atlas supplies stable road IDs, stations, connections and spatial queries.
+- **Change** Accumulate travelled ranges separately from 250–500 m of local context. Preview junction stubs. Sample fast motion and break continuity on recovery, teleportation and QA relocation.
+- **To close** Drive both directions and through short and stacked links. Confirm no reveal through a hill, switchback, bridge, tunnel wall, parallel lane or disconnected crossing.
+- **Inspect** knowledge.js, src/county-atlas.js, v3.md
+- **Cost** Bound each walk to the local graph and avoid idle work. Stress dense junctions and very long drives.
+- **Checks** See geography tests in v3.md. Live high-speed and recovery sweeps require separate evidence.
+- **Cases** Discovery04 Discovery05 Discovery06 Discovery07 Discovery08 Performance04
+
+### MAP03 · Recognise a place before naming it
+
+P1 · Verify · §V3.03,V3.04,V3.05,V3.08,V3.09 · World design · Needs MAP02 · V3 exploration
+
+- **Phase** C
+- **Evidence** Site entrances, signs and survey volumes already exist. Some terminals fall outside the journal volume.
+- **Change** Use approach context, bearing, sightlines and proximity for unseen, glimpsed, identified and visited. Allow only visits to unlock destinations. Keep all states invisible as mechanics.
+- **To close** Check at speed from unexpected directions and in rain. A glimpse carries no name, reading a sign permits a name and physical arrival permits routing.
+- **Inspect** geography.js, geography-associations.js, src/map-destinations.js, v3.md
+- **Cost** Cache plans and sample local candidates. Keep obstruction work bounded.
+- **Checks** Station probes are recorded in v3.md. No assumption that a sign is readable from a data probe.
+- **Cases** Discovery09
+
+### MAP04 · Close spoilers across the route and driving interfaces
+
+P0 · Verify · §V3.02,V3.03,V3.06,V3.12,V3.17 · Map and navigation · Needs MAP03 · V3 exploration
+
+- **Phase** C
+- **Evidence** The route planner, place switcher, pause chart, route guide, journal and launch links previously shared a full directory.
+- **Change** Filter every surface, including hidden DOM, saved markers, position labels and minimap. Keep known-road inspection, prefer familiar paths and limit unknown links to local guidance. Disable routine relocation in story.
+- **To close** Navigate a disconnected known network without revealing remote points, names or shortcuts. Inspect typed search and suggestions if added. No preview can permanently discover a road. Verify Free Drive parity.
+- **Inspect** src/county-map.js, src/county-route-planner.js, src/route-guidance.js, tests/v3-navigation.mjs, src/main.js
+- **Cost** Bound preview rendering and cache reusable route data. Time the first planner request separately.
+- **Checks** Synthetic fork and real-atlas terminal routing checks passed. Full surface and controller checks remain open.
+- **Cases** Navigation01 Navigation02 Navigation03 Navigation04 Navigation05 Navigation06
+
+### MAP05 · End the opening with the destination question
+
+P1 · Partial · §V3.01,V3.07,V3.16,V3.18 · Narrative systems · Needs OP01 · V3 exploration
+
+- **Phase** D
+- **Evidence** The original eight shots and eleven takes reached the ignition without asking where they went.
+- **Change** Add A12 and A13 over the first sweep. Keep the final line “I think I’d recognise it if I saw it.” Record both using the established voices and approve the phrasing.
+- **To close** Check both captions against the title, wiper and engine. Skip or replay without displacement and hear two matched performances once available.
+- **Inspect** lines.js, opening.js, Opening-V3.ass, tests/narrative-opening.mjs
+- **Cost** No new film or audio payload yet. Use the existing single next-take buffer.
+- **Checks** Seven opening checks pass. Both additions are caption-only and require voice and mix sign-off.
 
 ## 02 A memory of the sea
 
@@ -213,6 +334,19 @@ P1 · Verify · §02,04 · Audio · Needs SEA01, VO03 · Opening and sea
 - **Evidence** The left glass and beads move 11.6 cm, the motor hesitates and acoustic mixing exists. Static before and after frames cannot prove timing or audibility.
 - **To close** Record uncut cockpit and chase passes. Hear the sea, wind and rain change before sight of water. Check closure, real door operation, no passenger overlap, one retained approach, direction and sea identity after reload. Test the inland fallback independently.
 - **Inspect** window.js:9–85, sound.js, review.md, tests/narrative-approach.mjs
+
+### MEM01 · Remember a region without setting a destination
+
+P1 · Verify · §V3.03,V3.04,V3.07,V3.10 · Narrative systems · Needs MAP03 · V3 exploration
+
+- **Phase** C
+- **Evidence** The director records completed dialogue and the player’s window memory.
+- **Change** Apply a faint geographical suggestion after a completed relevant phrase. Distinguish hints internally from personal experience. Skip redundant map edits for already visited places.
+- **To close** Compare a new journey and one which visited the pier or cinema first. Listen to the same line in both. No GPS pin, automatic route, announcement or objective appears.
+- **Inspect** director.js, geography-associations.js, knowledge.js, src/map-memory.js
+- **Cost** Resolve a short list of authored associations at dialogue boundaries.
+- **Checks** Cue mapping and geographic checks in v3.md. Visual ambiguity needs a player review.
+- **Cases** Discovery11 Discovery12
 
 ## 03 The photographer
 
@@ -274,6 +408,18 @@ P1 · Partial · §02,05 · Geography · Needs RIDE03 · Five passengers
 - **To close** Record a same-site revisit after leaving and saving, at dusk and in rain. Keep the water glint visible from a plausible road view. Resolve the two inland exceptions explicitly, preserve a quiet return without UI or narration.
 - **Inspect** turnouts.js:9–23, variants.js:25–49,138–151, environment.md
 
+### PATH01 · Drive one complete discovery journey
+
+P1 · Partial · §V3.01,V3.04,V3.07,V3.08,V3.16,V3.18 · Lead integration · Needs MAP04, MAP05, MEM01, RIDE04 · V3 exploration
+
+- **Phase** D
+- **Evidence** The opening, first window, photographer and changed turnout exist as separate systems.
+- **Change** Exercise the destination question, blank surroundings, natural landmark visit, recalled location, optional lift, independent road and changed revisit as one drive.
+- **To close** Capture a continuous unforced journey and a refusal. Save and resume mid-route. Gate county acceptance on this evidence, with natural pacing and driver control.
+- **Inspect** v3.md, director.js, knowledge.js, src/narrative/passenger.js
+- **Cost** Collect frame time, body bytes, first passenger load and route changes in one run.
+- **Checks** Scripted exercises are identified in the evidence log. A continuous unprompted drive is outstanding.
+
 ## 04 Familiar voices
 
 **Stage** Story
@@ -310,6 +456,18 @@ P1 · Verify · §08 · World · Needs – · Radio and places
 - **To close** Meet the site before hearing C01. Drive away while looking back, then revisit and reload. Confirm a modest bakery opposite the screen without visible spawning, signs obstructing the lane or a new road hazard.
 - **Inspect** director.js:489–513, restorations.js, review.md
 
+### MEM02 · Return to the cinema and baths as ordinary places
+
+P1 · Partial · §V3.04,V3.07,V3.08 · Narrative systems · Needs MEM01, ENV03 · V3 exploration
+
+- **Phase** E
+- **Evidence** Orchard, Blue Hour and the bakery have environmental and radio cues. The first script does not contain the two specific childhood anecdotes.
+- **Change** Let ordinary visits stand alone. Add the swimming practice and final ten minutes of a film memories, with the existing radio, sound and reflection variations.
+- **To close** Visit before and after the relevant exchange and after restart. Preserve meaningful details without duplicate discoveries or anomalous early effects.
+- **Inspect** lines.js, director.js, variants.js, geography-associations.js
+- **Cost** Prepare a single local effect and the next voice. Keep other roads quiet.
+- **Checks** Cue inventory checked. Anecdotes, performances and observational review outstanding.
+
 ## 05 The fisherman
 
 **Stage** Story
@@ -337,6 +495,18 @@ P1 · Missing · §07,10 · Audio · Needs VO01 · Voice and sound
 - **Evidence** F01–07 are caption-only, including the two lines after reversal.
 - **To close** Deliver seven natural takes in one voice. Check the delay after the empty site, the long minute of driving, recognition on the return and the final short pause.
 - **Inspect** lines.js:46–54, director.js:29–32
+
+### SITE01 · Trace the wharf and gauge house from the road
+
+P1 · Partial · §V3.04,V3.07,V3.08,V3.09 · World design · Needs PATH01, RIDE05 · V3 exploration
+
+- **Phase** E
+- **Evidence** The wharf and gauge routes exist. The fisherman, house and redirection can be encountered independently of map order.
+- **Change** Stage the water sound, stopping sightline, red house and a coarse memory near the gauge after the fisherman speaks. Preserve the optional return.
+- **To close** Test both directions first without the fisherman, then with him, including a detour and an earlier visit. Capture the sign, water, pull-in and re-entry.
+- **Inspect** places.js, geography.js, geography-associations.js, v3.md
+- **Cost** Reuse survey entrances and source audio. Check loading spikes at the port.
+- **Checks** Station checks cannot confirm sound lead or sign readability. Scenic capture pending.
 
 ## 06 The schoolteacher
 
@@ -381,6 +551,18 @@ P1 · Partial · §08,09 · World · Needs – · Radio and places
 - **Evidence** One row of curtains and door panels changes over time. The underlying residential variation and the transition have limited visual review.
 - **To close** Compare the same drive and light before, midway and late, plus an unaffected street. Distinguish gradual authored sameness from LOD and streaming faults. Keep all essential wayfinding and geometry.
 - **Inspect** variants.js:198–220, environment.md
+
+### SITE02 · Find the winter garden and departure court out of order
+
+P1 · Partial · §V3.04,V3.07,V3.08,V3.09 · World design · Needs PATH01, RIDE10 · V3 exploration
+
+- **Phase** E
+- **Evidence** Glass roof and court approaches are in the county. The teacher and repetition depend on the director.
+- **Change** Check visibility, the teacher’s recalled area and ordinary arrival from side roads. Connect any changed street detail to actual evidence.
+- **To close** Review garden glint, court entrance, junction safety, parking and exit from each approach. A visit before the teacher must not advance her scene.
+- **Inspect** geography.js, director.js, places.js, v3.md
+- **Cost** Keep site details local and instanced. Check night and fog budgets.
+- **Checks** Automated approach sampling recorded separately. Directional visibility and actor clearance still need real views.
 
 ## 07 The island remembers
 
@@ -440,6 +622,18 @@ P2 · Partial · §08 · World · Needs – · Radio and places
 - **To close** Audit reuse of existing atmospheric effects first. Keep a small geographically credible subset that reads on repeat visits. Verify long ordinary intervals without adding a global pass, forced incident or surprise sound.
 - **Inspect** return.js:30–42, variants.js, src/main.js
 
+### SITE03 · Audit the twelve landmark approaches and quieter roads
+
+P1 · Partial · §V3.04,V3.07,V3.08,V3.09,V3.16 · World design · Needs PATH01, MAP03 · V3 exploration
+
+- **Phase** E
+- **Evidence** The survey directory, road signage and authored arrivals supply the sites. Map membership alone gives no visual proof.
+- **Change** Review terrain occlusion, vegetation gap, physical sign, turnoff, speed change, stopping place and return at every primary and secondary approach. Keep incidental sites and residential roads quiet.
+- **To close** Provide a driver-view sequence per approach at realistic speeds, including approaching in reverse order and daylight, rain and low visibility. Record genuine sightline fixes by site.
+- **Inspect** geography.js, src/map-destinations.js, tests/v3-world.mjs, v3.md
+- **Cost** Measure changes to visible props, local queries and draw calls. Avoid global landmark scans.
+- **Checks** Real geometry probes cover the twelve primary sites. The full driving-camera review remains outstanding.
+
 ## 08 The reluctant passenger
 
 **Stage** Story
@@ -467,6 +661,19 @@ P1 · Verify · §07 · QA · Needs – · Five passengers
 - **Evidence** P01–08 wait for inconsistency and a forest offer. A synthetic test covers the long silence and extended occupancy.
 - **To close** Before and after eligibility at Old-Growth Grove, check no early spawn, the two driver answers, a long quiet drive and his request to stay. Stop and resume, switch views and keep him aboard past the final phrase until a safe exit.
 - **Inspect** director.js:37–40,157–171, tests/narrative-director.mjs:208–221
+
+### SITE04 · Keep an unfamiliar journey optional
+
+P1 · Verify · §V3.04,V3.07,V3.08,V3.18 · Narrative systems · Needs PATH01, RIDE08 · V3 exploration
+
+- **Phase** E
+- **Evidence** The reluctant passenger can be declined. The grove and remote service approaches have independent physical access.
+- **Change** Separate lift readiness from arrival and the narrative layer. Reconcile the early grove, industrial approaches, Return Crossing and the changing return journey.
+- **To close** Compare accepting, declining and never encountering the passenger. No forced route, stage count or required destination should appear.
+- **Inspect** places.js, director.js, geography-associations.js, v3.md
+- **Cost** Idle rides must not retain active rigs or add county objects.
+- **Checks** Eligibility paths have scripted coverage. Long rides and natural refusals remain open.
+- **Cases** Discovery14
 
 ## 09 Roads she never knew
 
@@ -504,6 +711,18 @@ P1 · Verify · §06,08 · Director · Needs ARC01 · Radio and places
 - **To close** Test coasting, stop, downhill, reversal, braking, crash recovery and steady speed. Never say an unmatched line. Try known roads, a genuinely new road and a loop beyond 32 roads. Keep an independent behaviour route to R07 without a passenger or dome.
 - **Inspect** director.js:122–154,179–187,409–458, tests/narrative-director.mjs
 
+### MEM03 · Recognise a road June never took
+
+P1 · Verify · §V3.04,V3.05,V3.07,V3.10 · Narrative systems · Needs MEM01, AIR02 · V3 exploration
+
+- **Phase** E
+- **Evidence** The director has R06 and a bounded recent-road summary. That summary alone cannot prove first traversal.
+- **Change** Bind the exchange to genuinely driven independent stretches near the relay, crossing, terrace and remote roads. Guard against stale cues after leaving, recalling, reversing or relocating.
+- **To close** Take the road before and after awareness. Verify rarity, accurate line timing, no replay on a repeated pass and retention through reversal.
+- **Inspect** director.js, knowledge.js, geography-associations.js, tests/v3-knowledge.mjs
+- **Cost** Use a stable road ID and a range lookup, without retaining a position log.
+- **Checks** Separate road ownership and R06 checks in v3.md. Natural pacing at normal speed is pending.
+
 ## 10 The last hitchhiker
 
 **Stage** Story
@@ -531,6 +750,19 @@ P1 · Verify · §07 · QA · Needs ARC01 · Five passengers
 - **Evidence** H01–13 require observation and at least 70 active minutes. Script tests verify the last 43 s driving pause.
 - **To close** Test absent before awareness, then a genuine late approach. Hold through the driver responses, 30–60 s of settled road before H13, no imposed interpretation, no repeated ending and a safe extended ride.
 - **Inspect** director.js:41–45,157–171, tests/narrative-director.mjs:223–233
+
+### SITE05 · Visit North Meridian early and late
+
+P1 · Verify · §V3.07,V3.08,V3.09 · Narrative systems · Needs PATH01, RIDE09 · V3 exploration
+
+- **Phase** E
+- **Evidence** The observatory, research infrastructure, receiver and reflection already exist. Reaching a site is separate from encountering a passenger.
+- **Change** Keep the dome dark and still at first. Gate motion, interference, amber reflection and clearer conversations by evidence. Silence the facility after the reversal.
+- **To close** Drive there first, revisit after a relationship and during observation, then return post-ending. Check the brother revelation and final passenger timing. Keep the road open every time.
+- **Inspect** director.js, variants.js, geography.js, tests/v3-world.mjs
+- **Cost** Use existing dome controls and a local reflection. No additional rendering pass.
+- **Checks** Automated stage checks are distinct from viewing all four states at night and in the rain.
+- **Cases** Discovery10
 
 ## 11 Losing the island
 
@@ -584,6 +816,19 @@ P1 · Verify · §09,12 · Cabin · Needs – · Loss and return
 - **To close** Drive onward without stopping, then test a slope, crash, restart, coast to rest and a safe park. Never brake for the player. Check subtle cabin feedback while muted, controls, hint and actual key using keyboard, touch and controller. No medical cue or death text.
 - **Inspect** ending.js:26–53, director.js:529–572, tests/narrative-key.mjs
 
+### FADE01 · Let recalled geography lose definition
+
+P1 · Verify · §V3.03,V3.07,V3.10,V3.11,V3.13 · Memory and persistence · Needs MEM03, END01 · V3 exploration
+
+- **Phase** F
+- **Evidence** The story already tracks decline and disconnection. A location can be both recalled and driven.
+- **Change** Dissolve region lettering, hint contours and source-only fragments. Keep personally travelled roads and familiar places stable. Block map interaction during the short locked transition.
+- **To close** Resume while the map is fading. Confirm shared coverage and physical history survive, map interaction recovers after restart and Free Drive is unaffected.
+- **Inspect** knowledge.js, src/map-memory.js, src/main.js, v3.md
+- **Cost** Fade at draw time and reuse cached paths. Inspect frame time during decline.
+- **Checks** Compare the deterioration study and saved ranges. Full live interaction through the locked transition remains open.
+- **Cases** Persistence07 Performance09
+
 ## 12 Turning the key
 
 **Stage** Story
@@ -628,6 +873,19 @@ P1 · Verify · §07,09 · QA · Needs ARC04, RIDE05, END03 · Five passengers
 - **To close** Drive a valid reservoir approach. F03 anticipates the empty bend, F04 follows it, F05 comes a driving minute later. Leave, restore the red cottage out of view, reload and revisit. After reversal allow F06–07 only once when passing the restored house.
 - **Inspect** director.js:29–32,157–171, restorations.js, tests/narrative-director.mjs:237–281
 
+### FADE02 · Rebuild from personal roads after ignition
+
+P1 · Verify · §V3.07,V3.10,V3.11,V3.13,V3.16 · Memory and persistence · Needs FADE01, ARC09, END04 · V3 exploration
+
+- **Phase** F
+- **Evidence** The existing second ignition restores the world and a personally meaningful return road.
+- **Change** Use independent road coverage, visits, stops, revisits and witnessed details. Exclude unvisited source-only fragments. Keep space to discover new roads and the optional fisherman callback.
+- **To close** Compare two different journeys after restart and reload. Preserve meaningful overlap, keep the map incomplete and verify continuing discovery without resuming the experiment.
+- **Inspect** knowledge.js, director.js, return.js, src/map-memory.js, v3.md
+- **Cost** Use a projection of the stored layers. No world rebuild or second map texture.
+- **Checks** Simulated reconstruction and persistence evidence in v3.md. Two complete drives with different histories remain open.
+- **Cases** Persistence08 Performance10
+
 ## 13 The final window
 
 **Stage** Story
@@ -661,6 +919,18 @@ P1 · Partial · §09,10 · Lead · Needs ARC02 · Loss and return
 - **Evidence** The current 24 s roll has five lines including place and vendor credits. It has no recorded sign-off against contributors and asset notices.
 - **To close** Reconcile actual authorship, voice, character, tools, materials and notices with the release build. Check discreet title, readable timing, uninterrupted steering, accessibility, save and resume, and no repeated roll.
 - **Inspect** ending.js:11–12,54–62, public/credits.html, cast.json
+
+### FADE03 · Carry the reconstructed map past the final window
+
+P1 · Verify · §V3.07,V3.11,V3.13 · Lead integration · Needs FADE02, SEA03, END05 · V3 exploration
+
+- **Phase** F
+- **Evidence** The final pane and credits retain their earlier checkpoint fixes.
+- **Change** Preserve the personally discovered coast after the last window and recover an interrupted title roll without revealing the rest of the county.
+- **To close** Reload during the window, after credits and after new discoveries. Return from Free Drive. Verify no repeated ending, full-map jump or lost new roads.
+- **Inspect** ending.js, index.js, director.js, tests/narrative-foundations.mjs, v3.md
+- **Cost** Keep post-ending discovery on the same incremental path.
+- **Checks** Chapter 00 established the earlier checkpoint. New map plus end-to-end reload review remains open.
 
 ## 14 Cast and sound
 
@@ -712,6 +982,18 @@ P1 · Verify · §03,05,08,10 · Audio · Needs VO02 · Voice and sound
 - **To close** Review current clips now and repeat for every new bank. On headphones, laptop and phone, check cabin and exterior, closed glass, footsteps, cloth, hinge, buckle, shutter, breathing, rain, starter, idle, impact and skid. Verify separate dialogue, radio and effects gains, anonymous captions and silent play. No score.
 - **Inspect** sound.js:110–244, foley.js, tests/narrative-sound.mjs, voices.md
 
+### UX01 · Compare map studies and in-car cues
+
+P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs MAP04, FADE02 · V3 exploration
+
+- **Phase** G
+- **Evidence** The legacy overview shows the island at once. The driving map is a separate presentation of the same roads.
+- **Change** Study first launch, partial, extensive, fading and reconstructed knowledge at desktop and mobile widths. Compare to the existing map and Free Drive. Review text, glass, contrast, position, framing and local guidance.
+- **To close** Review all five states on each layout. No hard discovery tiles, icons, popups, badges or completion UI. Verify driver legibility at junctions and no clipping.
+- **Inspect** src/map-memory.js, src/county-map.css, tools/narrative/bench-v3.mjs, v3.md
+- **Cost** Measure first and repeat map cost alongside visually comparable captures.
+- **Checks** See map studies in v3.md. A small browser viewport does not verify a physical mobile device.
+
 ## 15 Driving and performance
 
 **Stage** Review
@@ -724,11 +1006,14 @@ P1 · Verify · §03,05,08,10 · Audio · Needs VO02 · Voice and sound
 
 ### QA01 · Resolve the existing streaming test mismatch
 
-P1 · Fix · §12 · QA · Needs – · Performance and release
+P1 · Closed · §12 · QA · Needs – · Performance and release
 
-- **Evidence** The separate test failed again with 13 retained buffers versus 8 expected. Size 900 is the county case, capped at 32. This predates the narrative work and is outside the 12 current tests.
+- **Evidence** The separate test failed with 13 retained buffers versus 8 expected. It allocated only 13 county patches. The county uses four 900-instance buffers per chunk. The regular landscape has one 6,400-instance buffer per chunk. Both cache eight chunks.
 - **To close** Establish intended capacity for each mode. Align the implementation and test with that contract, exercise actual overflow, reuse and disposal and rerun on both builds. Keep the test meaningful.
-- **Inspect** tests/streaming-pool.mjs:9, src/world-resources.js:33, performance.md
+- **Inspect** tests/streaming-pool.mjs, src/world-resources.js:33, src/grass-cover.js, v3-checks.json
+- **Closure** 71e2418 · cad16b4 and 592aca2 each retained 32 county patches and 8 regular buffers, reused every retained instance and disposed 5 excess buffers per pool exactly once. Forward and reverse priority, disposal and chunk detachment passed. See v3.md.
+- **Files** tests/streaming-pool.mjs, tools/run-checks.mjs
+- **Cost** Test only. Zero change in runtime bytes, streaming limits or asset requests.
 
 ### PERF02 · Isolate long physics and rendering frames
 
@@ -761,6 +1046,31 @@ P1 · Verify · §12 · QA · Needs QA01, RIDE10 · Performance and release
 - **Evidence** 12 current narrative checks passed. Prior runs include 26 legacy, 212 quick and 37 contracts, with overlapping scope. The default suite omits device, all-rider and environment-cost passes.
 - **To close** Repeat suites on candidate and baseline. Drive coast, junctions, Greyhaven, bridges, forest and summit. Check fixed step, steering, tyres, suspension, handbrake, barriers, recovery, camera, audio, starter, wipers, weather, map position and minimap, terrain, indexed queries, workers, pooling, collisions and adaptive quality.
 - **Inspect** tools/run-checks.mjs:29–33, tools/narrative/bench-regressions.mjs, audit-suite.json
+
+### PERF06 · Measure exploration against the original map
+
+P1 · Verify · §V3.05,V3.06,V3.12,V3.14,V3.17 · Performance and QA · Needs AUD01, MAP04 · V3 exploration
+
+- **Phase** G
+- **Evidence** Prior measurements flagged whole-county road preparation and redraws. Hardware approval is still open.
+- **Change** Compare the same atlas, route and viewport across the baseline, Free Drive and story histories. Measure heap, first and repeat main map, moving and idle minimap, routes and startup.
+- **To close** Record cold and warm samples, dense junctions, long histories, rapid pan and zoom attempts and any disabled interactions. Reject frame, memory or opening regressions against established budgets.
+- **Inspect** tools/narrative/bench-v3.mjs, tools/narrative/bench-build.mjs, performance.md, v3.md
+- **Cost** Preserve adaptive rendering, staged streaming and existing budgets. Report p95 and large stalls separately.
+- **Checks** Software browser and CPU diagnostics in v3.md. Hardware and long-session traces pending.
+- **Cases** Performance01 Performance02 Performance03 Performance05 Performance06 Performance07 Performance08
+
+### QA07 · Protect driving while changing map knowledge
+
+P1 · Verify · §V3.02,V3.05,V3.06,V3.12,V3.13,V3.17 · Performance and QA · Needs SAVE01, MAP04, QA03 · V3 exploration
+
+- **Phase** G
+- **Evidence** Existing vehicle, navigation, world, audio, recovery, renderer and streaming checks remain required.
+- **Change** Run V3 mode, save, discovery, route, map, narrative and geometry checks alongside existing suites. Verify mode switches and lost device paths on the playable build.
+- **To close** Keep the full run logs, failures, matched before and after figures and asset exclusions. Test repeated pause and resume and genuine recovery incidents without remote discovery.
+- **Inspect** tools/run-checks.mjs, v3.md, tools/narrative/journey-menu.mjs
+- **Cost** Measure CPU, JS heap, transferred bytes and GPU separately on the same settings.
+- **Checks** Automated results and limitations in v3.md. QA01 passed both builds. Real-device recovery and frame timing remain open.
 
 ## 16 The full journey
 
@@ -803,3 +1113,28 @@ P1 · Partial · §10,11,12 · Lead · Needs QA02, QA03, QA04, QA05, PERF02, PER
 - **Evidence** An integration log, registers, two review movies, reproducible tools and local captures exist. Clips are studies. There is no full release sign-off.
 - **To close** At each milestone record roles, interfaces, files, costs, licences and tests. Before sign-off refresh registers, attach a playable build with uncut captures and compare boards and baseline. Review every remaining task and exception. Exclude private docs, references and tools from the game.
 - **Inspect** README.md, cast.json, evidence.json, director.md, tools/narrative/voice/README.md
+
+### QA08 · Observe discovery without giving instructions
+
+P1 · Missing · §V3.01,V3.07,V3.16,V3.17,V3.18 · Performance and QA · Needs PATH01, SITE03, FADE03, QA05 · V3 exploration
+
+- **Phase** G
+- **Evidence** Automated visits cannot tell whether someone noticed a silhouette or remembered a route.
+- **Change** Observe unbriefed drivers, early Meridian, inland, coast-first, no landmarks and no accepted passengers. Note spontaneous detours, recognition, memories, returns, changes and questions about observation.
+- **To close** Collect recordings and neutral accounts of both discovery and disinterest. Confirm navigation feels usable, silence enjoyable, the world personal and no stage depends on a destination quota.
+- **Inspect** Elsewhere-Implementation-Plan-V3.md, v3.md
+- **Cost** Use external observation and optional test traces. No permanent gameplay analytics.
+- **Checks** No unbriefed V3 playtest has been conducted.
+- **Cases** Discovery13
+
+### QA09 · Maintain the chapter record in Git
+
+P1 · Verify · §V3.15,V3.16,V3.19 · Lead integration · Needs AUD01, QA06 · V3 exploration
+
+- **Phase** G
+- **Evidence** Chapter 00 and the 66 earlier work items have a register. The standalone review copies could diverge across sessions.
+- **Change** Generate open items, acceptance index and reader exports from the same ordered register. Require handoff evidence when a status changes. Keep references outside the bundle.
+- **To close** Verify 17 chapters, the original 12 sections, all 19 V3 sections, all 39 cases, stable old IDs and exact cue coverage. Check the generated files after a fresh checkout.
+- **Inspect** tools/narrative/tracker.py, tools/narrative/tracker.html, remaining.md, v3.md
+- **Cost** Documentation and reader assets must add zero runtime requests.
+- **Checks** See register validation and bundle exclusion checks in v3.md. Ongoing handoffs stay open.

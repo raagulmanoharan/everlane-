@@ -1,4 +1,10 @@
-# Elsewhere · The opening and the photographer
+# Elsewhere · Narrative and exploration
+
+[Open work by chapter](progress/OPEN.md) · [Chapter register](progress/remaining.md) · [V3 exploration brief](Elsewhere-Implementation-Plan-V3.md) · [Map comparisons](progress/map-studies/README.md) · [Implementation and evidence](progress/v3.md)
+
+Begin with the open work for the chapter you are changing. The original brief below defines the narrative. V3 adds two modes, gradual discovery and the loss and reconstruction of map detail. Keep all roads physically accessible in both modes.
+
+## The opening and the photographer
 
 [Full implementation brief](Elsewhere-Main-Session.txt) · [20-frame storyboard](Elsewhere-Opening-and-Photographer.pdf) · [Opening preview](Elsewhere-Opening.mp4) · [Photographer preview](Elsewhere-Photographer.mp4)
 
@@ -6,9 +12,9 @@ An older woman remembers the rain, then a car, then the person who drove it. In 
 
 These are concept frames and silent, captioned timing studies. The game renders the opening in its existing world. The photographer’s ride is ordinary gameplay. The cuts below illustrate possible camera positions and acting details. The player decides when to look.
 
-## Start implementation
+## Original handoff
 
-Copy this into the implementation session.
+Keep this for the original scope. Continue from the current chapter register.
 
 ```text
 Implement the Elsewhere narrative in raagulmanoharan/everlane-.

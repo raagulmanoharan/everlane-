@@ -1,0 +1,575 @@
+{
+  "baseline": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+  "gameRevision": "592aca2584faa052defc705e08e6d63f0d7aeda0",
+  "testRevision": "71e2418ff001c70503fd12f42cc087e60984b01b",
+  "scope": "Local checks during V3 integration, outside production. Read v3.md for sample boundaries.",
+  "suites": {
+    "quick": {
+      "total": 212,
+      "passed": [
+        "homecoming",
+        "homecoming-fit",
+        "patrol-opening",
+        "patrol-archive",
+        "patrol-audio",
+        "caretaker-cabin",
+        "caretaker-coast",
+        "county-echoes",
+        "patrol-landmarks",
+        "highway-steering",
+        "crash-damage",
+        "tyre-spray",
+        "upland-passes",
+        "ridge-detail",
+        "collision-heights",
+        "county-route-planner",
+        "terrain-sectors",
+        "county-grass-patches",
+        "drive-starts",
+        "crosstown-navigation",
+        "crosstown",
+        "crosstown-overgrowth",
+        "crosstown-canopies",
+        "snow-material",
+        "road-character",
+        "local-skin",
+        "live-texture-slots",
+        "passing-showers",
+        "june-asset",
+        "june-behaviour",
+        "june-boarding",
+        "june-journey",
+        "june-voice-bank",
+        "june-voice",
+        "second-bell",
+        "storm-budget",
+        "mobile-weather",
+        "environment-weather-input",
+        "volume-light-selection",
+        "cabin-displays",
+        "driver-pose-cache",
+        "occupant-posture",
+        "world-radio",
+        "stage-variants",
+        "performance-policy",
+        "county-float-codec",
+        "adaptive-foliage",
+        "driving-handoff",
+        "render-budget",
+        "stream-work-budget",
+        "stream-arrival-budget",
+        "stream-publication-budget",
+        "startup-reserve",
+        "opening-frame",
+        "opening-textures",
+        "distant-template-laziness",
+        "cooperative-plan-cache",
+        "county-cooperative-planning",
+        "pavement-clearance-reuse",
+        "residential-cooperative-planning",
+        "authored-template-staging",
+        "authored-site-streaming",
+        "cooperative-paving",
+        "botanical-cancellation",
+        "botanical-upload-layout",
+        "botanical-batches",
+        "mirror-shadow-reuse",
+        "vegetation-upload-ranges",
+        "ordered-bounds-index",
+        "surface-index-parity",
+        "county-query-cache",
+        "county-envelope-cache",
+        "county-water-gate",
+        "groundcover-clearance-reuse",
+        "architecture-materials",
+        "architectural-glass",
+        "county-landforms",
+        "county-landform-shading",
+        "regional-cutting",
+        "county-junction-guidance",
+        "groundcover-colonies",
+        "groundcover-height",
+        "grass-blade-profile",
+        "sad-hill-woodland",
+        "qa-groundcover-layers",
+        "reclaimed-settlements",
+        "highway-strip-owner",
+        "county-surface-context",
+        "county-silhouettes",
+        "county-junction-readability",
+        "county-settlements",
+        "county-street-lighting",
+        "county-material-lighting",
+        "county-summits",
+        "county-rail-safety",
+        "county-water-ownership",
+        "grass-cover",
+        "groundcover-detail",
+        "tree-fidelity",
+        "surface-details-streaming",
+        "landmark-fidelity",
+        "fidelity-terrain",
+        "cloud-cache",
+        "water-material",
+        "qa-replay-contract",
+        "county-atlas",
+        "river-of-hills",
+        "river-road-visibility",
+        "river-road-backdrop",
+        "road-engineering",
+        "county-masterplan",
+        "county-districts",
+        "coastal-county",
+        "county-streaming",
+        "entry-device",
+        "volumetric-fog",
+        "xz-fog",
+        "fog-streaming-cover",
+        "cloud-volume",
+        "mountain-field",
+        "mountain-detail",
+        "realism-completion",
+        "usage-analytics",
+        "precipitation-transitions",
+        "persistent-wet-weather",
+        "gust-front",
+        "pre-rain-dust",
+        "driving-surfaces",
+        "road-contact-physics",
+        "road-synthesis",
+        "road-profile",
+        "road-paving",
+        "material-relief",
+        "old-growth-grove",
+        "sad-hill",
+        "sad-hill-arena",
+        "sign-orientation",
+        "wayfinding-arrow",
+        "billboard-navigation",
+        "billboard-road-clearance",
+        "road-material-junctions",
+        "road-marking-geometry",
+        "county-highlands",
+        "county-badlands",
+        "badlands-ecology",
+        "meadow-grass",
+        "vegetation-viewer-anchor",
+        "regions",
+        "route-generation",
+        "journey-registry",
+        "road-end-treatments",
+        "building-skyline",
+        "terrain-seams",
+        "botanical-paired",
+        "tree-detail-policy",
+        "tree-groves",
+        "tree-upload-queue",
+        "foliage-realism",
+        "overgrowth",
+        "understory-batches",
+        "forest-reserve",
+        "forest-stream-progress",
+        "world-lifecycle",
+        "world-state",
+        "light-fixture-cache",
+        "local-lighting",
+        "practical-lighting",
+        "light-dust",
+        "road-grit-materials",
+        "campus-red-fill",
+        "authored-material-weathering",
+        "campus-lighting-details",
+        "campus-access-details",
+        "mirrors",
+        "gpu-frame-queue",
+        "mirror-clearing",
+        "webgpu-frame-timing",
+        "webgpu-render-counters",
+        "webgpu-meshlet-foliage",
+        "render-motion",
+        "vehicle-controls",
+        "engine-mounts",
+        "wipers",
+        "vehicle-handling",
+        "vehicle-assists",
+        "vehicle-foley",
+        "recorded-car-assets",
+        "collision-staging",
+        "postprocessing",
+        "wet-reflections",
+        "handbrake-clutch",
+        "camera-transitions",
+        "driving-cameras",
+        "campus-navigation",
+        "authored-road-integration",
+        "recovery-transition",
+        "recovery-readiness",
+        "vehicle-fit",
+        "driver-asset",
+        "headlamps",
+        "phone-controller",
+        "interface-settings",
+        "photography",
+        "weather-glass-lifecycle",
+        "stream-diagnostics",
+        "terrain-streaming-slices",
+        "opening-transfer",
+        "texture-delivery",
+        "compressed-textures",
+        "county-region-delivery",
+        "pilot-photo-stop",
+        "return-apron-support"
+      ]
+    },
+    "narrative": {
+      "total": 15,
+      "passed": [
+        "narrative-session",
+        "narrative-continuity",
+        "narrative-opening",
+        "narrative-key",
+        "narrative-sound",
+        "narrative-places",
+        "narrative-approach",
+        "narrative-driving",
+        "narrative-passenger",
+        "narrative-director",
+        "narrative-foundations",
+        "narrative-ride-retry",
+        "narrative-variants",
+        "narrative-trip",
+        "narrative-perf-harness"
+      ]
+    },
+    "encounter": {
+      "total": 26,
+      "passed": [
+        "homecoming",
+        "homecoming-fit",
+        "west-reach-driving",
+        "west-reach-cameras",
+        "june-asset",
+        "june-behaviour",
+        "june-boarding",
+        "june-journey",
+        "june-voice-bank",
+        "june-voice",
+        "second-bell",
+        "local-skin",
+        "vehicle-fit",
+        "driver-asset",
+        "driver-pose-cache",
+        "occupant-posture",
+        "vehicle-controls",
+        "camera-transitions",
+        "photography",
+        "phone-controller",
+        "weather-glass-lifecycle",
+        "precipitation-transitions",
+        "storm-budget",
+        "mobile-weather",
+        "passing-showers",
+        "pre-rain-dust"
+      ]
+    },
+    "exploration": {
+      "total": 7,
+      "passed": [
+        "v3-modes",
+        "v3-knowledge",
+        "v3-map",
+        "v3-navigation",
+        "v3-world",
+        "v3-narrative",
+        "v3-journey"
+      ]
+    }
+  },
+  "streamingPool": {
+    "baseline": {
+      "passed": true,
+      "county": {
+        "capacity": 900,
+        "retained": 32,
+        "overflow": 5
+      },
+      "regular": {
+        "capacity": 6400,
+        "retained": 8,
+        "overflow": 5
+      },
+      "directionalPriorities": true
+    },
+    "candidate": {
+      "passed": true,
+      "county": {
+        "capacity": 900,
+        "retained": 32,
+        "overflow": 5
+      },
+      "regular": {
+        "capacity": 6400,
+        "retained": 8,
+        "overflow": 5
+      },
+      "directionalPriorities": true
+    }
+  },
+  "continuousJoltTrip": {
+    "metres": 1292.8,
+    "seconds": 162.23,
+    "maxTrackingError": 0.124,
+    "recoveries": 0,
+    "emergencyBuilds": 0
+  },
+  "release": {
+    "files": 1015,
+    "entry": "assets/game-DmKxgx1U.js",
+    "entrySha256": "03457a283c20684efde4fe8ee70f04f4406d09f54fbfae884da4788808f96472",
+    "people": 5,
+    "recordings": 20,
+    "identicalToPublic": true,
+    "referenceAndTrackerExclusions": true,
+    "bytes": 442922033
+  },
+  "benchmarks": {
+    "v3-start-base": {
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "sourceSha256": "a8bdb0daad62b780e3c2a8dd509b0434b05f4851a35d30c7c9c2a9de8c6c35d9",
+      "compression": "gzip-6 per file",
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3568641,
+        "gzipBytes": 1045857
+      },
+      "checkedQaAndReferenceExclusions": true,
+      "browser": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 480,
+          "height": 270
+        },
+        "dpr": 1,
+        "frames": 4,
+        "repeat": 1,
+        "scenario": "launch",
+        "skip": true,
+        "scope": "Normal Play. Browser rAF intervals, no QA hooks. Body bytes through control."
+      },
+      "cold": {
+        "cache": "cold",
+        "errors": [],
+        "device": {
+          "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "width": 480,
+          "height": 270,
+          "dpr": 1,
+          "cores": 5,
+          "deviceMemory": 16
+        },
+        "homeBytes": 121887547,
+        "bodyBytes": 122360852,
+        "launch": {
+          "home": 89010.80000000005,
+          "drive": 89513.20000000007,
+          "intro": 89982.20000000007,
+          "control": 92781.6000000001,
+          "skip": 90159.30000000005,
+          "deliberateMs": 177.09999999997672,
+          "controlExcludingStoryAndMenuMs": 92102.1000000001,
+          "callbackGapsMs": {
+            "loading": {
+              "count": 3173,
+              "p50": 16.70000000006985,
+              "p95": 77.80000000004657,
+              "p99": 137.69999999995343,
+              "max": 10838.900000000023,
+              "over50": 230
+            },
+            "introduction": {
+              "count": 1,
+              "p50": 94.69999999995343,
+              "p95": 94.69999999995343,
+              "p99": 94.69999999995343,
+              "max": 94.69999999995343,
+              "over50": 1
+            },
+            "ordinary": {
+              "count": 6,
+              "p50": 3949.29999999993,
+              "p95": 29692.400000000023,
+              "p99": 29692.400000000023,
+              "max": 29692.400000000023,
+              "over50": 5
+            }
+          }
+        },
+        "ready": {
+          "seed": "evergreen",
+          "frame": 4,
+          "position": [
+            -24380.276443858158,
+            144.68402564509182,
+            -44261.12116079654
+          ],
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7304833090121337,
+          "heapBytes": 563583863
+        },
+        "drive": {
+          "frame": 8,
+          "position": [
+            -24380.37490595764,
+            144.68113436863803,
+            -44261.11257626162
+          ],
+          "metres": 0.09883561743720892,
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7313962237643722,
+          "heapBytes": 562215383
+        }
+      }
+    },
+    "v3-journey-2": {
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "sourceSha256": "f5a57ce13938a684b711c9d9236916ae74c0ccbab2c0e2cb5cd4a3c4bf904784",
+      "compression": "gzip-6 per file",
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3606661,
+        "gzipBytes": 1061109
+      },
+      "checkedQaAndReferenceExclusions": true,
+      "browser": {
+        "browser": "156.0.8078.79",
+        "software": true,
+        "viewport": {
+          "width": 480,
+          "height": 270
+        },
+        "dpr": 1,
+        "frames": 4,
+        "repeat": 1,
+        "scenario": "launch",
+        "skip": true,
+        "scope": "Normal Play. Browser rAF intervals, no QA hooks. Body bytes through control."
+      },
+      "cold": {
+        "cache": "cold",
+        "errors": [],
+        "device": {
+          "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+          "width": 480,
+          "height": 270,
+          "dpr": 1,
+          "cores": 5,
+          "deviceMemory": 16
+        },
+        "homeBytes": 121902799,
+        "bodyBytes": 122376104,
+        "launch": {
+          "home": 106560.3999999999,
+          "drive": 106999.6000000001,
+          "intro": 107376.8999999999,
+          "control": 109700.5,
+          "skip": 107604.3999999999,
+          "deliberateMs": 227.5,
+          "controlExcludingStoryAndMenuMs": 109033.79999999981,
+          "callbackGapsMs": {
+            "loading": {
+              "count": 3435,
+              "p50": 16.700000000186265,
+              "p95": 100.79999999981374,
+              "p99": 189.10000000009313,
+              "max": 9167.700000000186,
+              "over50": 258
+            },
+            "introduction": {
+              "count": 1,
+              "p50": 91.5,
+              "p95": 91.5,
+              "p99": 91.5,
+              "max": 91.5,
+              "over50": 1
+            },
+            "ordinary": {
+              "count": 6,
+              "p50": 2473.5,
+              "p95": 23262.5,
+              "p99": 23262.5,
+              "max": 23262.5,
+              "over50": 5
+            }
+          }
+        },
+        "ready": {
+          "seed": "evergreen",
+          "frame": 4,
+          "position": [
+            -24380.276443858158,
+            144.68402564509182,
+            -44261.12116079654
+          ],
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7304833090121337,
+          "heapBytes": 561478102
+        },
+        "drive": {
+          "frame": 8,
+          "position": [
+            -24380.37490595764,
+            144.68113436863803,
+            -44261.11257626162
+          ],
+          "metres": 0.09883561743720892,
+          "pixels": [
+            480,
+            270
+          ],
+          "weather": 0.7313962237643722,
+          "heapBytes": 566398197
+        }
+      },
+      "journey": {
+        "start": 0,
+        "free": 18,
+        "returned": 0,
+        "road": "coast-feeder-88",
+        "direction": -1,
+        "position": [
+          -24388.546868079615,
+          144.3431473563859,
+          -44258.90537816754
+        ],
+        "storyUnchangedInFreeDrive": true
+      }
+    },
+    "v3-final": {
+      "node": "v24.22.3",
+      "vite": "7.3.7",
+      "mode": "game",
+      "sourceSha256": "e18330d070404bc0e0e878118a430a1edacb856ef68c897c166fd2ff9a4053cc",
+      "compression": "gzip-6 per file",
+      "desktopCode": {
+        "files": 22,
+        "bytes": 3606900,
+        "gzipBytes": 1061176
+      },
+      "checkedQaAndReferenceExclusions": true
+    }
+  }
+}

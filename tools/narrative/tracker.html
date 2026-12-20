@@ -155,8 +155,8 @@ header .wrap{padding:20px 0}
 <div class="counts"><small role="status" id="count"></small><button id="all">Expand all</button></div>
 <div id="list"></div>
 </section>
-<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; Game /*REVISION*/ &nbsp; / &nbsp; Brief ae79e45
-<p>Read-only copy. Update State in the workbook’s Work sheet or edit docs/elsewhere-narrative/progress/remaining.md. The numbers beside chapters count open tasks. Shared tasks count once.</p>
+<footer>INTERNAL &nbsp; / &nbsp; Includes spoilers &nbsp; · &nbsp; Game /*REVISION*/ &nbsp; / &nbsp; Brief ae79e45 + V3
+<p>Read-only copy. Save changes in docs/elsewhere-narrative/progress/remaining.md and regenerate the readers. The numbers beside chapters count open tasks. Shared tasks count once.</p>
 <p>/*STATUS*/</p></footer>
 </main>
 <script>
@@ -200,7 +200,11 @@ function work(r){
  return '<details data-row="'+r.id+'" '+(expand?'open':'')+'><summary><span class="id">'+r.id+'</span>'+tag(r.priority)+tag(r.state)+
  '<strong>'+esc(r.title)+'</strong><aside>'+esc(r.owner)+'</aside></summary><div class="more">'+
  '<small>'+esc(label(chapterById.get(r.chapter)))+' &nbsp; / &nbsp; '+esc(r.owner)+' · '+esc(r.stream)+' · §'+r.sections.join(', ')+'</small>'+
- links(deps,'Requires')+'<p></p><b>Evidence</b><p>'+esc(r.evidence)+
+ links(deps,'Requires')+'<p></p>'+
+ (r.phase?'<b>Phase '+esc(r.phase)+'</b><p>'+esc(r.change)+'</p>':'')+
+ (r.checks?'<b>Test evidence</b><p>'+esc(r.checks)+'</p>':'')+
+ (r.cases.length?'<b>Acceptance cases</b><p>'+esc(r.cases.join(', '))+'</p>':'')+
+ '<b>Evidence</b><p>'+esc(r.evidence)+
  '</p><b>Acceptance check</b><p>'+esc(r.acceptance)+'</p>'+(r.closure?'<b>Verified</b><p>'+esc(r.closure)+'</p>':'')+
  (r.files?'<b>Changed files</b><p>'+esc(r.files)+'</p>':'')+(r.cost?'<b>Cost</b><p>'+esc(r.cost)+'</p>':'')+
  '<small>'+esc(r.inspect)+'</small></div></details>';
@@ -268,7 +272,7 @@ function render(){
  const match=(key,value)=>!get(key).value||get(key).value===value;
  get('all').textContent=expand?'Collapse all':'Expand all';
  list.className=tab==='brief'?'brief':'';
- get('note').textContent=tab==='brief'?'Choose one of the original brief sections to see all its work items.':
+ get('note').textContent=tab==='brief'?'Select a section of the original brief or the V3 update to review its work.':
  v?'Cues follow the chapter where they play. A recording session can cover more than one chapter.':
  'P0 can block or erase a story beat. P1 is required for production sign-off. P2 is refinement.';
  if(tab==='brief'){

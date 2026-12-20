@@ -1,0 +1,199 @@
+{
+  "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+  "frames": 0,
+  "repeat": 1,
+  "once": [],
+  "modes": [
+    "local"
+  ],
+  "runs": [
+    {
+      "mode": "local",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.9,
+            "angle": 0,
+            "tilt": 0.8157894736842105,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": -24380.296854965723,
+            "y": 144.81322842414338,
+            "z": -44261.09182923051,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": null,
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 1,
+          "ranges": 1,
+          "driven": 0,
+          "preview": 421,
+          "hints": 0,
+          "opacity": 1,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 5,
+          "mini": 1,
+          "chart": 1
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "local-desktop.webp",
+          "bytes": 32680,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.9,
+            "angle": 0,
+            "tilt": 0.8157894736842105,
+            "regional": true
+          },
+          "car": {
+            "x": 808.421875,
+            "y": 446.859375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "local-mobile.webp",
+          "bytes": 13426,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.5114481118049361,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 462.875,
+            "y": 179.609375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.5114481118049361,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 185.390625,
+            "y": 462.875,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 0
+        },
+        "navigation": {
+          "route": null,
+          "places": []
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92680548,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1143584,
+          "backingStorageSize": 127770372,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93225700,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1368400,
+          "backingStorageSize": 128633381,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 94601436,
+          "totalSize": 95932416,
+          "embedderHeapUsedSize": 1627304,
+          "backingStorageSize": 128633953,
+          "documents": 1,
+          "nodes": 781,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 94539916,
+          "totalSize": 95932416,
+          "embedderHeapUsedSize": 1459888,
+          "backingStorageSize": 127780505,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    }
+  ],
+  "completed": true,
+  "notes": [
+    "Isolated map in headless Chromium and Vite at DPR 1. No renderer, Jolt, gameplay FPS or hardware claims.",
+    "Histories come from simulated poses along planner routes. Decline and reversal use explicit story flags.",
+    "Desktop 1440x900, narrow 844x390, rotated 390x844. This bypasses the desktop handoff on phones."
+  ],
+  "browser": "156.0.8078.79",
+  "candidateSha256": "52e25cf8b34c1f09be5cedf71c933ebddfad12641e90657051b29f2687da7637",
+  "journeys": {},
+  "matchesWorkingTree": true
+}

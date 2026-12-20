@@ -1,0 +1,2451 @@
+{
+  "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+  "frames": 120,
+  "repeat": 1,
+  "once": [],
+  "modes": [
+    "baseline",
+    "free",
+    "local",
+    "partial",
+    "extensive",
+    "deteriorating",
+    "reconstructed"
+  ],
+  "runs": [
+    {
+      "mode": "baseline",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "setup": {
+        "knowledgeMs": 0.10000000009313226,
+        "mapMs": 2.5,
+        "firstMiniMs": 179.5,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 4,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 25.100000000093132,
+        "drawn": 939.6000000000931,
+        "settled": 1215.1999999999534,
+        "paints": 2,
+        "paths": 6,
+        "models": 12,
+        "mode": "county"
+      },
+      "history": null,
+      "repeat": {
+        "observations": [
+          {
+            "sync": 5.900000000139698,
+            "drawn": 171.5,
+            "settled": 208.10000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 11.600000000093132,
+            "drawn": 114.19999999995343,
+            "settled": 146.5,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 4.900000000139698,
+            "drawn": 108.60000000009313,
+            "settled": 144.70000000018626,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.800000000046566,
+            "drawn": 98.80000000004657,
+            "settled": 120.80000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.6000000000931323,
+            "drawn": 61.5,
+            "settled": 77.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.7999999998137355,
+            "drawn": 85,
+            "settled": 112.5999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.6000000000931323,
+            "drawn": 83.80000000004657,
+            "settled": 115.10000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 3.0999999998603016,
+            "drawn": 86.29999999981374,
+            "settled": 117.19999999995343,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ],
+        "imageRgbaBytes": 44826624,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 8.300000000046566,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 31.499075999999974,
+        "revisions": 0,
+        "paths": 51,
+        "paints": 42,
+        "ms": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.4000000001396984,
+          "p99": 46.300000000046566,
+          "max": 49.4000000001397,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.10000000009313226,
+          "max": 0.10000000009313226,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 42,
+          "p50": 0.20000000018626451,
+          "p95": 11.299999999813735,
+          "p99": 49.4000000001397,
+          "max": 49.4000000001397,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 150,
+          "max": 499.89999999999964,
+          "over50": 3
+        },
+        "totalMs": 118.40000000037253,
+        "memoryTotalMs": 0.20000000018626451
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 87.49440000000003,
+        "revisions": 0,
+        "paths": 5,
+        "paints": 41,
+        "ms": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.19999999995343387,
+          "p99": 2.300000000046566,
+          "max": 10.300000000046566,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.10000000009313226,
+          "max": 0.10000000009313226,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 41,
+          "p50": 0.10000000009313226,
+          "p95": 0.20000000018626451,
+          "p99": 10.300000000046566,
+          "max": 10.300000000046566,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "p99": 33.39999999999782,
+          "max": 50,
+          "over50": 0
+        },
+        "totalMs": 17.700000000651926,
+        "memoryTotalMs": 0.40000000037252903
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ],
+        "counts": {
+          "paths": 66,
+          "mini": 84,
+          "chart": 10
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92374652,
+          "totalSize": 93978624,
+          "embedderHeapUsedSize": 1212208,
+          "backingStorageSize": 127424019,
+          "documents": 1,
+          "nodes": 705,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 94790604,
+          "totalSize": 95690752,
+          "embedderHeapUsedSize": 1415968,
+          "backingStorageSize": 128279759,
+          "documents": 1,
+          "nodes": 757,
+          "jsEventListeners": 24
+        },
+        "repeat": {
+          "usedSize": 94865176,
+          "totalSize": 95690752,
+          "embedderHeapUsedSize": 1409080,
+          "backingStorageSize": 128279759,
+          "documents": 1,
+          "nodes": 757,
+          "jsEventListeners": 24
+        },
+        "afterDrive": {
+          "usedSize": 94928324,
+          "totalSize": 96215040,
+          "embedderHeapUsedSize": 1344584,
+          "backingStorageSize": 128279759,
+          "documents": 1,
+          "nodes": 754,
+          "jsEventListeners": 24
+        },
+        "disposed": {
+          "usedSize": 94914348,
+          "totalSize": 95952896,
+          "embedderHeapUsedSize": 1340120,
+          "backingStorageSize": 128279815,
+          "documents": 1,
+          "nodes": 754,
+          "jsEventListeners": 23
+        }
+      },
+      "threadMs": {
+        "first": 498.76800000000003,
+        "repeat": 707.0709999999999,
+        "idle": 10.067999999999756,
+        "city": 203.76400000000012,
+        "fast": 158.32000000000107
+      }
+    },
+    {
+      "mode": "free",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "setup": {
+        "knowledgeMs": 0,
+        "mapMs": 1.2999999998137355,
+        "firstMiniMs": 51.200000000186265,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 4,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 14.400000000139698,
+        "drawn": 766.4000000001397,
+        "settled": 936.8000000000466,
+        "paints": 2,
+        "paths": 6,
+        "models": 12,
+        "mode": "county"
+      },
+      "history": null,
+      "repeat": {
+        "observations": [
+          {
+            "sync": 2.199999999953434,
+            "drawn": 76.19999999995343,
+            "settled": 104,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 1.8999999999068677,
+            "drawn": 72.80000000004657,
+            "settled": 100,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.5999999998603016,
+            "drawn": 88.5999999998603,
+            "settled": 111.5999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.1000000000931323,
+            "drawn": 69.10000000009313,
+            "settled": 100.39999999990687,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.4000000001396984,
+            "drawn": 79.5,
+            "settled": 115.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 5.300000000046566,
+            "drawn": 84.80000000004657,
+            "settled": 113.5,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.8999999999068677,
+            "drawn": 90.69999999995343,
+            "settled": 114.80000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          },
+          {
+            "sync": 2.6000000000931323,
+            "drawn": 88,
+            "settled": 122.39999999990687,
+            "paints": 1,
+            "paths": 0,
+            "models": 12,
+            "mode": "county"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ],
+        "imageRgbaBytes": 44826624,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 4.199999999953434,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 30.564799999999984,
+        "revisions": 0,
+        "paths": 51,
+        "paints": 41,
+        "ms": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.6999999999534339,
+          "p99": 16.300000000046566,
+          "max": 56.60000000009313,
+          "over50": 1
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.09999999986030161,
+          "max": 0.10000000009313226,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 41,
+          "p50": 0.4000000001396984,
+          "p95": 8.699999999953434,
+          "p99": 56.60000000009313,
+          "max": 56.60000000009313,
+          "over50": 1
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "p99": 200,
+          "max": 266.6999999999989,
+          "over50": 2
+        },
+        "totalMs": 100.89999999990687,
+        "memoryTotalMs": 0.19999999995343387
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 86.79299999999996,
+        "revisions": 0,
+        "paths": 5,
+        "paints": 41,
+        "ms": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.5,
+          "p99": 4.5,
+          "max": 5.2000000001862645,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0.09999999986030161,
+          "max": 0.10000000009313226,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 41,
+          "p50": 0.10000000009313226,
+          "p95": 4.199999999953434,
+          "p99": 5.2000000001862645,
+          "max": 5.2000000001862645,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "p99": 50,
+          "max": 50.100000000000364,
+          "over50": 1
+        },
+        "totalMs": 22.5,
+        "memoryTotalMs": 0.19999999995343387
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ],
+        "counts": {
+          "paths": 66,
+          "mini": 83,
+          "chart": 10
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92519932,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1147024,
+          "backingStorageSize": 127589239,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 94943884,
+          "totalSize": 96219136,
+          "embedderHeapUsedSize": 1454360,
+          "backingStorageSize": 128445151,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 27
+        },
+        "repeat": {
+          "usedSize": 95036192,
+          "totalSize": 95956992,
+          "embedderHeapUsedSize": 1432064,
+          "backingStorageSize": 128445151,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 27
+        },
+        "afterDrive": {
+          "usedSize": 95085440,
+          "totalSize": 96481280,
+          "embedderHeapUsedSize": 1351152,
+          "backingStorageSize": 128445151,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 27
+        },
+        "disposed": {
+          "usedSize": 92825156,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1494808,
+          "backingStorageSize": 127591703,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 825.98,
+        "repeat": 729.719,
+        "idle": 9.239000000000487,
+        "city": 271.28799999999956,
+        "fast": 184.90099999999984
+      }
+    },
+    {
+      "mode": "local",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "setup": {
+        "knowledgeMs": 8.600000000093132,
+        "mapMs": 1.1999999999534339,
+        "firstMiniMs": 22.600000000093132,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 1,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 7.800000000046566,
+        "drawn": 242.80000000004657,
+        "settled": 269.19999999995343,
+        "paints": 1,
+        "paths": 2,
+        "models": 0,
+        "mode": "memory"
+      },
+      "history": {
+        "roads": 1,
+        "ranges": 1,
+        "driven": 0,
+        "preview": 331,
+        "hints": 0,
+        "opacity": 1,
+        "persistenceError": null
+      },
+      "repeat": {
+        "observations": [
+          {
+            "sync": 3,
+            "drawn": 8.5,
+            "settled": 64.5999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.4000000001396984,
+            "drawn": 15.800000000046566,
+            "settled": 48.10000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 1.8000000000465661,
+            "drawn": 15.600000000093132,
+            "settled": 65.19999999995343,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.5,
+            "drawn": 15.599999999860302,
+            "settled": 65,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.5,
+            "drawn": 15.699999999953434,
+            "settled": 48.300000000046566,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.4000000001396984,
+            "drawn": 15.900000000139698,
+            "settled": 65.60000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.699999999953434,
+            "drawn": 15.5,
+            "settled": 70.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.0999999998603016,
+            "drawn": 12.5,
+            "settled": 77,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "imageRgbaBytes": 24379392,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 11.900000000139698,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 30.333799999999954,
+        "revisions": 15,
+        "paths": 22,
+        "paints": 45,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 0.8999999999068677,
+          "p99": 8.699999999953434,
+          "max": 13.699999999953434,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.5,
+          "p99": 1.6000000000931323,
+          "max": 13.099999999860302,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 45,
+          "p50": 0.19999999995343387,
+          "p95": 2.5999999998603016,
+          "p99": 13.699999999953434,
+          "max": 13.699999999953434,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 33.29999999999927,
+          "p99": 33.399999999999636,
+          "max": 83.40000000000146,
+          "over50": 1
+        },
+        "totalMs": 42.3000000002794,
+        "memoryTotalMs": 21
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 88.89719999999997,
+        "revisions": 36,
+        "paths": 22,
+        "paints": 46,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 0.5,
+          "p99": 4.699999999953434,
+          "max": 10.800000000046566,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.30000000004656613,
+          "p99": 3.3999999999068677,
+          "max": 10,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 46,
+          "p50": 0.19999999995343387,
+          "p95": 3.5,
+          "p99": 10.800000000046566,
+          "max": 10.800000000046566,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "p99": 33.399999999999636,
+          "max": 216.60000000000036,
+          "over50": 1
+        },
+        "totalMs": 35.100000001024455,
+        "memoryTotalMs": 19.50000000046566
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "counts": {
+          "paths": 47,
+          "mini": 92,
+          "chart": 9
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92653844,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1168152,
+          "backingStorageSize": 127737208,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93021604,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1561960,
+          "backingStorageSize": 128600199,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "repeat": {
+          "usedSize": 93192236,
+          "totalSize": 93982720,
+          "embedderHeapUsedSize": 1419736,
+          "backingStorageSize": 128600199,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterDrive": {
+          "usedSize": 93394208,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1354976,
+          "backingStorageSize": 128605240,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 25
+        },
+        "disposed": {
+          "usedSize": 93315736,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1554040,
+          "backingStorageSize": 127751767,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 164.48700000000008,
+        "repeat": 322.30800000000045,
+        "idle": 14.603000000000065,
+        "city": 117.65200000000004,
+        "fast": 198.74400000000014
+      }
+    },
+    {
+      "mode": "partial",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "setup": {
+        "knowledgeMs": 9.300000000046566,
+        "mapMs": 1.0999999998603016,
+        "firstMiniMs": 16.0999999998603,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 4,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 22.200000000186265,
+        "drawn": 233.5,
+        "settled": 262.9000000001397,
+        "paints": 1,
+        "paths": 4,
+        "models": 0,
+        "mode": "memory"
+      },
+      "history": {
+        "roads": 6,
+        "ranges": 10,
+        "driven": 10623.80914882352,
+        "preview": 867,
+        "hints": 0,
+        "opacity": 1,
+        "persistenceError": null
+      },
+      "repeat": {
+        "observations": [
+          {
+            "sync": 1.9000000001396984,
+            "drawn": 2.800000000046566,
+            "settled": 51,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2,
+            "drawn": 14.300000000046566,
+            "settled": 61.700000000186265,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 3.3999999999068677,
+            "drawn": 18.5999999998603,
+            "settled": 65.19999999995343,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.300000000046566,
+            "drawn": 16.100000000093132,
+            "settled": 102.9000000001397,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 3,
+            "drawn": 10.5,
+            "settled": 41.299999999813735,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.5,
+            "drawn": 16.899999999906868,
+            "settled": 83,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 7.900000000139698,
+            "drawn": 58.300000000046566,
+            "settled": 510.19999999995343,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 5.100000000093132,
+            "drawn": 13.900000000139698,
+            "settled": 78.5,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "imageRgbaBytes": 24379392,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 9.699999999953434,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 32.899075999999994,
+        "revisions": 19,
+        "paths": 24,
+        "paints": 47,
+        "ms": {
+          "count": 120,
+          "p50": 0.10000000009313226,
+          "p95": 5.300000000046566,
+          "p99": 16.5,
+          "max": 67,
+          "over50": 1
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 1.3999999999068677,
+          "p99": 8.199999999953434,
+          "max": 55.199999999953434,
+          "over50": 1
+        },
+        "paintFrameMs": {
+          "count": 47,
+          "p50": 0.20000000018626451,
+          "p95": 9.800000000046566,
+          "p99": 67,
+          "max": 67,
+          "over50": 1
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 33.29999999999927,
+          "p99": 150.10000000000036,
+          "max": 166.59999999999854,
+          "over50": 3
+        },
+        "totalMs": 145.19999999995343,
+        "memoryTotalMs": 86.50000000023283
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 121.09860000000003,
+        "revisions": 50,
+        "paths": 30,
+        "paints": 52,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 9.399999999906868,
+          "p99": 44.5,
+          "max": 87.10000000009313,
+          "over50": 1
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 5.099999999860302,
+          "p99": 34.700000000186265,
+          "max": 40.9000000001397,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 52,
+          "p50": 0.5,
+          "p95": 20.700000000186265,
+          "p99": 87.10000000009313,
+          "max": 87.10000000009313,
+          "over50": 1
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 83.30000000000109,
+          "p99": 100,
+          "max": 133.29999999999927,
+          "over50": 11
+        },
+        "totalMs": 270.89999999990687,
+        "memoryTotalMs": 141.70000000018626
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "counts": {
+          "paths": 62,
+          "mini": 100,
+          "chart": 9
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92623784,
+          "totalSize": 93982720,
+          "embedderHeapUsedSize": 1156088,
+          "backingStorageSize": 127736900,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93165300,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1547128,
+          "backingStorageSize": 128902366,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "repeat": {
+          "usedSize": 93338856,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1471328,
+          "backingStorageSize": 128902366,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterDrive": {
+          "usedSize": 93467796,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1394104,
+          "backingStorageSize": 128907382,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 25
+        },
+        "disposed": {
+          "usedSize": 93387504,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1610848,
+          "backingStorageSize": 127751534,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 186.80000000000064,
+        "repeat": 844.0990000000002,
+        "idle": 11.438000000000102,
+        "city": 390.1120000000001,
+        "fast": 977.5189999999993
+      }
+    },
+    {
+      "mode": "extensive",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "setup": {
+        "knowledgeMs": 12.699999999953434,
+        "mapMs": 1.5999999998603016,
+        "firstMiniMs": 15.100000000093132,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 2,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 10.700000000186265,
+        "drawn": 282.4000000001397,
+        "settled": 301,
+        "paints": 1,
+        "paths": 4,
+        "models": 0,
+        "mode": "memory"
+      },
+      "history": {
+        "roads": 1436,
+        "ranges": 1688,
+        "driven": 253886.49360940134,
+        "preview": 69881.55353084733,
+        "hints": 3,
+        "opacity": 1,
+        "persistenceError": null
+      },
+      "repeat": {
+        "observations": [
+          {
+            "sync": 2,
+            "drawn": 12.899999999906868,
+            "settled": 62,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.5,
+            "drawn": 16,
+            "settled": 81.0999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.699999999953434,
+            "drawn": 18,
+            "settled": 81.5999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.199999999953434,
+            "drawn": 16.299999999813735,
+            "settled": 81.79999999981374,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.3999999999068677,
+            "drawn": 16.199999999953434,
+            "settled": 81.60000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.199999999953434,
+            "drawn": 16.100000000093132,
+            "settled": 66.10000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 3,
+            "drawn": 15.399999999906868,
+            "settled": 65.60000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2,
+            "drawn": 15.400000000139698,
+            "settled": 67.10000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "imageRgbaBytes": 24379392,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 8.099999999860302,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 30.33099999999995,
+        "revisions": 16,
+        "paths": 22,
+        "paints": 45,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 1.6999999999534339,
+          "p99": 8.099999999860302,
+          "max": 9.300000000046566,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.7999999998137355,
+          "p99": 5.599999999860302,
+          "max": 7.100000000093132,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 45,
+          "p50": 0.20000000018626451,
+          "p95": 6.2000000001862645,
+          "p99": 9.300000000046566,
+          "max": 9.300000000046566,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "p99": 66.70000000000073,
+          "max": 116.70000000000073,
+          "over50": 2
+        },
+        "totalMs": 50.99999999930151,
+        "memoryTotalMs": 23.699999999487773
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 94.49579999999992,
+        "revisions": 5,
+        "paths": 4,
+        "paints": 42,
+        "ms": {
+          "count": 120,
+          "p50": 0.10000000009313226,
+          "p95": 0.5999999998603016,
+          "p99": 10,
+          "max": 31.800000000046566,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.39999999990686774,
+          "p99": 4.900000000139698,
+          "max": 6.899999999906868,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 42,
+          "p50": 0.19999999995343387,
+          "p95": 5.600000000093132,
+          "p99": 31.800000000046566,
+          "max": 31.800000000046566,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 83.39999999999964,
+          "max": 83.39999999999964,
+          "over50": 3
+        },
+        "totalMs": 69.8999999994412,
+        "memoryTotalMs": 22.09999999939464
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "counts": {
+          "paths": 32,
+          "mini": 88,
+          "chart": 9
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92618008,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1334072,
+          "backingStorageSize": 127736900,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93366628,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1574728,
+          "backingStorageSize": 128902557,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "repeat": {
+          "usedSize": 93542216,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1512520,
+          "backingStorageSize": 128902557,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterDrive": {
+          "usedSize": 93634288,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1432864,
+          "backingStorageSize": 128907573,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 25
+        },
+        "disposed": {
+          "usedSize": 93381940,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1647000,
+          "backingStorageSize": 127751725,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 269.7359999999999,
+        "repeat": 463.71100000000024,
+        "idle": 13.001000000000204,
+        "city": 268.65300000000025,
+        "fast": 305.60299999999916
+      }
+    },
+    {
+      "mode": "deteriorating",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "setup": {
+        "knowledgeMs": 15.599999999860302,
+        "mapMs": 1.1000000000931323,
+        "firstMiniMs": 13.900000000139698,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 2,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 11,
+        "drawn": 272.69999999995343,
+        "settled": 305.19999999995343,
+        "paints": 1,
+        "paths": 6,
+        "models": 0,
+        "mode": "memory"
+      },
+      "history": {
+        "roads": 1436,
+        "ranges": 1688,
+        "driven": 253886.49360940134,
+        "preview": 69881.55353084733,
+        "hints": 3,
+        "opacity": 0.55,
+        "persistenceError": null
+      },
+      "repeat": {
+        "observations": [
+          {
+            "sync": 2.7000000001862645,
+            "drawn": 4.400000000139698,
+            "settled": 62.800000000046566,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.1000000000931323,
+            "drawn": 16.300000000046566,
+            "settled": 65,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 22.4000000001397,
+            "drawn": 25.5,
+            "settled": 110.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.800000000046566,
+            "drawn": 21.0999999998603,
+            "settled": 66.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2,
+            "drawn": 14.600000000093132,
+            "settled": 63.60000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 1.8999999999068677,
+            "drawn": 16.699999999953434,
+            "settled": 82.0999999998603,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.3999999999068677,
+            "drawn": 16.5,
+            "settled": 65.69999999995343,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.1000000000931323,
+            "drawn": 15.900000000139698,
+            "settled": 81.60000000009313,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "imageRgbaBytes": 24379392,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 9.300000000046566,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 29.16667600000002,
+        "revisions": 16,
+        "paths": 22,
+        "paints": 44,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 1.1999999999534339,
+          "p99": 3.9000000001396984,
+          "max": 35.4000000001397,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.39999999990686774,
+          "p99": 1.1999999999534339,
+          "max": 2.300000000046566,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 44,
+          "p50": 0.20000000018626451,
+          "p95": 2.7000000001862645,
+          "p99": 35.4000000001397,
+          "max": 35.4000000001397,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "p99": 16.800000000000182,
+          "max": 233.30000000000018,
+          "over50": 1
+        },
+        "totalMs": 64.50000000023283,
+        "memoryTotalMs": 9.5
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 88.89719999999997,
+        "revisions": 5,
+        "paths": 4,
+        "paints": 43,
+        "ms": {
+          "count": 120,
+          "p50": 0.10000000009313226,
+          "p95": 1.3000000000465661,
+          "p99": 18,
+          "max": 25.0999999998603,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.30000000004656613,
+          "p99": 3.699999999953434,
+          "max": 13,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 43,
+          "p50": 0.19999999995343387,
+          "p95": 4.5,
+          "p99": 25.0999999998603,
+          "max": 25.0999999998603,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 50.100000000000364,
+          "max": 166.6999999999989,
+          "over50": 2
+        },
+        "totalMs": 72.90000000037253,
+        "memoryTotalMs": 28.300000000046566
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "counts": {
+          "paths": 34,
+          "mini": 88,
+          "chart": 9
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92615444,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1301224,
+          "backingStorageSize": 127736900,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93354740,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1600336,
+          "backingStorageSize": 128902557,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "repeat": {
+          "usedSize": 93530368,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1511656,
+          "backingStorageSize": 128902557,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterDrive": {
+          "usedSize": 93638100,
+          "totalSize": 95031296,
+          "embedderHeapUsedSize": 1431680,
+          "backingStorageSize": 128907573,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 25
+        },
+        "disposed": {
+          "usedSize": 93387304,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1524320,
+          "backingStorageSize": 127751725,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 250.8670000000002,
+        "repeat": 472.03400000000056,
+        "idle": 14.315999999999804,
+        "city": 215.54700000000003,
+        "fast": 239.5239999999999
+      }
+    },
+    {
+      "mode": "reconstructed",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "setup": {
+        "knowledgeMs": 12.099999999860302,
+        "mapMs": 1.1000000000931323,
+        "firstMiniMs": 19.0999999998603,
+        "preOpenAssets": [],
+        "counts": {
+          "paths": 2,
+          "mini": 1,
+          "chart": 0
+        }
+      },
+      "first": {
+        "sync": 8.199999999953434,
+        "drawn": 268.5999999998603,
+        "settled": 295.5999999998603,
+        "paints": 1,
+        "paths": 4,
+        "models": 0,
+        "mode": "memory"
+      },
+      "history": {
+        "roads": 1434,
+        "ranges": 1685,
+        "driven": 253886.49360940134,
+        "preview": 68919.66709637606,
+        "hints": 0,
+        "opacity": 0,
+        "persistenceError": null
+      },
+      "repeat": {
+        "observations": [
+          {
+            "sync": 2.300000000046566,
+            "drawn": 3.3999999999068677,
+            "settled": 65.5,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.4000000001396984,
+            "drawn": 18.700000000186265,
+            "settled": 81.70000000018626,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.300000000046566,
+            "drawn": 18,
+            "settled": 81.80000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.199999999953434,
+            "drawn": 16.399999999906868,
+            "settled": 113.30000000004657,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.300000000046566,
+            "drawn": 7.100000000093132,
+            "settled": 57.700000000186265,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.8999999999068677,
+            "drawn": 12.300000000046566,
+            "settled": 239.39999999990687,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 3.9000000001396984,
+            "drawn": 9,
+            "settled": 165.4000000001397,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          },
+          {
+            "sync": 2.5,
+            "drawn": 14.899999999906868,
+            "settled": 98,
+            "paints": 1,
+            "paths": 0,
+            "models": 0,
+            "mode": "memory"
+          }
+        ],
+        "wheel": {
+          "sameView": true,
+          "repaints": 0
+        },
+        "idlePaints": 0,
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "imageRgbaBytes": 24379392,
+        "connectedCanvasRgbaBytes": 5339520
+      },
+      "idle": {
+        "count": 6000,
+        "ms": 9.699999999953434,
+        "paints": 0,
+        "paths": 0
+      },
+      "city": {
+        "id": "mere-riverside:link:1",
+        "speed": 14,
+        "metres": 30.801399999999987,
+        "revisions": 16,
+        "paths": 22,
+        "paints": 45,
+        "ms": {
+          "count": 120,
+          "p50": 0.09999999986030161,
+          "p95": 1.1999999999534339,
+          "p99": 7.400000000139698,
+          "max": 68,
+          "over50": 1
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.39999999990686774,
+          "p99": 1.1999999999534339,
+          "max": 9.399999999906868,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 45,
+          "p50": 0.20000000018626451,
+          "p95": 1.8999999999068677,
+          "p99": 68,
+          "max": 68,
+          "over50": 1
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.699999999999818,
+          "p95": 33.20000000000073,
+          "p99": 50,
+          "max": 183.19999999999982,
+          "over50": 1
+        },
+        "totalMs": 96.60000000032596,
+        "memoryTotalMs": 17.300000000279397
+      },
+      "fast": {
+        "id": "peninsula-crescent",
+        "speed": 42,
+        "metres": 87.4986,
+        "revisions": 5,
+        "paths": 4,
+        "paints": 46,
+        "ms": {
+          "count": 120,
+          "p50": 0.10000000009313226,
+          "p95": 0.5,
+          "p99": 0.6999999999534339,
+          "max": 1,
+          "over50": 0
+        },
+        "memoryMs": {
+          "count": 120,
+          "p50": 0,
+          "p95": 0.30000000004656613,
+          "p99": 0.4000000001396984,
+          "max": 0.5,
+          "over50": 0
+        },
+        "paintFrameMs": {
+          "count": 46,
+          "p50": 0.19999999995343387,
+          "p95": 0.5,
+          "p99": 1,
+          "max": 1,
+          "over50": 0
+        },
+        "rafGapMs": {
+          "count": 120,
+          "p50": 16.69999999999891,
+          "p95": 16.80000000000109,
+          "p99": 33.29999999999927,
+          "max": 50,
+          "over50": 0
+        },
+        "totalMs": 15.099999999860302,
+        "memoryTotalMs": 5.700000000419095
+      },
+      "disposed": {
+        "mapNodes": 0,
+        "resources": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ],
+        "counts": {
+          "paths": 32,
+          "mini": 92,
+          "chart": 9
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92616604,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1151688,
+          "backingStorageSize": 127736900,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93362508,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1613032,
+          "backingStorageSize": 128902490,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "repeat": {
+          "usedSize": 93533096,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1477736,
+          "backingStorageSize": 128902490,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterDrive": {
+          "usedSize": 93630484,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1397192,
+          "backingStorageSize": 128907506,
+          "documents": 1,
+          "nodes": 768,
+          "jsEventListeners": 25
+        },
+        "disposed": {
+          "usedSize": 93385252,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1585432,
+          "backingStorageSize": 127751658,
+          "documents": 1,
+          "nodes": 719,
+          "jsEventListeners": 10
+        }
+      },
+      "threadMs": {
+        "first": 234.60899999999992,
+        "repeat": 611.0129999999995,
+        "idle": 14.976999999999862,
+        "city": 172.10699999999997,
+        "fast": 114.02899999999954
+      }
+    }
+  ],
+  "completed": true,
+  "notes": [
+    "Isolated map in headless Chromium and Vite at DPR 1. No renderer, Jolt, gameplay FPS or hardware claims.",
+    "Histories come from simulated poses along planner routes. Decline and reversal use explicit story flags.",
+    "Times in milliseconds. Sync is ui.open() return. Settled includes survey, relief images, chart drawing and two more rAFs.",
+    "TaskDuration uses CDP threadTicks and includes the UI, rAF and instrumentation. Reopens include resume, wheel and idle checks.",
+    "CDP heap after collection. Atlas and DOM included. Canvas and decoded image RGBA sizes are estimates, not GPU memory.",
+    "Real atlas poses at 14 and 42 m/s, clamped rAF delta. Idle is 6000 synchronous updates. Locked view tested with wheel events."
+  ],
+  "browser": "156.0.8078.79",
+  "candidateSha256": "4d47e0e03e6f47bf8ada268bdbe1b1502613b354cccd738a2fa46d872998e4b9",
+  "journeys": {
+    "partial": {
+      "bytes": 552,
+      "saveMs": 0.10000000009313226,
+      "metres": 13357.562917069325,
+      "updates": 4439,
+      "junctionLegs": 0,
+      "stops": [
+        "north_observatory",
+        "high-pass",
+        "meridian"
+      ]
+    },
+    "extensive": {
+      "bytes": 85678,
+      "saveMs": 0.10000000009313226,
+      "metres": 284620.9502208489,
+      "updates": 92734,
+      "junctionLegs": 77,
+      "stops": [
+        "north_observatory",
+        "high-pass",
+        "meridian",
+        "crosstown",
+        "blue_hour_lido",
+        "hollow_grove",
+        "crescent",
+        "sad_hill",
+        "departure_court",
+        "last_mile_overlook",
+        "meridian"
+      ]
+    }
+  },
+  "summary": {
+    "baseline": {
+      "runs": 1,
+      "setupMs": 2.6000000000931323,
+      "firstMiniMs": 179.5,
+      "startupMs": 182.10000000009313,
+      "firstOpenMs": 25.100000000093132,
+      "firstSettledMs": 1215.1999999999534,
+      "firstThreadMs": 498.76800000000003,
+      "reopenThreadMs": 88.38387499999999,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.800000000046566,
+        "p95": 11.600000000093132,
+        "p99": 11.600000000093132,
+        "max": 11.600000000093132,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 117.19999999995343,
+        "p95": 208.10000000009313,
+        "p99": 208.10000000009313,
+        "max": 208.10000000009313,
+        "over50": 8
+      },
+      "firstHeapDelta": 2415952,
+      "repeatHeapDelta": 74572,
+      "afterDisposeHeapDelta": 2539696,
+      "idleMs": 8.300000000046566,
+      "cityMs": 118.40000000037253,
+      "fastMs": 17.700000000651926
+    },
+    "free": {
+      "runs": 1,
+      "setupMs": 1.2999999998137355,
+      "firstMiniMs": 51.200000000186265,
+      "startupMs": 52.5,
+      "firstOpenMs": 14.400000000139698,
+      "firstSettledMs": 936.8000000000466,
+      "firstThreadMs": 825.98,
+      "reopenThreadMs": 91.214875,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.4000000001396984,
+        "p95": 5.300000000046566,
+        "p99": 5.300000000046566,
+        "max": 5.300000000046566,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 111.5999999998603,
+        "p95": 122.39999999990687,
+        "p99": 122.39999999990687,
+        "max": 122.39999999990687,
+        "over50": 8
+      },
+      "firstHeapDelta": 2423952,
+      "repeatHeapDelta": 92308,
+      "afterDisposeHeapDelta": 305224,
+      "idleMs": 4.199999999953434,
+      "cityMs": 100.89999999990687,
+      "fastMs": 22.5
+    },
+    "local": {
+      "runs": 1,
+      "setupMs": 9.800000000046566,
+      "firstMiniMs": 22.600000000093132,
+      "startupMs": 32.4000000001397,
+      "firstOpenMs": 7.800000000046566,
+      "firstSettledMs": 269.19999999995343,
+      "firstThreadMs": 164.48700000000008,
+      "reopenThreadMs": 40.288500000000056,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.4000000001396984,
+        "p95": 3,
+        "p99": 3,
+        "max": 3,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 65,
+        "p95": 77,
+        "p99": 77,
+        "max": 77,
+        "over50": 6
+      },
+      "firstHeapDelta": 367760,
+      "repeatHeapDelta": 170632,
+      "afterDisposeHeapDelta": 661892,
+      "idleMs": 11.900000000139698,
+      "cityMs": 42.3000000002794,
+      "fastMs": 35.100000001024455
+    },
+    "partial": {
+      "runs": 1,
+      "setupMs": 10.399999999906868,
+      "firstMiniMs": 16.0999999998603,
+      "startupMs": 26.49999999976717,
+      "firstOpenMs": 22.200000000186265,
+      "firstSettledMs": 262.9000000001397,
+      "firstThreadMs": 186.80000000000064,
+      "reopenThreadMs": 105.51237500000002,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.5,
+        "p95": 7.900000000139698,
+        "p99": 7.900000000139698,
+        "max": 7.900000000139698,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 65.19999999995343,
+        "p95": 510.19999999995343,
+        "p99": 510.19999999995343,
+        "max": 510.19999999995343,
+        "over50": 7
+      },
+      "firstHeapDelta": 541516,
+      "repeatHeapDelta": 173556,
+      "afterDisposeHeapDelta": 763720,
+      "idleMs": 9.699999999953434,
+      "cityMs": 145.19999999995343,
+      "fastMs": 270.89999999990687
+    },
+    "extensive": {
+      "runs": 1,
+      "setupMs": 14.299999999813735,
+      "firstMiniMs": 15.100000000093132,
+      "startupMs": 29.399999999906868,
+      "firstOpenMs": 10.700000000186265,
+      "firstSettledMs": 301,
+      "firstThreadMs": 269.7359999999999,
+      "reopenThreadMs": 57.96387500000003,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.199999999953434,
+        "p95": 3,
+        "p99": 3,
+        "max": 3,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 67.10000000009313,
+        "p95": 81.79999999981374,
+        "p99": 81.79999999981374,
+        "max": 81.79999999981374,
+        "over50": 8
+      },
+      "firstHeapDelta": 748620,
+      "repeatHeapDelta": 175588,
+      "afterDisposeHeapDelta": 763932,
+      "idleMs": 8.099999999860302,
+      "cityMs": 50.99999999930151,
+      "fastMs": 69.8999999994412
+    },
+    "deteriorating": {
+      "runs": 1,
+      "setupMs": 16.699999999953434,
+      "firstMiniMs": 13.900000000139698,
+      "startupMs": 30.600000000093132,
+      "firstOpenMs": 11,
+      "firstSettledMs": 305.19999999995343,
+      "firstThreadMs": 250.8670000000002,
+      "reopenThreadMs": 59.00425000000007,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.1000000000931323,
+        "p95": 22.4000000001397,
+        "p99": 22.4000000001397,
+        "max": 22.4000000001397,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 65.69999999995343,
+        "p95": 110.30000000004657,
+        "p99": 110.30000000004657,
+        "max": 110.30000000004657,
+        "over50": 8
+      },
+      "firstHeapDelta": 739296,
+      "repeatHeapDelta": 175628,
+      "afterDisposeHeapDelta": 771860,
+      "idleMs": 9.300000000046566,
+      "cityMs": 64.50000000023283,
+      "fastMs": 72.90000000037253
+    },
+    "reconstructed": {
+      "runs": 1,
+      "setupMs": 13.199999999953434,
+      "firstMiniMs": 19.0999999998603,
+      "startupMs": 32.299999999813735,
+      "firstOpenMs": 8.199999999953434,
+      "firstSettledMs": 295.5999999998603,
+      "firstThreadMs": 234.60899999999992,
+      "reopenThreadMs": 76.37662499999993,
+      "repeatMs": {
+        "count": 8,
+        "p50": 2.300000000046566,
+        "p95": 3.9000000001396984,
+        "p99": 3.9000000001396984,
+        "max": 3.9000000001396984,
+        "over50": 0
+      },
+      "repeatSettledMs": {
+        "count": 8,
+        "p50": 81.80000000004657,
+        "p95": 239.39999999990687,
+        "p99": 239.39999999990687,
+        "max": 239.39999999990687,
+        "over50": 8
+      },
+      "firstHeapDelta": 745904,
+      "repeatHeapDelta": 170588,
+      "afterDisposeHeapDelta": 768648,
+      "idleMs": 9.699999999953434,
+      "cityMs": 96.60000000032596,
+      "fastMs": 15.099999999860302
+    }
+  },
+  "matchesWorkingTree": false
+}

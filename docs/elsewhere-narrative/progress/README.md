@@ -1,8 +1,14 @@
 # Elsewhere | Implementation log
 
+**[Current open work by chapter](OPEN.md)** · [V3 plan](../Elsewhere-Implementation-Plan-V3.md) · [Evidence and limitations](v3.md) · [Map review](map-studies/README.md) · [Download workbook](Elsewhere-Chapters.xlsx) · [Offline HTML reader](Elsewhere-Chapters.html)
+
+Use `remaining.md` for all status changes. Run `python3 tools/narrative/tracker.py --sync` from the repository root after an edit. It checks the two briefs, acceptance assignments, cue ownership, prerequisite order and asset hashes. Commit the regenerated `OPEN.md`, workbook and offline HTML with the source. The reader runs locally after download. The original chapter evidence below remains historical.
+
+## Chapter 00 baseline
+
 **[Chapter plan and acceptance criteria](remaining.md#chapter-index)** · [Original failures](probes.json) · [Chapter 00 report](chapter-00.md) · [Test evidence](chapter-00.json)
 
-At game commit `8edac3b`, five of six [shared foundations](remaining.md#00-shared-foundations) items passed. PERF01 needs physical hardware. Use chapters 01–13 for the story and 14–16 for the final reviews. The order is for production. The driving experience remains open. Each work ID has a single chapter. Each line belongs to the chapter where it plays, even when a recording session covers several chapters.
+At game commit `8edac3b`, five of the original six [shared foundations](remaining.md#00-shared-foundations) items passed. PERF01 needs physical hardware. Use chapters 01–13 for the story and 14–16 for the final reviews. The order is for production. The driving experience remains open. Each work ID has a single chapter. Each line belongs to the chapter where it plays, even when a recording session covers several chapters.
 
 Edit task states and closure evidence in `remaining.md`. Run `python3 tools/narrative/tracker.py` to check coverage and dependencies. Add `--export /tmp/elsewhere-review` to regenerate the chapter reader, workbook and Markdown copy. Keep work in progress in a separate copy of the workbook and merge accepted changes into the register before exporting again.
 

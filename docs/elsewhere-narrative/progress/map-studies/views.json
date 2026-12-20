@@ -1,0 +1,1361 @@
+{
+  "revision": "cad16b454fcb115c00d454c1d0bf58644201c77c",
+  "frames": 0,
+  "repeat": 1,
+  "once": [],
+  "modes": [
+    "baseline",
+    "free",
+    "local",
+    "partial",
+    "extensive",
+    "deteriorating",
+    "reconstructed"
+  ],
+  "runs": [
+    {
+      "mode": "baseline",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.01875,
+            "angle": 0,
+            "tilt": 0.558,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": -24380.296854965723,
+            "y": 144.81322842414338,
+            "z": -44261.09182923051,
+            "heading": null
+          },
+          "route": null,
+          "mode": "county",
+          "focus": "winter_conservatory",
+          "cue": null,
+          "models": 12
+        },
+        "history": null,
+        "counts": {
+          "paths": 10,
+          "mini": 1,
+          "chart": 3
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "baseline-desktop.webp",
+          "bytes": 164412,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.01875,
+            "angle": 0,
+            "tilt": 0.558,
+            "regional": true
+          },
+          "car": {
+            "x": 361.171875,
+            "y": 516,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "baseline-mobile.webp",
+          "bytes": 51260,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.010989583333333334,
+            "angle": 0,
+            "tilt": 0.39127962085308055,
+            "regional": true
+          },
+          "car": {
+            "x": 202.703125,
+            "y": 208.03125,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.010989583333333334,
+            "angle": 0,
+            "tilt": 0.39127962085308055,
+            "regional": true
+          },
+          "car": {
+            "x": 156.96875,
+            "y": 202.703125,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 0
+        },
+        "navigation": {
+          "route": "winter_conservatory",
+          "places": [
+            "keeper_pier",
+            "north_observatory",
+            "last_mile_overlook",
+            "reservoir_steps",
+            "orchard_screen",
+            "departure_court",
+            "relay_garden",
+            "blue_hour_lido",
+            "echo_underpass",
+            "winter_conservatory",
+            "hollow_grove",
+            "sad_hill",
+            "high-pass",
+            "west-reach",
+            "dunwich",
+            "sound",
+            "crescent",
+            "crosstown"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92372128,
+          "totalSize": 93978624,
+          "embedderHeapUsedSize": 1140048,
+          "backingStorageSize": 127424003,
+          "documents": 1,
+          "nodes": 705,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 94783384,
+          "totalSize": 95690752,
+          "embedderHeapUsedSize": 1376560,
+          "backingStorageSize": 128279743,
+          "documents": 1,
+          "nodes": 757,
+          "jsEventListeners": 24
+        },
+        "afterNavigation": {
+          "usedSize": 106629364,
+          "totalSize": 108097536,
+          "embedderHeapUsedSize": 1778736,
+          "backingStorageSize": 129967097,
+          "documents": 1,
+          "nodes": 837,
+          "jsEventListeners": 50
+        },
+        "disposed": {
+          "usedSize": 106636456,
+          "totalSize": 108097536,
+          "embedderHeapUsedSize": 1407960,
+          "backingStorageSize": 129967153,
+          "documents": 1,
+          "nodes": 837,
+          "jsEventListeners": 49
+        }
+      }
+    },
+    {
+      "mode": "free",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.01875,
+            "angle": 0,
+            "tilt": 0.558,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": -24380.296854965723,
+            "y": 144.81322842414338,
+            "z": -44261.09182923051,
+            "heading": null
+          },
+          "route": null,
+          "mode": "county",
+          "focus": "winter_conservatory",
+          "cue": null,
+          "models": 12
+        },
+        "history": null,
+        "counts": {
+          "paths": 10,
+          "mini": 1,
+          "chart": 2
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          },
+          {
+            "name": "/assets/relief/landmarks.webp",
+            "bytes": 68176
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "free-desktop.webp",
+          "bytes": 164412,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.01875,
+            "angle": 0,
+            "tilt": 0.558,
+            "regional": true
+          },
+          "car": {
+            "x": 361.171875,
+            "y": 516,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "free-mobile.webp",
+          "bytes": 51260,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.010989583333333334,
+            "angle": 0,
+            "tilt": 0.39127962085308055,
+            "regional": true
+          },
+          "car": {
+            "x": 202.703125,
+            "y": 208.03125,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -6400,
+            "z": -34000,
+            "scale": 0.010989583333333334,
+            "angle": 0,
+            "tilt": 0.39127962085308055,
+            "regional": true
+          },
+          "car": {
+            "x": 156.96875,
+            "y": 202.703125,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 0
+        },
+        "navigation": {
+          "route": "winter_conservatory",
+          "places": [
+            "keeper_pier",
+            "north_observatory",
+            "last_mile_overlook",
+            "reservoir_steps",
+            "orchard_screen",
+            "departure_court",
+            "relay_garden",
+            "blue_hour_lido",
+            "echo_underpass",
+            "winter_conservatory",
+            "hollow_grove",
+            "sad_hill",
+            "high-pass",
+            "west-reach",
+            "dunwich",
+            "sound",
+            "crescent",
+            "crosstown"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92544300,
+          "totalSize": 93720576,
+          "embedderHeapUsedSize": 1148160,
+          "backingStorageSize": 127596365,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 94953088,
+          "totalSize": 95694848,
+          "embedderHeapUsedSize": 1390144,
+          "backingStorageSize": 128452277,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 27
+        },
+        "afterNavigation": {
+          "usedSize": 107515956,
+          "totalSize": 109060096,
+          "embedderHeapUsedSize": 1858544,
+          "backingStorageSize": 130139639,
+          "documents": 1,
+          "nodes": 851,
+          "jsEventListeners": 53
+        },
+        "disposed": {
+          "usedSize": 93558132,
+          "totalSize": 95145984,
+          "embedderHeapUsedSize": 1625488,
+          "backingStorageSize": 127599983,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    },
+    {
+      "mode": "local",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": -24380.296854965723,
+          "z": -44261.09182923051,
+          "y": 144.81322842414338,
+          "yaw": 1.876092185791767,
+          "id": "elsewhere",
+          "roadId": "coast-feeder-88",
+          "index": 776,
+          "direction": -1
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.9,
+            "angle": 0,
+            "tilt": 0.8157894736842105,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": -24380.296854965723,
+            "y": 144.81322842414338,
+            "z": -44261.09182923051,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": null,
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 1,
+          "ranges": 1,
+          "driven": 0,
+          "preview": 421,
+          "hints": 0,
+          "opacity": 1,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 3,
+          "mini": 1,
+          "chart": 2
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "early-local-desktop.webp",
+          "bytes": 19762,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.9,
+            "angle": 0,
+            "tilt": 0.8157894736842105,
+            "regional": true
+          },
+          "car": {
+            "x": 808.421875,
+            "y": 446.859375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "early-local-mobile.webp",
+          "bytes": 9138,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.5114481118049361,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 462.875,
+            "y": 179.609375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": -24502.64362335547,
+            "z": -41208.51879034106,
+            "scale": 0.5114481118049361,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 185.390625,
+            "y": 462.875,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 0
+        },
+        "navigation": {
+          "route": null,
+          "places": []
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92659088,
+          "totalSize": 93982720,
+          "embedderHeapUsedSize": 1236648,
+          "backingStorageSize": 127745919,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93027044,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1482904,
+          "backingStorageSize": 128608910,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 94395304,
+          "totalSize": 95670272,
+          "embedderHeapUsedSize": 1472992,
+          "backingStorageSize": 128609482,
+          "documents": 1,
+          "nodes": 781,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 94344868,
+          "totalSize": 95670272,
+          "embedderHeapUsedSize": 1612848,
+          "backingStorageSize": 127756034,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    },
+    {
+      "mode": "partial",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 12073.302354968902,
+            "z": -950.5544865978381,
+            "scale": 0.2085429582673547,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": 12044.097191449462,
+            "y": 108.498367905332,
+            "z": -2210.493225264989,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": "north_observatory",
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 6,
+          "ranges": 10,
+          "driven": 10623.80914882352,
+          "preview": 867,
+          "hints": 0,
+          "opacity": 1,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 8,
+          "mini": 1,
+          "chart": 2
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "partial-desktop.webp",
+          "bytes": 32114,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 12073.302354968902,
+            "z": -950.5544865978381,
+            "scale": 0.2085429582673547,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 662.53125,
+            "y": 292.734375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "partial-mobile.webp",
+          "bytes": 14520,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 12073.302354968902,
+            "z": -1230.1942798587816,
+            "scale": 0.07919813706523005,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 368.296875,
+            "y": 139.4375,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 12073.302354968902,
+            "z": -1230.1942798587816,
+            "scale": 0.07919813706523005,
+            "angle": 0,
+            "tilt": 0.59,
+            "regional": true
+          },
+          "car": {
+            "x": 225.5625,
+            "y": 368.296875,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 1
+        },
+        "navigation": {
+          "route": "north_observatory",
+          "places": [
+            "north_observatory",
+            "high-pass"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92614428,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1217608,
+          "backingStorageSize": 127745611,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93178984,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1418560,
+          "backingStorageSize": 128911077,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 95775900,
+          "totalSize": 97738752,
+          "embedderHeapUsedSize": 1979568,
+          "backingStorageSize": 130368146,
+          "documents": 1,
+          "nodes": 788,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 93935996,
+          "totalSize": 95670272,
+          "embedderHeapUsedSize": 1797552,
+          "backingStorageSize": 127755906,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    },
+    {
+      "mode": "extensive",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": 12044.097191449462,
+            "y": 108.498367905332,
+            "z": -2210.493225264989,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": "north_observatory",
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 1436,
+          "ranges": 1688,
+          "driven": 253886.49360940134,
+          "preview": 69881.55353084733,
+          "hints": 3,
+          "opacity": 1,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 6,
+          "mini": 1,
+          "chart": 1
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "extensive-desktop.webp",
+          "bytes": 56708,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 853.9375,
+            "y": 178,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "extensive-mobile.webp",
+          "bytes": 27416,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 441,
+            "y": 95.875,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 269.125,
+            "y": 441,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 1
+        },
+        "navigation": {
+          "route": "north_observatory",
+          "places": [
+            "north_observatory",
+            "last_mile_overlook",
+            "departure_court",
+            "blue_hour_lido",
+            "hollow_grove",
+            "sad_hill",
+            "high-pass",
+            "crescent",
+            "crosstown"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92625228,
+          "totalSize": 93982720,
+          "embedderHeapUsedSize": 1167568,
+          "backingStorageSize": 127745611,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93399032,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1474640,
+          "backingStorageSize": 128911268,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 95950940,
+          "totalSize": 97476608,
+          "embedderHeapUsedSize": 1998232,
+          "backingStorageSize": 130368421,
+          "documents": 1,
+          "nodes": 816,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 93927484,
+          "totalSize": 95670272,
+          "embedderHeapUsedSize": 1751024,
+          "backingStorageSize": 127756181,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    },
+    {
+      "mode": "deteriorating",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": 12044.097191449462,
+            "y": 108.498367905332,
+            "z": -2210.493225264989,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": "north_observatory",
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 1436,
+          "ranges": 1688,
+          "driven": 253886.49360940134,
+          "preview": 69881.55353084733,
+          "hints": 3,
+          "opacity": 0.55,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 8,
+          "mini": 1,
+          "chart": 1
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "deteriorating-desktop.webp",
+          "bytes": 55314,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 853.9375,
+            "y": 178,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "deteriorating-mobile.webp",
+          "bytes": 26318,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 441,
+            "y": 95.875,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 269.125,
+            "y": 441,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 1
+        },
+        "navigation": {
+          "route": "north_observatory",
+          "places": [
+            "north_observatory",
+            "last_mile_overlook",
+            "departure_court",
+            "blue_hour_lido",
+            "hollow_grove",
+            "sad_hill",
+            "high-pass",
+            "crescent",
+            "crosstown"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92624316,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1156848,
+          "backingStorageSize": 127745611,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93380500,
+          "totalSize": 94507008,
+          "embedderHeapUsedSize": 1567536,
+          "backingStorageSize": 128911268,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 95954268,
+          "totalSize": 97738752,
+          "embedderHeapUsedSize": 2039176,
+          "backingStorageSize": 130368421,
+          "documents": 1,
+          "nodes": 816,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 93929160,
+          "totalSize": 95408128,
+          "embedderHeapUsedSize": 1764280,
+          "backingStorageSize": 127756181,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    },
+    {
+      "mode": "reconstructed",
+      "atlas": {
+        "roads": 25772,
+        "stations": 959688,
+        "seed": -379914100,
+        "position": {
+          "x": 12044.097191449462,
+          "z": -2210.493225264989,
+          "y": 108.498367905332,
+          "yaw": 3.778030561855118,
+          "id": "meridian",
+          "scenic": true
+        }
+      },
+      "snapshot": {
+        "state": {
+          "opened": true,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "surveyReady": true,
+          "player": {
+            "x": 12044.097191449462,
+            "y": 108.498367905332,
+            "z": -2210.493225264989,
+            "heading": null
+          },
+          "route": null,
+          "mode": "memory",
+          "focus": "north_observatory",
+          "cue": null,
+          "models": 0
+        },
+        "history": {
+          "roads": 1434,
+          "ranges": 1685,
+          "driven": 253886.49360940134,
+          "preview": 68919.66709637606,
+          "hints": 0,
+          "opacity": 0,
+          "persistenceError": null
+        },
+        "counts": {
+          "paths": 6,
+          "mini": 1,
+          "chart": 1
+        },
+        "assets": [
+          {
+            "name": "/assets/relief/projection.bin",
+            "bytes": 153600
+          },
+          {
+            "name": "/assets/relief/county.webp",
+            "bytes": 1066962
+          },
+          {
+            "name": "/assets/relief/mist.webp",
+            "bytes": 374764
+          }
+        ]
+      },
+      "views": {
+        "desktop": {
+          "file": "reconstructed-desktop.webp",
+          "bytes": 54022,
+          "view": {
+            "width": 1440,
+            "height": 837,
+            "x": 889.0811305304978,
+            "z": -31319.16088858258,
+            "scale": 0.016612723720937587,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 853.9375,
+            "y": 178,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 1
+        },
+        "mobile": {
+          "file": "reconstructed-mobile.webp",
+          "bytes": 25494,
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 441,
+            "y": 95.875,
+            "width": 43.375,
+            "height": 25
+          },
+          "dragAndWheelPaints": 0
+        },
+        "portrait": {
+          "view": {
+            "width": 844,
+            "height": 344,
+            "x": 889.0811305304978,
+            "z": -34829.53707466276,
+            "scale": 0.006308996387165822,
+            "angle": 0,
+            "tilt": 0.5899999999999999,
+            "regional": true
+          },
+          "car": {
+            "x": 269.125,
+            "y": 441,
+            "width": 25,
+            "height": 43.375
+          },
+          "dragAndWheelPaints": 1
+        },
+        "navigation": {
+          "route": "north_observatory",
+          "places": [
+            "north_observatory",
+            "last_mile_overlook",
+            "departure_court",
+            "blue_hour_lido",
+            "hollow_grove",
+            "sad_hill",
+            "high-pass",
+            "crescent",
+            "crosstown"
+          ]
+        }
+      },
+      "memory": {
+        "atlas": {
+          "usedSize": 92625520,
+          "totalSize": 94244864,
+          "embedderHeapUsedSize": 1156848,
+          "backingStorageSize": 127745611,
+          "documents": 1,
+          "nodes": 718,
+          "jsEventListeners": 10
+        },
+        "first": {
+          "usedSize": 93363064,
+          "totalSize": 94769152,
+          "embedderHeapUsedSize": 1429144,
+          "backingStorageSize": 128911201,
+          "documents": 1,
+          "nodes": 771,
+          "jsEventListeners": 25
+        },
+        "afterNavigation": {
+          "usedSize": 95933284,
+          "totalSize": 98000896,
+          "embedderHeapUsedSize": 2004936,
+          "backingStorageSize": 130368354,
+          "documents": 1,
+          "nodes": 816,
+          "jsEventListeners": 51
+        },
+        "disposed": {
+          "usedSize": 93909720,
+          "totalSize": 95670272,
+          "embedderHeapUsedSize": 1688936,
+          "backingStorageSize": 127756114,
+          "documents": 1,
+          "nodes": 721,
+          "jsEventListeners": 36
+        }
+      }
+    }
+  ],
+  "completed": true,
+  "notes": [
+    "Isolated map in headless Chromium and Vite at DPR 1. No renderer, Jolt, gameplay FPS or hardware claims.",
+    "Histories come from simulated poses along planner routes. Decline and reversal use explicit story flags.",
+    "Desktop 1440x900, narrow 844x390, rotated 390x844. This bypasses the desktop handoff on phones."
+  ],
+  "browser": "156.0.8078.79",
+  "candidateSha256": "1a51f0160a1a6c7946e98c98603fda18ab8e84ee9b7f1f615652e4bf601929aa",
+  "journeys": {
+    "partial": {
+      "bytes": 552,
+      "saveMs": 0.10000000009313226,
+      "metres": 13357.562917069325,
+      "updates": 4439,
+      "junctionLegs": 0,
+      "stops": [
+        "north_observatory",
+        "high-pass",
+        "meridian"
+      ]
+    },
+    "extensive": {
+      "bytes": 85678,
+      "saveMs": 0.09999999986030161,
+      "metres": 284620.9502208489,
+      "updates": 92734,
+      "junctionLegs": 77,
+      "stops": [
+        "north_observatory",
+        "high-pass",
+        "meridian",
+        "crosstown",
+        "blue_hour_lido",
+        "hollow_grove",
+        "crescent",
+        "sad_hill",
+        "departure_court",
+        "last_mile_overlook",
+        "meridian"
+      ]
+    }
+  },
+  "matchesWorkingTree": false
+}
