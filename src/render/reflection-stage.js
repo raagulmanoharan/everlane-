@@ -1,5 +1,5 @@
 // Native TSL version of the existing bounded reflection pass. WebGPU depth is 0..1.
-import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,pow,int,Break,Continue} from 'three/tsl';
+import {sub,vec4,Fn,vec2,fract,dot,floor,mul,mix,smoothstep,add,abs,max,min,step,exp,lessThan,any,greaterThan,If,float,Loop,div,select,cross,normalize,reflect,clamp,int,Break,Continue} from 'three/tsl';
 import {noise2 as wetNoise,pooledWater} from './surface-nodes.js';
 import {stageBindings} from './stage.js';
 export function reflectionStage(uniforms){
@@ -138,29 +138,22 @@ export function reflectionStage(uniforms){
 
 		const water = (pooledWater( world.xz, wetness, snow )).toVar();
 
-		// A continuous thin film on wet bitumen reflects weakly even outside deep
-		// puddles. Previously only pooledWater was eligible, silently discarding
-		// almost the whole wet road before tracing any local wall or bridge context.
-		// The unpooled film contributes at most 7.8% at grazing incidence, before
-		// confidence/fog/distance attenuation; standing water keeps its old response.
-
-		const film = (mul( .10, smoothstep( .30, .95, wetness ) ).mul( sub( 1., snow ) )).toVar();
-		const reflectionWater = (film.add( sub( 1., film ).mul( water ) )).toVar();
-
-		If( reflectionWater.lessThan( .025 ), () => {
-
-			return result;
-
-		} );
+        const film=smoothstep(.30,.95,wetness).mul(sub(1.,snow)).toVar();
+        If(film.lessThan(.22).and(water.lessThan(.025)),()=>{return result;});
 
 		// Water follows the road grade. Reconstructed normals avoid another geometry
 		// pass, while a tiny world-locked ripple breaks perfect glass reflections.
 
 		const wn = (normalize( cameraWorld.mul( vec4( n, 0. ) ).xyz )).toVar();
-		wn.xz.addAssign( vec2( wetNoise( world.xz.mul( 3.7 ) ), wetNoise( world.xz.mul( 3.7 ).add( 19. ) ) ).sub( .5 ).mul( .008 ) );
+		wn.xz.addAssign( vec2( wetNoise( world.xz.mul( 3.7 ) ), wetNoise( world.xz.mul( 3.7 ).add( 19. ) ) ).sub( .5 ).mul(mix(.023,.006,water)) );
 		n.assign( normalize( viewMatrixSSR.mul( vec4( normalize( wn ), 0. ) ).xyz ) );
 		const incident = (normalize( p )).toVar(), ray = (reflect( incident, n )).toVar(), origin = (p.add( n.mul( .09 ) )).toVar();
-		const fresnel = (add( .02, mul( .98, pow( sub( 1., clamp( dot( incident.negate(), n ), 0., 1. ) ), 5. ) ) )).toVar();
+        // Adapted from Strada src/surface.js (Leonxlnx, MIT). Separate the
+        // broad, weak film from the smooth meniscus. Weight local hits more
+        // than distant radiance already represented by the environment map.
+        const grazing=sub(1.,dot(incident.negate(),n).clamp()).pow(3.16).toVar();
+        const reflectivity=film.mul(grazing.mul(.212).add(.023))
+          .add(water.mul(grazing.mul(.34).add(.235))).mul(sub(1.,smoothstep(62,99,z))).toVar();
 		const span = (mix( 26., 48., smoothstep( 8., 40., z ) )).toVar(), lastT = (float( .12 )).toVar();
 
 		// Permit one rejected hit before trying a second, but keep binary depth
@@ -245,10 +238,10 @@ export function reflectionStage(uniforms){
 
 				// Reflection roughness gets a small spatial footprint, no temporal trails.
 
-				const blur = (pixel.mul( add( .8, sub( 1., water ).mul( 2.6 ) ) )).toVar();
+				const blur=pixel.mul(mix(3.25,.74,water)).toVar();
 				const reflected = (tColor.sample( uv.add( vec2( blur.x, 0. ) ) ).level(0).rgb.add( tColor.sample( uv.sub( vec2( blur.x, 0. ) ) ).level(0).rgb ).add( tColor.sample( uv.add( vec2( 0., blur.y ) ) ).level(0).rgb ).add( tColor.sample( uv.sub( vec2( 0., blur.y ) ) ).level(0).rgb ).mul( .25 )).toVar();
 				confidence.mulAssign( exp( airDensity.negate().mul( hi ).mul( .55 ) ) );
-				result.assign( vec4( reflected, clamp( confidence.mul( reflectionWater ).mul( fresnel ).mul( .78 ), 0., .65 ) ) );
+				result.assign( vec4( reflected, confidence.mul(reflectivity).clamp(0.,.60) ) );
 
 				return result;
 
@@ -258,6 +251,24 @@ export function reflectionStage(uniforms){
 
 		} );
 
+        // A finite trace misses the horizon even on a perfectly flat road.
+        // Project the reflected direction to infinity only for a miss.
+        // The depth threshold rejects the cabin, car and other nearby
+        // occluders. Offscreen rays retain the existing environment lighting.
+        If(ray.z.lessThan(-.15).and(reflectivity.greaterThan(.014)),()=>{
+          const skyUV=projectAt(ray).toVar();
+          const edge=min(min(skyUV.x,skyUV.y),min(sub(1.,skyUV.x),sub(1.,skyUV.y)));
+          If(edge.greaterThan(.001),()=>{
+            const depth=positionAt(skyUV).z.negate();
+            const distant=smoothstep(z.add(span.mul(.70)),z.add(span.mul(1.50)),depth);
+            const valid=smoothstep(.002,.065,edge).mul(distant);
+            const horizon=tColor.sample(skyUV).level(0).rgb;
+            // Gentle highlight rolloff on the open sky. Direct sun and
+            // point lights already have separate specular lobes.
+            const radiance=horizon.div(horizon.mul(1.4).add(1.));
+            result.assign(vec4(radiance,reflectivity.mul(valid).mul(.50)));
+          });
+        });
 		return result;
 
 	}, {frameUV:'vec2',return:'vec4'} );

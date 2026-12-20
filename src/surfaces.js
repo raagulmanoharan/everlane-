@@ -243,7 +243,7 @@ export function configureRoad(world,material=world.roadMaterial){
   // avoid pipeline rebuilds; dry roads retain their original response.
   material.specularIntensityNode=mix(1,.48,live(uniforms(world).surfaceWetness).clamp());
   material.defines={...material.defines,SURFACE_FOG_GROUND:1};
-  bindSurface(material,roadSurface,{...uniforms(world),coastal:world.greywaterPilot,roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});
+  bindSurface(material,roadSurface,{...uniforms(world),roadColor:{value:material.map},roadNormal:{value:material.normalMap},roadSurface:{value:material.roughnessMap},uShoulder:{value:world.gravelTexture},uRoadCenters:{value:world.roadLookup},uRoadRange:{value:world.roadRange}});
 }
 export function configureAuxiliarySurfaces(world){
   const verge=world.vergeMaterial,paint=world.paintMaterial;

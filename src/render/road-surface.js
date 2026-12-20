@@ -112,29 +112,26 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		// Water enters low parts of the actual scanned aggregate first. Soft edges and
 		// continuous dampness avoid pale, opaque camouflage-like puddle decals.
 
-		roadWater.mulAssign( sub( 1., smoothstep( .67, .86, roadData.r ) ) );
+		// A rising meniscus submerges progressively taller chips. Only let
+        // the resolved aggregate shape the edge, before its mips flatten.
+        const highChip=smoothstep(.55,.80,roadData.r.add(gritLuma.sub(.25).mul(.10)));
+        roadWater.mulAssign(sub(1.,highChip.mul(reliefFade).mul(sub(1.,roadWater.mul(.83)))));
 
 
-        // Greywater road film. Port of Leonxlnx/Strada src/surface.js (MIT).
-        // Use the lane chart, native aggregate height and existing noise taps.
-        // The crossfall sheds water at the crown and collects it at the edge.
-        let filmRoughness=null;
-        if(u.coastal){
-          const fine=irregular.sub(.5).mul(.8).add(roadData.r.sub(.5).mul(.58));
-          const water=age.mul(.95).add(roadWater.mul(.39)).add(fine.mul(.074))
-            .add(shoulder.mul(.083)).sub(polish.mul(.053)).toVar();
-          const wet=surfaceWetness.mul(float(1).sub(surfaceSnow)).mul(float(1).sub(worn)).toVar();
-          const puddle=smoothstep(.643,.783,water.add(surfaceRain.mul(.029))).mul(wet);
-          const moisture=wet.mul(water.mul(.56).add(.28).add(fine.mul(.06)).add(polish.mul(.035)).clamp()).toVar();
-          roadWater.assign(mix(roadWater,puddle,.54));
-          filmRoughness=float(.643).sub(moisture.mul(.31)).sub(roadWater.mul(.321)).clamp(.14,.72);
-          road.mulAssign(float(1).sub(moisture.mul(.19)).sub(roadWater.mul(.16)).sub(polish.mul(.091)));
-        }
-
-		// Absorption darkens wet bitumen; the water's reflection is added by the PBR
-		// lobes, not by lifting the diffuse colour into a grey puddle decal.
-
-		road.mulAssign( sub( 1., surfaceWetness.mul( mix( .60, .28, worn ) ) ).sub( roadWater.mul( .08 ) ) );
+        // Thin rain film and deeper water use the same street drainage field
+        // as the painted lines and reflection pass. The chip height and tyre
+        // paths only change the local surface of that basin.
+        const wet=surfaceWetness.mul(sub(1.,surfaceSnow)).mul(sub(1.,worn)).toVar();
+        const pores=roadData.r.oneMinus().mul(.61).add(irregular.mul(.39));
+        const film=wet.mul(pores.mul(.34).add(.51).add(shoulder.mul(.09))
+          .add(polish.mul(.13)).sub(repair.mul(.07)).clamp()).toVar();
+        // Saturation absorbs diffuse light in the binder. Keep the lighter
+        // aggregate distinct, even under a nearly continuous film of water.
+        road.mulAssign(sub(1.,surfaceWetness.mul(mix(.39,.28,worn)))
+          .sub(film.mul(.086)).sub(roadWater.mul(.068)));
+        // The base material and scan both carry a dark binder tint. Restore
+        // the measured chip contrast through the tint only where rain soaks in.
+        road.mulAssign(add(1.,wet.mul(stone.mul(1.38).add(.32)).mul(sub(1.,roadWater.mul(.61)))));
 		// Wind shears the water film. Daylight catches scattered impact
 		// crowns even at angles where a specular lobe would miss the eye.
 		const run=p.mul(vec2(2.8,8.4)).add(vec2(surfaceTime.mul(.83),surfaceTime.mul(-.43)));
@@ -165,10 +162,11 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
         }
 		diffuseColor.rgb.mulAssign( road );
 		roughnessFactor.assign( clamp( roadData.g.mul( .98 ), .48, .98 ) );
-		roughnessFactor.assign( mix( roughnessFactor, add( .26, roadData.g.mul( .29 ) ).sub( polish.mul( .07 ) ), surfaceWetness ) );
-		roughnessFactor.assign( mix( roughnessFactor, roughnessFactor.mul( .78 ), repair ) );
-		roughnessFactor.assign( max( .12, mix( roughnessFactor, add( .12, roadData.g.mul( .10 ) ), roadWater ) ) );
-        if(filmRoughness)roughnessFactor.assign(mix(roughnessFactor,filmRoughness,surfaceWetness.mul(.68)));
+        // An old porous surface has a much broader dry lobe than a wet rut.
+        const dampRoughness=roadData.g.mul(.19).add(.224).sub(polish.mul(.053));
+        roughnessFactor.assign(mix(roughnessFactor,dampRoughness,wet));
+        roughnessFactor.mulAssign(sub(1.,repair.mul(.18)));
+        roughnessFactor.assign(mix(roughnessFactor,roadData.g.mul(.105).add(.105),roadWater));
 		roughnessFactor.assign( mix( roughnessFactor, .92, max(worn,max(split,debris)) ) );
 		roughnessFactor.assign( mix( roughnessFactor, min( .88, roughnessFactor.add( .21 ) ), brokenSurface.mul( sub( 1., roadWater ) ) ) );
 		roughnessFactor.assign( mix( roughnessFactor, .95, slush ) );
@@ -176,15 +174,13 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 		const unresolved = smoothstep(.025, .16, footprint(p));
 		roughnessFactor.assign(max(roughnessFactor, mix(.12, .36, unresolved).mul(sub(1., roadWater.mul(.30)))));
 		const stoneNormal = (asphaltRead( roadNormal, roadA, roadB, roadBlend, roadDx, roadDy ).mul( 2. ).sub( 1. )).toVar();
-		stoneNormal.xy.mulAssign( normalScale.mul( mix( 1., .22, roadWater ) ).mul( sub( 1., slush.mul( .52 ) ) ) );
+		stoneNormal.xy.mulAssign( normalScale.mul(sub(1.,film.mul(.46))).mul(mix(1.,.17,roadWater)).mul( sub( 1., slush.mul( .52 ) ) ) );
 		normal.assign( nativeRoadNormal( stoneNormal ) );
         const rippleHeight=spatter.mul(.0015).toVar();
-        if(u.coastal){
-          const metres=length(vViewPosition);
-          If(metres.lessThan(24).and(surfaceRain.greaterThan(.025)).and(roadWater.greaterThan(.02)),()=>{
-            rippleHeight.addAssign(rainRipple(p,surfaceTime).mul(roadWater).mul(surfaceRain).mul(sub(1.,smoothstep(6,24,metres))));
-          });
-        }else rippleHeight.addAssign(rainRipple(p,surfaceTime).mul(roadWater).mul(surfaceRain).mul(reliefFade));
+        const metres=length(vViewPosition);
+        If(metres.lessThan(24).and(surfaceRain.greaterThan(.025)).and(roadWater.greaterThan(.02)),()=>{
+          rippleHeight.addAssign(rainRipple(p,surfaceTime).mul(roadWater).mul(surfaceRain).mul(sub(1.,smoothstep(6,24,metres))));
+        });
 
 		// Broad wear stays around a centimetre: the former 35 mm noise bent the
 		// reflected sky into soft grey waves. Scanned aggregate disappears into mips
@@ -196,9 +192,9 @@ export function roadSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedNor
 
 		// The wet film follows the stones instead of varnishing a smooth road plane.
 
-		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul( .57 ).add( polish.mul( .16 ) ) ) ) );
-		material.get('clearcoat').assign( surfaceWetness.mul( mix( .08, .40, roadWater ).add( polish.mul( .06 ) ) ).mul( sub( 1., surfaceSnow ) ).mul( sub( 1., worn.mul( .8 ) ) ) );
-		material.get('clearcoatRoughness').assign( clamp( mix( add( .24, roadData.g.mul( .13 ) ), add( .065, roadData.g.mul( .08 ) ), roadWater ).sub( polish.mul( .033 ) ), .10, .50 ) );
+		clearcoatNormal.assign( normalize( mix( normal, nonPerturbedNormal, roadWater.mul(.53).add(film.mul(.25)).add(polish.mul(.11)) ) ) );
+		material.get('clearcoat').assign( mix(film.mul(.18),wet.mul(.46),roadWater).mul(sub(1.,debris.mul(.64))) );
+		material.get('clearcoatRoughness').assign( mix(roadData.g.mul(.10).add(.17),roadData.g.mul(.05).add(.061),roadWater).sub(polish.mul(.026)).clamp(.085,.50) );
 
 		return SurfaceResult( diffuseColor, normal, roughnessFactor, material.get('clearcoat'), material.get('clearcoatRoughness'), clearcoatNormal );
 

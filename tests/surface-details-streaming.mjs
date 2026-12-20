@@ -4,6 +4,8 @@ import {pathToFileURL} from 'node:url';
 import * as THREE from 'three';
 import {buildSurfaceDetails,buildRocksNear,surfaceDetailsAt,createSurfaceDetails} from '../src/surface-details.js';
 import {finishBuild} from '../src/cooperative.js';
+import {createBankDetails} from '../src/bank-details.js';
+import {usesReference,nodeTextures} from './helpers/node-graph.mjs';
 import {World} from '../src/world.js';
 import {oldGrowthPlanting,buildOldGrowthPlanting} from '../src/old-growth-grove.js';
 import {sadHillTrees,buildSadHillTrees} from '../src/sad-hill-trees.js';
@@ -57,6 +59,31 @@ function run(){
  const rockMesh=group.children.find(o=>o.isInstancedMesh);assert.equal(rockMesh?.count||0,result.rocks.length);details.dispose();for(const g of group.userData.ownedGeometries)g.dispose();
  const bounded=detailFixture();for(let x=1;x<=180;x++)surfaceDetailsAt(bounded,x,0);assert(bounded.detailCache.size<=161,'retain the existing bounded detail cache');
  const signature=detailSignature(detailFixture());
+ // The two bank meshes share a single weather-aware material. Changing
+ // weather must use live bindings without rekeying the shader or texture set.
+ const scans=Array.from({length:4},()=>new THREE.Texture());
+ const [rockTexture,rockWeatheringTexture,mossMap,mossNormals]=scans;
+ const {surfaceUniforms}=detailFixture();
+ const bank=createBankDetails({rockTexture,rockWeatheringTexture,mossMap,mossNormals,fernMap:null,surfaceUniforms});
+ const [firstStone,secondStone]=[0,1].map(cx=>{
+   const tile=new THREE.Group();
+   bank.populate(tile,[{x:64*cx,y:4,z:1,radius:2,rotation:1}],[],cx,0);
+   assert.equal(tile.children.length,1);
+   return tile.userData.outcrops.material;
+ });
+ assert.equal(firstStone,secondStone);
+ assert.equal(firstStone.map,mossMap);assert.equal(firstStone.normalMap,mossNormals);
+ const bindings=nodeTextures(firstStone);
+ assert(bindings.has(rockTexture)&&bindings.has(rockWeatheringTexture));
+ assert([...bindings].every(map=>scans.includes(map)),'outcrops must reuse the terrain and moss scans');
+ const {surfaceWetness,surfaceSnow}=surfaceUniforms;
+ assert(usesReference(firstStone,surfaceWetness)&&usesReference(firstStone,surfaceSnow));
+ const key=firstStone.customProgramCacheKey();
+ for(const [wet,snow] of [[0,0],[1,0],[1,1]]){
+   surfaceWetness.value=wet;surfaceSnow.value=snow;
+   assert.equal(firstStone.customProgramCacheKey(),key);
+ }
+ bank.dispose();scans.forEach(t=>t.dispose());
  // Captured from the pre-refactor producer: 82 rocks and five puddles across
  // ordinary, tree-root, desert and roadside cells. Values and order both count.
  const legacySignature='20a3e7a8a818c25bd2ab22ea73f2b8dfa1d52b07572291cad32045c9ce899be5';

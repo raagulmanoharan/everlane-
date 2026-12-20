@@ -1,6 +1,7 @@
 import {greywaterBed,greywaterBanks} from './greywater.js';
 import * as THREE from 'three';
 import {MeshStandardNodeMaterial} from './render/materials.js';
+import {configureBankStone} from './render/bank-stone.js';
 import {silhouetteFade} from './render/detail-nodes.js';
 import scans from './bank-scans.json' with {type:'json'};
 import Alea from 'alea';
@@ -73,6 +74,7 @@ export function createBankDetails(world){
   const rocks=[decode(scans.rock04),decode(scans.rock01)],frond=decode(scans.fern,true);
   const stone=new MeshStandardNodeMaterial({map:world.mossMap,normalMap:world.mossNormals,
     roughness:.87,color:0xcfcdc1,vertexColors:true});
+  if(world.rockTexture&&world.rockWeatheringTexture&&world.surfaceUniforms)configureBankStone(stone,world);
   const leaf=new MeshStandardNodeMaterial({map:world.fernMap,color:0xc8cea7,
     vertexColors:true,alphaTest:.41,side:THREE.DoubleSide,roughness:.79});
   // Thin the cutout tips with distance, before the batch can be retired.

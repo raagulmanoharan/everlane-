@@ -1,6 +1,6 @@
 import {Fn,vec2,vec3,float,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,uv,attribute,cameraPosition,materialEmissive,texture,normalize,abs,max,min,length,dot,fract,floor,sin,cos,mix,smoothstep,select,step} from 'three/tsl';
 import {surfaceLayer, live, noise2, footprint} from './surface-nodes.js';
-import {surfaceNoise} from './terrain-sampling.js';
+import {surfaceNoise,wetStoneRoughness} from './terrain-sampling.js';
 import {sourceReference} from './material-inputs.js';
 
 // Existing small surface interventions, kept as explicit composable nodes.
@@ -28,8 +28,12 @@ export function smallStone(m,uniforms){
  const p=positionWorld,local=positionGeometry,moss=smoothstep(.10,.5,local.y).mul(sin(local.x.mul(4).add(local.z.mul(5))).mul(.3).add(.4));
  surfaceLayer(m,'detail-rock',21,()=>{
   const stone=texture(m.map,p.xz.mul(.45).add(p.yy.mul(.3))).rgb;
-  const color=mix(stone,stone.mul(vec3(.58,.76,.39)),moss).mul(smoothstep(-.4,.35,local.y).mul(.3).add(.7)).mul(float(1).sub(live(uniforms.surfaceWetness).mul(.2)));
-  return {color:sourceReference('color','color').mul(mix(color,vec3(.66,.70,.69),live(uniforms.surfaceSnow).mul(smoothstep(.1,.5,local.y))))};
+  const wet=live(uniforms.surfaceWetness),snow=live(uniforms.surfaceSnow).mul(smoothstep(.1,.5,local.y));
+  const color=mix(stone,stone.mul(vec3(.58,.76,.39)),moss).mul(smoothstep(-.4,.35,local.y).mul(.3).add(.7)).mul(float(1).sub(wet.mul(.2)));
+  // Loose stones use the existing colour sample for a cheap wet/dry breakup.
+  const raised=smoothstep(.06,.29,stone.g);
+  const rough=wetStoneRoughness(sourceReference('roughness','float'),wet,raised,float(1).sub(raised));
+  return {color:sourceReference('color','color').mul(mix(color,vec3(.66,.70,.69),snow)),roughness:mix(rough,.94,max(moss,snow))};
  });
 }
 export function puddleEdge(m,uniforms){surfaceLayer(m,'puddle-edge',60,s=>({alpha:s.alpha.mul(float(1).sub(smoothstep(.63,1,length(uv().sub(.5)).mul(2)))).mul(live(uniforms.surfaceWetness)).mul(float(1).sub(live(uniforms.surfaceSnow)))}));}

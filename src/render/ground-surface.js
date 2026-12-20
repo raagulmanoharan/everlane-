@@ -1,7 +1,7 @@
 // Native port of the existing metre-scaled surface model. Geometry/collision unchanged.
 import {Fn, vec2, vec3, float, mat3, sin, dot, abs, max, min, length, distance, normalize, mix, smoothstep, add, sub, mul, clamp, property, struct, positionWorld, positionView, normalWorldGeometry} from 'three/tsl';
 import {live, reliefNormal, projectedNormal, foliageReflectance} from './surface-nodes.js';
-import {geometryAttribute, surfaceNoise, terrainSample, weatheredRock, ecologyFields} from './terrain-sampling.js';
+import {geometryAttribute, surfaceNoise, terrainSample, weatheredRock, wetStoneRoughness, ecologyFields} from './terrain-sampling.js';
 const SurfaceResult=struct({color:'vec4',normal:'vec3',roughness:'float',clearcoat:'float',clearcoatRoughness:'float',clearcoatNormal:'vec3'});
 const Coat=struct({clearcoat:'float',clearcoatRoughness:'float'});
 const terrainRelief=(n,eye,h)=>reliefNormal(n,h),weatheredReliefNormal=terrainRelief;
@@ -95,7 +95,7 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
         // On a distant face the normal map still describes light-catching
         // shelves. Recesses receive less skylight than the raised stone.
         const shelves=smoothstep(-.19,.78,mappedRockNormal.y.add(mappedRockNormal.x.mul(.34)));
-        const ledges=smoothstep(.18,.45,slope).mul(smoothstep(60,176,dist));
+        const ledges=smoothstep(.18,.45,slope).mul(mix(.30,1.,smoothstep(60,176,dist)));
         rock.mulAssign(mix(float(1),shelves.mul(1.89).add(.61),ledges));
         rock.mulAssign(mix(vec3(.34,.38,.40),vec3(1.89,1.76,1.54),seams));
 		const moss = (smoothstep( .48, .72, surfaceNoise( p.mul( .065 ).add( vSurfaceWorld.y.mul( .018 ) ) ) ).mul( .32 )).toVar();
@@ -163,7 +163,9 @@ export function groundSurface(u,baseColor,baseNormal,baseRoughness,nonPerturbedN
 		// Fresnel reflection belongs to the PBR specular lobe, not diffuse albedo.
 		// Adding a grey grazing-angle wash here made the entire verge look milky.
 
-		roughnessFactor.assign( clamp( mix( add( .88, surfaceNoise( vSurfaceWorld.xz.mul( .61 ) ).mul( .12 ) ), mappedRockRoughness, rockCoverage ).sub( surfaceWetness.mul( patchSoil ).mul( .16 ) ), .55, 1. ) );
+		const wetStone = wetStoneRoughness(mappedRockRoughness, surfaceWetness, seams, sub(1.,drainage));
+		const soilRoughness = add(.88,surfaceNoise(vSurfaceWorld.xz.mul(.61)).mul(.12)).sub(surfaceWetness.mul(patchSoil).mul(.16));
+		roughnessFactor.assign( mix(mix(soilRoughness, wetStone, rockCoverage), .96, snowMask).clamp(.24,1.) );
         // Reuse the admitted soil normal in the same world scale as its colour.
         // The old mesh-UV input stretched/changed phase between terrain tiles.
         if(u.uGroundSoilNormal?.value){

@@ -41,18 +41,29 @@ export function asphaltCoordinates(p){
   return {a:uv.add(sin(vec2(3,7).mul(cell).add(vec2(1,2))).mul(13.7)),b:uv.add(sin(vec2(3,7).mul(cell.add(1)).add(vec2(1,2))).mul(13.7)),blend:smoothstep(.18,.82,fract(phase))};
 }
 export function asphaltRead(map,a,b,blend,dx,dy){return mix(texture(map,a).grad(dx,dy).rgb,texture(map,b).grad(dx,dy).rgb,blend);}
-export function weatheredRock(map,p,geometricNormal){
-  const n=normalize(geometricNormal),weights=pow(abs(n),vec3(4)),w=weights.div(max(dot(weights,vec3(1)),.0001));
-  // Two triplanar scales of one packed photogrammetry scan. Retain
-  // coarse relief when the small normals disappear into the mip chain.
-  const warp=sin(p.zxy.mul(.013).add(sin(p.yzx.mul(.007))));
-  const scan=(q)=>{
-    const a=texture(map,q.yz),b=texture(map,q.xz.add(vec2(7.3,2.1))),c=texture(map,q.xy.add(vec2(3.7,11.4)));
+// Pack and colour must follow the same projection on overhangs and ledges.
+export function rockProjector(map,n,albedo){
+  const weights=pow(abs(n),vec3(4)),w=weights.div(max(dot(weights,vec3(1)),.0001));
+  return q=>{
+    const u=q.yz,v=q.xz.add(vec2(7.3,2.1)),t=q.xy.add(vec2(3.7,11.4));
+    const a=texture(map,u),b=texture(map,v),c=texture(map,t);
     const slope=vec3(0,a.rg.mul(2).sub(1)).mul(w.x)
       .add(vec3(b.r.mul(2).sub(1),0,b.g.mul(2).sub(1)).mul(w.y))
       .add(vec3(c.rg.mul(2).sub(1),0).mul(w.z));
-    return {slope,data:a.mul(w.x).add(b.mul(w.y)).add(c.mul(w.z))};
+    const data=a.mul(w.x).add(b.mul(w.y)).add(c.mul(w.z));
+    const color=albedo&&texture(albedo,u).rgb.mul(w.x).add(texture(albedo,v).rgb.mul(w.y)).add(texture(albedo,t).rgb.mul(w.z));
+    return {slope,data,color};
   };
+}
+export function wetStoneRoughness(dry,wet,raised,runoff){
+  // Runnels retain a smoother skin of water. Protrusions drain first.
+  return mix(dry,mix(.28,.55,raised).add(dry.sub(.8).mul(.36)),wet.mul(runoff.mul(.52).add(.48)));
+}
+export function weatheredRock(map,p,geometricNormal){
+  const n=normalize(geometricNormal),scan=rockProjector(map,n);
+  // Two triplanar scales of one packed photogrammetry scan. Retain
+  // coarse relief when the small normals disappear into the mip chain.
+  const warp=sin(p.zxy.mul(.013).add(sin(p.yzx.mul(.007))));
   const fine=scan(p.mul(.114).add(warp.mul(.38)));
   const crag=scan(p.mul(.013).add(warp.mul(.19)));
   const perturb=crag.slope.mul(1.23).add(fine.slope.mul(.74));
