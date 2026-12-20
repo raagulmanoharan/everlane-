@@ -23,11 +23,20 @@ function* planPavementGrowth(plan){
    const key=x+':'+z;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(record);
   }
  };
- for(const walk of plan.walks)for(const polygon of walk.polygons)yield* insert({polygon,minX:Math.min(...polygon.map(p=>p[0])),maxX:Math.max(...polygon.map(p=>p[0])),minZ:Math.min(...polygon.map(p=>p[2])),maxZ:Math.max(...polygon.map(p=>p[2]))});
+ const addPolygon=(polygon,deck=false)=>insert({polygon,deck,minX:Math.min(...polygon.map(p=>p[0])),maxX:Math.max(...polygon.map(p=>p[0])),minZ:Math.min(...polygon.map(p=>p[2])),maxZ:Math.max(...polygon.map(p=>p[2]))});
+ for(const walk of plan.walks)for(const polygon of walk.polygons)yield* addPolygon(polygon);
+ for(const polygon of plan.roadEdges??[])yield* addPolygon(polygon);
+ // A sloping bridge shoulder can sit above the deck, or a tall clump
+ // below it. Only fit near the deck height, leaving underpasses planted.
+ for(const polygon of plan.decks??[]){
+  const ys=polygon.map(p=>p[1]);
+  yield* addPolygon(polygon,{min:Math.min(...ys)-6,max:Math.max(...ys)+2});
+ }
  for(const path of plan.paths){const a=[path.a.x,0,path.a.z],b=[path.b.x,0,path.b.z],half=path.width/2;yield* insert({a,b,half,minX:Math.min(a[0],b[0])-half,maxX:Math.max(a[0],b[0])+half,minZ:Math.min(a[2],b[2])-half,maxZ:Math.max(a[2],b[2])+half});}
- const index={records:records.length,bins:bins.size,at(x,z){
+ const index={records:records.length,bins:bins.size,at(x,z,groundY){
   let distance=PAVEMENT_GROWTH_REACH;
   for(const record of bins.get(Math.floor(x/BIN)+':'+Math.floor(z/BIN))||[]){
+   if(record.deck&&(groundY==null||groundY<record.deck.min||groundY>record.deck.max))continue;
    if(Math.hypot(Math.max(0,record.minX-x,x-record.maxX),Math.max(0,record.minZ-z,z-record.maxZ))>=distance)continue;
    if(record.polygon){if(contains(record.polygon,x,z))return 0;for(let i=0;i<record.polygon.length;i++)distance=Math.min(distance,segmentDistance(x,z,record.polygon[i],record.polygon[(i+1)%record.polygon.length]));}
    else distance=Math.min(distance,Math.max(0,segmentDistance(x,z,record.a,record.b)-record.half));

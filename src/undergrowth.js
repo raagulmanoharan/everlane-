@@ -9,13 +9,14 @@ import {variation,BUSH_PRESETS} from './botanical-plan.js';
 import {botanicalGeometry} from './botanical-runtime.js';
 import {finishBuild} from './cooperative.js';
 import {createUnderstoryBatches} from './understory-batches.js';
+import {buildCountyPavementGrowthClearance} from './pavement-growth-clearance.js';
 import {planUndergrowth} from './overgrowth.js';
 import {createMeadowGrassGeometry} from './meadow-grass.js';
 import {createFernGeometry,createFernAtlas} from './fern-geometry.js';
 import shrubAtlas from './shrub-standin-atlas.json' with {type:'json'};
 import {createShrubStandin} from './shrub-standins.js';
 import {createGroundcoverDetail} from './groundcover-detail.js';
-import {nativePlantVariant,nativePlantMatrix,nativePlantFootprint} from './native-plant-footprint.js';
+import {nativePlantVariant,nativePlantMatrix,nativePlantFootprint,fitNativeVerge} from './native-plant-footprint.js';
 
 /** The admitted greyscale atlas averages .309 linear over visible texels.
  * Multiplying the native grass colour by it uncalibrated darkened the far LOD
@@ -130,7 +131,7 @@ export function createUndergrowth(vegetation){
   // first shrub streams into view. Later placement only transforms eight corners.
   for(const prototype of prototypes)nativePlantFootprint(prototype,{x:0,z:0,size:1},new THREE.Vector3(0,1,0));
  });
- function* buildPlants(world,group,points,ox,oz){
+ function* buildPlants(world,group,points,ox,oz,pavement){
   if(!points.length)return;const buckets=new Map();let accepted=0;
   // Two shrub forms per tile, rotating through all six across the world. This
   // bounds material batches while preserving regional botanical variation.
@@ -138,7 +139,14 @@ export function createUndergrowth(vegetation){
   for(const p of points){if(processed++%16===0)yield;const {kind,variant}=nativePlantVariant(p,ox,oz,world.seed),key=kind+':'+variant;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(p);}
   for(const [key,points]of buckets){const [kind,variant]=key.split(':'),prototype=prototypes.find(p=>p.kind===kind&&p.variant===+variant);if(!prototype)throw new Error('Understory not prepared');
    const matrices=[],placed=[];
-   for(const p of points){if(processed++%8===0)yield;const normal=world.groundNormalAt(p.x,p.z);if(normal.y<.68||!rootedOnPass(world,p.x,p.z,normal))continue;placed.push(p);matrices.push(nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z)));}
+   for(const p of points){
+    if(processed++%8===0)yield;
+    const normal=world.groundNormalAt(p.x,p.z);
+    if(normal.y<.68||!rootedOnPass(world,p.x,p.z,normal))continue;
+    const matrix=nativePlantMatrix(p,kind,normal,world.groundHeightAt(p.x,p.z));
+    if(p.clearance!=null&&!fitNativeVerge(prototype,p,normal,matrix,pavement))continue;
+    placed.push(p);matrices.push(matrix);
+   }
    if(!placed.length)continue;accepted+=placed.length;
    yield;batches.add(group,prototype,placed,matrices,{staticTransforms:true});
   }planted+=accepted;group.userData.botanicalPlants=(group.userData.botanicalPlants||0)+accepted;
@@ -146,7 +154,8 @@ export function createUndergrowth(vegetation){
  function* build(world,group,ox,oz){
   groundDetail.add(world,group);
   const points=yield* planUndergrowth(world,ox,oz,group.userData.trees||[],group.userData.grass?.userData.badlandsEcology);
-  yield* buildPlants(world,group,points,ox,oz);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
+  const pavement=points.length?yield* buildCountyPavementGrowthClearance(world,ox,oz):null;
+  yield* buildPlants(world,group,points,ox,oz,pavement);group.userData.treeBaseShrubs=points.filter(p=>p.kind==='shrub').length;
  }
  function* buildStreet(world,group,points){
   if(!street){

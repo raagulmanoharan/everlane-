@@ -19,6 +19,7 @@ import {createDrivingCameras, COCKPIT_VIEW} from '../src/cameras.js';
 import {createCabinMirrors} from '../src/mirrors.js';
 import {createNarrative} from '../src/narrative/index.js';
 import {createPlaces, safeDoorPath} from '../src/narrative/places.js';
+import {photographerPreview} from '../src/narrative/modes.js';
 import {roadStation} from '../src/narrative/turnouts.js';
 import {readNarrativeState} from '../src/narrative/director.js';
 
@@ -41,13 +42,16 @@ const {clamp, smoothstep, lerp} = T.MathUtils;
 // The surveyed left lane eases out at the lay-by. This is just the test
 // driver's aiming line. Only the initial spawn will write to the chassis.
 function offset(s) {
+  if (drivePast) return Math.min(1.8, road.width/4);
   return road.width * .5 + .46 - 2.16 * smoothstep(Math.abs(s - stopS), 0, 40);
 }
 function station(i) {
   const s = county.points[(road.start + i) * 8 + 3];
   return roadStation(county, bay.road, i, 1, offset(s));
 }
-const first = station(bay.index - 98);
+const drivePast = process.argv.includes('--pass');
+const preview = drivePast || process.argv.includes('--preview') ? photographerPreview(county,places) : null;
+const first = preview ? {...preview.pose, s:station(preview.pose.index).s} : station(bay.index - 98);
 const physics = await createPhysics(world, first.x, first.z, tune, {deferRecovery:true});
 physics.body.setRotation({x:0, y:Math.sin(first.yaw/2), z:0, w:Math.cos(first.yaw/2)}, true);
 const hold = new Set(['handbrake']);
@@ -115,16 +119,16 @@ const weather = {weather:'rain', rainIntensity:.65, wetness:.8, daylight:.58, mi
 const store = new Map();
 const storage = {getItem:k => store.get(k), setItem:(k,v) => store.set(k,v)};
 const story = await createNarrative({flags, places, physics, cockpit:{cabin, mirrors}, camera,
-  world, scene, car, sound, storage, qa:true});
-// Only elapsed eligibility is advanced. There is no force, pickup, virtual
+  world, scene, car, sound, storage, qa:true, previewSite:preview?.site});
+// The long Narrows test advances only elapsed eligibility. The shared link starts a fresh clock. There is no force, pickup, virtual
 // speech, phase injection, position change or skip during the measured run.
-story.qa.advance(360);
+if (!preview) story.qa.advance(360);
 
 let stopped = false, leaving = false, atBrake = null, atStop = null, atCreep = null, maxError = 0;
 const keys = new Set();
 function input(p, q, speed, location) {
   const remaining = stopS - location.s;
-  if (!leaving && remaining <= 1.25) {
+  if (!drivePast && !leaving && remaining <= 1.25) {
     stopped = true;
     atBrake ??= time;
     return {gas:0, brake:1, reverse:0, handbrake:1, steering:0};
@@ -138,7 +142,7 @@ function input(p, q, speed, location) {
   const actual = Math.atan2(2*(q.w*q.y + q.x*q.z), 1-2*(q.y*q.y + q.x*q.x));
   const target = Math.atan2(p.x-lerp(a.x,b.x,f), p.z-lerp(a.z,b.z,f));
   const max = Math.min(HANDLING.maxSteer, Math.atan(wheelbase * 8.6 / Math.max(1,speed*speed)));
-  const demand = leaving ? 9.5 : Math.min(10, Math.sqrt(Math.max(0, remaining-1) * 2.2) + .45);
+  const demand = leaving || drivePast ? 9.5 : Math.min(10, Math.sqrt(Math.max(0, remaining-1) * 2.2) + .45);
   return {
     steering:clamp(-Math.atan(2*wheelbase*Math.sin(target-actual)/look)/max, -1, 1),
     gas:clamp((demand-speed)*.8+.15, 0, 1),
@@ -205,6 +209,11 @@ try {
       phases.push({phase:lastStage, time:+time.toFixed(2), remaining:+(stopS - stationNow).toFixed(2)});
       if (process.env.TRIP_TRACE) console.log(phases.at(-1));
     }
+    if (drivePast) {
+      assert.ok(['waiting','missed','idle'].includes(rider.phase));
+      if (stationNow > stopS + 90) break;
+      continue;
+    }
     assert.notEqual(rider.phase, 'missed', rider.error || 'driver missed the offer');
     if (rider.phase === 'waiting') {
       assert.equal(rider.id, 'photographer');
@@ -241,34 +250,48 @@ try {
     }
     if (time >= atExit + 3) break;
   }
-  assert.ok(Number.isFinite(atExit), JSON.stringify({phases, lines, atStop, atBrake, state:story.qa.inspect()}));
-  assert.deepEqual(phases.map(p => p.phase), ['idle','waiting','approach','asking','entry','riding','departed','idle']);
-  assert.ok(phases[1].remaining > 118 && Math.abs(phases[2].remaining) < 2);
-  assert.ok(stopped && leaving && atBrake < atStop && atStop < phases[2].time);
-  assert.deepEqual(lines.map(l => l.id), ['B03','B05','B07','B08a','B08b','B09a','B09b','B10','B11']);
-  assert.ok(lines[2].at - lines[1].at > 22 && lines[2].at - lines[1].at < 45);
-  assert.ok(lines.slice(2).every(l => l.speed > 3));
-  assert.deepEqual(sounds.map(s => s.id).filter(k => ['hinge','door','seat','buckle','shutter'].includes(k)),
-    ['hinge','seat','door','buckle','shutter']);
-  assert.equal(sounds.find(s => s.id === 'shutter').at, atExit);
-  assert.equal(requested, 1);
-  assert.equal(maxLoad, 71);
-  assert.equal(body.geometry.index, bodyIndex);
-  assert.equal(glass.geometry.index, glassIndex);
-  assert.equal(physics.collisionStreaming.emergencyBuilds, 0);
-  assert.ok(mirrors.state.every(m => m.updates));
-  assert.ok(physics.wheelState().wheels.every(w => w.contact));
-  const saved = readNarrativeState(storage, true);
-  assert.ok(saved.rides.photographer && saved.variants.turnout === 'narrows' && saved.evidence.inconsistent);
-  assert.equal(saved.ride, null);
-  console.log('PASS: continuous Jolt trip', {
-    metres:+(stationNow - first.s).toFixed(1), seconds:+time.toFixed(2),
-    maxTrackingError:+maxError.toFixed(3), recoveries:physics.recovery.count,
-    emergencyBuilds:physics.collisionStreaming.emergencyBuilds, phases,
-    cues:lines.map(l => l.id), shutterAt:+atExit.toFixed(2), hiddenSeconds:+(atExit - hiddenSince + dt).toFixed(2),
-    mirrors:mirrors.state.map(m => [m.name, m.updates]),
-    wallSecondsExcludingLoad:+((performance.now() - start) / 1000).toFixed(2)
-  });
+  if (drivePast) {
+    const state = story.qa.inspect();
+    assert.ok(stationNow > stopS + 90 && phases[0].phase==='waiting');
+    assert.equal(state.offers.photographer,1);
+    assert.ok(!state.ride && !state.rides.photographer && !state.offer);
+    assert.ok(state.offerAt >= 480 && state.offerAt <= 1200);
+    assert.equal(lines.length,0);
+    assert.equal(sounds.length,0);
+    console.log('PASS: passed at lane speed, no boarding or speech', {phases,offerAt:state.offerAt});
+  } else {
+    assert.ok(Number.isFinite(atExit), JSON.stringify({phases, lines, atStop, atBrake, state:story.qa.inspect()}));
+    const expected = ['waiting','approach','asking','entry','riding','departed','idle'];
+    if (!preview) expected.unshift('idle');
+    assert.deepEqual(phases.map(p => p.phase), expected);
+    const waiting = phases.find(p => p.phase==='waiting'), approach = phases.find(p => p.phase==='approach');
+    assert.ok(waiting.remaining > 118 && Math.abs(approach.remaining) < 2);
+    assert.ok(stopped && leaving && atBrake < atStop && atStop < approach.time);
+    assert.deepEqual(lines.map(l => l.id), ['B03','B05','B07','B08a','B08b','B09a','B09b','B10','B11']);
+    assert.ok(lines[2].at - lines[1].at > 22 && lines[2].at - lines[1].at < 45);
+    assert.ok(lines.slice(2).every(l => l.speed > 3));
+    assert.deepEqual(sounds.map(s => s.id).filter(k => ['hinge','door','seat','buckle','shutter'].includes(k)),
+      ['hinge','seat','door','buckle','shutter']);
+    assert.equal(sounds.find(s => s.id === 'shutter').at, atExit);
+    assert.equal(requested, 1);
+    assert.equal(maxLoad, 71);
+    assert.equal(body.geometry.index, bodyIndex);
+    assert.equal(glass.geometry.index, glassIndex);
+    assert.equal(physics.collisionStreaming.emergencyBuilds, 0);
+    assert.ok(mirrors.state.every(m => m.updates));
+    assert.ok(physics.wheelState().wheels.every(w => w.contact));
+    const saved = readNarrativeState(storage, true);
+    assert.ok(saved.rides.photographer && saved.variants.turnout === 'narrows' && saved.evidence.inconsistent);
+    assert.equal(saved.ride, null);
+    console.log('PASS: continuous Jolt trip', {
+      metres:+(stationNow - first.s).toFixed(1), seconds:+time.toFixed(2),
+      maxTrackingError:+maxError.toFixed(3), recoveries:physics.recovery.count,
+      emergencyBuilds:physics.collisionStreaming.emergencyBuilds, phases,
+      cues:lines.map(l => l.id), shutterAt:+atExit.toFixed(2), hiddenSeconds:+(atExit - hiddenSince + dt).toFixed(2),
+      mirrors:mirrors.state.map(m => [m.name, m.updates]),
+      wallSecondsExcludingLoad:+((performance.now() - start) / 1000).toFixed(2)
+    });
+  }
 } finally {
   window.dispatchEvent(new Event('pagehide'));
   T.DefaultLoadingManager.setURLModifier(undefined);

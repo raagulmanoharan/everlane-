@@ -123,7 +123,7 @@ export function createAuthoredSites(world){
    const clearance=margin<6?vergeClearance(p,l.x,l.z):fullClearance(p,l);
    // The cemetery deliberately reclaims its own gravel lane. On ordinary
    // asphalt bound the entire wind-bent clump, not just the root position.
-   if(footprint&&p.headland)footprint.clearance=Math.min(footprint.clearance,clearance);
+   if(footprint&&p.id!=='sad_hill')footprint.clearance=Math.min(footprint.clearance,clearance);
    if(p.id==='sad_hill'){
     const r=Math.hypot(l.x,l.z);
     if(r<13.75+margin||r<16+margin&&(r<sadHillArenaEdge(l.x,l.z)+.28+margin||sadHillArenaCell(l.x,l.z).stone))return true;

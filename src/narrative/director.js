@@ -294,7 +294,7 @@ function pose(state, frame, offer) {
 
 // Pure scheduler. The only connections to the scene are the bounded places
 // sample, sound, one passenger adapter and single-shot notifications to the host.
-export function createDirector({flags = {}, sound, passenger, storage, knowledge, qa = false, onEvent = () => {}} = {}) {
+export function createDirector({flags = {}, sound, passenger, storage, knowledge, previewOffer = null, qa = false, onEvent = () => {}} = {}) {
   const enabled = flags.narrative !== false;
   const riders = enabled && flags.passenger !== false && !!passenger;
   const memory = enabled && flags.memory !== false;
@@ -331,7 +331,7 @@ export function createDirector({flags = {}, sound, passenger, storage, knowledge
   }
   // A reload can start on a different road. Never bring the sea inland.
   let resumeFinale = !!state.finale;
-  let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : null;
+  let offer = state.ride ? {id: state.ride.id, site: state.ride.site, resume: true} : previewOffer;
   let lastFrame = null, lastStatus = 'idle', skippedSite = null, lineTime = 0, savedAt = state.elapsed;
   let gentle = 0, stopped = 0, attention = 0, stoppedHere = false, road = null;
   let sample = 0, poll = 0, driving = false, speed = 0, safe = false;

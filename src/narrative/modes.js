@@ -70,6 +70,14 @@ export function createJourneySession(params,store){
   const qa=params.has('qa'), suffix=qa?'.qa':'';
   const slotKey='elsewhere.journey.slot.v1'+suffix,modeKey='elsewhere.mode.v1'+suffix;
   const addressed=ADDRESS.some(k=>params.has(k));
+  // A shared pickup rehearsal is a disposable drive. Isolate it before
+  // reading even the mode preference, legacy slot or last parked position.
+  const preview=params.get('preview')==='photographer'&&!qa&&!addressed&&
+    params.get('mode')!=='free'&&params.get('passenger')!=='0'&&params.get('narrative')!=='0';
+  if(preview){
+    const local=new Map();
+    store={getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,String(v)),removeItem:k=>local.delete(k)};
+  }
   const lab=['homecoming','second-bell'].includes(params.get('encounter'));
   const storyKey=STORY_KEY+suffix;
   let generation=0,preferred,issue=store?null:'unavailable',active=false,leaving=false;
@@ -176,7 +184,7 @@ export function createJourneySession(params,store){
     }
   }
   return {
-    free,mode,storage,resume,checkpoint,startOver,addressed,current,
+    free,mode,preview,storage,resume,checkpoint,startOver,addressed,current,
     get hasJourney(){return existing||(!free&&active)||this.blocked;},
     get blocked(){return ['unsupported','corrupt','changed'].includes(issue);},
     get error(){return issue;},
@@ -190,9 +198,17 @@ export function createJourneySession(params,store){
   };
 }
 
+// On the long approach to The Narrows. No teleport, automatic pickup or
+// change to the normal braking and boarding rules after the initial spawn.
+export function photographerPreview(county,places){
+  const site=places.site('narrows');
+  const start={id:'photographer',road:site.road,index:site.index-30*site.direction};
+  return {site,pose:driveStartPose(county,start,site.direction)};
+}
+
 export function journeyLink(href,mode){
   const url=new URL(href);
-  for(const k of [...ADDRESS,'menu','direction','stop','opening','narrative','lab','legacy',
+  for(const k of [...ADDRESS,'preview','menu','direction','stop','opening','narrative','lab','legacy',
       'passenger','intro','radio','memory','ending','variants','tune','start','story','site',
       'time','weather','view'])url.searchParams.delete(k);
   url.searchParams.set('mode',mode);

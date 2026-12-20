@@ -72,8 +72,13 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
   const nearby=county.cellItemsNear?county.cellItemsNear(cx*64,cz*64,58,false,{profiled:false}):county.cellsNear(cx*64,cz*64,58,false,{profiled:false});
   for(const cell of nearby){cells.push(cell);if(cells.length%8===0)yield;}
   const bounds=p=>({minX:Math.min(...p.map(p=>p[0])),maxX:Math.max(...p.map(p=>p[0])),minZ:Math.min(...p.map(p=>p[2])),maxZ:Math.max(...p.map(p=>p[2]))});
-  const cuts=[];let processed=0;
-  for(const cell of cells){if(processed++%64===0)yield;if(cell.structure!=='deck')cuts.push({cell,polygons:cell.pavement||[roadPolygon(cell)],bounds:bounds(cell.points)});}
+  const cuts=[],decks=[];let processed=0;
+  for(const cell of cells){
+    if(processed++%64===0)yield;
+    const polygons=cell.pavement||[roadPolygon(cell)];
+    if(cell.structure==='deck')decks.push(...polygons);
+    else cuts.push({cell,polygons,bounds:bounds(cell.points)});
+  }
   const clip=function*(polygon,cell){
     let polygons=[polygon];const area=bounds(polygon);
     let processed=0;for(const cut of cuts){
@@ -124,7 +129,23 @@ function* planStreetFootprint(world,ox,oz,cx,cz){
   const place=civicAt(county,ox,oz,80);
   if(place){const mouths=civicLanePolygons(place.p);for(const walk of walks)for(const key of ['polygons','curbs','gutters'])for(const cut of mouths){yield;walk[key]=walk[key].flatMap(poly=>subtractRoadPolygon(poly,cut));}}
   const pilotLots=new Set(county.districts.within(ox,oz,70).filter(l=>l.pilotCentre).map(l=>l.id));
-  return {walks,paths:paths.filter(p=>!pilotLots.has(p.lot))};
+  // Most pavement is covered exactly by roadClearance's centreline radius.
+  // A flared corner can extend beyond that tube. Keep just those polygons
+  // for grass fitting, reusing the flat cells already gathered for sidewalks.
+  const roadEdges=[];
+  for(const {cell,polygons} of cuts){
+    // The shoulders narrow diagonally at each end of a passenger bay.
+    // Test the actual apron as well as the graded rail setback there.
+    if(processed++%64===0)yield;
+    const apron=world.narrativeBays?.adapt?.(cell).turnout?.apron;
+    if(apron)roadEdges.push(apron.length===4?roadPolygon({points:apron}):apron);
+    const [a,b]=cell.centers,half=cell.width*.5+.005;
+    if(cell.points.some((point,i)=>{
+      const center=i<2?a:b;
+      return Math.hypot(point[0]-center[0],point[2]-center[2])>half;
+    })||cell.junctionArm||cell.pavementCuts||cell.markingPoints)roadEdges.push(...polygons);
+  }
+  return {walks,paths:paths.filter(p=>!pilotLots.has(p.lot)),roadEdges,decks};
 }
 
 /** Low plants are excluded on actual pavement, not the whole graded parcel. */

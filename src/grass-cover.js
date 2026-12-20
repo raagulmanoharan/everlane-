@@ -80,12 +80,12 @@ export function* buildGrassCover(world,geometry,cx,cz){
     // not huge empty patches among a few isolated identical grass cards.
     const density=(.995+patch*.005)*THREE.MathUtils.smoothstep(surface.normal.y,.68,.86)*(1-arid*.30);
     if(random>density*THREE.MathUtils.smoothstep(shoulderDistance,.22,.95))continue;
-    const pavementDistance=pavement?.records?pavement.at(wx,wz):undefined;
-    footprint.clearance=pavementDistance??Infinity;
-    if(bay){
-      footprint.clearance=Math.min(footprint.clearance,bay(wx,wz));
-      if(footprint.clearance<.15)continue;
-    }
+    const pavementDistance=pavement?.records?pavement.at(wx,wz,surface.y-.035):undefined;
+    // Protect the carriageway as well as pavements and walkways. A root
+    // outside the painted edge can still swing several metres into a lane.
+    footprint.clearance=Math.min(shoulderDistance,pavementDistance??Infinity);
+    if(bay)footprint.clearance=Math.min(footprint.clearance,bay(wx,wz));
+    if(footprint.clearance<.15)continue;
     if((world.groundcoverExcludes?.(wx,wz,.15,world.county?shoulderDistance:undefined,pavementDistance,footprint)??world.discoveryExcludes(wx,wz))||world.neighborhoodLaneAt(wx,wz)>0||world.waterAt(wx,wz)||world.liminalExcludes(wx,wz)||world.branchExcludes(wx,wz,1)||buildingVegetationExcludes(world,wx,wz))continue;
     if(d<11.5){const site=world.siteAt(wz);if(site.active&&Math.abs(wz-site.z)<15)continue;}
     // Forest and field queries have no effect on rejected roots.

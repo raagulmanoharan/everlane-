@@ -8,6 +8,12 @@ const addresses=[
   // The two exits of the headland approach, then other bays on the coast.
   ['greywater',coast('88-2'),36,1,camera],
   ['soundings',coast('87-1'),17,-1,camera],
+  // First safe bays after the sea memory's quiet interval. A driver
+  // choosing either fork can stay on the coast at ordinary road speeds.
+  ['black-rock',coast('93-1'),54,1,['photographer']],
+  ['north-inlet',coast('96-1'),55,1,['photographer']],
+  ['tideline',coast('82-1'),44,-1,['photographer']],
+  ['ebb',coast('79-1'),46,-1,['photographer']],
   ['west-point',coast('99-1'),35,1,camera],
   ['afterglow',coast('77-1'),38,-1,camera],
   ['upper-reach',coast('111-1'),52,1,camera],

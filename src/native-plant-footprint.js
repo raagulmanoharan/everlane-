@@ -28,3 +28,14 @@ export function nativePlantFootprint(prototype,p,normal){
  // Coherent bend is bounded by .425 of height; include small vehicle brushing.
  return {radius:radius+height*.45+.12,height:height+.05,restRadius:radius,bounds:box};
 }
+
+// Wild ferns, oat clumps and shrubs are a separate planting pass. Preserve
+// their seed and root, and fit both model levels, including wind and brush.
+export function fitNativeVerge(prototype,p,normal,matrix,pavement){
+ const gap=Math.min(p.clearance,pavement?.records?pavement.at(p.x,p.z,matrix.elements[13]):Infinity);
+ if(gap>=8)return true;
+ if(gap<=.16)return false;
+ const {radius}=nativePlantFootprint(prototype,p,normal);
+ if(radius>gap-.04)matrix.scale(scaling.setScalar((gap-.16)/(radius-.12)));
+ return true;
+}

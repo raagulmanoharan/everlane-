@@ -56,7 +56,7 @@ function sight(seat,person,n){
   return gap;
 }
 
-assert.equal(places.sites.size,22);
+assert.equal(places.sites.size,26);
 let steel=0,walls=0,shortest=Infinity;
 for(const site of places.sites.values()){
   const {road,index,direction:d,id,heading,stop,retreat}=site;
@@ -182,4 +182,4 @@ for(const d of [1,-1]){
 places.dispose();
 assert.equal(receivingCell(world,raw),ordinary);
 assert.equal(world.narrativeBays,undefined);
-console.log('Passenger environment',{steel,walls,open:22-steel-walls,shortest});
+console.log('Passenger environment',{steel,walls,open:places.sites.size-steel-walls,shortest});

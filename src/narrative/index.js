@@ -20,9 +20,10 @@ export async function createNarrative(options){
       ending?.titles(data?.offset);
     }
   }
-  const director=createDirector({flags,sound,passenger,storage,qa,knowledge,onEvent});
+  const previewOffer=passenger&&options.previewSite?{id:'photographer',site:options.previewSite}:null;
+  const director=createDirector({flags,sound,passenger,storage,qa,knowledge,onEvent,previewOffer});
   options.lab?.prepare(director.qa);
-  const initial=options.lab?director.qa.inspect().offer:director.resumeOffer;
+  const initial=options.lab?director.qa.inspect().offer:director.resumeOffer??previewOffer;
   if(initial)await passenger?.ready(initial);
 
   let impactHold=0,hidden=false,locked=false,blurred=false;

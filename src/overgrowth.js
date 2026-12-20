@@ -44,10 +44,12 @@ export function buildingVegetationExcludes(world,x,z,margin=.15){
  }
  return false;
 }
-export function undergrowthAllowed(world,x,z,kind='grass'){
+export function undergrowthAllowed(world,x,z,kind='grass',footprint){
  const margin=kind==='shrub'?1.2:.5,d=Math.abs(x-world.roadCenter(z));
- if((world.county?world.roadClearance(x,z,kind==='shrub'?2.2:1)<1.1+margin:d<=(world.roadHalfWidth?.(z)??8.1)+1.1+margin)||!world.county&&d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
- return !world.waterAt?.(x,z)&&!(world.groundcoverExcludes?.(x,z,margin)??world.authoredExcludes?.(x,z))
+ const gap=world.county?world.roadClearance(x,z,kind==='shrub'?2.2:1):d-(world.roadHalfWidth?.(z)??8.1);
+ if(gap<=1.1+margin||!world.county&&d>150&&!world.authored?.().detailAllowed(x,z,-12))return false;
+ if(footprint)footprint.clearance=gap;
+ return !world.waterAt?.(x,z)&&!(world.groundcoverExcludes?.(x,z,margin,world.county?gap:undefined,undefined,footprint)??world.authoredExcludes?.(x,z))
   &&!buildingVegetationExcludes(world,x,z,margin)&&!world.liminalExcludes?.(x,z)
   &&!world.branchExcludes?.(x,z,margin)&&!world.neighborhoodLaneAt?.(x,z);
 }
@@ -56,6 +58,7 @@ export function undergrowthAllowed(world,x,z,kind='grass'){
  * Each tile owns its roots, with a fixed instance cap and cooperative yields. */
 export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
  const points=[],random=plantRandom,seed=world.seed,offset=ecologyUniform(world).value,habitat=[0,0];let shrubs=0;
+ const footprint={clearance:Infinity};
  const add=(x,z,size,kind)=>{
   const district=world.county?.districts.at(x,z);if(district?.kind==='desert'){
    if(random(x,z+seed)<district.weight*.28)return;
@@ -72,8 +75,8 @@ export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
    }
   }
   if(kind==='shrub'&&shrubs>=6){if(district?.kind==='desert')return;kind='fern';}
-  if(points.length>=UNDERGROWTH_LIMIT||x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||!undergrowthAllowed(world,x,z,kind))return;
-  points.push({x,z,size,kind});if(kind==='shrub')shrubs++;
+  if(points.length>=UNDERGROWTH_LIMIT||x<ox-32||x>=ox+32||z<oz-32||z>=oz+32||!undergrowthAllowed(world,x,z,kind,footprint))return;
+  points.push({x,z,size,kind,clearance:footprint.clearance});if(kind==='shrub')shrubs++;
  };
  for(let i=0;i<trees.length;i++){
   if(i%4===0)yield;
@@ -107,5 +110,10 @@ export function* planUndergrowth(world,ox,oz,trees=[],badlandsEcology=null){
  // Reserve the worn verge after planning so the seeded colony cap and
  // species outside a lay-by are identical with the passenger feature off.
  const bay=world.narrativeBays?.growthClearance(ox,oz);
- return bay?points.filter(p=>bay(p.x,p.z)>Math.min(2.1,p.size)):points;
+ if(!bay)return points;
+ return points.filter(p=>{
+  const gap=bay(p.x,p.z);
+  p.clearance=Math.min(p.clearance,gap);
+  return gap>Math.min(2.1,p.size);
+ });
 }

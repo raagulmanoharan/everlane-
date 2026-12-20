@@ -29,6 +29,31 @@ const oldSave=()=>{
   return store;
 };
 
+test('photographer link leaves the whole journey, Free Drive bookmark and selected mode alone',()=>{
+  const store=oldSave();
+  store.setItem('elsewhere.mode.v1','free');
+  store.setItem('elsewhere.free.position.v1','previous');
+  store.setItem(KNOWLEDGE_KEY,'known lanes');
+  const before=[...store.data];
+  const q='preview=photographer';
+  const j=session(store,q);
+  assert.ok(j.preview&&!j.free&&!j.hasJourney);
+  assert.equal(j.storage.getItem(KNOWLEDGE_KEY),null);
+  assert(j.begin());
+  const director=createDirector({storage:j.storage});
+  director.state.elapsed=130;
+  director.save();
+  j.storage.setItem(KNOWLEDGE_KEY,'other lanes');
+  j.storage.removeItem(INTRO_KEY);
+  assert.equal(readNarrativeState(j.storage).elapsed,130);
+  assert.deepEqual([...store.data],before);
+  assert.equal(readNarrativeState(session(store,'mode=elsewhere').storage).elapsed,721);
+  assert(!session(store,q+'&route=greywater').preview);
+  assert(!session(store,q+'&mode=free').preview);
+  assert(!session(store,q+'&qa=1').preview);
+  assert(!new URL(journeyLink('https://localhost/?'+q,'elsewhere')).searchParams.has('preview'));
+});
+
 test('first visit is read-only until play, existing story and the free survey migrate independently',()=>{
   const s=memory(),j=session(s);
   assert.equal(j.mode,'elsewhere');

@@ -11,7 +11,7 @@ import {createOpening} from './narrative/opening.js';
 import {createNarrativeSound} from './narrative/sound.js';
 import {createPlaces} from './narrative/places.js';
 import {personalArrival} from './narrative/return.js';
-import {createJourneySession,journeyLink} from './narrative/modes.js';
+import {createJourneySession,journeyLink,photographerPreview} from './narrative/modes.js';
 import {createKnowledge} from './narrative/knowledge.js';
 import {readNarrativeState} from './narrative/director.js';
 import {createNarrative} from './narrative/index.js';
@@ -198,7 +198,7 @@ try {
   const startZ=destination?surveyEntrance(destination).routeZ+140:params.get('mood')==='pasture'?world.grasslandStart('pasture'):params.get('mood')==='meadow'?world.grasslandStart('wild_meadow'):params.get('mood')==='fogtown'?world.settlementStart():params.get('mood')==='neighborhood'?world.settlementStart('village'):openingZ;
   const reachRoute=westReach(county),westPreview=!!reachRoute&&params.get('encounter')==='homecoming';
   const westStart=westPreview?reachRoute.start(params.get('stop')==='1'):null;
-  const launch=firstLaunch(flags,params,driveStartStorage);
+  const launch=firstLaunch(journey.preview?{...flags,intro:false}:flags,params,driveStartStorage);
   const knowledge=flags.narrative?createKnowledge({world,storage:journey.storage,qa,camera,
     story:readNarrativeState(journey.storage,qa)}):null;
   if(knowledge?.persistenceError)journey.protect(knowledge.persistenceError);
@@ -209,8 +209,9 @@ try {
   let intro=westStart||flags.narrative?null:crosstownIntro(county,params,driveStartStorage);
   const arrival=launch.play?null:personalArrival(county,flags,params,driveStartStorage);
   const savedPose=launch.play?null:journey.resume(county,world);
-  const firstBend=launch.play||(!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,{id:'elsewhere',road:'coast-feeder-88',index:776},-1):null;
-  const scenic=destination?null:scenicDriveStart(world,params.get('route'));
+  const pickup=journey.preview?photographerPreview(county,places):null;
+  const firstBend=launch.play||(!pickup&&!qa&&flags.narrative&&!arrival&&!savedPose)?driveStartPose(county,{id:'elsewhere',road:'coast-feeder-88',index:776},-1):null;
+  const scenic=pickup?.pose??(destination?null:scenicDriveStart(world,params.get('route')));
   const destinationPose=westStart??lab?.pose??firstBend??arrival?.pose??savedPose??intro?.pose??scenic??(destination?destinationStart(world,destination):params.get('route')==='river-of-hills'?riverOfHillsStart(county,params.get('direction')==='return'):chooseDriveStart(county,params,{storage:driveStartStorage}));
   const onCrosstown=destinationPose?.id==='crosstown';
   if(launch.play||westStart||lab){
@@ -273,7 +274,7 @@ try {
     onStop(){photography.clearFrontSeat();keys.clear();remoteInput.setBlocked(true);}});
   const story=flags.narrative?await createNarrative({
     app:$('app'),flags,world,county,scene,camera,cockpit,physics,car,environment,places,sound,
-    audio:drivingAudio,storage:journey.storage,qa,lab,knowledge,
+    audio:drivingAudio,storage:journey.storage,qa,lab,knowledge,previewSite:pickup?.site,
     turnKey:ignitionKey,
     rest(){
       engineOff=true;engineTime=-1;rollingStart=false;
