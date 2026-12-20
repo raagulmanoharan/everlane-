@@ -1,6 +1,6 @@
 # Elsewhere · Chapter work register
 
-Internal production notes with spoilers. Game revision `3bbd1f6cb8d21001504c201c6e5bc035f3dc6057` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
+Internal production notes with spoilers. Game revision `92355790bd730e6fac185f28f5193aa969833c90` on `feat/west-reach-homecoming`. The twelve sections of [the main-session brief](../Elsewhere-Main-Session.txt) at `ae79e4545d4b2cb1238bdfe599fff97a1467cf5a` remain in scope. [V3](../Elsewhere-Implementation-Plan-V3.md) adds exploration and memory to this same project. The older caretaker opening and Dunwich story are outside this scope.
 
 **Shared foundations** Eight of nine items passed. The [Chapter 00 report](chapter-00.md) covers the original continuity and voice work, the V3 mode comparison, save upgrades and the outstanding physical device tests. Chapters organise production only. Players can decline every lift and keep driving.
 
@@ -1154,7 +1154,7 @@ P1 · Verify · §V3.03,V3.06,V3.11,V3.14,V3.16 · Map and navigation · Needs M
 
 **Related** PERF03, ART04
 
-**Check result** ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
+**Check result** The [coast follow-up](../../performance/greywater/coast/README.md) at 9235579 removes repeated bright rows in the sampled water at Greywater and The Narrows. Twenty focused checks passed in addition to the two-way physics and roadside surveys. All 303 rock placements kept their clearance. ART08 and ART09 have 18 passing material, driving and performance checks. The follow-up at 3bbd1f6 passed all 17 narrative and 12 exploration checks. [The surface comparison](../../performance/greywater/surfaces/README.md) records the wet rock cut and the bend. ART07 passed the reflection scheduling checks and sampled [exterior views](photographer/README.md#a-voluntary-pickup-at-the-narrows) with 17 narrative and 12 exploration checks. A mode round trip, isolated map timings, urban junction runs and the targeted suites have evidence. [Greywater](../../performance/greywater/README.md) adds five paired WebGPU views and two-way Touring Jolt runs. The [road survey](photographer/README.md) cleared the measured envelopes on two coastal runs and a road-class sample. Sustained hardware frame pacing and a full moving visual review remain open.
 
 ### QA01 · Resolve the existing streaming test mismatch
 
@@ -1249,10 +1249,11 @@ P1 · Partial · §12 · QA · Needs QA10 · Performance and release
 
 P2 · Verify · §12 · Rendering · Needs PERF02 · Performance and release
 
-- **Evidence** The five captures show less texture allocation, faint water banding and repeated upper-bank silhouettes. Physics p95 and cold software startup regressed.
-- **To close** Inspect sea bands, repeated canopy, close cabin pavement, long-distance city arrival and actual GPU frame pacing. Keep compact textures and adaptive settings scoped to the trial until accepted.
-- **Inspect** docs/performance/greywater/README.md, src/greywater.js, src/performance-policy.js, photographer/Narrows-approach.jpg
-- **Checks** A stepped Narrows capture during this pass also shows horizontal bands at sea. Check the shared water rendering outside the Greywater profile.
+- **Evidence** The original trial saved texture memory but regressed physics p95 and cold software startup. At 9235579 [water and bank captures](../../performance/greywater/coast/README.md) isolate the sea stripes to fog compositing. The new filter respects the 900 m integration limit. Upper stands now use ten observed crown and age combinations, up from four.
+- **To close** Check the water and canopy in motion, close cabin pavement, long-distance city arrival and actual GPU frame pacing. Recheck startup and physics p95. Keep compact textures and adaptive settings scoped to the trial until accepted.
+- **Inspect** docs/performance/greywater/README.md, src/greywater.js, src/performance-policy.js, src/render/fog-depth.js, src/render/optical-compositors.js, tools/greywater-review.mjs
+- **Checks** `--sea` measures a drop from 0.01776 to 0.00095 in the peak row error at the rock cut. The rain approach at The Narrows also clears in the story build. The corridor survey found zero swept overlaps on 236 tiles. A clean West Reach run at 9235579 loaded the coast and accelerated with W.
+- **Cost** Same fog targets, taps and passes. Adds depth arithmetic. The combined shoreline changes add 456 compressed JS bytes. The renderer totals and draw counts are in the comparison.
 
 ### ART07 · Reflect the moving landscape in the weathered sedan
 
@@ -1278,10 +1279,10 @@ P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
 
 P1 · Verify · §12 · Rendering · Needs ART05 · Performance and release
 
-- **Evidence** 9643e01 replaces all-over moss on the bank with metre-scale projected stone. Moss remains on sheltered shelves. Outcrops, cliffs and loose stones respond to rain through the shared roughness function. [Greywater comparison](../../performance/greywater/surfaces/README.md).
-- **To close** Review highlights and wet joints at speed, close and distant transitions, repeated silhouettes, snow and contact across the county. Time the shader on hardware.
+- **Evidence** 9643e01 replaces all-over moss on the bank with metre-scale projected stone. Moss remains on sheltered shelves. Outcrops, cliffs and loose stones respond to rain through the shared roughness function. [Greywater comparison](../../performance/greywater/surfaces/README.md). In 9235579 the [follow-up](../../performance/greywater/coast/README.md) varies fracture width, bedding angle and toppled faces within the original instanced draws.
+- **To close** Review highlights and wet joints at speed, close and distant transitions, snow and contact across the county. Time the shader on hardware.
 - **Inspect** src/bank-details.js, src/render/bank-stone.js, src/render/terrain-sampling.js, src/render/ground-surface.js, src/render/detail-nodes.js, tests/surface-details-streaming.mjs, tests/greywater-driving.mjs
-- **Checks** Two bank meshes share one material. The streaming test verifies the same texture bindings and shader key through dry, wet and snowy states. Both 1,002 m simulated drives passed with zero recoveries.
+- **Checks** Two bank meshes share one material. The streaming test verifies the same texture bindings and shader key through dry, wet and snowy states. Both 1,002 m simulated drives passed with zero recoveries. The 303 transformed outcrops crossed ground level, with at least 2.37 m of road clearance after allowing for their full envelopes.
 - **Cost** Three colour and three packed scan reads on the outcrops. No new texture files, per-frame callbacks, geometry or collider changes.
 
 ## 16 The full journey

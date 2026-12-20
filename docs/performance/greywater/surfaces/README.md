@@ -20,7 +20,7 @@ A separate clean Chromium session opened the protected West Reach preview at `3b
 
 At the cut, exposed stone on the right bank replaces a nearly featureless dark silhouette. At the bend, the left rail is visible in the pool. Water breaks into small patches in the foreground. The first iteration kept too much diffuse blur here. The final version uses the same world-space grain on paint, asphalt and reflections and fades this fine detail between 5 and 14 metres. The wet road remains darker than the daylight reference.
 
-The bank still has repeated large shapes. Bands on the sea are visible in the left distance. These remain open under ART05. Check reflections for shimmer and missing off-screen detail in motion on a hardware GPU under ART08 and ART09.
+This version still showed repeated rock shapes and bands on the sea in the left distance. The [coast follow-up](../coast/README.md) addresses both. Check reflections for shimmer and missing off-screen detail in motion on a hardware GPU under ART08 and ART09.
 
 - The road, paint and reflection pass now sample the same shallow basins. The height of individual pieces of aggregate shapes the edge of each pool. Tyre wear and repairs affect the thin film between pools.
 - Following the approach in [Strada’s wet surface shader](https://github.com/Leonxlnx/Strada/blob/49c6e860c5370dbeac152e8b1a59f57cb88c219a/src/surface.js#L221-L246), the viewing angle and depth of water control the reflection. Elsewhere reuses its current scene colour and depth. After a short ray misses, distant geometry or sky on screen can still reflect. Nearby occluders and rays leaving the picture fall back to environmental lighting. [MIT notice](../../../../public/assets/STRADA-LICENSE.txt).
